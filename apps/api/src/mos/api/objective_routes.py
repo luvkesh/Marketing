@@ -230,6 +230,13 @@ async def put_target(objective_id: UUID, body: TargetIn, s: Write, maker: Maker)
         return await svc.upsert_target(session, s.ctx, s.brand_id, objective_id, body.model_dump())
 
 
+@router.delete("/objectives/{objective_id}/targets/{kpi}", status_code=204)
+async def delete_target(objective_id: UUID, kpi: str, s: Write, maker: Maker) -> None:
+    """Removes the goal's target for one number (audited ``kpi_target.deleted``)."""
+    async with tenant_session(s.ctx, maker) as session:
+        await svc.remove_target(session, s.ctx, s.brand_id, objective_id, kpi)
+
+
 @router.get("/objective-weights", response_model=WeightsOut)
 async def get_weights(s: Read, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:

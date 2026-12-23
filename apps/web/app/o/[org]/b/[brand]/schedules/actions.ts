@@ -81,9 +81,11 @@ export async function runTask(org: string, brand: string, task: string): Promise
   });
   if (result.error) return problemState(result.error);
   refresh(org, brand);
-  // The run is recorded, done, skipped or failed: the card's "Last run" line shows it with its
-  // reason, so no second copy of that sentence (which would also stay after the next press).
-  return {};
+  // What the run did shows once, under "Last run" on the card; this line only says it ran.
+  // A run that was skipped or failed is still recorded; say so plainly rather than as success.
+  if (result.data.status === "succeeded") return { ok: "Done. What it did is under Last run." };
+  if (result.data.status === "pending") return { ok: "Running. Its result shows under Last run." };
+  return { error: "It did not run this time. Why is under Last run." };
 }
 
 export async function removeTask(org: string, brand: string, task: string): Promise<FormState> {

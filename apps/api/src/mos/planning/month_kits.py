@@ -511,6 +511,9 @@ async def finish(session: AsyncSession, ctx: OrgContext, kit_id: UUID) -> MonthK
     else:
         kit.status = "failed"
         kit.reason = kit.steps["calendar"]["note"] or NOTHING_DRAFTED
+        if plan is not None:
+            # Nothing in it can be added: it no longer waits for a person.
+            await monthly.fail_with_kit(session, ctx, plan, kit.reason)
     await session.flush()
     await audit.record(
         session,

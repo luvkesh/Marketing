@@ -7,6 +7,7 @@ import {
   attemptsText,
   byUrgency,
   destinations,
+  freeDestinations,
   inZone,
   localInput,
   retryAt,
@@ -56,6 +57,21 @@ describe("publishing helpers", () => {
       "A person posts it: no account",
     ]);
     expect(destinations(accounts, "instagram", "post").map((d) => d.name)).toEqual(["Aertrip IG (demo)", "No account"]);
+  });
+
+  it("offers only the places it is not already going out to (r2 N10)", () => {
+    const choices = [
+      { value: "a1", name: "IG", label: "Automatically: IG", mode: "api" as const, reason: "" },
+      { value: "", name: "No account", label: "A person posts it: no account", mode: "assisted" as const, reason: "" },
+    ];
+    expect(freeDestinations(choices, [{ integration_account_id: null, status: "awaiting_person" }]).map((c) => c.value)).toEqual(["a1"]);
+    expect(freeDestinations(choices, [{ integration_account_id: "a1", status: "cancelled" }])).toHaveLength(2);
+    expect(
+      freeDestinations(choices, [
+        { integration_account_id: "a1", status: "scheduled" },
+        { integration_account_id: null, status: "posted_by_person" },
+      ]),
+    ).toEqual([]);
   });
 });
 

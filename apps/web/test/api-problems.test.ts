@@ -43,6 +43,22 @@ describe("a refusal with no message of its own", () => {
   });
 });
 
+describe("a percentage target out of range", () => {
+  it("does not name the number by its registry name, which the picker does not use", async () => {
+    const { problemState } = await import("@/lib/form");
+    const state = problemState({
+      status: 422,
+      code: "percent_out_of_range",
+      title: "Conversion rate is a percentage: the target must be between 0 and 100",
+      detail: { field: "target_value", min: "0", max: "100" },
+    });
+    expect(state.error).toBe("This number is a percentage, so the target must be between 0 and 100.");
+    expect(
+      problemState({ status: 422, code: "percent_out_of_range", title: "x", detail: { field: "baseline_value", min: "-100" } }).error,
+    ).toBe("This number is a percentage, so the starting point must be between -100 and 100.");
+  });
+});
+
 describe("a reason that names an API field", () => {
   it("uses the form's own label for the field when the form gives one", async () => {
     const { problemState } = await import("@/lib/form");

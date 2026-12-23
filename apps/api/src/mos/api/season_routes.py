@@ -1,5 +1,5 @@
 """Festivals and seasons (growth backlog EG.6): the dates a brand plans around and, for
-the next 120 days, when to plan, brief and publish (``season-plan@1``). Reading needs
+the next 120 days, when to plan, brief and publish (``season-plan@2``). Reading needs
 ``knowledge.read``; changing the list needs ``planning.write``, as the calendar does."""
 
 from datetime import UTC, date, datetime
@@ -95,6 +95,9 @@ class StarterListOut(BaseModel):
     key: str
     label: str
     events: int
+    to_add: int = Field(
+        description="Dates of the list the brand does not have yet (a removed one counts as had)."
+    )
 
 
 class StarterAddedOut(BaseModel):
@@ -132,9 +135,16 @@ async def upcoming(s: Read, maker: Maker) -> Any:
 
 
 @router.get("/season-events/starter-lists", response_model=list[StarterListOut])
-async def starter_lists(s: Read) -> Any:
+async def starter_lists(s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        have = await service.starter_keys(session, s.brand_id)
     return [
-        StarterListOut(key=k, label=v.label, events=len(v.events))
+        StarterListOut(
+            key=k,
+            label=v.label,
+            events=len(v.events),
+            to_add=sum(item["key"] not in have for item in v.events),
+        )
         for k, v in service.starter_lists().items()
     ]
 

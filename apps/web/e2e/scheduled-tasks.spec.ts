@@ -124,7 +124,7 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   await card.getByRole("button", { name: "Show details and past runs" }).click();
   const runs = card.getByRole("list", { name: "Past runs of Weekly results report" });
   await expect(runs.getByRole("listitem")).toHaveCount(1);
-  await expect(runs.getByText("Run by a person")).toBeVisible();
+  await expect(runs.getByText("Started with Run now")).toBeVisible();
   await expect(card.getByText("Times shown, Visits where people did something")).toBeVisible();
   await expect(card.getByText("You, with your permissions when it runs")).toBeVisible();
 

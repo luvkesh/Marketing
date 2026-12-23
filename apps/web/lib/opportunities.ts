@@ -40,13 +40,13 @@ export function view(value: string | undefined): View {
 /** Why a factor or a score is unavailable (mos.opportunities.scoring reasons). */
 const REASON: Record<string, string> = {
   no_objective_linked: "Not linked to a goal.",
-  objective_weights_not_set: "You have not said which goals matter most yet.",
-  not_rated: "Audience fit not rated.",
+  objective_weights_not_set: "How much each goal matters is not saved yet: save the split on Goals.",
+  not_rated: "Fit with your customers not rated.",
   no_active_finding: "No active research finding behind it.",
-  no_search_demand_data: "Search demand is not measured yet.",
+  no_search_demand_data: "Not measured yet, so it is left out of how much is known.",
   not_estimated: "Effort not estimated.",
   not_assessed: "Risk not assessed.",
-  low_coverage: "Too little is known to score it: under half of the weight is covered.",
+  low_coverage: "Too little is known to score it: under half of what can be known is known.",
 };
 
 export function reasonText(reason: string | null | undefined): string {
@@ -70,7 +70,7 @@ export const RATINGS = ["audience_fit", "effort", "risk_level"] as const;
 export type Rating = (typeof RATINGS)[number];
 
 export const RATING_LABEL: Record<Rating, { label: string; low: string; high: string }> = {
-  audience_fit: { label: "Audience fit", low: "poor", high: "strong" },
+  audience_fit: { label: "Fits your customers", low: "poor", high: "strong" },
   effort: { label: "Effort", low: "little", high: "a lot" },
   risk_level: { label: "Risk", low: "low", high: "high" },
 };
@@ -115,4 +115,25 @@ export function weightsFrom(form: FormData): Record<string, number> {
     if (key.startsWith("w:")) raw[key.slice(2)] = Number(value);
   }
   return raw;
+}
+
+/**
+ * How the known factors are scaled to make the whole score: only the factors with a value
+ * count, so each counts for its weight over the weight of all the known ones. `counts` is
+ * per factor (0 to 1), `known` the known factors' total weight (0 to 1).
+ */
+export function effectiveWeights(factors: readonly Pick<Factor, "factor" | "status" | "weight">[]): {
+  known: number;
+  counts: Record<string, number>;
+} {
+  const known = factors.filter((f) => f.status === "ok").reduce((sum, f) => sum + Number(f.weight), 0);
+  const counts: Record<string, number> = {};
+  for (const f of factors) if (f.status === "ok" && known > 0) counts[f.factor] = Number(f.weight) / known;
+  return { known, counts };
+}
+
+/** The scoring rules' version people read ("version 2"), from the API's methodology. */
+export function rulesVersion(methodology: string): string {
+  const n = /@(\d+)$/.exec(methodology)?.[1];
+  return n ? `version ${n} of the scoring rules` : "the scoring rules";
 }

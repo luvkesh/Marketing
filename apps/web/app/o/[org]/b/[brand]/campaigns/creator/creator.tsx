@@ -168,6 +168,7 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
           {made.posts === 1 ? "1 post is" : `${made.posts} posts are`} on the Calendar as planned posts. Nothing is written or published yet: open a
           post to have the AI writer make it, then it is checked and approved by someone else as usual.
           {made.leftOut?.length ? ` Left out: ${made.leftOut.join(" ")}` : ""}
+          {made.notes?.length ? ` ${made.notes.join(" ")}` : ""}
         </InlineAlert>
         <div className="flex flex-wrap gap-3">
           <Button asChild>
@@ -352,6 +353,10 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
               {preview ? `Plan ${count === 1 ? "1 post" : `${count} posts`}` : "Plan the posts"}
             </Button>
           </div>
+          {!preview && !pending ? (
+            // Why "Plan the posts" waits: the person sees the days before anything is planned.
+            <p className="text-[13px] text-fg-muted">Press Show the posts first to see the days. After any change, show them again.</p>
+          ) : null}
           {preview ? (
             <div className="flex flex-col gap-5">
               <p className="text-[13px] text-fg-muted">

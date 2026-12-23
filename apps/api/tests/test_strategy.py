@@ -329,3 +329,58 @@ async def test_strategies_stay_inside_their_organization_and_brand(
     viewer = await t.call("viewer", "POST", "/strategies", {**YEAR, "title": "x", "summary": "y"})
     assert viewer.status_code == 403
     assert date.fromisoformat(made["period_end"]) == date(2027, 3, 31)
+
+
+async def test_a_one_person_team_approves_its_own_strategy_with_the_tick(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """Bug sweep (T1-16, ADR-030): an owner alone may approve the strategy they wrote, only
+    with the explicit tick, and it is recorded as self-approved. Once someone else may
+    approve, the exception is gone."""
+    owner = new_sub()
+    org = await new_org(client, owner)
+    brand = await first_brand(client, owner, org["id"])
+    t = Team(client, org["id"], brand, owner=owner)
+    made = await t.draft("owner")
+    await t.move("owner", made["id"], "in_review")
+    listed = await t.call("owner", "GET", "/strategies")
+    assert [(s["you_may_self_approve"], s["self_approved"]) for s in listed.json()] == [
+        (True, False)
+    ]
+
+    untick = await t.move("owner", made["id"], "approved")
+    assert (untick.status_code, untick.json()["code"]) == (403, "creator_cannot_approve")
+    assert untick.json()["detail"] == {"only_approver": True}
+    ticked = await t.call(
+        "owner", "POST", f"/strategies/{made['id']}/status",
+        {"status": "approved", "self_approve": True},
+    )  # fmt: skip
+    assert ticked.status_code == 200, ticked.text
+    assert (ticked.json()["status"], ticked.json()["self_approved"]) == ("approved", True)
+    assert ticked.json()["you_may_self_approve"] is False
+    async with test_db.owner_engine.connect() as conn:
+        data = (
+            await conn.execute(
+                text(
+                    "SELECT data FROM audit_event WHERE organization_id = :o"
+                    " AND entity_id = :e AND action = 'strategy.approved'"
+                ),
+                {"o": UUID(org["id"]), "e": UUID(made["id"])},
+            )
+        ).scalar_one()
+    assert data["self_approved"] is True
+
+    # An approver joins: the writer's next version waits for them, tick or not.
+    owner_id = await user_id_of(client, owner)
+    t.subs["approver"], _ = await add_member(test_db, UUID(org["id"]), owner_id, "approver")
+    nxt = await t.call("owner", "POST", "/strategies/copy", {"from_id": made["id"]})
+    await t.move("owner", nxt.json()["id"], "in_review")
+    shown = await t.call("owner", "GET", f"/strategies/{nxt.json()['id']}")
+    assert shown.json()["you_may_self_approve"] is False
+    refused = await t.call(
+        "owner", "POST", f"/strategies/{nxt.json()['id']}/status",
+        {"status": "approved", "self_approve": True},
+    )  # fmt: skip
+    assert (refused.status_code, refused.json()["code"]) == (403, "other_approver_exists")
+    other = await t.move("approver", nxt.json()["id"], "approved")
+    assert (other.status_code, other.json()["self_approved"]) == (200, False)

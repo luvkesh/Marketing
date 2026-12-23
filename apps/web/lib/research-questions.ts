@@ -36,6 +36,12 @@ export const QUESTION_STATUS: Record<QuestionStatus, { label: string; tone: Tone
   failed: { label: "Failed", tone: "danger" },
 };
 
+/** A question's badge: an answered one that proposed nothing says "No answer", not a green "Answered". */
+export function questionStatus(q: Pick<Question, "status" | "proposals">): { label: string; tone: Tone } {
+  if (q.status === "answered" && q.proposals.length === 0) return { label: "No answer", tone: "neutral" };
+  return QUESTION_STATUS[q.status];
+}
+
 /** Questions the agent is still working on: the page refreshes while there are any. */
 export const OPEN: readonly QuestionStatus[] = ["requested", "researching"];
 

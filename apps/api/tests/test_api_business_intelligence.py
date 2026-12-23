@@ -505,6 +505,15 @@ async def test_markets_competitors_audiences(
         headers=h,
     )
     assert good.status_code == 201
+    # Bug sweep (F12): a pasted wall of text is refused, not saved to stretch the page.
+    for body in (
+        {"name": "Long", "description": "x" * 2001},
+        {"name": "Long", "definition": {"needs": ["x" * 1001]}},
+        {"name": "Long", "definition": {"how_to_speak": "x" * 1001}},
+        {"name": "Long", "definition": {"interests": ["trips"] * 51}},
+    ):
+        long = await client.post(f"{base}/audiences", json=body, headers=h)
+        assert long.status_code == 422, body
     # A name that differs only in case or spaces is the same group.
     twin = await client.post(f"{base}/audiences", json={"name": "weekend Travellers "}, headers=h)
     assert (twin.status_code, twin.json()["code"]) == (409, "conflict")

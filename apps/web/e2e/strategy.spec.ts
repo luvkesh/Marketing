@@ -11,6 +11,17 @@ async function confirmItsYou(page: Page) {
   await page.getByRole("button", { name: "Confirm" }).click();
 }
 
+/** Types the strategy's main themes into its rows (name, share, description), adding rows as needed. */
+async function fillThemes(scope: ReturnType<Page["getByRole"]>, themes: [string, string, string?][]) {
+  for (const [i, [name, share, description]] of themes.entries()) {
+    const n = i + 1;
+    if ((await scope.getByLabel(`Theme ${n} name`).count()) === 0) await scope.getByRole("button", { name: "Add a theme" }).click();
+    await scope.getByLabel(`Theme ${n} name`).fill(name);
+    await scope.getByLabel(`Theme ${n} share of posts in %`).fill(share);
+    await scope.getByLabel(`Theme ${n} description`).fill(description ?? "");
+  }
+}
+
 test("strategy: a draft is reviewed and approved by someone else, then revised with a diff", async ({ browser }) => {
   const stamp = Date.now();
   const approverEmail = `strategy-approver-${stamp}@example.test`;
@@ -33,11 +44,11 @@ test("strategy: a draft is reviewed and approved by someone else, then revised w
   await add.getByLabel("Title").fill("Q1 plan");
   await add.getByLabel("Summary").fill("Lead with monsoon planning.\nPublish twice a week.");
   // Shares must total 100.
-  await add.getByLabel("Main themes").fill("Destinations | 60\nTravel tips | 30");
+  await fillThemes(add, [["Destinations", "60"], ["Travel tips", "30"]]);
   await add.getByRole("checkbox", { name: "Revenue growth" }).check();
   await add.getByRole("button", { name: "Save draft" }).click();
   await expect(add.getByText("The theme shares must add up to 100%.")).toBeVisible();
-  await add.getByLabel("Main themes").fill("Destinations | 60\nTravel tips | 40 | How to plan a trip");
+  await fillThemes(add, [["Destinations", "60"], ["Travel tips", "40", "How to plan a trip"]]);
   await add.getByRole("button", { name: "Save draft" }).click();
   await expect(add.getByText('Draft "Q1 plan" saved as version 1.')).toBeVisible();
 
@@ -50,9 +61,8 @@ test("strategy: a draft is reviewed and approved by someone else, then revised w
 
   await v1.getByRole("button", { name: "Send for review" }).click();
   await expect(v1.getByText("In review", { exact: true })).toBeVisible();
-  // The author cannot approve their own version (creator ≠ final reviewer).
-  await v1.getByRole("button", { name: "Approve" }).click();
-  await expect(v1.getByText("You wrote this version, so someone else must approve it.")).toBeVisible();
+  // Alone on the team, the author may approve their own version only with the tick (ADR-030).
+  await expect(v1.getByLabel("I wrote this myself and I'm the only approver")).toBeVisible();
 
   // An approver joins and approves it.
   await openPage(page, "Team");
@@ -96,7 +106,7 @@ test("strategy: a draft is reviewed and approved by someone else, then revised w
   await expect(v2.getByText("started from version 1", { exact: false })).toBeVisible();
   await v2.getByText("Edit draft").click();
   await v2.getByLabel("Summary").fill("Lead with monsoon planning.\nPublish three times a week.");
-  await v2.getByLabel("Main themes").fill("Destinations | 50\nDeals | 50");
+  await fillThemes(v2, [["Destinations", "50"], ["Deals", "50"]]);
   await v2.getByRole("button", { name: "Save draft" }).click();
   await expect(v2.getByText("Draft saved.")).toBeVisible();
   await v2.getByText("Changes from version 1").click();
@@ -117,7 +127,7 @@ test("campaigns: a tree inside its parent's dates, started top-down and finished
 
   const add = page.getByRole("region", { name: "New campaign" });
   async function addCampaign(name: string, type: string, start: string, end: string, parent?: string) {
-    await add.getByLabel("Name").fill(name);
+    await add.getByLabel("Name", { exact: true }).fill(name);
     await add.getByLabel("Type").selectOption({ label: type });
     await add.getByLabel("Starts").fill(start);
     await add.getByLabel("Ends (included)").fill(end);
@@ -125,7 +135,7 @@ test("campaigns: a tree inside its parent's dates, started top-down and finished
   }
   await addCampaign("Year of travel", "Always on", "2027-01-01", "2027-12-31");
   await add.getByRole("button", { name: "Description, goals, numbers and strategy" }).click();
-  await add.getByRole("checkbox", { name: "Return on ad spend (attributed)" }).check();
+  await add.getByRole("checkbox", { name: "Sales for each unit spent on ads", exact: true }).check();
   await add.getByRole("button", { name: "Add campaign" }).click();
   await expect(add.getByText('Campaign "Year of travel" added.')).toBeVisible();
 
@@ -135,7 +145,7 @@ test("campaigns: a tree inside its parent's dates, started top-down and finished
 
   await addCampaign("Late flight", "Promotion", "2027-09-01", "2027-10-15", "— Monsoon getaways");
   await add.getByRole("button", { name: "Add campaign" }).click();
-  await expect(add.getByText("A sub-campaign must run inside its parent's dates.")).toBeVisible();
+  await expect(add.getByText("A sub-campaign must run inside 1 Jun 2027 to 30 Sept 2027, the dates of Monsoon getaways.")).toBeVisible();
   await add.getByLabel("Ends (included)").fill("2027-09-30");
   await add.getByRole("button", { name: "Add campaign" }).click();
   await expect(add.getByText('Campaign "Late flight" added.')).toBeVisible();
@@ -147,16 +157,16 @@ test("campaigns: a tree inside its parent's dates, started top-down and finished
   const monsoon = page.getByRole("article", { name: "Monsoon getaways" });
   const flight = page.getByRole("article", { name: "Late flight" });
   await expect(year.getByText("Always on · 1 Jan 2027 to 31 Dec 2027")).toBeVisible();
-  await expect(year.getByRole("definition").filter({ hasText: "Return on ad spend (attributed)" })).toBeVisible();
+  await expect(year.getByRole("definition").filter({ hasText: "Sales for each unit spent on ads" })).toBeVisible();
   await expect(monsoon.getByText("part of Year of travel", { exact: false })).toBeVisible();
 
   // Started top-down.
   await monsoon.getByRole("button", { name: "Start" }).click();
   await expect(monsoon.getByText("Start the parent campaign first.")).toBeVisible();
   await year.getByRole("button", { name: "Start" }).click();
-  await expect(year.getByText("Active", { exact: true })).toBeVisible();
+  await expect(year.getByText("Running", { exact: true })).toBeVisible();
   await monsoon.getByRole("button", { name: "Start" }).click();
-  await expect(monsoon.getByText("Active", { exact: true })).toBeVisible();
+  await expect(monsoon.getByText("Running", { exact: true })).toBeVisible();
 
   // On hold needs a reason; finished bottom-up.
   await monsoon.getByText("Put on hold…").click();
@@ -166,16 +176,18 @@ test("campaigns: a tree inside its parent's dates, started top-down and finished
   await expect(monsoon.getByText("Why: Waiting for the new fares")).toBeVisible();
   await year.getByText("Cancel…").click();
   await year.getByLabel("Why it is cancelled").fill("Budget moved");
-  await year.getByRole("button", { name: "Cancel", exact: true }).click();
+  await year.getByRole("button", { name: "Cancel campaign", exact: true }).click();
   await expect(year.getByText("Finish or cancel its sub-campaigns first.")).toBeVisible();
 
   await flight.getByText("Cancel…").click();
   await flight.getByLabel("Why it is cancelled").fill("Folded into the monsoon flight");
-  await flight.getByRole("button", { name: "Cancel", exact: true }).click();
+  await flight.getByRole("button", { name: "Cancel campaign", exact: true }).click();
+  // The tile leaves the list; the page says what happened.
+  await expect(page.getByRole("status").getByText('"Late flight" is cancelled. It is under Finished.', { exact: false })).toBeVisible();
   await expect(page.getByRole("article")).toHaveCount(2);
 
   await monsoon.getByText("Edit").click();
-  await monsoon.getByLabel("Name").fill("Monsoon getaways 2027");
+  await monsoon.getByLabel("Name", { exact: true }).fill("Monsoon getaways 2027");
   await monsoon.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("article", { name: "Monsoon getaways 2027" })).toBeVisible();
 

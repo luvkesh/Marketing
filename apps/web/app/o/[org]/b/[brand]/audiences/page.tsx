@@ -44,7 +44,7 @@ export default async function Audiences({
             </Card>
           ) : null}
           {audiences.map((a) => (
-            <Card key={a.id} className="flex min-w-0 flex-col gap-2">
+            <Card key={a.id} className="flex min-w-0 flex-col gap-2 wrap-anywhere">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="min-w-0 font-medium wrap-anywhere">{a.name}</h2>
                 {typeof a.definition.role === "string" && ROLE_LABEL[a.definition.role] ? (

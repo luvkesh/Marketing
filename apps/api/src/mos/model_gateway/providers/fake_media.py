@@ -75,7 +75,7 @@ def _fit(path: Path, width: int, height: int) -> Image.Image:
 
 class FakeMediaProvider:
     name = "fake"
-    terms = "Test images from the fake provider; not for publication."
+    terms = "Practice file made on a test setup; not for posting."
 
     def __init__(self, samples: str | None = None) -> None:
         self.samples = samples

@@ -1,11 +1,13 @@
 """Festivals and seasons (growth backlog G.6.1, G.6.2).
 
-Each event has its dates and how many days ahead to plan (``lead_days``). ``season-plan@1``
+Each event has its dates and how many days ahead to plan (``lead_days``). ``season-plan@2``
 works out, in code, when to start planning (``lead_days`` before it starts), when the brief
 should be ready (half way) and when the first post should go out (a week before, or the day
 before for a short lead), for events in the next 120 days, and counts the calendar entries
-already planned between the start of planning and the event's end. A person adds posts to
-the calendar from an event; the entry's note names the event and its dates.
+planned for the event: not cancelled, between the start of planning and the event's end, and
+naming the event in their topic or brief (``@1`` counted every entry in that window, so one
+post made every overlapping event look planned). A person adds posts to the calendar from an
+event; the entry's topic starts as the event's name and its note names the event and dates.
 """
 
 from dataclasses import dataclass
@@ -27,7 +29,7 @@ from mos.core.ids import uuid7
 from mos.planning import calendar
 from mos.seasons.models import KINDS, MAX_LEAD_DAYS, SeasonEvent
 
-RULE = "season-plan@1"
+RULE = "season-plan@2"
 HORIZON_DAYS = 120
 STARTER = Path(__file__).with_name("starter.yaml")
 
@@ -136,6 +138,19 @@ async def add(session: AsyncSession, ctx: OrgContext, brand_id: UUID, e: EventIn
     return row
 
 
+async def starter_keys(session: AsyncSession, brand_id: UUID) -> set[str]:
+    """The starter dates the brand has (or had and removed: those stay removed)."""
+    return {
+        key
+        for key in await session.scalars(
+            select(SeasonEvent.starter_key).where(
+                SeasonEvent.brand_id == brand_id, SeasonEvent.starter_key.is_not(None)
+            )
+        )
+        if key is not None
+    }
+
+
 async def add_starter(
     session: AsyncSession, ctx: OrgContext, brand_id: UUID, list_key: str
 ) -> list[SeasonEvent]:
@@ -146,13 +161,7 @@ async def add_starter(
         raise ProblemError(
             422, "unknown_starter_list", "no such starter list", sorted(starter_lists())
         )
-    have = set(
-        await session.scalars(
-            select(SeasonEvent.starter_key).where(
-                SeasonEvent.brand_id == brand_id, SeasonEvent.starter_key.is_not(None)
-            )
-        )
-    )
+    have = await starter_keys(session, brand_id)
     added: list[SeasonEvent] = []
     for item in found.events:
         if item["key"] in have:
@@ -239,7 +248,7 @@ async def remove(
 
 
 def plan_for(row: SeasonEvent, today: date, planned_entries: int = 0) -> Plan:
-    """``season-plan@1`` for one event. Behind means the day passed with nothing planned:
+    """``season-plan@2`` for one event. Behind means the day passed with nothing planned:
     past the start of planning ("plan"), the brief day ("brief") or the publish day."""
     plan_from = row.starts_on - timedelta(days=row.lead_days)
     brief_by = row.starts_on - timedelta(days=row.lead_days // 2)
@@ -259,7 +268,8 @@ def plan_for(row: SeasonEvent, today: date, planned_entries: int = 0) -> Plan:
 
 async def upcoming(session: AsyncSession, brand_id: UUID, today: date) -> list[Upcoming]:
     """Active events that have not ended and start within 120 days, soonest first, with how
-    many calendar entries (not cancelled) fall between the start of planning and the end."""
+    many calendar entries (not cancelled) for each fall between the start of planning and the
+    end: an entry is for the event when its topic or brief names it (``mentions``)."""
     rows = list(
         await session.scalars(
             select(SeasonEvent)
@@ -277,11 +287,16 @@ async def upcoming(session: AsyncSession, brand_id: UUID, today: date) -> list[U
     first = min(r.starts_on - timedelta(days=r.lead_days) for r in rows)
     last = max(r.ends_on for r in rows)
     entries = await calendar.entries(session, brand_id, start=first, end=last)
-    days = [calendar.local_of(e).date() for e in entries if e.status != "cancelled"]
+    days = [
+        (calendar.local_of(e).date(), f"{e.topic}\n{e.brief or ''}".casefold())
+        for e in entries
+        if e.status != "cancelled"
+    ]
     out: list[Upcoming] = []
     for row in rows:
         start = row.starts_on - timedelta(days=row.lead_days)
-        count = sum(start <= d <= row.ends_on for d in days)
+        name = row.name.casefold().strip()
+        count = sum(start <= d <= row.ends_on and name in words for d, words in days)
         out.append(Upcoming(row, plan_for(row, today, count)))
     return out
 

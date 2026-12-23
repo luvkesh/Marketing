@@ -152,7 +152,12 @@ async def _check(
     """Checks the links; returns the strategy version the pillar comes from."""
     formats = CHANNEL_FORMATS.get(fields.channel)
     if formats is None:
-        raise ProblemError(422, "unknown_channel", "unknown channel", sorted(CHANNEL_FORMATS))
+        raise ProblemError(
+            422,
+            "unknown_channel",
+            "this channel is not one the app can plan posts for",
+            sorted(CHANNEL_FORMATS),
+        )
     if fields.format not in formats:
         raise ProblemError(
             422, "format_not_for_channel", f"{fields.channel} takes {', '.join(formats)}", formats

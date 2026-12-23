@@ -137,6 +137,8 @@ class Made:
     series: list[PostSeries]
     posts_planned: int
     left_out: list[str]
+    # What else changed, said once (the campaign's end day moved to its last post).
+    notes: list[str] = field(default_factory=list)
 
 
 def _plural(n: int, one: str, many: str) -> str:
@@ -511,9 +513,10 @@ async def add(
             {"start_date": str(campaign.start_date)},
         )
     left_out = list(p.left_out)
+    notes: list[str] = []
     if campaign.end_date is not None and last > campaign.end_date:
         await campaigns.update(session, ctx, brand_id, campaign.id, {"end_date": last})
-        left_out.append(f"The campaign now ends on {last:%d %b %Y}, with its last post.")
+        notes.append(f"The campaign now ends on {last.day} {last:%b %Y}, with its last post.")
     parts_so_far = await session.scalar(
         select(func.coalesce(func.max(PostSeries.part), 0)).where(
             PostSeries.campaign_id == campaign.id
@@ -522,8 +525,8 @@ async def add(
     series, count = await _plan_entries(
         session, ctx, brand_id, campaign, [p], goal, kpi, int(parts_so_far or 0) + 1, user_id
     )
-    await _audit(session, ctx, brand_id, campaign, series, count, left_out)
-    return Made(campaign, series, count, left_out)
+    await _audit(session, ctx, brand_id, campaign, series, count, left_out + notes)
+    return Made(campaign, series, count, left_out, notes)
 
 
 async def _audit(

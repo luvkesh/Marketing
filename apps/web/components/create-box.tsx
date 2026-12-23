@@ -3,13 +3,16 @@
 import { Button, Disclosure, Field, InlineAlert, Input, OptionTiles, Segmented, Select } from "@mos/ui";
 import { Film, Link2, X } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 
 import { IN_PROGRESS } from "@/lib/assets";
 import {
   allLinks,
+  type BoxState,
   cleanLink,
+  creditsFor,
   fileKind,
   type FileKind,
   inspirationCount,
@@ -31,6 +34,7 @@ import {
   wordsLimitProblem,
 } from "@/lib/create-box";
 import type { FormState } from "@/lib/form";
+import { fieldsOf } from "@/lib/form-fields";
 import { useHydrated } from "@/lib/use-hydrated";
 
 import { PromptBox } from "./prompt-box";
@@ -62,8 +66,11 @@ interface Actions {
   cancel?: (versionId: string) => Promise<void>;
   kept: (versionId: string) => Promise<{ assetId: string; versionId: string } | null>;
   owned: (assetId: string) => Promise<string | null>;
-  make: (prev: FormState, form: FormData) => Promise<FormState>;
+  make: (prev: FormState, form: FormData) => Promise<BoxState>;
+  /** The same, for a press made before the page's scripts are ready (the browser posts the form). */
+  early: (prev: BoxState, form: FormData) => Promise<BoxState>;
 }
+
 
 interface Added {
   key: string;
@@ -104,6 +111,7 @@ export function CreateBox({
   initialMake = "post",
   initialWords = "",
   inspirationId,
+  inspirationTitle,
 }: {
   actions: Actions;
   models: MediaModel[];
@@ -116,19 +124,31 @@ export function CreateBox({
   initialWords?: string;
   /** An inspiration the post must cover (its "Make a post" was pressed). */
   inspirationId?: string;
+  inspirationTitle?: string;
 }) {
   const router = useRouter();
+  // A press before the page's scripts are ready is posted by the browser itself, to this
+  // action; the page then comes back with its answer (and, if it did not work, the words).
+  const [early, earlyAction] = useActionState(actions.early, {});
   const makes = MAKES.filter((m) => (m.value === "post" ? canPlan : models.some((x) => x.kind === m.value)));
-  const [make, setMake] = useState<Make>(makes.some((m) => m.value === initialMake) ? initialMake : (makes[0]?.value ?? "post"));
-  const [words, setWords] = useState(initialWords);
+  const firstMake = early.make ?? initialMake;
+  const [make, setMake] = useState<Make>(
+    makes.some((m) => m.value === firstMake) ? (firstMake as Make) : (makes[0]?.value ?? "post"),
+  );
+  const [words, setWords] = useState(early.words ?? initialWords);
+  // The inspiration is covered by one post: once that post is made, the next one starts afresh.
+  const [covering, setCovering] = useState(Boolean(inspirationId) && !early.ok);
+  const [seconds, setSeconds] = useState(5);
   const [files, setFiles] = useState<Added[]>([]);
   const [links, setLinks] = useState<string[]>([]);
   const [draftLink, setDraftLink] = useState("");
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  // False in the server's page and until the scripts are ready: files can only be added then.
   const hydrated = useHydrated();
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(early.error ?? null);
+  const [done, setDone] = useState<string | null>(early.ok ?? null);
+  const [made, setMade] = useState<BoxState["made"]>(early.made);
   const { list, first } = modelsFor(models, make);
   const [model, setModel] = useState<string | undefined>(first);
   const input = useRef<HTMLInputElement>(null);
@@ -155,7 +175,7 @@ export function CreateBox({
     if (make === "picture" && pictures > 0 && chosen && !chosen.takes_pictures) {
       return `${chosen.label} draws from words only. Pick another to use your pictures.`;
     }
-    if (make === "post" && inspirationCount(words, every.length, pictures) + (inspirationId ? 1 : 0) > MAX_INSPIRATIONS) {
+    if (make === "post" && inspirationCount(words, every.length, pictures) + (covering ? 1 : 0) > MAX_INSPIRATIONS) {
       return `A post covers your words plus up to ${MAX_INSPIRATIONS - 1} links and pictures.`;
     }
     return null;
@@ -163,6 +183,7 @@ export function CreateBox({
 
   function add(list: FileList | null | undefined) {
     setDone(null);
+    setMade(undefined);
     // Copied first: clearing the input empties its live FileList.
     const picked = list ? Array.from(list) : [];
     if (input.current) input.current.value = "";
@@ -183,6 +204,12 @@ export function CreateBox({
     if (files.length + next.length > MAX_FILES) return setError(`Add up to ${MAX_FILES} files.`);
     setError(null);
     setFiles((f) => [...f, ...next]);
+  }
+
+  /** A file named like a picture whose preview cannot be drawn is not a picture: it is taken out at once. */
+  function unreadable(f: Added) {
+    remove(f.key);
+    setError(`${f.file.name} could not be opened as a picture, so it was taken out. Add a PNG, JPEG or WebP picture.`);
   }
 
   function remove(key: string) {
@@ -257,10 +284,11 @@ export function CreateBox({
   async function send(el: HTMLFormElement) {
     if (problem) return setError(problem);
     if (!words.trim()) return setError("Say what you want made.");
-    const data = new FormData(el);
+    const data = fieldsOf(el);
     const ours = data.get("ours") === "on";
     setError(null);
     setDone(null);
+    setMade(undefined);
     try {
       const sent: Sent[] = [];
       for (const [i, f] of files.entries()) {
@@ -278,7 +306,11 @@ export function CreateBox({
       if (model) data.set("model", model);
       const result = await actions.make({}, data);
       if (result.error) return setError([result.error, ...(result.details ?? [])].join(" "));
-      setDone(result.ok ?? "Done.");
+      // Only a video can use a video: for a post or a picture it is kept in the media library.
+      const kept = make !== "video" && videos > 0 ? ` Your ${videos === 1 ? "video is" : "videos are"} in your media library.` : "";
+      setDone(`${result.ok ?? "Done."}${kept}`);
+      setMade(result.made);
+      if (make === "post") setCovering(false);
       setWords("");
       setLinks([]);
       for (const f of files) URL.revokeObjectURL(f.preview);
@@ -314,6 +346,7 @@ export function CreateBox({
     <form
       className="flex flex-col gap-4"
       data-testid="create-box"
+      action={earlyAction}
       onSubmit={(e) => {
         e.preventDefault();
         void send(e.currentTarget);
@@ -329,6 +362,7 @@ export function CreateBox({
           // A new kind picks that kind's usual model.
           setMake(v as Make);
           setDone(null);
+          setMade(undefined);
           setError(null);
           setModel(modelsFor(models, v as Make).first);
         }}
@@ -346,13 +380,16 @@ export function CreateBox({
         onDrop={dropped}
       >
         <strong>Drop pictures and videos here</strong>
-        <span className="text-[13px]">or tap to choose. PNG, JPEG, WebP or MP4, up to {MAX_FILES}.</span>
+        <span className="text-[13px]">
+          {hydrated ? <>or tap to choose. PNG, JPEG, WebP or MP4, up to {MAX_FILES}.</> : "Getting ready…"}
+        </span>
         <input
           ref={input}
           type="file"
           multiple
           accept="image/png,image/jpeg,image/webp,video/mp4"
           aria-label="Add pictures and videos"
+          disabled={!hydrated}
           onChange={(e) => add(e.currentTarget.files)}
         />
       </div>
@@ -362,7 +399,7 @@ export function CreateBox({
           {files.map((f) => (
             <li key={f.key} className="mos-create-file">
               {f.kind === "picture" ? (
-                <Image src={f.preview} alt="" width={88} height={88} unoptimized />
+                <Image src={f.preview} alt="" width={88} height={88} unoptimized onError={() => unreadable(f)} />
               ) : (
                 <span className="mos-create-file-video" aria-hidden="true">
                   <Film className="size-6" />
@@ -385,6 +422,7 @@ export function CreateBox({
             <Field id="create-link" label="Add a link (optional)">
               <Input
                 id="create-link"
+                name="link_draft"
                 type="url"
                 inputMode="url"
                 placeholder="https://"
@@ -427,6 +465,7 @@ export function CreateBox({
       <PromptBox
         purpose={make}
         id="create-words"
+        name="words"
         label="What do you want?"
         hint={
           make === "post"
@@ -445,9 +484,23 @@ export function CreateBox({
         videos={videos}
       />
 
+      {make === "post" && covering && inspirationTitle ? (
+        <p className="text-[13px] text-fg-muted wrap-anywhere" data-testid="make-from">
+          From your inspiration: <span className="font-medium text-fg">{inspirationTitle}</span>
+        </p>
+      ) : null}
+      {make !== "video" && videos > 0 ? (
+        <p className="text-[13px] text-fg-muted" data-testid="videos-kept">
+          {make === "post" ? "A post covers your words, links and pictures" : "A picture follows your pictures only"}. Your{" "}
+          {videos === 1 ? "video goes" : "videos go"} to your media library.
+        </p>
+      ) : null}
+
       {list.length > 0 ? (
-        <div className="flex flex-col gap-2">
-          <OptionTiles
+        <div className="mos-create-effort">
+          {/* One model is no choice: it is only named, with what it costs, below. */}
+          {list.length > 1 ? (
+            <OptionTiles
             name="model_choice"
             legend="How much effort"
             options={list.map((m) => ({
@@ -458,6 +511,7 @@ export function CreateBox({
             value={model ?? ""}
             onValueChange={(v) => setModel(v)}
           />
+          ) : null}
           {chosen ? (
             <p className="text-[13px] text-fg-muted" data-testid="model-quality">
               <span className="font-medium text-fg">What to expect:</span> {chosen.quality}{" "}
@@ -490,7 +544,7 @@ export function CreateBox({
             </Select>
           </Field>
           <Field id="create-seconds" label="Length">
-            <Select id="create-seconds" name="seconds" defaultValue="5">
+            <Select id="create-seconds" name="seconds" value={String(seconds)} onChange={(e) => setSeconds(Number(e.currentTarget.value))}>
               <option value="5">5 seconds</option>
               <option value="9">9 seconds</option>
             </Select>
@@ -548,7 +602,7 @@ export function CreateBox({
         )
       ) : null}
 
-      {inspirationId && make === "post" ? <input type="hidden" name="inspiration_ids" value={inspirationId} /> : null}
+      {inspirationId && covering && make === "post" ? <input type="hidden" name="inspiration_ids" value={inspirationId} /> : null}
       {files.length > 0 ? (
         <label className="flex items-start gap-2 text-[13px]">
           <input type="checkbox" name="ours" />
@@ -558,7 +612,15 @@ export function CreateBox({
 
       {problem ? <InlineAlert tone="warning" title={problem} /> : null}
       {error ? <InlineAlert tone="danger" title={error} /> : null}
-      {done ? <InlineAlert tone="success" title={done} /> : null}
+      {done ? (
+        <InlineAlert tone="success" title={done}>
+          {made ? (
+            <Link className="font-medium text-accent hover:underline" href={made.href}>
+              {made.label}
+            </Link>
+          ) : null}
+        </InlineAlert>
+      ) : null}
       <div className="flex flex-wrap items-center gap-3">
         <Button
           type="submit"
@@ -569,8 +631,8 @@ export function CreateBox({
         </Button>
         {chosen ? (
           <span className="text-[13px] text-fg-muted">
-            Uses {chosen.credits.toLocaleString("en-IN")} credits
-            {chosen.credits_per === "picture" ? "" : " for each 5 seconds"}.
+            Uses {creditsFor(chosen, seconds).toLocaleString("en-IN")} credits
+            {chosen.credits_per === "picture" ? "" : ` for ${seconds} seconds`}.
           </span>
         ) : null}
       </div>

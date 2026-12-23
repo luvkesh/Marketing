@@ -6,7 +6,9 @@ describe("festivals", () => {
   it("names kinds and where planning stands in plain words", () => {
     expect(kindLabel("travel_season")).toBe("Travel season");
     expect(behindLabel("publish", 0).tone).toBe("danger");
-    expect(behindLabel("publish", 2).label).toBe("2 posts planned");
+    expect(behindLabel("publish", 2).label).toBe("2 posts on the calendar for it");
+    // A post added as an idea counts too, so the words do not say "planned" (R1-11).
+    expect(behindLabel(null, 1).label).toBe("1 post on the calendar for it");
     expect(behindLabel(null, 0).label).toBe("Not yet");
   });
 

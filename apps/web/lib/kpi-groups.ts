@@ -1,3 +1,5 @@
+import { kpiName } from "./kpi-names";
+
 /**
  * The numbers a goal or a post can track, grouped the way an owner thinks about them
  * ("Sales and money", "Website visits") instead of one list of about eighty. The groups
@@ -22,11 +24,16 @@ export interface KpiGroup<T> {
   items: T[];
 }
 
-/** Groups in a fixed order, names A to Z inside each; a category not known here comes last. */
-export function groupKpis<T extends { name: string; category: string }>(kpis: readonly T[]): KpiGroup<T>[] {
+/**
+ * Groups in a fixed order, names A to Z inside each; a category not known here comes last.
+ * A number with a registry key is named by its plain name (`kpiName`), so a goal, a post and
+ * a scheduled report call the same number the same thing.
+ */
+export function groupKpis<T extends { key?: string; name: string; category: string }>(kpis: readonly T[]): KpiGroup<T>[] {
+  const named = kpis.map((k) => (k.key ? { ...k, name: kpiName(k.key, k.name) } : k));
   const byName = (a: T, b: T) => a.name.localeCompare(b.name, "en");
   const known = new Set(GROUPS.map(([key]) => key));
-  const groups = GROUPS.map(([key, label]) => ({ label, items: kpis.filter((k) => k.category === key).sort(byName) }));
-  const other = kpis.filter((k) => !known.has(k.category)).sort(byName);
+  const groups = GROUPS.map(([key, label]) => ({ label, items: named.filter((k) => k.category === key).sort(byName) }));
+  const other = named.filter((k) => !known.has(k.category)).sort(byName);
   return [...groups, { label: "Other", items: other }].filter((g) => g.items.length > 0);
 }

@@ -46,7 +46,8 @@ test("search queries: branded split by the brand's terms, cited in research, clu
   const make = page.getByRole("region", { name: "Make a report" });
   await make.getByLabel("From").fill("2026-10-01");
   await make.getByLabel("To").fill("2026-10-03");
-  await make.getByLabel("Data").selectOption("live");
+  // Only live searches are connected, so there is no Demo choice to make.
+  await expect(make.getByLabel("Data")).toHaveCount(0);
   await make.getByRole("button", { name: "Make the report" }).click();
 
   // Measurement sums the rows in code: three days, five queries.

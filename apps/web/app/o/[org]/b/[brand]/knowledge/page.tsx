@@ -31,7 +31,7 @@ export default async function KnowledgeDocuments({
     <>
       <PageHeader
         title="Knowledge"
-        description="Your own documents the AI may quote, such as brochures and FAQs. Every file is virus-checked before it is read."
+        description="Your own documents the AI may quote, such as brochures and FAQs. Every file is checked before it is read; the list shows whether it was virus-scanned."
       />
       <KnowledgeTabs base={base} active="" />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">

@@ -264,6 +264,17 @@ async def test_the_same_bytes_are_kept_once_and_lookalikes_are_named(
     assert shown["status"] == "archived"
     listed = (await client.get(f"{b['base']}/assets", headers=auth(b["owner"]))).json()
     assert asset["id"] not in {a["id"] for a in listed}
+    # Nor is it listed with the archived files, and it cannot come back empty (t5 B1).
+    archived = await client.get(
+        f"{b['base']}/assets", params={"status": "archived"}, headers=auth(b["owner"])
+    )
+    assert asset["id"] not in {a["id"] for a in archived.json()}
+    restore = await client.post(
+        f"{b['base']}/assets/{asset['id']}/status",
+        json={"status": "active"},
+        headers=auth(b["owner"]),
+    )
+    assert (restore.status_code, restore.json()["code"]) == (409, "asset_empty")
 
     # A slightly different rendering of the picture is kept, naming the lookalike.
     _, near = await upload(client, b, picture(shade=3), title="Banner, warmer")
@@ -306,6 +317,10 @@ async def test_disguised_and_broken_images_are_rejected(
     assert version["sha256"] is None
     shown = await client.get(f"{brand['base']}/assets/{asset['id']}", headers=auth(brand["owner"]))
     assert shown.json()["status"] == "archived"
+    archived = await client.get(
+        f"{brand['base']}/assets", params={"status": "archived"}, headers=auth(brand["owner"])
+    )
+    assert asset["id"] not in {a["id"] for a in archived.json()}
     assert await s3_store.head(key(brand, asset["id"], version["id"])) is None
     refused = await client.get(
         f"{brand['base']}/asset-versions/{version['id']}/download", headers=auth(brand["owner"])
@@ -388,6 +403,9 @@ async def test_search_archive_and_restore(client: AsyncClient, brand: dict[str, 
     assert await listed(kind="logo") == ["Brand logo"]
     assert await listed(q="STATION") == ["Hill station banner"]
     assert await listed(q="monsoon") == ["Hill station banner"]
+    # The library shows tags as "#monsoon" (t5 B4).
+    assert await listed(q="#monsoon") == ["Hill station banner"]
+    assert await listed(q="#") == ["Brand logo", "Hill station banner"]
     assert await listed(tag="Monsoon") == ["Hill station banner"]
     assert await listed(q="100%_") == []
     # Bug t5-9: the next page, and how many there are in all with the same filters.

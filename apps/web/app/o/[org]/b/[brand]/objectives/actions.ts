@@ -130,3 +130,22 @@ export async function saveTarget(
   revalidatePath(`${base(org, brand)}/${objective}`);
   return { ok: "Target saved." };
 }
+
+/** Takes one target off the goal (a mistaken one, say). */
+export async function removeTarget(
+  org: string,
+  brand: string,
+  objective: string,
+  kpi: string,
+  _prev: FormState,
+): Promise<FormState> {
+  const client = await api(`${base(org, brand)}/${objective}`);
+  const result = await client.DELETE(
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/objectives/{objective_id}/targets/{kpi}",
+    { params: { path: { org_id: org, brand_id: brand, objective_id: objective, kpi } } },
+  );
+  if (result.error) return problemState(result.error);
+  revalidatePath(`${base(org, brand)}/${objective}`);
+  revalidatePath(base(org, brand));
+  return { ok: "Target removed." };
+}

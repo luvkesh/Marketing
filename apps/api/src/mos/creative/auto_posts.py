@@ -53,7 +53,7 @@ _WAITING: Final = {
     "content_writing": "Your AI team is writing the post.",
     "content_review": "Approve the main version: your AI team then makes the channel post.",
     "post_writing": "Your AI team is writing the channel post.",
-    "post_needs_picture": "Pick or make the picture for this post: your AI team then writes it.",
+    "post_needs_picture": "Pick the pictures for this post: your AI team then writes it.",
     "post_review": "Approve the post, or ask for changes.",
     "ready": "The post is approved: schedule it in Publishing.",
     "cancelled": "The calendar entry was cancelled.",
@@ -70,8 +70,13 @@ _CHECKS_FAILED: Final = {
 _TRY_FAILED: Final = {
     "content_to_write": "Your AI team could not finish writing the post last time. Ask it "
     "again, or write it yourself from the brief.",
-    "post_to_write": "Your AI team could not finish the channel post last time.",
+    "post_to_write": "Your AI team could not finish the channel post last time. Ask it "
+    "again, or make the channel version yourself from the main version.",
+    "post_needs_picture": "Your AI team could not finish the channel post last time. Pick "
+    "the pictures and ask again, or make the channel version yourself from the main version.",
 }
+# Asked to make a post that shows pictures with none ticked.
+NO_PICTURE: Final = "tick at least one picture for this post"
 
 
 def _stopped(made: object | None) -> bool:
@@ -214,7 +219,7 @@ async def progress(session: AsyncSession, row: AutoPost) -> Progress:
     if stage.stage == "content_to_write" and _stopped(stage.production):
         waiting = _TRY_FAILED["content_to_write"]
     elif stage.stage == "post_to_write" and _stopped(stage.post_production):
-        waiting = _TRY_FAILED["post_to_write"] + (f" {waiting}" if waiting else "")
+        waiting = _TRY_FAILED["post_needs_picture" if needs_picture else "post_to_write"]
     checks_failed = False
     in_review = {
         "brief_review": ("content_brief", stage.brief),
@@ -269,7 +274,7 @@ async def proceed(
         assert stage.master is not None  # noqa: S101 (its stage)
         assert stage.entry is not None  # noqa: S101 (its stage)
         if current.needs_picture and not pictures:
-            raise ProblemError(422, "picture_needed", _WAITING["post_needs_picture"])
+            raise ProblemError(422, "picture_needed", NO_PICTURE)
         await adaptation_production.request(
             session,
             ctx,

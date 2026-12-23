@@ -521,7 +521,7 @@ async def start(
     version = await draft_notes.version_of(session, row.brand_id, row.subject_type, row.version_id)
     if version.status not in draft_notes.OPEN_VERSION:
         return await finish(session, ctx, row.id, reason="the version was decided on meanwhile")
-    checked = await qa.review(session, ctx, row.brand_id, row.subject_type, version.id)
+    checked = await qa.review(session, ctx, row.brand_id, row.subject_type, version.id, rerun=True)
     row.outcome = {**row.outcome, "checks": checked.outcome}
     await session.flush()
     if checked.outcome != "passed":
@@ -593,8 +593,12 @@ async def _review(session: AsyncSession, brand_id: UUID, review_id: UUID) -> QaR
     row = await session.get(QaReview, review_id)
     if row is None or row.brand_id != brand_id:
         raise not_found("QA review")
-    if row.stage != qa.AI_STAGE or row.subject_type not in NOTE_SUBJECTS:
-        raise ProblemError(422, "not_a_team_review", "only an AI review's findings are fixed here")
+    # The QA team's reviews, and the rule checks of a main or channel version (owner ask: a
+    # figure the checks refuse is the most common problem, so it is fixed in a click too).
+    if row.stage not in (qa.AI_STAGE, "draft") or row.subject_type not in NOTE_SUBJECTS:
+        raise ProblemError(
+            422, "not_a_team_review", "only a version's checks or AI reviews are fixed here"
+        )
     return row
 
 
@@ -615,11 +619,11 @@ async def fixes(
     ai: bool,
     now: datetime,
 ) -> tuple[Version, list[DraftNote], DraftNoteRun | None]:
-    """Turns findings of an AI review (all, or the ones given by position) into notes on the
-    version in the person's name: a suggested change where the exact words are in their
-    field once, else a comment. With ``ai``, the version is taken back to draft when it is
-    in QA and the AI note editor is asked to handle every open note at once. A finding
-    already open as the same note is not added twice."""
+    """Turns findings of an AI review or of the rule checks (all, or the ones given by
+    position) into notes on the version in the person's name: a suggested change where the
+    exact words are in their field once, else a comment. With ``ai``, the version is taken
+    back to draft when it is in QA and the AI note editor is asked to handle every open note
+    at once. A finding already open as the same note is not added twice."""
     if ctx.actor_type != "user" or ctx.actor_id is None:
         raise ProblemError(403, "person_required", "a person turns findings into notes")
     needed = (draft_notes.WRITE,) if ai else (draft_notes.WRITE, draft_notes.APPROVE)
@@ -635,7 +639,9 @@ async def fixes(
     if not chosen:
         raise ProblemError(422, "no_findings", "choose at least one finding to fix")
     if ai and version.status == "in_qa":
-        why = "Fixing what the QA team found"
+        # No reviewer wrote this; the page shows it as why the version went back to draft
+        # (apps/web/lib/qa-words.ts FIX_NOTE).
+        why = "Sent to the AI writer to fix what the checks found"
         if isinstance(version, MasterContent):
             version = await master.move(
                 session, ctx, brand_id, version.id, target="draft", note=why, now=now

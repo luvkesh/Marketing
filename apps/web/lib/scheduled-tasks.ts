@@ -108,11 +108,11 @@ export const RUN_STATUS: Record<Run["status"], { label: string; tone: Tone }> = 
 
 export const TRIGGER_LABEL: Record<Run["trigger"], string> = {
   schedule: "On schedule",
-  manual: "Run by a person",
+  manual: "Started with Run now",
 };
 
 export const PERIOD_CHOICE: Record<"" | ReportPeriod, string> = {
-  "": "Match the schedule (a month for a monthly task, else a week)",
+  "": "As it runs (monthly: a month, else a week)",
   week: "The last whole week (Monday to Sunday)",
   month: "The last whole calendar month",
 };
@@ -147,6 +147,27 @@ export function scheduleInWords(schedule: string, timezone: string): string {
   return timezone ? schedule.replace(`(${timezone})`, `(${zoneName(timezone)})`) : schedule;
 }
 
+/**
+ * Old names some browsers still list (Chromium gives Asia/Calcutta, not Asia/Kolkata), with
+ * today's name: the list shows each place once, by its current name.
+ */
+const ZONE_ALIASES: Readonly<Record<string, string>> = {
+  "Asia/Calcutta": "Asia/Kolkata",
+  "Asia/Katmandu": "Asia/Kathmandu",
+  "Asia/Saigon": "Asia/Ho_Chi_Minh",
+  "Asia/Rangoon": "Asia/Yangon",
+  "Europe/Kiev": "Europe/Kyiv",
+  "America/Buenos_Aires": "America/Argentina/Buenos_Aires",
+  "Atlantic/Faeroe": "Atlantic/Faroe",
+  "Pacific/Ponape": "Pacific/Pohnpei",
+  "Pacific/Truk": "Pacific/Chuuk",
+  "America/Godthab": "America/Nuuk",
+  "Etc/UTC": "UTC",
+};
+
+/** Today's name of a zone (an old alias becomes the current one). */
+export const canonicalZone = (zone: string): string => ZONE_ALIASES[zone] ?? zone;
+
 /** Whether the runtime knows this IANA time zone name. */
 export function isTimeZone(name: string): boolean {
   if (!name || name.length > 64) return false;
@@ -177,7 +198,24 @@ export function zoneChoices(...always: (string | null | undefined)[]): { region:
   } catch {
     listed = [];
   }
-  const all = [...new Set([...listed, ...always.filter((z): z is string => !!z && isTimeZone(z)), "UTC"])];
+  return zoneGroups(listed, always);
+}
+
+/** Pure part of `zoneChoices`, for tests. Safari lists old names beside today's (Asia/Calcutta
+ * and Asia/Kolkata): each place is offered once, by today's name, unless the brand or the
+ * task was saved with the old one. */
+export function zoneGroups(
+  listed: readonly string[],
+  always: readonly (string | null | undefined)[],
+): { region: string; zones: { value: string; label: string }[] }[] {
+  const kept = always.filter((z): z is string => !!z && isTimeZone(z));
+  const places = new Set(kept.map(canonicalZone));
+  const named = [...listed, "UTC"].map((z) => {
+    const now = canonicalZone(z);
+    // The current name only if this runtime knows it (an old runtime may know only the alias).
+    return now !== z && !isTimeZone(now) ? z : now;
+  });
+  const all = [...new Set([...kept, ...named.filter((z) => !places.has(canonicalZone(z)))])];
   const groups = new Map<string, { value: string; label: string }[]>();
   for (const zone of all) {
     const slash = zone.indexOf("/");

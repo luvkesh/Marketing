@@ -27,11 +27,16 @@ function Marked({ text }: { text: string }) {
   );
 }
 
-function Media({ sources, count }: { sources: string[]; count: number }) {
+/**
+ * The first picture, whole: a frame of the channel's usual shape (square on a picture-first
+ * feed such as Instagram) with the picture fitted inside it, so the preview never cuts off
+ * part of a picture that the channel would show.
+ */
+function Media({ sources, count, square = false }: { sources: string[]; count: number; square?: boolean }) {
   if (sources.length === 0) return null;
   return (
-    <div className="relative aspect-[4/3] overflow-hidden bg-surface-muted">
-      <Image src={sources[0]!} alt="First picture of the post" fill unoptimized sizes="400px" className="object-cover" />
+    <div className={`relative overflow-hidden bg-surface-muted ${square ? "aspect-square" : "aspect-[4/3]"}`} data-testid="preview-media">
+      <Image src={sources[0]!} alt="First picture of the post" fill unoptimized sizes="400px" className="object-contain" />
       {count > 1 ? (
         <span className="absolute right-2 top-2 rounded-full bg-fg/70 px-2 py-0.5 text-[11px] text-surface">1 of {count}</span>
       ) : null}
@@ -159,7 +164,7 @@ export function PostPreview({
         {kind === "media_first" ? (
           <>
             <div className="mt-3">
-              <Media sources={media} count={media.length} />
+              <Media sources={media} count={media.length} square />
             </div>
             <div className="px-3 pt-3">
               {parts.title ? <p className="text-sm font-semibold">{parts.title}</p> : null}

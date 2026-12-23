@@ -101,6 +101,16 @@ export interface NoteQuote {
   focus: boolean;
 }
 
+/** Why a request to the AI writer failed, in plain words (the API keeps the operator's
+ * reason, mos.orchestration.draft_notes). */
+export function failedWhy(reason: string | null | undefined): string {
+  const r = reason ?? "";
+  if (r.startsWith("The AI note editor has no active version")) return "it is not switched on for notes yet";
+  if (r.startsWith("The draft and its notes do not fit")) return "the text and its notes were too long for it to take in at once";
+  if (/time ?out|timed out/i.test(r)) return "it took too long to answer";
+  return "it gave no answer it could use";
+}
+
 /**
  * What to say about the newest time the AI was asked to handle the notes, or null when
  * there is nothing worth saying (never asked, or its result is an older version).
@@ -113,7 +123,11 @@ export function runMessage(
   if (run.status === "requested" || run.status === "working")
     return { text: "The AI writer is working through the notes. Refresh the page in a moment.", tone: "info", working: true };
   if (run.status === "failed")
-    return { text: "The AI writer could not handle the notes this time. Nothing was changed.", tone: "warning", working: false };
+    return {
+      text: `The AI writer could not handle the notes this time: ${failedWhy(run.reason)}. Nothing was changed and your notes are still open: ask it again, or make the changes yourself.`,
+      tone: "warning",
+      working: false,
+    };
   const results = Object.values(run.outcome);
   const changed = results.filter((r) => r === "applied").length;
   const answered = results.filter((r) => r === "answered").length;

@@ -14,6 +14,7 @@ import {
   timeOf,
 } from "@/lib/calendar";
 import { STATUS_ICON } from "@/lib/calendar-icons";
+import { isOverdue, TIME_PASSED } from "@/lib/calendar-past";
 import { type Campaign, CAMPAIGN_STATUS, indent } from "@/lib/campaigns";
 import { dateRange, dayLabel } from "@/lib/periods";
 import type { PostMark } from "@/lib/publishing";
@@ -34,6 +35,12 @@ function PostMarker({ mark }: { mark: PostMark | undefined }) {
   );
 }
 
+/** A planned entry whose time passed: the same "Time passed" tag as the Month and Week chips. */
+function PassedBadge({ e, now }: { e: Entry; now: string | undefined }) {
+  if (now === undefined || !isOverdue(e, now)) return null;
+  return <Badge tone="warning">{TIME_PASSED}</Badge>;
+}
+
 function DemoBadge({ realm }: { realm: string }) {
   if (realm === "live") return null;
   return <Badge tone="warning">{realm === "demo" ? "Demo" : "Test"}</Badge>;
@@ -44,11 +51,14 @@ export function ListView({
   names,
   href,
   marks = NO_MARKS,
+  now,
 }: {
   entries: Entry[];
   names: Names;
   href: (id: string) => string;
   marks?: Marks;
+  /** The brand's wall clock now (lib/calendar-past nowIn): planned entries before it show as missed. */
+  now?: string;
 }) {
   if (entries.length === 0) {
     return (
@@ -82,6 +92,7 @@ export function ListView({
             </p>
             <p className="flex flex-wrap items-center gap-1">
               <Badge tone={ENTRY_STATUS[e.status].tone}>{ENTRY_STATUS[e.status].label}</Badge>
+              <PassedBadge e={e} now={now} />
               <PostMarker mark={marks.get(e.id)} />
             </p>
             <dl className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-2 text-fg-muted">
@@ -115,7 +126,8 @@ export function ListView({
                 <td className="py-1.5 pr-3 tabular-nums whitespace-nowrap">
                   {dayLabel(e.planned_local.slice(0, 10))}, {timeOf(e)}
                 </td>
-                <th scope="row" className="py-1.5 pr-3 text-left font-normal">
+                {/* A long topic wraps (even a word with no spaces) and leaves room for the columns after it. */}
+                <th scope="row" className="max-w-[22rem] py-1.5 pr-3 text-left font-normal [overflow-wrap:anywhere]">
                   <Link href={href(e.id)} className="text-accent hover:underline">
                     {e.topic}
                   </Link>{" "}
@@ -128,7 +140,10 @@ export function ListView({
                   </span>
                 </td>
                 <td className="py-1.5 pr-3">
-                  <Badge tone={ENTRY_STATUS[e.status].tone}>{ENTRY_STATUS[e.status].label}</Badge>
+                  <span className="inline-flex flex-wrap gap-1">
+                    <Badge tone={ENTRY_STATUS[e.status].tone}>{ENTRY_STATUS[e.status].label}</Badge>
+                    <PassedBadge e={e} now={now} />
+                  </span>
                   <PostMarker mark={marks.get(e.id)} />
                 </td>
                 <td className="py-1.5 pr-3">{goal(e)}</td>
@@ -151,17 +166,21 @@ export function Board({
   brand,
   href,
   canPlan,
+  now,
 }: {
   entries: Entry[];
   org: string;
   brand: string;
   href: (id: string) => string;
   canPlan: boolean;
+  /** The brand's wall clock now: planned entries before it show as missed. */
+  now?: string;
 }) {
   return (
-    // Each column is at least 13rem wide, so a card's buttons fit; a narrow screen scrolls the
-    // board sideways inside itself. The columns are not shaded boxes: the cards are the only layer.
-    <div className="grid gap-3 lg:grid-cols-[repeat(5,minmax(13rem,1fr))] lg:overflow-x-auto lg:pb-1">
+    // Each column is at least 11rem wide (a card's buttons wrap), so all five fit the page; a
+    // narrower screen scrolls the board sideways inside itself. The columns are not shaded
+    // boxes: the cards are the only layer.
+    <div className="grid gap-3 lg:grid-cols-[repeat(5,minmax(11rem,1fr))] lg:overflow-x-auto lg:pb-1">
       {COLUMNS.map((status) => {
         const list = entries.filter((e) => e.status === status);
         const Icon = STATUS_ICON[status];
@@ -184,7 +203,12 @@ export function Board({
                     {dayLabel(e.planned_local.slice(0, 10))}, {timeOf(e)} · {placement(e)}
                   </span>
                 </p>
-                <DemoBadge realm={e.data_realm} />
+                {e.data_realm !== "live" || (now !== undefined && isOverdue(e, now)) ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    <DemoBadge realm={e.data_realm} />
+                    <PassedBadge e={e} now={now} />
+                  </div>
+                ) : null}
                 <div className="flex flex-wrap gap-1.5">
                   {(canPlan ? ENTRY_MOVES[e.status] : [])
                     .filter((m) => m.to !== "cancelled")

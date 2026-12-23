@@ -329,11 +329,31 @@ class AdAccountDetailOut(Orm, AdAccountDetailIn):
 JourneyStage = Literal["awareness", "consideration", "conversion", "retention", "advocacy"]
 
 
+# How long a customer group's words may be: a pasted page or tracking string is not a
+# description, and a 5,000-character word stretched the page (bug sweep F12).
+AUDIENCE_DESCRIPTION_MAX = 2000
+AUDIENCE_TEXT_MAX = 1000
+AUDIENCE_LIST_MAX = 50
+
+
 class AudienceIn(BaseModel):
     name: VisibleName = Field(min_length=1, max_length=200)
-    description: str | None = Field(default=None, max_length=5000)
-    definition: dict[str, Any] = {}
+    description: str | None = Field(default=None, max_length=AUDIENCE_DESCRIPTION_MAX)
+    definition: dict[str, Any] = Field(default_factory=dict, max_length=40)
     journey_stage: JourneyStage | None = None
+
+    @field_validator("definition")
+    @classmethod
+    def _definition_sizes(cls, value: dict[str, Any]) -> dict[str, Any]:
+        """Each detail is a short text or a list of at most 50 short texts."""
+        for key, item in value.items():
+            items = item if isinstance(item, list) else [item]
+            if isinstance(item, list) and len(item) > AUDIENCE_LIST_MAX:
+                raise ValueError(f"{key}: at most {AUDIENCE_LIST_MAX} entries")
+            for entry in items:
+                if isinstance(entry, str) and len(entry) > AUDIENCE_TEXT_MAX:
+                    raise ValueError(f"{key}: at most {AUDIENCE_TEXT_MAX} characters")
+        return value
 
 
 class BrandStyleOut(BaseModel):

@@ -365,9 +365,17 @@ export const WITHDRAW_LABEL = "Withdraw my request";
 /** The tick a person gives to approve their own request when nobody else can (ADR-030). */
 export const SELF_APPROVE_LABEL = "I wrote this myself and I'm the only approver";
 
+/** The same tick on something the person did not write themselves (the AI team drafted it,
+ * or the Studio made the brief from their words). */
+export const SELF_APPROVE_CHECKED_LABEL = "I checked this and I'm the only approver";
+
 /** Shown above that tick. */
 export const SELF_APPROVE_NOTE =
-  "You asked for this, and nobody else on your team can approve it. You can approve it yourself: it is marked as self-approved in the history.";
+  "You asked for this, and nobody else here can approve it. You can approve it yourself: it is marked as self-approved in the history.";
+
+/** The same note on something the person wrote (a strategy version), not asked for. */
+export const SELF_APPROVE_NOTE_WROTE =
+  "You wrote this version, and nobody else here can approve it. You can approve it yourself: it is marked as self-approved in the history.";
 
 /** The badge on a request its own asker approved. */
 export const SELF_APPROVED_LABEL = "Self-approved";

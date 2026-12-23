@@ -2,9 +2,11 @@
 
 import { Button, Field, InlineAlert, Input, Select } from "@mos/ui";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useActionState, useState } from "react";
 
 import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType, UPLOAD_UNREACHABLE } from "@/lib/assets";
+import { ownFields } from "@/lib/form-fields";
+import { pressedEarly } from "@/lib/pressed-early";
 import { useHydrated } from "@/lib/use-hydrated";
 
 type Step = "idle" | "uploading" | "checking";
@@ -50,9 +52,12 @@ export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: A
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
   const [reason, setReason] = useState<string | null>(null);
+  // A press before the page is ready posts to the server (nothing lands in the address) and
+  // says so; the button waits for the page (hydrated), so it rarely comes to that.
+  const [early, earlyAction] = useActionState(pressedEarly, null);
 
   async function submit(form: HTMLFormElement) {
-    const data = new FormData(form);
+    const data = ownFields(new FormData(form));
     const file = data.get("file");
     // A new try replaces the last one's result, whatever happens next.
     setResult(null);
@@ -68,7 +73,7 @@ export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: A
     try {
       const ticket = await actions.start({
         title: (String(data.get("title") ?? "").trim() || file.name).slice(0, 200),
-        kind: data.get("kind") === "logo" ? "logo" : "image",
+        kind: data.get("upload_kind") === "logo" ? "logo" : "image",
         filename: file.name.slice(0, 255),
         contentType: type,
         size: file.size,
@@ -124,12 +129,14 @@ export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: A
   return (
     <form
       className="flex flex-col gap-4"
+      action={earlyAction}
       onSubmit={(e) => {
         e.preventDefault();
         void submit(e.currentTarget);
       }}
     >
       {error ? <InlineAlert tone="danger" title={error} /> : null}
+      {early && !error && !result ? <InlineAlert tone="warning" title={early} /> : null}
       {result ? (
         <InlineAlert
           tone={result === "stored" ? "success" : IN_PROGRESS.has(result) ? "info" : "warning"}
@@ -144,7 +151,7 @@ export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: A
             <Input id="upload-title" name="title" maxLength={200} required />
           </Field>
           <Field id="upload-kind" label="Kind">
-            <Select id="upload-kind" name="kind" defaultValue="image">
+            <Select id="upload-kind" name="upload_kind" defaultValue="image">
               <option value="image">Image</option>
               <option value="logo">Logo</option>
             </Select>

@@ -7,6 +7,7 @@ import { usablePhotos } from "@/lib/photo-shoot";
 import {
   assetVersionRefusal,
   assetVersionStatus,
+  keptVersion,
   cancelAssetUpload,
   completeAssetUpload,
   startAssetUpload,
@@ -61,6 +62,7 @@ export default async function SnapAPhoto({ params }: { params: Promise<{ org: st
             start: startAssetUpload.bind(null, org, brand, null),
             complete: completeAssetUpload.bind(null, org, brand),
             status: assetVersionStatus.bind(null, org, brand),
+            kept: keptVersion.bind(null, org, brand),
             refusal: assetVersionRefusal.bind(null, org, brand),
             cancel: cancelAssetUpload.bind(null, org, brand),
             own: ownPhoto.bind(null, org, brand),

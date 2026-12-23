@@ -99,9 +99,10 @@
   background-clip: text;
   color: transparent;
 }
+/* The hint sits inside the Plan an entry form: no larger than the form's own heading. */
 .bt-time-plain {
-  font-size: 1.5rem;
-  line-height: 1.2;
+  font-size: 1.0625rem;
+  line-height: 1.3;
   font-weight: 650;
   letter-spacing: -0.02em;
   color: var(--mos-text);
@@ -151,6 +152,7 @@
   border-radius: 16px;
   background: var(--bt-glass);
   box-shadow: inset 0 0 0 1px var(--bt-line);
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
 .bt-slot {
@@ -195,6 +197,7 @@
   border-radius: 16px;
   background: var(--bt-glass);
   box-shadow: inset 0 0 0 1px var(--bt-line);
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
 .bt-stat-value {

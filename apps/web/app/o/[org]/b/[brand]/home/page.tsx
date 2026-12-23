@@ -12,6 +12,7 @@ import { PollRefresh } from "@/components/poll-refresh";
 import { RefreshWebsite } from "@/components/website-scan";
 import { readWebsite } from "@/app/o/[org]/b/[brand]/setup/actions";
 import { api, data } from "@/lib/api";
+import { kpiName } from "@/lib/kpi-names";
 import type { ArtName } from "@/lib/art";
 import { requestExcerpt, waitingTile } from "@/lib/approvals";
 import { attentionItems } from "@/lib/attention";
@@ -572,7 +573,7 @@ export default async function BrandHome({
                             <p className="text-[13px] text-fg-muted">
                               {target ? (
                                 <>
-                                  <GlossaryTerm id={target.kpi_key}>{kpi?.name ?? target.kpi_key}</GlossaryTerm>: aim for{" "}
+                                  <GlossaryTerm id={target.kpi_key}>{kpiName(target.kpi_key, kpi?.name)}</GlossaryTerm>: aim for{" "}
                                   <span className="tabular-nums">
                                     {targetValue(target.target_value, kpi?.unit, target.currency)}
                                   </span>{" "}

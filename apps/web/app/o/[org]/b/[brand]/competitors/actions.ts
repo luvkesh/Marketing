@@ -135,9 +135,14 @@ export async function addCompetitor(
     params: { path: path(org, brand) },
     body: { name, domains, social_handles: {}, notes: null },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return result.response.status === 409 ? { error: sameName(name) } : problemState(result.error);
   revalidatePath(root(org, brand));
   return { ok: "Competitor added." };
+}
+
+/** A competitor's name is used once per brand (the API's 409). */
+function sameName(name: string): string {
+  return `You already watch a competitor called ${name}.`;
 }
 
 /** Changes a competitor's name and websites (its watches stay). */
@@ -166,7 +171,7 @@ export async function changeCompetitor(
     params: { path: { ...path(org, brand), competitor_id: competitor } },
     body: { ...typed, social_handles, notes },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return result.response.status === 409 ? { error: sameName(typed.name) } : problemState(result.error);
   revalidatePath(root(org, brand));
   return { ok: "Saved." };
 }

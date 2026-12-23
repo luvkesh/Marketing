@@ -112,6 +112,16 @@ def _seed(*parts: object) -> int:
 
 FILLER: Final = (("Example Travels", "exampletravels.example"), ("Sample Tours", None))
 DIRECTORIES: Final = ("listings.example", "reviews.example", "citymag.example")
+# The country's name in a twin's made-up answer ("in India", not "in IN"); others go unnamed.
+COUNTRY_NAMES: Final = {
+    "IN": "India",
+    "US": "the United States",
+    "GB": "the United Kingdom",
+    "AE": "the UAE",
+    "SG": "Singapore",
+    "AU": "Australia",
+    "CA": "Canada",
+}
 
 
 class SimulatedAssistant:
@@ -137,7 +147,9 @@ class SimulatedAssistant:
         picks = [name for name, _ in rivals]
         if named:
             picks.insert(seed % (len(picks) + 1), w.brand)
-        lines = [f"For “{question}” in {country}, people often pick:"]
+        where = COUNTRY_NAMES.get(country.upper())
+        asked = f"For “{question}” in {where}" if where else f"For “{question}”"
+        lines = [f"{asked}, people often pick:"]
         lines += [
             f"{i + 1}. {name}: well reviewed and easy to book." for i, name in enumerate(picks)
         ]

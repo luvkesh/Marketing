@@ -7,8 +7,10 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
-import { engagementLine, matchLine, missingNote } from "@/lib/conversations";
+import { engagementLine, matchLine, notYetLine, threadView } from "@/lib/conversations";
+import { bodyAfterTitle } from "@/lib/inbox";
 import { inZone } from "@/lib/publishing";
+import { zoneLabel } from "@/lib/when";
 import { can, rightsIn } from "@/lib/roles";
 
 import {
@@ -77,7 +79,9 @@ export default async function Conversations({
 }) {
   const { org, brand } = await params;
   // Threads set aside (dismissed here or in the Inbox) are listed on their own, to bring back.
-  const aside = (await searchParams).threads === "dismissed";
+  // Threads the brand answered (a reply posted) leave New and are listed under Answered.
+  const view = threadView((await searchParams).threads);
+  const aside = view === "dismissed";
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/conversations`);
   const path = { org_id: org, brand_id: brand };
@@ -95,6 +99,8 @@ export default async function Conversations({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/external-replies", { params: { path } }).then(data),
   ]);
   const posted = replies.filter((r) => r.status === "posted");
+  const answered = new Set(posted.map((r) => r.thread_id));
+  const shown = aside ? threads : threads.filter((t) => answered.has(t.id) === (view === "answered"));
   const numbers = new Map(
     await Promise.all(
       posted.map(async (r) => {
@@ -119,7 +125,7 @@ export default async function Conversations({
     <>
       <PageHeader
         title="Community threads"
-        description={`Where people talk about what you sell, beyond your own accounts: Reddit, Discord, Stack Exchange, Hacker News and the web. Every reply says it comes from your brand, follows that community's rules, and is approved by someone other than its writer. Where a platform does not let apps post, you post it yourself and paste the link. Times are in ${zone}.`}
+        description={`Where people talk about what you sell, beyond your own accounts: Reddit, Discord, Stack Exchange, Hacker News and the web. Every reply says it comes from your brand, follows that community's rules, and is approved by someone other than its writer. Where a platform does not let apps post, you post it yourself and paste the link. Times are in ${zoneLabel(zone)}.`}
       />
       <section aria-labelledby="sources" className="mb-6 flex flex-col gap-3">
         <h2 id="sources" className="text-[15px] font-semibold">
@@ -186,7 +192,7 @@ export default async function Conversations({
           <ul className="flex flex-col gap-1 text-[13px] text-fg-muted" aria-label="Not connected yet">
             {missing.map((p) => (
               <li key={p.platform}>
-                {PLATFORM[p.platform] ?? p.platform}: {p.missing ? `not connected yet. It needs ${missingNote(p.missing)}` : "not available yet"}.
+                {notYetLine(PLATFORM[p.platform] ?? p.platform)}
               </li>
             ))}
           </ul>
@@ -198,25 +204,30 @@ export default async function Conversations({
             Threads found
           </h2>
           <nav aria-label="Which threads" className="mos-segmented">
-            <Link href={`${base}/conversations`} aria-current={aside ? undefined : "page"}>
+            <Link href={`${base}/conversations`} aria-current={view === "new" ? "page" : undefined}>
               New
+            </Link>
+            <Link href={`${base}/conversations?threads=answered`} aria-current={view === "answered" ? "page" : undefined}>
+              Answered
             </Link>
             <Link href={`${base}/conversations?threads=dismissed`} aria-current={aside ? "page" : undefined}>
               Set aside
             </Link>
           </nav>
         </div>
-        {threads.length === 0 ? (
+        {shown.length === 0 ? (
           <Card>
             {aside ? (
               <EmptyState title="Nothing set aside">Threads you dismiss here or set aside in the Inbox wait here.</EmptyState>
+            ) : view === "answered" ? (
+              <EmptyState title="Nothing answered yet">Threads move here once your reply is posted.</EmptyState>
             ) : (
               <EmptyState title="No threads yet">Read a community to find threads about the brand&apos;s topics.</EmptyState>
             )}
           </Card>
         ) : (
           <ul className="flex flex-col gap-3">
-            {threads.map((t) => (
+            {shown.map((t) => (
               <ThreadItem
                 key={t.id}
                 t={t}
@@ -225,6 +236,7 @@ export default async function Conversations({
                 replies={repliesOf.get(t.id) ?? []}
                 numbers={numbers}
                 me={me.id}
+                base={base}
                 org={org}
                 brand={brand}
                 zone={zone}
@@ -287,6 +299,7 @@ function ThreadItem({
   replies,
   numbers,
   me,
+  base,
   org,
   brand,
   zone,
@@ -298,6 +311,7 @@ function ThreadItem({
   replies: Reply[];
   numbers: Map<string, Numbers>;
   me: string;
+  base: string;
   org: string;
   brand: string;
   zone: string;
@@ -318,7 +332,7 @@ function ThreadItem({
           {t.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
         {t.title ? <p className="font-medium">{t.title}</p> : null}
-        <p className="whitespace-pre-wrap text-[13px]">{t.text}</p>
+        {bodyAfterTitle(t.title, t.text) ? <p className="whitespace-pre-wrap wrap-anywhere text-[13px]">{t.text}</p> : null}
         <div className="flex flex-wrap gap-x-4 text-[13px] text-fg-muted">
           <span>Why: {matchLine(t.matched)}</span>
           <a className="text-accent hover:underline" href={t.url} target="_blank" rel="noreferrer">
@@ -337,6 +351,8 @@ function ThreadItem({
               d={d}
               org={org}
               brand={brand}
+              team={`${base}/team`}
+              mine={!open && (d.created_by === me || d.edited_by === me)}
               canApprove={canManage && !open && d.created_by !== me && d.edited_by !== me}
             />
           ))}
@@ -361,14 +377,28 @@ function ThreadItem({
   );
 }
 
-function DraftItem({ d, org, brand, canApprove }: { d: Draft; org: string; brand: string; canApprove: boolean }) {
+function DraftItem({
+  d,
+  org,
+  brand,
+  team,
+  mine,
+  canApprove,
+}: {
+  d: Draft;
+  org: string;
+  brand: string;
+  team: string;
+  mine: boolean;
+  canApprove: boolean;
+}) {
   return (
     <div className="flex flex-col gap-1 border-l-2 border-border pl-3 text-[13px]" data-testid="draft">
       <span className="flex flex-wrap items-center gap-2">
         <Badge tone={d.qa_passed ? "success" : "danger"}>{d.qa_passed ? "Checks passed" : "Checks failed"}</Badge>
         <span className="text-fg-muted">Draft by {d.written_by === "agent" ? "the community writer (AI)" : "a person"}</span>
       </span>
-      <span className="whitespace-pre-wrap">{d.text}</span>
+      <span className="whitespace-pre-wrap wrap-anywhere">{d.text}</span>
       {d.qa.findings.length ? (
         <ul className="list-disc pl-5 text-danger" aria-label="What to fix">
           {d.qa.findings.map((f) => (
@@ -380,6 +410,14 @@ function DraftItem({ d, org, brand, canApprove }: { d: Draft; org: string; brand
       ) : null}
       {canApprove && d.qa_passed ? (
         <ActionForm action={approveDraft.bind(null, org, brand, d.id, randomUUID())} submitLabel="Approve" />
+      ) : null}
+      {mine && d.qa_passed ? (
+        <span className="text-fg-muted" data-testid="own-draft">
+          You wrote this, so a teammate approves it.{" "}
+          <Link className="text-accent hover:underline" href={team}>
+            Invite one on Team
+          </Link>
+        </span>
       ) : null}
     </div>
   );
@@ -413,7 +451,7 @@ function ReplyItem({
         ) : null}
         {r.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
       </span>
-      <span className="whitespace-pre-wrap">{r.text}</span>
+      <span className="whitespace-pre-wrap wrap-anywhere">{r.text}</span>
       {r.reason ? <span className="text-fg-muted">{r.reason}</span> : null}
       {numbers ? (
         <ul className="flex flex-wrap gap-x-4 text-fg-muted" aria-label="What became of it">

@@ -1,5 +1,7 @@
+import { Field, Input } from "@mos/ui";
+
 import type { FormState } from "@/lib/form";
-import { SELF_APPROVE_LABEL, SELF_APPROVE_NOTE } from "@/lib/approvals";
+import { SELF_APPROVE_LABEL, SELF_APPROVE_NOTE, WITHDRAW_LABEL } from "@/lib/approvals";
 
 import { ActionForm } from "./action-form";
 
@@ -36,5 +38,26 @@ export function SelfApproveTick({ id, note = SELF_APPROVE_NOTE }: { id: string; 
         {SELF_APPROVE_LABEL}
       </label>
     </div>
+  );
+}
+
+/**
+ * The person who asked takes their own request back, with a reason. Saying no to one's own
+ * request is always allowed (only approving it needs someone else); it is recorded as
+ * withdrawn.
+ */
+export function WithdrawForm({
+  action,
+  id,
+}: {
+  action: (state: FormState, formData: FormData) => Promise<FormState>;
+  id: string;
+}) {
+  return (
+    <ActionForm action={action} submitLabel={WITHDRAW_LABEL} variant="secondary" className="flex flex-col gap-2">
+      <Field id={id} label="Why you are withdrawing it" hint="The AI and the team see why.">
+        <Input id={id} name="comment" maxLength={1000} required pattern=".*\S.*" title="Write why you are withdrawing it." />
+      </Field>
+    </ActionForm>
   );
 }

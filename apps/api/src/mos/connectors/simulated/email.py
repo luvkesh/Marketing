@@ -3,8 +3,8 @@
 The twin stands in for the provider the owner chooses (OD-12; Amazon SES v2 is
 recommended), under the platform key ``simulated_email`` and the channel ``email``, so a
 campaign can be sent end to end before a sending domain is verified. It serves only the
-demo realm, makes no network calls and sends nothing anywhere: messages are kept in this
-process's memory (``sent`` reads them in tests).
+demo realm, makes no network calls and sends nothing anywhere: messages are kept in the twin's
+state, shared by every process (``shared.py``; ``sent`` reads them in tests).
 
 As with SES (read 2026-12-14, docs/ENGINEERING_BACKLOG.md Phase 6): a message goes to one
 recipient, so the provider can keep its one-click unsubscribe headers; the provider takes
@@ -74,6 +74,7 @@ from mos.connectors.sdk import (
     TransientError,
     Verification,
 )
+from mos.connectors.simulated.shared import shared_state
 
 PLATFORM: Final = "simulated_email"
 EVENTS: Final = "email_events"
@@ -203,6 +204,7 @@ def _label(account_ref: str) -> str:
     return cleaned[:40] or "demo"
 
 
+@shared_state("_provider")
 class SimulatedEmail:
     def __init__(self) -> None:
         self._provider = _Provider()

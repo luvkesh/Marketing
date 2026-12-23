@@ -7,8 +7,9 @@ What counts as waiting, and how urgent it is, is decided here in code (no model)
 - a community thread that is ``new``, scored 1 or more, and has no posted reply of the
   brand's (``community_thread``).
 
-Urgency, most urgent first: ``needs_person`` (a rule or a person sent it to a person, or a
-review names a legal, press, safety or refund topic), ``complaint``, ``question``, then
+Urgency, most urgent first: ``needs_person`` (a comment a rule or a person escalated, by
+its status only, as Comments & messages counts it, or a review that names a legal, press,
+safety or refund topic), ``complaint``, ``question``, then
 ``other``. Within one urgency the newest comes first.
 """
 
@@ -35,7 +36,7 @@ from mos.reputation.models import REPLY_FINAL, Review, ReviewReply
 
 Kind = Literal["comment", "message", "review", "thread"]
 Urgency = Literal["needs_person", "complaint", "question", "other"]
-Progress = Literal["none", "draft", "replying"]
+Progress = Literal["none", "draft", "replying", "failed"]
 KINDS: Final = ("comment", "message", "review", "thread")
 URGENCIES: Final = ("needs_person", "complaint", "question", "other")
 # How many waiting rows each source gives at most; ``more`` says when one had more.
@@ -43,6 +44,8 @@ PER_SOURCE: Final = 300
 _RANK: Final = {u: i for i, u in enumerate(URGENCIES)}
 # A comment reply still on its way (not sent, not failed).
 _COMMENT_REPLYING: Final = ("queued", "awaiting_approval", "sending", "unknown")
+# A comment reply the platform or the gateway did not send.
+_COMMENT_FAILED: Final = ("failed",)
 
 
 @dataclass(frozen=True)
@@ -74,7 +77,9 @@ class Inbox:
 
 
 def _comment_urgency(c: CommunityComment) -> Urgency:
-    if c.status == "escalated" or c.category == "escalate":
+    # Status only: a person who moves an escalated comment back to new has decided it no
+    # longer needs a person, even though its category still says escalate.
+    if c.status == "escalated":
         return "needs_person"
     if c.category == "complaint":
         return "complaint"
@@ -117,14 +122,21 @@ async def _comments(session: AsyncSession, brand_id: UUID) -> tuple[list[Item], 
     )
     more = len(rows) > PER_SOURCE
     rows = rows[:PER_SOURCE]
-    replying = await _ids(
-        session,
-        select(CommunityReply.comment_id).where(
+    replying: set[UUID] = set()
+    latest: dict[UUID, str] = {}
+    for comment_id, status in await session.execute(
+        select(CommunityReply.comment_id, CommunityReply.status)
+        .where(
             CommunityReply.brand_id == brand_id,
             CommunityReply.comment_id.in_([c.id for c in rows]),
-            CommunityReply.status.in_(_COMMENT_REPLYING),
-        ),
-    )
+        )
+        .order_by(CommunityReply.created_at.desc(), CommunityReply.id.desc())
+    ):
+        if status in _COMMENT_REPLYING:
+            replying.add(comment_id)
+        latest.setdefault(comment_id, status)
+    # The latest reply was not sent: say so, so no one thinks the comment was answered.
+    failed = {cid for cid, status in latest.items() if status in _COMMENT_FAILED}
     closes = await whatsapp.windows(session, rows)
     items = [
         Item(
@@ -137,7 +149,7 @@ async def _comments(session: AsyncSession, brand_id: UUID) -> tuple[list[Item], 
             at=c.commented_at,
             urgency=_comment_urgency(c),
             status=c.status,
-            progress="replying" if c.id in replying else "none",
+            progress=("replying" if c.id in replying else "failed" if c.id in failed else "none"),
             data_realm=c.data_realm,
             why=c.escalated_because,
             suggested_reply=c.suggested_reply,
@@ -224,6 +236,8 @@ async def _threads(session: AsyncSession, brand_id: UUID) -> tuple[list[Item], b
             CommunityDraft.brand_id == brand_id,
             CommunityDraft.thread_id.in_(ids),
             CommunityDraft.status == "draft",
+            # A draft that failed the checks can never be approved: it waits for no one.
+            CommunityDraft.qa_passed.is_(True),
         ),
     )
     items = [
@@ -252,11 +266,15 @@ async def _ids(session: AsyncSession, query: Select[UUID]) -> set[UUID]:
 
 
 def _counts(items: Iterable[Item]) -> dict[str, int]:
+    """In all, by kind and by urgency, and by each ``<kind>:<urgency>`` pair, so a page can
+    count one filter's choices within the other filter."""
     counts = dict.fromkeys(("all", *KINDS, *URGENCIES), 0)
+    counts.update({f"{k}:{u}": 0 for k in KINDS for u in URGENCIES})
     for i in items:
         counts["all"] += 1
         counts[i.kind] += 1
         counts[i.urgency] += 1
+        counts[f"{i.kind}:{i.urgency}"] += 1
     return counts
 
 
@@ -269,7 +287,8 @@ async def queue(
     limit: int = 200,
 ) -> Inbox:
     """Everything waiting for the brand, most urgent first, then newest. ``counts`` are over
-    all waiting items, before ``kind`` and ``urgency`` narrow the list."""
+    all waiting items, before ``kind`` and ``urgency`` narrow the list; the
+    ``<kind>:<urgency>`` pairs give the count within both."""
     if kind is not None and kind not in KINDS:
         raise ProblemError(422, "validation_failed", f"unknown kind {kind!r}")
     if urgency is not None and urgency not in URGENCIES:

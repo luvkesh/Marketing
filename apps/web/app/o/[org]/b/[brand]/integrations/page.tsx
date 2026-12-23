@@ -9,12 +9,15 @@ import { can, rightsIn } from "@/lib/roles";
 import { api, data } from "@/lib/api";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf } from "@/lib/freshness";
 import {
+  channelName,
   accountIdHint,
   connectOffers,
   directlyConnectable,
   platformLabel,
   platformLogo,
   providerLabel,
+  readsLine,
+  resourceName,
   statusLabel,
   statusTone,
 } from "@/lib/integrations";
@@ -22,7 +25,7 @@ import { defaultWindow } from "@/lib/periods";
 
 import { connectAccount, revokeAccount, startSignIn, syncAccount } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
-import { dateTime } from "@/lib/when";
+import { dateTime, todayIn } from "@/lib/when";
 
 
 export default async function Integrations({ params }: { params: Promise<{ org: string; brand: string }> }) {
@@ -45,6 +48,8 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
   const sourceById = new Map(sources.map((s) => [s.id, s]));
   const connectable = directlyConnectable(connectors);
   const window = defaultWindow(new Date());
+  // The platform has no numbers for days still to come.
+  const today = todayIn(zone);
   const offers = connectOffers(connectors);
   const connectedCount = new Map<string, number>();
   for (const a of accounts) {
@@ -122,7 +127,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                     <dt className="text-fg-muted">Account ID</dt>
                     <dd className="break-all">{a.account_ref}</dd>
                     <dt className="text-fg-muted">Channel</dt>
-                    <dd>{a.channel}</dd>
+                    <dd>{channelName(a.channel)}</dd>
                     <dt className="text-fg-muted">Connected</dt>
                     <dd>{when(a.connected_at)}</dd>
                     {a.revoked_at ? (
@@ -141,22 +146,22 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                     <summary className="cursor-pointer text-[13px] font-medium text-accent">Sync numbers</summary>
                     <p className="mt-2 text-[13px] text-fg-muted">Read this account&apos;s numbers for the days you choose.</p>
                     <div className="mt-3">
-                      <ActionForm action={syncAccount.bind(null, org, brand, a.id)} submitLabel="Sync now" variant="secondary">
+                      <ActionForm action={syncAccount.bind(null, org, brand, a.id, zone)} submitLabel="Sync now" variant="secondary">
                         <div className="grid gap-3 sm:grid-cols-3">
                           <Field id={`resource-${a.id}`} label="Data">
                             <Select id={`resource-${a.id}`} name="resource" defaultValue={resources[0]}>
                               {resources.map((r) => (
                                 <option key={r} value={r}>
-                                  {r.replaceAll("_", " ")}
+                                  {resourceName(r)}
                                 </option>
                               ))}
                             </Select>
                           </Field>
                           <Field id={`from-${a.id}`} label="From">
-                            <Input id={`from-${a.id}`} name="window_start" type="date" defaultValue={window.start} required />
+                            <Input id={`from-${a.id}`} name="window_start" type="date" defaultValue={window.start} max={today} required />
                           </Field>
                           <Field id={`to-${a.id}`} label="To">
-                            <Input id={`to-${a.id}`} name="window_end" type="date" defaultValue={window.end} required />
+                            <Input id={`to-${a.id}`} name="window_end" type="date" defaultValue={window.end} max={today} required />
                           </Field>
                         </div>
                       </ActionForm>
@@ -239,7 +244,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                         {c.simulated ? <Badge tone="warning">Simulated</Badge> : null}
                       </div>
                       <p className="text-[13px] text-fg-muted">
-                        {c.channel} · {c.metrics.length} kinds of numbers
+                        {readsLine(c)}
                         {c.unavailable_markets.length ? ` · not available in ${c.unavailable_markets.join(", ")}` : ""}
                       </p>
                     </li>

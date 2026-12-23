@@ -228,7 +228,7 @@ a.ais-source:hover {
 }
 .ais-bar-row {
   display: grid;
-  grid-template-columns: minmax(0, 9rem) 1fr auto;
+  grid-template-columns: minmax(0, 13rem) 1fr auto;
   align-items: center;
   gap: 0.75rem;
   font-size: 13px;

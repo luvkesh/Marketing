@@ -47,6 +47,7 @@ from mos.connectors.sdk import (
     SyncWindow,
     Verification,
 )
+from mos.connectors.simulated.shared import shared_state
 
 MAX_WINDOW_DAYS = 92
 SEARCH_LAG_DAYS = 2
@@ -105,6 +106,7 @@ class _Twin:
         return Verification(False, "this service only reads")
 
 
+@shared_state("_sitemaps")
 class SimulatedSearchConsole(_Twin):
     def __init__(self, clock: Callable[[], datetime] | None = None) -> None:
         super().__init__(clock)

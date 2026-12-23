@@ -112,6 +112,8 @@ async def test_draft_approve_and_post_on_a_twin_once(t: Team, test_db: DbHandles
     queued = r.json()
     assert (queued["mode"], queued["status"], queued["routine"]) == ("api", "queued", True)
     assert twin().replies(ref) == []
+    words = f"Carry a printed hotel booking too. I work at {await brand_name(t)}."
+    leftover = await drafted(t, first, words)
     # Pressed again from the same page (a lost answer): the same reply, said as a replay.
     again = await approve(t, draft, key=key)
     assert (again.status_code, again.json()["id"]) == (200, queued["id"])
@@ -125,6 +127,10 @@ async def test_draft_approve_and_post_on_a_twin_once(t: Team, test_db: DbHandles
     assert twin().reply_text(made) == draft["text"]
     again = await t.made("owner", "POST", f"/external-replies/{queued['id']}/post", None)
     assert again["status"] == "posted"
+    # Once the thread is answered, a draft left on it is closed: it can never go out.
+    path = f"/community-drafts?thread_id={first['id']}"
+    listed = (await t.call("viewer", "GET", path)).json()
+    assert {d["id"]: d["status"] for d in listed}[leftover["id"]] == "discarded"
     assert len(twin().replies(ref)) == 1
 
     ctx = OrgContext(UUID(t.org), "system", None)

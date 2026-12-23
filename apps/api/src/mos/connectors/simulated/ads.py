@@ -3,7 +3,8 @@
 The twins stand in for the brand's ad accounts until the owner connects real ones, under
 the platform keys ``simulated_meta_ads`` (channel ``meta_ads``) and
 ``simulated_google_ads`` (channel ``google_ads``). They serve only the demo realm, make no
-network calls and keep everything in this process's memory. They answer in the platforms'
+network calls and keep everything in the twin's state, shared by every process
+(``shared.py``). They answer in the platforms'
 own shapes, which the real readers (``mos.connectors.meta_ads.parse``,
 ``mos.connectors.google_ads.parse``) read, so the same code reads both.
 
@@ -61,6 +62,7 @@ from mos.connectors.sdk import (
     TransientError,
     Verification,
 )
+from mos.connectors.simulated.shared import shared_state
 from mos.core.money import exponent
 
 TIME_ZONE: Final = "Asia/Kolkata"
@@ -729,6 +731,7 @@ def _impressions(c: _Campaign, day: date, amount: int, currency: str) -> tuple[i
     return impressions, impressions * ctr // 10_000
 
 
+@shared_state("_accounts", edits=("reset", "discrepancy"))
 class SimulatedMetaAds(_SimulatedAds):
     platform = "simulated_meta_ads"
     channel = "meta_ads"
@@ -919,6 +922,7 @@ class SimulatedMetaAds(_SimulatedAds):
         )
 
 
+@shared_state("_accounts", edits=("reset", "discrepancy"))
 class SimulatedGoogleAds(_SimulatedAds):
     platform = "simulated_google_ads"
     channel = "google_ads"

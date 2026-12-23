@@ -17,6 +17,7 @@ from hypothesis import strategies as st
 from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 
+from mos.api.whatsapp_broadcast_routes import _cost
 from mos.audit.models import AuditEvent
 from mos.budget import ledger, periods
 from mos.budget.models import Budget
@@ -66,6 +67,24 @@ def up(per_thousand: int) -> int:
 def message(**fields: Any) -> BroadcastMessage:
     values: dict[str, Any] = {"status": "sent", "delivery": None, "charge_per_thousand": None}
     return BroadcastMessage(**{**values, **fields})
+
+
+def test_charged_so_far_is_unknown_until_meta_reports_on_a_message() -> None:
+    """Missing is not zero: with every message still open, nothing has been measured."""
+    row = WhatsAppBroadcast(currency="INR", reserved_minor=500)
+    waiting = costs.Summary(0, 500, charged=0, unpriced=0, open=5, final=False)
+    shown = _cost(row, waiting)
+    assert shown is not None
+    assert shown["charged"] == {
+        "amount_minor": None,
+        "currency": "INR",
+        "classification": "unavailable",
+        "reason": "Meta has not reported on these messages yet",
+    }
+    # Once Meta has reported (free or not delivered), zero is a real zero.
+    done = _cost(row, costs.Summary(0, 0, charged=0, unpriced=0, open=0, final=True))
+    assert done is not None
+    assert done["charged"] == {"amount_minor": 0, "currency": "INR", "classification": "calculated"}
 
 
 def test_each_message_is_charged_unpriced_open_or_costs_nothing() -> None:

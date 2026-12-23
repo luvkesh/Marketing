@@ -73,6 +73,8 @@ async def test_first_login_provisions_user_and_org_flow(client: AsyncClient) -> 
             "organization_name": org["name"],
             "role": "owner",
             "organization_status": "active",
+            "role_name": None,
+            "permissions": sorted(ROLE_PERMISSIONS["owner"]),
         }
     ]
     brands = (await client.get(f"/api/v1/orgs/{org['id']}/brands", headers=auth(sub))).json()

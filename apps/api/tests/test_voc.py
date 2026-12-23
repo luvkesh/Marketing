@@ -61,6 +61,12 @@ async def test_customers_messages_are_counted_by_theme(t: Team) -> None:
         "marketer", "POST", "/voc-themes", {**body, "name": "slow OR failed booking"}
     )
     assert problem(again) == (409, "theme_exists")
+    # A built-in theme (review flags) keeps its name to itself.
+    built_in = {"name": "complaints (REVIEW flags)", "terms": ["bad"]}
+    assert problem(await t.call("marketer", "POST", "/voc-themes", built_in)) == (
+        409,
+        "theme_exists",
+    )
 
     # Nothing written yet: unavailable, never a zero.
     empty = (await t.call("viewer", "GET", "/voice-of-customer?realm=demo")).json()

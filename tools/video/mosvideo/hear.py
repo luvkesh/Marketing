@@ -52,6 +52,7 @@ ONES = [
     "nineteen",
 ]
 TENS = ["_", "_", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december"
 
 
 def _say_int(n: int) -> str:
@@ -65,6 +66,37 @@ def _say_int(n: int) -> str:
             rest = n % size
             return f"{_say_int(n // size)} {name}" + (f" {_say_int(rest)}" if rest else "")
     return str(n)
+
+
+def _say_day(n: int) -> str:
+    """15 -> fifteenth, 21 -> twenty first."""
+    odd = {"one": "first", "two": "second", "three": "third", "five": "fifth", "eight": "eighth"}
+    odd |= {"nine": "ninth", "twelve": "twelfth", "twenty": "twentieth", "thirty": "thirtieth"}
+    head, _, last = _say_int(n).rpartition(" ")
+    return f"{head} {odd.get(last, last + 'th')}".strip()
+
+
+DAYS = "|".join(sorted((_say_day(n).replace(" ", "[ -]") for n in range(1, 32)), key=len, reverse=True))
+
+
+def _say_dates(text: str) -> str:
+    """One way to write a date: "the fifteenth of April", "April 15th" and "15 April" are the
+    same words said aloud, and Whisper picks one of them for each take. A bare number after a
+    month is a date only where the phrase ends: "In May 30 families" is none."""
+    text = re.sub(
+        rf"\b({MONTHS}) (3[01]|[12]?\d)(?=[,;:!?]|\.(?!\d)|$)",
+        lambda m: f"{_say_day(int(m[2]))} {m[1]}",
+        text,
+        flags=re.IGNORECASE,
+    )
+    text = re.sub(
+        rf"\b(3[01]|[12]?\d)(?:(?:st|nd|rd|th)\b|(?= (?:{MONTHS})\b))",
+        lambda m: _say_day(int(m[1])),
+        text,
+        flags=re.IGNORECASE,
+    )
+    text = re.sub(rf"\b(?:the )?({DAYS}) (?:of )?({MONTHS})\b", r"\1 \2", text, flags=re.IGNORECASE)
+    return re.sub(rf"\b({MONTHS}) ({DAYS})\b", r"\2 \1", text, flags=re.IGNORECASE)
 
 
 def _say_number(m: re.Match[str]) -> str:
@@ -94,7 +126,7 @@ def ready() -> bool:
 
 
 def _words(text: str) -> list[str]:
-    text = _spell(MARKED.sub(lambda m: m.group(1), text)).lower().replace("-", " ")
+    text = _spell(_say_dates(MARKED.sub(lambda m: m.group(1), text))).lower().replace("-", " ")
     # "and" comes and goes in spoken numbers (one hundred and fifty), so it is not counted.
     out = [w.strip("'") for w in re.findall(r"[a-z0-9']+", text)]
     return [w for w in out if w and w != "and"]

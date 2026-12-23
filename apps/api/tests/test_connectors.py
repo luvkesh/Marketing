@@ -97,13 +97,30 @@ async def test_simulated_numbers_are_plausible() -> None:
         assert m["sessions"] <= m["clicks"]
         if m["conversions"] is None:
             withheld += 1
-            assert m["attributed_revenue"] is None
+            assert "attributed_revenue" not in m
         else:
             assert m["conversions"] <= m["sessions"]
     # Missing days are reported as withheld, never as zero.
     assert 0 < withheld < 40
     statuses = {o.value_status for o in result.observations if o.value is None}
     assert statuses == {"withheld"}
+
+
+async def test_the_simulated_page_reports_no_ad_spend() -> None:
+    """An organic page has no ad spend: only the ad twins report spend (and put it in the
+    ledger Money reads), so Results and Money count one spend."""
+    result = await SimulatedSocial().sync(
+        demo_account(), "daily_metrics", SyncWindow(date(2026, 11, 1), date(2026, 11, 30))
+    )
+    keys = {o.metric_key for o in result.observations}
+    assert "clicks" in keys
+    assert not keys & {"spend", "attributed_revenue"}
+    assert {o.currency for o in result.observations} == {None}
+    # A payload stored while the page still reported spend parses to its own numbers only.
+    payload = json.loads(result.raw)
+    payload["rows"][0]["metrics"]["spend"] = 1234
+    old = SimulatedSocial()._parse(json.dumps(payload).encode())
+    assert not {o.metric_key for o in old} & {"spend"}
 
 
 async def test_simulated_serves_only_demo() -> None:

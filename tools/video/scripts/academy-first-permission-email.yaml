@@ -75,7 +75,7 @@ chapters:
         motion:
           template: flow
           data:
-            title: { en: "The clock is already running", hi: "घड़ी चल चुकी है" }
+            title: { en: "The clock is already running", hi: "समय शुरू हो चुका है" }
             steps:
               - { icon: scroll-text, title: { en: "November 2025", hi: "नवंबर 2025" }, note: { en: "The Rules are notified", hi: "नियम जारी हुए" }, line: 0 }
               - { icon: hourglass, title: { en: "Eighteen months", hi: "अठारह महीने" }, note: { en: "To comply, in phases", hi: "चरणों में लागू करने के लिए" }, line: 1 }
@@ -298,6 +298,7 @@ chapters:
           - { do: scroll, target: { text: "It goes to everyone who agreed to get email" }, line: 0 }
           - { do: zoom, target: { text: "It goes to everyone who agreed to get email" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "It goes to everyone who agreed to get email" }, line: 0 }
+          - { do: hover, target: { text: Sender and who gets it, exact: true }, line: 0 }
           - { do: click, target: { text: Sender and who gets it, exact: true }, line: 1 }
           - { do: zoom, target: { label: Only contacts tagged (optional) }, scale: 1.4, line: 1 }
           - { do: type, target: { label: Only contacts tagged (optional) }, text: "goa-may", line: 1 }

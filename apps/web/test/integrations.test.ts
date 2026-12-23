@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { problemState } from "@/lib/form";
 import {
+  accountIdHint,
   connectOffers,
   directlyConnectable,
   platformBrings,
@@ -75,9 +76,29 @@ describe("integration problems", () => {
     expect(state).toEqual({ error: "Your controls (pauses, AI permissions, rules or budgets) did not allow this.", details: ["Paused for this brand"] });
   });
 
+  it("gives the platform's own reason when it refused a connection", () => {
+    const state = problemState({
+      status: 422,
+      code: "connection_failed",
+      // The API's own shape (integrations/service.py): a fixed title, the platform's reason in the detail.
+      title: "the platform did not accept the connection",
+      detail: "email sending isn't set up for this app yet",
+    });
+    expect(state).toEqual({ error: "The platform did not accept the connection.", details: ["Email sending isn't set up for this app yet."] });
+  });
+
   it("says when to retry after a rate limit", () => {
     const state = problemState({ status: 429, code: "rate_limited", title: "Too Many Requests", detail: { retry_after_seconds: 29.2 } });
     expect(state.details).toEqual(["Try again in 30 seconds."]);
+  });
+});
+
+describe("Account ID hint", () => {
+  it("follows the platform picked", () => {
+    expect(accountIdHint({ platform: "amazon_ses" })).toContain("region:sending domain:configuration set");
+    expect(accountIdHint({ platform: "simulated_social", simulated: true })).not.toContain("Amazon SES");
+    expect(accountIdHint({ platform: "simulated_social", simulated: true })).toContain("demo numbers");
+    expect(accountIdHint({ platform: "telegram" })).toBe("The platform's own ID for the page or account.");
   });
 });
 
@@ -154,5 +175,17 @@ describe("connect tiles", () => {
     expect(platformBrings("something_new")).toBe("Numbers and posts for this platform.");
     expect(signInPick("facebook_pages")).toBe("Page");
     expect(signInPick("instagram")).toBe("account");
+  });
+});
+
+describe("measurement source names", () => {
+  it("name the platform, never its key, also for sources stored with the key", async () => {
+    const { sourceName } = await import("@/lib/integrations");
+    expect(sourceName({ name: "Paid social (simulated_meta_ads)", connector: "simulated_meta_ads" })).toBe(
+      "Paid social (Simulated Meta Ads)",
+    );
+    expect(sourceName({ name: "Paid social", connector: "simulated_meta_ads" })).toBe("Paid social (Simulated Meta Ads)");
+    expect(sourceName({ name: "Demo page", connector: "simulated_social" })).toBe("Demo page (Simulated social)");
+    expect(sourceName({ name: "Uploads", connector: null })).toBe("Uploads");
   });
 });

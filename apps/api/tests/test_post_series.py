@@ -220,6 +220,25 @@ async def test_the_creator_plans_a_campaign_and_every_post(
 
     listed = (await t.call("viewer", "GET", f"/campaigns/{campaign['id']}/series")).json()
     assert [s["id"] for s in listed] == [series["id"]]
+    # Bug t5-7: a list page reads every campaign's series in one call, in the order asked.
+    bare = await t.made(
+        "marketer",
+        "POST",
+        "/campaigns",
+        {"name": "Bare", "campaign_type": "seasonal", "start_date": "2027-01-01"},
+    )
+    batch = await t.call(
+        "viewer",
+        "GET",
+        f"/campaign-series?campaign_id={bare['id']}&campaign_id={campaign['id']}",
+    )
+    assert batch.status_code == 200, batch.text
+    assert [(b["campaign_id"], [x["id"] for x in b["series"]]) for b in batch.json()] == [
+        (bare["id"], []),
+        (campaign["id"], [series["id"]]),
+    ]
+    page = (await t.call("viewer", "GET", "/campaigns?limit=1&offset=1")).json()
+    assert len(page) == 1
 
     # A follow-up starts the day after the last post and moves the campaign's end day out.
     follow = {
@@ -287,3 +306,9 @@ async def test_another_organization_sees_no_series(client: AsyncClient, test_db:
                 method, f"{base}{path}", json=payload, headers=auth(other.subs["marketer"])
             )
             assert r.status_code in (403, 404), r.text
+    # A batch read on its own brand finds nothing of another organization's campaign.
+    r = await client.get(
+        f"{other.base}/campaign-series?campaign_id={cid}", headers=auth(other.subs["marketer"])
+    )
+    assert r.status_code == 200, r.text
+    assert r.json() == [{"campaign_id": cid, "series": []}]

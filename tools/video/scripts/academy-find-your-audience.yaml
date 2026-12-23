@@ -53,9 +53,9 @@ chapters:
           - en: A Netflix product chief answered that in twenty sixteen. Geography, age and gender? We put that in the garbage heap!
             hi: दो हज़ार सोलह में Netflix के एक प्रोडक्ट प्रमुख ने इसका जवाब दिया। जगह, उम्र और जेंडर? इन्हें हमने कूड़े के ढेर में डाल दिया!
             speak: { hi: "दो हज़ार सोलह में नेटफ़्लिक्स के एक प्रोडक्ट प्रमुख ने इसका जवाब दिया। जगह, उम्र और जेंडर? इन्हें हमने कूड़े के ढेर में डाल दिया!" }
-          - en: Netflix groups viewers by taste. By what they actually do. And that idea is about to change how Sunrise sells a trip to Goa.
-            hi: Netflix दर्शकों को उनकी पसंद से बाँटता है। इस बात से कि वे असल में क्या करते हैं। और यही सोच बदलने वाली है कि Sunrise गोवा की ट्रिप कैसे बेचता है।
-            speak: { hi: "नेटफ़्लिक्स दर्शकों को उनकी पसंद से बाँटता है। इस बात से कि वे असल में क्या करते हैं। और यही सोच बदलने वाली है कि सनराइज़ गोवा की ट्रिप कैसे बेचता है।" }
+          - en: Netflix groups viewers by taste. By what they actually do.
+            hi: Netflix दर्शकों को उनकी पसंद से बाँटता है। इस बात से कि वे असल में क्या करते हैं।
+            speak: { hi: "नेटफ़्लिक्स दर्शकों को उनकी पसंद से बाँटता है। इस बात से कि वे असल में क्या करते हैं।" }
       - id: same-trip
         type: motion
         motion:
@@ -67,8 +67,8 @@ chapters:
               - { text: { en: "Couples book it for the quiet beach.", hi: "जोड़े इसे शांत बीच के लिए बुक करते हैं।" }, line: 1 }
               - { text: { en: "One ad cannot say both.", hi: "एक विज्ञापन दोनों बातें नहीं कह सकता।" }, accent: { en: One ad, hi: एक विज्ञापन }, line: 2 }
         say:
-          - en: Take one Goa trip, at one price. Young parents book it because the hotel pool is shallow and safe.
-            hi: गोवा की एक ही ट्रिप लीजिए, एक ही दाम पर। छोटे बच्चों के माता-पिता इसे इसलिए बुक करते हैं कि होटल का पूल कम गहरा और सुरक्षित है।
+          - en: Now try that idea on one Goa trip, at one price. Young parents book it because the hotel pool is shallow and safe.
+            hi: अब यही सोच गोवा की एक ट्रिप पर आज़माइए, एक ही दाम पर। छोटे बच्चों के माता-पिता इसे इसलिए बुक करते हैं कि होटल का पूल कम गहरा और सुरक्षित है।
           - en: Couples book the same trip because the beach is quiet.
             hi: जोड़े वही ट्रिप इसलिए बुक करते हैं कि बीच शांत है।
           - en: One ad cannot say both. Speak to everyone at once, and nobody feels spoken to.

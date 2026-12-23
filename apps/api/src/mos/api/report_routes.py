@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from mos.api.deps import Maker, require
 from mos.core.db import OrgContext, tenant_session
+from mos.core.names import VisibleName
 from mos.measurement.values import MetricValue
 from mos.reports import service
 from mos.reports.models import SavedReport
@@ -34,7 +35,7 @@ class KpiRef(BaseModel):
 
 class ReportIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    name: str = Field(min_length=1, max_length=200)
+    name: VisibleName = Field(min_length=1, max_length=200)
     brand_id: UUID | None = Field(
         default=None, description="Without a brand, a run names the brand to read."
     )

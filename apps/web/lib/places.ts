@@ -73,7 +73,9 @@ export function parsePlace(raw: string): Place | { error: string } {
     const city = rest.join("/").trim();
     if (!REGION.test(region)) return { error: `“${raw}”: a city needs its state, such as Pune in Maharashtra.` };
     if (region.startsWith("IN-") && !INDIA_REGIONS[region]) return { error: `“${region}” is not an Indian state or union territory.` };
-    if (!city || city.length > MAX_CITY || !CITY.test(city)) return { error: `“${city || raw}” is not a city name.` };
+    if (!city) return { error: "Write the city's name, such as Pune." };
+    if (city.length > MAX_CITY) return { error: `A city's name is at most ${MAX_CITY} characters.` };
+    if (!CITY.test(city)) return { error: `“${city}” is not a city name.` };
     return { code: `${region}/${city}`, kind: "city", country: region.slice(0, 2), region, city };
   }
   const code = text.toUpperCase();

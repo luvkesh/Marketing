@@ -7,10 +7,9 @@ import { useRouter } from "next/navigation";
 import { Check, Plus, Sparkles } from "lucide-react";
 import { type ReactNode, useActionState, useState } from "react";
 
-import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType } from "@/lib/assets";
+import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType, UPLOAD_UNREACHABLE } from "@/lib/assets";
 import { formatNanos } from "@/lib/costs";
 import { ownFields } from "@/lib/form-fields";
-import { GETTING_READY, usePageReady } from "@/lib/page-ready";
 import { pressedEarly } from "@/lib/pressed-early";
 import {
   type Look,
@@ -21,6 +20,7 @@ import {
   lookPrice,
   mostItCosts,
 } from "@/lib/photo-shoot";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import type { PictureResult } from "./actions";
 import { type Goal, type PlanPost, PostFromPicture } from "./post-from-picture";
@@ -44,9 +44,13 @@ interface Actions {
     | { ok: false; error: string }
   >;
   complete: (versionId: string) => Promise<string | null>;
-  status: (versionId: string) => Promise<string>;
   /** The stored file a new one turned out to be (a photo already in the library). */
   kept: (versionId: string) => Promise<{ assetId: string; versionId: string } | null>;
+  status: (versionId: string) => Promise<string>;
+  /** Why the checks refused a photo, in words. */
+  refusal?: (versionId: string) => Promise<string | null>;
+  /** A photo that never reached storage: the empty upload is taken back. */
+  cancel?: (versionId: string) => Promise<void>;
   own: (assetId: string) => Promise<string | null>;
   make: (request: {
     sourceVersionId: string;
@@ -162,6 +166,7 @@ export function PhotoShoot({
   const [shape, setShape] = useState<Shape>(shapes[0] ?? "1:1");
   const [colour, setColour] = useState("#0f766e");
   const [step, setStep] = useState<string | null>(null);
+  const hydrated = useHydrated();
   const [error, setError] = useState<string | null>(null);
   const [pictures, setPictures] = useState<Picture[]>([]);
   const [preview, setPreview] = useState<string | null>(null);
@@ -169,7 +174,6 @@ export function PhotoShoot({
   // A press before the page is ready posts to the server (nothing lands in the address) and
   // says so; the button waits for the page, so it rarely comes to that.
   const [early, earlyAction] = useActionState(pressedEarly, null);
-  const ready = usePageReady();
 
   function toggle(key: string) {
     const next = new Set(chosen);
@@ -201,11 +205,22 @@ export function PhotoShoot({
     for (const [k, v] of Object.entries(ticket.fields)) body.append(k, v);
     body.append("file", file);
     const sent = await fetch(ticket.url, { method: "POST", body }).catch(() => null);
-    if (!sent?.ok) return fail("The photo could not be sent. Check your connection and try again.");
+    if (!sent?.ok) {
+      await actions.cancel?.(ticket.versionId).catch(() => undefined);
+      return fail("The photo could not be sent. Check your connection and try again.");
+    }
     const problem = await actions.complete(ticket.versionId);
-    if (problem) return fail(problem);
+    if (problem) {
+      await actions.cancel?.(ticket.versionId).catch(() => undefined);
+      return fail(problem);
+    }
     setStep("Checking your photo…");
     const status = await checked(actions.status, ticket.versionId);
+    if (status === "rejected") {
+      // Why, when the checks say (too big, not really a picture).
+      const why = await actions.refusal?.(ticket.versionId).catch(() => null);
+      if (why) return fail(why);
+    }
     if (status !== "stored" && status !== "duplicate")
       return fail(REFUSED[status] ?? "The photo is still being checked. Try again in a moment.");
     // A photo already in the library is used from there, as the Studio's creation box does.
@@ -223,6 +238,15 @@ export function PhotoShoot({
   }
 
   async function submit(form: HTMLFormElement) {
+    try {
+      await shoot(form);
+    } catch {
+      // The server could not be reached: the step ends, so the button comes back.
+      fail(UPLOAD_UNREACHABLE);
+    }
+  }
+
+  async function shoot(form: HTMLFormElement) {
     if (chosen.size === 0) return void fail("Choose at least one look.");
     setError(null);
     setPictures([]);
@@ -251,7 +275,7 @@ export function PhotoShoot({
   }
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[26rem_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[26rem_minmax(0,1fr)]">
       <form
         className="flex flex-col gap-6"
         action={earlyAction}
@@ -411,12 +435,11 @@ export function PhotoShoot({
           <div className="flex items-center gap-3">
             <Button
               type="submit"
-              disabled={!ready || step !== null || chosen.size === 0}
-              aria-busy={!ready || undefined}
-              className="rounded-full px-6 py-2.5 text-[15px]"
-            >
+              disabled={!hydrated || step !== null || chosen.size === 0}
+              aria-busy={!hydrated || step !== null}
+              className="rounded-full px-6 py-2.5 text-[15px]">
               <Sparkles aria-hidden="true" className="mr-1.5 size-4" />
-              {!ready ? GETTING_READY : step ? "Working…" : "Make pictures"}
+              {step ? "Working…" : "Make pictures"}
             </Button>
             {step ? (
               <p className="text-[13px] text-fg-muted" role="status">

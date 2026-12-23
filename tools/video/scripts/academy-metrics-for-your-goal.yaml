@@ -8,6 +8,7 @@ summary:
   en: "Nine hundred new followers and four bookings: the wrong number can fool you. A goal needs one main number, two early signals and one cost guard. Ask the AI to shortlist them, check its picks and set them on Goals, so Results shows them first."
   hi: "नौ सौ नए फ़ॉलोअर और चार बुकिंग: ग़लत आँकड़ा आपको धोखा दे सकता है। एक लक्ष्य को चाहिए एक मुख्य आँकड़ा, दो शुरुआती संकेत और ख़र्च का एक पहरेदार। AI से इन्हें छँटवाइए, उसकी पसंद जाँचिए और Goals पर लगाइए, ताकि Results इन्हें सबसे पहले दिखाए।"
 languages: [en, hi]
+formats: [uhd, vertical, square]
 fixture: academy-goal-numbers
 music: bright
 narrator: fenrir
@@ -129,18 +130,18 @@ chapters:
           data:
             title: { en: "Your goal, in numbers (example)", hi: "आपका लक्ष्य, आँकड़ों में (उदाहरण)" }
             steps:
-              - { icon: wallet, title: { en: Budget, hi: बजट }, value: "₹60,000", note: { en: "For the campaign", hi: "पूरे कैंपेन के लिए" }, line: 0 }
-              - { icon: message-circle, title: { en: Enquiries, hi: पूछताछ }, value: "120", note: { en: "₹500 each, at most", hi: "हर एक ज़्यादा से ज़्यादा ₹500" }, line: 1 }
-              - { icon: badge-check, title: { en: Bookings, hi: बुकिंग }, value: "30", note: { en: "If 1 in 4 books", hi: "अगर 4 में से 1 बुक करे" }, line: 1 }
-              - { icon: banknote-arrow-up, title: { en: Revenue, hi: कमाई }, value: "₹13,50,000", note: { en: "At ₹45,000 a booking", hi: "₹45,000 प्रति बुकिंग पर" }, best: true, line: 3 }
+              - { icon: wallet, title: { en: Budget, hi: बजट }, value: "₹60,000", line: 0 }
+              - { icon: message-circle, title: { en: "Enquiries, ₹500 each", hi: "पूछताछ, ₹500 की एक" }, value: "120", line: 1 }
+              - { icon: badge-check, title: { en: "Bookings, if 1 in 4", hi: "बुकिंग, अगर 4 में 1" }, value: "30", line: 2 }
+              - { icon: banknote-arrow-up, title: { en: "Revenue, ₹45,000 each", hi: "कमाई, ₹45,000 की एक" }, value: "₹13,50,000", best: true, line: 3 }
             source: "Example rate and price"
         say:
           - en: Now put numbers on them. The budget is sixty thousand rupees.
             hi: अब इनमें आँकड़े भरिए। बजट है साठ हज़ार रुपये।
-          - en: If one enquiry in four books, an example rate, thirty bookings need a hundred and twenty enquiries.
-            hi: मान लीजिए, चार में से एक पूछताछ बुकिंग बनती है। तो तीस बुकिंग के लिए एक सौ बीस पूछताछ चाहिए।
-          - en: So on that budget, each enquiry can cost five hundred rupees at most.
-            hi: यानी इस बजट में, हर पूछताछ ज़्यादा से ज़्यादा पाँच सौ रुपये की पड़ सकती है।
+          - en: If each enquiry costs five hundred rupees at most, that budget brings a hundred and twenty of them.
+            hi: अगर हर पूछताछ ज़्यादा से ज़्यादा पाँच सौ रुपये की पड़े, तो इस बजट में एक सौ बीस पूछताछ आएँगी।
+          - en: If one in four books, an example rate, there are your thirty bookings.
+            hi: मान लीजिए, चार में से एक पूछताछ बुकिंग बनती है। तो ये रहीं आपकी तीस बुकिंग।
           - en: And thirty bookings at about forty five thousand rupees each, an example price, is thirteen and a half lakh rupees.
             hi: और तीस बुकिंग, क़रीब पैंतालीस हज़ार रुपये की एक, यह भी उदाहरण का दाम है, यानी साढ़े तेरह लाख रुपये।
 
@@ -190,19 +191,22 @@ chapters:
             handle: AutoGrow X
             messages:
               - { from: them, text: { en: "Main number: Revenue (first-party), the money from your own orders.", hi: "मुख्य आँकड़ा: Revenue (first-party), आपके अपने ऑर्डर का पैसा।" }, time: "11:40", line: 0 }
-              - { from: them, text: { en: "Unavailable today: no readings for these days.", hi: "आज उपलब्ध नहीं: इन दिनों की कोई रीडिंग नहीं।" }, time: "11:40", line: 2 }
-              - { from: them, text: { en: "Early signals: Qualified leads and Conversion rate. Guard: Cost per lead.", hi: "शुरुआती संकेत: Qualified leads और Conversion rate। पहरेदार: Cost per lead।" }, time: "11:40", line: 3 }
-              - { from: us, text: { en: "Why qualified leads and not all leads?", hi: "सारी लीड क्यों नहीं, सिर्फ़ qualified leads क्यों?" }, time: "11:42", line: 4 }
-              - { from: them, text: { en: "A pile of weak enquiries looks like success, and fills no seats.", hi: "कमज़ोर पूछताछ का ढेर कामयाबी जैसा दिखता है, पर एक भी सीट नहीं भरता।" }, time: "11:42", line: 5 }
+              - { from: them, text: { en: "Unavailable today: no readings for these days.", hi: "आज उपलब्ध नहीं: इन दिनों की कोई रीडिंग नहीं।" }, time: "11:40", line: 3 }
+              - { from: them, text: { en: "Early signals: Qualified leads and Conversion rate. Guard: Cost per lead.", hi: "शुरुआती संकेत: Qualified leads और Conversion rate। पहरेदार: Cost per lead।" }, time: "11:40", line: 4 }
+              - { from: us, text: { en: "Why qualified leads and not all leads?", hi: "सारी लीड क्यों नहीं, सिर्फ़ qualified leads क्यों?" }, time: "11:42", line: 5 }
+              - { from: them, text: { en: "A pile of weak enquiries looks like success, and fills no seats.", hi: "कमज़ोर पूछताछ का ढेर कामयाबी जैसा दिखता है, पर एक भी सीट नहीं भरता।" }, time: "11:42", line: 6 }
             callouts:
-              - { icon: wallet, text: { en: "Goals counts sales in money, not bookings", hi: "Goals बिक्री पैसों में गिनता है, बुकिंग में नहीं" }, line: 1 }
-              - { icon: search, text: { en: "It says what it can't measure yet", hi: "यह बताता है कि अभी क्या नहीं माप सकता" }, accent: { en: "can't measure yet", hi: "अभी क्या नहीं माप सकता" }, line: 2 }
-              - { icon: lightbulb, text: { en: "Push back with why", hi: "क्यों पूछकर परखिए" }, line: 4 }
+              - { icon: badge-check, text: { en: "The app's own number names", hi: "ऐप के अपने आँकड़ों के नाम" }, line: 0 }
+              - { icon: wallet, text: { en: "Goals counts sales in money, not bookings", hi: "Goals बिक्री पैसों में गिनता है, बुकिंग में नहीं" }, line: 2 }
+              - { icon: search, text: { en: "It says what it can't measure yet", hi: "यह बताता है कि अभी क्या नहीं माप सकता" }, accent: { en: "can't measure yet", hi: "अभी क्या नहीं माप सकता" }, line: 3 }
+              - { icon: lightbulb, text: { en: "Push back with why", hi: "क्यों पूछकर परखिए" }, line: 5 }
             source: "Example chat, the app's own number names"
         say:
-          - en: Here is an example shortlist, in the app's own names. The main number is Revenue, first-party, the money from your own orders.
-            hi: छोटी सूची का एक उदाहरण देखिए, ऐप के अपने नामों में। मुख्य आँकड़ा है Revenue, first-party, यानी आपके अपने ऑर्डर का पैसा।
-            speak: { hi: "छोटी सूची का एक उदाहरण देखिए, ऐप के अपने नामों में। मुख्य आँकड़ा है रेवेन्यू, फ़र्स्ट पार्टी, यानी आपके अपने ऑर्डर का पैसा।" }
+          - en: Here is an example shortlist, in the app's own names.
+            hi: छोटी सूची का एक उदाहरण देखिए, ऐप के अपने नामों में।
+          - en: The main number is Revenue, first-party, the money from your own orders.
+            hi: मुख्य आँकड़ा है Revenue, first-party, यानी आपके अपने ऑर्डर का पैसा।
+            speak: { hi: "मुख्य आँकड़ा है रेवेन्यू, फ़र्स्ट पार्टी, यानी आपके अपने ऑर्डर का पैसा।" }
           - en: Goals counts sales in money, not bookings.
             hi: Goals पर बिक्री पैसों में गिनी जाती है, बुकिंग की गिनती में नहीं।
             speak: { hi: "गोल्स पर बिक्री पैसों में गिनी जाती है, बुकिंग की गिनती में नहीं।" }
@@ -244,12 +248,18 @@ chapters:
     scenes:
       - id: goal-page
         type: app
-        route: /objectives
+        setup:
+          - { do: goto, route: /objectives }
+          - { do: click, target: { role: link, name: "30 family bookings for May trips" } }
+          - { do: wait, target: { text: "Main number", exact: true } }
         caption: { en: "Goals: the goal, and the numbers that prove it", hi: "Goals: लक्ष्य, और उसे साबित करने वाले आँकड़े" }
         say:
-          - en: Now set them where your AI team plans from. On Goals, open your goal.
-            hi: अब इन्हें वहाँ लगाइए जहाँ से आपकी AI टीम योजना बनाती है। Goals पर अपना लक्ष्य खोलिए।
-            speak: { hi: "अब इन्हें वहाँ लगाइए जहाँ से आपकी ए आई टीम योजना बनाती है। गोल्स पर अपना लक्ष्य खोलिए।" }
+          - en: Now set them where your AI team plans from.
+            hi: अब इन्हें वहाँ लगाइए जहाँ से आपकी AI टीम योजना बनाती है।
+            speak: { hi: "अब इन्हें वहाँ लगाइए जहाँ से आपकी ए आई टीम योजना बनाती है।" }
+          - en: This is your goal, on the Goals page.
+            hi: Goals पेज पर, यह रहा आपका लक्ष्य।
+            speak: { hi: "गोल्स पेज पर, यह रहा आपका लक्ष्य।" }
           - en: Here are its targets.
             hi: ये रहे उसके टारगेट।
           - en: Revenue is marked Main number, with the two signals beside it.
@@ -258,10 +268,10 @@ chapters:
           - en: Where a starting point is not known, the page shows your reason instead.
             hi: जहाँ शुरुआती स्थिति पता नहीं, वहाँ पेज उसकी जगह आपकी लिखी वजह दिखाता है।
         steps:
-          - { do: click, target: { role: link, name: "30 family bookings for May trips" }, line: 0 }
-          - { do: zoom, target: { text: "Main number", exact: true }, scale: 1.4, line: 1 }
-          - { do: ring, target: { text: "Main number", exact: true }, line: 2 }
-          - { do: ring, target: { text: "The enquiry form is not connected yet" }, line: 3 }
+          - { do: ring, target: { role: heading, name: "30 family bookings for May trips" }, line: 1 }
+          - { do: zoom, target: { text: "Main number", exact: true }, scale: 1.4, line: 2 }
+          - { do: ring, target: { text: "Main number", exact: true }, line: 3 }
+          - { do: ring, target: { css: "tr:has-text('Qualified leads') td:nth-child(2) > span" }, line: 4 }
       - id: set-the-guard
         type: app
         caption: { en: "Set a target: add the cost guard", hi: "Set a target: ख़र्च का पहरेदार जोड़िए" }
@@ -270,8 +280,14 @@ chapters:
             hi: अब पहरेदार जोड़िए। Number to track में Cost per lead चुनिए।
             speak: { hi: "अब पहरेदार जोड़िए। नंबर टू ट्रैक में कॉस्ट पर लीड चुनिए।" }
             say_as: { lead: to-lead }
-          - en: Set the target, five hundred. And the currency, rupees.
-            hi: टारगेट रखिए, पाँच सौ। और करेंसी, रुपये।
+          - en: Set the target, five hundred.
+            hi: टारगेट रखिए, पाँच सौ।
+          - en: Then press Currency, and search for rupee.
+            hi: फिर Currency दबाइए, और rupee खोजिए।
+            speak: { hi: "फिर करेंसी दबाइए, और रुपी खोजिए।" }
+          - en: Choose INR, the Indian Rupee.
+            hi: INR, यानी Indian Rupee, चुनिए।
+            speak: { en: "Choose I.N.R., the Indian Rupee.", hi: "आई एन आर, यानी इंडियन रुपी, चुनिए।" }
           - en: There is no starting point yet, so you say why, in your own words.
             hi: शुरुआती स्थिति अभी नहीं है, तो उसकी वजह अपने शब्दों में लिखिए।
           - en: And the page promises, a missing starting point is never treated as zero.
@@ -280,9 +296,11 @@ chapters:
           - { do: zoom, target: { label: Number to track }, scale: 1.5, line: 0 }
           - { do: select, target: { label: Number to track }, option: "Cost per lead (lower is better)", line: 0 }
           - { do: type, target: { label: Target, exact: true }, text: "500", line: 1 }
-          - { do: type, target: { label: Currency }, text: "INR", line: 1 }
-          - { do: type, target: { label: "No starting point? Say why" }, text: "First campaign: no enquiries from ads yet", line: 2 }
-          - { do: ring, target: { text: "A missing starting point is never treated as zero.", exact: true }, line: 3 }
+          - { do: click, target: { label: Currency, exact: true }, line: 2 }
+          - { do: type, target: { role: combobox, name: Search currencies }, text: "rupee", line: 2 }
+          - { do: click, target: { css: "[role=option]:has-text('Indian Rupee')" }, line: 3 }
+          - { do: type, target: { label: "No starting point? Say why" }, text: "First campaign: no enquiries from ads yet", line: 4 }
+          - { do: ring, target: { text: "A missing starting point is never treated as zero.", exact: true }, line: 5 }
       - id: results-page
         type: app
         route: /analytics?days=7&sample=1
@@ -297,8 +315,9 @@ chapters:
           - en: Until the account that feeds one is connected, you get a dash and the reason. Never a zero.
             hi: जब तक उसे आँकड़े देने वाला अकाउंट नहीं जुड़ता, आपको एक डैश और वजह दिखती है। शून्य कभी नहीं।
         steps:
+          - { do: zoom, target: { css: "[data-testid=overview] li:first-child article" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "Your goal", exact: true, nth: 0 }, line: 1 }
-          - { do: zoom, target: { css: "[data-testid=overview] li:first-child article" }, scale: 1.5, line: 2 }
+          - { do: ring, target: { css: "[data-testid=overview] li:first-child article > span:text('No readings for these days')" }, line: 2 }
       - id: weekly-glance
         type: motion
         motion:

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  AI_NOT_SET_UP,
   announcement,
   assistantShortcut,
   conversationDay,
@@ -23,6 +24,8 @@ import {
   questionOf,
   resultLink,
   safePage,
+  STALE_MINUTES,
+  STALLED_TEXT,
   STATE_LABEL,
   STATE_TONE,
   SUGGESTIONS,
@@ -140,6 +143,18 @@ describe("assistant: waiting for the reply", () => {
     const delays = Array.from({ length: 12 }, (_, i) => pollDelay(i));
     expect(delays).toEqual([...delays].sort((a, b) => a - b));
     expect(POLL.giveUpAfter).toBeGreaterThan(POLL.max * 10);
+  });
+
+  it("keeps asking slowly after it says it is taking long, so a reply the API gave up on shows", () => {
+    expect(pollDelay(3, true)).toBe(POLL.slow);
+    expect(POLL.slow * 2).toBeLessThan(STALE_MINUTES * 60_000);
+    expect(STALLED_TEXT).toContain(`${STALE_MINUTES} minutes`);
+    expect(STALLED_TEXT).toMatch(/send it again/);
+  });
+
+  it("says plainly when the AI is not set up", () => {
+    expect(problemSentence("ai_not_set_up")).toBe(AI_NOT_SET_UP);
+    expect(AI_NOT_SET_UP).toMatch(/not set up/);
   });
 
   it("waits while a reply is pending, and announces the ones that finished", () => {

@@ -15,6 +15,9 @@ import {
   learning,
   notOffered,
   observedLine,
+  audienceRefused,
+  campaignRefName,
+  namesByRef,
   overCampaigns,
   platformTerms,
   refsLine,
@@ -148,6 +151,20 @@ describe("ads", () => {
     expect(draftBody(form({ ...base, budget: "999999999999.99" }))).toEqual({
       error: "That is more than any budget can hold (₹1,00,00,00,00,00,000.00). Write a smaller amount.",
     });
+    // Past what a number holds exactly, it is still "too large", not "not an amount".
+    const tooLarge = { error: "That is more than any budget can hold (₹1,00,00,00,00,00,000.00). Write a smaller amount." };
+    expect(draftBody(form({ ...base, budget: "99999999999999" }))).toEqual(tooLarge);
+    expect(changeBody(form({ version: "4", budget: "99,999,999,999,999" }), "INR")).toEqual(tooLarge);
+    expect(decisionBody(form({ kind: "budget_change", version: "3", budget: "99999999999999", ...why() }), "INR")).toEqual(tooLarge);
+    expect(draftBody(form({ ...base, budget: "-5" }))).toEqual({ error: "Write the budget as an amount in INR, such as 2000." });
+  });
+
+  it("says which part of an audience the platform refused", () => {
+    expect(audienceRefused({ refused: ["Google Ads ad groups take no languages here"] })).toBe(
+      "The platform does not take that audience: Google Ads ad groups take no languages here.",
+    );
+    expect(audienceRefused({})).toBeNull();
+    expect(audienceRefused("text")).toBeNull();
   });
 
   it("changes a draft with only what was filled in", () => {
@@ -305,7 +322,22 @@ describe("spend checks", () => {
 
   it("says what a day reported, was allowed and spent past it, by campaign", () => {
     expect(spendCheckLine(day)).toBe("₹4,100.00 reported, ₹2,500.00 allowed: ₹1,600.00 over");
-    expect(overCampaigns(day)).toEqual(["120: ₹1,600.00 over", "122: ₹70.00 over (made on the platform itself, so nothing was set aside for it here)"]);
+    expect(overCampaigns(day)).toEqual([
+      "Campaign no. 120: ₹1,600.00 over",
+      "Campaign no. 122: ₹70.00 over (made on the platform itself, so nothing was set aside for it here)",
+    ]);
+    const names = namesByRef([
+      { platform_ref: "120", name: "Toy trains" },
+      { platform_ref: null, name: "Not launched" },
+    ]);
+    expect(overCampaigns(day, names)[0]).toBe("Toy trains: ₹1,600.00 over");
+  });
+
+  it("names a platform campaign by our name, else by its id's trailing number", () => {
+    const names = namesByRef([{ platform_ref: "customers/1/campaigns/7", name: "Hill search" }]);
+    expect(campaignRefName("customers/1/campaigns/7", names)).toBe("Hill search");
+    expect(campaignRefName("customers/5231822284/campaigns/20059666201", names)).toBe("campaign no. 20059666201");
+    expect(campaignRefName("120201520211657001", names)).toBe("campaign no. 120201520211657001");
   });
 
   it("puts open alerts first on the home page, three at most", () => {

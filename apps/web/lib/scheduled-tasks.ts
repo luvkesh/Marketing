@@ -11,6 +11,7 @@ import { zoneName } from "./when";
 
 export type Task = Schemas["ScheduledTaskOut"];
 export type TaskIn = Schemas["ScheduledTaskIn"];
+export type TaskUpdate = Schemas["ScheduledTaskUpdateIn"];
 export type Run = Schemas["ScheduledTaskRunOut"];
 export type Kind = Schemas["ScheduledTaskKindOut"];
 export type Report = Schemas["ResultsReportOut"];
@@ -48,7 +49,7 @@ export const CHOICE: Record<KindKey, { title: string; detail: string }> = {
     detail: "Looks through your Google search numbers for searches that are growing or new.",
   },
   research_question: {
-    title: "Ask research a question regularly",
+    title: "Ask research a question on a schedule",
     detail: "Your AI researcher answers from your sources. What it finds waits in Research for you to accept.",
   },
   weekly_review: {
@@ -81,6 +82,17 @@ export const PERMISSION_LABEL: Record<string, string> = {
   "knowledge.write": "change research and knowledge",
   "approvals.decide": "approve requests",
 };
+
+/**
+ * Why this person may not change a task: their role lacks the kind's permission, or (with
+ * it) someone else set the task up, which also needs `reports.write` (the API's `others`).
+ */
+export function cantChangeText(task: Pick<Task, "permission">, rights: ReadonlySet<string>): string {
+  if (!rights.has(task.permission)) {
+    return `Your role can\u2019t change this task: it needs permission to ${PERMISSION_LABEL[task.permission] ?? task.permission}.`;
+  }
+  return "Someone else set this up: only they, or a person who may edit reports, can change it.";
+}
 
 export const TASK_STATUS: Record<Task["status"], { label: string; tone: Tone }> = {
   active: { label: "Active", tone: "success" },
@@ -156,22 +168,6 @@ const ZONE_ALIASES: Readonly<Record<string, string>> = {
 /** Today's name of a zone (an old alias becomes the current one). */
 export const canonicalZone = (zone: string): string => ZONE_ALIASES[zone] ?? zone;
 
-/**
- * The time zones to choose from: the brand's first, then every zone the runtime knows, A to
- * Z, each place once (old aliases fold into today's name) and UTC always among them. `all`
- * is `Intl.supportedValuesOf("timeZone")` where there is one.
- */
-export function zoneChoices(brandZone: string, all: readonly string[]): string[] {
-  const brand = canonicalZone(brandZone);
-  const names = [...all, "UTC"].map((z) => {
-    const now = canonicalZone(z);
-    // The current name only if this runtime knows it (an old runtime may know only the alias).
-    return now !== z && !isTimeZone(now) ? z : now;
-  });
-  const rest = [...new Set(names)].filter((z) => z !== brandZone && canonicalZone(z) !== brand && isTimeZone(z)).sort();
-  return [brandZone, ...rest];
-}
-
 /** Whether the runtime knows this IANA time zone name. */
 export function isTimeZone(name: string): boolean {
   if (!name || name.length > 64) return false;
@@ -181,6 +177,55 @@ export function isTimeZone(name: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Times of day the form offers, every quarter of an hour, in 24-hour time like every sentence. */
+export function timeChoices(current?: string | null): string[] {
+  const steps = Array.from({ length: 96 }, (_, i) => `${String(Math.floor(i / 4)).padStart(2, "0")}:${String((i % 4) * 15).padStart(2, "0")}`);
+  const own = current ? hhmm(current) : null;
+  return own && !steps.includes(own) ? [...steps, own].sort() : steps;
+}
+
+/**
+ * The time zones the form offers, grouped by region ("Asia" → "Kolkata"), from the browser's
+ * own list, with the brand's and the task's zone always in it. Picking from a list means a
+ * zone the API does not know cannot be typed (it reads names exactly, case and all).
+ */
+export function zoneChoices(...always: (string | null | undefined)[]): { region: string; zones: { value: string; label: string }[] }[] {
+  let listed: string[] = [];
+  try {
+    listed = Intl.supportedValuesOf("timeZone");
+  } catch {
+    listed = [];
+  }
+  return zoneGroups(listed, always);
+}
+
+/** Pure part of `zoneChoices`, for tests. Safari lists old names beside today's (Asia/Calcutta
+ * and Asia/Kolkata): each place is offered once, by today's name, unless the brand or the
+ * task was saved with the old one. */
+export function zoneGroups(
+  listed: readonly string[],
+  always: readonly (string | null | undefined)[],
+): { region: string; zones: { value: string; label: string }[] }[] {
+  const kept = always.filter((z): z is string => !!z && isTimeZone(z));
+  const places = new Set(kept.map(canonicalZone));
+  const named = [...listed, "UTC"].map((z) => {
+    const now = canonicalZone(z);
+    // The current name only if this runtime knows it (an old runtime may know only the alias).
+    return now !== z && !isTimeZone(now) ? z : now;
+  });
+  const all = [...new Set([...kept, ...named.filter((z) => !places.has(canonicalZone(z)))])];
+  const groups = new Map<string, { value: string; label: string }[]>();
+  for (const zone of all) {
+    const slash = zone.indexOf("/");
+    const region = slash > 0 ? zone.slice(0, slash) : "Other";
+    const label = (slash > 0 ? zone.slice(slash + 1) : zone).replaceAll("_", " ").replaceAll("/", " – ");
+    groups.set(region, [...(groups.get(region) ?? []), { value: zone, label }]);
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => (a === "Other" ? 1 : b === "Other" ? -1 : a.localeCompare(b)))
+    .map(([region, zones]) => ({ region, zones: zones.sort((a, b) => a.label.localeCompare(b.label)) }));
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -248,6 +293,23 @@ export function taskPayload(form: FormData): { body: TaskIn } | { error: string 
   return { body };
 }
 
+/**
+ * The "Edit" form (the same form, prefilled) as the API's `ScheduledTaskUpdateIn`: the kind
+ * stays, and the name is sent only when the person changed it (`title_was` holds the name it
+ * had), so a name the app made keeps following what the task does.
+ */
+export function updatePayload(form: FormData): { body: TaskUpdate } | { error: string } {
+  const parsed = taskPayload(form);
+  if ("error" in parsed) return parsed;
+  const { params, cadence, time_of_day, timezone, weekday, day_of_month, title } = parsed.body;
+  const was = field(form, "title_was").split(/\s+/).join(" ");
+  const body: TaskUpdate = { params, cadence, time_of_day, timezone };
+  if (weekday !== undefined) body.weekday = weekday;
+  if (day_of_month !== undefined) body.day_of_month = day_of_month;
+  if (title && title !== was) body.title = title;
+  return { body };
+}
+
 /** An instant in the task's time zone, with the zone in words: "Mon 22 Dec 2026, 09:00 (Kolkata time)". */
 export function when(iso: string, timezone: string): string {
   const zone = isTimeZone(timezone) ? timezone : "UTC";
@@ -304,13 +366,62 @@ export function reportCounts(kpis: readonly Pick<Report["kpis"][number], "status
   return missing ? `${numbers}, ${missing} unavailable` : numbers;
 }
 
-/** What the last run did, or why it did not, in one line. */
-export function runSentence(run: Pick<Run, "status" | "result" | "reason">): string {
+/**
+ * Why a run was skipped or failed, in plain words, for the codes whose API sentence is a
+ * module's own wording ("no Search Console query rows", "the research agent"), with the page
+ * that fixes it (under the brand). Other codes keep the API's sentence, already plain.
+ */
+export const RUN_REASON: Record<string, { text: string; fix?: { path: string; label: string } }> = {
+  no_query_data: {
+    text: "No Google search account is connected yet, or it has no search numbers so far.",
+    fix: { path: "integrations", label: "Connect one under Connected accounts" },
+  },
+  not_enough_days: {
+    text: "Your Google search numbers do not cover enough days yet to compare two weeks. It tries again next time.",
+  },
+  no_query_page_data: {
+    text: "Your Google search numbers have no pages yet. It tries again next time.",
+  },
+  no_sources: {
+    text: "Research has no sources to answer from yet.",
+    fix: { path: "research", label: "Add a source in Research" },
+  },
+  too_many_questions: {
+    text: "There are already as many open questions as can be worked on at once, so it waits until next time.",
+  },
+  no_questions: {
+    text: "Your AI search list has no questions yet.",
+    fix: { path: "ai-search", label: "Add questions under AI search" },
+  },
+  checked_today: { text: "It already checked today." },
+  no_assistant_reachable: { text: "None of the AI assistants could be reached. It tries again next time." },
+  nothing_waiting: { text: "Nothing waited for your approval, so nothing was sent." },
+  already_made: { text: "It was already sent today." },
+  permission_lost: {
+    text: "The person it runs as no longer has the permission it needs.",
+    fix: { path: "team", label: "See roles under Team" },
+  },
+};
+
+/** Why a run did not do its work, in plain words, and the page that fixes it, if any. */
+export function runReason(
+  run: Pick<Run, "reason" | "reason_code">,
+  base: string,
+): { text: string; fix: { href: string; label: string } | null } {
+  const plain = run.reason_code ? RUN_REASON[run.reason_code] : undefined;
+  const text = plain?.text ?? run.reason ?? "No reason was given.";
+  return { text, fix: plain?.fix ? { href: `${base}/${plain.fix.path}`, label: plain.fix.label } : null };
+}
+
+/**
+ * What the last run did, or why it did not, in one line. Shown beside the run's badge
+ * ("Skipped", "Failed"), so the reason is not prefixed with the status again.
+ */
+export function runSentence(run: Pick<Run, "status" | "result" | "reason" | "reason_code">): string {
   if (run.status === "pending") return "Running now.";
   // Runs saved before the API said "numbers" read "(3 KPIs, 1 unavailable)".
   if (run.status === "succeeded") return run.result?.replace(/\b(\d+) KPIs?\b/g, (_, n: string) => `${n} number${n === "1" ? "" : "s"}`) ?? "Done.";
-  const why = run.reason ?? "No reason was given.";
-  return run.status === "skipped" ? `Did not run: ${why}` : `Failed: ${why}`;
+  return runReason(run, "").text;
 }
 
 /**

@@ -50,6 +50,18 @@
       box-shadow 0.2s ease,
       border-color 0.2s ease;
   }
+  /* On a phone "Fix" goes under the words, so the name and the change keep the width. */
+  @media (max-width: 479.98px) {
+    .mos-drop {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.5rem 0.75rem;
+    }
+    .mos-drop-go {
+      grid-column: 2;
+      justify-self: start;
+      min-height: 2.25rem;
+    }
+  }
   a.mos-drop:hover {
     transform: translateY(-1px);
     border-color: var(--mos-down);

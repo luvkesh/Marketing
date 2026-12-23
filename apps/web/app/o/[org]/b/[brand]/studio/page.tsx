@@ -31,11 +31,18 @@ import {
 } from "@/lib/inspirations";
 import { dayLabel } from "@/lib/periods";
 import { postMarks } from "@/lib/publishing";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { BRIEF_TONE, STATUS_LABEL, byAttention, entryWindow, wallClock } from "@/lib/studio";
 import { isWorkingFile } from "@/lib/video-maker";
 
-import { assetVersionStatus, completeAssetUpload, keptVersion, startAssetUpload } from "../assets/actions";
+import {
+  assetVersionRefusal,
+  assetVersionStatus,
+  cancelAssetUpload,
+  completeAssetUpload,
+  keptVersion,
+  startAssetUpload,
+} from "../assets/actions";
 import {
   addInspiration,
   addPictureInspiration,
@@ -116,9 +123,9 @@ export default async function Studio({
   // already scheduled or out says so instead of "Ready to schedule".
   const posted = postMarks(publications);
   // People who only read or approve see what is being made, without the forms that make it.
-  const canWrite = can(roleIn(me, org), "creative.write");
+  const canWrite = can(rightsIn(me, org), "creative.write");
   // A new post is planned on the calendar first, which is for roles that plan.
-  const canPlan = canWrite && can(roleIn(me, org), "planning.write");
+  const canPlan = canWrite && can(rightsIn(me, org), "planning.write");
   const briefs = byAttention(allBriefs);
   const briefed = new Set(briefs.filter((b) => b.status !== "superseded").map((b) => b.calendar_entry_id));
   const open = entries.filter((e) => !briefed.has(e.id));
@@ -190,6 +197,8 @@ export default async function Studio({
               start: startAssetUpload.bind(null, org, brand, null),
               complete: completeAssetUpload.bind(null, org, brand),
               status: assetVersionStatus.bind(null, org, brand),
+              refusal: assetVersionRefusal.bind(null, org, brand),
+              cancel: cancelAssetUpload.bind(null, org, brand),
               kept: keptVersion.bind(null, org, brand),
               owned: markOwned.bind(null, org, brand),
               make: makeFromBox.bind(null, org, brand),
@@ -403,6 +412,8 @@ export default async function Studio({
               complete: completeAssetUpload.bind(null, org, brand),
               status: assetVersionStatus.bind(null, org, brand),
               kept: keptVersion.bind(null, org, brand),
+              refusal: assetVersionRefusal.bind(null, org, brand),
+              cancel: cancelAssetUpload.bind(null, org, brand),
               keep: addPictureInspiration.bind(null, org, brand),
             }}
           />
@@ -602,9 +613,9 @@ export default async function Studio({
                     <th className="px-4 py-2 font-medium">
                       <GlossaryTerm id="brief" />
                     </th>
-                    <th className="px-4 py-2 font-medium">Channel</th>
+                    <th className="hidden px-4 py-2 font-medium sm:table-cell">Channel</th>
                     <th className="px-4 py-2 font-medium">Status</th>
-                    <th className="px-4 py-2 font-medium">Due</th>
+                    <th className="hidden px-4 py-2 font-medium sm:table-cell">Due</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -618,12 +629,19 @@ export default async function Studio({
                           Version {b.version}
                           {b.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                         </p>
+                        {/* On phones the channel and due day go here, so the title has room. */}
+                        <p className="text-[12px] text-fg-muted sm:hidden">
+                          {placement(b)}
+                          {b.due_on ? ` · due ${dayLabel(b.due_on)}` : ""}
+                        </p>
                       </td>
-                      <td className="px-4 py-2 text-fg-muted">{placement(b)}</td>
-                      <td className="px-4 py-2">
+                      <td className="hidden px-4 py-2 text-fg-muted sm:table-cell">{placement(b)}</td>
+                      <td className="px-4 py-2 align-top whitespace-nowrap">
                         <Badge tone={BRIEF_TONE[b.status] ?? "neutral"}>{STATUS_LABEL[b.status] ?? b.status}</Badge>
                       </td>
-                      <td className="px-4 py-2 tabular-nums text-fg-muted">{b.due_on ? dayLabel(b.due_on) : "–"}</td>
+                      <td className="hidden px-4 py-2 tabular-nums whitespace-nowrap text-fg-muted sm:table-cell">
+                        {b.due_on ? dayLabel(b.due_on) : "–"}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

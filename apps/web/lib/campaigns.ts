@@ -244,3 +244,41 @@ export function cancelledPostsLine(r: { cancelled: number; failed: number; kept:
   if (r.kept) parts.push(`${posts(r.kept)} in production or ready ${r.kept === 1 ? "stays" : "stay"} as ${r.kept === 1 ? "it is" : "they are"}.`);
   return parts.length ? parts.join(" ") : "It had no posts waiting on the Calendar.";
 }
+
+/** Campaigns on one page of the list (bug t5-7: 500 on one page took 28 s). */
+export const CAMPAIGNS_PER_PAGE = 50;
+
+/** The page number from the address (`?page=3`); anything odd is the first page. */
+export function campaignPage(raw: string | undefined): number {
+  return raw && /^\d{1,5}$/.test(raw) ? Math.max(1, Number(raw)) : 1;
+}
+
+/** The list's address for a view, a page (from 2) and the campaign being edited, if any. */
+export function campaignsHref(base: string, view: CampaignView, page = 1, edit?: string): string {
+  const search = new URLSearchParams();
+  if (view !== "running") search.set("view", view);
+  if (page > 1) search.set("page", String(page));
+  if (edit) search.set("edit", edit);
+  const s = search.toString();
+  return `${base}/campaigns${s ? `?${s}` : ""}${edit ? `#campaign-${edit}` : ""}`;
+}
+
+/** Which campaigns a page shows, and the line and the pages either side. */
+export function campaignPageOf(
+  total: number,
+  page: number,
+): { page: number; start: number; end: number; line: string; previous: number | null; next: number | null } {
+  const last = Math.max(1, Math.ceil(total / CAMPAIGNS_PER_PAGE));
+  const at = Math.min(page, last);
+  const start = (at - 1) * CAMPAIGNS_PER_PAGE;
+  const end = Math.min(total, start + CAMPAIGNS_PER_PAGE);
+  const n = (x: number) => x.toLocaleString("en-GB");
+  return {
+    page: at,
+    start,
+    end,
+    line: total > CAMPAIGNS_PER_PAGE ? `Campaigns ${n(start + 1)} to ${n(end)} of ${n(total)}.` : "",
+    previous: at > 1 ? at - 1 : null,
+    next: at < last ? at + 1 : null,
+  };
+}

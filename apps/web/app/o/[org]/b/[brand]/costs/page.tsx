@@ -5,7 +5,8 @@ import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import { costQuery, formatNanos, GROUP_LABEL, groupCaption, GROUPS, keyLabel, share } from "@/lib/costs";
-import { formatMinor, minorToDecimal } from "@/lib/money";
+import { quotaState } from "@/lib/cost-limits";
+import { minorToDecimal } from "@/lib/money";
 import { dateRange, dayLabel } from "@/lib/periods";
 
 import { setLimit } from "./actions";
@@ -97,8 +98,8 @@ export default async function Costs({
                     <th className="px-4 py-2 font-medium">{GROUP_LABEL[query.groupBy]}</th>
                     <th className="px-4 py-2 text-right font-medium">Cost</th>
                     <th className="px-4 py-2 text-right font-medium">Share</th>
-                    <th className="px-4 py-2 text-right font-medium">Requests</th>
-                    <th className="px-4 py-2 text-right font-medium">Tries</th>
+                    <th className="px-4 py-2 text-right font-medium">Calls</th>
+                    <th className="px-4 py-2 text-right font-medium">Attempts</th>
                     <th className="px-4 py-2 text-right font-medium">
                       <GlossaryTerm id="tokens">AI text read</GlossaryTerm>
                     </th>
@@ -135,7 +136,7 @@ export default async function Costs({
           <Card>
             <h2 className="mb-4 font-medium">Show costs</h2>
             <form method="get" action={base} className="flex flex-col gap-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
                 <Field id="start" label="From">
                   <Input id="start" name="start" type="date" defaultValue={query.start} required />
                 </Field>
@@ -164,18 +165,21 @@ export default async function Costs({
           <Card role="region" aria-label="Spend limits">
             <h2 className="mb-3 font-medium">Spend limits</h2>
             <ul className="flex flex-col gap-3 text-sm">
-              {quotas.map((q) => (
-                <li key={q.period} className="flex flex-col gap-0.5">
-                  <span className="flex items-center justify-between gap-2">
-                    <span>{QUOTA_LABEL[q.period]}</span>
-                    {q.exceeded ? <Badge tone="danger">Limit reached</Badge> : null}
-                  </span>
-                  <span className="text-fg-muted">
-                    {formatNanos(q.used_nanos, q.currency)} of {formatMinor(q.limit_minor, q.currency)}
-                    {q.source === "default" ? " (platform default)" : q.source === "plan" ? " (your plan’s limit)" : ""}
-                  </span>
-                </li>
-              ))}
+              {quotas.map((q) => {
+                const state = quotaState(q, formatNanos(q.used_nanos, q.currency));
+                return (
+                  <li key={q.period} className="flex flex-col gap-0.5">
+                    <span className="flex items-center justify-between gap-2">
+                      <span>{QUOTA_LABEL[q.period]}</span>
+                      {state.badge ? <Badge tone={state.badge.tone}>{state.badge.label}</Badge> : null}
+                    </span>
+                    <span className="text-fg-muted">
+                      {state.line}
+                      {q.source === "default" ? " (platform default)" : q.source === "plan" ? " (your plan’s limit)" : ""}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
             <p className="mt-3 text-[13px] text-fg-muted">
               The limits cover the whole organization. The AI stops once one is reached.

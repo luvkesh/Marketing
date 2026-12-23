@@ -7,8 +7,10 @@ import { Art } from "@/components/art";
 import { CONDITION_ART } from "@/lib/art";
 import { api, data } from "@/lib/api";
 import { defaultCurrency } from "@/lib/preferences-server";
+import { channelName } from "@/lib/inbox";
 import { actionName, departmentName } from "@/lib/names";
 import {
+  channelChoices,
   CONDITION_KINDS,
   CONDITIONS,
   conditionLabel,
@@ -90,7 +92,7 @@ export default async function PolicyRules({
   const boxes = (name: string, legend: string, items: readonly { value: string; label: string }[]) => (
     <fieldset className="flex flex-col gap-1">
       <legend className="mb-1 text-sm font-medium">{legend}</legend>
-      <div className="flex max-h-40 flex-col gap-1 overflow-y-auto">
+      <div className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
         {items.map((item) => (
           <label key={item.value} className="flex items-center gap-2 text-[13px]">
             <input type="checkbox" name={name} value={item.value} defaultChecked={checked(name, item.value)} />
@@ -227,7 +229,7 @@ export default async function PolicyRules({
                         <span className="font-medium text-fg">{actionName(d.action_type)}</span>
                         <span>
                           {departmentName(d.department)}
-                          {d.channel ? ` · ${d.channel}` : ""}
+                          {d.channel ? ` · ${channelName(d.channel)}` : ""}
                         </span>
                         <span>Decided: {DECISION_WORDS[d.decision] ?? d.decision}</span>
                       </div>
@@ -409,11 +411,12 @@ export default async function PolicyRules({
                     ))}
                   </Select>
                 </Field>
-                <details
-                  open={["action_types", "departments", "brands"].some((k) => many(values, k).length > 0) || value("channels") !== ""}
-                  className="group"
+                <Disclosure
+                  label="Limit where it applies (optional)"
+                  openLabel="Hide where it applies"
+                  defaultOpen={["action_types", "departments", "channels", "brands"].some((k) => many(values, k).length > 0)}
+                  keepMounted
                 >
-                  <summary className="cursor-pointer text-sm font-medium text-accent">Limit where it applies (optional)</summary>
                   <div className="mt-3 flex flex-col gap-3">
                     <p className="text-[13px] text-fg-muted">Nothing ticked means every one.</p>
                     {boxes(
@@ -426,16 +429,14 @@ export default async function PolicyRules({
                       "Departments",
                       departments.map((d) => ({ value: d, label: departmentName(d) })),
                     )}
-                    <Field id="channels" label="Channels" hint="Separated by commas, for example instagram, facebook.">
-                      <Input id="channels" name="channels" defaultValue={value("channels")} />
-                    </Field>
+                    {boxes("channels", "Channels", channelChoices(many(values, "channels")))}
                     {boxes(
                       "brands",
                       "Brands",
                       brands.map((b) => ({ value: b.id, label: b.name })),
                     )}
                   </div>
-                </details>
+                </Disclosure>
                 <div className="flex items-center gap-3">
                   <Button type="submit" variant="secondary">
                     Review
@@ -456,7 +457,7 @@ export default async function PolicyRules({
             <p className="text-fg-muted">
               {view.can_change
                 ? "Saving asks you to confirm it's you with your sign-in code."
-                : "You can read the rules. Owners and admins with access to every brand change them."}
+                : "You can read the rules. Your Super Admin and admins with access to every brand change them."}
             </p>
           </Card>
         </div>

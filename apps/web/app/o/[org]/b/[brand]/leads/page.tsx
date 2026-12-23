@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,9 +11,9 @@ import { MetricValue } from "@/components/metric-value";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
 import { dateOnly } from "@/lib/when";
-import { CONTACT_ROLES } from "@/lib/contacts";
 import { platformLabel } from "@/lib/integrations";
 import { CRM_PLATFORMS, leadBand, pointsText, syncStatus } from "@/lib/leads";
+import { can, rightsIn } from "@/lib/roles";
 
 import { sendToCrm } from "./actions";
 
@@ -40,9 +42,9 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/leads`);
   const me = await client.GET("/api/v1/me").then(data);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const rights = rightsIn(me, org);
   // People's details: the page is not listed for other roles, and the API refuses them.
-  if (!CONTACT_ROLES.includes(role)) notFound();
+  if (!can(rights, "contacts.read")) notFound();
   const path = { org_id: org, brand_id: brand };
   const [leads, accounts, syncs]: [Lead[], Awaited<ReturnType<typeof accountsOf>>, Awaited<ReturnType<typeof syncsOf>>] =
     await Promise.all([
@@ -55,15 +57,15 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
     <>
       <PageHeader
         title="Leads"
-        description="The people most likely to buy, ranked by what they did lately: signing up, messaging you on WhatsApp, reading your broadcasts."
+        description="The people most likely to buy, ranked by what they did lately: signing up, messaging you on WhatsApp, reading your broadcasts, placing orders."
       />
       <Disclosure label="How the score works" openLabel="Hide how the score works" className="mb-4">
         <p className="max-w-2xl text-[13px] text-fg-muted">
           A sign-up through a form is worth 20 points, a sign-up confirmed by a link 30, each WhatsApp message they send 15
-          (the newest three count) and each broadcast they read 5 (the newest four count). Points halve every 30 days, and
-          only the last 180 days count, up to 100. 60 or more is hot and 30 or more is warm. Someone who did none of these
-          has no score, not a score of zero. Email opens and clicks are not tracked, and orders are not linked to contacts
-          yet, so neither counts.
+          (the newest three count), each broadcast they read 5 (the newest four count) and each order they place 25 (the
+          newest two count; an order counts when it names the contact&apos;s email address or phone number). Points halve every
+          30 days, and only the last 180 days count, up to 100. 60 or more is hot and 30 or more is warm. Someone who did
+          none of these has no score, not a score of zero. Email opens and clicks are not tracked, so they do not count.
         </p>
       </Disclosure>
       <Card className="mb-4 flex flex-col gap-3">
@@ -77,7 +79,7 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
             first.
           </p>
         ) : (
-          <ActionForm action={sendToCrm.bind(null, org, brand)} submitLabel="Send to CRM" className="flex flex-col gap-3">
+          <ActionForm action={sendToCrm.bind(null, org, brand, randomUUID())} submitLabel="Send to CRM" className="flex flex-col gap-3">
             <Field id="crm-account" label="CRM">
               <Select id="crm-account" name="account" required>
                 {crms.map((a) => (

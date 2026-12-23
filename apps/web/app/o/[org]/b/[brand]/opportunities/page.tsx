@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ActionForm } from "@/components/action-form";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { WeightAllocator } from "@/components/weight-allocator";
 import { api, data } from "@/lib/api";
@@ -156,7 +156,7 @@ export default async function Opportunities({
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
   // Approvers and viewers read the ideas; owners, admins and marketers change them.
-  const canWrite = can(roleIn(me, org), "planning.write");
+  const canWrite = can(rightsIn(me, org), "planning.write");
   const objectiveName = new Map(objectives.map((o) => [o.id, o.name]));
   const audienceName = new Map(audiences.map((a) => [a.id, a.name]));
   const findingById = new Map(findings.map((f) => [f.id, f]));

@@ -4,7 +4,7 @@ import { isProblem } from "@mos/api-client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { changeBody, decisionBody, draftBody } from "@/lib/ads";
+import { audienceRefused, changeBody, decisionBody, draftBody } from "@/lib/ads";
 import { api } from "@/lib/api";
 import { type FormState, problemState, text } from "@/lib/form";
 
@@ -40,7 +40,7 @@ const ADS_MESSAGES: Record<string, string> = {
   not_alerted: "This day raised no alert.",
   already_acknowledged: "Someone already acknowledged this alert.",
   budget_reached:
-    "A hard budget over this campaign is spent for now, so it stays paused. An owner raises the budget before it resumes.",
+    "A hard budget over this campaign is spent for now, so it stays paused. Your Super Admin raises the budget before it resumes.",
 };
 
 function problem(error: unknown): FormState {
@@ -50,6 +50,11 @@ function problem(error: unknown): FormState {
     // The API names the account's currency ("the ad account spends in USD, not INR").
     const spends = /spends in ([A-Z]{3})/.exec(typeof error.detail === "string" ? error.detail : "")?.[1];
     if (spends) return { ...state, error: `This ad account spends in ${spends}. Write the budget in ${spends}.` };
+  }
+  if (code === "audience_not_offered" && isProblem(error)) {
+    // The API lists what of the audience the platform does not take.
+    const refused = audienceRefused(error.detail);
+    if (refused) return { ...state, error: refused };
   }
   return ADS_MESSAGES[code] ? { ...state, error: ADS_MESSAGES[code] } : state;
 }

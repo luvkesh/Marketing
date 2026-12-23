@@ -43,7 +43,8 @@ describe("gold and emerald 3D icons", () => {
   it("gives every menu page and every brand page an icon", () => {
     for (const item of NAV) expect(PAGE_ART[item.segment], item.segment).toBeTruthy();
     const routes = readdirSync(pages, { withFileTypes: true })
-      .filter((d) => d.isDirectory() && existsSync(`${pages}${d.name}/page.tsx`))
+      // "[...missing]" is the brand's not-found catch-all, not a page.
+      .filter((d) => d.isDirectory() && !d.name.startsWith("[") && existsSync(`${pages}${d.name}/page.tsx`))
       .map((d) => d.name);
     for (const segment of routes) expect(PAGE_ART[segment], segment).toBeTruthy();
   });

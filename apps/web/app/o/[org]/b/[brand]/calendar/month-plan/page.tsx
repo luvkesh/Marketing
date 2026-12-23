@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { Art } from "@/components/art";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
@@ -51,7 +51,7 @@ export default async function PlanMyMonth({
     client.GET("/api/v1/me").then((r) => data(r, returnTo)),
   ]);
   // Asking for a month needs planning.write: approvers and viewers see the months only.
-  const canWrite = can(roleIn(me, org), "planning.write");
+  const canWrite = can(rightsIn(me, org), "planning.write");
   const today = todayIn(brandRow.timezone);
   // A goal that has already ended cannot be planned for: only active goals still running.
   const goals = objectives.filter((o) => o.status === "active" && !goalEnded(o.timeframe_end, today));
@@ -63,7 +63,7 @@ export default async function PlanMyMonth({
   return (
     <>
       <p className="mb-4 text-sm">
-        <Link href={`${base}/calendar`} className="text-accent hover:underline">
+        <Link href={`${base}/calendar`} className="inline-flex items-center max-sm:min-h-11 pointer-coarse:min-h-11 text-accent hover:underline">
           Back to the calendar
         </Link>
       </p>
@@ -80,7 +80,7 @@ export default async function PlanMyMonth({
       {busy ? <PollRefresh seconds={5} /> : null}
 
       {!canWrite ? (
-        <p className="text-sm text-fg-muted">Owners, admins and marketers plan a month. You can open the months below.</p>
+        <p className="text-sm text-fg-muted">Your Super Admin, admins and marketers plan a month. You can open the months below.</p>
       ) : goals.length === 0 ? (
         <InlineAlert title="Add a goal first">
           A month is planned around one goal.{" "}
@@ -139,7 +139,7 @@ export default async function PlanMyMonth({
                 ))}
               </select>
             </div>
-            <fieldset>
+            <fieldset className="w-full min-w-0 sm:w-auto">
               <legend className="mp-label">How much to post</legend>
               <div className="mp-pills">
                 {PACES.map((p) => (

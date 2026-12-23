@@ -126,6 +126,23 @@ chapters:
             hi: दूसरी सीढ़ी, क्लिक। हर क्लिक की क़ीमत बताती है कि विज्ञापन लोगों को खींच रहा है या नहीं। विज्ञापन की जाँच इसी से होती है।
           - en: Step three, booked. That one you count from your own orders. Never from a platform's report.
             hi: तीसरी सीढ़ी, बुकिंग। इसे आप अपने ऑर्डर से गिनते हैं। किसी प्लैटफ़ॉर्म की रिपोर्ट से कभी नहीं।
+      # Its own pictures, so the quote after it can start with its own words.
+      - id: disagree
+        type: motion
+        motion:
+          template: flow
+          data:
+            title: { en: "Why the two reports disagree", hi: "दोनों रिपोर्टें अलग क्यों हैं" }
+            numbers: false
+            steps:
+              - { icon: "brand:meta", title: { en: "Meta's report", hi: "मेटा की रिपोर्ट" }, note: { en: "Counts by Meta's rules", hi: "मेटा के नियमों से गिनती" }, line: 0 }
+              - { icon: "brand:google_ads", title: { en: "Google's report", hi: "गूगल की रिपोर्ट" }, note: { en: "Counts by Google's rules", hi: "गूगल के नियमों से गिनती" }, line: 0 }
+              - { icon: users, title: { en: "The same family", hi: "वही एक परिवार" }, note: { en: "Both can claim it", hi: "दोनों दावा कर सकते हैं" }, best: true, line: 1 }
+        say:
+          - en: So the two reports disagree, because each platform counts by its own rules.
+            hi: तो दोनों रिपोर्टें अलग इसलिए हैं, क्योंकि हर प्लैटफ़ॉर्म अपने नियमों से गिनता है।
+          - en: And both can claim the same family.
+            hi: और एक ही परिवार पर दोनों दावा कर सकते हैं।
       - id: own-rules
         type: motion
         motion:
@@ -137,10 +154,8 @@ chapters:
             who: AutoGrow X
             role: { en: "Sales page: What each ad platform reports", hi: "Sales पेज: What each ad platform reports" }
             source: "AutoGrow X, Sales page (shown in English in the app)"
-            line: 1
+            line: 0
         say:
-          - en: So the two reports disagree, because each platform counts by its own rules. And both can claim the same family.
-            hi: तो दोनों रिपोर्टें अलग इसलिए हैं, क्योंकि हर प्लैटफ़ॉर्म अपने नियमों से गिनता है। और एक ही परिवार पर दोनों दावा कर सकते हैं।
           - en: So AutoGrow X keeps those counts apart. Its Sales page says, each platform's own count, by its own rules. Never added together, or to your own sales.
             hi: इसलिए AutoGrow X इन गिनतियों को अलग रखता है। उसका Sales पेज कहता है, हर प्लैटफ़ॉर्म की अपनी गिनती, उसके अपने नियमों से। न आपस में जोड़ी जाती है, न आपकी अपनी बिक्री में।
             speak: { hi: "इसलिए ऑटोग्रो एक्स इन गिनतियों को अलग रखता है। उसका सेल्स पेज कहता है, हर प्लैटफ़ॉर्म की अपनी गिनती, उसके अपने नियमों से। न आपस में जोड़ी जाती है, न आपकी अपनी बिक्री में।" }
@@ -184,6 +199,7 @@ chapters:
             hi: AutoGrow X में इसे Ask पर लिखिए। असिस्टेंट आपके मापे हुए आँकड़ों से जवाब देता है, और अपने शब्दों का मतलब ब्रैकेट में समझाता है।
             speak: { hi: "ऑटोग्रो एक्स में इसे आस्क पर लिखिए। असिस्टेंट आपके मापे हुए आँकड़ों से जवाब देता है, और अपने शब्दों का मतलब ब्रैकेट में समझाता है।" }
         steps:
+          - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5 }
           - { do: type, target: { label: "Message the assistant" }, text: "What is our cost per click on Meta this week, against last week? Which days are still estimates? Do not use Meta's own count of sales. Say what you cannot see." }
       - id: answer
         type: motion
@@ -257,13 +273,15 @@ chapters:
             speak: { hi: "एक सच्ची बात। ऑटोग्रो एक्स कैंपेन को क्लिक से, और वह कितनी बार दिखा, इससे परखता है। वह यह नहीं देखता कि विज्ञापन कितने अलग-अलग लोगों ने देखा। उसके लिए अपना मेटा ऐड अकाउंट देखिए।" }
         steps:
           - { do: click, target: { role: link, name: "May family holidays", exact: true }, line: 0 }
+          - { do: zoom, target: { text: "Settling in", exact: true }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "Demo data: simulated ad platform", nth: 0 }, line: 0 }
-          - { do: ring, target: { text: "Settling in", exact: true }, line: 0 }
+          - { do: ring, target: { css: "span:has-text('Settling in until')" }, line: 0 }
           - { do: scroll, target: { text: "is at most 15 within 7 days", exact: false }, line: 1 }
           - { do: zoom, target: { text: "is at most 15 within 7 days", exact: false }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: "is at most 15 within 7 days", exact: false }, line: 1 }
           - { do: zoom, scale: 1, line: 2 }
           - { do: scroll, target: { text: "Judged by", exact: true }, line: 2 }
+          - { do: zoom, target: { text: "Judged by", exact: true }, scale: 1.4, line: 2 }
           - { do: ring, target: { text: "Judged by", exact: true }, line: 2 }
 
   - id: apply
@@ -282,6 +300,8 @@ chapters:
         steps:
           - { do: click, target: { role: link, name: "Show sample numbers" }, line: 0 }
           - { do: ring, target: { text: "Demo data", exact: true, nth: 0 }, line: 0 }
+          - { do: zoom, target: { text: "Sales after refunds", exact: false, nth: 0 }, scale: 1.4, line: 0 }
+          - { do: zoom, target: { text: "never from ad platforms' counts", exact: false }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: "never from ad platforms' counts", exact: false }, line: 1 }
       - id: sales
         type: app
@@ -298,13 +318,16 @@ chapters:
             hi: और हर विज्ञापन प्लैटफ़ॉर्म की अपनी रिपोर्ट अपने अलग ख़ाने में रहती है। अलग रखी हुई। कभी जोड़ी नहीं जाती।
         steps:
           - { do: scroll, target: { css: "[aria-labelledby=sales-sources]" }, line: 0 }
+          - { do: zoom, target: { testid: "sales-sources" }, scale: 1.4, line: 0 }
           - { do: ring, target: { testid: "sales-sources" }, line: 0 }
           - { do: click, target: { role: link, name: "First visit" }, line: 1 }
           # A pause, so the page as clicked shows before it scrolls.
           - { do: zoom, scale: 1, line: 1 }
           - { do: scroll, target: { css: "[aria-labelledby=sales-sources]" }, line: 1 }
+          - { do: zoom, target: { testid: "sales-sources" }, scale: 1.4, line: 1 }
           - { do: ring, target: { testid: "sales-sources" }, line: 1 }
           - { do: scroll, target: { text: "What each ad platform reports", exact: true }, line: 2 }
+          - { do: zoom, target: { text: "What each ad platform reports", exact: true }, scale: 1.4, line: 2 }
           - { do: ring, target: { text: "never added together or to your own sales", exact: false }, line: 2 }
       - id: decide
         type: motion

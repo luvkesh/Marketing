@@ -15,17 +15,6 @@ export type PageDetail = Schemas["PageDetailOut"];
 export type SiteChange = Schemas["SiteChangeOut"];
 export type ChangeStatus = SiteChange["status"];
 
-/** Who may add or archive a site (`integrations.manage`). */
-export const SITE_ROLES: readonly string[] = ["owner", "admin"];
-/** Who may add or remove a protected zone (`governance.manage`, with a recent second factor). */
-export const ZONE_ROLES: readonly string[] = ["owner", "admin"];
-/** Who may draft a change and send it for review (`creative.write`). */
-export const WRITER_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-/** Who may approve or reject one (`content.approve`; never its writer). */
-export const REVIEWER_ROLES: readonly string[] = ["owner", "admin", "approver"];
-/** Who may ask to publish or roll back (`actions.execute`). */
-export const PUBLISHER_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-
 /** The page fields a change can set, in the order people read them. */
 export const FIELDS = ["title", "body", "excerpt", "meta_title", "meta_description", "canonical"] as const;
 export type FieldName = (typeof FIELDS)[number];
@@ -174,17 +163,17 @@ export function previewDocument(fields: Record<string, string>): string {
   ].join("");
 }
 
-/** What a person can do with a change now, given their role and whether they wrote it. */
+/** What a person can do with a change now, given their rights and whether they wrote it. */
 export function changeActions(
   change: Pick<SiteChange, "status" | "kind" | "created_by">,
-  role: string,
+  rights: ReadonlySet<string>,
   me: string,
 ): { submit: boolean; decide: boolean; publish: boolean; rollBack: boolean } {
   return {
-    submit: change.status === "draft" && WRITER_ROLES.includes(role),
-    decide: change.status === "in_review" && REVIEWER_ROLES.includes(role) && change.created_by !== me,
-    publish: change.status === "approved" && PUBLISHER_ROLES.includes(role),
-    rollBack: change.status === "published" && change.kind !== "rollback" && PUBLISHER_ROLES.includes(role),
+    submit: change.status === "draft" && rights.has("creative.write"),
+    decide: change.status === "in_review" && rights.has("content.approve") && change.created_by !== me,
+    publish: change.status === "approved" && rights.has("actions.execute"),
+    rollBack: change.status === "published" && change.kind !== "rollback" && rights.has("actions.execute"),
   };
 }
 

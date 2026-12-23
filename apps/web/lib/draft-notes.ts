@@ -94,6 +94,11 @@ export const NOTE_EVENT = "mos:note-quote";
 export interface NoteQuote {
   field: string;
   quote: string;
+  /**
+   * Move to the "Change them to" field. Not for a selection made by touch: focusing a field
+   * opens the keyboard and clears the selection, so the person could not drag its handles.
+   */
+  focus: boolean;
 }
 
 /** Why a request to the AI writer failed, in plain words (the API keeps the operator's

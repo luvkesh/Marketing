@@ -19,7 +19,7 @@ import {
   type SeoEvidence,
   type SeoProposal,
 } from "@/lib/seo";
-import { WRITER_ROLES } from "@/lib/sites";
+import { can, rightsIn } from "@/lib/roles";
 
 import { decideSeo } from "../../../actions";
 
@@ -44,8 +44,8 @@ export default async function SeoRequest({
       })
       .then((r) => data(r, returnTo)),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canDecide = WRITER_ROLES.includes(role) && site.status === "active";
+  const rights = rightsIn(me, org);
+  const canDecide = can(rights, "creative.write") && site.status === "active";
   const evidence = evidenceByRef(s);
   const status = SEO_STATUS[s.status];
 
@@ -231,7 +231,7 @@ function ProposalCard({
             </details>
           </div>
         ) : (
-          <p className="text-[13px] text-fg-muted">Owners, admins and marketers decide on suggestions.</p>
+          <p className="text-[13px] text-fg-muted">Your Super Admin, admins and marketers decide on suggestions.</p>
         )
       ) : (
         <p className="text-[13px] text-fg-muted">

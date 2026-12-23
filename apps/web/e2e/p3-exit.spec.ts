@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { freshPage, onboard, openPage } from "./helpers";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const dayName = (day: string) =>
@@ -134,7 +134,7 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await page.waitForURL(/\/team$/);
   await expect(invite.getByText(`Invitation for ${approverEmail} created.`)).toBeVisible();
   const link = await invite.getByLabel("Invitation link").inputValue();
-  const approver = await (await browser.newContext()).newPage();
+  const approver = await freshPage(browser);
   await approver.goto(link);
   await approver.getByLabel("Email").fill(approverEmail);
   await approver.getByRole("button", { name: "Sign in" }).click();

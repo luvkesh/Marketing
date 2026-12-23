@@ -29,7 +29,8 @@ test("knowledge: upload, scan, search and download a document", async ({ browser
   const row = page.getByRole("row").filter({ hasText: "Refund policy" });
   await expect(row.getByText("Ready", { exact: true })).toBeVisible();
   // Local runs have no malware scanner, and the list says so rather than implying "clean".
-  await expect(row.getByText("Not virus-scanned")).toBeVisible();
+  // On phones the virus check shows under the status too: the copy for the other size is hidden.
+  await expect(row.getByText("Not checked (local setup)").filter({ visible: true })).toBeVisible();
 
   // Downloads are short-lived signed links to the stored object.
   const href = await row.getByRole("link", { name: "Download" }).getAttribute("href");

@@ -119,6 +119,8 @@ export function partialNote(point: TrendPoint): string | null {
 export interface Layout {
   width: number;
   height: number;
+  /** Room right of the plot for the value at the end of the line (less on narrow charts). */
+  endRoom: number;
   plot: { left: number; right: number; top: number; bottom: number };
   xs: number[];
   /** Null where the point is unavailable: the line breaks there, it never drops to zero. */
@@ -142,9 +144,25 @@ const MAX_DOTS = 31;
 const X_LABELS = 6;
 /** Room right of the plot for the value at the end of the line. */
 export const END_LABEL_ROOM = 80;
+/** Below this width (a phone card) the margins shrink and the end value sits above its dot. */
+const NARROW = 480;
 
+/**
+ * The chart's height for a card `width` CSS px wide: a third of the width, between 180 and
+ * 240, so a phone chart stays tall enough to read while a desktop chart keeps 720x240.
+ */
+export function chartHeight(width: number): number {
+  return Math.round(Math.min(240, Math.max(180, width / 3)));
+}
+
+/**
+ * Lays the chart out in CSS px: pass the card's real width so labels keep their size on
+ * phones instead of the whole drawing being scaled down.
+ */
 export function layout(points: TrendPoint[], width = 720, height = 240): Layout {
-  const plot = { left: 64, right: width - END_LABEL_ROOM, top: 16, bottom: height - 28 };
+  const narrow = width < NARROW;
+  const endRoom = narrow ? 16 : END_LABEL_ROOM;
+  const plot = { left: narrow ? 52 : 64, right: width - endRoom, top: narrow ? 28 : 16, bottom: height - 28 };
   const n = points.length;
   const xs = points.map((_, i) =>
     n === 1 ? (plot.left + plot.right) / 2 : plot.left + (i * (plot.right - plot.left)) / (n - 1),
@@ -194,7 +212,9 @@ export function layout(points: TrendPoint[], width = 720, height = 240): Layout 
       : [...new Set([...isolated, ...partial, ...(last === null ? [] : [last])])].sort((a, b) => a - b);
 
   // Evenly spaced labels that always include the first and last bucket, never crowded.
-  const every = Math.max(1, Math.ceil((n - 1) / (X_LABELS - 1)));
+  // About one label per 90px of width ("22 Nov" is ~40px), at least two and at most six.
+  const maxLabels = Math.max(2, Math.min(X_LABELS, Math.floor(width / 90)));
+  const every = Math.max(1, Math.ceil((n - 1) / (maxLabels - 1)));
   const xLabels: number[] = [];
   for (let i = 0; i < n; i += every) xLabels.push(i);
   if (n && xLabels[xLabels.length - 1] !== n - 1) {
@@ -205,6 +225,7 @@ export function layout(points: TrendPoint[], width = 720, height = 240): Layout 
   return {
     width,
     height,
+    endRoom,
     plot,
     xs,
     ys,

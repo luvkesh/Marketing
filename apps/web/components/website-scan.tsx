@@ -27,7 +27,9 @@ import { draftVoice, keepFromScan, readWebsite } from "../app/o/[org]/b/[brand]/
 function Pick({ name, value, kept, children }: { name: string; value: string; kept: boolean; children: React.ReactNode }) {
   return (
     <label className="mos-chip">
-      <input type="checkbox" name={name} value={value} defaultChecked={!kept} />
+      {/* Kept already: shown ticked, and settled. */}
+      <input type="checkbox" name={name} value={value} defaultChecked disabled={kept} />
+      <span aria-hidden="true" className="mos-chip-box" />
       <span className="flex flex-wrap items-center gap-2">{children}</span>
       {kept ? <Badge tone="success">Kept</Badge> : null}
     </label>
@@ -43,6 +45,7 @@ function ReadForm({ org, brand, back, domain }: { org: string; brand: string; ba
       </Field>
       <label className="mos-chip -mt-1 self-start">
         <input type="checkbox" name="confirm_website" />
+        <span aria-hidden="true" className="mos-chip-box" />
         This is our own website, and the AI may read it
       </label>
     </ActionForm>
@@ -76,18 +79,21 @@ export function WebsiteScanReview({
   read,
   scan,
   timeZone,
+  website,
 }: {
   org: string;
   brand: string;
   back: string;
   read: SiteRead | null;
   scan: BrandScan | null;
+  /** The business's saved website: offered to read when it is not the address read last. */
+  website?: string | null;
   /** The brand's time zone, for when the site was last read. */
   timeZone: string;
 }) {
   const brandBase = `/o/${org}/b/${brand}`;
   const state = scanState(read, scan);
-  if (state === "none") return <ReadForm org={org} brand={brand} back={back} />;
+  if (state === "none") return <ReadForm org={org} brand={brand} back={back} domain={website ?? undefined} />;
   if (state === "reading") {
     return (
       <div className="flex flex-col gap-3" role="status">
@@ -106,7 +112,7 @@ export function WebsiteScanReview({
         <InlineAlert tone="warning" title="We couldn't read your website">
           {readFailure(read?.reason ?? null)}
         </InlineAlert>
-        <ReadForm org={org} brand={brand} back={back} domain={read?.domain} />
+        <ReadForm org={org} brand={brand} back={back} domain={website ?? read?.domain} />
       </div>
     );
   }
@@ -117,7 +123,7 @@ export function WebsiteScanReview({
           Its pages may need JavaScript to show their content, which we don&apos;t run. You can add your colours, fonts and logo on
           Brand guidelines yourself.
         </InlineAlert>
-        <ReadForm org={org} brand={brand} back={back} domain={scan?.domain ?? read?.domain} />
+        <ReadForm org={org} brand={brand} back={back} domain={website ?? scan?.domain ?? read?.domain} />
       </div>
     );
   }

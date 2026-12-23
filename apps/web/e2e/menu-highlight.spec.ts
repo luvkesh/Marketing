@@ -15,7 +15,7 @@ test("menu: the highlight sits on the current page from the moment it shows, aft
   await page.setViewportSize({ width: 1280, height: 600 });
   for (const label of ["Email", "Leads", "Studio"]) {
     await page.mouse.wheel(0, 800);
-    await page.evaluate(() => document.querySelector('aside[aria-label="Menu"]')?.scrollTo(0, 400));
+    await page.evaluate(() => document.querySelector('aside[aria-label="Menu"] [data-slot="menu-scroll"]')?.scrollTo(0, 400));
     await openPage(page, label);
     // Sampled while it appears: it used to fly in from the last page's spot for about 300 ms.
     for (let i = 0; i < 8; i++) {

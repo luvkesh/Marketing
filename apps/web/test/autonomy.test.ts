@@ -1,11 +1,32 @@
 import { describe, expect, it } from "vitest";
 
-import { LEVELS, generalLevel, groupChanges, levelLabel, readProposal, scopeLabel, whereLabel, words } from "@/lib/autonomy";
+import { LEVELS, changingGroups, generalLevel, groupChanges, sensitiveLevel, levelLabel, readProposal, scopeLabel, whereLabel, words } from "@/lib/autonomy";
 
 const names = (id: string) => ({ "b-1": "Main" })[id];
 const none = { brand_id: null, department: null, channel: null, action_type: null };
 
 describe("autonomy helpers", () => {
+  it("says when a lower All brands level still holds posts, ads and money", () => {
+    const all = { ...none, level: 2 };
+    const own = { ...none, brand_id: "b-1", level: 5 };
+    expect(generalLevel([all, own], "b-1", 1).level).toBe(5);
+    expect(sensitiveLevel([all, own], "b-1", 1)).toEqual({ level: 2, from: "organization" });
+    expect(sensitiveLevel([{ ...all, level: 5 }, { ...own, level: 3 }], "b-1", 1)).toEqual({ level: 3, from: "brand" });
+    // Finer choices and other brands are not the brand's general level.
+    expect(sensitiveLevel([own, { ...none, brand_id: "b-2", level: 1 }, { ...none, channel: "x", level: 1 }], "b-1", 1)).toEqual({
+      level: 5,
+      from: "brand",
+    });
+    expect(sensitiveLevel([], "b-1", 1)).toEqual({ level: 1, from: "default" });
+  });
+
+  it("leaves out preview groups where what the AI may do stays the same", () => {
+    const same = { before: "approval" as const, after: "approval" as const };
+    const more = { before: "approval" as const, after: "routine" as const };
+    expect(changingGroups([same, more])).toEqual([more]);
+    expect(changingGroups([same])).toEqual([]);
+  });
+
   it("names levels and scopes", () => {
     expect(levelLabel(1)).toBe("Suggest only");
     expect(levelLabel(4)).toBe("Routine work alone");

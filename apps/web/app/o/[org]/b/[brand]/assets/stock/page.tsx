@@ -11,6 +11,7 @@ import {
   STOCK_KINDS,
   type StockItem,
   clipLength,
+  noLibraryAnswered,
   sourceNote,
   sourcesFor,
   stockKind,
@@ -139,6 +140,15 @@ export default async function FreeLibraries({
             </Card>
           ) : failed ? (
             <InlineAlert tone="danger" title="The search did not work. Try other words, or try again soon." />
+          ) : results && results.items.length === 0 && noLibraryAnswered(results.sources) ? (
+            <InlineAlert
+              tone="warning"
+              title={
+                results.sources.length === 1
+                  ? "The library could not be reached, so nothing was searched. Try again soon."
+                  : "None of the libraries could be reached, so nothing was searched. Try again soon."
+              }
+            />
           ) : results && results.items.length === 0 ? (
             <Card>
               <EmptyState title="Nothing found">Try other words, or another kind of file.</EmptyState>
@@ -228,7 +238,7 @@ function StockTile({
         )}
         {item.kind === "video" && length ? (
           <span className="absolute bottom-2 right-2">
-            <Badge tone="neutral">▶ {length}</Badge>
+            <Badge tone="neutral">Video · {length}</Badge>
           </span>
         ) : null}
       </div>

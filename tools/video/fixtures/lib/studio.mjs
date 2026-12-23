@@ -151,3 +151,19 @@ export async function picture(page, title, file) {
   await page.getByRole("button", { name: "Save right to use" }).click();
   await page.getByText("Right to use saved.").waitFor();
 }
+
+/**
+ * Presses "Make budget" on the filled-in form (`make`). The first one of a sign-in goes
+ * straight on to the owner's second factor, and is made on the way back with what was typed.
+ */
+export async function saveBudget(page, make) {
+  await make.getByRole("button", { name: "Make budget" }).click();
+  const code = page.getByLabel("Authentication code");
+  const made = page.getByText("Budget made. Spends in its currency and scope are held against it from now on.");
+  await code.or(made).first().waitFor();
+  if (await code.isVisible()) {
+    await code.fill(process.env.MOS_VIDEO_STEP_UP_CODE || "246810");
+    await page.getByRole("button", { name: "Confirm" }).click();
+    await made.waitFor();
+  }
+}

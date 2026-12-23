@@ -111,6 +111,21 @@ export function FieldGroup({
   );
 }
 
+/**
+ * Columns for a set of tiles, chosen from how many there are and how wide the set is (a
+ * container query), so rows come out even: 4 tiles go 2 + 2 or in one row, never 3 + 1, and 5
+ * go in one row or 3 + 2, never 4 + 1. Other counts fill the width.
+ */
+const TILE_COLUMNS: Record<number, string> = {
+  // The breakpoints are where tiles of 10.5rem (and 0.75rem gaps) fit, as before.
+  2: "grid-cols-1 @[21.75rem]:grid-cols-2",
+  3: "grid-cols-1 @[21.75rem]:grid-cols-2 @[33rem]:grid-cols-3",
+  4: "grid-cols-1 @[21.75rem]:grid-cols-2 @[44.25rem]:grid-cols-4",
+  5: "grid-cols-1 @[21.75rem]:grid-cols-2 @[33rem]:grid-cols-3 @[55.5rem]:grid-cols-5",
+  6: "grid-cols-1 @[21.75rem]:grid-cols-2 @[33rem]:grid-cols-3",
+};
+const TILE_FILL = "grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))]";
+
 /** Large tiles to choose from: one (radio buttons) or, with `multiple`, several (checkboxes). */
 export function OptionTiles({ multiple = false, ...props }: ChoiceProps & { multiple?: boolean }) {
   const { legend, hideLegend, options, className } = props;
@@ -120,12 +135,12 @@ export function OptionTiles({ multiple = false, ...props }: ChoiceProps & { mult
       role={multiple ? "group" : "radiogroup"}
       data-slot="option-tiles"
       aria-labelledby={`${id}-legend`}
-      className={cn("flex flex-col gap-2", className)}
+      className={cn("@container flex flex-col gap-2", className)}
     >
       <span id={`${id}-legend`} className={hideLegend ? "sr-only" : "text-[13px] font-medium text-fg"}>
         {legend}
       </span>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-3">
+      <div className={cn("grid gap-3", TILE_COLUMNS[options.length] ?? TILE_FILL)}>
         {options.map((option, i) => (
           <label
             key={option.value}
@@ -191,7 +206,9 @@ export function Segmented(props: ChoiceProps) {
       <span id={`${id}-legend`} className={hideLegend ? "sr-only" : "text-[13px] font-medium text-fg"}>
         {legend}
       </span>
-      <div className="mos-track inline-flex max-w-full flex-wrap items-center gap-1 rounded-[22px] p-1">
+      {/* One line: with more options than fit (5 on a 744px iPad), the pill scrolls sideways
+          instead of wrapping into a two-row box. */}
+      <div className="mos-track mos-scroll-x inline-flex max-w-full items-center gap-1 rounded-[22px] p-1">
         {options.map((option, i) => (
           <label
             key={option.value}
@@ -199,7 +216,7 @@ export function Segmented(props: ChoiceProps) {
             className={cn(
               "relative inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3.5 text-sm font-medium text-fg-muted",
               "transition-[color,background-color,box-shadow] duration-150 ease-soft hover:text-fg motion-reduce:transition-none",
-              "has-[:checked]:bg-surface-raised has-[:checked]:text-fg has-[:checked]:shadow-sm has-[:checked]:[box-shadow:var(--mos-liquid-shine),0_0_0_0.5px_var(--mos-liquid-edge),0_2px_8px_rgb(0_0_0/0.12)]",
+              "has-[:checked]:bg-surface-raised has-[:checked]:text-fg has-[:checked]:shadow-sm has-[:checked]:[box-shadow:var(--mos-liquid-shine),0_0_0_1px_color-mix(in_oklab,var(--mos-liquid-edge)_50%,transparent),0_2px_8px_rgb(0_0_0/0.12)]",
               "has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-focus/40",
               "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
             )}

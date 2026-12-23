@@ -29,11 +29,13 @@ describe("a missing page inside a brand keeps a way back", () => {
   });
 
   it("has a not-found and an error page inside the brand's frame, each naming the tab", () => {
-    for (const file of [`${brand}/not-found.tsx`, `${brand}/error.tsx`, "app/not-found.tsx", "app/error.tsx"]) {
+    for (const file of [`${brand}/not-found.tsx`, "app/not-found.tsx", "components/error-screen.tsx"]) {
       expect(read(file), file).toContain("<DocumentTitle");
     }
-    expect(read(`${brand}/error.tsx`)).toContain("Go to Home");
-    expect(read("app/error.tsx")).toContain("Go to your businesses");
+    // Both error pages draw the shared error screen, which names the tab and leads back.
+    for (const file of [`${brand}/error.tsx`, "app/error.tsx"]) expect(read(file), file).toContain("<ErrorScreen");
+    expect(read(`${brand}/error.tsx`)).toContain("home=");
+    expect(read("components/error-screen.tsx")).toContain("Go to Home");
   });
 });
 

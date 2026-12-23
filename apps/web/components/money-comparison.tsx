@@ -65,9 +65,9 @@ export function MoneyCompared({ compared, currency }: { compared: Compared; curr
           Ad spend going up or down is not marked good or bad: it can be the plan.
         </p>
       </div>
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid items-start gap-4 @[52rem]/main:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {hero ? (
-          <article className="mos-card-hero flex flex-col gap-3 lg:sticky lg:top-20" data-testid={`compare-${hero.key}`} aria-label={rowLabel(hero, currencies, currency)}>
+          <article className="mos-card-hero flex flex-col gap-3 @[52rem]/main:sticky @[52rem]/main:top-20" data-testid={`compare-${hero.key}`} aria-label={rowLabel(hero, currencies, currency)}>
             <h3 className="mos-figure-label">{rowLabel(hero, currencies, currency)}</h3>
             <FigureValue v={hero.now} />
             <WasLine c={hero} days={compared.days} />

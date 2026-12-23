@@ -217,7 +217,7 @@ export default async function CampaignPage({
           <span data-testid="campaign-status">
             <Badge tone={status.tone}>{status.label}</Badge>
           </span>
-          {row.data_realm === "demo" ? <Badge tone="warning">Demo data: simulated provider, sample contacts</Badge> : null}
+          {row.data_realm === "demo" ? <Badge tone="warning" wrap>Demo data: simulated provider, sample contacts</Badge> : null}
         </div>
         {done ? <InlineAlert tone={doneParam === "approval" ? "warning" : "success"} title={done} /> : null}
         {row.reason ? <InlineAlert tone={row.status === "failed" ? "danger" : "warning"} title={row.reason} /> : null}

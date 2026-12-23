@@ -8,6 +8,8 @@ import { useState } from "react";
 import { ChannelLogo } from "@/components/channel-logo";
 import { PromptBox } from "@/components/prompt-box";
 import { POST_PLACES } from "@/lib/photo-shoot";
+import { NOT_REACHED, staleMessage } from "@/lib/recovery";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import type { PostResult } from "./actions";
 
@@ -45,6 +47,7 @@ export function PostFromPicture({
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const hydrated = useHydrated();
   const [done, setDone] = useState<PostResult | null>(null);
   const id = `post-${versionId}`;
 
@@ -97,6 +100,10 @@ export function PostFromPicture({
           objectiveId: String(data.get("goal") ?? ""),
         })
           .then(setDone)
+          .catch((error: unknown) => {
+            // A page left open across an app update reloads into the new one; anything else is said.
+            setDone({ ok: false, error: staleMessage(error) ?? NOT_REACHED });
+          })
           .finally(() => setBusy(false));
       }}
     >
@@ -140,7 +147,7 @@ export function PostFromPicture({
         </InlineAlert>
       ) : null}
       <div>
-        <Button type="submit" size="sm" className="rounded-full" disabled={busy}>
+        <Button type="submit" size="sm" className="rounded-full" disabled={!hydrated || busy} aria-busy={!hydrated || busy}>
           {busy ? "Planning…" : "Plan the post"}
         </Button>
       </div>

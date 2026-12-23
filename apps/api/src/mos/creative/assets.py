@@ -13,11 +13,11 @@ deleted from storage and records why. Every step is audited.
 
 import hashlib
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Final
 from uuid import UUID
 
-from sqlalchemy import func, or_, select, text
+from sqlalchemy import Select, func, or_, select, text
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -112,19 +112,16 @@ async def current_versions(
     return {v.asset_id: v for v in rows}
 
 
-async def list_assets(
+async def _filtered(
     session: AsyncSession,
     brand_id: UUID,
     *,
-    status: str = "active",
-    kind: str | None = None,
-    q: str | None = None,
-    tag: str | None = None,
-    licence: licences.LicenceState | None = None,
-    limit: int = 50,
-) -> list[CreativeAsset]:
-    """Newest first. ``q`` matches the title or a tag, in any case; ``licence`` keeps assets
-    whose current licence is in that state today, in the brand's time zone."""
+    status: str,
+    kind: str | None,
+    q: str | None,
+    tag: str | None,
+    licence: licences.LicenceState | None,
+) -> Select[CreativeAsset]:
     query = select(CreativeAsset).where(
         CreativeAsset.brand_id == brand_id, CreativeAsset.status == status
     )
@@ -143,10 +140,50 @@ async def list_assets(
         )
     if licence is not None:
         query = licences.where_state(query, licence, await licences.today(session, brand_id))
+    return query
+
+
+async def list_assets(
+    session: AsyncSession,
+    brand_id: UUID,
+    *,
+    status: str = "active",
+    kind: str | None = None,
+    q: str | None = None,
+    tag: str | None = None,
+    licence: licences.LicenceState | None = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> list[CreativeAsset]:
+    """Newest first. ``q`` matches the title or a tag, in any case; ``licence`` keeps assets
+    whose current licence is in that state today, in the brand's time zone. ``offset``
+    skips that many, for the next page."""
+    query = await _filtered(
+        session, brand_id, status=status, kind=kind, q=q, tag=tag, licence=licence
+    )
     rows = await session.scalars(
-        query.order_by(CreativeAsset.created_at.desc(), CreativeAsset.id.desc()).limit(limit)
+        query.order_by(CreativeAsset.created_at.desc(), CreativeAsset.id.desc())
+        .offset(offset)
+        .limit(limit)
     )
     return list(rows)
+
+
+async def count_assets(
+    session: AsyncSession,
+    brand_id: UUID,
+    *,
+    status: str = "active",
+    kind: str | None = None,
+    q: str | None = None,
+    tag: str | None = None,
+    licence: licences.LicenceState | None = None,
+) -> int:
+    """How many assets :func:`list_assets` finds with the same filters, on every page."""
+    query = await _filtered(
+        session, brand_id, status=status, kind=kind, q=q, tag=tag, licence=licence
+    )
+    return int(await session.scalar(select(func.count()).select_from(query.subquery())) or 0)
 
 
 async def _new_version(
@@ -226,6 +263,7 @@ async def start_upload(
             {"allowed": list(UPLOADABLE)},
         )
     _check_file(limits, kind, content_type, size_bytes)
+    await _sweep_abandoned(session, ctx, store, limits, brand_id)
     actor_type, actor_id = actor(ctx)
     asset = CreativeAsset(
         organization_id=ctx.org_id,
@@ -260,6 +298,64 @@ async def start_upload(
         size_bytes=size_bytes,
     )
     return asset, version, upload
+
+
+#: Why a version that never got its file ended (the person's upload failed or stopped).
+CANCELLED: Final = "upload_cancelled"
+
+
+async def cancel_upload(
+    session: AsyncSession, ctx: OrgContext, store: ObjectStore, brand_id: UUID, version_id: UUID
+) -> AssetVersion:
+    """The browser could not send the file (a dropped connection, storage refused it): the
+    version waiting for it ends, and a new asset with nothing else in it is archived, so
+    the library shows no empty card and a new try starts clean. Cancelling again is a no-op."""
+    version = await get_version(session, brand_id, version_id)
+    if version.status == "rejected" and version.status_reason == CANCELLED:
+        return version
+    if version.status != "awaiting_upload":
+        raise ProblemError(409, "invalid_state", f"version is {version.status}")
+    await _end_unsent(session, ctx, store, brand_id, version)
+    return version
+
+
+async def _end_unsent(
+    session: AsyncSession, ctx: OrgContext, store: ObjectStore, brand_id: UUID, v: AssetVersion
+) -> None:
+    v.status, v.status_reason = "rejected", CANCELLED
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "asset_version.upload_cancelled",
+        "asset_version",
+        v.id,
+        {"brand_id": str(brand_id), "asset_id": str(v.asset_id)},
+    )
+    await _archive_if_empty(session, ctx, brand_id, v)
+    # Bytes that arrived after all are not kept: nothing checked them.
+    await store.delete(v.storage_key)
+
+
+async def _sweep_abandoned(
+    session: AsyncSession, ctx: OrgContext, store: ObjectStore, limits: UploadLimits, brand_id: UUID
+) -> None:
+    """Uploads the browser never finished (the tab was closed) whose upload address has long
+    expired end as cancelled when the brand next uploads, so their empty cards go away."""
+    cutoff = datetime.now(UTC) - timedelta(seconds=2 * limits.url_ttl_seconds)
+    stale = await session.scalars(
+        select(AssetVersion)
+        .where(
+            AssetVersion.brand_id == brand_id,
+            AssetVersion.origin == "uploaded",
+            AssetVersion.status == "awaiting_upload",
+            AssetVersion.created_at < cutoff,
+        )
+        .limit(50)
+        .with_for_update(skip_locked=True)
+    )
+    for v in list(stale):
+        await _end_unsent(session, ctx, store, brand_id, v)
 
 
 async def start_version(

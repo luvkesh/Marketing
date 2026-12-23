@@ -46,6 +46,7 @@ chapters:
         motion:
           template: compare
           data:
+            equal: true
             title: { en: "One feed, two kinds of posts", hi: "एक फ़ीड, दो तरह की पोस्ट" }
             left:
               label: { en: From people you're connected to, hi: जिनसे आप जुड़े हैं }

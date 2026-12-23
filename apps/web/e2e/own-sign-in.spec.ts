@@ -65,7 +65,8 @@ test("a new account: password, email check, authenticator app, then signed in", 
   await again.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(again.getByText("That email and password don't match")).toBeVisible();
   await again.getByLabel("Password").fill("a long secret 1");
-  await again.getByRole("button", { name: "Sign in", exact: true }).click();
+  // Enter signs in (the email's "Change" button comes first in the form, but is not the default).
+  await again.getByLabel("Password").press("Enter");
   await expect(again.getByText("Open your authenticator app")).toBeVisible();
   await expect(again.getByRole("img", { name: /QR code/ })).toHaveCount(0);
   await again.getByLabel("Code from your authenticator app").fill("123456");

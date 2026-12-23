@@ -113,8 +113,8 @@ function RaiseTick({ unlocks }: { unlocks: boolean }) {
       <input type="checkbox" name="acknowledge" className="mt-1" required />
       <span>
         {unlocks
-          ? "I understand: less checking by a person. I'll confirm with my sign-in code."
-          : "I understand: the level goes up, though what your AI team may do stays the same for now. I'll confirm with my sign-in code."}
+          ? "I understand: less checking by a person. Save may ask for my sign-in code."
+          : "I understand: the level goes up, though what your AI team may do stays the same for now. Save may ask for my sign-in code."}
       </span>
     </label>
   );

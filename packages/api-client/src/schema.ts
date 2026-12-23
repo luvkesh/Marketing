@@ -47,6 +47,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/v1/guide-videos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Guide Videos */
+        get: operations["list_guide_videos_admin_v1_guide_videos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/v1/guide-videos/{video_id}/{language}/{shape}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Guide Video Link
+         * @description A link that downloads one file. Only files the manifest lists: the path is never built
+         *     from the address.
+         */
+        get: operations["guide_video_link_admin_v1_guide_videos__video_id___language___shape__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/v1/plans": {
         parameters: {
             query?: never;
@@ -1711,6 +1749,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Version Upload
+         * @description The file never reached storage: the version ends as cancelled, and a new asset with
+         *     nothing else in it is archived so the library lists no empty card.
+         */
+        post: operations["cancel_version_upload_api_v1_orgs__org_id__brands__brand_id__asset_versions__version_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}/complete": {
         parameters: {
             query?: never;
@@ -1799,7 +1858,8 @@ export interface paths {
         /**
          * List Assets
          * @description Newest first; ``q`` matches the title or a tag; ``licence`` keeps assets whose
-         *     licence is in that state today.
+         *     licence is in that state today. ``offset`` skips that many (the next page); GET
+         *     /assets/count says how many there are in all.
          */
         get: operations["list_assets_api_v1_orgs__org_id__brands__brand_id__assets_get"];
         put?: never;
@@ -1809,6 +1869,26 @@ export interface paths {
          *     with ``fields``, then call ``.../complete``.
          */
         post: operations["start_asset_upload_api_v1_orgs__org_id__brands__brand_id__assets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count Assets
+         * @description How many assets GET /assets finds with the same filters, on every page.
+         */
+        get: operations["count_assets_api_v1_orgs__org_id__brands__brand_id__assets_count_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2629,6 +2709,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Days
+         * @description How many entries each day of the range has, per channel and status, with no cap:
+         *     the totals and gaps a calendar page shows, however full it is.
+         */
+        get: operations["list_days_api_v1_orgs__org_id__brands__brand_id__calendar_days_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries": {
         parameters: {
             query?: never;
@@ -2638,7 +2739,8 @@ export interface paths {
         };
         /**
          * List Entries
-         * @description Entries planned in the range, in time order (at most 1,000).
+         * @description Entries planned in the range, in time order (at most 1,000: GET /calendar-days
+         *     counts them all, so a caller can tell when there are more).
          */
         get: operations["list_entries_api_v1_orgs__org_id__brands__brand_id__calendar_entries_get"];
         put?: never;
@@ -2770,7 +2872,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Series Of Campaigns
+         * @description The series of up to 100 campaigns at once, in the order asked, so a list of
+         *     campaigns reads them in one call (not one per campaign). Campaigns without series, or
+         *     not of this brand, come back with none.
+         */
+        get: operations["list_series_of_campaigns_api_v1_orgs__org_id__brands__brand_id__campaign_series_get"];
         put?: never;
         /**
          * Create Campaign Series
@@ -2813,7 +2921,8 @@ export interface paths {
         };
         /**
          * List Campaigns
-         * @description Tree order: each campaign, then its sub-campaigns, by start date.
+         * @description Tree order: each campaign, then its sub-campaigns, by start date. ``limit`` and
+         *     ``offset`` read one page of that order (all of it by default).
          */
         get: operations["list_campaigns_api_v1_orgs__org_id__brands__brand_id__campaigns_get"];
         put?: never;
@@ -3281,7 +3390,7 @@ export interface paths {
         /**
          * Approve Draft
          * @description A person other than its writer approves a draft that passed QA, for posting. The same
-         *     key returns the same reply.
+         *     key returns the same reply (200).
          */
         post: operations["approve_draft_api_v1_orgs__org_id__brands__brand_id__community_drafts__draft_id__approve_post"];
         delete?: never;
@@ -5348,6 +5457,26 @@ export interface paths {
         get: operations["get_document_api_v1_orgs__org_id__brands__brand_id__knowledge_documents__document_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/documents/{document_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Upload
+         * @description The file never reached storage: the document ends as cancelled and leaves the list.
+         */
+        post: operations["cancel_upload_api_v1_orgs__org_id__brands__brand_id__knowledge_documents__document_id__cancel_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7455,8 +7584,10 @@ export interface paths {
         get: operations["get_profile_api_v1_orgs__org_id__brands__brand_id__profile_get"];
         /**
          * Put Profile
-         * @description Saves a new version. A body without ``brand_style`` keeps the current brand style
-         *     (it is set on its own, with PUT /style).
+         * @description Saves a new version. Fields set elsewhere keep their current value when the body
+         *     leaves them out: ``brand_style`` (set on its own, with PUT /style), and the website and
+         *     Instagram name given at the start of setup, which the Company profile form does not show.
+         *     Sending one, even as null, changes it.
          */
         put: operations["put_profile_api_v1_orgs__org_id__brands__brand_id__profile_put"];
         post?: never;
@@ -12982,6 +13113,12 @@ export interface components {
             calendar_entry_id: string;
             /** Channel */
             channel: string;
+            /**
+             * Checks Passed
+             * @description Waiting for a decision and its newest QA checks and AI reviews passed, so a person may approve it now (mos.creative.qa.passed). False otherwise.
+             * @default false
+             */
+            checks_passed: boolean;
             /** Copy */
             copy: {
                 [key: string]: string | string[];
@@ -13257,6 +13394,72 @@ export interface components {
              * Format: uuid
              */
             user_id: string;
+        };
+        /** AdminVideoFileOut */
+        AdminVideoFileOut: {
+            /** Bytes */
+            bytes: number;
+            /**
+             * Format
+             * @description app (1080p, the one the Academy plays), uhd (the 4K 16:9 master), vertical (9:16) or square (1:1).
+             * @enum {string}
+             */
+            format: "app" | "uhd" | "vertical" | "square";
+            /** Height */
+            height: number;
+            /** Language */
+            language: string;
+            /** Language Name */
+            language_name: string;
+            /** Width */
+            width: number;
+        };
+        /** AdminVideoLinkOut */
+        AdminVideoLinkOut: {
+            /** File Name */
+            file_name: string;
+            /**
+             * Url
+             * @description Downloads the file; works for a few hours.
+             */
+            url: string;
+        };
+        /** AdminVideoOut */
+        AdminVideoOut: {
+            /** Built At */
+            built_at: string | null;
+            /** Chapter */
+            chapter: number | null;
+            /** Chapter Title */
+            chapter_title: string | null;
+            /** Course */
+            course: string | null;
+            /**
+             * Files
+             * @description Empty while the video is not made yet.
+             */
+            files: components["schemas"]["AdminVideoFileOut"][];
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "academy" | "explainer";
+            /**
+             * Lesson
+             * @description Counted within the chapter.
+             */
+            lesson: number | null;
+            /** Title */
+            title: string;
+        };
+        /** AdminVideosOut */
+        AdminVideosOut: {
+            /** Unavailable */
+            unavailable: string | null;
+            /** Videos */
+            videos: components["schemas"]["AdminVideoOut"][];
         };
         /** AdvertisementOut */
         AdvertisementOut: {
@@ -14221,6 +14424,11 @@ export interface components {
             label: string;
             /** Width */
             width: number;
+        };
+        /** AssetCountOut */
+        AssetCountOut: {
+            /** Total */
+            total: number;
         };
         /** AssetDetailOut */
         AssetDetailOut: {
@@ -15742,6 +15950,12 @@ export interface components {
             calendar_entry_id: string;
             /** Channel */
             channel: string;
+            /**
+             * Checks Passed
+             * @description Waiting for a decision and its newest QA checks and AI reviews passed, so a person may approve it now (mos.creative.qa.passed). False otherwise.
+             * @default false
+             */
+            checks_passed: boolean;
             /** Claim Ids */
             claim_ids: string[];
             /**
@@ -16445,6 +16659,21 @@ export interface components {
             /** Formats */
             formats: string[];
         };
+        /** CalendarDayOut */
+        CalendarDayOut: {
+            /** Channel */
+            channel: string;
+            /**
+             * Day
+             * Format: date
+             * @description The entry's own wall-clock day.
+             */
+            day: string;
+            /** Entries */
+            entries: number;
+            /** Status */
+            status: string;
+        };
         /** CalendarEntryIn */
         CalendarEntryIn: {
             /** Audience Segment Id */
@@ -17048,6 +17277,16 @@ export interface components {
             /** Parts */
             parts: components["schemas"]["PostSeriesPartIn"][];
         };
+        /** CampaignSeriesListOut */
+        CampaignSeriesListOut: {
+            /**
+             * Campaign Id
+             * Format: uuid
+             */
+            campaign_id: string;
+            /** Series */
+            series: components["schemas"]["PostSeriesOut"][];
+        };
         /** CampaignSeriesOut */
         CampaignSeriesOut: {
             campaign: components["schemas"]["CampaignOut"];
@@ -17510,6 +17749,11 @@ export interface components {
             action: "submit" | "approve" | "reject" | "retire";
             /** Note */
             note?: string | null;
+            /**
+             * Self Approve
+             * @default false
+             */
+            self_approve: boolean;
         };
         /** ClaimIn */
         ClaimIn: {
@@ -17562,12 +17806,27 @@ export interface components {
             markets: string[];
             /** No Evidence Acknowledged */
             no_evidence_acknowledged: boolean;
+            /**
+             * Self Approved
+             * @default false
+             */
+            self_approved: boolean;
             /** Status */
             status: string;
             /** Valid From */
             valid_from: string | null;
             /** Valid To */
             valid_to: string | null;
+            /**
+             * You May Decide
+             * @default false
+             */
+            you_may_decide: boolean;
+            /**
+             * You May Self Approve
+             * @default false
+             */
+            you_may_self_approve: boolean;
         };
         /** ClaimPatch */
         ClaimPatch: {
@@ -23652,6 +23911,12 @@ export interface components {
              * Format: uuid
              */
             calendar_entry_id: string;
+            /**
+             * Checks Passed
+             * @description Waiting for a decision and its newest QA checks and AI reviews passed, so a person may approve it now (mos.creative.qa.passed). False otherwise.
+             * @default false
+             */
+            checks_passed: boolean;
             /** Claim Ids */
             claim_ids: string[];
             /** Claims */
@@ -24494,6 +24759,11 @@ export interface components {
             constraints: components["schemas"]["Constraint"][];
             /** Description */
             description?: string | null;
+            /**
+             * Expected Updated At
+             * @description On a change: the goal's updated_at as it was loaded. When the goal was saved since, the change is refused with 409 version_conflict.
+             */
+            expected_updated_at?: string | null;
             /** Name */
             name: string;
             /** Priority */
@@ -24556,6 +24826,11 @@ export interface components {
              * Format: date
              */
             timeframe_start: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** ObservationIn */
         ObservationIn: {
@@ -37136,6 +37411,59 @@ export interface operations {
             };
         };
     };
+    list_guide_videos_admin_v1_guide_videos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVideosOut"];
+                };
+            };
+        };
+    };
+    guide_video_link_admin_v1_guide_videos__video_id___language___shape__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                video_id: string;
+                language: string;
+                shape: "app" | "uhd" | "vertical" | "square";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVideoLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_plans_admin_v1_plans_get: {
         parameters: {
             query?: never;
@@ -40516,6 +40844,39 @@ export interface operations {
             };
         };
     };
+    cancel_version_upload_api_v1_orgs__org_id__brands__brand_id__asset_versions__version_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     complete_version_upload_api_v1_orgs__org_id__brands__brand_id__asset_versions__version_id__complete_post: {
         parameters: {
             query?: never;
@@ -40657,6 +41018,7 @@ export interface operations {
                 tag?: string | null;
                 licence?: ("valid" | "expiring" | "expired" | "not_started" | "missing") | null;
                 limit?: number;
+                offset?: number;
             };
             header?: never;
             path: {
@@ -40710,6 +41072,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssetUploadStarted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_assets_api_v1_orgs__org_id__brands__brand_id__assets_count_get: {
+        parameters: {
+            query?: {
+                status?: "active" | "archived";
+                kind?: ("image" | "logo" | "video" | "template" | "audio") | null;
+                q?: string | null;
+                tag?: string | null;
+                licence?: ("valid" | "expiring" | "expired" | "not_started" | "missing") | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetCountOut"];
                 };
             };
             /** @description Validation Error */
@@ -42441,6 +42841,43 @@ export interface operations {
             };
         };
     };
+    list_days_api_v1_orgs__org_id__brands__brand_id__calendar_days_get: {
+        parameters: {
+            query: {
+                /** @description First day, brand time zone. */
+                from: string;
+                /** @description Last day (included). */
+                to: string;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarDayOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_entries_api_v1_orgs__org_id__brands__brand_id__calendar_entries_get: {
         parameters: {
             query: {
@@ -42766,6 +43203,40 @@ export interface operations {
             };
         };
     };
+    list_series_of_campaigns_api_v1_orgs__org_id__brands__brand_id__campaign_series_get: {
+        parameters: {
+            query: {
+                campaign_id: string[];
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignSeriesListOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_campaign_series_api_v1_orgs__org_id__brands__brand_id__campaign_series_post: {
         parameters: {
             query?: never;
@@ -42842,6 +43313,8 @@ export interface operations {
         parameters: {
             query?: {
                 status?: ("planned" | "active" | "on_hold" | "completed" | "cancelled")[] | null;
+                limit?: number | null;
+                offset?: number;
             };
             header?: never;
             path: {
@@ -43919,6 +44392,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Replay of the same key. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityExternalReplyOut"];
+                };
+            };
             /** @description Successful Response */
             201: {
                 headers: {
@@ -47483,7 +47965,10 @@ export interface operations {
     };
     put_guideline_api_v1_orgs__org_id__brands__brand_id__guidelines__section__put: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since. */
+                expected_version?: number | null;
+            };
             header?: never;
             path: {
                 section: string;
@@ -48346,6 +48831,39 @@ export interface operations {
         };
     };
     get_document_api_v1_orgs__org_id__brands__brand_id__knowledge_documents__document_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_upload_api_v1_orgs__org_id__brands__brand_id__knowledge_documents__document_id__cancel_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -53029,7 +53547,10 @@ export interface operations {
     };
     put_profile_api_v1_orgs__org_id__brands__brand_id__profile_put: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since. */
+                expected_version?: number | null;
+            };
             header?: never;
             path: {
                 org_id: string;
@@ -58318,7 +58839,10 @@ export interface operations {
     };
     put_style_api_v1_orgs__org_id__brands__brand_id__style_put: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The version the form was loaded with (0: none yet); 409 version_conflict when another was saved since. */
+                expected_version?: number | null;
+            };
             header?: never;
             path: {
                 org_id: string;

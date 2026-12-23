@@ -131,13 +131,21 @@ async def test_a_failing_brief_review_blocks_approval_until_fixed(t: Team) -> No
         "prohibited_terms": [("key_messages[0]", 'Prohibited term "guaranteed"')]
     }
     assert problem(await move_brief(t, "approver", b, "approved")) == (409, "qa_not_passed")
+    # Home and Approvals list only what a person may approve now.
+    listed = await t.call("approver", "GET", "/briefs?status=in_review")
+    assert [(x["id"], x["checks_passed"]) for x in listed.json()] == [(b["id"], False)]
 
     await move_brief(t, "marketer", b, "draft")
     await t.call("marketer", "PATCH", f"/briefs/{b['id']}", {"key_messages": ["Cool hills"]})
     await move_brief(t, "marketer", b, "in_review")
     newest, older = await reviews(t, "content_brief", b["id"])
     assert (newest["outcome"], older["outcome"]) == ("passed", "failed")
+    listed = await t.call("approver", "GET", "/briefs?status=in_review")
+    assert [(x["id"], x["checks_passed"]) for x in listed.json()] == [(b["id"], True)]
+    assert (await t.call("approver", "GET", f"/briefs/{b['id']}")).json()["checks_passed"]
     assert (await move_brief(t, "approver", b, "approved")).status_code == 200
+    shown = (await t.call("approver", "GET", f"/briefs/{b['id']}")).json()
+    assert (shown["status"], shown["checks_passed"]) == ("approved", False)
 
 
 async def test_master_content_with_an_unclaimed_figure_fails_qa(t: Team) -> None:
@@ -152,6 +160,8 @@ async def test_master_content_with_an_unclaimed_figure_fails_qa(t: Team) -> None
     }
     assert "40%" in review["checks"][2]["findings"][0]["excerpt"]
     assert problem(await move(t, "approver", first, "approved")) == (409, "qa_not_passed")
+    shown = (await t.call("approver", "GET", f"/master-content/{first['id']}")).json()
+    assert (shown["status"], shown["checks_passed"]) == ("in_qa", False)
 
     await move(t, "marketer", first, "draft")
     second = await written(
@@ -160,6 +170,8 @@ async def test_master_content_with_an_unclaimed_figure_fails_qa(t: Team) -> None
     await move(t, "marketer", second, "in_qa")
     [review] = await reviews(t, "master_content", second["id"])
     assert review["outcome"] == "passed"
+    listed = await t.call("approver", "GET", "/master-content?status=in_qa")
+    assert [(x["id"], x["checks_passed"]) for x in listed.json()] == [(second["id"], True)]
     assert (await move(t, "approver", second, "approved")).status_code == 200
 
 

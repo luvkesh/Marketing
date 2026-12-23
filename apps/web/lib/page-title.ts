@@ -2,6 +2,8 @@ import type { NavItem } from "./nav";
 
 /** The request header the proxy sets with the path asked for (proxy.ts). */
 export const PATH_HEADER = "x-mos-path";
+/** The request header the proxy sets with the path and query asked for, to come back to after a sign-in. */
+export const URL_HEADER = "x-mos-url";
 
 const words = (segment: string) => {
   const spaced = segment.replaceAll("-", " ");

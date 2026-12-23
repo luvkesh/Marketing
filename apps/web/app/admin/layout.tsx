@@ -20,12 +20,22 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     <div className="min-h-screen">
       <header className="mos-bar sticky top-0 z-10 border-b border-border">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <Link href="/admin" className="inline-flex items-center gap-2 font-semibold">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <Link href="/admin" className="inline-flex items-center gap-2 whitespace-nowrap font-semibold">
               <Art name="shield-check" size={28} small eager />
               AutoGrow X admin
             </Link>
             <Badge tone="warning">Operator only</Badge>
+            {session ? (
+              <nav aria-label="Admin pages" className="flex gap-4 text-sm">
+                <Link href="/admin" className="underline">
+                  Businesses
+                </Link>
+                <Link href="/admin/videos" className="underline">
+                  Videos
+                </Link>
+              </nav>
+            ) : null}
           </div>
           {session ? (
             <form action={signOutAdmin} className="flex min-w-0 items-center gap-3 text-sm text-fg-muted">

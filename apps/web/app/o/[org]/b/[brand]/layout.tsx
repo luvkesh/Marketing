@@ -14,11 +14,12 @@ import { deletionNotice } from "@/lib/exports";
 import { translator } from "@/lib/i18n";
 import { localizeNav } from "@/lib/i18n/nav";
 import { NAV, NAV_GROUPS, visibleNav } from "@/lib/nav";
-import { PATH_HEADER, pageTitle } from "@/lib/page-title";
+import { PATH_HEADER, URL_HEADER, pageTitle } from "@/lib/page-title";
 import { paletteLabels } from "@/lib/palette";
 import { pauseState } from "@/lib/pauses";
 import { planNeeds } from "@/lib/plan-features";
 import { SITE_NAME } from "@/lib/site";
+import { soft } from "@/lib/soft-read";
 import { navCookies, preferences } from "@/lib/preferences-server";
 import { can, rightsIn } from "@/lib/roles";
 import { roleLabel } from "@/lib/team";
@@ -50,21 +51,31 @@ export default async function BrandShell({
 }) {
   const { org, brand } = await params;
   const base = `/o/${org}/b/${brand}`;
-  // Signed out, sign-in comes back to the page asked for (an emailed link), not to Home.
-  const asked = (await headers()).get(PATH_HEADER);
-  const client = await api(asked?.startsWith(`${base}/`) ? asked : `${base}/home`);
+  // The page asked for (with its query), so a sign-in that has ended brings the person back
+  // to it rather than to Home: this layout's check runs before the page's own.
+  const asked = (await headers()).get(URL_HEADER) ?? "";
+  const here = asked === base || asked.startsWith(`${base}/`) || asked.startsWith(`${base}?`) ? asked : `${base}/home`;
+  const client = await api(here);
   // Cookies only: which accounts are signed in here and which one this page acts as.
   const [signedIn, acting] = await Promise.all([readAccounts(), readSession(org)]);
   const [me, organization, brands, pauses, deletion, waiting, plan, logo, others] = await Promise.all([
-    client.GET("/api/v1/me").then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r, here)),
+    client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r, here)),
     client
       .GET("/api/v1/orgs/{org_id}/brands", { params: { path: { org_id: org } } })
-      .then((r) => data(r)),
-    client
-      .GET("/api/v1/orgs/{org_id}/governance/pauses", { params: { path: { org_id: org } } })
-      .then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/deletion", { params: { path: { org_id: org } } }).then((r) => data(r)),
+      .then((r) => data(r, here)),
+    // The pause status in the top bar: a failure says it could not be loaded (never "AI is on").
+    soft(
+      client
+        .GET("/api/v1/orgs/{org_id}/governance/pauses", { params: { path: { org_id: org } } })
+        .then((r) => data(r, here)),
+    ),
+    // The deletion banner: a failure says it could not be checked, and the page still works.
+    soft(
+      client
+        .GET("/api/v1/orgs/{org_id}/deletion", { params: { path: { org_id: org } } })
+        .then((r) => ({ deletion: data(r, here) })),
+    ),
     // Only a count for the top bar: a failure shows no number rather than failing the page.
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
@@ -172,9 +183,13 @@ export default async function BrandShell({
         },
       }}
     >
-      {deletion ? (
+      {!deletion ? (
         <div className="mb-6" role="region" aria-label="Scheduled deletion">
-          <InlineAlert tone="warning" title={deletionNotice(deletion)}>
+          <InlineAlert tone="info" title="We couldn't check whether this organization is scheduled for deletion just now." />
+        </div>
+      ) : deletion.deletion ? (
+        <div className="mb-6" role="region" aria-label="Scheduled deletion">
+          <InlineAlert tone="warning" title={deletionNotice(deletion.deletion)}>
             {can(rights, "org.export") ? (
               <Link className="font-medium underline" href={`${base}/export`}>
                 Review or cancel the deletion

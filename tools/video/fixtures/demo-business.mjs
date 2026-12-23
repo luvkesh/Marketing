@@ -18,7 +18,7 @@ export async function fixture(ctx) {
   await page.waitForLoadState("networkidle");
   await page.getByLabel("Company name").fill("Sunrise Holidays");
   await page.getByLabel("First brand").fill("Sunrise Holidays");
-  await page.getByRole("button", { name: "Create organization" }).click();
+  await page.getByRole("button", { name: /^Create (organization|business)$/ }).click();
   await page.waitForURL("**/setup");
   const match = new URL(page.url()).pathname.match(/^\/o\/([^/]+)\/b\/([^/]+)\//);
   if (!match) throw new Error(`setup opened at an unexpected address: ${page.url()}`);

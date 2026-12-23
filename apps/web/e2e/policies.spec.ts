@@ -36,13 +36,10 @@ test("policy rules: a rule on trial run only records, enforced it blocks, and ea
   await expect(review).toContainText("every action · every department · every channel · every brand");
 
   // A new version needs a recent second factor.
+  // Save rule goes straight on to the second factor, and saves on the way back.
   await review.getByRole("button", { name: "Save rule" }).click();
-  await expect(review.getByText("Confirm it's you with your sign-in code, then try again. Nothing was changed.")).toBeVisible();
-  await review.getByRole("link", { name: "Confirm it's you" }).click();
   await page.getByLabel("Authentication code").fill("135790");
   await page.getByRole("button", { name: "Confirm" }).click();
-  await page.waitForURL(/\/policies\?/);
-  await page.getByRole("region", { name: "Review" }).getByRole("button", { name: "Save rule" }).click();
   await expect(page.getByText("Saved as version 1.")).toBeVisible();
   const rule = current.getByRole("listitem", { name: "Never promise guaranteed returns" });
   await expect(rule).toContainText("Trial run");

@@ -16,6 +16,7 @@ export {
 export { AdPreview } from "./ad-preview";
 export { Badge, Card, EmptyState, InlineAlert, PageHeader, type Tone } from "./display";
 export { Field, Input, Label, Select, Textarea } from "./form";
+export { DateInput } from "./date-input";
 export { Kbd } from "./kbd";
 export { FadeIn, MotionProvider } from "./motion";
 export { DURATION, EASE_SOFT } from "./motion-tokens";

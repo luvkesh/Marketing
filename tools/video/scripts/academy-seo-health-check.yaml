@@ -84,6 +84,7 @@ chapters:
         motion:
           template: compare
           data:
+            equal: true
             title: { en: "How much it matters", hi: "कितना ज़रूरी है" }
             left:
               label: { en: Low, hi: कम }
@@ -161,7 +162,7 @@ chapters:
           - { do: zoom, target: { role: region, name: Health check }, scale: 1.25, line: 0 }
           - { do: ring, target: { text: "3 open: 2 high, 1 medium, 0 low." }, line: 0 }
           - { do: ring, target: { text: "The page answered 404." }, line: 1 }
-          - { do: ring, target: { text: "Broken link", exact: true }, line: 2 }
+          - { do: ring, target: { css: "tr:has-text('Broken link')" }, line: 2 }
           - { do: ring, target: { text: "The page has no meta description." }, line: 3 }
       - id: one-cause
         type: motion

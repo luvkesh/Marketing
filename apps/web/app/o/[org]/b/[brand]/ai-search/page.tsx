@@ -154,7 +154,7 @@ export default async function AiSearch({
                       <AssistantLogo provider={a.key} name={a.name} />
                       <div className="min-w-0">
                         <h3 className="text-[15px] font-semibold">{a.name}</h3>
-                        <span className="flex items-center gap-1.5 text-[12px] whitespace-nowrap text-fg-muted">
+                        <span className="flex items-center gap-1.5 text-[12px] text-fg-muted sm:whitespace-nowrap">
                           <span className="ais-dot" data-on={a.available} />
                           {/* A test check has made-up answers from every assistant, connected or not. */}
                           {demo ? "Test answers" : a.available ? "Connected" : "Not connected"}

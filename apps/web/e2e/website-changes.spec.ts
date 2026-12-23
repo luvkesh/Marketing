@@ -59,15 +59,11 @@ test("website: protected pages say why; a page change is drafted, checked, appro
   const zones = owner.getByTestId("zones");
   await zones.getByLabel("Path").fill("/flights-*");
   await zones.getByLabel("Why").fill("Fares come from the booking engine.");
+  // The button goes straight on to the second factor, and adds the area on the way back.
   await zones.getByRole("button", { name: "Add protected area" }).click();
-  await expect(zones.getByText("Confirm it's you with your sign-in code, then try again. Nothing was changed.")).toBeVisible();
-  await zones.getByRole("link", { name: "Confirm it's you" }).click();
   await owner.getByLabel("Authentication code").fill("123456");
   await owner.getByRole("button", { name: "Confirm" }).click();
   await owner.waitForURL(siteUrl);
-  await zones.getByLabel("Path").fill("/flights-*");
-  await zones.getByLabel("Why").fill("Fares come from the booking engine.");
-  await zones.getByRole("button", { name: "Add protected area" }).click();
   await expect(zones.getByText("Protected: /flights-*.")).toBeVisible();
   const goa = pages.filter({ has: owner.getByText("/flights-to-goa", { exact: true }) });
   await expect(goa.getByTestId("protected-why")).toContainText("Fares come from the booking engine.");

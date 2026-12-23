@@ -118,9 +118,9 @@ function message(code: string): string {
       return "That code isn't right, or it has run out. Check it and try again.";
     case "sso_required":
     case "organization_authentication_methods_required":
-      return "Your company signs you in. Use “Sign in with your company (SSO)” below.";
+      return "Your company signs you in. Go back and choose “Sign in with your company (SSO)”.";
     case "organization_selection_required":
-      return "This account belongs to more than one company. Use “Sign in with your company (SSO)”.";
+      return "This account belongs to more than one company. Go back and choose “Sign in with your company (SSO)”.";
     case "radar_challenge":
     case "radar_sign_up_challenge":
       return "We need to be sure it's you. Please use a code sent to your email.";
@@ -169,10 +169,15 @@ export async function sendCode(email: string): Promise<boolean> {
   return status < 300;
 }
 
-/** A new account with a password. False when the address already has one. */
-export async function createAccount(email: string, password: string): Promise<"created" | "exists" | "weak"> {
+/**
+ * A new account with a password. "exists" only when WorkOS refuses the details (an address
+ * that already has an account); a rate limit or an outage is "failed", not "you already
+ * have an account".
+ */
+export async function createAccount(email: string, password: string): Promise<"created" | "exists" | "weak" | "failed"> {
   const { status, body } = await call("/user_management/users", { body: { email, password } });
   if (status < 300) return "created";
+  if (status !== 400 && status !== 409 && status !== 422) return "failed";
   const text = JSON.stringify(body ?? "").toLowerCase();
   if (text.includes("password")) return "weak";
   return "exists";

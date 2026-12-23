@@ -7,6 +7,7 @@ import {
   ASPECT_RATIOS,
   type ImageType,
   LICENCE_BASES,
+  refusalWords,
   VIDEO_RATIOS,
   VIDEO_RESOLUTIONS,
   VIDEO_SECONDS,
@@ -68,6 +69,27 @@ export async function assetVersionStatus(org: string, brand: string, versionId: 
     params: { path: { ...path(org, brand), version_id: versionId } },
   });
   return result.data?.status ?? "unknown";
+}
+
+/** Why the checks refused the version, in words; null when it was not refused or no reason is known. */
+export async function assetVersionRefusal(org: string, brand: string, versionId: string): Promise<string | null> {
+  const client = await api(root(org, brand));
+  const result = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}", {
+    params: { path: { ...path(org, brand), version_id: versionId } },
+  });
+  return result.data?.status === "rejected" ? refusalWords(result.data.status_reason) : null;
+}
+
+/**
+ * The file never reached storage: the version waiting for it ends, and a new asset with
+ * nothing else in it leaves the library, so no empty card stays. Best effort: a failure
+ * here changes nothing the person sees (the next upload ends it).
+ */
+export async function cancelAssetUpload(org: string, brand: string, versionId: string): Promise<void> {
+  const client = await api(root(org, brand));
+  await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}/cancel", {
+    params: { path: { ...path(org, brand), version_id: versionId } },
+  });
 }
 
 export async function refreshAssets(org: string, brand: string): Promise<void> {

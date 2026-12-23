@@ -43,6 +43,8 @@ export interface OwnSignInState {
   step: OwnStep;
   email?: string;
   error?: string;
+  /** Which field `error` is about, when a step has several (the sign-up's email). */
+  errorOn?: "email";
   notice?: string;
   /** The authenticator app's QR code (a data: image from WorkOS) and its secret, to type in. */
   qr?: string;
@@ -122,10 +124,11 @@ export async function ownSignIn(prev: OwnSignInState, form: FormData): Promise<O
         return { step: "sign_up", email };
       case "sign_up": {
         const password = String(form.get("password") ?? "");
-        if (!EMAIL.test(email)) return { step: "sign_up", email, error: "Enter your email, like name@company.com." };
+        if (!EMAIL.test(email)) return { step: "sign_up", email, error: "Enter your email, like name@company.com.", errorOn: "email" };
         if (password.length < 10) return { step: "sign_up", email, error: "Use at least 10 characters for your password." };
         const made = await createAccount(email, password.slice(0, 1000));
         if (made === "weak") return { step: "sign_up", email, error: "Choose a stronger password: longer, and not a common one." };
+        if (made === "failed") return { step: "sign_up", email, error: UNREACHABLE };
         if (made === "exists") return { step: "password", email, notice: "You already have an account. Sign in with your password." };
         return next(await signInWithPassword(email, password, await visitor()), email, returnTo);
       }

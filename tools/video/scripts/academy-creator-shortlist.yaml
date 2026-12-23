@@ -166,8 +166,10 @@ chapters:
           - en: Take the top three scores sounds sensible. But it rewards the creator whose missing data made them look perfect.
             hi: सबसे ऊँचे तीन स्कोर ले लो, सुनने में ठीक लगता है। पर इससे उसी क्रिएटर को इनाम मिलता है जिसका ग़ायब डेटा उसे बेहतरीन दिखा रहा है।
             say_as: { perfect: adjective }
-          - en: A director writes a rule instead. Shortlist only when every point is checked, or when the creator sends proof for the missing part. Followers in India. And a reason for each pick.
-            hi: डायरेक्टर इसके बजाय एक नियम लिखता है। शॉर्टलिस्ट तभी, जब हर पॉइंट जाँचा हो, या क्रिएटर ग़ायब हिस्से का सबूत भेजे। फ़ॉलोअर भारत में हों। और हर नाम की एक वजह हो।
+          - en: A director writes a rule instead. Shortlist only when every point is checked, or when the creator sends proof for the missing part.
+            hi: डायरेक्टर इसके बजाय एक नियम लिखता है। शॉर्टलिस्ट तभी, जब हर पॉइंट जाँचा हो, या क्रिएटर ग़ायब हिस्से का सबूत भेजे।
+          - en: Followers in India. And a reason for each pick.
+            hi: फ़ॉलोअर भारत में हों। और हर नाम की एक वजह हो।
           - en: Write it once, and every creator is judged the same way.
             hi: इसे एक बार लिख लीजिए, और हर क्रिएटर एक ही तरह से परखा जाएगा।
       - id: ask-page
@@ -180,6 +182,7 @@ chapters:
             speak: { hi: "अब ए आई से वह काम लीजिए जिसमें वह अच्छा है। आस्क खोलिए, और पूछिए कि पैसे देने से पहले कौन-सा सबूत माँगना चाहिए।" }
             say_as: { use: verb }
         steps:
+          - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5 }
           - { do: type, target: { label: "Message the assistant" }, text: "Before I pay a creator, what proof should I ask them for? My customers are parents in Pune and Mumbai." }
       - id: answer
         type: motion
@@ -272,18 +275,23 @@ chapters:
           - en: Little Footprints waits. You ask for the audience screenshot first. Proof, then shortlist.
             hi: Little Footprints अभी इंतज़ार करेगा। पहले आप दर्शकों का स्क्रीनशॉट माँगेंगे। पहले सबूत, फिर शॉर्टलिस्ट।
             speak: { hi: "लिटिल फ़ुटप्रिंट्स अभी इंतज़ार करेगा। पहले आप दर्शकों का स्क्रीनशॉट माँगेंगे। पहले सबूत, फिर शॉर्टलिस्ट।" }
-          - en: And when you write to a creator, AutoGrow X drafts the first message. It already says that a paid post needs a clear label. You copy it and send it yourself. It never sends for you.
-            hi: और जब आप किसी क्रिएटर को लिखते हैं, तो AutoGrow X पहला मैसेज ड्राफ़्ट कर देता है। उसमें पहले से लिखा होता है कि पेड पोस्ट पर साफ़ लेबल लगाना होगा। आप उसे कॉपी करके ख़ुद भेजते हैं। वह आपकी जगह कभी नहीं भेजता।
-            speak: { hi: "और जब आप किसी क्रिएटर को लिखते हैं, तो ऑटोग्रो एक्स पहला मैसेज ड्राफ़्ट कर देता है। उसमें पहले से लिखा होता है कि पेड पोस्ट पर साफ़ लेबल लगाना होगा। आप उसे कॉपी करके ख़ुद भेजते हैं। वह आपकी जगह कभी नहीं भेजता।" }
+          - en: And when you write to a creator, AutoGrow X drafts the first message. It already says that a paid post needs a clear label.
+            hi: और जब आप किसी क्रिएटर को लिखते हैं, तो AutoGrow X पहला मैसेज ड्राफ़्ट कर देता है। उसमें पहले से लिखा होता है कि पेड पोस्ट पर साफ़ लेबल लगाना होगा।
+            speak: { hi: "और जब आप किसी क्रिएटर को लिखते हैं, तो ऑटोग्रो एक्स पहला मैसेज ड्राफ़्ट कर देता है। उसमें पहले से लिखा होता है कि पेड पोस्ट पर साफ़ लेबल लगाना होगा।" }
+          - en: You copy it and send it yourself. It never sends for you.
+            hi: आप उसे कॉपी करके ख़ुद भेजते हैं। वह आपकी जगह कभी नहीं भेजता।
         steps:
           - { do: click, target: { role: link, name: "Shortlisted" }, line: 0 }
           # A pause, so the page as clicked shows before it scrolls.
           - { do: zoom, scale: 1, line: 0 }
           - { do: scroll, target: { text: "Fit 75 of 100" }, line: 0 }
+          # The whole card first, so a phone film shows each name beside its score.
+          - { do: zoom, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids')" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "Fit 100 of 100", exact: true }, line: 0 }
           - { do: ring, target: { text: "Fit 75 of 100" }, line: 0 }
           - { do: zoom, target: { label: "Message for you to send" }, scale: 1.4, line: 2 }
-          - { do: ring, target: { text: "Copy it into the platform and send it yourself." }, line: 2 }
+          - { do: ring, target: { label: "Message for you to send" }, line: 2 }
+          - { do: ring, target: { text: "Copy it into the platform and send it yourself." }, line: 3 }
       - id: measure
         type: motion
         motion:

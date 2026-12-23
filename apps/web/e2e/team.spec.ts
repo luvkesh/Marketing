@@ -1,10 +1,10 @@
 import { expect, type Browser, type Page, test } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { freshPage, onboard, openPage } from "./helpers";
 
 /** Opens an invitation link in a fresh browser, signing in with `email` on the way. */
 async function openAs(browser: Browser, link: string, email: string): Promise<Page> {
-  const page = await (await browser.newContext()).newPage();
+  const page = await freshPage(browser);
   await page.goto(link);
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Sign in" }).click();

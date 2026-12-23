@@ -1,4 +1,4 @@
-"""Read a brand's contacts' activity and score it (``lead-score@2``). Computed on read:
+"""Read a brand's contacts' activity and score it (``lead-score@3``). Computed on read:
 nothing is stored, so a score always reflects the facts as they are now.
 
 Orders count through the organization's customer reference key (``order_key``): without it
@@ -9,15 +9,15 @@ from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import case, exists, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.commerce.customers import contact_references
-from mos.commerce.models import CustomerOrder
+from mos.commerce.models import CustomerOrder, counted
 from mos.community.models import CommunityComment
 from mos.community.whatsapp import CHANNEL, CONTACT, STOPPED, STOPPED_NO_NUMBER
 from mos.contacts import service as contacts
-from mos.contacts.models import ConsentEvent, Contact
+from mos.contacts.models import ConsentEvent, Contact, Suppression
 from mos.leads.scoring import WINDOW, Fact, FactKind, Score, score
 from mos.whatsapp.models import BroadcastMessage
 
@@ -28,6 +28,8 @@ MAX_LISTED = 200
 class Lead:
     contact: Contact
     score: Score
+    # Whether each channel can reach them now, and if not why (``contacts.states``).
+    channels: dict[str, contacts.ChannelState] | None = None
 
 
 async def contact_orders(
@@ -53,6 +55,7 @@ async def contact_orders(
         stmt = select(CustomerOrder).where(
             CustomerOrder.brand_id == brand_id,
             CustomerOrder.customer_ref.in_(refs[start : start + 1_000]),
+            counted(),
         )
         if since is not None:
             stmt = stmt.where(CustomerOrder.ordered_at >= since)
@@ -77,11 +80,27 @@ async def _facts(
     def add(contact_id: UUID, kind: FactKind, at: datetime) -> None:
         out.setdefault(contact_id, []).append(Fact(kind, at))
 
-    consent = select(ConsentEvent.contact_id, ConsentEvent.method, ConsentEvent.occurred_at).where(
-        ConsentEvent.brand_id == brand_id,
-        ConsentEvent.status == "opted_in",
-        ConsentEvent.method.in_(("form", "double_opt_in")),
-        ConsentEvent.occurred_at >= since,
+    # A sign-up recorded while the address was on the do-not-contact list changes nothing
+    # (a stop is for good), so it is not interest either (lead-score@3).
+    blocked = exists().where(
+        Suppression.organization_id == Contact.organization_id,
+        Suppression.channel == ConsentEvent.channel,
+        Suppression.address_hash
+        == case((ConsentEvent.channel == "email", Contact.email_hash), else_=Contact.phone_hash),
+        Suppression.created_at <= ConsentEvent.recorded_at,
+        # Taken off the list later (a STOP sent by mistake): not blocked from then on.
+        or_(Suppression.lifted_at.is_(None), Suppression.lifted_at > ConsentEvent.recorded_at),
+    )
+    consent = (
+        select(ConsentEvent.contact_id, ConsentEvent.method, ConsentEvent.occurred_at)
+        .join(Contact, Contact.id == ConsentEvent.contact_id)
+        .where(
+            ConsentEvent.brand_id == brand_id,
+            ConsentEvent.status == "opted_in",
+            ConsentEvent.method.in_(("form", "double_opt_in")),
+            ConsentEvent.occurred_at >= since,
+            ~blocked,
+        )
     )
     if ids is not None:
         consent = consent.where(ConsentEvent.contact_id.in_(ids))
@@ -149,7 +168,9 @@ async def ranked(
     leads = [Lead(c, score(facts[c.id], now)) for c in rows]
     leads = [lead for lead in leads if lead.score.value is not None]
     leads.sort(key=lambda lead: (-(lead.score.value or 0), str(lead.contact.id)))
-    return leads[: min(limit, MAX_LISTED)]
+    leads = leads[: min(limit, MAX_LISTED)]
+    reach = await contacts.states(session, [lead.contact for lead in leads])
+    return [Lead(lead.contact, lead.score, reach[lead.contact.id]) for lead in leads]
 
 
 async def one(
@@ -163,4 +184,5 @@ async def one(
     """One contact's score, or why there is none (404 for another brand's contact)."""
     contact = await contacts.get(session, brand_id, contact_id)
     facts = await _facts(session, brand_id, now - WINDOW, [contact.id], order_key)
-    return Lead(contact, score(facts.get(contact.id, []), now))
+    reach = await contacts.states(session, [contact])
+    return Lead(contact, score(facts.get(contact.id, []), now), reach[contact.id])

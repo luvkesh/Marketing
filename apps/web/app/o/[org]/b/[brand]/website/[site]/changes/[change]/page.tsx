@@ -17,11 +17,13 @@ import {
   type SiteChange,
   changeActions,
   changeKindLabel,
+  changeReviewers,
   changeStatusText,
   checkLabel,
   checksSummary,
   diffFields,
   findingField,
+  ownReviewText,
   previewDocument,
 } from "@/lib/sites";
 
@@ -67,6 +69,14 @@ export default async function ChangePage({
   // Each button gets its key when the page is shown, so pressing it again asks once.
   const step = (name: "submit" | "publish" | "rollback") => changeStep.bind(null, org, brand, siteId, change.id, name, randomUUID());
   const ownReview = change.status === "in_review" && change.created_by === me.id;
+  // Who else may decide it, to say whom it waits for (or that nobody can yet).
+  const members = ownReview
+    ? await client
+        .GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: org } } })
+        .then((r) => r.data ?? null)
+        .catch(() => null)
+    : null;
+  const waitsFor = members ? ownReviewText(changeReviewers(members, brand, me.id)) : null;
   return (
     <>
       {IN_FLIGHT.has(change.status) ? <PollRefresh seconds={5} /> : null}
@@ -101,15 +111,28 @@ export default async function ChangePage({
         ))}
       </Card>
 
-      {can.submit || can.decide || can.publish || can.rollBack || ownReview ? (
+      {can.submit || can.decide || can.redraft || can.publish || can.rollBack || ownReview ? (
         <Card className="mb-4 flex flex-col gap-3" data-testid="change-actions">
           {can.submit ? <ActionForm action={step("submit")} submitLabel="Send for review" /> : null}
+          {can.redraft ? (
+            <p className="text-[13px]">
+              <Link
+                className="font-medium text-accent hover:underline"
+                href={`${back}/draft?from=${encodeURIComponent(change.id)}`}
+              >
+                Edit and check again
+              </Link>{" "}
+              <span className="text-fg-muted">It opens this draft so you can fix what the checks found.</span>
+            </p>
+          ) : null}
           {can.decide ? (
             <div className="flex flex-wrap items-end gap-3">
-              <ActionForm
-                action={decideChange.bind(null, org, brand, siteId, change.id, "approved")}
-                submitLabel="Approve"
-              />
+              {can.approve ? (
+                <ActionForm
+                  action={decideChange.bind(null, org, brand, siteId, change.id, "approved")}
+                  submitLabel="Approve"
+                />
+              ) : null}
               <ActionForm
                 action={decideChange.bind(null, org, brand, siteId, change.id, "rejected")}
                 submitLabel="Reject"
@@ -121,13 +144,17 @@ export default async function ChangePage({
                 </Field>
               </ActionForm>
             </div>
-          ) : ownReview ? (
+          ) : ownReview && !can.redraft ? (
             <p className="text-[13px] text-fg-muted">
-              You wrote it, so someone else approves or rejects it. Working on your own?{" "}
-              <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/team`}>
-                Invite a teammate on Team
-              </Link>{" "}
-              to approve it.
+              {waitsFor ? waitsFor.text : "You wrote it, so someone else on your team approves or rejects it."}
+              {waitsFor?.invite ? (
+                <>
+                  {" "}
+                  <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/team`}>
+                    Open Team
+                  </Link>
+                </>
+              ) : null}
             </p>
           ) : null}
           {can.publish ? (
@@ -240,7 +267,7 @@ function Checks({ qa, zone }: { qa: NonNullable<SiteChange["qa"]>; zone: string 
         {qa.stage === "pre_publish" ? "Run again before publishing" : "Run when sent for review"}, {inZone(qa.at, zone)}
       </p>
       {qa.outcome === "failed" ? (
-        <InlineAlert tone="danger" title="A check failed, so it cannot be approved or published. Draft the page again." />
+        <InlineAlert tone="danger" title="A check failed, so it cannot be approved or published. Edit it and check again." />
       ) : null}
       <Disclosure label="Show each check" openLabel="Hide each check" defaultOpen={overall.open}>
       <ul className="flex flex-col gap-2 text-[13px]">

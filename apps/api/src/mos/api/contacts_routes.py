@@ -104,6 +104,12 @@ class ChannelStateOut(BaseModel):
     )
     consent: ConsentOut | None = Field(description="The newest consent event, which decides.")
     suppressed: str | None = Field(description="The suppression reason, when suppressed.")
+    suppressed_by_person: bool = Field(
+        default=False,
+        description="True when a person recorded the email stop that suppressed the address "
+        "(asked by phone), not the unsubscribe link. Read from the suppression, not from "
+        "the newest consent.",
+    )
 
 
 class ContactOut(BaseModel):
@@ -122,10 +128,18 @@ class ContactDetailOut(ContactOut):
     history: list[ConsentOut] = Field(description="Every consent event, newest first.")
 
 
-class SummaryOut(BaseModel):
+class DemoSummaryOut(BaseModel):
     total: int
-    reachable: dict[str, int] = Field(description="Contacts each channel can reach now.")
-    tags: dict[str, int] = Field(description="The 100 most used tags and their contacts.")
+    reachable: dict[str, int]
+
+
+class SummaryOut(BaseModel):
+    total: int = Field(description="Live contacts: sample (demo) contacts are not counted.")
+    reachable: dict[str, int] = Field(description="Live contacts each channel can reach now.")
+    tags: dict[str, int] = Field(description="The 100 most used tags and their live contacts.")
+    demo: DemoSummaryOut = Field(
+        description="Sample (demo) contacts, counted apart: they never add to live counts."
+    )
 
 
 class ImportIn(BaseModel):
@@ -234,6 +248,7 @@ def _contact(row: Contact, channels: dict[str, service.ChannelState]) -> dict[st
                 "why": state.why,
                 "consent": _consent(state.consent) if state.consent is not None else None,
                 "suppressed": state.suppressed,
+                "suppressed_by_person": state.suppressed_by_person,
             }
             for channel, state in channels.items()
         },
@@ -368,7 +383,9 @@ async def export_contacts(s: Export, maker: Maker, where: Filtered) -> Response:
     then each channel's status now. At most 50,000 (413 ``too_many_contacts``). Audited
     (``contacts.exported``, no addresses)."""
     async with tenant_session(s.ctx, maker) as session:
-        text, rows = await export.export(session, s.ctx, s.brand_id, where)
+        # Times in the brand's own zone, as every page shows them (still with their offset).
+        zone = await session.scalar(select(Brand.timezone).where(Brand.id == s.brand_id))
+        text, rows = await export.export(session, s.ctx, s.brand_id, where, time_zone=zone or "UTC")
     return Response(
         content=text.encode("utf-8-sig"),
         media_type="text/csv; charset=utf-8",
@@ -407,7 +424,13 @@ async def add_contact(body: ContactIn, s: Manage, maker: Maker) -> Any:
 async def contacts_summary(s: Read, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         found = await service.summary(session, s.brand_id)
-        return {"total": found.total, "reachable": found.reachable, "tags": found.tags}
+        demo = await service.summary(session, s.brand_id, "demo")
+        return {
+            "total": found.total,
+            "reachable": found.reachable,
+            "tags": found.tags,
+            "demo": {"total": demo.total, "reachable": demo.reachable},
+        }
 
 
 @router.post("/brands/{brand_id}/contacts/import", response_model=ImportOut)
@@ -552,6 +575,17 @@ class OrderTotalOut(BaseModel):
     classification: Literal["measured"] = "measured"
 
 
+ORDERS_NOTE = (
+    "Orders are matched by the contact's email address or phone number. An order named only "
+    "by your own customer id is not shown."
+)
+# A sample contact is matched only with sample orders, never with the shop's real ones (t5-7).
+SAMPLE_ORDERS_NOTE = (
+    "This is a sample contact, so only sample (demo) orders are matched to it, by its email "
+    "address or phone number. Your shop's real orders never are."
+)
+
+
 class TimelineOut(BaseModel):
     items: list[TimelineItemOut] = Field(description="Newest first.")
     orders: list[OrderTotalOut] = Field(
@@ -560,10 +594,7 @@ class TimelineOut(BaseModel):
     orders_matchable: bool = Field(
         description="False when no order has named a customer yet, so none can be matched."
     )
-    orders_note: str = Field(
-        default="Orders are matched by the contact's email address or phone number. An order "
-        "named only by your own customer id is not shown."
-    )
+    orders_note: str = Field(default=ORDERS_NOTE)
 
 
 @router.get("/brands/{brand_id}/contacts/{contact_id}/timeline", response_model=TimelineOut)
@@ -610,4 +641,5 @@ async def contact_timeline(
                 for t in found.orders
             ],
             "orders_matchable": found.orders_matchable,
+            "orders_note": SAMPLE_ORDERS_NOTE if row.data_realm == "demo" else ORDERS_NOTE,
         }

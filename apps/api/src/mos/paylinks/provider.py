@@ -25,7 +25,9 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
+from mos.commerce import customers
 from mos.connectors.razorpay import events
+from mos.contacts import addresses
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.paylinks import payments, upi
@@ -159,6 +161,26 @@ def _reference(credited: events.Credited) -> str:
     return ""
 
 
+def _payer(credited: events.Credited) -> customers.CustomerIn | None:
+    """The payer as Razorpay names them, only the parts we can read: a payment is never
+    refused for an odd email address or phone number."""
+    email = credited.email
+    phone = credited.contact
+    try:
+        if email is not None:
+            addresses.email(email)
+    except addresses.AddressError:
+        email = None
+    try:
+        if phone is not None:
+            addresses.phone(phone)
+    except addresses.AddressError:
+        phone = None
+    if email is None and phone is None:
+        return None
+    return customers.CustomerIn(email=email, phone=phone)
+
+
 async def _decide(
     session: AsyncSession,
     ctx: OrgContext,
@@ -191,7 +213,9 @@ async def _decide(
     reference = _reference(credited)
     if not reference:
         return Outcome("refused", "the payment has no usable reference")
-    if await payments.reference_taken(session, brand_id, reference):
+    # Any payment with the reference, an undone one too: a person undid it on purpose, and
+    # only a person records it again.
+    if await payments.reference_known(session, brand_id, reference):
         return Outcome("already_counted", f"reference {reference} is already counted")
     try:
         async with session.begin_nested():
@@ -206,6 +230,7 @@ async def _decide(
                     reference,
                     source=PROVIDER,
                     provider_payment_id=credited.payment_id,
+                    customer=_payer(credited),
                 ),
                 now=now,
             )

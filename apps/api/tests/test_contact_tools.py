@@ -2,7 +2,7 @@
 or phone number; filters by who each channel can reach; tags added and removed on many
 contacts at once; a CSV export the import reads back; one contact's timeline with the
 orders that name their email address or phone number, which also count in their lead
-score (``lead-score@2``). Other roles and other organizations see none of it."""
+score (``lead-score@3``). Other roles and other organizations see none of it."""
 
 import csv
 import io
@@ -286,10 +286,10 @@ async def test_a_contacts_timeline_shows_what_happened_and_their_orders(
 
     # Orders now count in the lead score.
     lead = await t.made("marketer", "GET", f"/leads/{asha['id']}", None)
-    assert lead["rule"] == "lead-score@2"
+    assert lead["rule"] == "lead-score@3"
     # A lead says who it is even without a name (the list falls back to the address).
     assert lead["email"] == asha["email"]
-    assert lead["score"]["version"] == 2
+    assert lead["score"]["version"] == 3
     kinds = [f["kind"] for f in lead["facts"]]
     assert kinds.count("purchase") == 2  # at most two orders count
     assert "form_signup" in kinds

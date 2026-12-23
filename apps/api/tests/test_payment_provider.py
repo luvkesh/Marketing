@@ -40,6 +40,7 @@ def credited(
     status: str = "captured",
     currency: str = "INR",
     event: str = "qr_code.credited",
+    payer: dict[str, str] | None = None,
 ) -> bytes:
     payment: dict[str, Any] = {
         "id": payment_id,
@@ -51,6 +52,7 @@ def credited(
         "vpa": "payer@okhdfcbank",
         "created_at": int(PAID_AT.timestamp()),
         "acquirer_data": {"rrn": rrn} if rrn else {},
+        **(payer or {}),
     }
     body = {
         "entity": "event",
@@ -267,6 +269,26 @@ async def test_a_payment_a_person_recorded_first_is_not_counted_again(
     r = await send(client, hook, secret, credited("qr_Abc123456"))
     assert r.json() == {"outcome": "already_counted", "repeated": False}
     assert (await t.made("viewer", "GET", f"/payment-links/{made['id']}", None))["payments"] == 1
+
+
+async def test_the_payer_razorpay_names_reaches_their_contact(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    t, hook, secret = await connected(client, test_db)
+    made = await t.made("marketer", "POST", "/payment-links", link())
+    await t.made(
+        "owner", "PUT", f"/payment-links/{made['id']}/razorpay-qr", {"qr_id": "qr_Abc123456"}
+    )
+    asha = await t.made("marketer", "POST", "/contacts", {"phone": "+91 98450 12345"})
+    payer = {"email": "asha@example.in", "contact": "+919845012345"}
+    r = await send(client, hook, secret, credited("qr_Abc123456", payer=payer))
+    assert r.json()["outcome"] == "counted"
+    # An address that cannot be read is left out; the payment still counts.
+    odd = {"email": "not an address", "contact": "x"}
+    body = credited("qr_Abc123456", "pay_Second00000001", rrn=None, payer=odd)
+    assert (await send(client, hook, secret, body, "evt_2")).json()["outcome"] == "counted"
+    timeline = await t.made("marketer", "GET", f"/contacts/{asha['id']}/timeline", None)
+    assert [o["orders"] for o in timeline["orders"]] == [1]
 
 
 async def test_a_wrong_signature_or_address_counts_nothing(

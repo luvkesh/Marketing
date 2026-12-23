@@ -294,3 +294,36 @@ async def test_a_resumed_or_reviewed_run_carries_on_without_anyone_restarting_it
     finally:
         await redis.delete(stream_key(org.org_id))
         await redis.aclose()
+
+
+# --- which workflow a decided approval wakes -----------------------------------------------
+
+
+def test_a_decided_approval_wakes_the_reply_or_broadcast_that_waits_on_it() -> None:
+    from mos.orchestration.relay import waiting_on_approval
+    from mos.orchestration.types import (
+        REPLY_CHANGED,
+        REVIEW_REPLY_CHANGED,
+        WHATSAPP_BROADCAST_CHANGED,
+    )
+
+    reply, broadcast = uuid4(), uuid4()
+    decided = "governance.approval.decided"
+
+    def told(action: str, **refs: str) -> tuple[str, str] | None:
+        return waiting_on_approval(event(decided, uuid4(), action_type=action, refs=refs))
+
+    assert told("whatsapp.reply", reply_id=str(reply)) == (f"reply:{reply}", REPLY_CHANGED)
+    assert told("community.reply", reply_id=str(reply)) == (f"reply:{reply}", REPLY_CHANGED)
+    assert told("community.review_reply", reply_id=str(reply)) == (
+        f"review-reply:{reply}",
+        REVIEW_REPLY_CHANGED,
+    )
+    assert told("whatsapp.broadcast", whatsapp_broadcast_id=str(broadcast)) == (
+        f"whatsapp-broadcast:{broadcast}",
+        WHATSAPP_BROADCAST_CHANGED,
+    )
+    # Anything else, an old event without refs, or a bad id: only ApprovalWait is told.
+    assert told("content.publish", publication_id=str(reply)) is None
+    assert told("whatsapp.reply", reply_id="not-a-uuid") is None
+    assert waiting_on_approval(event(decided, uuid4(), status="approved")) is None

@@ -5,6 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { PromptBox } from "@/components/prompt-box";
 import { SelfApproveTick } from "@/components/self-approve-form";
 import { SELF_APPROVED_NOTE } from "@/lib/approvals";
+import { kpiName } from "@/lib/kpi-names";
 import { can, rightsIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { PollRefresh } from "@/components/poll-refresh";
@@ -81,7 +82,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
   // decide on it (ADR-030), unless nobody else can and they tick that they approve it.
   const yours = brief.created_by_id === me.id || brief.submitted_by_id === me.id;
   const claims = allClaims.filter((c) => c.status === "approved");
-  const kpiName = kpis.find((k) => k.key === brief.kpi_key)?.name ?? brief.kpi_key;
+  const tracked = kpiName(brief.kpi_key, kpis.find((k) => k.key === brief.kpi_key)?.name);
   const open = masters.find((m) => m.status === "draft" || m.status === "in_qa");
   // A version in QA reads as the version page reads it: "Did not pass the checks" once its
   // newest checks failed, not "Being checked" (versionBadge, lib/studio.ts).
@@ -111,7 +112,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
     <>
       <PageHeader
         title={brief.topic}
-        description={`Brief, version ${brief.version} · ${placement(brief)} · tracks ${kpiName}${brief.due_on ? ` · due ${dayLabel(brief.due_on)}` : ""}`}
+        description={`Brief, version ${brief.version} · ${placement(brief)} · tracks ${tracked}${brief.due_on ? ` · due ${dayLabel(brief.due_on)}` : ""}`}
         actions={
           failed ? (
             <Badge tone="danger">Did not pass the checks</Badge>

@@ -119,12 +119,31 @@ def _read(kind: Kind, text: str) -> tuple[list[tuple[int, dict[str, str]]], list
             cells = {
                 k: v.strip() for k, v in raw.items() if isinstance(k, str) and isinstance(v, str)
             }
+            extra = raw.get(None)
+            if isinstance(extra, list) and extra:
+                # More values than the header names: most often an amount typed with a
+                # comma ("1,250.50"), which would shift every value after it (w1-11).
+                cells[_EXTRA] = (
+                    f"it has {len(header) + len(extra)} values and the header has "
+                    f"{len(header)}. An amount with a comma, like 1,250.50, needs quotes "
+                    '("1,250.50") or no comma (1250.50)'
+                )
             if any(cells.values()):
                 rows.append((reader.line_num, cells))
     except csv.Error as exc:
         raise ProblemError(422, "unreadable_file", f"line {reader.line_num}: {exc}") from None
     ignored = sorted({name for name in header if name and name not in COLUMNS[kind]})
     return rows, ignored
+
+
+# Set by _read on a row with more values than the header has: why it is skipped. Not a
+# column name a file can have (a header name never holds a NUL).
+_EXTRA = "\x00values"
+
+
+def _check_width(cells: dict[str, str]) -> None:
+    if _EXTRA in cells:
+        raise RowError(cells[_EXTRA])
 
 
 def _when(value: str, zone: ZoneInfo, what: str) -> datetime:
@@ -139,11 +158,29 @@ def _when(value: str, zone: ZoneInfo, what: str) -> datetime:
     return found if found.tzinfo is not None else found.replace(tzinfo=zone)
 
 
-def _money(value: str, currency: str, what: str) -> int:
+def _money(value: str, currency: str, what: str, *, negative: bool = False) -> int:
     try:
-        return to_minor(value, currency)
+        found = to_minor(value, currency)
     except ValueError:
         raise RowError(f"{what} {value[:40]!r} is not an amount in {currency}") from None
+    if found < 0 and not negative:
+        hint = " (a refund goes in refund_amount)" if what == "value" else ""
+        raise RowError(f"{what} {value[:40]!r} is below zero: give the amount paid{hint}")
+    return found
+
+
+# The API's field names in an item's refusal, as this file's columns (t5-14).
+_COLUMN_WORDS = (
+    ("a refund's amount_minor", "refund_amount"),
+    ("value_minor", "value"),
+    ("margin_minor", "margin"),
+)
+
+
+def _in_columns(detail: str) -> str:
+    for field_name, column in _COLUMN_WORDS:
+        detail = detail.replace(field_name, column)
+    return detail
 
 
 def _customer(cells: dict[str, str], calling_code: str) -> customers.CustomerIn | None:
@@ -169,6 +206,7 @@ def _parse_orders(
     grouped: dict[str, tuple[list[int], ingest.OrderIn, list[ingest.RefundIn]]] = {}
     for line, cells in rows:
         try:
+            _check_width(cells)
             external_id = cells.get("order_id", "")
             if not external_id:
                 raise RowError("order_id is empty")
@@ -190,7 +228,7 @@ def _parse_orders(
                 ordered_at,
                 currency,
                 _money(cells.get("value", ""), currency, "value"),
-                _money(margin, currency, "margin") if margin else None,
+                _money(margin, currency, "margin", negative=True) if margin else None,
                 _customer(cells, calling_code),
                 touchpoints=touch,
             )
@@ -226,6 +264,7 @@ def _parse_conversions(
     out: list[tuple[list[int], ingest.ConversionIn]] = []
     for line, cells in rows:
         try:
+            _check_width(cells)
             external_id = cells.get("conversion_id", "")
             if not external_id:
                 raise RowError("conversion_id is empty")
@@ -291,7 +330,7 @@ async def run(
         lines = [ls for ls, _ in conversions]
     for item_lines, outcome in zip(lines, received.results, strict=True):
         if outcome.outcome == "rejected":
-            result.problem(item_lines[0], outcome.detail or outcome.code or "refused")
+            result.problem(item_lines[0], _in_columns(outcome.detail or outcome.code or "refused"))
             continue
         if outcome.outcome == "created":
             result.created += 1

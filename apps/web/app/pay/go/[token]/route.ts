@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { followLink } from "@/lib/go-link";
+import { notAClick } from "@/lib/tracked-links";
 
 export const dynamic = "force-dynamic";
 
@@ -9,9 +10,9 @@ export const dynamic = "force-dynamic";
  * business chose, with its UTM values. Only an HTTPS address the API returned is followed.
  * A link we do not know, or an archived one, is simply not found.
  */
-export async function GET(_request: Request, { params }: { params: Promise<{ token: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const url = await followLink(token);
+  const url = await followLink(token, !notAClick(request.method, request.headers.get("user-agent")));
   if (url === null || !url.startsWith("https://")) {
     return new NextResponse("This link does not work any more.", {
       status: 404,
@@ -23,3 +24,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tok
     headers: { Location: url, "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" },
   });
 }
+
+/** A HEAD request (a link checker, a preview) gets the same answer and counts nothing. */
+export const HEAD = GET;

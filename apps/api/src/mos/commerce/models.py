@@ -15,16 +15,20 @@ it does not go through the Action Gateway, and every write is audited.
 """
 
 from datetime import datetime
+from typing import Final
 from uuid import UUID
 
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
+    ColumnElement,
     DateTime,
     ForeignKeyConstraint,
     Index,
     String,
     UniqueConstraint,
+    exists,
+    or_,
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -335,3 +339,22 @@ class Checkout(IdMixin, TimestampMixin, Base):
     recovered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     data_realm: Mapped[str] = mapped_column(String(10))
     received_with: Mapped[UUID | None]
+
+
+# The refund id a payment-link payment recorded by mistake gets when it is undone
+# (``mos.paylinks.payments.undo``). Such an order was never a sale, so it is not a refund
+# either: ``counted()`` leaves it out of orders, sales, refunds and customers (w1-2).
+UNDONE_REFUND_ID: Final = "undone"
+
+
+def counted(order: type[CustomerOrder] = CustomerOrder) -> ColumnElement[bool]:
+    """True for an order that counts: every order but a payment-link payment undone as a
+    mistake. Add it to every query that counts or lists orders."""
+    return or_(
+        order.source != "paylink",
+        ~exists().where(
+            OrderRefund.organization_id == order.organization_id,
+            OrderRefund.order_id == order.id,
+            OrderRefund.external_id == UNDONE_REFUND_ID,
+        ),
+    )

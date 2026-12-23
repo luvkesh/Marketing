@@ -34,7 +34,7 @@ async function entry(page, base, topic, offset, placement) {
   await plan.getByLabel("Goal it serves").selectOption({ label: GOAL });
   const number = plan.getByLabel("Number that shows if it worked");
   const labels = await number.locator("option").allTextContents();
-  if (labels.includes("Qualified leads")) await number.selectOption({ label: "Qualified leads" });
+  if (labels.includes("Good leads")) await number.selectOption({ label: "Good leads" });
   else await number.selectOption({ index: 1 });
   await plan.getByRole("button", { name: "Add to calendar" }).click();
   await plan.getByText(`"${topic}" planned.`).waitFor();

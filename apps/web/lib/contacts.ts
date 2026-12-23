@@ -34,13 +34,78 @@ const WHY: Record<NonNullable<ChannelState["why"]>, string> = {
   suppressed: "On do-not-contact list",
 };
 
-/** Whether the contact can be reached on a channel now, and if not why. */
-export function reach(state: ChannelState | undefined): { label: string; tone: Tone } {
+/** Whether the contact can be reached on a channel now, and if not why. An email stop a
+ * person recorded ("asked by phone") is "Asked to stop email", not "Unsubscribed" (the link).
+ * The API reads that from the suppression itself: the newest consent may be a later opt-in,
+ * which changes nothing about how they stopped (t2-13, t4-28). */
+export function reach(
+  state: (Pick<ChannelState, "reachable" | "why" | "suppressed"> & { suppressed_by_person?: boolean }) | undefined,
+): { label: string; tone: Tone } {
   if (!state) return { label: "No address", tone: "neutral" };
   if (state.reachable) return { label: "Can be reached", tone: "success" };
   const why = state.why ?? "no_consent";
-  if (why === "suppressed" && state.suppressed) return { label: suppressionLabel(state.suppressed), tone: "danger" };
+  if (why === "suppressed" && state.suppressed) {
+    const byPerson = state.suppressed === "unsubscribe" && state.suppressed_by_person === true;
+    return { label: byPerson ? "Asked to stop email" : suppressionLabel(state.suppressed), tone: "danger" };
+  }
   return { label: WHY[why], tone: why === "no_address" ? "neutral" : why === "no_consent" ? "warning" : "danger" };
+}
+
+/** A stop recorded for good: an opt-out, or an address on the do-not-contact list. */
+export const stopped = (state: Pick<ChannelState, "why"> | undefined): boolean =>
+  state?.why === "opted_out" || state?.why === "suppressed";
+
+/**
+ * The list's badge for someone no channel can reach: "Asked to stop" (and how) when a
+ * channel holds a stop, "Has not agreed" when they simply never agreed.
+ */
+export function unreachableBadge(channels: Partial<Record<Channel, ChannelState>>): { label: string; tone: Tone } {
+  const held = (["email", "whatsapp"] as const).map((c) => channels[c]).filter((s) => s && s.why !== "no_address");
+  const stop = held.find((s) => stopped(s));
+  if (stop) return held.every((s) => stopped(s)) ? { label: "Asked to stop", tone: "danger" } : reach(stop);
+  return { label: "Has not agreed", tone: "warning" };
+}
+
+/**
+ * A do-not-contact row's address: the phone number for a WhatsApp block and the email for
+ * an email one (never the other channel's address), and the reason a person typed, if any.
+ */
+export function suppressionRow(s: Suppression): { label: string; address: string; note: string | null; demo: boolean } {
+  const c = s.contact;
+  // An email stop a person recorded keeps the reason "unsubscribe"; its source says how.
+  const byPerson = s.reason === "unsubscribe" && s.source.startsWith("opt-out recorded (") && s.source !== "opt-out recorded (unsubscribe)";
+  const label = byPerson ? "Asked to stop email" : suppressionLabel(s.reason);
+  const address = c ? (s.channel === "whatsapp" ? c.phone : c.email) : null;
+  const note = s.reason === "manual" && s.source.startsWith("manual: ") ? s.source.slice("manual: ".length) : null;
+  // The list keeps only a fingerprint of an address no contact has, so it cannot show it;
+  // it can still say what kind of address it is and that a person typed it (w1-10).
+  const unknown =
+    s.reason === "manual"
+      ? s.channel === "whatsapp"
+        ? "A WhatsApp number added by hand (no contact has it, so only its fingerprint is kept)"
+        : "An email address added by hand (no contact has it, so only its fingerprint is kept)"
+      : s.channel === "whatsapp"
+        ? "A WhatsApp number no contact of this brand has"
+        : "An email address no contact of this brand has";
+  return {
+    label,
+    address: address ? (s.channel === "whatsapp" ? formatPhone(address) : address) : unknown,
+    note,
+    // A sample contact's address: badged, as every piece of demo data is (rule 8).
+    demo: c?.data_realm === "demo",
+  };
+}
+
+/**
+ * A phone number kept as +<digits>, written the way people read it: +91 98450 12345 for
+ * India, +1 415 555 2671 for North America; other countries' numbers as kept.
+ */
+export function formatPhone(phone: string): string {
+  const india = /^\+91(\d{5})(\d{5})$/.exec(phone);
+  if (india) return `+91 ${india[1]} ${india[2]}`;
+  const nanp = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(phone);
+  if (nanp) return `+1 ${nanp[1]} ${nanp[2]} ${nanp[3]}`;
+  return phone;
 }
 
 export const METHOD_LABEL: Record<string, string> = {
@@ -64,13 +129,14 @@ export const SOURCE_LABEL: Record<string, string> = {
 
 export const sourceLabel = (source: string): string => SOURCE_LABEL[source] ?? source;
 
-/** Tags as typed: comma separated, lower-case, blanks and repeats dropped. */
+/** Tags as typed: comma separated, lower-case, a leading "#" dropped (the app writes tags
+ * as #goa itself), blanks and repeats dropped. */
 export function tagsOf(value: string): string[] {
   return [
     ...new Set(
       value
         .split(",")
-        .map((t) => t.trim().toLowerCase())
+        .map((t) => t.trim().toLowerCase().replace(/^#+/, "").trim())
         .filter(Boolean),
     ),
   ];
@@ -213,12 +279,12 @@ export function repeatedLine(r: { rows: number; created: number; updated: number
 export type Retagged = Schemas["RetagOut"];
 
 /** What a bulk tag change did, in one sentence. */
-export function retagLine(r: Retagged): string {
+export function retagLine(r: Retagged, removing = false): string {
   const n = count;
   const people = (v: number) => `${n(v)} ${v === 1 ? "contact" : "contacts"}`;
   if (r.matched === 0) return "No contacts matched, so nothing changed.";
   const parts = [`Tags changed on ${people(r.changed)}`];
-  if (r.unchanged) parts.push(`${people(r.unchanged)} already had them`);
+  if (r.unchanged) parts.push(`${people(r.unchanged)} ${removing ? "did not have them" : "already had them"}`);
   if (r.too_many_tags) parts.push(`${people(r.too_many_tags)} left as they were (20 tags is the most)`);
   if (r.not_found) parts.push(`${people(r.not_found)} no longer here`);
   return `${parts.join(", ")}.`;
@@ -227,8 +293,10 @@ export function retagLine(r: Retagged): string {
 export type TimelineItem = Schemas["TimelineItemOut"];
 export type OrderTotal = Schemas["OrderTotalOut"];
 
-/** The badge tone of a timeline item. */
+/** The badge tone of a timeline item. An opt-in recorded while the address stays on the
+ * do-not-contact list (status `still_suppressed`) lets nothing be sent: a warning, not green. */
 export function timelineTone(item: TimelineItem): Tone {
+  if (item.status === "still_suppressed") return "warning";
   const bad = ["failed", "bounce", "complaint", "unsubscribe", "opted_out", "expired", "refunded"];
   if (item.status && bad.includes(item.status)) return "danger";
   if (item.kind === "order" || item.status === "recovered" || item.status === "read") return "success";
@@ -251,3 +319,78 @@ export const ORDER_STATUS: Record<string, string> = {
   part_refunded: "Part refunded",
   refunded: "Refunded",
 };
+
+/** The bulk change's "On" choice for everyone the list covers: "All 12", "All 3 that match", "The 1 that matches". */
+export function everyoneLabel(total: number, isNarrowed: boolean): string {
+  if (!isNarrowed) return total === 1 ? "The 1 contact" : `All ${count(total)}`;
+  return total === 1 ? "The 1 that matches" : `All ${count(total)} that match`;
+}
+
+type Imported = Schemas["mos__api__contacts_routes__ImportOut"];
+
+/**
+ * What an import did: the headline counts the rows taken in (skipped rows are told apart),
+ * and each line has its own plural.
+ */
+export function importLines(r: Imported): { ok: string; details: string[] } {
+  const rows = (v: number) => `${count(v)} ${v === 1 ? "row" : "rows"}`;
+  const taken = r.rows - r.invalid_count;
+  const ok = r.invalid_count
+    ? `Imported ${rows(taken)}, skipped ${count(r.invalid_count)}.`
+    : `Imported ${rows(taken)}.`;
+  const details = [
+    `${count(r.created)} added, ${count(r.updated)} updated, ${count(r.unchanged)} unchanged.`,
+    ...repeatedLine(r),
+    ...(r.without_evidence
+      ? [`${rows(r.without_evidence)} had an opt-in without evidence or a notice: not reachable.`]
+      : []),
+    ...(r.suppressed
+      ? [`${rows(r.suppressed)} ${r.suppressed === 1 ? "is" : "are"} on the do-not-contact list and stay${r.suppressed === 1 ? "s" : ""} there.`]
+      : []),
+    ...(r.ignored_columns.length ? [`Columns not read: ${r.ignored_columns.join(", ")}.`] : []),
+    ...r.invalid.map((p) => `Line ${p.line} skipped: ${p.reason}.`),
+  ];
+  return { ok, details };
+}
+
+/** The API's 409 for an address another contact has: which address, and who has it. */
+export function existsLine(detail: unknown): string {
+  const d = (detail ?? {}) as { field?: unknown; name?: unknown };
+  const what = d.field === "phone" ? "phone number" : d.field === "email" ? "email address" : "address";
+  const who = typeof d.name === "string" && d.name ? ` (${d.name})` : "";
+  return `This brand already has a contact with that ${what}${who}. Search for it in the list to open them.`;
+}
+
+/** The longest name the API keeps (`MAX_NAME` in mos.contacts.service). */
+export const MAX_NAME = 200;
+
+/**
+ * Where consent stands on each channel now, in words that tell marketing apart from
+ * service: a WhatsApp reply to the person's own message is allowed for 24 hours without a
+ * marketing agreement.
+ */
+export function consentNow(
+  channels: Partial<Record<Channel, ChannelState>>,
+): { channel: Channel; text: string }[] {
+  return (["email", "whatsapp"] as const).map((channel) => {
+    const state = channels[channel];
+    const why = state?.reachable ? null : (state?.why ?? "no_address");
+    const text =
+      why === null
+        ? channel === "email"
+          ? "Agreed to marketing email."
+          : "Agreed to marketing on WhatsApp."
+        : why === "no_address"
+          ? channel === "email"
+            ? "No email address."
+            : "No phone number."
+          : why === "no_consent"
+            ? channel === "email"
+              ? "No marketing agreement, so no marketing email."
+              : "No marketing agreement, so no broadcasts. Replies to their own messages are allowed for 24 hours."
+            : why === "suppressed"
+              ? `${reach(state).label}: on the do-not-contact list, so no marketing, even if they agree again.`
+              : "Asked to stop, so no marketing.";
+    return { channel, text };
+  });
+}

@@ -4449,6 +4449,18 @@
             "title": "Status",
             "type": "string"
           },
+          "warning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Waiting, but what it would do can no longer go ahead as asked (a WhatsApp reply to a customer who has since opted out or been suppressed).",
+            "title": "Warning"
+          },
           "you_may_self_approve": {
             "default": false,
             "description": "Waiting, asked for by you, and nobody else who can see the brand may decide it: you may approve it yourself with self_approve (ADR-030). Checked in code.",
@@ -9158,6 +9170,12 @@
             "title": "Read",
             "type": "integer"
           },
+          "stopped": {
+            "default": 0,
+            "description": "Of ``opted_out``, those Meta could not deliver because the person stopped the business's marketing messages (131050); they are in ``failed`` too. The rest of ``opted_out`` are skipped messages.",
+            "title": "Stopped",
+            "type": "integer"
+          },
           "unpriced": {
             "description": "Charged, without a confirmed rate to price them.",
             "title": "Unpriced",
@@ -11611,6 +11629,20 @@
             ],
             "title": "Error"
           },
+          "events": {
+            "description": "What happened after it was sent: delivered, bounced, marked as spam, unsubscribed through its link.",
+            "items": {
+              "enum": [
+                "delivery",
+                "bounce",
+                "complaint",
+                "unsubscribe"
+              ],
+              "type": "string"
+            },
+            "title": "Events",
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -13201,6 +13233,12 @@
             "description": "The suppression reason, when suppressed.",
             "title": "Suppressed"
           },
+          "suppressed_by_person": {
+            "default": false,
+            "description": "True when a person recorded the email stop that suppressed the address (asked by phone), not the unsubscribe link. Read from the suppression, not from the newest consent.",
+            "title": "Suppressed By Person",
+            "type": "boolean"
+          },
           "why": {
             "anyOf": [
               {
@@ -14261,6 +14299,22 @@
             ],
             "description": "Our publication of that post, if any.",
             "title": "Publication Id"
+          },
+          "reply_blocked": {
+            "anyOf": [
+              {
+                "enum": [
+                  "suppressed",
+                  "opted_out"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "WhatsApp: set when no reply may go to this customer: their number is on the do-not-contact list (suppressed) or they asked to stop (opted_out).",
+            "title": "Reply Blocked"
           },
           "status": {
             "enum": [
@@ -19659,6 +19713,27 @@
         "title": "DeliveryOut",
         "type": "object"
       },
+      "DemoSummaryOut": {
+        "properties": {
+          "reachable": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Reachable",
+            "type": "object"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "reachable"
+        ],
+        "title": "DemoSummaryOut",
+        "type": "object"
+      },
       "DemotionChangeOut": {
         "properties": {
           "action_type": {
@@ -21359,6 +21434,12 @@
                 "type": "null"
               }
             ]
+          },
+          "unsubscribed": {
+            "default": 0,
+            "description": "People who unsubscribed through this campaign's own link (measured from our records, not the provider's report).",
+            "title": "Unsubscribed",
+            "type": "integer"
           },
           "values": {
             "items": {
@@ -25326,6 +25407,19 @@
       },
       "InboxItemOut": {
         "properties": {
+          "answered_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "answered: when the brand's newest sent reply was confirmed.",
+            "title": "Answered At"
+          },
           "at": {
             "description": "When the person wrote it.",
             "format": "date-time",
@@ -25375,12 +25469,14 @@
             "type": "string"
           },
           "progress": {
-            "description": "draft: a reply draft that passed the checks waits for approval (threads). replying: a reply is on its way and not confirmed yet. failed: the latest reply was not sent (comments and WhatsApp messages).",
+            "description": "draft: a reply draft that passed the checks waits for approval (threads). approval: a reply waits for a person's yes in Approvals. replying: a reply is on its way and not confirmed yet. failed: the latest reply was not sent (comments and WhatsApp messages). answered: a reply was sent before it was put back to new.",
             "enum": [
               "none",
               "draft",
+              "approval",
               "replying",
-              "failed"
+              "failed",
+              "answered"
             ],
             "title": "Progress",
             "type": "string"
@@ -25396,6 +25492,22 @@
             ],
             "description": "Reviews: 1 to 5 stars.",
             "title": "Rating"
+          },
+          "reply_blocked": {
+            "anyOf": [
+              {
+                "enum": [
+                  "suppressed",
+                  "opted_out"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "WhatsApp: no reply may go to this customer (do-not-contact list, or they asked to stop).",
+            "title": "Reply Blocked"
           },
           "status": {
             "description": "Its status in the module that owns it.",
@@ -25506,7 +25618,7 @@
             "additionalProperties": {
               "type": "integer"
             },
-            "description": "Waiting items by kind and by urgency, and in all, before any filter; '<kind>:<urgency>' keys count the items of that kind and urgency.",
+            "description": "Waiting items by kind and by urgency, and in all, before any filter; '<kind>:<urgency>' keys count the items of that kind and urgency. 'blocked' counts the WhatsApp messages nobody may answer, which the other counts leave out.",
             "title": "Counts",
             "type": "object"
           },
@@ -26914,6 +27026,14 @@
             ],
             "title": "Band"
           },
+          "channels": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LeadReachOut"
+            },
+            "description": "Whether email and WhatsApp can reach them now: a lead who asked to stop keeps the score, and cannot be marketed to.",
+            "title": "Channels",
+            "type": "object"
+          },
           "contact_id": {
             "format": "uuid",
             "title": "Contact Id",
@@ -26966,7 +27086,7 @@
             "title": "Name"
           },
           "not_counted": {
-            "default": "Email opens and clicks are not tracked, so they do not count. Orders count when they name the contact's email address or phone number, not the brand's own customer id.",
+            "default": "Email opens and clicks are not tracked, so they do not count. Orders count when they name the contact's email address or phone number, not the brand's own customer id. A sign-up recorded after they were put on the do-not-contact list does not count.",
             "title": "Not Counted",
             "type": "string"
           },
@@ -26982,7 +27102,7 @@
             "title": "Phone"
           },
           "rule": {
-            "default": "lead-score@2",
+            "default": "lead-score@3",
             "title": "Rule",
             "type": "string"
           },
@@ -27000,6 +27120,57 @@
           "facts"
         ],
         "title": "LeadOut",
+        "type": "object"
+      },
+      "LeadReachOut": {
+        "properties": {
+          "reachable": {
+            "title": "Reachable",
+            "type": "boolean"
+          },
+          "suppressed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The do-not-contact reason, when suppressed.",
+            "title": "Suppressed"
+          },
+          "suppressed_by_person": {
+            "default": false,
+            "description": "True when a person recorded the email stop (asked by phone), not the unsubscribe link.",
+            "title": "Suppressed By Person",
+            "type": "boolean"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "enum": [
+                  "no_address",
+                  "no_consent",
+                  "opted_out",
+                  "suppressed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the channel cannot reach them now; none when it can.",
+            "title": "Why"
+          }
+        },
+        "required": [
+          "reachable",
+          "why",
+          "suppressed"
+        ],
+        "title": "LeadReachOut",
         "type": "object"
       },
       "LearningIn": {
@@ -35064,6 +35235,32 @@
             "title": "Amount Minor",
             "type": "integer"
           },
+          "customer_email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The payer's email address, when known: the order then names them, so it reaches their contact and counts as a customer.",
+            "title": "Customer Email"
+          },
+          "customer_phone": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The payer's phone number, when known.",
+            "title": "Customer Phone"
+          },
           "paid_at": {
             "description": "When it was paid, with a time zone.",
             "format": "date-time",
@@ -39046,6 +39243,7 @@
             "title": "Amount Minor"
           },
           "brand": {
+            "description": "The business's public name (the brand's name).",
             "title": "Brand",
             "type": "string"
           },
@@ -39055,10 +39253,6 @@
           },
           "currency": {
             "title": "Currency",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
             "type": "string"
           },
           "note": {
@@ -39087,7 +39281,6 @@
         },
         "required": [
           "brand",
-          "name",
           "active",
           "payee_name",
           "upi_id",
@@ -58730,9 +58923,27 @@
             "title": "Audience",
             "type": "integer"
           },
+          "budget_covers": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether an active budget in the currency covers the days it would be charged on (the gateway refuses it otherwise); null with nothing to send.",
+            "title": "Budget Covers"
+          },
           "currency": {
             "title": "Currency",
             "type": "string"
+          },
+          "held_for_stop": {
+            "default": 0,
+            "description": "Contacts in the audience held out for now: a message of theirs that may ask to stop waits for a person, so no batch goes to them until it is decided.",
+            "title": "Held For Stop",
+            "type": "integer"
           },
           "messaging_limit": {
             "anyOf": [
@@ -60758,11 +60969,15 @@
       },
       "mos__api__contacts_routes__SummaryOut": {
         "properties": {
+          "demo": {
+            "$ref": "#/components/schemas/DemoSummaryOut",
+            "description": "Sample (demo) contacts, counted apart: they never add to live counts."
+          },
           "reachable": {
             "additionalProperties": {
               "type": "integer"
             },
-            "description": "Contacts each channel can reach now.",
+            "description": "Live contacts each channel can reach now.",
             "title": "Reachable",
             "type": "object"
           },
@@ -60770,11 +60985,12 @@
             "additionalProperties": {
               "type": "integer"
             },
-            "description": "The 100 most used tags and their contacts.",
+            "description": "The 100 most used tags and their live contacts.",
             "title": "Tags",
             "type": "object"
           },
           "total": {
+            "description": "Live contacts: sample (demo) contacts are not counted.",
             "title": "Total",
             "type": "integer"
           }
@@ -60782,7 +60998,8 @@
         "required": [
           "total",
           "reachable",
-          "tags"
+          "tags",
+          "demo"
         ],
         "title": "SummaryOut",
         "type": "object"
@@ -88974,7 +89191,7 @@
         ]
       },
       "post": {
-        "description": "Queue a change to the business listing. The listing update workflow asks the Action\nGateway as this person and sends it through the connector worker; it is ``live`` only\nonce the listing read back shows it.",
+        "description": "Queue a change to the business listing. The listing update workflow asks the Action\nGateway as this person and sends it through the connector worker; it is ``live`` only\nonce the listing read back shows it. 409 ``duplicate_offer``: the same offer (text and\ndays) is already live or on its way.",
         "operationId": "request_listing_update_api_v1_orgs__org_id__brands__brand_id__listing_updates_post",
         "parameters": [
           {
@@ -113556,7 +113773,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}/send": {
       "post": {
-        "description": "Chooses the recipients (contacts who agreed to WhatsApp messages, not suppressed, in\na country with a known rate), reserves the most it can cost and asks the Action Gateway\nonce, as this person: ``queued`` (allowed), ``awaiting_approval`` or ``failed`` (refused,\nwith the reason, such as a budget it would pass). The WhatsAppBroadcast workflow then\nsends it in batches. 409 ``already_sent``, ``template_not_approved``,\n``template_changed``, ``account_not_connected``; 422 ``no_recipients``,\n``too_many_recipients``. The same key returns it again (200).",
+        "description": "Chooses the recipients (contacts who agreed to WhatsApp messages, not suppressed, in\na country with a known rate), reserves the most it can cost and asks the Action Gateway\nonce, as this person: ``queued`` (allowed), ``awaiting_approval``, or still ``draft``\nwith the reason when refused (a budget it would pass, say): nothing is held, and it\ncan be sent again once the controls allow it. The WhatsAppBroadcast workflow then\nsends it in batches. 409 ``already_sent``, ``template_not_approved``,\n``template_changed``, ``account_not_connected``; 422 ``no_recipients``,\n``too_many_recipients``. The same key returns it again (200).",
         "operationId": "send_whatsapp_broadcast_api_v1_orgs__org_id__brands__brand_id__whatsapp_broadcasts__broadcast_id__send_post",
         "parameters": [
           {
@@ -118411,7 +118628,7 @@
     },
     "/api/v1/pay/go/{token}": {
       "post": {
-        "description": "Counts one click and says where the link leads (the web app then sends the visitor\nthere). 404 for a link that is not ours or is archived.",
+        "description": "Counts one click and says where the link leads (the web app then sends the visitor\nthere). ``count=false`` for a request that is not a person's click (a HEAD request, a\nlink-preview bot): nothing is counted. 404 for a link that is not ours or is archived.",
         "operationId": "follow_tracked_link_api_v1_pay_go__token__post",
         "parameters": [
           {
@@ -118424,6 +118641,18 @@
               "pattern": "^[A-Za-z0-9_-]+$",
               "title": "Token",
               "type": "string"
+            }
+          },
+          {
+            "description": "false: a HEAD request or a link-preview bot opened it; count nothing.",
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "default": true,
+              "description": "false: a HEAD request or a link-preview bot opened it; count nothing.",
+              "title": "Count",
+              "type": "boolean"
             }
           }
         ],
@@ -118549,7 +118778,7 @@
     },
     "/api/v1/pay/short/{code}": {
       "post": {
-        "description": "What a short address (``<site>/l/<code>``) stands for. A tracked link counts one\nclick and gives the address to send the visitor to; a link page or a payment link's\npage gives the token of its long address. Capital and small letters are the same.\n404 for a code that is not ours or a tracked link that is archived.",
+        "description": "What a short address (``<site>/l/<code>``) stands for. A tracked link counts one\nclick (unless ``count=false``: not a person's click) and gives the address to send the\nvisitor to; a link page or a payment link's page gives the token of its long address.\nCapital and small letters are the same. 404 for a code that is not ours or a tracked\nlink that is archived.",
         "operationId": "follow_short_address_api_v1_pay_short__code__post",
         "parameters": [
           {
@@ -118562,6 +118791,18 @@
               "pattern": "^[A-Za-z0-9]+$",
               "title": "Code",
               "type": "string"
+            }
+          },
+          {
+            "description": "false: a HEAD request or a link-preview bot opened it; count nothing.",
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "default": true,
+              "description": "false: a HEAD request or a link-preview bot opened it; count nothing.",
+              "title": "Count",
+              "type": "boolean"
             }
           }
         ],

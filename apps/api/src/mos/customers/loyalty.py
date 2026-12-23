@@ -29,7 +29,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.audit import service as audit
 from mos.commerce import customers as commerce_customers
 from mos.commerce import ingest
-from mos.commerce.models import CustomerOrder
+from mos.commerce.models import CustomerOrder, counted
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.customers.groups import brand_zone
@@ -186,6 +186,7 @@ async def accrue(
                 CustomerOrder.customer_ref.is_not(None),
                 CustomerOrder.ordered_at >= start,
                 CustomerOrder.ordered_at <= now,
+                counted(),
                 LoyaltyEntry.id.is_(None),
             )
             .order_by(CustomerOrder.ordered_at, CustomerOrder.id)
@@ -314,7 +315,7 @@ async def adjust(
         customer.id, customer.email, customer.phone, customer.default_calling_code
     )
     try:
-        ref = await ingest.customer_reference(session, ctx, keyring, given)
+        ref = await ingest.customer_reference(session, ctx, keyring, given, brand_id)
     except commerce_customers.CustomerError as exc:
         raise ProblemError(422, "invalid_customer", str(exc)) from None
     if ref is None:

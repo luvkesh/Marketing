@@ -74,7 +74,7 @@ async function makeBudget(page, base, { name, limit, first, last, channel }) {
   await make.getByLabel("Last day (optional)").fill(last);
   await make.getByLabel("Limit", { exact: true }).fill(String(limit));
   if (channel) {
-    const field = make.getByLabel("Ad platform (optional)");
+    const field = make.getByLabel(/^(Ad platform|Channel) \(optional\)/);
     if (!(await field.isVisible())) await make.getByText("Channel, campaign, currency and more").click();
     await field.selectOption(channel);
   }
@@ -90,7 +90,7 @@ async function approvedPost(owner, writer, base, { message, idea, headline, text
   await writer.goto(`${base}/studio`);
   await writer.getByRole("button", { name: "Write a brief yourself" }).click();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
-  await writer.getByLabel("Key messages (optional)").fill(message);
+  await writer.getByLabel("Key messages").fill(message);
   await writer.getByRole("button", { name: "Start brief" }).click();
   await writer.waitForURL(/\/studio\/briefs\//);
   await writer.getByRole("button", { name: "Send for review" }).click();

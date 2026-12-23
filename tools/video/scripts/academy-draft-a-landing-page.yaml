@@ -224,16 +224,16 @@ chapters:
           - { do: click, target: { role: link, name: "Website landing page, version 1" } }
           - { do: click, target: { role: button, name: Draft as a new page } }
           - { do: click, target: { role: button, name: Send for review } }
-          - { do: wait, target: { text: "You wrote it, so someone else approves or rejects it." } }
+          - { do: wait, target: { text: "You wrote it, so" } }
         caption: { en: "The maker never gives the final yes", hi: "बनाने वाला आख़िरी हाँ कभी नहीं देता" }
         say:
-          - en: Priya drafts the page and sends it for review. Now look at her screen. You wrote it, so someone else approves or rejects it. The maker never gives the final yes.
-            hi: प्रिया पेज का ड्राफ़्ट बनाती है और उसे जाँच के लिए भेजती है। अब उसकी स्क्रीन देखिए। उस पर लिखा है कि आपने इसे लिखा है, इसलिए मंज़ूरी या नामंज़ूरी कोई और देगा। बनाने वाला आख़िरी हाँ कभी नहीं देता।
-            speak: { en: "[Priya](/pɹˈiə/) drafts the page and sends it for review. Now look at her screen. You wrote it, so someone else approves or rejects it. The maker never gives the final yes." }
+          - en: Priya drafts the page and sends it for review. Now look at her screen. She wrote it, so the yes or the no comes from someone else. The maker never gives the final yes.
+            hi: प्रिया पेज का ड्राफ़्ट बनाती है और उसे जाँच के लिए भेजती है। अब उसकी स्क्रीन देखिए। पेज उसने लिखा है, इसलिए मंज़ूरी या नामंज़ूरी कोई और देगा। बनाने वाला आख़िरी हाँ कभी नहीं देता।
+            speak: { en: "[Priya](/pɹˈiə/) drafts the page and sends it for review. Now look at her screen. She wrote it, so the yes or the no comes from someone else. The maker never gives the final yes." }
         steps:
-          - { do: zoom, target: { text: "You wrote it, so someone else approves or rejects it." }, scale: 1.4, line: 0 }
+          - { do: zoom, target: { text: "You wrote it, so" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "In review", exact: true } }
-          - { do: ring, target: { text: "You wrote it, so someone else approves or rejects it." } }
+          - { do: ring, target: { text: "You wrote it, so" } }
       - id: your-yes
         type: app
         setup:

@@ -270,9 +270,9 @@ chapters:
           - en: Here is the Facebook version, waiting for you. The preview shows roughly how it will look on Facebook.
             hi: यह रहा फ़ेसबुक वर्शन, आपके इंतज़ार में। Preview दिखाता है कि फ़ेसबुक पर यह मोटे तौर पर कैसा दिखेगा।
             speak: { hi: "यह रहा फ़ेसबुक वर्शन, आपके इंतज़ार में। प्रीव्यू दिखाता है कि फ़ेसबुक पर यह मोटे तौर पर कैसा दिखेगा।" }
-          - en: On the right, the rule checks. Within the format's limits. Figures come from approved claims. Code runs these checks, not opinion, and every one passed.
-            hi: दाईं ओर, नियमों की जाँच। Within the format's limits। Figures come from approved claims। ये जाँचें कोड चलाता है, किसी की राय नहीं, और हर जाँच पास हुई है।
-            speak: { hi: "दाईं ओर, नियमों की जाँच। विदिन द फ़ॉर्मैट्स लिमिट्स। फ़िगर्स कम फ़्रॉम अप्रूव्ड क्लेम्स। ये जाँचें कोड चलाता है, किसी की राय नहीं, और हर जाँच पास हुई है।" }
+          - en: Further down, the rule checks. No prohibited terms. Within the format's limits. Code runs these checks, not opinion, and not one failed.
+            hi: थोड़ा नीचे, नियमों की जाँच। No prohibited terms। Within the format's limits। ये जाँचें कोड चलाता है, किसी की राय नहीं, और एक भी फ़ेल नहीं हुई।
+            speak: { hi: "थोड़ा नीचे, नियमों की जाँच। नो प्रोहिबिटेड टर्म्स। विदिन द फ़ॉर्मैट्स लिमिट्स। ये जाँचें कोड चलाता है, किसी की राय नहीं, और एक भी फ़ेल नहीं हुई।" }
           - en: Your marketer wrote it, so the final yes is yours. Approve channel version.
             hi: इसे आपकी मार्केटर प्रिया ने लिखा है, इसलिए आख़िरी हाँ आपकी है। Approve channel version।
             speak: { hi: "इसे आपकी मार्केटर प्रिया ने लिखा है, इसलिए आख़िरी हाँ आपकी है। अप्रूव चैनल वर्ज़न।" }

@@ -97,7 +97,7 @@ export async function fixture(ctx) {
   await writer.goto(`${base}/studio`);
   await writer.getByRole("button", { name: "Write a brief yourself" }).click();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
-  await writer.getByLabel("Key messages (optional)").fill("Goa in May, planned for families");
+  await writer.getByLabel("Key messages").fill("Goa in May, planned for families");
   await writer.getByRole("button", { name: "Start brief" }).click();
   await writer.waitForURL(/\/studio\/briefs\//);
   await writer.getByRole("button", { name: "Send for review" }).click();

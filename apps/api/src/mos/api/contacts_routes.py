@@ -193,6 +193,14 @@ class SuppressionOut(BaseModel):
     )
 
 
+class LiftIn(BaseModel):
+    note: str = Field(
+        min_length=service.MIN_PROOF,
+        max_length=500,
+        description="What shows the customer wants to hear from the brand again (the proof).",
+    )
+
+
 class SuppressedOut(BaseModel):
     added: bool = Field(description="False when the address was suppressed already.")
 
@@ -507,6 +515,17 @@ async def suppress(body: SuppressIn, s: Manage, maker: Maker) -> Any:
             body.default_calling_code,
         )
         return {"added": added}
+
+
+@router.post("/brands/{brand_id}/suppressions/{suppression_id}/lift", response_model=SuppressionOut)
+async def lift_suppression(suppression_id: UUID, body: LiftIn, s: Manage, maker: Maker) -> Any:
+    """Takes an address off the do-not-contact list, with a note of proof; the entry is
+    kept with who lifted it and why. Consent is unchanged: marketing reaches the customer
+    again only after they agree again. 404 ``not_found``; 409 ``already_lifted``,
+    ``not_liftable`` (a bounce or a spam complaint stays)."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await service.lift_suppression(session, s.ctx, suppression_id, body.note)
+        return _suppression(row, None)
 
 
 class TimelineItemOut(BaseModel):

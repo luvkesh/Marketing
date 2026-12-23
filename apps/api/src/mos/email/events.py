@@ -260,3 +260,22 @@ async def unsubscribe(
     await _record(session, message, "unsubscribe", f"unsubscribe:{message.id}", now)
     await session.flush()
     return Unsubscribe(current.brand, current.organization, current.address, True)
+
+
+async def resubscribe(session: AsyncSession, ctx: OrgContext, message_id: UUID) -> Unsubscribe:
+    """The person who unsubscribed takes it back from the same page ("Subscribe me again",
+    owner 2026-12-23: "They can add themselves again"); doing it again changes nothing. Only
+    an unsubscribe of theirs is taken back: a bounce, a spam complaint or a person's entry
+    on the do-not-contact list stays (``contacts.rejoin``)."""
+    message, contact = await _target(session, message_id)
+    await contacts.rejoin(
+        session,
+        ctx,
+        contact,
+        "email",
+        "resubscribe",
+        f"subscribed again on the unsubscribe page of email campaign {message.campaign_id}",
+        source_ref=f"email-campaign:{message.campaign_id}",
+    )
+    await session.flush()
+    return await _state(session, message, contact)

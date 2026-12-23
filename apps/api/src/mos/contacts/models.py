@@ -26,6 +26,8 @@ CONSENT_STATUSES = ("opted_in", "opted_out")
 # "stop" message.
 # ``marketing_stopped``: Meta reported that the customer stopped the business's marketing
 # messages in WhatsApp (error 131050 on a broadcast's message).
+# ``resubscribe`` and ``whatsapp_start``: the customer rejoined on their own, from the email
+# unsubscribe page or by writing START (``mos.contacts.service.rejoin``).
 CONSENT_METHODS = (
     "manual",
     "import",
@@ -34,6 +36,8 @@ CONSENT_METHODS = (
     "unsubscribe",
     "whatsapp_stop",
     "marketing_stopped",
+    "resubscribe",
+    "whatsapp_start",
 )
 # How a contact came to be: entered, imported, from a sign-up form, or a WhatsApp message
 # the customer sent (messaging the brand is not consent to marketing).
@@ -147,11 +151,25 @@ class ConsentEvent(IdMixin, Base):
 class Suppression(IdMixin, Base):
     """An address the organization never sends marketing to on a channel, kept as its
     keyed hash only, so it stays suppressed after its contact is gone and when it is
-    imported again. Append-only: one row per address and channel."""
+    imported again. Rows are never removed: a person may lift one (a customer who sent
+    STOP by mistake), which keeps the row with who lifted it, when and why. At most one row
+    per address and channel is in force (not lifted)."""
 
     __tablename__ = "suppression"
     __table_args__ = (
-        UniqueConstraint("organization_id", "channel", "address_hash"),
+        Index(
+            "uq_suppression_in_force",
+            "organization_id",
+            "channel",
+            "address_hash",
+            unique=True,
+            postgresql_where=text("lifted_at IS NULL"),
+        ),
+        CheckConstraint(
+            "(lifted_at IS NULL AND lifted_by IS NULL AND lift_note IS NULL)"
+            " OR (lifted_at IS NOT NULL AND lift_note IS NOT NULL)",
+            name="lift_complete",
+        ),
         CheckConstraint(_in("channel", CHANNELS), name="channel_valid"),
         CheckConstraint(_in("reason", SUPPRESSION_REASONS), name="reason_valid"),
         CheckConstraint(
@@ -171,3 +189,7 @@ class Suppression(IdMixin, Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now()")
     )
+    lifted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The person who lifted it; none when the customer rejoined on their own.
+    lifted_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    lift_note: Mapped[str | None] = mapped_column(String(500))

@@ -4,12 +4,12 @@ import Link from "next/link";
 import { Art } from "@/components/art";
 import { ChangeBadge } from "@/components/change-badge";
 import { formatDay } from "@/lib/budgets";
-import { type Drops, channelLabel, dropHref } from "@/lib/drops";
+import { type Drops, channelLabel, dropHref, dropMark, dropNote, dropsHeading } from "@/lib/drops";
 import { formatMetric } from "@/lib/metrics";
 import { kpiName } from "@/lib/kpi-names";
 
 /**
- * The numbers that fell, at the top of Results (owner's video note 10): each row goes straight to
+ * The numbers that got worse (fell, or a cost that rose), at the top of Results (owner's video note 10): each row goes straight to
  * its fix screen. The API decides what counts as a drop (`dips@1`: ten percent or more the worse
  * way, or an unusual worse day); nothing shows when nothing fell.
  */
@@ -35,9 +35,9 @@ export function KpiDrops({ org, brand, found }: { org: string; brand: string; fo
         <Art name="bell" size={40} />
         <div className="flex min-w-0 flex-col">
           <h2 id="drops-heading" className="text-lg font-semibold tracking-tight">
-            {count === 1 ? "One number dropped" : `${count} numbers dropped`}
+            {dropsHeading(count)}
           </h2>
-          <p className="text-[13px] text-fg-muted">Open one to see where it fell and what you can do about it.</p>
+          <p className="text-[13px] text-fg-muted">Open one to see where it changed and what you can do about it.</p>
         </div>
         {demo ? <Badge tone="warning">Demo data</Badge> : null}
       </div>
@@ -63,7 +63,7 @@ function dropRows(org: string, brand: string, found: Drops, days: Drops["unusual
           data-testid={`drop-${d.kpi}`}
         >
           <span className="mos-drop-mark" aria-hidden="true">
-            ↓
+            {dropMark(d.movement)}
           </span>
           <span className="flex min-w-0 flex-col gap-1">
             <span className="mos-drop-name">
@@ -73,7 +73,7 @@ function dropRows(org: string, brand: string, found: Drops, days: Drops["unusual
             <span className="flex flex-wrap items-center gap-2">
               <ChangeBadge change={d.change} movement={d.movement} better={false} />
               <span className="mos-drop-note">
-                {d.severity === "big" ? "A big drop" : "A drop"} on the {found.days} days before
+                {dropNote(d, found.days)}
                 {d.targeted ? " · your goal" : ""}
               </span>
             </span>

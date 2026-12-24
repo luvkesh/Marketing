@@ -110,7 +110,7 @@ export default async function ApprovalRequest({
           : Promise.resolve(null),
       ])
     : [[], null];
-  const place = requestPlace(request.target_ref, accounts, publications, when);
+  const place = requestPlace(request.target_ref, accounts, publications, when, new Date());
   const content =
     adRequestEntries(
       request.action_type,

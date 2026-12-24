@@ -30,6 +30,8 @@ import {
   decisionKind,
   decisionTitle,
   failureWords,
+  LATE_HELD,
+  LATE_SENDS,
   outcomeWithPublication,
   platformWords,
   requestPlace,
@@ -395,6 +397,36 @@ describe("where a request goes and what became of it", () => {
     const same = { ...target, scheduled_at: "2026-12-22T19:31:00+00:00" };
     expect(requestPlace(same, accounts, pubs, when).map(([k]) => k)).toEqual(["Account", "Goes out"]);
     expect(withoutPlace(asked, false)).toEqual({ publication_id: "p1", integration_account_id: "a1", platform: "x" });
+  });
+
+  it("warns when a waiting post's time has passed, and says what approving does (t1-03, t3-01)", () => {
+    const now = new Date("2026-12-26T14:30:00Z");
+    const waiting = (scheduled: string, sendBy: string) => [
+      { id: "p1", scheduled_at: scheduled, status: "awaiting_approval", send_by: sendBy },
+    ];
+    // Within the late limit: it goes out at once.
+    const soon = requestPlace(target, accounts, waiting("2026-12-26T12:00:00Z", "2026-12-26T18:00:00Z"), when, now);
+    expect(soon.at(-1)).toEqual(["Its time has passed", LATE_SENDS]);
+    expect(LATE_SENDS).toBe("It goes out as soon as you approve.");
+    // Past it: it will be held for a new time.
+    const stale = requestPlace(target, accounts, waiting("2026-12-25T03:30:00Z", "2026-12-25T09:30:00Z"), when, now);
+    expect(stale.at(-1)).toEqual(["Its time has passed", LATE_HELD]);
+    expect(LATE_HELD).toBe("It will be held for a new time.");
+    // Still ahead, already decided, or no clock given: no warning.
+    const ahead = requestPlace(target, accounts, waiting("2026-12-27T03:30:00Z", "2026-12-27T09:30:00Z"), when, now);
+    expect(ahead.map(([k]) => k)).not.toContain("Its time has passed");
+    const out = [{ id: "p1", scheduled_at: "2026-12-25T03:30:00Z", status: "published" }];
+    expect(requestPlace(target, accounts, out, when, now).map(([k]) => k)).not.toContain("Its time has passed");
+    expect(requestPlace(target, accounts, waiting("2026-12-25T03:30:00Z", "x"), when).map(([k]) => k)).not.toContain(
+      "Its time has passed",
+    );
+  });
+
+  it("names the time a WhatsApp reply must be sent by (t3-02)", () => {
+    const reply = { comment_id: "c1", integration_account_id: "a1", platform: "x", send_by: "2026-12-25T10:00:00+00:00" };
+    const place = requestPlace(reply, accounts, [], when);
+    expect(place.at(-1)).toEqual(["Must be sent by", "at 2026-12-25T10:00:00+00:00 (24 hours after the customer's last message)"]);
+    expect(withoutPlace(reply, true)).toEqual({ comment_id: "c1", integration_account_id: "a1" });
   });
 
   it("says a second request after a lost answer is a resend (r2-N3)", () => {

@@ -9287,6 +9287,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/{event_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Event
+         * @description Puts a removed date back on the list. 409 ``already_listed`` when the same name on the
+         *     same day is on the list again.
+         */
+        post: operations["restore_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites": {
         parameters: {
             query?: never;
@@ -33131,9 +33152,15 @@ export interface components {
             label: string;
             /**
              * To Add
-             * @description Dates of the list the brand does not have yet (a removed one counts as had).
+             * @description Dates of the list the brand never had (a removed one is not added again).
              */
             to_add: number;
+            /**
+             * Removed
+             * @description Dates of the list the brand removed; restore them from the removed dates.
+             * @default 0
+             */
+            removed: number;
         };
         /** StatementOut */
         StatementOut: {
@@ -57763,6 +57790,39 @@ export interface operations {
         };
     };
     remove_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__restore_post: {
         parameters: {
             query?: never;
             header?: never;

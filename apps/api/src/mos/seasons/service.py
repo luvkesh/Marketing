@@ -2,14 +2,20 @@
 
 Each event has its dates and how many days ahead to plan (``lead_days``). ``season-plan@2``
 works out, in code, when to start planning (``lead_days`` before it starts), when the brief
-should be ready (half way) and when the first post should go out (a week before, or the day
-before for a short lead), for events in the next 120 days, and counts the calendar entries
-planned for the event: not cancelled, between the start of planning and the event's end, and
-naming the event in their topic or brief (``@1`` counted every entry in that window, so one
-post made every overlapping event look planned). A person adds posts to the calendar from an
-event; the entry's topic starts as the event's name and its note names the event and dates.
+should be ready (half way, and never after the first post) and when the first post should go
+out (a week before, or the day before for a short lead), for events in the next 120 days, and
+counts the calendar entries planned for the event: not cancelled, between the start of
+planning and the event's end, naming the event as a whole word in their topic or brief, and
+still able to go out (planned from now on, or ready). ``@1`` counted every entry in that
+window, so one post made every overlapping event look planned; ``@2`` matched the name inside
+other words ("Holi" in "holiday"), let the brief fall after the first post for a one-day lead
+and counted posts whose time had passed (bugs t2-3, t2-7, t2-11). A person adds posts to the
+calendar from an event; the entry's topic starts as the event's name and its note names the
+event and dates.
 """
 
+import re
+import unicodedata
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from functools import cache
@@ -29,7 +35,7 @@ from mos.core.ids import uuid7
 from mos.planning import calendar
 from mos.seasons.models import KINDS, MAX_LEAD_DAYS, SeasonEvent
 
-RULE = "season-plan@2"
+RULE = "season-plan@3"
 HORIZON_DAYS = 120
 STARTER = Path(__file__).with_name("starter.yaml")
 
@@ -100,6 +106,43 @@ def _check(e: EventIn) -> EventIn:
     return EventIn(name, e.kind, e.starts_on, e.ends_on, e.lead_days, regions, note or None)
 
 
+def fold(text: str) -> str:
+    """Case and spacing folded, for comparing names."""
+    return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+
+
+# Letters and vowel signs count as part of a word, Devanagari ones too (its vowel signs are
+# not ``\w`` in ``re``); the danda (U+0964, U+0965) ends one.
+_WORD = r"[\w\u0900-\u0963\u0966-\u097f]"
+
+
+def names(name: str, text: str) -> bool:
+    """Whether ``text`` names ``name`` as whole words: "Holi" is not in "holiday"."""
+    wanted = fold(name)
+    if not wanted:
+        return False
+    pattern = rf"(?<!{_WORD}){re.escape(wanted)}(?!{_WORD})"
+    return re.search(pattern, fold(text)) is not None
+
+
+async def _refuse_duplicate(
+    session: AsyncSession, brand_id: UUID, e: EventIn, except_id: UUID | None = None
+) -> None:
+    """The same name on the same first day is listed once among the active dates."""
+    rows = await session.scalars(
+        select(SeasonEvent).where(
+            SeasonEvent.brand_id == brand_id,
+            SeasonEvent.status == "active",
+            SeasonEvent.starts_on == e.starts_on,
+        )
+    )
+    for row in rows:
+        if row.id != except_id and fold(row.name) == fold(e.name):
+            raise ProblemError(
+                409, "already_listed", f"{row.name} on this day is already on the list"
+            )
+
+
 def _body(row: SeasonEvent) -> dict[str, Any]:
     return {
         "name": row.name,
@@ -116,6 +159,7 @@ def _body(row: SeasonEvent) -> dict[str, Any]:
 async def add(session: AsyncSession, ctx: OrgContext, brand_id: UUID, e: EventIn) -> SeasonEvent:
     who = person(ctx)
     e = _check(e)
+    await _refuse_duplicate(session, brand_id, e)
     row = SeasonEvent(
         id=uuid7(),
         organization_id=ctx.org_id,
@@ -138,17 +182,23 @@ async def add(session: AsyncSession, ctx: OrgContext, brand_id: UUID, e: EventIn
     return row
 
 
-async def starter_keys(session: AsyncSession, brand_id: UUID) -> set[str]:
-    """The starter dates the brand has (or had and removed: those stay removed)."""
-    return {
-        key
-        for key in await session.scalars(
-            select(SeasonEvent.starter_key).where(
-                SeasonEvent.brand_id == brand_id, SeasonEvent.starter_key.is_not(None)
-            )
-        )
-        if key is not None
-    }
+def last_day(found: StarterList) -> date:
+    """The last day of a starter list's dates."""
+    days: list[date] = [item.get("ends", item["starts"]) for item in found.events]
+    return max(days)
+
+
+async def starter_keys(
+    session: AsyncSession, brand_id: UUID, *, removed_only: bool = False
+) -> set[str]:
+    """The starter dates the brand has (or had and removed: its list does not add those
+    again; :func:`restore` puts one back). ``removed_only``: just the removed ones."""
+    q = select(SeasonEvent.starter_key).where(
+        SeasonEvent.brand_id == brand_id, SeasonEvent.starter_key.is_not(None)
+    )
+    if removed_only:
+        q = q.where(SeasonEvent.status == "removed")
+    return {key for key in await session.scalars(q) if key is not None}
 
 
 async def add_starter(
@@ -218,6 +268,7 @@ async def change(
     if row.status == "removed":
         raise ProblemError(409, "event_removed", "the event was removed")
     e = _check(e)
+    await _refuse_duplicate(session, brand_id, e, except_id=row.id)
     before = _body(row)
     row.name, row.kind, row.starts_on, row.ends_on = e.name, e.kind, e.starts_on, e.ends_on
     row.lead_days, row.regions, row.note, row.updated_by = e.lead_days, e.regions, e.note, who
@@ -247,6 +298,24 @@ async def remove(
     return row
 
 
+async def restore(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, event_id: UUID
+) -> SeasonEvent:
+    """Puts a removed date back on the list, starter dates too (bug t2-4)."""
+    who = person(ctx)
+    row = await get(session, brand_id, event_id)
+    if row.status == "removed":
+        current = EventIn(
+            row.name, row.kind, row.starts_on, row.ends_on, row.lead_days, list(row.regions), None
+        )
+        await _refuse_duplicate(session, brand_id, current, except_id=row.id)
+        row.status, row.removed_at, row.updated_by = "active", None, who
+        await session.flush()
+        await session.refresh(row)
+        await audit.record(session, ctx, "seasons.event.restored", "season_event", row.id, {})
+    return row
+
+
 def plan_for(row: SeasonEvent, today: date, planned_entries: int = 0) -> Plan:
     """``season-plan@2`` for one event. Behind means the day passed with nothing planned:
     past the start of planning ("plan"), the brief day ("brief") or the publish day."""
@@ -254,6 +323,8 @@ def plan_for(row: SeasonEvent, today: date, planned_entries: int = 0) -> Plan:
     brief_by = row.starts_on - timedelta(days=row.lead_days // 2)
     publish_by = row.starts_on - timedelta(days=7 if row.lead_days >= 14 else 1)
     publish_by = max(publish_by, plan_from)
+    # The brief is ready by the first post, not after it (bug t2-11).
+    brief_by = min(brief_by, publish_by)
     # Late only while nothing is planned for it yet.
     behind: str | None = None
     if planned_entries == 0:
@@ -266,10 +337,15 @@ def plan_for(row: SeasonEvent, today: date, planned_entries: int = 0) -> Plan:
     return Plan(plan_from, brief_by, publish_by, behind, planned_entries)
 
 
-async def upcoming(session: AsyncSession, brand_id: UUID, today: date) -> list[Upcoming]:
+async def upcoming(
+    session: AsyncSession, brand_id: UUID, today: date, now: datetime | None = None
+) -> list[Upcoming]:
     """Active events that have not ended and start within 120 days, soonest first, with how
-    many calendar entries (not cancelled) for each fall between the start of planning and the
-    end: an entry is for the event when its topic or brief names it (``mentions``)."""
+    many calendar entries for each fall between the start of planning and the end: an entry
+    is for the event when its topic or brief names it as whole words (:func:`names`), and it
+    counts while it can still go out: not cancelled, and planned from ``now`` on or ready (a
+    post whose time passed while still an idea will not go out, bug t2-7)."""
+    now = now or datetime.now(UTC)
     rows = list(
         await session.scalars(
             select(SeasonEvent)
@@ -288,15 +364,14 @@ async def upcoming(session: AsyncSession, brand_id: UUID, today: date) -> list[U
     last = max(r.ends_on for r in rows)
     entries = await calendar.entries(session, brand_id, start=first, end=last)
     days = [
-        (calendar.local_of(e).date(), f"{e.topic}\n{e.brief or ''}".casefold())
+        (calendar.local_of(e).date(), f"{e.topic}\n{e.brief or ''}")
         for e in entries
-        if e.status != "cancelled"
+        if e.status != "cancelled" and (e.planned_at >= now or e.status == "ready")
     ]
     out: list[Upcoming] = []
     for row in rows:
         start = row.starts_on - timedelta(days=row.lead_days)
-        name = row.name.casefold().strip()
-        count = sum(start <= d <= row.ends_on and name in words for d, words in days)
+        count = sum(start <= d <= row.ends_on and names(row.name, words) for d, words in days)
         out.append(Upcoming(row, plan_for(row, today, count)))
     return out
 

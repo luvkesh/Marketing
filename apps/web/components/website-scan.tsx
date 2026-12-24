@@ -262,8 +262,8 @@ export function WebsiteScanReview({
                         <SitePicture
                           src={pictureSrc(scan, img.url)}
                           alt={img.alt ?? `Photo ${i + 1} from your website`}
-                          className="aspect-square w-full rounded-[18px] object-cover"
-                          missingClassName="aspect-square w-full rounded-[18px]"
+                          className="mos-photo-whole"
+                          missingClassName="aspect-square w-full"
                         />
                         <span className="mos-picture-tick" aria-hidden="true">
                           <Check className="size-3" strokeWidth={3.5} />

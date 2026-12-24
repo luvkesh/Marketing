@@ -629,7 +629,7 @@ export default function CssLibrary() {
                   ]}
                 />
               </QuestionCard>
-              <QuestionCard title="Chips, slider and hint" hint="mos-chips, mos-chip, mos-chip-emoji, mos-chip-box, mos-chip-remove; mos-picture-missing (SitePicture); mos-site-logo (SiteLogo); mos-stops, mos-stops-value; mos-hint." headingLevel={3}>
+              <QuestionCard title="Chips, slider and hint" hint="mos-chips, mos-chip, mos-chip-emoji, mos-chip-box, mos-chip-remove; mos-picture-missing (SitePicture); mos-photo-whole; mos-site-logo (SiteLogo); mos-stops, mos-stops-value; mos-hint." headingLevel={3}>
                 <div className="flex flex-wrap gap-2">
                   <label className="mos-chip">
                     <input type="checkbox" name="lib_yes_off" />
@@ -649,6 +649,12 @@ export default function CssLibrary() {
                     <span>Can&apos;t show this one</span>
                   </span>
                   <span className="text-[13px] text-fg-muted">SitePicture, and mos-picture-missing when it cannot load</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="block w-28">
+                    <SitePicture src="/landing/tour-poster.webp" alt="A wide photo, shown whole" className="mos-photo-whole" />
+                  </span>
+                  <span className="text-[13px] text-fg-muted">mos-photo-whole: a photo to choose from, never cropped</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   <SiteLogo sources={["/icon-192.png"]} fallback={<Art name="binoculars" size={40} />} />

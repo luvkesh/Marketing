@@ -41,6 +41,11 @@ test("website: setup shows what the scan found, keeps what is ticked, and Home s
   await logo.scrollIntoViewIfNeeded();
   await expect(logo).toHaveAttribute("src", /\/research\/brand-scans\/.+\/pictures\//);
   await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  // A wide photo is shown whole: cut to the tile's square, its subject at one side is lost.
+  const photo = step.getByRole("img", { name: "The beach at Goa" });
+  await photo.scrollIntoViewIfNeeded();
+  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(640);
+  await expect(photo).toHaveCSS("object-fit", "contain");
   await step.getByLabel(/Poppins/).uncheck();
   await step.getByRole("button", { name: "Keep what's ticked" }).click();
   await expect(step.getByText("Saved to your brand guidelines and Products.")).toBeVisible();

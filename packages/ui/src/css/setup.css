@@ -824,6 +824,17 @@ html:not(:has(.sg-sky)):has(.mos-step-bar.mos-bar:not([data-flat])) {
   }
 }
 
+/* A photo to choose from: shown whole in a square, whatever its shape, on a quiet ground. Cut
+   to a square instead, a wide picture with its subject at one side is an empty tile. */
+.mos-photo-whole {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-fg-muted) 8%, transparent);
+}
+
 /* Stands in for a picture from another site that the browser could not load (SitePicture). */
 .mos-picture-missing {
   display: inline-flex;

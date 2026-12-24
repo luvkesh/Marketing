@@ -102,6 +102,31 @@ def test_a_post_goes_out_before_each_match() -> None:
     assert e.value.code == "events_needed"
 
 
+def test_the_lead_before_an_event_is_real_hours_across_a_clock_change() -> None:
+    # New York clocks go forward at 02:00 on 14 Mar 2027 and back at 02:00 on 7 Nov 2027.
+    ny = ZoneInfo("America/New_York")
+    matches = [
+        svc.Event("Spring match", datetime(2027, 3, 14, 4, 0)),
+        svc.Event("Autumn match", datetime(2027, 11, 7, 4, 0)),
+    ]
+    (p,) = svc.plan(
+        [part("before_events", kind="events", events=matches, lead_hours=3)], NOW, tz=ny
+    )
+    # 3 real hours before 04:00 EDT is 00:00 EST. 3 real hours before 04:00 EST is the
+    # second 01:00 (EST, fold=1), not the first one (EDT), which is 4 hours before.
+    gaps = [
+        (
+            datetime(2027, m, d, 4, 0, tzinfo=ny).astimezone(UTC)
+            - x.planned_local.replace(tzinfo=ny).astimezone(UTC)
+        )
+        for x, (m, d) in zip(p.posts, [(3, 14), (11, 7)], strict=True)
+    ]
+    assert gaps == [timedelta(hours=3), timedelta(hours=3)]
+    assert p.posts[0].planned_local == datetime(2027, 3, 14, 0, 0)
+    assert "3 hours before Spring match (14 Mar, 04:00)" in p.posts[0].brief
+    assert "3 hours before Autumn match (07 Nov, 04:00)" in p.posts[1].brief
+
+
 def test_a_reveal_builds_up_and_its_explainers_follow_the_day_after() -> None:
     reveal = part("build_up", kind="daily", start_date=date(2027, 2, 1), count=5)
     reveal.theme = "The new masala burger"

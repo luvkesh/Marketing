@@ -3,7 +3,7 @@ from its stored Search Console numbers. Reading needs ``knowledge.read``; detect
 dismissing are research, ``knowledge.write``. Making an opportunity from a trend is in the
 opportunity routes (``planning.write``)."""
 
-from datetime import UTC, date, datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
@@ -133,7 +133,7 @@ async def detect_trends(body: DetectIn, s: Write, maker: Maker) -> DetectOut:
             session,
             s.ctx,
             s.brand_id,
-            today=datetime.now(UTC).date(),
+            today=await trends.brand_today(session, s.brand_id),
             realm=body.realm,
             data_source_id=body.data_source_id,
         )

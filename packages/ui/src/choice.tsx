@@ -225,7 +225,8 @@ export function Segmented(props: ChoiceProps) {
               "relative inline-flex cursor-pointer items-center gap-2 rounded-full px-3.5 text-sm font-medium text-fg-muted",
               hinted ? "min-h-9 py-1.5" : "h-9 shrink-0 whitespace-nowrap",
               "transition-[color,background-color,box-shadow] duration-150 ease-soft hover:text-fg motion-reduce:transition-none",
-              "has-[:checked]:bg-surface-raised has-[:checked]:text-fg has-[:checked]:shadow-sm has-[:checked]:[box-shadow:var(--mos-liquid-shine),0_0_0_1px_color-mix(in_oklab,var(--mos-liquid-edge)_50%,transparent),0_2px_8px_rgb(0_0_0/0.12)]",
+              // The chosen pill's edge (3:1 against the track) is in styles.css, shared with Tabs.
+              "has-[:checked]:bg-surface-raised has-[:checked]:text-fg",
               "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus",
               "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
             )}

@@ -72,7 +72,9 @@
   --mos-track-edge: rgb(0 0 0 / 0.1);
   /* The chosen pill of a link switcher (mos-segmented). */
   --mos-pill-fill: var(--mos-liquid-fill);
-  --mos-pill-edge: var(--mos-liquid-edge);
+  /* The edge of the chosen tab, Segmented option and mos-segmented link: the muted text colour,
+     3:1 or more against the track in both themes (it follows the theme's own muted colour). */
+  --mos-chosen-edge: var(--mos-text-muted);
   --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.35);
   /* The light caught in a glass card's corners (mos-liquid, mos-glass). */
   --mos-liquid-glow: rgb(255 255 255 / 0.35);
@@ -143,7 +145,7 @@
   --mos-liquid-edge: rgb(0 0 0 / 0.5);
   --mos-track-edge: rgb(255 255 255 / 0.12);
   --mos-pill-fill: rgb(255 255 255 / 0.14);
-  --mos-pill-edge: rgb(255 255 255 / 0.18);
+  --mos-chosen-edge: var(--mos-text-muted);
   --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(255 255 255 / 0.02);
   --mos-liquid-glow: rgb(255 255 255 / 0.015);
   --mos-liquid-glow-soft: rgb(255 255 255 / 0);
@@ -199,7 +201,7 @@
     --mos-liquid-edge: rgb(0 0 0 / 0.5);
     --mos-track-edge: rgb(255 255 255 / 0.12);
     --mos-pill-fill: rgb(255 255 255 / 0.14);
-    --mos-pill-edge: rgb(255 255 255 / 0.18);
+    --mos-chosen-edge: var(--mos-text-muted);
     --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(255 255 255 / 0.02);
     --mos-liquid-glow: rgb(255 255 255 / 0.015);
     --mos-liquid-glow-soft: rgb(255 255 255 / 0);
@@ -547,12 +549,21 @@ em.mos-premium {
     align-items: center;
   }
 }
+/*
+ * The chosen one of a pill switcher: the chosen tab (Tabs), Segmented option and mos-segmented
+ * link. A white pill on the glass track was about 1.05:1 and the words only changed colour, so
+ * the chosen pill also has an edge in --mos-chosen-edge (3:1 or more against the track), the
+ * same in all three. Unlayered, so it wins over a part's own shadow utility.
+ */
+[data-slot="tabs-trigger"][data-state="active"],
+[data-slot="segmented-option"]:has(:checked),
+.mos-segmented > [aria-current="page"] {
+  /* The track scrolls sideways, so it clips: the pill's shadow fits inside its 4px padding. */
+  box-shadow: var(--mos-liquid-shine), inset 0 0 0 1.5px var(--mos-chosen-edge), 0 1px 3px rgb(0 0 0 / 0.12);
+}
 .mos-segmented > [aria-current="page"] {
   color: var(--mos-text);
   background: var(--mos-pill-fill);
-  /* The track scrolls sideways, so it clips: the pill's shadow fits inside its 4px padding. */
-  /* 1px, not 0.5px: Safari on a 1x screen drops a half-pixel ring (PR 524). */
-  box-shadow: var(--mos-liquid-shine), 0 0 0 1px color-mix(in oklab, var(--mos-pill-edge) 50%, transparent), 0 1px 3px rgb(0 0 0 / 0.12);
 }
 
 /* A strong chosen state for toggle pills and tabs inside a mos-segmented track
@@ -606,6 +617,78 @@ em.mos-premium {
   outline: 2px solid var(--mos-focus);
   outline-offset: 2px;
 }
+/*
+ * Forced colours (Windows contrast themes) drop backgrounds and box-shadows, so chosen states,
+ * sliders and progress bars drawn with them looked like everything else. There the chosen pill
+ * takes the system's selection colours, the current page or step is underlined, a slider's
+ * track has an edge and a Highlight fill, and a progress bar an edge and a Highlight fill.
+ */
+@media (forced-colors: active) {
+  [data-slot="tabs-trigger"][data-state="active"],
+  [data-slot="segmented-option"]:has(:checked),
+  .mos-segmented > [aria-current="page"],
+  .mos-segmented > [aria-pressed="true"],
+  .mos-segmented > [aria-selected="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  [data-slot="segmented-option"]:has(:checked) * {
+    color: inherit;
+  }
+  a[aria-current="page"],
+  a[aria-current="step"] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+  .mos-range,
+  .mos-stops {
+    forced-color-adjust: none;
+  }
+  .mos-range::-webkit-slider-runnable-track,
+  .mos-stops::-webkit-slider-runnable-track {
+    border: 1px solid CanvasText;
+    background:
+      linear-gradient(Highlight, Highlight) 0 / calc(var(--at) * 100% + (0.5 - var(--at)) * 46px) 100% no-repeat,
+      Canvas;
+  }
+  .mos-range::-moz-range-track,
+  .mos-stops::-moz-range-track {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+  .mos-range::-moz-range-progress,
+  .mos-stops::-moz-range-progress {
+    background: Highlight;
+  }
+  .mos-range::-webkit-slider-thumb,
+  .mos-stops::-webkit-slider-thumb {
+    border: 2px solid ButtonText;
+    background: ButtonFace;
+  }
+  .mos-range::-moz-range-thumb,
+  .mos-stops::-moz-range-thumb {
+    border: 2px solid ButtonText;
+    background: ButtonFace;
+  }
+  .mos-range:focus-visible,
+  .mos-stops:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  [role="progressbar"],
+  .mos-rail-meter {
+    outline: 1px solid CanvasText;
+  }
+  [role="progressbar"] > *,
+  .mos-meter::before,
+  .mos-rail-meter > span {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
+
 /* Layouts for a pill switcher: `mos-segmented-wrap` lets many options flow onto a second
    line (centred); `mos-segmented-even` fills the width with equal-width options. */
 .mos-segmented-wrap {

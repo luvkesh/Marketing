@@ -8,6 +8,13 @@ import { control } from "./field-control";
 /** Types whose empty field the browser may draw as if filled in (see `DateInput`). */
 const DATE_TYPES = new Set(["date", "datetime-local", "time", "month", "week"]);
 
+/**
+ * Types that hold words people write. Their direction follows the text (dir="auto"), so
+ * Arabic, Urdu or Hebrew reads right to left with its punctuation in place; numbers,
+ * phones, emails and addresses stay left to right.
+ */
+const WORD_TYPES = new Set(["text", "search"]);
+
 export function Input({
   className,
   ...props
@@ -24,6 +31,7 @@ export function Input({
   const file = props.type === "file";
   return (
     <input
+      dir={WORD_TYPES.has(props.type ?? "text") ? "auto" : undefined}
       className={cn(
         control,
         file ? "mos-file h-auto min-h-10 py-1" : "h-10",

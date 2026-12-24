@@ -221,3 +221,10 @@ async def test_a_snapshot_refuses_a_future_day_and_a_made_up_currency(
     assert r.status_code == 422, r.text
     r = await client.post(url, json={"currency": "USD"}, headers=auth(s.owner))
     assert r.status_code == 201, r.text
+
+
+def test_group_meanings_say_they_are_relative_to_the_other_customers() -> None:
+    # Scores are ranks among the brand's customers, never fixed days or counts (t5-9).
+    for rule in rfm.RULES:
+        assert "most" in rule.meaning, rule.group
+        assert "long ago" not in rule.meaning and "not lately" not in rule.meaning

@@ -19,6 +19,8 @@ const require = createRequire(path.join(ROOT, "apps/web/package.json"));
 const { chromium } = require("@playwright/test");
 
 export const VIEWPORT = { width: 1600, height: 900 };
+/** Where customers open the app (stack.sh gives payment links the same address). */
+const LIVE = "https://marketing.aertrip.com";
 // Device pixels per window pixel: 2 fills the 1080p film even when zoomed in; the build asks
 // for 3 (--dsf 3) when it makes a 4K master.
 const DSF = 2;
@@ -54,6 +56,48 @@ async function settle(page) {
   await page.waitForTimeout(250);
 }
 
+/** A link the app shows starts with this stack's own address (http://localhost:3000): the film
+ * shows the live app's, as a customer sees it. Only what is on screen changes, never a field a
+ * person types in. */
+async function showLiveAddress(page) {
+  await page
+    .evaluate((live) => {
+      const here = /https?:\/\/localhost:300[01](?!\d)/g;
+      for (const el of document.querySelectorAll("input[readonly], textarea[readonly]")) {
+        if (el.value.search(here) >= 0) el.value = el.value.replace(here, live);
+      }
+      const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (texts.nextNode()) {
+        const n = texts.currentNode;
+        if (n.data.search(here) >= 0) n.data = n.data.replace(here, live);
+      }
+    }, LIVE)
+    .catch(() => {});
+}
+
+/** The pointer rests where the last press left it. When a panel opens under it, the browser
+ * marks what is there now as pointed at only sometimes, so the same step gave two pictures.
+ * A tiny move there and back makes it look every time. */
+async function restPointer(page) {
+  if (!page.__at) return;
+  const [x, y] = page.__at;
+  await page.mouse.move(x + 1, y);
+  await page.mouse.move(x, y);
+}
+
+/** The colour of the practice business's square. The app picks it from the business's id
+ * (apps/web/lib/business-mark.ts), which is new in every recording: the square would change
+ * colour from film to film, and every film would be drawn again whenever the app changes. */
+const MARK_HUE = "5";
+
+async function sameMark(page) {
+  await page
+    .evaluate((hue) => {
+      for (const el of document.querySelectorAll(".mos-business-mark[data-hue]")) el.dataset.hue = hue;
+    }, MARK_HUE)
+    .catch(() => {});
+}
+
 /** What a viewer would call a bug on the screen as it is now (owner, 2026-12-21: "Each video
  * should be bug-free"): broken pictures, error pages, placeholder words such as undefined or
  * NaN, and labels cut off by their own box. Each one stops the build. */
@@ -87,11 +131,22 @@ export async function looksBroken(page) {
         // Words only for screen readers (sr-only: a 1 px box) are meant to be hidden.
         if (el.offsetWidth <= 2 || el.offsetHeight <= 2 || css.clip !== "auto" || css.clipPath !== "none") continue;
         // The words' own painted box against the element's: cut when they run past its edge.
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        const words = range.getBoundingClientRect();
+        // A part inside it that ends in "..." by itself (a currency's long name) is not cut.
+        const shortens = (part) => {
+          for (let p = part; p && p !== el; p = p.parentElement) if (getComputedStyle(p).textOverflow === "ellipsis") return true;
+          return false;
+        };
         const r = el.getBoundingClientRect();
-        if (words.width > 0 && (words.right > r.right + 1 || words.left < r.left - 1 || words.bottom > r.bottom + 2))
+        const cut = (w) => w.width > 0 && (w.right > r.right + 1 || w.left < r.left - 1 || w.bottom > r.bottom + 2);
+        const range = document.createRange();
+        const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let some = false;
+        while (!some && texts.nextNode()) {
+          if (!texts.currentNode.data.trim() || shortens(texts.currentNode.parentElement)) continue;
+          range.selectNodeContents(texts.currentNode);
+          some = cut(range.getBoundingClientRect());
+        }
+        if (some)
           out.push(`cut-off words: "${name(el)}"`);
       }
       return out;
@@ -103,15 +158,21 @@ export async function looksBroken(page) {
  * The dates and times the page shows, which differ in every recording: where each one stands,
  * to the end of its line (a longer time moves the words after it), and the words around it.
  * The fingerprint (mosvideo/build.py) leaves those places out of the pictures and keeps the
- * words, so a film is not drawn again because a clock moved on.
+ * words, so a film is not drawn again because a clock moved on. The code at the end of a
+ * short link (…/l/MZR99ZHT) is made at random, so it counts as one of them, also where the page
+ * shows it by itself.
  */
 export async function clocksOf(page) {
   return page
     .evaluate(() => {
       const month = "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*";
+      const links = [...document.querySelectorAll("input[readonly], textarea[readonly]")];
+      const codes = [document.body.innerText, ...links.map((el) => el.value)]
+        .flatMap((says) => [...says.matchAll(/\/l\/([A-Z2-9]{8})\b/g)]) // mos/paylinks/service.py, new_code
+        .map((m) => m[1]);
       const time = "\\d{1,2}:\\d{2}(?::\\d{2})?(?:\\s?[ap]\\.?m\\.?)?";
       const when = new RegExp(
-        `\\b\\d{1,2} ${month}(?: \\d{4})?(?:,? ${time})?|\\b${time}|\\b\\d+ (?:second|minute|hour|day|week)s? ago\\b|\\bjust now\\b`,
+        `\\b\\d{1,2} ${month}(?: \\d{4})?(?:,? ${time})?|\\b${time}|\\b\\d+ (?:second|minute|hour|day|week)s? ago\\b|\\bjust now\\b${[...new Set(codes)].map((c) => `|\\b${c}\\b`).join("")}`,
         "gi",
       );
       const out = [];
@@ -141,6 +202,11 @@ export async function clocksOf(page) {
       for (const el of document.querySelectorAll("input[type=date], input[type=time], input[type=datetime-local]")) {
         const r = el.getBoundingClientRect();
         add(r, r.right, `field ${el.type}`);
+      }
+      for (const el of links) {
+        if (!codes.some((c) => el.value.includes(c))) continue;
+        const r = el.getBoundingClientRect();
+        add(r, r.right, el.value.replace(when, "#"));
       }
       return out;
     })
@@ -350,6 +416,9 @@ async function main() {
     },
   };
 
+  // The practice ad, email, WhatsApp and social accounts keep what earlier films did there.
+  ctx.py("tests/e2e_fresh_twins.py");
+
   let base = "";
   const ids = { org: "", brand: "" };
   if (script.fixture !== "none") {
@@ -376,7 +445,10 @@ async function main() {
   const clocks = {};
   let filming = "";
   const shoot = async (page) => {
+    await restPointer(page);
     await settle(page);
+    await showLiveAddress(page);
+    await sameMark(page);
     const file = `s${String(++shotCount).padStart(4, "0")}.png`;
     await page.screenshot({ path: path.join(outDir, file), animations: "disabled", caret: "hide" });
     const dated = await clocksOf(page);
@@ -395,6 +467,8 @@ async function main() {
       ev.frame = b.frame;
       if (b.words) ev.words = b.words;
       if (b.scrolled && record) ev.before = await shoot(page);
+      const [x, y, w, h] = b.rect;
+      if (["click", "hover", "type"].includes(step.do)) page.__at = [x + w / 2, y + h / 2];
     }
     switch (step.do) {
       case "goto":

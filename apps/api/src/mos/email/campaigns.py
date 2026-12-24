@@ -54,6 +54,7 @@ from mos.creative import adaptations
 from mos.creative import qa as creative_qa
 from mos.creative.models import ChannelAdaptation
 from mos.email.models import (
+    EVENT_KINDS,
     FORMATS,
     IN_FLIGHT,
     MAX_CONTACT_IDS,
@@ -373,6 +374,21 @@ async def counts_of(session: AsyncSession, campaign_ids: list[UUID]) -> dict[UUI
     return {c: {s: found.get(c, {}).get(s, 0) for s in MESSAGE_STATUSES} for c in campaign_ids}
 
 
+async def unsubscribed(session: AsyncSession, brand_id: UUID, campaign_id: UUID) -> int:
+    """People who unsubscribed through this campaign's own link (t2-12): one per message,
+    however often its link was used."""
+    found = await session.scalar(
+        select(func.count(func.distinct(MessageEvent.message_id)))
+        .join(CampaignMessage, CampaignMessage.id == MessageEvent.message_id)
+        .where(
+            CampaignMessage.brand_id == brand_id,
+            MessageEvent.campaign_id == campaign_id,
+            MessageEvent.kind == "unsubscribe",
+        )
+    )
+    return int(found or 0)
+
+
 async def audience(session: AsyncSession, row: EmailCampaign) -> list[UUID]:
     """The contacts the campaign would go to now."""
     return await contacts.reachable_ids(
@@ -629,6 +645,8 @@ class MessageRow:
     message: CampaignMessage
     email: str | None
     name: str | None
+    # What happened after it was sent: the kinds of event on it, in EVENT_KINDS order.
+    events: tuple[str, ...] = ()
 
 
 async def messages(
@@ -645,8 +663,25 @@ async def messages(
     )
     if status is not None:
         stmt = stmt.where(CampaignMessage.status == status)
-    rows = await session.execute(stmt.order_by(CampaignMessage.id).limit(limit).offset(offset))
-    return [MessageRow(m, email, name) for m, email, name in rows]
+    rows = (
+        await session.execute(stmt.order_by(CampaignMessage.id).limit(limit).offset(offset))
+    ).all()
+    kinds: dict[UUID, set[str]] = {}
+    if rows:
+        found = await session.execute(
+            select(MessageEvent.message_id, MessageEvent.kind)
+            .where(
+                MessageEvent.campaign_id == campaign_id,
+                MessageEvent.message_id.in_([m.id for m, _, _ in rows]),
+            )
+            .distinct()
+        )
+        for message_id, kind in found:
+            kinds.setdefault(message_id, set()).add(kind)
+    return [
+        MessageRow(m, email, name, tuple(k for k in EVENT_KINDS if k in kinds.get(m.id, ())))
+        for m, email, name in rows
+    ]
 
 
 @dataclass(frozen=True)
@@ -658,9 +693,10 @@ class VariantCounts:
     subject: str
     recipients: int
     sent: int
-    delivered: int
-    bounced: int
-    complained: int
+    # None until the provider has reported any event on the campaign: missing is not zero.
+    delivered: int | None
+    bounced: int | None
+    complained: int | None
     unsubscribed: int
 
 
@@ -689,6 +725,12 @@ async def variants(session: AsyncSession, row: EmailCampaign) -> list[VariantCou
         .group_by(CampaignMessage.variant, MessageEvent.kind)
     )
     by_kind: dict[tuple[str | None, str], int] = {(v, k): n for v, k, n in events}
+    # Unsubscribes come from our own link; the other kinds only from the provider's report.
+    reported = any(k != "unsubscribe" for _, k in by_kind)
+
+    def provider(v: str, kind: str) -> int | None:
+        return by_kind.get((v, kind), 0) if reported else None
+
     out: list[VariantCounts] = []
     for v in VARIANTS:
         out.append(
@@ -697,9 +739,9 @@ async def variants(session: AsyncSession, row: EmailCampaign) -> list[VariantCou
                 subject=subjects[v],
                 recipients=sum(n for (var, _), n in by_status.items() if var == v),
                 sent=by_status.get((v, "sent"), 0) + by_status.get((v, "unknown"), 0),
-                delivered=by_kind.get((v, "delivery"), 0),
-                bounced=by_kind.get((v, "bounce"), 0),
-                complained=by_kind.get((v, "complaint"), 0),
+                delivered=provider(v, "delivery"),
+                bounced=provider(v, "bounce"),
+                complained=provider(v, "complaint"),
                 unsubscribed=by_kind.get((v, "unsubscribe"), 0),
             )
         )

@@ -1,12 +1,14 @@
-import { Badge, Disclosure, EmptyState, Field, Input, PageHeader } from "@mos/ui";
+import { Badge, Disclosure, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
 import { CalendarClock, FilePlus2, FileSearch, Megaphone, PencilLine, type LucideIcon } from "lucide-react";
 
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { ActionForm } from "@/components/action-form";
 import { AssistantLogo } from "@/components/assistant-logo";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
-import { SUGGESTION_TITLE, counts, heard, outsideLink, topSources } from "@/lib/ai-search";
+import { SUGGESTION_TITLE, counts, countryName, heard, outsideLink, topSources } from "@/lib/ai-search";
+import { countryChoices } from "@/lib/countries";
+import { SITE_NAME } from "@/lib/site";
 
 import { addQuestion, checkWeekly, saveProfile, setQuestionStatus, startCheck } from "./actions";
 
@@ -59,7 +61,7 @@ export default async function AiSearch({
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
   // Starting checks and changing questions or names needs knowledge.write (the API checks it too).
-  const canWrite = can(roleIn(me, org), "knowledge.write");
+  const canWrite = can(rightsIn(me, org), "knowledge.write");
   const tasks = await client.GET(`${base}/scheduled-tasks`, { params: { path } }).then((r) => r.data ?? []);
   const weekly = tasks.find((t) => t.kind === "ai_search_check" && t.status === "active") ?? null;
   const latest = checks[0] ?? null;
@@ -89,6 +91,7 @@ export default async function AiSearch({
   const here = `/o/${org}/b/${brand}/ai-search`;
   const top = advice?.suggestions[0] ?? null;
   const TopIcon = top ? FIX_ICON[top.kind] : Megaphone;
+  const anyConnected = assistants.some((a) => a.available);
 
   return (
     <>
@@ -102,7 +105,11 @@ export default async function AiSearch({
         <div className="ais-hero">
           <div className="ais-score">
             {latest === null ? (
-              <EmptyState title="No check yet">Add the questions your customers ask, then press Check now.</EmptyState>
+              <EmptyState title="No check yet">
+                {anyConnected
+                  ? "Add the questions your customers ask, then press Check now."
+                  : "Add the questions your customers ask, then press Try with test data to see how a check works."}
+              </EmptyState>
             ) : (
               <>
                 <div className="ais-ring">
@@ -178,7 +185,10 @@ export default async function AiSearch({
 
             {canWrite ? (
             <div className="flex flex-wrap items-start gap-3">
-              <ActionForm action={startCheck.bind(null, org, brand, "live")} submitLabel="Check now" pendingLabel="Asking…" />
+              {/* With no assistant connected a real check cannot get an answer, now or weekly. */}
+              {anyConnected ? (
+                <ActionForm action={startCheck.bind(null, org, brand, "live")} submitLabel="Check now" pendingLabel="Asking…" />
+              ) : null}
               <ActionForm
                 action={startCheck.bind(null, org, brand, "demo")}
                 submitLabel="Try with test data"
@@ -194,12 +204,17 @@ export default async function AiSearch({
                   <CalendarClock className="size-3.5" aria-hidden="true" />
                   Checked every week. Change the schedule
                 </a>
-              ) : (
+              ) : anyConnected ? (
                 <ActionForm action={checkWeekly.bind(null, org, brand)} submitLabel="Check every week" variant="secondary" />
-              )}
+              ) : null}
             </div>
             ) : null}
-            {assistants.some((a) => !a.available) ? (
+            {!anyConnected ? (
+              <p className="text-[13px] text-fg-muted" data-testid="ai-search-not-connected">
+                No AI assistant ({assistants.map((a) => a.name).join(", ")}) is connected yet, so a real check
+                cannot run. {SITE_NAME} turns the assistants on; you&apos;ll see Connected on each one here. Test data shows how this works; its answers are made up.
+              </p>
+            ) : assistants.some((a) => !a.available) ? (
               <p className="text-[13px] text-fg-muted" data-testid="ai-search-not-connected">
                 Not connected yet:{" "}
                 {assistants
@@ -244,7 +259,8 @@ export default async function AiSearch({
             <div className="min-w-0 flex-1">
               <p className="text-[12px] font-medium tracking-wide text-fg-muted uppercase">Do this first</p>
               <h2 className="mt-0.5 font-semibold">{SUGGESTION_TITLE[top.kind]}</h2>
-              <p className="mt-1 text-[14px] leading-relaxed">{top.text}</p>
+              <p className="mt-1 text-[13px] text-fg-muted wrap-anywhere">For “{top.question}”</p>
+              <p className="mt-1 text-[14px] leading-relaxed wrap-anywhere">{top.text}</p>
             </div>
             {advice && advice.suggestions.length > 1 ? (
               <a className="ais-pill self-center whitespace-nowrap" href={`${here}?view=fixes`}>
@@ -286,9 +302,11 @@ export default async function AiSearch({
               <div className="ais-bars">
                 {sources.map((s) => (
                   <div key={s.domain} className="ais-bar-row">
-                    <span className="truncate">
-                      {s.domain}
-                      {s.own ? " (yours)" : ""}
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <span className="truncate" title={s.domain}>
+                        {s.domain}
+                      </span>
+                      {s.own ? <Badge tone="accent">yours</Badge> : null}
                     </span>
                     <Meter part={s.answers} whole={answeredTotal} tone={s.own ? undefined : "muted"} />
                     <span className="tabular-nums text-fg-muted">
@@ -326,6 +344,13 @@ export default async function AiSearch({
         </section>
       ) : null}
 
+      {tab === "overview" && !latest ? (
+        // Before the first check the tab would be blank: say what will show here.
+        <p className="mb-6 text-[13px] text-fg-muted" data-testid="ais-overview-empty">
+          After the first check, what to fix first and where the answers come from show here.
+        </p>
+      ) : null}
+
       {tab === "fixes" && (!advice || advice.suggestions.length === 0) ? (
         <div className="ais-panel">
           <EmptyState title="Nothing to fix yet">Fixes show here after a check finds an answer that left you out.</EmptyState>
@@ -350,8 +375,8 @@ export default async function AiSearch({
                       <h3 className="font-semibold">{SUGGESTION_TITLE[s.kind]}</h3>
                       {demo ? <Badge tone="warning">Test data</Badge> : null}
                     </div>
-                    <p className="mt-1 text-[13px] text-fg-muted">For “{s.question}”</p>
-                    <p className="mt-2 text-[14px] leading-relaxed">{s.text}</p>
+                    <p className="mt-1 text-[13px] text-fg-muted wrap-anywhere">For “{s.question}”</p>
+                    <p className="mt-2 text-[14px] leading-relaxed wrap-anywhere">{s.text}</p>
                     {s.missing.length > 0 ? (
                       <p className="mt-3 flex flex-wrap items-center gap-2 text-[12px] text-fg-muted">
                         Left you out:
@@ -387,8 +412,8 @@ export default async function AiSearch({
           <p className="mb-3 text-[13px] text-fg-muted">What each assistant said, with the sites it used.</p>
           <div className="grid items-start gap-4 xl:grid-cols-2">
             {asked.map((question) => (
-              <div key={question} className="ais-panel" data-testid="ai-search-question-answers">
-                <h3 className="text-[17px] font-semibold tracking-tight">“{question}”</h3>
+              <div key={question} className="ais-panel min-w-0" data-testid="ai-search-question-answers">
+                <h3 className="text-[17px] font-semibold tracking-tight wrap-anywhere">“{question}”</h3>
                 <ul className="mt-3 flex flex-col gap-3">
                   {detail.answers
                     .filter((a) => a.question === question)
@@ -453,8 +478,9 @@ export default async function AiSearch({
                               />
                             ) : null}
                             <p className="mt-2 text-[12px] text-fg-muted">
-                              Asked through {nameOf.get(a.provider) ?? a.provider}&apos;s API
-                              {a.model ? ` (${a.model})` : ""}. The app people use can answer differently.
+                              {demo
+                                ? "A test answer, made up to show how this works."
+                                : `Asked through ${nameOf.get(a.provider) ?? a.provider}'s API${a.model ? ` (${a.model})` : ""}. The app people use can answer differently.`}
                             </p>
                           </Disclosure>
                         ) : null}
@@ -481,7 +507,7 @@ export default async function AiSearch({
             <ul className="mt-2 divide-y divide-border" aria-label="Questions asked">
               {questions.map((q) => (
                 <li key={q.id} className="flex flex-wrap items-center gap-3 py-2.5 text-[14px]" data-testid="ai-search-question">
-                  <span className="min-w-0 flex-1">{q.text}</span>
+                  <span className="min-w-0 flex-1 wrap-anywhere">{q.text}</span>
                   {q.status === "paused" ? <Badge tone="neutral">paused</Badge> : null}
                   {canWrite ? (
                   <ActionForm
@@ -534,7 +560,7 @@ export default async function AiSearch({
                 {d}
               </span>
             ))}
-            <span className="ais-pill">Asked for {profile.country}</span>
+            <span className="ais-pill">Asked for {countryName(profile.country)}</span>
           </div>
           {canWrite ? (
           <Disclosure label="Change names and websites" openLabel="Close" keepMounted className="mt-3">
@@ -545,8 +571,17 @@ export default async function AiSearch({
               <Field id="ai-domains" label="Your websites (comma separated)">
                 <Input id="ai-domains" name="domains" defaultValue={profile.extra_domains.join(", ")} placeholder="example.com" />
               </Field>
-              <Field id="ai-country" label="Country to ask for (two letters)">
-                <Input id="ai-country" name="country" defaultValue={profile.country} maxLength={2} />
+              <Field id="ai-country" label="Country to ask for" hint="Answers are asked for as if from this country.">
+                <Select id="ai-country" name="country" defaultValue={profile.country} className="max-w-xs">
+                  {countryChoices(profile.country)
+                    .map((c) => ({ code: c, name: countryName(c) }))
+                    .sort((a, b) => a.name.localeCompare(b.name))
+                    .map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.name}
+                      </option>
+                    ))}
+                </Select>
               </Field>
             </ActionForm>
           </Disclosure>

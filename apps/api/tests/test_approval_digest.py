@@ -92,9 +92,9 @@ def test_a_digest_lists_each_request_with_its_link() -> None:
     assert made.subject == "2 requests wait for your approval at Aertrip"
     assert made.approval_ids == (UUID(int=1), UUID(int=2))
     lines = made.text.splitlines()
-    assert lines[3] == "1. Content publish, “Post 1”, 30 hours left"
+    assert lines[3] == "1. Publish content, “Post 1”, 30 hours left"
     assert lines[4] == f"   https://app.example.test/a/{ORG}/{BRAND}/{UUID(int=1)}"
-    assert lines[5] == "2. Ads budget change, about INR 2,500.00, less than an hour left"
+    assert lines[5] == "2. Change an ad budget, about INR 2,500.00, less than an hour left"
     assert f"https://app.example.test/o/{ORG}/b/{BRAND}/approvals" in lines[-1]
     assert "approved together" not in made.text
 
@@ -103,7 +103,7 @@ def test_a_digest_lists_each_request_with_its_link() -> None:
 
     many = [item(n) for n in range(1, 14)]
     full = digest.compose("Aertrip", many, web_url=WEB, org_id=ORG, brand_id=BRAND, now=NOW)
-    assert "10. Content publish" in full.text
+    assert "10. Publish content" in full.text
     assert "11. " not in full.text
     assert "And 3 more." in full.text
     assert "13 of them can be ticked there and approved together." in full.text
@@ -139,7 +139,7 @@ async def test_a_person_is_shown_only_what_they_may_decide(
     assert asked.request.decision == "needs_approval"
     now = datetime.now(UTC)
     async with tenant_session(ctx, test_db.app_maker) as session:
-        # The owner's own request: someone else decides it, so their digest leaves it out.
+        # The owner's own request.
         mine = ActionRequest(
             organization_id=org.org_id,
             brand_id=brand,
@@ -156,6 +156,13 @@ async def test_a_person_is_shown_only_what_they_may_decide(
         session.add(mine)
         await session.flush()
         await approvals.open_for(session, ctx, mine)
+        # Alone on the team, the owner approves their own request themselves (ADR-030), so
+        # their digest lists it.
+        alone = await digest.waiting_for(session, ctx, brand, now)
+        assert sorted(i.excerpt or "" for i in alone) == ["Diwali fares to Dubai", "Mine"]
+    # Once someone else may decide it, it is theirs, and the owner's digest leaves it out.
+    await add_member(test_db, org.org_id, org.owner_id, "approver")
+    async with tenant_session(ctx, test_db.app_maker) as session:
         [found] = await digest.waiting_for(session, ctx, brand, now)
         assert (found.excerpt, found.low_risk) == ("Diwali fares to Dubai", True)
         # Past its 48 hours nothing waits.

@@ -77,4 +77,25 @@ describe("landing page motion", () => {
       expect(code).toContain(`a[data-step="${id}"] { animation-timeline: --sgm-${id}; }`);
     }
   });
+
+  it("opens every headline mask before the headline is all on screen (owner: clipped headings)", () => {
+    // A wipe that finished at "cover 32%" left a headline that stopped low in the window cut
+    // through its last line. The mask has to end inside "entry".
+    for (const name of ["sgm-zoom", "sgm-pin-title"]) {
+      const rule = inside.match(new RegExp(`\\.${name} \\{([^}]*)\\}`));
+      expect(rule, name).not.toBeNull();
+      expect(rule?.[1]).toContain("animation-timeline: view();");
+      expect(rule?.[1]).toMatch(/animation-range: entry \d+% entry 100%;/);
+    }
+    // The open mask still reaches past the box for descenders.
+    const zoom = code.match(/@keyframes sgm-zoom \{[\s\S]*?\n\}/)?.[0] ?? "";
+    expect(zoom).toMatch(/to \{[^}]*clip-path: inset\(-0\.35em/);
+  });
+
+  it("starts the slam no wider than the window (the long 'everywhere' title)", () => {
+    const slam = code.match(/@keyframes sgm-slam \{[\s\S]*?\n\}/)?.[0] ?? "";
+    const scale = Number(slam.match(/from \{[^}]*scale\(([\d.]+)\)/)?.[1]);
+    expect(scale).toBeGreaterThan(1);
+    expect(scale).toBeLessThanOrEqual(1.1);
+  });
 });

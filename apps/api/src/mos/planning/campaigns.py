@@ -10,6 +10,9 @@ Rules, in code:
 - Status: planned → active | cancelled; active → on_hold | completed | cancelled;
   on_hold → active | cancelled. Holding or cancelling needs a reason. A campaign with
   running children cannot be completed or cancelled until they are finished.
+- New dates must still hold every post of the campaign that is not cancelled: an edit that
+  would leave posts outside is refused and names them, so the person moves or cancels them
+  first (posts are never moved silently, and a cancelled campaign's posts are all found).
 """
 
 from collections.abc import Sequence
@@ -17,6 +20,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -26,10 +30,11 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.measurement.registry import registry
 from mos.objectives.models import BusinessObjective
-from mos.planning.models import Campaign, MarketingStrategy
+from mos.planning.models import CalendarEntry, Campaign, MarketingStrategy
 from mos.research.service import org_realm
 
 MAX_DEPTH = 4
+MAX_ENTRIES = 1000
 MAX_OBJECTIVES = 10
 MAX_KPIS = 10
 FINISHED = frozenset({"completed", "cancelled"})
@@ -153,7 +158,11 @@ async def _check(
             422,
             "outside_parent_dates",
             "a campaign runs inside its parent's dates",
-            {"start_date": str(parent.start_date), "end_date": str(parent.end_date)},
+            {
+                "start_date": str(parent.start_date),
+                "end_date": str(parent.end_date) if parent.end_date else None,
+                "name": parent.name,
+            },
         )
 
 
@@ -164,6 +173,48 @@ async def _children_outside(session: AsyncSession, campaign: Campaign, fields: F
         for c in rows
         if c.start_date < fields.start_date
         or (fields.end_date is not None and (c.end_date is None or c.end_date > fields.end_date))
+    ]
+
+
+async def entries(session: AsyncSession, brand_id: UUID, campaign_id: UUID) -> list[CalendarEntry]:
+    """Every calendar entry linked to the campaign, whatever its day or status, in time order
+    (at most ``MAX_ENTRIES``)."""
+    await get(session, brand_id, campaign_id)
+    return list(
+        await session.scalars(
+            select(CalendarEntry)
+            .where(CalendarEntry.brand_id == brand_id, CalendarEntry.campaign_id == campaign_id)
+            .order_by(CalendarEntry.planned_at, CalendarEntry.id)
+            .limit(MAX_ENTRIES)
+        )
+    )
+
+
+def _local_day(entry: CalendarEntry) -> date:
+    return entry.planned_at.astimezone(ZoneInfo(entry.timezone)).date()
+
+
+def _day(d: date) -> str:
+    return f"{d.day} {d:%b %Y}"
+
+
+async def _posts_outside(
+    session: AsyncSession, campaign: Campaign, fields: Fields
+) -> list[CalendarEntry]:
+    rows = await session.scalars(
+        select(CalendarEntry)
+        .where(
+            CalendarEntry.brand_id == campaign.brand_id,
+            CalendarEntry.campaign_id == campaign.id,
+            CalendarEntry.status != "cancelled",
+        )
+        .order_by(CalendarEntry.planned_at, CalendarEntry.id)
+    )
+    return [
+        e
+        for e in rows
+        if _local_day(e) < fields.start_date
+        or (fields.end_date is not None and _local_day(e) > fields.end_date)
     ]
 
 
@@ -242,6 +293,23 @@ async def update(
             "some sub-campaigns would run outside these dates; change them first",
             outside,
         )
+    if "start_date" in changes or "end_date" in changes:
+        posts = await _posts_outside(session, campaign, fields)
+        if posts:
+            first, last = _local_day(posts[0]), _local_day(posts[-1])
+            when = _day(first) if first == last else f"{_day(first)} to {_day(last)}"
+            raise ProblemError(
+                422,
+                "posts_outside_dates",
+                f"{'1 post is' if len(posts) == 1 else f'{len(posts)} posts are'} planned "
+                f"outside these dates ({when}): move or cancel "
+                f"{'it' if len(posts) == 1 else 'them'} on the Calendar first, or choose "
+                "dates that hold every post",
+                [
+                    {"id": str(e.id), "topic": e.topic, "day": str(_local_day(e))}
+                    for e in posts[:20]
+                ],
+            )
     for key, value in changes.items():
         setattr(campaign, key, value)
     await session.flush()

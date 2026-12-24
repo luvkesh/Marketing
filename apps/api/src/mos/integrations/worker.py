@@ -60,7 +60,13 @@ from mos.governance import execution
 from mos.governance.models import ActionExecution, ActionRequest
 from mos.integrations.credentials import CredentialAccess, access_token, call_prover
 from mos.integrations.models import IntegrationAccount
-from mos.integrations.service import TokenConfig, _changed, account_for, connector_for
+from mos.integrations.service import (
+    EXPIRED,
+    TokenConfig,
+    _changed,
+    connector_for,
+    platform_account,
+)
 
 logger = logging.getLogger("mos.integrations.worker")
 
@@ -172,7 +178,7 @@ async def execute(
     if recipient is not None:
         # A one-to-one message's address, from the brand's contacts for this call only.
         redeemed = replace(redeemed, action=replace(redeemed.action, recipient=recipient))
-    account = account_for(row)
+    account = await platform_account(session, row)
     started = datetime.now(UTC)
     try:
         if provider is not None and credentials is not None:
@@ -197,7 +203,7 @@ async def execute(
         result = ExecutionResult("failed", None, b"", str(exc))
     except AuthExpiredError:
         row.status = "expired"
-        row.last_error = "credential expired"
+        row.last_error = EXPIRED
         await audit.record(session, ctx, "integration.expired", "integration_account", row.id, {})
         await _changed(session, ctx, row, "integration.expired")
         result = ExecutionResult("failed", None, b"", "credential expired")
@@ -297,7 +303,7 @@ async def _batch(
                 429, "rate_limited", "platform rate limit", {"retry_after_seconds": wait}
             )
     redeemed = await execution.redeem(session, ctx, tokens.key, token)
-    account = account_for(row)
+    account = await platform_account(session, row)
     results: tuple[MessageResult, ...] = ()
     refused: ExecutionResult | None = None
     try:
@@ -308,7 +314,7 @@ async def _batch(
         refused = ExecutionResult("failed", None, b"", str(exc))
     except AuthExpiredError:
         row.status = "expired"
-        row.last_error = "credential expired"
+        row.last_error = EXPIRED
         await audit.record(session, ctx, "integration.expired", "integration_account", row.id, {})
         await _changed(session, ctx, row, "integration.expired")
         refused = ExecutionResult("failed", None, b"", "credential expired")

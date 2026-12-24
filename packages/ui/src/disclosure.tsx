@@ -7,6 +7,7 @@ import { useId, useState, type ReactNode } from "react";
 import { cn } from "./cn";
 
 const TRIGGER = cn(
+  // text-left: a label that wraps in a narrow column stays left-aligned beside its chevron.
   "group inline-flex items-center gap-1 rounded-sm text-left text-sm font-medium text-accent",
   // A phone needs a finger-sized target; on a desktop it stays a line of text.
   "max-sm:min-h-11 pointer-coarse:min-h-11",
@@ -17,7 +18,7 @@ function Chevron() {
   return (
     <ChevronRight
       aria-hidden="true"
-      className="size-4 transition-transform duration-200 ease-soft group-data-[state=open]:rotate-90"
+      className="size-4 shrink-0 transition-transform duration-200 ease-soft group-data-[state=open]:rotate-90"
     />
   );
 }
@@ -84,7 +85,10 @@ export function Disclosure({
         <Chevron />
         {open ? openLabel : label}
       </Collapsible.Trigger>
-      <Collapsible.Content className="flow-root overflow-clip data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
+      {/* The panel clips while it opens and closes; its padding, taken back by the negative
+          margin, is room for focus rings, card shadows and rounded bottoms that reach past the
+          content (overflow-clip-margin would do it, but Safari lacks it). */}
+      <Collapsible.Content className="-mx-2 -mb-3 flow-root overflow-clip px-2 pb-3 data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
         <div className="pt-3">{children}</div>
       </Collapsible.Content>
     </Collapsible.Root>

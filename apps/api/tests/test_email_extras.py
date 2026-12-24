@@ -29,6 +29,7 @@ from tests.test_email_campaigns import (
     twin,
     until_done,
 )
+from tests.test_email_events import sync_events
 from tests.test_publications import connect
 from tests.test_publish_engine import TOKENS
 
@@ -120,6 +121,25 @@ async def test_a_campaign_held_a_day_past_its_time_is_not_sent_late(
     assert twin().sent(ref) == []
 
 
+async def test_a_campaign_whose_only_recipient_opted_out_says_nothing_is_wrong(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    ref = f"news-{uuid4().hex[:8]}"
+    account = await connect(t, "simulated_email", ref)
+    await contact(t, "ravi@example.test")
+    row = await campaign(t, await email_adaptation(t, test_db), account)
+    r = await ask_at(t, row, datetime.now(UTC) + timedelta(hours=1))
+    assert r.status_code == 202, r.text
+    gone = {"channel": "email", "address": "ravi@example.test", "note": "asked to stop"}
+    assert (await t.call("owner", "POST", "/suppressions", gone)).status_code == 201
+    await set_send_at(test_db, t, row, datetime.now(UTC) - timedelta(minutes=1))
+    assert await until_done(t, test_db, s3_store, row) == "failed"
+    done = await shown(t, row)
+    assert done["reason"] == sending.NOBODY_TO_EMAIL
+    assert (done["counts"]["skipped"], done["counts"]["failed"]) == (1, 0)
+    assert twin().sent(ref) == []
+
+
 async def test_two_subject_lines_split_the_recipients_in_halves(
     t: Team, test_db: DbHandles, s3_store: S3ObjectStore
 ) -> None:
@@ -177,6 +197,16 @@ async def test_two_subject_lines_split_the_recipients_in_halves(
     assert found[1]["subject"] == "Rain, hills and 2,499 rupees"
     assert sum(v["recipients"] for v in found) == 5
     assert sum(v["sent"] for v in found) == 5
+    # Before the provider reports, its counts are unknown, not zero.
+    assert all(v[k] is None for v in found for k in ("delivered", "bounced", "complained"))
+    assert all(v["unsubscribed"] == 0 for v in found)
+
+    synced = await sync_events(t, account)
+    assert synced.status_code == 201, synced.text
+    found = (await t.call("viewer", "GET", f"/email-campaigns/{row['id']}/subjects")).json()
+    assert sum(v["delivered"] for v in found) == 5
+    assert sum(v["complained"] for v in found) == 1
+    assert all(v["bounced"] == 0 for v in found)
 
 
 async def test_one_subject_line_has_no_halves(t: Team, test_db: DbHandles) -> None:

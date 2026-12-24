@@ -84,3 +84,44 @@ export function defaultTimeframe(today: string): { start: string; end: string } 
   const end = new Date(Date.UTC(d.getUTCFullYear() + 1, d.getUTCMonth(), d.getUTCDate() - 1));
   return { start: today, end: end.toISOString().slice(0, 10) };
 }
+
+/**
+ * The numbers that usually prove a kind of goal, offered first in its "Number to track"
+ * picker. Every other number stays choosable below them.
+ */
+export const SUGGESTED_KPIS: Record<Category, readonly string[]> = {
+  brand_awareness: ["unique_reach", "impressions", "share_of_voice", "branded_search_impressions"],
+  brand_perception: ["net_sentiment", "review_rating", "nps", "csat"],
+  engagement: ["er_impressions", "er_reach", "ctr"],
+  website_traffic: ["sessions", "organic_sessions", "engaged_sessions"],
+  lead_generation: ["qualified_leads", "cpl", "cpql"],
+  sales: ["first_party_revenue", "conversion_rate", "landing_key_events", "roas"],
+  profitability: ["contribution_after_ad_spend", "contribution_margin", "marketing_roi", "mer"],
+  retention: ["repeat_purchase_rate", "churn_rate"],
+  product_launch: ["unique_reach", "sessions", "first_party_revenue"],
+  market_expansion: ["unique_reach", "sessions", "qualified_leads", "first_party_revenue"],
+  cac_reduction: ["cac", "cpa", "payback_days"],
+  search_visibility: ["gsc_clicks_non_brand", "avg_search_position", "branded_search_impressions"],
+  other: [],
+};
+
+/** Numbers about how the team's own work runs: not something a business goal is about. */
+export const NOT_FOR_GOALS: ReadonlySet<string> = new Set([
+  "qa_first_pass_rate",
+  "cost_per_approved_asset",
+  "ai_cost",
+  "publishing_success_rate",
+]);
+
+/**
+ * The numbers a goal's picker offers: the operator numbers left out, except one the goal
+ * already tracks (so it still shows by name).
+ */
+export function goalKpis<T extends { key: string }>(kpis: readonly T[], tracked: readonly string[] = []): T[] {
+  return kpis.filter((k) => !NOT_FOR_GOALS.has(k.key) || tracked.includes(k.key));
+}
+
+/** Whether a goal's last day is before today (YYYY-MM-DD strings compare as dates). */
+export function goalEnded(timeframeEnd: string, today: string): boolean {
+  return timeframeEnd < today;
+}

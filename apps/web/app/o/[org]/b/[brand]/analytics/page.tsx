@@ -16,6 +16,9 @@ import { dateTime } from "@/lib/when";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf, staleSources, staleWarning } from "@/lib/freshness";
 import { GLOSSARY } from "@/lib/glossary";
 import { MONEY_PAGE_KPIS, categoryName, kpiName } from "@/lib/kpi-names";
+import { channelName, sourceName as sourceTitle } from "@/lib/integrations";
+import { postsByExternalId } from "@/lib/results";
+import { MODELS } from "@/lib/sales";
 import { CLASSIFICATION_LABELS, type Classification, formatInput, storedInputs, withDecimals } from "@/lib/metrics";
 import { plainReason } from "@/lib/comparisons";
 import { problemState } from "@/lib/form";
@@ -65,7 +68,7 @@ export default async function Analytics({
   const zone = await brandTimeZone(org, brand);
   const query = await searchParams;
   const { calculation } = query;
-  const window = defaultWindow(new Date());
+  const window = defaultWindow(new Date(), 30, zone);
   const trend = trendQuery(query, window);
   // A period that ends before it starts is explained here, not sent for the API to refuse.
   const reversed = trend !== null && trend.to < trend.from;
@@ -110,10 +113,25 @@ export default async function Analytics({
   // Money numbers are worked out on the Money page, so they are not offered here.
   const checkable = kpis.filter((k) => !MONEY_PAGE_KPIS.has(k.key));
   const categories = [...new Set(checkable.map((k) => k.category))].sort();
+  // Which post in the Studio each reading of a post came from (the readings carry the
+  // platform's post id only). Newest 200 posts; an older one is named by its id, unlinked.
+  const posts = explained?.observations.some((o) => o.entity_type === "post")
+    ? postsByExternalId(
+        await client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", {
+            params: { path: { org_id: org, brand_id: brand }, query: { status: "published" } },
+          })
+          .then((r) => r.data ?? []),
+      )
+    : new Map<string, { adaptation: string; title: string | null }>();
   const calc = explained?.calculation;
   const kpi = calc ? kpiByKey.get(calc.kpi_key) : undefined;
   const scope = calc ? Object.entries(calc.scope).filter(([, v]) => v !== null && v !== "") : [];
   const stale = staleWarning(explained ? staleSources(explained.sources) : []);
+  // The page's Real/Sample switch (ResultsOverview reads `sample=1`); the forms follow it.
+  const sampleRealm = query.sample === "1" ? "demo" : "live";
+  // The brand's channels, from its sources, so nobody types an internal key.
+  const channels = [...new Set(sources.map((s) => s.channel).filter((c): c is string => Boolean(c)))].sort();
 
   return (
     <>
@@ -135,7 +153,7 @@ export default async function Analytics({
               <EmptyState title="No number chosen yet">Choose a number and a period, then calculate it.</EmptyState>
             </Card>
           ) : (
-            <Card role="region" aria-label="Your result" className="flex flex-col gap-4">
+            <Card role="region" aria-label="Your result" id="result" className="flex scroll-mt-4 flex-col gap-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="font-medium">
@@ -150,8 +168,17 @@ export default async function Analytics({
                   <Inspector
                     explained={explained}
                     kpi={kpi}
-                    sourceName={(id) => sourceById.get(id)?.name ?? id}
+                    sourceName={(id) => {
+                      const found = sourceById.get(id);
+                      return found ? sourceTitle(found) : id;
+                    }}
                     when={(iso) => dateTime(iso, zone)}
+                    postOf={(ref) => {
+                      const found = posts.get(ref);
+                      return found
+                        ? { href: `/o/${org}/b/${brand}/studio/adaptations/${found.adaptation}`, title: found.title }
+                        : null;
+                    }}
                   />
                 </Drawer>
               </div>
@@ -210,7 +237,10 @@ export default async function Analytics({
           <h2 id="calculate-heading" className="mb-4 font-medium">
             Check a number
           </h2>
-          <ActionForm action={calculate.bind(null, org, brand)} submitLabel="Calculate">
+          {/* Keyed by the Real/Sample switch so its fields follow it after a client navigation;
+              the view's own `sample` and `days` ride along so the numbers above stay put. */}
+          <ActionForm key={sampleRealm} action={calculate.bind(null, org, brand)} submitLabel="Calculate">
+            <ViewKept sample={query.sample} days={query.days} />
             <Field id="kpi" label="Number">
               <KpiOptions id="kpi" name="kpi" defaultValue={calc?.kpi_key ?? "ctr"} kpis={checkable} categories={categories} />
             </Field>
@@ -223,14 +253,14 @@ export default async function Analytics({
               </Field>
             </div>
             <Field id="realm" label="Data" hint="Demo numbers come from simulated accounts and are never added to real ones.">
-              <Select id="realm" name="realm" defaultValue={calc?.data_realm === "demo" ? "demo" : "live"}>
+              <Select id="realm" name="realm" defaultValue={calc ? (calc.data_realm === "demo" ? "demo" : "live") : sampleRealm}>
                 <option value="live">Live</option>
                 <option value="demo">Demo</option>
               </Select>
             </Field>
             <MoreFields label="Narrow it down">
-            <Field id="channel" label="Channel (optional)" hint="Count one channel only, such as social or email.">
-              <Input id="channel" name="channel" placeholder="for example social" pattern="[a-z0-9_.:\-]+" />
+            <Field id="channel" label="Channel" hint="Count one channel only.">
+              <ChannelOptions id="channel" name="channel" channels={channels} defaultValue="" />
             </Field>
             {sources.length > 1 ? (
               <Field id="data_source_id" label="Source" hint="Pick one when two accounts report the same number.">
@@ -238,13 +268,31 @@ export default async function Analytics({
                   <option value="">All sources</option>
                   {sources.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.name}
+                      {sourceTitle(s)}
                       {s.data_realm === "demo" ? " (demo)" : ""}
                     </option>
                   ))}
                 </Select>
               </Field>
             ) : null}
+            </MoreFields>
+            <MoreFields label="How sales are credited">
+              <p className="text-[13px] text-fg-muted">
+                Only for numbers built on sales credited to ads, such as sales for each unit spent on ads. The same
+                choices as on the Money page.
+              </p>
+              <Field id="attribution_model" label="Credit each order to">
+                <Select id="attribution_model" name="attribution_model" defaultValue="last_touch">
+                  {MODELS.map((m) => (
+                    <option key={m.key} value={m.key}>
+                      {m.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field id="attribution_days" label="Count visits up to this many days before each order">
+                <Input id="attribution_days" name="attribution_days" type="number" min={1} max={90} defaultValue={30} />
+              </Field>
             </MoreFields>
           </ActionForm>
         </Card>
@@ -256,11 +304,38 @@ export default async function Analytics({
         trend={trend}
         series={series}
         window={window}
+        sampleRealm={sampleRealm}
+        view={{ sample: query.sample, days: query.days }}
+        channels={channels}
         kpis={checkable}
         categories={categories}
         sources={sources}
       />
     </>
+  );
+}
+
+/** The brand's channels by name, with "All channels" first (sent as no channel). */
+function ChannelOptions({
+  id,
+  name,
+  channels,
+  defaultValue,
+}: {
+  id: string;
+  name: string;
+  channels: string[];
+  defaultValue: string;
+}) {
+  return (
+    <Select id={id} name={name} defaultValue={defaultValue}>
+      <option value="">All channels</option>
+      {channels.map((c) => (
+        <option key={c} value={c}>
+          {channelName(c)}
+        </option>
+      ))}
+    </Select>
   );
 }
 
@@ -311,6 +386,9 @@ function Trend({
   trend,
   series,
   window,
+  sampleRealm,
+  view,
+  channels,
   kpis,
   categories,
   sources,
@@ -321,6 +399,9 @@ function Trend({
   trend: TrendQuery | null;
   series: TrendResult | null;
   window: { start: string; end: string };
+  sampleRealm: "live" | "demo";
+  view: { sample?: string; days?: string };
+  channels: string[];
   kpis: Kpi[];
   categories: string[];
   sources: Source[];
@@ -348,8 +429,17 @@ function Trend({
       <h2 id="trend-heading" className="font-medium">
         Over time
       </h2>
-      <form method="get" role="search" aria-label="Trend filters" className="flex flex-wrap items-end gap-3">
+      {/* The fragment brings the reader back to this section after "Show trend", not the top. */}
+      <form
+        key={`${sampleRealm}:${back}`}
+        method="get"
+        action="#trend-heading"
+        role="search"
+        aria-label="Trend filters"
+        className="grid grid-cols-1 items-end gap-3 min-[400px]:grid-cols-2 @[40rem]/main:grid-cols-3"
+      >
         {calculation ? <input type="hidden" name="calculation" value={calculation} /> : null}
+        <ViewKept sample={view.sample} days={view.days} />
         <Field id="trend_kpi" label="Number to follow">
           <KpiOptions id="trend_kpi" name="trend" defaultValue={trend?.kpi ?? "ctr"} kpis={kpis} categories={categories} />
         </Field>
@@ -369,21 +459,20 @@ function Trend({
           <Input id="trend_to" name="to" type="date" defaultValue={trend?.to ?? window.end} required />
         </Field>
         <Field id="trend_data" label="Trend data">
-          <Select id="trend_data" name="data" defaultValue={trend?.realm ?? "live"}>
+          <Select id="trend_data" name="data" defaultValue={trend?.realm ?? sampleRealm}>
             <option value="live">Live</option>
             <option value="demo">Demo</option>
           </Select>
         </Field>
         <Field id="trend_channel" label="Trend channel">
-          <Input
+          <ChannelOptions
             id="trend_channel"
             name="channel"
+            channels={trend?.channel && !channels.includes(trend.channel) ? [...channels, trend.channel] : channels}
             defaultValue={trend?.channel ?? ""}
-            placeholder="all channels"
-            pattern="[a-z0-9_.:\-]+"
           />
         </Field>
-        <Button type="submit" variant="secondary">
+        <Button type="submit" variant="secondary" className="justify-self-start">
           Show trend
         </Button>
       </form>
@@ -435,66 +524,69 @@ function Trend({
               </ul>
             </Disclosure>
             <Disclosure label="Show as a table" openLabel="Hide the table">
-              <table className="w-full text-[13px]">
-                <caption className="sr-only">{name} by {shown.granularity}</caption>
-                <thead>
-                  <tr className="text-left text-fg-muted">
-                    <th scope="col" className="py-1 pr-3 font-medium">
-                      Period
-                    </th>
-                    <th scope="col" className="py-1 pr-3 font-medium">
-                      Value
-                    </th>
-                    <th scope="col" className="py-1 font-medium">
-                      <span className="sr-only">Details</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {shown.points.map((p, i) => (
-                    <tr key={p.period_start} className="border-t border-border align-top">
-                      <th scope="row" className="py-2 pr-3 text-left font-normal">
-                        {bucketLabel(p.period_start, trend.by)}
+              <div className="mos-table-scroll">
+                {/* In a narrow column each period is a short list, so See details stays in view. */}
+                <table className="mos-table-stack w-full text-[13px]">
+                  <caption className="sr-only">{name} by {shown.granularity}</caption>
+                  <thead>
+                    <tr className="text-left text-fg-muted">
+                      <th scope="col" className="py-1 pr-3 font-medium">
+                        Period
                       </th>
-                      <td className="py-2 pr-3">
-                        <MetricValue
-                          value={p.value.value}
-                          status={p.value.status}
-                          unit={p.value.unit}
-                          currency={p.value.currency ?? null}
-                          classification={p.value.classification}
-                          reason={p.value.reason}
-                          provisional={p.value.provisional}
-                          realm={p.value.data_realm}
-                        />
-                        {p.value.status !== "ok" ? (
-                          <span className="block text-fg-muted">{plainReason(p.value.reason)}</span>
-                        ) : null}
-                        {partialNote(points[i]!) ? (
-                          <span className="block text-fg-muted">{partialNote(points[i]!)}</span>
-                        ) : null}
-                      </td>
-                      <td className="py-1">
-                        {p.value.status === "ok" ? (
-                          <ActionForm
-                            action={inspectPoint.bind(null, org, brand, back)}
-                            submitLabel="See details"
-                            pendingLabel="Opening…"
-                            variant="secondary"
-                            className="flex flex-col items-end gap-2"
-                          >
-                            <input type="hidden" name="kpi" value={shown.kpi} />
-                            <input type="hidden" name="period_start" value={p.period_start} />
-                            <input type="hidden" name="period_end" value={p.period_end} />
-                            <input type="hidden" name="realm" value={shown.realm} />
-                            {shown.channel ? <input type="hidden" name="channel" value={shown.channel} /> : null}
-                          </ActionForm>
-                        ) : null}
-                      </td>
+                      <th scope="col" className="py-1 pr-3 font-medium">
+                        Value
+                      </th>
+                      <th scope="col" className="py-1 font-medium">
+                        <span className="sr-only">Details</span>
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {shown.points.map((p, i) => (
+                      <tr key={p.period_start} className="border-t border-border align-top">
+                        <th scope="row" className="py-2 pr-3 text-left font-normal">
+                          {bucketLabel(p.period_start, trend.by)}
+                        </th>
+                        <td data-label="Value" className="py-2 pr-3">
+                          <MetricValue
+                            value={p.value.value}
+                            status={p.value.status}
+                            unit={p.value.unit}
+                            currency={p.value.currency ?? null}
+                            classification={p.value.classification}
+                            reason={p.value.reason}
+                            provisional={p.value.provisional}
+                            realm={p.value.data_realm}
+                          />
+                          {p.value.status !== "ok" ? (
+                            <span className="block text-fg-muted">{plainReason(p.value.reason)}</span>
+                          ) : null}
+                          {partialNote(points[i]!) ? (
+                            <span className="block text-fg-muted">{partialNote(points[i]!)}</span>
+                          ) : null}
+                        </td>
+                        <td className="py-1">
+                          {p.value.status === "ok" ? (
+                            <ActionForm
+                              action={inspectPoint.bind(null, org, brand, back)}
+                              submitLabel="See details"
+                              pendingLabel="Opening…"
+                              variant="secondary"
+                              className="flex flex-col items-end gap-2"
+                            >
+                              <input type="hidden" name="kpi" value={shown.kpi} />
+                              <input type="hidden" name="period_start" value={p.period_start} />
+                              <input type="hidden" name="period_end" value={p.period_end} />
+                              <input type="hidden" name="realm" value={shown.realm} />
+                              {shown.channel ? <input type="hidden" name="channel" value={shown.channel} /> : null}
+                            </ActionForm>
+                          ) : null}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </Disclosure>
           </>
         ) : null}
@@ -503,15 +595,42 @@ function Trend({
   );
 }
 
+/** What a reading is about: a link to the post in the Studio when known, else its id. */
+function ReadingPost({
+  entityType,
+  entityId,
+  postOf,
+}: {
+  entityType: string | null;
+  entityId: string | null;
+  postOf: (ref: string) => { href: string; title: string | null } | null;
+}) {
+  if (!entityId) return <span className="text-fg-muted">Whole account</span>;
+  if (entityType !== "post") return <span className="break-all">{entityId}</span>;
+  const post = postOf(entityId);
+  return post ? (
+    <Link className="text-accent hover:underline" href={post.href}>
+      {post.title ?? "Open the post"}
+    </Link>
+  ) : (
+    <span className="break-all text-fg-muted" title="Not found among the brand's newest 200 posts">
+      Post {entityId}
+    </span>
+  );
+}
+
 function Inspector({
   explained,
   kpi,
   sourceName,
   when,
+  postOf,
 }: {
   explained: Explained;
   kpi: Kpi | undefined;
   sourceName: (id: string) => string;
+  /** The post in the Studio a platform post id belongs to, when it is known. */
+  postOf: (ref: string) => { href: string; title: string | null } | null;
   /** A moment on the brand's own clock. */
   when: (iso: string) => string;
 }) {
@@ -564,7 +683,7 @@ function Inspector({
               {sums.map(([name, v]) => (
                 <tr key={name} className="border-b border-border">
                   <th scope="row" className="py-1 pr-4 text-left font-normal text-fg-muted">
-                    {name}
+                    {kpiName(name)}
                   </th>
                   <td className="py-1 tabular-nums">{formatInput(v, unitOf(name), calc.currency)}</td>
                 </tr>
@@ -592,22 +711,26 @@ function Inspector({
                 <th className="py-1 pr-3 font-normal">What</th>
                 <th className="py-1 pr-3 font-normal">Value</th>
                 <th className="py-1 pr-3 font-normal">From</th>
+                <th className="py-1 pr-3 font-normal">Post</th>
               </tr>
             </thead>
             <tbody>
               {observations.map((o) => (
                 <tr key={o.id} className="border-b border-border">
                   <td className="py-1 pr-3">
-                    {o.period_start === o.period_end ? o.period_start : `${o.period_start} to ${o.period_end}`}
+                    {o.period_start === o.period_end ? dayLabel(o.period_start) : `${dayLabel(o.period_start)} to ${dayLabel(o.period_end)}`}
                   </td>
                   <td className="py-1 pr-3">
-                    {o.metric_key}
+                    {kpiName(o.metric_key)}
                     {o.supersedes_id ? <span className="text-fg-muted"> (correction)</span> : null}
                   </td>
                   <td className="py-1 pr-3 tabular-nums">
                     {o.value_status === "present" ? formatInput(o.value, unitOf(o.metric_key), o.currency) : o.value_status}
                   </td>
                   <td className="py-1 pr-3">{sourceName(o.data_source_id)}</td>
+                  <td className="py-1 pr-3">
+                    <ReadingPost entityType={o.entity_type} entityId={o.entity_id} postOf={postOf} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -636,7 +759,7 @@ function Inspector({
           {explained.sources.map((s) => (
             <li key={s.id} className="flex flex-col gap-0.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span>{s.name}</span>
+                <span>{sourceTitle(s)}</span>
                 <Badge>{s.kind}</Badge>
                 <Badge tone={FRESHNESS_TONE[freshnessOf(s.freshness)]}>{FRESHNESS_LABEL[freshnessOf(s.freshness)]}</Badge>
                 {s.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
@@ -647,6 +770,17 @@ function Inspector({
           ))}
         </ul>
       </section>
+    </>
+  );
+}
+
+/** The Results view's own query (Real/Sample and the days shown), carried by the forms below it
+ * so pressing Calculate or Show trend does not switch the key numbers back. */
+function ViewKept({ sample, days }: { sample?: string; days?: string }) {
+  return (
+    <>
+      {sample === "1" ? <input type="hidden" name="sample" value="1" /> : null}
+      {days && /^\d{1,3}$/.test(days) ? <input type="hidden" name="days" value={days} /> : null}
     </>
   );
 }

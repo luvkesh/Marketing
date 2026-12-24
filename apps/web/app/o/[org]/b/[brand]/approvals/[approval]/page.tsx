@@ -2,31 +2,42 @@ import { Badge, Card, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
-import { SelfApproveForm } from "@/components/self-approve-form";
-import { api, data } from "@/lib/api";
+import { SelfApproveForm, WithdrawForm } from "@/components/self-approve-form";
+import { api, data, ownRoles } from "@/lib/api";
 import {
   askedBy as askedByLabel,
+  closedLabel,
+  closedText,
+  commentLabel,
+  isDemoRequest,
+  requestLink,
   contentEntries,
-  DECIDING_ROLES,
-  OUTCOME_LABEL,
+  uniqueEntries,
   outcomeLink,
-  outcomeText,
+  outcomeWithPublication,
   ownRequest,
   OWN_REQUEST_NOTE,
   SELF_APPROVED_LABEL,
   reasonText,
+  requestPlace,
+  requestSummary,
   STATUS_LABEL,
-  STATUS_TONE,
+  statusBadge,
+  contentHeading,
   timeLeft,
+  whoMayDecide,
+  withdrawn,
+  withoutPlace,
 } from "@/lib/approvals";
 import { brandTimeZone } from "@/lib/brand-time";
 import { formatMinor } from "@/lib/money";
 import { actionName } from "@/lib/names";
+import { adRequestEntries } from "@/lib/ad-approvals";
+import { platformLabel } from "@/lib/integrations";
 import { dateTime } from "@/lib/when";
+import { can, rightsIn, roleIn } from "@/lib/roles";
 
 import { decideApproval } from "../actions";
-
-const DECIDED_LABEL: Record<string, string> = { approved: "Approved", rejected: "Rejected" };
 
 /**
  * One request on one page, made to fit a phone: where a link in the daily digest lands
@@ -42,7 +53,7 @@ export default async function ApprovalRequest({
   const list = `/o/${org}/b/${brand}/approvals`;
   const here = `${list}/${approval}`;
   const client = await api(here);
-  const [timeZone, me, a, members] = await Promise.all([
+  const [timeZone, me, a, members, accounts, publications, roles] = await Promise.all([
     brandTimeZone(org, brand),
     client.GET("/api/v1/me").then((r) => data(r, here)),
     client
@@ -55,38 +66,85 @@ export default async function ApprovalRequest({
       .GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: org } } })
       .then((r) => r.data ?? [])
       .catch(() => []),
+    // Only to name the account a post goes to and when: without them, the request says less.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", {
+        params: { path: { org_id: org, brand_id: brand } },
+      })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", {
+        params: { path: { org_id: org, brand_id: brand } },
+      })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
+    // "Who decides" names the business's own roles too.
+    ownRoles(client, org),
   ]);
   const when = (iso: string) => dateTime(iso, timeZone);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canDecide = DECIDING_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canDecide = can(rights, "approvals.decide");
   const request = a.action_request;
   const label = actionName(request.action_type);
   const byPerson = request.requester_type !== "agent";
   const askedBy = askedByLabel(request, me.id, members);
   const pending = a.status === "pending";
-  const outcome = a.outcome ? outcomeText(a.outcome, when) : null;
+  const outcome = a.outcome ? outcomeWithPublication(a.outcome, request.target_ref, publications, when, request.action_type) : null;
   const link = a.outcome ? outcomeLink(a.outcome) : null;
-  const content = [
-    ...contentEntries(request.payload),
-    ...contentEntries(request.target_ref),
-  ];
+  const isAd = request.action_type.startsWith("ads.");
+  const brandPath = { params: { path: { org_id: org, brand_id: brand } } };
+  const [adAccountsList, adCampaign] = isAd
+    ? await Promise.all([
+        client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", brandPath)
+          .then((r) => r.data ?? [])
+          .catch(() => []),
+        typeof request.target_ref.ad_campaign_id === "string"
+          ? client
+              .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}", {
+                params: { path: { org_id: org, brand_id: brand, campaign_id: request.target_ref.ad_campaign_id } },
+              })
+              .then((r) => r.data ?? null)
+              .catch(() => null)
+          : Promise.resolve(null),
+      ])
+    : [[], null];
+  const place = requestPlace(request.target_ref, accounts, publications, when);
+  const content =
+    adRequestEntries(
+      request.action_type,
+      request.payload,
+      request.target_ref,
+      new Map(adAccountsList.map((x) => [x.id, x])),
+      platformLabel,
+      adCampaign?.name,
+    ) ?? uniqueEntries([
+      ...place,
+      ...contentEntries(request.payload),
+      ...contentEntries(withoutPlace(request.target_ref, place.length > 0)),
+    ]);
+  // The comment, message, review or broadcast it acts on.
+  const opens = requestLink(`/o/${org}/b/${brand}`, request);
 
   return (
     <>
       <PageHeader
         title={label}
-        description={
-          pending
-            ? `One request from ${byPerson ? "your team" : "your AI team"}. It goes ahead only with a yes.`
-            : `One request from ${byPerson ? "your team" : "your AI team"}, already decided.`
-        }
+        description={requestSummary(a.status, byPerson, withdrawn(a))}
       />
       <div className="flex max-w-xl flex-col gap-3">
         <Card role="region" aria-label={`${label} request`} className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone={STATUS_TONE[a.status]}>{STATUS_LABEL[a.status]}</Badge>
+            <Badge tone={statusBadge(a).tone}>{statusBadge(a).label}</Badge>
             {a.status === "pending" ? (
               <span className="text-[13px] text-fg-muted">{timeLeft(a.expires_at, new Date())}</span>
+            ) : null}
+            {isDemoRequest(request) ? <Badge tone="warning">Demo data</Badge> : null}
+            {opens ? (
+              <Link className="text-[13px] text-accent hover:underline" href={opens.href}>
+                {opens.label}
+              </Link>
             ) : null}
           </div>
           <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
@@ -108,9 +166,9 @@ export default async function ApprovalRequest({
             </dd>
             {a.decided_at ? (
               <>
-                <dt className="text-fg-muted">{DECIDED_LABEL[a.status] ?? "Closed"}</dt>
+                <dt className="text-fg-muted">{closedLabel(a)}</dt>
                 <dd className="flex flex-wrap items-center gap-2">
-                  {when(a.decided_at)}
+                  {closedText({ ...a, decided_at: a.decided_at }, when, me.id, members)}
                   {a.self_approved ? <Badge tone="info">{SELF_APPROVED_LABEL}</Badge> : null}
                 </dd>
               </>
@@ -119,7 +177,7 @@ export default async function ApprovalRequest({
               <>
                 <dt className="text-fg-muted">What happened</dt>
                 <dd data-testid="approval-outcome" className="flex flex-wrap items-center gap-2">
-                  <Badge tone={outcome.tone}>{OUTCOME_LABEL[a.outcome.state]}</Badge>
+                  <Badge tone={outcome.tone}>{outcome.label}</Badge>
                   <span>{outcome.text}</span>
                   {link ? (
                     <a className="text-accent hover:underline" href={link} rel="noreferrer" target="_blank">
@@ -131,14 +189,23 @@ export default async function ApprovalRequest({
             ) : null}
             {a.comment ? (
               <>
-                <dt className="text-fg-muted">Comment</dt>
+                <dt className="text-fg-muted">{commentLabel(a)}</dt>
                 <dd>{a.comment}</dd>
               </>
             ) : null}
           </dl>
+          {a.warning ? (
+            <span data-testid="approval-warning">
+              <InlineAlert tone="danger" title={a.warning} />
+            </span>
+          ) : null}
           {/* A heading and spacing, not a second box inside the card (owner rule). */}
           <section aria-label="Content to approve" className="border-t border-border/60 pt-4">
-            <h2 className="mb-2 text-[13px] font-medium text-fg-muted">What you are approving</h2>
+            <h2 className="mb-2 text-[13px] font-medium text-fg-muted">
+              {pending && (!canDecide || (ownRequest(request, me.id) && !a.you_may_self_approve))
+                ? "What it asks to do"
+                : contentHeading(a.status)}
+            </h2>
             {content.length === 0 ? <p className="text-[13px] text-fg-muted">There is no text to read: it points only at records.</p> : null}
             <dl className="flex flex-col gap-2 text-sm">
               {content.map(([k, v], i) => (
@@ -150,13 +217,22 @@ export default async function ApprovalRequest({
             </dl>
           </section>
           {a.status !== "pending" ? (
-            <InlineAlert tone="info" title={`This request is ${STATUS_LABEL[a.status].toLowerCase()}. There is nothing left to decide.`} />
-          ) : !canDecide ? (
-            <p className="text-[13px] text-fg-muted">Owners, admins and approvers decide these.</p>
+            <InlineAlert tone="info" title={`This request is ${withdrawn(a) ? "withdrawn" : STATUS_LABEL[a.status].toLowerCase()}. There is nothing left to decide.`} />
           ) : ownRequest(request, me.id) && a.you_may_self_approve ? (
-            <SelfApproveForm action={decideApproval.bind(null, org, brand, a.id, "approve")} id="self-approve" />
+            <div className="flex flex-col gap-4">
+              <SelfApproveForm action={decideApproval.bind(null, org, brand, a.id, "approve")} id="self-approve" />
+              <WithdrawForm action={decideApproval.bind(null, org, brand, a.id, "withdraw")} id="withdraw-comment" />
+            </div>
           ) : ownRequest(request, me.id) ? (
-            <p className="text-[13px] text-fg-muted">{OWN_REQUEST_NOTE}</p>
+            // The asker may always withdraw, also without the right to decide others' requests.
+            <div className="flex flex-col gap-3">
+              <p className="text-[13px] text-fg-muted">{OWN_REQUEST_NOTE}</p>
+              <WithdrawForm action={decideApproval.bind(null, org, brand, a.id, "withdraw")} id="withdraw-comment" />
+            </div>
+          ) : !canDecide ? (
+            <p className="text-[13px] text-fg-muted">
+              {whoMayDecide(a.required_permission, { roles, reader: roleIn(me, org) })} decide this.
+            </p>
           ) : (
             <div className="flex flex-col gap-4">
               <ActionForm

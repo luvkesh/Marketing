@@ -11,6 +11,7 @@ from mos.api.schemas import (
     AuditPage,
     BrandCreate,
     BrandOut,
+    BrandUpdate,
     ChainReportOut,
     InvitationCreate,
     InvitationCreated,
@@ -22,6 +23,7 @@ from mos.api.schemas import (
     MemberUpdate,
     MeOut,
     MyMembership,
+    MyNameIn,
     OrganizationCreate,
     OrganizationOut,
     OrganizationUpdate,
@@ -29,10 +31,12 @@ from mos.api.schemas import (
 from mos.audit import service as audit
 from mos.audit.models import AuditEvent
 from mos.core.db import OrgContext, tenant_session, user_session
-from mos.core.errors import not_found
+from mos.core.errors import ProblemError, not_found
+from mos.iam import roles as custom_roles
 from mos.iam import service as iam
-from mos.iam.models import Invitation, Membership
+from mos.iam.models import AppUser, Invitation, Membership
 from mos.iam.permissions import PRIVILEGED_ROLES, privileged
+from mos.plans import service as plans
 from mos.tenancy import invitations
 from mos.tenancy import service as tenancy
 from mos.tenancy.models import Brand, Organization
@@ -48,12 +52,7 @@ async def me(principal: CurrentPrincipal, maker: Maker) -> MeOut:
     async with user_session(principal.user_id, maker) as session:
         rows = (
             await session.execute(
-                select(
-                    Membership.organization_id,
-                    Organization.name,
-                    Membership.role,
-                    Organization.status,
-                )
+                select(Membership, Organization.name, Organization.status)
                 .join(Organization, Organization.id == Membership.organization_id)
                 .where(
                     Membership.user_id == principal.user_id,
@@ -64,19 +63,42 @@ async def me(principal: CurrentPrincipal, maker: Maker) -> MeOut:
                 .order_by(Organization.name)
             )
         ).all()
+        memberships = []
+        for membership, name, org_status in rows:
+            # What the member may do, so pages offer only the controls their role allows:
+            # the built-in matrix, or their organization's own role (read through the
+            # member_read policy while no organization is chosen).
+            role_name = None
+            if membership.custom_role_id is not None:
+                found = await custom_roles.active_role(
+                    session, membership.organization_id, membership.custom_role_id
+                )
+                role_name = found.name if found is not None else None
+            memberships.append(
+                MyMembership(
+                    organization_id=membership.organization_id,
+                    organization_name=name,
+                    role=membership.role,
+                    role_name=role_name,
+                    permissions=sorted(await iam.member_permissions(session, membership)),
+                    brand_ids=membership.brand_ids,
+                    organization_status="suspended" if org_status == "suspended" else "active",
+                )
+            )
+        user = await session.get(AppUser, principal.user_id)
     return MeOut(
         id=principal.user_id,
         email=principal.email,
-        memberships=[
-            MyMembership(
-                organization_id=o,
-                organization_name=n,
-                role=r,
-                organization_status="suspended" if status == "suspended" else "active",
-            )
-            for o, n, r, status in rows
-        ],
+        name=user.name if user is not None else None,
+        memberships=memberships,
     )
+
+
+@router.patch("/me", response_model=MeOut, tags=["identity"])
+async def set_my_name(body: MyNameIn, principal: CurrentPrincipal, maker: Maker) -> MeOut:
+    """The person's own name, which their teammates see on Team and in the activity history."""
+    await iam.set_own_name(maker, principal.user_id, body.name)
+    return await me(principal, maker)
 
 
 @router.post(
@@ -175,6 +197,20 @@ async def get_brand(
     return brand
 
 
+@router.patch("/orgs/{org_id}/brands/{brand_id}", response_model=BrandOut, tags=["brands"])
+async def update_brand(
+    brand_id: UUID,
+    body: BrandUpdate,
+    ctx: Annotated[OrgContext, Depends(require("brand.manage"))],
+    maker: Maker,
+) -> Brand:
+    """The brand's time zone (the clock its calendar and posting times use) and language."""
+    ensure_brand_access(ctx, brand_id)
+    changes = {k: v for k, v in body.model_dump(exclude_unset=True).items() if v is not None}
+    async with tenant_session(ctx, maker) as session:
+        return await tenancy.update_brand(session, ctx, brand_id, changes)
+
+
 def _member_out(view: iam.MembershipView) -> MemberOut:
     m = view.membership
     return MemberOut(
@@ -213,6 +249,29 @@ async def update_member(
         brand_ids = (
             await invitations.check_brands(session, ctx, body.brand_ids) if brands_given else None
         )
+        current = await session.get(Membership, membership_id)
+        was = (
+            (current.role, current.custom_role_id, current.status)
+            if current is not None and current.organization_id == ctx.org_id
+            else None
+        )
+        restoring = was is not None and was[2] != "active" and body.status == "active"
+        # Restoring someone into a role retired meanwhile would leave them with no rights.
+        if (
+            restoring
+            and current is not None
+            and current.role == "custom"
+            and body.custom_role_id is None
+            and body.role is None
+            and (
+                current.custom_role_id is None
+                or await custom_roles.active_role(session, ctx.org_id, current.custom_role_id)
+                is None
+            )
+        ):
+            raise ProblemError(
+                409, "role_archived", "their role was retired: give them another role first"
+            )
         updated = await iam.update_membership(
             session,
             ctx,
@@ -223,14 +282,31 @@ async def update_member(
             brand_ids_set=brands_given,
             custom_role_id=body.custom_role_id,
         )
-        # Granting a role that can approve, govern or administer needs MFA step-up. Checked
-        # after the change is validated and authorized, so people are only asked for a
-        # second factor when the change would go through; raising rolls it back. A custom
-        # role is privileged when it holds a privileged permission (backlog 9.1.2).
-        granted_privileged_custom = body.custom_role_id is not None and privileged(
-            await iam.member_permissions(session, updated)
+        if restoring:
+            # Back on the team takes a seat again, as accepting an invitation does (open
+            # invitations hold theirs). Counted without this member, who is the one added.
+            await plans.lock(session, ctx.org_id)
+            taken = await invitations.seats_taken(session, ctx.org_id, datetime.now(UTC))
+            await plans.check(session, ctx.org_id, "seats", taken - 1)
+        # Granting a role that can approve, govern or administer needs MFA step-up, and so
+        # does bringing back a removed member who holds one. Keeping someone's role while
+        # changing only their brands grants nothing. Checked after the change is validated
+        # and authorized, so people are only asked for a second factor when the change would
+        # go through; raising rolls it back. A custom role is privileged when it holds a
+        # privileged permission (backlog 9.1.2).
+        role_changed = was is None or (updated.role, updated.custom_role_id) != (was[0], was[1])
+        holds_privileged = updated.role in PRIVILEGED_ROLES or (
+            updated.role == "custom" and privileged(await iam.member_permissions(session, updated))
         )
-        if body.role in PRIVILEGED_ROLES or granted_privileged_custom:
+        # Stepping down (a person lowering their own role, such as a Super Admin who becomes
+        # an admin) grants nothing: nobody can give themselves rights they do not hold.
+        own = updated.user_id == ctx.user_id and not restoring
+        if (
+            updated.status == "active"
+            and holds_privileged
+            and (role_changed or restoring)
+            and not own
+        ):
             sign_in.require("membership.grant_privileged_role")
         views = await iam.list_members(session, ctx)
     return _member_out(next(v for v in views if v.membership.id == membership_id))
@@ -286,7 +362,7 @@ async def create_invitation(
         if body.role in PRIVILEGED_ROLES:
             sign_in.require("membership.grant_privileged_role")
         out = _invitation_out(created.invitation, principal.email, now)
-    return InvitationCreated(invitation=out, token=created.token)
+    return InvitationCreated(invitation=out, token=created.token, replaced=created.replaced)
 
 
 @router.post(

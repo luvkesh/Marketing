@@ -11,6 +11,9 @@ import {
   flagOf,
   instagramPrefill,
   kindWords,
+  readingStart,
+  SLOW_READ_MS,
+  spendChoice,
   spendStops,
   suggestedGoals,
 } from "../lib/setup-prefill";
@@ -90,6 +93,11 @@ describe("setup pre-fill from the website scan", () => {
     expect(filled.countries).toEqual({ value: ["IN"], fromSite: false });
     expect(filled.languages).toEqual({ value: ["English"], fromSite: false });
     expect(filled.sales_channels.value).toEqual([]);
+  });
+
+  it("ticks the business's own country, not India, when nothing says where they sell", () => {
+    expect(businessPrefill(null, null, [], null, "GB").countries).toEqual({ value: ["GB"], fromSite: false });
+    expect(businessPrefill(null, null, ["AE"], null, "GB").countries).toEqual({ value: ["AE"], fromSite: false });
   });
 
   it("names products when the site has no description, and a type it doesn't know in words", () => {
@@ -200,5 +208,53 @@ describe("setup pre-fill from the AI team", () => {
     expect(aiDrafting(draft, "r", new Date(created.getTime() + AI_WAIT_MS))).toBe(false);
     expect(aiDrafting({ ...draft, status: "proposed" }, "r", created)).toBe(false);
     expect(aiDrafting(null, "r", created)).toBe(false);
+  });
+});
+
+describe("setup answers the person saved", () => {
+  it("keeps a list saved empty once the business step was saved", () => {
+    const saved = businessPrefill({ business_category: "Bakery", languages: [], sales_channels: [], business_models: [] }, null);
+    expect(saved.languages.value).toEqual([]);
+    expect(saved.sales_channels.value).toEqual([]);
+    expect(saved.business_models.value).toEqual([]);
+    // Never answered: English is offered.
+    expect(businessPrefill({ languages: [] }, null).languages.value).toEqual(["English"]);
+  });
+
+  it("keeps a saved spend that is none of the slider's stops", () => {
+    const aed = spendStops("AED")[2]!.value;
+    const { stops, index } = spendChoice("INR", aed);
+    expect(stops[index]!.value).toBe(aed);
+    expect(stops).toHaveLength(spendStops("INR").length + 1);
+    const inr = spendStops("INR")[3]!.value;
+    expect(spendChoice("INR", inr)).toEqual({ stops: spendStops("INR"), index: 3 });
+    expect(spendChoice("INR", null).index).toBe(0);
+  });
+});
+
+describe("the reading screen", () => {
+  type Read = Schemas["ResearchSiteReadOut"];
+  const read = (over: Partial<Read>): Read =>
+    ({
+      id: "r1",
+      domain: "acme.example",
+      status: "requested",
+      created_at: "2026-12-22T10:00:00Z",
+      pages: { requested: 0, captured: 0, refused: 0, failed: 0 },
+      pages_listed: null,
+      ...over,
+    }) as Read;
+  const at = (ms: number) => new Date(new Date("2026-12-22T10:00:00Z").getTime() + ms);
+
+  it("ticks the website as found only once a page came back", () => {
+    expect(readingStart(read({}), at(10_000))).toEqual({ found: false, slow: false });
+    expect(readingStart(read({ status: "reading" }), at(10_000)).found).toBe(true);
+    expect(readingStart(read({ pages_listed: 4 }), at(10_000)).found).toBe(true);
+    expect(readingStart(null, at(0))).toEqual({ found: false, slow: false });
+  });
+
+  it("says it is still trying after a while", () => {
+    expect(readingStart(read({}), at(SLOW_READ_MS + 1)).slow).toBe(true);
+    expect(readingStart(read({ status: "reading" }), at(SLOW_READ_MS + 1)).slow).toBe(false);
   });
 });

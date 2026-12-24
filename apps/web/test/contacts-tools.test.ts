@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   apiFilter,
+  consentLine,
   filterOf,
+  longTag,
+  repeatedLine,
   listHref,
   narrowed,
   pageLine,
@@ -89,5 +92,25 @@ describe("contact timeline", () => {
       "/o/1/b/2/whatsapp/broadcasts/w1",
     );
     expect(timelineHref("/o/1/b/2", item({ ref_type: "customer_order", ref_id: "o1" }))).toBeNull();
+  });
+});
+
+describe("contact forms", () => {
+  it("refuses a tag longer than the API keeps, in the form's words", () => {
+    expect(longTag(["vip", "x".repeat(40)])).toBeUndefined();
+    expect(longTag(["vip", "y".repeat(45)])).toBe(`Each tag can be at most 40 characters. "${"y".repeat(24)}…" has 45.`);
+  });
+
+  it("says an opt-in leaves a do-not-contact entry in place", () => {
+    expect(consentLine("opted_in", { reachable: true, why: null })).toBe("Recorded that they agreed.");
+    expect(consentLine("opted_in", { reachable: false, why: "suppressed" })).toMatch(/still on the do-not-contact list, so nothing is sent/);
+    expect(consentLine("opted_out", { reachable: false, why: "suppressed" })).toMatch(/asked to stop/);
+  });
+
+  it("counts an import's rows that repeat a contact named earlier in the file", () => {
+    const r = { rows: 12, created: 7, updated: 0, unchanged: 0, invalid_count: 3 };
+    expect(repeatedLine(r)).toEqual(["2 rows named a contact an earlier row already named, so they were merged into those contacts."]);
+    expect(repeatedLine({ ...r, rows: 11 })[0]).toMatch(/^1 row named/);
+    expect(repeatedLine({ ...r, rows: 10 })).toEqual([]);
   });
 });

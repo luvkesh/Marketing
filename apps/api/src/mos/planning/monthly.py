@@ -101,6 +101,11 @@ def month_label(month: date) -> str:
     return month.strftime("%B %Y")
 
 
+def day_label(day: date) -> str:
+    """1 Jan 2027: the way people read a day (not 2027-01-01)."""
+    return f"{day.day} {day:%b %Y}"
+
+
 def _person(ctx: OrgContext) -> UUID:
     who = ctx.user_id or ctx.actor_id
     if ctx.actor_type != "user" or who is None:
@@ -449,10 +454,13 @@ async def _issues_of(
     is drafted (the pillar check is the calendar's last, so everything else held)."""
     found: list[dict[str, str]] = []
     if first_of(item.day) != plan.month:
-        found.append(_issue("outside_month", f"{item.day} is not in {month_label(plan.month)}"))
+        found.append(
+            _issue("outside_month", f"{day_label(item.day)} is not in {month_label(plan.month)}.")
+        )
     fields = _fields(item)
     if calendar.to_instant(fields.planned_local, calendar.zone(brand)) <= now:
-        found.append(_issue("in_the_past", f"{item.day} {item.time} has already passed"))
+        when = f"{day_label(item.day)} at {item.time}"
+        found.append(_issue("in_the_past", f"{when} has already passed."))
     try:
         await calendar.check_fields(session, plan.brand_id, fields)
     except ProblemError as e:
@@ -580,12 +588,27 @@ async def mark_failed(
     return await _close(session, ctx, await _drafting(session, plan_id), "failed", reason)
 
 
+async def fail_with_kit(
+    session: AsyncSession, ctx: OrgContext, plan: MonthlyPlan, reason: str
+) -> MonthlyPlan:
+    """The plan's month kit did not work and nothing of the plan can be approved: the plan
+    stops waiting for a person too, with the kit's reason (one status on every page)."""
+    if plan.status not in WAITING_PLAN or plan.month_kit_id is None:
+        return plan
+    return await _close(session, ctx, plan, "failed", reason)
+
+
 async def escalate(session: AsyncSession, ctx: OrgContext, plan_id: UUID) -> MonthlyPlan:
     """Items still break the rules after the retry: a person sees why, and may approve the
     valid ones."""
     plan = await _drafting(session, plan_id)
     bad = len(plan.items) - len(valid(plan.items))
-    why = f"{bad} of {len(plan.items)} items still break the calendar's rules after a retry"
+    total = len(plan.items)
+    if total == 1:
+        why = "Its one item still breaks the calendar's rules after a retry."
+    else:
+        verb = "breaks" if bad == 1 else "break"
+        why = f"{bad} of {total} items still {verb} the calendar's rules after a retry."
     return await _close(session, ctx, plan, "escalated", why)
 
 

@@ -1,40 +1,27 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
-
 import { isProblem } from "@mos/api-client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
 import { type FormState, optional, problemState, text } from "@/lib/form";
-import { FIELDS, plainZone } from "@/lib/sites";
+import { ALREADY_SENT, STALE_PAGE, keyFor, replayed, sentProblem } from "@/lib/idempotency";
+import { FIELDS, newPageMissing, plainZone, siteAddressProblem } from "@/lib/sites";
 import { pagesFrom, sentence } from "@/lib/vitals";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/website`;
 
 /** Adds the brand's site: through a connected CMS account, or a person changes it (assisted). */
-/** A site's address names the site only: the app keeps its host and drops any page path. */
-function siteOnly(address: string): boolean {
-  try {
-    const url = new URL(address.includes("://") ? address : `https://${address}`);
-    return (url.pathname === "/" || url.pathname === "") && !url.search && !url.hash;
-  } catch {
-    return true; // the API says what is wrong with an address that does not parse
-  }
-}
-
 export async function addSite(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const account = optional(form, "integration_account_id");
   const baseUrl = optional(form, "base_url");
-  if (!account && !baseUrl) return { error: "Choose the website editor account, or write the site's address." };
-  if (!account && baseUrl && !siteOnly(baseUrl)) {
-    return { error: "Write only the site's address, such as https://www.example.com, without a page, ? or #." };
-  }
+  const problem = siteAddressProblem(account, baseUrl);
+  if (problem) return { error: problem };
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites", {
     params: { path: { org_id: org, brand_id: brand } },
-    body: { name: text(form, "name"), integration_account_id: account, base_url: account ? null : baseUrl },
+    body: { name: text(form, "name"), integration_account_id: account, base_url: baseUrl },
   });
   if (result.error) return problemState(plainZone(result.error));
   revalidatePath(root(org, brand));
@@ -84,6 +71,9 @@ export async function draftChange(
     if (typeof value === "string") fields[field] = field === "body" ? value : value.trim();
   }
   const pageRef = optional(form, "page_ref");
+  // Said here, in the app's own words, rather than by the browser's bubble.
+  const missing = pageRef ? null : newPageMissing(fields);
+  if (missing) return { error: missing };
   const client = await api(`${root(org, brand)}/${site}`);
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes", {
     params: { path: { org_id: org, brand_id: brand, site_id: site } },
@@ -111,13 +101,17 @@ export async function changeStep(
   site: string,
   change: string,
   step: Step,
+  pageKey: string,
   _prev: FormState,
   _form: FormData,
 ): Promise<FormState> {
   const here = `${root(org, brand)}/${site}/changes/${change}`;
   const client = await api(here);
   const path = { org_id: org, brand_id: brand, site_id: site, change_id: change };
-  const key = { idempotency_key: `site-${step}-${randomUUID()}` };
+  // Made when the page was shown, so pressing again asks once (Send for review needs none).
+  const made = keyFor(`site-${step}`, pageKey);
+  if (!made && step !== "submit") return STALE_PAGE;
+  const key = { idempotency_key: made ?? "" };
   const result =
     step === "submit"
       ? await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/submit", {
@@ -132,10 +126,11 @@ export async function changeStep(
             params: { path },
             body: key,
           });
-  if (result.error) return problemState(plainZone(result.error));
+  if (result.error) return sentProblem(result.error, (e) => problemState(plainZone(e)));
   revalidatePath(here);
   revalidatePath(`${root(org, brand)}/${site}`);
   if (step === "rollback" && result.data) redirect(`${root(org, brand)}/${site}/changes/${result.data.id}`);
+  if (step === "publish" && replayed(result)) return { ok: ALREADY_SENT };
   return { ok: DONE[step] };
 }
 
@@ -183,15 +178,19 @@ export async function connectVitals(
   org: string,
   brand: string,
   site: string,
+  pageKey: string,
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
+  // Made when the page was shown, so pressing again connects once.
+  const key = keyFor("vitals", pageKey);
+  if (!key) return STALE_PAGE;
   const client = await api(`${root(org, brand)}/${site}`);
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/vitals", {
     params: { path: { org_id: org, brand_id: brand, site_id: site } },
-    body: { platform: text(form, "platform"), idempotency_key: `vitals-${randomUUID()}` },
+    body: { platform: text(form, "platform"), idempotency_key: key },
   });
-  if (result.error) return vitalsProblem(result.error);
+  if (result.error) return sentProblem(result.error, vitalsProblem);
   revalidatePath(`${root(org, brand)}/${site}`);
   return { ok: "Connected. Field numbers are read once a day." };
 }

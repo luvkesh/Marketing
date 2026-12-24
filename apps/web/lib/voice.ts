@@ -1,6 +1,7 @@
 /** Plain words for "What customers say" (growth backlog G.8.1, G.8.3). */
 
-export const THEME_ROLES = ["owner", "admin", "marketer"];
+/** The longest word or phrase a theme keeps (``mos.voc.models.MAX_TERM``). */
+export const MAX_TERM = 40;
 
 export const PERIODS = [
   { days: 7, label: "Last 7 days" },
@@ -12,6 +13,13 @@ export const SOURCES: Record<string, string> = {
   comment: "Comments",
   whatsapp: "WhatsApp",
   review: "Reviews",
+};
+
+/** One message's source, for a label on that message. */
+export const SOURCE_ONE: Record<string, string> = {
+  comment: "Comment",
+  whatsapp: "WhatsApp",
+  review: "Review",
 };
 
 /** The period asked for in the address, or 30 days. */
@@ -30,11 +38,26 @@ export function parseTerms(input: string): string[] {
   return seen;
 }
 
-/** "3 reviews, 1 WhatsApp" in plain words, largest first. */
+/** How many of one source, in words: one and many. */
+const COUNTED: Record<string, [string, string]> = {
+  comment: ["comment", "comments"],
+  whatsapp: ["WhatsApp message", "WhatsApp messages"],
+  review: ["review", "reviews"],
+};
+
+/** "3 reviews, 1 WhatsApp message" in plain words, largest first. */
 export function sourcesLine(bySource: Record<string, number | undefined>): string {
   return Object.entries(bySource)
     .filter((e): e is [string, number] => typeof e[1] === "number" && e[1] > 0)
     .sort((a, b) => b[1] - a[1])
-    .map(([k, n]) => `${n} ${(SOURCES[k] ?? k).toLowerCase()}`)
+    .map(([k, n]) => {
+      const [one, many] = COUNTED[k] ?? [k, k];
+      return `${n} ${n === 1 ? one : many}`;
+    })
     .join(", ");
+}
+
+/** Where a counted message lives, opened at the message (the pages' item anchors). */
+export function messageHref(base: string, m: { source: string; id: string }): string {
+  return m.source === "review" ? `${base}/reviews#review-${m.id}` : `${base}/community#comment-${m.id}`;
 }

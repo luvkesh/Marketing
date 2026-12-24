@@ -8,14 +8,15 @@ import json
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import select, text
+from sqlalchemy import select, text, update
 from sqlalchemy.exc import DBAPIError
 
 from mos.audit.models import AuditEvent
+from mos.contacts.models import Suppression
 from mos.core.db import OrgContext, tenant_session
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client
@@ -80,6 +81,7 @@ async def test_a_contact_is_reachable_only_with_a_recorded_opt_in(t: Team) -> No
         "why": "no_address",
         "consent": None,
         "suppressed": None,
+        "suppressed_by_person": False,
     }
     ravi = await contact(t, email="ravi@example.com", phone="98765 43210")
     assert ravi["phone"] == "+919876543210"
@@ -103,6 +105,7 @@ async def test_a_contact_is_reachable_only_with_a_recorded_opt_in(t: Team) -> No
         "total": 2,
         "reachable": {"email": 1, "whatsapp": 0},
         "tags": {"goa trips": 1, "newsletter": 1},
+        "demo": {"total": 0, "reachable": {"email": 0, "whatsapp": 0}},
     }
 
     # The same address again, in another case, is the same contact.
@@ -240,6 +243,79 @@ async def test_a_person_suppresses_an_address_by_hand(t: Team) -> None:
     assert r.status_code == 403
 
 
+async def test_a_person_lifts_a_stop_sent_by_mistake_with_a_note_of_proof(
+    t: Team, test_db: DbHandles
+) -> None:
+    """Owner 2026-12-23: a customer who sent STOP by mistake can be taken off the
+    do-not-contact list with a note of proof. The entry is kept; consent is unchanged."""
+    asha = await contact(t, phone="+919845012345", consent=[{**OPT_IN, "channel": "whatsapp"}])
+    r = await t.call(
+        "marketer",
+        "POST",
+        f"/contacts/{asha['id']}/consent",
+        {"channel": "whatsapp", "status": "opted_out", "method": "manual"},
+    )
+    assert r.status_code in (200, 201), r.text
+    (entry,) = await many(t, "owner", "/suppressions")
+    path = f"/suppressions/{entry['id']}/lift"
+
+    short = await t.call("marketer", "POST", path, {"note": "oops"})
+    assert short.status_code == 422
+    assert (
+        await t.call("approver", "POST", path, {"note": "She wrote again to book"})
+    ).status_code == 403
+
+    proof = "Asha wrote on 23 Dec: STOP was a mistake, please keep sending offers"
+    lifted = await t.made("marketer", "POST", path, {"note": proof})
+    assert lifted["id"] == entry["id"]
+    assert await many(t, "owner", "/suppressions") == []
+    assert problem(await t.call("owner", "POST", path, {"note": proof})) == (409, "already_lifted")
+    # Off the list, but her last word is still "stop": marketing waits for her to agree again.
+    now = await t.made("owner", "GET", f"/contacts/{asha['id']}", None)
+    assert now["channels"]["whatsapp"]["suppressed"] is None
+    assert now["channels"]["whatsapp"]["reachable"] is False
+    assert now["channels"]["whatsapp"]["why"] == "opted_out"
+    # She can be put on the list again later; the lifted entry stays as a record.
+    again = await t.made(
+        "owner",
+        "POST",
+        "/suppressions",
+        {"channel": "whatsapp", "address": "+91 98450 12345", "note": "Asked again to stop"},
+    )
+    assert again == {"added": True}
+    async with test_db.owner_engine.connect() as conn:
+        notes = (
+            await conn.execute(
+                select(Suppression.lift_note).where(Suppression.organization_id == UUID(t.org))
+            )
+        ).scalars()
+        assert sorted(n or "" for n in notes) == ["", proof]
+    lifts = [e for e in await audit_rows(t, test_db) if e.action == "contacts.suppression_lifted"]
+    assert [e.data["reason"] for e in lifts] == ["whatsapp_opt_out"]
+
+
+async def test_a_bounce_or_a_spam_complaint_stays_on_the_list(t: Team, test_db: DbHandles) -> None:
+    await t.made(
+        "owner",
+        "POST",
+        "/suppressions",
+        {"channel": "email", "address": "gone@example.com", "note": "Bounced"},
+    )
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            update(Suppression)
+            .where(Suppression.organization_id == UUID(t.org))
+            .values(reason="hard_bounce")
+        )
+    (entry,) = await many(t, "owner", "/suppressions")
+    r = await t.call(
+        "owner", "POST", f"/suppressions/{entry['id']}/lift", {"note": "The customer says it works"}
+    )
+    assert problem(r) == (409, "not_liftable")
+    other = f"/suppressions/{uuid4()}/lift"
+    assert problem(await t.call("owner", "POST", other, {"note": "No such entry at all"}))[0] == 404
+
+
 HEADER = "Email,Phone,Name,Tags,email_opt_in_at,whatsapp_opt_in_at,consent_evidence,notice_version"
 CSV = f"""{HEADER},Shoe size
 asha@example.com,,Asha,vip;goa,2026-01-10,,Checkout box,,9
@@ -267,6 +343,8 @@ async def test_an_import_needs_consent_evidence_per_row(t: Team, test_db: DbHand
         # The second Asha row adds a tag to the contact the first one made.
         "updated": 0,
         "unchanged": 0,
+        # ...so that row is counted as repeated: 4 + 0 + 0 + 1 + 2 skipped = 7 rows.
+        "repeated": 1,
         "consented": {"email": 3, "whatsapp": 1},
         "without_evidence": 1,
         "suppressed": 1,
@@ -275,7 +353,7 @@ async def test_an_import_needs_consent_evidence_per_row(t: Team, test_db: DbHand
             {"line": 6, "reason": "the row has no email address or phone number"},
         ],
         "invalid_count": 2,
-        "ignored_columns": ["shoe size"],
+        "ignored_columns": ["Shoe size"],
     }
     listed = {c["email"]: c for c in await many(t, "owner", "/contacts")}
     assert set(listed) == {
@@ -292,6 +370,9 @@ async def test_an_import_needs_consent_evidence_per_row(t: Team, test_db: DbHand
     assert asha["channels"]["email"]["reachable"] is True
     assert asha["channels"]["email"]["consent"]["method"] == "import"
     assert asha["channels"]["email"]["consent"]["source_ref"] == f"import:{result['import_id']}"
+    # A date without a zone is the brand's day: midnight in Asia/Kolkata, not in UTC.
+    opted_at = datetime.fromisoformat(asha["channels"]["email"]["consent"]["occurred_at"])
+    assert opted_at == datetime(2026, 1, 9, 18, 30, tzinfo=UTC)
     assert listed["ravi@example.com"]["channels"]["whatsapp"]["reachable"] is True
     # An opt-in date without evidence imports the contact, who cannot be reached.
     assert listed["meera@example.com"]["channels"]["email"]["why"] == "no_consent"
@@ -300,7 +381,8 @@ async def test_an_import_needs_consent_evidence_per_row(t: Team, test_db: DbHand
 
     # The same file again changes nothing.
     again = await t.made("marketer", "POST", "/contacts/import", body)
-    assert (again["created"], again["updated"], again["unchanged"]) == (0, 0, 4)
+    counts = (again["created"], again["updated"], again["unchanged"], again["repeated"])
+    assert counts == (0, 0, 4, 1)
     assert again["consented"] == {"email": 0, "whatsapp": 0}
     detail = await t.made("owner", "GET", f"/contacts/{asha['id']}", None)
     assert len(detail["history"]) == 1
@@ -324,6 +406,45 @@ async def test_an_import_needs_consent_evidence_per_row(t: Team, test_db: DbHand
     imported = [e for e in await audit_rows(t, test_db) if e.action == "contacts.imported"]
     assert [e.data["created"] for e in imported] == [4, 0, 0]
     assert "@" not in json.dumps([e.data for e in imported])
+
+
+async def test_importing_the_apps_own_export_changes_nothing(t: Team) -> None:
+    """The export is importable again: an opt-in already current on a channel is not recorded
+    a second time, however it was recorded and with whatever evidence the file gives."""
+    csv = (
+        "email,phone,name,email_opt_in_at,consent_evidence\n"
+        "asha@example.com,+91 98765 43210,Asha,2026-01-10T10:15:30.250000+05:30,Newsletter box\n"
+    )
+    first = await t.made(
+        "marketer", "POST", "/contacts/import", {"csv": csv, "notice_version": "privacy-2026-01"}
+    )
+    assert first["consented"] == {"email": 1, "whatsapp": 0}
+    (asha,) = await many(t, "owner", "/contacts")
+    await t.made(
+        "marketer",
+        "POST",
+        f"/contacts/{asha['id']}/consent",
+        {**OPT_IN, "channel": "whatsapp", "method": "manual", "evidence": "Said yes on phone"},
+    )
+    r = await t.call("owner", "GET", "/contacts/export")
+    assert r.status_code == 200, r.text
+    again = await t.made(
+        "marketer", "POST", "/contacts/import", {"csv": r.text, "notice_version": "privacy-2026-01"}
+    )
+    assert (again["created"], again["updated"], again["unchanged"]) == (0, 0, 1)
+    assert again["consented"] == {"email": 0, "whatsapp": 0}
+    detail = await t.made("owner", "GET", f"/contacts/{asha['id']}", None)
+    assert sorted((e["channel"], e["method"]) for e in detail["history"]) == [
+        ("email", "import"),
+        ("whatsapp", "manual"),
+    ]
+
+    # A newer opt-in date in a file is still recorded.
+    newer = "email,email_opt_in_at,consent_evidence\nasha@example.com,2026-02-01,Re-confirmed\n"
+    third = await t.made(
+        "marketer", "POST", "/contacts/import", {"csv": newer, "notice_version": "privacy-2026-01"}
+    )
+    assert third["consented"] == {"email": 1, "whatsapp": 0}
 
 
 async def test_a_file_without_an_address_column_or_too_big_is_refused(t: Team) -> None:

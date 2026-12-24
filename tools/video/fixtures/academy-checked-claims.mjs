@@ -49,7 +49,7 @@ export async function fixture(ctx) {
   await plan.getByLabel("Time").fill("10:00");
   await plan.getByLabel("Channel and format").selectOption({ label: "Instagram carousel" });
   await plan.getByLabel("Goal it serves").selectOption({ label: GOAL });
-  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Engagement rate by reach" });
+  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Likes, comments and shares per person" });
   await plan.getByRole("button", { name: "Add to calendar" }).click();
   await plan.getByText(`"${TOPIC}" planned.`).waitFor();
 
@@ -85,11 +85,11 @@ export async function fixture(ctx) {
     await writer.getByRole("button", { name: "Save draft" }).click();
     await writer.getByText("Statement saved as a draft.").waitFor();
     await writer.getByRole("button", { name: "Send for approval" }).first().click();
-    await writer.getByText("pending approval", { exact: true }).waitFor();
+    await writer.getByTestId("claim").getByText("Waiting for approval", { exact: true }).waitFor();
     if (i === 0) {
       await page.goto(`${base}/claims`);
       await page.getByRole("button", { name: "Approve", exact: true }).first().click();
-      await page.getByText("approved", { exact: true }).waitFor();
+      await page.getByTestId("claim").getByText("Approved", { exact: true }).waitFor();
     }
   }
 
@@ -97,7 +97,7 @@ export async function fixture(ctx) {
   await writer.goto(`${base}/studio`);
   await writer.getByRole("button", { name: "Write a brief yourself" }).click();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
-  await writer.getByLabel("Key messages (optional)").fill("Goa in May, planned for families");
+  await writer.getByLabel("Key messages").fill("Goa in May, planned for families");
   await writer.getByRole("button", { name: "Start brief" }).click();
   await writer.waitForURL(/\/studio\/briefs\//);
   await writer.getByRole("button", { name: "Send for review" }).click();

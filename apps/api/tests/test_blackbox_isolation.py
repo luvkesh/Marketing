@@ -180,6 +180,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "search-terms/": "search_term",
     "measurement/sources/": "data_source",
     "sync-runs/": "sync_run",
+    "suppressions/": "suppression",
     "month-kits/": "month_kit",
     "monthly-plans/": "monthly_plan",
     "objectives/": "business_objective",
@@ -190,6 +191,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "page-tests/": "page_test",
     "query-pages/": "query_page_signal",
     "pauses/": "pause_switch",
+    "autonomy/": "autonomy_setting",
     "products/": "product",
     "publications/": "publication",
     "replies/": "community_reply",
@@ -262,6 +264,8 @@ UNSCOPED = {
     "GET /healthz",
     "GET /readyz",
     "GET /api/v1/me",
+    # The person's own name (mos.iam.service.set_own_name): their own row, no tenant data.
+    "PATCH /api/v1/me",
     # The person's own two-step sign-in (mos.iam.two_step): their factors, no tenant data.
     "GET /api/v1/me/two-step",
     "POST /api/v1/me/two-step/reset",
@@ -283,6 +287,7 @@ UNSCOPED = {
     "POST /api/v1/invitations/preview",
     "GET /api/v1/unsubscribe/{token}",
     "POST /api/v1/unsubscribe/{token}",
+    "POST /api/v1/unsubscribe/{token}/resubscribe",
     "GET /api/v1/pay/{token}",
     "POST /api/v1/pay/{token}/opened",
     "GET /api/v1/pay/{token}/qr",
@@ -293,6 +298,8 @@ UNSCOPED = {
     "GET /admin/v1/tenants",
     "GET /admin/v1/plans",
     "POST /admin/v1/plans",
+    # Operator only: the price list customers pick from (mos.plans.price_list), no tenant data.
+    "GET /admin/v1/price-list",
     # Operator only (admin-audience tokens); tested in tests/test_platform_events.py.
     "GET /admin/v1/events",
     "POST /admin/v1/events/{event_id}/redeliver",
@@ -571,6 +578,8 @@ SEED: dict[str, dict[str, Any]] = {
         "planned_local": "2027-01-05T10:00:00",
     },
     "POST /community-sources": {"platform": "reddit", "realm": "demo", "place": "travel"},
+    # A month inside the seeded goal's dates (2027), apart from the monthly plans' month.
+    "POST /month-kits": {"month": "2027-06-01"},
     "POST /competitor-watches": {
         "kind": "ad_link",
         "target": "https://www.facebook.com/ads/library/?id=1",
@@ -770,7 +779,9 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     pay_link = await t.made(
         "marketer", "POST", "/payment-links", {"name": MARKER, "placement": "poster"}
     )
-    paid = {"amount_minor": 50_000, "paid_at": "2026-12-01T10:00:00Z", "reference": "TENANTB000001"}
+    # Paid after the link was made (a payment from before it is refused).
+    paid_at = (datetime.now(UTC) - timedelta(minutes=1)).isoformat()
+    paid = {"amount_minor": 50_000, "paid_at": paid_at, "reference": "TENANTB000001"}
     await t.made("owner", "POST", f"/payment-links/{pay_link['id']}/payments", paid)
     tracked = {"name": MARKER, "placement": "instagram", "url": "https://tenantbee.example/offers"}
     await t.made("marketer", "POST", "/tracked-links", {**tracked, "on_bio": True})
@@ -1225,9 +1236,9 @@ async def test_no_route_reads_or_writes_another_tenant(
 _NOT_CREATES = {
     "accept", "acknowledge", "approve", "archive", "break-glass", "cancel", "complete",
     "connect", "consent", "decision", "deletion", "download", "launch", "pause", "posted",
-    "preview", "publish", "reject", "release", "rescore", "reschedule", "restore", "resume",
-    "retire", "review", "revoke", "rollback", "send", "start", "status", "stop", "submit",
-    "suspend", "sync",
+    "preview", "publish", "reject", "release", "removal-preview", "remove", "rescore",
+    "reschedule", "restore", "resume", "retire", "review", "revoke", "rollback", "send",
+    "start", "status", "stop", "submit", "suspend", "sync",
 }  # fmt: skip
 
 

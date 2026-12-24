@@ -2,27 +2,29 @@ import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { CsvFileField } from "@/components/csv-file-field";
 import { MetricValue } from "@/components/metric-value";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
-import { dateTime } from "@/lib/when";
+import { dateOnly, dateTime } from "@/lib/when";
 import { formatMinor } from "@/lib/money";
 import {
-  IMPORT_ROLES,
-  KEY_ROLES,
   MODELS,
   coverageLine,
   creditLine,
+  customersPart,
+  fullDaysLine,
   keyState,
   marginLine,
   modelOf,
   realmOf,
   revenueLine,
+  orderRef,
   sourceLabel,
 } from "@/lib/sales";
 
 import { addSampleOrders, importSales, makeKey, setLinearCoverage, stopKey } from "./actions";
-import { count } from "@/lib/numbers";
+import { can, rightsIn } from "@/lib/roles";
 
 
 /** The brand's own orders and leads, how they arrive, and the keys its systems sign with (7.6.1). */
@@ -43,19 +45,27 @@ export default async function Sales({
   const base = `/o/${org}/b/${brand}/sales`;
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
-  // Only the import keys wait for the caller's role; everything else is read at once.
-  const loadRole = client
+  // Only the import keys wait for the caller's rights; everything else is read at once.
+  const loadRights = client
     .GET("/api/v1/me")
     .then((r) => data(r, base))
-    .then((me) => me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer");
-  const [role, revenue, orders, keys, credit, platforms] = await Promise.all([
-    loadRole,
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/revenue", { params: { path, query: { data_realm: realm } } }).then((r) => data(r, base)),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/orders", { params: { path, query: { data_realm: realm, limit: 50 } } })
-      .then((r) => data(r, base)),
-    loadRole.then((r) =>
-      IMPORT_ROLES.includes(r)
+    .then((me) => rightsIn(me, org));
+  const loadRevenue = client
+    .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/revenue", { params: { path, query: { data_realm: realm } } })
+    .then((r) => data(r, base));
+  const [rights, revenue, orders, keys, credit, platforms] = await Promise.all([
+    loadRights,
+    loadRevenue,
+    // From the totals' first day up to now: every order they count, and today's too.
+    loadRevenue.then((rev) =>
+      client
+        .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/orders", {
+          params: { path, query: { data_realm: realm, limit: 50, start: rev.start } },
+        })
+        .then((r) => data(r, base)),
+    ),
+    loadRights.then((r) =>
+      can(r, "data.manage")
         ? client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ingestion-keys", { params: { path } }).then((r) => data(r, base))
         : [],
     ),
@@ -68,7 +78,7 @@ export default async function Sales({
       })
       .then((r) => data(r, base)),
   ]);
-  const canImport = IMPORT_ROLES.includes(role);
+  const canImport = can(rights, "data.manage");
   const here = (m: string) => `${base}?${new URLSearchParams({ ...(demo ? { data: "demo" } : {}), model: m }).toString()}`;
   return (
     <>
@@ -86,10 +96,20 @@ export default async function Sales({
             {demo ? "Show real sales" : "Show sample sales"}
           </Link>
         </div>
+        <p className="text-[13px] text-fg-muted" data-testid="sales-days">
+          {fullDaysLine(revenue.start, revenue.end, zone)}, full days. Today&apos;s orders are in Recent orders now and in these
+          totals from tomorrow.
+        </p>
         {revenue.by_currency.length === 0 ? (
-          <EmptyState title={demo ? "No sample orders" : "No orders yet"}>
-            {revenue.reason ?? "No orders in this period."} Totals stay empty, never zero, until orders arrive.
-          </EmptyState>
+          orders.length > 0 ? (
+            <EmptyState title="No orders in these days">
+              The orders listed below are outside these days: today&apos;s count from tomorrow. Totals stay empty, never zero, until then.
+            </EmptyState>
+          ) : (
+            <EmptyState title={demo ? "No sample orders" : "No orders yet"}>
+              {revenue.reason ?? "No orders in this period."} Totals stay empty, never zero, until orders arrive.
+            </EmptyState>
+          )
         ) : (
           <ul className="flex flex-col gap-1 text-sm" data-testid="sales-totals">
             {revenue.by_currency.map((r) => (
@@ -97,7 +117,7 @@ export default async function Sales({
                 <span className="font-medium">{revenueLine(r)}</span>
                 <span className="text-fg-muted">
                   {" "}
-                  · {count(r.customers)} customers · margin: {marginLine(r)}
+                  · {customersPart(r.customers)} · margin: {marginLine(r)}
                 </span>
               </li>
             ))}
@@ -107,8 +127,12 @@ export default async function Sales({
 
       <Card className="mb-4 flex flex-col gap-3">
         <h2 className="font-medium">Recent orders</h2>
+        <p className="text-[13px] text-fg-muted" data-testid="orders-window">
+          From {dateOnly(revenue.start, zone)} up to now, today included. The totals above count full days only, so
+          today&rsquo;s orders join them tomorrow.
+        </p>
         {orders.length === 0 ? (
-          <p className="text-sm">No orders in the last 30 days.</p>
+          <p className="text-sm">No orders in these days.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm" data-testid="orders">
@@ -125,7 +149,7 @@ export default async function Sales({
                 {orders.map((o) => (
                   <tr key={o.id}>
                     <td className="px-3 py-2">
-                      {o.external_id}
+                      {orderRef(o.external_id, o.source)}
                       {o.data_realm === "demo" ? (
                         <span className="ml-2">
                           <Badge tone="warning">Demo data</Badge>
@@ -171,12 +195,11 @@ export default async function Sales({
             ),
           )}
         </nav>
+        {/* Said once: with no orders the coverage line already says so, otherwise the reason. */}
         <p className="text-sm" data-testid="sales-coverage">
-          {coverageLine(credit)}
+          {credit.status !== "ok" && credit.orders > 0 && credit.reason ? `${coverageLine(credit)} ${credit.reason}` : coverageLine(credit)}
         </p>
-        {credit.status !== "ok" ? (
-          <EmptyState title="Not shown">{credit.reason ?? "No reason was given."}</EmptyState>
-        ) : credit.by_channel.length === 0 && credit.unattributed.length === 0 ? null : (
+        {credit.status !== "ok" ? null : credit.by_channel.length === 0 && credit.unattributed.length === 0 ? null : (
           <ul className="flex flex-col gap-1 text-sm" data-testid="sales-sources">
             {[...credit.by_channel, ...credit.unattributed].map((c) => (
               <li key={`${c.key ?? "none"}-${c.currency}`}>
@@ -266,9 +289,7 @@ export default async function Sales({
                   <option value="conversions">Leads and sign-ups</option>
                 </Select>
               </Field>
-              <Field id="file" label="CSV file">
-                <Input id="file" name="file" type="file" accept=".csv,text/csv" />
-              </Field>
+              <CsvFileField id="file" label="CSV file" />
             </ActionForm>
           </Card>
           <Card role="region" aria-labelledby="sales-sample" className="flex flex-col gap-3">
@@ -308,17 +329,17 @@ export default async function Sales({
                   <span className="text-[13px] text-fg-muted">
                     Key {k.version} · made {when(k.created_at)}
                   </span>
-                  {KEY_ROLES.includes(role) && k.usable ? (
+                  {can(rights, "ingestion_keys.manage") && k.usable ? (
                     <ActionForm action={stopKey.bind(null, org, brand, k.id)} submitLabel="Stop this key" variant="danger" />
                   ) : null}
                 </li>
               ))}
             </ul>
           )}
-          {KEY_ROLES.includes(role) ? (
+          {can(rights, "ingestion_keys.manage") ? (
             <ActionForm action={makeKey.bind(null, org, brand)} submitLabel={keys.length ? "Make a new key" : "Make a key"} />
           ) : (
-            <p className="text-[13px] text-fg-muted">Only an owner can make or stop keys.</p>
+            <p className="text-[13px] text-fg-muted">Only your Super Admin can make or stop keys.</p>
           )}
         </Card>
       ) : null}

@@ -4,12 +4,17 @@ import { createApiClient, isProblem, type ApiClient, type Problem } from "@mos/a
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 
+import { apiGuard } from "./api-guard";
 import { addressNotValid } from "./api-problems";
 import { requireSession } from "./auth";
 import { config } from "./config";
+import { forbiddenDigest } from "./forbidden";
 import { setCountryForNumbers } from "./numbers";
 
 export class ApiError extends Error {
+  /** Set for a refusal of the person's role (lib/forbidden), read by the error boundary. */
+  digest?: string;
+
   constructor(public readonly problem: Problem) {
     super(problem.title);
   }
@@ -37,7 +42,10 @@ export async function api(returnTo: string): Promise<ApiClient> {
     const country = await countryOf(org, config().apiUrl, session.accessToken);
     if (country) setCountryForNumbers(country);
   }
-  return createApiClient(config().apiUrl, session.accessToken);
+  // A broken, garbled or hanging answer becomes a Problem the page can explain (lib/api-guard.ts).
+  const client = createApiClient(config().apiUrl, session.accessToken);
+  client.use(apiGuard());
+  return client;
 }
 
 /** Where members land when the platform operator has suspended their organization. */
@@ -64,5 +72,24 @@ export function data<T>(
   const problem: Problem = isProblem(result.error)
     ? result.error
     : { title: "Unexpected API response", status, code: "unexpected" };
-  throw new ApiError(problem);
+  const error = new ApiError(problem);
+  // A page this role does not open: the error page says which right it needs.
+  if (status === 403 && problem.code === "forbidden") error.digest = forbiddenDigest(problem.detail);
+  throw error;
+}
+
+/**
+ * The roles this business made, for "who can" sentences (lib/roles.ts `whoCan`). Read with
+ * the person's own rights (members.read): a failure leaves them out rather than failing the page.
+ */
+export async function ownRoles(
+  client: ApiClient,
+  org: string,
+): Promise<{ name: string; permissions: string[]; status: string }[]> {
+  try {
+    const r = await client.GET("/api/v1/orgs/{org_id}/roles", { params: { path: { org_id: org } } });
+    return r.data?.custom ?? [];
+  } catch {
+    return [];
+  }
 }

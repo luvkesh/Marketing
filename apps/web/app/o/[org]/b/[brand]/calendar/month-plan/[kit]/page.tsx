@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn, whoCan } from "@/lib/roles";
 import { Art } from "@/components/art";
 import { ChannelTile } from "@/components/channel-logo";
 import { PollRefresh } from "@/components/poll-refresh";
@@ -16,21 +16,19 @@ import {
   KIT_IN_PROGRESS,
   KIT_STATUS,
   KIT_STEPS,
+  makeAllLabel,
   outcomeLine,
   STEP_STATUS,
   usableItems,
 } from "@/lib/month-kits";
+import { dayTile, issueLines } from "@/lib/calendar-month-plan";
 import { monthLabel } from "@/lib/monthly-plans";
 import { dayLabel } from "@/lib/periods";
 
 import { autoStage } from "@/lib/inspirations";
+import { BRIEF_TONE, STATUS_LABEL } from "@/lib/studio";
 
 import { decideMonth, makeAllPosts } from "../actions";
-
-const weekday = new Intl.DateTimeFormat("en-IN", {
-  timeZone: "UTC",
-  weekday: "short",
-});
 
 export default async function MonthPlan({
   params,
@@ -62,7 +60,7 @@ export default async function MonthPlan({
   );
   const studio = `${base}/studio`;
   // Deciding a month plan needs planning.write: approvers and viewers read it.
-  const canDecide = can(roleIn(me, org), "planning.write");
+  const canDecide = can(rightsIn(me, org), "planning.write");
   const month = monthLabel(k.month);
   const status = KIT_STATUS[k.status];
   const working = KIT_IN_PROGRESS.includes(k.status);
@@ -71,10 +69,29 @@ export default async function MonthPlan({
   const posts = [...(k.plan?.items ?? [])].sort((a, b) =>
     `${a.day} ${a.time}`.localeCompare(`${b.day} ${b.time}`),
   );
-  const toMake = posts.map((p) => p.entry_id).filter((e): e is string => !!e && !making.has(e));
-  const themes = new Map(
-    (k.strategy?.pillars ?? []).map((p) => [p.key, p.name]),
+  const candidates = posts.map((p) => p.entry_id).filter((e): e is string => !!e && !making.has(e));
+  // Posts that already have a brief (a draft, in review or approved) are left as they are,
+  // so the button counts only the posts still to make.
+  // Each such post's newest brief, so a brief a person started shows where it is (r1-N5).
+  const briefed = new Map(
+    (
+      await Promise.all(
+        candidates.map((entry) =>
+          client
+            .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", {
+              params: { path: { org_id: org, brand_id: brand }, query: { calendar_entry_id: entry, limit: 5 } },
+            })
+            .then((r) => {
+              const b = (r.data ?? []).find((x) => x.status !== "rejected" && x.status !== "superseded");
+              return b ? ([[entry, { id: b.id, status: b.status }]] as const) : [];
+            }),
+        ),
+      )
+    ).flat(),
   );
+  const toMake = candidates.filter((e) => !briefed.has(e));
+  // Theme names: the kit's own strategy and the approved strategies over the month.
+  const themes = new Map(Object.entries(k.pillar_names ?? {}));
 
   return (
     <>
@@ -123,7 +140,7 @@ export default async function MonthPlan({
             {toMake.length > 0 && canDecide ? (
               <ActionForm
                 action={makeAllPosts.bind(null, org, brand, toMake)}
-                submitLabel={`Have your AI team make all ${toMake.length} posts`}
+                submitLabel={makeAllLabel(toMake.length)}
                 pendingLabel="Asking…"
                 className="mp-go mt-3 flex flex-col gap-2"
                 wrapLabel
@@ -242,8 +259,8 @@ export default async function MonthPlan({
                 aria-label={`Post: ${p.topic}`}
               >
                 <span className="mp-day" title={dayLabel(p.day)}>
-                  <b>{Number(p.day.slice(8, 10))}</b>
-                  <span>{weekday.format(new Date(`${p.day}T00:00:00Z`))}</span>
+                  <b>{dayTile(p.day, k.month).number}</b>
+                  <span>{dayTile(p.day, k.month).under}</span>
                 </span>
                 <span className="min-w-0">
                   <span className="flex flex-wrap items-center gap-1.5 font-medium">
@@ -271,12 +288,16 @@ export default async function MonthPlan({
                       : ""}
                   </span>
                   {p.issues.length > 0 ? (
-                    <span className="block text-[13px] text-danger">
-                      {p.issues.map((i) => i.message).join(" ")}
-                    </span>
+                    <ul className="list-disc pl-4 text-[13px] text-danger">
+                      {issueLines(p.issues).map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
                   ) : null}
                   {p.entry_id && making.has(p.entry_id) ? (
                     <MadeBy post={making.get(p.entry_id)!} studio={studio} assets={`${base}/assets`} />
+                  ) : p.entry_id && briefed.has(p.entry_id) ? (
+                    <ByPerson brief={briefed.get(p.entry_id)!} studio={studio} />
                   ) : null}
                 </span>
               </li>
@@ -286,7 +307,7 @@ export default async function MonthPlan({
       ) : null}
 
       {k.status === "ready" && !canDecide ? (
-        <p className="text-sm text-fg-muted">Owners, admins and marketers approve or reject a month plan.</p>
+        <p className="text-sm text-fg-muted">Your Super Admin, admins and marketers approve or reject a month plan.</p>
       ) : null}
       {k.status === "ready" && canDecide ? (
         <section
@@ -307,7 +328,7 @@ export default async function MonthPlan({
                   ? `${does.join(" · ")}.`
                   : "Nothing here can be used. Reject it and plan the month again."}
                 {k.needs_strategy_approval
-                  ? " Approving a strategy is the owner's call."
+                  ? ` Approving it also approves the strategy, which ${whoCan("strategy.approve").replace(/^Your/, "your")} do.`
                   : ""}
               </p>
             </div>
@@ -336,6 +357,20 @@ export default async function MonthPlan({
         </section>
       ) : null}
     </>
+  );
+}
+
+/** A post whose brief a person started: where its brief is, and the way to it. */
+function ByPerson({ brief, studio }: { brief: { id: string; status: string }; studio: string }) {
+  const label =
+    brief.status === "draft" ? "Brief being written" : brief.status === "in_review" ? "Brief to approve" : `Brief ${(STATUS_LABEL[brief.status] ?? brief.status).toLowerCase()}`;
+  return (
+    <span className="mt-2 flex flex-wrap items-center gap-1.5 text-[13px]" data-testid="made-by-person">
+      <Badge tone={BRIEF_TONE[brief.status] ?? "neutral"}>{label}</Badge>
+      <Link href={`${studio}/briefs/${brief.id}`} className="font-medium text-accent hover:underline">
+        Open the brief
+      </Link>
+    </span>
   );
 }
 

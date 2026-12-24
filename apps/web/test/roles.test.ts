@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { can, ROLE_PERMISSIONS } from "@/lib/roles";
+import { can, rightsIn, ROLE_PERMISSIONS, whoCan } from "@/lib/roles";
 
 describe("role matrix", () => {
   it("names only permissions the API knows", () => {
@@ -16,13 +16,34 @@ describe("role matrix", () => {
   });
 
   it("matches what each role may do", () => {
-    expect(can("viewer", "knowledge.write")).toBe(false);
-    expect(can("marketer", "knowledge.write")).toBe(true);
-    expect(can("approver", "planning.write")).toBe(false);
-    expect(can("admin", "integrations.manage")).toBe(true);
-    expect(can("marketer", "integrations.manage")).toBe(false);
-    expect(can("admin", "budget.manage")).toBe(false);
-    expect(can("custom", "anything.at_all")).toBe(true);
+    const r = (role: string) => ROLE_PERMISSIONS[role]!;
+    expect(can(r("viewer"), "knowledge.write")).toBe(false);
+    expect(can(r("marketer"), "knowledge.write")).toBe(true);
+    expect(can(r("approver"), "planning.write")).toBe(false);
+    expect(can(r("admin"), "integrations.manage")).toBe(true);
+    expect(can(r("marketer"), "integrations.manage")).toBe(false);
+    expect(can(r("admin"), "budget.manage")).toBe(false);
+  });
+});
+
+describe("a member's rights", () => {
+  const me = (role: string, permissions?: string[]) => ({
+    memberships: [{ organization_id: "o1", role, ...(permissions ? { permissions } : {}) }],
+  });
+
+  it("follow the permissions the API reports, so an own role gets exactly what it was given", () => {
+    const rights = rightsIn(me("custom", ["org.read", "governance.manage", "contacts.read"]), "o1");
+    expect(can(rights, "governance.manage")).toBe(true);
+    expect(can(rights, "contacts.read")).toBe(true);
+    // Never every control: what the role lacks stays hidden.
+    expect(can(rights, "integrations.manage")).toBe(false);
+    expect(can(rights, "org.update")).toBe(false);
+  });
+
+  it("fall back to the built-in matrix, and give an undescribed own role nothing", () => {
+    expect(can(rightsIn(me("admin"), "o1"), "org.update")).toBe(true);
+    expect(can(rightsIn(me("custom"), "o1"), "brand.read")).toBe(false);
+    expect(rightsIn(me("owner"), "elsewhere").size).toBe(0);
   });
 });
 
@@ -34,5 +55,16 @@ describe("money numbers left out of Results", () => {
     const block = source.slice(start, source.indexOf(")", start));
     const keys = [...block.matchAll(/"([a-z_]+)"/g)].map((m) => m[1]);
     expect(new Set(keys)).toEqual(new Set(MONEY_PAGE_KPIS));
+  });
+});
+
+describe("who-can sentences to a reader who holds the right (v1-N07)", () => {
+  it("names the reader first and the rest of their role as others", () => {
+    expect(whoCan("governance.manage", { reader: "admin" })).toBe("You, your Super Admin and other admins");
+    expect(whoCan("governance.manage", { reader: "owner" })).toBe("You and admins");
+    expect(whoCan("governance.manage", { reader: "viewer" })).toBe("Your Super Admin and admins");
+    expect(
+      whoCan("integrations.manage", { reader: "marketer", roles: [{ name: "Everything allowed", permissions: ["integrations.manage"] }] }),
+    ).toBe("Your Super Admin, admins and people with the “Everything allowed” role");
   });
 });

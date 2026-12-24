@@ -5,13 +5,18 @@ import { NAV } from "@/lib/nav";
 import {
   PLACEMENTS,
   amountLine,
+  amountProblem,
   cleanReference,
   indiaTimeToIso,
+  isFuture,
   isPayToken,
   isPlacement,
   moneyValue,
+  payPageMetadata,
   placementLabel,
+  recordedMessage,
   rupeesToPaise,
+  upiAmountWarning,
 } from "@/lib/payment-links";
 import { PRIVATE_PATHS } from "@/lib/site";
 
@@ -37,6 +42,30 @@ describe("payment links", () => {
     expect(rupeesToPaise("0.50")).toBeNull();
     expect(rupeesToPaise("abc")).toBeNull();
     expect(rupeesToPaise("")).toBeNull();
+  });
+
+  it("says what is wrong with a refused amount", () => {
+    expect(amountProblem("499.999")).toBe("Give rupees with at most 2 decimals (for example 499.50).");
+    expect(amountProblem("1,000.555")).toMatch(/at most 2 decimals/);
+    expect(amountProblem("0.50")).toBe("Give an amount of ₹1 or more.");
+    expect(amountProblem("abc")).toMatch(/₹1 or more/);
+  });
+
+  it("knows a payment time in the future", () => {
+    const now = new Date("2026-12-22T10:00:00Z");
+    expect(isFuture("2027-01-10T04:30:00.000Z", now)).toBe(true);
+    expect(isFuture("2026-12-22T09:59:00.000Z", now)).toBe(false);
+  });
+
+  it("never reads a comma as a decimal mark, and says how to write it", () => {
+    // "499,50" was saved as ₹49,950: a comma is only digit grouping.
+    expect(rupeesToPaise("499,50")).toBeNull();
+    expect(rupeesToPaise("1,5")).toBeNull();
+    expect(rupeesToPaise("1,00,000")).toBe(10_000_000);
+    expect(rupeesToPaise("100,000")).toBe(10_000_000);
+    expect(amountProblem("499,50")).toMatch(/499\.50/);
+    expect(amountProblem("abc")).toBe("Give an amount of ₹1 or more.");
+    expect(amountProblem("499")).toBeNull();
   });
 
   it("reads a typed date and time as India time", () => {
@@ -65,5 +94,43 @@ describe("payment links", () => {
     expect(isPayToken("A".repeat(64))).toBe(true);
     expect(isPayToken("A".repeat(63))).toBe(false);
     expect(isPayToken(`${"A".repeat(63)}/`)).toBe(false);
+  });
+});
+
+describe("recordedMessage", () => {
+  const now = new Date("2026-12-22T16:30:00Z"); // 10 pm in India
+  it("says a payment from today adds to the totals tomorrow", () => {
+    expect(recordedMessage("2026-12-22T16:00:00Z", now)).toMatch(/recent orders now.*tomorrow/);
+  });
+  it("says an earlier payment shows now", () => {
+    expect(recordedMessage("2026-12-21T10:00:00Z", now)).toBe("Counted. It now shows in Sales and on the Money page.");
+  });
+  it("goes by the India day, not the UTC one", () => {
+    // 12:30 am on 23 Dec in India is still 22 Dec in UTC.
+    expect(recordedMessage("2026-12-22T19:00:00Z", new Date("2026-12-22T19:05:00Z"))).toMatch(/tomorrow/);
+  });
+});
+
+describe("upiAmountWarning", () => {
+  it("warns above ₹1,00,000 only", () => {
+    expect(upiAmountWarning(null)).toBeNull();
+    expect(upiAmountWarning(10_000_000)).toBeNull();
+    expect(upiAmountWarning(10_000_001)).toMatch(/₹1,00,000/);
+  });
+});
+
+describe("the pay page's head", () => {
+  it("names the business, never the product or the link's own name", () => {
+    const meta = payPageMetadata({ brand: "Rao Yatra" });
+    expect(meta.title).toEqual({ absolute: "Pay Rao Yatra" });
+    expect(meta.openGraph).toMatchObject({ title: "Pay Rao Yatra", images: [] });
+    expect(meta.twitter).toMatchObject({ card: "summary", images: [] });
+    expect(meta.appleWebApp).toEqual({ title: "Rao Yatra" });
+    expect(meta.applicationName).toBeNull();
+    expect(meta.keywords).toBeNull();
+    expect(JSON.stringify(meta)).not.toMatch(/AutoGrow|siteName|"url"/);
+    expect(meta.robots).toEqual({ index: false, follow: false });
+    expect(meta.referrer).toBe("no-referrer");
+    expect(payPageMetadata(null).title).toEqual({ absolute: "Pay by UPI" });
   });
 });

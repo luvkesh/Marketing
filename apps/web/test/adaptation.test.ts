@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { copyOf, fieldsOf, mediaRule, picturesFor, startingCopy, tagUsage, usage, type Limits } from "@/lib/adaptation";
+import { DEFAULT_MODE, MODE_HINT, MODES, copyOf, fieldsOf, formatSummary, mediaRule, oneLine, picturesFor, startingCopy, tagUsage, usage, type Limits } from "@/lib/adaptation";
 import { problemState } from "@/lib/form";
 import { checkFieldLabel, checkLabel, currentReviews } from "@/lib/studio";
 
@@ -83,7 +83,7 @@ describe("adaptation editor helpers", () => {
 describe("QA panel helpers", () => {
   it("names checks in words and AI reviews as such", () => {
     expect(checkLabel({ check: "format_limits" })).toBe("Within the format's limits");
-    expect(checkLabel({ check: "adaptation_mode" })).toBe("Text matches how it was adapted");
+    expect(checkLabel({ check: "adaptation_mode" })).toBe("Text stays as close to the main version as chosen");
     expect(checkLabel({ check: "qa.brand_reviewer", verdict: "revise" })).toBe("AI brand review");
     expect(checkLabel({ check: "new_check" })).toBe("new check");
   });
@@ -143,4 +143,32 @@ describe("the pictures a post in one placement can take", () => {
     expect(picturesFor(all, undefined)).toEqual({ usable: all, leftOut: null });
     expect(picturesFor([picture(null)], ["image/jpeg"])).toEqual({ usable: [picture(null)], leftOut: null });
   });
+
+  it("explains each way of adapting, and starts from Convert to another form", () => {
+    for (const m of MODES) expect(MODE_HINT[m.value]).toBeTruthy();
+    expect(new Set(MODES.map((m) => MODE_HINT[m.value])).size).toBe(MODES.length);
+    expect(DEFAULT_MODE).toBe("convert");
+  });
+
+  it("says which limit a list breaks", () => {
+    expect(usage(x, "posts", "a\nb\nc\nd").problem).toBe("too many");
+    expect(usage(x, "posts", "😀".repeat(141)).problem).toBe("one is too long");
+    expect(usage(x, "posts", "a").problem).toBeUndefined();
+  });
+
+  it("does not repeat a WhatsApp header in the text, and keeps short fields on one line", () => {
+    const master = { headline: "Hills", core_message: "Cool", body: "Short flight.", cta: "Book" };
+    expect(startingCopy(["header", "text"], master)).toEqual({ header: "Hills", text: "Short flight.\n\nBook" });
+    expect(oneLine(x, "header")).toBe(true);
+    expect(oneLine(x, "posts")).toBe(false);
+  });
+
+  it("sums up a format's limits in plain words", () => {
+    expect(formatSummary(x)).toEqual([
+      "Posts: up to 280 characters each (as X counts them), at most 3.",
+      "Pictures: 0 to 4 images; images as JPEG or PNG.",
+      "At most 2 hashtags.",
+    ]);
+  });
 });
+

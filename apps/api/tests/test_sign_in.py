@@ -408,7 +408,43 @@ async def test_a_person_signs_in_and_connects_accounts(
         assert await s.scalar(select(IntegrationCredential)) is None
         row = await s.get(IntegrationSignIn, UUID(sign_in))
         assert row is not None
-        assert (row.status, row.credential_id) == ("signed_in", None)
+        # Without its tokens it cannot connect more: it ends, and says why.
+        assert (row.status, row.credential_id, row.error) == (
+            "expired",
+            None,
+            "accounts_disconnected",
+        )
+    # Still inside its 30 minutes, connecting again asks for a new sign-in, not a crash.
+    for ref in ("properties/1", "properties/2"):
+        again = await _connect(client, org, sign_in, ref)
+        assert (again.status_code, again.json()["code"]) == (409, "sign_in_expired")
+    listed = (await client.get(f"{_sign_ins(org)}/{sign_in}", headers=auth(org.owner))).json()
+    assert (listed["status"], listed["error"]) == ("expired", "accounts_disconnected")
+    assert [a["connected_account_id"] for a in listed["accounts"]] == [None, None]
+
+
+@pytestmark_db
+async def test_a_sign_in_left_without_its_tokens_asks_for_a_new_one(
+    client: AsyncClient, test_db: DbHandles, platform: FakeAnalytics
+) -> None:
+    """A sign-in whose tokens were deleted before disconnecting ended it (older data)."""
+    org = await make_org(client)
+    sign_in = await _signed_in(client, org)
+    async with tenant_session(_ctx(org), test_db.app_maker) as s:
+        row = await s.get(IntegrationSignIn, UUID(sign_in))
+        assert row is not None
+        assert row.credential_id is not None
+        credential_id = row.credential_id
+        row.credential_id = None
+        await s.flush()
+        await vault.destroy(s, _ctx(org), credential_id, reason="test")
+    r = await _connect(client, org, sign_in, "properties/1")
+    assert (r.status_code, r.json()["code"]) == (409, "sign_in_expired")
+    async with tenant_session(_ctx(org), test_db.app_maker) as s:
+        row = await s.get(IntegrationSignIn, UUID(sign_in))
+        assert row is not None
+        assert (row.status, row.error) == ("expired", "accounts_disconnected")
+        assert await s.scalar(select(IntegrationAccount)) is None
 
 
 @pytestmark_db
@@ -510,7 +546,7 @@ async def test_expired_sign_ins_end_and_unused_tokens_are_deleted(
     unused = await _signed_in(client, org)
     await backdate(unused)
     r = await _connect(client, org, unused, "properties/1")
-    assert (r.status_code, r.json()["code"]) == (409, "sign_in_not_ready")
+    assert (r.status_code, r.json()["code"]) == (409, "sign_in_expired")
 
     used = await _signed_in(client, org)
     assert (await _connect(client, org, used, "properties/1")).status_code == 201

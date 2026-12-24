@@ -6,10 +6,12 @@ import { LiveRefresh } from "@/components/live-refresh";
 import { api, data } from "@/lib/api";
 import { eventsUrl } from "@/lib/live";
 import {
+  RUN_EMPTY_TITLE,
   RUN_STATUS_LABEL,
   RUN_STATUSES,
   runLabel,
   runStatusFrom,
+  startedBy,
   stateLabel,
   stateTone,
   taskCounts,
@@ -59,7 +61,7 @@ export default async function Workflows({
         <Card className="max-w-4xl">
           <EmptyState
             icon={Workflow}
-            title={status === "all" ? "Nothing running yet" : `No ${RUN_STATUS_LABEL[status].toLowerCase()} runs`}
+            title={RUN_EMPTY_TITLE[status]}
           >
             Work appears here when a schedule, an event or a person starts something with several steps for this brand.
           </EmptyState>
@@ -91,7 +93,7 @@ export default async function Workflows({
                     ) : null}
                   </td>
                   <td className="px-4 py-2 text-fg-muted">{taskCounts(run.tasks)}</td>
-                  <td className="px-4 py-2 text-fg-muted">{stateLabel(run.trigger_type)}</td>
+                  <td className="px-4 py-2 text-fg-muted">{startedBy(run)}</td>
                   <td className="px-4 py-2 text-fg-muted">{when(run.created_at)}</td>
                 </tr>
               ))}

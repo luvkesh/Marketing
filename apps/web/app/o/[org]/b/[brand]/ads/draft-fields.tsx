@@ -78,6 +78,8 @@ export function DraftFields({
   };
 
   const makesAd = rules?.ad_objectives.includes(objective) ?? false;
+  // Languages are offered only where the platform takes them (Google ad groups do not).
+  const takesLanguages = rules?.audience_fields.includes("languages") ?? true;
   const gaps = makesAd ? adGaps(creative, link) : [];
   const host = linkHost(link);
   const aimWords = OBJECTIVE_WORDS[objective];
@@ -218,7 +220,14 @@ export function DraftFields({
           legend="Where people see the ads"
           hint="Countries, Indian states or cities. Pick a state or a city instead of all of India to promote locally."
         />
-        <LanguageChips name="languages" legend="Languages they speak (optional, Meta only)" defaultValues={["en"]} />
+        {takesLanguages ? (
+          // Keyed by the account so a switch back from a platform without languages starts on English again.
+          <LanguageChips key={accountId} name="languages" legend="Languages they speak (optional)" defaultValues={["en"]} />
+        ) : (
+          <p className="text-[13px] text-fg-muted" data-testid="no-languages">
+            {rules?.name ?? "This platform"} does not take languages here: its ads reach people whatever language they speak.
+          </p>
+        )}
         <div className="grid gap-3 sm:grid-cols-4">
           <Field id="age_min" label="Youngest age">
             <Input id="age_min" name="age_min" type="number" min={13} max={65} defaultValue="18" />
@@ -251,6 +260,14 @@ export function DraftFields({
           <Input id="last_day" name="last_day" type="date" required />
         </Field>
       </div>
+      {/* What a day may spend past its daily budget, so the form's limit counts it too. */}
+      <input type="hidden" name="day_most" value={(rules?.day_most ?? [1, 1]).join("/")} />
+      {rules ? (
+        <p className="text-[13px] text-fg-muted" data-testid="settling-note">
+          {rules.name} settles in for the first {rules.learning_days} days after launch: until then only a pause or a
+          resume changes the campaign, so one of {rules.learning_days} days or fewer can only be paused or resumed.
+        </p>
+      ) : null}
       <DecisionFields prefix="launch_" kpi={kpi} refs={`kpi:${kpi}`} kpis={kpis} />
     </>
   );

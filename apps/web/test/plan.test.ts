@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { usageText, usedShare } from "@/lib/plan";
+import { aiCurrencyNote, unmeteredText, usageText, usedShare } from "@/lib/plan";
 
 const limit = (l: "seats" | "ai_spend_month_minor", used: number, allowed: number | null) => ({
   limit: l,
@@ -21,5 +21,19 @@ describe("plan usage", () => {
     expect(usedShare(limit("seats", 9, 4))).toBe(100);
     expect(usedShare(limit("seats", 0, 0))).toBe(100);
     expect(usedShare(limit("seats", 2, null))).toBeNull();
+  });
+});
+
+describe("plan words", () => {
+  it("says AI spend is counted in US dollars, not converted", () => {
+    expect(aiCurrencyNote("USD")).toBe(
+      "Counted in US dollars, the currency the AI providers charge in, and not converted to yours.",
+    );
+    expect(aiCurrencyNote("JPY")).toMatch(/^Counted in JPY,/);
+  });
+
+  it("explains a plan without credits, and that the standard plan is not a trial", () => {
+    expect(unmeteredText(false)).toBe("Your plan is not counted in credits, so there is no credits balance to watch.");
+    expect(unmeteredText(true)).toMatch(/not a trial: it has no end date/);
   });
 });

@@ -5,7 +5,7 @@
  * one Priya is still writing (a draft), one she has sent for review (the owner may approve
  * it), and one the owner wrote and sent for review. Priya may not approve, so nobody else
  * can approve the owner's own brief: its page offers approval only behind the tick
- * "I wrote this myself and I'm the only approver". Everything goes through the app's own
+ * "I checked this and I'm the only approver". Everything goes through the app's own
  * screens (FORMAT.md, "Fixtures").
  */
 import { fixture as demoBusiness } from "./demo-business.mjs";
@@ -25,7 +25,7 @@ export async function brief(person, base, topic, message, { send = false } = {})
   const wanted = (await entries.locator("option").allTextContents()).find((t) => t.includes(topic));
   if (!wanted) throw new Error(`no calendar entry "${topic}" to write a brief for`);
   await entries.selectOption({ label: wanted });
-  await person.getByLabel("Key messages (optional)").fill(message);
+  await person.getByLabel("Key messages").fill(message);
   await person.getByRole("button", { name: "Start brief" }).click();
   await person.waitForURL(/\/studio\/briefs\//);
   if (!send) return;

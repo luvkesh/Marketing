@@ -1,21 +1,80 @@
 import type { Tone } from "@mos/ui";
 
 export const PUBLICATION_STATUS: Record<string, { label: string; tone: Tone }> = {
-  awaiting_approval: { label: "awaiting approval", tone: "warning" },
-  scheduled: { label: "scheduled", tone: "info" },
-  publishing: { label: "publishing", tone: "info" },
-  published: { label: "published", tone: "success" },
-  failed: { label: "failed", tone: "danger" },
-  unknown: { label: "outcome unknown", tone: "warning" },
-  held: { label: "held", tone: "warning" },
-  cancelled: { label: "cancelled", tone: "neutral" },
-  deleted: { label: "deleted", tone: "neutral" },
-  awaiting_person: { label: "to post by hand", tone: "warning" },
-  posted_by_person: { label: "posted by hand", tone: "success" },
+  awaiting_approval: { label: "Awaiting approval", tone: "warning" },
+  scheduled: { label: "Scheduled", tone: "info" },
+  publishing: { label: "Publishing", tone: "info" },
+  published: { label: "Published", tone: "success" },
+  failed: { label: "Failed", tone: "danger" },
+  unknown: { label: "Outcome unknown", tone: "warning" },
+  held: { label: "Held", tone: "warning" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
+  deleted: { label: "Deleted", tone: "neutral" },
+  awaiting_person: { label: "To post by hand", tone: "warning" },
+  posted_by_person: { label: "Posted by hand", tone: "success" },
 };
 
-export const publicationStatus = (status: string) =>
-  PUBLICATION_STATUS[status] ?? { label: status.replaceAll("_", " "), tone: "neutral" as Tone };
+export const publicationStatus = (status: string) => {
+  const known = PUBLICATION_STATUS[status];
+  if (known) return known;
+  const words = status.replaceAll("_", " ");
+  return { label: words.charAt(0).toUpperCase() + words.slice(1), tone: "neutral" as Tone };
+};
+
+// The copy fields that name a post, in the order they are looked at.
+const HEADLINE_FIELDS = ["headline", "title", "subject", "hook", "text", "caption", "body", "description"];
+
+/**
+ * What a post is about, from its own copy: the first line of its headline (or title,
+ * subject, hook, text…), cut at about 60 characters. Two posts on one channel differ here
+ * (t4-10). Null when the copy has no text.
+ */
+export function postHeadline(content: Record<string, unknown> | null | undefined, max = 60): string | null {
+  const copy = content?.["copy"];
+  if (!copy || typeof copy !== "object") return null;
+  const fields = copy as Record<string, unknown>;
+  const ordered = [...HEADLINE_FIELDS, ...Object.keys(fields).filter((k) => !HEADLINE_FIELDS.includes(k))];
+  for (const field of ordered) {
+    const value = fields[field];
+    const text = typeof value === "string" ? value : Array.isArray(value) ? value.find((v) => typeof v === "string" && v.trim()) : null;
+    if (typeof text !== "string") continue;
+    const line = text
+      .split("\n")
+      .map((l) => l.trim())
+      .find((l) => l !== "");
+    if (!line) continue;
+    if (line.length <= max) return line;
+    const cut = line.slice(0, max);
+    const space = cut.lastIndexOf(" ");
+    return `${(space > max / 2 ? cut.slice(0, space) : cut).trimEnd()}…`;
+  }
+  return null;
+}
+
+/** What "Mark as posted" takes as the post's link on each channel: the platform's own link
+ * form, or, where a post has none (email, the website, Viber, LINE), any https address. The
+ * API checks the same forms (publishing/service.py POST_LINKS). */
+const POST_LINK_FORMS: Record<string, string> = {
+  instagram: "The post's link, like https://www.instagram.com/p/…",
+  facebook: "The post's link, like https://www.facebook.com/…/posts/…",
+  linkedin: "The post's link, like https://www.linkedin.com/feed/update/…",
+  x: "The post's link, like https://x.com/name/status/…",
+  youtube: "The video's link, like https://youtu.be/… or https://www.youtube.com/watch?v=…",
+  whatsapp: "The channel's link, like https://whatsapp.com/channel/…",
+  discord: "The message's link (Copy Message Link), like https://discord.com/channels/…/…/…",
+  telegram: "The message's link, like https://t.me/channel/123",
+  bluesky: "The post's link, like https://bsky.app/profile/name/post/…",
+  mastodon: "The post's link on its server, like https://mastodon.social/@name/123…",
+  email: "Email has no post link: give the “view in browser” page or another https page that shows it.",
+  website: "The page's https address.",
+};
+
+export const postLinkHint = (channel: string): string =>
+  POST_LINK_FORMS[channel] ?? "This channel has no public post link: any https address that shows the post.";
+
+/** The link text for a post's own address: one a person gave is not verified (t4-11). */
+export const postLinkText = (status: string): string =>
+  status === "posted_by_person" ? "Open the post (not verified)" : "Open the post";
 
 export const CANCELLABLE = new Set(["awaiting_approval", "scheduled", "held", "awaiting_person"]);
 export const RESCHEDULABLE = new Set(["awaiting_approval", "scheduled", "held", "awaiting_person"]);
@@ -84,6 +143,27 @@ export function localInput(iso: string, timeZone: string): string {
   return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
 }
 
+/**
+ * The time "Try again at" starts with: a quarter of an hour from now, on the next five
+ * minutes, in the brand's time zone. An empty field there looked filled in on Safari and
+ * then asked to be filled (w1 #3), and a near time is what a retry usually wants.
+ */
+export function retryAt(now: Date, timeZone: string): string {
+  const step = 5 * 60_000;
+  const at = Math.ceil((now.getTime() + 15 * 60_000) / step) * step;
+  return localInput(new Date(at).toISOString(), timeZone);
+}
+
+/**
+ * The "When" field's starting value: the calendar's time while it is still ahead, so the
+ * field is not left empty (Safari draws a grey sample date in an empty one, t5-12).
+ */
+export function calendarInput(at: string | null | undefined, timeZone: string, now: Date): string | undefined {
+  if (!at) return undefined;
+  const when = Date.parse(at);
+  return Number.isFinite(when) && when > now.getTime() ? localInput(at, timeZone) : undefined;
+}
+
 interface AccountFormats {
   account_id: string;
   display_name: string;
@@ -94,6 +174,8 @@ interface AccountFormats {
 
 export interface Destination {
   value: string;
+  /** The account's name (with "(demo)"), or "No account". */
+  name: string;
   label: string;
   mode: "api" | "assisted";
   reason: string;
@@ -110,24 +192,101 @@ export function destinations(accounts: readonly AccountFormats[], channel: strin
     const demo = a.data_realm === "demo" ? " (demo)" : "";
     out.push({
       value: a.account_id,
-      label: `${a.display_name}${demo}: ${f.mode === "api" ? "publish automatically" : "a person posts it"}`,
+      name: `${a.display_name}${demo}`,
+      // The mode first, so a narrow field that cuts the label still shows it.
+      label: `${f.mode === "api" ? "Automatically" : "A person posts it"}: ${a.display_name}${demo}`,
       mode: f.mode,
       reason: f.reason,
     });
   }
-  out.push({ value: "", label: "No account: a person posts it", mode: "assisted", reason: "" });
+  // Working accounts that post automatically first, then those a person posts on, and last
+  // those with a reason (an expired sign-in…), so the default is the first working one (r2-N4).
+  const rank = (d: Destination) => (d.mode === "api" ? 0 : d.reason ? 2 : 1);
+  out.sort((a, b) => rank(a) - rank(b));
+  out.push({ value: "", name: "No account", label: "A person posts it: no account", mode: "assisted", reason: "" });
   return out;
 }
 
-/** Roles with `actions.execute` (mos.iam.permissions); the API checks it again. */
-export const PUBLISHING_ROLES: readonly string[] = ["owner", "admin", "marketer"];
+/** The places a channel version can still be scheduled: not one where it is already going
+ * out or live (the API refuses a second one, `already_scheduled`). "" is "by hand". */
+export function freeDestinations(
+  choices: readonly Destination[],
+  publications: readonly { integration_account_id?: string | null; status: string }[],
+): Destination[] {
+  const taken = new Set(publications.filter((p) => LIVE.has(p.status)).map((p) => p.integration_account_id ?? ""));
+  return choices.filter((c) => !taken.has(c.value));
+}
+
+interface Supersedable {
+  id?: string;
+  status: string;
+  adaptation_id?: string;
+  integration_account_id?: string | null;
+  created_at?: string;
+}
+
+/** Failed publications that a later publication of the same channel version to the same
+ * place has replaced (scheduled again): they no longer need a person. */
+export function supersededIds(rows: readonly Supersedable[]): Set<string> {
+  const out = new Set<string>();
+  for (const r of rows) {
+    if (r.status !== "failed" || !r.id || !r.adaptation_id || !r.created_at) continue;
+    const later = rows.some(
+      (o) =>
+        o.id !== r.id &&
+        o.status !== "cancelled" &&
+        o.adaptation_id === r.adaptation_id &&
+        (o.integration_account_id ?? null) === (r.integration_account_id ?? null) &&
+        !!o.created_at &&
+        Date.parse(o.created_at) > Date.parse(r.created_at!),
+    );
+    if (later) out.add(r.id);
+  }
+  return out;
+}
+
+/** Statuses a person must act on: held, failed, or waiting to be posted by hand. An unknown
+ * outcome is being checked by the system and an awaiting approval waits on the approver,
+ * so neither is counted here (t4-8). */
+export const PERSON_MUST_ACT = new Set(["held", "failed", "awaiting_person"]);
+
+/** The publications a person must act on: held, failed (and not scheduled again) or
+ * waiting to be posted by hand. */
+export function needingAttention<T extends Supersedable>(rows: readonly T[]): T[] {
+  const replaced = supersededIds(rows);
+  return rows.filter((r) => PERSON_MUST_ACT.has(r.status) && !(r.id && replaced.has(r.id)));
+}
+
+/** The Publishing page's headline: how many publications a person must act on, then, apart,
+ * those waiting on an approval or being checked by the system. Null when there is none. */
+export function attentionHeadline(rows: readonly Supersedable[]): string | null {
+  const act = needingAttention(rows).length;
+  const approval = rows.filter((r) => r.status === "awaiting_approval").length;
+  const checking = rows.filter((r) => r.status === "unknown").length;
+  const parts: string[] = [];
+  if (act) parts.push(act === 1 ? "1 publication needs a person." : `${act} publications need a person.`);
+  if (approval) parts.push(approval === 1 ? "1 waits for an approval." : `${approval} wait for an approval.`);
+  if (checking)
+    parts.push(
+      checking === 1
+        ? "1 is being checked: we are finding out whether it went out."
+        : `${checking} are being checked: we are finding out whether they went out.`,
+    );
+  return parts.length ? parts.join(" ") : null;
+}
 
 /** Statuses a person should look at first: something stopped or waits on someone. */
 export const NEEDS_ATTENTION = new Set(["held", "failed", "unknown", "awaiting_person", "awaiting_approval"]);
 
 /** The publications list order: what needs a person first, then soonest first. */
-export function byUrgency<T extends { status: string; scheduled_at: string }>(rows: readonly T[]): T[] {
-  const rank = (r: T) => (NEEDS_ATTENTION.has(r.status) ? 0 : RESCHEDULABLE.has(r.status) || r.status === "publishing" ? 1 : 2);
+export function byUrgency<T extends Supersedable & { scheduled_at: string }>(rows: readonly T[]): T[] {
+  const replaced = supersededIds(rows);
+  const rank = (r: T) =>
+    NEEDS_ATTENTION.has(r.status) && !(r.id && replaced.has(r.id))
+      ? 0
+      : RESCHEDULABLE.has(r.status) || r.status === "publishing"
+        ? 1
+        : 2;
   return [...rows].sort((a, b) => {
     const byRank = rank(a) - rank(b);
     if (byRank !== 0) return byRank;
@@ -153,20 +312,32 @@ export interface PostMark {
   tone: Tone;
 }
 
-export function postMarks(rows: readonly { calendar_entry_id: string; status: string }[]): Map<string, PostMark> {
-  const rank = (status: string): [number, PostMark] | null => {
-    if (status === "held" || status === "failed" || status === "unknown") {
-      return [0, { label: "Post needs a person", tone: "danger" }];
-    }
-    if (status === "awaiting_person") return [1, { label: "To post by hand", tone: "warning" }];
-    if (status === "awaiting_approval") return [2, { label: "Post awaiting approval", tone: "warning" }];
-    if (status === "scheduled" || status === "publishing") return [3, { label: "Post scheduled", tone: "info" }];
-    if (status === "published" || status === "posted_by_person") return [4, { label: "Posted", tone: "success" }];
-    return null;
-  };
+type MarkRow = Supersedable & { calendar_entry_id: string; channel?: string };
+
+/** How urgent a publication's status is for its entry's mark (0 = most), or null for none.
+ * An unknown outcome is one the app checks again by itself before trying again, so it does
+ * not ask a person to act. */
+function markRank(status: string): [number, PostMark] | null {
+  if (status === "held" || status === "failed") return [0, { label: "Post needs a person", tone: "danger" }];
+  if (status === "awaiting_person") return [1, { label: "To post by hand", tone: "warning" }];
+  if (status === "awaiting_approval") return [2, { label: "Post awaiting approval", tone: "warning" }];
+  if (status === "unknown") return [3, { label: "Checking if posted", tone: "info" }];
+  if (status === "scheduled" || status === "publishing") return [4, { label: "Post scheduled", tone: "info" }];
+  if (status === "published" || status === "posted_by_person") return [5, { label: "Posted", tone: "success" }];
+  return null;
+}
+
+/** Each entry's mark. With `channels` (entry id to the entry's own channel), only posts on
+ * the entry's channel count: a version made for another channel from the same content (an X
+ * post of a LinkedIn entry) is not the entry's post, so its failure does not mark it. */
+export function postMarks(rows: readonly MarkRow[], channels?: ReadonlyMap<string, string>): Map<string, PostMark> {
+  const replaced = supersededIds(rows);
   const best = new Map<string, [number, PostMark]>();
   for (const r of rows) {
-    const found = rank(r.status);
+    if (r.id && replaced.has(r.id)) continue;
+    const own = channels?.get(r.calendar_entry_id);
+    if (own !== undefined && r.channel !== undefined && r.channel !== own) continue;
+    const found = markRank(r.status);
     if (!found) continue;
     const now = best.get(r.calendar_entry_id);
     if (!now || found[0] < now[0]) best.set(r.calendar_entry_id, found);
@@ -178,7 +349,12 @@ export function postMarks(rows: readonly { calendar_entry_id: string; status: st
 export function attemptsText(p: { attempts: number; status: string }): string | null {
   if (p.attempts === 0) return null;
   if (p.attempts === 1 && !["unknown", "failed", "held"].includes(p.status)) return null;
-  return p.attempts === 1 ? "Tried once" : `Tried ${p.attempts} times (at most 5)`;
+  if (p.status === "published") return `Went out on try ${p.attempts}`;
+  if (p.attempts === 1) return "Tried once";
+  // The limit matters only while it may still be tried again.
+  return ["unknown", "publishing", "scheduled"].includes(p.status)
+    ? `Tried ${p.attempts} of at most 5 times`
+    : `Tried ${p.attempts} times`;
 }
 
 /** An assisted post's copy, field by field, as the person pastes it: lists one item per line. */
@@ -224,7 +400,7 @@ export function changeText(change: Change, version: number | null): { text: stri
     case "awaiting_approval":
       return { text: `${what}: waiting for an approval.`, tone: "warning" };
     case "unknown":
-      return { text: `${what}: ${change.reason ?? "outcome unknown"} Trying again.`, tone: "warning" };
+      return { text: `${what}: ${change.reason ?? "no answer yet. Trying again."}`, tone: "warning" };
     case "done":
       return {
         text: change.kind === "delete" ? "Deleted from the platform (checked)." : `Updated to v${version ?? "?"} (checked).`,
@@ -234,6 +410,27 @@ export function changeText(change: Change, version: number | null): { text: stri
       return { text: `${what} failed: ${change.reason ?? "no reason given"}`, tone: "danger" };
     default:
       return { text: `${what}: ${change.status.replaceAll("_", " ")}.`, tone: "neutral" };
+  }
+}
+
+/**
+ * The badge before a change's line: where it is, in a word, never the raw kind ("delete").
+ * A finished delete is neutral: a post taken down is not good news in green.
+ */
+export function changeBadge(change: Change): { label: string; tone: Tone } {
+  switch (change.status) {
+    case "queued":
+      return { label: "On its way", tone: "info" };
+    case "awaiting_approval":
+      return { label: "Waiting", tone: "warning" };
+    case "unknown":
+      return { label: "Checking", tone: "warning" };
+    case "done":
+      return change.kind === "delete" ? { label: "Taken down", tone: "neutral" } : { label: "Updated", tone: "success" };
+    case "failed":
+      return { label: "Failed", tone: "danger" };
+    default:
+      return { label: change.kind === "delete" ? "Take down" : "Update", tone: "neutral" };
   }
 }
 

@@ -53,7 +53,9 @@ export function StepRail({
               <span className="mos-rail-dot" aria-hidden="true">
                 {s.state === "done" ? <Check className="size-3.5" strokeWidth={3} /> : (s.art ?? i + 1)}
               </span>
-              <span className="min-w-0 truncate max-sm:sr-only">{s.label}</span>
+              {/* Below lg the rail is one row: on a tablet only the current step keeps its words, so
+                  the row fits and shows where the person is; on a phone every step is a dot. */}
+              <span className={cn("min-w-0 truncate", s.current ? "max-sm:sr-only" : "max-lg:sr-only")}>{s.label}</span>
               {s.state === "done" ? <span className="sr-only">(done)</span> : null}
             </a>
           </li>
@@ -161,37 +163,40 @@ export function PictureChoice({
   return (
     <fieldset className={cn("min-w-0", className)}>
       <legend className={hideLegend ? "sr-only" : "mb-2 text-[13px] font-medium text-fg"}>{legend}</legend>
-      <div className="mos-picture-grid" data-round={round ? "" : undefined}>
-        {options.map((o, i) => (
-          <label key={o.value} className="mos-picture" data-glow={o.glow && o.glow !== "emerald" ? o.glow : undefined}>
-            <input
-              type={multiple ? "checkbox" : "radio"}
-              name={name}
-              value={o.value}
-              defaultChecked={chosen(o.value)}
-              disabled={o.disabled}
-              required={required && !multiple}
-              aria-describedby={o.hint ? `${id}-${i}-hint` : undefined}
-            />
-            <span className="mos-picture-tick" aria-hidden="true">
-              <Check className="size-3" strokeWidth={3.5} />
-            </span>
-            {o.badge ? <span className="absolute left-1/2 top-2 -translate-x-1/2">{o.badge}</span> : null}
-            {o.icon ? (
-              <span aria-hidden="true" className="mos-picture-art">
-                {o.icon}
+      {/* The size container the grid's even rows are measured on (css/setup.css). */}
+      <div className="@container">
+        <div className="mos-picture-grid" data-round={round ? "" : undefined} data-count={options.length}>
+          {options.map((o, i) => (
+            <label key={o.value} className="mos-picture" data-glow={o.glow && o.glow !== "emerald" ? o.glow : undefined}>
+              <input
+                type={multiple ? "checkbox" : "radio"}
+                name={name}
+                value={o.value}
+                defaultChecked={chosen(o.value)}
+                disabled={o.disabled}
+                required={required && !multiple}
+                aria-describedby={o.hint ? `${id}-${i}-hint` : undefined}
+              />
+              <span className="mos-picture-tick" aria-hidden="true">
+                <Check className="size-3" strokeWidth={3.5} />
               </span>
-            ) : null}
-            <span className="flex flex-col gap-0.5">
-              <span className="text-[15px] font-semibold leading-tight text-fg">{o.label}</span>
-              {o.hint ? (
-                <span id={`${id}-${i}-hint`} className="text-[12px] leading-snug text-fg-muted">
-                  {o.hint}
+              {o.badge ? <span className="absolute left-1/2 top-2 -translate-x-1/2">{o.badge}</span> : null}
+              {o.icon ? (
+                <span aria-hidden="true" className="mos-picture-art">
+                  {o.icon}
                 </span>
               ) : null}
-            </span>
-          </label>
-        ))}
+              <span className="flex flex-col gap-0.5">
+                <span className="text-[15px] font-semibold leading-tight text-fg">{o.label}</span>
+                {o.hint ? (
+                  <span id={`${id}-${i}-hint`} className="text-[12px] leading-snug text-fg-muted">
+                    {o.hint}
+                  </span>
+                ) : null}
+              </span>
+            </label>
+          ))}
+        </div>
       </div>
     </fieldset>
   );

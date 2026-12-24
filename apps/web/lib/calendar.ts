@@ -44,6 +44,18 @@ export const ENTRY_MOVES: Record<EntryStatus, { to: EntryStatus; label: string }
   cancelled: [{ to: "idea", label: "Restore as an idea" }],
 };
 
+/**
+ * The moves a person is offered. "In production" and "Ready" follow the work in the Studio and
+ * publishing by themselves (mos.planning.api), so a button that only flips the status to them
+ * is not offered: an owner took "Start production" for making the post. Once work exists for
+ * the entry (`hasWork`: a brief, or a status the work set) only cancelling is left; a manual
+ * move back would contradict the brief or post. An entry flipped by hand before can go back.
+ */
+export function entryMoves(status: EntryStatus, hasWork: boolean): { to: EntryStatus; label: string }[] {
+  if (hasWork && status !== "cancelled") return ENTRY_MOVES[status].filter((m) => m.to === "cancelled");
+  return ENTRY_MOVES[status].filter((m) => m.to !== "in_production" && m.to !== "ready");
+}
+
 export const CALENDAR_VIEWS = ["month", "week", "list", "kanban", "timeline"] as const;
 export type CalendarView = (typeof CALENDAR_VIEWS)[number];
 export const CALENDAR_VIEW_LABEL: Record<CalendarView, string> = {
@@ -79,7 +91,12 @@ const words = (key: string) => {
 };
 export const channelLabel = (key: string) => CHANNEL_LABEL[key] ?? words(key);
 export const formatLabel = (key: string) => FORMAT_LABEL[key] ?? words(key);
-export const placement = (e: { channel: string; format: string }) => `${channelLabel(e.channel)} ${formatLabel(e.format).toLowerCase()}`;
+export const placement = (e: { channel: string; format: string }) => {
+  const format = formatLabel(e.format);
+  // "Campaign email", not "Email campaign email".
+  if (format.toLowerCase().split(" ").includes(channelLabel(e.channel).toLowerCase())) return format;
+  return `${channelLabel(e.channel)} ${format.toLowerCase()}`;
+};
 
 /** Channels with a colour of their own on the calendar (packages/ui/src/css/calendar.css); the rest share one. */
 const CHANNEL_COLOURS = new Set(Object.keys(CHANNEL_LABEL));
@@ -293,9 +310,11 @@ export function revisionSummary(r: Revision): string {
   return `Changed ${listed}`;
 }
 
-export function actorLabel(r: Revision): string {
+/** Who made a change: the person's name when `person` knows it (the team list), else "a person". */
+export function actorLabel(r: Revision, person: (userId: string) => string | undefined = () => undefined): string {
   if (r.actor_type === "agent") return r.proposal_id ? "the AI, on its own" : "the AI";
-  return r.proposal_id ? "a person, accepting the AI's suggestion" : "a person";
+  const who = (r.user_id ? person(r.user_id) : undefined) ?? "a person";
+  return r.proposal_id ? `${who}, accepting the AI's suggestion` : who;
 }
 
 export const PROPOSAL_STATUS: Record<Proposal["status"], { label: string; tone: Tone }> = {

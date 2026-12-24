@@ -325,7 +325,7 @@ async def _research_question(rc: RunContext) -> Outcome:
     params = ResearchQuestionParams.model_validate(rc.task.params)
     row = await questions.ask(rc.session, rc.ctx, rc.task.brand_id, question=params.question)
     return Outcome(
-        f"Asked the market researcher: “{row.question}”. Its findings wait in Research for "
+        f"Asked the AI researcher: “{row.question}”. Its findings wait in Research for "
         "a person to accept.",
         "research_question",
         row.id,
@@ -453,7 +453,8 @@ CATALOGUE: Final[dict[str, Kind]] = {
         Kind(
             key="results_report",
             name="Results report",
-            description="A saved summary of the brand's KPIs for the last whole week or month.",
+            description="A saved summary of the brand's main numbers for the last whole week or "
+            "month.",
             permission="analytics.read",
             others="reports.write",
             department="analytics",
@@ -477,7 +478,7 @@ CATALOGUE: Final[dict[str, Kind]] = {
         Kind(
             key="research_question",
             name="Research question",
-            description="Asks the market researcher the same question every period.",
+            description="Asks the AI researcher the same question every period.",
             permission="knowledge.write",
             department="research",
             params=ResearchQuestionParams,

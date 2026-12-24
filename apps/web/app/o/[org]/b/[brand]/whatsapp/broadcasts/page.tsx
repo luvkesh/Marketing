@@ -4,13 +4,14 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
-import { dateTime } from "@/lib/when";
+import { inZone } from "@/lib/publishing";
 import { formatMinor } from "@/lib/money";
-import { languageLabel } from "@/lib/whatsapp";
-import { broadcastable, broadcastStatus, IN_FLIGHT, WRITER_ROLES } from "@/lib/whatsapp-broadcasts";
+import { languageLabel, shortName } from "@/lib/whatsapp";
+import { broadcastable, broadcastStatus, IN_FLIGHT } from "@/lib/whatsapp-broadcasts";
 
 import { createBroadcast } from "../actions";
 import { count } from "@/lib/numbers";
+import { can, rightsIn } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export const dynamic = "force-dynamic";
 export default async function Broadcasts({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
   const zone = await brandTimeZone(org, brand);
-  const when = (iso: string) => dateTime(iso, zone);
+  const when = (iso: string) => inZone(iso, zone);
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/whatsapp/broadcasts`);
   const path = { org_id: org, brand_id: brand };
@@ -28,8 +29,8 @@ export default async function Broadcasts({ params }: { params: Promise<{ org: st
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts", { params: { path, query: { limit: 100 } } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-templates", { params: { path, query: { limit: 200 } } }).then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const writer = WRITER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const writer = can(rights, "creative.write");
   const usable = templates.filter(broadcastable);
   return (
     <>
@@ -52,13 +53,13 @@ export default async function Broadcasts({ params }: { params: Promise<{ org: st
               const s = broadcastStatus(b.status);
               return (
                 <li key={b.id} className="flex flex-wrap items-center gap-2 text-sm">
-                  <Link className="font-medium text-accent hover:underline" href={`${base}/whatsapp/broadcasts/${b.id}`}>
+                  <Link className="min-w-0 break-all font-medium text-accent hover:underline" href={`${base}/whatsapp/broadcasts/${b.id}`}>
                     {b.name}
                   </Link>
                   <Badge tone={s.tone}>{s.label}</Badge>
                   {b.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
-                  <span className="text-[13px] text-fg-muted">
-                    {b.template_name} · {b.recipient_count ? `${count(b.recipient_count)} people · ` : ""}
+                  <span className="min-w-0 break-all text-[13px] text-fg-muted">
+                    {shortName(b.template_name)} · {b.recipient_count ? `${count(b.recipient_count)} people · ` : ""}
                     {IN_FLIGHT.has(b.status) && b.reserved_minor !== null && b.currency ? `at most ${formatMinor(b.reserved_minor, b.currency)} · ` : ""}
                     {when(b.created_at)}
                   </span>
@@ -86,7 +87,7 @@ export default async function Broadcasts({ params }: { params: Promise<{ org: st
                 <Select id="template_id" name="template_id" defaultValue={usable[0]?.id}>
                   {usable.map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.name} ({languageLabel(t.language)}, {t.category.toLowerCase()})
+                      {shortName(t.name)} ({languageLabel(t.language)}, {t.category.toLowerCase()})
                     </option>
                   ))}
                 </Select>

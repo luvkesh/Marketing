@@ -1,5 +1,7 @@
 import { EncryptJWT, jwtDecrypt } from "jose";
 
+import { resolveShortLink } from "./approval-links";
+
 /**
  * Sealed cookies: A256GCM-encrypted JWTs keyed from MOS_SESSION_SECRET. Tampered,
  * expired or foreign cookies decrypt to null.
@@ -38,6 +40,8 @@ export interface PlatformSignIn {
   org: string;
   brand: string;
   signInId: string;
+  /** The brand page it was started from when not Connected accounts (the guided setup). */
+  returnTo?: string;
 }
 
 export const SESSION_COOKIE = "mos_session";
@@ -91,7 +95,8 @@ export async function unseal<T>(
  * Only same-site relative paths, so a crafted returnTo cannot redirect off-site. Browsers
  * (and `new URL`) drop tabs and line breaks from an address, so "/\t/evil.example" would
  * become "//evil.example": any control character or space is refused too, and the result
- * must resolve to this site.
+ * must resolve to this site. A digest's short link (`/a/...`) becomes the page it leads to,
+ * so the address after sign-in is the page's own and its buttons post to it.
  */
 export function safeReturnTo(value: string | null | undefined): string {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
@@ -104,7 +109,7 @@ export function safeReturnTo(value: string | null | undefined): string {
   } catch {
     return "/o";
   }
-  return value;
+  return resolveShortLink(value);
 }
 
 /**

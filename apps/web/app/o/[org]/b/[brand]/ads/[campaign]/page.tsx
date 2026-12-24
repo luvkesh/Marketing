@@ -9,6 +9,7 @@ import { LanguageChips } from "@/components/language-chips";
 import { PlacePicker } from "@/components/place-picker";
 import { PollRefresh } from "@/components/poll-refresh";
 import {
+  accountGoneNote,
   type AdCampaign,
   type AdDecision,
   type AdGroup,
@@ -23,19 +24,24 @@ import {
   DECISION_KIND,
   decisionKinds,
   decisionStatus,
+  endsWhileLearning,
   expectedLine,
   LAUNCH_STATE,
+  judgedLine,
   learning,
   interestsValue,
   linkHost,
   OBJECTIVE_WORDS,
   objectiveName,
-  MANAGER_ROLES,
   notOffered,
   observedLine,
   platformTerms,
   refsLine,
   spendKind,
+  spendTotalLine,
+  historyOf,
+  type AutomaticPause,
+  stillLearningNote,
 } from "@/lib/ads";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
@@ -44,6 +50,7 @@ import { formatDay } from "@/lib/budgets";
 import { GLOSSARY } from "@/lib/glossary";
 import { platformLabel } from "@/lib/integrations";
 import { formatMinor, minorToDecimal } from "@/lib/money";
+import { can, rightsIn } from "@/lib/roles";
 
 import { cancelCampaign, changeDraft, decideCampaign, launchCampaign, recheckCampaign } from "../actions";
 import { DecisionFields } from "../decision-fields";
@@ -67,12 +74,13 @@ function Spend({ spend, c, when }: { spend: AdSpend; c: AdCampaign; when: When }
         {spend.data_realm === "demo" ? <Badge tone="warning">Demo data: simulated ad platform</Badge> : null}
       </div>
       <p className="text-sm" data-testid="ad-spend-total">
-        {money(spend.spent_minor)} spent ({money(spend.confirmed_minor)} final, {money(spend.estimated_minor)} still an
-        estimate){spend.most_minor !== null ? ` of at most ${money(spend.most_minor)}.` : "."}
+        {spendTotalLine(spend, c.platform_ref !== null)}
       </p>
       {spend.days.length === 0 ? (
         <p className="text-[13px] text-fg-muted">
-          {c.platform_ref ? "Nothing read from the platform yet." : "Nothing is spent before it launches."}
+          {c.platform_ref
+            ? "The platform has not been read yet: what it spent shows once the first read comes in."
+            : "Nothing is spent before it launches."}
         </p>
       ) : (
         <Disclosure label="Show spend by day" openLabel="Hide spend by day">
@@ -227,9 +235,21 @@ function Groups({
   );
 }
 
-function Decision({ d, currency, creatives, when }: { d: AdDecision; currency: string; creatives: Map<string, Creative>; when: When }) {
+function Decision({
+  d,
+  currency,
+  lastDay,
+  creatives,
+  when,
+}: {
+  d: AdDecision;
+  currency: string;
+  lastDay: string;
+  creatives: Map<string, Creative>;
+  when: When;
+}) {
   const s = decisionStatus(d.status);
-  const observed = observedLine(d.observed_outcome);
+  const observed = observedLine(d.observed_outcome, currency);
   const change = changeLine(d, currency, creatives);
   return (
     <li className="flex flex-col gap-1 border-b border-border pb-3 last:border-0 last:pb-0" data-testid="ad-decision">
@@ -246,7 +266,7 @@ function Decision({ d, currency, creatives, when }: { d: AdDecision; currency: s
         </span>
       </div>
       <p className="text-sm">{d.rationale}</p>
-      <p className="text-[13px]">Expected: {expectedLine(d.expected_outcome)}</p>
+      <p className="text-[13px]">Expected: {expectedLine(d.expected_outcome, currency)}</p>
       <p className="text-[13px] text-fg-muted">Based on {refsLine(d.data_refs, d.ad_campaign_id)}</p>
       {d.reason ? <p className="text-[13px] text-fg-muted">{d.reason}</p> : null}
       {d.executed_at ? <p className="text-[13px] text-fg-muted">Ran {when(d.executed_at)}</p> : null}
@@ -255,8 +275,31 @@ function Decision({ d, currency, creatives, when }: { d: AdDecision; currency: s
           <Badge tone={observed.tone}>What happened</Badge> {observed.text}
         </p>
       ) : d.evaluate_after ? (
-        <p className="text-[13px] text-fg-muted">Judged from the numbers after {formatDay(d.evaluate_after.slice(0, 10))}.</p>
+        <p className="text-[13px] text-fg-muted">{judgedLine(d.evaluate_after, lastDay)}</p>
       ) : null}
+    </li>
+  );
+}
+
+/** A pause no person decided: a hard budget its spend reached, or an emergency pause. */
+function Automatic({ p, when }: { p: AutomaticPause; when: When }) {
+  const s = decisionStatus(p.status);
+  return (
+    <li className="flex flex-col gap-1 border-b border-border pb-3 last:border-0 last:pb-0" data-testid="ad-automatic-pause">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-medium">{DECISION_KIND.pause}</span>
+        <Badge tone={s.tone}>{s.label}</Badge>
+        <span className="text-[12px] text-fg-muted">
+          {p.by === "budget" ? `by the hard budget ${p.name}` : `by ${p.name}`} · {when(p.requested_at)}
+        </span>
+      </div>
+      <p className="text-sm">
+        {p.by === "budget"
+          ? "The platforms reported spend that reached this hard budget, so it paused the campaign."
+          : "An emergency pause that pauses the platforms' campaigns paused it."}
+      </p>
+      {p.reason ? <p className="text-[13px] text-fg-muted">It could not pause it: {p.reason}</p> : null}
+      {p.finished_at ? <p className="text-[13px] text-fg-muted">Ran {when(p.finished_at)}</p> : null}
     </li>
   );
 }
@@ -273,7 +316,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
   const here = `${base}/ads/${campaign}`;
   const client = await api(here);
   const path = { org_id: org, brand_id: brand, campaign_id: campaign };
-  const [me, c, decisions, spend, accounts, groups, connectors, brandRow] = await Promise.all([
+  const [me, c, decisions, spend, accounts, groups, connectors, brandRow, automatic] = await Promise.all([
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}", { params: { path } }).then((r) => data(r, here)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/decisions", { params: { path } }).then(data),
@@ -282,13 +325,19 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/ad-groups", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/connectors", { params: { path: { org_id: org } } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path: { org_id: org, brand_id: brand } } }).then((r) => r.data ?? null),
+    // Pauses a hard budget or an emergency pause asked for: part of its history too.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/automatic-pauses", { params: { path } })
+      .then((r) => r.data ?? []),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const manager = MANAGER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const manager = can(rights, "ads.manage");
   const status = CAMPAIGN_STATUS[c.status];
   const account = accounts.find((a) => a.id === c.integration_account_id);
   const inFlight = c.status === "launching" || decisions.some((d) => d.status === "requested");
   const stillLearning = learning(c);
+  // Settling in to its last day or past it: only a pause or a resume, ever.
+  const endsFirst = stillLearning && endsWhileLearning(c);
   const group = groups.find((g) => g.status !== "removed");
   const shownAd = group?.ads.filter((a) => a.replaced_by_id === null).at(-1);
   const kinds = decisionKinds(c.status, stillLearning, { group: group !== undefined, ad: shownAd !== undefined });
@@ -339,8 +388,13 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
   const notes = notOffered(c.status, stillLearning && c.learning_until ? when(c.learning_until) : null, {
     group: group !== undefined,
     ad: shownAd !== undefined,
+    endsFirst,
   });
   const current = (group?.audience ?? c.audience) as Audience;
+  const gone = accountGoneNote(account, c);
+  // Languages are offered only where the platform takes them (Google ad groups do not).
+  const takesLanguages = rules?.audience_fields.includes("languages") ?? false;
+  const history = historyOf(decisions, automatic);
   return (
     <>
       {inFlight ? <PollRefresh seconds={5} /> : null}
@@ -359,12 +413,22 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
               <Term term={GLOSSARY.learning_phase.term} explanation={GLOSSARY.learning_phase.explanation}>
                 Settling in
               </Term>{" "}
-              until {when(c.learning_until)}
+              {endsFirst ? "to its last day" : `until ${when(c.learning_until)}`}
             </Badge>
           ) : null}
         </div>
         {c.launch_state ? <InlineAlert tone="info" title={LAUNCH_STATE[c.launch_state]} /> : null}
-        {c.reason ? <InlineAlert tone={c.status === "failed" ? "danger" : "warning"} title={c.reason} /> : null}
+        {gone ? (
+          <div data-testid="ad-account-gone">
+            <InlineAlert tone="danger" title={gone} />
+          </div>
+        ) : null}
+        {c.reason ? (
+          <InlineAlert
+            tone={c.status === "failed" ? "danger" : c.status === "ended" || c.budget_stop === "lifted" ? "info" : "warning"}
+            title={c.reason}
+          />
+        ) : null}
         <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[10rem_1fr]">
           <dt className="text-fg-muted">Budget</dt>
           <dd data-testid="ad-campaign-budget">{budgetLine(c)}</dd>
@@ -402,10 +466,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
                 Aim
               </Term>
             </dt>
-            <dd>
-              {objectiveName(c.objective)}
-              {OBJECTIVE_WORDS[c.objective] ? <span className="text-[13px] text-fg-muted"> ({c.objective})</span> : null}
-            </dd>
+            <dd title={OBJECTIVE_WORDS[c.objective] ? `The platform calls it ${c.objective}` : undefined}>{objectiveName(c.objective)}</dd>
             <dt className="text-fg-muted">
               <Term term={GLOSSARY.targeting.term} explanation={GLOSSARY.targeting.explanation}>
                 Who sees the ads
@@ -551,13 +612,17 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
         <h2 id="ad-decisions" className="font-medium">
           Decisions
         </h2>
-        {decisions.length === 0 ? (
+        {history.length === 0 ? (
           <EmptyState title="No decisions yet" />
         ) : (
           <ul className="flex flex-col gap-3">
-            {decisions.map((d) => (
-              <Decision key={d.id} d={d} currency={c.currency} creatives={creatives} when={when} />
-            ))}
+            {history.map((h) =>
+              h.kind === "decision" ? (
+                <Decision key={h.d.id} d={h.d} currency={c.currency} lastDay={c.last_day} creatives={creatives} when={when} />
+              ) : (
+                <Automatic key={`auto-${h.p.requested_at}`} p={h.p} when={when} />
+              ),
+            )}
           </ul>
         )}
       </Card>
@@ -569,8 +634,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
           </h2>
           {stillLearning ? (
             <p className="text-[13px] text-fg-muted">
-              While it settles in on the platform, only a {c.status === "active" ? "pause" : "resume"} changes the
-              campaign; other changes would start the settling-in again.
+              {stillLearningNote(c.status, endsFirst)}
             </p>
           ) : null}
           {notes.map((n) => (
@@ -624,7 +688,9 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
                 </legend>
                 <input type="hidden" name="aud_interests" value={interestsValue(current)} />
                 <PlacePicker name="aud_locations" legend="Places" defaultValues={current.locations ?? []} />
-                <LanguageChips name="aud_languages" legend="Languages they speak (Meta only)" defaultValues={current.languages ?? []} />
+                {takesLanguages ? (
+                  <LanguageChips name="aud_languages" legend="Languages they speak" defaultValues={current.languages ?? []} />
+                ) : null}
                 <div className="grid gap-3 sm:grid-cols-3">
                   <Field id="aud_age_min" label="Youngest">
                     <Input id="aud_age_min" name="aud_age_min" type="number" min={13} max={65} defaultValue={String(current.age_min ?? 18)} />

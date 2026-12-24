@@ -196,17 +196,25 @@ async def get_link_page(s: Read, request: Request, maker: Maker) -> BioPageOut:
 
 # --- the public addresses -------------------------------------------------------------------
 
+CountClick = Annotated[
+    bool,
+    Query(description="false: a HEAD request or a link-preview bot opened it; count nothing."),
+]
+
 
 @public_router.post("/go/{token}", response_model=FollowOut)
-async def follow_tracked_link(token: Token, request: Request, maker: Maker) -> FollowOut:
+async def follow_tracked_link(
+    token: Token, request: Request, maker: Maker, count: CountClick = True
+) -> FollowOut:
     """Counts one click and says where the link leads (the web app then sends the visitor
-    there). 404 for a link that is not ours or is archived."""
+    there). ``count=false`` for a request that is not a person's click (a HEAD request, a
+    link-preview bot): nothing is counted. 404 for a link that is not ours or is archived."""
     found = tokens.read(_settings(request).payment_link_token_key, token, tokens.GO_PURPOSE)
     if found is None:
         raise not_found("link")
     org_id, link_id = found
     async with tenant_session(OrgContext(org_id, "system", None), maker) as session:
-        url = await links.follow(session, org_id, link_id, now=datetime.now(UTC))
+        url = await links.follow(session, org_id, link_id, now=datetime.now(UTC), count=count)
     if url is None:
         raise not_found("link")
     return FollowOut(url=url)
@@ -249,18 +257,22 @@ async def follow_short_address(
     code: Annotated[str, Path(min_length=8, max_length=8, pattern=r"^[A-Za-z0-9]+$")],
     request: Request,
     maker: Maker,
+    count: CountClick = True,
 ) -> ShortOut:
     """What a short address (``<site>/l/<code>``) stands for. A tracked link counts one
-    click and gives the address to send the visitor to; a link page or a payment link's
-    page gives the token of its long address. Capital and small letters are the same.
-    404 for a code that is not ours or a tracked link that is archived."""
+    click (unless ``count=false``: not a person's click) and gives the address to send the
+    visitor to; a link page or a payment link's page gives the token of its long address.
+    Capital and small letters are the same. 404 for a code that is not ours or a tracked
+    link that is archived."""
     found = await short.find(maker, code.upper())
     if found is None:
         raise not_found("address")
     key = _settings(request).payment_link_token_key
     if found.kind == "go":
         async with tenant_session(OrgContext(found.org_id, "system", None), maker) as session:
-            url = await links.follow(session, found.org_id, found.target_id, now=datetime.now(UTC))
+            url = await links.follow(
+                session, found.org_id, found.target_id, now=datetime.now(UTC), count=count
+            )
         if url is None:
             raise not_found("address")
         return ShortOut(kind="go", url=url, token=None)

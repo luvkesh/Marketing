@@ -5,7 +5,7 @@ unavailable with the reason; currencies are never mixed; demo and live never mix
 organization's orders and spend are never counted."""
 
 from collections.abc import AsyncIterator
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any, Literal
 from uuid import UUID
 
@@ -191,7 +191,8 @@ async def test_every_number_names_its_model_and_window(
         ("meta_ads", 20_000, 10_000),
     ]
     [sales] = found["revenue"]
-    assert (sales["orders"], sales["net_minor"], sales["margin_minor"]) == (2, 90_000, 20_000)
+    # M-1's margin after its refund: 12,000 of 60,000 less a sixth refunded is 10,000.
+    assert (sales["orders"], sales["net_minor"], sales["margin_minor"]) == (2, 90_000, 18_000)
     assert (sales["value"]["kpi"], sales["value"]["value"]) == ("first_party_revenue", "900.00")
     assert sales["value"]["context"]["model"] == "none (all first-party sales)"
 
@@ -200,7 +201,7 @@ async def test_every_number_names_its_model_and_window(
     assert found["mer"]["provisional"] is True
     assert found["customers"] == {"new": 1, "returning": 1, "orders_without_customer": 0}
     assert (found["cac"]["kpi"], found["cac"]["value"]) == ("cac", "400.00")
-    assert found["contribution"]["value"] == "-200.00"
+    assert found["contribution"]["value"] == "-220.00"
 
     roas = {r["model"]: r for r in found["roas"]}
     assert list(roas) == ["first_touch", "last_touch", "linear"]
@@ -269,7 +270,7 @@ async def test_missing_or_zero_inputs_are_unavailable_with_the_reason(
         == "A margin is not given for every order (0 of 1 have one)."
     )
     roas = {r["model"]: r["value"] for r in found["roas"]}
-    assert roas["last_touch"]["reason"] == "No order in this window came with a touchpoint."
+    assert roas["last_touch"]["reason"] == "No order in these days came with a visit we can trace."
 
     # A second currency: amounts side by side, and no ratio across them.
     google = await connect(client, o, "simulated_google_ads")
@@ -279,6 +280,32 @@ async def test_missing_or_zero_inputs_are_unavailable_with_the_reason(
     assert [line["currency"] for line in mixed["spend"]] == ["INR", "USD"]
     assert "more than one currency (INR, USD)" in (mixed["mer"]["reason"] or "")
     assert "more than one currency" in (mixed["roas"][0]["value"]["reason"] or "")
+
+
+@pytest.mark.integration
+async def test_no_spend_is_the_reason_before_more_than_one_currency(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    s = await shop(client, test_db)
+    key = await s.issue()
+    body = {
+        "orders": [
+            order("C-1", ordered_at="2026-12-10T10:00:00Z", value_minor=20_000),
+            order("C-2", ordered_at="2026-12-10T11:00:00Z", currency="JPY", value_minor=1_500),
+            order("C-3", ordered_at="2026-12-10T12:00:00Z", currency="KWD", value_minor=1_234),
+        ]
+    }
+    assert (await s.send(key, "orders", body)).json()["created"] == 3
+    found = await money(s)
+    assert found["currencies"] == ["INR", "JPY", "KWD"]
+    # Each currency in its own decimals: no yen cents, no fils rounded away.
+    assert {r["currency"]: r["value"]["value"] for r in found["revenue"]} == {
+        "INR": "200.00",
+        "JPY": "1500",
+        "KWD": "1.234",
+    }
+    for v in (found["mer"], found["cac"], found["contribution"], found["roas"][0]["value"]):
+        assert v["reason"] == "No ad spend was recorded for these days."
 
 
 @pytest.mark.integration
@@ -430,3 +457,33 @@ async def test_the_cost_of_winning_a_customer_counts_ad_spend_and_ai_use(
     alone = await money(n)
     assert (alone["cac"]["value"], alone["cac"]["currency"]) == ("1.00", "USD")
     assert alone["mer"]["reason"] == "No ad spend was recorded for these days."
+
+
+@pytest.mark.integration
+async def test_sample_numbers_say_they_leave_ai_out_of_the_cost_to_win_a_customer(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """Sample numbers count no AI use (it is real money): the cost to win a customer says
+    so, and does not claim that no AI was used."""
+    s = await shop(client, test_db)
+    o = await as_org(client, s)
+    r = await client.post(
+        f"{s.base}/orders/demo", json={"days": 30}, headers=auth(s.owner, mfa=True)
+    )
+    assert r.status_code == 200, r.text
+    meta = await connect(client, o, "simulated_meta_ads")
+    found = await s.get("/commercial?days=30&data_realm=demo")
+    yesterday = date.fromisoformat(found["last_day"])
+    await spend(
+        test_db,
+        o,
+        meta,
+        ("m1", yesterday, 50_000),
+        today=yesterday + timedelta(days=9),
+        realm="demo",
+    )
+    found = await s.get("/commercial?days=30&data_realm=demo")
+    cac = found["cac"]
+    assert cac["status"] == "ok", cac
+    assert "Sample numbers count no AI use: it is real money." in cac["notes"]
+    assert not any("No AI use was recorded" in n for n in cac["notes"])

@@ -18,10 +18,11 @@ import {
   type Tone,
 } from "@mos/ui";
 import {
+  Building2,
   Check,
   ChevronsUpDown,
   CircleUserRound,
-  Inbox,
+  ClipboardCheck,
   LogOut,
   Menu,
   PanelLeftClose,
@@ -42,13 +43,15 @@ import { SidebarNav } from "@/components/sidebar-nav";
 import { THEME_ICONS, useTheme, type ThemeLabels } from "@/components/theme-picker";
 import { VoiceGuide } from "@/components/voice-guide";
 import { pageArtUrl } from "@/lib/art";
-import { initial } from "@/lib/names";
+import { tooWideForRound } from "@/lib/assets";
 import { segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
-import { LAST_BRAND_COOKIE } from "@/lib/last-brand";
+import type { PaletteLabels } from "@/lib/palette";
+import { withAccount } from "@/lib/account-links";
+import { LAST_BRAND_COOKIE, rememberBrand, samePage } from "@/lib/last-brand";
 import { useCoarsePointer } from "@/lib/pointer";
-import { can } from "@/lib/roles";
-import { compactSnapshot, type SavedNav, setCompact, subscribe, writeCookie } from "@/lib/nav-state";
+import { compactSnapshot, cookieValue, type SavedNav, setCompact, subscribe, writeCookie } from "@/lib/nav-state";
 import { setTheme, THEMES, type Theme } from "@/lib/preferences";
+import { count } from "@/lib/numbers";
 
 export interface ShellBrand {
   id: string;
@@ -65,23 +68,58 @@ export interface ShellAccount {
 
 /**
  * The account menu's switcher, like Google's: every business of every account signed in
- * here (this one left out), and whether one more account fits.
+ * here, once per account that is a member (a business two accounts share is listed under
+ * both, since each opens it with its own rights), leaving out the business as the account
+ * this page acts as (`currentSlot`; null leaves the business out under every account).
  */
 export function switchTargets(
   accounts: readonly ShellAccount[],
   currentOrg: string,
-): { business: ShellBrand; email: string }[] {
-  const seen = new Set([currentOrg]);
-  const out: { business: ShellBrand; email: string }[] = [];
+  currentSlot: number | null = null,
+): { business: ShellBrand; email: string; slot: number }[] {
+  const out: { business: ShellBrand; email: string; slot: number }[] = [];
   for (const account of accounts) {
     if (account.signedOut) continue;
+    const seen = new Set<string>();
     for (const business of account.businesses) {
       if (seen.has(business.id)) continue;
       seen.add(business.id);
-      out.push({ business, email: account.email });
+      if (business.id === currentOrg && (currentSlot === null || currentSlot === account.slot)) continue;
+      out.push({ business, email: account.email, slot: account.slot });
     }
   }
   return out;
+}
+
+/** How many other businesses the account menu lists before it points to the full list on /o. */
+export const SWITCH_SHOWN = 5;
+
+/**
+ * The businesses the account menu shows, and how many more there are. With 30 businesses the
+ * menu ran 1,600px on a phone held sideways and Sign out was far below; the rest are on /o,
+ * which has a filter.
+ */
+export function shownSwitchTargets<T>(targets: readonly T[], max = SWITCH_SHOWN): { shown: T[]; more: number } {
+  if (targets.length <= max) return { shown: [...targets], more: 0 };
+  return { shown: targets.slice(0, max), more: targets.length - max };
+}
+
+/** The account menu's words, in the person's language. */
+export interface AccountLabels {
+  yourAccount: string;
+  /** "Role", before the person's role in this business. */
+  role: string;
+  switchBusiness: string;
+  noBusinesses: string;
+  /** "1 more business" and "{count} more businesses", under the first few in the account menu. */
+  moreBusiness: string;
+  moreBusinesses: string;
+  signedOut: string;
+  addAccount: string;
+  allBusinesses: string;
+  signOut: string;
+  signOutOne: string;
+  signOutAll: string;
 }
 
 /** "Waiting: 3" for the approvals button; more than the page shows reads "99+". */
@@ -108,7 +146,8 @@ export function AppShell({
   pause,
   waiting,
   email,
-  role,
+  roleName,
+  mayAddBrand,
   accounts = [],
   accountSlot = null,
   canAddAccount = false,
@@ -129,7 +168,10 @@ export function AppShell({
   /** Approvals waiting on this brand, or null when they could not be read. */
   waiting: number | null;
   email: string;
-  role: string;
+  /** The member's role in words ("Super Admin", or the business's own role's name). */
+  roleName: string;
+  /** Whether they may add a brand (`brand.manage`). */
+  mayAddBrand: boolean;
   /** Every account signed in on this browser (Google-style switching, at most five). */
   accounts?: readonly ShellAccount[];
   /** Which of them this page is opened with. */
@@ -141,7 +183,17 @@ export function AppShell({
   /** The menu cookies the server rendered with, so hydration does not redraw the menu. */
   savedNav: SavedNav;
   /** Account-menu words in the person's language. */
-  labels: { theme: ThemeLabels; preferences: string; search: string; ask: string; askClose: string; pauseStatus: string };
+  labels: {
+    theme: ThemeLabels;
+    preferences: string;
+    search: string;
+    ask: string;
+    askClose: string;
+    pauseStatus: string;
+    palette: PaletteLabels;
+    menu: { narrow: string; widen: string };
+    account: AccountLabels;
+  };
   /** A short-lived link to the business's logo, shown on the account button; null for none. */
   logo?: string | null;
   children: ReactNode;
@@ -164,46 +216,47 @@ export function AppShell({
     wide.addEventListener("change", close);
     return () => wide.removeEventListener("change", close);
   }, []);
-  // A logo that cannot load gives way to the plain account icon.
+  // A logo that cannot load, or a wide one that would shrink to a thin bar in the round
+  // button (wider than twice its height), gives way to the plain account icon.
   const [logoFailed, setLogoFailed] = useState(false);
 
-  // Opening this business again returns to this brand (app/o/[org]/page.tsx).
-  useEffect(() => {
-    writeCookie(LAST_BRAND_COOKIE, brand.id);
-  }, [brand.id]);
-
   const orgId = base.split("/")[2] ?? "";
+  // Opening this business again returns to this brand, and a returning visit opens this
+  // business (app/o/[org]/page.tsx, app/o/opening.ts): one remembered brand per business.
+  useEffect(() => {
+    writeCookie(LAST_BRAND_COOKIE, rememberBrand(cookieValue(document.cookie, LAST_BRAND_COOKIE), orgId, brand.id));
+  }, [orgId, brand.id]);
+
   const org = `/o/${orgId}`;
   const several = accounts.length > 1;
   // Sign-out choices count only accounts still signed in: with every other one already
-  // signed out, "Sign out of this account" would sign out of everything.
+  // signed out, signing out of this one account would sign out of everything.
   const severalLive = accounts.filter((a) => !a.signedOut).length > 1;
-  const switchTo = switchTargets(accounts, orgId);
+  const switchTo = switchTargets(accounts, orgId, accountSlot);
+  const switchList = shownSwitchTargets(switchTo);
   const signedOutAccounts = accounts.filter((a) => a.signedOut);
   const addAccount = `/auth/login?${new URLSearchParams({ add: "1", returnTo: pathname || org }).toString()}`;
   const others = brands.filter((b) => b.id !== brand.id);
-  const mayAddBrand = can(role, "brand.manage");
   const waitingText = waitingLabel(waiting);
   // The page's 3D picture, shown beside its title and in its empty states (packages/ui/src/css/app.css).
   const pageArt = pageArtUrl(segmentOf(pathname, base));
+  // Switching brand or business keeps the same kind of page (Competitors stays Competitors).
+  const page = samePage(segmentOf(pathname, base));
 
   const brandBlock = (narrow: boolean) => (
     <div className={cn("flex items-center gap-2.5", narrow && "justify-center")}>
-      <span
-        aria-hidden="true"
-        className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#10a36f] via-[#07704d] to-[#c9962b] text-[15px] font-semibold text-white shadow-sm"
-      >
-        {initial(brand.name)}
-      </span>
+      <BusinessMark id={orgId} name={orgName} size="md" />
       {narrow ? null : (
         <div className="min-w-0 flex-1">
-          <Link href="/o" className="block truncate text-[12px] text-fg-muted hover:text-fg pointer-coarse:py-1">
+          <Link href="/o" title={orgName} className="block truncate text-[12px] text-fg-muted hover:text-fg pointer-coarse:py-1">
             {orgName}
           </Link>
           {others.length || mayAddBrand ? (
             <DropdownMenu>
               <DropdownMenuTrigger className="flex w-full items-center gap-1 rounded-sm text-left text-sm font-semibold hover:text-accent-strong pointer-coarse:min-h-10">
-                <span className="truncate">{brand.name}</span>
+                <span className="truncate" title={brand.name}>
+                  {brand.name}
+                </span>
                 <ChevronsUpDown aria-hidden="true" className="size-3.5 shrink-0 text-fg-muted" />
                 <span className="sr-only">: switch brand</span>
               </DropdownMenuTrigger>
@@ -211,9 +264,14 @@ export function AppShell({
                 {others.length ? <DropdownMenuLabel>Switch to another brand</DropdownMenuLabel> : null}
                 {others.map((b) => (
                   <DropdownMenuItem key={b.id} asChild>
-                    <Link href={`${org}/b/${b.id}/home`}>{b.name}</Link>
+                    <Link href={`${org}/b/${b.id}/${page}`}>{b.name}</Link>
                   </DropdownMenuItem>
                 ))}
+                {others.length ? (
+                  <DropdownMenuItem asChild>
+                    <Link href={`${org}/brands`}>All brands</Link>
+                  </DropdownMenuItem>
+                ) : null}
                 {mayAddBrand ? (
                   <>
                     {others.length ? <DropdownMenuSeparator /> : null}
@@ -228,7 +286,9 @@ export function AppShell({
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <p className="truncate text-sm font-semibold">{brand.name}</p>
+            <p className="truncate text-sm font-semibold" title={brand.name}>
+              {brand.name}
+            </p>
           )}
         </div>
       )}
@@ -237,6 +297,10 @@ export function AppShell({
 
   return (
     <MotionProvider>
+      {/* The first stop for the keyboard: past the menu and the top bar, straight to the page. */}
+      <Button asChild variant="secondary" size="sm" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2.5 focus:z-50 focus:h-9 focus:px-4">
+        <a href="#main">Skip to content</a>
+      </Button>
       <div
         className={cn(
           "grid min-h-screen grid-cols-1 transition-[grid-template-columns] duration-250 ease-soft",
@@ -255,7 +319,7 @@ export function AppShell({
           ) : null}
           {/* Only the pages scroll: with a group open on a short screen (1440x900) the button
               below was pushed half off the bottom. The padding keeps focus rings unclipped. */}
-          <div data-slot="menu-scroll" className="-mx-3 -my-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-1">
+          <div data-slot="menu-scroll" className="-mx-3 -my-2 min-h-0 flex-1 scroll-py-2 overflow-y-auto overscroll-contain px-3 py-2">
             <SidebarNav
               base={base}
               items={items}
@@ -271,17 +335,19 @@ export function AppShell({
               variant="ghost"
               size="sm"
               className={cn("w-full text-fg-muted", compact ? "justify-center px-0" : "justify-start")}
-              aria-label={compact ? "Widen the menu" : undefined}
+              aria-label={compact ? labels.menu.widen : undefined}
               onClick={() => setCompact(!compact)}
             >
               {compact ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
-              {compact ? null : "Narrow the menu"}
+              {compact ? null : labels.menu.narrow}
             </Button>
           </div>
         </aside>
 
         <div className="flex min-w-0 flex-col">
-          <header className="mos-bar sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border/60 px-4 sm:px-6 lg:px-8">
+          {/* lg: the bar's inner edges follow the page column (max-w-7xl, centred), so on a very wide
+              screen search and the buttons line up with the page, not the screen's edges. */}
+          <header className="mos-bar sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border/60 px-4 sm:px-6 lg:px-[max(2rem,calc((100%_-_80rem)/2))]">
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <Button
                 type="button"
@@ -293,15 +359,17 @@ export function AppShell({
               >
                 <Menu aria-hidden="true" />
               </Button>
-              {/* The menu scrolls inside, so its close button stays at the top while a long
-                  list of open groups scrolls under it. */}
+              {/* The brand row (with the close button over it) stays put; only the pages below
+                  it scroll, so a long list of open groups never slides under the close button. */}
               <SheetContent side="left" className="gap-0 overflow-hidden p-0 lg:hidden" closeLabel="Close the menu">
                 <SheetTitle className="sr-only">Menu</SheetTitle>
                 <SheetDescription className="sr-only">The pages of {brand.name}</SheetDescription>
-                <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 py-4">
+                <div className="flex shrink-0 flex-col gap-5 border-b border-border/60 px-3 pt-4 pb-3">
                   {/* Room on the right for the close button, which sits over this row. */}
                   <div className="pr-11">{brandBlock(false)}</div>
                   {demo ? <Badge tone="warning">Demo data</Badge> : null}
+                </div>
+                <div data-slot="menu-scroll" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-3 pb-4">
                   <SidebarNav
                     base={base}
                     items={items}
@@ -312,8 +380,8 @@ export function AppShell({
                 </div>
               </SheetContent>
             </Sheet>
-            <div className="w-full min-w-0 max-w-sm max-sm:w-auto">
-              <CommandPalette base={base} items={items} label={labels.search} />
+            <div className="w-full min-w-0 max-w-sm max-sm:w-auto max-sm:shrink-0">
+              <CommandPalette base={base} items={items} label={labels.search} labels={labels.palette} />
             </div>
             <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
               <AssistantDrawer base={base} demo={demo} label={labels.ask} closeLabel={labels.askClose} />
@@ -343,7 +411,7 @@ export function AppShell({
                   href={`${base}/approvals`}
                   aria-label={waitingText ? `Approvals: ${waitingText} waiting` : "Approvals"}
                 >
-                  <Inbox aria-hidden="true" />
+                  <ClipboardCheck aria-hidden="true" />
                   {waitingText ? (
                     <span className="rounded-full bg-accent-fill px-1.5 text-[11px] font-semibold leading-5 text-white">
                       {waitingText}
@@ -353,21 +421,37 @@ export function AppShell({
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button type="button" variant="ghost" size="icon-sm" aria-label="Your account">
+                  <Button type="button" variant="ghost" size="icon-sm" aria-label={labels.account.yourAccount}>
                     {logo && !logoFailed ? (
                       // eslint-disable-next-line @next/next/no-img-element -- a short-lived link to the business's own logo
-                      <img src={logo} alt="" className="mos-account-logo" onError={() => setLogoFailed(true)} />
+                      <img
+                        src={logo}
+                        alt=""
+                        className="mos-account-logo"
+                        onError={() => setLogoFailed(true)}
+                        onLoad={(e) => {
+                          if (tooWideForRound(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)) setLogoFailed(true);
+                        }}
+                        // The logo often loads before the page's scripts run, so onLoad never
+                        // fires: check it once it is on the page too (broken or too wide).
+                        ref={(img) => {
+                          if (!img?.complete) return;
+                          if (!img.naturalWidth || tooWideForRound(img.naturalWidth, img.naturalHeight)) setLogoFailed(true);
+                        }}
+                      />
                     ) : (
                       <CircleUserRound aria-hidden="true" />
                     )}
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="w-72">
                   <DropdownMenuLabel>
                     <span className="block truncate text-fg" title={email}>
                       {email}
                     </span>
-                    <span className="block">Role: {role}</span>
+                    <span className="block">
+                      {labels.account.role}: {roleName}
+                    </span>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuLabel>{labels.theme.label}</DropdownMenuLabel>
@@ -390,6 +474,8 @@ export function AppShell({
                       </DropdownMenuItem>
                     );
                   })}
+                  {/* A page, not a fourth theme: set apart from the theme choices. */}
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link href={`${base}/preferences`}>
                       <Settings2 aria-hidden="true" />
@@ -399,20 +485,47 @@ export function AppShell({
                   <DropdownMenuSeparator />
                   {switchTo.length > 0 ? (
                     <>
-                      <DropdownMenuLabel>Switch business</DropdownMenuLabel>
-                      {switchTo.map(({ business, email: owner }) => (
-                        <DropdownMenuItem key={business.id} asChild>
-                          <Link href={`/o/${business.id}`} className="flex items-center gap-2.5">
+                      <DropdownMenuLabel>{labels.account.switchBusiness}</DropdownMenuLabel>
+                      {switchList.shown.map(({ business, email: owner, slot }) => {
+                        const inner = (
+                          <>
                             <BusinessMark id={business.id} name={business.name} logo={`/o/${business.id}/logo`} />
                             <span className="min-w-0 flex-1">
-                              <span className="block truncate">{business.name}</span>
+                              <span className="block truncate" title={business.name}>
+                                {business.name}
+                              </span>
                               {several ? (
                                 <span className="block truncate text-[11px] text-fg-muted">{owner}</span>
                               ) : null}
                             </span>
+                          </>
+                        );
+                        return (
+                          <DropdownMenuItem key={`${slot}:${business.id}`} asChild>
+                            {/* With several accounts the link names the account (lib/accounts.ts
+                                `withAccount`), as a plain link so that no prefetch chooses it. */}
+                            {several ? (
+                              <a href={withAccount(`/o/${business.id}?page=${page}`, slot)} className="flex items-center gap-2.5" title={business.name}>
+                                {inner}
+                              </a>
+                            ) : (
+                              <Link href={`/o/${business.id}?page=${page}`} className="flex items-center gap-2.5" title={business.name}>
+                                {inner}
+                              </Link>
+                            )}
+                          </DropdownMenuItem>
+                        );
+                      })}
+                      {switchList.more > 0 ? (
+                        <DropdownMenuItem asChild>
+                          <Link href="/o">
+                            <Building2 aria-hidden="true" />
+                            {switchList.more === 1
+                              ? labels.account.moreBusiness
+                              : labels.account.moreBusinesses.replace("{count}", count(switchList.more))}
                           </Link>
                         </DropdownMenuItem>
-                      ))}
+                      ) : null}
                     </>
                   ) : null}
                   {accounts
@@ -422,7 +535,7 @@ export function AppShell({
                         <Link href="/o">
                           <span className="min-w-0 flex-1">
                             <span className="block truncate">{a.email}</span>
-                            <span className="block text-[11px] text-fg-muted">No businesses yet</span>
+                            <span className="block text-[11px] text-fg-muted">{labels.account.noBusinesses}</span>
                           </span>
                         </Link>
                       </DropdownMenuItem>
@@ -434,13 +547,13 @@ export function AppShell({
                       >
                         <span className="min-w-0 flex-1">
                           <span className="block truncate">{a.email}</span>
-                          <span className="block text-[11px] text-fg-muted">Signed out · sign in again</span>
+                          <span className="block text-[11px] text-fg-muted">{labels.account.signedOut}</span>
                         </span>
                       </Link>
                     </DropdownMenuItem>
                   ))}
                   <DropdownMenuItem asChild>
-                    <Link href="/o#new-business">
+                    <Link href={accountSlot === null ? "/o#new-business" : `/o?owner=${accountSlot}#new-business`}>
                       <Plus aria-hidden="true" />
                       Add another business
                     </Link>
@@ -450,28 +563,31 @@ export function AppShell({
                       <Link href={addAccount}>
                         <UserPlus aria-hidden="true" />
                         <span className="min-w-0 flex-1">
-                          <span className="block">Add another account</span>
+                          <span className="block">{labels.account.addAccount}</span>
                           <span className="block text-[11px] text-fg-muted">Sign in with a different email</span>
                         </span>
                       </Link>
                     </DropdownMenuItem>
                   ) : null}
                   <DropdownMenuItem asChild>
-                    <Link href="/o">All businesses and accounts</Link>
+                    <Link href="/o">
+                      <Building2 aria-hidden="true" />
+                      {labels.account.allBusinesses}
+                    </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   {severalLive && accountSlot !== null ? (
                     <DropdownMenuItem asChild>
                       <button type="submit" form="sign-out-one">
                         <LogOut aria-hidden="true" />
-                        Sign out of this account
+                        {labels.account.signOutOne}
                       </button>
                     </DropdownMenuItem>
                   ) : null}
                   <DropdownMenuItem asChild>
                     <button type="submit" form="sign-out">
                       <LogOut aria-hidden="true" />
-                      {severalLive ? "Sign out of all accounts" : "Sign out"}
+                      {severalLive ? labels.account.signOutAll : labels.account.signOut}
                     </button>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -483,7 +599,9 @@ export function AppShell({
             </div>
           </header>
           <main
-            className="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-8"
+            id="main"
+            tabIndex={-1}
+            className="min-w-0 flex-1 px-4 py-8 outline-none sm:px-6 lg:px-8"
             data-page-art={pageArt ? "" : undefined}
             style={pageArt ? ({ "--page-art": pageArt } as CSSProperties) : undefined}
           >

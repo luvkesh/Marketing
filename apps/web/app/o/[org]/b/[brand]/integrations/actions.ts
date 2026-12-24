@@ -5,11 +5,13 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { signInReturn } from "@/lib/integrations";
 import { api } from "@/lib/api";
 import { config } from "@/lib/config";
 import { type FormState, problemState, text } from "@/lib/form";
-import { platformLabel, syncSummary } from "@/lib/integrations";
+import { connectAllText, fieldsInvalidMessage, platformLabel, syncSummary, syncWindowError } from "@/lib/integrations";
 import { PLATFORM_CALLBACK_PATH, PLATFORM_SIGN_IN_COOKIE, type PlatformSignIn, seal } from "@/lib/session";
+import { todayIn } from "@/lib/when";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/integrations`;
 const signInPage = (org: string, brand: string, signIn: string) => `${base(org, brand)}/sign-ins/${signIn}`;
@@ -19,7 +21,18 @@ const signInPage = (org: string, brand: string, signIn: string) => `${base(org, 
  * only to the callback, remembers which brand and sign-in the provider's answer is for;
  * the API checks the single-use state in that answer.
  */
-export async function startSignIn(org: string, brand: string, platform: string, _prev: FormState): Promise<FormState> {
+export async function startSignIn(org: string, brand: string, platform: string, prev: FormState): Promise<FormState> {
+  return startSignInFrom(org, brand, platform, null, prev);
+}
+
+/** As startSignIn, coming back to `returnTo` (a page of the same brand, such as the guided setup) when done. */
+export async function startSignInFrom(
+  org: string,
+  brand: string,
+  platform: string,
+  returnTo: string | null,
+  _prev: FormState,
+): Promise<FormState> {
   const client = await api(base(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/sign-ins", {
     params: { path: { org_id: org, brand_id: brand } },
@@ -30,7 +43,8 @@ export async function startSignIn(org: string, brand: string, platform: string, 
   if (!target.startsWith("https://")) return { error: "The sign-in address was not secure, so it was not opened." };
   const cfg = config();
   const expiresAt = Math.floor(new Date(result.data.sign_in.expires_at).getTime() / 1000);
-  const pending: PlatformSignIn = { org, brand, signInId: result.data.sign_in.id };
+  const back = signInReturn(returnTo, org, brand);
+  const pending: PlatformSignIn = { org, brand, signInId: result.data.sign_in.id, ...(back ? { returnTo: back.href } : {}) };
   (await cookies()).set(
     PLATFORM_SIGN_IN_COOKIE,
     await seal(pending, cfg.sessionSecret, PLATFORM_SIGN_IN_COOKIE, expiresAt),
@@ -79,6 +93,7 @@ export async function connectAllFromSignIn(
 ): Promise<FormState> {
   const client = await api(signInPage(org, brand, signIn));
   const names: string[] = [];
+  const already: string[] = [];
   for (const accountRef of accountRefs) {
     const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/sign-ins/{sign_in_id}/connect", {
       params: { path: { org_id: org, brand_id: brand, sign_in_id: signIn } },
@@ -90,11 +105,12 @@ export async function connectAllFromSignIn(
       const state = problemState(result.error);
       return names.length && state.error ? { ...state, error: `Connected ${names.join(", ")}, then stopped: ${state.error}` } : state;
     }
-    names.push(`"${result.data.display_name}"`);
+    // 201 connected it now; 200 means it already was.
+    (result.response.status === 201 ? names : already).push(`"${result.data.display_name}"`);
   }
   revalidatePath(signInPage(org, brand, signIn));
   revalidatePath(base(org, brand));
-  return { ok: names.length === 1 ? `Connected ${names[0]}.` : `Connected ${names.length} accounts: ${names.join(", ")}.` };
+  return { ok: connectAllText(names, already) };
 }
 
 /**
@@ -121,9 +137,7 @@ export async function connectWithToken(
   if (result.error && isProblem(result.error) && result.error.code === "fields_invalid" && Array.isArray(result.error.detail)) {
     const bad = new Set(result.error.detail.map(String));
     const labels = asked.filter(({ key }) => bad.has(key)).map(({ label }) => label);
-    if (labels.length) {
-      return { error: `Check ${labels.join(" and ")}: it does not look like what ${platformLabel(platform)} shows. Copy it again from its settings.` };
-    }
+    if (labels.length) return { error: fieldsInvalidMessage(labels, platformLabel(platform)) };
   }
   if (result.error) return problemState(result.error);
   const verb = result.response.status === 201 ? "connected" : "was already connected";
@@ -164,12 +178,13 @@ export async function syncAccount(
   org: string,
   brand: string,
   account: string,
+  timeZone: string,
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
   const [start, end] = [text(form, "window_start"), text(form, "window_end")];
-  // ISO dates compare as text: a sync cannot end before it starts.
-  if (start && end && end < start) return { error: "The end date is before the start date." };
+  const wrong = syncWindowError(start, end, todayIn(timeZone));
+  if (wrong) return { error: wrong };
   const client = await api(base(org, brand));
   const resource = text(form, "resource");
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/{account_id}/sync", {

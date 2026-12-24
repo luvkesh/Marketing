@@ -1,4 +1,4 @@
-"""Opportunity scoring, methodology ``opportunity-score@1`` (backlog 3.3.1; PRD RES-02).
+"""Opportunity scoring, methodology ``opportunity-score@2`` (backlog 3.3.1; PRD RES-02).
 
 A score ranks content opportunities against each other for planning. It is prioritization,
 not prediction: it says which ideas best match what the brand has said matters, given the
@@ -16,16 +16,20 @@ never 0, CLAUDE.md constraint 6):
   A 1, B 0.75, C 0.5, D 0.25.
 - demand signal: search demand from Search Console queries. This version has no per-query
   data (task 3.1.6), so the factor is always unavailable; the version that measures it will
-  be ``opportunity-score@2``.
+  be ``opportunity-score@3``. Its weight is left out of coverage (``NOT_MEASURED``): a factor
+  this version can never know does not count against how much is known.
 - effort: a person's estimate, 1 (little) to 5 (a lot): (5 - effort) / 4.
 - risk: a person's assessment, 1 (low) to 5 (high): (5 - risk) / 4.
 
 The brand weighs the factors (raw importance 0 to 100, stored normalized to sum to 1, in
-versions, like objective weights). Coverage is the total weight of the factors that are
-available. The score is the weighted mean of the available factors, in points from 0 to
-100: sum(weight x value) / coverage x 100. Below 50% coverage there is too little to rank
-on, and the score is unavailable (``low_coverage``). Each factor's contribution is its share
-of the score in points.
+versions, like objective weights). Known weight is the total weight of the factors that are
+available; coverage is the known weight over the weight of the factors this version can
+measure (``@1`` divided by all the weight, so the never-measured demand signal always held
+15% of it back). The score is the weighted mean of the available factors, in points from 0
+to 100: sum(weight x value) / known weight x 100. It is a mean, not a sum: a newly known
+factor whose value is below the others' lowers the score. Below 50% coverage there is too
+little to rank on, and the score is unavailable (``low_coverage``). Each factor's
+contribution is its share of the score in points (weight / known weight x value x 100).
 """
 
 from collections.abc import Mapping, Sequence
@@ -36,7 +40,7 @@ from uuid import UUID
 
 from mos.objectives.weights import normalize
 
-METHODOLOGY: Final = "opportunity-score@1"
+METHODOLOGY: Final = "opportunity-score@2"
 LABEL: Final = "Prioritization, not prediction"
 MIN_COVERAGE: Final = Decimal("0.5")
 SCORE_PLACES: Final = Decimal("0.1")
@@ -63,32 +67,33 @@ class Factor:
 FACTORS: Final[tuple[Factor, ...]] = (
     Factor(
         "objective_alignment",
-        "Objective alignment",
-        "The sum of the current weights of the active objectives it serves.",
+        "Fits your goals",
+        "How much the goals it serves matter: their shares on Goals, added up.",
         30,
     ),
     Factor(
         "audience_fit",
-        "Audience fit",
-        "A person's rating from 1 (poor) to 5 (strong) of the fit with its audience segments.",
+        "Fits your customers",
+        "Your rating from 1 (poor) to 5 (strong) of how well it fits its customer groups.",
         15,
     ),
     Factor(
         "evidence_strength",
-        "Evidence strength",
-        "The best grade among its active research findings: A 1, B 0.75, C 0.5, D 0.25.",
+        "Research behind it",
+        "The best grade among its research findings: A counts 100%, B 75%, C 50%, D 25%.",
         20,
     ),
     Factor(
         "demand_signal",
-        "Demand signal",
-        "Search demand from Search Console queries. Not measured yet (per-query data comes "
-        "later), so it is always unavailable.",
+        "Search demand",
+        "How much people search for it. Not measured yet, so it is left out of how much is known.",
         15,
     ),
-    Factor("effort", "Effort", "A person's estimate from 1 (little) to 5 (a lot).", 10),
-    Factor("risk", "Risk", "A person's assessment from 1 (low) to 5 (high).", 10),
+    Factor("effort", "Effort", "Your estimate from 1 (little) to 5 (a lot).", 10),
+    Factor("risk", "Risk", "Your assessment from 1 (low) to 5 (high).", 10),
 )
+# Factors this version never measures: their weight is left out of coverage.
+NOT_MEASURED: Final[frozenset[str]] = frozenset({"demand_signal"})
 FACTOR_KEYS: Final[tuple[str, ...]] = tuple(f.key for f in FACTORS)
 DEFAULT_RAW: Final[dict[str, int]] = {f.key: f.default_weight for f in FACTORS}
 
@@ -197,14 +202,16 @@ def score(inputs: Inputs, weights: Mapping[str, Decimal]) -> Score:
     if set(weights) != set(FACTOR_KEYS):
         raise ValueError("weights must name every factor")
     results = factors(inputs)
-    coverage = sum((weights[r.key] for r in results if r.status == "ok"), Decimal(0))
+    known = sum((weights[r.key] for r in results if r.status == "ok"), Decimal(0))
+    measurable = sum((weights[k] for k in FACTOR_KEYS if k not in NOT_MEASURED), Decimal(0))
+    coverage = known / measurable if measurable > 0 else Decimal(0)
     weighted = sum((weights[r.key] * r.value for r in results if r.value is not None), Decimal(0))
-    scored = coverage >= MIN_COVERAGE and coverage > 0
+    scored = coverage >= MIN_COVERAGE and known > 0
     breakdown = []
     for r in results:
         contribution = None
         if scored and r.value is not None:
-            share = weights[r.key] * r.value / coverage * 100
+            share = weights[r.key] * r.value / known * 100
             contribution = str(share.quantize(CONTRIBUTION_PLACES, ROUND_HALF_EVEN))
         breakdown.append(
             {
@@ -220,5 +227,5 @@ def score(inputs: Inputs, weights: Mapping[str, Decimal]) -> Score:
     shown_coverage = coverage.quantize(COVERAGE_PLACES, ROUND_HALF_EVEN)
     if not scored:
         return Score("unavailable", None, "low_coverage", shown_coverage, breakdown)
-    value = (weighted / coverage * 100).quantize(SCORE_PLACES, ROUND_HALF_EVEN)
+    value = (weighted / known * 100).quantize(SCORE_PLACES, ROUND_HALF_EVEN)
     return Score("ok", value, None, shown_coverage, breakdown)

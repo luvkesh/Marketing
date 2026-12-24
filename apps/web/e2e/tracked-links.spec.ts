@@ -13,7 +13,7 @@ test("links & bio page: a link counts its clicks, sends visitors on with its own
 
   const make = page.getByRole("region", { name: "Make a link" });
   // An address that is not a public HTTPS page is refused before anything is saved.
-  await make.getByLabel("Name").fill("Book a stay");
+  await make.getByLabel("Name", { exact: true }).fill("Book a stay");
   await make.getByLabel("Where should it lead?").fill("http://hillstays.example/book");
   await make.getByRole("button", { name: "Make link" }).click();
   await expect(make.getByRole("alert")).toContainText("full address of a web page");
@@ -53,6 +53,14 @@ test("links & bio page: a link counts its clicks, sends visitors on with its own
   // Archived: its address leads nowhere and it leaves the link page.
   const live = page.getByTestId("tracked-link").filter({ hasText: "Book a stay" });
   await live.getByRole("button", { name: "Archive" }).click();
+  // It asks first: the shared address stops working for good. Focus moves to the question,
+  // and back to the button after "Keep it" (w1-9).
+  await expect(live).toContainText("This cannot be undone");
+  await expect(live.getByText(/This cannot be undone/)).toBeFocused();
+  await live.getByRole("button", { name: "Keep it" }).click();
+  await expect(live.getByRole("button", { name: "Archive" })).toBeFocused();
+  await live.getByRole("button", { name: "Archive" }).click();
+  await live.getByRole("button", { name: "Yes, archive it" }).click();
   await expect(page.getByTestId("tracked-link").filter({ hasText: "Book a stay" })).toContainText("archived");
   expect((await request.get(new URL(address).pathname, { maxRedirects: 0 })).status()).toBe(404);
   await visitor.reload();

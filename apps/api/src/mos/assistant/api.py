@@ -19,6 +19,12 @@ A conversation is private to its person. Every read filters by the caller's user
 of the organization's row-level security: another member of the same organization gets
 404, as another organization does. Audit events name what was written, never message text.
 
+A reply nobody started within ``STALE_TURN`` (the outbox relay or the worker was down, or
+the start was lost) is failed by the next read or post of its conversation
+(``release_stale``), so the person sees why and may write again; a turn that is running
+holds its reply's row lock and is skipped. ``ai_ready`` tells whether this deployment has a
+model to answer with at all; without one a message is refused with 409 ``ai_not_set_up``.
+
 Limits: one turn at a time per conversation, ``MAX_MESSAGES`` messages per conversation and
 ``MAX_TURNS_PER_DAY`` messages per person per UTC day; the model's cost per turn is limited
 by the agent definition.
@@ -46,6 +52,7 @@ from mos.agents.contracts import (
 from mos.assistant import actions, destinations, executors
 from mos.assistant.models import AssistantConversation, AssistantMessage
 from mos.audit import service as audit
+from mos.core.config import Settings
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, forbidden, not_found
 from mos.outbox import service as outbox
@@ -68,6 +75,12 @@ MAX_PAGE: Final = 200
 # A proposal may be confirmed this long after its reply; then the person asks again.
 PROPOSAL_TTL: Final = timedelta(minutes=30)
 
+# A pending reply that no turn has taken up after this long is failed (``release_stale``).
+# Longer than one turn's attempt (the AssistantTurn activity's start-to-close timeout is
+# 10 minutes); a running turn keeps its reply locked, so it is never released mid-way.
+STALE_TURN: Final = timedelta(minutes=15)
+NOT_STARTED: Final = "turn_not_started"
+
 # Why a reply is held or failed, with the sentence the person sees (never model text).
 HELD_NUMBER: Final = "unchecked_number"
 PLAIN: Final[dict[str, str]] = {
@@ -86,8 +99,18 @@ PLAIN: Final[dict[str, str]] = {
     ),
     "no_answer": "I could not put an answer together. Please ask again in other words.",
     "turn_failed": "Something went wrong while answering. Please try again.",
+    NOT_STARTED: (
+        "The assistant did not get to your message in time, so it stopped waiting. "
+        "Please send it again."
+    ),
     "credits_exhausted": "There are not enough credits left to answer. See Plan and usage.",
 }
+
+
+def ai_ready(settings: Settings) -> bool:
+    """Whether this deployment has a model to answer with: the practice model of local and
+    test runs, or Claude with its key set."""
+    return settings.model_gateway == "fake" or settings.anthropic_api_key is not None
 
 
 def _person(ctx: OrgContext) -> UUID:
@@ -201,6 +224,30 @@ async def messages(
     return list(rows)
 
 
+async def release_stale(
+    session: AsyncSession, ctx: OrgContext, conversation: AssistantConversation, *, now: datetime
+) -> int:
+    """Fails the conversation's replies still pending ``STALE_TURN`` after they were asked
+    for, with ``turn_not_started``, so the person may write again. A reply whose turn is
+    running is locked by it and left alone. ``conversation`` comes from ``get``."""
+    if conversation.user_id != _person(ctx):
+        raise not_found("conversation")
+    stale = list(
+        await session.scalars(
+            select(AssistantMessage)
+            .where(
+                AssistantMessage.conversation_id == conversation.id,
+                AssistantMessage.status == "pending",
+                AssistantMessage.created_at <= now - STALE_TURN,
+            )
+            .with_for_update(skip_locked=True)
+        )
+    )
+    for row in stale:
+        await _fail_row(session, ctx, conversation, row, NOT_STARTED, execution_id=None, now=now)
+    return len(stale)
+
+
 @dataclass(frozen=True)
 class Posted:
     message: AssistantMessage
@@ -216,9 +263,12 @@ async def post(
     text: str,
     page: str | None,
     now: datetime,
+    ready: bool = True,
 ) -> Posted:
     """Stores the person's message and a pending reply, and asks for the turn. 409
-    ``turn_in_progress`` while the last message waits for its reply, 409
+    ``ai_not_set_up`` when ``ready`` is false (see ``ai_ready``), 409
+    ``turn_in_progress`` while the last message waits for its reply (a reply waiting longer
+    than ``STALE_TURN`` is failed first, see ``release_stale``), 409
     ``conversation_full`` past ``MAX_MESSAGES``, 429 ``daily_limit`` past
     ``MAX_TURNS_PER_DAY`` messages today."""
     who = _person(ctx)
@@ -226,6 +276,9 @@ async def post(
     if not 1 <= len(body) <= MAX_TEXT:
         raise ProblemError(422, "validation_failed", f"a message has 1 to {MAX_TEXT} characters")
     conversation = await get(session, ctx, brand_id, conversation_id, lock=True)
+    if not ready:
+        raise ProblemError(409, "ai_not_set_up", "the AI is not set up here yet")
+    await release_stale(session, ctx, conversation, now=now)
     counts = (
         await session.execute(
             select(
@@ -362,7 +415,7 @@ def turn_request(
         today=today,
         pages=[
             AssistantPage(key=d.key, description=d.description, record=d.record_path is not None)
-            for d in destinations.for_role(role)
+            for d in destinations.for_permissions(permissions)
         ],
         actions=[
             AssistantOffer(
@@ -429,7 +482,6 @@ def _needs_known(reply: AssistantReply) -> bool:
 def checked_reply(
     reply: AssistantReply,
     *,
-    role: str | None,
     permissions: frozenset[str],
     read: frozenset[str],
     flags: Flagged,
@@ -444,7 +496,7 @@ def checked_reply(
         found = destinations.check(
             reply.destination.key,
             reply.destination.record_id,
-            role,
+            permissions,
             record_read=not flags.record_not_read,
         )
         destination = found.destination
@@ -467,7 +519,7 @@ def checked_reply(
                     {"kind": "proposal", "key": proposal.action, "reason": "another_page_given"}
                 )
                 continue
-            link = destinations.check(page, record, role, prefill=prefill)
+            link = destinations.check(page, record, permissions, prefill=prefill)
             dropped += link.dropped
             destination = link.destination or destination
         elif result.proposal is not None:
@@ -493,7 +545,6 @@ async def answer(
     *,
     execution_id: UUID,
     reply: AssistantReply,
-    role: str | None,
     permissions: frozenset[str],
     read: frozenset[str],
     flags: Flagged,
@@ -507,7 +558,7 @@ async def answer(
         else None
     )
     destination, proposals, dropped, refs = checked_reply(
-        reply, role=role, permissions=permissions, read=read, flags=flags, known=known
+        reply, permissions=permissions, read=read, flags=flags, known=known
     )
     row = turn.reply
     row.status = "answered"
@@ -580,12 +631,26 @@ async def fail(
     now: datetime,
 ) -> AssistantMessage:
     """The turn ended without an answer; the person sees why, in plain words."""
-    row = turn.reply
+    return await _fail_row(
+        session, ctx, turn.conversation, turn.reply, reason, execution_id=execution_id, now=now
+    )
+
+
+async def _fail_row(
+    session: AsyncSession,
+    ctx: OrgContext,
+    conversation: AssistantConversation,
+    row: AssistantMessage,
+    reason: str,
+    *,
+    execution_id: UUID | None,
+    now: datetime,
+) -> AssistantMessage:
     row.status = "failed"
     row.reason = reason if reason in PLAIN else "turn_failed"
     row.text = PLAIN[row.reason]
     row.agent_execution_id = execution_id
-    _finished(row, turn.conversation, now)
+    _finished(row, conversation, now)
     await session.flush()
     await audit.record(
         session,
@@ -594,7 +659,7 @@ async def fail(
         "assistant_message",
         row.id,
         {
-            "conversation_id": str(turn.conversation.id),
+            "conversation_id": str(conversation.id),
             "agent_execution_id": str(execution_id) if execution_id else None,
             "reason": row.reason,
         },

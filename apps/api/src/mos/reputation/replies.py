@@ -50,6 +50,12 @@ DEPARTMENT = "community"
 RATE_LIMIT_FLOOR = 30.0
 # The longest reply per channel where the platform's docs state it.
 REPLY_LIMITS: dict[str, int] = {"google_play": 350}
+# The platforms' own names, for messages people read.
+CHANNEL_NAMES: dict[str, str] = {
+    "google_play": "Google Play",
+    "google_business": "Google",
+    "app_store": "The App Store",
+}
 
 
 @dataclass(frozen=True)
@@ -85,6 +91,16 @@ async def _event(session: AsyncSession, ctx: OrgContext, row: ReviewReply, event
     await outbox.emit(session, ctx, event, "review_reply", row.id, body, brand_id=row.brand_id)
 
 
+async def _by_key(session: AsyncSession, key: str) -> ReviewReply | None:
+    return await session.scalar(select(ReviewReply).where(ReviewReply.idempotency_key == key))
+
+
+def _replay(existing: ReviewReply, brand_id: UUID, review_id: UUID, text: str) -> Requested:
+    if (existing.brand_id, existing.review_id, existing.text) != (brand_id, review_id, text):
+        raise ProblemError(409, "idempotency_conflict", "this key was used for another reply")
+    return Requested(existing, created=False)
+
+
 async def request(
     session: AsyncSession,
     ctx: OrgContext,
@@ -97,13 +113,9 @@ async def request(
     if ctx.user_id is None:
         raise ProblemError(403, "person_required", "a person writes and sends a reply")
     text = text.strip()
-    existing = await session.scalar(
-        select(ReviewReply).where(ReviewReply.idempotency_key == idempotency_key)
-    )
+    existing = await _by_key(session, idempotency_key)
     if existing is not None:
-        if (existing.brand_id, existing.review_id, existing.text) != (brand_id, review_id, text):
-            raise ProblemError(409, "idempotency_conflict", "this key was used for another reply")
-        return Requested(existing, created=False)
+        return _replay(existing, brand_id, review_id, text)
     if not text:
         raise ProblemError(422, "validation_failed", "write the reply first")
     review = await session.get(Review, review_id)
@@ -112,7 +124,10 @@ async def request(
     most = limit(review.channel)
     if len(text) > most:
         raise ProblemError(
-            422, "reply_too_long", f"a reply on {review.channel} has at most {most} characters"
+            422,
+            "reply_too_long",
+            f"{CHANNEL_NAMES.get(review.channel, review.channel.replace('_', ' ').capitalize())} "
+            f"takes a reply of at most {most:,} characters",
         )
     waiting = await session.scalar(
         select(ReviewReply.id).where(
@@ -146,11 +161,16 @@ async def request(
         data_realm=account.data_realm,
         requested_by=ctx.user_id,
     )
-    session.add(row)
     try:
+        # Added inside the savepoint, so a clash leaves the transaction usable.
         async with session.begin_nested():
+            session.add(row)
             await session.flush()
     except IntegrityError:
+        # Two presses that crossed: the other one saved first, and is this reply.
+        first = await _by_key(session, idempotency_key)
+        if first is not None:
+            return _replay(first, brand_id, review_id, text)
         raise ProblemError(409, "idempotency_conflict", "this key is in use") from None
     await _event(session, ctx, row, "reviews.reply.requested")
     return Requested(row, created=True)
@@ -284,7 +304,13 @@ async def attempt(
         if state == "waiting":
             return Attempt(row.status)
         if state != "ready":
-            await _set(session, ctx, row, "failed", f"The approval was {state}.")
+            await _set(
+                session,
+                ctx,
+                row,
+                "failed",
+                approvals.closed_text(asked, await approvals.for_request(session, asked.id)),
+            )
             return Attempt(row.status, final=True)
     if account.status != "connected":
         await _set(
@@ -310,7 +336,13 @@ async def attempt(
             await _set(session, ctx, row, "awaiting_approval", None)
         return Attempt(row.status)
     if state != "ready":
-        await _set(session, ctx, row, "failed", f"The approval was {state}.")
+        await _set(
+            session,
+            ctx,
+            row,
+            "failed",
+            approvals.closed_text(asked_now, await approvals.for_request(session, asked_now.id)),
+        )
         return Attempt(row.status, final=True)
     token = execution.issue(tokens.key, ctx, asked_now, tokens.ttl_seconds, approval)
     try:

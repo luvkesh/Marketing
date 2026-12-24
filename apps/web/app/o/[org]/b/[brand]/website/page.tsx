@@ -1,10 +1,12 @@
+import { SITE_NAME } from "@/lib/site";
 import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { platformLabel } from "@/lib/integrations";
-import { editorAccounts, SITE_ROLES } from "@/lib/sites";
+import { editorAccounts } from "@/lib/sites";
+import { can, rightsIn } from "@/lib/roles";
 
 import { addSite } from "./actions";
 
@@ -20,7 +22,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/connectors", { params: { path: { org_id: org } } }).then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const rights = rightsIn(me, org);
   const taken = new Set(sites.filter((s) => s.status === "active").map((s) => s.integration_account_id));
   const cms = editorAccounts(accounts, connectors).filter((a) => !taken.has(a.id));
   return (
@@ -32,8 +34,8 @@ export default async function Website({ params }: { params: Promise<{ org: strin
       {sites.length === 0 ? (
         <Card className="mb-4">
           <EmptyState title="No sites yet">
-            Connect the tool your website is edited in (such as WordPress) under Connected accounts, then add the site
-            here. A site without one is changed by a person.
+            Add your site here. For now a person makes its changes: {SITE_NAME} is still finishing its links with the
+            tools websites are edited in, such as WordPress.
           </EmptyState>
         </Card>
       ) : (
@@ -55,7 +57,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
           ))}
         </ul>
       )}
-      {SITE_ROLES.includes(role) ? (
+      {can(rights, "integrations.manage") ? (
         <Card className="flex flex-col gap-3">
           <h2 className="font-medium">Add a site</h2>
           <ActionForm action={addSite.bind(null, org, brand)} submitLabel="Add site">

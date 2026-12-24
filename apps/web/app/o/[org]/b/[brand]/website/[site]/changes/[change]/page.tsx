@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Badge, Card, Disclosure, Field, InlineAlert, Input, PageHeader, type Tone } from "@mos/ui";
 import Link from "next/link";
 
@@ -5,6 +7,7 @@ import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
+import { rightsIn } from "@/lib/roles";
 import { checkArt } from "@/lib/art";
 import { inZone } from "@/lib/publishing";
 import {
@@ -14,10 +17,13 @@ import {
   type SiteChange,
   changeActions,
   changeKindLabel,
+  changeReviewers,
   changeStatusText,
   checkLabel,
+  checksSummary,
   diffFields,
   findingField,
+  ownReviewText,
   previewDocument,
 } from "@/lib/sites";
 
@@ -54,15 +60,23 @@ export default async function ChangePage({
       })
       .then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const can = changeActions(change, role, me.id);
+  const can = changeActions(change, rightsIn(me, org), me.id);
   const zone = brandRow.timezone;
   const status = CHANGE_STATUS[change.status];
   const diff = diffFields(change.before?.fields, change.fields);
   const takenDown = change.kind === "rollback" && Object.keys(change.fields).length === 0;
   const rollbacks = all.filter((c) => c.rollback_of_id === change.id);
-  const step = (name: "submit" | "publish" | "rollback") => changeStep.bind(null, org, brand, siteId, change.id, name);
+  // Each button gets its key when the page is shown, so pressing it again asks once.
+  const step = (name: "submit" | "publish" | "rollback") => changeStep.bind(null, org, brand, siteId, change.id, name, randomUUID());
   const ownReview = change.status === "in_review" && change.created_by === me.id;
+  // Who else may decide it, to say whom it waits for (or that nobody can yet).
+  const members = ownReview
+    ? await client
+        .GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: org } } })
+        .then((r) => r.data ?? null)
+        .catch(() => null)
+    : null;
+  const waitsFor = members ? ownReviewText(changeReviewers(members, brand, me.id)) : null;
   return (
     <>
       {IN_FLIGHT.has(change.status) ? <PollRefresh seconds={5} /> : null}
@@ -97,15 +111,28 @@ export default async function ChangePage({
         ))}
       </Card>
 
-      {can.submit || can.decide || can.publish || can.rollBack || ownReview ? (
+      {can.submit || can.decide || can.redraft || can.publish || can.rollBack || ownReview ? (
         <Card className="mb-4 flex flex-col gap-3" data-testid="change-actions">
           {can.submit ? <ActionForm action={step("submit")} submitLabel="Send for review" /> : null}
+          {can.redraft ? (
+            <p className="text-[13px]">
+              <Link
+                className="font-medium text-accent hover:underline"
+                href={`${back}/draft?from=${encodeURIComponent(change.id)}`}
+              >
+                Edit and check again
+              </Link>{" "}
+              <span className="text-fg-muted">It opens this draft so you can fix what the checks found.</span>
+            </p>
+          ) : null}
           {can.decide ? (
             <div className="flex flex-wrap items-end gap-3">
-              <ActionForm
-                action={decideChange.bind(null, org, brand, siteId, change.id, "approved")}
-                submitLabel="Approve"
-              />
+              {can.approve ? (
+                <ActionForm
+                  action={decideChange.bind(null, org, brand, siteId, change.id, "approved")}
+                  submitLabel="Approve"
+                />
+              ) : null}
               <ActionForm
                 action={decideChange.bind(null, org, brand, siteId, change.id, "rejected")}
                 submitLabel="Reject"
@@ -117,8 +144,18 @@ export default async function ChangePage({
                 </Field>
               </ActionForm>
             </div>
-          ) : ownReview ? (
-            <p className="text-[13px] text-fg-muted">You wrote it, so someone else approves or rejects it.</p>
+          ) : ownReview && !can.redraft ? (
+            <p className="text-[13px] text-fg-muted">
+              {waitsFor ? waitsFor.text : "You wrote it, so someone else on your team approves or rejects it."}
+              {waitsFor?.invite ? (
+                <>
+                  {" "}
+                  <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/team`}>
+                    Open Team
+                  </Link>
+                </>
+              ) : null}
+            </p>
           ) : null}
           {can.publish ? (
             <ActionForm action={step("publish")} submitLabel="Publish">
@@ -180,7 +217,7 @@ export default async function ChangePage({
             title="Preview of the page"
             sandbox=""
             srcDoc={previewDocument(change.fields)}
-            className="h-96 w-full"
+            className="mos-preview"
           />
         </Card>
       )}
@@ -217,21 +254,22 @@ const OUTCOME: Record<string, { label: string; tone: Tone }> = {
 };
 const outcome = (o: string) => OUTCOME[o] ?? { label: o, tone: "danger" as const };
 
-/** The checks: the overall result first, each check behind a disclosure (open when one failed). */
+/** The checks: the overall result first, each check behind a disclosure (open when one failed or warned). */
 function Checks({ qa, zone }: { qa: NonNullable<SiteChange["qa"]>; zone: string }) {
+  const overall = checksSummary(qa);
   return (
     <Card className="flex flex-col gap-2" data-testid="checks">
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-medium">Checks</h2>
-        <Badge tone={outcome(qa.outcome).tone}>{outcome(qa.outcome).label}</Badge>
+        <Badge tone={overall.tone}>{overall.label}</Badge>
       </div>
       <p className="text-[12px] text-fg-muted">
         {qa.stage === "pre_publish" ? "Run again before publishing" : "Run when sent for review"}, {inZone(qa.at, zone)}
       </p>
       {qa.outcome === "failed" ? (
-        <InlineAlert tone="danger" title="A check failed, so it cannot be approved or published. Draft the page again." />
+        <InlineAlert tone="danger" title="A check failed, so it cannot be approved or published. Edit it and check again." />
       ) : null}
-      <Disclosure label="Show each check" openLabel="Hide each check" defaultOpen={qa.outcome !== "passed"}>
+      <Disclosure label="Show each check" openLabel="Hide each check" defaultOpen={overall.open}>
       <ul className="flex flex-col gap-2 text-[13px]">
         {qa.checks.map((c) => (
           <li key={c.check} className="flex flex-col gap-1" data-testid="check">

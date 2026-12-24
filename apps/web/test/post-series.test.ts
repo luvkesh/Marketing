@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { blankPart, parseDates, parseDay, parseEvents, parseTime, scheduleLabel, seriesLine, STARTERS, toPart, wallClock, type Series } from "@/lib/post-series";
+import { blankPart, parseDates, parseDay, parseEvents, parseTime, postsLabel, SCHEDULES, scheduleLabel, seriesLine, STARTERS, toPart, wallClock, type Series } from "@/lib/post-series";
 
 describe("campaign creator text", () => {
   it("reads dates the Indian way and the ISO way", () => {
@@ -87,8 +87,22 @@ describe("campaign creator text", () => {
     expect(scheduleLabel(s("weekly", { weekdays: [0, 2, 4], every_weeks: 2 }))).toBe("Mondays, Wednesdays and Fridays, every 2 weeks · 8 posts");
     expect(scheduleLabel(s("events", { lead_hours: 3 }, 1))).toBe("3 hours before each event · 1 post");
     expect(scheduleLabel(s("every_n_days", { every_days: 2 }))).toBe("Every 2 days · 8 posts");
-    expect(wallClock("2027-03-28T15:30:00")).toBe("Sun, 28 Mar, 3:30 pm");
-    expect(wallClock("2027-03-28T00:05:00")).toBe("Sun, 28 Mar, 12:05 am");
+    // The 24-hour clock, as the Calendar shows the same posts.
+    expect(wallClock("2027-03-28T15:30:00")).toBe("Sun, 28 Mar, 15:30");
+    expect(wallClock("2027-03-28T00:05:00")).toBe("Sun, 28 Mar, 00:05");
+    // A post in another year says its year (t2-1).
+    expect(wallClock("2027-12-25T12:00:00", 2026)).toBe("Sat, 25 Dec 2027, 12:00");
+    expect(wallClock("2027-12-25T12:00:00", 2027)).toBe("Sat, 25 Dec, 12:00");
+  });
+
+  it("counts a series' posts as they stand: cancelled ones are not posts (t2-5)", () => {
+    const post = (status: string) => ({ status }) as Series["posts"][number];
+    expect(postsLabel({ post_count: 8 })).toBe("8 posts");
+    expect(postsLabel({ post_count: 3, posts: [post("planned"), post("cancelled"), post("planned")] })).toBe("2 posts, 1 cancelled");
+    expect(postsLabel({ post_count: 1, posts: [post("planned")] })).toBe("1 post");
+    expect(postsLabel({ post_count: 2, posts: [post("cancelled"), post("cancelled")] })).toBe("all 2 posts cancelled");
+    const s = { schedule_kind: "weekly", schedule: { weekdays: [4] }, post_count: 8, posts: [post("planned"), post("cancelled")] } as unknown as Series;
+    expect(scheduleLabel(s)).toBe("Fridays · 1 post, 1 cancelled");
   });
 
   it("puts a series on its campaign's tile as one sentence", () => {
@@ -98,5 +112,21 @@ describe("campaign creator text", () => {
     // Named after its story: the story is not said twice.
     expect(seriesLine(s("Explainers", "explainer", "every_n_days", { every_days: 2 }))).toBe("Explainers: every 2 days · 5 posts");
     expect(seriesLine(s("Foodie Friday", "theme", "weekly", { weekdays: [4] }))).toMatch(/^Foodie Friday: .+, Fridays · 5 posts$/);
+    // The days already say "before each event".
+    expect(seriesLine(s("Match days", "before_events", "events", { lead_hours: 3 }))).toBe("Match days: 3 hours before each event · 5 posts");
+  });
+
+  it("says plainly what is wrong with a weekly series' numbers and days", () => {
+    const weekly = (over: Partial<ReturnType<typeof blankPart>>) => toPart({ ...blankPart(), kind: "weekly", weekdays: [4], theme: "Food", ...over }).problems;
+    expect(weekly({ every: "0", count: "8" })).toEqual(["Every how many weeks: a number from 1 to 60."]);
+    expect(weekly({ every: "1", count: "0" })).toEqual(["How many posts: a number from 1 to 60."]);
+    expect(weekly({ every: "1", start: "2027-03-10", end: "2027-03-01" })).toEqual(["The last day is before the first day."]);
+  });
+});
+
+describe("the \"When the posts go out\" switcher (R1-13)", () => {
+  it("has short words, so its five choices fit one row", () => {
+    expect(SCHEDULES.map((s) => s.label)).toEqual(["Weekly", "Daily", "Every few days", "On dates", "Before events"]);
+    expect(SCHEDULES.map((s) => s.label).join("").length).toBeLessThanOrEqual(50);
   });
 });

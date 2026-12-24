@@ -181,7 +181,12 @@ def test_money_kpis_use_minor_units_and_currency_exponents() -> None:
     inr = calculate(kpi("cpc"), [row(currency="INR", spend=1234567, clicks=1000)])
     assert (inr.value, inr.unit, inr.currency) == ("12.35", "currency", "INR")
     jpy = calculate(kpi("cpc"), [row(currency="JPY", spend=10000, clicks=3)])
-    assert jpy.value == "3333.33"
+    # In the currency's own decimals: yen have none, dinars three (never rounded to two).
+    assert (jpy.value, jpy.currency) == ("3333", "JPY")
+    kwd = calculate(kpi("first_party_revenue"), [row(currency="KWD", first_party_revenue=1234)])
+    assert kwd.value == "1.234"
+    yen = calculate(kpi("first_party_revenue"), [row(currency="JPY", first_party_revenue=1500)])
+    assert yen.value == "1500"
     cpm = calculate(kpi("cpm"), [row(currency="INR", spend=50000, impressions=20000)])
     assert cpm.value == "25.00"
 

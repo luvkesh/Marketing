@@ -620,6 +620,26 @@ def evaluate(
     return _evaluate(kpi, found, None, today)
 
 
+# Inputs worked out from the brand's own orders by ``mos.commerce.commercial`` and
+# ``mos.ads.money`` when the Sales and Money pages are read. Nothing stores them as
+# observations yet (only this module may, CLAUDE.md rule 5), so a calculation here finds
+# none: it says so and where the number is, rather than "no readings" (t5-2).
+FROM_ORDERS = frozenset(
+    {
+        "first_party_revenue",
+        "first_party_attributed_revenue",
+        "new_customers",
+        "acquisition_costs",
+        "order_margin",
+        "total_revenue",
+    }
+)
+NOT_STORED_FROM_ORDERS = (
+    "worked out from your own orders on the Sales and Money pages. Results keeps no "
+    "readings of it yet, so it cannot be checked here"
+)
+
+
 def _evaluate(
     kpi: KpiDefinition,
     found: list[tuple[MetricObservation, DataSource]],
@@ -629,6 +649,8 @@ def _evaluate(
     """The KPI over these observations: the value, the observation ids it used, and
     whether a source may still revise them (its settlement window has not passed)."""
     rows, used, ambiguity = _rows(kpi, found)
+    if not rows and not ambiguity and set(kpi.inputs) & FROM_ORDERS:
+        ambiguity = NOT_STORED_FROM_ORDERS
     result = (
         unavailable(kpi, ambiguity, rows, context or {})
         if ambiguity
@@ -888,7 +910,14 @@ async def explain(session: AsyncSession, brand_id: UUID, calculation_id: UUID) -
         await session.scalars(
             select(MetricObservation)
             .where(MetricObservation.id.in_(ids))
-            .order_by(MetricObservation.period_start, MetricObservation.id)
+            # Every day lists its readings in the same order: ids are random.
+            .order_by(
+                MetricObservation.period_start,
+                MetricObservation.metric_key,
+                MetricObservation.channel,
+                MetricObservation.entity_id,
+                MetricObservation.id,
+            )
         )
     )
     run_ids = {o.sync_run_id for o in observations}

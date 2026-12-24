@@ -1,4 +1,5 @@
 import type { Schemas } from "@mos/api-client";
+import type { Metadata } from "next";
 
 /** Tracked links and the brand's link page (backlog P.1.5). */
 export type TrackedLink = Schemas["TrackedLinkOut"];
@@ -25,6 +26,15 @@ export function cleanAddress(value: string): string | null {
   return url.toString();
 }
 
+/**
+ * The code a person sees for a link: the one in its short address (".../l/J5UBUCU9"), so
+ * reading it out or typing it opens the link. Null when the address has no short code.
+ */
+export function shareCode(goUrl: string): string | null {
+  const match = /\/l\/([A-Za-z0-9]{8})\/?$/.exec(goUrl);
+  return match?.[1] ?? null;
+}
+
 /** The address without "https://" and without the values we add, for a list row. */
 export function shortAddress(value: string): string {
   try {
@@ -34,4 +44,45 @@ export function shortAddress(value: string): string {
   } catch {
     return value;
   }
+}
+
+/**
+ * The link page's own metadata: the business's name and its links, never the product's.
+ * Every field the root layout sets for the product (description, Open Graph, Twitter card,
+ * share image, app name) is replaced, so a shared bio link previews the business alone.
+ * Not indexed: the address carries a token.
+ */
+export function linkPageMetadata(found: Pick<Schemas["PublicBioOut"], "brand" | "links"> | null): Metadata {
+  const title = found ? `${found.brand}: links` : "Links";
+  const names = found?.links.map((l) => l.name) ?? [];
+  const description = !found
+    ? "This link page does not work."
+    : names.length
+      ? `${found.brand}: ${names.slice(0, 5).join(" · ")}${names.length > 5 ? " and more" : ""}`
+      : `Links from ${found.brand}.`;
+  return {
+    title: { absolute: title },
+    description,
+    applicationName: null,
+    keywords: null,
+    category: null,
+    robots: { index: false, follow: false },
+    // No url, site name or images: they would name the product or show its share picture.
+    openGraph: { type: "website", title, description, images: [] },
+    twitter: { card: "summary", title, description, images: [] },
+    appleWebApp: { title: found?.brand ?? "Links" },
+  };
+}
+
+/**
+ * Apps that open a shared link only to draw its preview (WhatsApp, Facebook and Instagram,
+ * X, LinkedIn, Telegram, Slack, Discord, Skype, iMessage, Pinterest), by their published
+ * user agents. Not a person, so not a click.
+ */
+const PREVIEW_BOTS =
+  /whatsapp|facebookexternalhit|facebot|meta-externalagent|twitterbot|linkedinbot|telegrambot|slackbot|discordbot|skypeuripreview|applebot|pinterest(bot)?\/|redditbot|embedly|bingpreview/i;
+
+/** Whether a request to a link's address is not a person's click: a HEAD request or a preview bot. */
+export function notAClick(method: string, userAgent: string | null): boolean {
+  return method.toUpperCase() === "HEAD" || PREVIEW_BOTS.test(userAgent ?? "");
 }

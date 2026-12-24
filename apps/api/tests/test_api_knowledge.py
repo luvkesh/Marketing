@@ -6,6 +6,7 @@ from uuid import UUID
 import httpx
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import text
 
 from mos.core.storage import S3ObjectStore
 from tests.conftest import DbHandles
@@ -241,6 +242,46 @@ async def test_upload_limits_and_states(client: AsyncClient, brand: tuple[str, s
     doc_id = started.json()["document"]["id"]
     early = await client.post(f"{url}/{doc_id}/complete", headers=auth(owner))
     assert early.json()["code"] == "upload_missing"
+
+
+async def test_an_upload_that_never_reached_storage_leaves_no_row(
+    client: AsyncClient, test_db: DbHandles, brand: tuple[str, str, str]
+) -> None:
+    """t5-3: a failed upload left "Waiting for the file" in the list for good."""
+    owner, _, base = brand
+    url = f"{base}/knowledge/documents"
+    body = {"title": "x", "filename": "x.txt", "size_bytes": 10, "content_type": "text/plain"}
+    sent_nowhere = (await client.post(url, json=body, headers=auth(owner))).json()["document"]
+    left = (await client.post(url, json=body, headers=auth(owner))).json()["document"]
+    waiting = (await client.post(url, json=body, headers=auth(owner))).json()["document"]
+
+    other_owner = new_sub()
+    other_org = await new_org(client, other_owner)
+    other_brand = await first_brand(client, other_owner, other_org["id"])
+    other = f"/api/v1/orgs/{other_org['id']}/brands/{other_brand}/knowledge/documents"
+    hidden = await client.post(f"{other}/{sent_nowhere['id']}/cancel", headers=auth(other_owner))
+    assert hidden.status_code == 404
+
+    cancel = f"{url}/{sent_nowhere['id']}/cancel"
+    done = await client.post(cancel, headers=auth(owner))
+    assert (done.status_code, done.json()["status_reason"]) == (200, "upload_cancelled")
+    assert (await client.post(cancel, headers=auth(owner))).status_code == 200
+    # A tab closed mid-upload: its row goes once the upload address has long expired.
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text(
+                "UPDATE knowledge_document SET created_at = now() - interval '1 day' WHERE id = :id"
+            ),
+            {"id": left["id"]},
+        )
+    listed = [d["id"] for d in (await client.get(url, headers=auth(owner))).json()]
+    assert sent_nowhere["id"] not in listed
+    assert left["id"] not in listed
+    assert waiting["id"] in listed
+
+    doc = await upload_document(client, base, owner, b"plain words")
+    kept = await client.post(f"{url}/{doc['id']}/cancel", headers=auth(owner))
+    assert kept.status_code == 409
 
 
 async def test_presigned_policy_pins_type_and_size(s3_store: S3ObjectStore) -> None:

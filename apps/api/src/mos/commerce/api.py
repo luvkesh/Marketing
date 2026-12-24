@@ -20,7 +20,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.commerce import attribution, commercial
-from mos.commerce.models import Conversion, CustomerOrder
+from mos.commerce.models import Conversion, CustomerOrder, counted, kept_margin
 from mos.measurement import platform_reported
 
 Realm = Literal["live", "demo", "test"]
@@ -131,6 +131,7 @@ async def orders(
             CustomerOrder.data_realm == realm,
             CustomerOrder.ordered_at >= start,
             CustomerOrder.ordered_at < end,
+            counted(),
         )
         .order_by(CustomerOrder.ordered_at.desc(), CustomerOrder.id.desc())
         .limit(min(limit, MAX_ROWS))
@@ -162,7 +163,8 @@ async def revenue(
             func.count(),
             func.sum(o.value_minor),
             func.sum(o.refunded_minor),
-            func.sum(o.margin_minor),
+            # After refunds, as sales are (a refunded order keeps none of its margin).
+            func.sum(kept_margin()),
             func.count(o.margin_minor),
             func.count(func.distinct(o.customer_ref)),
         )
@@ -171,6 +173,7 @@ async def revenue(
             o.data_realm == realm,
             o.ordered_at >= start,
             o.ordered_at < end,
+            counted(),
         )
         .group_by(o.currency)
         .order_by(o.currency)

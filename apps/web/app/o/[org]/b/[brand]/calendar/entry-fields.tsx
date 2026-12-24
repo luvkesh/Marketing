@@ -3,8 +3,10 @@ import { Disclosure, Field, Input, Select } from "@mos/ui";
 import { PromptBox } from "@/components/prompt-box";
 import type { BestTime } from "@/lib/best-time";
 import { channelLabel, type Entry, formatLabel } from "@/lib/calendar";
+import type { ThemeOption } from "@/lib/calendar-work";
 
 import { BestTimeHint } from "./best-time-hint";
+import { ThemeSelect } from "./theme-select";
 
 export interface Option {
   id: string;
@@ -17,7 +19,8 @@ export interface EntryChoices {
   kpis: { label: string; options: Option[] }[];
   channels: { channel: string; formats: string[] }[];
   campaigns: Option[];
-  pillars: Option[];
+  /** Each approved strategy's themes, with the days it covers: the form offers those of the day. */
+  pillars: ThemeOption[];
   audiences: Option[];
   opportunities: Option[];
   /** Per channel, the time of day the business's own posts did best at (or why none). */
@@ -61,13 +64,17 @@ export function EntryFields({
       <Field id={id("topic")} label="Topic">
         <Input id={id("topic")} name="topic" required maxLength={300} defaultValue={e?.topic ?? start?.topic} />
       </Field>
-      <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
-        <Field id={id("date")} label="Day">
-          <Input id={id("date")} name="date" type="date" required defaultValue={e?.planned_local.slice(0, 10) ?? start?.date} />
-        </Field>
-        <Field id={id("time")} label="Time" hint="The brand's time zone.">
-          <Input id={id("time")} name="time" type="time" required defaultValue={e ? e.planned_local.slice(11, 16) : "10:00"} />
-        </Field>
+      {/* Side by side only when the form itself has room: a native date or time field cuts off its
+          year or "AM" in a narrower column (a 360px phone). */}
+      <div className="@container">
+        <div className="grid grid-cols-1 gap-3 @[24rem]:grid-cols-2">
+          <Field id={id("date")} label="Day">
+            <Input id={id("date")} name="date" type="date" required defaultValue={e?.planned_local.slice(0, 10) ?? start?.date} />
+          </Field>
+          <Field id={id("time")} label="Time" hint="The brand's time zone.">
+            <Input id={id("time")} name="time" type="time" required defaultValue={e ? e.planned_local.slice(11, 16) : "10:00"} />
+          </Field>
+        </div>
       </div>
       <Field id={id("placement")} label="Channel and format">
         <Select id={id("placement")} name="placement" required defaultValue={e ? `${e.channel}/${e.format}` : ""}>
@@ -132,13 +139,13 @@ export function EntryFields({
             e?.campaign_id,
             "The day must be inside its dates.",
           )}
-          {optional(
-            "pillar_key",
-            "Main theme",
-            withCurrent(choices.pillars, e?.pillar_key, e?.pillar_key ?? ""),
-            e?.pillar_key,
-            "From the approved strategy covering the day.",
-          )}
+          <ThemeSelect
+            id={id("pillar_key")}
+            dateId={id("date")}
+            options={choices.pillars}
+            value={e?.pillar_key}
+            currentLabel={choices.pillars.find((p) => p.id === e?.pillar_key)?.label}
+          />
           {optional(
             "audience_segment_id",
             "Customer group",

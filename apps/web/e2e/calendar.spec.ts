@@ -17,7 +17,7 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await openPage(page, "Campaigns");
   await page.waitForURL(/\/campaigns$/);
   const campaign = page.getByRole("region", { name: "New campaign" });
-  await campaign.getByLabel("Name").fill("Monsoon");
+  await campaign.getByLabel("Name", { exact: true }).fill("Monsoon");
   await campaign.getByLabel("Starts").fill("2027-01-01");
   await campaign.getByLabel("Ends (included)").fill("2027-01-31");
   await campaign.getByRole("button", { name: "Add campaign" }).click();
@@ -36,7 +36,7 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await plan.getByLabel("Time").fill("10:00");
   await plan.getByLabel("Channel and format").selectOption({ label: "Instagram carousel" });
   await plan.getByLabel("Goal it serves").selectOption({ label: "Revenue growth" });
-  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Return on ad spend (attributed)" });
+  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Sales for each unit spent on ads" });
   await plan.getByRole("button", { name: "Brief, campaign, theme, customer group and idea" }).click();
   await plan.getByLabel("Campaign").selectOption({ label: "Monsoon (1 Jan 2027 to 31 Jan 2027)" });
   await plan.getByRole("button", { name: "Add to calendar" }).click();
@@ -48,7 +48,7 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await plan.getByLabel("Time").fill("18:30");
   await plan.getByLabel("Channel and format").selectOption({ label: "YouTube short" });
   await plan.getByLabel("Goal it serves").selectOption({ label: "Revenue growth" });
-  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Return on ad spend (attributed)" });
+  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Sales for each unit spent on ads" });
   await plan.getByLabel("Campaign").selectOption({ label: "Monsoon (1 Jan 2027 to 31 Jan 2027)" });
   await plan.getByRole("button", { name: "Add to calendar" }).click();
   await expect(plan.getByText("The day is outside the campaign's dates.")).toBeVisible();
@@ -100,17 +100,20 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await page.waitForURL(/view=list/);
   const row = page.getByRole("row", { name: /Hill-station guide/ });
   await expect(row).toContainText("Revenue growth");
-  await expect(row).toContainText("Return on ad spend (attributed)");
+  await expect(row).toContainText("Sales for each unit spent on ads");
   await expect(row).toContainText("Monsoon");
 
-  // Board: moving is a button, no dragging needed.
+  // Board: moving is a button, no dragging needed. In production and Ready follow the work
+  // in the Studio by themselves, so the board offers no button that only flips to them.
   await page.getByRole("link", { name: "Board", exact: true }).click();
   await page.waitForURL(/view=kanban/);
   const planned = page.getByRole("region", { name: "Planned (1)" });
-  await planned.getByRole("article", { name: "Hill-station guide" }).getByRole("button", { name: "Start production" }).click();
-  const making = page.getByRole("region", { name: "In production (1)" });
+  const card = planned.getByRole("article", { name: "Hill-station guide" });
+  await expect(card.getByRole("button", { name: "Start production" })).toHaveCount(0);
+  await card.getByRole("button", { name: "Back to idea" }).click();
+  const making = page.getByRole("region", { name: "Idea (2)" });
   await expect(making.getByRole("article", { name: "Hill-station guide" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Idea (1)" })).toContainText("Visa explainer");
+  await expect(making).toContainText("Visa explainer");
 
   // The entry's page: change with a reason, cancel with a reason, and the history keeps both.
   await making.getByRole("link", { name: "Hill-station guide" }).click();
@@ -122,16 +125,16 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await expect(change.getByText("Saved as version 3.")).toBeVisible();
   await page.getByRole("button", { name: /^Show every change/ }).click();
   const v3 = page.getByRole("listitem", { name: "Version 3" });
-  await expect(v3).toContainText("Changed time · by a person");
+  await expect(v3).toContainText("Changed time · by you");
   await expect(v3).toContainText("Why: Evening reach is higher");
   await expect(v3).toContainText("Time: 5 Jan 2027, 10:00 → 5 Jan 2027, 18:00");
-  await expect(page.getByRole("listitem", { name: "Version 2" })).toContainText("Moved from Planned to In production");
+  await expect(page.getByRole("listitem", { name: "Version 2" })).toContainText("Moved from Planned to Idea");
 
   await page.getByText("Cancel…").click();
   await page.getByLabel("Why it is cancelled").fill("Roads closed by landslides");
   await page.getByRole("button", { name: "Cancel entry" }).click();
   const v4 = page.getByRole("listitem", { name: "Version 4" });
-  await expect(v4).toContainText("Moved from In production to Cancelled");
+  await expect(v4).toContainText("Moved from Idea to Cancelled");
   await expect(v4).toContainText("Why: Roads closed by landslides");
   await expect(page.getByText("A cancelled entry cannot be edited. Restore it as an idea first.")).toBeVisible();
 

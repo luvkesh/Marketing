@@ -20,7 +20,9 @@ Rules, in code (no model decides a day or a count):
   ``build_up`` (a teaser, clues, then the reveal), ``explainer`` (one point per post, a recap
   last) and ``before_events`` (one post ahead of each event). A person may name the idea of
   any post; the rest follow the story.
-- A follow-up series with no start day starts the day after the series before it ends.
+- A follow-up series with no start day starts the day after the series before it ends; the
+  first series added to a campaign that has none starts on the campaign's first day (or today,
+  when that has passed).
 - A new campaign runs from its first post's day to its last. A series added to a campaign
   later must start inside it; the campaign's end day moves out to the last post when needed.
 """
@@ -137,6 +139,8 @@ class Made:
     series: list[PostSeries]
     posts_planned: int
     left_out: list[str]
+    # What else changed, said once (the campaign's end day moved to its last post).
+    notes: list[str] = field(default_factory=list)
 
 
 def _plural(n: int, one: str, many: str) -> str:
@@ -307,19 +311,26 @@ def plan_part(part: Part, name: str, first_day: date, now_local: datetime) -> Pa
     return PartPlan(part, outline(part, slots, name), left_out)
 
 
-def plan(parts: Sequence[Part], now_local: datetime, after: date | None = None) -> list[PartPlan]:
+def plan(
+    parts: Sequence[Part],
+    now_local: datetime,
+    after: date | None = None,
+    from_day: date | None = None,
+) -> list[PartPlan]:
     """Every series in order; one with no start day starts the day after the one before ends
-    (the first: the day after ``after``, else today)."""
+    (the first: the day after ``after``, else ``from_day`` when that is ahead, else today)."""
     if not parts:
         raise ProblemError(422, "series_needed", "add at least one series of posts")
     if len(parts) > MAX_PARTS:
         raise ProblemError(422, "too_many_series", f"at most {MAX_PARTS} series at once")
     out: list[PartPlan] = []
     previous_end = after
+    today = now_local.date()
+    opening = max(from_day, today) if from_day else today
     for i, part in enumerate(parts, start=1):
         name = part.name.strip() or f"Part {i}"
         first_day = part.schedule.start_date or (
-            previous_end + timedelta(days=1) if previous_end else now_local.date()
+            previous_end + timedelta(days=1) if previous_end else opening
         )
         made = plan_part(part, name, first_day, now_local)
         out.append(made)
@@ -348,11 +359,34 @@ async def preview(
     now: datetime,
     campaign_id: UUID | None = None,
 ) -> list[PartPlan]:
-    """The days and topics the series would plan, without planning anything."""
+    """The days and topics the series would plan, without planning anything. On a campaign,
+    a series with no start day starts the day after the campaign's last series, or on the
+    campaign's first day when it has none yet, and a series that would start before the
+    campaign does is refused here, before anything is shown as plannable."""
     brand = await _brand(session, brand_id)
     now_local = now.astimezone(calendar.zone(brand)).replace(tzinfo=None)
-    after = await _last_day(session, brand_id, campaign_id) if campaign_id else None
-    return plan(parts, now_local, after)
+    if campaign_id is None:
+        return plan(parts, now_local)
+    campaign = await session.get(Campaign, campaign_id)
+    if campaign is None or campaign.brand_id != brand_id:
+        raise not_found("campaign")
+    after = await _last_day(session, brand_id, campaign_id)
+    plans = plan(parts, now_local, after, campaign.start_date)
+    first = plans[0].posts[0].planned_local.date()
+    if first < campaign.start_date:
+        raise ProblemError(
+            422,
+            "outside_campaign_dates",
+            f"The series would start on {_day(first)}, before the campaign starts on "
+            f"{_day(campaign.start_date)}: leave First day empty or choose a day from "
+            f"{_day(campaign.start_date)}.",
+            {"start_date": str(campaign.start_date), "first_post": str(first)},
+        )
+    return plans
+
+
+def _day(d: date) -> str:
+    return f"{d.day} {d:%b %Y}"
 
 
 async def _last_day(session: AsyncSession, brand_id: UUID, campaign_id: UUID) -> date | None:
@@ -500,20 +534,14 @@ async def add(
         raise ProblemError(
             422, "goal_needed", "this campaign has no goal or number yet: choose them for its posts"
         )
+    # The preview refuses a series that starts before the campaign does.
     (p,) = await preview(session, brand_id, [part], now=now, campaign_id=campaign.id)
-    first = p.posts[0].planned_local.date()
     last = p.posts[-1].planned_local.date()
-    if first < campaign.start_date:
-        raise ProblemError(
-            422,
-            "outside_campaign_dates",
-            "the series starts before the campaign does",
-            {"start_date": str(campaign.start_date)},
-        )
     left_out = list(p.left_out)
+    notes: list[str] = []
     if campaign.end_date is not None and last > campaign.end_date:
         await campaigns.update(session, ctx, brand_id, campaign.id, {"end_date": last})
-        left_out.append(f"The campaign now ends on {last:%d %b %Y}, with its last post.")
+        notes.append(f"The campaign now ends on {_day(last)}, with its last post.")
     parts_so_far = await session.scalar(
         select(func.coalesce(func.max(PostSeries.part), 0)).where(
             PostSeries.campaign_id == campaign.id
@@ -522,8 +550,8 @@ async def add(
     series, count = await _plan_entries(
         session, ctx, brand_id, campaign, [p], goal, kpi, int(parts_so_far or 0) + 1, user_id
     )
-    await _audit(session, ctx, brand_id, campaign, series, count, left_out)
-    return Made(campaign, series, count, left_out)
+    await _audit(session, ctx, brand_id, campaign, series, count, left_out + notes)
+    return Made(campaign, series, count, left_out, notes)
 
 
 async def _audit(
@@ -561,11 +589,22 @@ async def of_campaign(
     campaign = await session.get(Campaign, campaign_id)
     if campaign is None or campaign.brand_id != brand_id:
         raise not_found("campaign")
+    return (await of_campaigns(session, brand_id, [campaign_id])).get(campaign_id, [])
+
+
+async def of_campaigns(
+    session: AsyncSession, brand_id: UUID, campaign_ids: Sequence[UUID]
+) -> dict[UUID, list[tuple[PostSeries, list[CalendarEntry]]]]:
+    """The series of several campaigns of the brand at once (two queries, however many
+    campaigns: a list page reads them together), each campaign's in order with its posts in
+    order. A campaign of another brand, or one without series, is left out."""
+    if not campaign_ids:
+        return {}
     series = list(
         await session.scalars(
             select(PostSeries)
-            .where(PostSeries.brand_id == brand_id, PostSeries.campaign_id == campaign_id)
-            .order_by(PostSeries.part)
+            .where(PostSeries.brand_id == brand_id, PostSeries.campaign_id.in_(campaign_ids))
+            .order_by(PostSeries.campaign_id, PostSeries.part)
         )
     )
     entries = list(
@@ -578,4 +617,12 @@ async def of_campaign(
             .order_by(CalendarEntry.series_number)
         )
     )
-    return [(s, [e for e in entries if e.series_id == s.id]) for s in series]
+    posts: dict[UUID, list[CalendarEntry]] = {}
+    for e in entries:
+        if e.series_id is not None:
+            posts.setdefault(e.series_id, []).append(e)
+    out: dict[UUID, list[tuple[PostSeries, list[CalendarEntry]]]] = {}
+    for x in series:
+        if x.campaign_id is not None:
+            out.setdefault(x.campaign_id, []).append((x, posts.get(x.id, [])))
+    return out

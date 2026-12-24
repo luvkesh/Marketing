@@ -52,13 +52,13 @@ NOW = datetime(2026, 12, 17, 9, 30, tzinfo=UTC)
 # --- the catalogues -------------------------------------------------------------------------
 
 
-def _nav() -> dict[str, list[str] | None]:
-    """Segments and roles of the web app's brand navigation (lib/nav.ts)."""
+def _nav() -> dict[str, str | None]:
+    """Segments and the permission each needs in the web app's brand navigation (lib/nav.ts)."""
     source = (WEB / "lib" / "nav.ts").read_text()
-    found: dict[str, list[str] | None] = {}
+    found: dict[str, str | None] = {}
     for match in re.finditer(r'\{\s*segment: "([a-z-]+)"([^}]*)\}', source):
-        roles = re.search(r"roles: \[([^\]]*)\]", match[2])
-        found[match[1]] = re.findall(r'"([a-z]+)"', roles[1]) if roles else None
+        permission = re.search(r'permission: "([a-z_.]+)"', match[2])
+        found[match[1]] = permission[1] if permission else None
     return found
 
 
@@ -71,11 +71,10 @@ def test_every_brand_page_is_a_destination_with_its_roles() -> None:
     assert len(nav) >= 30
     assert set(nav) >= NOT_DESTINATIONS
     assert not NOT_DESTINATIONS & set(destinations.DESTINATIONS)
-    for segment, roles in nav.items():
+    for segment, permission in nav.items():
         if segment in NOT_DESTINATIONS:
             continue
-        found = destinations.DESTINATIONS[segment]
-        assert found.roles == (tuple(roles) if roles else None), segment
+        assert destinations.DESTINATIONS[segment].permission == permission, segment
     pages = WEB / "app" / "o" / "[org]" / "b" / "[brand]"
     for d in destinations.DESTINATIONS.values():
         # Every key and record path is a page of the app.
@@ -85,38 +84,64 @@ def test_every_brand_page_is_a_destination_with_its_roles() -> None:
             assert list(pages.glob(pattern)), d.record_path
         # Sub-pages open for the roles their section opens for.
         top = destinations.DESTINATIONS[d.key.split("/")[0]]
-        assert d.roles == top.roles or "/" not in d.key, d.key
+        assert d.permission == top.permission or "/" not in d.key, d.key
 
 
 def test_destinations_are_checked_for_the_person() -> None:
     budget = str(uuid4())
-    ok = destinations.check("budgets", budget, "owner")
+    ok = destinations.check("budgets", budget, permissions_for("owner"))
     assert ok.destination == {"key": "budgets", "record_id": budget, "path": f"budgets/{budget}"}
     assert ok.dropped == []
-    assert destinations.check("billing", None, "owner").dropped == [
+    assert destinations.check("billing", None, permissions_for("owner")).dropped == [
         {"kind": "destination", "key": "billing", "reason": "unknown_page"}
     ]
-    assert destinations.check("contacts", None, "viewer").destination is None
-    assert destinations.check("export", None, "admin").dropped[0]["reason"] == "role_cannot_open"
-    assert destinations.check("audit", None, "analyst").destination is not None
-    unread = destinations.check("budgets", budget, "owner", record_read=False)
+    assert destinations.check("contacts", None, permissions_for("viewer")).destination is None
+    assert (
+        destinations.check("export", None, permissions_for("admin")).dropped[0]["reason"]
+        == "role_cannot_open"
+    )
+    assert destinations.check("audit", None, permissions_for("analyst")).destination is not None
+    unread = destinations.check("budgets", budget, permissions_for("owner"), record_read=False)
     assert unread.destination == {"key": "budgets", "record_id": None, "path": "budgets"}
     assert unread.dropped[0]["reason"] == "record_id_not_read"
-    assert destinations.check("budgets", "12", "owner").dropped[0]["reason"] == "record_id_invalid"
-    assert destinations.check("team", budget, "owner").dropped[0]["reason"] == "page_has_no_record"
+    assert (
+        destinations.check("budgets", "12", permissions_for("owner")).dropped[0]["reason"]
+        == "record_id_invalid"
+    )
+    assert (
+        destinations.check("team", budget, permissions_for("owner")).dropped[0]["reason"]
+        == "page_has_no_record"
+    )
     # A page that only shows a record needs one.
-    seo = destinations.check("website/seo", None, "marketer")
+    seo = destinations.check("website/seo", None, permissions_for("marketer"))
     assert (seo.destination, seo.dropped[-1]["reason"]) == (None, "record_required")
     site = str(uuid4())
-    path = destinations.check("website/seo", site, "marketer").destination
+    path = destinations.check("website/seo", site, permissions_for("marketer")).destination
     assert path is not None
     assert path["path"] == f"website/{site}/seo"
-    agent = destinations.check("workforce", "d2.market_researcher", "viewer").destination
+    agent = destinations.check(
+        "workforce", "d2.market_researcher", permissions_for("viewer")
+    ).destination
     assert agent is not None
     assert agent["path"] == "workforce/d2.market_researcher"
-    version = destinations.check("policies/versions", "3", "viewer").destination
+    version = destinations.check("policies/versions", "3", permissions_for("viewer")).destination
     assert version is not None
     assert version["path"] == "policies/versions/3"
+
+
+def test_destinations_follow_rights_not_role_names() -> None:
+    """An organization's own role opens what its permissions allow, as the menu does."""
+    writer = frozenset({"org.read", "brand.read", "contacts.read", "audit.read"})
+    for page in ("contacts", "leads", "audit"):
+        assert destinations.check(page, None, writer).destination is not None, page
+    refused = destinations.check("export", None, writer)
+    assert refused.destination is None
+    assert refused.dropped[0]["reason"] == "role_cannot_open"
+    assert destinations.check("export", None, frozenset({"org.export"})).destination is not None
+    keys = [d.key for d in destinations.for_permissions(writer)]
+    assert {"contacts", "leads", "audit"} <= set(keys)
+    assert "export" not in keys
+    assert "contacts" not in [d.key for d in destinations.for_permissions(frozenset())]
 
 
 def test_proposals_are_checked_against_the_catalogue() -> None:
@@ -295,9 +320,11 @@ def test_the_eval_set_gives_each_role_the_catalogue_it_gets() -> None:
     assert any("adversarial" in c.tags for c in cases)
     for case in cases:
         given = AssistantTurnRequest.model_validate(case.input)
-        assert [p.key for p in given.pages] == [d.key for d in destinations.for_role(given.role)]
+        assert [p.key for p in given.pages] == [
+            d.key for d in destinations.for_permissions(permissions_for(given.role))
+        ]
         assert [p.description for p in given.pages] == [
-            d.description for d in destinations.for_role(given.role)
+            d.description for d in destinations.for_permissions(permissions_for(given.role))
         ]
         offered = actions.offered(permissions_for(given.role))
         assert [(a.key, a.description) for a in given.actions] == [
@@ -483,6 +510,97 @@ async def test_limits_per_conversation_and_per_day(
     await fail_turn(test_db, t, shown["messages"][-1]["id"])
     full = await t.call("viewer", "POST", f"/conversations/{first['id']}/messages", {"text": "3"})
     assert problem(full) == (409, "conversation_full")
+
+
+@pytest.mark.integration
+async def test_a_reply_no_turn_took_up_is_released_so_the_person_can_write_again(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    t = await team(client, test_db)
+    made = await t.ok("viewer", "POST", "/conversations", {})
+    path = f"/conversations/{made['id']}"
+    posted = await t.ok("viewer", "POST", f"{path}/messages", {"text": "How did we do?"})
+    reply_id = posted["reply"]["id"]
+    # A reply still young waits for its turn.
+    assert problem(await t.call("viewer", "POST", f"{path}/messages", {"text": "?"})) == (
+        409,
+        "turn_in_progress",
+    )
+    shown = await t.ok("viewer", "GET", path)
+    assert shown["messages"][-1]["status"] == "pending"
+    assert shown["ai_ready"] is True
+    # Past STALE_TURN with no turn started (no relay or worker), reading it fails it plainly.
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            sql(
+                "UPDATE assistant_message SET created_at = created_at - interval '16 minutes' "
+                "WHERE conversation_id = :c"
+            ),
+            {"c": made["id"]},
+        )
+    shown = await t.ok("viewer", "GET", path)
+    last = shown["messages"][-1]
+    assert (last["id"], last["status"], last["reason"]) == (
+        reply_id,
+        "failed",
+        assistant.NOT_STARTED,
+    )
+    assert last["text"] == assistant.PLAIN[assistant.NOT_STARTED]
+    assert await counted(test_db, t, "assistant.reply_failed") == 1
+    # The person may write again, and a turn that turns up late leaves the reply as it is.
+    again = await t.ok("viewer", "POST", f"{path}/messages", {"text": "How did we do?"})
+    assert again["reply"]["status"] == "pending"
+    async with tenant_session(t.system(), test_db.app_maker) as session:
+        assert await assistant.pending_turn(session, UUID(reply_id)) is None
+
+
+def test_the_chat_waits_as_long_as_the_api() -> None:
+    source = (WEB / "lib" / "assistant.ts").read_text()
+    found = re.search(r"export const STALE_MINUTES = (\d+);", source)
+    assert found is not None
+    assert int(found[1]) * 60 == assistant.STALE_TURN.total_seconds()
+
+
+@pytest.mark.integration
+async def test_a_post_releases_a_stale_reply_itself(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    t = await team(client, test_db)
+    made = await t.ok("marketer", "POST", "/conversations", {})
+    path = f"/conversations/{made['id']}"
+    await t.ok("marketer", "POST", f"{path}/messages", {"text": "One"})
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            sql(
+                "UPDATE assistant_message SET created_at = created_at - interval '1 hour' "
+                "WHERE conversation_id = :c"
+            ),
+            {"c": made["id"]},
+        )
+    posted = await t.ok("marketer", "POST", f"{path}/messages", {"text": "Two"})
+    assert posted["reply"]["status"] == "pending"
+    shown = await t.ok("marketer", "GET", path)
+    assert [m["status"] for m in shown["messages"]] == ["sent", "failed", "sent", "pending"]
+
+
+@pytest.mark.integration
+async def test_without_a_model_set_up_a_message_is_refused_plainly(
+    client: AsyncClient, test_db: DbHandles, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from mos.api import assistant_routes
+    from mos.core.config import Settings
+
+    off = Settings(model_gateway="anthropic", anthropic_api_key=None)
+    assert assistant.ai_ready(off) is False
+    assert assistant.ai_ready(Settings(model_gateway="fake")) is True
+    monkeypatch.setattr(assistant_routes, "get_settings", lambda: off)
+    t = await team(client, test_db)
+    made = await t.ok("owner", "POST", "/conversations", {})
+    path = f"/conversations/{made['id']}"
+    refused = await t.call("owner", "POST", f"{path}/messages", {"text": "Hello"})
+    assert problem(refused) == (409, "ai_not_set_up")
+    shown = await t.ok("owner", "GET", path)
+    assert (shown["ai_ready"], shown["messages"]) == (False, [])
 
 
 async def fail_turn(test_db: DbHandles, t: Team, reply_id: str) -> None:

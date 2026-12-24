@@ -7,13 +7,17 @@ import { SELF_APPROVED_NOTE } from "@/lib/approvals";
 import { DraftNotesPanel, NoteTarget } from "@/components/draft-notes";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { QaPanel } from "@/components/qa-panel";
+import { BackToDraft, WaitingForApprover } from "@/components/version-decision";
+import { decisionNoteLabel, decisionNoteText } from "@/lib/qa-words";
+import { teamOf, writtenBy } from "@/lib/team-names";
 import { qaTeamOf } from "@/lib/qa-team";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { placement } from "@/lib/calendar";
 import { noteFields } from "@/lib/draft-notes";
-import { REVIEWER_ROLES, WRITER_ROLES } from "@/lib/sites";
-import { CONTENT_TONE, FAILED_CHECKS_NOTE, qaStanding, STATUS_LABEL, versionBadge, versionListBadge } from "@/lib/studio";
+import { FAILED_CHECKS_NOTE, latestVersionId, qaStanding, versionBadge, versionListBadge } from "@/lib/studio";
+import { can, rightsIn } from "@/lib/roles";
+import { listBadgeOf, standingsOf } from "@/lib/studio-standings";
 
 import { moveMaster, reviseFailedMaster } from "../../actions";
 
@@ -59,10 +63,19 @@ export default async function MasterContentPage({
       .then(data),
     client.GET("/api/v1/me").then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canWrite = WRITER_ROLES.includes(role);
-  const canApprove = REVIEWER_ROLES.includes(role);
-  const qaTeam = await qaTeamOf(client, org, brand, "master_content", master.id);
+  const rights = rightsIn(me, org);
+  const canWrite = can(rights, "creative.write");
+  const canApprove = can(rights, "content.approve");
+  const [qaTeam, people, versionStandings, adaptationStandings] = await Promise.all([
+    qaTeamOf(client, org, brand, "master_content", master.id),
+    teamOf(client, org, brand, me.id),
+    // Every version and channel version in QA reads as its own page reads it.
+    standingsOf(client, org, brand, "master_content", versions.filter((v) => v.id !== master.id)),
+    standingsOf(client, org, brand, "channel_adaptation", adaptations),
+  ]);
+  // The writer, or whoever sent it to QA, does not decide on it (ADR-030), unless nobody
+  // else can and they tick that they approve their own work.
+  const yours = master.author_user_id === me.id || master.submitted_by_id === me.id;
   const notes = noted.notes;
   const noting = (master.status === "draft" || master.status === "in_qa") && (canWrite || canApprove);
   const openNotes = notes.filter((n) => n.status === "open").length;
@@ -93,7 +106,7 @@ export default async function MasterContentPage({
     <>
       <PageHeader
         title={master.headline}
-        description={`Main version ${master.version} for "${brief.topic}" · written by ${master.author_type === "agent" ? "the AI writer" : "a person"}`}
+        description={`Main version ${master.version} for "${brief.topic}" · written by ${writtenBy(master, "the AI writer", people.names)}`}
         actions={<Badge tone={badge.tone}>{badge.label}</Badge>}
       />
       <p className="mb-4 text-[13px]">
@@ -140,11 +153,12 @@ export default async function MasterContentPage({
             </section>
             {master.decision_note ? (
               <p className="text-[13px]">
-                <span className="font-medium">Reviewer&apos;s note:</span> {master.decision_note}
+                <span className="font-medium">{decisionNoteLabel(master.decision_note)}:</span> {decisionNoteText(master.decision_note)}
               </p>
             ) : null}
           </Card>
           <DraftNotesPanel
+            names={people.names}
             where={[org, brand, "master_content", master.id]}
             status={master.status}
             notes={notes}
@@ -154,7 +168,7 @@ export default async function MasterContentPage({
             canWrite={canWrite}
             canApprove={canApprove}
             aiCanHandle={noted.ai_can_handle}
-            runs={noted.runs}
+            runs={noted.runs.filter((r) => r.version_id === master.id && (openNotes > 0 || r.status === "requested" || r.status === "working"))}
           />
           {master.status === "approved" || adaptations.length ? (
             <Card className="flex flex-col gap-3" data-testid="adaptations">
@@ -175,7 +189,7 @@ export default async function MasterContentPage({
                       <Link className="text-accent hover:underline" href={`${base}/adaptations/${a.id}`}>
                         {placement(a)}, version {a.version}
                       </Link>
-                      <Badge tone={CONTENT_TONE[a.status] ?? "neutral"}>{STATUS_LABEL[a.status] ?? a.status}</Badge>
+                      <Badge tone={listBadgeOf(adaptationStandings, a).tone}>{listBadgeOf(adaptationStandings, a).label}</Badge>
                     </li>
                   ))}
                 </ul>
@@ -184,80 +198,10 @@ export default async function MasterContentPage({
               )}
             </Card>
           ) : null}
-        </div>
-        <div className="flex flex-col gap-6">
-          <Card className="flex flex-col gap-3">
-            <h2 className="font-medium">Decision</h2>
-            {!actsHere && (master.status === "draft" || master.status === "in_qa") ? (
-              <p className="text-[13px] text-fg-muted">You can read this. People who write or approve content act on it.</p>
-            ) : null}
-            {master.status === "draft" && canWrite ? (
-              <>
-                <ActionForm action={move("in_qa")} submitLabel="Send for checks">
-                  <p className="text-[13px] text-fg-muted">
-                    The brand&apos;s checks run at once. Someone who can approve, and who did not write it, decides.
-                  </p>
-                </ActionForm>
-                <Button asChild variant="secondary">
-                  <Link href={revise}>Edit as a new version</Link>
-                </Button>
-              </>
-            ) : null}
-            {failed ? <p className="text-[13px] text-fg-muted">{FAILED_CHECKS_NOTE}</p> : null}
-            {failed && canWrite ? (
-              <ActionForm
-                action={reviseFailedMaster.bind(null, org, brand, master.id, master.brief_id)}
-                submitLabel="Edit as a new version"
-                pendingLabel="Opening…"
-                variant="secondary"
-              />
-            ) : null}
-            {master.status === "in_qa" && (canWrite || canApprove) ? (
-              <>
-                {canApprove && !failed ? (
-                  <ActionForm action={move("approved")} submitLabel="Approve content">
-                    <Field id="approve-note" label="Note (optional)">
-                      <Input id="approve-note" name="note" maxLength={2000} />
-                    </Field>
-                    {master.you_may_self_approve ? <SelfApproveTick id="self-approve" /> : null}
-                  </ActionForm>
-                ) : null}
-                {canApprove ? (
-                  <ActionForm action={move("rejected")} submitLabel="Reject" variant="secondary">
-                    <Field id="reject-note" label="Why">
-                      <Input id="reject-note" name="note" maxLength={2000} required />
-                    </Field>
-                  </ActionForm>
-                ) : null}
-                <ActionForm action={move("draft")} submitLabel="Back to draft" variant="secondary">
-                  <Field id="return-note" label="What to change" hint="Needed when it is someone else's version.">
-                    <Input
-                      id="return-note"
-                      name="note"
-                      maxLength={2000}
-                      defaultValue={openNotes ? "Please look at the notes on this draft." : undefined}
-                    />
-                  </Field>
-                </ActionForm>
-              </>
-            ) : null}
-            {master.status === "approved" ? (
-              <p className="text-[13px] text-fg-muted">
-                Approved. Channel versions can be made now.{master.self_approved ? ` ${SELF_APPROVED_NOTE}` : ""}
-              </p>
-            ) : null}
-            {(master.status === "approved" || master.status === "rejected") && !open && canWrite ? (
-              <Button asChild variant="secondary">
-                <Link href={revise}>Start a new version</Link>
-              </Button>
-            ) : null}
-            {master.status === "superseded" && master.superseded_by_id ? (
-              <Link className="text-[13px] text-accent hover:underline" href={`${base}/content/${master.superseded_by_id}`}>
-                Open the newer version
-              </Link>
-            ) : null}
-          </Card>
+          {/* The checks are wide: in the main column, so it is not left empty beside a tall
+              Decision card. */}
           <QaPanel
+            names={people.names}
             reviews={reviews}
             timeZone={await brandTimeZone(org, brand)}
             run={qaTeam.run}
@@ -272,6 +216,84 @@ export default async function MasterContentPage({
               canAsk: canWrite || canApprove,
             }}
           />
+        </div>
+        <div className="flex flex-col gap-6">
+          <Card className="flex flex-col gap-3">
+            <h2 className="font-medium">Decision</h2>
+            {!actsHere && (master.status === "draft" || master.status === "in_qa") ? (
+              <p className="text-[13px] text-fg-muted">You can read this. People who write or approve content act on it.</p>
+            ) : null}
+            {master.status === "draft" && canWrite ? (
+              <>
+                <ActionForm action={move("in_qa")} submitLabel="Send for checks">
+                  <p className="text-[13px] text-fg-muted">
+                    The brand&apos;s checks run at once.{" "}
+                    {people.otherApprovers?.length === 0
+                      ? "You are the only one who can approve it, so you approve it yourself with a tick."
+                      : "Someone who can approve, and who did not write it, decides."}
+                  </p>
+                </ActionForm>
+                <div>
+                  <Button asChild variant="secondary">
+                    <Link href={revise}>Edit as a new version</Link>
+                  </Button>
+                </div>
+              </>
+            ) : null}
+            {failed ? <p className="text-[13px] text-fg-muted">{FAILED_CHECKS_NOTE}</p> : null}
+            {failed && canWrite ? (
+              <ActionForm
+                action={reviseFailedMaster.bind(null, org, brand, master.id, master.brief_id)}
+                submitLabel="Edit as a new version"
+                pendingLabel="Opening…"
+                variant="secondary"
+              />
+            ) : null}
+            {master.status === "in_qa" && (canWrite || canApprove) ? (
+              <>
+                {canApprove && yours && !failed && !master.you_may_self_approve ? (
+                  <WaitingForApprover approvers={people.otherApprovers} what="version" />
+                ) : null}
+                {canApprove && !failed && (!yours || master.you_may_self_approve) ? (
+                  <ActionForm action={move("approved")} submitLabel="Approve content">
+                    <Field id="approve-note" label="Note (optional)">
+                      <Input id="approve-note" name="note" maxLength={2000} />
+                    </Field>
+                    {master.you_may_self_approve ? <SelfApproveTick id="self-approve" drafted={master.author_type === "agent"} /> : null}
+                  </ActionForm>
+                ) : null}
+                {canApprove && !yours ? (
+                  <ActionForm action={move("rejected")} submitLabel="Reject" variant="secondary">
+                    <Field id="reject-note" label="Why">
+                      <Input id="reject-note" name="note" maxLength={2000} required />
+                    </Field>
+                  </ActionForm>
+                ) : null}
+                <BackToDraft
+                  action={move("draft")}
+                  yours={yours}
+                  defaultNote={openNotes ? "Please look at the notes on this draft." : undefined}
+                />
+              </>
+            ) : null}
+            {master.status === "approved" ? (
+              <p className="text-[13px] text-fg-muted">
+                Approved. Channel versions can be made now.{master.self_approved ? ` ${SELF_APPROVED_NOTE}` : ""}
+              </p>
+            ) : null}
+            {(master.status === "approved" || master.status === "rejected") && !open && canWrite ? (
+              <div>
+                <Button asChild variant="secondary">
+                  <Link href={revise}>Start a new version</Link>
+                </Button>
+              </div>
+            ) : null}
+            {master.status === "superseded" && master.superseded_by_id ? (
+              <Link className="text-[13px] text-accent hover:underline" href={`${base}/content/${latestVersionId(versions, master.superseded_by_id)}`}>
+                Open the latest version
+              </Link>
+            ) : null}
+          </Card>
           {versions.length > 1 ? (
             <Card>
               <h2 className="mb-2 font-medium">Versions</h2>
@@ -288,7 +310,7 @@ export default async function MasterContentPage({
                     {v.id === master.id ? (
                       <Badge tone={listBadge.tone}>{listBadge.label}</Badge>
                     ) : (
-                      <Badge tone={CONTENT_TONE[v.status] ?? "neutral"}>{STATUS_LABEL[v.status] ?? v.status}</Badge>
+                      <Badge tone={listBadgeOf(versionStandings, v).tone}>{listBadgeOf(versionStandings, v).label}</Badge>
                     )}
                   </li>
                 ))}

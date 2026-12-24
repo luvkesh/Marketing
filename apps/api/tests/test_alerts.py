@@ -66,7 +66,7 @@ async def test_an_approval_alerts_the_people_who_may_decide_it(
     (alert,) = mine["alerts"]
     assert alert["kind"] == "approval_waiting"
     assert alert["link_path"] == f"/o/{org.org_id}/b/{org.brand_id}/approvals"
-    assert "Content publish" in alert["body"]
+    assert alert["body"] == "Waiting for your decision: Publish content."
     # Not the person who asked, not someone who cannot decide, not another brand's approver.
     for sub in (org.owner, viewer, other_brand):
         assert (await listed(client, org, sub))["alerts"] == []
@@ -97,6 +97,35 @@ async def test_an_approval_alerts_the_people_who_may_decide_it(
         f"/api/v1/orgs/{org.org_id}/alerts/read-all", headers=auth(approver)
     )
     assert everything.json() == {"read": 0}
+
+
+async def test_an_own_role_holding_the_permission_gets_the_alert(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    """A member with the organization's own role is alerted when that role holds the
+    permission, and not when it does not."""
+    made = []
+    for name, perms in (
+        ("Reviewers", ["org.read", "brand.read", "approvals.decide"]),
+        ("Readers", ["org.read", "brand.read"]),
+    ):
+        r = await client.post(
+            f"/api/v1/orgs/{org.org_id}/roles",
+            json={"name": name, "permissions": perms},
+            headers=auth(org.owner, mfa=True),
+        )
+        assert r.status_code == 201, r.text
+        made.append(UUID(r.json()["id"]))
+    reviewer, _ = await add_member(
+        test_db, org.org_id, org.owner_id, "custom", custom_role_id=made[0]
+    )
+    reader, _ = await add_member(
+        test_db, org.org_id, org.owner_id, "custom", custom_role_id=made[1]
+    )
+
+    await ask(test_db, org)
+    assert (await listed(client, org, reviewer))["unread"] == 1
+    assert (await listed(client, org, reader))["alerts"] == []
 
 
 async def test_other_organizations_never_see_an_alert(

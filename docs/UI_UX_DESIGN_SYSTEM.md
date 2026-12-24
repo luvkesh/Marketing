@@ -88,6 +88,7 @@ WCAG 2.2 AA, focus visible, ARIA on charts (table fallback), min contrast 4.5:1,
 
 ## Currency (2026-12-18)
 - The organization's default currency (`organization.default_currency`, PATCH `/orgs/{id}`, owners and admins, audited as `organization.updated`) is set on Preferences. New budgets, ads, products and spending rules start in it (`defaultCurrency` in `lib/preferences-server.ts`). Saved amounts keep their own currency and nothing is converted (no exchange rates: missing is not zero).
+- Where a new business is: the create form asks for its country (guessed from the browser's time zone, then its language, else India; `lib/countries.ts` `guessCountry`) and sends that country's currency and the browser's time zone when it is one of the country's, else the country's main zone (`zoneFor`). The brand's time zone is changed on Preferences (PATCH `/orgs/{o}/brands/{b}`, `brand.manage`, audited as `brand.updated`); times already planned keep their own zone.
 
 ## Icons and voice (2026-12-19)
 - Icons are our own gold and emerald 3D set: WebP files in `apps/web/public/art/icons` (256 px, 64 px menu copies in `sm/`), generated in the owner's Figma account and cut out (README there). The landing page may use the same files by name. Only licensed, owned or self-made pictures may be added.

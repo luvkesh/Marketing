@@ -1,5 +1,19 @@
 # Simulated social connector (`simulated_social`)
 
+## Shared state (all twins that keep a platform)
+
+The API and each Temporal worker build their own twins. `shared.py` keeps the state of the
+twins that hold a platform (publishing, CMS, WhatsApp, email, ads, community posting, CRM,
+Search Console sitemaps) in Redis (`settings.redis_url`, key `mos:twin:<platform>`): each
+public coroutine runs under a Redis lock for its platform, loads the state first and stores
+it when it changed, so a manual "Sync now" in the API reads the posts, templates and pages
+the connectors worker made. The plain helpers that change a twin (`edit_on_site`,
+`backdate`, `receive`, `discrepancy`, `reset`, ...) do the same. Without Redis a twin keeps
+its state in its own process, as before. The test suite turns sharing off
+(`MOS_SIMULATED_SHARED_STATE=false` in tests/conftest.py), since it runs every twin in one
+process. The stored state is read back by an unpickler that builds only the twins' classes,
+the standard containers and dates.
+
 Backlog 2.5.2. A stand-in platform for demos, onboarding and tests. It makes **no network
 calls** and has no official documentation to cite; every real connector's README instead
 lists the official documentation it was built from and the date it was read (CLAUDE.md
@@ -8,10 +22,13 @@ constraint 14).
 - **Realm**: serves only `demo` accounts. Any other realm is refused, so its numbers can
   never be stored as live data.
 - **Sync** (`daily_metrics`): one row per day with impressions, reach, engagements, clicks,
-  spend, sessions, engaged and eligible sessions, conversions and attributed revenue. Money
-  is INR paise. Values come from a hash of the account and date, so the same window always
-  returns the same payload. About one day in thirty withholds conversions and revenue
-  (`withheld`, never 0). Observations are parsed from the raw payload.
+  sessions, engaged and eligible sessions and conversions. It is an organic page, so it
+  reports no spend and no attributed revenue (2026-12-22): ad spend comes only from the ad
+  twins below, which also write it to the spend ledger, so Money and Results count the same
+  spend. Values come from a hash of the account and date, so the same window always
+  returns the same payload. About one day in thirty withholds conversions (`withheld`,
+  never 0). Observations are parsed from the raw payload; a payload stored earlier with
+  spend parses to the page's own numbers only.
 - **Execute**: `content.publish`, `content.edit_published`, `content.delete`,
   `community.reply`, `ads.pause`. The platform id is derived from the idempotency key, so a
   retry returns the same id; `verify_execution` confirms it.
@@ -32,7 +49,8 @@ the Phase 5 notes in docs/ENGINEERING_BACKLOG.md) and serves only `demo` account
   action made, so the engine can reconcile an `unknown` outcome before retrying.
 - Links use `https://simulated.invalid/<channel>/<id>` (a reserved name that never
   resolves).
-- Posts live in the process's memory; a restarted worker starts with an empty platform.
+- Posts live in the twin's state, which every process shares through Redis (see "Shared
+  state" below).
 - Failure injection: account references ending in `:auth_expired` or `:rate_limited`;
   payload `simulate` of `fail`, `unknown` (made, answer lost), `lost_once` (first send never
   arrives) or `transient_once` (first send raises a transient error).
@@ -127,7 +145,7 @@ protected kinds and paths, staging, how a change is verified).
 `email.send` (batched: one gateway decision per campaign, one execution per batch, sent
 with `send(account, action, messages)`; `execute` refuses). It stands in for the provider
 the owner chooses (OD-12; Amazon SES v2 recommended, read 2026-12-14) and sends nothing
-anywhere: messages stay in this process's memory (`sent()`, `times_sent()` for tests).
+anywhere: messages stay in the twin's shared state (`sent()`, `times_sent()` for tests).
 
 - Each account sends as `<account>.mail.simulated.invalid`; `domain()` reports SPF, DKIM
   and DMARC, all present unless the account reference ends in `:no_spf`, `:no_dkim` or
@@ -205,7 +223,7 @@ Demo realm only, no network calls; numbers are made up from a hash of the page a
 `ads.py` stands in for the brand's ad accounts under the channels `meta_ads` and
 `google_ads`, in the platforms' own shapes, read by the real readers
 (`mos.connectors.meta_ads.parse`, `mos.connectors.google_ads.parse`; their READMEs list the
-docs read). Demo realm only, no network calls, everything in the process's memory. Days are
+docs read). Demo realm only, no network calls, everything in the twin's shared state. Days are
 the ad account's, in Asia/Kolkata; the account's currency is the integration account's.
 
 - Actions take the product's own payloads (`mos.connectors.ads`): `ads.create_campaign`

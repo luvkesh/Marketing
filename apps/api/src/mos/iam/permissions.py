@@ -144,5 +144,13 @@ PRIVILEGED_PERMISSIONS: Final[frozenset[str]] = frozenset().union(
 )
 
 
+# The rights every own role holds, whatever else it gives: the viewer's reads. The brand's
+# pages (the frame, Home, Team, Studio, Calendar, Results, ...) are built for people who can
+# at least see the account, its brands, the team, the business details, the knowledge library
+# and the results, as every built-in role can; a role without them would open no page at all.
+# The API adds them when a role is made or changed, and to older roles when they are read.
+OWN_ROLE_BASE: Final[frozenset[str]] = ROLE_PERMISSIONS["viewer"]
+
+
 def privileged(permissions: frozenset[str]) -> bool:
     return not permissions.isdisjoint(PRIVILEGED_PERMISSIONS)

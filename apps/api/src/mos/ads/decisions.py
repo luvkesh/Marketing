@@ -25,11 +25,14 @@ budget; the engine writes the rest from the platform's rules (``payload_of``). I
 from the account's today (the campaign's first day if it has not started) to its last day
 and reserves the most the new budget can spend then; that reservation replaces the
 launch's (``spend.replaces_from``, ``mos.budget.ledger``), so a raise holds only what it
-adds and a cut frees room once the platform says it ran. A daily budget keeps today in the
-old reservation and must run today: its hold lapses at midnight in the account's time
-zone, and the decision fails (decide again). A new total budget bounds the whole campaign
-and replaces the old one from its first day. ``payload.budget.change_percent`` (the size of
-the change, rounded up) is there for policy rules. A lost answer is found by reading the
+adds and a cut frees room once the platform says it ran. On the change day a daily budget
+counts the larger of the old and the new budget (``_daily_spend``): a raise counts from
+today; a cut on a running day applies from tomorrow and keeps today in the old
+reservation, so it must run today: its hold lapses at midnight in the account's time zone
+(``spend.run_by``), and the decision fails (decide again). A new total budget bounds the
+whole campaign and replaces the old one from its first day.
+``payload.budget.change_percent`` (the size of the change, rounded up) is there for policy
+rules. A lost answer is found by reading the
 campaign before anything is sent again (``execution.settle``), so its hold is never held
 twice.
 
@@ -157,10 +160,7 @@ def payload_of(c: AdCampaign, d: AdDecision, rules: Ads, today: date) -> dict[st
         spend = ad_rules.exposure(rules, budget, c.first_day, c.last_day, c.time_zone, c.currency)
         spend["replaces_from"] = c.first_day.isoformat()
     else:
-        # Today already spent under the old budget: the old reservation keeps it.
-        spend = ad_rules.exposure(rules, budget, first, c.last_day, c.time_zone, c.currency)
-        if first < c.last_day:
-            spend["replaces_from"] = (first + timedelta(days=1)).isoformat()
+        first, spend = _daily_spend(rules, c, budget, previous, today)
     return {
         "campaign_ref": c.platform_ref,
         "budget": {
@@ -174,6 +174,37 @@ def payload_of(c: AdCampaign, d: AdDecision, rules: Ads, today: date) -> dict[st
         "time_zone": c.time_zone,
         "spend": spend,
     }
+
+
+def _daily_spend(
+    rules: Ads, c: AdCampaign, budget: AdBudget, previous: int, today: date
+) -> tuple[date, dict[str, Any]]:
+    """The first day a new daily budget applies and what it reserves (owner, 2026-12-23: the
+    change day counts the larger of the old and the new budget, never both).
+
+    On the change day the platform spends at most the larger of the two, so that budget
+    alone counts it. A raise (or a cut before the campaign starts) reserves from the change
+    day and replaces the old reservation from it. A cut on a day already running leaves
+    that day to the old reservation and applies from the next; it must run before then
+    (``run_by``), or the old budget would have run on a day only the new one counts. A cut
+    made on the last day has no next day: both count that day, as before.
+    """
+    first = max(today, c.first_day)
+    started = today >= c.first_day
+    new = budget.amount_minor
+    if new < previous and started and first < c.last_day:
+        first += timedelta(days=1)
+        spend = ad_rules.exposure(rules, budget, first, c.last_day, c.time_zone, c.currency)
+        spend["replaces_from"] = spend["run_by"] = first.isoformat()
+        return first, spend
+    spend = ad_rules.exposure(rules, budget, first, c.last_day, c.time_zone, c.currency)
+    if new >= previous:
+        spend["replaces_from"] = first.isoformat()
+    elif not started:
+        # Nothing has run yet: the cut replaces the launch from its first day, if it runs
+        # before that day starts.
+        spend["replaces_from"] = spend["run_by"] = first.isoformat()
+    return first, spend
 
 
 async def group_payload(session: AsyncSession, c: AdCampaign, d: AdDecision) -> dict[str, Any]:
@@ -462,10 +493,13 @@ def _can(
             raise ProblemError(409, "campaign_ended", "the campaign's last day has passed")
         if budget_minor == c.budget_minor:
             raise ProblemError(422, "budget_unchanged", "that is the budget it has")
-    if kind == "pause" and c.status != "active":
-        raise ProblemError(
-            409, "not_active", f"only an active campaign is paused; it is {c.status}"
-        )
+    if kind == "pause":
+        if c.status != "active":
+            raise ProblemError(
+                409, "not_active", f"only an active campaign is paused; it is {c.status}"
+            )
+        if c.last_day < _today(c):
+            raise ProblemError(409, "campaign_ended", "the campaign's last day has passed")
     if kind == "resume":
         if c.status != "paused":
             raise ProblemError(
@@ -582,7 +616,7 @@ async def _ready(
         raise ProblemError(
             409,
             "budget_reached",
-            f"the hard budget {held.budget.name} is spent until {last.isoformat()}:"
+            f"the hard budget {held.budget.name} is spent until {campaigns.day_label(last)}:"
             " it is raised before the campaign resumes",
         )
     if await _in_flight(session, c) is not None:
@@ -632,6 +666,7 @@ async def request(
     account = await _connected(session, c)
     change: dict[str, Any] = {}
     if body.budget_minor is not None:
+        campaigns.within_limit(c, campaigns.rules_of(account), body.budget_minor)
         change = {
             "budget_kind": c.budget_kind,
             "previous_minor": c.budget_minor,
@@ -873,8 +908,8 @@ async def attempt(
                 c,
                 d,
                 "failed",
-                f"The hard budget {held.budget.name} is spent until {last.isoformat()}: "
-                "raise it, then decide again.",
+                f"The hard budget {held.budget.name} is spent until "
+                f"{campaigns.day_label(last)}: raise it, then decide again.",
             )
             return state_of(d)
     if ran is not None and ran.status == "unknown" and d.kind == "budget_change":

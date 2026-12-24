@@ -38,9 +38,14 @@ class InboxItemOut(BaseModel):
         "complaint, question, other."
     )
     status: str = Field(description="Its status in the module that owns it.")
-    progress: Literal["none", "draft", "replying"] = Field(
-        description="draft: a reply draft waits for approval (threads). replying: a reply is "
-        "on its way and not confirmed yet."
+    progress: Literal["none", "draft", "approval", "replying", "failed", "answered"] = Field(
+        description="draft: a reply draft that passed the checks waits for approval (threads). "
+        "approval: a reply waits for a person's yes in Approvals. replying: a reply is on its "
+        "way and not confirmed yet. failed: the latest reply was not sent (comments and "
+        "WhatsApp messages). answered: a reply was sent before it was put back to new."
+    )
+    answered_at: datetime | None = Field(
+        None, description="answered: when the brand's newest sent reply was confirmed."
     )
     data_realm: str
     why: str | None = Field(
@@ -55,12 +60,19 @@ class InboxItemOut(BaseModel):
     window_closes_at: datetime | None = Field(
         description="WhatsApp: when a free-form reply stops being possible."
     )
+    reply_blocked: Literal["suppressed", "opted_out"] | None = Field(
+        None,
+        description="WhatsApp: no reply may go to this customer (do-not-contact list, or "
+        "they asked to stop).",
+    )
 
 
 class InboxOut(BaseModel):
     items: list[InboxItemOut]
     counts: dict[str, int] = Field(
-        description="Waiting items by kind and by urgency, and in all, before any filter."
+        description="Waiting items by kind and by urgency, and in all, before any filter; "
+        "'<kind>:<urgency>' keys count the items of that kind and urgency. 'blocked' counts "
+        "the WhatsApp messages nobody may answer, which the other counts leave out."
     )
     more: bool = Field(description="More items wait than this list holds.")
 

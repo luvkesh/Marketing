@@ -11,13 +11,16 @@ import {
   STOCK_KINDS,
   type StockItem,
   clipLength,
+  noLibraryAnswered,
   sourceNote,
   sourcesFor,
   stockKind,
   stockPage,
+  uniqueItems,
 } from "@/lib/stock";
 
 import { keepStock } from "./actions";
+import { StockPreview } from "./stock-preview";
 
 type Search = { q?: string; kind?: string; source?: string; page?: string };
 
@@ -92,9 +95,12 @@ export default async function FreeLibraries({
               }))}
             />
             <div className="flex flex-wrap items-end gap-3">
-              <Field id="q" label="Search">
-                <Input id="q" name="q" defaultValue={q} placeholder="For example: beach at sunset" maxLength={100} required />
-              </Field>
+              {/* Wide enough for the example words in full. */}
+              <div className="min-w-0 flex-1 sm:max-w-md sm:min-w-[20rem]">
+                <Field id="q" label="Search">
+                  <Input id="q" name="q" defaultValue={q} placeholder="For example: beach at sunset" maxLength={100} required />
+                </Field>
+              </div>
               <Button type="submit">Search</Button>
             </div>
           </form>
@@ -139,13 +145,22 @@ export default async function FreeLibraries({
             </Card>
           ) : failed ? (
             <InlineAlert tone="danger" title="The search did not work. Try other words, or try again soon." />
+          ) : results && results.items.length === 0 && noLibraryAnswered(results.sources) ? (
+            <InlineAlert
+              tone="warning"
+              title={
+                results.sources.length === 1
+                  ? "The library could not be reached, so nothing was searched. Try again soon."
+                  : "None of the libraries could be reached, so nothing was searched. Try again soon."
+              }
+            />
           ) : results && results.items.length === 0 ? (
             <Card>
               <EmptyState title="Nothing found">Try other words, or another kind of file.</EmptyState>
             </Card>
           ) : results ? (
             <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" data-testid="stock-results">
-              {results.items.map((item) => (
+              {uniqueItems(results.items).map((item) => (
                 <li key={`${item.source}:${item.id}`}>
                   <StockTile item={item} keep={keepStock.bind(null, org, brand)} />
                 </li>
@@ -215,14 +230,7 @@ function StockTile({
             ) : null}
           </div>
         ) : item.preview_url ? (
-          // eslint-disable-next-line @next/next/no-img-element -- the library's own address, shown as it is (Unsplash and Pixabay ask for this)
-          <img
-            src={item.preview_url}
-            alt={item.title}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
+          <StockPreview src={item.preview_url} alt={item.title} />
         ) : (
           <p className="grid h-full place-items-center text-[13px] text-fg-muted">No preview</p>
         )}

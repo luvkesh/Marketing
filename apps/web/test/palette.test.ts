@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import { NAV } from "@/lib/nav";
-import { hrefFor, matchCount, matchPages, shortcutLabel, step, toResults } from "@/lib/palette";
+import { translator } from "@/lib/i18n";
+import { HI_PAGES, localizeNav } from "@/lib/i18n/nav";
+import { NAV_GROUPS } from "@/lib/nav";
+import { hrefFor, matchCount, matchPages, paletteLabels, shortcutLabel, step, toResults } from "@/lib/palette";
 
 const base = "/o/org/b/brand";
 
 describe("command palette", () => {
   it("leads each kind of record to the page that lists it", () => {
     expect(hrefFor(base, "product")).toBe(`${base}/catalog`);
-    expect(hrefFor(base, "market")).toBe(`${base}/catalog`);
+    expect(hrefFor(base, "market")).toBe(`${base}/languages`);
+    expect(hrefFor(base, "competitor")).toBe(`${base}/competitors`);
     expect(hrefFor(base, "fact")).toBe(`${base}/knowledge/facts`);
     expect(hrefFor(base, "document")).toBe(`${base}/knowledge`);
     const [result] = toResults(base, [
@@ -34,15 +38,44 @@ describe("command palette", () => {
     expect(matchPages(NAV, "schedule").map((i) => i.label)).toEqual(["Scheduled tasks", "Calendar"]);
     expect(matchPages(NAV, "cron").map((i) => i.label)).toEqual(["Scheduled tasks"]);
     // Its own page first, then pages that only have the word in another name, in menu order.
-    expect(matchPages(NAV, "competitor").map((i) => i.label)).toEqual(["Competitors", "Research", "Products"]);
+    expect(matchPages(NAV, "competitor").map((i) => i.label)).toEqual(["Competitors", "Research"]);
     // A page named by its label comes before one that only has the word in another name,
     // though Approvals is higher in the menu.
     expect(matchPages(NAV, "review").map((i) => i.label)).toEqual(["Reviews", "Review steps", "Approvals"]);
-    expect(matchPages(NAV, "team").map((i) => i.label)).toEqual(["AI team", "Team"]);
   });
 
-  it("says how many records match", () => {
-    expect([0, 1, 3].map(matchCount)).toEqual(["No records match", "1 record matches", "3 records match"]);
+  it("puts the page named exactly what was typed first, then names that start with it", () => {
+    // Enter opens the first option: "team" must open Team, not AI team.
+    expect(matchPages(NAV, "team").map((i) => i.label)).toEqual(["Team", "AI team"]);
+    expect(matchPages(NAV, "Team ").map((i) => i.label)[0]).toBe("Team");
+    expect(matchPages(NAV, "ai").map((i) => i.label).slice(0, 2)).toEqual(["AI search", "AI permissions"]);
+    const hindi = localizeNav(NAV, NAV_GROUPS, "hi-IN").items;
+    expect(matchPages(hindi, HI_PAGES.team ?? "").map((i) => i.segment)[0]).toBe("team");
+  });
+
+  it("leads every kind of record to a page in the menu", () => {
+    const kinds = ["product", "market", "competitor", "audience", "objective", "claim", "document", "fact"] as const;
+    for (const kind of kinds) {
+      const segment = hrefFor(base, kind).slice(base.length + 1).split("/")[0];
+      expect(NAV.some((item) => item.segment === segment), kind).toBe(true);
+    }
+  });
+
+  it("says how many records match, in the person's language", () => {
+    const en = paletteLabels(translator("en-IN"));
+    expect([0, 1, 3].map((n) => matchCount(en, n, "goa"))).toEqual([
+      "No records match “goa”.",
+      "1 record matches “goa”.",
+      "3 records match “goa”.",
+    ]);
+    const hi = paletteLabels(translator("hi-IN"));
+    expect(matchCount(hi, 3, "goa")).toBe("“goa” से 3 रिकॉर्ड मिले।");
+    // A page above matches: the line must not say nothing matched.
+    expect(matchCount(en, 0, "stud", 1)).toBe("Only pages match “stud”, no records.");
+    expect(matchCount(hi, 0, "stud", 1)).toBe("“stud” से सिर्फ़ पेज मिले, कोई रिकॉर्ड नहीं।");
+    expect(hi.kinds.product).toBe("प्रोडक्ट");
+    expect(hi.placeholder).not.toBe(en.placeholder);
+    expect(en.min).toBe("Type 2 or more characters to search records.");
   });
 
   it("names the shortcut for the platform", () => {

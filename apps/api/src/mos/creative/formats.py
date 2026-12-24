@@ -335,8 +335,10 @@ _YT_TEXTS = (
 _LI_COMMENTARY = TextLimit("text", 3_000)
 _LI_IMAGE = ImageLimits(types=("image/jpeg", "image/gif", "image/png"), max_pixels=36_152_319)
 _X_POST = TextLimit("text", 280, counting="x_weighted")
+# "You may attach up to 4 photos, 1 animated GIF or 1 video in a Post."
+# https://docs.x.com/x-api/media/quickstart/best-practices (read 2026-12-22)
 _X_IMAGE = ImageLimits(
-    types=("image/jpeg", "image/png", "image/gif", "image/webp"), max_count=20, max_bytes=5 * MB
+    types=("image/jpeg", "image/png", "image/gif", "image/webp"), max_count=4, max_bytes=5 * MB
 )
 _X_VIDEO = VideoLimits(
     max_count=1,
@@ -636,7 +638,7 @@ LIMITS: Final[Mapping[tuple[str, str], FormatLimits]] = {
             "x",
             "post",
             texts=(_X_POST,),
-            max_media=20,
+            max_media=4,
             images=_X_IMAGE,
             videos=_X_VIDEO,
             notes=_X_NOTES,
@@ -837,12 +839,17 @@ def _ratio(
     return []
 
 
+def _media(n: int) -> str:
+    """A number of pictures or videos, in words ("1 picture or video")."""
+    return f"{n} picture or video" if n == 1 else f"{n} pictures or videos"
+
+
 def _media_breaches(f: FormatLimits, media: Sequence[Media]) -> list[Breach]:
     found: list[Breach] = []
     if len(media) < f.min_media:
-        found.append(Breach("media", f"Needs at least {f.min_media} media ({len(media)})"))
+        found.append(Breach("media", f"Needs at least {_media(f.min_media)} (has {len(media)})"))
     if f.max_media is not None and len(media) > f.max_media:
-        found.append(Breach("media", f"At most {f.max_media} media ({len(media)})"))
+        found.append(Breach("media", f"At most {_media(f.max_media)} (has {len(media)})"))
     kinds = {m.kind for m in media}
     if len(kinds) > 1 and not f.mixed:
         found.append(Breach("media", "Media kinds cannot be mixed in this format"))

@@ -79,11 +79,11 @@ test("early press: a new company is created by a press before the page is ready"
   await page.getByRole("link", { name: "Continue with email" }).click();
   await page.getByLabel("Email").fill(`early-new-${Date.now()}@example.test`);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/o");
+  await page.waitForURL((url) => url.pathname === "/o");
 
   await holdScripts(page);
   await page.goto(page.url(), { waitUntil: "domcontentloaded" });
-  const create = page.getByRole("button", { name: "Create organization" });
+  const create = page.getByRole("button", { name: "Create business" });
   expect(await ready(create)).toBe(false);
   await page.getByLabel("Company name").fill("Early Start Co");
   await page.getByLabel("First brand").fill("Main");

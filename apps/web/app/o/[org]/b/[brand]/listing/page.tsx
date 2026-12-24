@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import {
   Badge,
   Button,
@@ -20,7 +22,6 @@ import { api, data } from "@/lib/api";
 import {
   BUTTONS,
   DAYS,
-  LISTING_ROLES,
   PHOTO_CATEGORIES,
   TILES,
   type TileKey,
@@ -33,6 +34,7 @@ import {
   updateLine,
 } from "@/lib/listing";
 import { inZone } from "@/lib/publishing";
+import { can, rightsIn } from "@/lib/roles";
 
 import {
   addPhoto,
@@ -86,9 +88,8 @@ export default async function Listing({
       })
       .then(data),
   ]);
-  const role =
-    me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canAct = LISTING_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canAct = can(rights, "actions.execute");
   const zone = brandRow.timezone;
   const pictures = assets.filter(
     (a) =>
@@ -324,7 +325,7 @@ function Account({
           {tile.key === "offer" ? (
             <>
               <ActionForm
-                action={postOffer.bind(null, org, brand, id)}
+                action={postOffer.bind(null, org, brand, id, randomUUID())}
                 submitLabel="Post offer"
                 resetOnSuccess
                 className="flex flex-col gap-3 pt-2"
@@ -406,7 +407,7 @@ function Account({
           ) : tile.key === "update" ? (
             <>
               <ActionForm
-                action={postUpdate.bind(null, org, brand, id)}
+                action={postUpdate.bind(null, org, brand, id, randomUUID())}
                 submitLabel="Post update"
                 resetOnSuccess
                 className="flex flex-col gap-3 pt-2"
@@ -452,30 +453,51 @@ function Account({
           ) : tile.key === "hours" ? (
             <>
               <ActionForm
-                action={setHours.bind(null, org, brand, id)}
+                action={setHours.bind(null, org, brand, id, randomUUID())}
                 submitLabel="Save hours"
                 className="flex flex-col gap-2 pt-2"
               >
+                {/* Ticking Closed hides that day's times, which are then not used. A day
+                    with no hours on a saved week starts ticked, so an empty time field (which
+                    Safari draws with a grey placeholder time) never stands for "open". */}
+                <div
+                  aria-hidden
+                  className="grid grid-cols-[minmax(0,6rem)_5rem_minmax(0,1fr)_minmax(0,1fr)] gap-2 text-[12px] text-fg-muted"
+                >
+                  <span />
+                  <span />
+                  <span>Opens</span>
+                  <span>Closes</span>
+                </div>
                 {DAYS.map((d) => {
                   const now = dayTimes(u.hours?.content, d);
                   return (
                     <div
                       key={d}
-                      className="grid grid-cols-[minmax(0,6rem)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 text-[13px]"
+                      className="group/closed grid grid-cols-[minmax(0,6rem)_5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 text-[13px]"
                     >
                       <span>{dayName(d)}</span>
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          name={`closed_${d}`}
+                          aria-label={`Closed on ${dayName(d)}`}
+                          defaultChecked={u.hours != null && !now.open}
+                        />
+                        Closed
+                      </label>
                       <Input
                         name={`open_${d}`}
                         type="time"
                         aria-label={`${dayName(d)} opens`}
                         defaultValue={now.open}
-                        className="min-w-0"
+                        className="min-w-0 group-has-checked/closed:hidden"
                       />
                       <Input
                         name={`close_${d}`}
                         type="time"
                         aria-label={`${dayName(d)} closes`}
-                        className="min-w-0"
+                        className="min-w-0 group-has-checked/closed:hidden"
                         defaultValue={
                           now.close === "24:00" ? "00:00" : now.close
                         }
@@ -488,7 +510,7 @@ function Account({
           ) : tile.key === "special" ? (
             <>
               <ActionForm
-                action={setSpecialDay.bind(null, org, brand, id)}
+                action={setSpecialDay.bind(null, org, brand, id, randomUUID())}
                 submitLabel="Save special day"
                 resetOnSuccess
                 className="flex flex-col gap-3 pt-2"
@@ -499,7 +521,6 @@ function Account({
                       id={`special-day-${id}`}
                       name="day"
                       type="date"
-                      required
                     />
                   </Field>
                   <Field
@@ -514,20 +535,23 @@ function Account({
                     />
                   </Field>
                 </div>
-                <label className="flex items-center gap-2 text-[13px]">
-                  <input type="checkbox" name="closed" /> Closed that day
-                </label>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Field id={`special-open-${id}`} label="Opens">
-                    <Input id={`special-open-${id}`} name="open" type="time" />
-                  </Field>
-                  <Field id={`special-close-${id}`} label="Closes">
-                    <Input
-                      id={`special-close-${id}`}
-                      name="close"
-                      type="time"
-                    />
-                  </Field>
+                {/* Ticking Closed hides the times, which are then not used. */}
+                <div className="group/closed flex flex-col gap-3">
+                  <label className="flex items-center gap-2 text-[13px]">
+                    <input type="checkbox" name="closed" /> Closed that day
+                  </label>
+                  <div className="grid gap-3 group-has-checked/closed:hidden sm:grid-cols-2">
+                    <Field id={`special-open-${id}`} label="Opens">
+                      <Input id={`special-open-${id}`} name="open" type="time" />
+                    </Field>
+                    <Field id={`special-close-${id}`} label="Closes">
+                      <Input
+                        id={`special-close-${id}`}
+                        name="close"
+                        type="time"
+                      />
+                    </Field>
+                  </div>
                 </div>
               </ActionForm>
             </>
@@ -543,7 +567,7 @@ function Account({
                 </p>
               ) : (
                 <ActionForm
-                  action={addPhoto.bind(null, org, brand, id)}
+                  action={addPhoto.bind(null, org, brand, id, randomUUID())}
                   submitLabel="Add photo"
                   resetOnSuccess
                   className="flex flex-col gap-3 pt-2"

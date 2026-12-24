@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
+import { readCsvFile } from "@/lib/csv-file";
 import { type FormState, optional, problemState, text } from "@/lib/form";
-import { readAmount } from "@/lib/products";
+import { productProblem, productReason, readAmount } from "@/lib/products";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/catalog`;
 const AVAILABILITY = ["in_stock", "limited", "out_of_stock", "preorder", "discontinued", "not_applicable"] as const;
@@ -15,8 +17,15 @@ const availabilityOf = (form: FormData): Availability => {
   return (AVAILABILITY as readonly string[]).includes(value) ? (value as Availability) : "not_applicable";
 };
 
+/** The API's reasons in the form's words ("Sku", "ISO 4217" are not words people use). */
+function productState(state: FormState): FormState {
+  return { ...state, details: state.details?.map(productReason) };
+}
+
 export async function createProduct(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const currency = text(form, "currency").toUpperCase() || "INR";
+  const wrong = productProblem({ sku: text(form, "sku"), name: text(form, "name"), currency });
+  if (wrong) return { error: wrong };
   const priceRead = readAmount(text(form, "price"), currency, "The price");
   if ("error" in priceRead) return { error: priceRead.error };
   const costRead = readAmount(text(form, "unit_cost"), currency, "Your cost");
@@ -38,7 +47,7 @@ export async function createProduct(org: string, brand: string, _prev: FormState
       inventory_source: null,
     },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return productState(problemState(result.error));
   revalidatePath(base(org, brand));
   return { ok: `${result.data.name} added.` };
 }
@@ -46,8 +55,9 @@ export async function createProduct(org: string, brand: string, _prev: FormState
 export async function importProducts(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const file = form.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a CSV file." };
-  if (file.size > 2 * 1024 * 1024) return { error: "CSV files are limited to 2 MB." };
-  const csvText = await file.text();
+  const read = await readCsvFile(file);
+  if ("error" in read) return { error: read.error };
+  const csvText = read.text;
   const client = await api(base(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/products/import", {
     params: { path: { org_id: org, brand_id: brand } },
@@ -62,7 +72,10 @@ export async function importProducts(org: string, brand: string, _prev: FormStat
   const note = archived
     ? ` ${archived} of the updated ${archived === 1 ? "product is" : "products are"} archived and stay${archived === 1 ? "s" : ""} under Archived until restored.`
     : "";
-  return { ok: `Imported: ${result.data.created} new, ${result.data.updated} updated.${note}` };
+  return {
+    ok: `Imported: ${result.data.created} new, ${result.data.updated} updated.${note}`,
+    ...(read.note ? { details: [read.note] } : {}),
+  };
 }
 
 /** A product's own details changed; its code (SKU) and currency stay as first saved. */
@@ -110,5 +123,6 @@ export async function setProductStatus(
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
-  return { ok: status === "archived" ? "Archived." : "Restored." };
+  // The product moves to the other list and its button with it: the page says so instead.
+  redirect(`${base(org, brand)}?done=${status === "archived" ? "archived" : "restored"}`);
 }

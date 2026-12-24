@@ -51,6 +51,7 @@ from mos.creative.models import (
     PhotoPost,
 )
 from mos.iam import service as iam
+from mos.objectives.models import KpiTarget
 from mos.planning import calendar
 from mos.planning.models import CalendarEntry
 from mos.tenancy.models import Brand
@@ -65,9 +66,11 @@ STAGES: Final = (
     "brief_rejected",
     "content_to_write",
     "content_writing",
+    "content_draft",
     "content_review",
     "post_to_write",
     "post_writing",
+    "post_draft",
     "post_review",
     "ready",
     "cancelled",
@@ -84,8 +87,10 @@ _WAITING: Final = {
     "brief_review": "A person other than its writer approves or rejects the brief.",
     "brief_rejected": "The brief was rejected: write a new version of it.",
     "content_writing": "The writer is at work on the content.",
+    "content_draft": "A draft of the content waits to be sent for its checks.",
     "content_review": "A person other than its writer approves or rejects the content.",
     "post_writing": "The writer is at work on the caption.",
+    "post_draft": "A draft of the post waits to be sent for its checks.",
     "post_review": "A person other than its writer approves or rejects the post.",
     "ready": "The post is approved: schedule it in Publishing.",
     "cancelled": "The calendar entry was cancelled.",
@@ -100,7 +105,8 @@ class StartIn:
     channel: str
     format: str
     objective_id: UUID
-    kpi_key: str = DEFAULT_KPI
+    # None: the goal's main KPI (``DEFAULT_KPI`` for a goal without KPI targets).
+    kpi_key: str | None = None
     # What the person wants said (an offer, an occasion), if anything.
     say: str | None = None
     # Wall-clock time in the brand's time zone; None: the next full hour.
@@ -140,15 +146,27 @@ def _next_hour(brand: Brand) -> datetime:
 
 def brief_values(about: str, say: str | None) -> dict[str, object]:
     """The first brief of a photo post, from the person's words (see the module docstring)."""
+    # Read by people on the brief and by the writers: plain words for both.
     notes = (
-        f"A post for one of the brand's own pictures. It shows: {about}.\n\n"
-        "Write the caption for what the picture shows, in the brand's voice. The picture "
-        "goes out with the post, so do not describe anything it does not show. Every "
-        "figure, price or promise needs an approved claim."
+        f"A post that shows the brand's own picture of {about}. The caption is about what "
+        "the picture shows, in the brand's voice, and says nothing the picture does not "
+        "show. Any figure, price or promise comes from an approved claim."
     )
     if say:
-        notes += f"\n\nWhat the owner wants said: {say}"
+        notes += f"\n\nWhat to say: {say}"
     return {"topic": about, "key_messages": [f"Shows {about}"[:300]], "notes": notes}
+
+
+async def _goal_kpi(session: AsyncSession, objective_id: UUID) -> str:
+    """The goal's main KPI, so the post is judged by what the goal tracks; ``DEFAULT_KPI``
+    for a goal with no KPI targets yet."""
+    found = await session.scalar(
+        select(KpiTarget.kpi_key)
+        .where(KpiTarget.objective_id == objective_id)
+        .order_by(KpiTarget.is_primary.desc(), KpiTarget.created_at)
+        .limit(1)
+    )
+    return found or DEFAULT_KPI
 
 
 async def _picture(session: AsyncSession, brand_id: UUID, version_id: UUID) -> AssetVersion:
@@ -199,7 +217,7 @@ async def start(session: AsyncSession, ctx: OrgContext, brand_id: UUID, body: St
             topic=about,
             brief=None,
             objective_id=body.objective_id,
-            kpi_key=body.kpi_key,
+            kpi_key=body.kpi_key or await _goal_kpi(session, body.objective_id),
             campaign_id=None,
             pillar_key=None,
             audience_segment_id=None,
@@ -339,7 +357,9 @@ async def stage_of(session: AsyncSession, calendar_entry_id: UUID) -> Stage:
     if master is None or master.status in ("rejected", "superseded"):
         return at("content_to_write")
     if master.status == "draft":
-        return at("content_writing")
+        # No request to the writer is open (checked above), so the draft is a person's (or one
+        # sent back to draft): it waits for them, the AI team is not at work on it.
+        return at("content_draft")
     if master.status == "in_qa":
         return at("content_review")
 
@@ -365,7 +385,7 @@ async def stage_of(session: AsyncSession, calendar_entry_id: UUID) -> Stage:
     if post is None or post.status in ("rejected", "superseded"):
         return at("post_to_write")
     if post.status == "draft":
-        return at("post_writing")
+        return at("post_draft")
     if post.status == "in_qa":
         return at("post_review")
     return at("ready")

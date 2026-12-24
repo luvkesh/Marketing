@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   approveLabel,
   attemptsLabel,
+  monthChoices,
   monthLabel,
   monthRange,
   monthStart,
@@ -31,6 +32,15 @@ describe("monthly plans", () => {
 
   it("offers months from this one to two years ahead (bug sweep)", () => {
     expect(monthRange("2026-12-20")).toEqual({ min: "2026-12", max: "2028-12" });
+  });
+
+  it("lists the months to choose from, posting the same YYYY-MM as the month field (Safari has none)", () => {
+    const months = monthChoices("2026-12-20");
+    expect(months).toHaveLength(25);
+    expect(months[0]).toEqual({ value: "2026-12", label: "December 2026" });
+    expect(months[1]).toEqual({ value: "2027-01", label: "January 2027" });
+    expect(months.at(-1)).toEqual({ value: "2028-12", label: "December 2028" });
+    expect(new Set(months.map((m) => m.value)).size).toBe(25);
   });
 
   it("says why the Action Gateway decided as it did", () => {

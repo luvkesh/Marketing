@@ -92,7 +92,7 @@ async def test_agent_calls_are_attributed_and_every_grouping_adds_up(
         assert (usd["currency"], usd["cost_nanos"]) == ("USD", total), group_by
         assert sum(line["cost_nanos"] for line in found["lines"]) == total, group_by
         assert sum(line["attempts"] for line in found["lines"]) == usd["attempts"] == 2
-        assert (found["classification"], found["source"]) == ("measured", "model_usage")
+        assert (found["classification"], found["source"]) == ("calculated", "model_usage")
 
     by_department = {line["key"]: line for line in (await report(client, org))["lines"]}
     assert set(by_department) == {"analytics", None}
@@ -160,6 +160,10 @@ async def test_report_periods_are_checked(
     for start, end in (
         (date(2026, 12, 2), date(2026, 12, 1)),
         (date(2025, 1, 1), date(2026, 1, 2)),
+        # Bug t6-3: the last day there is overflowed; far future and past are refused.
+        (date(9999, 12, 31), date(9999, 12, 31)),
+        (today() + timedelta(days=2), today() + timedelta(days=3)),
+        (date(1, 1, 1), date(1, 1, 2)),
     ):
         r = await client.get(
             base, params={"start": str(start), "end": str(end)}, headers=auth(org.owner)

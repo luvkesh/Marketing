@@ -19,7 +19,7 @@ A step that cannot run is skipped or failed with its reason in plain words, and 
 carries on; a kit with nothing to approve fails. Every write is audited.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from typing import Any, Final
 from uuid import UUID
@@ -43,7 +43,7 @@ from mos.opportunities import service as opportunities
 from mos.opportunities import suggestions
 from mos.opportunities.models import OpportunitySuggestion
 from mos.outbox import service as outbox
-from mos.planning import monthly
+from mos.planning import calendar, monthly
 from mos.planning import strategy as strategies
 from mos.planning.models import (
     LIVE_KIT,
@@ -121,6 +121,26 @@ async def request(
     if objective.status != "active":
         raise ProblemError(422, "objective_not_active", "choose an active goal")
     month = monthly.first_of(month)
+    brand = await session.get(Brand, brand_id)
+    if brand is None:
+        raise not_found("brand")
+    this_month = monthly.first_of(
+        (now or datetime.now(UTC)).astimezone(calendar.zone(brand)).date()
+    )
+    if month < this_month:
+        raise ProblemError(422, "month_passed", "plan this month or a later one")
+    if month > objective.timeframe_end or monthly.last_of(month) < objective.timeframe_start:
+        raise ProblemError(
+            422,
+            "month_outside_goal",
+            f"{monthly.month_label(month)} is outside the goal's dates "
+            f"({_day(objective.timeframe_start)} to {_day(objective.timeframe_end)}): choose "
+            "a month the goal runs in",
+            {
+                "timeframe_start": objective.timeframe_start.isoformat(),
+                "timeframe_end": objective.timeframe_end.isoformat(),
+            },
+        )
     busy = await session.scalar(
         select(MonthKit.id).where(
             MonthKit.brand_id == brand_id, MonthKit.month == month, MonthKit.status.in_(LIVE_KIT)
@@ -189,6 +209,10 @@ async def request(
     return kit
 
 
+def _day(d: date) -> str:
+    return f"{d.day} {d:%b %Y}"
+
+
 def _goal_line(objective: BusinessObjective) -> str:
     return f"Lead with this goal: {objective.name}"[:300]
 
@@ -216,12 +240,68 @@ class View:
     suggestion: OpportunitySuggestion | None
     strategy: MarketingStrategy | None
     plan: MonthlyPlan | None
+    # Theme key to name, from the kit's own strategy and every approved (or since replaced)
+    # strategy over the month, so a plan that uses an approved strategy's themes reads well.
+    pillar_names: dict[str, str] = field(default_factory=dict)
+    # The steps as they stand now: a strategy decided on the Strategy page says so.
+    steps: dict[str, Any] = field(default_factory=dict)
+
+
+async def _pillar_names(
+    session: AsyncSession, kit: MonthKit, own: MarketingStrategy | None
+) -> dict[str, str]:
+    rows = list(
+        await session.scalars(
+            select(MarketingStrategy)
+            .where(
+                MarketingStrategy.brand_id == kit.brand_id,
+                MarketingStrategy.status.in_(("approved", "superseded")),
+                MarketingStrategy.period_start <= monthly.last_of(kit.month),
+                MarketingStrategy.period_end >= kit.month,
+            )
+            # Older first, the approved last, so the names in force win.
+            .order_by(
+                MarketingStrategy.status.desc(),
+                MarketingStrategy.version,
+                MarketingStrategy.id,
+            )
+        )
+    )
+    names: dict[str, str] = {}
+    for strategy in [*rows, *([own] if own is not None else [])]:
+        for p in strategy.pillars:
+            if p.get("key") and p.get("name"):
+                names[str(p["key"])] = str(p["name"])
+    return names
+
+
+ELSEWHERE: Final = {
+    "approved": "Approved on the Strategy page",
+    "superseded": "Replaced by a newer approved strategy",
+    "draft": "Sent back to draft on the Strategy page",
+}
+
+
+def live_steps(kit: MonthKit, strategy: MarketingStrategy | None) -> dict[str, Any]:
+    """The kit's steps, with the strategy step saying what happened to its strategy when it
+    was decided outside the month plan (on the Strategy page)."""
+    steps = dict(kit.steps)
+    step = steps.get("strategy")
+    if strategy is None or step is None or step["status"] != "done":
+        return steps
+    approved_here = bool(kit.outcome and kit.outcome.get("strategy_approved"))
+    if strategy.status in ELSEWHERE and not approved_here and kit.status in ("ready", "applied"):
+        steps["strategy"] = _step("done", ELSEWHERE[strategy.status])
+    return steps
 
 
 async def view(session: AsyncSession, kit: MonthKit) -> View:
     # Writes of this transaction first, so the timestamps the database sets are loaded.
     await session.flush()
     await session.refresh(kit)
+    strategy = (
+        None if kit.strategy_id is None else await session.get(MarketingStrategy, kit.strategy_id)
+    )
     return View(
         kit=kit,
         objective=await session.get(BusinessObjective, kit.objective_id),
@@ -230,12 +310,10 @@ async def view(session: AsyncSession, kit: MonthKit) -> View:
             if kit.suggestion_id is None
             else await session.get(OpportunitySuggestion, kit.suggestion_id)
         ),
-        strategy=(
-            None
-            if kit.strategy_id is None
-            else await session.get(MarketingStrategy, kit.strategy_id)
-        ),
+        strategy=strategy,
         plan=await plan_of(session, kit),
+        pillar_names=await _pillar_names(session, kit, strategy),
+        steps=live_steps(kit, strategy),
     )
 
 
@@ -511,6 +589,9 @@ async def finish(session: AsyncSession, ctx: OrgContext, kit_id: UUID) -> MonthK
     else:
         kit.status = "failed"
         kit.reason = kit.steps["calendar"]["note"] or NOTHING_DRAFTED
+        if plan is not None:
+            # Nothing in it can be added: it no longer waits for a person.
+            await monthly.fail_with_kit(session, ctx, plan, kit.reason)
     await session.flush()
     await audit.record(
         session,

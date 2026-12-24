@@ -38,23 +38,25 @@ test("studio publishing: schedule to a simulated account, post one by hand, move
   const panel = writer.getByTestId("publishing");
   await expect(panel.getByText("Not scheduled anywhere yet.")).toBeVisible();
   await expect(panel.getByLabel("Where").locator("option")).toHaveText([
-    "Company page (demo): publish automatically",
-    "No account: a person posts it",
+    "Automatically: Company page (demo)",
+    "A person posts it: no account",
   ]);
   await panel.getByRole("button", { name: "Schedule" }).click();
   await expect(panel.getByText("Scheduled.", { exact: true })).toBeVisible();
   const auto = panel.getByTestId("publication").filter({ hasText: "Company page" });
-  await expect(auto.getByText("scheduled", { exact: true })).toBeVisible();
+  await expect(auto.getByText("Scheduled", { exact: true })).toBeVisible();
   await expect(auto.getByText("Demo data", { exact: true })).toBeVisible();
 
-  // A second one there is refused; one by hand is fine.
+  // A second one there is not offered (r2 N10); one by hand is fine.
+  await expect(panel.getByLabel("Where").locator("option")).toHaveText(["A person posts it: no account"]);
+  await panel.getByLabel("Where").selectOption({ label: "A person posts it: no account" });
   await panel.getByRole("button", { name: "Schedule" }).click();
-  await expect(panel.getByText("This channel version is already going out there. Cancel that one first.")).toBeVisible();
-  await panel.getByLabel("Where").selectOption({ label: "No account: a person posts it" });
-  await panel.getByRole("button", { name: "Schedule" }).click();
-  await expect(panel.getByText("Added to the posts a person makes by hand.")).toBeVisible();
   const byHand = panel.getByTestId("publication").filter({ hasText: "By hand" });
-  await expect(byHand.getByText("to post by hand")).toBeVisible();
+  // With every place taken, the form gives way to a line saying so.
+  await expect(panel.getByTestId("schedule-taken")).toHaveText(
+    "Already scheduled everywhere it can go. Cancel one above to schedule it again.",
+  );
+  await expect(byHand.getByText("To post by hand")).toBeVisible();
   // The person sees what to post, exactly as approved: the copy to paste and the media.
   const task = byHand.getByTestId("post-by-hand");
   await expect(task.getByLabel("Text")).toHaveValue("Escape to the hills this monsoon. #monsoon");
@@ -66,7 +68,7 @@ test("studio publishing: schedule to a simulated account, post one by hand, move
   await expect(byHand.getByText("That is not a link to a post on this channel.")).toBeVisible();
   await byHand.getByLabel("Link to the post").fill(`https://www.linkedin.com/posts/publish-co-${stamp}`);
   await byHand.getByRole("button", { name: "Mark as posted" }).click();
-  await expect(byHand.getByText("posted by hand")).toBeVisible();
+  await expect(byHand.getByText("Posted by hand")).toBeVisible();
   await expect(byHand.getByRole("link", { name: "Open the post (not verified)" })).toBeVisible();
 
   // Move the automatic one a day later, then cancel it.
@@ -76,7 +78,7 @@ test("studio publishing: schedule to a simulated account, post one by hand, move
   await expect(auto.getByText("New time saved.")).toBeVisible();
   await expect(auto.getByLabel(/^New time/)).toHaveValue(later);
   await auto.getByRole("button", { name: "Cancel" }).click();
-  await expect(auto.getByText("cancelled", { exact: true })).toBeVisible();
+  await expect(auto.getByText("Cancelled", { exact: true })).toBeVisible();
 
   // The Studio's publishing list shows both.
   await openPage(writer, "Studio");
@@ -84,8 +86,8 @@ test("studio publishing: schedule to a simulated account, post one by hand, move
   await writer.waitForURL(/\/studio\/publishing$/);
   const rows = writer.getByTestId("publication-row");
   await expect(rows).toHaveCount(2);
-  await expect(rows.filter({ hasText: "By hand" }).getByText("posted by hand")).toBeVisible();
-  await expect(rows.filter({ hasText: "Company page" }).getByText("cancelled")).toBeVisible();
+  await expect(rows.filter({ hasText: "By hand" }).getByText("Posted by hand")).toBeVisible();
+  await expect(rows.filter({ hasText: "Company page" }).getByText("Cancelled")).toBeVisible();
 
   // The calendar marks the entry with its post (the cancelled one does not count).
   const brandBase = /^\/o\/[^/]+\/b\/[^/]+/.exec(new URL(writer.url()).pathname)![0];
@@ -96,12 +98,13 @@ test("studio publishing: schedule to a simulated account, post one by hand, move
   // Scheduled again and published (as the workflow would), the post can be taken down. An
   // edit needs a newer approved version first.
   await writer.goto(adaptationUrl);
-  await panel.getByLabel("Where").selectOption({ label: "Company page (demo): publish automatically" });
+  await panel.getByLabel("Where").selectOption({ label: "Automatically: Company page (demo)" });
   await panel.getByRole("button", { name: "Schedule" }).click();
-  await expect(panel.getByText("Scheduled.", { exact: true })).toBeVisible();
+  // Its only place is now taken, so the form gives way to the line that says so.
+  await expect(panel.getByText("Already scheduled everywhere it can go. Cancel one above to schedule it again.")).toBeVisible();
   expect(Object.values(publishDue(writer))).toEqual(["published"]);
   await writer.reload();
-  const live = panel.getByTestId("publication").filter({ hasText: "published" });
+  const live = panel.getByTestId("publication").filter({ hasText: "Published" });
   await expect(live.getByTestId("edit-reason")).toHaveText(
     "Approve a new version of the adaptation first; an edit sends its text.",
   );

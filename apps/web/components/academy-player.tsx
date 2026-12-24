@@ -151,7 +151,7 @@ export function AcademyPlayer({
   }
 
   return (
-    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+    <div className="flex flex-col gap-6 @[52rem]/main:flex-row @[52rem]/main:items-start">
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <div className="mos-frame">
           <video
@@ -224,7 +224,7 @@ export function AcademyPlayer({
         )}
       </div>
       {film.chapters.length > 0 && (
-        <nav aria-label="In this video" className="lg:w-72">
+        <nav aria-label="In this video" className="@[52rem]/main:w-72">
           <h2 className="mb-2 font-medium">In this video</h2>
           <ol className="mos-chapters">
             {film.chapters.map((c, i) => (

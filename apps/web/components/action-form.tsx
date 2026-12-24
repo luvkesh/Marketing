@@ -4,10 +4,27 @@ import { Button, InlineAlert, StepBar } from "@mos/ui";
 import { unstable_isUnrecognizedActionError, usePathname, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 
-import type { FormState } from "@/lib/form";
+import { MAYBE_SAVED, type FormState } from "@/lib/form";
 import { fieldsOf, ownFields } from "@/lib/form-fields";
-import { RESUME_FLAG, formIdentity, isOldPageError, typedFields, type ResumeEntry, type ResumeReason } from "@/lib/form-resume";
-import { stepUpHref } from "@/lib/step-up";
+import { putBackAll, type Restorable } from "@/lib/form-put-back";
+import {
+  NOT_KEPT,
+  RESTORE_EVENT,
+  RESUME_FLAG,
+  brokenSaveMessage,
+  formIdentity,
+  isNavigationError,
+  isOldPageError,
+  isSignInAgain,
+  pickedFields,
+  redirectTarget,
+  restoredNote,
+  signInHere,
+  typedFields,
+  type ResumeEntry,
+  type ResumeReason,
+} from "@/lib/form-resume";
+import { STEP_UP_DID_NOT_COUNT, stepUpHref } from "@/lib/step-up";
 
 import { CopyField } from "./copy-field";
 
@@ -27,6 +44,12 @@ import { CopyField } from "./copy-field";
  * a page left open across an app update reloads instead of failing (`lib/form-resume.ts`).
  * The form's own `action` stays the server action itself: only that one can be posted by the
  * browser before the page is ready.
+ *
+ * A save never loses what was typed (rough-conditions hunt, 2026-12-22): a dropped connection
+ * or any other failure on the way keeps the form and says the save may have gone through (check
+ * before pressing again); an ended sign-in keeps the fields, signs in again and puts them back;
+ * a press while one is on its way is not sent again; and leaving the page with typed words
+ * not yet saved asks first (`beforeunload`).
  */
 export function ActionForm({
   action,
@@ -44,6 +67,7 @@ export function ActionForm({
   confirmOnSave = true,
   resumeKey,
   submitAriaLabel,
+  size,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
@@ -79,6 +103,8 @@ export function ActionForm({
   resumeKey?: string;
   /** The submit button's name for screen readers when its short label needs context ("Connect" → "Connect Instagram"). */
   submitAriaLabel?: string;
+  /** The submit button's size: `sm` lines it up with the small buttons of a table row. */
+  size?: "sm" | "md";
 }) {
   const wrap = wrapLabel ? "h-auto min-h-10 max-w-full whitespace-normal py-2" : undefined;
   const ref = useRef<HTMLFormElement>(null);
@@ -87,38 +113,71 @@ export function ActionForm({
   const search = useSearchParams().toString();
   // After signing in again the person returns to this exact page, query included.
   const here = search ? `${pathname}?${search}` : pathname;
-  const [restored, setRestored] = useState<ResumeReason | null>(null);
+  // Only a button, no fields of its own (see `lone` below).
+  const bare = !children && !bar && !also && className === undefined;
+  const [restored, setRestored] = useState<{ reason: ResumeReason; note: string | null } | null>(null);
   const mark = `${submitLabel}|${resumeKey ?? id ?? ""}`;
   // Whether a save can go on to "Confirm it's you" and come back to this very form.
   const [alike, setAlike] = useState(false);
   // Saved again by itself after confirming: if the API still asks, the link is shown instead
   // of going round again.
   const [confirmedOnce, setConfirmedOnce] = useState(false);
-  /**
-   * Has the web server keep what was typed (a sealed cookie, never the browser's storage), to
-   * put back after the page is left and opened again. Resolves either way: when it could not
-   * be kept the person types again, as before.
-   */
-  const keep = async (reason: ResumeReason): Promise<void> => {
+  // What came back (if anything) has been put in the form: only then may a save leave the page.
+  const ready = useRef(false);
+  // The hidden fields as the server rendered them. Pickers change theirs later (places, a
+  // currency), so the form is told apart by these, not by the values at the time of the save.
+  const serverHidden = useRef<[string, string][] | null>(null);
+  // A save on its way: a second press (or a script's click) is not sent again.
+  const inFlight = useRef(false);
+  // What the form held when it showed or last saved, to tell typed words not yet saved.
+  const baseline = useRef<string | null>(null);
+  const dirty = useRef(false);
+  // The page is leaving on purpose (reload, sign in): no "Leave the page?" question.
+  const leaving = useRef(false);
+  const identityOf = (form: HTMLFormElement) => formIdentity(mark, serverHidden.current ?? hiddenOf(form));
+  /** What was typed, as it is now, to keep while the page is left (read at once: the page may change). */
+  const entryOf = (reason: ResumeReason): ResumeEntry | null => {
     const form = ref.current;
-    if (!form) return;
+    if (!form) return null;
     const hidden = hiddenOf(form);
-    const entry: ResumeEntry = {
+    const picked = pickedFields(serverHidden.current ?? hidden, hidden);
+    const files = [...form.querySelectorAll<HTMLInputElement>('input[type="file"]')].some((i) => (i.files?.length ?? 0) > 0);
+    return {
       reason,
       path: pathname,
-      identity: formIdentity(mark, hidden),
+      identity: identityOf(form),
       fields: typedFields(ownFields(new FormData(form)).entries(), new Set(hidden.map(([n]) => n))),
+      ...(picked.length ? { picked } : {}),
+      ...(files ? { files: true } : {}),
       ...(lastSubmitter.current ? { submitter: lastSubmitter.current } : {}),
       at: Date.now(),
     };
-    await fetch("/form-resume", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ keep: entry }),
-    }).catch(() => undefined);
+  };
+  /**
+   * Has the web server keep what was typed (sealed cookies, never the browser's storage), to
+   * put back after the page is left and opened again. True only when it was kept: a form too
+   * long to keep stays on the page instead of leaving.
+   */
+  const send = async (entry: ResumeEntry | null): Promise<boolean> => {
+    if (!entry) return false;
+    try {
+      const r = await fetch("/form-resume", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ keep: entry }),
+      });
+      return r.ok && ((await r.json()) as { kept?: boolean }).kept === true;
+    } catch {
+      return false;
+    }
+  };
+  const leave = (go: () => void) => {
+    leaving.current = true;
+    go();
   };
   // A press before the page was ready: the server answered with this form's result.
   const [posted, postedAction] = useActionState(action, {});
+  const postedNow = useRef(posted);
   const [submitted, setSubmitted] = useState(false);
   const [sent, formAction, pending] = useActionState(async (prev: FormState, data: FormData): Promise<FormState> => {
     try {
@@ -127,11 +186,25 @@ export function ActionForm({
       // A new version of the app went live while this page was open: its save is gone from
       // the server. Reload into the new version and put back what was typed.
       if (unstable_isUnrecognizedActionError(error) || isOldPageError(error)) {
-        await keep("update");
-        window.location.reload();
+        if (!(await send(entryOf("update")))) return { error: NOT_KEPT.update };
+        leave(() => window.location.reload());
         return { error: "The app was just updated. Reloading the page…" };
       }
-      throw error;
+      // The sign-in ended: sign in again with the whole page (the sign-in route cannot be
+      // shown inside this one) and come back to what was typed.
+      const target = redirectTarget(error);
+      if (isSignInAgain(target)) {
+        await send(entryOf("sign_in"));
+        // Back to this very page, where the form takes back what was typed.
+        leave(() => window.location.assign(signInHere(target, here)));
+        return { error: "Your sign-in ended. Taking you to sign in again…" };
+      }
+      if (isNavigationError(error)) throw error;
+      // The connection dropped, or the answer broke on the way: the form and what was typed
+      // stay, and nobody can tell whether it was saved.
+      return { error: MAYBE_SAVED[brokenSaveMessage(error, navigator.onLine)] };
+    } finally {
+      inFlight.current = false;
     }
   }, {});
   const state = submitted ? sent : posted;
@@ -143,7 +216,27 @@ export function ActionForm({
   useEffect(() => {
     if (resetOnSuccess && state.ok) ref.current?.reset();
     if (state.ok) succeeded.current?.(state);
+    // Saved: what the form holds now is no longer unsaved.
+    if (state.ok && ref.current) {
+      baseline.current = snapshot(ref.current);
+      dirty.current = false;
+    }
   }, [state, resetOnSuccess]);
+  // Typed words not yet saved: leaving the page (Refresh, closing it, another address) asks first.
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (!dirty.current || leaving.current) return;
+      event.preventDefault();
+      // Older browsers need a value; they show their own words, not this.
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
+  const changed = () => {
+    const form = ref.current;
+    if (form && baseline.current !== null) dirty.current = snapshot(form) !== baseline.current;
+  };
   // The message shows above the fields. After a press at the bottom of a long form (a phone)
   // it was off screen and the press seemed to do nothing: bring it into view when it is not.
   useEffect(() => {
@@ -155,58 +248,107 @@ export function ActionForm({
   }, [state]);
   // Save asked for a fresh sign-in: go there now, and save again on the way back.
   const stepUpTo = confirmOnSave && !alike && state.stepUp ? stepUpHref(here, state.stepUp.maxAge) : null;
-  useEffect(() => {
+  const [notKept, setNotKept] = useState(false);
+  // Read by `goStepUp`, which also runs once what was typed is back (the mount effect).
+  const stepUpNow = useRef<string | null>(null);
+  const confirmed = useRef(false);
+  const goStepUp = () => {
     const form = ref.current;
-    if (!stepUpTo || confirmedOnce || !form || twinsOf(form, mark).length) return;
-    void keep("step_up").then(() => window.location.assign(stepUpTo));
-    // `keep` reads the form as it is now; it is not a dependency.
+    const to = stepUpNow.current;
+    if (!ready.current || !to || confirmed.current || !form || twinsOf(form, mark).length) return;
+    confirmed.current = true;
+    void send(entryOf("step_up")).then((kept) => {
+      if (kept) leave(() => window.location.assign(to));
+      else setNotKept(true);
+    });
+  };
+  useEffect(() => {
+    stepUpNow.current = stepUpTo;
+    confirmed.current = confirmed.current || confirmedOnce;
+    goStepUp();
+    // `goStepUp` reads the form as it is now; it is not a dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepUpTo, confirmedOnce]);
-  // Back on the page after confirming, or after an update reloaded it: put back what was typed.
+  // Back on the page after confirming, signing in or an update, or after a press made before the
+  // page was ready: put back what was typed.
   useEffect(() => {
     const form = ref.current;
     if (!form) return;
+    serverHidden.current = hiddenOf(form);
+    form.dataset.identity = identityOf(form);
+    baseline.current = snapshot(form);
     if (twinsOf(form, mark).length) {
       // Another form here looks the same: never guess which one to save again.
       setAlike(true);
+      ready.current = true;
       return;
     }
     // Only the flag is readable here; the fields come back from the web server, once.
-    if (!document.cookie.split("; ").some((c) => c === `${RESUME_FLAG}=1`)) return;
-    const identity = formIdentity(mark, hiddenOf(form));
+    if (!document.cookie.split("; ").some((c) => c === `${RESUME_FLAG}=1`)) {
+      ready.current = true;
+      goStepUp();
+      return;
+    }
     void fetch("/form-resume", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ take: { path: pathname, identity } }),
+      body: JSON.stringify({ take: { path: pathname, identity: identityOf(form) } }),
     })
       .then((r) => (r.ok ? (r.json() as Promise<{ entry: ResumeEntry | null }>) : { entry: null }))
       .catch(() => ({ entry: null }))
-      .then(({ entry }) => {
-        if (!entry || !form.isConnected) return;
-        putBack(form, entry.fields);
-        setRestored(entry.reason);
+      .then(async ({ entry }) => {
+        // A press before the page was ready that saved: the form starts empty, as it should.
+        const early = entry?.reason === "early";
+        const refused = Boolean(postedNow.current.error || postedNow.current.stepUp);
+        if (!entry || !form.isConnected || (early && !refused)) return;
+        // Changing a field can show more (BrandAccess's brand tiles): wait for them, then fill them too.
+        await putBackAll(() => form.elements as unknown as Iterable<Restorable>, entry.fields);
+        if (!form.isConnected) return;
+        const unpicked = restorePicks(form, entry.picked ?? []);
+        dirty.current = snapshot(form) !== baseline.current;
+        showForm(form);
+        const files = entry.files === true;
         if (entry.reason === "step_up") {
+          confirmed.current = true;
           setConfirmedOnce(true);
           const button = entry.submitter
             ? [...form.querySelectorAll("button")].find((b) => b.name === entry.submitter![0] && b.value === entry.submitter![1])
             : undefined;
-          form.requestSubmit(button ?? null);
+          // A field the browser must check first (one left empty) would stop the save without
+          // a word: it says what is missing, and the note says to press again.
+          if (!files && !unpicked && form.checkValidity()) {
+            form.requestSubmit(button ?? null);
+            return;
+          }
+          form.reportValidity();
+          setRestored({ reason: "step_up", note: restoredNote("step_up", { files, unpicked }) });
+          return;
         }
+        setRestored({ reason: entry.reason, note: restoredNote(entry.reason, { files, unpicked, lone: bare }) });
+      })
+      .finally(() => {
+        ready.current = true;
+        goStepUp();
       });
     // Once, when the form first shows.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // A form that is only a button (Pause, Check now) sits in a row with other things: its result
   // goes beside the button as one short line, so the row keeps its shape.
-  const lone = !children && !bar && !also && className === undefined && !state.stepUp && !state.reveal && !state.details?.length;
+  const lone = bare && !state.stepUp && !state.reveal && !state.details?.length;
   return (
     <form
       id={id}
       ref={ref}
       data-action-form={mark}
       action={postedAction}
+      onInput={changed}
+      onChange={changed}
       onSubmit={(event) => {
         event.preventDefault();
+        // One save at a time: a second press, or a script clicking three times, sends nothing more.
+        if (inFlight.current) return;
+        inFlight.current = true;
         // The button pressed adds its own name and value (one of `also`).
         const submitter = (event.nativeEvent as SubmitEvent).submitter;
         const button = submitter instanceof HTMLButtonElement ? submitter : null;
@@ -220,28 +362,42 @@ export function ActionForm({
     >
       {lone ? (
         <>
-          <Button type="submit" variant={variant} disabled={pending} className={wrap} aria-label={pending ? undefined : submitAriaLabel}>
+          <Button type="submit" variant={variant} size={size} disabled={pending} className={wrap} aria-label={pending ? undefined : submitAriaLabel}>
             {pending ? pendingLabel : submitLabel}
           </Button>
           {state.error ? <InlineAlert compact tone="danger" title={state.error} /> : null}
           {state.ok ? <InlineAlert compact tone="success" title={state.ok} /> : null}
-          {restored === "update" && !state.error && !state.ok ? (
-            <InlineAlert compact tone="info" title="The app was just updated. Press it again." />
-          ) : null}
+          {restored?.note && !state.error && !state.ok ? <InlineAlert compact tone="info" title={restored.note} /> : null}
         </>
       ) : (
         <>
-          {restored === "update" && !state.error && !state.ok ? (
-            <InlineAlert tone="info" title="The app was just updated, so the page reloaded. What you typed is back: press the button again." />
+          {children}
+          {restored?.note && !state.error && !state.ok ? (
+            <div data-restored-note>
+              <InlineAlert tone="info" title={restored.note} />
+            </div>
           ) : null}
-          {stepUpTo && !confirmedOnce ? (
+          {stepUpTo && !confirmedOnce && notKept ? (
+            <InlineAlert tone="warning" title={NOT_KEPT.step_up}>
+              <a className="font-medium underline" href={stepUpTo}>
+                Confirm it&apos;s you
+              </a>
+            </InlineAlert>
+          ) : stepUpTo && !confirmedOnce ? (
             <InlineAlert tone="warning" title="Taking you to confirm it's you. You come back here and it saves.">
               <a className="font-medium underline" href={stepUpTo}>
                 Confirm it&apos;s you
               </a>
             </InlineAlert>
           ) : state.stepUp ? (
-            <InlineAlert tone="warning" title={state.error ?? "Confirm it's you"}>
+            <InlineAlert
+              tone="warning"
+              title={
+                confirmedOnce
+                  ? STEP_UP_DID_NOT_COUNT
+                  : (state.error ?? "Confirm it's you")
+              }
+            >
               <a className="font-medium underline" href={stepUpHref(here, state.stepUp.maxAge)}>
                 Confirm it&apos;s you
               </a>
@@ -270,10 +426,9 @@ export function ActionForm({
             </InlineAlert>
           ) : null}
           {state.reveal ? <CopyField label={state.reveal.label} value={state.reveal.value} hint={state.reveal.hint} /> : null}
-          {children}
           {(() => {
             const button = (
-              <Button type="submit" variant={variant} disabled={pending} className={wrap} aria-label={pending ? undefined : submitAriaLabel}>
+              <Button type="submit" variant={variant} size={size} disabled={pending} className={wrap} aria-label={pending ? undefined : submitAriaLabel}>
                 {pending ? pendingLabel : submitLabel}
               </Button>
             );
@@ -301,12 +456,54 @@ export function ActionForm({
   );
 }
 
-/** Other forms on the page with the same button and hidden fields as `form`. */
+/** Other forms on the page with the same button and hidden fields as `form`, as the server rendered them. */
 function twinsOf(form: HTMLFormElement, mark: string): HTMLFormElement[] {
-  const identity = formIdentity(mark, hiddenOf(form));
-  return [...document.querySelectorAll<HTMLFormElement>("form[data-action-form]")].filter(
-    (f) => f !== form && formIdentity(f.dataset.actionForm ?? "", hiddenOf(f)) === identity,
-  );
+  const identityOf = (f: HTMLFormElement) => f.dataset.identity ?? formIdentity(f.dataset.actionForm ?? "", hiddenOf(f));
+  const identity = form.dataset.identity ?? formIdentity(mark, hiddenOf(form));
+  return [...document.querySelectorAll<HTMLFormElement>("form[data-action-form]")].filter((f) => f !== form && identityOf(f) === identity);
+}
+
+/** The form's own fields as they are now, to tell whether something typed is not saved yet. */
+function snapshot(form: HTMLFormElement): string {
+  const hidden = new Set(hiddenOf(form).map(([n]) => n));
+  return JSON.stringify(typedFields(ownFields(new FormData(form)).entries(), hidden));
+}
+
+/**
+ * Hands each kept pick back to the picker that owns its hidden field (`RESTORE_EVENT`). True
+ * when one did not come back (a picker that does not listen yet), so the person picks again.
+ */
+function restorePicks(form: HTMLFormElement, picked: readonly [string, string][]): boolean {
+  const byName = new Map<string, string[]>();
+  for (const [n, v] of picked) byName.set(n, [...(byName.get(n) ?? []), v]);
+  let missed = false;
+  for (const [name, values] of byName) {
+    const input = [...form.querySelectorAll<HTMLInputElement>('input[type="hidden"]')].find((i) => i.name === name);
+    if (!input) {
+      missed = true;
+      continue;
+    }
+    // A picker that listens says so on its field (`data-restores`).
+    if (input.dataset.restores !== "1") missed = true;
+    else input.dispatchEvent(new CustomEvent(RESTORE_EVENT, { detail: values }));
+  }
+  return missed;
+}
+
+/**
+ * Opens what hides the form (a closed "More options", a collapsed panel) and brings it into
+ * view, so the note that says to press again is seen, not left in a closed panel (t3-3).
+ */
+function showForm(form: HTMLFormElement): void {
+  for (let el: HTMLElement | null = form; el; el = el.parentElement) {
+    if (el instanceof HTMLDetailsElement && !el.open) el.open = true;
+    if (el.hidden && el.id) {
+      const trigger = document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(el.id)}"][aria-expanded="false"]`);
+      trigger?.click();
+    }
+  }
+  // After the panel has opened.
+  window.requestAnimationFrame(() => form.scrollIntoView({ block: "center", behavior: "smooth" }));
 }
 
 /** The fields the server filled in, which tell this form apart from others on the page. */
@@ -315,26 +512,4 @@ function hiddenOf(form: HTMLFormElement): [string, string][] {
   return [...form.querySelectorAll<HTMLInputElement>('input[type="hidden"][name]')]
     .filter((i) => !i.name.startsWith("$ACTION"))
     .map((i) => [i.name, i.value]);
-}
-
-/** Puts typed values back into the form's own fields (not the hidden ones the server set). */
-function putBack(form: HTMLFormElement, fields: readonly [string, string][]): void {
-  for (const element of [...form.elements]) {
-    if (!(element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement)) continue;
-    if (!element.name) continue;
-    if (element instanceof HTMLInputElement) {
-      if (element.type === "hidden" || element.type === "file") continue;
-      if (element.type === "checkbox" || element.type === "radio") {
-        // An unticked box is not sent at all, so missing from what was kept means unticked.
-        element.checked = fields.some(([n, v]) => n === element.name && v === element.value);
-        continue;
-      }
-    }
-    if (element instanceof HTMLSelectElement && element.multiple) {
-      for (const option of element.options) option.selected = fields.some(([n, v]) => n === element.name && v === option.value);
-      continue;
-    }
-    const value = fields.find(([n]) => n === element.name)?.[1];
-    if (value !== undefined) element.value = value;
-  }
 }

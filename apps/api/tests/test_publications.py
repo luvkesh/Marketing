@@ -266,7 +266,7 @@ async def test_a_person_posts_an_assisted_publication_and_gives_its_link(
     cancel = await t.call("marketer", "POST", f"/publications/{pub['id']}/cancel")
     assert problem(cancel) == (409, "not_cancellable")
     # Posted means live: the adaptation is not posted there a second time.
-    assert problem(await schedule(t, a, None)) == (409, "already_scheduled")
+    assert problem(await schedule(t, a, None)) == (409, "already_posted")
 
 
 def test_post_links_by_channel() -> None:
@@ -280,6 +280,14 @@ def test_post_links_by_channel() -> None:
         ("youtube", "https://youtu.be/dQw4w9WgXcQ"),
         ("youtube", "https://www.youtube.com/shorts/abcdefghijk"),
         ("email", "https://mailchi.mp/aertrip/monsoon"),
+        ("discord", "https://discord.com/channels/1234567890/2345678901/3456789012"),
+        ("discord", "https://ptb.discord.com/channels/1/2/3"),
+        ("telegram", "https://t.me/aertrip/123"),
+        ("telegram", "https://t.me/c/1234567890/45"),
+        ("bluesky", "https://bsky.app/profile/aertrip.bsky.social/post/3kabc2xyz"),
+        ("mastodon", "https://mastodon.social/@aertrip/113000000000000000"),
+        ("mastodon", "https://mastodon.social/users/aertrip/statuses/113000000000000000"),
+        ("viber", "https://example.com/anything"),
     }
     for channel, url in fits:
         assert link_fits(channel, url), (channel, url)
@@ -288,6 +296,12 @@ def test_post_links_by_channel() -> None:
         ("x", "https://x.com/aertrip"),
         ("youtube", "http://youtu.be/dQw4w9WgXcQ"),
         ("email", "javascript:alert(1)"),
+        # t4-12: a channel with a link form takes only that form.
+        ("discord", "https://example.com/x"),
+        ("discord", "https://discord.com/channels/1234567890/2345678901"),
+        ("telegram", "https://t.me/aertrip"),
+        ("bluesky", "https://bsky.app/profile/aertrip.bsky.social"),
+        ("mastodon", "https://example.com/x"),
     }:
         assert not link_fits(channel, url), (channel, url)
 

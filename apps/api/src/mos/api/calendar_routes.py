@@ -19,6 +19,7 @@ from mos.core.errors import ProblemError
 from mos.planning import calendar as svc
 from mos.planning import proposals as proposal_svc
 from mos.planning.models import CalendarEntry, CalendarEntryRevision
+from mos.publishing import service as publications
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["calendar"])
 Read = Annotated[BrandScope, Depends(brand_scope("knowledge.read"))]
@@ -214,7 +215,8 @@ async def list_entries(
     campaign_id: UUID | None = None,
     channel: str | None = None,
 ) -> list[CalendarEntry]:
-    """Entries planned in the range, in time order (at most 1,000)."""
+    """Entries planned in the range, in time order (at most 1,000: GET /calendar-days
+    counts them all, so a caller can tell when there are more)."""
     async with tenant_session(s.ctx, maker) as session:
         return await svc.entries(
             session,
@@ -225,6 +227,30 @@ async def list_entries(
             campaign_id=campaign_id,
             channel=channel,
         )
+
+
+class CalendarDayOut(BaseModel):
+    day: date = Field(description="The entry's own wall-clock day.")
+    channel: str
+    status: str
+    entries: int
+
+
+@router.get("/calendar-days", response_model=list[CalendarDayOut])
+async def list_days(
+    s: Read,
+    maker: Maker,
+    start: Annotated[date, Query(alias="from", description="First day, brand time zone.")],
+    end: Annotated[date, Query(alias="to", description="Last day (included).")],
+) -> list[CalendarDayOut]:
+    """How many entries each day of the range has, per channel and status, with no cap:
+    the totals and gaps a calendar page shows, however full it is."""
+    async with tenant_session(s.ctx, maker) as session:
+        rows = await svc.day_counts(session, s.brand_id, start=start, end=end)
+    return [
+        CalendarDayOut(day=r.day, channel=r.channel, status=r.status, entries=r.entries)
+        for r in rows
+    ]
 
 
 @router.post("/calendar-entries", response_model=CalendarEntryOut, status_code=201)
@@ -269,6 +295,7 @@ async def edit_entry(
     if cleared:
         raise ProblemError(422, "validation_failed", "these fields cannot be null", cleared)
     async with tenant_session(s.ctx, maker) as session:
+        was = (await svc.get(session, s.brand_id, entry_id)).planned_at
         entry = await svc.update(
             session,
             s.ctx,
@@ -278,6 +305,33 @@ async def edit_entry(
             changes=changes,
             reason=body.reason,
         )
+        # A post of the entry already went out: the entry stays on the day it went out, or
+        # the calendar would show "Posted" on a day nothing went out (r2-N1). Raising here
+        # rolls the change back.
+        if entry.planned_at != was:
+            out = await publications.went_out(session, s.brand_id, entry.id, channel=entry.channel)
+            if out is not None:
+                at = (out.published_at or out.scheduled_at).astimezone(ZoneInfo(entry.timezone))
+                day = f"{at.day} {at:%b %Y}"
+                raise ProblemError(
+                    409,
+                    "already_posted",
+                    f"Its post already went out on {day}, so the entry stays on that day. "
+                    "Plan a new entry for another post.",
+                    {"posted_on": at.date().isoformat()},
+                )
+        # Its scheduled posts follow the new day, for people who may move posts (the same
+        # right as the publishing page's Move); others move only the plan.
+        if entry.planned_at != was and "actions.execute" in s.ctx.permissions:
+            await publications.follow_entry(
+                session,
+                s.ctx,
+                s.brand_id,
+                entry.id,
+                channel=entry.channel,
+                was=was,
+                now=entry.planned_at,
+            )
         await session.refresh(entry)
         return entry
 

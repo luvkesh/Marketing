@@ -238,9 +238,9 @@ chapters:
         steps:
           - { do: ring, target: { label: "Topics" }, line: 0 }
           - { do: scroll, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids')" }, line: 1 }
-          - { do: zoom, target: { css: "[data-testid=creator]:has-text('Little Footprints Vlogs')" }, scale: 1.5, line: 1 }
-          # The badge beside the numbers: a phone film shows it together with the creator's name.
-          - { do: ring, target: { css: "[data-testid=creator]:has-text('Little Footprints Vlogs') >> text=Demo data", nth: 1 }, line: 1 }
+          - { do: zoom, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids')" }, scale: 1.5, line: 1 }
+          # The badge and the topics on one card. This creator's badge is near the name, for the phone film.
+          - { do: ring, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids') >> text=Demo data", nth: 0 }, line: 1 }
           - { do: ring, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids') >> text=Posts about family trips, beaches." }, line: 1 }
           - { do: scroll, target: { css: "[data-testid=creator]:has-text('Jetset Explorer Official')" }, line: 2 }
           - { do: zoom, target: { css: "[data-testid=creator]:has-text('Jetset Explorer Official')" }, scale: 1.5, line: 2 }
@@ -298,10 +298,9 @@ chapters:
             lines:
               - { text: { en: "4.5 lakh followers. Fit: 0.", hi: "4.5 लाख फ़ॉलोअर। फ़िट: 0।" }, accent: { en: "Fit: 0.", hi: "फ़िट: 0।" }, line: 0 }
               - { text: { en: "Your ₹10,000 stays safe.", hi: "आपके ₹10,000 सुरक्षित हैं।" }, line: 0 }
-              - { text: { en: "Next: a perfect 100, with only 80 points checked", hi: "आगे: पूरे 100, पर जाँचे गए सिर्फ़ 80 पॉइंट" }, small: true, line: 1 }
+              - { text: { en: "Next: full marks, with 20 points unchecked", hi: "आगे: पूरे अंक, पर 20 पॉइंट जाँचे नहीं गए" }, small: true, line: 1 }
         say:
           - en: You just kept ten thousand rupees away from the wrong creator, in a few minutes. Fit beats fame.
             hi: आपने अभी कुछ ही मिनटों में दस हज़ार रुपये ग़लत क्रिएटर के पास जाने से बचा लिए। शोहरत से बड़ा है फ़िट।
-          - en: Next, a creator scores a perfect hundred, but only eighty of those points could be checked. Would you still pick them?
-            hi: अगले पाठ में, एक क्रिएटर का स्कोर पूरे सौ है, पर उनमें से सिर्फ़ अस्सी पॉइंट ही जाँचे जा सके। क्या आप फिर भी उसे चुनेंगे?
-            say_as: { perfect: adjective }
+          - en: Next, a creator gets full marks, but twenty of the hundred points could not be checked. Would you still pick them?
+            hi: अगले पाठ में, एक क्रिएटर को पूरे अंक मिले हैं, पर सौ में से बीस पॉइंट जाँचे ही नहीं जा सके। क्या आप फिर भी उसे चुनेंगे?

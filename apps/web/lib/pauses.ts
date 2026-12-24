@@ -5,6 +5,7 @@
 import type { components } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
+import { channelName } from "./inbox";
 import { departmentName } from "./names";
 import { DEFAULT_LOCALE, translator } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/i18n/en";
@@ -12,9 +13,6 @@ import type { MessageKey } from "@/lib/i18n/en";
 export type Pause = components["schemas"]["PauseOut"];
 export type Pauses = components["schemas"]["PausesOut"];
 export type PauseScope = components["schemas"]["PauseIn"]["scope_type"];
-
-/** Roles with `governance.manage` (mos.iam.permissions); the API checks it again. */
-export const PAUSING_ROLES: readonly string[] = ["owner", "admin"];
 
 /**
  * Channel keys as the field takes them: the API's lower-case keys, but a capital (phones
@@ -42,7 +40,7 @@ export function scopeLabel(pause: Pick<Pause, "scope_type" | "brand_id" | "scope
     case "department":
       return `${departmentName(key)} department ${where(pause.brand_id, brandName)}`;
     case "channel":
-      return `${key} channel ${where(pause.brand_id, brandName)}`;
+      return `${channelName(key)} channel ${where(pause.brand_id, brandName)}`;
     case "campaign":
       return `Campaign ${key} ${where(pause.brand_id, brandName)}`;
     default:
@@ -50,19 +48,42 @@ export function scopeLabel(pause: Pick<Pause, "scope_type" | "brand_id" | "scope
   }
 }
 
+/**
+ * The badge beside a pause on the Pause page: what it stops, seen from this brand. Only a
+ * whole-organization or brand pause stops everything here; the finer ones stop a part.
+ */
+export function pauseBadge(pause: Pick<Pause, "scope_type" | "brand_id">, brandId: string): { tone: Tone; label: string } {
+  if (pause.brand_id !== null && pause.brand_id !== brandId) return { tone: "neutral", label: "Other brand" };
+  if (pause.scope_type === "org") return { tone: "danger", label: "Stops the whole organization" };
+  if (pause.scope_type === "brand") return { tone: "danger", label: "Stops this brand" };
+  return { tone: "warning", label: "Stops part of this brand" };
+}
+
 /** The pauses that stop work in this brand: everything not limited to another brand. */
+/**
+ * Whether someone may lift a pause: people on every brand lift any (``myBrands`` null);
+ * someone limited to some brands lifts only those brands' own pauses, never one on every
+ * brand (the API refuses with `all_brands_required`).
+ */
+export function mayLift(pause: Pick<Pause, "brand_id">, myBrands: readonly string[] | null): boolean {
+  if (myBrands === null) return true;
+  return pause.brand_id !== null && pause.brand_id !== undefined && myBrands.includes(pause.brand_id);
+}
+
 export function forBrand(pauses: readonly Pause[], brandId: string): Pause[] {
   return pauses.filter((p) => p.brand_id === null || p.brand_id === brandId);
 }
 
 /** The status on every page: whether the AI can act in this brand. */
-export function pauseStatus(view: Pauses, brandId: string): { tone: Tone; label: string } {
+export function pauseStatus(view: Pauses | null, brandId: string): { tone: Tone; label: string } {
   const { tone, key, n } = pauseState(view, brandId);
   return { tone, label: translator(DEFAULT_LOCALE)(key, { n }) };
 }
 
 /** The same status as a message key, for the top bar in the person's language. */
-export function pauseState(view: Pauses, brandId: string): { tone: Tone; key: PauseKey; n: number } {
+export function pauseState(view: Pauses | null, brandId: string): { tone: Tone; key: PauseKey; n: number } {
+  // The pauses could not be read: say so, never "AI is on" (missing is not zero).
+  if (!view) return { tone: "warning", key: "pause.unknown", n: 0 };
   const covering = forBrand(view.pauses, brandId);
   const n = covering.length;
   if (view.global_pause) return { tone: "danger", key: "pause.platform", n };

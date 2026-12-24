@@ -51,9 +51,13 @@ _WAITING: Final = {
     "brief_review": "Approve the brief: your AI team then writes the post.",
     "brief_rejected": "The brief was rejected: start a new version of it.",
     "content_writing": "Your AI team is writing the post.",
+    "content_draft": "A draft of the main version waits: open it, finish it and send it for "
+    "its checks.",
     "content_review": "Approve the main version: your AI team then makes the channel post.",
     "post_writing": "Your AI team is writing the channel post.",
-    "post_needs_picture": "Pick or make the picture for this post: your AI team then writes it.",
+    "post_draft": "A draft of the channel post waits: open it, finish it and send it for "
+    "its checks.",
+    "post_needs_picture": "Pick the pictures for this post: your AI team then writes it.",
     "post_review": "Approve the post, or ask for changes.",
     "ready": "The post is approved: schedule it in Publishing.",
     "cancelled": "The calendar entry was cancelled.",
@@ -65,13 +69,27 @@ _CHECKS_FAILED: Final = {
     "content_review": "The checks found something to fix in the main version. Open it to see what.",
     "post_review": "The checks found something to fix in the post. Open it to see what.",
 }
+# The same once the AI writer gave up after its rounds of edits (the request is escalated):
+# a person finishes it, and the checks may not have named anything to fix.
+_GAVE_UP: Final = {
+    "content_review": "Your AI team could not get the main version through its checks, so a "
+    "person needs to finish it. Open it to see the checks, then edit it as a new version or "
+    "write it yourself from the brief.",
+    "post_review": "Your AI team could not get the post through its checks, so a person needs "
+    "to finish it. Open it to see the checks, then edit it as a new version.",
+}
 
 
 _TRY_FAILED: Final = {
     "content_to_write": "Your AI team could not finish writing the post last time. Ask it "
     "again, or write it yourself from the brief.",
-    "post_to_write": "Your AI team could not finish the channel post last time.",
+    "post_to_write": "Your AI team could not finish the channel post last time. Ask it "
+    "again, or make the channel version yourself from the main version.",
+    "post_needs_picture": "Your AI team could not finish the channel post last time. Pick "
+    "the pictures and ask again, or make the channel version yourself from the main version.",
 }
+# Asked to make a post that shows pictures with none ticked.
+NO_PICTURE: Final = "tick at least one picture for this post"
 
 
 def _stopped(made: object | None) -> bool:
@@ -214,7 +232,7 @@ async def progress(session: AsyncSession, row: AutoPost) -> Progress:
     if stage.stage == "content_to_write" and _stopped(stage.production):
         waiting = _TRY_FAILED["content_to_write"]
     elif stage.stage == "post_to_write" and _stopped(stage.post_production):
-        waiting = _TRY_FAILED["post_to_write"] + (f" {waiting}" if waiting else "")
+        waiting = _TRY_FAILED["post_needs_picture" if needs_picture else "post_to_write"]
     checks_failed = False
     in_review = {
         "brief_review": ("content_brief", stage.brief),
@@ -224,7 +242,9 @@ async def progress(session: AsyncSession, row: AutoPost) -> Progress:
     if in_review is not None and in_review[1] is not None:
         checks_failed = not await qa.passed(session, in_review[0], in_review[1].id)
         if checks_failed:
-            waiting = _CHECKS_FAILED[stage.stage]
+            made = stage.production if stage.stage == "content_review" else stage.post_production
+            gave_up = stage.stage != "brief_review" and getattr(made, "status", None) == "escalated"
+            waiting = (_GAVE_UP if gave_up else _CHECKS_FAILED)[stage.stage]
     return Progress(
         row,
         stage,
@@ -269,7 +289,7 @@ async def proceed(
         assert stage.master is not None  # noqa: S101 (its stage)
         assert stage.entry is not None  # noqa: S101 (its stage)
         if current.needs_picture and not pictures:
-            raise ProblemError(422, "picture_needed", _WAITING["post_needs_picture"])
+            raise ProblemError(422, "picture_needed", NO_PICTURE)
         await adaptation_production.request(
             session,
             ctx,

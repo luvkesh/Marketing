@@ -5,7 +5,8 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 
-import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType } from "@/lib/assets";
+import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType, UPLOAD_UNREACHABLE } from "@/lib/assets";
+import { fieldsOf, ownFields } from "@/lib/form-fields";
 import { INSPIRATION_TAG, SOURCES } from "@/lib/inspirations";
 import { useHydrated } from "@/lib/use-hydrated";
 
@@ -23,7 +24,13 @@ interface Actions {
     tags: string[];
   }) => Promise<Ticket>;
   complete: (versionId: string) => Promise<string | null>;
+  /** The picture to keep once checked: the brand's earlier copy when it already had this one. */
+  kept: (versionId: string) => Promise<{ assetId: string; versionId: string } | null>;
   status: (versionId: string) => Promise<string>;
+  /** Why the checks refused a picture, in words. */
+  refusal?: (versionId: string) => Promise<string | null>;
+  /** The picture never reached storage: the empty upload is taken back. */
+  cancel?: (versionId: string) => Promise<void>;
   keep: (file: { assetId: string; title: string; source: string; note: string | null }) => Promise<string | null>;
 }
 
@@ -41,6 +48,7 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const ref = useRef<HTMLFormElement>(null);
   // The chosen picture, shown small in the zone so it is plain which one is about to be added.
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
   useEffect(
@@ -75,11 +83,10 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
     pick(e.dataTransfer.files[0]);
   }
 
-  async function send(form: HTMLFormElement) {
+  async function send(form: HTMLFormElement, data: FormData) {
     if (!file) return setError("Drop or choose a picture first.");
     const type = imageType(file);
     if (!type) return setError("Use a PNG, JPEG or WebP picture.");
-    const data = new FormData(form);
     const title = (String(data.get("title") ?? "").trim() || file.name).slice(0, 200);
     const note = String(data.get("note") ?? "").trim() || null;
     const source = String(data.get("source") ?? "competitor");
@@ -99,7 +106,10 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
       for (const [k, v] of Object.entries(ticket.fields)) body.append(k, v);
       body.append("file", file);
       const sent = await fetch(ticket.url, { method: "POST", body }).catch(() => null);
-      if (!sent?.ok) return setError("The picture could not be sent to storage. Try again.");
+      if (!sent?.ok) {
+        await actions.cancel?.(ticket.versionId).catch(() => undefined);
+        return setError("The picture could not be sent to storage. Try again.");
+      }
       const problem = await actions.complete(ticket.versionId);
       if (problem) return setError(problem);
       let status = "verifying";
@@ -108,14 +118,26 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
         status = await actions.status(ticket.versionId);
       }
       if (status !== "stored" && status !== "duplicate") {
-        return setError(status === "rejected" ? "The checks refused the picture." : "The picture could not be checked. Try again.");
+        const why = status === "rejected" ? await actions.refusal?.(ticket.versionId).catch(() => null) : null;
+        return setError(
+          status === "rejected" ? `The checks refused the picture.${why ? ` ${why}` : ""}` : "The picture could not be checked. Try again.",
+        );
       }
-      const kept = await actions.keep({ assetId: ticket.assetId, title, source, note });
-      if (kept) return setError(kept);
+      // A picture the brand already had is kept once: the earlier copy becomes the inspiration.
+      const picture = await actions.kept(ticket.versionId);
+      if (!picture) return setError("The picture could not be checked. Try again.");
+      const refused = await actions.keep({ assetId: picture.assetId, title, source, note });
+      if (refused) return setError(refused);
       setFile(null);
       form.reset();
-      setDone(`Added "${title}". Tick it when you ask your AI team for a post.`);
+      setDone(
+        status === "duplicate"
+          ? `Added "${title}", using the copy of this picture already in your media library. Tick it when you ask your AI team for a post.`
+          : `Added "${title}". Tick it when you ask your AI team for a post.`,
+      );
       router.refresh();
+    } catch {
+      setError(UPLOAD_UNREACHABLE);
     } finally {
       setBusy(false);
     }
@@ -124,9 +146,17 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
   return (
     <form
       className="flex flex-col gap-3"
+      // The picture goes up from the page's own script, so nothing can be sent before it is
+      // ready: there is no "Add the picture" button until a picture is chosen, which needs the
+      // script too. The action is named all the same, so a form React has not taken over yet
+      // can never go out as a plain GET; React runs it only if onSubmit did not handle the press.
+      action={(data) => {
+        if (ref.current) void send(ref.current, ownFields(data));
+      }}
+      ref={ref}
       onSubmit={(e) => {
         e.preventDefault();
-        void send(e.currentTarget);
+        void send(e.currentTarget, fieldsOf(e.currentTarget));
       }}
     >
       {error ? <InlineAlert tone="danger" title={error} /> : null}

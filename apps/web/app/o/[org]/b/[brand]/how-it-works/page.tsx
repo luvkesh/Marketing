@@ -3,6 +3,7 @@ import { Card, PageHeader } from "@mos/ui";
 import { FlowKey, FlowLater, FlowMap, FlowRoad } from "@/components/flow-map";
 import { api, data } from "@/lib/api";
 import { FLOW_CHANNELS, flowRows } from "@/lib/how-it-works";
+import { can, rightsIn } from "@/lib/roles";
 
 /** The bird's-eye flow from setup to results, for each channel, with this business's own state. */
 export default async function HowItWorks({
@@ -16,9 +17,13 @@ export default async function HowItWorks({
   const { channel } = await searchParams;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/how-it-works`);
-  const accounts = await client
-    .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path: { org_id: org, brand_id: brand } } })
-    .then((r) => data(r));
+  const [accounts, me] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path: { org_id: org, brand_id: brand } } })
+      .then((r) => data(r)),
+    client.GET("/api/v1/me").then((r) => data(r)),
+  ]);
+  const canConnect = can(rightsIn(me, org), "integrations.manage");
   const rows = flowRows(accounts);
   // Open the asked-for channel, else the first one connected, else Instagram.
   const open =
@@ -34,7 +39,7 @@ export default async function HowItWorks({
           <FlowRoad />
           <FlowKey />
         </Card>
-        <FlowMap rows={rows} base={base} open={open} />
+        <FlowMap rows={rows} base={base} open={open} canConnect={canConnect} />
         <section aria-label="Coming later" className="flex flex-col gap-3">
           <h2 className="font-medium">Coming later</h2>
           <FlowLater />

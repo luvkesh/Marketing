@@ -42,7 +42,7 @@ async function adsOrg(browser: Browser, stamp: number, name: string): Promise<Pa
   await openPage(owner, "Budgets");
   const make = owner.getByRole("region", { name: "Make a budget" });
   const fill = async () => {
-    await make.getByLabel("Name").fill("Paid media");
+    await make.getByLabel("Name", { exact: true }).fill("Paid media");
     await make.getByLabel("Limit applies").selectOption({ label: "In total, from the first day to the last" });
     await make.getByLabel("First day").fill(today);
     await make.getByLabel("Last day (optional)").fill(dayFromNow(60));
@@ -116,14 +116,15 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   expect(ads(writer, "launch", writer.url().split("/").at(-1)!)).toBe("active");
   await writer.reload();
   await expect(writer.getByTestId("ad-campaign-status")).toHaveText("Active");
-  await expect(writer.getByText(/Settling in until/)).toBeVisible();
+  // Five days, shorter than the platform settles in: it settles in to its last day.
+  await expect(writer.getByText(/Settling in to its last day/)).toBeVisible();
   // Its default objective gets no ad group made here, and the page says so.
   await expect(writer.getByRole("region", { name: "Who sees it and what they see" })).toContainText("No ad group was made here");
   const decisions = writer.getByRole("region", { name: "Decisions" }).getByTestId("ad-decision");
   await expect(decisions).toHaveCount(1);
   await expect(decisions.first()).toContainText("Launch");
   await expect(decisions.first()).toContainText("Done");
-  await expect(decisions.first()).toContainText("Expected: Cost per click is at most 12.50 within 7 days");
+  await expect(decisions.first()).toContainText("Expected: Cost per click is at most ₹12.50 within 7 days");
 
   // Five days read: the platform still revises the newest, so they are estimates. The
   // platform reports ₹3,000 more for the second day than the campaign could spend.
@@ -193,7 +194,7 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
 
   await openPage(writer, "Home");
   const stopped = attention.getByRole("listitem").filter({ hasText: "The hard budget Paid media is spent" });
-  await expect(stopped).toContainText(/\(₹[\d,.]+ of ₹50,000\.00\)\. 1 campaign paused: they resume once it is raised\./);
+  await expect(stopped).toContainText(/\(₹[\d,.]+ of ₹50,000\.00\)\. 1 campaign paused\. They stay paused until you raise the budget and then resume each one\./);
   await stopped.getByRole("link", { name: "Open" }).click();
   const reached = writer.getByRole("region", { name: "Reached by spend" });
   await expect(reached.getByTestId("budget-stops").getByRole("listitem")).toHaveCount(1);
@@ -230,7 +231,7 @@ test("ads: a traffic campaign shows its ad group, whom it reaches and its ad wit
   await plan.getByLabel("Time").fill("10:00");
   await plan.getByLabel("Channel and format").selectOption({ label: "LinkedIn post" });
   await plan.getByLabel("Goal it serves").selectOption({ label: "Revenue growth" });
-  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Return on ad spend (attributed)" });
+  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Sales for each unit spent on ads" });
   await plan.getByRole("button", { name: "Add to calendar" }).click();
   await expect(plan.getByText('"Misty mornings" planned.')).toBeVisible();
   await approvedAdaptation(owner, writer, "Misty mornings two hours away, from 2,999 rupees.", ["Hill station"]);
@@ -239,7 +240,7 @@ test("ads: a traffic campaign shows its ad group, whom it reaches and its ad wit
   await openPage(writer, "Ads");
   const draft = writer.getByRole("region", { name: "Draft a campaign" });
   await draftCampaign(writer, "Toy trains", 10);
-  await draft.getByLabel("Ad content").selectOption({ label: "linkedin post: Toy trains to the hills, from 2,499 rupees." });
+  await draft.getByLabel("Ad content").selectOption({ label: "LinkedIn post: Toy trains to the hills, from 2,499 rupees." });
   // Visits to the website is the first aim offered, as it makes an ad from the post; the
   // preview shows the post's words and picture, and what is still missing.
   await expect(draft.getByLabel("What the ads should achieve")).toHaveValue("OUTCOME_TRAFFIC");
@@ -304,7 +305,7 @@ test("ads: a traffic campaign shows its ad group, whom it reaches and its ad wit
     "Change who sees it",
   ]);
   await decide.getByLabel("Decision").selectOption({ label: "Change the creative" });
-  await decide.getByLabel("New creative for the ad").selectOption({ label: "linkedin post: Misty mornings two hours away, from 2,999 rupees." });
+  await decide.getByLabel("New creative for the ad").selectOption({ label: "LinkedIn post: Misty mornings two hours away, from 2,999 rupees." });
   await fillDecision(decide, "The toy-train ad's clicks cost too much; try the misty mornings.", "Is at most", "10");
   await decide.getByRole("button", { name: "Decide" }).click();
   await expect(decide.getByText("Asked: the platform's campaign is changed and read back next.")).toBeVisible();
@@ -319,9 +320,9 @@ test("ads: a traffic campaign shows its ad group, whom it reaches and its ad wit
   await expect(decisions.last()).toContainText("Change the creative");
   await expect(decisions.last()).toContainText("Done");
   await expect(decisions.last().getByTestId("ad-decision-change")).toHaveText(
-    "A new ad shows linkedin post: Misty mornings two hours away, from 2,999 rupees. (was linkedin post: Toy trains to the hills, from 2,499 rupees.)",
+    "A new ad shows LinkedIn post: Misty mornings two hours away, from 2,999 rupees. (was LinkedIn post: Toy trains to the hills, from 2,499 rupees.)",
   );
-  await expect(decisions.last()).toContainText("Expected: Cost per click is at most 10 within 7 days");
+  await expect(decisions.last()).toContainText("Expected: Cost per click is at most ₹10 within 7 days");
 
   // Who sees it: women 25 to 44 in Kerala and the UAE, picked by name.
   await decide.getByLabel("Decision").selectOption({ label: "Change who sees it" });

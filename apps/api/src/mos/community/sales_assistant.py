@@ -7,7 +7,8 @@ version. With it on, each new customer message the WhatsApp sync keeps is consid
 (``consider``), by code only:
 
 - a message the escalation rule sent to a person (``escalation_terms@1``), a STOP, a customer
-  Meta gives no number for, a message past the 24-hour window and a chat where a person is
+  Meta gives no number for, one who may not be messaged (opted out or on the do-not-contact
+  list: no reply could go), a message past the 24-hour window and a chat where a person is
   already needed (an escalated message still open) are left alone: the inbox has them;
 - otherwise the newest message of each customer gets one ``sales_assistant_answer``
   (``requested``) and the event that starts the assistant's workflow.
@@ -244,13 +245,15 @@ async def consider(
         )
     ) or 0
     closes = await whatsapp.windows(session, newest.values())
+    # No model turn for a customer no reply may go to (W2-5): it would only be handed over.
+    stopped = await replies.stopped(session, list(newest.values()))
     now = datetime.now(UTC)
     made: list[SalesAssistantAnswer] = []
     for comment in newest.values():
         if used + len(made) >= MAX_DAILY:
             break
         contact = await whatsapp.author_contact(session, comment)
-        if contact is None or contact.phone is None:
+        if contact is None or contact.phone is None or comment.id in stopped:
             continue
         if closes.get(comment.id) is None or closes[comment.id] <= now:
             continue

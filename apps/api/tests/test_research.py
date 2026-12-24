@@ -113,6 +113,11 @@ async def test_a_finding_shows_its_sources_with_their_retrieval_dates(
     assert cited_doc["content_hash"] == doc["sha256"]
     assert all(s["source"]["retrieved_at"] for s in body["sources"])
     assert body["sources"][0]["locator"] == "p. 4"
+    # Who recorded it, so the page can say "by you" or give the person's name.
+    assert (body["created_by_type"], body["created_by_id"]) == (
+        "user",
+        str(await user_id_of(client, b["owner"])),
+    )
 
     read = await client.get(f"{b['base']}/findings/{body['id']}", headers=auth(b["owner"]))
     assert read.json() == body

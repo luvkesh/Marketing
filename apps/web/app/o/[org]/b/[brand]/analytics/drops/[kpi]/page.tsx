@@ -14,7 +14,7 @@ import { WINDOWS, windowOf } from "@/lib/commercial";
 import { plainReason } from "@/lib/comparisons";
 import { channelLabel, channelLogoKey, dropHref, fixArt, fixBrand, fixHref } from "@/lib/drops";
 import { kpiName } from "@/lib/kpi-names";
-import { formatMetric } from "@/lib/metrics";
+import { formatMetric, usualLine } from "@/lib/metrics";
 import { realmOf } from "@/lib/sales";
 import { dateTime } from "@/lib/when";
 
@@ -108,7 +108,16 @@ export default async function FixDrop({
               {formatDay(d.before_last_day)}.
             </span>
           </article>
-          {!fell ? (
+          {!fell && d.change.status !== "ok" ? (
+            <InlineAlert tone="info" title="Not enough readings to tell whether it dropped">
+              {d.now.status !== "ok"
+                ? "There are no readings for these days to compare."
+                : d.before.status !== "ok"
+                  ? `There are no readings for the ${days} days before to compare with.`
+                  : plainReason(d.change.reason)}{" "}
+              Missing days are never counted as zero.
+            </InlineAlert>
+          ) : !fell ? (
             d.unusual_days.length ? (
               <InlineAlert tone="warning" title="Steady over the period, with an unusual day">
                 Over the {days} days it did not move its worse way by 10% or more, but{" "}
@@ -255,9 +264,7 @@ export default async function FixDrop({
                         {formatDay(u.day)} on {channelLabel(u.channel)}
                       </span>
                       <span className="mos-ledger-note">
-                        {formatMetric(u.value, u.unit, u.currency ?? null)}, usually{" "}
-                        {formatMetric(u.expected_low, u.unit, u.currency ?? null)} to{" "}
-                        {formatMetric(u.expected_high, u.unit, u.currency ?? null)}
+                        {usualLine(u)}
                       </span>
                     </span>
                     <ActionForm

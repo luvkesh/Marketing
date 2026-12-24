@@ -6,20 +6,27 @@ from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from itertools import pairwise
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import select
 
 from mos.connectors.simulated.publishing import POST_COMMENTS
 from mos.connectors.simulated.reviews import twins
+from mos.core.db import OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
-from mos.inbox.service import URGENCIES
+from mos.inbox.service import KINDS, URGENCIES
+from mos.orchestration.relay import waiting_on_approval
+from mos.orchestration.types import REPLY_CHANGED
+from mos.outbox.models import OutboxEvent
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client
 from tests.test_calendar import Team, team
 from tests.test_community import published
+from tests.test_community_drafts import ANSWER
 from tests.test_community_external import found
+from tests.test_community_replies import body, commented, send
 from tests.test_reviews import synced
 
 pytestmark = pytest.mark.integration
@@ -104,6 +111,12 @@ async def test_comments_reviews_and_threads_wait_in_one_queue(
     assert {i["kind"] for i in reviews["items"]} == {"review"}
     assert len(reviews["items"]) == out["counts"]["review"]
     assert reviews["counts"] == out["counts"]
+    # Each kind and urgency pair counts what both filters together show.
+    for k in KINDS:
+        assert sum(out["counts"][f"{k}:{u}"] for u in URGENCIES) == out["counts"][k]
+        for u in URGENCIES:
+            both = await inbox(t, f"?kind={k}&urgency={u}")
+            assert len(both["items"]) == out["counts"][f"{k}:{u}"]
     first = await inbox(t, "?limit=1")
     assert len(first["items"]) == 1
     assert first["more"] is True
@@ -133,6 +146,114 @@ async def test_an_item_leaves_once_someone_decides_about_it(
     await t.made("marketer", "POST", f"/reviews/{waiting['id']}/replies", ask)
     again = {i["id"]: i for i in (await inbox(t))["items"]}
     assert again[waiting["id"]]["progress"] == "replying"
+
+
+async def test_needs_a_person_follows_the_comment_status(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    ref = f"ig-{uuid4().hex[:8]}"
+    _, _, (legal,) = await commented(
+        t, test_db, s3_store, ref, "Refund my money or I go to consumer court"
+    )
+    first = {i["id"]: i for i in (await inbox(t))["items"]}
+    assert first[legal["id"]]["urgency"] == "needs_person"
+    # A person moves it back to new: the category still says escalate, but no one is needed.
+    await t.made("marketer", "POST", f"/comments/{legal['id']}/decision", {"status": "new"})
+    out = await inbox(t)
+    after = {i["id"]: i for i in out["items"]}
+    assert after[legal["id"]]["urgency"] != "needs_person"
+    waiting = await t.made("viewer", "GET", "/comments/waiting", None)
+    assert out["counts"]["comment:needs_person"] == waiting["escalated"]
+
+
+async def test_a_comment_a_person_sends_to_a_person_says_so(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    ref = f"ig-{uuid4().hex[:8]}"
+    _, _, (plain,) = await commented(t, test_db, s3_store, ref, "Follow back for follow back")
+    await t.made("marketer", "POST", f"/comments/{plain['id']}/decision", {"status": "escalated"})
+    items = {i["id"]: i for i in (await inbox(t))["items"]}
+    assert items[plain["id"]]["urgency"] == "needs_person"
+    assert items[plain["id"]]["why"] == "A teammate sent it to a person."
+
+
+async def test_a_reply_that_was_not_sent_shows_on_the_item(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, client: AsyncClient
+) -> None:
+    ref = f"ig-{uuid4().hex[:8]}"
+    _, _, (question,) = await commented(t, test_db, s3_store, ref, "Do you fly to Leh?")
+    paused = await client.post(
+        f"/api/v1/orgs/{t.org}/governance/pauses",
+        json={"scope_type": "org", "reason": "incident"},
+        headers=auth(t.subs["owner"]),
+    )
+    assert paused.status_code == 201, paused.text
+    reply = await t.made("marketer", "POST", f"/comments/{question['id']}/replies", body("Yes!"))
+    on_way = {i["id"]: i for i in (await inbox(t))["items"]}
+    assert on_way[question["id"]]["progress"] == "replying"
+    assert await send(t, test_db, s3_store, reply["id"]) == "failed"
+    after = {i["id"]: i for i in (await inbox(t))["items"]}
+    assert after[question["id"]]["progress"] == "failed"
+
+
+async def test_a_held_reply_waits_for_approval_and_an_answered_comment_says_so(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, client: AsyncClient
+) -> None:
+    rules = [
+        {
+            "id": "refunds",
+            "description": "Replies about refunds need approval",
+            "scope": {"action_types": ["community.reply"]},
+            "when": {"kind": "contains_terms", "terms": ["money back"]},
+            "effect": "require_approval",
+        }
+    ]
+    r = await client.put(
+        f"/api/v1/orgs/{t.org}/governance/policies",
+        json={"rules": rules},
+        headers=auth(t.subs["owner"], mfa=True),
+    )
+    assert r.status_code == 201, r.text
+    ref = f"ig-{uuid4().hex[:8]}"
+    _, _, (question,) = await commented(t, test_db, s3_store, ref, "Do you fly to Leh?")
+    held = await t.made(
+        "marketer", "POST", f"/comments/{question['id']}/replies", body("Yes, or money back.")
+    )
+    assert await send(t, test_db, s3_store, held["id"]) == "awaiting_approval"
+    # Waiting for a person's yes is not "on its way".
+    items = {i["id"]: i for i in (await inbox(t))["items"]}
+    assert items[question["id"]]["progress"] == "approval"
+
+    # Approved and sent, then put back to new: the item says it was answered already.
+    pending = await t.call("approver", "GET", "/approvals?status=pending", None)
+    assert pending.status_code == 200, pending.text
+    (waiting,) = pending.json()
+    decided = await t.call(
+        "approver", "POST", f"/approvals/{waiting['id']}/decision", {"decision": "approve"}
+    )
+    assert decided.status_code == 200, decided.text
+    # The decision tells the reply's workflow to read it now, not at its next poll.
+    async with tenant_session(OrgContext(UUID(t.org), "system", None), test_db.app_maker) as s:
+        told = await s.scalar(
+            select(OutboxEvent).where(OutboxEvent.event_type == "governance.approval.decided")
+        )
+    assert told is not None
+    assert waiting_on_approval(told) == (f"reply:{held['id']}", REPLY_CHANGED)
+    assert await send(t, test_db, s3_store, held["id"]) == "sent"
+    await t.made("marketer", "POST", f"/comments/{question['id']}/decision", {"status": "new"})
+    items = {i["id"]: i for i in (await inbox(t))["items"]}
+    assert items[question["id"]]["progress"] == "answered"
+    assert items[question["id"]]["answered_at"] is not None
+
+
+async def test_a_draft_that_failed_the_checks_waits_for_no_one(t: Team) -> None:
+    await found(t)
+    thread = (await inbox(t, "?kind=thread"))["items"][0]
+    path = f"/community-threads/{thread['id']}/drafts"
+    bare = await t.made("marketer", "POST", path, {"text": ANSWER})
+    assert bare["qa_passed"] is False
+    items = {i["id"]: i for i in (await inbox(t, "?kind=thread"))["items"]}
+    assert items[thread["id"]]["progress"] == "none"
 
 
 async def test_another_organization_sees_nothing(

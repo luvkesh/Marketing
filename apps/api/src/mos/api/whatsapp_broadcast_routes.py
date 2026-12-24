@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.community import whatsapp as community_whatsapp
 from mos.contacts.models import MAX_TAG
 from mos.core.db import tenant_session
 from mos.measurement.values import Classification
@@ -85,6 +86,12 @@ class BroadcastDeliveryOut(BaseModel):
         default=0,
         description="Stopped the business's marketing messages (131050), or opted out or"
         " were suppressed before their batch went.",
+    )
+    stopped: int = Field(
+        default=0,
+        description="Of ``opted_out``, those Meta could not deliver because the person stopped"
+        " the business's marketing messages (131050); they are in ``failed`` too. The rest of"
+        " ``opted_out`` are skipped messages.",
     )
 
 
@@ -160,6 +167,16 @@ class WhatsAppPreflightOut(BaseModel):
     messaging_limit: int | None
     send_until: date
     reserved_until: date
+    budget_covers: bool | None = Field(
+        None,
+        description="Whether an active budget in the currency covers the days it would be"
+        " charged on (the gateway refuses it otherwise); null with nothing to send.",
+    )
+    held_for_stop: int = Field(
+        0,
+        description="Contacts in the audience held out for now: a message of theirs that may"
+        " ask to stop waits for a person, so no batch goes to them until it is decided.",
+    )
 
 
 class BroadcastMessageOut(BaseModel):
@@ -193,6 +210,13 @@ def _cost(row: WhatsAppBroadcast, found: costs.Summary) -> dict[str, Any] | None
         charged |= {
             "classification": "unavailable",
             "reason": f"{found.unpriced} delivered without a confirmed rate",
+        }
+    elif found.charged == 0 and found.open > 0:
+        # Nothing reported yet: unknown, not zero (it is zero only once Meta has said so).
+        charged |= {
+            "amount_minor": None,
+            "classification": "unavailable",
+            "reason": "Meta has not reported on these messages yet",
         }
     else:
         charged["classification"] = "calculated"
@@ -316,6 +340,10 @@ async def preflight_whatsapp_broadcast(broadcast_id: UUID, s: People, maker: Mak
             "messaging_limit": found.business.messaging_limit,
             "send_until": found.send_until,
             "reserved_until": found.reserved_until,
+            "budget_covers": await broadcasts.budget_covers(session, row, found),
+            "held_for_stop": len(
+                await community_whatsapp.waiting_stops(session, row.brand_id, found.recipients)
+            ),
         }
 
 
@@ -329,14 +357,20 @@ async def send_whatsapp_broadcast(
 ) -> Any:
     """Chooses the recipients (contacts who agreed to WhatsApp messages, not suppressed, in
     a country with a known rate), reserves the most it can cost and asks the Action Gateway
-    once, as this person: ``queued`` (allowed), ``awaiting_approval`` or ``failed`` (refused,
-    with the reason, such as a budget it would pass). The WhatsAppBroadcast workflow then
+    once, as this person: ``queued`` (allowed), ``awaiting_approval``, or still ``draft``
+    with the reason when refused (a budget it would pass, say): nothing is held, and it
+    can be sent again once the controls allow it. The WhatsAppBroadcast workflow then
     sends it in batches. 409 ``already_sent``, ``template_not_approved``,
     ``template_changed``, ``account_not_connected``; 422 ``no_recipients``,
     ``too_many_recipients``. The same key returns it again (200)."""
     async with tenant_session(s.ctx, maker) as session:
         done = await broadcasts.request_send(
-            session, s.ctx, s.brand_id, broadcast_id, body.idempotency_key
+            session,
+            s.ctx,
+            s.brand_id,
+            broadcast_id,
+            body.idempotency_key,
+            held=community_whatsapp.waiting_stops,
         )
         out = await _full(session, done.broadcast)
     if not done.created:

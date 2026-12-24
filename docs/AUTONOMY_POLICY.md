@@ -16,6 +16,10 @@ Default for every new org: **L1 everywhere**. Raising a level requires Owner/Adm
 ## 2. Configuration granularity
 Key = (organization, brand?, department, channel?, action_type). Most-specific match wins; if any enclosing scope is lower, the **lower level wins for financial and public-facing actions** (safety-biased resolution). Stored as versioned `autonomy_setting`.
 
+A setting for one channel concerns only the action types that can happen on that channel: `ActionType.channels` in `mos.governance.catalog` names them (None: any channel; an empty set: requests that carry no channel, such as `calendar.plan_month`, `experiment.start` and `strategy.revise`; the approval digests come on `email` or `whatsapp`; `calendar.revise_future` stays None because each request carries its calendar entry's channel), `autonomy.matches` and the gateway's resolution skip a channel setting for any other action type, and the preview leaves those action types out. `tests/test_action_channels.py` checks the sets against every connector's channel.
+
+A person may also take one setting away (`POST /orgs/{o}/governance/autonomy/{id}/removal-preview`, then `.../remove`): it is superseded with nothing in its place, so its places follow the broader settings again. A removal that raises any effective level is acknowledged like a raise (the removal preview's `preview_hash`, MFA step-up); it is audited as `governance.autonomy.removed`.
+
 ## 3. Action type catalogue (initial)
 | Action type | Public-facing | Financial | Routine definition (for L4) |
 |---|---|---|---|
@@ -56,6 +60,8 @@ Key = (organization, brand?, department, channel?, action_type). Most-specific m
 
 ## 4. Always-human list (any level)
 Legal threats, regulator or press inquiries, crisis events, replies involving health/safety/financial advice, refund/compensation promises, content naming individuals, changes to governance (policy, autonomy, budgets, pause), integration connect/revoke, protected website zones, first-ever publish on a new channel account, first-ever spend on a new ad account.
+
+Connecting and disconnecting accounts held by a policy rule (as built): `integration.connect` and `integration.revoke` are asked by a person and carried out in the same request when the gateway allows them. When a rule asks for an approval, the answer is 409 `approval_requested` (the request waits on Approvals, never "not allowed"); pressing Connect or Disconnect again with exactly the same content (same payload hash) points at that waiting request instead of opening another, and once someone else approved it, carries out that approved request once (`approvals.authorize`, token, redeem; the execution's unique index keeps it once). A pause or suspension that came after the approval still stops it when it is carried out.
 
 Protected website zones as built (P6, backlog 6.1.1) are stricter than always-human: the product never writes them, for an agent or a person, at any level. A change that touches one is refused with `protected_zone` before it reaches the gateway (`mos.website.zones`: defaults in code that cannot be removed, the CMS's own, and zones the brand adds with `governance.manage` and a recent second factor), and the CMS connector refuses it again. A person changes those pages in the CMS itself.
 

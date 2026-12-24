@@ -30,6 +30,7 @@ from mos.integrations import service as integrations
 from mos.integrations.models import IntegrationAccount
 from mos.measurement import posts as post_numbers
 from mos.outbox import service as outbox
+from mos.planning import api as planning
 from mos.planning import calendar
 from mos.planning.models import CalendarEntry
 from mos.plans import service as plans
@@ -186,18 +187,25 @@ async def schedule(
     else:
         mode, reason = "assisted", "No account was chosen; a person posts it."
 
-    live = await session.scalar(
-        select(Publication.id).where(
-            Publication.adaptation_id == adaptation.id,
-            Publication.integration_account_id.is_(None)
-            if account is None
-            else Publication.integration_account_id == account.id,
-            Publication.status.in_(LIVE),
+    live = (
+        await session.execute(
+            select(Publication.id, Publication.status).where(
+                Publication.adaptation_id == adaptation.id,
+                Publication.integration_account_id.is_(None)
+                if account is None
+                else Publication.integration_account_id == account.id,
+                Publication.status.in_(LIVE),
+            )
         )
-    )
+    ).first()
     if live is not None:
+        if live.status in {"published", "posted_by_person"}:
+            # Already out: it has nothing to cancel, only a delete or an update.
+            raise ProblemError(
+                409, "already_posted", "this adaptation is already posted there", [str(live.id)]
+            )
         raise ProblemError(
-            409, "already_scheduled", "this adaptation is already going out there", [str(live)]
+            409, "already_scheduled", "this adaptation is already going out there", [str(live.id)]
         )
 
     entry = await session.get(CalendarEntry, adaptation.calendar_entry_id)
@@ -261,6 +269,8 @@ async def schedule(
                     "publication_id": str(publication_id),
                     "integration_account_id": str(account.id),
                     "platform": account.platform,
+                    # The time it is asked for: the post may be moved later (r2-N2).
+                    "scheduled_at": when.astimezone(UTC).isoformat(),
                 },
             ),
             gateway.user_requester(ctx),
@@ -308,6 +318,15 @@ async def schedule(
         data,
         brand_id=brand_id,
     )
+    await planning.work_moved_on(
+        session,
+        ctx,
+        row.calendar_entry_id,
+        "made",
+        channel=row.channel,
+        reason="Its post was scheduled.",
+    )
+    await _entry_follows(session, ctx, row, "Its post was scheduled for this time.")
     return Scheduled(row, created=True)
 
 
@@ -342,7 +361,71 @@ async def reschedule(
         data,
         brand_id=brand_id,
     )
+    await _entry_follows(session, ctx, row, "Its post was moved to this time.")
     return row
+
+
+async def follow_entry(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    entry_id: UUID,
+    *,
+    channel: str,
+    was: datetime,
+    now: datetime,
+) -> list[Publication]:
+    """The calendar entry moved from ``was`` to ``now``: its posts on the entry's channel that
+    still go out at the entry's old time, and can still be moved, move with it (each one a
+    reschedule with its own audit event). A post given a time of its own keeps it; one that is
+    going out, out already or cancelled is never touched."""
+    rows = await session.scalars(
+        select(Publication).where(
+            Publication.brand_id == brand_id,
+            Publication.calendar_entry_id == entry_id,
+            Publication.channel == channel,
+            # A held post waits for a person's "Try again": moving the plan never releases it.
+            Publication.status.in_([s for s in RESCHEDULABLE if s != "held"]),
+            Publication.scheduled_at == was,
+        )
+    )
+    return [await reschedule(session, ctx, brand_id, row.id, now) for row in list(rows)]
+
+
+async def went_out(
+    session: AsyncSession, brand_id: UUID, entry_id: UUID, *, channel: str
+) -> Publication | None:
+    """The entry's first post on its own channel that already went out (published, or posted
+    by hand), if any: the entry stays on the day it went out (r2-N1)."""
+    row: Publication | None = await session.scalar(
+        select(Publication)
+        .where(
+            Publication.brand_id == brand_id,
+            Publication.calendar_entry_id == entry_id,
+            Publication.channel == channel,
+            Publication.status.in_(["published", "posted_by_person"]),
+        )
+        .order_by(Publication.published_at.asc().nulls_last(), Publication.id)
+        .limit(1)
+    )
+    return row
+
+
+async def _entry_follows(
+    session: AsyncSession, ctx: OrgContext, row: Publication, reason: str
+) -> None:
+    """The calendar entry moves to its post's time when all its posts on the entry's channel
+    go out at one time (``planning.api.post_time_set``)."""
+    times = await session.scalars(
+        select(Publication.scheduled_at).where(
+            Publication.calendar_entry_id == row.calendar_entry_id,
+            Publication.channel == row.channel,
+            Publication.status.in_(LIVE),
+        )
+    )
+    await planning.post_time_set(
+        session, ctx, row.calendar_entry_id, channel=row.channel, times=list(times), reason=reason
+    )
 
 
 async def cancel(
@@ -378,8 +461,13 @@ async def cancel(
     return row
 
 
-# What a link to a post looks like on each channel (assisted mode). Email and the website
-# take any https address.
+# What a link to a post looks like on each channel (assisted mode), from each platform's
+# own link forms: Discord's message link (discord.com/channels/<server>/<channel>/<message>),
+# Telegram's message links (t.me/<channel>/<id>, t.me/c/<id>/<id>; core.telegram.org/api/
+# links), Bluesky's post address (bsky.app/profile/<handle>/post/<id>) and a Mastodon
+# status's url on its server (<server>/@<user>/<id>; docs.joinmastodon.org, Status). Email,
+# the website, Viber and LINE have no public link form for a post: any https address
+# (a "view in browser" page, the page itself).
 POST_LINKS: dict[str, re.Pattern[str]] = {
     "instagram": re.compile(
         r"^https://(www\.)?instagram\.com/(p|reel|reels|stories/[\w.]+)/[\w-]+/?(\?.*)?$"
@@ -393,6 +481,14 @@ POST_LINKS: dict[str, re.Pattern[str]] = {
         r"^https://((www\.|m\.)?youtube\.com/(watch\?v=|shorts/|live/)|youtu\.be/)[\w-]{6,}.*$"
     ),
     "whatsapp": re.compile(r"^https://(www\.)?whatsapp\.com/channel/[\w-]+.*$"),
+    "discord": re.compile(
+        r"^https://((ptb|canary)\.)?discord(app)?\.com/channels/\d+/\d+/\d+/?(\?.*)?$"
+    ),
+    "telegram": re.compile(r"^https://(t\.me|telegram\.me)/(c/\d+|\w{4,32})/\d+/?(\?.*)?$"),
+    "bluesky": re.compile(r"^https://bsky\.app/profile/[\w.:-]+/post/\w+/?(\?.*)?$"),
+    "mastodon": re.compile(
+        r"^https://[^\s/]+\.[^\s/]+/(@[\w.-]+(@[^\s/]+)?/\d+|users/[\w.-]+/statuses/\d+)/?(\?.*)?$"
+    ),
 }
 ANY_LINK = re.compile(r"^https://[^\s/]+\.[^\s/]+(/[^\s]*)?$")
 
@@ -449,6 +545,14 @@ async def posted(
         row.id,
         data,
         brand_id=brand_id,
+    )
+    await planning.work_moved_on(
+        session,
+        ctx,
+        row.calendar_entry_id,
+        "made",
+        channel=row.channel,
+        reason="Its post was posted by hand.",
     )
     return row
 

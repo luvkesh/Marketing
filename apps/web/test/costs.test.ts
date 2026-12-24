@@ -35,6 +35,11 @@ describe("cost helpers", () => {
     expect(keyLabel("agent", "d10.data_analyst@1", names)).toBe("Data analyst (version 1)");
     expect(keyLabel("department", "website_seo", names)).toBe("Website and search");
     expect(keyLabel("task_type", "seo_audit", names)).toBe("SEO audit");
+    expect(keyLabel("workflow", "weekly_review", names)).toBe("Weekly review");
+    expect(keyLabel("model", "fake/fake-echo", names)).toBe("fake-echo (test stand-in)");
+    expect(keyLabel("model", "anthropic/claude-sonnet-4", names)).toBe("claude-sonnet-4 (Anthropic)");
+    expect(keyLabel("model", "local-model", names)).toBe("local-model");
+    expect(keyLabel("day", "2026-12-22", names)).toBe("22 Dec 2026");
   });
 
   it("heads the table in plain words and keeps capitals where they belong", () => {
@@ -65,5 +70,8 @@ describe("cost helpers", () => {
     expect(costQuery({ start: "2026-02-30", end: "2026-03-01" }, today).problem).toMatch(/^Enter both dates/);
     expect(costQuery({ start: "2025-01-01", end: "2026-01-02" }, today).problem).toMatch(/at most 366 days/);
     expect(costQuery({ start: "2025-01-01", end: "2026-01-01" }, today).problem).toBeNull();
+    // Bug t6-3: a far-away day is a message next to the dates, not a crash.
+    expect(costQuery({ start: "9999-12-31", end: "9999-12-31" }, today).problem).toBe("Choose dates up to today. Showing this month instead.");
+    expect(costQuery({ start: "1000-01-01", end: "1000-01-02" }, today).problem).toMatch(/^Choose dates from 2000 on/);
   });
 });

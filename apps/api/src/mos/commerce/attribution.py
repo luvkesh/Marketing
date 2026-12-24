@@ -43,6 +43,8 @@ from mos.commerce.models import (
     AttributionSetting,
     CustomerOrder,
     OrderTouchpoint,
+    counted,
+    kept_margin,
 )
 from mos.core.db import OrgContext
 from mos.core.ids import uuid7
@@ -251,6 +253,7 @@ async def report(
                 CustomerOrder.data_realm == realm,
                 CustomerOrder.ordered_at >= start,
                 CustomerOrder.ordered_at < end,
+                counted(),
             )
         )
     ).all()
@@ -272,6 +275,7 @@ async def report(
                 CustomerOrder.data_realm == realm,
                 CustomerOrder.ordered_at >= start,
                 CustomerOrder.ordered_at < end,
+                counted(),
             )
             .order_by(AttributionRecord.order_id, OrderTouchpoint.position)
         )
@@ -290,12 +294,12 @@ async def report(
     if not orders:
         return _unavailable(out, "No orders from your own shop in this period.")
     if touched == 0:
-        return _unavailable(out, "no order in this window came with a touchpoint")
+        return _unavailable(out, "No order in these days came with a visit we can trace.")
     if model == "linear" and touched * 100 < minimum * len(orders):
         return _unavailable(
             out,
-            f"only {coverage}% of orders came with a touchpoint; an even split is shown "
-            f"from {minimum}%",
+            f"Only {coverage}% of orders came with a visit we can trace; shared equally is "
+            f"shown from {minimum}%.",
         )
     channel_sum: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0])
     campaign_sum: dict[tuple[str | None, str], list[int]] = defaultdict(lambda: [0, 0])
@@ -366,12 +370,13 @@ async def by_campaign(
                     CustomerOrder.id,
                     CustomerOrder.currency,
                     CustomerOrder.value_minor - CustomerOrder.refunded_minor,
-                    CustomerOrder.margin_minor,
+                    kept_margin(),
                 ).where(
                     CustomerOrder.brand_id == brand_id,
                     CustomerOrder.data_realm == realm,
                     CustomerOrder.ordered_at >= start,
                     CustomerOrder.ordered_at < end,
+                    counted(),
                 )
             )
         ).all()
@@ -394,6 +399,7 @@ async def by_campaign(
                 CustomerOrder.data_realm == realm,
                 CustomerOrder.ordered_at >= start,
                 CustomerOrder.ordered_at < end,
+                counted(),
             )
             .order_by(AttributionRecord.order_id, OrderTouchpoint.position)
         )

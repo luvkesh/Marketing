@@ -29,16 +29,22 @@ import { AdAccountFields } from "@/components/ad-account-fields";
 import { ConnectTiles } from "@/components/connect-tiles";
 import { Art } from "@/components/art";
 import { ChannelLogo, hasChannelLogo } from "@/components/channel-logo";
+import { LeaveLink, UnsavedGuard } from "@/components/leave-link";
 import { PollRefresh } from "@/components/poll-refresh";
 import { WebsiteScanReview } from "@/components/website-scan";
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import { GOAL_ART, STEP_ART, type ArtName } from "@/lib/art";
 import { brandTimeZone } from "@/lib/brand-time";
+import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
+import { languageNames } from "@/lib/company-profile";
 import { platformLabel, platformLogo, statusLabel, statusTone } from "@/lib/integrations";
+import { notWrittenNotice } from "@/lib/languages";
+import { SITE_NAME } from "@/lib/site";
 import { CATEGORIES, human } from "@/lib/objectives";
 import {
   BUSINESS_MODELS,
-  COUNTRIES,
+  lookNotNeeded,
+  setupCountries,
   QUICK_GOALS,
   STEPS,
   type StepKey,
@@ -48,9 +54,8 @@ import {
   logoSourcesOf,
   nextStep,
   previousStep,
-  progressOf,
+  setupProgress,
   stepOf,
-  stepsLeft,
 } from "@/lib/onboarding";
 import {
   CHANNEL_PICKS,
@@ -63,7 +68,8 @@ import {
   filledBy,
   flagOf,
   instagramPrefill,
-  spendStops,
+  readingStart,
+  spendChoice,
   suggestedGoals,
 } from "@/lib/setup-prefill";
 import { readFailure, readProgress, scanState } from "@/lib/website-scan";
@@ -83,6 +89,9 @@ const HINT: Record<Exclude<StepKey, "done">, string> = {
   accounts: "You sign in on each platform's own page.",
 };
 
+/** The competitors step's add form: its Continue button sends it too (`form` attribute). */
+const COMPETITOR_FORM = "setup-add-competitor";
+
 /** The business step's line when no website was read, so nothing was filled in. */
 const HINT_BLANK = "A few quick answers. Change them any time.";
 
@@ -98,10 +107,10 @@ function PlatformPicture({ platform, size }: { platform: string; size: number })
 function BackLink({ base, step }: { base: string; step: StepKey }) {
   const back = previousStep(step);
   return back ? (
-    <Link href={`${base}?step=${back}`} className="inline-flex items-center gap-1 text-sm font-medium text-fg-muted hover:text-fg">
+    <LeaveLink href={`${base}?step=${back}`} className="inline-flex items-center gap-1 text-sm font-medium text-fg-muted hover:text-fg">
       <ArrowLeft aria-hidden="true" className="size-4" />
       Back
-    </Link>
+    </LeaveLink>
   ) : (
     <span />
   );
@@ -109,9 +118,9 @@ function BackLink({ base, step }: { base: string; step: StepKey }) {
 
 function SkipLink({ base, step }: { base: string; step: StepKey }) {
   return (
-    <Link href={`${base}?step=${nextStep(step)}`} className="text-sm font-medium text-accent hover:underline">
+    <LeaveLink href={`${base}?step=${nextStep(step)}`} className="text-sm font-medium text-accent hover:underline">
       Skip for now
-    </Link>
+    </LeaveLink>
   );
 }
 
@@ -119,7 +128,7 @@ function SkipLink({ base, step }: { base: string; step: StepKey }) {
 function ContinueBar({ base, step, hint, href }: { base: string; step: StepKey; hint: string; href?: string }) {
   return (
     <StepBar start={<BackLink base={base} step={step} />}>
-      <HintBubble className="hidden md:inline-flex">{hint}</HintBubble>
+      <HintBubble>{hint}</HintBubble>
       <Button asChild>
         <Link href={href ?? `${base}?step=${nextStep(step)}`}>
           Continue
@@ -147,7 +156,7 @@ export default async function Setup({
   searchParams,
 }: {
   params: Promise<Params>;
-  searchParams: Promise<{ step?: string; reading?: string; edit?: string }>;
+  searchParams: Promise<{ step?: string; reading?: string; edit?: string; removed?: string; not_added?: string | string[] }>;
 }) {
   const { org, brand } = await params;
   const query = await searchParams;
@@ -156,7 +165,8 @@ export default async function Setup({
   const base = `${brandBase}/setup`;
   const client = await api(`${base}?step=${step}`);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
-  const [profile, objectives, competitors, accounts, markets, connectors, adAccounts, reads, scan, aiDraft] = await Promise.all([
+  const [me, profile, objectives, competitors, accounts, markets, connectors, adAccounts, reads, scan, aiDraft, languageSetting, organization, brands] = await Promise.all([
+    client.GET("/api/v1/me").then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", path).then((r) => data(r)),
@@ -169,7 +179,12 @@ export default async function Setup({
       .then((r) => r.data ?? []),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/latest", path).then((r) => r.data ?? null),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/business-drafts/latest", path).then((r) => r.data ?? null),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/languages", path).then((r) => r.data ?? null),
+    client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands", { params: { path: { org_id: org } } }).then((r) => r.data ?? []),
   ]);
+  // A business with several brands sets each one up by its own name.
+  const thisBrand = brands.length > 1 ? brands.find((b) => b.id === brand) : undefined;
   const read = reads[0] ?? null;
   const state = scanState(read, scan);
   // The AI team writing the answers from this read (never waited on for more than a few minutes).
@@ -180,10 +195,16 @@ export default async function Setup({
   // "Use a different address" on the reading screen opens the form again.
   const editing = step === "start" && query.edit === "1";
   if (waiting && state === "ready" && !aiWriting) redirect(`${base}?step=business`);
-  const found = scan && scan.status === "scanned" ? scan.found : null;
+  // A scan of a site that is no longer the business's website fills in nothing.
+  const site = profile?.content.website ?? null;
+  const found = scan && scan.status === "scanned" && (!site || scan.domain === site) ? scan.found : null;
 
-  const progress = progressOf({ profile, objectives, competitors, adAccounts, accounts, scan });
-  const left = stepsLeft(progress);
+  const setup = setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan, read });
+  const lookSkip = lookNotNeeded({ profile, objectives, competitors, adAccounts, accounts, scan, read });
+  // "/setup" with no step picks up where the person left off: the first step not done, else the summary.
+  if (query.step === undefined && setup.next !== "start") redirect(`${base}?step=${setup.next}`);
+  const left = setup.left;
+  const stepState = new Map(setup.steps.map((s) => [s.key, s]));
   const info = STEPS.find((s) => s.key === step);
   const rail = (
     <StepRail
@@ -192,9 +213,10 @@ export default async function Setup({
       steps={[
         ...STEPS.map((s) => ({
           key: s.key,
-          label: s.label,
+          // An optional step is not in the count beside the list, so it says so here.
+          label: s.optional ? `${s.label} (optional)` : s.label,
           href: `${base}?step=${s.key}`,
-          state: progress[s.key] ? ("done" as const) : ("todo" as const),
+          state: stepState.get(s.key)?.done ? ("done" as const) : ("todo" as const),
           current: s.key === step,
           art: <Art name={STEP_ART[s.key] ?? "sparkles"} size={20} small eager />,
         })),
@@ -202,26 +224,50 @@ export default async function Setup({
     />
   );
 
-  const prefill = businessPrefill(profile?.content, found, markets.map((m) => m.country), ai);
+  // Languages and markets keeps the one list of languages; setup's chips start from it once it is set.
+  const profileContent = profile?.content && languageSetting?.languages.length
+    ? { ...profile.content, languages: languageNames(languageSetting.languages) }
+    : profile?.content;
+  const prefill = businessPrefill(profileContent, found, markets.map((m) => m.country), ai, organization.country);
+  const countries = setupCountries(organization.country);
+  // Instagram can be connected in the last step only once its real link is open.
+  const instagramOpen = connectors.some((c) => c.platform === "instagram" && c.connectable && !c.simulated);
+  const notAdded = notWrittenNotice(query.not_added);
   const instagram = instagramPrefill(profile?.content, found);
   const badge = (...fills: Filled<unknown>[]) => {
     const by = filledBy(...fills);
     return by === "ai" ? <AiBadge>Written by your AI team</AiBadge> : by === "site" ? <AiBadge /> : null;
   };
-  // The main market's currency: the first of the business's countries in the step's own order.
-  const currency = COUNTRIES.find((c) => prefill.countries.value.includes(c.code))?.currency ?? "INR";
-  const stops = spendStops(currency);
-  const savedSpend = profile?.content.marketing_budget_summary ?? "";
-  const spendAt = Math.max(
-    stops.findIndex((s) => s.value === savedSpend),
-    0,
-  );
+  // The business's own currency (Preferences), not the first country ticked.
+  const currency = organization.default_currency;
+  const { stops, index: spendAt } = spendChoice(currency, profile?.content.marketing_budget_summary);
 
+  // Every step saves the business's details (company.write): without it the steps are not
+  // offered, rather than ending in "Your role does not allow this" after the work is done.
+  const mayEdit = can(rightsIn(me, org), "company.write");
   let body: ReactNode;
-  if (step === "start" && !editing && (waiting || (state === "reading" && !progress.business))) {
+  if (!mayEdit) {
+    const who = whoCan("company.write", { roles: await ownRoles(client, org), reader: roleIn(me, org) });
+    body = (
+      <QuestionCard title="Your role does not change the setup" art={<Art name="sprout" size={72} eager />} stacked>
+        <InlineAlert tone="info" title={`${who} set up the business.`}>
+          The steps on the left show how far the setup has come. What is filled in so far is on Company and the pages it
+          links to.
+        </InlineAlert>
+        <StepBar flat>
+          <Button asChild>
+            <Link href={`${brandBase}/home`}>Go to Home</Link>
+          </Button>
+        </StepBar>
+      </QuestionCard>
+    );
+  } else if (step === "start" && !editing && (waiting || (state === "reading" && !stepState.get("business")?.done))) {
     // Reading the website: the orbit spins while each part of the scan ticks off.
     const reading = state === "reading" && read?.status !== "read";
     const scanning = state === "reading" && read?.status === "read";
+    // Nothing is ticked until a page came back; an unreachable site is retried for minutes, and the screen says so.
+    const reached = readingStart(read, new Date());
+    const where = read?.domain ?? profile?.content.website ?? "your website";
     body =
       state === "failed" || state === "unreadable" ? (
         <QuestionCard title="We couldn't read your website" art={<Art name="globe" size={72} eager />} stacked>
@@ -246,8 +292,12 @@ export default async function Setup({
         </QuestionCard>
       ) : (
         <QuestionCard
-          title={`Reading ${read?.domain ?? profile?.content.website ?? "your website"}`}
-          hint="Your AI team is reading your pages and filling in your setup. This takes a minute or two."
+          title={`Reading ${where}`}
+          hint={
+            reached.slow
+              ? `Still trying to reach ${where}. A site that is slow to answer can take several minutes. You don't need to wait: carry on and we'll fill in what we find.`
+              : "Your AI team is reading your pages and filling in your setup. This usually takes a minute or two."
+          }
           stacked
           aria-live="polite"
         >
@@ -256,8 +306,13 @@ export default async function Setup({
             <ScanChecklist
               label="What your AI team is doing"
               items={[
-                { label: "Found your website", state: "done" },
-                { label: read ? readProgress(read) : "Looking for your pages", state: reading ? "working" : "done" },
+                reached.found
+                  ? { label: "Found your website", state: "done" }
+                  : { label: reached.slow ? `Still trying to reach ${where}` : `Reaching ${where}`, state: "working" },
+                {
+                  label: read ? readProgress(read) : "Looking for your pages",
+                  state: !reached.found ? "waiting" : reading ? "working" : "done",
+                },
                 { label: "Picking out your name, colours, logo and products", state: scanning ? "working" : reading ? "waiting" : "done" },
                 { label: "Filling in your answers", state: aiWriting && state === "ready" ? "working" : "waiting" },
               ]}
@@ -328,13 +383,17 @@ export default async function Setup({
                 />
               </label>
               <label className="mos-chip self-start">
-                <input type="checkbox" name="confirm_website" defaultChecked={Boolean(profile?.content.website)} />
+                {/* Never ticked for the person: a changed address needs a fresh yes. The saved site was confirmed already, so it needs none. */}
+                <input type="checkbox" name="confirm_website" />
                 <span aria-hidden="true" className="mos-chip-box" />
                 This is our own website, and the AI may read it
               </label>
               <p className="text-[13px] text-fg-muted">
                 We read public pages only and follow your site&apos;s robots.txt file. Your Instagram username is saved so your AI team
-                knows where you post; your posts are read only after you connect Instagram in the last step.
+                knows where you post;{" "}
+                {instagramOpen
+                  ? "your posts are read only after you connect Instagram in the last step."
+                  : "your posts are read only once you connect Instagram, which opens soon."}
               </p>
             </div>
             <div className="hidden md:block lg:hidden xl:block">
@@ -355,13 +414,25 @@ export default async function Setup({
           start: <BackLink base={base} step="business" />,
           end: (
             <>
-              <HintBubble className="hidden md:inline-flex">{found || ai ? HINT.business : HINT_BLANK}</HintBubble>
+              <HintBubble>{found || ai ? HINT.business : HINT_BLANK}</HintBubble>
               <SkipLink base={base} step="business" />
             </>
           ),
         }}
       >
-        {found ? null : (
+        {found ? null : site && state === "reading" ? (
+          <InlineAlert tone="info" title={`Still reading ${site}`}>
+            Answer below yourself, or come back in a few minutes and we&apos;ll have filled in what we found.
+          </InlineAlert>
+        ) : site && (state === "failed" || state === "unreadable") ? (
+          <InlineAlert tone="info" title={`We couldn't read ${site}`}>
+            Answer below yourself. It takes a couple of minutes. You can{" "}
+            <Link className="font-medium underline" href={`${base}?step=start&edit=1`}>
+              try another address
+            </Link>{" "}
+            any time.
+          </InlineAlert>
+        ) : site ? null : (
           <InlineAlert tone="info" title="Nothing read from a website yet">
             Give us your website on{" "}
             <Link className="font-medium underline" href={`${base}?step=start`}>
@@ -432,7 +503,15 @@ export default async function Setup({
 
         <QuestionCard
           title="Where are your customers?"
-          hint="Other countries, and removing one, are on the Products page."
+          hint={
+            <>
+              Add other countries, or stop selling in one, on{" "}
+              <Link className="text-accent hover:underline" href={`${brandBase}/languages`}>
+                Languages and markets
+              </Link>
+              .
+            </>
+          }
           art={<Art name="globe" size={72} />}
           badge={badge(prefill.countries)}
         >
@@ -441,7 +520,7 @@ export default async function Setup({
             legend="Which countries do you sell in?"
             hideLegend
             defaultValue={prefill.countries.value}
-            options={COUNTRIES.map((c) => ({
+            options={countries.map((c) => ({
               value: c.code,
               label: c.name,
               emoji: flagOf(c.code),
@@ -495,9 +574,13 @@ export default async function Setup({
     body = (
       <div className="flex flex-col gap-6">
         <QuestionCard title="Your look" hint={info?.intro} art={<Art name="palette" size={72} eager />} stacked>
-          <WebsiteScanReview org={org} brand={brand} back={`${base}?step=website`} read={read} scan={scan} timeZone={await brandTimeZone(org, brand)} />
+          <WebsiteScanReview org={org} brand={brand} back={`${base}?step=website`} read={read} scan={scan} timeZone={await brandTimeZone(org, brand)} website={profile?.content.website} />
         </QuestionCard>
-        <ContinueBar base={base} step="website" hint={HINT.website} />
+        <ContinueBar
+          base={base}
+          step="website"
+          hint={state === "failed" || state === "unreadable" ? "Carry on. You can add your look later." : state === "none" ? "Read your site, or carry on." : HINT.website}
+        />
       </div>
     );
   } else if (step === "goals") {
@@ -513,7 +596,7 @@ export default async function Setup({
           start: <BackLink base={base} step="goals" />,
           end: (
             <>
-              <HintBubble className="hidden md:inline-flex">{HINT.goals}</HintBubble>
+              <HintBubble>{HINT.goals}</HintBubble>
               <SkipLink base={base} step="goals" />
             </>
           ),
@@ -539,13 +622,40 @@ export default async function Setup({
             multiple
             round
             defaultValue={[...objectives.map((o) => o.name), ...suggested]}
-            options={QUICK_GOALS.map((g) => ({
-              value: g.name,
-              label: g.name,
-              icon: <Art name={GOAL_ART[g.name] ?? "sparkles"} size={64} />,
-              disabled: objectives.some((o) => o.name.toLowerCase() === g.name.toLowerCase()),
-            }))}
+            options={QUICK_GOALS.map((g) => {
+              const saved = objectives.some((o) => o.name.toLowerCase() === g.name.toLowerCase());
+              return {
+                value: g.name,
+                label: g.name,
+                icon: <Art name={GOAL_ART[g.name] ?? "sparkles"} size={64} />,
+                disabled: saved,
+                badge: saved ? <Badge tone="success">Saved</Badge> : undefined,
+              };
+            })}
           />
+          {objectives.some((o) => !QUICK_GOALS.some((g) => g.name.toLowerCase() === o.name.toLowerCase())) ? (
+            <div className="flex flex-col gap-2">
+              <p className="text-[13px] font-medium">Your own goals, saved</p>
+              <ul className="mos-chips" aria-label="Your own goals">
+                {objectives
+                  .filter((o) => !QUICK_GOALS.some((g) => g.name.toLowerCase() === o.name.toLowerCase()))
+                  .map((o) => (
+                    <li key={o.id} className="mos-chip" data-on="">
+                      {o.name}
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ) : null}
+          {objectives.length ? (
+            <p className="text-[13px] text-fg-muted">
+              Saved goals are changed or removed on the{" "}
+              <Link className="text-accent hover:underline" href={`${brandBase}/objectives`}>
+                Goals
+              </Link>{" "}
+              page.
+            </p>
+          ) : null}
         </QuestionCard>
         <QuestionCard title="Something more specific?" hint="Optional. Exact targets can wait." art={<Art name="lightbulb" size={72} />}>
           <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
@@ -588,9 +698,9 @@ export default async function Setup({
               </p>
               <ul className="flex flex-col divide-y divide-border">
                 {ideas.map((idea) => (
-                  <li key={idea.name} className="flex items-center gap-3 py-3">
+                  <li key={idea.name} className="mos-list-row">
                     <SiteLogo sources={logoSourcesOf(idea.domain)} fallback={<Art name="sparkles" size={40} />} />
-                    <div className="min-w-0 flex-1">
+                    <div className="mos-list-row-main">
                       <p className="truncate font-semibold">{idea.name}</p>
                       <p className="line-clamp-2 text-[13px] text-fg-muted">{[idea.domain, idea.why].filter(Boolean).join(" · ")}</p>
                     </div>
@@ -599,7 +709,7 @@ export default async function Setup({
                       submitLabel="Add"
                       pendingLabel="Adding…"
                       variant="secondary"
-                      className="flex items-center gap-2"
+                      className="mos-list-row-actions"
                     >
                       <input type="hidden" name="name" value={idea.name} />
                       <input type="hidden" name="website" value={idea.domain ?? ""} />
@@ -613,29 +723,44 @@ export default async function Setup({
           {competitors.length ? (
             <ul className="flex flex-col divide-y divide-border" aria-label="Your competitors">
               {competitors.map((c) => (
-                <li key={c.id} className="flex items-center gap-3 py-3">
+                <li key={c.id} className="mos-list-row">
                   <SiteLogo sources={logoSourcesOf(c.domains[0], competitorLogoPath(org, brand, c.id))} fallback={<Art name="binoculars" size={40} />} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{c.name}</p>
+                  <div className="mos-list-row-main">
+                    <p className="truncate font-semibold" title={c.name}>
+                      {c.name}
+                    </p>
                     <p className="truncate text-[13px] text-fg-muted">
                       {[...c.domains, ...(c.social_handles.instagram ? [`Instagram @${c.social_handles.instagram}`] : [])].join(" · ") ||
                         "No website given"}
                     </p>
+                    {c.notes ? <p className="line-clamp-2 text-[13px] text-fg-muted">{c.notes}</p> : null}
                   </div>
-                  <ActionForm
-                    action={removeCompetitor.bind(null, org, brand, c.id)}
-                    submitLabel="Remove"
-                    pendingLabel="Removing…"
-                    variant="secondary"
-                    className="flex items-center gap-2"
-                  />
+                  <div className="mos-list-row-actions">
+                    <Link className="text-sm font-medium text-accent hover:underline" href={`${brandBase}/competitors`}>
+                      Change
+                    </Link>
+                    <ActionForm
+                      action={removeCompetitor.bind(null, org, brand, c.id)}
+                      submitLabel="Remove"
+                      pendingLabel="Removing…"
+                      variant="secondary"
+                      className="flex items-center gap-2"
+                    />
+                  </div>
                 </li>
               ))}
             </ul>
           ) : (
             <p className="text-sm text-fg-muted">No competitors yet. Most businesses name two or three, and that&apos;s plenty.</p>
           )}
-          <ActionForm action={addCompetitor.bind(null, org, brand)} submitLabel="Add competitor" resetOnSuccess variant="secondary">
+          <ActionForm
+            id={COMPETITOR_FORM}
+            key={query.removed ?? ""}
+            action={addCompetitor.bind(null, org, brand)}
+            submitLabel="Add competitor"
+            resetOnSuccess
+            variant="secondary"
+          >
             <div className="grid gap-4 md:grid-cols-3">
               <Field id="competitor_name" label="Name">
                 <Input id="competitor_name" name="name" required maxLength={200} />
@@ -652,7 +777,15 @@ export default async function Setup({
             </Field>
           </ActionForm>
         </QuestionCard>
-        <ContinueBar base={base} step="competitors" hint={HINT.competitors} />
+        {/* Continue sends the add form too: a competitor typed in but not yet added is added
+            on the way (it used to be thrown away). With nothing typed it just moves on. */}
+        <StepBar start={<BackLink base={base} step="competitors" />}>
+          <HintBubble>{HINT.competitors}</HintBubble>
+          <Button type="submit" form={COMPETITOR_FORM} name="then" value="continue" formNoValidate>
+            Continue
+            <ArrowRight aria-hidden="true" />
+          </Button>
+        </StepBar>
       </div>
     );
   } else if (step === "ads") {
@@ -662,9 +795,9 @@ export default async function Setup({
           {adAccounts.length ? (
             <ul className="flex flex-col divide-y divide-border" aria-label="Your ad accounts">
               {adAccounts.map((a) => (
-                <li key={a.id} className="flex items-center gap-3 py-3">
+                <li key={a.id} className="mos-list-row">
                   <PlatformPicture platform={a.platform} size={40} />
-                  <div className="min-w-0 flex-1">
+                  <div className="mos-list-row-main">
                     <p className="font-semibold">
                       {adPlatformLabel(a.platform)} {adAccountShown(a.platform, a.account_ref)}
                     </p>
@@ -679,7 +812,7 @@ export default async function Setup({
                     submitLabel="Remove"
                     pendingLabel="Removing…"
                     variant="secondary"
-                    className="flex items-center gap-2"
+                    className="mos-list-row-actions"
                   />
                 </li>
               ))}
@@ -697,7 +830,8 @@ export default async function Setup({
             />
           </ActionForm>
           <p className="text-[13px] text-fg-muted">
-            Approving this app&apos;s ads access is a one-time setup by whoever runs this app, not something you do. Spending limits are set on the{" "}
+            These accounts connect once Meta and Google have approved {SITE_NAME}&apos;s ads access. You don&apos;t need to do
+            anything for that. Spending limits are set on the{" "}
             <Link className="text-accent hover:underline" href={`${brandBase}/budgets`}>
               Budgets
             </Link>{" "}
@@ -737,6 +871,7 @@ export default async function Setup({
                 ),
               )
             }
+            returnTo={`${base}?step=accounts`}
           />
           <p className="text-[13px] text-fg-muted">
             Email sending, practice accounts and platforms connected by an account ID are on the{" "}
@@ -754,27 +889,31 @@ export default async function Setup({
       <QuestionCard
         role="region"
         aria-label="Setup summary"
-        title={left === 0 ? "You're all set" : "Nearly there"}
+        title={left === 0 ? "You're all set" : setup.started ? "Nearly there" : "Let's get you set up"}
         hint={
           left === 0
             ? "Your AI team now knows your business, your goals and who you compete with. Let's grow."
-            : "Great start. Finish the steps you skipped whenever you like."
+            : setup.started
+              ? "Great start. Finish the steps you skipped whenever you like."
+              : "Every step was skipped so far. Each one takes about a minute, and you can do them in any order."
         }
         stacked
       >
         <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_auto]">
           <ul className="flex flex-col divide-y divide-border">
-            {STEPS.map((s) => (
+            {setup.steps.map((s) => (
               <li key={s.key} className="flex items-center justify-between gap-3 py-2 text-sm">
                 <span className="flex items-center gap-2.5">
                   <Art name={STEP_ART[s.key] ?? "sparkles"} size={28} small />
                   {s.label}
                 </span>
-                {progress[s.key] ? (
+                {s.state === "done" ? (
                   <Badge tone="success">Done</Badge>
+                ) : s.state === "not_needed" ? (
+                  <Badge>{lookSkip === "unreadable" ? "Skipped: we couldn't read your website" : "Not needed: no website"}</Badge>
                 ) : (
                   <Link className="font-medium text-accent hover:underline" href={`${base}?step=${s.key}`}>
-                    Finish this step
+                    {s.state === "optional" ? "Optional: add if you run ads" : "Finish this step"}
                   </Link>
                 )}
               </li>
@@ -800,7 +939,7 @@ export default async function Setup({
           </li>
         </ul>
         <StepBar flat start={<BackLink base={base} step="done" />}>
-          <HintBubble className="hidden md:inline-flex">{left === 0 ? "Let's grow!" : "You can come back any time."}</HintBubble>
+          <HintBubble>{left === 0 ? "Let's grow!" : "You can come back any time."}</HintBubble>
           <Button asChild>
             <Link href={`${brandBase}/home`}>Go to Home</Link>
           </Button>
@@ -815,16 +954,23 @@ export default async function Setup({
       <div className="min-w-0 max-lg:-order-1">
         <header className="flex flex-col gap-2">
           <h1 className="mos-premium text-[2.4rem] leading-tight text-fg sm:text-5xl">
-            Set up your business <span className="mos-hand">in 3 minutes</span>
+            {thisBrand ? `Set up ${thisBrand.name}` : "Set up your business"} <span className="mos-hand">in 3 minutes</span>
           </h1>
           <p className="text-[15px] text-fg-muted">
             {left === 0
               ? "Every step is done. Come back any time to change an answer."
-              : `${left} of ${STEPS.length} short steps left. Each one saves as you go, so you can stop any time and pick up where you left off.`}
+              : `${left} of ${setup.total} short steps left, plus one optional. Each one saves as you go, so you can stop any time and pick up where you left off.`}
           </p>
         </header>
+        {notAdded ? (
+          <div className="mt-4">
+            <InlineAlert tone="info" title={notAdded} />
+          </div>
+        ) : null}
       </div>
       <div className="min-w-0">{body}</div>
+      {/* Back, Skip and leaving the page ask first when this step has answers not saved yet. */}
+      <UnsavedGuard key={`${step}${editing ? "-edit" : ""}`} />
     </div>
   );
 }

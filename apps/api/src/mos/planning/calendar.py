@@ -20,7 +20,7 @@ from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from sqlalchemy import select
+from sqlalchemy import Date, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audience.models import AudienceSegment
@@ -62,6 +62,8 @@ TRANSITIONS: dict[str, frozenset[str]] = {
     "cancelled": frozenset({"idea"}),
 }
 MAX_RANGE_DAYS = 400
+# The most entries one list answer carries.
+ENTRIES_MAX = 1000
 SNAPSHOT = (
     "topic",
     "brief",
@@ -150,7 +152,12 @@ async def _check(
     """Checks the links; returns the strategy version the pillar comes from."""
     formats = CHANNEL_FORMATS.get(fields.channel)
     if formats is None:
-        raise ProblemError(422, "unknown_channel", "unknown channel", sorted(CHANNEL_FORMATS))
+        raise ProblemError(
+            422,
+            "unknown_channel",
+            "this channel is not one the app can plan posts for",
+            sorted(CHANNEL_FORMATS),
+        )
     if fields.format not in formats:
         raise ProblemError(
             422, "format_not_for_channel", f"{fields.channel} takes {', '.join(formats)}", formats
@@ -446,6 +453,70 @@ async def move(
     return entry
 
 
+# How far along the work for an entry is. The Studio and publishing move an entry forward as
+# its brief, versions and posts are made (``advance``); they never move it back.
+PROGRESS = {"idea": 0, "planned": 1, "in_production": 2, "ready": 3}
+ADVANCES = ("in_production", "ready")
+
+
+async def advance(
+    session: AsyncSession,
+    ctx: OrgContext,
+    entry_id: UUID,
+    target: str,
+    *,
+    reason: str,
+) -> CalendarEntry | None:
+    """Moves an entry forward to ``target`` because work for it moved on: ``in_production``
+    when its brief is started, ``ready`` when its post is approved or scheduled. Does
+    nothing when the entry is already that far (or further) or was cancelled: the work never
+    moves it back and never brings a cancelled entry back. Writes a revision and an audit
+    event like a person's move. Returns the entry when it moved.
+
+    Only a person or an agent run can be named on a revision; for anyone else (a system
+    job) the entry is left as it is."""
+    if target not in ADVANCES:
+        raise ValueError(f"an entry advances only to {ADVANCES}, not {target!r}")
+    if not (
+        (ctx.actor_type == "user" and (ctx.user_id or ctx.actor_id))
+        or (ctx.actor_type == "agent" and ctx.actor_id)
+    ):
+        return None
+    entry = await session.get(CalendarEntry, entry_id, with_for_update=True)
+    if entry is None or entry.status == "cancelled":
+        return None
+    if PROGRESS.get(entry.status, len(PROGRESS)) >= PROGRESS[target]:
+        return None
+    before = snapshot(entry)
+    entry.status = target
+    entry.version += 1
+    await session.flush()
+    await _revise(session, ctx, entry, change="status", before=before, reason=reason)
+    return entry
+
+
+async def follow_post(
+    session: AsyncSession, ctx: OrgContext, entry_id: UUID, when: datetime, *, reason: str
+) -> CalendarEntry | None:
+    """Moves an entry to the time its post goes out, when the post was scheduled or moved to
+    another time than the entry's, so the calendar shows the post on the day it goes out. An
+    edit like a person's (revision, audit event, the same rules: a move outside the entry's
+    campaign is refused). Does nothing for a cancelled entry or one already at that time."""
+    entry = await session.get(CalendarEntry, entry_id)
+    if entry is None or entry.status == "cancelled" or entry.planned_at == when:
+        return None
+    local = when.astimezone(zone(await _brand(session, entry.brand_id))).replace(tzinfo=None)
+    return await update(
+        session,
+        ctx,
+        entry.brand_id,
+        entry.id,
+        version=entry.version,
+        changes={"planned_local": local},
+        reason=reason,
+    )
+
+
 def local_range(tz: ZoneInfo, start: date, end: date) -> tuple[datetime, datetime]:
     """The UTC instants from the start of ``start`` to the end of ``end`` in ``tz``."""
     if end < start:
@@ -467,10 +538,11 @@ async def entries(
     statuses: Sequence[str] | None = None,
     campaign_id: UUID | None = None,
     channel: str | None = None,
-    limit: int = 1000,
+    limit: int = ENTRIES_MAX,
 ) -> list[CalendarEntry]:
     """Entries planned between two days of the brand's calendar (both included), in time
-    order."""
+    order: the first ``limit``. :func:`day_counts` says how many there are in all, so a
+    page that got fewer says so instead of showing the rest as empty days."""
     low, high = local_range(zone(await _brand(session, brand_id)), start, end)
     query = select(CalendarEntry).where(
         CalendarEntry.brand_id == brand_id,
@@ -487,6 +559,35 @@ async def entries(
         query.order_by(CalendarEntry.planned_at, CalendarEntry.id).limit(limit)
     )
     return list(rows)
+
+
+@dataclass(frozen=True)
+class DayCount:
+    day: date
+    channel: str
+    status: str
+    entries: int
+
+
+async def day_counts(
+    session: AsyncSession, brand_id: UUID, *, start: date, end: date
+) -> list[DayCount]:
+    """How many entries each day of the range has, per channel and status, counted in the
+    database (no cap), so totals and gaps are right however full the calendar is. The day
+    is the entry's own wall-clock day, as ``planned_local`` shows it."""
+    low, high = local_range(zone(await _brand(session, brand_id)), start, end)
+    day = cast(func.timezone(CalendarEntry.timezone, CalendarEntry.planned_at), Date)
+    rows = await session.execute(
+        select(day, CalendarEntry.channel, CalendarEntry.status, func.count())
+        .where(
+            CalendarEntry.brand_id == brand_id,
+            CalendarEntry.planned_at >= low,
+            CalendarEntry.planned_at < high,
+        )
+        .group_by(day, CalendarEntry.channel, CalendarEntry.status)
+        .order_by(day, CalendarEntry.channel, CalendarEntry.status)
+    )
+    return [DayCount(d, c, st, n) for d, c, st, n in rows.all()]
 
 
 async def revisions(

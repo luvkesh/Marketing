@@ -70,7 +70,7 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   await demo.getByLabel("From").fill("2026-11-01");
   await demo.getByLabel("To").fill("2026-11-30");
   await demo.getByRole("button", { name: "Sync now" }).click();
-  await expect(demo.getByText("Synced: stored 300 new or changed numbers.")).toBeVisible();
+  await expect(demo.getByText("Synced: stored 240 new or changed numbers.")).toBeVisible();
   await expect(demo.getByText("Fresh", { exact: true })).toBeVisible();
 
   // No sync for 40 hours, past the connector's 36-hour target: the account shows stale.
@@ -94,7 +94,7 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   await expiring.getByText("Sync numbers").click();
   await expiring.getByRole("button", { name: "Sync now" }).click();
   await expect(expiring.getByText("Sign-in expired", { exact: true })).toBeVisible();
-  await expect(expiring.getByText("credential expired; reconnect the account")).toBeVisible();
+  await expect(expiring.getByText("The sign-in expired. Reconnect the account.")).toBeVisible();
   await expect(expiring.getByRole("button", { name: "Reconnect" })).toBeVisible();
 
   // The brand's home says so, with where to act.
@@ -107,6 +107,8 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   await page.waitForURL(/\/integrations$/);
 
   await demo.getByRole("button", { name: "Disconnect" }).click();
+  // It asks first.
+  await demo.getByRole("button", { name: "Yes, disconnect" }).click();
   await expect(demo.getByText("Disconnected", { exact: true })).toBeVisible();
   await demo.getByRole("button", { name: "Reconnect" }).click();
   await expect(demo.getByText("Connected", { exact: true })).toBeVisible();

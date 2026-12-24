@@ -1,5 +1,5 @@
 """Scheduled tasks and the results reports they save (``mos.scheduled_tasks``). Reading tasks
-needs ``brand.read``; making, pausing, resuming, removing or running one needs the
+needs ``brand.read``; making, changing, pausing, resuming, removing or running one needs the
 permission of its kind (the one its manual route needs), checked by the service. Reports
 hold KPI numbers, so reading them needs ``analytics.read``, as measurement does."""
 
@@ -64,6 +64,31 @@ class ScheduledTaskIn(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=200)
     realm: Realm | None = Field(
         default=None, description="Default: the organization's. Demo never mixes with live."
+    )
+
+
+class ScheduledTaskUpdateIn(BaseModel):
+    """A task's new schedule, and optionally new parameters and name. Its kind, the person
+    it runs as and its data realm do not change."""
+
+    model_config = ConfigDict(extra="forbid")
+    params: dict[str, Any] | None = Field(
+        default=None, description="As the kind's params_schema describes; None keeps them."
+    )
+    cadence: Cadence
+    time_of_day: time = Field(description="Wall-clock time in the time zone, e.g. 09:00.")
+    timezone: str | None = Field(
+        default=None, max_length=64, description="IANA name; default: the brand's time zone."
+    )
+    weekday: int | None = Field(
+        default=None, ge=1, le=7, description="Weekly only: 1 = Monday ... 7 = Sunday."
+    )
+    day_of_month: int | None = Field(default=None, ge=1, le=28, description="Monthly only.")
+    title: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=200,
+        description="None keeps a name a person gave; a name the app made follows the task.",
     )
 
 
@@ -247,6 +272,30 @@ async def list_runs(
             ScheduledTaskRunOut.model_validate(r)
             for r in await scheduled.runs_of(session, task.id, limit=limit)
         ]
+
+
+@router.patch("/scheduled-tasks/{task_id}", response_model=ScheduledTaskOut)
+async def update_task(
+    task_id: UUID, body: ScheduledTaskUpdateIn, s: Read, maker: Maker
+) -> ScheduledTaskOut:
+    """Who may pause it may change it (403 otherwise; 409 ``task_removed``). An active task's
+    next time is worked out again from now."""
+    async with tenant_session(s.ctx, maker) as session:
+        task = await scheduled.update(
+            session,
+            s.ctx,
+            s.brand_id,
+            task_id,
+            params=body.params,
+            cadence_name=body.cadence,
+            time_of_day=body.time_of_day,
+            timezone=body.timezone,
+            weekday=body.weekday,
+            day_of_month=body.day_of_month,
+            title=body.title,
+        )
+        await session.refresh(task)
+        return task_out(task, s)
 
 
 @router.post("/scheduled-tasks/{task_id}/pause", response_model=ScheduledTaskOut)

@@ -27,7 +27,7 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   await expect(choices.getByRole("button")).toHaveText([
     /^Get a results summary/,
     /^Check for rising searches/,
-    /^Ask research a question every week/,
+    /^Ask research a question on a schedule/,
   ]);
   await choices.getByRole("button", { name: /^Get a results summary/ }).click();
 
@@ -41,7 +41,7 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   await expect(panel.getByText("It will run on day 15 of every month at 09:00 (Kolkata time).")).toBeVisible();
   await panel.getByText("Every week", { exact: true }).click();
   await panel.getByLabel("On", { exact: true }).selectOption({ label: "Tuesday" });
-  await panel.getByLabel("At", { exact: true }).fill("08:30");
+  await panel.getByLabel("At", { exact: true }).selectOption("08:30");
   await expect(panel.getByText("It will run every Tuesday at 08:30 (Kolkata time).")).toBeVisible();
 
   // The numbers wait under "More options"; what was ticked is kept when it folds away again.
@@ -108,13 +108,25 @@ test("scheduled tasks: a weekly results summary runs now, saves its report, paus
   await expect(card.getByText("Active", { exact: true })).toBeVisible();
   await expect(card.getByText(/^Next run Tue \d{1,2} \w{3,4} \d{4}, 08:30 \(Kolkata time\)$/)).toBeVisible();
 
+  // Edit: the same form, filled in; the task and its runs stay, its name follows what it does.
+  await card.getByRole("button", { name: "Edit Weekly results report" }).click();
+  const edit = page.getByRole("dialog", { name: "Edit scheduled task" });
+  await expect(edit.getByLabel("At", { exact: true })).toHaveValue("08:30");
+  await expect(edit.getByLabel("On", { exact: true })).toHaveValue("2");
+  await edit.getByLabel("At", { exact: true }).selectOption("10:00");
+  await expect(edit.getByText("It will run every Tuesday at 10:00 (Kolkata time).")).toBeVisible();
+  await edit.getByRole("button", { name: "Save changes" }).click();
+  await expect(edit.getByText("Saved: “Weekly results report” runs every Tuesday at 10:00 (Kolkata time).")).toBeVisible();
+  await edit.getByRole("button", { name: "Close" }).first().click();
+  await expect(card.getByText("Runs every Tuesday at 10:00 (Kolkata time)")).toBeVisible();
+
   // Past runs wait behind one click.
   await card.getByRole("button", { name: "Show details and past runs" }).click();
   const runs = card.getByRole("list", { name: "Past runs of Weekly results report" });
   await expect(runs.getByRole("listitem")).toHaveCount(1);
-  await expect(runs.getByText("Run by a person")).toBeVisible();
+  await expect(runs.getByText("Started with Run now")).toBeVisible();
   await expect(card.getByText("Times shown, Visits where people did something")).toBeVisible();
-  await expect(card.getByText("You, with their permissions when it runs")).toBeVisible();
+  await expect(card.getByText("You, with your permissions when it runs")).toBeVisible();
 
   // Removing asks first; "Keep it" steps back; the report stays.
   await card.getByRole("button", { name: "Remove", exact: true }).click();

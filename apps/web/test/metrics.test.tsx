@@ -1,8 +1,20 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { MetricValue } from "@/components/metric-value";
-import { formatInput, formatMetric, minorToMajor, storedInputs, withDecimals, withoutPadding } from "@/lib/metrics";
+import {
+  CURRENCY_KPIS,
+  formatInput,
+  formatMetric,
+  minorToMajor,
+  storedInputs,
+  usualLine,
+  withDecimals,
+  withoutPadding,
+} from "@/lib/metrics";
 
 describe("formatMetric", () => {
   it("formats each unit from exact decimal strings", () => {
@@ -64,6 +76,10 @@ describe("MetricValue renders every classification", () => {
     expect(render({ realm: "live" })).not.toContain("Demo data");
     expect(render({})).not.toContain("May still change");
   });
+
+  it("does not badge a demo value that is unavailable (a \"—\" has no number to mark)", () => {
+    expect(render({ realm: "demo", status: "unavailable", value: null })).not.toContain("Demo data");
+  });
 });
 
 describe("storedInputs", () => {
@@ -95,5 +111,32 @@ describe("withoutPadding", () => {
     expect(withoutPadding("1200")).toBe("1200");
     expect(withoutPadding("10.05")).toBe("10.05");
     expect(withoutPadding("not known")).toBe("not known");
+  });
+});
+
+describe("CURRENCY_KPIS", () => {
+  it("lists exactly the registry KPIs whose unit is money", () => {
+    const dir = resolve(__dirname, "../../api/src/mos/measurement/kpis");
+    const money = new Set(
+      readdirSync(dir)
+        .filter((f) => f.endsWith(".yaml") && /^unit: currency$/m.test(readFileSync(resolve(dir, f), "utf8")))
+        .map((f) => f.replace(/\.v\d+\.yaml$/, "")),
+    );
+    expect([...CURRENCY_KPIS].sort()).toEqual([...money].sort());
+  });
+});
+
+describe("usualLine (N2)", () => {
+  it("gives the value and both bounds the same decimals", () => {
+    expect(usualLine({ value: "31.5", expected_low: "0", expected_high: "28.81", unit: "currency", currency: "INR" })).toBe(
+      "₹31.50, usually ₹0.00 to ₹28.81",
+    );
+    expect(usualLine({ value: "1500", expected_low: "0", expected_high: "1200", unit: "currency", currency: "JPY" })).toBe(
+      "¥1,500, usually ¥0 to ¥1,200",
+    );
+    expect(usualLine({ value: "5", expected_low: "82", expected_high: "118.5", unit: "count", currency: null })).toBe(
+      "5.0, usually 82.0 to 118.5",
+    );
+    expect(usualLine({ value: "5", expected_low: "82", expected_high: "118", unit: "count" })).toBe("5, usually 82 to 118");
   });
 });

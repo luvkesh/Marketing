@@ -63,6 +63,7 @@ adaptations:
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import date
 from difflib import SequenceMatcher
 from typing import Any, Final
 from uuid import UUID
@@ -138,6 +139,9 @@ class Check:
     version: int
     subjects: frozenset[str]
     run: Callable[[Material], list[Finding]]
+    # Whether the version gives the check anything to look at (a picture, a named claim);
+    # one with nothing passes, recorded as not applied so it is not shown as a real pass.
+    applies: Callable[[Material], bool] = lambda _m: True
 
     @property
     def ref(self) -> str:
@@ -194,9 +198,9 @@ def _claims_usable(m: Material) -> list[Finding]:
     for i, claim_id in enumerate(m.claim_ids):
         name = f"claim_ids[{i}]"
         if m.allowed_claim_ids is not None and claim_id not in m.allowed_claim_ids:
-            found.append(Finding(name, "Claim not in the brief", str(claim_id)))
+            found.append(Finding(name, "Claim not in the brief", m.claim_texts.get(claim_id)))
         elif claim_id in reasons:
-            found.append(Finding(name, REASONS[reasons[claim_id]], str(claim_id)))
+            found.append(Finding(name, REASONS[reasons[claim_id]], m.claim_texts.get(claim_id)))
     return found
 
 
@@ -246,19 +250,37 @@ def _disclosures(m: Material) -> list[Finding]:
     return found
 
 
+def _day(on: date | None) -> str:
+    """A day as people write it, "31 Dec 2026"."""
+    return "unknown" if on is None else f"{on.day} {on:%b %Y}"
+
+
+# A picture with no recorded right to use it, in the words of the Media library, where it is
+# recorded (the adaptation writer's refusal says the same).
+NO_RIGHT: Final = (
+    "No right to use this picture is recorded: record it on its page in the Media library"
+)
+
+
 def _licences(m: Material) -> list[Finding]:
     found: list[Finding] = []
     for s in m.licences:
         name = f"asset_version_ids[{s.position}]"
         if s.state == "missing":
-            found.append(Finding(name, "No licence recorded for the asset"))
+            found.append(Finding(name, NO_RIGHT))
         elif s.state == "expired":
             found.append(
-                Finding(name, f"Licence expired before the day it goes out ({s.expires_on})")
+                Finding(
+                    name,
+                    f"The right to use it ends before the day it goes out ({_day(s.expires_on)})",
+                )
             )
         elif s.state == "not_started":
             found.append(
-                Finding(name, f"Licence not started by the day it goes out ({s.starts_on})")
+                Finding(
+                    name,
+                    f"The right to use it starts after the day it goes out ({_day(s.starts_on)})",
+                )
             )
     return found
 
@@ -279,6 +301,11 @@ def _logo_present(m: Material) -> list[Finding]:
     ]
 
 
+# What the adaptation-mode check says, in the words of the editor's "How it was adapted".
+REUSE_CHANGED: Final = (
+    'You chose "Reuse as is", but this differs from the main version. Pick "Small edits" '
+    "or another way it was adapted, or undo the change"
+)
 # The share of a "minor" field's words that may be new.
 MINOR_SHARE: Final = 0.25
 # Copy lists made of the master's prose (a thread's posts); tags and buttons are not.
@@ -308,9 +335,7 @@ def _adaptation_mode(m: Material) -> list[Finding]:
         master = _spaced("\n".join(m.master_texts))
         for name, text in _prose(m.copy):
             if _spaced(text) not in master:
-                found.append(
-                    Finding(name, 'Mode "reuse" changed the master content\'s text', text[:120])
-                )
+                found.append(Finding(name, REUSE_CHANGED, text[:120]))
         return found
     master_words = _WORD.findall(normal("\n".join(m.master_texts)).casefold())
     for name, text in _prose(m.copy):
@@ -324,8 +349,10 @@ def _adaptation_mode(m: Material) -> list[Finding]:
             found.append(
                 Finding(
                     name,
-                    f'Mode "minor" changed {round(new * 100)}% of the words '
-                    f"(at most {round(MINOR_SHARE * 100)}%): choose convert or redevelop",
+                    f'"Small edits" changed {round(new * 100)}% of the main version\'s words '
+                    f"here, and allows at most {round(MINOR_SHARE * 100)}%. Pick "
+                    '"Convert to another form" or "Rewritten for the channel", or keep closer '
+                    "to the main version",
                     text[:120],
                 )
             )
@@ -335,18 +362,32 @@ def _adaptation_mode(m: Material) -> list[Finding]:
 _ALL: Final = frozenset({"content_brief", "master_content", "channel_adaptation"})
 _ADAPTATION: Final = frozenset({"channel_adaptation"})
 _COPY: Final = frozenset({"master_content", "channel_adaptation"})
+
+
+def _has_figures(m: Material) -> bool:
+    """Whether the text has a percentage, multiplier or price at all; without one the check
+    has nothing to look at (r2 N12)."""
+    return any(unapproved_figures(normal(value), []) for _, value in m.texts)
+
+
+def _shows_media(m: Material) -> bool:
+    return bool(m.media) or bool(m.unusable_assets)
+
+
 REGISTRY: Final[tuple[Check, ...]] = (
     Check("prohibited_terms", 1, _ALL, _prohibited_terms),
-    Check("claims_usable", 1, _ALL, _claims_usable),
-    Check("figures_from_claims", 1, _ALL, _figures_from_claims),
+    Check("claims_usable", 1, _ALL, _claims_usable, lambda m: bool(m.claim_ids)),
+    Check("figures_from_claims", 1, _ALL, _figures_from_claims, _has_figures),
     Check("format_limits", 1, _ADAPTATION, _format_limits),
-    Check("assets_usable", 1, _ADAPTATION, _assets_usable),
-    Check("disclosures_present", 1, _COPY, _disclosures),
-    Check("licences_valid", 1, _ADAPTATION, _licences),
-    Check("text_contrast", 1, _ADAPTATION, _text_contrast),
-    Check("logo_present", 1, _ADAPTATION, _logo_present),
-    Check("adaptation_mode", 1, _ADAPTATION, _adaptation_mode),
-    Check("brand_fit", 1, _COPY, _brand_fit),
+    Check("assets_usable", 1, _ADAPTATION, _assets_usable, _shows_media),
+    Check("disclosures_present", 1, _COPY, _disclosures, lambda m: bool(m.disclosures)),
+    Check("licences_valid", 1, _ADAPTATION, _licences, lambda m: bool(m.licences)),
+    Check("text_contrast", 1, _ADAPTATION, _text_contrast, lambda m: bool(m.renders)),
+    Check("logo_present", 1, _ADAPTATION, _logo_present, lambda m: bool(m.renders)),
+    Check(
+        "adaptation_mode", 1, _ADAPTATION, _adaptation_mode, lambda m: m.mode in ("reuse", "minor")
+    ),
+    Check("brand_fit", 1, _COPY, _brand_fit, lambda m: (m.tier or "") in style.FIT),
 )
 
 
@@ -362,15 +403,17 @@ def run(material: Material, registry: Sequence[Check] = REGISTRY) -> Result:
     ran = [c for c in registry if material.subject_type in c.subjects]
     out: list[dict[str, Any]] = []
     for check in ran:
-        findings = check.run(material)
-        out.append(
-            {
-                "check": check.key,
-                "version": check.version,
-                "outcome": "failed" if findings else "passed",
-                "findings": [f.as_json() for f in findings],
-            }
-        )
+        applied = check.applies(material)
+        findings = check.run(material) if applied else []
+        row: dict[str, Any] = {
+            "check": check.key,
+            "version": check.version,
+            "outcome": "failed" if findings else "passed",
+            "findings": [f.as_json() for f in findings],
+        }
+        if not applied:
+            row["applied"] = False
+        out.append(row)
     return Result(
         passed=all(c["outcome"] == "passed" for c in out),
         checks=out,

@@ -94,7 +94,7 @@ test("website: protected pages say why; a page change is drafted, checked, appro
   await writer.getByRole("button", { name: "Send for review" }).click();
   await expect(status.getByText("In review", { exact: true })).toBeVisible();
   await expect(writer.getByTestId("checks").getByText("Passed", { exact: true }).first()).toBeVisible();
-  await expect(writer.getByText("You wrote it, so someone else approves or rejects it.")).toBeVisible();
+  await expect(writer.getByText(/^You wrote it, so it waits for .+ to approve or reject it\.$/)).toBeVisible();
   await expect(writer.getByRole("button", { name: "Approve" })).toHaveCount(0);
 
   // The owner, who did not write it, approves; the marketer publishes it.

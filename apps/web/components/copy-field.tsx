@@ -20,7 +20,9 @@ export function CopyField({
   const [copied, setCopied] = useState(false);
   return (
     <Field id={id} label={label} hint={hint}>
-      <div className="flex gap-2">
+      {/* The Copy button goes under the box when the row has no room for both (a 320px phone),
+          so the text keeps the full width instead of one word per line. */}
+      <div className="flex flex-wrap items-start gap-2 [&>:first-child]:min-w-0 [&>:first-child]:flex-[1_1_14rem]">
         {multiline ? (
           <Textarea
             id={id}

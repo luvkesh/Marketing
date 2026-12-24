@@ -121,7 +121,7 @@ async def open_for(
         REQUIRED_PERMISSION,
         kind="approval_waiting",
         title="An approval is waiting for you",
-        body=f"{action_label(request.action_type)} needs a decision.",
+        body=f"Waiting for your decision: {action_label(request.action_type)}.",
         link_path=page,
         source_key=f"approval:{row.id}",
         brand_id=request.brand_id,
@@ -129,8 +129,44 @@ async def open_for(
     return row
 
 
+# What each action does, verb first, as the web names them (apps/web/lib/names.ts
+# ACTION_NAMES): an alert or a digest a person reads names the kind in these words.
+ACTION_NAMES: dict[str, str] = {
+    "content.publish": "Publish content",
+    "content.edit_published": "Edit published content",
+    "content.delete": "Delete published content",
+    "content.listing_post": "Post an offer or update on Google",
+    "content.listing_hours": "Change opening hours on Google",
+    "content.listing_photo": "Add a photo on Google",
+    "community.reply": "Reply to a comment",
+    "community.hide_comment": "Hide a comment",
+    "community.review_reply": "Reply to a review",
+    "community.external_reply": "Reply in an outside community",
+    "email.send": "Send an email campaign",
+    "email.test_send": "Send a test email to yourself",
+    "whatsapp.broadcast": "Send a WhatsApp broadcast",
+    "whatsapp.template_submit": "Send a WhatsApp message for Meta's review",
+    "whatsapp.reply": "Reply on WhatsApp",
+    "website.content_update": "Change a website page",
+    "website.publish_new_page": "Publish a new website page",
+    "ads.create_campaign": "Launch an ad campaign",
+    "ads.pause": "Pause ads",
+    "ads.resume": "Restart paused ads",
+    "ads.budget_change": "Change an ad budget",
+    "ads.creative_swap": "Change an ad's picture or words",
+    "ads.audience_change": "Change who an ad reaches",
+    "experiment.start": "Start a test",
+    "integration.connect": "Connect an account",
+    "integration.revoke": "Disconnect an account",
+}
+
+
 def action_label(action_type: str) -> str:
-    """The action type in words ("Content publish"); an alert names only the kind."""
+    """The action type in words ("Publish content"); an alert names only the kind. One not
+    named above reads as its key in words ("Content publish")."""
+    named = ACTION_NAMES.get(action_type)
+    if named is not None:
+        return named
     words = action_type.replace(".", " ").replace("_", " ")
     return words[:1].upper() + words[1:]
 
@@ -223,11 +259,15 @@ async def decide(
 ) -> Approval:
     """A person approves or rejects. Repeating the same decision returns it unchanged.
 
-    The person who asked for the action may not decide it (CLAUDE.md constraint 12), except
-    to approve it with ``self_approve`` when no other active member who can see the brand
-    holds the required permission (ADR-030): a one-person team can then approve its own
-    work, and the decision is recorded as self-approved. Rejecting one's own request stays
-    refused; it can be withdrawn instead."""
+    The person who asked for the action may not approve it (CLAUDE.md constraint 12), except
+    with ``self_approve`` when no other active member who can see the brand holds the
+    required permission (ADR-030): a one-person team can then approve its own work, and the
+    decision is recorded as self-approved. Turning down one's own request is always allowed:
+    it withdraws the request (status ``rejected``, decided by the asker, audited with
+    ``withdrawn``), so nothing goes ahead.
+
+    A request that is no longer waiting answers ``approval_expired`` or ``approval_void``
+    when it closed by itself, and ``already_decided`` only when a person decided it."""
     if ctx.actor_type != "user" or ctx.user_id is None:
         raise ProblemError(403, "forbidden", "only people decide approvals")
     row = await session.get(Approval, approval_id, with_for_update=True)
@@ -237,20 +277,22 @@ async def decide(
     )
     if row is None or hidden:
         raise not_found("approval")
-    if row.required_permission not in ctx.permissions:
-        raise forbidden(row.required_permission)
     request = await session.get(ActionRequest, row.action_request_id)
     assert request is not None  # noqa: S101 (foreign key)
-    # Creator is not the final reviewer (CLAUDE.md constraint 12), unless nobody else can be.
     own = is_own(request, ctx.user_id)
-    if own and not (approve and self_approve):
+    # The asker may always withdraw their own request, even without the permission to
+    # decide others' (a marketer's); anything else needs the request's permission.
+    if not (own and not approve) and row.required_permission not in ctx.permissions:
+        raise forbidden(row.required_permission)
+    # Creator is not the final reviewer (CLAUDE.md constraint 12), unless nobody else can be.
+    if own and approve and not self_approve:
         raise ProblemError(
             403,
             "requester_cannot_approve",
             "you asked for this action",
             {"only_approver": not await _someone_else_decides(session, row, ctx.user_id)},
         )
-    if own and await _someone_else_decides(session, row, ctx.user_id):
+    if own and approve and await _someone_else_decides(session, row, ctx.user_id):
         raise ProblemError(
             403,
             "other_approver_exists",
@@ -260,6 +302,17 @@ async def decide(
     if row.status != "pending":
         if row.status == wanted and row.decided_by == ctx.user_id:
             return row
+        if row.status == "expired":
+            raise ProblemError(
+                409, "approval_expired", "this approval expired; it needs a new request"
+            )
+        if row.status == "void":
+            raise ProblemError(
+                409,
+                "approval_void",
+                "this approval is no longer valid because the content changed; it needs a new"
+                " request",
+            )
         raise ProblemError(409, "already_decided", f"this approval is {row.status}")
     if effective_status(row, now) == "expired":
         raise ProblemError(409, "approval_expired", "this approval expired; it needs a new request")
@@ -278,6 +331,22 @@ def is_own(request: ActionRequest, user_id: UUID | None) -> bool:
         and request.requester_type == "user"
         and request.requester_ref == str(user_id)
     )
+
+
+def closed_text(request: ActionRequest, row: Approval | None) -> str:
+    """Why an action that waited for an approval will not go ahead, in plain words: a
+    withdrawal by the person who asked is not called a rejection."""
+    status = effective_status(row) if row is not None else "missing"
+    if row is not None and status == "rejected":
+        if is_own(request, row.decided_by):
+            return "Withdrawn by the person who asked, so it was not sent."
+        note = f": {row.comment.strip()}" if row.comment and row.comment.strip() else ""
+        return f"Rejected in Approvals{note}. It was not sent."
+    if status == "expired":
+        return "The approval expired before anyone decided, so it was not sent."
+    if status == "void":
+        return "The approval no longer applies because what it would send changed. It was not sent."
+    return f"The approval was {status}, so it was not sent."
 
 
 def self_approved(row: Approval, request: ActionRequest) -> bool:
@@ -415,12 +484,40 @@ async def _close(
         "action_request_id": str(row.action_request_id),
         "status": status,
     }
-    if own:
+    if own and status == "approved":
         # The one-person exception to constraint 12 (ADR-030): kept visible in the history.
         data["self_approved"] = True
+    elif own:
+        # The asker turned their own request down: a withdrawal, not a review.
+        data["withdrawn"] = True
     await audit.record(session, ctx, f"governance.approval.{status}", "approval", row.id, data)
+    # The relay also tells the workflow that waits on this request to read it now, so an
+    # approved reply, broadcast, paid campaign launch or ad decision goes at once instead of
+    # at its next poll: the action type, the payload's record ids and the request's target
+    # name that workflow (no content, no addresses).
+    event: dict[str, object] = dict(data)
+    asked = await session.get(ActionRequest, row.action_request_id)
+    if asked is not None:
+        event["action_type"] = asked.action_type
+        refs = {
+            k: v
+            for k, v in (asked.payload or {}).items()
+            if k.endswith("_id") and isinstance(v, str)
+        }
+        event["target_ref"] = dict(asked.target_ref or {})
+        # A post names its publication in the request's target, not its payload.
+        publication = (asked.target_ref or {}).get("publication_id")
+        if isinstance(publication, str):
+            refs["publication_id"] = publication
+        event["refs"] = refs
     await outbox.emit(
-        session, ctx, "governance.approval.decided", "approval", row.id, data, brand_id=row.brand_id
+        session,
+        ctx,
+        "governance.approval.decided",
+        "approval",
+        row.id,
+        event,
+        brand_id=row.brand_id,
     )
 
 

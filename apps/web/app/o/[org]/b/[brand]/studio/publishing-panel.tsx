@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Badge, Card, Field, Input, Select } from "@mos/ui";
 
 import type { components } from "@mos/api-client";
@@ -6,19 +8,28 @@ import { ActionForm } from "@/components/action-form";
 import { CopyField } from "@/components/copy-field";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessOf } from "@/lib/freshness";
 import { formatMetric } from "@/lib/metrics";
+import { dayLabel } from "@/lib/periods";
+import { zoneName } from "@/lib/when";
 import {
   CANCELLABLE,
   CHANGE_OPEN,
+  calendarInput,
   POST_KPI_LABEL,
   RESCHEDULABLE,
   attemptsText,
+  changeBadge,
   changeText,
   destinations,
+  freeDestinations,
   inZone,
   localInput,
   postCopy,
+  postLinkHint,
+  postLinkText,
+  retryAt,
   postMedia,
   publicationStatus,
+  supersededIds,
 } from "@/lib/publishing";
 
 import { cancelPublication, changePost, markPosted, reschedulePublication, schedulePublication } from "./actions";
@@ -35,14 +46,19 @@ export type PostChanges = { can: Changeable | null; latest: PostChange | null };
 /** A published post's numbers, each with its classification, and where they came from. */
 function PostNumbers({ metrics, timeZone }: { metrics: PostMetrics; timeZone: string }) {
   const run = metrics.runs[metrics.runs.length - 1];
-  const freshness = metrics.source ? freshnessOf(metrics.source.freshness) : null;
+  // The account's freshness says nothing until this post itself has been read.
+  const freshness = metrics.source && run ? freshnessOf(metrics.source.freshness) : null;
   return (
     <section className="flex flex-col gap-1 rounded-md border border-border p-2" data-testid="post-numbers">
       <div className="flex flex-wrap items-center gap-1">
         <span className="font-medium">
-          {metrics.as_of ? `Numbers as of ${metrics.as_of}` : "Numbers"}
+          {metrics.as_of ? `Numbers as of ${dayLabel(metrics.as_of)}` : "Numbers"}
         </span>
-        {freshness ? <Badge tone={FRESHNESS_TONE[freshness]}>{FRESHNESS_LABEL[freshness]}</Badge> : null}
+        {freshness ? (
+          <Badge tone={FRESHNESS_TONE[freshness]}>{FRESHNESS_LABEL[freshness]}</Badge>
+        ) : (
+          <Badge tone="neutral">Not read yet</Badge>
+        )}
         {metrics.source?.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
       </div>
       <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5">
@@ -151,7 +167,7 @@ function ChangePost({
     <section className="flex flex-col gap-2" data-testid="post-changes">
       {showLatest && line ? (
         <span className="flex items-center gap-1" data-testid="post-change">
-          <Badge tone={line.tone}>{latest?.kind === "delete" ? "delete" : "edit"}</Badge>
+          {latest ? <Badge tone={changeBadge(latest).tone}>{changeBadge(latest).label}</Badge> : null}
           <span>{line.text}</span>
         </span>
       ) : null}
@@ -159,7 +175,7 @@ function ChangePost({
         <>
           {can.edit && can.edit_version ? (
             <ActionForm
-              action={changePost.bind(null, org, brand, adaptationId, publication.id, "edit")}
+              action={changePost.bind(null, org, brand, adaptationId, publication.id, "edit", randomUUID())}
               submitLabel={`Update the post to version ${can.edit_version.version}`}
               variant="secondary"
             >
@@ -174,7 +190,7 @@ function ChangePost({
           ) : null}
           {can.delete ? (
             <ActionForm
-              action={changePost.bind(null, org, brand, adaptationId, publication.id, "delete")}
+              action={changePost.bind(null, org, brand, adaptationId, publication.id, "delete", randomUUID())}
               submitLabel="Delete the post"
               variant="danger"
             >
@@ -209,6 +225,7 @@ export function PublishingPanel({
   versionOf,
   olderLive = [],
   timeZone,
+  calendarAt = null,
   canPublish,
 }: {
   org: string;
@@ -225,10 +242,14 @@ export function PublishingPanel({
   /** Published posts that still show an older version of this adaptation. */
   olderLive?: { id: string; adaptation_id: string; version: number }[];
   timeZone: string;
+  /** The calendar entry's time, which an empty "When" means. */
+  calendarAt?: string | null;
   canPublish: boolean;
 }) {
-  const choices = destinations(accounts, adaptation.channel, adaptation.format);
+  // Only places it is not already going out to; with none left, the form gives way to a line.
+  const choices = freeDestinations(destinations(accounts, adaptation.channel, adaptation.format), publications);
   const accountName = new Map(accounts.map((a) => [a.account_id, a.display_name]));
+  const replaced = supersededIds(publications);
   return (
     <Card className="flex flex-col gap-3" data-testid="publishing">
       <h2 className="font-medium">Publishing</h2>
@@ -262,7 +283,9 @@ export function PublishingPanel({
                   ? `Posted ${p.published_at ? inZone(p.published_at, timeZone) : ""}`
                   : inZone(p.scheduled_at, timeZone)}
               </span>
-              {p.mode === "assisted" && p.mode_reason ? <span className="text-fg-muted">{p.mode_reason}</span> : null}
+              {p.mode === "assisted" && p.mode_reason && p.status === "awaiting_person" ? (
+                <span className="text-fg-muted">{p.mode_reason}</span>
+              ) : null}
               {attemptsText(p) ? (
                 <span className="text-fg-muted" data-testid="publication-attempts">
                   {attemptsText(p)}
@@ -275,7 +298,7 @@ export function PublishingPanel({
               {p.reason ? <span data-testid="publication-reason">{p.reason}</span> : null}
               {p.url && p.status !== "deleted" ? (
                 <a className="text-accent hover:underline" href={p.url} target="_blank" rel="noreferrer">
-                  {p.status === "posted_by_person" ? "Open the post (not verified)" : "Open the post"}
+                  {postLinkText(p.status)}
                 </a>
               ) : null}
               {changes[p.id] ? (
@@ -294,7 +317,7 @@ export function PublishingPanel({
                   action={markPosted.bind(null, org, brand, adaptation.id, p.id)}
                   submitLabel="Mark as posted"
                 >
-                  <Field id={`url-${p.id}`} label="Link to the post">
+                  <Field id={`url-${p.id}`} label="Link to the post" hint={postLinkHint(p.channel)}>
                     <Input id={`url-${p.id}`} name="url" type="url" required placeholder="https://" />
                   </Field>
                 </ActionForm>
@@ -305,13 +328,32 @@ export function PublishingPanel({
                   submitLabel={p.status === "held" ? "Try again at" : "Move"}
                   variant="secondary"
                 >
-                  <Field id={`when-${p.id}`} label={`New time (${timeZone})`}>
+                  <Field id={`when-${p.id}`} label={`New time (${zoneName(timeZone)})`}>
                     <Input
                       id={`when-${p.id}`}
                       name="scheduled_local"
                       type="datetime-local"
                       required
                       defaultValue={localInput(p.scheduled_at, timeZone)}
+                    />
+                  </Field>
+                </ActionForm>
+              ) : null}
+              {replaced.has(p.id) ? <span className="text-fg-muted">Scheduled again since.</span> : null}
+              {canPublish && p.status === "failed" && !replaced.has(p.id) && adaptation.status === "approved" ? (
+                <ActionForm
+                  action={schedulePublication.bind(null, org, brand, adaptation.id, timeZone, randomUUID())}
+                  submitLabel="Try again at"
+                  variant="secondary"
+                >
+                  <input type="hidden" name="integration_account_id" value={p.integration_account_id ?? ""} />
+                  <Field id={`again-${p.id}`} label={`New time (${zoneName(timeZone)})`}>
+                    <Input
+                      id={`again-${p.id}`}
+                      name="scheduled_local"
+                      type="datetime-local"
+                      required
+                      defaultValue={retryAt(new Date(), timeZone)}
                     />
                   </Field>
                 </ActionForm>
@@ -327,14 +369,19 @@ export function PublishingPanel({
           );
         })}
       </ul>
-      {canPublish && adaptation.status === "approved" ? (
+      {canPublish && adaptation.status === "approved" && choices.length === 0 ? (
+        <p className="border-t border-border pt-3 text-[13px] text-fg-muted" data-testid="schedule-taken">
+          Already scheduled everywhere it can go. Cancel one above to schedule it again.
+        </p>
+      ) : null}
+      {canPublish && adaptation.status === "approved" && choices.length > 0 ? (
         <ActionForm
-          action={schedulePublication.bind(null, org, brand, adaptation.id, timeZone)}
+          action={schedulePublication.bind(null, org, brand, adaptation.id, timeZone, randomUUID())}
           submitLabel="Schedule"
           className="flex flex-col gap-4 border-t border-border pt-3"
         >
           <Field id="destination" label="Where">
-            <Select id="destination" name="integration_account_id" defaultValue={choices[0]?.value ?? ""}>
+            <Select id="destination" name="integration_account_id" defaultValue={(choices.find((c) => !c.reason) ?? choices[0])?.value ?? ""}>
               {choices.map((c) => (
                 <option key={c.value || "by-hand"} value={c.value}>
                   {c.label}
@@ -346,15 +393,24 @@ export function PublishingPanel({
             .filter((c) => c.mode === "assisted" && c.reason)
             .map((c) => (
               <p key={c.value} className="text-[12px] text-fg-muted">
-                {c.label.split(":")[0]}: {c.reason}
+                {c.name}: {c.reason}
               </p>
             ))}
           <Field
             id="scheduled_local"
-            label={`When (${timeZone})`}
-            hint="Leave empty for the calendar's time. The checks and your AI permissions are applied again at that time."
+            label={`When (${zoneName(timeZone)})`}
+            hint={`${
+              calendarAt ? `Leave empty for the calendar's time: ${inZone(calendarAt, timeZone)}.` : "Leave empty for the calendar's time."
+            } The checks and your AI permissions are applied again at that time.`}
           >
-            <Input id="scheduled_local" name="scheduled_local" type="datetime-local" />
+            {/* Safari draws a grey sample date in an empty field, so the calendar's time is
+                named beside it, and filled in while it is still ahead (t5-12). */}
+            <Input
+              id="scheduled_local"
+              name="scheduled_local"
+              type="datetime-local"
+              defaultValue={calendarInput(calendarAt, timeZone, new Date())}
+            />
           </Field>
         </ActionForm>
       ) : null}

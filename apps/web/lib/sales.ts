@@ -7,16 +7,12 @@ import type { Schemas } from "@mos/api-client";
 
 import { formatMinor } from "./money";
 import { count } from "@/lib/numbers";
+import { dateOnly } from "@/lib/when";
 
 export type Order = Schemas["OrderOut"];
 export type Revenue = Schemas["RevenueOut"];
 export type IngestionKey = Schemas["IngestionKeyOut"];
 export type ImportResult = Schemas["SalesImportOut"];
-
-/** Who may import files and add sample orders (`data.manage`). */
-export const IMPORT_ROLES: readonly string[] = ["owner", "admin", "analyst"];
-/** Who may make and revoke keys (`ingestion_keys.manage`). */
-export const KEY_ROLES: readonly string[] = ["owner"];
 
 export type Realm = "live" | "demo";
 export const realmOf = (value: string | string[] | undefined): Realm =>
@@ -27,6 +23,18 @@ export function revenueLine(r: Revenue): string {
   const orders = `${count(r.orders)} ${r.orders === 1 ? "order" : "orders"}`;
   const refunded = r.refunded_minor ? `, ${formatMinor(r.refunded_minor, r.currency)} refunded` : "";
   return `${formatMinor(r.net_minor, r.currency)} from ${orders}${refunded}`;
+}
+
+/** "22 Nov – 21 Dec 2026": the full days the totals count; the end is exclusive (t5-4, t2-9). */
+export function fullDaysLine(startIso: string, endIso: string, timeZone: string): string {
+  const last = new Date(new Date(endIso).getTime() - 1).toISOString();
+  return `${dateOnly(startIso, timeZone)} – ${dateOnly(last, timeZone)}`;
+}
+
+/** "2 customers", or that none is known when no order names one: missing is not zero (t5-10). */
+export function customersPart(customers: number): string {
+  if (customers === 0) return "customers not known (no order names one)";
+  return `${count(customers)} ${customers === 1 ? "customer" : "customers"}`;
 }
 
 /** The margin, or why it is not shown: unknown is never zero. */
@@ -79,6 +87,7 @@ export const modelOf = (value: string | string[] | undefined): AttributionModel 
 const SOURCES: Record<string, string> = {
   google_ads: "Google Ads",
   meta_ads: "Meta Ads",
+  whatsapp: "WhatsApp",
   untagged: "Visits without our tags",
 };
 
@@ -94,10 +103,19 @@ export function sourceLabel(key: string | null): string {
 export function coverageLine(a: Attribution): string {
   if (a.orders === 0) return "No orders in this period.";
   const pct = a.coverage_percent === null ? "" : ` (${count(Number(a.coverage_percent))}%)`;
-  return `${count(a.orders_with_touchpoints)} of ${count(a.orders)} orders${pct} have a visit we can trace.`;
+  return `${count(a.orders_with_touchpoints)} of ${count(a.orders)} ${a.orders === 1 ? "order" : "orders"}${pct} ${a.orders_with_touchpoints === 1 ? "has" : "have"} a visit we can trace.`;
 }
 
 /** "₹1,200.00 credited, from 3 orders". */
 export function creditLine(c: Credit): string {
   return `${formatMinor(c.credited_minor, c.currency)} credited, from ${count(c.orders)} ${c.orders === 1 ? "order" : "orders"}`;
+}
+
+/** An order's own reference as people know it: a payment link's order shows its link code
+ * and the payment's reference, not the stored "paylink:<code>:<reference>" key, nor the
+ * suffix a payment recorded again after an undo gets (":<suffix>"). */
+export function orderRef(externalId: string, source: string): string {
+  if (source !== "paylink") return externalId;
+  const [, code, reference] = externalId.split(":");
+  return code && reference ? `Link ${code}, payment ${reference}` : externalId;
 }

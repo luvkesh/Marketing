@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { campaignName, changeLabel, plainReason, changeTone, csvField, moneyCsv, rowLabel, whyMissing, type CampaignMoney, type Compared } from "@/lib/comparisons";
+import {
+  campaignName,
+  changeLabel,
+  plainReason,
+  changeTone,
+  csvField,
+  moneyCsv,
+  rowLabel,
+  whyMissing,
+  type CampaignMoney,
+  type Compared,
+  type MoneySummary,
+} from "@/lib/comparisons";
 
 const v = (value: string | null, unit = "currency", currency: string | null = "INR") => ({
   value,
@@ -120,5 +132,49 @@ describe("the money spreadsheet", () => {
     expect(lines[4]).toBe(`by_campaign,"'=HYPERLINK(""x"")",INR,300.00,600.00,2.00,-180.00,1,Last visit,,real`);
     expect(csvField("-180.00")).toBe("-180.00");
     expect(csvField("@sum")).toBe("'@sum");
+    // Text that only starts like a negative number is still a formula (DDE payload).
+    expect(csvField("-2+3+cmd|' /C calc'!A0")).toBe("'-2+3+cmd|' /C calc'!A0");
+    expect(csvField("-1e3")).toBe("'-1e3");
+    expect(csvField("\t=1")).toBe("'\t=1");
+    expect(csvField("-7")).toBe("-7");
+  });
+
+  it("writes what else the Money page shows: sales per channel, spend split, AI use and customers", () => {
+    const compared = {
+      days: 30,
+      first_day: "2026-11-22",
+      last_day: "2026-12-21",
+      before_first_day: "2026-10-23",
+      before_last_day: "2026-11-21",
+      time_zone: "Asia/Kolkata",
+      data_realm: "demo",
+      rows: [],
+    } as unknown as Compared;
+    const campaigns = { data_realm: "demo", model: "last_touch", lines: [] } as unknown as CampaignMoney;
+    const summary: MoneySummary = {
+      data_realm: "demo",
+      currencies: ["INR"],
+      spend: [{ currency: "INR", confirmed_minor: 10_250_452, estimated_minor: 940_428 }],
+      ai_cost: [],
+      customers: { new: 175, returning: 30, orders_without_customer: 0 },
+      roas: [
+        { model: "first_touch", by_channel: [{ channel: "meta_ads", value: v("9.99", "ratio", null) }] },
+        { model: "last_touch", by_channel: [{ channel: "meta_ads", value: v("5.12", "ratio", null) }] },
+      ],
+    };
+    const lines = moneyCsv(compared, campaigns, "INR", summary).split("\r\n");
+    // No orders: the page's empty "Sales after refunds" row is in the file too.
+    expect(lines).toContain("compared,Sales after refunds,,,,,unavailable,Both periods: No orders from your own shop in either period.,sample");
+    expect(lines).toContain("roas_by_channel,Sales for every ₹1 spent on Meta Ads (Last visit),,5.12,measured,,sample");
+    expect(lines.some((l) => l.includes("9.99"))).toBe(false);
+    expect(lines).toContain("spend_split,Ad spend confirmed,INR,102504.52,measured,,sample");
+    expect(lines).toContain("spend_split,Ad spend still an estimate,INR,9404.28,estimated,,sample");
+    expect(lines).toContain("ai_use,AI cost,,,unavailable,Sample numbers count no AI use.,sample");
+    expect(lines).toContain("customers,New customers,,175,measured,,sample");
+    expect(lines).toContain("customers,Returning customers,,30,measured,,sample");
+  });
+
+  it("words a number that needs how sales are credited", () => {
+    expect(plainReason("required context missing: attribution_model, attribution_window")).toBe("Choose how sales are credited.");
   });
 });

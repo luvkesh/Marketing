@@ -7,8 +7,9 @@ import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
 import { placeName } from "@/lib/ads";
 import { api, data } from "@/lib/api";
-import { fitLabel } from "@/lib/creator-fit";
+import { fitBadge } from "@/lib/creator-fit";
 import { CREATOR_FILTERS, creatorStatus, fitParts, followersText } from "@/lib/creators";
+import { can, rightsIn } from "@/lib/roles";
 
 import { addCreator, changeMessage, decideCreator, draftMessage, readCreator, searchCreators } from "./actions";
 
@@ -21,7 +22,6 @@ type Creator = Omit<CreatorOut, "engagement_rate"> & { engagement_rate: MetricLi
 type Outreach = components["schemas"]["OutreachOut"];
 type Status = CreatorOut["status"];
 
-const WRITE_ROLES: readonly string[] = ["owner", "admin", "marketer"];
 
 /** Influencer finder (growth backlog EG.4): creators found or added, their counts as the
  * platform returns them, a fit worked out in code, and messages for a person to send. */
@@ -47,8 +47,8 @@ export default async function Creators({
       .then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/creator-outreach", { params: { path } }).then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const canWrite = WRITE_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const canWrite = can(rights, "knowledge.write");
   const messages = new Map<string, Outreach[]>();
   for (const o of outreach) messages.set(o.creator_id, [...(messages.get(o.creator_id) ?? []), o]);
   return (
@@ -82,8 +82,9 @@ export default async function Creators({
           </ActionForm>
           <Disclosure label="Add a creator you know" openLabel="Hide the add form">
             <ActionForm action={addCreator.bind(null, org, brand)} submitLabel="Add" resetOnSuccess className="flex flex-col gap-3 pt-2">
-              <Field id="cr-handle" label="Handle" hint="As on their profile, for example @goa_trips.">
-                <Input id="cr-handle" name="handle" maxLength={101} required />
+              <Field id="cr-handle" label="Handle" hint="As on their profile, for example @goa_trips (at most 30 characters).">
+                {/* Instagram and YouTube handles are at most 30 characters, plus the "@". */}
+                <Input id="cr-handle" name="handle" maxLength={31} required />
               </Field>
               <Field id="cr-topics" label="What you would work with them on (optional)">
                 <Input id="cr-topics" name="topics" />
@@ -161,6 +162,7 @@ function CreatorItem({
   const status = creatorStatus(c.status);
   const rate = c.engagement_rate;
   const draft = messages.find((m) => m.status === "draft");
+  const fit = c.fit_score !== null ? fitBadge(c.fit_score, c.fit_detail) : null;
   return (
     <li>
       <Card className="flex flex-col gap-2" data-testid="creator">
@@ -170,7 +172,8 @@ function CreatorItem({
           <span className="min-w-0 text-fg-muted wrap-anywhere">
             @{c.handle} on {c.platform === "youtube" ? "YouTube" : "Instagram"}
           </span>
-          {c.fit_score !== null ? <Badge tone="accent" wrap>{fitLabel(c.fit_score, c.fit_detail)}</Badge> : <Badge tone="neutral">Fit unknown</Badge>}
+          {fit ? <Badge tone="accent">{fit.label}</Badge> : <Badge tone="neutral">Fit unknown</Badge>}
+          {fit?.note ? <span className="text-fg-muted">{fit.note}</span> : null}
           {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
         {c.bio ? <p className="text-[13px] text-fg-muted">{c.bio}</p> : null}
@@ -185,7 +188,8 @@ function CreatorItem({
               currency={rate.currency ?? null}
               classification={rate.classification}
               reason={rate.reason}
-              realm={rate.data_realm}
+              // The card's own badge already says it is demo data: one badge per card.
+              realm={c.data_realm === "demo" ? null : rate.data_realm}
             />
           </span>
           {c.audience_country ? <span>Followers mostly in {placeName(c.audience_country)}</span> : null}
@@ -205,26 +209,28 @@ function CreatorItem({
               {m.message}
             </p>
           ))}
-        {canWrite && draft ? (
-          <div className="flex flex-col gap-2 border-t border-border pt-2">
-            {/* One form: "I sent it" records the message as edited, saved or not. */}
-            <ActionForm
-              action={changeMessage.bind(null, org, brand, draft.id, null)}
-              submitLabel="Save the message"
-              also={[
-                { label: "I sent it", name: "status", value: "sent" },
-                { label: "Discard", name: "status", value: "dismissed" },
-              ]}
-            >
-              <Field id={`msg-${draft.id}`} label="Message for you to send" hint="Copy it into the platform and send it yourself.">
-                <Textarea id={`msg-${draft.id}`} name="message" rows={4} maxLength={2000} defaultValue={draft.message} />
-              </Field>
-            </ActionForm>
-          </div>
-        ) : null}
         {canWrite ? (
           <div className="flex flex-wrap gap-2 border-t border-border pt-2">
-            {!draft && c.status !== "dismissed" ? (
+            {/*
+              "Write a message" and the draft share this one place, so the form stays mounted when
+              one turns into the other and its message ("Drafted.", "Marked as sent.") is shown.
+              One form: "I sent it" records the message as edited, saved or not.
+            */}
+            {draft ? (
+              <ActionForm
+                action={changeMessage.bind(null, org, brand, draft.id, null)}
+                submitLabel="Save the message"
+                className="flex basis-full flex-col gap-3"
+                also={[
+                  { label: "I sent it", name: "status", value: "sent" },
+                  { label: "Discard", name: "status", value: "dismissed" },
+                ]}
+              >
+                <Field id={`msg-${draft.id}`} label="Message for you to send" hint="Copy it into the platform and send it yourself.">
+                  <Textarea id={`msg-${draft.id}`} name="message" rows={4} maxLength={2000} defaultValue={draft.message} />
+                </Field>
+              </ActionForm>
+            ) : c.status !== "dismissed" ? (
               <ActionForm action={draftMessage.bind(null, org, brand, c.id)} submitLabel="Write a message" />
             ) : null}
             {c.status === "new" ? (

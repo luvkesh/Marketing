@@ -208,7 +208,7 @@ chapters:
         steps:
           - { do: scroll, target: { label: How strong the evidence is }, line: 0 }
           - { do: click, target: { text: "What the grades mean", exact: true }, line: 0 }
-          - { do: zoom, target: { css: "details:has(> summary:text-is('What the grades mean'))" }, scale: 1.7, line: 0 }
+          - { do: zoom, target: { css: "[data-slot=disclosure]:has(button:has-text('what the grades mean'))" }, scale: 1.7, line: 0 }
           - { do: hover, target: { text: "published references, estimates and proxies" }, line: 0 }
           - { do: hover, target: { text: "the brand's own verified documents, or numbers a source may still revise" }, line: 1 }
           - { do: hover, target: { text: "measured or calculated from the brand's own data" }, line: 2 }

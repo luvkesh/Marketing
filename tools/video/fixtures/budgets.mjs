@@ -50,7 +50,10 @@ async function planEntry(page, base, topic) {
   await plan.getByLabel("Time").fill("10:00");
   await plan.getByLabel("Channel and format").selectOption({ label: "LinkedIn post" });
   await plan.getByLabel("Goal it serves").selectOption({ label: "More bookings" });
-  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Return on ad spend (attributed)" });
+  // The number's name in the app's list, and the plain words it is getting there.
+  const worked = plan.getByLabel("Number that shows if it worked");
+  const roas = worked.locator("option").filter({ hasText: /^(Return on ad spend \(attributed\)|Sales for each unit spent on ads)$/ });
+  await worked.selectOption(await roas.first().getAttribute("value"));
   await plan.getByRole("button", { name: "Add to calendar" }).click();
   await plan.getByText(`"${topic}" planned.`).waitFor();
 }
@@ -81,7 +84,7 @@ async function approvedPost(page, writer, base, text) {
   // Today's Studio leads with the AI's creation box: writing by hand sits under "Your briefs".
   await writer.getByRole("button", { name: "Write a brief yourself" }).click();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
-  await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short drive away");
+  await writer.getByLabel("Key messages").fill("Hill stations are a short drive away");
   await writer.getByRole("button", { name: "Start brief" }).click();
   await writer.waitForURL(/\/studio\/briefs\//);
   await writer.getByRole("button", { name: "Send for review" }).click();

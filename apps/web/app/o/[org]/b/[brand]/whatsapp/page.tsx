@@ -4,21 +4,24 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { brandTimeZone } from "@/lib/brand-time";
-import { api, data } from "@/lib/api";
-import { dateTime } from "@/lib/when";
+import { api, data, ownRoles } from "@/lib/api";
+import { inZone } from "@/lib/publishing";
 import { platformLabel } from "@/lib/integrations";
 import {
   broadcastLabel,
   CATEGORIES,
+  CATEGORY_HINT,
   LANGUAGES,
   languageLabel,
   NAME_PATTERN,
   nameOf,
+  shortName,
   sourceLine,
-  SUBMITTER_ROLES,
   templateAccounts,
+  templateReason,
   templateStatus,
 } from "@/lib/whatsapp";
+import { can, rightsIn, whoCan } from "@/lib/roles";
 
 import { submitTemplate } from "./actions";
 
@@ -35,7 +38,7 @@ export default async function WhatsApp({
 }) {
   const { org, brand } = await params;
   const zone = await brandTimeZone(org, brand);
-  const when = (iso: string) => dateTime(iso, zone);
+  const when = (iso: string) => inZone(iso, zone);
   const { adaptation: chosen } = await searchParams;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/whatsapp`);
@@ -45,8 +48,8 @@ export default async function WhatsApp({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-templates", { params: { path, query: { limit: 200 } } }).then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const submitter = SUBMITTER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const submitter = can(rights, "actions.execute");
   const shown = accounts.filter((a) => a.channel === "whatsapp" && a.status !== "revoked");
   const usable = templateAccounts(shown);
   const adaptations = submitter
@@ -69,8 +72,9 @@ export default async function WhatsApp({
       {shown.length === 0 ? (
         <Card className="mb-4">
           <EmptyState title="No WhatsApp account connected">
-            Connect the brand&apos;s WhatsApp Business account under Connected accounts (a practice one until the owner connects
-            the real account).
+            {can(rights, "integrations.manage")
+              ? "Connect the brand’s WhatsApp Business account under Connected accounts (a practice one until you connect the real account)."
+              : `${whoCan("integrations.manage", { roles: await ownRoles(client, org) })} connect the brand’s WhatsApp Business account under Connected accounts (a practice one until the real account is connected).`}
           </EmptyState>
         </Card>
       ) : (
@@ -94,16 +98,16 @@ export default async function WhatsApp({
                     const s = templateStatus(t.status);
                     return (
                       <li key={t.id} className="flex flex-wrap items-center gap-2 text-sm">
-                        <Link className="font-medium text-accent hover:underline" href={`${base}/whatsapp/${t.id}`}>
-                          {t.name}
+                        <Link className="min-w-0 break-all font-medium text-accent hover:underline" href={`${base}/whatsapp/${t.id}`}>
+                          {shortName(t.name)}
                         </Link>
                         <span className="text-fg-muted">
                           {languageLabel(t.language)} · {t.category.toLowerCase()}
                         </span>
                         <Badge tone={s.tone}>{s.label}</Badge>
                         <span className="text-[13px] text-fg-muted">{sourceLine(t)}</span>
-                        {t.reason && t.status !== "deleted" ? (
-                          <span className="text-[13px] text-fg-muted">{t.reason}</span>
+                        {templateReason(t) ? (
+                          <span className="text-[13px] text-fg-muted">{templateReason(t)}</span>
                         ) : null}
                       </li>
                     );
@@ -166,7 +170,7 @@ export default async function WhatsApp({
                   ))}
                 </Select>
               </Field>
-              <Field id="category" label="Message type" hint="Marketing for offers and news. The type sets what Meta charges.">
+              <Field id="category" label="Message type" hint={CATEGORY_HINT}>
                 <Select id="category" name="category" defaultValue="MARKETING">
                   {CATEGORIES.map((c) => (
                     <option key={c.code} value={c.code}>

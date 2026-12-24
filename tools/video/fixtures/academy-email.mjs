@@ -34,7 +34,7 @@ async function entry(page, base, topic, offset, placement) {
   await plan.getByLabel("Goal it serves").selectOption({ label: GOAL });
   const number = plan.getByLabel("Number that shows if it worked");
   const labels = await number.locator("option").allTextContents();
-  if (labels.includes("Qualified leads")) await number.selectOption({ label: "Qualified leads" });
+  if (labels.includes("Good leads")) await number.selectOption({ label: "Good leads" });
   else await number.selectOption({ index: 1 });
   await plan.getByRole("button", { name: "Add to calendar" }).click();
   await plan.getByText(`"${topic}" planned.`).waitFor();
@@ -74,7 +74,7 @@ export async function fixture(ctx) {
   const wanted = (await entries.locator("option").allTextContents()).find((t) => t.includes(CAMPAIGN_TOPIC));
   if (wanted) await entries.selectOption({ label: wanted });
   else await entries.selectOption({ index: 1 });
-  await writer.getByLabel("Key messages (optional)").fill("Goa in May for families, one price, no hidden costs");
+  await writer.getByLabel("Key messages").fill("Goa in May for families, one price, no hidden costs");
   await writer.getByRole("button", { name: "Start brief" }).click();
   await writer.waitForURL(/\/studio\/briefs\//);
   await writer.getByRole("button", { name: "Send for review" }).click();

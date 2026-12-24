@@ -3,7 +3,13 @@ import { describe, expect, it } from "vitest";
 import {
   type Budget,
   budgetMessage,
+  budgetProblem,
+  channelOptions,
   countedLine,
+  demoCountedMinor,
+  demoLine,
+  knownTimeZone,
+  timeZoneOptions,
   dayBefore,
   leftLine,
   loosens,
@@ -55,7 +61,7 @@ describe("budgets", () => {
     const names = (id: string) => (id === BRAND ? "Main" : undefined);
     expect(scopeLabel({ brand_id: null, channel: null, campaign_id: null }, names)).toBe("Whole organization");
     expect(scopeLabel({ brand_id: BRAND, channel: "meta_ads", campaign_id: "c" }, names, () => "Diwali")).toBe(
-      "Brand Main, meta_ads channel, campaign Diwali",
+      "Brand Main, Meta Ads channel, campaign Diwali",
     );
   });
 
@@ -81,6 +87,9 @@ describe("budgets", () => {
 
   it("writes out what the platforms report was spent", () => {
     expect(spentLine({ estimated_minor: 0, confirmed_minor: 0 }, "INR")).toBe("No spend reported");
+    expect(spentLine({ estimated_minor: 0, confirmed_minor: 0 }, "INR", "whatsapp")).toBe(
+      "WhatsApp message charges are in what is used, settling to what Meta charged",
+    );
     expect(spentLine({ estimated_minor: 0, confirmed_minor: 100_000 }, "INR")).toBe("₹1,000.00 spent, all confirmed");
     expect(spentLine({ estimated_minor: 35_000, confirmed_minor: 0 }, "INR")).toBe("₹350.00 spent, not yet confirmed");
     expect(spentLine({ estimated_minor: 250_000, confirmed_minor: 100_000 }, "INR")).toBe(
@@ -138,11 +147,14 @@ describe("budgets", () => {
     [{ ends_on: "2026-12-31" }, "The last day is before the first."],
     [{ currency: "rupees" }, "Enter a three-letter currency code, for example INR."],
     [{ limit: "0" }, "Enter the limit in INR, for example 50000.00."],
-    [{ limit: "10.005" }, "Enter the limit in INR, for example 50000.00."],
+    [{ limit: "10.005" }, "INR has at most 2 decimals, for example 50000.00."],
+    [{ currency: "KWD", limit: "1.2345" }, "KWD has at most 3 decimals, for example 50000.000."],
     [{ currency: "XYZ" }, "XYZ is not a currency code. Use one such as INR or USD."],
-    [{ currency: "JPY", limit: "5000.5" }, "Enter the limit in JPY, for example 50000."],
+    [{ currency: "JPY", limit: "5000.5" }, "JPY has no decimals: enter a whole number, for example 50000."],
+    [{ currency: "JPY", limit: "5000.0" }, undefined],
     [{ limit: "10000000000001" }, "The most a budget can be is ₹1,00,00,00,00,00,000.00."],
-    [{ channel: "Meta Ads" }, "Write the channel as the platform is named in integrations, for example meta_ads."],
+    [{ channel: "Meta Ads" }, "Choose the ad platform from the list, or all of them."],
+    [{ time_zone: "Mars/Base" }, "Choose the time zone from the list."],
     [{ where: "org", campaign_id: "c" }, "A campaign's budget belongs to this brand."],
   ])("refuses %o", (change, error) => {
     expect(readBudgetForm(form({ ...NEW, ...change }), BRAND).error).toBe(error);
@@ -157,6 +169,43 @@ describe("budgets", () => {
     expect(loosens(before, { ...change.body!, hard: false })).toBe(true);
     expect(loosens(before, { ...change.body!, protected: false })).toBe(true);
     expect(readChangeForm(form({ version: "x", name: "P", limit: "1" }), before).error).toBe("Refresh the page and try again.");
+  });
+
+  it("offers ad platforms and time zones to pick from", () => {
+    expect(channelOptions(["meta_ads", "email", "linkedin_ads"])).toEqual([
+      { value: "meta_ads", label: "Meta Ads" },
+      { value: "google_ads", label: "Google Ads" },
+      { value: "linkedin_ads", label: "linkedin_ads" },
+    ]);
+    // t4-16: a connected WhatsApp number makes a WhatsApp budget possible in the form.
+    expect(channelOptions(["meta_ads", "whatsapp"])).toContainEqual({ value: "whatsapp", label: "WhatsApp messages" });
+    expect(channelOptions(["meta_ads"]).map((c) => c.value)).not.toContain("whatsapp");
+    const zones = timeZoneOptions("Asia/Kolkata");
+    expect(zones).toContainEqual({ value: "Asia/Kolkata", label: "Kolkata (Asia/Kolkata)" });
+    expect(zones).toContainEqual({ value: "UTC", label: "UTC" });
+    expect(knownTimeZone("America/New_York")).toBe(true);
+    expect(knownTimeZone("Mars/Base")).toBe(false);
+    expect(budgetProblem({ title: "unknown time zone 'Mars/Base'", status: 422, code: "invalid_budget" }).error).toBe(
+      "Choose the time zone from the list.",
+    );
+  });
+
+  it("tells how much of what is used comes from simulated ad accounts", () => {
+    const accounts = [
+      { id: "demo", data_realm: "demo" },
+      { id: "live", data_realm: "live" },
+    ];
+    const spend = [
+      { integration_account_id: "demo", counted_minor: 5_614_081 },
+      { integration_account_id: "demo", counted_minor: 5_550_002 },
+      { integration_account_id: "live", counted_minor: 100_000 },
+      { integration_account_id: null, counted_minor: 9_999 },
+    ];
+    expect(demoCountedMinor(spend, accounts)).toBe(11_164_083);
+    expect(demoCountedMinor(spend, [{ id: "live", data_realm: "live" }])).toBe(0);
+    expect(demoLine(11_164_083, "INR")).toBe(
+      "₹1,11,640.83 of what is used comes from simulated ad accounts, and counts against this limit like real spend",
+    );
   });
 
   it("explains the API's refusals", () => {
@@ -193,7 +242,8 @@ describe("budget pace", () => {
     expect(paceLine(pace, w, "INR")).toBe(
       "At this rate (about ₹6,000.00 a day) the budget is spent by 17 Jan 2027, before its last day, 31 Jan 2027.",
     );
-    expect(paceBadge(pace)).toEqual({ label: "50% used", tone: "info" });
+    // The real share, not the 50% threshold it crossed.
+    expect(paceBadge(pace)).toEqual({ label: "60% used", tone: "info" });
   });
 
   it("says what is left when on track, and nothing without a forecast", async () => {
@@ -204,8 +254,13 @@ describe("budget pace", () => {
     const none = { ...base, status: "nothing_used" as const, used_percent: 0, threshold: null, daily_rate_minor: null, runs_out_on: null, projected_used_minor: null };
     expect(paceLine(none, w, "INR")).toBeNull();
     expect(paceLine(null, w, "INR")).toBeNull();
-    expect(paceBadge({ ...none, status: "spent" as const, used_percent: 120, threshold: 100 })).toEqual({ label: "Limit reached", tone: "danger" });
-    expect(paceBadge({ ...on, threshold: 80 })).toEqual({ label: "80% used", tone: "warning" });
+    expect(paceBadge({ ...none, status: "spent" as const, used_percent: 100, threshold: 100 })).toEqual({ label: "Limit reached", tone: "danger" });
+    expect(paceBadge({ ...none, status: "spent" as const, used_percent: 120, threshold: 100 })).toEqual({
+      label: "Over the limit (120% used)",
+      tone: "danger",
+    });
+    expect(paceBadge({ ...on, used_percent: 95, threshold: 80 })).toEqual({ label: "95% used", tone: "warning" });
+    expect(paceBadge({ ...on, used_percent: 58, threshold: 50 })).toEqual({ label: "58% used", tone: "info" });
   });
 
   it("does not read money set aside at launch as a daily rate", async () => {
@@ -213,10 +268,10 @@ describe("budget pace", () => {
     // Launch day of a month-long campaign: ₹60,000 held of ₹1,00,000, all for the days to come.
     const launch = { ...base, status: "on_track" as const, days_elapsed: 1, daily_rate_minor: null, runs_out_on: null, projected_used_minor: 6_000_000 };
     expect(paceLine(launch, w, "INR")).toBe(
-      "What is used here is set aside for days still to come, so it is not a daily rate. ₹40,000.00 is left for anything new.",
+      "What is used here is money set aside, not spending reported yet, so it is not a daily rate. ₹40,000.00 is left for anything new.",
     );
     expect(paceIsForecast(launch)).toBe(false);
-    expect(paceBadge(launch)).toEqual({ label: "50% used", tone: "info" });
+    expect(paceBadge(launch)).toEqual({ label: "60% used", tone: "info" });
     // A line read from a rate is still said to be a forecast.
     expect(paceIsForecast({ ...launch, daily_rate_minor: 100_000, projected_used_minor: 9_000_000 })).toBe(true);
     expect(paceIsForecast({ ...launch, status: "spent" as const, daily_rate_minor: 100_000 })).toBe(false);

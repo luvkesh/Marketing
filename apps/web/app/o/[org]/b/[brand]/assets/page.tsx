@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { PromptBox } from "@/components/prompt-box";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import { AssetUpload } from "@/components/asset-upload";
 import { api, data } from "@/lib/api";
 import {
@@ -15,32 +15,43 @@ import {
   KINDS,
   LICENCE_LABEL,
   LICENCE_STATES,
-  LICENCE_TONE,
+  MAX_VARIATION,
   OPEN_JOBS,
   VIDEO_RATIOS,
   VIDEO_RESOLUTIONS,
   VIDEO_SECONDS,
   VIEWABLE,
+  dayLabel,
   dimensions,
   isAudio,
   isVideo,
+  licenceBadge,
   provenance,
+  workingFileBadge,
 } from "@/lib/assets";
 import { formatBytes } from "@/lib/knowledge";
+import { searchText } from "@/lib/search-text";
 import { formatNanos } from "@/lib/costs";
 
 import {
+  assetVersionRefusal,
   assetVersionStatus,
+  cancelAssetUpload,
   completeAssetUpload,
   generateImage,
   generateVideo,
+  markOwnUpload,
   refreshAssets,
   startAssetUpload,
 } from "./actions";
+import { VideoPrice } from "./video-price";
 
 const MAX_BYTES = 25 * 1024 * 1024;
 
-type Search = { q?: string; kind?: string; licence?: string; status?: string };
+type Search = { q?: string; kind?: string; licence?: string; status?: string; page?: string };
+
+/** Files on one page of the library (bug t5-9: only the newest 100 could be seen). */
+const PER_PAGE = 100;
 
 const pick = <T extends string>(value: string | undefined, allowed: readonly T[]): T | undefined =>
   value && (allowed as readonly string[]).includes(value) ? (value as T) : undefined;
@@ -55,19 +66,26 @@ export default async function AssetLibrary({
   const { org, brand } = await params;
   const search = await searchParams;
   const base = `/o/${org}/b/${brand}/assets`;
-  const q = search.q?.trim().slice(0, 200) || undefined;
+  // "#product" finds the tag "product": cards show tags with a "#".
+  const q = searchText(search.q, 200)?.replace(/^#+/, "").trim() || undefined;
+  const page = search.page && /^\d{1,4}$/.test(search.page) ? Math.max(1, Number(search.page)) : 1;
   const kind = pick(search.kind, KINDS);
   const licence = pick(search.licence, LICENCE_STATES);
   const status = pick(search.status, ["active", "archived"] as const) ?? "active";
   const client = await api(base);
   // Video jobs: shown only where video generation is turned on (the list answers either way).
-  const [assets, jobs, me, prices] = await Promise.all([
+  const [assets, { total }, jobs, me, prices] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets", {
         params: {
           path: { org_id: org, brand_id: brand },
-          query: { q, kind, licence, status, limit: 100 },
+          query: { q, kind, licence, status, limit: PER_PAGE, offset: (page - 1) * PER_PAGE },
         },
+      })
+      .then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/count", {
+        params: { path: { org_id: org, brand_id: brand }, query: { q, kind, licence, status } },
       })
       .then((r) => data(r)),
     client
@@ -82,15 +100,22 @@ export default async function AssetLibrary({
       })
       .then((r) => data(r)),
   ]);
-  // What a short video costs here, from the price of the video service in use (it differs
-  // between services, so the page never states a fixed price).
-  const videoPrice =
-    prices.video_cost_nanos != null && prices.currency
-      ? ` (about ${formatNanos(prices.video_cost_nanos, prices.currency)} for ${prices.video_seconds} seconds at 720p)`
-      : "";
   // Uploading and making pictures is for roles that write content.
-  const canWrite = can(roleIn(me, org), "creative.write");
+  const canWrite = can(rightsIn(me, org), "creative.write");
   const filtered = Boolean(q || kind || licence || status !== "active");
+  const pageHref = (n: number) => {
+    const p = new URLSearchParams();
+    if (q) p.set("q", q);
+    if (kind) p.set("kind", kind);
+    if (licence) p.set("licence", licence);
+    if (status !== "active") p.set("status", status);
+    if (n > 1) p.set("page", String(n));
+    const s = p.toString();
+    return `${base}${s ? `?${s}` : ""}`;
+  };
+  const first = (page - 1) * PER_PAGE + 1;
+  const lastShown = first + assets.length - 1;
+  const lastPage = Math.max(1, Math.ceil(total / PER_PAGE));
   const recentJobs = jobs.filter((j) => j.status !== "succeeded").slice(0, 10);
   // A video that is still being made has no file yet. Its tile says so, instead of the
   // "No right to use" a file without a recorded right gets: its right is recorded when it is made.
@@ -107,7 +132,7 @@ export default async function AssetLibrary({
     <>
       <PageHeader
         title="Media library"
-        description="Your pictures, videos, sounds, logos and templates. Every file is virus-checked, and needs a recorded right to use before content can show it."
+        description="Your pictures, videos, sounds, logos and templates. Every file is checked when it is added, and needs a recorded right to use before content can show it."
       />
       <form method="get" className="mb-4 flex flex-wrap items-end gap-3" role="search" aria-label="Filter files">
         <Field id="q" label="Search">
@@ -150,10 +175,29 @@ export default async function AssetLibrary({
       </form>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div>
+          {total > PER_PAGE || page > 1 ? (
+            <nav aria-label="More files" className="mb-3 flex flex-wrap items-center gap-4 text-sm" data-testid="asset-pages">
+              {assets.length ? (
+                <span className="text-fg-muted">
+                  Files {first.toLocaleString("en-GB")} to {lastShown.toLocaleString("en-GB")} of {total.toLocaleString("en-GB")}, newest first.
+                </span>
+              ) : null}
+              {page > 1 ? (
+                <Link className="text-accent hover:underline" href={pageHref(Math.min(page - 1, lastPage))}>
+                  Newer files
+                </Link>
+              ) : null}
+              {page < lastPage ? (
+                <Link className="text-accent hover:underline" href={pageHref(page + 1)}>
+                  Older files
+                </Link>
+              ) : null}
+            </nav>
+          ) : null}
           {assets.length === 0 ? (
             <Card>
-              <EmptyState title={filtered ? "No files match" : "No files yet"}>
-                {filtered ? "Try other filters." : "Upload product photos and the logo, or generate an image."}
+              <EmptyState title={filtered || page > 1 ? "No files match" : "No files yet"}>
+                {page > 1 ? "There are no files this far back." : filtered ? "Try other filters." : "Upload product photos and the logo, or generate an image."}
               </EmptyState>
             </Card>
           ) : (
@@ -162,6 +206,7 @@ export default async function AssetLibrary({
                 const v = a.current_version;
                 const shown = v && VIEWABLE.has(v.status) && a.kind !== "template";
                 const beingMade = !v && making.has(a.id);
+                const badge = licenceBadge(a);
                 return (
                   <li key={a.id}>
                     <Card className="flex h-full flex-col gap-2 overflow-hidden p-0" data-testid="asset">
@@ -206,7 +251,7 @@ export default async function AssetLibrary({
                         )}
                       </div>
                       <div className="flex flex-col gap-2 px-4 pb-4">
-                        <Link href={`${base}/${a.id}`} className="font-medium hover:underline">
+                        <Link href={`${base}/${a.id}`} className="line-clamp-2 min-w-0 break-words font-medium hover:underline">
                           {a.title}
                         </Link>
                         <div className="flex flex-wrap gap-1.5">
@@ -214,21 +259,22 @@ export default async function AssetLibrary({
                           {beingMade ? (
                             <Badge tone="info">Being made</Badge>
                           ) : (
-                            <Badge tone={LICENCE_TONE[a.licence_state] ?? "neutral"}>
-                              {LICENCE_LABEL[a.licence_state]}
-                              {a.licence?.expires_on ? ` (to ${a.licence.expires_on})` : ""}
+                            <Badge tone={badge.tone}>
+                              {badge.label}
+                              {a.licence?.expires_on ? ` (to ${dayLabel(a.licence.expires_on)})` : ""}
                             </Badge>
                           )}
+                          {workingFileBadge(a.tags) ? <Badge tone="info">{workingFileBadge(a.tags)}</Badge> : null}
                           {a.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                           {a.status === "archived" ? <Badge tone="neutral">Archived</Badge> : null}
                         </div>
                         {v ? (
-                          <p className="text-[12px] text-fg-muted">
+                          <p className="break-words text-[12px] text-fg-muted">
                             v{v.version} · {provenance(v)}
                             {dimensions(v) ? ` · ${dimensions(v)}` : ""} · {formatBytes(v.size_bytes)}
                           </p>
                         ) : null}
-                        {a.tags.length ? <p className="text-[12px] text-fg-muted">#{a.tags.join(" #")}</p> : null}
+                        {a.tags.length ? <p className="break-words text-[12px] text-fg-muted">#{a.tags.join(" #")}</p> : null}
                       </div>
                     </Card>
                   </li>
@@ -272,7 +318,10 @@ export default async function AssetLibrary({
                 start: startAssetUpload.bind(null, org, brand, null),
                 complete: completeAssetUpload.bind(null, org, brand),
                 status: assetVersionStatus.bind(null, org, brand),
+                refusal: assetVersionRefusal.bind(null, org, brand),
+                cancel: cancelAssetUpload.bind(null, org, brand),
                 refresh: refreshAssets.bind(null, org, brand),
+                own: markOwnUpload.bind(null, org, brand),
               }}
             />
           </Card>
@@ -298,7 +347,7 @@ export default async function AssetLibrary({
           </Card>
           <Card>
             <h2 className="mb-1 font-medium">Generate an image</h2>
-            <p className="mb-4 text-[13px] text-fg-muted">
+            <p className="mb-3 text-[13px] text-fg-muted">
               Counts toward your AI spending limit. Asking again with the same words gives back the picture already
               made, at no cost; change the variation number for another take.
             </p>
@@ -326,7 +375,7 @@ export default async function AssetLibrary({
                     </Select>
                   </Field>
                   <Field id="gen-seed" label="Variation">
-                    <Input id="gen-seed" name="seed" type="number" min={0} defaultValue={0} />
+                    <Input id="gen-seed" name="seed" type="number" min={0} max={MAX_VARIATION} step={1} defaultValue={0} />
                   </Field>
                   <Field id="gen-format" label="File type">
                     <Select id="gen-format" name="output_format" defaultValue="jpeg">
@@ -343,9 +392,9 @@ export default async function AssetLibrary({
           </Card>
           <Card>
             <h2 className="mb-1 font-medium">Make a short video</h2>
-            <p className="mb-4 text-[13px] text-fg-muted">
+            <p className="mb-3 text-[13px] text-fg-muted">
               A 5 or 9 second clip, made in a few minutes and checked like an upload. It is charged per second only once
-              it is made{videoPrice} and counts toward your AI spending limit.
+              it is made, and counts toward your AI spending limit.
             </p>
             <ActionForm action={generateVideo.bind(null, org, brand)} submitLabel="Make video" pendingLabel="Starting…">
               <Field id="vid-title" label="Title">
@@ -399,11 +448,18 @@ export default async function AssetLibrary({
               <Field id="vid-tags" label="Tags (optional)" hint="Separate tags with commas.">
                 <Input id="vid-tags" name="tags" maxLength={500} />
               </Field>
+              {/* The price follows the length and size chosen above. */}
+              <VideoPrice
+                perSecond={prices.video_second_nanos ?? {}}
+                currency={prices.currency ?? null}
+                seconds={5}
+                resolution="720p"
+              />
             </ActionForm>
           </Card>
           </>
           ) : (
-            <p className="text-[13px] text-fg-muted">Owners, admins and marketers add pictures and videos.</p>
+            <p className="text-[13px] text-fg-muted">Your Super Admin, admins and marketers add pictures and videos.</p>
           )}
         </div>
       </div>

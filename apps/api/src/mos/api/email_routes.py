@@ -98,6 +98,9 @@ class EmailTestOut(BaseModel):
     finished_at: datetime | None
 
 
+_UNREPORTED = "None until the provider has reported on the campaign (missing is not zero)."
+
+
 class EmailVariantOut(BaseModel):
     """One subject line's half of a campaign that tests two: counts, not rates. Opens are
     not measured, so there is no winner."""
@@ -106,9 +109,9 @@ class EmailVariantOut(BaseModel):
     subject: str
     recipients: int
     sent: int = Field(description="Taken by the provider, or sent without an answer.")
-    delivered: int
-    bounced: int
-    complained: int = Field(description="Marked as spam.")
+    delivered: int | None = Field(description=_UNREPORTED)
+    bounced: int | None = Field(description=_UNREPORTED)
+    complained: int | None = Field(description=f"Marked as spam. {_UNREPORTED}")
     unsubscribed: int
 
 
@@ -184,6 +187,11 @@ class CampaignMessageOut(BaseModel):
     skip_reason: str | None
     sent_at: datetime | None
     variant: Variant | None = Field(description="Which subject line it carries, when two.")
+    events: list[Literal["delivery", "bounce", "complaint", "unsubscribe"]] = Field(
+        default_factory=list,
+        description="What happened after it was sent: delivered, bounced, marked as spam, "
+        "unsubscribed through its link.",
+    )
 
 
 def _test_out(row: TestSend) -> dict[str, Any]:
@@ -241,9 +249,11 @@ def _domain(found: Any) -> dict[str, Any]:
 
 
 @router.get("/brands/{brand_id}/email-senders", response_model=list[EmailSenderOut])
-async def list_email_senders(s: People, maker: Maker) -> Any:
+async def list_email_senders(s: Read, maker: Maker) -> Any:
     """The brand's email provider accounts and their sending domains as the provider reads
-    them now (SPF, DKIM and DMARC); a campaign sends only from a ready domain."""
+    them now (SPF, DKIM and DMARC); a campaign sends only from a ready domain. A brand read,
+    like the connected accounts list: whoever writes a campaign picks its sender here, with
+    or without the right to see contacts."""
     async with tenant_session(s.ctx, maker) as session:
         out: list[dict[str, Any]] = []
         for row in await integrations.list_accounts(session, s.brand_id):
@@ -395,6 +405,7 @@ async def list_campaign_messages(
                 "skip_reason": m.message.skip_reason,
                 "sent_at": m.message.sent_at,
                 "variant": m.message.variant,
+                "events": list(m.events),
             }
             for m in found
         ]
@@ -456,6 +467,11 @@ class EmailMetricsOut(BaseModel):
     observations: list[ObservationOut]
     runs: list[SyncRunOut] = Field(description="The provider responses, stored unchanged.")
     source: SourceOut | None
+    unsubscribed: int = Field(
+        default=0,
+        description="People who unsubscribed through this campaign's own link (measured "
+        "from our records, not the provider's report).",
+    )
 
 
 @router.get(
@@ -467,7 +483,9 @@ async def email_campaign_metrics(campaign_id: UUID, s: Analytics, maker: Maker) 
     now = datetime.now(UTC)
     async with tenant_session(s.ctx, maker) as session:
         found = await campaigns.numbers(session, s.brand_id, campaign_id, today=now.date())
+        unsubscribed = await campaigns.unsubscribed(session, s.brand_id, campaign_id)
         return EmailMetricsOut(
+            unsubscribed=unsubscribed,
             as_of=found.as_of,
             values=found.values,
             observations=[ObservationOut.model_validate(o) for o in found.observations],

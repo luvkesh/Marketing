@@ -1,26 +1,12 @@
 "use client";
 
-import { Button, InlineAlert } from "@mos/ui";
-
 import { WelcomeFrame } from "@/components/brand-mark";
+import { ErrorScreen } from "@/components/error-screen";
 
-export default function ErrorBoundary({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function ErrorBoundary({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   return (
     <WelcomeFrame>
-      <div className="w-full max-w-md">
-        <InlineAlert tone="danger" title="Something went wrong">
-          <p>{error.digest ? `Reference: ${error.digest}` : "Please try again."}</p>
-          <Button variant="secondary" size="sm" className="mt-3" onClick={reset}>
-            Retry
-          </Button>
-        </InlineAlert>
-      </div>
+      <ErrorScreen error={error} retry={retry} />
     </WelcomeFrame>
   );
 }

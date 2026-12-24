@@ -258,13 +258,15 @@ chapters:
         say:
           - en: In AutoGrow X, your pillars go on the Strategy page, the plan for a period and the goals it serves.
             hi: ऑटोग्रो एक्स में आपके पिलर स्ट्रैटेजी पेज पर जाते हैं, जो किसी अवधि की योजना और उसके लक्ष्यों को दिखाता है।
-          - en: Write up to eight main themes, one per line, each with its share of posts. If you give shares, they must add up to one hundred, so seventy, twenty and ten fits.
-            hi: आठ तक मुख्य विषय लिखिए, हर लाइन में एक, और हर एक के साथ पोस्ट का हिस्सा। हिस्से दें, तो वे जुड़कर सौ होने चाहिए, इसलिए सत्तर, बीस और दस ठीक बैठते हैं।
+          - en: Write up to eight main themes, one in each row, each with its share of posts. If you give shares, they must add up to one hundred, so seventy, twenty and ten fits.
+            hi: आठ तक मुख्य विषय लिखिए, हर पंक्ति में एक, और हर एक के साथ पोस्ट का हिस्सा। हिस्से दें, तो वे जुड़कर सौ होने चाहिए, इसलिए सत्तर, बीस और दस ठीक बैठते हैं।
+            say_as: { row: line }
           - en: It's saved as a draft, then sent for review, and someone other than its writer approves it.
             hi: यह ड्राफ़्ट के रूप में सेव होती है, फिर जाँच के लिए जाती है, और इसे लिखने वाले के अलावा कोई और मंज़ूर करता है।
         steps:
           - { do: ring, target: { role: heading, name: Strategy, exact: true }, line: 0 }
-          - { do: zoom, target: { label: Main themes }, scale: 1.5, line: 1 }
-          - { do: type, target: { label: Main themes }, text: "Weekend escapes | 70", line: 1 }
+          - { do: zoom, target: { label: Theme 1 name }, scale: 1.5, line: 1 }
+          - { do: type, target: { label: Theme 1 name }, text: "Weekend escapes", line: 1 }
+          - { do: type, target: { label: Theme 1 share of posts in % }, text: "70", line: 1 }
           - { do: zoom, scale: 1, line: 2 }
           - { do: ring, target: { role: heading, name: New strategy }, line: 2 }

@@ -5,10 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Plus, Sparkles } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useActionState, useState } from "react";
 
-import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType } from "@/lib/assets";
+import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType, UPLOAD_UNREACHABLE } from "@/lib/assets";
 import { formatNanos } from "@/lib/costs";
+import { ownFields } from "@/lib/form-fields";
+import { pressedEarly } from "@/lib/pressed-early";
 import {
   type Look,
   SHAPE_LABEL,
@@ -16,7 +18,7 @@ import {
   type Shape,
   aboutOf,
   lookPrice,
-  mostItCosts,
+  costLine,
 } from "@/lib/photo-shoot";
 import { useHydrated } from "@/lib/use-hydrated";
 
@@ -42,13 +44,21 @@ interface Actions {
     | { ok: false; error: string }
   >;
   complete: (versionId: string) => Promise<string | null>;
+  /** The stored file a new one turned out to be (a photo already in the library). */
+  kept: (versionId: string) => Promise<{ assetId: string; versionId: string } | null>;
   status: (versionId: string) => Promise<string>;
+  /** Why the checks refused a photo, in words. */
+  refusal?: (versionId: string) => Promise<string | null>;
+  /** A photo that never reached storage: the empty upload is taken back. */
+  cancel?: (versionId: string) => Promise<void>;
   own: (assetId: string) => Promise<string | null>;
   make: (request: {
     sourceVersionId: string;
     look: Look["key"];
     shape: Shape;
     colour: string | null;
+    /** The picture's name, from what the person said the photo shows, when they typed it. */
+    title?: string;
   }) => Promise<PictureResult>;
   plan: PlanPost;
   video: MakeVideo;
@@ -59,10 +69,14 @@ interface Picture {
   result: PictureResult;
   /** The checks finished and the picture can be shown. */
   ready: boolean;
+  /** The shape it was made in. */
+  shape: Shape;
 }
 
+/** "9:16" as a CSS aspect ratio ("9 / 16"). */
+const shapeRatio = (shape: Shape) => shape.replace(":", " / ");
+
 const REFUSED: Record<string, string> = {
-  duplicate: "You already uploaded this exact photo. Pick it from the list instead.",
   rejected: "This file could not be read as a photo. Try another one.",
   quarantined: "This file failed the virus check and was deleted.",
   failed: "The photo could not be checked. Try again in a moment.",
@@ -158,7 +172,9 @@ export function PhotoShoot({
   const [error, setError] = useState<string | null>(null);
   const [pictures, setPictures] = useState<Picture[]>([]);
   const [preview, setPreview] = useState<string | null>(null);
-  const most = mostItCosts(looks, chosen, cutoutNanos);
+  // A press before the page is ready posts to the server (nothing lands in the address) and
+  // says so; the button waits for the page, so it rarely comes to that.
+  const [early, earlyAction] = useActionState(pressedEarly, null);
 
   function toggle(key: string) {
     const next = new Set(chosen);
@@ -190,15 +206,30 @@ export function PhotoShoot({
     for (const [k, v] of Object.entries(ticket.fields)) body.append(k, v);
     body.append("file", file);
     const sent = await fetch(ticket.url, { method: "POST", body }).catch(() => null);
-    if (!sent?.ok) return fail("The photo could not be sent. Check your connection and try again.");
+    if (!sent?.ok) {
+      await actions.cancel?.(ticket.versionId).catch(() => undefined);
+      return fail("The photo could not be sent. Check your connection and try again.");
+    }
     const problem = await actions.complete(ticket.versionId);
-    if (problem) return fail(problem);
+    if (problem) {
+      await actions.cancel?.(ticket.versionId).catch(() => undefined);
+      return fail(problem);
+    }
     setStep("Checking your photo…");
     const status = await checked(actions.status, ticket.versionId);
-    if (status !== "stored") return fail(REFUSED[status] ?? "The photo is still being checked. Try again in a moment.");
-    const owned = await actions.own(ticket.assetId);
+    if (status === "rejected") {
+      // Why, when the checks say (too big, not really a picture).
+      const why = await actions.refusal?.(ticket.versionId).catch(() => null);
+      if (why) return fail(why);
+    }
+    if (status !== "stored" && status !== "duplicate")
+      return fail(REFUSED[status] ?? "The photo is still being checked. Try again in a moment.");
+    // A photo already in the library is used from there, as the Studio's creation box does.
+    const kept = await actions.kept(ticket.versionId);
+    if (!kept) return fail("The photo could not be checked. Try again in a moment.");
+    const owned = await actions.own(kept.assetId);
     if (owned) return fail(owned);
-    return ticket.versionId;
+    return kept.versionId;
   }
 
   function fail(message: string): null {
@@ -208,10 +239,23 @@ export function PhotoShoot({
   }
 
   async function submit(form: HTMLFormElement) {
+    try {
+      await shoot(form);
+    } catch {
+      // The server could not be reached: the step ends, so the button comes back.
+      fail(UPLOAD_UNREACHABLE);
+    }
+  }
+
+  async function shoot(form: HTMLFormElement) {
     if (chosen.size === 0) return void fail("Choose at least one look.");
     setError(null);
     setPictures([]);
-    const versionId = await source(new FormData(form));
+    const fields = ownFields(new FormData(form));
+    // The name typed for a new photo names the pictures made from it, also when the same
+    // photo was uploaded before under another name (the earlier copy is the one kept).
+    const about = picked ? undefined : String(fields.get("title") || "").trim().slice(0, 150) || undefined;
+    const versionId = await source(fields);
     if (!versionId) return;
     if (!picked) {
       // The new photo is in the library now: work from it if the person goes again.
@@ -223,8 +267,14 @@ export function PhotoShoot({
     // One at a time: the first cuts the product out, the rest reuse it.
     for (const look of looks.filter((l) => chosen.has(l.key))) {
       setStep(`Making “${look.label}”…`);
-      const result = await actions.make({ sourceVersionId: versionId, look: look.key, shape, colour });
-      const picture: Picture = { look, result, ready: false };
+      const result = await actions.make({
+        sourceVersionId: versionId,
+        look: look.key,
+        shape,
+        colour,
+        title: about ? `${about} · ${look.label}` : undefined,
+      });
+      const picture: Picture = { look, result, ready: false, shape };
       made.push(picture);
       setPictures([...made]);
       if (result.ok) {
@@ -239,6 +289,7 @@ export function PhotoShoot({
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[26rem_minmax(0,1fr)]">
       <form
         className="flex flex-col gap-6"
+        action={earlyAction}
         onSubmit={(e) => {
           e.preventDefault();
           void submit(e.currentTarget);
@@ -247,7 +298,7 @@ export function PhotoShoot({
         <Card className="flex flex-col gap-4 rounded-[22px]">
           <StepTitle n={1}>Your photo</StepTitle>
           {photos.length ? (
-            <div role="radiogroup" aria-label="Photo" className="-mx-2 -mt-2 flex gap-3 overflow-x-auto px-2 pb-2 pt-2">
+            <div role="radiogroup" aria-label="Photo" className="-mx-2 -mt-2 flex flex-wrap gap-3 px-2 pb-2 pt-2">
               <PhotoChoice name="A new photo" checked={picked === ""} onChoose={() => setPicked("")}>
                 <span className="grid h-full place-items-center bg-accent/10 text-accent">
                   <Plus aria-hidden="true" className="size-6" />
@@ -386,11 +437,10 @@ export function PhotoShoot({
             ))}
           </div>
           <p className="text-[13px] text-fg-muted" data-testid="photo-cost">
-            {chosen.size
-              ? `At most ${formatNanos(most, currency)}: ${formatNanos(cutoutNanos, currency)} once to cut your product out of a new photo, then each look's price. It counts toward your AI spending limit.`
-              : "Choose at least one look."}
+            {costLine(looks, chosen, cutoutNanos, currency, picked !== "")}
           </p>
           {error ? <InlineAlert tone="danger" title={error} /> : null}
+          {early && !error ? <InlineAlert tone="warning" title={early} /> : null}
           <div className="flex items-center gap-3">
             <Button
               type="submit"
@@ -421,7 +471,7 @@ export function PhotoShoot({
           </div>
         ) : (
           <ul className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
-            {pictures.map(({ look, result, ready }) => (
+            {pictures.map(({ look, result, ready, shape: made }) => (
               <li
                 key={look.key}
                 data-testid="studio-picture"
@@ -429,7 +479,11 @@ export function PhotoShoot({
               >
                 {result.ok ? (
                   <>
-                    <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface-muted">
+                    {/* The frame takes the picture's own shape, so an upright one has no wide bars. */}
+                    <div
+                      className="relative overflow-hidden rounded-2xl bg-surface-muted"
+                      style={{ aspectRatio: shapeRatio(made) }}
+                    >
                       {ready ? (
                         <Image
                           src={`${assetsBase}/versions/${result.versionId}/file`}

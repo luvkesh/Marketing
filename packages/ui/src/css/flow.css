@@ -136,7 +136,8 @@
 .mos-flow-head,
 .mos-flow-row > summary {
   display: grid;
-  grid-template-columns: minmax(9rem, 1.7fr) repeat(8, minmax(0, 1fr));
+  /* Room for "Google listing" beside its logo at 1280px (at 9rem / 1.7fr it lost "ng"). */
+  grid-template-columns: minmax(11rem, 2fr) repeat(8, minmax(0, 1fr));
   align-items: center;
   justify-items: center;
   padding: 0.7rem 1rem;
@@ -147,6 +148,51 @@
 .mos-flow-head img {
   width: 32px;
   height: 32px;
+}
+/* Each column's picture with its name under it (touch screens show no hover title). A narrow
+   map has no room for the names there, so it shows them in a key line instead (below). */
+.mos-flow-head-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.mos-flow-head-label {
+  display: none;
+  max-width: 100%;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--mos-text-muted);
+}
+.mos-flow-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--mos-border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mos-text-muted);
+}
+.mos-flow-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.mos-flow-legend img {
+  width: 20px;
+  height: 20px;
+}
+@container (min-width: 44rem) {
+  .mos-flow-head-label {
+    display: block;
+  }
+  .mos-flow-legend {
+    display: none;
+  }
 }
 .mos-flow-row {
   border-bottom: 1px solid var(--mos-border);

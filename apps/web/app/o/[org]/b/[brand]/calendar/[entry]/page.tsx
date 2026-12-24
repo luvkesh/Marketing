@@ -8,8 +8,8 @@ import {
   actorLabel,
   channelLabel,
   type Entry,
-  ENTRY_MOVES,
   ENTRY_STATUS,
+  entryMoves,
   fieldName,
   formatLabel,
   gatewayNote,
@@ -24,10 +24,12 @@ import {
 } from "@/lib/calendar";
 import { pageMark } from "@/lib/content-pages";
 import { dayLabel } from "@/lib/periods";
+import { can, rightsIn } from "@/lib/roles";
 
 import { decideProposal, editEntry, moveEntry } from "../actions";
 import { loadChoices, type Names } from "../choices";
 import { EntryFields } from "../entry-fields";
+import { EntryWork } from "./work";
 
 export default async function CalendarEntryPage({
   params,
@@ -39,7 +41,7 @@ export default async function CalendarEntryPage({
   const returnTo = `${base}/calendar/${id}`;
   const path = { org_id: org, brand_id: brand, entry_id: id };
   const client = await api(returnTo);
-  const [e, revisions, proposals, { choices, names }, pages] = await Promise.all([
+  const [e, revisions, proposals, { choices, names }, pages, me, members] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}", { params: { path } }).then((r) => data(r, returnTo)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}/revisions", { params: { path } })
@@ -55,7 +57,44 @@ export default async function CalendarEntryPage({
         params: { path: { org_id: org, brand_id: brand }, query: { calendar_entry_id: id } },
       })
       .then((r) => data(r, returnTo)),
+    client.GET("/api/v1/me").then((r) => data(r, returnTo)),
+    // Only to name who made each change: without it the history says "a person".
+    client
+      .GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: org } } })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
   ]);
+  // What is being made for it (bugs t1-4, t2-7, t3-2, t4-6): its brief, versions and posts.
+  const brandPath = { org_id: org, brand_id: brand };
+  const day = e.planned_local.slice(0, 10);
+  const [briefs, masters, posts] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", { params: { path: brandPath, query: { calendar_entry_id: id, limit: 200 } } })
+      .then((r) => data(r, returnTo)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content", {
+        params: { path: brandPath, query: { calendar_entry_id: id, limit: 200 } },
+      })
+      .then((r) => data(r, returnTo)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", {
+        params: { path: brandPath, query: { calendar_from: day, calendar_to: day } },
+      })
+      .then((r) => data(r, returnTo).filter((p) => p.calendar_entry_id === id)),
+  ]);
+  const adaptations = (
+    await Promise.all(
+      briefs.map((b) =>
+        client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations", { params: { path: brandPath, query: { brief_id: b.id, limit: 200 } } })
+          .then((r) => data(r, returnTo)),
+      ),
+    )
+  ).flat();
+  const hasWork = briefs.length > 0 || posts.length > 0;
+  const canMake = e.status !== "cancelled" && can(rightsIn(me, org), "creative.write");
+  const team = new Map(members.map((m) => [m.user_id, m.name || m.email]));
+  const person = (userId: string) => (userId === me.id ? "you" : team.get(userId));
   const status = ENTRY_STATUS[e.status];
   const month = `${base}/calendar?date=${e.planned_local.slice(0, 10)}`;
 
@@ -95,7 +134,7 @@ export default async function CalendarEntryPage({
               <dd>{e.opportunity_id ? (names.opportunity.get(e.opportunity_id) ?? "Unknown") : "None"}</dd>
             </dl>
             <div className="flex flex-wrap items-start gap-3">
-              {ENTRY_MOVES[e.status].map((m) =>
+              {entryMoves(e.status, hasWork).map((m) =>
                 m.to === "cancelled" ? (
                   <Disclosure key={m.to} label="Cancel…" openLabel="Cancel…" className="w-full">
                     <ActionForm action={moveEntry.bind(null, org, brand, e.id, e.version, "cancelled")} submitLabel="Cancel entry" variant="secondary">
@@ -116,6 +155,18 @@ export default async function CalendarEntryPage({
               )}
             </div>
           </Card>
+
+          <EntryWork
+            org={org}
+            brand={brand}
+            entryId={id}
+            timezone={e.timezone}
+            briefs={briefs}
+            masters={masters}
+            adaptations={adaptations}
+            publications={posts}
+            canMake={canMake}
+          />
 
           {pages.length > 0 ? (
             <Card role="region" aria-labelledby="entry-pages" className="flex flex-col gap-2">
@@ -172,7 +223,7 @@ export default async function CalendarEntryPage({
             >
               <ol className="flex flex-col gap-2">
                 {[...revisions].reverse().map((r) => (
-                  <RevisionItem key={r.id} r={r} names={names} />
+                  <RevisionItem key={r.id} r={r} names={names} person={person} />
                 ))}
               </ol>
             </Disclosure>
@@ -260,14 +311,14 @@ const LABEL: Record<string, string> = {
   timezone: "Time zone",
 };
 
-function RevisionItem({ r, names }: { r: Revision; names: Names }) {
+function RevisionItem({ r, names, person }: { r: Revision; names: Names; person: (userId: string) => string | undefined }) {
   const zone = String(r.after.timezone ?? "UTC");
   const zoneBefore = String(r.before?.timezone ?? zone);
   const fields = r.change === "edited" ? r.changed_fields.filter((f) => f in LABEL) : [];
   return (
     <li aria-label={`Version ${r.version}`} className="rounded-md border border-border p-3 text-[13px]">
       <p>
-        <span className="font-medium">Version {r.version}</span> · {revisionSummary(r)} · by {actorLabel(r)} ·{" "}
+        <span className="font-medium">Version {r.version}</span> · {revisionSummary(r)} · by {actorLabel(r, person)} ·{" "}
         <span className="text-fg-muted">{dayLabel(r.created_at.slice(0, 10))}</span>
       </p>
       {r.reason ? <p className="mt-1">Why: {r.reason}</p> : null}

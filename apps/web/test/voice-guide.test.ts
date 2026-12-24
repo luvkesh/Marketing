@@ -13,7 +13,8 @@ describe("voice guide", () => {
   it("has a guide for every page in the menu and every brand page", () => {
     for (const item of NAV) expect(VOICE_GUIDE[item.segment], item.segment).toBeTruthy();
     const routes = readdirSync(pages, { withFileTypes: true })
-      .filter((d) => d.isDirectory() && existsSync(`${pages}${d.name}/page.tsx`))
+      // "[...missing]" is the brand's not-found catch-all, not a page.
+      .filter((d) => d.isDirectory() && !d.name.startsWith("[") && existsSync(`${pages}${d.name}/page.tsx`))
       .map((d) => d.name);
     for (const segment of routes) expect(VOICE_GUIDE[segment], segment).toBeTruthy();
   });

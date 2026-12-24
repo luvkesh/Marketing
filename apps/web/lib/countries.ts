@@ -49,3 +49,63 @@ export const callingCode = (country: string): string | null => CALLING_CODES[cou
 
 /** The locale plain numbers are grouped in: 1,00,000 in India, 100,000 elsewhere. */
 export const numberLocale = (country: string): string => `en-${/^[A-Za-z]{2}$/.test(country) ? country.toUpperCase() : DEFAULT_COUNTRY}`;
+
+/**
+ * Each listed country's time zones (IANA), its main one first: the zone a new business
+ * starts in when the browser's own zone is not one of the country's.
+ */
+const TIME_ZONES: Record<string, readonly string[]> = {
+  AE: ["Asia/Dubai"], AR: ["America/Argentina/Buenos_Aires", "America/Argentina/Cordoba", "America/Argentina/Mendoza"],
+  AT: ["Europe/Vienna"], AU: ["Australia/Sydney", "Australia/Melbourne", "Australia/Brisbane", "Australia/Adelaide", "Australia/Perth", "Australia/Hobart", "Australia/Darwin"],
+  BD: ["Asia/Dhaka"], BE: ["Europe/Brussels"], BH: ["Asia/Bahrain"], BR: ["America/Sao_Paulo", "America/Manaus", "America/Fortaleza", "America/Recife", "America/Belem", "America/Bahia"],
+  BT: ["Asia/Thimphu"], CA: ["America/Toronto", "America/Vancouver", "America/Edmonton", "America/Winnipeg", "America/Halifax", "America/St_Johns", "America/Regina"],
+  CH: ["Europe/Zurich"], CL: ["America/Santiago"], CN: ["Asia/Shanghai", "Asia/Urumqi"], CO: ["America/Bogota"], CZ: ["Europe/Prague"],
+  DE: ["Europe/Berlin"], DK: ["Europe/Copenhagen"], EG: ["Africa/Cairo"], ES: ["Europe/Madrid", "Atlantic/Canary"], FI: ["Europe/Helsinki"],
+  FR: ["Europe/Paris"], GB: ["Europe/London"], GR: ["Europe/Athens"], HK: ["Asia/Hong_Kong"], ID: ["Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura", "Asia/Pontianak"],
+  IE: ["Europe/Dublin"], IL: ["Asia/Jerusalem"], IN: ["Asia/Kolkata"], IT: ["Europe/Rome"], JP: ["Asia/Tokyo"],
+  KE: ["Africa/Nairobi"], KR: ["Asia/Seoul"], KW: ["Asia/Kuwait"], LK: ["Asia/Colombo"], MV: ["Indian/Maldives"],
+  MX: ["America/Mexico_City", "America/Cancun", "America/Monterrey", "America/Tijuana", "America/Hermosillo", "America/Chihuahua"],
+  MY: ["Asia/Kuala_Lumpur", "Asia/Kuching"], NG: ["Africa/Lagos"], NL: ["Europe/Amsterdam"], NO: ["Europe/Oslo"],
+  NP: ["Asia/Kathmandu"], NZ: ["Pacific/Auckland"], OM: ["Asia/Muscat"], PH: ["Asia/Manila"], PK: ["Asia/Karachi"],
+  PL: ["Europe/Warsaw"], PT: ["Europe/Lisbon", "Atlantic/Azores", "Atlantic/Madeira"], QA: ["Asia/Qatar"], SA: ["Asia/Riyadh"], SE: ["Europe/Stockholm"],
+  SG: ["Asia/Singapore"], TH: ["Asia/Bangkok"], TR: ["Europe/Istanbul"],
+  US: ["America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "America/Phoenix", "America/Anchorage", "Pacific/Honolulu", "America/Detroit", "America/Boise", "America/Indiana/Indianapolis"],
+  VN: ["Asia/Ho_Chi_Minh"], ZA: ["Africa/Johannesburg"],
+};
+
+// Old names some browsers still report, by today's names.
+const RENAMED_ZONES: Record<string, string> = {
+  "Asia/Calcutta": "Asia/Kolkata",
+  "Asia/Katmandu": "Asia/Kathmandu",
+  "Asia/Saigon": "Asia/Ho_Chi_Minh",
+  "Europe/Kiev": "Europe/Kyiv",
+};
+
+/**
+ * The time zone a business in `country` starts in: the browser's own zone when it is one
+ * of the country's, else the country's main zone ("UTC" for a country outside the list).
+ */
+export function zoneFor(country: string, browserZone?: string | null): string {
+  const zones = TIME_ZONES[country.toUpperCase()] ?? [];
+  const own = browserZone ? (RENAMED_ZONES[browserZone] ?? browserZone) : null;
+  if (own && zones.includes(own)) return own;
+  return zones[0] ?? "UTC";
+}
+
+/**
+ * A first guess at where a business is, from the browser: the country whose time zone it
+ * is in, else the region of its language ("en-GB"), else India. Only a guess: the person
+ * picks the country.
+ */
+export function guessCountry(browserZone?: string | null, languages: readonly string[] = []): string {
+  const own = browserZone ? (RENAMED_ZONES[browserZone] ?? browserZone) : null;
+  if (own) {
+    const found = Object.entries(TIME_ZONES).find(([, zones]) => zones.includes(own));
+    if (found) return found[0];
+  }
+  for (const tag of languages) {
+    const region = /^[A-Za-z]{2,3}[-_](?:[A-Za-z]{4}[-_])?([A-Za-z]{2})\b/.exec(tag)?.[1]?.toUpperCase();
+    if (region && CALLING_CODES[region]) return region;
+  }
+  return DEFAULT_COUNTRY;
+}

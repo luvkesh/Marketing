@@ -56,6 +56,7 @@ export async function GET(request: NextRequest) {
       codeVerifier: client.randomPKCECodeVerifier(),
       returnTo,
       own: true,
+      ...(add ? { add: true } : {}),
     };
     const challenge = await client.calculatePKCECodeChallenge(transaction.codeVerifier);
     const target = provider ? { provider } : { organizationId: organization as string };
@@ -66,6 +67,9 @@ export async function GET(request: NextRequest) {
     // own screens; the hosted page stays for the platform admin sign-in only.
     const params = new URLSearchParams({ returnTo });
     if (stepUp) params.set("again", "1");
+    // "Add another account" and "Sign in again" for a signed-out one carry on to the screens.
+    if (add) params.set("add", "1");
+    if (hint) params.set("hint", hint);
     return NextResponse.redirect(new URL(`/sign-in?${params.toString()}`, cfg.webUrl));
   }
   if (!cfg.oidc) {

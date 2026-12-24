@@ -1,5 +1,9 @@
 import { SESSION_COOKIE, type Session } from "./session";
 
+import { withAccount } from "./account-links";
+
+export { ACCOUNT_PARAM, withAccount } from "./account-links";
+
 /**
  * Several accounts signed in at once in one browser, like Google's account switcher.
  *
@@ -133,13 +137,20 @@ export type AccountPick =
   | { unknown: true }
   | { none: true };
 
-/** Which account opens a business, from what the cookies remember. */
+/**
+ * Which account opens a business, from what the cookies remember. `chosen` is the account
+ * the person picked for this business (a link naming it, see `ACTING_COOKIE`): it wins while
+ * it is signed in, so a business two accounts share opens as the one asked for.
+ */
 export function accountForOrg(
   accounts: readonly Account[],
   org: string,
+  chosen?: number | null,
 ): AccountPick {
   const ordered = [...accounts].sort((a, b) => a.slot - b.slot);
   const live = ordered.filter((a) => !a.signedOut);
+  const picked = chosen == null ? undefined : live.find((a) => a.slot === chosen);
+  if (picked) return { account: picked };
   const remembered = live.find((a) => remembers(a, org));
   if (remembered) return { account: remembered };
   const stale = ordered.find((a) => a.signedOut && remembers(a, org));
@@ -159,4 +170,111 @@ export function signInAgainPath(
   const query = new URLSearchParams({ returnTo });
   if (account?.email) query.set("hint", account.email);
   return `/auth/login?${query.toString()}`;
+}
+
+/** The part of an account the businesses page needs to choose its screen. */
+export interface DirectoryShape {
+  signedOut: boolean;
+  /** Null when the API could not list them just now (missing is not zero). */
+  businesses: readonly unknown[] | null;
+}
+
+/**
+ * Which screen the businesses page shows. "first" (the welcome form for a brand-new person) only
+ * when every listing really came back empty; when a listing could not be read and nothing else
+ * lists a business, "unreadable" asks them to try again, so nobody creates a second copy of a
+ * business they already have just because the API was briefly away.
+ */
+export function directoryView(directory: readonly DirectoryShape[]): "first" | "list" | "unreadable" {
+  const live = directory.filter((a) => !a.signedOut);
+  const anyListed = live.some((a) => (a.businesses?.length ?? 0) > 0);
+  if (!anyListed && live.some((a) => a.businesses === null)) return "unreadable";
+  if (directory.length <= 1 && !anyListed) return "first";
+  return "list";
+}
+
+/**
+ * The account chosen per business, when two signed-in accounts are members of it: pairs of
+ * `<last 8 hex digits of the business id>.<slot>` joined by `_` (characters cookies keep
+ * as they are), newest first. A link names the account with `?account=<slot>` (see
+ * `withAccount`); the proxy turns that into this cookie and drops it from the address. It
+ * also remembers a business found by asking the API, so that is asked once, not on every
+ * request. At most `ACTING_ORGS` pairs (about 110 bytes), so the cookie header stays small.
+ * A clash of two businesses' keys only opens a page with the wrong account, which the API
+ * answers with 404 and the not-found page corrects (lib/auth.ts `accessHelp`).
+ */
+export const ACTING_COOKIE = "mos.acct";
+export const ACTING_ORGS = 10;
+
+/**
+ * The last 8 hex digits: ids are UUIDv7, whose first digits are the time they were made
+ * (businesses made within days of each other share them), while the last ones are random.
+ */
+export function actingKey(org: string): string {
+  return org.replace(/-/g, "").slice(-8).toLowerCase();
+}
+
+export function parseActing(value: string | null | undefined): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const part of (value ?? "").split("_")) {
+    const match = /^([0-9a-f]{8})\.([0-9])$/.exec(part.trim());
+    if (!match?.[1] || match[2] === undefined) continue;
+    const slot = Number(match[2]);
+    if (slot < MAX_ACCOUNTS && !out.has(match[1])) out.set(match[1], slot);
+  }
+  return out;
+}
+
+/** The account chosen for `org`, or null. */
+export function actingSlot(value: string | null | undefined, org: string): number | null {
+  return parseActing(value).get(actingKey(org)) ?? null;
+}
+
+/** The cookie's value with `org` acting as `slot` (null forgets the choice). */
+export function withActing(value: string | null | undefined, org: string, slot: number | null): string {
+  const key = actingKey(org);
+  const pairs = [...parseActing(value)].filter(([k]) => k !== key);
+  if (slot !== null) pairs.unshift([key, slot]);
+  return formatActing(pairs.slice(0, ACTING_ORGS));
+}
+
+export function formatActing(pairs: readonly (readonly [string, number])[]): string {
+  return pairs.map(([k, s]) => `${k}.${s}`).join("_");
+}
+
+/** A valid slot from a link's `?account=`, else null. */
+export function parseSlot(value: string | null | undefined): number | null {
+  if (!value || !/^[0-9]$/.test(value)) return null;
+  const slot = Number(value);
+  return slot < MAX_ACCOUNTS ? slot : null;
+}
+
+
+/** Where "Add another account" lands (lib/auth.ts `writeAddedSession` says when). */
+export function addedLanding({
+  again,
+  slot,
+  businesses,
+  remembered = null,
+  returnTo,
+}: {
+  again: boolean;
+  slot: number;
+  /** The added account's businesses from the API, or null when not asked or not known. */
+  businesses: readonly string[] | null;
+  /** The keys its session already remembered (when `businesses` was not asked). */
+  remembered?: readonly string[] | null;
+  returnTo: string;
+}): string {
+  const org = orgOfPath(returnTo);
+  const bare = returnTo === "/o" || returnTo.startsWith("/o?") || returnTo.startsWith("/o#");
+  if (!org && !bare && returnTo !== "/") return returnTo;
+  if (again) return "/o?notice=same_account";
+  const member = (id: string) =>
+    businesses ? businesses.includes(id) : (remembered ?? []).includes(orgKey(id));
+  if (org && member(org)) return withAccount(returnTo, slot);
+  const first = businesses?.[0];
+  return first
+    ? withAccount(`/o/${encodeURIComponent(first)}`, slot)
+    : "/o?notice=account_added";
 }

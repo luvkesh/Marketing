@@ -5,12 +5,15 @@ import { Art } from "@/components/art";
 import { ChannelIcon, hasChannelIcon } from "@/components/channel-icon";
 import { ChannelLogo } from "@/components/channel-logo";
 import {
+  ASK_TO_CONNECT,
   CONNECTION_LABEL,
   type FlowChannel,
   type FlowRow,
   NOT_YET,
+  pageLinkLabel,
   STATE_LABEL,
   STEP_INFO,
+  type Step,
   STEPS,
   type StepState,
   stepWords,
@@ -22,8 +25,8 @@ import {
  * readers and on hover, and an open row says each step in a few words.
  */
 
-export function FlowDot({ state }: { state: StepState }) {
-  const label = STATE_LABEL[state];
+export function FlowDot({ state, step }: { state: StepState; step?: Step }) {
+  const label = step ? `${STEP_INFO[step].label}: ${STATE_LABEL[state]}` : STATE_LABEL[state];
   return (
     <span className="mos-flow-dot" data-state={state} title={label}>
       {state === "live" ? <Check aria-hidden="true" strokeWidth={3.5} /> : null}
@@ -90,7 +93,7 @@ export function FlowLogo({ channel }: { channel: FlowChannel }) {
   );
 }
 
-function Detail({ row, base }: { row: FlowRow; base: string }) {
+function Detail({ row, base, canConnect }: { row: FlowRow; base: string; canConnect: boolean }) {
   const { channel, connection } = row;
   return (
     <div className="mos-flow-detail">
@@ -111,9 +114,17 @@ function Detail({ row, base }: { row: FlowRow; base: string }) {
         {connection === "none" || connection === "broken" ? (
           <>
             <Art name="plug" size={36} />
-            <Link className="text-accent hover:underline" href={`${base}/integrations`}>
-              {connection === "none" ? `Connect ${channel.name}` : `Reconnect ${channel.name}`}
-            </Link>
+            {canConnect ? (
+              <Link className="text-accent hover:underline" href={`${base}/integrations`}>
+                {connection === "broken"
+                  ? `Reconnect ${channel.name}`
+                  : row.realOpen === false
+                    ? `Try ${channel.name} with a practice account`
+                    : `Connect ${channel.name}`}
+              </Link>
+            ) : (
+              <span>{ASK_TO_CONNECT}</span>
+            )}
           </>
         ) : null}
         {channel.toGoLive && connection !== "real" ? (
@@ -123,7 +134,7 @@ function Detail({ row, base }: { row: FlowRow; base: string }) {
           </>
         ) : null}
         <Link className="text-accent hover:underline" href={`${base}/${channel.page}`}>
-          Open {channel.name}
+          {pageLinkLabel(channel)}
         </Link>
       </div>
     </div>
@@ -136,19 +147,35 @@ export function FlowMap({
   base,
   open,
   bare = false,
+  canConnect = true,
 }: {
   rows: readonly FlowRow[];
   base: string;
   open?: string;
   /** Inside a card already: no glass of its own. */
   bare?: boolean;
+  /** Whether the person may connect accounts (integrations.manage); else they are told who can. */
+  canConnect?: boolean;
 }) {
   return (
     <div className={bare ? "mos-flow-map" : "mos-liquid mos-flow-map"} role="region" aria-label="Every channel, every step">
+      {/* Touch screens show no hover titles: a wide map names each picture under it, and a
+          narrow one (phones) has a key line of the eight pictures with their names. */}
+      <p className="mos-flow-legend" aria-hidden="true">
+        {STEPS.map((step) => (
+          <span key={step}>
+            <Art name={STEP_INFO[step].art} size={20} small />
+            {STEP_INFO[step].label}
+          </span>
+        ))}
+      </p>
       <div className="mos-flow-head" aria-hidden="true">
         <span />
         {STEPS.map((step) => (
-          <Art key={step} name={STEP_INFO[step].art} size={32} small />
+          <span key={step} className="mos-flow-head-step" title={STEP_INFO[step].label}>
+            <Art name={STEP_INFO[step].art} size={32} small />
+            <span className="mos-flow-head-label">{STEP_INFO[step].label}</span>
+          </span>
         ))}
       </div>
       {rows.map((row) => (
@@ -162,10 +189,10 @@ export function FlowMap({
               </span>
             </span>
             {row.steps.map((state, i) => (
-              <FlowDot key={STEPS[i]} state={state} />
+              <FlowDot key={STEPS[i]} state={state} step={STEPS[i]} />
             ))}
           </summary>
-          <Detail row={row} base={base} />
+          <Detail row={row} base={base} canConnect={canConnect} />
         </details>
       ))}
     </div>

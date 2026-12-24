@@ -4,8 +4,8 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { problemState } from "@/lib/form";
-import { roleIn } from "@/lib/roles";
-import { FIELD_LABEL, FIELDS, type FieldName, WRITER_ROLES, zoneWhy } from "@/lib/sites";
+import { can, rightsIn } from "@/lib/roles";
+import { FIELD_LABEL, FIELDS, type FieldName, zoneWhy } from "@/lib/sites";
 
 import { draftChange } from "../../actions";
 
@@ -17,16 +17,27 @@ const HINT: Partial<Record<FieldName, string>> = {
   canonical: "The page's main address, for when it can be reached at several: an HTTPS address on this site.",
 };
 
-/** Drafts a change: an update of a page (`?ref=`), read from the website editor (CMS) now, or a new page. */
+/** A field's hint, saying first when a new page cannot be saved without it. */
+function hintFor(field: FieldName, isNew: boolean): string | undefined {
+  const hint = HINT[field];
+  if (!isNew || (field !== "title" && field !== "body")) return hint;
+  return hint ? `Needed. ${hint}` : "Needed.";
+}
+
+/**
+ * Drafts a change: an update of a page (`?ref=`), read from the website editor (CMS) now, or a
+ * new page. `?from=<change>` starts from an earlier change's text (one whose checks failed),
+ * so the writer fixes it rather than typing it again; the new draft takes its place.
+ */
 export default async function DraftChange({
   params,
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string; site: string }>;
-  searchParams: Promise<{ ref?: string }>;
+  searchParams: Promise<{ ref?: string; from?: string }>;
 }) {
   const { org, brand, site: siteId } = await params;
-  const { ref } = await searchParams;
+  const { ref: asked, from } = await searchParams;
   const back = `/o/${org}/b/${brand}/website/${siteId}`;
   const client = await api(`${back}/draft`);
   const path = { org_id: org, brand_id: brand, site_id: siteId };
@@ -40,17 +51,27 @@ export default async function DraftChange({
       ? "This site has no website editor account connected: a person changes its pages, so there is nothing to draft here."
       : site.status !== "active"
         ? "This site is archived, so its pages are not changed here."
-        : !WRITER_ROLES.includes(roleIn(me, org))
-          ? "Only owners, admins and marketers can draft page changes."
+        : !can(rightsIn(me, org), "creative.write")
+          ? "Your role can’t draft page changes: it needs permission to write content."
           : null;
+  const earlier =
+    from && !blocked
+      ? await client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}", {
+            params: { path: { ...path, change_id: from } },
+          })
+          .then((r) => r.data ?? null)
+      : null;
+  const ref = asked ?? earlier?.page_ref ?? undefined;
   const page = ref && !blocked
     ? await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/pages/{ref}", {
         params: { path: { ...path, ref } },
       })
     : null;
+  const start = (f: FieldName) => earlier?.fields[f] ?? page?.data?.fields[f] ?? "";
   const fields = FIELDS.filter((f) => site.cms?.fields.includes(f));
   const kinds = site.cms?.kinds ?? [];
-  const title = page?.data ? `Change ${page.data.path}` : "Draft a new page";
+  const title = page?.data ? `Change ${page.data.path}` : earlier ? `Draft ${earlier.path} again` : "Draft a new page";
   return (
     <>
       <PageHeader
@@ -84,7 +105,11 @@ export default async function DraftChange({
             ) : (
               <div className="flex flex-wrap gap-3">
                 <Field id="page_kind" label="Type of page">
-                  <Select id="page_kind" name="page_kind" defaultValue={kinds.includes("post") ? "post" : kinds[0]}>
+                  <Select
+                    id="page_kind"
+                    name="page_kind"
+                    defaultValue={earlier && kinds.includes(earlier.page_kind) ? earlier.page_kind : kinds.includes("post") ? "post" : kinds[0]}
+                  >
                     {kinds.map((k) => (
                       <option key={k} value={k}>
                         {k} (at {site.cms?.paths[k] ?? "/{slug}"})
@@ -97,22 +122,33 @@ export default async function DraftChange({
                   label="End of the address"
                   hint="The last part of the page's address (its slug), such as monsoon-guide: lower-case letters and digits joined by -."
                 >
-                  <Input id="slug" name="slug" required maxLength={100} pattern="[a-z0-9]+(-[a-z0-9]+)*" />
+                  <Input
+                    id="slug"
+                    name="slug"
+                    required
+                    maxLength={100}
+                    pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                    defaultValue={earlier?.slug ?? ""}
+                  />
                 </Field>
               </div>
             )}
+            {earlier ? (
+              <p className="text-[13px] text-fg-muted">
+                Starts from the draft you sent for review. Fix what its checks found, then save and send it again.
+              </p>
+            ) : null}
             {fields.map((f) => (
-              <Field key={f} id={f} label={FIELD_LABEL[f]} hint={HINT[f]}>
+              <Field key={f} id={f} label={FIELD_LABEL[f]} hint={hintFor(f, !page?.data)}>
                 {LONG.has(f) ? (
                   <Textarea
                     id={f}
                     name={f}
                     rows={f === "body" ? 12 : 3}
-                    defaultValue={page?.data?.fields[f] ?? ""}
-                    required={f === "body" && !page?.data}
+                    defaultValue={start(f)}
                   />
                 ) : (
-                  <Input id={f} name={f} defaultValue={page?.data?.fields[f] ?? ""} required={f === "title"} />
+                  <Input id={f} name={f} defaultValue={start(f)} />
                 )}
               </Field>
             ))}

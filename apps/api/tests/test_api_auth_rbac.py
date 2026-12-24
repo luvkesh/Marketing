@@ -10,6 +10,9 @@ from httpx import AsyncClient
 from pydantic import SecretStr
 
 from mos.core.config import Settings
+from mos.core.db import OrgContext, tenant_session
+from mos.core.errors import ProblemError
+from mos.iam import service as iam
 from mos.iam.auth import verifier_from_settings
 from mos.iam.permissions import OWNER_ONLY_PERMISSIONS, ROLE_PERMISSIONS
 from tests.conftest import DbHandles
@@ -73,6 +76,10 @@ async def test_first_login_provisions_user_and_org_flow(client: AsyncClient) -> 
             "organization_name": org["name"],
             "role": "owner",
             "organization_status": "active",
+            "role_name": None,
+            "permissions": sorted(ROLE_PERMISSIONS["owner"]),
+            # Every brand (None); a member limited to some brands gets their ids.
+            "brand_ids": None,
         }
     ]
     brands = (await client.get(f"/api/v1/orgs/{org['id']}/brands", headers=auth(sub))).json()
@@ -323,3 +330,116 @@ async def test_a_nul_character_in_text_is_refused_not_a_server_error(client: Asy
     assert (made.status_code, made.json()["code"]) == (422, "invalid_text")
     listed = (await client.get(brands, headers=auth(owner))).json()
     assert [b["name"] for b in listed] == ["Main"]
+
+
+async def test_nobody_removes_themselves(client: AsyncClient, test_db: DbHandles) -> None:
+    """Members cannot leave a business on their own (owner, 2026-12-23), whatever their role:
+    another member who manages the team removes them."""
+    owner = _sub()
+    org = await new_org(client, owner)
+    org_id = UUID(org["id"])
+    owner_id = await user_id_of(client, owner)
+    base = f"/api/v1/orgs/{org_id}/members"
+    second_owner, _ = await add_member(test_db, org_id, owner_id, "owner")
+    admin, admin_membership = await add_member(test_db, org_id, owner_id, "admin")
+    mine = {m["user_id"]: m["id"] for m in (await client.get(base, headers=auth(owner))).json()}
+    for sub, membership in ((owner, mine[str(owner_id)]), (admin, admin_membership)):
+        resp = await client.patch(
+            f"{base}/{membership}", json={"status": "revoked"}, headers=auth(sub, mfa=True)
+        )
+        assert (resp.status_code, resp.json()["code"]) == (403, "cannot_remove_self")
+    del second_owner
+    # Someone else who manages the team still removes them.
+    resp = await client.patch(
+        f"{base}/{admin_membership}", json={"status": "revoked"}, headers=auth(owner, mfa=True)
+    )
+    assert resp.status_code == 200, resp.text
+
+
+async def test_a_super_admin_steps_down_but_one_always_stays(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """A Super Admin may step down to a lower role without the sign-in code, while the
+    business keeps at least one (owner, 2026-12-23), also when two step down at once."""
+    owner = _sub()
+    org = await new_org(client, owner)
+    org_id = UUID(org["id"])
+    owner_id = await user_id_of(client, owner)
+    base = f"/api/v1/orgs/{org_id}/members"
+    other, other_membership = await add_member(test_db, org_id, owner_id, "owner")
+    mine = next(
+        m["id"]
+        for m in (await client.get(base, headers=auth(owner))).json()
+        if m["user_id"] == str(owner_id)
+    )
+    # Stepping down needs no sign-in code: it grants nothing.
+    other_id = await user_id_of(client, other)
+
+    def ctx_of(user: UUID) -> OrgContext:
+        return OrgContext(
+            org_id=org_id,
+            actor_type="user",
+            actor_id=user,
+            user_id=user,
+            role="owner",
+            permissions=ROLE_PERMISSIONS["owner"],
+        )
+
+    async def step_down(user: UUID, membership: UUID) -> None:
+        async with tenant_session(ctx_of(user), test_db.app_maker) as session:
+            await iam.update_membership(
+                session,
+                ctx_of(user),
+                membership,
+                role="admin",
+                status=None,
+                brand_ids=None,
+                brand_ids_set=False,
+            )
+
+    # Two step down at the same moment: the second waits for the first, then is refused.
+    holding = asyncio.Event()
+    release = asyncio.Event()
+
+    async def first() -> None:
+        async with tenant_session(ctx_of(owner_id), test_db.app_maker) as session:
+            await iam.update_membership(
+                session,
+                ctx_of(owner_id),
+                UUID(mine),
+                role="admin",
+                status=None,
+                brand_ids=None,
+                brand_ids_set=False,
+            )
+            holding.set()
+            await release.wait()
+
+    one = asyncio.create_task(first())
+    await holding.wait()
+    two = asyncio.create_task(step_down(other_id, other_membership))
+    await asyncio.sleep(0.5)
+    assert not two.done(), "the second step-down did not wait for the first"
+    release.set()
+    await one
+    with pytest.raises(ProblemError) as err:
+        await two
+    assert err.value.code == "last_owner"
+    owners = [
+        m
+        for m in (await client.get(base, headers=auth(other))).json()
+        if m["role"] == "owner" and m["status"] == "active"
+    ]
+    assert [m["id"] for m in owners] == [str(other_membership)]
+
+    # Through the API, the last one is refused too; a second Super Admin can step down
+    # without the sign-in code.
+    third, third_membership = await add_member(test_db, org_id, other_id, "owner")
+    resp = await client.patch(
+        f"{base}/{third_membership}", json={"role": "admin"}, headers=auth(third)
+    )
+    assert resp.status_code == 200, resp.text
+    resp = await client.patch(
+        f"{base}/{other_membership}", json={"role": "admin"}, headers=auth(other)
+    )
+    assert (resp.status_code, resp.json()["code"]) == (409, "last_owner")

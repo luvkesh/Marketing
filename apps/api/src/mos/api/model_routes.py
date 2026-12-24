@@ -126,7 +126,11 @@ class CostReportOut(BaseModel):
     limited_to_brands: bool = Field(
         description="The member sees only their brands' calls, not organization-wide ones."
     )
-    classification: Literal["measured"] = "measured"
+    classification: Literal["calculated"] = Field(
+        default="calculated",
+        description="Each call's tokens or pictures priced by its stored price version, the "
+        "same as usage.ai_cost (rule 7): a calculation, not a reading.",
+    )
     source: Literal["model_usage"] = Field(
         default="model_usage", description="The model gateway's ledger, one row per attempt."
     )
@@ -146,6 +150,9 @@ def _line(line: costs.CostLine) -> CostLineOut:
     )
 
 
+COSTS_FIRST_YEAR = 2000
+
+
 @router.get("/costs", response_model=CostReportOut)
 async def cost_report(
     ctx: Read,
@@ -158,6 +165,14 @@ async def cost_report(
     if end < start or (end - start).days >= MAX_REPORT_DAYS:
         raise ProblemError(
             422, "invalid_period", f"end must be on or after start, within {MAX_REPORT_DAYS} days"
+        )
+    # A far-away day (9999-12-31) overflowed the day after it (bug t6-3): costs exist only
+    # from 2000 up to today.
+    if start.year < COSTS_FIRST_YEAR or end > datetime.now(UTC).date() + timedelta(days=1):
+        raise ProblemError(
+            422,
+            "invalid_period",
+            f"choose dates from {COSTS_FIRST_YEAR} up to today",
         )
     if brand_id is not None and ctx.brand_ids is not None and brand_id not in ctx.brand_ids:
         raise not_found("brand")

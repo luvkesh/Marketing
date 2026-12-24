@@ -1,11 +1,13 @@
 import { Badge, Card, Disclosure, Field, Input, PageHeader, Textarea } from "@mos/ui";
 import Link from "next/link";
+import { Fragment } from "react";
 
 import { ActionForm } from "@/components/action-form";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
 
 const CREATED_BY: Record<string, string> = { user: "saved by a person", agent: "written by the AI", system: "made by the app" };
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
+import { languageLabel } from "@/lib/languages";
 import { human } from "@/lib/objectives";
 import { BUSINESS_MODEL_LABEL, BUSINESS_MODELS } from "@/lib/onboarding";
 
@@ -49,13 +51,15 @@ export default async function CompanyProfile({
   const base = `/o/${org}/b/${brand}/company`;
   const client = await api(base);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
-  const [current, versions, me] = await Promise.all([
+  const [current, versions, me, languages, roles] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile/versions", path).then((r) => data(r)),
     client.GET("/api/v1/me").then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/languages", path).then((r) => r.data ?? null),
+    ownRoles(client, org),
   ]);
   // Everyone reads the profile; only roles that may change it get working fields.
-  const canWrite = can(roleIn(me, org), "company.write");
+  const canWrite = can(rightsIn(me, org), "company.write");
   const p = current?.content;
   const compareVersion = Number(compare);
   // A version that does not exist (an old link) compares nothing; the page still opens.
@@ -80,10 +84,16 @@ export default async function CompanyProfile({
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Card className="min-w-0">
           {!canWrite ? (
-            <p className="mb-4 text-[13px] text-fg-muted">Owners, admins and marketers change the profile.</p>
+            <p className="mb-4 text-[13px] text-fg-muted">
+              {whoCan("company.write", { roles, reader: roleIn(me, org) })} change the profile.
+            </p>
           ) : null}
           <fieldset disabled={!canWrite} className="contents">
           <ActionForm action={saveProfile.bind(null, org, brand)} submitLabel="Save profile">
+            {/* Keyed by version: after a save or a restore the fields show the new version, so the
+                next save cannot write the old values back. The form itself stays, with its message. */}
+            <Fragment key={current?.version ?? 0}>
+            <input type="hidden" name="expected_version" value={current?.version ?? 0} />
             <div className="grid gap-4 md:grid-cols-2">
               <Field id="legal_identity" label="Registered company name">
                 <Input id="legal_identity" name="legal_identity" defaultValue={p?.legal_identity ?? ""} maxLength={300} />
@@ -94,9 +104,20 @@ export default async function CompanyProfile({
               <Field id="business_category" label="Kind of business" hint="e.g. online travel agency">
                 <Input id="business_category" name="business_category" defaultValue={p?.business_category ?? ""} maxLength={200} />
               </Field>
-              <Field id="languages" label="Languages" hint="Separate with commas, e.g. English, Hindi">
-                <Input id="languages" name="languages" defaultValue={(p?.languages ?? []).join(", ")} />
-              </Field>
+              {/* One list of languages, kept under Languages and markets (setup writes it there too). */}
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[13px] font-medium">Languages</span>
+                <p className="text-sm wrap-anywhere">
+                  {languages?.languages.length
+                    ? languages.languages.map(languageLabel).join(", ")
+                    : p?.languages.length
+                      ? p.languages.join(", ")
+                      : "Not chosen yet"}
+                </p>
+                <Link className="text-[13px] text-accent hover:underline" href={`/o/${org}/b/${brand}/languages`}>
+                  Change under Languages and markets
+                </Link>
+              </div>
             </div>
             <fieldset>
               <legend className="mb-1.5 text-[13px] font-medium">Who you sell to and how</legend>
@@ -139,6 +160,7 @@ export default async function CompanyProfile({
             </Field>
               </div>
             </Disclosure>
+            </Fragment>
           </ActionForm>
           </fieldset>
         </Card>

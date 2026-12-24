@@ -1,7 +1,9 @@
 import { isProblem } from "@mos/api-client";
 
+import { API_BAD_ANSWER, API_TIMEOUT, API_UNREACHABLE } from "./api-guard";
+import { reasonText } from "./approvals";
 import { captureReason } from "./research";
-import { STEP_UP_CODE, stepUpMaxAge } from "./step-up";
+import { STEP_UP_CODE, stepUpMaxAge, stepUpMessage } from "./step-up";
 
 export interface FormState {
   ok?: string;
@@ -12,6 +14,23 @@ export interface FormState {
   /** A value shown once, to copy now (for example an invitation link). */
   reveal?: { label: string; value: string; hint?: string };
 }
+
+/**
+ * When a save failed on the way and nobody can tell whether it went through. Pressing again
+ * blindly could make it twice, so each says to look first. What was typed stays in the form.
+ */
+export const MAYBE_SAVED = {
+  unreachable:
+    "We could not reach the server, so this may or may not have been saved. Check (open the page again in a new tab) before you press it again, so it is not made twice.",
+  badAnswer:
+    "The server did not answer properly, so this may have been saved. Check (open the page again in a new tab) before you press it again, so it is not made twice.",
+  timeout:
+    "This is taking too long, and it may still be saved. Check (open the page again in a new tab) before you press it again, so it is not made twice.",
+  offline:
+    "You seem to be offline, so this may not have been saved. When you are back online, check (open the page again in a new tab) before you press it again. What you typed is still here.",
+  unknown:
+    "Something went wrong while saving, and we can't tell whether it went through. Check (open the page again in a new tab) before you press it again, so it is not made twice. What you typed is still here.",
+} as const;
 
 const MESSAGES: Record<string, string> = {
   library_off: "That free library is not turned on here.",
@@ -80,6 +99,9 @@ const MESSAGES: Record<string, string> = {
   sensitive_attribute: "Customer groups cannot use sensitive personal details such as religion, caste, health or sexuality.",
   conflict: "That clashes with something already saved, such as a name or code in use. Change it, or refresh the page.",
   action_not_allowed: "Your controls (pauses, AI permissions, rules or budgets) did not allow this.",
+  paused: "Paused: nothing new starts here until the pause is lifted.",
+  approval_requested:
+    "Sent for approval: one of your rules asks for a yes, and it waits on Approvals. Once someone approves it, press the same button again to carry it out.",
   requester_cannot_approve: "You asked for this action, so someone else must approve it.",
   other_approver_exists: "Someone else on your team can approve this now, so they decide it.",
   already_on: "You already get this. Change its time or turn it off under Schedules.",
@@ -88,6 +110,7 @@ const MESSAGES: Record<string, string> = {
   kind_not_set_up: "This is not set up on this site yet.",
   not_low_risk: "One of the ticked requests involves money or a rule of yours, so it is approved on its own. Untick it and try again.",
   approval_expired: "This request expired. The action needs a new request.",
+  approval_void: "This request is no longer valid, because what it would do changed. The action needs a new request.",
   oauth_required: "This platform connects through its own sign-in. Use its sign-in button instead.",
   no_sign_in: "This platform is connected by its account ID, not a sign-in.",
   sign_in_not_configured: "Sign-in for this platform is not set up here.",
@@ -110,7 +133,7 @@ const MESSAGES: Record<string, string> = {
   site_read_not_finished: "Wait until the website has been read.",
   no_pages: "No page of the website could be read, so there is nothing to propose from.",
   profile_draft_in_progress: "The AI brand profiler is already drafting proposals for this brand.",
-  [STEP_UP_CODE]: "Confirm it's you with your second factor, then save again. Nothing was changed.",
+  [STEP_UP_CODE]: stepUpMessage(),
   two_step_unavailable: "Two-step sign-in can't be checked right now. Try again in a minute. Nothing was changed.",
   two_step_not_offered: "Two-step sign-in can't be managed here yet.",
   two_step_not_set_up: "There is no authenticator app to reset yet. Your next sign-in will ask you to set one up.",
@@ -128,13 +151,16 @@ const MESSAGES: Record<string, string> = {
   concurrent_change: "Someone changed this since the page loaded. Refresh the page and try again.",
   already_member: "This person is already a member.",
   unknown_brand: "A chosen brand is not in this organization.",
-  last_owner: "The account must keep at least one Super Admin.",
+  last_owner: "The business must keep at least one Super Admin.",
+  cannot_remove_self: "Nobody can remove themselves. Ask someone else who manages the team to remove you.",
   exceeds_own_permissions: "You can only give rights you have yourself.",
-  exceeds_own_brands: "You can only give access to the brands you work on.",
+  // Inviting, changing or withdrawing for brands the person does not work on (t2-02, t2-03).
+  exceeds_own_brands: "You can only do this for the brands you work on. Someone who works on the other brands can.",
+  all_brands_required: "This is for the whole business, so only someone who works on every brand can change it.",
   owner_only_permission: "Only Super Admins hold these rights; a role cannot include them.",
   role_name_taken: "Another role already has this name.",
   role_in_use: "Someone still has this role. Give them another role first.",
-  role_archived: "This role is retired.",
+  role_archived: "Their role was retired. Choose another role for them first.",
   invitation_accepted: "This invitation has already been used.",
   invitation_revoked: "This invitation was already withdrawn.",
   invitation_expired: "This invitation has expired. Ask for a new link.",
@@ -146,6 +172,7 @@ const MESSAGES: Record<string, string> = {
   deletion_scheduled: "A deletion is already scheduled.",
   no_deletion: "No deletion is scheduled.",
   purge_started: "The deletion has started and can no longer be cancelled.",
+  deletion_pause: "This organization is set to be deleted, so this pause ends only when the deletion is cancelled.",
   organization_suspended: "This organization is suspended by the platform. Nothing can change until it is resumed; contact support.",
   source_needs_origin: "Give the source's link or its publisher.",
   retrieved_in_future: "The date you read it cannot be in the future.",
@@ -278,6 +305,7 @@ const MESSAGES: Record<string, string> = {
   duplicate_claim: "Each approved statement can be used once.",
   qa_not_passed: "This version has not passed the checks, so it cannot be approved. Run the checks on a new version.",
   master_not_approved: "The main version is no longer approved.",
+  assets_unfit: "These pictures do not fit this kind of post, or the right to use one is not recorded.",
   adaptation_in_progress: "Another version for this format is being written or checked. Work on that one.",
   other_brief: "A new version starts from this brief's own content.",
   other_adaptation: "A new version starts from a channel version of the same brief and format.",
@@ -291,6 +319,7 @@ const MESSAGES: Record<string, string> = {
   duplicate_asset: "Each image can be used once.",
   adaptation_not_approved: "Only an approved channel version can go out.",
   already_scheduled: "This channel version is already going out there. Cancel that one first.",
+  already_posted: "It is already posted there. Delete that post first, or update it.",
   channel_mismatch: "That account is on another channel.",
   realm_mismatch: "Content made on demo data goes only to demo accounts.",
   account_revoked: "That account is no longer connected.",
@@ -306,8 +335,8 @@ const MESSAGES: Record<string, string> = {
   invalid_url: "Write the site's address, such as https://www.example.com.",
   assisted_site: "This site has no connected website tool (CMS), so a person changes its pages there.",
   not_a_cms: "The site's account cannot change pages.",
-  zone_exists: "That zone is already there.",
-  invalid_zone: "Write a path such as /offers/** or a kind of resource.",
+  zone_exists: "That area is already protected.",
+  invalid_zone: "Start the path with /, for example /offers/**.",
   invalid_path: "That is not a path on the site.",
   page_exists: "The site already has a page at that address. Change that page instead.",
   page_not_found: "The CMS no longer has that page. Refresh the page list.",
@@ -346,7 +375,7 @@ const MESSAGES: Record<string, string> = {
   task_removed: "This task was removed. Refresh the page.",
   run_exists: "This task is already running. Wait a moment and refresh the page.",
   brand_archived: "This brand is archived, so nothing in it can change.",
-  payee_required: "An owner must first say which UPI ID the business is paid on.",
+  payee_required: "Your Super Admin must first say which UPI ID the business is paid on.",
   invalid_upi_id: "A UPI ID looks like name@bank.",
   invalid_payee_name: "Give the name payers will see (up to 99 characters).",
   reference_taken: "A payment with this reference number is already counted.",
@@ -355,9 +384,12 @@ const MESSAGES: Record<string, string> = {
   invalid_qr_id: "A Razorpay QR code id starts with qr_ and then has letters and digits.",
   qr_taken: "Another link already has this QR code.",
   link_archived: "This link is archived.",
+  // The API did not answer properly (lib/api-guard.ts): the save may have gone through.
+  [API_UNREACHABLE]: MAYBE_SAVED.unreachable,
+  [API_BAD_ANSWER]: MAYBE_SAVED.badAnswer,
+  [API_TIMEOUT]: MAYBE_SAVED.timeout,
 };
 
-/** Turns an API problem into a message a person can act on. */
 /**
  * The API's own words for a refusal with no message here, as a sentence: its titles are
  * written for logs ("a theme with this name exists"), and a form should not show one bare.
@@ -369,15 +401,49 @@ export function sentence(title: string): string {
   return /[.!?…]$/.test(first) ? first : `${first}.`;
 }
 
-export function problemState(error: unknown, fallback = "That did not work. Try again."): FormState {
-  if (!isProblem(error)) return { error: fallback };
+/** Said when a save reaches a business the person was removed from while the page was open. */
+export const NO_LONGER_MEMBER =
+  "You no longer have access to this business, so nothing was saved. Ask your Super Admin to invite you again, or open Your businesses to pick another.";
+
+/**
+ * The form's own labels for the API's field names, e.g. `{ add: "Tag names" }` when the form
+ * sends what was typed in "Tag names" as `add`. A reason that names a field ("add can be at
+ * most 40 characters", "ordered_at is in the future") then names the field the person sees.
+ */
+export type FieldLabels = Readonly<Record<string, string>>;
+
+/**
+ * Turns an API problem into a message a person can act on.
+ * @param labels the form's labels for the API's field names (see `FieldLabels`); fields not
+ * listed are named from the API's name in plain words ("ordered_at" → "Ordered at").
+ */
+export function problemState(error: unknown, fallback = "That did not work. Try again.", labels?: FieldLabels): FormState {
+  // Not the API's own answer (a gateway's page): it may have been saved behind it.
+  if (!isProblem(error)) return { error: typeof error === "string" && error.trim() ? MAYBE_SAVED.badAnswer : fallback };
   if (error.code === STEP_UP_CODE) {
     return { error: MESSAGES[STEP_UP_CODE], stepUp: { maxAge: stepUpMaxAge(error.detail) } };
   }
+  if (error.code === "percent_out_of_range") return { error: percentMessage(error.detail) };
+  // The API answers 404 for a business the caller is not (or no longer) a member of.
+  if (error.code === "not_found" && /^organization not found$/i.test(error.title ?? "")) {
+    return { error: NO_LONGER_MEMBER };
+  }
   return {
-    error: MESSAGES[error.code] ?? (error.title ? sentence(error.title) : fallback),
-    details: problemDetails(error.code, error.detail, error.title),
+    error: MESSAGES[error.code] ?? (error.title ? plainReason(error.title, labels) : fallback),
+    details: problemDetails(error.code, error.detail, error.title, labels),
   };
+}
+
+/**
+ * A target outside 0 to 100% (or -100 to 100% for a difference). The API's title names the
+ * number by its registry name ("Conversion rate is a percentage…"), which is not what the
+ * picker calls it, so the message does not name it.
+ */
+function percentMessage(detail: unknown): string {
+  const d = detail && typeof detail === "object" && !Array.isArray(detail) ? (detail as Record<string, unknown>) : {};
+  const which = { baseline_value: "starting point", target_value: "target", floor_value: "lowest acceptable" }[String(d.field)] ?? "value";
+  const low = typeof d.min === "string" && d.min.trim() ? d.min : "0";
+  return `This number is a percentage, so the ${which} must be between ${low} and 100.`;
 }
 
 /** The API's title for a request its schema refused (the reasons are in the detail). */
@@ -388,9 +454,30 @@ function words(text: string): string {
   return text.replace(/\b([a-z]+(?:_[a-z0-9]+)+)\b/g, (m) => m.replaceAll("_", " ").replace(/ minor\b/, ""));
 }
 
-/** A service's own reason as a sentence a person reads. */
-export function plainReason(text: string): string {
-  return sentence(words(text.replace(/^Value error, /, "")));
+/**
+ * API field names in a reason replaced by the form's labels for them: a snake_case name
+ * anywhere ("ordered_at"), a one-word name ("text") only where it opens the reason, so
+ * ordinary words in it ("the text is too long") stay as they are. Fields the form always
+ * calls something else (`FIELD_LABEL`, "account_ref" is the Ad account ID) are named so too.
+ */
+function labelled(text: string, labels?: FieldLabels): string {
+  return text.replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)*\b/g, (m, at: number) => {
+    if (labels && (m.includes("_") || at === 0) && Object.hasOwn(labels, m)) return labels[m] ?? m;
+    return m.includes("_") && Object.hasOwn(FIELD_LABEL, m) ? FIELD_LABEL[m]! : m;
+  });
+}
+
+/** A service's reasons that read oddly to a person, reworded ("x is in the future"). */
+const REWORDED: [RegExp, string][] = [
+  [/^(.+) is in the future$/, "$1 can't be in the future"],
+  [/^(.+) needs a time zone \(for example [^)]*\)$/, "$1 needs a time zone"],
+];
+
+/** A service's own reason as a sentence a person reads, naming fields by the form's labels. */
+export function plainReason(text: string, labels?: FieldLabels): string {
+  let reason = text.replace(/^Value error, /, "").trim();
+  for (const [pattern, say] of REWORDED) reason = reason.replace(pattern, say);
+  return sentence(words(labelled(reason, labels)));
 }
 
 /**
@@ -418,31 +505,54 @@ const PYDANTIC: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^Extra inputs are not permitted$/, () => "is not expected here"],
 ];
 
-function fieldReason(loc: unknown[], msg: string): string {
+/** Fields whose name, made into words, is not what the form calls them. */
+const FIELD_LABEL: Record<string, string> = {
+  account_ref: "Ad account ID",
+  manager_ref: "Manager account ID",
+};
+
+function fieldReason(loc: unknown[], msg: string, labels?: FieldLabels): string {
   const reason = msg.replace(/^Value error, /, "");
   const path = loc.filter((p) => p !== "body" && p !== "query" && p !== "path" && typeof p === "string") as string[];
   const field = path.at(-1);
-  if (!field) return plainReason(reason);
-  const name = words(field).replaceAll("_", " ").replace(/ (minor|ids?|ref)$/, "");
+  if (!field) return plainReason(reason, labels);
+  const own = labels?.[field] ?? FIELD_LABEL[field];
+  const name = own ?? words(field).replaceAll("_", " ").replace(/ (minor|ids?|ref)$/, "");
   const label = name.charAt(0).toUpperCase() + name.slice(1);
   for (const [pattern, say] of PYDANTIC) {
     const m = reason.match(pattern);
     if (m) return `${label} ${say(m)}.`;
   }
-  return `${label}: ${plainReason(reason)}`;
+  return `${label}: ${plainReason(reason, labels)}`;
 }
 
 /** Per-item reasons the API attaches: field errors, CSV lines, sensitive-attribute findings. */
-function problemDetails(code: string, detail: unknown, title?: string): string[] | undefined {
+/** A picture's place in a post ("asset_version_ids[0]" is "Picture 1"), or "Pictures". */
+function pictureField(field: string): string {
+  const at = /^asset_version_ids\[(\d+)\]$/.exec(field);
+  return at ? `Picture ${Number(at[1]) + 1}` : "Pictures";
+}
+
+function problemDetails(code: string, detail: unknown, title?: string, labels?: FieldLabels): string[] | undefined {
   if (code === "url_not_allowed" && typeof detail === "string") return [captureReason(detail)];
+  // The platform's own reason for refusing a connection (a mistyped ID, a missing setup).
+  if (code === "connection_failed" && typeof detail === "string" && detail.trim()) return [plainReason(detail)];
   if (detail && typeof detail === "object" && !Array.isArray(detail)) {
     const d = detail as Record<string, unknown>;
-    if (code === "action_not_allowed" && Array.isArray(d.reasons)) {
-      return (d.reasons as Record<string, unknown>[]).map((r) => String(r.message ?? r.code ?? ""));
+    if ((code === "action_not_allowed" || code === "approval_requested") && Array.isArray(d.reasons)) {
+      // In plain words (lib/approvals `reasonText`), never the gateway's developer message.
+      return (d.reasons as Record<string, unknown>[]).map((r) => {
+        const reason = { code: String(r.code ?? ""), message: String(r.message ?? r.code ?? "") };
+        // A rule in a refusal may have stopped it rather than asked for a yes.
+        return code === "action_not_allowed" && reason.code.startsWith("rule:")
+          ? `One of your rules: ${reason.message}`
+          : reasonText(reason);
+      });
     }
     if (code === "protected_zone" && d.zone && typeof d.zone === "object") {
       const z = d.zone as Record<string, unknown>;
-      return [`Protected zone: ${String(z.pattern ?? "")}`];
+      // A sentence of its own under the reason, not a label run on after it.
+      return [`It covers ${String(z.pattern ?? "")}.`];
     }
     if (code === "grade_above_sources" && typeof d.best_allowed === "string") {
       return [`These sources allow grade ${d.best_allowed} at best.`];
@@ -455,15 +565,16 @@ function problemDetails(code: string, detail: unknown, title?: string): string[]
   }
   const checked = code === "validation_failed" || code === "invalid_params";
   // A check of the service's own: its reason is plain text in the detail or the title.
-  if (checked && typeof detail === "string" && detail.trim()) return [plainReason(detail)];
-  if (checked && detail == null && title && title !== GENERIC_VALIDATION_TITLE) return [plainReason(title)];
+  if (checked && typeof detail === "string" && detail.trim()) return [plainReason(detail, labels)];
+  if (checked && detail == null && title && title !== GENERIC_VALIDATION_TITLE) return [plainReason(title, labels)];
   if (!Array.isArray(detail)) return undefined;
   const items = detail as Record<string, unknown>[];
   if (checked) {
-    return items.map((d) => fieldReason((d.loc as unknown[] | undefined) ?? [], String(d.msg ?? "")));
+    return items.map((d) => fieldReason((d.loc as unknown[] | undefined) ?? [], String(d.msg ?? ""), labels));
   }
   if (code === "import_invalid") return items.map((d) => `Line ${String(d.line)}: ${String(d.error)}`);
   if (code === "over_format_limit") return items.map((d) => `${String(d.field)}: ${String(d.rule)}`);
+  if (code === "assets_unfit") return items.map((d) => `${pictureField(String(d.field))}: ${String(d.rule)}`);
   if (code === "inputs_unusable" || code === "inputs_invalid") {
     return items.map((d) => `${String(d.slot)}: ${String(d.rule)}`);
   }

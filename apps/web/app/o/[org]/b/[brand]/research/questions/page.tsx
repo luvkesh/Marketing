@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { day, KIND_LABEL } from "@/lib/research";
-import { can, roleIn } from "@/lib/roles";
+import { can, rightsIn } from "@/lib/roles";
 import {
   AGENT_LABEL,
   CONFIDENCE_LABEL,
@@ -13,7 +13,7 @@ import {
   OPEN,
   proposalSummary,
   type Question,
-  QUESTION_STATUS,
+  questionStatus,
   RESEARCHER,
 } from "@/lib/research-questions";
 
@@ -40,7 +40,7 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
     client.GET("/api/v1/me").then((r) => data(r, returnTo)),
   ]);
   // Asking the researcher is for the roles that write knowledge.
-  const canAsk = can(roleIn(me, org), "knowledge.write");
+  const canAsk = can(rightsIn(me, org), "knowledge.write");
   const ready = researcher.current_version !== null;
   const working = asked.some((q) => OPEN.includes(q.status));
 
@@ -96,7 +96,9 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
               <fieldset className="flex flex-col gap-1.5">
                 <legend className="mb-1 text-[13px] font-medium">Sources it may read</legend>
                 <p className="text-[12px] text-fg-muted">
-                  Leave all unticked for the {Math.min(MAX_SOURCES, sources.length)} most recent. At most {MAX_SOURCES}.
+                  {sources.length <= MAX_SOURCES
+                    ? "Leave all unticked to use every source."
+                    : `Leave all unticked for the ${MAX_SOURCES} most recent sources. At most ${MAX_SOURCES}.`}
                 </p>
                 {sources.map((s) => (
                   <label key={s.id} className="flex items-start gap-2 text-[13px]">
@@ -121,7 +123,7 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
 }
 
 function QuestionCard({ q, href }: { q: Question; href: string }) {
-  const status = QUESTION_STATUS[q.status];
+  const status = questionStatus(q);
   return (
     <article aria-label={q.question} className="rounded-md border border-border p-3 text-[13px]">
       <div className="flex flex-wrap items-center gap-2">

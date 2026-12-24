@@ -8,7 +8,6 @@ import { CAPTURE_STATUS, captureReason, day } from "@/lib/research";
 import {
   CONFIDENCE_LABEL,
   DRAFT_STATUS,
-  GUIDELINE_ROLES,
   MAX_PAGES,
   pagesLine,
   type ProfileDraft,
@@ -17,9 +16,9 @@ import {
   readReason,
   readsWithPages,
   sectionLabel,
-  SITE_READ_ROLES,
   working,
 } from "@/lib/website";
+import { can, rightsIn } from "@/lib/roles";
 
 import { askForProposals, readWebsite } from "./actions";
 
@@ -43,7 +42,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
       })
       .then((r) => data(r, returnTo)),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const rights = rightsIn(me, org);
   const latest = reads[0];
   const detail = latest
     ? data(
@@ -89,7 +88,9 @@ export default async function Website({ params }: { params: Promise<{ org: strin
             </h2>
             {reads.length === 0 ? (
               <EmptyState title="The website has not been read yet">
-                An owner confirms the brand&rsquo;s domain, and its pages become research sources.
+                {can(rights, "brand.site_read")
+                  ? "Confirm the brand’s domain, and its pages become research sources."
+                  : "Your Super Admin confirms the brand’s domain, and its pages become research sources."}
               </EmptyState>
             ) : (
               <ul aria-label="Reads of the website" className="flex flex-col gap-2">
@@ -152,7 +153,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
             <h2 id="read" className="mb-3 font-medium">
               Read our website
             </h2>
-            {SITE_READ_ROLES.includes(role) ? (
+            {can(rights, "brand.site_read") ? (
               <ActionForm action={readWebsite.bind(null, org, brand)} submitLabel="Read the website">
                 <Field id="domain" label="Website" hint="The brand's own domain, such as example.com.">
                   <Input id="domain" name="domain" minLength={3} maxLength={300} required />
@@ -166,7 +167,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
                 </label>
               </ActionForm>
             ) : (
-              <p className="text-[13px]">Only owners can have the website read.</p>
+              <p className="text-[13px]">Only your Super Admin can have the website read.</p>
             )}
           </Card>
 
@@ -174,7 +175,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
             <h2 id="ask" className="mb-3 font-medium">
               Ask for guideline proposals
             </h2>
-            {!GUIDELINE_ROLES.includes(role) ? (
+            {!can(rights, "guidelines.write") ? (
               <p className="text-[13px]">Your role cannot ask for guideline proposals.</p>
             ) : profiler.current_version === null ? (
               <InlineAlert title="The AI brand profiler is not active yet">

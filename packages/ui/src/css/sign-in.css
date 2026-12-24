@@ -25,7 +25,11 @@
     z-index: 50;
     width: min(calc(100vw - 2rem), 25rem);
     max-height: calc(100dvh - 2rem);
-    overflow-y: auto;
+    /* Only the inside scrolls (mos-dialog-scroll), so the close button stays at the top of a
+       long dialog on a phone instead of scrolling away with it. */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     transform: translate(-50%, -50%);
     border-radius: 28px;
     color: var(--color-fg);
@@ -38,6 +42,23 @@
       0 0 0 1px color-mix(in oklab, var(--mos-liquid-edge) 50%, transparent),
       0 24px 64px -16px rgb(0 0 0 / 0.35);
   }
+  .mos-dialog-scroll {
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* The padded inside of any other dialog (a form, a confirmation; not the sign-in panel,
+     which pads itself): room from every edge, and the first row clear of the close button. */
+  .mos-dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+  .mos-dialog-body > :first-child {
+    padding-right: 2.5rem;
+  }
   .mos-dialog-close {
     position: absolute;
     top: 0.875rem;
@@ -49,13 +70,23 @@
     justify-content: center;
     border-radius: 9999px;
     color: var(--color-fg-muted);
+    /* Filled, so text scrolling under it doesn't read through. */
+    background: color-mix(in srgb, var(--color-surface) 92%, transparent);
     transition: background-color 150ms, color 150ms;
+  }
+  /* A finger-sized target on touch screens, as the sheets have. */
+  @media (pointer: coarse) {
+    .mos-dialog-close {
+      width: 2.75rem;
+      height: 2.75rem;
+      top: 0.625rem;
+      right: 0.625rem;
+    }
   }
   .mos-dialog-close:hover {
     background: var(--color-surface-muted);
     color: var(--color-fg);
   }
-
   /* The sign-in panel: centred heading, then the options in one column. */
   .mos-signin {
     display: flex;

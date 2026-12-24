@@ -7,7 +7,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 
 from mos.audit.models import AuditEvent
 from mos.core.config import get_settings
@@ -56,12 +56,29 @@ def long_token(t: Team, target: str, purpose: bytes) -> str:
         "https://hillstays.example:8443/",
         "https://hill stays.example/",
         "ftp://hillstays.example/file",
+        # Bug t6-8: addresses written as numbers, inside or metadata addresses.
+        "https://169.254.169.254/latest",
+        "https://127.0.0.1/x",
+        "https://10.0.0.1/",
+        "https://8.8.8.8/",
+        "https://[::1]/x",
+        "https://0x7f.0.0.1/",
+        "https://printer.local/",
+        "https://db.internal/",
+        "https://app.localhost/",
     ],
 )
 def test_only_a_plain_https_address_of_a_public_site_is_a_destination(bad: str) -> None:
     with pytest.raises(ProblemError) as refused:
         links.destination(bad)
     assert refused.value.code == "invalid_url"
+
+
+def test_a_public_site_whose_name_has_numbers_is_still_a_destination() -> None:
+    for good in ("https://123.example/", "https://hillstays.example/", "https://a1.b2.in/x"):
+        assert links.destination(good) == good
+    assert links.safe_destination("https://hillstays.example/")
+    assert not links.safe_destination("https://169.254.169.254/latest")
 
 
 def test_a_token_for_one_purpose_is_not_read_for_another() -> None:
@@ -71,6 +88,22 @@ def test_a_token_for_one_purpose_is_not_read_for_another() -> None:
     assert tokens.read(key, go) is None
     assert tokens.read(key, go, tokens.BIO_PURPOSE) is None
     assert tokens.read(key, tokens.token(key, org, thing), tokens.GO_PURPOSE) is None
+
+
+@pytest.mark.integration
+async def test_a_link_saved_to_an_inside_address_before_the_check_sends_nobody_on(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """Bug t6-8: /l/<code> sent visitors to 169.254.169.254."""
+    t = await team(client, test_db)
+    made = await t.made("marketer", "POST", "/tracked-links", link())
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE tracked_link SET url = :u WHERE id = :i"),
+            {"u": "https://169.254.169.254/latest", "i": made["id"]},
+        )
+    followed = await client.post(api_path(made["go_url"]))
+    assert followed.status_code == 404, followed.text
 
 
 @pytest.mark.integration
@@ -108,6 +141,11 @@ async def test_a_link_sends_visitors_on_with_its_own_utm_values_and_counts_click
     long_go = f"/api/v1/pay/go/{long_token(t, made['id'], tokens.GO_PURPOSE)}"
     followed = await client.post(long_go)
     assert (followed.status_code, followed.json()) == (200, {"url": made["destination"]})
+    # A HEAD request or a link-preview bot is not a person: sent on, not counted.
+    peek = await client.post(f"{go}?count=false")
+    assert (peek.status_code, peek.json()) == (200, sent_on)
+    peek = await client.post(f"{long_go}?count=false")
+    assert (peek.status_code, peek.json()) == (200, {"url": made["destination"]})
     shown = await t.made("viewer", "GET", f"/tracked-links/{made['id']}", None)
     assert (shown["clicks"], shown["go_url"]) == (3, made["go_url"])
     listed = await t.call("viewer", "GET", "/tracked-links")
@@ -131,14 +169,20 @@ async def test_a_link_sends_visitors_on_with_its_own_utm_values_and_counts_click
         actions = list(
             await s.scalars(
                 select(AuditEvent.action)
-                .where(AuditEvent.action.like("tracked_link.%"))
+                .where(
+                    AuditEvent.action.like("tracked_link.%"),
+                    AuditEvent.organization_id == UUID(t.org),
+                )
                 .order_by(AuditEvent.seq)
             )
         )
         made_short = await s.scalar(
             select(func.count())
             .select_from(AuditEvent)
-            .where(AuditEvent.action == "short_address.created")
+            .where(
+                AuditEvent.action == "short_address.created",
+                AuditEvent.organization_id == UUID(t.org),
+            )
         )
     assert actions == ["tracked_link.created", "tracked_link.archived"]
     assert made_short == 1

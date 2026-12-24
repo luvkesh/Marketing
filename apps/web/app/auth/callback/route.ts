@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
       });
     } else if (transaction.add) {
       // "Add another account": open the account just added, like Google's switcher.
-      next = await writeAddedSession(session);
+      next = await writeAddedSession(session, transaction.returnTo);
     } else {
       await writeSession(session);
     }
@@ -81,11 +81,14 @@ async function ownCallback(request: NextRequest, transaction: LoginTransaction) 
   try {
     const outcome = await signInWithProviderCode(code, transaction.codeVerifier, await visitor());
     if (outcome.ok) {
+      const add = transaction.add === true;
       if (secondStepOn()) {
         // The app's own second step is still to do, on the sign-in page.
-        await signedIn(outcome.session, "", transaction.returnTo);
+        await signedIn(outcome.session, "", transaction.returnTo, add);
         return done(`/sign-in?${new URLSearchParams({ returnTo: transaction.returnTo }).toString()}`);
       }
+      // "Add another account": open the account just added, like Google's switcher.
+      if (add) return done(await writeAddedSession(outcome.session));
       await writeSession(outcome.session);
       return done(transaction.returnTo);
     }
@@ -96,9 +99,15 @@ async function ownCallback(request: NextRequest, transaction: LoginTransaction) 
       challengeId = (await challengeApp(pending.factorId)) ?? undefined;
       if (!challengeId) return done("/?error=signin_failed");
     }
-    await writePending({ pending, returnTo: transaction.returnTo, ...(challengeId ? { challengeId } : {}) });
+    await writePending({
+      pending,
+      returnTo: transaction.returnTo,
+      ...(challengeId ? { challengeId } : {}),
+      ...(transaction.add ? { add: true } : {}),
+    });
     return done(`/sign-in?${new URLSearchParams({ returnTo: transaction.returnTo }).toString()}`);
-  } catch {
+  } catch (error) {
+    if (error instanceof AccountsFull) return done("/o?notice=accounts_full");
     return done("/?error=signin_failed");
   }
 }

@@ -1,7 +1,5 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
-
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -12,26 +10,44 @@ import { api } from "@/lib/api";
 import { selfApproveTicked } from "@/lib/approvals";
 import { entryFields } from "@/lib/calendar";
 import { type FormState, lines, optional, problemState, text } from "@/lib/form";
+import { ALREADY_SENT, STALE_PAGE, keyFor, replayed, sentProblem } from "@/lib/idempotency";
 import { withOffset } from "@/lib/publishing";
-import { ASPECT_RATIOS, VIDEO_RATIOS, VIDEO_SECONDS } from "@/lib/assets";
+import { ASPECT_RATIOS, VIDEO_RATIOS, VIDEO_SECONDS, type VideoJob, videoEndedWords } from "@/lib/assets";
 import {
   allLinks,
+  type BoxState,
+  earlyFields,
   inspirationCount,
   isMake,
   MAX_INSPIRATIONS,
   MAX_REFERENCES,
-  MAX_WORDS,
+  maxWordsFor,
   parseSent,
   type Sent,
   startPicture,
   titleOf,
   topicOf,
+  wellFormed,
+  wordsLimitProblem,
 } from "@/lib/create-box";
-import { isBareLink, isSource, NEW_POST_KPI } from "@/lib/inspirations";
+import { goalKpi, isBareLink, isSource, repeatsInspiration } from "@/lib/inspirations";
+import { FAILED_NOTE } from "@/lib/qa-words";
 import { plainFieldNames } from "@/lib/studio";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/studio`;
 const path = (org: string, brand: string) => ({ org_id: org, brand_id: brand });
+
+/**
+ * A refusal of a decision in words for the form it came from: a note left out says what that
+ * form's own field asks for ("What to change" on Back to draft, "Why" on Reject).
+ */
+function moveProblem(status: string, error: unknown): FormState {
+  const code = error && typeof error === "object" ? (error as { code?: unknown }).code : undefined;
+  if (code === "note_required" && status === "draft") return { error: "Say what to change: it is someone else's version." };
+  if (code === "note_required" && status === "rejected") return { error: "Say why you reject it." };
+  if (code === "creator_cannot_approve") return { error: "You wrote or sent this version, so someone else on your team decides on it." };
+  return problemState(error);
+}
 
 // Fields left out of a new brief come from the calendar entry or the version it is based
 // on; the generated type marks defaulted fields as required.
@@ -48,6 +64,15 @@ function briefFields(form: FormData) {
   };
 }
 
+/** Only the fields a new brief's form filled in: one left empty (or not on the form, like
+ * the due day and notes) is left out, so the API takes it from the calendar entry: due on
+ * its planned day, with its notes (r1-N3). */
+function givenFields<T extends Record<string, unknown>>(fields: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(fields).filter(([, v]) => v !== null && v !== "" && !(Array.isArray(v) && v.length === 0)),
+  ) as Partial<T>;
+}
+
 export async function startBrief(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const entry = text(form, "calendar_entry_id");
   if (!entry) return { error: "Choose a calendar entry." };
@@ -56,7 +81,7 @@ export async function startBrief(org: string, brand: string, _prev: FormState, f
     params: { path: path(org, brand) },
     body: {
       calendar_entry_id: entry,
-      ...briefFields(form),
+      ...givenFields(briefFields(form)),
       inspiration_ids: form.getAll("inspiration_ids").map(String),
     } as NewBrief,
   });
@@ -106,7 +131,7 @@ export async function moveBrief(
     params: { path: { ...path(org, brand), brief_id: brief } },
     body: { status, note: optional(form, "note"), self_approve: status === "approved" && selfApproveTicked(form) },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return moveProblem(status, result.error);
   revalidatePath(root(org, brand), "layout");
   const done = { draft: "Back to draft.", in_review: "Sent for review.", approved: "Approved.", rejected: "Rejected." };
   return { ok: done[status] };
@@ -174,13 +199,11 @@ export async function moveMaster(
     params: { path: { ...path(org, brand), master_id: master } },
     body: { status, note: optional(form, "note"), self_approve: status === "approved" && selfApproveTicked(form) },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return moveProblem(status, result.error);
   revalidatePath(root(org, brand), "layout");
   return { ok: MOVED[status] };
 }
 
-/** The note on a version sent back to draft because it did not pass its checks. */
-const FAILED_NOTE = "It did not pass the checks. A new version is being written with the changes.";
 
 /**
  * "Edit as a new version" on a main version that did not pass its checks. A new version can
@@ -259,7 +282,7 @@ export async function moveAdaptation(
     params: { path: { ...path(org, brand), adaptation_id: adaptation } },
     body: { status, note: optional(form, "note"), self_approve: status === "approved" && selfApproveTicked(form) },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return moveProblem(status, result.error);
   revalidatePath(root(org, brand), "layout");
   return { ok: MOVED[status] };
 }
@@ -279,12 +302,16 @@ export async function schedulePublication(
   brand: string,
   adaptation: string,
   timeZone: string,
+  pageKey: string,
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
   const local = text(form, "scheduled_local");
   const when = local ? withOffset(local, timeZone) : null;
   if (local && !when) return { error: "Choose a date and time." };
+  // Made when the page was shown, so pressing again schedules it once.
+  const key = keyFor("pub", pageKey);
+  if (!key) return STALE_PAGE;
   const account = text(form, "integration_account_id");
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", {
@@ -293,11 +320,12 @@ export async function schedulePublication(
       adaptation_id: adaptation,
       integration_account_id: account || null,
       scheduled_at: when,
-      idempotency_key: `pub-${randomUUID()}`,
+      idempotency_key: key,
     },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return sentProblem(result.error);
   revalidatePublishing(org, brand, adaptation);
+  if (replayed(result)) return { ok: ALREADY_SENT };
   const done = result.data;
   if (done.status === "awaiting_approval") return { ok: "Scheduled. It goes out once someone approves it." };
   if (done.mode === "assisted") return { ok: "Added to the posts a person makes by hand." };
@@ -366,14 +394,19 @@ export async function changePost(
   adaptation: string,
   publication: string,
   kind: "edit" | "delete",
+  pageKey: string,
 ): Promise<FormState> {
+  // Made when the page was shown, so pressing again asks once.
+  const key = keyFor("change", pageKey);
+  if (!key) return STALE_PAGE;
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/changes", {
     params: { path: { ...path(org, brand), publication_id: publication } },
-    body: { kind, idempotency_key: `change-${randomUUID()}` },
+    body: { kind, idempotency_key: key },
   });
-  if (result.error) return problemState(result.error);
+  if (result.error) return sentProblem(result.error);
   revalidatePublishing(org, brand, adaptation);
+  if (replayed(result)) return { ok: ALREADY_SENT };
   return { ok: "Asked. The app's safety checks look at it now; this page shows when the platform confirms it." };
 }
 
@@ -520,6 +553,8 @@ export async function addInspiration(org: string, brand: string, _prev: FormStat
   if (!isSource(source)) return { error: "Say what kind of inspiration it is." };
   const url = optional(form, "url");
   const title = text(form, "title");
+  // Spaces only are no idea; the field is "Your idea", not the API's "title".
+  if (!title) return { error: "Write your idea in a few words." };
   // The idea is said in words: a link on its own names nothing a post can be about.
   if (isBareLink(title)) return { error: "Say the idea in a few words, and put the link in the Link field." };
   const client = await api(root(org, brand));
@@ -703,20 +738,41 @@ export async function fixQaFindings(
 }
 
 /**
+ * Waits a few seconds for the provider's job to start: when it ended instead (refused, not
+ * available, over budget), why; null once it runs or is still waiting its turn.
+ */
+async function videoStartEnded(
+  client: Awaited<ReturnType<typeof api>>,
+  org: string,
+  brand: string,
+  job: VideoJob,
+): Promise<string | null> {
+  let now: VideoJob = job;
+  for (let i = 0; i < 8 && now.status === "queued"; i++) {
+    await new Promise((r) => setTimeout(r, 500));
+    const got = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/video-jobs/{job_id}", {
+      params: { path: { ...path(org, brand), job_id: job.id } },
+    });
+    if (!got.data) return null;
+    now = got.data;
+  }
+  return now.status === "queued" || now.status === "running" || now.status === "succeeded" ? null : videoEndedWords(now);
+}
+
+/**
  * The Studio's one creation box: a post, a picture or a video from the words, the links and
  * the files (already uploaded and checked) a person gave. Pictures follow the pictures given;
  * a video starts from the first picture; a post covers the words, the links and the pictures
  * as inspirations, and goes on the calendar for the day chosen.
  */
-export async function makeFromBox(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+export async function makeFromBox(org: string, brand: string, _prev: FormState, form: FormData): Promise<BoxState> {
   const make = text(form, "make");
   if (!isMake(make)) return { error: "Choose what to make." };
-  const words = text(form, "words");
+  // A lone half of an emoji (pasted from somewhere) would be refused by the API: it is no character.
+  const words = wellFormed(text(form, "words"));
   if (!words) return { error: "Say what you want made." };
-  if (words.length > MAX_WORDS)
-    return {
-      error: `Keep it to ${MAX_WORDS.toLocaleString("en-IN")} characters.`,
-    };
+  // The whole text is sent, never cut: more than the API keeps is refused, with the limit named.
+  if (words.length > maxWordsFor(make)) return { error: wordsLimitProblem(make, words.length) };
   const files = form
     .getAll("files")
     .map(String)
@@ -739,10 +795,12 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
       params: { path: path(org, brand) },
       body: {
         title,
-        prompt: words.slice(0, 2000),
+        prompt: words,
         aspect_ratio: ratio as (typeof ASPECT_RATIOS)[number],
         seed: 0,
-        output_format: "png",
+        // A JPEG, the one file type every channel's posts take (an Instagram post takes JPEG
+        // only), so a picture made here can go in any post.
+        output_format: "jpeg",
         model,
         reference_version_ids: pictures.map((p) => p.versionId),
       },
@@ -750,6 +808,7 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
     if (result.error) return problemState(result.error);
     revalidatePath(`/o/${org}/b/${brand}`, "layout");
     return {
+      made: { href: `/o/${org}/b/${brand}/assets/${result.data.asset.id}`, label: "See the picture" },
       ok: result.data.reused
         ? `Already made from the same words: "${result.data.asset.title}" is in your media library, at no cost.`
         : `Made "${result.data.asset.title}". It is in your media library once its checks finish.`,
@@ -766,7 +825,7 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
       params: { path: path(org, brand) },
       body: {
         title,
-        prompt: words.slice(0, 2000),
+        prompt: words,
         aspect_ratio: ratio as (typeof VIDEO_RATIOS)[number],
         seconds: seconds as (typeof VIDEO_SECONDS)[number],
         // The model picked sets the size; 720p when none is picked.
@@ -778,11 +837,17 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
     });
     if (result.error) return problemState(result.error);
     revalidatePath(`/o/${org}/b/${brand}`, "layout");
+    const made = { href: `/o/${org}/b/${brand}/assets/${result.data.asset.id}`, label: "See the video" };
     if (result.data.version)
       return {
+        made,
         ok: `Already made from the same words: "${result.data.asset.title}" is in your media library, at no cost.`,
       };
+    // The provider's job starts a moment later: one that could not start is said, not "Started".
+    const ended = result.data.job ? await videoStartEnded(client, org, brand, result.data.job) : null;
+    if (ended) return { error: ended };
     return {
+      made,
       ok: result.data.reused
         ? `"${result.data.asset.title}" is already being made from the same words.`
         : `Started "${result.data.asset.title}". A video takes a few minutes; it shows in your media library once it is made and checked.`,
@@ -802,17 +867,47 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
   if (!fields.objective_id) return { error: "Choose the goal it is for." };
   const topic = topicOf(words);
   const chosen: string[] = [...covered];
-  const asked = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
-    params: { path: path(org, brand) },
-    body: {
-      kind: "note",
-      source: "own",
-      title: titleOf(words, "What you asked for").slice(0, 200),
-      note: words.slice(0, 1000),
-    },
-  });
-  if (asked.error) return problemState(asked.error);
-  chosen.push(asked.data.id);
+  // The inspirations made here are taken back if the post cannot be put on the calendar, so a
+  // try that did not work leaves nothing behind (a new try makes them again).
+  const made: string[] = [];
+  const undo = async (error: unknown): Promise<FormState> => {
+    for (const id of made) {
+      await client
+        .DELETE("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations/{inspiration_id}", {
+          params: { path: { ...path(org, brand), inspiration_id: id } },
+        })
+        .catch(() => undefined);
+    }
+    return problemState(error);
+  };
+  const [goals, from] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", { params: { path: path(org, brand) } })
+      .then((r) => r.data ?? []),
+    covered[0]
+      ? client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", { params: { path: path(org, brand) } })
+          .then((r) => (r.data ?? []).find((i) => i.id === covered[0]))
+      : undefined,
+  ]);
+  // The words are kept as an inspiration only when they say more than the post's topic (its
+  // first sentence, which the brief already carries) and are not the covered inspiration's
+  // own words: a post made from an inspiration covers it once (t3-6).
+  const saysMore = words.replace(/https?:\/\/\S+/g, " ").replace(/\s+/g, " ").trim() !== topic;
+  if (saysMore && !repeatsInspiration(words, from)) {
+    const asked = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
+      params: { path: path(org, brand) },
+      body: {
+        kind: "note",
+        source: "own",
+        title: titleOf(words, "What you asked for").slice(0, 200),
+        note: words.slice(0, 1000),
+      },
+    });
+    if (asked.error) return problemState(asked.error);
+    chosen.push(asked.data.id);
+    made.push(asked.data.id);
+  }
   for (const url of links) {
     const r = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
       params: { path: path(org, brand) },
@@ -823,8 +918,9 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
         url,
       },
     });
-    if (r.error) return problemState(r.error);
+    if (r.error) return undo(r.error);
     chosen.push(r.data.id);
+    made.push(r.data.id);
   }
   for (const [n, p] of pictures.entries()) {
     const r = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/inspirations", {
@@ -836,22 +932,24 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
         asset_id: p.assetId,
       },
     });
-    if (r.error) return problemState(r.error);
+    if (r.error) return undo(r.error);
     chosen.push(r.data.id);
+    made.push(r.data.id);
   }
   const planned = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
     params: { path: path(org, brand) },
     body: {
       topic,
       objective_id: fields.objective_id,
-      kpi_key: NEW_POST_KPI,
+      // The goal's own number, the way the calendar names it (not one number for every post).
+      kpi_key: goalKpi(goals.find((g) => g.id === fields.objective_id)),
       channel: fields.channel,
       format: fields.format,
       planned_local: fields.planned_local,
       status: "planned",
     },
   });
-  if (planned.error) return problemState(planned.error);
+  if (planned.error) return undo(planned.error);
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", {
     params: { path: path(org, brand) },
     body: { calendar_entry_id: planned.data.id, inspiration_ids: chosen },
@@ -866,6 +964,19 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
   return {
     ok: "It is on your calendar, and your AI team drafted the brief and sent it for approval. Once it is approved, it writes the post.",
   };
+}
+
+/**
+ * The creation box pressed before the page's scripts were ready: the browser posts the form by
+ * itself (no files can be in it yet), and this does the same as the page's own submit. On a
+ * problem the words come back, so nothing typed is lost when the page is shown again.
+ */
+export async function makeFromBoxEarly(org: string, brand: string, _prev: BoxState, form: FormData): Promise<BoxState> {
+  const fields = earlyFields(form);
+  const result = await makeFromBox(org, brand, {}, fields);
+  // The box stays on what was made ("A picture"), also when it worked.
+  if (result.ok) return { ...result, make: text(fields, "make") };
+  return { ...result, words: text(fields, "words"), make: text(fields, "make") };
 }
 
 /** A file put in the creation box is the brand's own to post: its licence says so. */

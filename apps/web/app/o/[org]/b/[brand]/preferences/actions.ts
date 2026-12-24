@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
 import { api } from "@/lib/api";
+import { knownTimeZone } from "@/lib/budgets";
 import { callingCode, countryName } from "@/lib/countries";
 import { type FormState, problemState, text } from "@/lib/form";
 import { asLocale, translator } from "@/lib/i18n";
@@ -29,6 +30,16 @@ export async function setLanguage(_org: string, _brand: string, _prev: FormState
   // Every page renders its words again in the new language.
   revalidatePath("/", "layout");
   return { ok: translator(chosen)("prefs.language.saved") };
+}
+
+/** The person's own name, which teammates see on Team (PATCH /me; blank clears it). */
+export async function setName(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const t = translator((await preferences()).locale);
+  const client = await api(path(org, brand));
+  const result = await client.PATCH("/api/v1/me", { body: { name: text(form, "name") } });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`/o/${org}`, "layout");
+  return { ok: result.data.name ? t("prefs.name.saved", { name: result.data.name }) : t("prefs.name.cleared") };
 }
 
 /**
@@ -146,4 +157,22 @@ export async function removePhone(org: string, brand: string, channel: CodeChann
   if (!result.response.ok) return problemState(result.error as unknown);
   revalidatePath(path(org, brand));
   return { ok: t("prefs.second_step.removed") };
+}
+
+/**
+ * The brand's time zone (PATCH /orgs/{o}/brands/{b}; the API checks `brand.manage` and
+ * records the change in the activity history). Times already planned keep their own zone.
+ */
+export async function setTimeZone(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const t = translator((await preferences()).locale);
+  const timezone = text(form, "timezone");
+  if (!knownTimeZone(timezone)) return { error: t("prefs.zone.invalid") };
+  const client = await api(path(org, brand));
+  const result = await client.PATCH("/api/v1/orgs/{org_id}/brands/{brand_id}", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: { timezone },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`/o/${org}`, "layout");
+  return { ok: t("prefs.zone.saved", { brand: result.data.name, zone: result.data.timezone }) };
 }

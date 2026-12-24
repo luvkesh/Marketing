@@ -22,7 +22,7 @@ export async function planEntry(page: Page, topic: string, placement: string, da
   await plan.getByLabel("Time").fill("10:00");
   await plan.getByLabel("Channel and format").selectOption({ label: placement });
   await plan.getByLabel("Goal it serves").selectOption({ label: "Revenue growth" });
-  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Return on ad spend (attributed)" });
+  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Sales for each unit spent on ads" });
   await plan.getByRole("button", { name: "Add to calendar" }).click();
   await expect(plan.getByText(`"${topic}" planned.`)).toBeVisible();
 }
@@ -81,7 +81,7 @@ export async function approvedAdaptation(owner: Page, writer: Page, text: string
   await openPage(writer, "Studio");
   await writer.getByRole("button", { name: "Write a brief yourself" }).click();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
-  await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short flight away");
+  await writer.getByLabel("Key messages", { exact: true }).fill("Hill stations are a short flight away");
   const brief = writer.locator("form").filter({ has: writer.getByLabel("Calendar entry") });
   await writer.getByRole("button", { name: "Start brief" }).click();
   // On CI the brief sometimes never opened here (five pull requests and main, 2026-12-22). The

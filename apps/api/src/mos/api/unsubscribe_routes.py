@@ -32,6 +32,9 @@ class UnsubscribeIn(BaseModel):
 
 class UnsubscribeOut(BaseModel):
     brand: str
+    organization: str = Field(
+        default="", description="The organization: unsubscribing stops email from all its brands."
+    )
     address: str = Field(description="The address, most of it hidden.")
     unsubscribed: bool
 
@@ -45,7 +48,12 @@ def _named(request: Request, token: str) -> tuple[UUID, UUID]:
 
 
 def _out(found: events.Unsubscribe) -> dict[str, Any]:
-    return {"brand": found.brand, "address": found.address, "unsubscribed": found.unsubscribed}
+    return {
+        "brand": found.brand,
+        "organization": found.organization,
+        "address": found.address,
+        "unsubscribed": found.unsubscribed,
+    }
 
 
 @router.get("/{token}", response_model=UnsubscribeOut)
@@ -69,3 +77,14 @@ async def unsubscribe_by_link(
             session, OrgContext(org_id, "system", None), message_id, one_click=body.one_click
         )
         return _out(found)
+
+
+@router.post("/{token}/resubscribe", response_model=UnsubscribeOut)
+async def resubscribe_by_link(token: Token, request: Request, maker: Maker) -> Any:
+    """The person takes their unsubscribe back ("Subscribe me again"): their earlier yes
+    stands again. A bounce, a spam complaint or an address a person put on the do-not-contact
+    list stays unsubscribed; ``unsubscribed`` in the answer says which."""
+    org_id, message_id = _named(request, token)
+    ctx = OrgContext(org_id, "system", None)
+    async with tenant_session(ctx, maker) as session:
+        return _out(await events.resubscribe(session, ctx, message_id))

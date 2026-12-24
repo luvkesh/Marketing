@@ -147,10 +147,10 @@ chapters:
           - en: Choose Website landing page. Then the goal it serves. Thirty family bookings for May trips.
             hi: Website landing page चुनिए। फिर वह लक्ष्य जिसके लिए यह पेज है। मई की तीस फ़ैमिली बुकिंग।
             speak: { hi: "वेबसाइट लैंडिंग पेज चुनिए। फिर वह लक्ष्य जिसके लिए यह पेज है। मई की तीस फ़ैमिली बुकिंग।" }
-          - en: Then the number that shows if it worked. Qualified leads. Your one number, written where the whole team can see it.
-            hi: फिर वह आँकड़ा जो बताए कि काम हुआ या नहीं। Qualified leads। आपका एक आँकड़ा, वहाँ लिखा हुआ जहाँ पूरी टीम देख सके।
+          - en: Then the number that shows if it worked. Qualified leads, which the app calls Good leads. Your one number, written where the whole team can see it.
+            hi: फिर वह आँकड़ा जो बताए कि काम हुआ या नहीं। Qualified leads, जिसे ऐप Good leads कहता है। आपका एक आँकड़ा, वहाँ लिखा हुआ जहाँ पूरी टीम देख सके।
             say_as: { leads: to-lead }
-            speak: { hi: "फिर वह आँकड़ा जो बताए कि काम हुआ या नहीं। क्वालिफ़ाइड लीड्स। आपका एक आँकड़ा, वहाँ लिखा हुआ जहाँ पूरी टीम देख सके।" }
+            speak: { hi: "फिर वह आँकड़ा जो बताए कि काम हुआ या नहीं। क्वालिफ़ाइड लीड्स, जिसे ऐप गुड लीड्स कहता है। आपका एक आँकड़ा, वहाँ लिखा हुआ जहाँ पूरी टीम देख सके।" }
         steps:
           - { do: scroll, target: { css: "#new-kpi" }, line: 0 }
           - { do: zoom, target: { css: "#new-topic" }, scale: 1.5, line: 0 }
@@ -159,7 +159,7 @@ chapters:
           - { do: select, target: { css: "#new-placement" }, option: "Website landing page", line: 1 }
           - { do: select, target: { css: "#new-objective" }, option: "30 family bookings for May trips", line: 1 }
           - { do: zoom, target: { css: "#new-kpi" }, scale: 1.5, line: 2 }
-          - { do: select, target: { css: "#new-kpi" }, option: "Qualified leads", line: 2 }
+          - { do: select, target: { css: "#new-kpi" }, option: Good leads, line: 2 }
       - id: calendar-brief
         type: app
         caption: { en: "The rest of the job goes in the brief", hi: "काम का बाक़ी हिस्सा ब्रीफ़ में जाता है" }

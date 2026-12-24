@@ -189,8 +189,8 @@ chapters:
           - en: Check three. One action. Message us on WhatsApp.
             hi: तीसरी जाँच। एक क़दम। हमें व्हाट्सऐप पर मैसेज कीजिए।
         steps:
-          - { do: zoom, target: { text: "written by a person" }, scale: 1.35, line: 0 }
-          - { do: ring, target: { text: "written by a person" }, line: 0 }
+          - { do: zoom, target: { text: "· written by" }, scale: 1.35, line: 0 }
+          - { do: ring, target: { text: "· written by" }, line: 0 }
           - { do: zoom, target: { text: "Munnar with the kids: one clear price", exact: true }, scale: 1.35, line: 1 }
           - { do: ring, target: { text: "Munnar with the kids: one clear price", exact: true }, line: 1 }
           - { do: ring, target: { text: "What the price covers:" }, line: 2 }
@@ -210,7 +210,7 @@ chapters:
             hi: और नीचे लिखा वादा पढ़िए। ड्राफ़्ट से साइट पर कुछ नहीं बदलता। पेज तभी लाइव होता है जब उसकी जाँचें हो जाएँ, और कोई ऐसा व्यक्ति मंज़ूरी दे जिसने उसे लिखा नहीं।
             say_as: { live: on-air, read: present }
         steps:
-          - { do: scroll, target: { text: "written by a person" }, line: 0 }
+          - { do: scroll, target: { text: "· written by" }, line: 0 }
           - { do: zoom, target: { role: region, name: On the website }, scale: 1.35, line: 0 }
           - { do: ring, target: { role: button, name: Draft as a new page }, line: 0 }
           - { do: ring, target: { text: "The title, the text and the description become the page" }, line: 1 }
@@ -224,16 +224,16 @@ chapters:
           - { do: click, target: { role: link, name: "Website landing page, version 1" } }
           - { do: click, target: { role: button, name: Draft as a new page } }
           - { do: click, target: { role: button, name: Send for review } }
-          - { do: wait, target: { text: "You wrote it, so someone else approves or rejects it." } }
+          - { do: wait, target: { text: "You wrote it, so" } }
         caption: { en: "The maker never gives the final yes", hi: "बनाने वाला आख़िरी हाँ कभी नहीं देता" }
         say:
-          - en: Priya drafts the page and sends it for review. Now look at her screen. You wrote it, so someone else approves or rejects it. The maker never gives the final yes.
-            hi: प्रिया पेज का ड्राफ़्ट बनाती है और उसे जाँच के लिए भेजती है। अब उसकी स्क्रीन देखिए। उस पर लिखा है कि आपने इसे लिखा है, इसलिए मंज़ूरी या नामंज़ूरी कोई और देगा। बनाने वाला आख़िरी हाँ कभी नहीं देता।
-            speak: { en: "[Priya](/pɹˈiə/) drafts the page and sends it for review. Now look at her screen. You wrote it, so someone else approves or rejects it. The maker never gives the final yes." }
+          - en: Priya drafts the page and sends it for review. Now look at her screen. She wrote it, so the yes or the no comes from someone else. The maker never gives the final yes.
+            hi: प्रिया पेज का ड्राफ़्ट बनाती है और उसे जाँच के लिए भेजती है। अब उसकी स्क्रीन देखिए। पेज उसने लिखा है, इसलिए मंज़ूरी या नामंज़ूरी कोई और देगा। बनाने वाला आख़िरी हाँ कभी नहीं देता।
+            speak: { en: "[Priya](/pɹˈiə/) drafts the page and sends it for review. Now look at her screen. She wrote it, so the yes or the no comes from someone else. The maker never gives the final yes." }
         steps:
-          - { do: zoom, target: { text: "You wrote it, so someone else approves or rejects it." }, scale: 1.4, line: 0 }
+          - { do: zoom, target: { text: "You wrote it, so" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "In review", exact: true } }
-          - { do: ring, target: { text: "You wrote it, so someone else approves or rejects it." } }
+          - { do: ring, target: { text: "You wrote it, so" } }
       - id: your-yes
         type: app
         setup:

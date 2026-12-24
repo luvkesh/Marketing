@@ -129,7 +129,7 @@ chapters:
           - { do: zoom, scale: 1 }
           - { do: scroll, target: { label: "Why the change?" } }
           - { do: type, target: { label: "Why the change?" }, text: "Ready for the AI to ask us first.", line: 2 }
-          - { do: click, target: { text: "I understand: less checking by a person." }, line: 3 }
+          - { do: click, target: { css: "label:has(input[name='acknowledge'])" }, line: 3 }
           - { do: click, target: { role: button, name: "Save: Ask first" }, line: 3 }
           - { do: scroll, y: -3000 }
           - { do: ring, target: { role: region, name: Right now }, line: 4 }

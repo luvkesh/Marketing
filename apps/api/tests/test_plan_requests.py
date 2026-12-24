@@ -15,7 +15,7 @@ from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.plans import price_list
 from tests.conftest import DbHandles
-from tests.helpers import admin_auth, auth, make_client, new_org, new_sub
+from tests.helpers import add_member, admin_auth, auth, make_client, new_org, new_sub, user_id_of
 from tests.test_invitations import accept, email_of, invite, link
 
 pytestmark = pytest.mark.integration
@@ -88,6 +88,7 @@ async def test_the_owner_sees_the_plans_and_asks_for_one(
     assert growth["price_month_minor"] == 599900
     assert growth["price_month_with_gst_minor"] == 707882
     assert growth["price_year_minor"] == 5999000
+    assert growth["price_year_with_gst_minor"] == 7078820
     assert growth["features"] == ["campaigns", "ads", "insights"]
 
     asked = await client.put(
@@ -112,7 +113,9 @@ async def test_the_owner_sees_the_plans_and_asks_for_one(
 
     gone = await client.delete(f"{base}/request", headers=auth(owner))
     assert gone.status_code == 204
-    assert (await client.get(f"{base}/choices", headers=auth(owner))).json()["request"] is None
+    after = (await client.get(f"{base}/choices", headers=auth(owner))).json()
+    # Taken back by the business itself: nothing says it was declined.
+    assert (after["request"], after["declined"]) == (None, None)
     assert (await client.delete(f"{base}/request", headers=auth(owner))).status_code == 404
     assert len(await events(test_db, org["id"], "org.plan_request_withdrawn")) == 1
 
@@ -146,6 +149,27 @@ async def test_only_people_who_manage_the_business_may_ask(client: AsyncClient) 
     assert (await client.get(f"{base}/choices", headers=auth(stranger))).status_code in (403, 404)
     r = await client.put(f"{base}/request", json={"plan": "growth"}, headers=auth(stranger))
     assert r.status_code in (403, 404)
+
+
+async def test_people_limited_to_some_brands_may_not_ask(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """t2-10: the plan is the whole business's, as its currency and country are."""
+    owner = new_sub()
+    org = await new_org(client, owner)
+    org_id = UUID(org["id"])
+    owner_id = await user_id_of(client, owner)
+    brand = (await client.get(f"/api/v1/orgs/{org_id}/brands", headers=auth(owner))).json()[0]
+    limited, _ = await add_member(test_db, org_id, owner_id, "admin", [UUID(brand["id"])])
+    everywhere, _ = await add_member(test_db, org_id, owner_id, "admin")
+    base = f"/api/v1/orgs/{org_id}/plan"
+    r = await client.put(f"{base}/request", json={"plan": "growth"}, headers=auth(limited))
+    assert (r.status_code, r.json()["code"]) == (403, "all_brands_required")
+    r = await client.delete(f"{base}/request", headers=auth(limited))
+    assert (r.status_code, r.json()["code"]) == (403, "all_brands_required")
+    assert (await client.get(f"{base}/choices", headers=auth(limited))).status_code == 200
+    r = await client.put(f"{base}/request", json={"plan": "growth"}, headers=auth(everywhere))
+    assert r.status_code == 200, r.text
 
 
 async def test_the_operator_sees_the_ask_and_setting_the_plan_closes_it(
@@ -182,3 +206,74 @@ async def test_the_operator_sees_the_ask_and_setting_the_plan_closes_it(
     assert same.status_code == 409
     (set_event,) = await events(test_db, org["id"], "org.plan_set")
     assert set_event.data["request"] == asked.json()["id"]
+
+
+async def test_the_operator_can_decline_an_ask_and_set_a_listed_plan_not_yet_in_the_catalogue(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    owner = new_sub()
+    org = await new_org(client, owner)
+    base = f"/api/v1/orgs/{org['id']}/plan"
+    decline = f"/admin/v1/tenants/{org['id']}/plan-request/decline"
+    # Pay as you go has no monthly fee: the operator is told billing means nothing for it.
+    assert (
+        await client.put(f"{base}/request", json={"plan": "payg"}, headers=auth(owner))
+    ).status_code == 200
+    detail = (await client.get(f"/admin/v1/tenants/{org['id']}", headers=admin_auth(ADMIN))).json()
+    assert detail["tenant"]["plan_request"]["has_fee"] is False
+
+    # The back office offers every plan a business can ask for.
+    prices = price_list.load()
+    listed = (await client.get("/admin/v1/price-list", headers=admin_auth(ADMIN))).json()
+    assert [p["plan"] for p in listed] == [p.key for p in prices.plans]
+    assert listed[0]["catalogue_key"] == prices.catalogue_key(prices.plans[0])
+
+    # Members cannot close it from the operator's side; a reason is needed.
+    assert (
+        await client.post(decline, json={"reason": "No"}, headers=admin_auth(ADMIN))
+    ).status_code == 422
+    assert (
+        await client.post(decline, json={"reason": "Talked"}, headers=auth(owner))
+    ).status_code in (401, 403)
+    r = await client.post(
+        decline, json={"reason": "Talked, staying put"}, headers=admin_auth(ADMIN)
+    )
+    assert r.status_code == 204, r.text
+    choices = (await client.get(f"{base}/choices", headers=auth(owner))).json()
+    assert choices["request"] is None
+    # The business is told it was declined, and why.
+    assert (choices["declined"]["plan"], choices["declined"]["reason"]) == (
+        "payg",
+        "Talked, staying put",
+    )
+    # Another business sees nothing of it.
+    other = new_sub()
+    elsewhere = await new_org(client, other)
+    assert (
+        await client.get(f"/api/v1/orgs/{elsewhere['id']}/plan/choices", headers=auth(other))
+    ).json()["declined"] is None
+    (declined,) = await events(test_db, org["id"], "org.plan_request_declined")
+    assert declined.data["reason"] == "Talked, staying put"
+    assert declined.data["plan"] == "payg"
+    assert (
+        await client.post(decline, json={"reason": "Again"}, headers=admin_auth(ADMIN))
+    ).status_code == 404
+
+    # A price-list plan is set even before plans-sync added it (it is added then).
+    starter = prices.catalogue_key(prices.plan("starter"))
+    r = await client.put(
+        f"/admin/v1/tenants/{org['id']}/plan",
+        json={"plan_key": starter, "reason": "Asked by phone"},
+        headers=admin_auth(ADMIN),
+    )
+    assert r.status_code == 200, r.text
+    assert (await client.get(base, headers=auth(owner))).json()["key"] == starter
+    listed = (await client.get("/admin/v1/price-list", headers=admin_auth(ADMIN))).json()
+    assert next(p for p in listed if p["plan"] == "starter")["in_catalogue"] is True
+    # A key in no price list is still refused.
+    r = await client.put(
+        f"/admin/v1/tenants/{org['id']}/plan",
+        json={"plan_key": "platinum_v9", "reason": "Nope"},
+        headers=admin_auth(ADMIN),
+    )
+    assert r.status_code == 404

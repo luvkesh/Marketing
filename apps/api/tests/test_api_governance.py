@@ -132,6 +132,17 @@ async def test_decisions_are_recorded_and_listed(
         f"{org.base}/brands/{org.brand_id}/action-requests?decision=deny", headers=auth(org.owner)
     )
     assert [a["reasons"][0]["step"] for a in denied_only.json()] == ["integration"]
+    # Filtered on the server by who asked (r1-N1: Home asks for the AI's only).
+    by_people = await client.get(
+        f"{org.base}/brands/{org.brand_id}/action-requests?requester_type=user",
+        headers=auth(org.owner),
+    )
+    assert len(by_people.json()) == 2
+    by_agents = await client.get(
+        f"{org.base}/brands/{org.brand_id}/action-requests?requester_type=agent",
+        headers=auth(org.owner),
+    )
+    assert by_agents.json() == []
 
     audit = await client.get(f"{org.base}/audit", headers=auth(org.owner))
     actions = [e["action"] for e in audit.json()["items"]]
@@ -194,6 +205,14 @@ async def test_pause_takes_effect_on_the_next_request(
     twice = await client.post(release, json={}, headers=h)
     assert twice.json()["code"] == "already_released"
     assert (await submit(test_db, org, publish(org, "p-3"))).request.decision == "allow"
+
+    # The activity history says what was paused and why, and what was lifted.
+    items = (await client.get(f"{org.base}/audit?limit=200", headers=h)).json()["items"]
+    (paused_event,) = [e for e in items if e["action"] == "governance.pause.activated"]
+    assert (paused_event["data"]["scope"], paused_event["data"]["key"]) == ("channel", "instagram")
+    assert paused_event["data"]["reason"] == "bad creative live"
+    (lifted,) = [e for e in items if e["action"] == "governance.pause.released"]
+    assert (lifted["data"]["key"], lifted["data"]["reason"]) == ("instagram", "fixed")
 
 
 @pytest.mark.parametrize(
@@ -443,7 +462,42 @@ async def test_brand_limited_admin_cannot_release_org_pauses(
     release = await client.post(
         f"{org.base}/governance/pauses/{r.json()['id']}/release", json={}, headers=auth(admin)
     )
-    assert release.status_code == 404
+    # The pause is listed to them, so they hear why they cannot lift it (t5-05).
+    assert (release.status_code, release.json()["code"]) == (403, "all_brands_required")
+    listed = await client.get(f"{org.base}/governance/pauses", headers=auth(admin))
+    assert [p["id"] for p in listed.json()["pauses"]] == [r.json()["id"]]
+
+
+async def test_brand_limited_members_see_only_their_brands_pauses(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    """t5-04: a pause of a brand someone cannot open (reason, who, when) is not listed to
+    them; the organization's and their own brands' pauses are."""
+    other = await client.post(
+        f"{org.base}/brands",
+        json={"name": "Other brand", "timezone": "Asia/Kolkata"},
+        headers=auth(org.owner),
+    )
+    assert other.status_code == 201, other.text
+    other_id = other.json()["id"]
+    h = auth(org.owner)
+    made = {}
+    for key, body in (
+        ("org", {"scope_type": "org", "reason": "everything"}),
+        ("mine", {"scope_type": "brand", "brand_id": str(org.brand_id), "reason": "mine"}),
+        ("other", {"scope_type": "brand", "brand_id": other_id, "reason": "secret supplier"}),
+    ):
+        r = await client.post(f"{org.base}/governance/pauses", json=body, headers=h)
+        assert r.status_code == 201, r.text
+        made[key] = r.json()["id"]
+    for role in ("admin", "approver", "viewer"):
+        member, _ = await add_member(test_db, org.org_id, org.owner_id, role, [org.brand_id])
+        listed = await client.get(f"{org.base}/governance/pauses", headers=auth(member))
+        ids = {p["id"] for p in listed.json()["pauses"]}
+        assert ids == {made["org"], made["mine"]}, role
+        assert "secret supplier" not in listed.text
+    everyone = await client.get(f"{org.base}/governance/pauses", headers=h)
+    assert {p["id"] for p in everyone.json()["pauses"]} == set(made.values())
 
 
 async def test_pause_validation(client: AsyncClient, org: Org) -> None:

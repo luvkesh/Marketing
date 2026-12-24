@@ -74,7 +74,7 @@ export type ArtName = (typeof ART)[number];
 /** Menu icons; these alone also come in the 64 px menu size (public/art/icons/sm). */
 export const NAV_ART: Record<NavIcon, ArtName> = {
   home: "house",
-  approvals: "inbox",
+  approvals: "badge-check",
   ask: "sparkles",
   academy: "library",
   plan: "target",
@@ -89,13 +89,13 @@ export const NAV_ART: Record<NavIcon, ArtName> = {
 /** The icon beside each brand page's title and in its empty states, by first path segment. */
 export const PAGE_ART: Record<string, ArtName> = {
   home: "house",
-  approvals: "inbox",
+  approvals: "badge-check",
   ask: "sparkles",
   academy: "library",
   setup: "sprout",
   palette: "palette",
 
-  "how-it-works": "compass",
+  "how-it-works": "globe",
   objectives: "target",
   opportunities: "lightbulb",
   strategy: "compass",

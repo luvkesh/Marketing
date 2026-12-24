@@ -147,6 +147,18 @@ def test_limits() -> None:
     assert e.value.code == "format_not_for_channel"
 
 
+def test_a_first_series_on_a_later_campaign_starts_on_its_first_day() -> None:
+    later = date(2027, 12, 25)
+    (p,) = svc.plan([part(kind="weekly", weekdays=[4], count=2)], NOW, from_day=later)
+    assert days(p) == [date(2027, 12, 31), date(2028, 1, 7)]
+    # A campaign whose first day has passed: from today.
+    (p,) = svc.plan([part(kind="daily", count=1)], NOW, from_day=date(2026, 12, 1))
+    assert days(p) == [date(2027, 1, 1)]
+    # The series before it wins over the campaign's first day.
+    (p,) = svc.plan([part(kind="daily", count=1)], NOW, date(2028, 1, 9), from_day=later)
+    assert days(p) == [date(2028, 1, 10)]
+
+
 @pytest.fixture
 async def client(test_db: DbHandles) -> AsyncIterator[AsyncClient]:
     async for c in make_client(test_db):
@@ -220,6 +232,25 @@ async def test_the_creator_plans_a_campaign_and_every_post(
 
     listed = (await t.call("viewer", "GET", f"/campaigns/{campaign['id']}/series")).json()
     assert [s["id"] for s in listed] == [series["id"]]
+    # Bug t5-7: a list page reads every campaign's series in one call, in the order asked.
+    bare = await t.made(
+        "marketer",
+        "POST",
+        "/campaigns",
+        {"name": "Bare", "campaign_type": "seasonal", "start_date": "2027-01-01"},
+    )
+    batch = await t.call(
+        "viewer",
+        "GET",
+        f"/campaign-series?campaign_id={bare['id']}&campaign_id={campaign['id']}",
+    )
+    assert batch.status_code == 200, batch.text
+    assert [(b["campaign_id"], [x["id"] for x in b["series"]]) for b in batch.json()] == [
+        (bare["id"], []),
+        (campaign["id"], [series["id"]]),
+    ]
+    page = (await t.call("viewer", "GET", "/campaigns?limit=1&offset=1")).json()
+    assert len(page) == 1
 
     # A follow-up starts the day after the last post and moves the campaign's end day out.
     follow = {
@@ -242,7 +273,10 @@ async def test_the_creator_plans_a_campaign_and_every_post(
     first_day = date.fromisoformat(second["posts"][0]["planned_at"][:10])
     assert first_day == date.fromisoformat(fridays[-1][:10]) + timedelta(days=1)
     assert more["campaign"]["end_date"] == str(first_day + timedelta(days=12))
-    assert more["left_out"][-1].startswith("The campaign now ends on")
+    # The end day moving is a note of its own, not something "left out".
+    assert not any("now ends on" in line for line in more["left_out"])
+    end = first_day + timedelta(days=12)
+    assert more["notes"] == [f"The campaign now ends on {end.day} {end:%b %Y}, with its last post."]
 
     ctx = OrgContext(UUID(t.org), "system", None)
     async with tenant_session(ctx, test_db.app_maker) as session:
@@ -284,3 +318,54 @@ async def test_another_organization_sees_no_series(client: AsyncClient, test_db:
                 method, f"{base}{path}", json=payload, headers=auth(other.subs["marketer"])
             )
             assert r.status_code in (403, 404), r.text
+    # A batch read on its own brand finds nothing of another organization's campaign.
+    r = await client.get(
+        f"{other.base}/campaign-series?campaign_id={cid}", headers=auth(other.subs["marketer"])
+    )
+    assert r.status_code == 200, r.text
+    assert r.json() == [{"campaign_id": cid, "series": []}]
+
+
+@pytest.mark.integration
+async def test_a_series_on_a_campaign_that_starts_later_starts_with_it(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    t = await team(client, test_db)
+    start = _today() + timedelta(days=40)
+    campaign = await t.made(
+        "marketer",
+        "POST",
+        "/campaigns",
+        {
+            "name": "Later",
+            "campaign_type": "promotion",
+            "start_date": str(start),
+            "end_date": str(start + timedelta(days=30)),
+            "objective_ids": [t.objective],
+            "kpi_keys": ["engaged_sessions"],
+        },
+    )
+    follow = {
+        "part": {
+            "story": "theme",
+            "theme": "Kitchen secrets",
+            "schedule": {"kind": "daily", "count": 3},
+            "channel": "instagram",
+            "format": "post",
+        }
+    }
+    shown = await t.made("marketer", "POST", f"/campaigns/{campaign['id']}/series/preview", follow)
+    first = shown["parts"][0]["posts"][0]["planned_local"][:10]
+    assert first == str(start)
+    made = await t.made("marketer", "POST", f"/campaigns/{campaign['id']}/series", follow)
+    assert made["posts_planned"] == 3
+    assert made["series"][0]["posts"][0]["planned_at"][:10] == str(start)
+    # A first day before the campaign's is refused in the preview, naming both days.
+    early: dict[str, Any] = {
+        **follow,
+        "part": {**follow["part"], "schedule": {"kind": "daily", "count": 1}},
+    }
+    early["part"]["schedule"]["start_date"] = str(start - timedelta(days=5))
+    r = await t.call("marketer", "POST", f"/campaigns/{campaign['id']}/series/preview", early)
+    assert problem(r) == (422, "outside_campaign_dates")
+    assert f"{start.day} {start:%b %Y}" in r.json()["title"]

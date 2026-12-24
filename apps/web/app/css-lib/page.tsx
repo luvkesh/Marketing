@@ -21,7 +21,13 @@ import {
   StepRail,
   Card,
   Carousel,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
   CurrencyPicker,
+  DateInput,
   EmptyState,
   Field,
   FieldGroup,
@@ -54,10 +60,13 @@ import { FeatureDemo, StoryDemo } from "@/components/landing-demos";
 import { HubSection, ProofSection } from "@/components/landing-story";
 import { flowRows } from "@/lib/how-it-works";
 import { SITE_NAME } from "@/lib/site";
+import { previewDocument } from "@/lib/sites";
 
 export const metadata: Metadata = { title: "Design library" };
 
 /** Every colour token, with what it is for. Values come from the theme, so the swatches follow light and dark. */
+const PREVIEW_EXAMPLE = previewDocument({ title: "Family trips to Shimla", body: "<p>Three days in the hills, with a guide who knows them.</p>" });
+
 const COLOURS = [
   ["--mos-surface-muted", "Page"],
   ["--mos-surface-raised", "Cards"],
@@ -128,9 +137,11 @@ const SECTIONS = [
   ["connect-tiles", "Connect tiles"],
   ["calendar", "Calendar entries"],
   ["frame", "Frame"],
+  ["preview", "Page preview"],
   ["videos", "Videos"],
   ["course", "Course"],
   ["numbers", "Numbers"],
+  ["tables", "Tables"],
   ["drops", "Drops and fixes"],
   ["flow", "How it works"],
   ["campaigns", "Campaign tiles"],
@@ -236,7 +247,12 @@ export default function CssLibrary() {
             </div>
             <div className="mos-bar rounded-[22px] border border-border/60 p-5">
               <p className="font-semibold">mos-bar</p>
-              <p className="mt-1 text-sm text-fg-muted">The top bar and the menu.</p>
+              <p className="mt-1 text-sm text-fg-muted">
+                The top bar and the menu. Everything in it gets the same clear focus ring (Tab to see it).
+              </p>
+              <Button variant="ghost" size="sm" className="mt-2">
+                A button in a bar
+              </Button>
               <Code>{`<header className="mos-bar …">`}</Code>
               <p className="mt-3 flex items-center gap-2 text-sm text-fg-muted">
                 {/* eslint-disable-next-line @next/next/no-img-element -- an example picture */}
@@ -279,6 +295,10 @@ export default function CssLibrary() {
               <Button size="lg">Large</Button>
               <Button disabled>Disabled</Button>
             </div>
+            {/* A form the browser sent before the page was ready (lib/early-press.ts). */}
+            <form aria-busy="true" className="flex flex-wrap items-center gap-3">
+              <Button type="button">Sending (pressed before the page was ready)</Button>
+            </form>
             <Code>{`<Button>Save</Button>\n<Button variant="secondary" size="sm">Cancel</Button>`}</Code>
           </Card>
         </Section>
@@ -303,6 +323,20 @@ export default function CssLibrary() {
             <Field id="lib-currency-empty" label="Currency that may be left empty" hint="emptyLabel adds the empty choice at the top of the list.">
               <CurrencyPicker id="lib-currency-empty" name="lib_currency_empty" emptyLabel="Not money" describedBy="lib-currency-empty-hint" />
             </Field>
+            <Field id="lib-when" label="Date and time that may be left empty (mos-date)" hint="Input with a date or time type. While it is empty its text is hidden (data-empty), as Safari would show today at 12:30 PM.">
+              <Input id="lib-when" type="datetime-local" />
+            </Field>
+            <Field id="lib-date" label="Date that may be left empty (DateInput)" hint="Leave empty for no limit. mos-date with data-empty: Safari's painted-in date is hidden until focus.">
+              <DateInput id="lib-date" name="lib_date" />
+            </Field>
+            <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3">
+              <Field id="lib-currency-narrow" label="Narrow" hint="Under 12rem the name steps out.">
+                <CurrencyPicker id="lib-currency-narrow" name="lib_currency_narrow" defaultValue="INR" describedBy="lib-currency-narrow-hint" />
+              </Field>
+              <Field id="lib-price" label="Price">
+                <Input id="lib-price" inputMode="decimal" placeholder="1299" />
+              </Field>
+            </div>
             <Field id="lib-notes" label="Notes" error="Write a sentence or two">
               <Textarea id="lib-notes" aria-invalid="true" />
             </Field>
@@ -342,6 +376,15 @@ export default function CssLibrary() {
                 ]}
               />
               <Segmented
+                name="lib-billing"
+                legend="Segmented with a hint"
+                defaultValue="monthly"
+                options={[
+                  { value: "monthly", label: "Monthly" },
+                  { value: "yearly", label: "Yearly", hint: "Pay for 10 months, get 12" },
+                ]}
+              />
+              <Segmented
                 name="lib-many"
                 legend="Segmented with many options: one line that scrolls sideways (mos-scroll-x), never two rows"
                 defaultValue="weekly"
@@ -354,6 +397,23 @@ export default function CssLibrary() {
                 ]}
               />
             </FieldGroup>
+            <Card className="flex flex-col gap-5">
+              <p className="text-sm text-fg-muted">Inside a card a FieldGroup is drawn flat: no box in a box, only a thin line above it.</p>
+              <FieldGroup title="FieldGroup in a card" description="The card's parts still read as parts." icon={<Art name="target" size={48} />}>
+                <Segmented
+                  name="lib-when"
+                  legend="Segmented with long labels: the pills stay whole and the track (mos-scroll-x) scrolls"
+                  defaultValue="week"
+                  options={[
+                    { value: "week", label: "Days of the week" },
+                    { value: "day", label: "Every day" },
+                    { value: "few", label: "Every few days" },
+                    { value: "dates", label: "Chosen dates" },
+                    { value: "events", label: "Before events" },
+                  ]}
+                />
+              </FieldGroup>
+            </Card>
             <Card className="flex flex-col gap-4">
               <div>
                 <p className="mb-2 text-[13px] font-medium">mos-segmented (links, chosen one has aria-current=&quot;page&quot;)</p>
@@ -629,6 +689,28 @@ export default function CssLibrary() {
                 <HintBubble>Just fix what&apos;s off.</HintBubble>
                 <Button type="button">Continue</Button>
               </StepBar>
+              <div>
+                <div className="mos-ticked-bar">
+                  <p className="mos-ticked-count">3 contacts ticked</p>
+                  <p className="text-sm text-fg-muted">
+                    Ticked bar (mos-ticked-bar, mos-ticked-count; TickedBar in apps/web): the actions for the rows ticked in a long
+                    list, at the end of the list. Once a row is ticked and this is out of view, the one-line mos-ticked-float
+                    below floats at the bottom of the screen with the count and a button that goes here.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" variant="secondary">
+                      Apply
+                    </Button>
+                  </div>
+                </div>
+                {/* Shown in place here; in a page it is fixed to the bottom of the screen. */}
+                <div className="mos-ticked-float relative! left-0! bottom-0! mt-3 transform-none!">
+                  <span className="mos-ticked-count">3 contacts ticked</span>
+                  <Button type="button" size="sm">
+                    Tag them
+                  </Button>
+                </div>
+              </div>
               <Card className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[1fr_auto]">
                 <div>
                   <p className="mb-3 text-sm font-semibold">ScanChecklist (mos-scan-list, mos-scan-mark) and Orbit (mos-orbit-clip keeps its turning ring inside the page)</p>
@@ -655,6 +737,27 @@ export default function CssLibrary() {
                     ))}
                   />
                 </div>
+              </Card>
+              <Card>
+                <p className="mb-1 text-sm font-semibold">List row with actions (mos-list-row, mos-list-row-main, mos-list-row-actions)</p>
+                <p className="text-[13px] text-fg-muted">The buttons go onto their own line when the row has no room, so the words keep their width.</p>
+                <ul className="flex flex-col divide-y divide-border">
+                  <li className="mos-list-row">
+                    <Art name="binoculars" size={40} />
+                    <div className="mos-list-row-main">
+                      <p className="truncate font-semibold">Chai Point Beverages International</p>
+                      <p className="truncate text-[13px] text-fg-muted">chaipoint.example · Instagram @chaipoint</p>
+                    </div>
+                    <div className="mos-list-row-actions">
+                      <a className="text-sm font-medium text-accent hover:underline" href="#setup">
+                        Change
+                      </a>
+                      <Button type="button" variant="secondary">
+                        Remove
+                      </Button>
+                    </div>
+                  </li>
+                </ul>
               </Card>
             </div>
           </div>
@@ -700,12 +803,29 @@ export default function CssLibrary() {
               <SignInLink className={buttonVariants({ variant: "secondary" })} returnTo="/css-lib" providers={["google", "apple", "microsoft"]}>
                 Open the pop-up
               </SignInLink>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="secondary">Open a form dialog</Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <div className="mos-dialog-body">
+                    <DialogTitle className="text-lg font-semibold">Connect Telegram</DialogTitle>
+                    <DialogDescription className="text-[13px] text-fg-muted">
+                      A dialog that holds a form pads its inside with mos-dialog-body.
+                    </DialogDescription>
+                    <Field id="css-lib-dialog-token" label="Bot token">
+                      <Input id="css-lib-dialog-token" />
+                    </Field>
+                    <Button>Connect Telegram</Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </div>
           </div>
           <p className="mt-3 text-[13px] text-fg-muted">
-            mos-dialog (a centred glass pop-up) · mos-dialog-backdrop (the dimmed page behind) · mos-dialog-close (its round close button) · mos-signin (the panel) · mos-signin-head · mos-signin-title and mos-signin-logo (the wordmark as the heading) · mos-signin-or (the or-rule) · mos-signin-note (the small print) · mos-signin-who (who is signing in, with Change) · mos-signin-code (a six-digit code field) · mos-signin-qr (the authenticator QR code on white) · mos-signin-secret (its setup key). Parts: Dialog, DialogContent from @mos/ui; SignInPanel, SignInLink from components/sign-in.tsx; OwnSignIn from components/own-sign-in.tsx
+            mos-dialog (a centred glass pop-up) · mos-dialog-backdrop (the dimmed page behind) · mos-dialog-close (its round close button) · mos-dialog-scroll (the inside that scrolls, so the close button stays put) · mos-dialog-body (the padded inside of a dialog that holds a form, its first row clear of the close button) · mos-signin (the panel) · mos-signin-head · mos-signin-title and mos-signin-logo (the wordmark as the heading) · mos-signin-or (the or-rule) · mos-signin-note (the small print) · mos-signin-who (who is signing in, with Change) · mos-signin-code (a six-digit code field) · mos-signin-qr (the authenticator QR code on white) · mos-signin-secret (its setup key). Parts: Dialog, DialogContent from @mos/ui; SignInPanel, SignInLink from components/sign-in.tsx; OwnSignIn from components/own-sign-in.tsx
           </p>
-          <Code>{`<SignInLink className="…">Sign in</SignInLink>\n<Dialog open={open} onOpenChange={setOpen}>\n  <DialogContent>…</DialogContent>\n</Dialog>`}</Code>
+          <Code>{`<SignInLink className="…">Sign in</SignInLink>\n<Dialog open={open} onOpenChange={setOpen}>\n  <DialogContent>…</DialogContent>\n</Dialog>\n<DialogContent><div className="mos-dialog-body">…form…</div></DialogContent>`}</Code>
         </Section>
 
         <Section
@@ -723,6 +843,9 @@ export default function CssLibrary() {
               {/* eslint-disable-next-line @next/next/no-img-element -- the library's own example */}
               <img src="/icon.svg" alt="" />
             </span>
+            <span className="mos-business-mark mos-business-mark-md" data-hue="2" aria-hidden="true">
+              S
+            </span>
             <span className="mos-business-mark mos-business-mark-lg" data-hue="1" aria-hidden="true">
               S
             </span>
@@ -733,7 +856,7 @@ export default function CssLibrary() {
           </div>
           <p className="mt-3 font-mono text-[12px] text-fg-muted">
             mos-business-mark data-hue=&quot;0&quot;…&quot;7&quot; · mos-business-mark mos-business-mark-logo (with an img inside) · add
-            mos-business-mark-lg for a choice tile
+            mos-business-mark-md for the business list and sidebar, mos-business-mark-lg for a choice tile
           </p>
         </Section>
         <Section id="channel-tiles" title="Channel tiles" intro="Each channel's own logo in white on a rounded square of its brand colour, like an app icon. Google keeps its four colours on white; black and white tiles get a hairline edge.">
@@ -835,6 +958,14 @@ export default function CssLibrary() {
                   <span className="cal-chip-topic">{topic}</span>
                 </span>
               ))}
+              <span className="cal-chip max-w-36" data-layout="cell" data-channel="instagram" data-status="planned">
+                <ChannelTile channel="instagram" size={16} className="cal-tile" />
+                <span className="cal-chip-time">10:00</span>
+                <span className="cal-chip-topic">Christmas offer reel</span>
+                <span className="cal-chip-tag" data-tone="warning">
+                  <span className="cal-chip-tag-text">To post by hand</span>
+                </span>
+              </span>
             </div>
             <span className="cal-chip max-w-44" data-layout="card" data-channel="whatsapp" data-status="planned">
               <ChannelTile channel="whatsapp" size={22} className="cal-tile" />
@@ -843,7 +974,7 @@ export default function CssLibrary() {
                   <span className="cal-chip-time">14:00</span>
                   <span className="cal-chip-tag" data-tone="info">
                     <STATUS_ICON.planned aria-hidden="true" className="cal-chip-tag-icon" />
-                    Planned
+                    <span className="cal-chip-tag-text">Planned</span>
                   </span>
                 </span>
                 <span className="cal-chip-topic">Deal of the day</span>
@@ -852,7 +983,7 @@ export default function CssLibrary() {
             </span>
           </div>
           <p className="mt-3 text-[13px] text-fg-muted">
-            cal-chip (data-layout cell, row or card; data-channel; data-status) · cal-chip-time, cal-chip-topic, cal-chip-where, cal-chip-tag, cal-chip-ready · cal-key, cal-key-icon, cal-key-count · cal-month, cal-week, cal-cell, cal-daynum · compact month (phone, or a touch phone sideways): cal-cell-month, cal-cell-head, cal-cell-pick, cal-cell-dots, cal-cell-chips, cal-cell-more, cal-day-list · moving with taps: cal-move, cal-move-form, cal-move-touch, cal-hint-drag, cal-hint-tap. Parts: Chip in calendar/chip.tsx, Filters in calendar/month-view.tsx, ChannelTile, STATUS_ICON from lib/calendar-icons.ts
+            cal-chip (data-layout cell, row or card; data-channel; data-status) · cal-chip-time, cal-chip-topic, cal-chip-where, cal-chip-tag, cal-chip-tag-text (words that end in “…” in a narrow chip), cal-chip-ready · touch drag: cal-chip-ghost (the copy that follows the finger) · cal-views (the view switcher, one row on a phone) · cal-key, cal-key-icon, cal-key-count · cal-month, cal-week, cal-cell, cal-daynum · compact month (phone, or a touch phone sideways): cal-cell-month, cal-cell-head, cal-cell-pick, cal-cell-dots, cal-cell-chips, cal-cell-more, cal-day-list · moving with taps: cal-move, cal-move-form, cal-move-touch, cal-hint-drag, cal-hint-tap. Parts: Chip in calendar/chip.tsx, Filters in calendar/month-view.tsx, ChannelTile, STATUS_ICON from lib/calendar-icons.ts
           </p>
           <Code>{`<Chip e={entry} href={href} layout="card" />\n<ChannelTile channel="whatsapp" size={22} />`}</Code>
         </Section>
@@ -867,6 +998,12 @@ export default function CssLibrary() {
             mos-frame: put the picture, or a poster image and its video, straight inside. Colours: --mos-frame-ring, --mos-frame-glow; corner: --mos-frame-radius
           </p>
           <Code>{`<div className="mos-frame">\n  <Image src="…" alt="…" width={1920} height={1200} className="h-auto w-full" />\n</div>`}</Code>
+        </Section>
+
+        <Section id="preview" title="Page preview" intro="A page shown in a sandboxed frame, with a thin edge and room inside, the same in light and dark.">
+          <iframe title="Example page preview" sandbox="" srcDoc={PREVIEW_EXAMPLE} className="mos-preview" />
+          <p className="mt-3 text-[13px] text-fg-muted">mos-preview: put it on the iframe. The frame&apos;s page should be see-through (background: transparent).</p>
+          <Code>{`<iframe title="…" sandbox="" srcDoc={html} className="mos-preview" />`}</Code>
         </Section>
 
         <Section id="videos" title="Videos" intro="The Academy's parts: how far along someone is, a video's cover in a tile, and the chapter list beside the player.">
@@ -1098,6 +1235,73 @@ export default function CssLibrary() {
           </div>
         </Section>
         <Section
+          id="tables"
+          title="Tables"
+          intro="Wide tables on phones. mos-table-scroll is a box the table scrolls sideways in; the edge with more to see fades out, so a cut-off column reads as more this way. mos-table-stack, on the table, turns each row into a short list in a main column under 40rem: the first cell is the title and every other cell names its column from data-label."
+        >
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
+            <Card className="@container/main flex max-w-xs flex-col gap-2">
+              <span className="text-[13px] text-fg-muted">mos-table-scroll</span>
+              <div className="mos-table-scroll" data-testid="lib-table-scroll">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left">
+                      {["Period", "Spent", "Used", "Left"].map((h) => (
+                        <th key={h} scope="col" className="px-3 py-2 whitespace-nowrap">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      {["1 Dec to 31 Dec", "₹41,200", "₹43,000", "₹7,000"].map((v) => (
+                        <td key={v} className="px-3 py-2 whitespace-nowrap tabular-nums">
+                          {v}
+                        </td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+            <Card className="@container/main flex max-w-xs flex-col gap-2">
+              <span className="text-[13px] text-fg-muted">mos-table-stack · data-label</span>
+              <table className="mos-table-stack w-full text-sm" data-testid="lib-table-stack">
+                <thead>
+                  <tr className="text-left">
+                    {["Period", "Spent", "Used", "Left"].map((h) => (
+                      <th key={h} scope="col" className="px-3 py-2">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    ["1 Dec to 31 Dec", "₹41,200", "₹43,000", "₹7,000"],
+                    ["1 Jan to 31 Jan", "₹0", "₹0", "₹50,000"],
+                  ].map(([period, spent, used, left]) => (
+                    <tr key={period}>
+                      <td className="px-3 py-2">{period}</td>
+                      <td data-label="Spent" className="px-3 py-2 tabular-nums">
+                        {spent}
+                      </td>
+                      <td data-label="Used" className="px-3 py-2 tabular-nums">
+                        {used}
+                      </td>
+                      <td data-label="Left" className="px-3 py-2 tabular-nums">
+                        {left}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+          </div>
+          <Code>{`<div className="mos-table-scroll">\n  <table className="mos-table-stack">…\n    <td data-label="Used">₹43,000</td>`}</Code>
+        </Section>
+        <Section
           id="drops"
           title="Drops and fixes"
           intro="When a key number falls: a soft red band on Results lists each drop, every row goes straight to its fix screen, and the fix screen shows what to do as cards with a 3D icon. The first card, the likeliest place to start, has an accent ring."
@@ -1174,7 +1378,8 @@ export default function CssLibrary() {
             <FlowLater />
             <code className="font-mono text-[12px] text-fg-muted">
               mos-flow-road (data-size=small) · mos-flow-stop · mos-flow-stop-label · mos-flow-stop-hint · mos-flow-key ·
-              mos-flow-dot (data-state=live|practice|you|todo|none) · mos-flow-map · mos-flow-head · mos-flow-row ·
+              mos-flow-dot (data-state=live|practice|you|todo|none) · mos-flow-map · mos-flow-legend (the key line of step pictures on a narrow map) · mos-flow-head · mos-flow-head-step ·
+              mos-flow-head-label (the step name under its picture on a wide map) · mos-flow-row ·
               mos-flow-channel · mos-flow-channel-name · mos-flow-logo (data-channel, data-art) · mos-flow-detail ·
               mos-flow-cards · mos-flow-card · mos-flow-card-label · mos-flow-card-words · mos-flow-golive · mos-flow-later
             </code>
@@ -1282,7 +1487,8 @@ export default function CssLibrary() {
             <li className="mos-inspo">
               <span className="mos-inspo-kind">Something trending</span>
               <span className="mos-inspo-title">A GTA 6 style meme</span>
-              <span>mos-inspos · mos-inspo · mos-inspo-kind · mos-inspo-title</span>
+              <span className="mos-inspo-note">A long note shows four lines at most; the whole note is in the tooltip.</span>
+              <span>mos-inspos · mos-inspo · mos-inspo-kind · mos-inspo-title · mos-inspo-note</span>
             </li>
           </ul>
           <div className="mos-scout mt-4">
@@ -1341,6 +1547,7 @@ export default function CssLibrary() {
               </li>
             </ul>
             <span className="text-[13px] text-fg-muted">
+              mos-create-effort (the box&apos;s effort tiles: they share the row, one fact to a line) ·
               mos-create-files · mos-create-file (data-state sending or failed) · mos-create-file-video · mos-create-file-name ·
               mos-create-file-remove: the files in the Studio&apos;s one creation box (components/create-box.tsx), next to mos-drop,
               mos-chips for its links, Segmented for what to make and OptionTiles for the effort.

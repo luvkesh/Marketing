@@ -277,6 +277,10 @@ async def test_one_approval_accepts_the_ideas_approves_the_strategy_and_fills_th
     )
     past = {**body, "month": "2020-01-01"}
     assert problem(await d.t.call("marketer", "POST", "/month-kits", past)) == (422, "month_passed")
+    # A month after the goal ends (31 Dec 2027) is refused, with the goal's dates.
+    after = await d.t.call("marketer", "POST", "/month-kits", {**body, "month": "2028-02-01"})
+    assert problem(after) == (422, "month_outside_goal")
+    assert "31 Dec 2027" in after.json()["title"]
 
     asked = await ask(d)
     assert (asked["month"], asked["status"], asked["objective_name"]) == (
@@ -469,6 +473,8 @@ async def test_an_approved_strategy_is_kept_and_a_rejected_draft_is_rewritten(
     assert "StrategyDraft" not in provider.seen
     kit = await shown(d, covered["id"])
     assert kit["steps"]["strategy"] == {"status": "skipped", "note": svc.STRATEGY_COVERS}
+    # The approved strategy's theme names, so the plan's posts read "Destinations".
+    assert kit["pillar_names"] == {"destinations": "Destinations", "travel_tips": "Travel tips"}
     assert kit["plan"]["items"]
     assert all(not i["issues"] for i in kit["plan"]["items"])
 
@@ -515,6 +521,13 @@ async def test_a_kit_whose_calendar_fails_still_offers_its_strategy_and_fails_wi
     assert step.status == "failed"
     kit = await shown(d, nothing["id"])
     assert kit["reason"] is not None
+    # Its plan stops waiting for a person too: one status on every page.
+    assert kit["plan"]["status"] == "failed"
+    assert kit["plan"]["reason"] == kit["reason"]
+    waiting = (
+        await d.t.call("owner", "GET", "/monthly-plans?status=escalated&status=proposed")
+    ).json()
+    assert kit["plan"]["id"] not in {p["id"] for p in waiting}
     assert (await audited(test_db, d, nothing["id"]))[-1] == "month_kit.failed"
     path = f"/month-kits/{nothing['id']}/approve"
     assert problem(await d.t.call("owner", "POST", path, {})) == (409, "kit_failed")
@@ -549,3 +562,22 @@ async def test_month_kits_stay_inside_their_organization(
     await new_org(client, stranger)
     r = await client.get(f"{d.t.base}/month-kits/{asked['id']}", headers=auth(stranger))
     assert r.status_code in (403, 404)
+
+
+@pytest.mark.usefixtures("active_strategist")
+async def test_a_strategy_approved_on_the_strategy_page_shows_on_the_month_plan(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    d = await desk(client, test_db)
+    asked = await ask(d)
+    assert (await run_kit(test_db, d, asked["id"], Team())).status == "ready"
+    kit = await shown(d, asked["id"])
+    assert kit["steps"]["strategy"]["note"] == "2 themes to approve"
+    strategy = kit["strategy"]["id"]
+    await d.t.made("owner", "POST", f"/strategies/{strategy}/status", {"status": "approved"})
+    kit = await shown(d, asked["id"])
+    assert kit["steps"]["strategy"] == {"status": "done", "note": svc.ELSEWHERE["approved"]}
+    assert kit["needs_strategy_approval"] is False
+    applied = await d.t.made("owner", "POST", f"/month-kits/{asked['id']}/approve", {})
+    assert applied["outcome"]["strategy_approved"] is False
+    assert applied["steps"]["strategy"]["note"] == svc.ELSEWHERE["approved"]

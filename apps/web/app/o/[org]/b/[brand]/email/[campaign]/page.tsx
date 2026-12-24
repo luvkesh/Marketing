@@ -5,21 +5,21 @@ import { Badge, Card, Disclosure, Field, InlineAlert, Input, PageHeader, Select 
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { ConfirmAction } from "@/components/confirm-action";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
-import { dateTime } from "@/lib/when";
-import { CONTACT_ROLES } from "@/lib/contacts";
+import { dateTime, zoneLabel } from "@/lib/when";
 import {
   campaignBadge,
   campaignDone,
   cancellable,
   countsLine,
   domainLine,
+  halfCount,
   EMAIL_KPI_LABEL,
   IN_FLIGHT,
-  messageStatus,
-  SENDER_ROLES,
+  recipientStatus,
   SUBJECT_LABEL,
   TEST_OPEN,
   TEST_STATUS,
@@ -35,13 +35,16 @@ import { inZone } from "@/lib/publishing";
 
 import { cancelCampaign, sendCampaign, sendTest } from "../actions";
 import { count } from "@/lib/numbers";
+import { can, rightsIn } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 
 /** The rates, each with its classification, the counts it used and where they came from. */
-function Numbers({ found, when }: { found: CampaignNumbers; when: (iso: string) => string }) {
+function Numbers({ found, when, accounts }: { found: CampaignNumbers; when: (iso: string) => string; accounts: string }) {
   const run = found.runs[found.runs.length - 1];
-  const freshness = found.source ? freshnessOf(found.source.freshness) : null;
+  // Freshness says how recent the provider's report on this campaign is: none before it reports.
+  const reported = found.as_of !== null || found.values.some((v) => v.status === "ok");
+  const freshness = found.source && reported ? freshnessOf(found.source.freshness) : null;
   return (
     <Card role="region" aria-labelledby="campaign-numbers" className="mb-4 flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -73,10 +76,27 @@ function Numbers({ found, when }: { found: CampaignNumbers; when: (iso: string) 
             ) : null}
           </div>
         ))}
+        <div className="contents" data-testid="campaign-unsubscribed">
+          <dt className="text-fg-muted">Unsubscribed through this email</dt>
+          <dd className="text-right tabular-nums">
+            {count(found.unsubscribed ?? 0)} <span className="text-fg-muted">(measured)</span>
+          </dd>
+          <dd className="col-span-2 text-[12px] text-fg-muted">Counted from the email&apos;s own unsubscribe link, as it is used.</dd>
+        </div>
       </dl>
+      {!reported ? (
+        <p className="text-[12px] text-fg-muted" data-testid="campaign-numbers-wait">
+          The provider&apos;s report arrives when the account syncs, at least every 6 hours. To see it sooner, open{" "}
+          <Link className="text-accent hover:underline" href={accounts}>
+            Connected accounts
+          </Link>
+          , then Sync numbers.
+        </p>
+      ) : null}
       <Disclosure label="How these are worked out" openLabel="Hide how these are worked out">
         <p className="text-[12px] text-fg-muted">
-          Shares of the emails the provider accepted (marked as spam: of those delivered). Opens and clicks are not
+          Shares of the emails the provider accepted (marked as spam: of those delivered). Marked as spam shows one more
+          decimal because mailbox providers act on rates as small as 0.1%. Opens and clicks are not
           measured: the emails carry no hidden tracking image or tracked links.
           {run ? ` From the provider's report read ${when(run.started_at)}, stored unchanged.` : ""}
         </p>
@@ -123,7 +143,7 @@ function Subjects({ halves }: { halves: SubjectHalf[] }) {
                 </th>
                 {halves.map((h) => (
                   <td key={h.variant} className="px-3 py-2 tabular-nums">
-                    {count(Number(h[r.key]))}
+                    {halfCount(h[r.key])}
                   </td>
                 ))}
               </tr>
@@ -131,6 +151,11 @@ function Subjects({ halves }: { halves: SubjectHalf[] }) {
           </tbody>
         </table>
       </div>
+      {halves.some((h) => h.recipients === 0) ? (
+        <p className="text-[12px]" data-testid="subject-one-half">
+          Too few people to split: only one subject line went out, so the two cannot be compared.
+        </p>
+      ) : null}
       <p className="text-[12px] text-fg-muted">
         Half the people, picked at random, got each subject. Opens are not measured (the emails carry no hidden tracking
         image), so no winner is picked for you. Fewer marked as spam and fewer unsubscribes are good signs. Deliveries and
@@ -173,6 +198,7 @@ export default async function CampaignPage({
   const { org, brand, campaign } = await params;
   const doneParam = (await searchParams).done;
   const zone = await brandTimeZone(org, brand);
+  // One format on the page: "23 Dec 2026, 10:00 IST", in the brand's zone.
   const when = (iso: string | null | undefined) => (iso ? dateTime(iso, zone) : "");
   const base = `/o/${org}/b/${brand}`;
   const here = `${base}/email/${campaign}`;
@@ -186,9 +212,9 @@ export default async function CampaignPage({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/test-sends", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/subjects", { params: { path } }).then(data),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const people = CONTACT_ROLES.includes(role);
-  const sender = SENDER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const people = can(rights, "contacts.read");
+  const sender = can(rights, "actions.execute");
   const [preflight, recipients] = people
     ? await Promise.all([
         row.status === "draft"
@@ -204,8 +230,22 @@ export default async function CampaignPage({
   const testing = tests.some((x) => TEST_OPEN.has(x.status));
   const scheduled = waitingForTime(row);
   const domain = preflight ? domainLine(preflight.domain) : null;
-  const done = campaignDone(doneParam, row.recipient_count);
+  const done = campaignDone(doneParam, row.recipient_count, row);
   const draft = row.status === "draft";
+  const subjectA = halves.find((h) => h.variant === "a")?.subject ?? null;
+  // A tag nobody has: the audience is empty for a reason the writer can fix (t5-23).
+  const unusedTags =
+    people && draft && preflight && preflight.audience === 0 && row.audience_tags.length
+      ? (
+          await Promise.all(
+            row.audience_tags.map((tag) =>
+              client
+                .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/count", { params: { path: { org_id: org, brand_id: brand }, query: { tag } } })
+                .then((r) => (r.data && r.data.count === 0 ? tag : null)),
+            ),
+          )
+        ).filter((t): t is string => t !== null)
+      : [];
   return (
     <>
       {(flying && !scheduled) || testing ? <PollRefresh seconds={5} /> : null}
@@ -220,7 +260,7 @@ export default async function CampaignPage({
           </span>
           {row.data_realm === "demo" ? <Badge tone="warning" wrap>Demo data: simulated provider, sample contacts</Badge> : null}
         </div>
-        {done ? <InlineAlert tone={doneParam === "approval" ? "warning" : "success"} title={done} /> : null}
+        {done ? <InlineAlert tone={doneParam === "approval" ? "warning" : doneParam === "finished" ? "info" : "success"} title={done} /> : null}
         {row.reason ? <InlineAlert tone={row.status === "failed" ? "danger" : "warning"} title={row.reason} /> : null}
         <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[9rem_1fr]">
           <dt className="text-fg-muted">Email</dt>
@@ -266,7 +306,7 @@ export default async function CampaignPage({
         </dl>
       </Card>
 
-      {row.batches > 0 ? <Numbers found={numbers} when={when} /> : null}
+      {row.batches > 0 ? <Numbers found={numbers} when={when} accounts={`${base}/integrations`} /> : null}
 
       {row.batches > 0 && halves.length ? <Subjects halves={halves} /> : null}
 
@@ -288,7 +328,7 @@ export default async function CampaignPage({
             {row.subject_b ? (
               <Field id="variant" label="Subject line">
                 <Select id="variant" name="variant" defaultValue="a">
-                  <option value="a">Subject A (the email&apos;s own)</option>
+                  <option value="a">Subject A (the email&apos;s own){subjectA ? `: ${subjectA}` : ""}</option>
                   <option value="b">Subject B: {row.subject_b}</option>
                 </Select>
               </Field>
@@ -312,6 +352,20 @@ export default async function CampaignPage({
               {count(preflight.audience)} {preflight.audience === 1 ? "contact agrees" : "contacts agree"} to
               email now.
             </li>
+            {unusedTags.length ? (
+              <li data-testid="campaign-unused-tags">
+                No contact has the tag {unusedTags.join(" or ")}. Check the spelling on the{" "}
+                <Link className="text-accent hover:underline" href={`${base}/contacts`}>
+                  Contacts
+                </Link>{" "}
+                page.
+              </li>
+            ) : null}
+            {row.subject_b && preflight.audience < 2 ? (
+              <li data-testid="campaign-split-too-small">
+                Two subject lines need at least 2 people: with {count(preflight.audience)}, the second subject reaches nobody.
+              </li>
+            ) : null}
           </ul>
           {sender ? (
             <ActionForm
@@ -321,11 +375,16 @@ export default async function CampaignPage({
             >
               <Field
                 id="send_local"
-                label={`Send at (${timeZone}, optional)`}
-                hint="Leave empty to send now. A set time is 10 minutes to 60 days ahead."
+                label="Send at (optional)"
+                hint={`In ${zoneLabel(timeZone)}. Leave empty to send now. A set time is 10 minutes to 60 days ahead.`}
               >
                 <Input id="send_local" name="send_local" type="datetime-local" />
               </Field>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="confirm" required />
+                Yes, email {count(preflight.audience)} {preflight.audience === 1 ? "person" : "people"}. A sent email cannot be called
+                back.
+              </label>
               <p className="text-[13px] text-fg-muted">
                 The recipients are chosen now and your rules are checked once; a rule can ask for an approval first.
                 Anyone who unsubscribes or joins the do-not-email list before their batch goes is skipped. If an approval
@@ -337,21 +396,20 @@ export default async function CampaignPage({
       ) : null}
 
       {cancellable(row.status) && sender ? (
-        <Card className="mb-4">
-          <ActionForm
+        <Card className="mb-4 flex flex-col gap-2">
+          <ConfirmAction
             action={cancelCampaign.bind(null, org, brand, campaign, draft)}
-            submitLabel={draft ? "Cancel this draft" : "Cancel campaign"}
-            pendingLabel="Cancelling…"
-            variant="danger"
-          >
-            <p className="text-[13px] text-fg-muted">
-              {draft
-                ? "Nothing has gone: the draft is marked cancelled and can no longer be sent."
+            label={draft ? "Cancel this draft" : "Cancel campaign"}
+            question={
+              draft
+                ? "Cancel the draft? Nothing has gone, and it can no longer be sent."
                 : scheduled
-                  ? "Nothing has gone yet: cancelling stops it before its time."
-                  : "Recipients not reached yet are skipped. What went cannot be called back."}
-            </p>
-          </ActionForm>
+                  ? "Cancel the campaign? Nothing has gone yet: it stops before its time and can no longer be sent."
+                  : "Cancel the campaign? Recipients not reached yet are skipped. What went cannot be called back."
+            }
+            confirmLabel={draft ? "Yes, cancel the draft" : "Yes, cancel it"}
+            pendingLabel="Cancelling…"
+          />
         </Card>
       ) : null}
 
@@ -370,17 +428,17 @@ export default async function CampaignPage({
                   {row.subject_b ? <th className="px-3 py-2 font-medium">Subject</th> : null}
                   <th className="px-3 py-2 font-medium">Status</th>
                   <th className="px-3 py-2 font-medium">Batch</th>
-                  <th className="px-3 py-2 font-medium">Note</th>
+                  <th className="px-3 py-2 font-medium">Sent at, or why not</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {recipients.map((m) => {
-                  const s = messageStatus(m.status);
+                  const s = recipientStatus(m);
                   return (
                     <tr key={m.id}>
                       <td className="px-3 py-2">
                         <Link className="text-accent hover:underline" href={`${base}/contacts/${m.contact_id}`}>
-                          {m.email ?? m.name ?? "Contact"}
+                          {m.name && m.email ? `${m.name} (${m.email})` : (m.email ?? m.name ?? "Contact")}
                         </Link>
                       </td>
                       {row.subject_b ? <td className="px-3 py-2">{m.variant ? m.variant.toUpperCase() : ""}</td> : null}

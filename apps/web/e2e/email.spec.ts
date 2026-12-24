@@ -77,7 +77,9 @@ test("email: consented contacts get a campaign in batches, and an unsubscribe li
   await file.getByRole("button", { name: "Import" }).click();
   await expect(file.getByText("Imported 1 row.")).toBeVisible();
   await owner.reload();
-  await expect(owner.getByTestId("contacts-summary")).toHaveText("4 contacts, 3 can be emailed, 0 on WhatsApp");
+  await expect(owner.getByTestId("contacts-summary")).toHaveText(
+    "0 contacts, 0 can be emailed, 0 on WhatsApp; sample: 4 contacts, 3 can be emailed, 0 on WhatsApp",
+  );
 
   // An approved newsletter, written by a marketer and approved by the owner.
   await planEntry(owner, "Monsoon newsletter", "Email newsletter", dayFromNow(30));
@@ -92,6 +94,7 @@ test("email: consented contacts get a campaign in batches, and an unsubscribe li
   await writer.waitForURL(/\/email\/[0-9a-f-]+$/);
   await expect(writer.getByTestId("campaign-status")).toHaveText("Draft");
   await expect(writer.getByTestId("campaign-audience")).toHaveText("3 contacts agree to email now.");
+  await writer.getByLabel(/Yes, email/).check();
   await writer.getByRole("button", { name: "Send campaign" }).click();
   await expect(writer.getByTestId("campaign-status")).toHaveText("Queued");
   await expect(writer.getByTestId("campaign-counts")).toHaveText("3: 3 waiting");
@@ -114,8 +117,8 @@ test("email: consented contacts get a campaign in batches, and an unsubscribe li
   // The first recipient follows the link in the email: no sign-in, and opening it changes nothing.
   const reader = await freshPage(browser);
   await reader.goto(sent[0]!.unsubscribe!);
-  await expect(reader.getByRole("heading", { name: "Unsubscribe from Main" })).toBeVisible();
-  await expect(reader.getByText("Stop marketing email from Main to a***@example.test?")).toBeVisible();
+  await expect(reader.getByRole("heading", { name: "Unsubscribe from Mail Co (Main)" })).toBeVisible();
+  await expect(reader.getByText("Stop marketing email from Mail Co (Main) to a***@example.test?")).toBeVisible();
   await reader.getByRole("button", { name: "Unsubscribe" }).click();
   await expect(reader.getByRole("heading", { name: "You are unsubscribed" })).toBeVisible();
 
@@ -123,7 +126,9 @@ test("email: consented contacts get a campaign in batches, and an unsubscribe li
   await openPage(owner, "Contacts");
   await expect(owner.getByTestId("suppressions")).toContainText("Unsubscribed");
   await expect(owner.getByTestId("suppressions")).toContainText("asha@example.test");
-  await expect(owner.getByTestId("contacts-summary")).toHaveText("4 contacts, 2 can be emailed, 0 on WhatsApp");
+  await expect(owner.getByTestId("contacts-summary")).toHaveText(
+    "0 contacts, 0 can be emailed, 0 on WhatsApp; sample: 4 contacts, 2 can be emailed, 0 on WhatsApp",
+  );
   await writer.getByRole("link", { name: "All campaigns" }).click();
   await form.getByLabel("Name", { exact: true }).fill("Second newsletter");
   await form.getByRole("button", { name: "Write campaign" }).click();

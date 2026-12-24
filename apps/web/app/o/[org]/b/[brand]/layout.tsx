@@ -10,17 +10,20 @@ import { PlanNotice } from "@/components/plan-notice";
 import { canAddAccount } from "@/lib/accounts";
 import { api, data } from "@/lib/api";
 import { accountDirectory, readAccounts, readSession } from "@/lib/auth";
-import { deletionNotice, EXPORT_ROLES } from "@/lib/exports";
+import { deletionNotice } from "@/lib/exports";
 import { translator } from "@/lib/i18n";
 import { localizeNav } from "@/lib/i18n/nav";
 import { NAV, NAV_GROUPS, visibleNav } from "@/lib/nav";
 import { PATH_HEADER, URL_HEADER, pageTitle } from "@/lib/page-title";
+import { paletteLabels } from "@/lib/palette";
 import { pauseState } from "@/lib/pauses";
 import { planNeeds } from "@/lib/plan-features";
+import { SITE_NAME } from "@/lib/site";
+import { soft } from "@/lib/soft-read";
 import { navCookies, preferences } from "@/lib/preferences-server";
-
-/** Approvals counted for the top bar; more reads "99+". */
-const WAITING_LIMIT = 100;
+import { can, canOrgWide, rightsIn } from "@/lib/roles";
+import { roleLabel } from "@/lib/team";
+import { readWaitingBadge } from "@/lib/waiting";
 
 /**
  * Each page's own name in the browser tab ("Calendar · AutoGrow X"), in the person's
@@ -30,7 +33,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await preferences();
   const { items } = localizeNav(NAV, NAV_GROUPS, locale);
   const title = pageTitle((await headers()).get(PATH_HEADER) ?? "", items);
-  return { ...(title ? { title } : {}), robots: { index: false, follow: false } };
+  // A template, so a page that names itself ("Fix a drop") keeps "· AutoGrow X" too.
+  return {
+    ...(title ? { title: { default: title, template: `%s · ${SITE_NAME}` } } : {}),
+    robots: { index: false, follow: false },
+  };
 }
 
 export default async function BrandShell({
@@ -49,23 +56,24 @@ export default async function BrandShell({
   const client = await api(here);
   // Cookies only: which accounts are signed in here and which one this page acts as.
   const [signedIn, acting] = await Promise.all([readAccounts(), readSession(org)]);
-  const [me, organization, brands, pauses, deletion, waiting, plan, logo, others] = await Promise.all([
+  const [me, organization, brands, pauses, deletion, plan, logo, others] = await Promise.all([
     client.GET("/api/v1/me").then((r) => data(r, here)),
     client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r, here)),
     client
       .GET("/api/v1/orgs/{org_id}/brands", { params: { path: { org_id: org } } })
       .then((r) => data(r, here)),
-    client
-      .GET("/api/v1/orgs/{org_id}/governance/pauses", { params: { path: { org_id: org } } })
-      .then((r) => data(r, here)),
-    client.GET("/api/v1/orgs/{org_id}/deletion", { params: { path: { org_id: org } } }).then((r) => data(r, here)),
-    // Only a count for the top bar: a failure shows no number rather than failing the page.
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
-        params: { path: { org_id: org, brand_id: brand }, query: { status: "pending", limit: WAITING_LIMIT } },
-      })
-      .then((r) => (r.data ? r.data.length : null))
-      .catch(() => null),
+    // The pause status in the top bar: a failure says it could not be loaded (never "AI is on").
+    soft(
+      client
+        .GET("/api/v1/orgs/{org_id}/governance/pauses", { params: { path: { org_id: org } } })
+        .then((r) => data(r, here)),
+    ),
+    // The deletion banner: a failure says it could not be checked, and the page still works.
+    soft(
+      client
+        .GET("/api/v1/orgs/{org_id}/deletion", { params: { path: { org_id: org } } })
+        .then((r) => ({ deletion: data(r, here) })),
+    ),
     // Only for the "needs a higher plan" badges: a failure shows none.
     client
       .GET("/api/v1/orgs/{org_id}/plan", { params: { path: { org_id: org } } })
@@ -104,7 +112,12 @@ export default async function BrandShell({
   const state = pauseState(pauses, brand);
   const status = { tone: state.tone, label: t(state.key, { n: state.n }) };
   const needs = planNeeds(plan?.missing_features ?? []);
-  const localized = localizeNav(visibleNav(membership.role), NAV_GROUPS, locale);
+  const rights = rightsIn(me, org);
+  // Only a count for the top bar, counted by the API as Home counts its lists (lib/waiting.ts):
+  // what this person may decide, in one request. A failure shows no number rather than
+  // failing the page.
+  const waiting = await readWaitingBadge(client, org, brand).catch(() => null);
+  const localized = localizeNav(visibleNav(rights), NAV_GROUPS, locale);
   const menu = {
     groups: localized.groups,
     items: localized.items.map((item) =>
@@ -124,7 +137,8 @@ export default async function BrandShell({
       pause={status}
       waiting={waiting}
       email={me.email}
-      role={membership.role}
+      roleName={roleLabel(membership.role, membership.role_name)}
+      mayAddBrand={canOrgWide(me, org, "brand.manage")}
       accounts={directory.map((a) => ({
         slot: a.slot,
         email: a.email,
@@ -148,17 +162,38 @@ export default async function BrandShell({
         ask: t("shell.ask"),
         askClose: t("shell.ask.close"),
         pauseStatus: t("shell.pause.status", { status: status.label }),
+        palette: paletteLabels(t),
+        menu: { narrow: t("shell.menu.narrow"), widen: t("shell.menu.widen") },
+        account: {
+          yourAccount: t("shell.account"),
+          role: t("shell.role"),
+          switchBusiness: t("shell.switch_business"),
+          noBusinesses: t("shell.no_businesses"),
+          moreBusiness: t("shell.more_business"),
+          // The page fills in the count.
+          moreBusinesses: t("shell.more_businesses", { count: "{count}" }),
+          signedOut: t("shell.signed_out"),
+          addAccount: t("shell.add_account"),
+          allBusinesses: t("shell.all_businesses"),
+          signOut: t("shell.sign_out"),
+          signOutOne: t("shell.sign_out_one"),
+          signOutAll: t("shell.sign_out_all"),
+        },
       }}
     >
-      {deletion ? (
+      {!deletion ? (
         <div className="mb-6" role="region" aria-label="Scheduled deletion">
-          <InlineAlert tone="warning" title={deletionNotice(deletion)}>
-            {EXPORT_ROLES.includes(membership.role) ? (
+          <InlineAlert tone="info" title="We couldn't check whether this organization is scheduled for deletion just now." />
+        </div>
+      ) : deletion.deletion ? (
+        <div className="mb-6" role="region" aria-label="Scheduled deletion">
+          <InlineAlert tone="warning" title={deletionNotice(deletion.deletion)}>
+            {can(rights, "org.export") ? (
               <Link className="font-medium underline" href={`${base}/export`}>
                 Review or cancel the deletion
               </Link>
             ) : (
-              "If this is a mistake, ask an owner to cancel it."
+              "If this is a mistake, ask your Super Admin to cancel it."
             )}
           </InlineAlert>
         </div>

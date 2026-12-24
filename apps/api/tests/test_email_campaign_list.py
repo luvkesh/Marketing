@@ -38,3 +38,13 @@ async def test_the_list_counts_recipients_by_status(t: Team, test_db: DbHandles)
     assert listed[queued["id"]]["counts"]["pending"] == 2
     # A draft has no recipients yet: every status counts nothing.
     assert set(listed[draft["id"]]["counts"].values()) == {0}
+
+
+async def test_senders_need_no_contacts_right(t: Team) -> None:
+    """A writer without "See contacts" still picks the sender (v1-N04): the senders list is a
+    brand read, like the connected accounts list; the contacts summary stays a contacts read."""
+    account = await connect(t, "simulated_email", f"news-{uuid4().hex[:8]}")
+    listed = await t.call("viewer", "GET", "/email-senders")
+    assert listed.status_code == 200, listed.text
+    assert account["id"] in [s["account_id"] for s in listed.json()]
+    assert (await t.call("viewer", "GET", "/contacts/summary")).status_code == 403

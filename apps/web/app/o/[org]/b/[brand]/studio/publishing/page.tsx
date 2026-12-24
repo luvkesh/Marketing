@@ -3,7 +3,16 @@ import Link from "next/link";
 
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
-import { NEEDS_ATTENTION, attemptsText, byUrgency, inZone, publicationStatus } from "@/lib/publishing";
+import {
+  attemptsText,
+  byUrgency,
+  inZone,
+  attentionHeadline,
+  postHeadline,
+  postLinkText,
+  publicationStatus,
+  supersededIds,
+} from "@/lib/publishing";
 
 /** Every scheduled, published and hand-posted publication of the brand (backlog 5.4.7). */
 export default async function Publishing({ params }: { params: Promise<{ org: string; brand: string }> }) {
@@ -18,7 +27,8 @@ export default async function Publishing({ params }: { params: Promise<{ org: st
   ]);
   const accountName = new Map(accounts.map((a) => [a.account_id, a.display_name]));
   const rows = byUrgency(publications);
-  const attention = rows.filter((p) => NEEDS_ATTENTION.has(p.status)).length;
+  const attention = attentionHeadline(rows);
+  const replaced = supersededIds(rows);
   return (
     <>
       <PageHeader
@@ -32,7 +42,7 @@ export default async function Publishing({ params }: { params: Promise<{ org: st
       </p>
       {attention ? (
         <p className="mb-4 text-[13px]" data-testid="attention">
-          {attention === 1 ? "1 publication needs a person." : `${attention} publications need a person.`}
+          {attention}
         </p>
       ) : null}
       <Card className="overflow-x-auto p-0">
@@ -61,8 +71,11 @@ export default async function Publishing({ params }: { params: Promise<{ org: st
                     </td>
                     <td className="px-4 py-2">
                       <Link className="font-medium hover:underline" href={`${base}/adaptations/${p.adaptation_id}`}>
-                        {placement(p)}
+                        {postHeadline(p.content) ?? placement(p)}
                       </Link>
+                      {postHeadline(p.content) ? (
+                        <span className="block text-[12px] text-fg-muted">{placement(p)}</span>
+                      ) : null}
                     </td>
                     <td className="px-4 py-2">
                       {p.integration_account_id
@@ -80,7 +93,8 @@ export default async function Publishing({ params }: { params: Promise<{ org: st
                       {attemptsText(p) ? <span className="block text-[12px] text-fg-muted">{attemptsText(p)}</span> : null}
                     </td>
                     <td className="px-4 py-2 text-[13px]">
-                      {p.reason ?? (p.mode === "assisted" ? p.mode_reason : null) ?? ""}
+                      {p.reason ?? (p.mode === "assisted" && p.status === "awaiting_person" ? p.mode_reason : null) ?? ""}
+                      {replaced.has(p.id) ? <span className="block text-fg-muted">Scheduled again since.</span> : null}
                       {p.status === "awaiting_person" ? (
                         <>
                           {" "}
@@ -89,11 +103,11 @@ export default async function Publishing({ params }: { params: Promise<{ org: st
                           </Link>
                         </>
                       ) : null}
-                      {p.url ? (
+                      {p.url && p.status !== "deleted" ? (
                         <>
                           {" "}
                           <a className="text-accent hover:underline" href={p.url} target="_blank" rel="noreferrer">
-                            Open the post
+                            {postLinkText(p.status)}
                           </a>
                         </>
                       ) : null}

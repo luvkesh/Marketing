@@ -22,6 +22,7 @@ the audit log. It is free-form text, so it goes only inside the customer service
 the message; delivery is reported later (status webhooks, 6.6.4).
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
@@ -42,6 +43,8 @@ from mos.community.models import (
 )
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.whatsapp_cloud import parse
+from mos.contacts import service as contacts
+from mos.contacts.models import Contact
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
@@ -79,6 +82,24 @@ REPLY_LIMITS: dict[str, int] = {
 # (AUTONOMY_POLICY.md section 5: public replies auto-limit). Past it a reply is not routine.
 MAX_AGENT_REPLIES_PER_DAY = 50
 BY_ASSISTANT = "Answered by the sales assistant."
+# Why a WhatsApp customer may not be messaged at all (mos.contacts.service.ChannelState.why).
+STOPPED = ("suppressed", "opted_out")
+
+
+# The platforms' own names, for messages people read.
+CHANNEL_NAMES: dict[str, str] = {
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "linkedin": "LinkedIn",
+    "x": "X",
+    "youtube": "YouTube",
+    "threads": "Threads",
+    "whatsapp": "WhatsApp",
+}
+
+
+def channel_name(channel: str) -> str:
+    return CHANNEL_NAMES.get(channel, channel.replace("_", " ").capitalize())
 
 
 def action_for(channel: str) -> str:
@@ -132,6 +153,16 @@ async def _event(
     await outbox.emit(session, ctx, event, "community_reply", row.id, body, brand_id=row.brand_id)
 
 
+async def _by_key(session: AsyncSession, key: str) -> CommunityReply | None:
+    return await session.scalar(select(CommunityReply).where(CommunityReply.idempotency_key == key))
+
+
+def _replay(existing: CommunityReply, brand_id: UUID, comment_id: UUID, text: str) -> Requested:
+    if (existing.brand_id, existing.comment_id, existing.text) != (brand_id, comment_id, text):
+        raise ProblemError(409, "idempotency_conflict", "this key was used for a different reply")
+    return Requested(existing, created=False)
+
+
 async def request(
     session: AsyncSession, ctx: OrgContext, brand_id: UUID, comment_id: UUID, body: ReplyIn
 ) -> Requested:
@@ -140,15 +171,9 @@ async def request(
     if ctx.user_id is None:
         raise ProblemError(403, "person_required", "a person writes and sends a reply")
     text = body.text.strip()
-    existing = await session.scalar(
-        select(CommunityReply).where(CommunityReply.idempotency_key == body.idempotency_key)
-    )
+    existing = await _by_key(session, body.idempotency_key)
     if existing is not None:
-        if (existing.brand_id, existing.comment_id, existing.text) != (brand_id, comment_id, text):
-            raise ProblemError(
-                409, "idempotency_conflict", "this key was used for a different reply"
-            )
-        return Requested(existing, created=False)
+        return _replay(existing, brand_id, comment_id, text)
     if not text:
         raise ProblemError(422, "validation_failed", "write the reply first")
     if len(text) > MAX_REPLY:
@@ -159,7 +184,9 @@ async def request(
     limit = reply_limit(comment.channel)
     if reply_length(comment.channel, text) > limit:
         raise ProblemError(
-            422, "reply_too_long", f"a reply on {comment.channel} has at most {limit} characters"
+            422,
+            "reply_too_long",
+            f"{channel_name(comment.channel)} takes a reply of at most {limit:,} characters",
         )
     account = await session.get(IntegrationAccount, comment.integration_account_id)
     assert account is not None  # noqa: S101 (composite FK)
@@ -193,11 +220,16 @@ async def request(
         data_realm=account.data_realm,
         requested_by=ctx.user_id,
     )
-    session.add(row)
     try:
+        # Added inside the savepoint, so a clash leaves the transaction usable.
         async with session.begin_nested():
+            session.add(row)
             await session.flush()
     except IntegrityError:
+        # Two presses that crossed: the other one saved first, and is this reply.
+        first = await _by_key(session, body.idempotency_key)
+        if first is not None:
+            return _replay(first, brand_id, comment_id, text)
         raise ProblemError(
             409, "idempotency_conflict", "this key is being used for another reply"
         ) from None
@@ -317,7 +349,54 @@ async def _recipient(session: AsyncSession, comment: CommunityComment) -> str | 
             "WhatsApp reaches this customer by a phone number the brand does not have: "
             "answer them in WhatsApp itself",
         )
+    stopped = await _stopped(session, contact)
+    if stopped is not None:
+        return stopped
     return contact.phone
+
+
+async def stopped(session: AsyncSession, comments: Sequence[CommunityComment]) -> dict[UUID, str]:
+    """For each WhatsApp message whose customer may not be messaged: ``suppressed`` (the
+    number is on the do-not-contact list) or ``opted_out`` (their newest WhatsApp consent is
+    an opt-out, such as a STOP). A reply to them is refused."""
+    wanted: dict[UUID, Contact] = {}
+    for comment in comments:
+        if comment.channel != whatsapp.CHANNEL:
+            continue
+        contact = await whatsapp.author_contact(session, comment)
+        if contact is not None:
+            wanted[comment.id] = contact
+    if not wanted:
+        return {}
+    unique = {c.id: c for c in wanted.values()}
+    states = await contacts.states(session, list(unique.values()))
+    out: dict[UUID, str] = {}
+    for comment_id, contact in wanted.items():
+        why = states[contact.id][whatsapp.CHANNEL].why
+        if why in STOPPED:
+            out[comment_id] = why
+    return out
+
+
+async def _stopped(session: AsyncSession, contact: Contact) -> ProblemError | None:
+    """Refuses any message to a customer who is on the do-not-contact list for WhatsApp or
+    whose newest WhatsApp consent is an opt-out (a STOP): the brand does not message them
+    again until they agree again (constraint: consent)."""
+    state = (await contacts.states(session, [contact]))[contact.id][whatsapp.CHANNEL]
+    if state.why == "suppressed":
+        return ProblemError(
+            409,
+            "recipient_suppressed",
+            "this number is on the do-not-contact list, so nothing is sent to it",
+        )
+    if state.why == "opted_out":
+        return ProblemError(
+            409,
+            "recipient_opted_out",
+            "this customer asked to stop WhatsApp messages, so nothing is sent to them "
+            "until they agree again",
+        )
+    return None
 
 
 async def _window_open(session: AsyncSession, comment: CommunityComment) -> bool:
@@ -472,6 +551,26 @@ async def _handled(
     )
 
 
+async def account_to_read(session: AsyncSession, reply_id: UUID) -> tuple[UUID, UUID] | None:
+    """The brand and connected account whose customers' messages are read just before a
+    WhatsApp reply's attempt, so a STOP sent since the last sync is kept (and the reply
+    refused) before anything goes. None for other channels, a reply that is done, or one
+    still waiting for a person's approval (it is read once the approval is decided)."""
+    row = await session.get(CommunityReply, reply_id)
+    if row is None or row.channel != whatsapp.CHANNEL or row.status in REPLY_FINAL:
+        return None
+    if row.status == "unknown" and row.attempts >= MAX_REPLY_ATTEMPTS:
+        return None
+    if row.status == "awaiting_approval" and row.action_request_id is not None:
+        asked = await session.get(ActionRequest, row.action_request_id)
+        if asked is not None and (await _approval(session, asked))[0] == "waiting":
+            return None
+    account = await session.get(IntegrationAccount, row.integration_account_id)
+    if account is None or account.status != "connected":
+        return None
+    return row.brand_id, account.id
+
+
 async def attempt(
     session: AsyncSession,
     ctx: OrgContext,
@@ -499,7 +598,13 @@ async def attempt(
         if state == "waiting":
             return ReplyAttempt(row.status)
         if state != "ready":
-            await _set(session, ctx, row, "failed", f"The approval was {state}.")
+            await _set(
+                session,
+                ctx,
+                row,
+                "failed",
+                approvals.closed_text(asked, await approvals.for_request(session, asked.id)),
+            )
             return _final(row)
     if account.status != "connected":
         await _set(
@@ -517,7 +622,7 @@ async def attempt(
     if row.channel == whatsapp.CHANNEL:
         found = await _recipient(session, comment)
         if isinstance(found, ProblemError):
-            await _set(session, ctx, row, "failed", f"{found.title}.")
+            await _set(session, ctx, row, "failed", f"{found.title[:1].upper()}{found.title[1:]}.")
             return _final(row)
         # After an unknown outcome the worker first looks for the message the last attempt
         # may have sent, whatever the time; a new one past the window Meta would refuse.
@@ -546,7 +651,13 @@ async def attempt(
             await _set(session, ctx, row, "awaiting_approval", None)
         return ReplyAttempt(row.status)
     if state != "ready":
-        await _set(session, ctx, row, "failed", f"The approval was {state}.")
+        await _set(
+            session,
+            ctx,
+            row,
+            "failed",
+            approvals.closed_text(asked_now, await approvals.for_request(session, asked_now.id)),
+        )
         return _final(row)
 
     token = execution.issue(tokens.key, ctx, asked_now, tokens.ttl_seconds, approval)
@@ -613,6 +724,80 @@ async def attempt(
         return _final(row)
     await _set(session, ctx, row, "unknown", reason)
     return ReplyAttempt(row.status, retry_after_seconds=RATE_LIMIT_FLOOR)
+
+
+# What the approval of a reply says about it (W2-3) ------------------------------------------
+
+
+@dataclass(frozen=True)
+class Unsent:
+    """A reply whose approved request was never carried out: it failed before it went."""
+
+    at: datetime
+    reason: str
+
+
+async def unsent(session: AsyncSession, request_ids: Sequence[UUID]) -> dict[UUID, Unsent]:
+    """For approved requests with no execution: the replies that failed before they went
+    (the customer opted out, the window closed, the account was disconnected), so the
+    approval says it did not go instead of "not yet"."""
+    if not request_ids:
+        return {}
+    used = select(ActionExecution.action_request_id).where(
+        ActionExecution.action_request_id.in_(list(request_ids))
+    )
+    rows = await session.scalars(
+        select(CommunityReply).where(
+            CommunityReply.action_request_id.in_(list(request_ids)),
+            CommunityReply.status == "failed",
+            CommunityReply.action_request_id.not_in(used),
+        )
+    )
+    out: dict[UUID, Unsent] = {}
+    for row in rows:
+        assert row.action_request_id is not None  # noqa: S101 (filtered)
+        out[row.action_request_id] = Unsent(row.updated_at, row.reason or "it was not sent")
+    return out
+
+
+STOPPED_WARNING: dict[str, str] = {
+    "suppressed": "This number is on your do-not-contact list now, so this reply cannot be"
+    " sent even if you approve it.",
+    "opted_out": "This customer has since asked to stop WhatsApp messages, so this reply"
+    " cannot be sent even if you approve it.",
+}
+
+
+async def stopped_requests(session: AsyncSession, request_ids: Sequence[UUID]) -> dict[UUID, str]:
+    """For waiting WhatsApp reply requests: a warning when the customer may no longer be
+    messaged (suppressed or opted out since it was asked), so the approval says so before
+    anyone approves it."""
+    if not request_ids:
+        return {}
+    rows = list(
+        await session.scalars(
+            select(CommunityReply).where(
+                CommunityReply.action_request_id.in_(list(request_ids)),
+                CommunityReply.channel == whatsapp.CHANNEL,
+                CommunityReply.status.not_in(REPLY_FINAL),
+            )
+        )
+    )
+    if not rows:
+        return {}
+    comments = {
+        c.id: c
+        for c in await session.scalars(
+            select(CommunityComment).where(CommunityComment.id.in_([r.comment_id for r in rows]))
+        )
+    }
+    found = await stopped(session, list(comments.values()))
+    out: dict[UUID, str] = {}
+    for row in rows:
+        why = found.get(row.comment_id)
+        if why is not None and row.action_request_id is not None:
+            out[row.action_request_id] = STOPPED_WARNING[why]
+    return out
 
 
 async def check(session: AsyncSession, reply_id: UUID) -> ReplyAttempt:

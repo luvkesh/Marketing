@@ -7,23 +7,33 @@ import { Art } from "@/components/art";
 import { FlowMap } from "@/components/flow-map";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { MetricValue } from "@/components/metric-value";
+import { ActionForm } from "@/components/action-form";
+import { PollRefresh } from "@/components/poll-refresh";
 import { RefreshWebsite } from "@/components/website-scan";
+import { readWebsite } from "@/app/o/[org]/b/[brand]/setup/actions";
 import { api, data } from "@/lib/api";
+import { kpiName } from "@/lib/kpi-names";
 import type { ArtName } from "@/lib/art";
+import { requestExcerpt } from "@/lib/approvals";
 import { attentionItems } from "@/lib/attention";
-import { coverage, decisionOf, monthOf, type SetupStep, setupSteps, setupSummary } from "@/lib/home";
-import { withDecimals, withoutPadding } from "@/lib/metrics";
+import { coverage, decisionNote, decisionOf, firstPostDue, guidedSetup, monthOf, type NextThing, nextThings, quietWaitingLine, retryWebsite, setupSummary, unreadChecks, unreadLine, waitingCounts, waitingNote } from "@/lib/home";
+import { withDecimals } from "@/lib/metrics";
+import { changeKindLabel } from "@/lib/sites";
 import { actionName } from "@/lib/names";
 import { flowRows, homeRows } from "@/lib/how-it-works";
+import { targetValue } from "@/lib/objectives";
+import { domainOf, setupProgress } from "@/lib/onboarding";
 import { pauseStatus } from "@/lib/pauses";
 import { dayLabel } from "@/lib/periods";
-import { changeLines, scanState } from "@/lib/website-scan";
+import { can, rightsIn } from "@/lib/roles";
+import { soft } from "@/lib/soft-read";
+import { changeLines, readFailure, scanState } from "@/lib/website-scan";
 import { requesterLabel } from "@/lib/workforce";
+import { studioWaitingLine } from "@/lib/studio-review";
+import { readWaiting } from "@/lib/waiting";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 
-/** Approvals counted here; more reads "99+". */
-const WAITING_LIMIT = 100;
 /** Goals shown on the home page; the rest are one click away. */
 const GOALS_SHOWN = 4;
 const RECENT_SHOWN = 5;
@@ -83,56 +93,78 @@ export default async function BrandHome({
   const orgPath = { params: { path: { org_id: org } } };
   const [
     organization,
-    profile,
-    guidelines,
+    profileRead,
+    guidelinesRead,
     objectives,
-    weights,
+    weightsRead,
     documents,
     facts,
     publications,
     accounts,
-    comments,
+    inbox,
     spend,
     stops,
     pauses,
     kpis,
+    competitors,
+    adAccounts,
+    connectors,
+    pausedCampaigns,
   ] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}", orgPath).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/guidelines", path).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", path).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objective-weights", path).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/documents", path).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/facts", path).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", path).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", path).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comments/waiting", path).then((r) => data(r)),
+    // Only the organization is needed for the page. Every other read feeds one card, which says
+    // it couldn't be loaded when its read fails (null is "not read", never zero or empty). The
+    // profile, guidelines and weights may be null when not written yet, so they come wrapped.
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => ({ value: data(r) }))),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/guidelines", path).then((r) => ({ value: data(r) }))),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", path).then((r) => data(r))),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objective-weights", path).then((r) => ({ value: data(r) }))),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/documents", path).then((r) => data(r))),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/facts", path).then((r) => data(r))),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", path).then((r) => data(r))),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", path).then((r) => data(r))),
+    // What waits in the Inbox: comments, WhatsApp messages, reviews and threads.
+    soft(
+      client
+        .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/inbox", { params: { ...path.params, query: { limit: 1 } } })
+        .then((r) => data(r).counts),
+    ),
+    soft(
+      client
+        .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/spend-checks", {
+          params: { ...path.params, query: { alerts: "open", limit: 20 } },
+        })
+        .then((r) => data(r)),
+    ),
+    soft(
+      client
+        .GET("/api/v1/orgs/{org_id}/budget-stops", {
+          params: { path: { org_id: org }, query: { brand_id: brand, open: true, limit: 20 } },
+        })
+        .then((r) => data(r)),
+    ),
+    soft(client.GET("/api/v1/orgs/{org_id}/governance/pauses", orgPath).then((r) => data(r))),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/kpis", path).then((r) => data(r))),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", path).then((r) => data(r))),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-account-details", path).then((r) => data(r))),
+    soft(client.GET("/api/v1/orgs/{org_id}/connectors", orgPath).then((r) => data(r))),
+    // Paused campaigns, to say which a hard budget no longer holds (they resume only by a decision).
     client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/spend-checks", {
-        params: { ...path.params, query: { alerts: "open", limit: 20 } },
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns", {
+        params: { ...path.params, query: { status: "paused", limit: 200 } },
       })
-      .then((r) => data(r)),
-    client
-      .GET("/api/v1/orgs/{org_id}/budget-stops", {
-        params: { path: { org_id: org }, query: { brand_id: brand, open: true, limit: 20 } },
-      })
-      .then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/governance/pauses", orgPath).then((r) => data(r)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/kpis", path).then((r) => data(r)),
+      .then((r) => r.data ?? [])
+      .catch(() => []),
   ]);
+  const profile = profileRead?.value ?? null;
   // Summaries that point elsewhere: a failure shows "could not be read" rather than failing the page.
-  const [waiting, recent, team, siteReads, scan] = await Promise.all([
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
-        params: { ...path.params, query: { status: "pending", limit: WAITING_LIMIT } },
-      })
-      .then((r) => r.data ?? null)
-      .catch(() => null),
+  const [recent, team, siteReads, scan, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/action-requests", {
-        params: { ...path.params, query: { limit: 20 } },
+        // The AI's own requests, filtered on the server: people's requests never push them out (r1-N1).
+        params: { ...path.params, query: { requester_type: "agent", limit: RECENT_SHOWN } },
       })
-      .then((r) => (r.data ? r.data.filter((a) => a.requester_type === "agent").slice(0, RECENT_SHOWN) : null))
+      .then((r) => r.data ?? null)
       .catch(() => null),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/agents", { params: { ...path.params, query: { days: 7 } } })
@@ -146,28 +178,85 @@ export default async function BrandHome({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/brand-scans/latest", path)
       .then((r) => r.data ?? null)
       .catch(() => null),
+    // Only to offer "Connect …" in the flow to those who may connect accounts.
+    client
+      .GET("/api/v1/me")
+      .then((r) => r.data ?? null)
+      .catch(() => null),
   ]);
-  const site = scanState(siteReads[0] ?? null, scan);
+  const rights = me ? rightsIn(me, org) : new Set<string>();
+  // What waits for this person, counted as the top bar counts it (lib/waiting.ts): requests
+  // they may decide, statements, Studio and planning work, posts by hand and website changes.
+  const forYou = me ? await readWaiting(client, org, brand, me, rights, { informOthers: true, publications: publications ?? null }).catch(() => null) : null;
+  const waiting = forYou ? forYou.approvals : null;
+  const drafts = forYou ? forYou.drafts : null;
+  const pending = forYou?.counts ?? waitingCounts(null, null, null, null);
+  // Changing the business's details, pausing and having the website read are offered only
+  // to those who may (the API refuses the others).
+  const maySetUp = can(rights, "company.write");
+  const mayPause = can(rights, "governance.manage");
+  const mayReadSite = can(rights, "brand.site_read");
+  const lastRead = siteReads[0] ?? null;
+  const site = scanState(lastRead, scan);
   const siteChanges = changeLines(scan?.changes ?? null);
+  const retry = lastRead ? retryWebsite(profile?.content.website, lastRead.domain) : null;
 
-  const attention = attentionItems(publications, accounts, base, comments, spend, stops);
-  const steps = setupSteps({
-    profile,
-    guidelines,
-    objectives,
-    weights,
-    readyDocuments: documents.filter((d) => d.status === "ready").length,
-    confirmedFacts: facts.confirmed.length,
+  const resumable = pausedCampaigns.filter((c) => c.budget_stop === "lifted").length;
+  const attention = attentionItems(publications ?? [], accounts ?? [], base, inbox ?? undefined, spend ?? [], stops ?? [], resumable);
+  const unread = unreadLine(
+    unreadChecks({
+      "your posts": publications,
+      "your connected accounts": accounts,
+      "what waits in the Inbox": inbox,
+      "ad spend": spend,
+      "your budgets": stops,
+    }),
+  );
+  // The guided setup's own steps and rules (lib/onboarding.ts), so Home counts what it counts.
+  // Counted only when every read it needs came back (null is "not read", never zero).
+  const setup =
+    profileRead && objectives && competitors && adAccounts && accounts
+      ? guidedSetup(setupProgress({ profile, objectives, competitors, adAccounts, accounts, scan, read: lastRead }))
+      : null;
+  // Someone who may decide nothing sees what waits for an approver, not "for you"; one's own
+  // requests and website changes wait for someone else, unless one may approve them oneself (ADR-030).
+  const tile = forYou ? { label: forYou.decides ? "Waiting for you" : "Waiting for approval", others: forYou.others } : null;
+  const reviews = forYou?.reviews ?? { forYou: [], yours: 0, toFix: [] };
+  const othersWait = tile?.others ?? 0;
+  const fixFirst = reviews.toFix[0];
+  const inboxAll = inbox?.all ?? 0;
+  const inboxPerson = inbox?.needs_person ?? 0;
+  const moreDrafts = Math.max(0, (drafts?.length ?? 0) - 3);
+  // Any brief at all: a brand with none (and nothing scheduled) is offered its first post.
+  const anyBrief = await client
+    .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", { params: { ...path.params, query: { limit: 1 } } })
+    .then((r) => r.data ?? null)
+    .catch(() => null);
+  const firstPost = firstPostDue({
+    canCreate: can(rights, "creative.write"),
+    briefs: anyBrief,
+    publications,
   });
-  const done = steps.filter((s) => s.done).length;
+  const things =
+    profileRead && guidelinesRead && objectives && weightsRead && documents && facts
+      ? nextThings({
+          profile,
+          guidelines: guidelinesRead.value,
+          objectives,
+          weights: weightsRead.value,
+          readyDocuments: documents.filter((d) => d.status === "ready").length,
+          confirmedFacts: facts.confirmed.length,
+        })
+      : null;
+  const thingsDone = things?.every((t) => t.done) ?? false;
   const status = pauseStatus(pauses, brand);
   const running = status.tone === "neutral";
   const realm = organization.data_realm === "demo" ? "demo" : "live";
   const month = monthOf(new Date(), zone);
-  const kpiByKey = new Map(kpis.map((k) => [k.key, k]));
+  const kpiByKey = new Map((kpis ?? []).map((k) => [k.key, k]));
 
   // Each active goal's main target, with the number so far this month (never computed here).
-  const goals = objectives.filter((o) => o.status === "active");
+  const goals = (objectives ?? []).filter((o) => o.status === "active");
   const shownGoals = await Promise.all(
     goals.slice(0, GOALS_SHOWN).map(async (o) => {
       const target = (o.targets ?? []).find((t) => t.is_primary) ?? o.targets?.[0];
@@ -201,15 +290,18 @@ export default async function BrandHome({
 
   return (
     <>
-      <PageHeader title="Home" description={setupSummary(steps)} />
+      <PageHeader
+        title="Home"
+        description={setup ? setupSummary(setup, (recent?.length ?? 0) > 0) : "Here's what needs you today, and how your marketing is doing."}
+      />
       <div className="flex flex-col gap-6">
-        {pauses.global_pause ? (
+        {pauses?.global_pause ? (
           <InlineAlert tone="danger" title="The platform operator has paused every organization.">
             Nothing new starts until they resume it.
           </InlineAlert>
         ) : null}
 
-        {profile === null ? (
+        {setup && !setup.started && maySetUp ? (
           <Card
             role="region"
             aria-label="Get started"
@@ -219,8 +311,8 @@ export default async function BrandHome({
             <div className="min-w-0 flex-1">
               <h2 className="text-lg font-semibold">Meet your AI marketing team</h2>
               <p className="mt-1 max-w-xl text-sm text-fg-muted">
-                Tell it what you sell, what you want and who you&apos;re up against. Five minutes, saved as you go. Then
-                it gets to work.
+                Tell it what you sell, what you want and who you&apos;re up against. About 3 minutes, saved as you go.
+                Then it gets to work.
               </p>
             </div>
             <Button asChild>
@@ -234,95 +326,231 @@ export default async function BrandHome({
 
         <FadeIn className="grid gap-4 md:grid-cols-3">
           <Tile
-            region="Waiting for you"
-            label="Waiting for you"
+            region={tile?.label ?? "Waiting for you"}
+            label={tile?.label ?? "Waiting for you"}
             art="inbox"
-            footer={<More href={`${base}/approvals`}>{waiting?.length ? "Review approvals" : "Open approvals"}</More>}
+            footer={
+              pending.total > 0 && !pending.approvals && !pending.drafts && !pending.changes ? (
+                <More href={`${base}/claims`}>Review statements</More>
+              ) : pending.drafts && !pending.approvals ? (
+                <More href={`${base}/approvals`}>See what waits for you</More>
+              ) : (
+                <More href={`${base}/approvals`}>{pending.approvals ? "Review approvals" : "Open approvals"}</More>
+              )
+            }
           >
-            {waiting === null ? (
-              <p className="text-sm text-fg-muted">The approvals could not be read just now.</p>
-            ) : waiting.length === 0 ? (
-              <p className="flex items-center gap-2 text-sm">
-                <CircleCheck aria-hidden="true" className="size-4 text-success" />
-                All clear. Nothing needs you right now.
+            {pending.total === 0 &&
+            (pending.approvals === null || pending.statements === null || pending.drafts === null || pending.changes === null) ? (
+              <p className="text-sm text-fg-muted">What is waiting for you could not be read just now.</p>
+            ) : pending.total === 0 && attention.length > 0 ? (
+              <p className="text-sm">
+                <Link className="text-accent hover:underline" href="#needs-attention">
+                  {quietWaitingLine(attention.length)}
+                </Link>
               </p>
+            ) : pending.total === 0 ? (
+              <>
+                {inboxAll === 0 ? (
+                  <p className="flex items-center gap-2 text-sm">
+                    <CircleCheck aria-hidden="true" className="size-4 text-success" />
+                    {quietWaitingLine(0)}
+                  </p>
+                ) : (
+                  <p className="text-sm">Nothing waits for your approval.</p>
+                )}
+                {othersWait > 0 ? (
+                  <p className="mt-1 text-[13px] text-fg-muted">
+                    {othersWait === 1 ? "1 request of yours waits" : `${othersWait} requests of yours wait`} for someone
+                    else on your team.
+                  </p>
+                ) : null}
+              </>
             ) : (
               <>
                 <p className="text-3xl font-semibold tabular-nums">
-                  {waiting.length >= WAITING_LIMIT ? `${WAITING_LIMIT - 1}+` : waiting.length}
+                  {forYou?.full ? `${pending.total}+` : pending.total}
                 </p>
                 <p className="text-[13px] text-fg-muted">
-                  {waiting.length === 1 ? "approval waits" : "approvals wait"} for a person
+                  {pending.changes ? waitingNote(pending.total, pending.changes) : pending.total === 1 ? "thing waits" : "things wait"}
+                  {pending.changes ? "" : " for a person"}
                 </p>
                 <ul className="mt-2 flex flex-col gap-1 text-[13px]">
-                  {waiting.slice(0, 3).map((a) => (
-                    <li key={a.id} className="truncate">
-                      {actionName(a.action_request.action_type)}
+                  {reviews.forYou.slice(0, 3).map((r) => (
+                    <li key={r.change.id} className="truncate">
+                      <Link className="hover:underline" href={`${base}/website/${r.site.id}/changes/${r.change.id}`}>
+                        {changeKindLabel(r.change)} of {r.change.path}
+                        <span className="text-fg-muted"> ({r.site.name})</span>
+                      </Link>
                     </li>
                   ))}
+                  {(waiting ?? []).slice(0, 3).map((a) => {
+                    // Its first words, so three "Publish content" requests can be told apart.
+                    const words = requestExcerpt(a.action_request.payload, 32);
+                    return (
+                      <li key={a.id} className="truncate">
+                        <Link className="hover:underline" href={`${base}/approvals/${a.id}`}>
+                          {actionName(a.action_request.action_type)}
+                          {words ? <span className="text-fg-muted">: “{words}”</span> : null}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                  {(drafts ?? []).slice(0, 3).map((d) => (
+                    <li key={d.id} className="truncate">
+                      <Link className="text-accent hover:underline" href={d.href}>
+                        {studioWaitingLine(d)}
+                      </Link>
+                    </li>
+                  ))}
+                  {moreDrafts > 0 ? (
+                    <li>
+                      <Link className="text-accent hover:underline" href={`${base}/approvals`}>
+                        {`${moreDrafts} more waiting for you`}
+                      </Link>
+                    </li>
+                  ) : null}
+                  {pending.statements ? (
+                    <li>
+                      <Link className="text-accent hover:underline" href={`${base}/claims`}>
+                        {pending.statements === 1
+                          ? "1 statement to approve"
+                          : `${pending.statements} statements to approve`}
+                      </Link>
+                    </li>
+                  ) : null}
                 </ul>
+                {othersWait > 0 ? (
+                  <p className="mt-1 text-[13px] text-fg-muted">
+                    And {othersWait} of yours {othersWait === 1 ? "waits" : "wait"} for someone else.
+                  </p>
+                ) : null}
               </>
             )}
+            {fixFirst ? (
+              <p className="mt-2 text-[13px]">
+                <Link className="text-accent hover:underline" href={`${base}/website/${fixFirst.site.id}/changes/${fixFirst.change.id}`}>
+                  {reviews.toFix.length === 1
+                    ? "1 website change of yours failed its checks"
+                    : `${reviews.toFix.length} website changes of yours failed their checks`}
+                </Link>
+                : edit and check again, then it waits for a reviewer.
+              </p>
+            ) : null}
+            {inboxAll > 0 ? (
+              <p className="mt-2 text-[13px]">
+                <Link className="text-accent hover:underline" href={`${base}/inbox`}>
+                  {inboxAll} waiting in the Inbox
+                  {inboxPerson ? `, ${inboxPerson} ${inboxPerson === 1 ? "needs" : "need"} a person` : ""}
+                </Link>
+              </p>
+            ) : null}
           </Tile>
           <Tile
             region="AI status"
             label="AI status"
             art="bot"
-            footer={<More href={`${base}/pauses`}>{running ? "Pause the AI" : "See what is paused"}</More>}
+            footer={<More href={`${base}/pauses`}>{running && mayPause ? "Pause the AI" : "See what is paused"}</More>}
           >
             <Badge tone={status.tone === "neutral" ? "success" : status.tone}>{status.label}</Badge>
             <p className="mt-2 text-[13px] text-fg-muted">
-              {running
-                ? "Your AI team is at work, inside the permissions and rules you set."
-                : "Nothing new starts where it is paused, whether the AI or a person asks."}
+              {pauses === null
+                ? "We couldn't check what is paused just now. Open Pauses to see it."
+                : running
+                  ? "Your AI team is at work, inside the permissions and rules you set."
+                  : "Nothing new starts where it is paused, whether the AI or a person asks."}
             </p>
+            {pauses?.pauses.some((p) => p.scope_type === "org") ? null : (
+              <p className="mt-2 text-[13px] text-fg-muted">
+                Something going wrong?{" "}
+                <Link className="text-accent hover:underline" href={`/o/${org}/stop`}>
+                  Emergency stop
+                </Link>
+                : anyone in the team can stop everything at once.
+              </p>
+            )}
           </Tile>
           <Tile
             region="Setup"
             label="Setup"
             art="sprout"
             footer={
-              done === steps.length ? (
-                <More href={`${base}/objectives`}>See your goals</More>
-              ) : profile === null ? (
-                <More href={`${base}/setup`}>Start the guided setup</More>
+              setup === null ? (
+                <More href={`${base}/setup`}>Open setup</More>
+              ) : setup.left === 0 || !maySetUp ? (
+                <More href={`${base}/setup?step=done`}>See your setup</More>
               ) : (
-                // The steps counted here are the "Brand setup" list further down this page, not
-                // the guided setup's own steps, so the link goes to that list.
-                <More href="#setup">See what&apos;s left</More>
+                <More href={`${base}/setup`}>{!setup.started ? "Start the guided setup" : "Continue the guided setup"}</More>
               )
             }
           >
+            {setup === null ? (
+              <p className="text-sm text-fg-muted">Your setup steps couldn&apos;t be loaded just now.</p>
+            ) : (
+              <>
             <p className="text-3xl font-semibold tabular-nums">
-              {done}
-              <span className="text-lg text-fg-muted"> of {steps.length}</span>
+              {setup.done}
+              <span className="text-lg text-fg-muted"> of {setup.total}</span>
             </p>
-            <p className="text-[13px] text-fg-muted">steps done</p>
+            <p className="text-[13px] text-fg-muted">setup steps done</p>
             <div
               className="mt-3 h-1.5 overflow-hidden rounded-full bg-fg/8"
               role="progressbar"
               aria-label="Setup steps done"
               aria-valuemin={0}
-              aria-valuemax={steps.length}
-              aria-valuenow={done}
+              aria-valuemax={setup.total}
+              aria-valuenow={setup.done}
             >
               <div
                 className="h-full rounded-full bg-accent transition-[width] duration-200 ease-soft"
-                style={{ width: `${(done / steps.length) * 100}%` }}
+                style={{ width: `${(setup.done / setup.total) * 100}%` }}
               />
             </div>
+              </>
+            )}
           </Tile>
         </FadeIn>
+
+        {firstPost ? (
+          <Card
+            role="region"
+            aria-label="Make your first post"
+            className="flex flex-col items-start gap-5 overflow-hidden bg-linear-to-br from-accent-soft via-surface to-surface sm:flex-row sm:items-center"
+          >
+            <Art name="megaphone" size={112} eager className="art-float size-24 shrink-0 drop-shadow-lg sm:size-28" />
+            <div className="min-w-0 flex-1">
+              <h2 className="text-lg font-semibold">Make your first post</h2>
+              <p className="mt-1 max-w-xl text-sm text-fg-muted">
+                Say what you want to share and add a photo if you like. Your AI team writes it and checks it, and you
+                approve it before anything goes out.
+                {goals.length === 0 ? " You'll add a goal first, so the post works toward something." : ""}
+              </p>
+            </div>
+            <Button asChild>
+              <Link href={`${base}/studio#make-a-post`}>
+                Make a post
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          </Card>
+        ) : null}
 
         <Card role="region" aria-label="Your website" className="flex flex-wrap items-center justify-between gap-3">
           <div className="text-sm">
             <h2 className="font-medium">Your website</h2>
-            {site === "none" ? (
+            {site === "none" && !maySetUp ? (
+              <p className="text-fg-muted">Your website has not been read yet.</p>
+            ) : site === "none" ? (
               <p className="text-fg-muted">Read your website to fill in your colours, fonts, logo and products in one go.</p>
             ) : site === "reading" ? (
-              <p className="text-fg-muted">Reading {siteReads[0]?.domain}…</p>
+              <p className="text-fg-muted">Reading {lastRead?.domain}…</p>
             ) : site === "failed" ? (
-              <p className="text-fg-muted">We couldn&apos;t read {siteReads[0]?.domain} last time.</p>
+              <p className="text-fg-muted">
+                We tried to read {lastRead?.domain}. {readFailure(lastRead?.reason ?? null)}
+              </p>
+            ) : site === "unreadable" ? (
+              <p className="text-fg-muted">
+                We read {scan?.domain} on {when(scan!.created_at)} but couldn&apos;t pick out your colours, fonts or logo.
+              </p>
             ) : (
               <p className="text-fg-muted">
                 {scan?.domain} was last read on {when(scan!.created_at)}.{" "}
@@ -331,8 +559,34 @@ export default async function BrandHome({
             )}
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            {scan && site !== "reading" ? <RefreshWebsite org={org} brand={brand} back={`${base}/home`} domain={scan.domain} /> : null}
-            <More href={`${base}/setup?step=website`}>{site === "none" ? "Read my website" : "See what we found"}</More>
+            {site === "reading" ? <PollRefresh seconds={10} /> : null}
+            {!mayReadSite && (site === "failed" || (scan && site !== "reading")) ? (
+              <span className="text-[13px] text-fg-muted">Your Super Admin can have it read again.</span>
+            ) : site === "failed" && retry ? (
+              <ActionForm
+                action={readWebsite.bind(null, org, brand, `${base}/home`)}
+                submitLabel={retry.changed ? `Read ${domainOf(retry.website) ?? retry.website}` : "Try again"}
+                pendingLabel="Starting…"
+                variant="secondary"
+                className="flex items-center gap-2"
+              >
+                <input type="hidden" name="website" value={retry.website} />
+                <input type="hidden" name="confirm_website" value="on" />
+              </ActionForm>
+            ) : scan && site !== "reading" ? (
+              <RefreshWebsite org={org} brand={brand} back={`${base}/home`} domain={scan.domain} />
+            ) : null}
+            {maySetUp ? (
+              <More href={`${base}/setup?step=website`}>
+                {site === "none"
+                  ? "Read my website"
+                  : site === "reading"
+                    ? "See progress"
+                    : site === "failed" || site === "unreadable"
+                      ? "Use a different address"
+                      : "See what we found"}
+              </More>
+            ) : null}
           </div>
         </Card>
 
@@ -342,14 +596,24 @@ export default async function BrandHome({
               <h2 className="font-medium">How it works</h2>
               <More href={`${base}/how-it-works`}>Every channel</More>
             </div>
-            <FlowMap rows={homeRows(flowRows(accounts), FLOW_SHOWN)} base={base} bare />
+            {accounts === null ? (
+              <p className="text-sm text-fg-muted">Your connected accounts couldn&apos;t be loaded just now.</p>
+            ) : (
+              <FlowMap
+                rows={homeRows(flowRows(accounts, connectors ?? undefined), FLOW_SHOWN)}
+                base={base}
+                bare
+                canConnect={me ? can(rightsIn(me, org), "integrations.manage") : false}
+              />
+            )}
           </Card>
         </FadeIn>
 
-        {attention.length ? (
+        {attention.length || unread ? (
           <FadeIn delay={0.05}>
-            <Card role="region" aria-label="Needs attention" className="border-warning/30">
+            <Card role="region" aria-label="Needs attention" id="needs-attention" className="scroll-mt-24 border-warning/30">
               <h2 className="mb-3 font-medium">Needs attention</h2>
+              {unread ? <p className="mb-3 text-[13px] text-fg-muted">{unread}</p> : null}
               <ul className="flex flex-col divide-y divide-border text-[13px]">
                 {attention.map((item) => (
                   <li key={item.key} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
@@ -377,7 +641,9 @@ export default async function BrandHome({
                     {month.label} so far{realm === "demo" ? " · demo data" : ""}
                   </span>
                 </div>
-                {goals.length === 0 ? (
+                {objectives === null ? (
+                  <p className="text-sm text-fg-muted">Your goals couldn&apos;t be loaded just now.</p>
+                ) : goals.length === 0 ? (
                   <EmptyState art={<Art name="target" size={96} className="size-24 drop-shadow-lg" />} title="No goals yet">
                     Tell your AI team what winning looks like, such as more bookings or lower ad costs. It plans
                     everything around that.{" "}
@@ -402,10 +668,9 @@ export default async function BrandHome({
                             <p className="text-[13px] text-fg-muted">
                               {target ? (
                                 <>
-                                  <GlossaryTerm id={target.kpi_key}>{kpi?.name ?? target.kpi_key}</GlossaryTerm>: aim for{" "}
+                                  <GlossaryTerm id={target.kpi_key}>{kpiName(target.kpi_key, kpi?.name)}</GlossaryTerm>: aim for{" "}
                                   <span className="tabular-nums">
-                                    {withoutPadding(target.target_value)}
-                                    {target.currency ? ` ${target.currency}` : ""}
+                                    {targetValue(target.target_value, kpi?.unit, target.currency)}
                                   </span>{" "}
                                   by {dayLabel(goal.timeframe_end)}
                                 </>
@@ -431,11 +696,10 @@ export default async function BrandHome({
                                   provisional={point.value.provisional}
                                   realm={realm}
                                 />
-                                <p className="text-[12px] text-fg-muted">
-                                  {point.value.status !== "ok"
-                                    ? `Not available: ${point.value.reason ?? "no data yet"}`
-                                    : (partial ?? "This month")}
-                                </p>
+                                {/* An unavailable number already says why, in plain words, on its own label. */}
+                                {point.value.status === "ok" ? (
+                                  <p className="text-[12px] text-fg-muted">{partial ?? "This month"}</p>
+                                ) : null}
                               </>
                             ) : (
                               <MetricValue
@@ -481,13 +745,13 @@ export default async function BrandHome({
                 {recent === null ? (
                   <p className="text-sm text-fg-muted">The AI&apos;s recent requests could not be read just now.</p>
                 ) : recent.length === 0 ? (
-                  <EmptyState art={<Art name="bot" size={96} className="size-24 drop-shadow-lg" />} title="Your AI team hasn't asked to do anything yet">
+                  <EmptyState art={<Art name="bot" size={96} className="size-24 drop-shadow-lg" />} title={runs > 0 ? "Your AI team hasn't asked to post, send or spend yet" : "Your AI team hasn't asked to do anything yet"}>
                     When it wants to post, reply, send or change ads, you see it here with what your controls decided.
                   </EmptyState>
                 ) : (
                   <ul className="flex flex-col divide-y divide-border text-sm">
                     {recent.map((r) => {
-                      const decided = decisionOf(r.decision);
+                      const decided = decisionOf(r.decision, r.reasons);
                       return (
                         <li key={r.id} className="flex flex-wrap items-start justify-between gap-2 py-2.5 first:pt-0 last:pb-0">
                           <div className="min-w-0">
@@ -496,8 +760,8 @@ export default async function BrandHome({
                               {requesterLabel(r.requester_type, r.requester_ref)}
                               {r.channel ? ` · ${r.channel}` : ""} · {when(r.created_at)}
                             </p>
-                            {r.decision === "deny" && r.reasons[0] ? (
-                              <p className="text-[13px] text-fg-muted">{r.reasons[0].message}</p>
+                            {r.decision === "deny" && decisionNote(r.reasons) ? (
+                              <p className="text-[13px] text-fg-muted">{decisionNote(r.reasons)}</p>
                             ) : null}
                           </div>
                           <Badge tone={decided.tone}>{decided.label}</Badge>
@@ -514,19 +778,21 @@ export default async function BrandHome({
           </div>
 
           <FadeIn delay={0.2}>
-            <Card role="region" aria-label="Brand setup" id="setup" className="scroll-mt-24">
-              <h2 className="mb-1 font-medium">Brand setup</h2>
+            <Card role="region" aria-label="Help your AI plan" id="next" className="scroll-mt-24">
+              <h2 className="mb-1 font-medium">Help your AI plan</h2>
               <p className="mb-3 text-[13px] text-fg-muted">
-                {done === steps.length
+                {thingsDone
                   ? "All done, nice work. Keep these up to date as the business changes."
-                  : "The AI plans only from what you confirm here."}
+                  : "The AI plans only from what you confirm. These make its plans better."}
               </p>
-              {done === steps.length ? (
-                <Disclosure label="Show setup steps" openLabel="Hide setup steps">
-                  <SetupList steps={steps} base={base} />
+              {things === null ? (
+                <p className="text-[13px] text-fg-muted">This list couldn&apos;t be loaded just now.</p>
+              ) : thingsDone ? (
+                <Disclosure label="Show the list" openLabel="Hide the list">
+                  <NextList things={things} base={base} />
                 </Disclosure>
               ) : (
-                <SetupList steps={steps} base={base} />
+                <NextList things={things} base={base} />
               )}
             </Card>
           </FadeIn>
@@ -536,29 +802,30 @@ export default async function BrandHome({
   );
 }
 
-function SetupList({ steps, base }: { steps: readonly SetupStep[]; base: string }) {
+function NextList({ things, base }: { things: readonly NextThing[]; base: string }) {
   return (
     <ol className="flex flex-col divide-y divide-border">
-      {steps.map((step) => (
-        <li key={step.key} className="flex items-center justify-between gap-4 py-3">
+      {things.map((thing) => (
+        <li key={thing.key} className="flex items-center justify-between gap-4 py-3">
           <div className="min-w-0">
             <p className="text-sm font-medium">
-              {step.term ? (
-                <Term term={step.term.term} explanation={step.term.explanation}>
-                  {step.label}
+              {thing.term ? (
+                <Term term={thing.term.term} explanation={thing.term.explanation}>
+                  {thing.label}
                 </Term>
               ) : (
-                step.label
+                thing.label
               )}
             </p>
-            <p className="text-[13px] text-fg-muted">{step.detail}</p>
+            <p className="text-[13px] text-fg-muted">{thing.detail}</p>
           </div>
-          {step.done ? (
+          {thing.done ? (
             <Badge tone="success">Done</Badge>
           ) : (
             <Button asChild size="sm" variant="secondary">
-              <Link href={`${base}/${step.segment}`} className="whitespace-nowrap">
-                Start<span className="sr-only">: {step.label}</span>
+              <Link href={`${base}/${thing.segment}`} className="whitespace-nowrap">
+                {thing.started ? "Continue" : "Start"}
+                <span className="sr-only">: {thing.label}</span>
               </Link>
             </Button>
           )}

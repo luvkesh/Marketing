@@ -9,15 +9,17 @@ import {
   DialogDescription,
   DialogTitle,
   Field,
+  InlineAlert,
   Input,
 } from "@mos/ui";
 import { Building2, Mail, ShieldCheck } from "lucide-react";
-import { type MouseEvent, type ReactNode, useActionState, useEffect, useState } from "react";
+import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 import { type CompanySignInState, signInWithCompany } from "@/app/sign-in/actions";
 import type { OwnSignInState } from "@/app/sign-in/own-actions";
 
 import { SIGN_IN_PROVIDERS, type SignInProvider } from "@/lib/sign-in-providers";
+import { RESUMED_AFTER_UPDATE, useResilientAction } from "@/lib/use-resilient-action";
 
 import { BrandLogo } from "./brand-mark";
 import { OwnSignIn } from "./own-sign-in";
@@ -38,6 +40,7 @@ export function SignInPanel({
   titleAs: Title = "h1",
   own = false,
   ownInitial,
+  add = false,
 }: {
   returnTo: string;
   id: string;
@@ -49,10 +52,17 @@ export function SignInPanel({
   own?: boolean;
   /** Where a sign-in left off (a code or the authenticator app still to come). */
   ownInitial?: OwnSignInState;
+  /** "Add another account": the sign-in is added beside the accounts already here. */
+  add?: boolean;
 }) {
   const [ownStep, setOwnStep] = useState<OwnSignInState["step"]>(ownInitial?.step ?? "email");
   const others = !own || ownStep === "email";
-  const [state, action, pending] = useActionState<CompanySignInState, FormData>(signInWithCompany, {});
+  const companyForm = useRef<HTMLFormElement>(null);
+  const { state, formProps, pending, resumed } = useResilientAction<CompanySignInState>(
+    signInWithCompany,
+    {},
+    companyForm,
+  );
   const going = Boolean(state.go);
   useEffect(() => {
     if (state.go) window.location.assign(state.go);
@@ -74,7 +84,7 @@ export function SignInPanel({
         {providers.map((provider) => (
           <a
             key={provider}
-            href={`/auth/login?${new URLSearchParams({ provider, returnTo }).toString()}`}
+            href={`/auth/login?${new URLSearchParams({ provider, returnTo, ...(add ? { add: "1" } : {}) }).toString()}`}
             className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "w-full gap-2.5")}
           >
             <ProviderLogo provider={provider} />
@@ -93,14 +103,15 @@ export function SignInPanel({
       {own ? (
         <>
           {providers.length > 0 && others ? <p className="mos-signin-or">or</p> : null}
-          <OwnSignIn id={id} returnTo={returnTo} initial={ownInitial} onStep={setOwnStep} />
+          <OwnSignIn id={id} returnTo={returnTo} initial={ownInitial} onStep={setOwnStep} add={add} />
         </>
       ) : null}
 
       {others ? <p className="mos-signin-or">or</p> : null}
 
       {others ? (
-      <form action={action} className="flex flex-col gap-3">
+      <form ref={companyForm} {...formProps} className="flex flex-col gap-3">
+        {resumed ? <InlineAlert tone="info" title={RESUMED_AFTER_UPDATE} /> : null}
         <input type="hidden" name="returnTo" value={returnTo} />
         <Field
           id={fieldId}
@@ -147,7 +158,7 @@ export function SignInLink({
   className,
   children,
   providers,
-  returnTo = "/o",
+  returnTo = "/o?open=1",
   own = false,
 }: {
   className?: string;
@@ -157,6 +168,8 @@ export function SignInLink({
   own?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  // Closing the pop-up returns focus to the link that opened it, so the keyboard keeps its place.
+  const opener = useRef<HTMLAnchorElement>(null);
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
@@ -164,7 +177,13 @@ export function SignInLink({
   };
   return (
     <>
-      <a href={`/sign-in?${new URLSearchParams({ returnTo }).toString()}`} className={className} onClick={onClick} aria-haspopup="dialog">
+      <a
+        ref={opener}
+        href={`/sign-in?${new URLSearchParams({ returnTo }).toString()}`}
+        className={className}
+        onClick={onClick}
+        aria-haspopup="dialog"
+      >
         {children}
       </a>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -174,6 +193,10 @@ export function SignInLink({
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             (event.currentTarget as HTMLElement | null)?.focus();
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            opener.current?.focus();
           }}
         >
           <DialogDescription className="sr-only">Sign in or create your AutoGrow X account.</DialogDescription>

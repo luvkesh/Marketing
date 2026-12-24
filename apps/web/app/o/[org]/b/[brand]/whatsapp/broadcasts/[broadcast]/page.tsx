@@ -5,24 +5,30 @@ import { Badge, Card, InlineAlert, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { ConfirmAction } from "@/components/confirm-action";
 import { PollRefresh } from "@/components/poll-refresh";
 import { brandTimeZone } from "@/lib/brand-time";
 import { api, data } from "@/lib/api";
 import { dateTime } from "@/lib/when";
-import { CONTACT_ROLES } from "@/lib/contacts";
+import { shortName } from "@/lib/whatsapp";
 import { formatMinor } from "@/lib/money";
 import {
+  broadcastDone,
   broadcastStatus,
   costLine,
   countedNote,
   deliveryParts,
+  heldText,
   IN_FLIGHT,
+  messageCost,
+  metaError,
   outcomeOf,
-  SENDER_ROLES,
+  skipNote,
 } from "@/lib/whatsapp-broadcasts";
 
 import { cancelBroadcast, sendBroadcast } from "../../actions";
 import { count } from "@/lib/numbers";
+import { can, rightsIn } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -40,10 +46,13 @@ const SENT: Record<string, string> = {
 /** One broadcast: whom it reaches, what it may cost, what became of each message and what Meta charged. */
 export default async function BroadcastPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ org: string; brand: string; broadcast: string }>;
+  searchParams: Promise<{ done?: string | string[] }>;
 }) {
   const { org, brand, broadcast } = await params;
+  const doneParam = (await searchParams).done;
   const zone = await brandTimeZone(org, brand);
   const when = (iso: string | null | undefined) => (iso ? dateTime(iso, zone) : "");
   const base = `/o/${org}/b/${brand}`;
@@ -56,9 +65,9 @@ export default async function BroadcastPage({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}", { params: { path } })
       .then((r) => data(r, here)),
   ]);
-  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
-  const people = CONTACT_ROLES.includes(role);
-  const sender = SENDER_ROLES.includes(role);
+  const rights = rightsIn(me, org);
+  const people = can(rights, "contacts.read");
+  const sender = can(rights, "actions.execute");
   const [preflight, recipients] = people
     ? await Promise.all([
         row.status === "draft"
@@ -77,11 +86,13 @@ export default async function BroadcastPage({
     : [null, []];
   const status = broadcastStatus(row.status);
   const flying = IN_FLIGHT.has(row.status);
+  const draft = row.status === "draft";
+  const done = broadcastDone(doneParam, row.status);
   const parts = deliveryParts(row.counts, row.delivery);
   return (
     <>
       {flying ? <PollRefresh seconds={5} /> : null}
-      <PageHeader title={row.name} description={`Template ${row.template_name} (${row.category.toLowerCase()})`} />
+      <PageHeader title={row.name} description={`Template ${shortName(row.template_name)} (${row.category.toLowerCase()})`} />
       <Link className="mb-4 inline-block text-sm text-accent hover:underline" href={`${base}/whatsapp/broadcasts`}>
         All broadcasts
       </Link>
@@ -97,6 +108,7 @@ export default async function BroadcastPage({
             </>
           ) : null}
         </div>
+        {done ? <InlineAlert tone={done.tone} title={done.text} /> : null}
         {row.reason ? (
           <InlineAlert tone={row.status === "failed" ? "danger" : "warning"} title={row.reason} />
         ) : row.status === "awaiting_approval" ? (
@@ -174,12 +186,32 @@ export default async function BroadcastPage({
           <h2 id="send-broadcast" className="font-medium">
             Send
           </h2>
+          {preflight && preflight.budget_covers === false && !row.reason ? (
+            <InlineAlert tone="warning" title={`No budget in ${preflight.currency} covers this yet, so sending it would be refused.`}>
+              Make one on the{" "}
+              <Link className="text-accent hover:underline" href={`${base}/budgets`}>
+                Budgets page
+              </Link>{" "}
+              first. Nothing is held until it can be sent.
+            </InlineAlert>
+          ) : null}
           {preflight ? (
             <ul className="flex flex-col gap-1 text-sm">
               <li data-testid="broadcast-audience">
                 Goes to {count(preflight.audience)} {preflight.audience === 1 ? "person" : "people"} who
                 agreed to WhatsApp messages now.
               </li>
+              {preflight.held_for_stop ? (
+                <li data-testid="broadcast-held">
+                  <InlineAlert tone="warning" title={heldText(preflight.held_for_stop)}>
+                    Answer {preflight.held_for_stop === 1 ? "it" : "them"} in the{" "}
+                    <Link className="text-accent hover:underline" href={`${base}/inbox`}>
+                      Inbox
+                    </Link>
+                    : record the opt-out if that is what they meant.
+                  </InlineAlert>
+                </li>
+              ) : null}
               {preflight.unpriced ? (
                 <li>
                   {preflight.unpriced} more {preflight.unpriced === 1 ? "is" : "are"} skipped: no WhatsApp rate is known for
@@ -211,7 +243,7 @@ export default async function BroadcastPage({
               pendingLabel="Asking…"
             >
               <p className="text-[13px] text-fg-muted">
-                The people are chosen now and your controls decide once: a budget it would pass refuses it, and a
+                The people are chosen now and your controls decide once: a budget it would go over refuses it, and a
                 policy rule can ask for an approval first. Anyone who opts out before their batch goes is skipped.
               </p>
             </ActionForm>
@@ -219,16 +251,20 @@ export default async function BroadcastPage({
         </Card>
       ) : null}
 
-      {flying && sender ? (
-        <Card className="mb-4">
-          <ActionForm
-            action={cancelBroadcast.bind(null, org, brand, broadcast)}
-            submitLabel="Cancel broadcast"
+      {(flying || draft) && sender ? (
+        <Card className="mb-4 flex flex-wrap items-center gap-2">
+          <ConfirmAction
+            action={cancelBroadcast.bind(null, org, brand, broadcast, draft)}
+            label={draft ? "Cancel this draft" : "Cancel broadcast"}
+            question={
+              draft
+                ? "Cancel this draft? Nothing has gone, but it can no longer be sent: you would write it again."
+                : "Cancel this broadcast? People not reached yet are skipped. What went cannot be called back."
+            }
+            confirmLabel={draft ? "Yes, cancel the draft" : "Yes, cancel the broadcast"}
+            cancelLabel="Keep it"
             pendingLabel="Cancelling…"
-            variant="danger"
-          >
-            <p className="text-[13px] text-fg-muted">People not reached yet are skipped. What went cannot be called back.</p>
-          </ActionForm>
+          />
         </Card>
       ) : null}
 
@@ -258,17 +294,9 @@ export default async function BroadcastPage({
                     <td className="px-3 py-2">
                       {m.delivery ? DELIVERY[m.delivery] : (SENT[m.status] ?? m.status)}
                     </td>
-                    <td className="px-3 py-2 tabular-nums">
-                      {m.charge_per_thousand !== null
-                        ? m.charge_per_thousand === 0
-                          ? "Free"
-                          : "Charged"
-                        : m.delivery === "delivered" || m.delivery === "read"
-                          ? "Rate not confirmed"
-                          : ""}
-                    </td>
+                    <td className="px-3 py-2 tabular-nums">{messageCost(m, row.currency)}</td>
                     <td className="px-3 py-2 text-[13px] text-fg-muted">
-                      {m.skip_reason ?? m.delivery_error ?? m.error ?? when(m.read_at ?? m.delivered_at ?? m.sent_at)}
+                      {skipNote(m.skip_reason) ?? metaError(m.delivery_error ?? m.error) ?? when(m.read_at ?? m.delivered_at ?? m.sent_at)}
                     </td>
                   </tr>
                 ))}

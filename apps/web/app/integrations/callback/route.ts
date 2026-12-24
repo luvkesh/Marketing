@@ -45,6 +45,8 @@ export async function GET(request: NextRequest) {
   if (result.error) {
     page.searchParams.set("problem", isProblem(result.error) ? result.error.code : "unexpected");
   }
+  // The page checks it again: only a page of the same brand.
+  if (pending.returnTo) page.searchParams.set("back", pending.returnTo);
   const response = NextResponse.redirect(page);
   // Single use: the answer has been delivered, whatever it was.
   response.cookies.delete({ name: PLATFORM_SIGN_IN_COOKIE, path: PLATFORM_CALLBACK_PATH });

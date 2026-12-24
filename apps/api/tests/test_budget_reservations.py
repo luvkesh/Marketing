@@ -131,11 +131,48 @@ def test_googles_daily_budget_is_held_at_twice_a_day_and_30_4_times_a_month() ->
     assert capped.most_in(month, "Asia/Kolkata") == 500_000
 
 
-def test_a_budget_in_another_time_zone_counts_a_day_more_on_each_side() -> None:
+def test_a_budget_in_another_time_zone_counts_the_days_the_real_offset_touches() -> None:
+    # 31 Jan in Kolkata is 30 Jan 10:30 to 31 Jan 10:30 in Los Angeles, and 31 Jan 08:30 to
+    # 1 Feb 08:30 in Kiritimati (UTC+14).
     e = exposure.parse({"spend": spend(first=date(2027, 1, 31), per_day=300, total=300)})
     feb = periods.Window(date(2027, 2, 1), date(2027, 3, 1))
     assert e.most_in(feb, "Asia/Kolkata") == 0
-    assert e.most_in(feb, "America/Los_Angeles") == 300
+    assert e.most_in(feb, "America/Los_Angeles") == 0
+    assert e.most_in(feb, "Pacific/Kiritimati") == 300
+
+    # A day it straddles counts whole in both (a safe upper bound), a day it cannot touch
+    # counts nothing.
+    def day(d: int) -> periods.Window:
+        return periods.Window(date(2027, 1, d), date(2027, 1, d) + timedelta(days=1))
+
+    assert [e.most_in(day(d), "America/Los_Angeles") for d in (29, 30, 31)] == [0, 300, 300]
+    assert [e.most_in(day(d), "Pacific/Kiritimati") for d in (30, 31)] == [0, 300]
+
+
+def test_a_month_of_kolkata_days_is_held_in_no_other_month_of_a_los_angeles_budget() -> None:
+    # 23 to 31 Dec in Kolkata all fall in December in Los Angeles: nothing in January.
+    e = exposure.parse(
+        {"spend": spend(first=date(2026, 12, 23), days=9, total=11_250, per_day=1_250)}
+    )
+    jan = periods.Window(date(2027, 1, 1), date(2027, 2, 1))
+    dec = periods.Window(date(2026, 12, 1), date(2027, 1, 1))
+    assert e.most_in(jan, "America/Los_Angeles") == 0
+    assert e.most_in(dec, "America/Los_Angeles") == 11_250
+    # Kiritimati is ahead: 31 Dec Kolkata runs into 1 Jan there.
+    assert e.most_in(jan, "Pacific/Kiritimati") == 1_250
+
+
+def test_days_touched_uses_the_real_offset() -> None:
+    start, end = date(2026, 12, 22), date(2026, 12, 23)
+    assert exposure.days_touched(start, end, "Asia/Kolkata", "Asia/Kolkata") == (start, end)
+    # 22 Dec Kolkata is 21 Dec 18:30 to 22 Dec 18:30 UTC: 21 and 22 Dec, never 23 Dec.
+    assert exposure.days_touched(start, end, "Asia/Kolkata", "UTC") == (date(2026, 12, 21), end)
+    assert exposure.days_touched(start, end, "UTC", "Asia/Kolkata") == (
+        start,
+        date(2026, 12, 24),
+    )
+    # The same offset under another zone's name: the same day.
+    assert exposure.days_touched(start, end, "Asia/Kolkata", "Asia/Colombo") == (start, end)
 
 
 @pytest.mark.parametrize(
@@ -208,11 +245,41 @@ async def test_a_spend_is_held_in_every_enclosing_budget_and_window(
     more = spend(first=date(2027, 2, 1), total=200)
     refused = await submit(test_db, org, ads(org, "a-4", more))
     assert (refused.request.decision, codes(refused)) == ("deny", ["budget_exceeded"])
-    assert "has 100 of 500" in refused.request.reasons[0]["message"]
+    assert "has ₹1.00 of ₹5.00 left for 1 Feb 2027" in refused.request.reasons[0]["message"]
     assert await holds(test_db, org, refused.request.id) == []
     # 100 fits.
     fits = await submit(test_db, org, ads(org, "a-5", spend(first=date(2027, 2, 1), total=100)))
     assert fits.request.decision == "allow"
+
+
+async def test_a_daily_budget_in_another_zone_holds_only_the_days_the_spend_touches(
+    test_db: DbHandles, org: Org
+) -> None:
+    # A Kolkata day (21 Dec 18:30 to 22 Dec 18:30 UTC) touches 21 and 22 Dec of a UTC
+    # budget, never 23 Dec: a full 23 Dec does not refuse it, and nothing is held there.
+    daily = await budget(
+        test_db,
+        org,
+        period="day",
+        starts_on=date(2026, 12, 1),
+        limit_minor=1_000,
+        time_zone="UTC",
+    )
+    first = await submit(
+        test_db, org, ads(org, "z-1", spend(first=date(2026, 12, 23), total=1_000, zone="UTC"))
+    )
+    assert first.request.decision == "allow"
+    money = spend(first=date(2026, 12, 22), total=200)
+    allowed = await submit(
+        test_db, org, ads(org, "z-2", money, payload={"campaign_ref": "c-2", "spend": money})
+    )
+    assert allowed.request.decision == "allow", allowed.request.reasons
+    held = sorted(
+        (r.window_start, r.amount_minor)
+        for r in await holds(test_db, org, allowed.request.id)
+        if r.budget_id == daily.id
+    )
+    assert held == [(date(2026, 12, 21), 200), (date(2026, 12, 22), 200)]
 
 
 async def test_a_stated_cost_must_be_the_most_it_can_cost(test_db: DbHandles, org: Org) -> None:

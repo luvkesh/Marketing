@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  customersPart,
+  fullDaysLine,
   coverageLine,
   creditLine,
   importDetails,
@@ -100,5 +102,30 @@ describe("sales", () => {
     const a = { orders: 40, orders_with_touchpoints: 12, coverage_percent: "30.0" } as Attribution;
     expect(coverageLine(a)).toBe("12 of 40 orders (30%) have a visit we can trace.");
     expect(coverageLine({ ...a, orders: 0 })).toBe("No orders in this period.");
+  });
+});
+
+describe("orderRef", () => {
+  it("names a payment link's order by its link and payment, and keeps other ids", async () => {
+    const { orderRef } = await import("../lib/sales");
+    expect(orderRef("paylink:W9BYK64C:111122223338", "paylink")).toBe("Link W9BYK64C, payment 111122223338");
+    // Recorded again after an undo: the stored suffix is ours, not the payment's (w1-2).
+    expect(orderRef("paylink:QWKXG7T5:712345678902:2476511a2f45", "paylink")).toBe("Link QWKXG7T5, payment 712345678902");
+    expect(orderRef("A-100", "api")).toBe("A-100");
+  });
+  it("names WhatsApp as people write it", async () => {
+    const { sourceLabel } = await import("../lib/sales");
+    expect(sourceLabel("whatsapp")).toBe("WhatsApp");
+  });
+});
+
+describe("Sales totals wording (t5-4, t5-10)", () => {
+  it("names the full days, the exclusive end being the day after the last", () => {
+    expect(fullDaysLine("2026-11-21T18:30:00Z", "2026-12-21T18:30:00Z", "Asia/Kolkata")).toBe("22 Nov 2026 – 21 Dec 2026");
+  });
+  it("never shows no known customer as zero", () => {
+    expect(customersPart(0)).toBe("customers not known (no order names one)");
+    expect(customersPart(1)).toBe("1 customer");
+    expect(customersPart(3)).toBe("3 customers");
   });
 });

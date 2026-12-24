@@ -9,6 +9,7 @@ import {
   formIdentity,
   isOldPageError,
   parseEntry,
+  resumeChunkName,
   typedFields,
   type ResumeEntry,
 } from "@/lib/form-resume";
@@ -107,7 +108,9 @@ describe("the web server keeps the form in a sealed cookie", () => {
     const kept = await call({ keep: { ...entry(), at: Date.now() } });
     expect(await kept.json()).toEqual({ kept: true });
     const setCookies = kept.headers.getSetCookie();
-    const sealed = setCookies.find((c) => c.startsWith(`${RESUME_COOKIE}=`))!;
+    // Sent only to the route that keeps it, split when long (test/form-keep.test.ts).
+    const sealed = setCookies.find((c) => c.startsWith(`${resumeChunkName(0)}=`) && !c.startsWith(`${resumeChunkName(0)}=;`))!;
+    expect(sealed).toMatch(/Path=\/form-resume/);
     expect(sealed).toMatch(/HttpOnly/i);
     // The typed words are not readable in the cookie.
     expect(sealed).not.toContain("Pilot");
@@ -118,6 +121,7 @@ describe("the web server keeps the form in a sealed cookie", () => {
     expect(await other.json()).toEqual({ entry: null });
     const mine = await call({ take: { path: "/o/1/b/2/autonomy", identity } }, jar);
     expect((await mine.json()).entry.fields).toEqual(entry().fields);
+    expect(mine.headers.getSetCookie().some((c) => c.startsWith(`${resumeChunkName(0)}=;`))).toBe(true);
     expect(mine.headers.getSetCookie().some((c) => c.startsWith(`${RESUME_COOKIE}=;`))).toBe(true);
 
     expect((await call({ keep: entry() }, "", "https://elsewhere.test")).status).toBe(403);

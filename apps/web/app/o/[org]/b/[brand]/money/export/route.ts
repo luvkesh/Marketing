@@ -6,7 +6,10 @@ import { moneyCsv } from "@/lib/comparisons";
 import { defaultCurrency } from "@/lib/preferences-server";
 import { modelOf, realmOf } from "@/lib/sales";
 
-/** The Money page as a CSV file: every figure against the period before, and per campaign. */
+/**
+ * The Money page as a CSV file: every figure against the period before, per campaign, then
+ * sales per ad channel, the spend split, AI use and customers.
+ */
 export async function GET(request: Request, { params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
   const url = new URL(request.url);
@@ -15,21 +18,24 @@ export async function GET(request: Request, { params }: { params: Promise<{ org:
   const model = modelOf(url.searchParams.get("model") ?? undefined);
   const client = await api(`/o/${org}/b/${brand}/money`);
   const path = { org_id: org, brand_id: brand };
-  const [compared, campaigns, currency] = await Promise.all([
+  const [compared, campaigns, summary, currency] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/commercial/compare", {
       params: { path, query: { days, data_realm } },
     }),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/commercial/campaigns", {
       params: { path, query: { days, data_realm, model } },
     }),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/commercial", {
+      params: { path, query: { days, data_realm } },
+    }),
     defaultCurrency(client, org),
   ]);
-  if (!compared.data || !campaigns.data) {
-    const status = compared.data ? campaigns.response.status : compared.response.status;
+  if (!compared.data || !campaigns.data || !summary.data) {
+    const status = !compared.data ? compared.response.status : !campaigns.data ? campaigns.response.status : summary.response.status;
     return new NextResponse("Not available", { status });
   }
   const name = `money-${compared.data.first_day}-to-${compared.data.last_day}${data_realm === "demo" ? "-demo" : ""}.csv`;
-  return new NextResponse(moneyCsv(compared.data, campaigns.data, currency), {
+  return new NextResponse(moneyCsv(compared.data, campaigns.data, currency, summary.data), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="${name}"`,

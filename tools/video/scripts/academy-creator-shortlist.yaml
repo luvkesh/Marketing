@@ -1,13 +1,12 @@
 format: 1
 id: academy-creator-shortlist
 kind: academy
-title_say_as: { perfect: adjective }
 title:
-  en: "A perfect 100, 20 points unchecked: shortlist creators on proof"
-  hi: "पूरे 100, पर 20 पॉइंट किसी ने नहीं जाँचे: क्रिएटर की शॉर्टलिस्ट सबूत पर बनाइए"
+  en: "Full marks, 20 points unchecked: shortlist creators on proof"
+  hi: "पूरे अंक, पर 20 पॉइंट किसी ने नहीं जाँचे: क्रिएटर की शॉर्टलिस्ट सबूत पर बनाइए"
 summary:
-  en: "A fit score can read 100 while part of it could not be checked. Learn to read the proof behind each creator on the Creators page in AutoGrow X, write a shortlist rule, ask AI what proof to request, and shortlist only what is checked or proven."
-  hi: "फ़िट स्कोर 100 दिख सकता है, जबकि उसका एक हिस्सा जाँचा ही नहीं जा सका। AutoGrow X के Creators पेज पर हर क्रिएटर के पीछे का सबूत पढ़ना सीखिए, शॉर्टलिस्ट का नियम लिखिए, AI से पूछिए कि कौन-सा सबूत माँगें, और वही शॉर्टलिस्ट कीजिए जो जाँचा या साबित हो चुका है।"
+  en: "A creator can get full marks for fit while part of the score could not be checked. Learn to read the proof behind each creator on the Creators page in AutoGrow X, write a shortlist rule, ask AI what proof to request, and shortlist only what is checked or proven."
+  hi: "किसी क्रिएटर को फ़िट में पूरे अंक मिल सकते हैं, जबकि स्कोर का एक हिस्सा जाँचा ही नहीं जा सका। AutoGrow X के Creators पेज पर हर क्रिएटर के पीछे का सबूत पढ़ना सीखिए, शॉर्टलिस्ट का नियम लिखिए, AI से पूछिए कि कौन-सा सबूत माँगें, और वही शॉर्टलिस्ट कीजिए जो जाँचा या साबित हो चुका है।"
 languages: [en, hi]
 formats: [uhd, vertical, square]
 fixture: academy-creators
@@ -16,11 +15,11 @@ narrator: fenrir
 icon: list-checks
 sources:
   - { title: "Report: Brands are falling for fake Instagram influencers (Digiday, 10 Aug 2017, on the Mediakix experiment; read 22 Dec 2026)", url: "https://digiday.com/marketing/report-brands-falling-fake-instagram-influencers/" }
-  - { title: "AutoGrow X, Creators page: How creators are found and scored, and Why this fit (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+  - { title: "AutoGrow X, Creators page: How creators are found and scored, and Why this fit (the app's own words, read 23 Dec 2026)", url: "https://marketing.aertrip.com/" }
 
 chapters:
   - id: challenge
-    title: { en: "A perfect score with small print", hi: "पूरा स्कोर, पर छोटे अक्षरों में एक बात" }
+    title: { en: "Full marks with small print", hi: "पूरे अंक, पर छोटे अक्षरों में एक बात" }
     scenes:
       - id: hook
         type: motion
@@ -29,38 +28,36 @@ chapters:
           data:
             kicker: { en: "On the Creators page", hi: "Creators पेज पर" }
             lines:
-              - { text: { en: "Fit 100 of 100.", hi: "फ़िट 100 में से 100।" }, accent: { en: "100 of 100", hi: "100 में से 100" }, line: 0 }
-              - { text: { en: "Only 80 points could be checked.", hi: "जाँचे जा सके सिर्फ़ 80 पॉइंट।" }, accent: { en: "Only 80", hi: "सिर्फ़ 80" }, line: 1 }
-              - { text: { en: "Which 20 are missing?", hi: "कौन-से 20 ग़ायब हैं?" }, small: true, line: 2 }
+              - { text: { en: "Fit 80 of 80.", hi: "फ़िट 80 में से 80।" }, accent: { en: "80 of 80", hi: "80 में से 80" }, line: 0 }
+              - { text: { en: "20 points could not be checked.", hi: "20 पॉइंट जाँचे ही नहीं जा सके।" }, accent: { en: "20 points", hi: "20 पॉइंट" }, line: 1 }
+              - { text: { en: "Which 20?", hi: "कौन-से 20?" }, small: true, line: 2 }
         say:
-          - en: A creator scores a perfect hundred out of a hundred. The easiest yes of your week.
-            hi: एक क्रिएटर का स्कोर है सौ में से पूरे सौ। इस हफ़्ते की सबसे आसान हाँ।
-            say_as: { perfect: adjective }
-          - en: Then you read the small print. Only eighty of those hundred points could be checked.
-            hi: फिर आप साथ में छोटे अक्षरों में लिखी बात पढ़ते हैं। उन सौ में से सिर्फ़ अस्सी पॉइंट ही जाँचे जा सके।
+          - en: A creator scores eighty out of eighty. Full marks! The easiest yes of your week.
+            hi: एक क्रिएटर का स्कोर है अस्सी में से अस्सी। पूरे अंक! इस हफ़्ते की सबसे आसान हाँ।
+          - en: Then you read the small print. The score is meant to be out of a hundred, and twenty of those points could not be checked.
+            hi: फिर आप साथ में छोटे अक्षरों में लिखी बात पढ़ते हैं। स्कोर सौ में से होना था, और उनमें से बीस पॉइंट जाँचे ही नहीं जा सके।
             say_as: { read: present }
-          - en: So which twenty are missing? The ones that say where the followers are!
-            hi: तो कौन-से बीस ग़ायब हैं? वही, जो बताते हैं कि फ़ॉलोअर कहाँ हैं!
+          - en: So which twenty? The ones that say where the followers are!
+            hi: तो कौन-से बीस? वही, जो बताते हैं कि फ़ॉलोअर कहाँ हैं!
       - id: the-card
         type: app
         route: /creators
-        caption: { en: "Creators: a 100 with 20 points left out", hi: "Creators: 100 का स्कोर, जिसमें 20 पॉइंट छूटे हैं" }
+        caption: { en: "Creators: 80 of 80, with 20 points unchecked", hi: "Creators: 80 में से 80, पर 20 पॉइंट जाँचे नहीं गए" }
         say:
-          - en: Here it is on the Creators page, in practice data. Little Footprints Vlogs, on YouTube. Three lakh forty two thousand followers, and that perfect score.
-            hi: यह रहा Creators पेज पर, अभ्यास के डेटा में। Little Footprints Vlogs, YouTube पर। तीन लाख बयालीस हज़ार फ़ॉलोअर, और वही पूरा स्कोर।
-            say_as: { perfect: adjective }
-            speak: { hi: "यह रहा क्रिएटर्स पेज पर, अभ्यास के डेटा में। लिटिल फ़ुटप्रिंट्स व्लॉग्स, यूट्यूब पर। तीन लाख बयालीस हज़ार फ़ॉलोअर, और वही पूरा स्कोर।" }
+          - en: Here it is on the Creators page, in practice data. Little Footprints Vlogs, on YouTube. Three lakh forty two thousand followers, and those full marks.
+            hi: यह रहा Creators पेज पर, अभ्यास के डेटा में। Little Footprints Vlogs, YouTube पर। तीन लाख बयालीस हज़ार फ़ॉलोअर, और वही पूरे अंक।
+            speak: { hi: "यह रहा क्रिएटर्स पेज पर, अभ्यास के डेटा में। लिटिल फ़ुटप्रिंट्स व्लॉग्स, यूट्यूब पर। तीन लाख बयालीस हज़ार फ़ॉलोअर, और वही पूरे अंक।" }
           - en: Open Why this fit. Topics, fifty of fifty. Engagement, thirty of thirty. Followers in your markets, left out. The platform reports no audience country.
             hi: Why this fit खोलिए। विषय, पचास में से पचास। एंगेजमेंट, तीस में से तीस। आपके बाज़ारों में फ़ॉलोअर, यह हिस्सा छोड़ दिया गया। प्लैटफ़ॉर्म दर्शकों का देश बताता ही नहीं।
             speak: { hi: "व्हाई दिस फ़िट खोलिए। विषय, पचास में से पचास। एंगेजमेंट, तीस में से तीस। आपके बाज़ारों में फ़ॉलोअर, यह हिस्सा छोड़ दिया गया। प्लैटफ़ॉर्म दर्शकों का देश बताता ही नहीं।" }
-          - en: Priya wants to take the top three scores and move on. But ten thousand rupees of your budget rides on this. Not yet.
-            hi: प्रिया चाहती है कि सबसे ऊँचे तीन स्कोर लेकर आगे बढ़ें। पर इसी फ़ैसले पर आपके बजट के दस हज़ार रुपये दाँव पर हैं। अभी नहीं।
-            speak: { en: "[Priya](/pɹˈiə/) wants to take the top three scores and move on. But ten thousand rupees of your budget rides on this. Not yet." }
+          - en: Priya wants to take the first three names on the list and move on. But ten thousand rupees of your budget rides on this. Not yet.
+            hi: प्रिया चाहती है कि सूची के पहले तीन नाम लेकर आगे बढ़ें। पर इसी फ़ैसले पर आपके बजट के दस हज़ार रुपये दाँव पर हैं। अभी नहीं।
+            speak: { en: "[Priya](/pɹˈiə/) wants to take the first three names on the list and move on. But ten thousand rupees of your budget rides on this. Not yet." }
         steps:
           # Scrolls to the card below, so the first card sits high and its reasons open in view.
           - { do: scroll, target: { css: "[data-testid=creator]:has-text('Slow Miles With Kids')" }, line: 0 }
           - { do: zoom, target: { css: "[data-testid=creator]:has-text('Little Footprints Vlogs')" }, scale: 1.4, line: 0 }
-          - { do: ring, target: { text: "only 80 of 100 points could be checked", exact: false }, line: 0 }
+          - { do: ring, target: { text: "20 of 100 points could not be checked", exact: false }, line: 0 }
           - { do: click, target: { css: "[data-testid=creator]:has-text('Little Footprints Vlogs') >> text=Why this fit" }, line: 1 }
           - { do: ring, target: { css: "[data-testid=creator]:has-text('Little Footprints Vlogs') >> text=left out" }, line: 1 }
           # The button Priya wants pressed, while the line says not yet.
@@ -69,17 +66,17 @@ chapters:
   - id: concept
     title: { en: "Missing is not zero, and not full marks", hi: "ग़ायब का मतलब शून्य नहीं, और पूरे अंक भी नहीं" }
     scenes:
-      - id: two-hundreds
+      - id: two-full-scores
         type: motion
         motion:
           template: compare
           data:
-            title: { en: "Two hundreds that are not equal", hi: "दो सौ, जो बराबर नहीं हैं" }
+            title: { en: "Two full scores that are not equal", hi: "पूरे अंक दोनों के, पर बराबर नहीं" }
             left:
               label: { en: "Little Footprints Vlogs", hi: "Little Footprints Vlogs" }
               text: { en: "80 of the 80 points that could be checked. Where the followers are: unknown.", hi: "जाँचे जा सके 80 में से 80 पॉइंट। फ़ॉलोअर कहाँ हैं: पता नहीं।" }
               accent: { en: "unknown", hi: "पता नहीं" }
-              note: { en: "Fit 100 of 100 (only 80 checked)", hi: "फ़िट 100 में से 100 (जाँचे सिर्फ़ 80)" }
+              note: { en: "Fit 80 of 80 checked", hi: "फ़िट 80 में से 80, जितने जाँचे गए" }
               line: 0
             right:
               label: { en: "Slow Miles With Kids", hi: "Slow Miles With Kids" }
@@ -87,17 +84,17 @@ chapters:
               accent: { en: "Followers mostly in India", hi: "फ़ॉलोअर ज़्यादातर भारत में" }
               note: { en: "Fit 100 of 100", hi: "फ़िट 100 में से 100" }
               line: 1
-            verdict: { text: { en: "Same score, different proof", hi: "स्कोर एक, सबूत अलग" }, line: 2 }
+            verdict: { text: { en: "Both look full. One is proven.", hi: "पूरे दोनों दिखते हैं। साबित एक है।" }, line: 2 }
             source: "AutoGrow X, Creators page (practice data)"
         say:
-          - en: Here is what happened. AutoGrow X never counts a missing part as zero. It leaves that part out, and scores the rest. Eighty out of eighty shows as a hundred.
-            hi: हुआ यह है। AutoGrow X ग़ायब हिस्से को कभी शून्य नहीं गिनता। वह उस हिस्से को छोड़ देता है, और बाक़ी पर स्कोर देता है। अस्सी में से अस्सी, सौ दिखता है।
-            speak: { hi: "हुआ यह है। ऑटोग्रो एक्स ग़ायब हिस्से को कभी शून्य नहीं गिनता। वह उस हिस्से को छोड़ देता है, और बाक़ी पर स्कोर देता है। अस्सी में से अस्सी, सौ दिखता है।" }
-          - en: Slow Miles With Kids also shows a hundred. But every point was checked, and the followers are mostly in India.
-            hi: Slow Miles With Kids का स्कोर भी सौ है। पर उसका हर पॉइंट जाँचा गया, और फ़ॉलोअर ज़्यादातर भारत में हैं।
-            speak: { hi: "स्लो माइल्स विद किड्स का स्कोर भी सौ है। पर उसका हर पॉइंट जाँचा गया, और फ़ॉलोअर ज़्यादातर भारत में हैं।" }
-          - en: Same score, different proof. Missing is not zero. And it is not full marks either!
-            hi: स्कोर एक, सबूत अलग। ग़ायब का मतलब शून्य नहीं। और पूरे अंक भी नहीं!
+          - en: Here is what happened. AutoGrow X never counts a missing part as zero. It leaves that part out, scores the rest, and says so beside the score. Eighty of eighty.
+            hi: हुआ यह है। AutoGrow X ग़ायब हिस्से को कभी शून्य नहीं गिनता। वह उस हिस्से को छोड़ देता है, बाक़ी पर स्कोर देता है, और स्कोर के साथ यह लिख भी देता है। अस्सी में से अस्सी।
+            speak: { hi: "हुआ यह है। ऑटोग्रो एक्स ग़ायब हिस्से को कभी शून्य नहीं गिनता। वह उस हिस्से को छोड़ देता है, बाक़ी पर स्कोर देता है, और स्कोर के साथ यह लिख भी देता है। अस्सी में से अस्सी।" }
+          - en: Slow Miles With Kids shows a hundred out of a hundred. Every point was checked, and the followers are mostly in India.
+            hi: Slow Miles With Kids का स्कोर है सौ में से सौ। उसका हर पॉइंट जाँचा गया, और फ़ॉलोअर ज़्यादातर भारत में हैं।
+            speak: { hi: "स्लो माइल्स विद किड्स का स्कोर है सौ में से सौ। उसका हर पॉइंट जाँचा गया, और फ़ॉलोअर ज़्यादातर भारत में हैं।" }
+          - en: Both look like full marks. Only one is proven. Missing is not zero. And it is not a yes either!
+            hi: पूरे अंक दोनों के दिखते हैं। साबित सिर्फ़ एक है। ग़ायब का मतलब शून्य नहीं। और हाँ भी नहीं!
       - id: fake-star
         type: motion
         motion:
@@ -152,7 +149,7 @@ chapters:
             title: { en: "Two ways to build a shortlist", hi: "शॉर्टलिस्ट बनाने के दो तरीक़े" }
             left:
               label: { en: "Vague", hi: "गोलमोल" }
-              text: { en: "“Take the top three scores.”", hi: "“सबसे ऊँचे तीन स्कोर ले लो।”" }
+              text: { en: "“Take the first three on the list.”", hi: "“सूची के पहले तीन नाम ले लो।”" }
               note: { en: "Rewards missing data", hi: "ग़ायब डेटा को इनाम देता है" }
               line: 0
             right:
@@ -163,9 +160,8 @@ chapters:
             verdict: { text: { en: "Full check, place, reason", hi: "पूरी जाँच, जगह, वजह" }, line: 2 }
             source: "Example rule"
         say:
-          - en: Take the top three scores sounds sensible. But it rewards the creator whose missing data made them look perfect.
-            hi: सबसे ऊँचे तीन स्कोर ले लो, सुनने में ठीक लगता है। पर इससे उसी क्रिएटर को इनाम मिलता है जिसका ग़ायब डेटा उसे बेहतरीन दिखा रहा है।
-            say_as: { perfect: adjective }
+          - en: Take the first three on the list sounds sensible. But the list ranks only what could be checked. So a creator with missing data can sit right at the top!
+            hi: सूची के पहले तीन नाम ले लो, सुनने में ठीक लगता है। पर सूची सिर्फ़ उसी हिस्से से क्रम बनाती है जो जाँचा जा सका। इसलिए ग़ायब डेटा वाला क्रिएटर भी सबसे ऊपर बैठ सकता है!
           - en: A director writes a rule instead. Shortlist only when every point is checked, or when the creator sends proof for the missing part.
             hi: डायरेक्टर इसके बजाय एक नियम लिखता है। शॉर्टलिस्ट तभी, जब हर पॉइंट जाँचा हो, या क्रिएटर ग़ायब हिस्से का सबूत भेजे।
           - en: Followers in India. And a reason for each pick.
@@ -239,7 +235,7 @@ chapters:
           data:
             title: { en: "Stop and look again when you see", hi: "ये दिखें, तो रुककर दोबारा देखिए" }
             items:
-              - { icon: circle-pause, text: { en: "“only 80 of 100 points could be checked”", hi: "“only 80 of 100 points could be checked”" }, accent: { en: "only 80", hi: "only 80" }, tone: dont, line: 0 }
+              - { icon: circle-pause, text: { en: "“20 of 100 points could not be checked”", hi: "“20 of 100 points could not be checked”" }, accent: { en: "could not be checked", hi: "could not be checked" }, tone: dont, line: 0 }
               - { icon: globe, text: { en: "Followers mostly in another country", hi: "फ़ॉलोअर ज़्यादातर किसी और देश में" }, tone: dont, line: 1 }
               - { icon: message-circle, text: { en: "Under one reaction per 100 followers", hi: "हर 100 फ़ॉलोअर पर एक से कम लाइक-कमेंट" }, tone: dont, line: 2 }
               - { icon: shield-check, text: { en: "Demo data: practice only, never a real pick", hi: "Demo data: सिर्फ़ अभ्यास, असली चुनाव कभी नहीं" }, tone: do, line: 3 }
@@ -308,7 +304,7 @@ chapters:
             bars:
               - { label: { en: "Slow Miles With Kids", hi: "Slow Miles With Kids" }, value: 100, text: { en: "Fit 100. All 100 points checked", hi: "फ़िट 100। पूरे 100 पॉइंट जाँचे गए" }, best: true, line: 0 }
               - { label: { en: "Kerala Travels With Kids", hi: "Kerala Travels With Kids" }, value: 100, text: { en: "Fit 75. All 100 points checked", hi: "फ़िट 75। पूरे 100 पॉइंट जाँचे गए" }, best: true, line: 0 }
-              - { label: { en: "Little Footprints Vlogs", hi: "Little Footprints Vlogs" }, value: 80, text: { en: "Fit 100. Only 80 checked: waits for proof", hi: "फ़िट 100। जाँचे सिर्फ़ 80: सबूत का इंतज़ार" }, line: 1 }
+              - { label: { en: "Little Footprints Vlogs", hi: "Little Footprints Vlogs" }, value: 80, text: { en: "Fit 80 of 80, waits for proof", hi: "फ़िट 80 में से 80, सबूत का इंतज़ार" }, line: 1 }
         say:
           - en: Here is your measure. Every pick has every point checked, or proof in hand. Two out of two.
             hi: यह रहा आपका पैमाना। हर नाम का हर पॉइंट जाँचा हुआ है, या सबूत आपके हाथ में है। दो में से दो।

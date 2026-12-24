@@ -6,6 +6,7 @@ export interface CommentLike {
   status: string;
   category?: string | null;
   categorized_by?: string | null;
+  escalated_because?: string | null;
 }
 
 const STATUS: Record<string, { label: string; tone: Tone }> = {
@@ -25,9 +26,6 @@ export const CATEGORY_LABEL: Record<string, string> = {
 
 const BY: Record<string, string> = { rule: "by a rule", agent: "suggested by the AI", person: "by a person" };
 
-/** Roles that can decide about a comment (the permission community.reply will need). */
-export const COMMUNITY_ROLES: readonly string[] = ["owner", "admin", "marketer"];
-
 /** Waiting for someone: shown first and counted on Home. */
 export const WAITING: ReadonlySet<string> = new Set(["escalated", "new"]);
 
@@ -39,6 +37,10 @@ export function commentStatus(status: string): { label: string; tone: Tone } {
 export function categoryText(c: CommentLike): string | null {
   if (!c.category) return null;
   const label = CATEGORY_LABEL[c.category] ?? c.category;
+  // The sales assistant's hand-off is decided by its checks in code, not suggested by an AI.
+  if (c.categorized_by === "agent" && /^[a-z0-9]+\.sales_assistant\b/.test(c.escalated_because ?? "")) {
+    return `${label}, by the sales assistant's checks`;
+  }
   return c.categorized_by ? `${label}, ${BY[c.categorized_by] ?? c.categorized_by}` : label;
 }
 
@@ -53,7 +55,7 @@ export const FILTERS: readonly { value: string; label: string }[] = [
 
 const REPLY_STATUS: Record<string, { label: string; tone: Tone }> = {
   queued: { label: "Sending", tone: "info" },
-  awaiting_approval: { label: "Awaiting approval", tone: "warning" },
+  awaiting_approval: { label: "Waiting for approval", tone: "warning" },
   sending: { label: "Sending", tone: "info" },
   sent: { label: "Sent", tone: "success" },
   unknown: { label: "Outcome unknown", tone: "warning" },
@@ -89,11 +91,32 @@ function plural(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
+/** Why an AI run failed, without the engine's role ids and error codes: "The community
+ * manager could not answer. Escalated to human.marketer (validation_failed)." reads as
+ * "The community manager could not answer: its answer was not in the form asked for." */
+export function failureReason(reason: string | null | undefined): string {
+  const raw = (reason ?? "").trim();
+  if (!raw) return "No reason was given.";
+  const escalated = /\s*Escalated to [\w.@-]+ \(([a-z_]+)\)\.?\s*$/.exec(raw);
+  if (!escalated) return raw;
+  const head = raw.slice(0, escalated.index).trim().replace(/\.$/, "") || "The AI could not answer";
+  const why = FAILURE_WORDS[escalated[1]!] ?? "it handed the work back to a person";
+  return `${head}: ${why}.`;
+}
+
+const FAILURE_WORDS: Record<string, string> = {
+  validation_failed: "its answer was not in the form asked for",
+  low_confidence: "it was not sure enough",
+  policy: "its answer broke one of your rules",
+};
+
 export function triageText(t: TriageLike): { text: string; tone: "info" | "danger" | "success" } {
   if (OPEN_TRIAGE.has(t.status)) {
     return { text: `Reading ${plural(t.comment_ids.length, "new comment", "new comments")}.`, tone: "info" };
   }
-  if (t.status === "failed") return { text: `Could not sort the comments: ${t.reason ?? "no reason given"}`, tone: "danger" };
+  if (t.status === "failed") {
+    return { text: `Could not sort the comments. ${failureReason(t.reason)} Nothing was changed: try again later.`, tone: "danger" };
+  }
   const applied = t.results.filter((r) => r.applied);
   const escalated = applied.filter((r) => r.category === "escalate").length;
   const replies = applied.filter((r) => r.reply).length;
@@ -110,6 +133,40 @@ export function triageText(t: TriageLike): { text: string; tone: "info" | "dange
 /** WhatsApp (backlog 6.6.3): a free-form reply goes only inside the customer service
  * window, 24 hours from the customer's newest message, and only to a number the brand has. */
 export const WHATSAPP_MAX_REPLY = 4096;
+
+/** The longest reply each platform takes (mos.community.replies.REPLY_LIMITS). */
+const COMMENT_REPLY_LIMITS: Readonly<Record<string, number>> = {
+  instagram: 2200,
+  facebook: 8000,
+  linkedin: 1250,
+  x: 280,
+  youtube: 10000,
+  whatsapp: WHATSAPP_MAX_REPLY,
+};
+
+/** The reply box's limit for a comment on this channel (the API's own limit: 10,000). */
+export function commentReplyLimit(channel: string): number {
+  return COMMENT_REPLY_LIMITS[channel] ?? 10000;
+}
+
+/** What to do once the 24-hour window has closed, said the same way on every page. A
+ * broadcast or template reaches only someone who agreed to hear from the brand, and a Cloud
+ * API number cannot be answered from the WhatsApp app. */
+export const CLOSED_WINDOW_ADVICE =
+  "WhatsApp now takes only an approved template message, and only for a customer who agreed to hear from you. Otherwise wait for them to write again.";
+
+/** Meta shares no number for this customer: nothing can be sent from here. */
+export const NO_NUMBER_ADVICE =
+  "Meta shares no phone number for this customer, so no reply can go from here. Wait for them to write again from a number.";
+
+/** Why no reply may go to this customer at all (CommentOut.reply_blocked). */
+export function replyBlockedText(blocked: string | null | undefined): string | null {
+  if (blocked === "suppressed") {
+    return "This number is on your do-not-contact list, so no reply can go to it from here. If they sent STOP by mistake, take it off the list on Contacts, with a note of proof.";
+  }
+  if (blocked === "opted_out") return "This customer asked to stop WhatsApp messages, so no reply can go to them until they agree again.";
+  return null;
+}
 
 export interface WhatsAppLike {
   channel: string;
@@ -137,10 +194,26 @@ export function replyWindow(c: WhatsAppLike, now: number): ReplyWindow | null {
  * or compensation (it says “refund”)". Other reasons are shown as they are.
  */
 export function escalationReason(raw: string): string {
+  // The sales assistant's hand-off ("d9.sales_assistant@1: Its answer failed the checks
+  // (no_answer).") names neither the agent nor the check's code.
+  const assistant = /^[a-z0-9]+\.sales_assistant(?:@\d+)?:\s*(.*)$/.exec(raw);
+  if (assistant) return assistantReason(assistant[1]!);
   const rule = /^[a-z0-9_]+@\d+:\s*(.+)$/.exec(raw);
   if (!rule) return raw;
   const words = /^(.*?)\s*\(([^()]+)\)$/.exec(rule[1]!);
   return words ? `it is about ${words[1]} (it says “${words[2]}”)` : rule[1]!;
+}
+
+/** Why the sales assistant handed a message to a person, without the check codes it
+ * keeps for support: "Its answer failed the checks (no_answer)." reads as plain words. */
+export function assistantReason(reason: string | null | undefined): string {
+  const text = (reason ?? "").trim();
+  if (!text) return "the sales assistant was not sure of its answer, so it is waiting for you.";
+  if (/^Its answer failed the checks/.test(text)) {
+    return "the sales assistant's answer did not pass the checks, so it was not sent and the message is waiting for you.";
+  }
+  // "The assistant was not sure (medium)." and "(product_question)": the code in brackets goes.
+  return text.replace(/\s*\([a-z_]+\)\.?$/, ".");
 }
 
 /** The WhatsApp sales assistant (backlog S.1.3): what it does at the brand's level, and what
@@ -156,6 +229,13 @@ export interface AssistantLike {
 export function assistantSummary(a: AssistantLike): { text: string; tone: "info" | "success" | "warning" } {
   if (!a.enabled) {
     return { text: "Off. Messages to your WhatsApp number wait here for you to answer.", tone: "info" };
+  }
+  // It answers from the brand's products: with none active it is given no message at all.
+  if (a.products === 0) {
+    return {
+      text: "On, but idle: there are no active products, so it answers nothing. New messages wait here for you. Add a product, or turn it off.",
+      tone: "warning",
+    };
   }
   const reading = a.waiting ? ` It is reading ${plural(a.waiting, "message", "messages")} now.` : "";
   if (a.level <= 1) {
@@ -202,7 +282,7 @@ export function assistantLine(a: AssistantAnswerLike): { text: string; tone: Ton
     case "drafted":
       return { text: "The sales assistant drafted an answer for you to send.", tone: "accent" };
     case "handed_off":
-      return { text: `The sales assistant handed this to you: ${a.reason ?? "it was not sure"}`, tone: "warning" };
+      return { text: `The sales assistant handed this to you: ${assistantReason(a.reason)}`, tone: "warning" };
     case "failed":
       return { text: `The sales assistant could not answer: ${a.reason ?? "no reason given"}`, tone: "danger" };
     default:

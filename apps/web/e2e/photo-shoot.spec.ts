@@ -63,7 +63,7 @@ test("snap a photo: one product photo becomes studio pictures, paid for once", a
 
   // The price is shown before anything is made: the cut-out once, and the painted look.
   await looks.getByText("Marble counter").click();
-  await expect(page.getByTestId("photo-cost")).toContainText("At most $0.14");
+  await expect(page.getByTestId("photo-cost")).toContainText("This costs at most $0.14");
   await make.click();
   const pictures = page.getByTestId("studio-picture");
   await expect(pictures).toHaveCount(2, { timeout: 60_000 });
@@ -96,10 +96,10 @@ test("snap a photo: one product photo becomes studio pictures, paid for once", a
   await openPage(page, "Media library");
   const files = page.getByTestId("asset");
   await expect(files.filter({ hasText: "Mango pickle jar (cut-out)" })).toContainText(
-    "Product cut out of your photo by a practice model, $0.07",
+    "Product cut out of your photo with Practice pictures, $0.07",
   );
   await expect(files.filter({ hasText: "Mango pickle jar · Marble counter" })).toContainText(
-    "Studio picture from your photo, marble look, shape 1:1, background by a practice model, $0.07",
+    "Studio picture from your photo, marble look, shape 1:1, background made with Practice pictures, $0.07",
   );
   await expect(files.filter({ hasText: "Mango pickle jar · Warm cream" })).toContainText("drawn here at no cost");
 

@@ -10,6 +10,13 @@ import { invitationLink, parseRoleChoice, type Role, ROLES } from "@/lib/team";
 
 const path = (org: string, brand: string) => `/o/${org}/b/${brand}/team`;
 
+/** What the inviter is told: a new link, or an invitation that replaced an open one, says the old link is dead. */
+function inviteMessage(email: string, renew: boolean, replaced: boolean): string {
+  if (renew) return `New link for ${email} made. The earlier link no longer works.`;
+  if (replaced) return `Invitation for ${email} created. It replaces the earlier invitation to this address, whose link no longer works.`;
+  return `Invitation for ${email} created.`;
+}
+
 /** Creates an invitation and shows its link once: no email is sent yet. */
 export async function invite(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const email = text(form, "email");
@@ -27,8 +34,9 @@ export async function invite(org: string, brand: string, _prev: FormState, form:
   if (result.error) return problemState(result.error);
   revalidatePath(path(org, brand));
   const created = result.data;
+  const address = created.invitation.email;
   return {
-    ok: `Invitation for ${created.invitation.email} created.`,
+    ok: inviteMessage(address, text(form, "renew") === "1", created.replaced ?? false),
     reveal: {
       label: "Invitation link",
       value: invitationLink(config().webUrl, org, created.invitation.id, created.token),
@@ -65,7 +73,11 @@ export async function changeAccess(
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const role = parseRoleChoice(text(form, "role"));
+  const choice = text(form, "role");
+  // The role they hold now is sent only when it changes: a brands-only save keeps it, even
+  // one that can no longer be given (retired), and asks for no second factor.
+  const same = choice !== "" && choice === text(form, "current_role");
+  const role = same ? {} : parseRoleChoice(choice);
   if (!role) return { error: "Choose a role." };
   const some = text(form, "brands") === "some";
   const brandIds = form.getAll("brand_id").map(String).filter(Boolean);
@@ -86,14 +98,38 @@ export async function setMemberStatus(
   membership: string,
   status: "active" | "revoked",
   _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  // Restoring someone whose role was retired meanwhile brings them back with another.
+  const picked = form.has("role") ? parseRoleChoice(text(form, "role")) : {};
+  if (!picked) return { error: "Choose a role." };
+  const client = await api(path(org, brand));
+  const result = await client.PATCH("/api/v1/orgs/{org_id}/members/{membership_id}", {
+    params: { path: { org_id: org, membership_id: membership } },
+    body: { status, ...picked },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(path(org, brand));
+  redirect(`${path(org, brand)}?done=${status === "revoked" ? "removed" : "restored"}`);
+}
+
+/**
+ * A Super Admin steps down to Admin, while another Super Admin stays (the API answers
+ * `last_owner` otherwise). Nobody removes themselves: someone else on the team does.
+ */
+export async function stepDown(
+  org: string,
+  brand: string,
+  membership: string,
+  _prev: FormState,
   _form: FormData,
 ): Promise<FormState> {
   const client = await api(path(org, brand));
   const result = await client.PATCH("/api/v1/orgs/{org_id}/members/{membership_id}", {
     params: { path: { org_id: org, membership_id: membership } },
-    body: { status },
+    body: { role: "admin" },
   });
   if (result.error) return problemState(result.error);
   revalidatePath(path(org, brand));
-  redirect(`${path(org, brand)}?done=${status === "revoked" ? "removed" : "restored"}`);
+  redirect(`${path(org, brand)}?done=stepped-down`);
 }

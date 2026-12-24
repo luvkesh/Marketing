@@ -22,7 +22,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
-from mos.commerce.models import CustomerOrder
+from mos.commerce.models import CustomerOrder, counted
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.customers import rfm
@@ -100,6 +100,7 @@ async def make(
                 CustomerOrder.data_realm == body.data_realm,
                 CustomerOrder.ordered_at >= start,
                 CustomerOrder.ordered_at < end,
+                counted(),
             )
             .order_by(CustomerOrder.ordered_at, CustomerOrder.id)
         )

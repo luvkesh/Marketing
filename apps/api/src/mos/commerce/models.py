@@ -15,16 +15,24 @@ it does not go through the Action Gateway, and every write is audited.
 """
 
 from datetime import datetime
+from typing import Final
 from uuid import UUID
 
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
+    ColumnElement,
     DateTime,
     ForeignKeyConstraint,
     Index,
+    Numeric,
     String,
     UniqueConstraint,
+    case,
+    cast,
+    exists,
+    func,
+    or_,
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -110,6 +118,18 @@ class CustomerOrder(IdMixin, TimestampMixin, Base):
     # The ingestion key that sent it (vault_secret), or the person who imported it.
     received_with: Mapped[UUID | None]
     imported_by: Mapped[UUID | None]
+
+
+def kept_margin() -> ColumnElement[int]:
+    """The order's margin after refunds, in proportion to the part refunded (a refund of a
+    quarter of the order takes a quarter of its margin), rounded to a minor unit. ``NULL``
+    when the order gives no margin."""
+    o = CustomerOrder
+    share = cast(o.margin_minor, Numeric) * (o.value_minor - o.refunded_minor) / o.value_minor
+    return case(
+        (o.value_minor == 0, o.margin_minor),
+        else_=cast(func.round(share), BigInteger),
+    )
 
 
 class OrderRefund(IdMixin, Base):
@@ -335,3 +355,22 @@ class Checkout(IdMixin, TimestampMixin, Base):
     recovered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     data_realm: Mapped[str] = mapped_column(String(10))
     received_with: Mapped[UUID | None]
+
+
+# The refund id a payment-link payment recorded by mistake gets when it is undone
+# (``mos.paylinks.payments.undo``). Such an order was never a sale, so it is not a refund
+# either: ``counted()`` leaves it out of orders, sales, refunds and customers (w1-2).
+UNDONE_REFUND_ID: Final = "undone"
+
+
+def counted(order: type[CustomerOrder] = CustomerOrder) -> ColumnElement[bool]:
+    """True for an order that counts: every order but a payment-link payment undone as a
+    mistake. Add it to every query that counts or lists orders."""
+    return or_(
+        order.source != "paylink",
+        ~exists().where(
+            OrderRefund.organization_id == order.organization_id,
+            OrderRefund.order_id == order.id,
+            OrderRefund.external_id == UNDONE_REFUND_ID,
+        ),
+    )

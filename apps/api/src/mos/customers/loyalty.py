@@ -1,7 +1,7 @@
 """Loyalty points (backlog H.2.3).
 
 A person with ``audience.write`` sets the brand's programme: ``points_per_unit`` points for
-every whole ``unit_minor`` of an order's value after refunds (1 point per ₹100 is
+every whole ``unit_minor`` of a live order's value (1 point per ₹100 is
 ``unit_minor`` 10000, ``points_per_unit`` 1), in one currency, from ``starts_on`` (the
 brand's time zone); tiers by balance (the first from 0 points); and ``expiry_days``, after
 which a customer's whole balance lapses when they placed no order. It can be changed at
@@ -9,11 +9,15 @@ any time (``version`` counts changes); a change applies to orders earned after i
 
 The ledger (``loyalty_entry``) is append-only and the balance is its sum. ``accrue`` runs
 after every orders batch while the programme is active: each order of a customer earns
-once; when an order is refunded later, the points it earned are taken back in proportion
-(``reverse``), so a full refund takes them all; a lapsed balance is taken whole
-(``expire``). A person with ``contacts.manage`` records a redemption or a correction
-(``adjust``, with a note); a balance never goes below zero. Points are recorded here and
-spent in the brand's own systems: nothing is paid by software.
+once, on its whole value; when it is refunded (in the same batch or later), the points it
+earned are taken back in proportion (``reverse``), so a full refund takes them all; a
+lapsed balance is taken whole (``expire``). Sample (demo) orders never earn. A person with
+``contacts.manage`` records a redemption or a correction (``adjust``, with a note); a
+balance never goes below zero: a reversal takes at most what the customer still has, and
+the part already spent is recorded as an ``adjust`` that gives it back (``SPENT_NOTE``).
+A redemption that would take more than the balance is refused; adding points always
+works. Points are recorded here and spent in the brand's own systems: nothing is paid by
+software.
 """
 
 from dataclasses import dataclass
@@ -39,6 +43,7 @@ from mos.tenancy.models import Brand
 from mos.vault import secrets
 
 MAX_POINTS: Final = 10**12
+SPENT_NOTE: Final = "Points of a refunded order that were already spent; not taken back."
 
 
 class TierIn(BaseModel):
@@ -182,6 +187,7 @@ async def accrue(
             )
             .where(
                 CustomerOrder.brand_id == brand_id,
+                CustomerOrder.data_realm == "live",
                 CustomerOrder.currency == row.currency,
                 CustomerOrder.customer_ref.is_not(None),
                 CustomerOrder.ordered_at >= start,
@@ -193,9 +199,8 @@ async def accrue(
         )
     ).all()
     for order in new:
-        points = earned(
-            row.points_per_unit, row.unit_minor, order.value_minor - order.refunded_minor
-        )
+        # The whole value: refunds, in this batch too, are taken back below.
+        points = earned(row.points_per_unit, row.unit_minor, order.value_minor)
         session.add(
             _entry(ctx, row, str(order.customer_ref), "earn", points, order.id, order.ordered_at)
         )
@@ -228,11 +233,21 @@ async def accrue(
             .order_by(LoyaltyEntry.order_id)
         )
     ).all()
+    have: dict[str, int] = {}
     for order_id, ref, earn_points, now_points, value, refunded in held:
-        target = 0 if value == 0 else int(earn_points) * (value - refunded) // value
-        if int(now_points) > target:
-            session.add(_entry(ctx, row, ref, "reverse", target - int(now_points), order_id, now))
-            reversed_n += 1
+        target = 0 if value == 0 else int(earn_points) * max(value - refunded, 0) // value
+        if int(now_points) <= target:
+            continue
+        due = int(now_points) - target
+        if ref not in have:
+            have[ref] = await balance_of(session, row.id, ref)
+        session.add(_entry(ctx, row, ref, "reverse", -due, order_id, now))
+        # Never below zero: what was already spent (or lapsed) is given back.
+        short = due - max(have[ref], 0)
+        if short > 0:
+            session.add(_entry(ctx, row, ref, "adjust", short, None, now, SPENT_NOTE))
+        have[ref] = max(have[ref] - due, 0)
+        reversed_n += 1
 
     # Balances that lapsed: no order for expiry_days.
     if row.expiry_days is not None:
@@ -309,7 +324,9 @@ async def adjust(
     note: str,
 ) -> tuple[str, int]:
     """Record a redemption (negative) or a correction; the customer's reference and new
-    balance. 409 ``not_enough_points`` below zero."""
+    balance. 409 ``not_enough_points`` when a redemption would go below zero; 422 for 0."""
+    if points == 0:
+        raise ProblemError(422, "no_points", "give a number of points other than 0")
     row = await required(session, brand_id)
     given = commerce_customers.CustomerIn(
         customer.id, customer.email, customer.phone, customer.default_calling_code
@@ -325,7 +342,7 @@ async def adjust(
         select(func.pg_advisory_xact_lock(func.hashtextextended(f"loyalty:{row.id}:{ref}", 0)))
     )
     balance = await balance_of(session, row.id, ref)
-    if balance + points < 0:
+    if points < 0 and balance + points < 0:
         raise ProblemError(
             409, "not_enough_points", f"the customer has {balance} points", {"balance": balance}
         )

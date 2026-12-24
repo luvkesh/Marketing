@@ -29,6 +29,7 @@ from mos.paylinks.models import (
     PaymentPayee,
     PaymentProviderEvent,
 )
+from mos.recovery import service as recovery
 from mos.tenancy.models import Brand
 from mos.vault.secrets import Keyring
 
@@ -441,6 +442,7 @@ async def record_payment(
         row = await payments.record(
             session, s.ctx, keyring, s.brand_id, link_id, body, now=datetime.now(UTC)
         )
+        await recovery.orders_arrived(session, s.ctx, s.brand_id)
         return _payment_out(row)
 
 
@@ -475,6 +477,8 @@ async def undo_payment(
         row = await payments.undo(
             session, s.ctx, keyring, s.brand_id, link_id, payment_id, body, now=datetime.now(UTC)
         )
+        # An undone payment is not an order: its points and referral are taken back.
+        await recovery.orders_arrived(session, s.ctx, s.brand_id)
         return _payment_out(row)
 
 
@@ -606,6 +610,8 @@ async def razorpay_webhook(token: Token, request: Request, maker: Maker) -> Hook
         if event is None:
             raise ProblemError(422, "not_an_event", "the body is not an event")
         done = await provider.receive(session, ctx, keyring, brand_id, event_id, event, now=now)
+        if done.outcome == "counted" and not done.repeated:
+            await recovery.orders_arrived(session, ctx, brand_id)
     return HookOut(outcome=done.outcome, repeated=done.repeated)
 
 

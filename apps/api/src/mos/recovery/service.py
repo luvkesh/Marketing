@@ -14,7 +14,11 @@ after it started is ``recovered``, and its follow-ups not sent yet are cancelled
 (on request, and on the worker's schedule) gives every open checkout its due steps, once
 each: ``planned`` when its contact can be reached on that channel now, else ``skipped``
 with the reason (``no_contact``, ``no_address``, ``no_consent``, ``opted_out``,
-``suppressed``). A checkout older than the rule's follow-up hours is ``expired``.
+``suppressed``). One follow-up at a time: a later step is planned only once the one before
+it was sent (its delay counts from that send) or skipped, so quiet hours or a paused rule
+never bunch steps together. A checkout older than the rule's follow-up hours is
+``expired`` and what was planned for it is cancelled. A rule whose steps add up to more
+than its follow-up hours is refused, since its last step could never be sent.
 """
 
 from dataclasses import dataclass
@@ -34,6 +38,7 @@ from mos.contacts.models import Contact
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.creative.models import ChannelAdaptation
+from mos.customers import hooks as customer_hooks
 from mos.customers.groups import brand_zone
 from mos.email import campaigns
 from mos.email.models import FORMATS as EMAIL_FORMATS
@@ -44,6 +49,8 @@ from mos.whatsapp.models import WhatsAppTemplate
 MIN_DELAY: Final = 30
 MAX_DELAY: Final = 7 * 24 * 60
 NOT_SENT: Final = ("planned",)
+# A follow-up not finished yet: the step after it waits for its send time.
+WAITING: Final = ("planned", "sending")
 
 
 class StepIn(BaseModel):
@@ -79,6 +86,17 @@ class RuleIn(BaseModel):
     quiet_end: time = time(9, 0)
     follow_up_hours: int = Field(default=72, ge=1, le=336)
 
+    @model_validator(mode="after")
+    def _within_follow_up(self) -> "RuleIn":
+        total = sum(s.delay_minutes for s in self.steps)
+        if total > self.follow_up_hours * 60:
+            raise ValueError(
+                f"the last step comes {total // 60} h {total % 60} min after the booking"
+                f" starts, after the {self.follow_up_hours} h follow-up time ends, so it"
+                " would never be sent"
+            )
+        return self
+
 
 # --- quiet hours (pure) -----------------------------------------------------------------------
 
@@ -103,6 +121,8 @@ def allowed_at(when: datetime, zone: ZoneInfo, start: time, end: time) -> dateti
 
 
 def due_times(started_at: datetime, steps: list[dict[str, Any]]) -> list[datetime]:
+    """When each step falls if every one before it is sent on time (before quiet hours);
+    ``plan`` counts each later step from when the one before was actually sent."""
     out, at = [], started_at
     for step in steps:
         at = at + timedelta(minutes=int(step["delay_minutes"]))
@@ -274,6 +294,14 @@ async def after_orders(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -
     return recovered
 
 
+async def orders_arrived(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -> None:
+    """The steps after any orders arrive, from every source (the signed API, a CSV file, a
+    payment link, a payment undone): referrals and loyalty points, then checkouts the
+    orders finished. Each is idempotent, so running it again changes nothing."""
+    await customer_hooks.after_orders(session, ctx, brand_id)
+    await after_orders(session, ctx, brand_id)
+
+
 @dataclass(frozen=True)
 class Planned:
     planned: int
@@ -292,17 +320,31 @@ async def plan(
     if brand is None:
         raise not_found("brand")
     zone = brand_zone(brand)
+    # A backstop: an order from any source finishes its checkout before anything is planned.
+    await after_orders(session, ctx, brand_id)
     cutoff = now - timedelta(hours=rule.follow_up_hours)
-    result = await session.execute(
-        update(Checkout)
-        .where(
-            Checkout.brand_id == brand_id,
-            Checkout.status == "open",
-            Checkout.started_at < cutoff,
+    gone = (
+        await session.scalars(
+            update(Checkout)
+            .where(
+                Checkout.brand_id == brand_id,
+                Checkout.status == "open",
+                Checkout.started_at < cutoff,
+            )
+            .values(status="expired")
+            .returning(Checkout.id)
         )
-        .values(status="expired")
-    )
-    expired = int(getattr(result, "rowcount", 0) or 0)
+    ).all()
+    expired = len(gone)
+    if gone:
+        await session.execute(
+            update(RecoveryMessage)
+            .where(
+                RecoveryMessage.checkout_id.in_(gone),
+                RecoveryMessage.status.in_(NOT_SENT),
+            )
+            .values(status="cancelled", reason="expired")
+        )
     checkouts = (
         await session.scalars(
             select(Checkout)
@@ -312,23 +354,32 @@ async def plan(
     ).all()
     planned = skipped = 0
     for checkout in checkouts:
-        have = set(
-            (
+        have = {
+            m.step: m
+            for m in (
                 await session.scalars(
-                    select(RecoveryMessage.step).where(RecoveryMessage.checkout_id == checkout.id)
+                    select(RecoveryMessage).where(RecoveryMessage.checkout_id == checkout.id)
                 )
             ).all()
-        )
+        }
         contact = (
             None if checkout.contact_id is None else await session.get(Contact, checkout.contact_id)
         )
         state = None if contact is None else (await contacts.states(session, [contact]))[contact.id]
-        for step, (spec, due) in enumerate(
-            zip(rule.steps, due_times(checkout.started_at, rule.steps), strict=True)
-        ):
-            if step in have:
+        base = checkout.started_at
+        for step, spec in enumerate(rule.steps):
+            done = have.get(step)
+            if done is not None:
+                if done.status in WAITING:
+                    break  # the next step counts from when this one is sent
+                base = done.sent_at or done.due_at
                 continue
-            at = allowed_at(due, zone, rule.quiet_start, rule.quiet_end)
+            at = allowed_at(
+                base + timedelta(minutes=int(spec["delay_minutes"])),
+                zone,
+                rule.quiet_start,
+                rule.quiet_end,
+            )
             if at > now:
                 break  # later steps are later still
             channel = str(spec["channel"])
@@ -354,8 +405,10 @@ async def plan(
             )
             if why:
                 skipped += 1
+                base = at  # nothing went: the next step counts from when this one was due
             else:
                 planned += 1
+                break  # one follow-up at a time: the next waits for this one to be sent
     await session.flush()
     out = Planned(planned, skipped, expired)
     if any((planned, skipped, out.expired)):

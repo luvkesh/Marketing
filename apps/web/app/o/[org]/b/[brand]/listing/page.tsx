@@ -438,7 +438,7 @@ function Account({
                   <Field
                     id={`update-url-${id}`}
                     label="Button link"
-                    hint="Not needed for Call now."
+                    hint="Starts with https://. Not needed for Call now."
                   >
                     <Input
                       id={`update-url-${id}`}
@@ -544,7 +544,7 @@ function Account({
                     <Field id={`special-open-${id}`} label="Opens">
                       <Input id={`special-open-${id}`} name="open" type="time" />
                     </Field>
-                    <Field id={`special-close-${id}`} label="Closes">
+                    <Field id={`special-close-${id}`} label="Closes" hint="Before the opening time means the next day.">
                       <Input
                         id={`special-close-${id}`}
                         name="close"

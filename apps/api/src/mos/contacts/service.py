@@ -13,13 +13,14 @@ import or another brand cannot mail it again. Audit events never carry an addres
 """
 
 import re
+import unicodedata
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, and_, exists, func, or_, select
+from sqlalchemy import ColumnElement, and_, exists, func, literal_column, or_, select
 from sqlalchemy.dialects.postgresql import distinct_on, insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -105,12 +106,30 @@ def _check(condition: bool, code: str, title: str) -> None:
         raise ProblemError(422, code, title)
 
 
+def nfc(text: str) -> str:
+    """One form for the same letters: ``Jose\u0301`` (as macOS writes it) is ``José``."""
+    return unicodedata.normalize("NFC", text)
+
+
+def tag_text(value: str) -> str:
+    """A tag in its one form: composed (NFC), single spaces, lower case. Python lowers
+    ``İ`` to ``i`` and a combining dot above, which shows as a stray dot; it is ``i``."""
+    return nfc(nfc(" ".join(value.split())).lower().replace("i\u0307", "i"))
+
+
+def fold(text: str) -> str:
+    """Text for matching, not display: composed, case folded (``ß`` is ``ss``), and ``İ``
+    is ``i``. ``_folded`` does the same to a column in SQL."""
+    return nfc(nfc(text).casefold().replace("i\u0307", "i"))
+
+
 def tags_of(values: Iterable[str]) -> list[str]:
     """Lower-case, trimmed, each once, in the order given. A leading ``#`` is dropped: the
-    app writes tags with one itself (``#goa``), so ``#Goa`` typed is the tag ``goa``."""
+    app writes tags with one itself (``#goa``), so ``#Goa`` typed is the tag ``goa``.
+    Tags are composed (NFC), so the same word typed on two devices is one tag."""
     tags: list[str] = []
     for value in values:
-        tag = " ".join(value.split()).lower().lstrip("#").strip()
+        tag = tag_text(value).lstrip("#").strip()
         if not tag:
             continue
         _check(len(tag) <= MAX_TAG, "invalid_tag", f"a tag has at most {MAX_TAG} characters")
@@ -123,7 +142,7 @@ def tags_of(values: Iterable[str]) -> list[str]:
 def _name(value: str | None) -> str | None:
     if value is None:
         return None
-    name = " ".join(value.split())
+    name = nfc(" ".join(value.split()))
     _check(len(name) <= MAX_NAME, "validation_failed", f"a name has at most {MAX_NAME} letters")
     return name or None
 
@@ -366,7 +385,7 @@ async def of_whatsapp_sender(
             brand_id=brand_id,
             phone=phone,
             phone_hash=phone_hash,
-            name=(" ".join((name or "").split())[:MAX_NAME] or None),
+            name=(nfc(" ".join((name or "").split()))[:MAX_NAME] or None),
             tags=[],
             source="whatsapp",
             data_realm=realm,
@@ -604,16 +623,27 @@ def _like(text: str) -> str:
     return f"%{escaped}%"
 
 
+def _folded(column: Any) -> Any:
+    """SQL for :func:`fold` of a column: composed, lower case, ``ß`` as ``ss`` and ``İ`` as
+    ``i``, so names saved before they were composed are found too."""
+    lowered = func.lower(func.normalize(column, literal_column("NFC")))
+    return func.replace(func.replace(lowered, "ß", "ss"), "i\u0307", "i")
+
+
 def search_clause(query: str) -> ColumnElement[bool] | None:
     """SQL for "the name or email has this text, or the phone number these digits"; None
-    for an empty query."""
+    for an empty query. Letters match in any case and in either Unicode form (``José``
+    typed finds ``Jose\u0301``; ``strasse`` finds ``Straße``; ``İstanbul`` finds
+    ``ISTANBUL``)."""
     text = " ".join(query.split()).lower()[:MAX_QUERY]
     if not text:
         return None
     pattern = _like(text)
+    folded = _like(fold(text))
     clauses: list[ColumnElement[bool]] = [
         Contact.email.ilike(pattern, escape="\\"),
         Contact.name.ilike(pattern, escape="\\"),
+        _folded(Contact.name).like(folded, escape="\\"),
     ]
     # Numbers are kept as +<country code><number>, so a trunk 0 or an international 00
     # written in front (09845012345, 0091 98450 12345) is not among the kept digits.
@@ -626,7 +656,7 @@ def search_clause(query: str) -> ColumnElement[bool] | None:
 def filtered(stmt: Any, brand_id: UUID, where: Filter) -> Any:
     stmt = stmt.where(Contact.brand_id == brand_id)
     if where.tag and where.tag.strip():
-        stmt = stmt.where(Contact.tags.contains([" ".join(where.tag.split()).lower()]))
+        stmt = stmt.where(Contact.tags.contains([tag_text(where.tag)]))
     if where.q:
         found = search_clause(where.q)
         if found is not None:

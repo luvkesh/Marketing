@@ -133,7 +133,7 @@ def _parse(
     phone = addresses.phone(cell("phone"), calling_code) if cell("phone") else None
     if email is None and phone is None:
         raise addresses.AddressError("the row has no email address or phone number")
-    name = " ".join(cell("name").split())[: service.MAX_NAME] or None
+    name = service.nfc(" ".join(cell("name").split()))[: service.MAX_NAME] or None
     try:
         tags = service.tags_of(
             # Commas too: the app's tag boxes say "comma separated", and a sheet typed

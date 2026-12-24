@@ -265,12 +265,16 @@ chapters:
         route: /website
         caption: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माएँ }
         say:
-          - en: In AutoGrow X, the Website page is where you add your site. Connect the tool it is edited in, such as WordPress, under Connected accounts.
-            hi: ऑटोग्रो एक्स में वेबसाइट पेज पर आप अपनी साइट जोड़ते हैं। जिस टूल में साइट बदली जाती है, जैसे वर्डप्रेस, उसे कनेक्टेड अकाउंट्स में जोड़िए।
-          - en: Every change to your site is drafted, checked and approved by someone who did not write it, before it goes live.
+          - en: In AutoGrow X, every change drafted for your site is checked, then approved by someone who did not write it, before it goes live.
             say_as: { live: on-air }
-            hi: आपकी साइट का हर बदलाव पहले ड्राफ़्ट होता है, जाँचा जाता है, और लाइव होने से पहले कोई ऐसा व्यक्ति उसे मंज़ूरी देता है जिसने उसे नहीं लिखा।
+            hi: ऑटोग्रो एक्स में आपकी साइट के लिए ड्राफ़्ट हुआ हर बदलाव जाँचा जाता है, और लाइव होने से पहले कोई ऐसा व्यक्ति उसे मंज़ूरी देता है जिसने उसे नहीं लिखा।
+          - en: You can add your site today, by its address. Each time the app reads it, a health check looks for problems, like missing titles and broken links.
+            say_as: { address: noun }
+            hi: आप अपनी साइट उसके पते से आज ही जोड़ सकते हैं। ऐप जब भी उसे पढ़ता है, हेल्थ चेक उसमें दिक़्क़तें ढूँढता है, जैसे छूटे हुए टाइटल और टूटे हुए लिंक।
         steps:
-          - { do: ring, target: { role: heading, name: Website }, line: 0 }
-          - { do: ring, target: { text: No sites yet }, line: 0 }
-          - { do: ring, target: { text: Every change is drafted }, line: 1 }
+          - { do: zoom, target: { text: Every change is drafted }, scale: 1.5, line: 0 }
+          - { do: ring, target: { text: Every change is drafted }, line: 0 }
+          - { do: type, target: { label: Name, exact: true }, text: Sunrise Holidays, line: 1 }
+          - { do: type, target: { label: "Address (only without an editor account)" }, text: "https://sunriseholidays.example", line: 1 }
+          - { do: click, target: { role: button, name: Add site }, line: 1 }
+          - { do: ring, target: { text: "A health check runs each time the site is read" }, line: 1 }

@@ -222,6 +222,30 @@ async def test_scanner_outage_fails_closed_and_can_retry(
     assert (after["status"], after["scan_status"]) == ("ready", "clean")
 
 
+async def test_an_upload_is_from_outside_unless_said_to_be_our_own(
+    client: AsyncClient, brand: tuple[str, str, str]
+) -> None:
+    owner, _, base = brand
+    unsaid = await upload_document(client, base, owner, b"A competitor brochure", source=None)
+    assert unsaid["trust"] == "external_untrusted"
+    outside = await upload_document(client, base, owner, b"A customer's letter", source="outside")
+    assert outside["trust"] == "external_untrusted"
+    own = await upload_document(client, base, owner, b"Our refund policy", source="own")
+    assert own["trust"] == "internal"
+    bad = await client.post(
+        f"{base}/knowledge/documents",
+        json={
+            "title": "x",
+            "filename": "x.txt",
+            "content_type": "text/plain",
+            "size_bytes": 3,
+            "source": "internal",
+        },
+        headers=auth(owner),
+    )
+    assert bad.status_code == 422
+
+
 async def test_upload_limits_and_states(client: AsyncClient, brand: tuple[str, str, str]) -> None:
     owner, _, base = brand
     url = f"{base}/knowledge/documents"

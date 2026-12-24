@@ -170,15 +170,19 @@ async def upload_document(
     *,
     declared_size: int | None = None,
     filename: str = "doc.txt",
+    source: str | None = "own",
 ) -> dict[str, object]:
+    body: dict[str, object] = {
+        "title": "Doc",
+        "filename": filename,
+        "content_type": content_type,
+        "size_bytes": declared_size or len(data),
+    }
+    if source is not None:
+        body["source"] = source
     r = await client.post(
         f"{base}/knowledge/documents",
-        json={
-            "title": "Doc",
-            "filename": filename,
-            "content_type": content_type,
-            "size_bytes": declared_size or len(data),
-        },
+        json=body,
         headers=auth(owner),
     )
     assert r.status_code == 201, r.text

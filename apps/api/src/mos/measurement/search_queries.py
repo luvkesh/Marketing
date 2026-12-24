@@ -275,7 +275,8 @@ async def create_report(
         select(func.count(distinct(MetricObservation.period_start))).where(*conditions)
     )
     final_on = max(last + timedelta(days=days) for _, days, last, _ in coverage)
-    provisional = final_on >= (today or date.today())
+    # Without a day from the caller: the UTC day, never the host's own zone (t4 suspected).
+    provisional = final_on >= (today or datetime.now(UTC).date())
 
     terms = [t.term for t in await active_terms(session, brand_id)]
     pattern = brand_pattern(terms)

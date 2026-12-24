@@ -159,16 +159,20 @@ export async function looksBroken(page) {
  * to the end of its line (a longer time moves the words after it), and the words around it.
  * The fingerprint (mosvideo/build.py) leaves those places out of the pictures and keeps the
  * words, so a film is not drawn again because a clock moved on. The code at the end of a
- * short link (…/l/MZR99ZHT) is made at random, so it counts as one of them.
+ * short link (…/l/MZR99ZHT) is made at random, so it counts as one of them, also where the page
+ * shows it by itself.
  */
 export async function clocksOf(page) {
   return page
     .evaluate(() => {
       const month = "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*";
-      const code = "(?<=/l/)[A-Z2-9]{8}\\b"; // mos/paylinks/service.py, new_code
+      const links = [...document.querySelectorAll("input[readonly], textarea[readonly]")];
+      const codes = [document.body.innerText, ...links.map((el) => el.value)]
+        .flatMap((says) => [...says.matchAll(/\/l\/([A-Z2-9]{8})\b/g)]) // mos/paylinks/service.py, new_code
+        .map((m) => m[1]);
       const time = "\\d{1,2}:\\d{2}(?::\\d{2})?(?:\\s?[ap]\\.?m\\.?)?";
       const when = new RegExp(
-        `\\b\\d{1,2} ${month}(?: \\d{4})?(?:,? ${time})?|\\b${time}|\\b\\d+ (?:second|minute|hour|day|week)s? ago\\b|\\bjust now\\b|${code}`,
+        `\\b\\d{1,2} ${month}(?: \\d{4})?(?:,? ${time})?|\\b${time}|\\b\\d+ (?:second|minute|hour|day|week)s? ago\\b|\\bjust now\\b${[...new Set(codes)].map((c) => `|\\b${c}\\b`).join("")}`,
         "gi",
       );
       const out = [];
@@ -199,10 +203,10 @@ export async function clocksOf(page) {
         const r = el.getBoundingClientRect();
         add(r, r.right, `field ${el.type}`);
       }
-      for (const el of document.querySelectorAll("input[readonly], textarea[readonly]")) {
-        const said = el.value.replace(new RegExp(code, "g"), "#");
+      for (const el of links) {
+        if (!codes.some((c) => el.value.includes(c))) continue;
         const r = el.getBoundingClientRect();
-        if (said !== el.value) add(r, r.right, said);
+        add(r, r.right, el.value.replace(when, "#"));
       }
       return out;
     })

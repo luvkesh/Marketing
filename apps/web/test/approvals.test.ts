@@ -110,6 +110,11 @@ describe("approvals helpers", () => {
       ["Page list for AI search (llms.txt)", "Included"],
     ]);
     expect(contentEntries({ platform: "simulated_facebook" })).toEqual([["Platform", "Facebook (simulated)"]]);
+    // t4-02: a scheduled email's send time is the date and time in the business's zone.
+    expect(contentEntries({ send_at: "2026-12-31T21:30:00+00:00" }, "Asia/Kolkata")).toEqual([
+      ["Sends at", "1 Jan 2027, 3:00 am (Kolkata time)"],
+    ]);
+    expect(contentEntries({ send_until: "2027-01-05" }, "Asia/Kolkata")).toEqual([["Sends until", "5 Jan 2027 (UTC)"]]);
     expect(platformWords("x")).toBe("X");
     expect(referenceEntries({ publication_id: "p1" }, { publication_id: "p1" })).toEqual([["Publication reference", "p1"]]);
     expect(referenceEntries({ text: "x", publication_id: "p1", content_hash: "ab" }, { integration_account_id: "a1" })).toEqual([
@@ -436,7 +441,7 @@ describe("approval cards in plain words", () => {
     expect(entries.get("Language")).toBe("English");
     expect(entries.get("Audience tags")).toBe("Everyone who agreed to hear from you");
     expect(entries.get("People it goes to")).toBe("1 person");
-    expect(entries.get("Sends until")).toBe("23 Dec 2026");
+    expect(entries.get("Sends until")).toBe("23 Dec 2026, 10:00 am (UTC)");
     expect(entries.get("Platform")).toBe("WhatsApp (simulated)");
     expect(platformName("simulated_google_business")).toBe("Google (your business listing) (simulated)");
     expect(isDemoRequest({ payload: {}, target_ref: { platform: "simulated_whatsapp" } })).toBe(true);

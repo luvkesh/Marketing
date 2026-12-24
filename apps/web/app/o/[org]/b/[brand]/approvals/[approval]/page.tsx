@@ -121,8 +121,8 @@ export default async function ApprovalRequest({
       adCampaign?.name,
     ) ?? uniqueEntries([
       ...place,
-      ...contentEntries(request.payload),
-      ...contentEntries(withoutPlace(request.target_ref, place.length > 0)),
+      ...contentEntries(request.payload, timeZone),
+      ...contentEntries(withoutPlace(request.target_ref, place.length > 0), timeZone),
     ]);
   // The comment, message, review or broadcast it acts on.
   const opens = requestLink(`/o/${org}/b/${brand}`, request);

@@ -208,3 +208,16 @@ async def test_viewers_read_groups_but_only_writers_make_them(
     assert r.status_code == 403, r.text
     r = await client.get(f"{s.base}/customer-groups/snapshots", headers=auth(viewer))
     assert r.status_code == 200, r.text
+
+
+async def test_a_snapshot_refuses_a_future_day_and_a_made_up_currency(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    s = await shop(client, test_db)
+    url = f"{s.base}/customer-groups/snapshots"
+    r = await client.post(url, json={"as_of": "2999-06-30"}, headers=auth(s.owner))
+    assert (r.status_code, r.json()["code"]) == (422, "as_of_in_future"), r.text
+    r = await client.post(url, json={"currency": "XYZ"}, headers=auth(s.owner))
+    assert r.status_code == 422, r.text
+    r = await client.post(url, json={"currency": "USD"}, headers=auth(s.owner))
+    assert r.status_code == 201, r.text

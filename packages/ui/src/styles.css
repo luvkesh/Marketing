@@ -680,6 +680,19 @@ em.mos-premium {
 }
 
 /*
+ * The highlighted row of a menu or a list box, moved to with the arrow keys or the pointer:
+ * DropdownMenuItem (Radix sets data-highlighted), the search palette and the currency list
+ * (data-active). The quiet wash alone was about 1.1:1 against the menu, so a 2px focus-blue
+ * line inside the row's edge marks it: 3:1 or more in both themes, and kept in forced colours.
+ */
+.mos-option[data-highlighted],
+.mos-option[data-active] {
+  background: var(--mos-accent-soft);
+  outline: 2px solid var(--mos-focus);
+  outline-offset: -2px;
+}
+
+/*
  * An empty date or time field (Input with a date or time type, mos-date). Safari draws an
  * empty one with today's date and 12:30 PM, which reads as a real value, mostly in the dark
  * theme (w1 #3). While it is empty (data-empty, set by DateInput) and not being typed in,

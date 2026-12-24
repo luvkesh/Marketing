@@ -165,9 +165,10 @@ export function CommandPalette({
       id={`${listId}-${index}`}
       role="option"
       aria-selected={index === active}
+      data-active={index === active ? "" : undefined}
       className={cn(
-        "flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm",
-        index === active ? "bg-accent-soft" : "hover:bg-fg/5",
+        "mos-option flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm",
+        index === active ? undefined : "hover:bg-fg/5",
       )}
       onMouseDown={(event) => event.preventDefault()}
       onClick={() => choose(option)}

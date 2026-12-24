@@ -348,6 +348,18 @@ export default function CssLibrary() {
                 <input type="radio" name="lib-radio" defaultChecked /> Choice
               </label>
             </div>
+            <div className="flex flex-col gap-2">
+              <p className="text-[0.8125rem] font-medium">
+                mos-option: the highlighted row of a menu, the search palette or the currency list (data-highlighted or data-active)
+              </p>
+              <ul className="mos-liquid flex flex-col gap-0.5 rounded-2xl p-1.5 text-sm">
+                <li className="mos-option rounded-lg px-2.5 py-1.5">Preferences</li>
+                <li className="mos-option rounded-lg px-2.5 py-1.5" data-active="">
+                  Your account (highlighted)
+                </li>
+                <li className="mos-option rounded-lg px-2.5 py-1.5">Sign out</li>
+              </ul>
+            </div>
             <Code>{`<Field id="name" label="Company name" hint="…">\n  <Input id="name" name="name" />\n</Field>`}</Code>
           </Card>
         </Section>

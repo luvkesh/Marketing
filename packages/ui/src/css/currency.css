@@ -144,9 +144,6 @@
   border-radius: 0.75rem;
   cursor: pointer;
 }
-.mos-currency-option[data-active] {
-  background: color-mix(in srgb, var(--mos-text) 7%, transparent);
-}
 .mos-currency-option[aria-selected="true"] .mos-currency-code {
   color: var(--mos-accent);
 }

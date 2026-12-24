@@ -73,7 +73,7 @@ export function PicksInOrder({
         return (
           <li key={p.id}>
             <label className="mos-inspo">
-              <Image src={p.src} alt={p.title} width={176} height={176} unoptimized className="aspect-square w-full rounded-xl object-cover" />
+              <Image src={p.src} alt={p.title} width={176} height={176} unoptimized className="mos-photo-whole" />
               <span className="flex items-center gap-2">
                 <input
                   type="checkbox"

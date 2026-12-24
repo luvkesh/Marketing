@@ -6,17 +6,19 @@ for the site's domain instead. Test data only; not part of the product.
 
 The stand-in home page names the business (a travel agency in India serving the Emirates, in
 English with a Hindi version, on Instagram and WhatsApp), its tagline, a red theme colour, the
-Poppins font, a logo (served, so the scan keeps its own copy) and one product (Goa trip,
-INR 24,999). With ``changed``, the tagline and theme colour are new and the product costs
-INR 21,999.
+Poppins font, a logo and a wide photo (both served, so the scan keeps its own copies) and one
+product (Goa trip, INR 24,999). With ``changed``, the tagline and theme colour are new and the
+product costs INR 21,999.
 """
 
 import asyncio
+import io
 import json
 import sys
 from uuid import UUID
 
 import httpx
+from PIL import Image
 from sqlalchemy import select
 
 import mos.registry  # noqa: F401 (every model, so foreign keys resolve)
@@ -34,6 +36,15 @@ LOGO = bytes.fromhex(
     "89504e470d0a1a0a0000000d4948445200000001000000010802000000907753de"
     "0000000c4944415408d763f8cfc000000301010018dd8db00000000049454e44ae426082"
 )
+
+
+def beach() -> bytes:
+    """A photo much wider than it is tall, plain but for its right end."""
+    photo = Image.new("RGB", (640, 160), "#ffffff")
+    photo.paste("#0a84ff", (560, 0, 640, 160))
+    out = io.BytesIO()
+    photo.save(out, "PNG")
+    return out.getvalue()
 
 
 def home(domain: str, changed: bool) -> bytes:
@@ -64,6 +75,7 @@ def home(domain: str, changed: bool) -> bytes:
 <style>h1 {{ font-family: 'Poppins', sans-serif; color: {color}; }}</style>
 <script type="application/ld+json">{json.dumps(item)}</script>
 </head><body><h1>{tagline}</h1><img class="logo" src="/logo.png" alt="Scan Travels">
+<img src="/beach.png" alt="The beach at Goa">
 <p>Holidays.</p><a href="https://wa.me/919800000000">Chat with us</a></body></html>""".encode()
 
 
@@ -79,6 +91,7 @@ async def run(org_id: UUID, brand_id: UUID, domain: str, changed: bool) -> str:
         ),
         "/": (html, home(domain, changed)),
         "/logo.png": ("image/png", LOGO),
+        "/beach.png": ("image/png", beach()),
     }
 
     def answer(request: httpx.Request) -> httpx.Response:

@@ -417,6 +417,38 @@ async def test_day_counts_have_no_cap_and_follow_the_entry_day(
     assert r.status_code in (403, 404)
 
 
+async def test_an_entry_stays_on_its_day_after_the_business_changes_zone(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """Bug t1-05: an entry keeps the zone it was planned in. The range is read on the
+    entry's own day, the day ``planned_local`` shows, so a zone change cannot drop it from
+    both month grids or count it on a day outside the range asked."""
+    t = await team(client, test_db)
+    await t.plan(topic="Feb kickoff", planned_local="2027-02-01T02:00:00")  # 31 Jan 20:30Z
+    await t.plan(topic="Jan close", planned_local="2027-01-31T09:00:00")
+    r = await client.patch(
+        f"/api/v1/orgs/{t.org}/brands/{t.brand}",
+        json={"timezone": "Europe/London"},
+        headers=auth(t.subs["owner"]),
+    )
+    assert r.status_code == 200, r.text
+    feb_range, jan_range = "from=2027-02-01&to=2027-02-28", "from=2026-12-28&to=2027-01-31"
+    feb = (await t.call("viewer", "GET", f"/calendar-entries?{feb_range}")).json()
+    assert [(e["topic"], e["planned_local"]) for e in feb] == [
+        ("Feb kickoff", "2027-02-01T02:00:00")
+    ]
+    jan = (await t.call("viewer", "GET", f"/calendar-entries?{jan_range}")).json()
+    assert [e["topic"] for e in jan] == ["Jan close"]
+    jan_days = (
+        await t.call("viewer", "GET", "/calendar-days?from=2026-12-28&to=2027-01-31")
+    ).json()
+    assert [d["day"] for d in jan_days] == ["2027-01-31"]
+    feb_days = (
+        await t.call("viewer", "GET", "/calendar-days?from=2027-02-01&to=2027-02-28")
+    ).json()
+    assert [(d["day"], d["entries"]) for d in feb_days] == [("2027-02-01", 1)]
+
+
 async def test_entries_stay_inside_their_organization_and_brand(
     client: AsyncClient, test_db: DbHandles
 ) -> None:

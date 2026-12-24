@@ -31,7 +31,7 @@ PRICE = re.compile(
     r"(?P<cur>₹|\$|€|£|\b(?:rs\.?|inr|usd|eur|gbp))\s?(?P<amount>[0-9][0-9,]*(?:\.[0-9]{1,2})?)",
     re.IGNORECASE,
 )
-WORD = re.compile(r"[a-z0-9]+")
+WORD = re.compile(r"[a-z0-9]+", re.IGNORECASE)
 DIGITS = re.compile(r"[0-9][0-9,.]*")
 MAX_PRICES = 50
 FOLLOWERS_MOVE = 0.05
@@ -57,9 +57,10 @@ def prices(text: str) -> list[dict[str, Any]]:
             raw = m["amount"].replace(",", "")
             whole, _, frac = raw.partition(".")
             minor = int(whole) * 100 + int((frac + "00")[:2])
-            words = WORD.findall(line[: m.start()].lower())[-6:]
+            # The words as the page writes them, for people; matched without case.
+            words = WORD.findall(line[: m.start()])[-6:]
             context = " ".join(words) or "price"
-            key = f"{currency}:{context}"
+            key = _key(currency, context)
             if key not in out and len(out) < MAX_PRICES:
                 out[key] = {"currency": currency, "amount_minor": minor, "context": context}
     return list(out.values())
@@ -69,8 +70,33 @@ def _lines(excerpt: str | None) -> list[str]:
     return [" ".join(x.split()) for x in (excerpt or "").splitlines() if x.strip()]
 
 
+def _key(currency: str, context: str) -> str:
+    return f"{currency}:{context.lower()}"
+
+
+SYMBOLS = {"INR": "₹", "USD": "$", "EUR": "€", "GBP": "£"}
+
+
 def _money(minor: int, currency: str) -> str:
-    return f"{currency} {minor / 100:,.2f}"
+    """As the app shows money (``formatMinor``): ₹1,25,000.00 for rupees (Indian grouping),
+    $1,250.00 for the others. Integer arithmetic only."""
+    whole, cents = divmod(abs(minor), 100)
+    digits = str(whole)
+    if currency == "INR" and len(digits) > 3:
+        head, tail = digits[:-3], digits[-3:]
+        groups = []
+        while len(head) > 2:
+            groups.insert(0, head[-2:])
+            head = head[:-2]
+        digits = ",".join([head, *groups, tail])
+    else:
+        digits = f"{whole:,}"
+    sign = "-" if minor < 0 else ""
+    return f"{sign}{SYMBOLS.get(currency, currency + ' ')}{digits}.{cents:02d}"
+
+
+def _lines_word(n: int) -> str:
+    return "1 new line" if n == 1 else f"{n} new lines"
 
 
 def compare(before: dict[str, Any] | None, after: dict[str, Any]) -> list[Found]:
@@ -79,8 +105,8 @@ def compare(before: dict[str, Any] | None, after: dict[str, Any]) -> list[Found]
     if before is None:
         return []
     found: list[Found] = []
-    old = {f"{p['currency']}:{p['context']}": p for p in before["prices"]}
-    new = {f"{p['currency']}:{p['context']}": p for p in after["prices"]}
+    old = {_key(p["currency"], p["context"]): p for p in before["prices"]}
+    new = {_key(p["currency"], p["context"]): p for p in after["prices"]}
     for key, p in new.items():
         q = old.get(key)
         if q is None:
@@ -89,7 +115,11 @@ def compare(before: dict[str, Any] | None, after: dict[str, Any]) -> list[Found]
                     "price_new",
                     key,
                     f"New price: {p['context']} {_money(p['amount_minor'], p['currency'])}",
-                    {"after": p["amount_minor"], "currency": p["currency"]},
+                    {
+                        "after": p["amount_minor"],
+                        "currency": p["currency"],
+                        "context": p["context"],
+                    },
                 )
             )
         elif q["amount_minor"] != p["amount_minor"]:
@@ -103,7 +133,13 @@ def compare(before: dict[str, Any] | None, after: dict[str, Any]) -> list[Found]
                     key,
                     f"Price {word}: {p['context']} {_money(a, p['currency'])} → "
                     f"{_money(b, p['currency'])}",
-                    {"before": a, "after": b, "currency": p["currency"], "percent": percent},
+                    {
+                        "before": a,
+                        "after": b,
+                        "currency": p["currency"],
+                        "percent": percent,
+                        "context": p["context"],
+                    },
                 )
             )
     for key, q in old.items():
@@ -113,7 +149,11 @@ def compare(before: dict[str, Any] | None, after: dict[str, Any]) -> list[Found]
                     "price_gone",
                     key,
                     f"Price gone: {q['context']} {_money(q['amount_minor'], q['currency'])}",
-                    {"before": q["amount_minor"], "currency": q["currency"]},
+                    {
+                        "before": q["amount_minor"],
+                        "currency": q["currency"],
+                        "context": q["context"],
+                    },
                 )
             )
     masked_old = {DIGITS.sub("#", x) for x in _lines(before.get("excerpt"))}
@@ -124,7 +164,11 @@ def compare(before: dict[str, Any] | None, after: dict[str, Any]) -> list[Found]
             Found(
                 "text_changed",
                 "text",
-                f"Page changed: {len(added)} new lines, {gone} gone",
+                "Page changed: "
+                + ", ".join(
+                    ([_lines_word(len(added))] if added else [])
+                    + ([f"{gone} gone"] if gone else [])
+                ),
                 {"added": added[:5], "added_count": len(added), "gone_count": gone},
             )
         )

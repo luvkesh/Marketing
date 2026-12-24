@@ -457,7 +457,8 @@ async def start(session: AsyncSession, ctx: OrgContext, brand_id: UUID, test_id:
     row.required_sessions = plan.required_per_arm
     row.sample_size_method = plan.method
     await session.flush()
-    await page_numbers.track_page(session, ctx, site, row.original_url, now.date())
+    since = now.astimezone(await brand_zone(session, row.brand_id)).date()
+    await page_numbers.track_page(session, ctx, site, row.original_url, since)
     await audit.record(
         session,
         ctx,

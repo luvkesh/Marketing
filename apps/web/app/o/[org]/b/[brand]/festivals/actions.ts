@@ -3,13 +3,11 @@
 import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
-import { eventProblem } from "@/lib/festivals";
-import { type FieldLabels, type FormState, problemState, text } from "@/lib/form";
+import { EVENT_LABELS as LABELS, eventProblem } from "@/lib/festivals";
+import { type FormState, problemState, text } from "@/lib/form";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/festivals`;
 type Kind = "festival" | "holiday" | "travel_season" | "sale";
-/** The form's own labels for the API's field names (bug t2-15). */
-const LABELS: FieldLabels = { starts_on: "First day", ends_on: "Last day", lead_days: "Days ahead to plan", regions: "Where", note: "Note" };
 
 
 function eventBody(form: FormData) {

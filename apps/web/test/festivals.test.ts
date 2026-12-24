@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { behindLabel, datesText, eventProblem, firstPostSlot, kindLabel } from "@/lib/festivals";
+import { behindLabel, datesText, EVENT_LABELS, eventProblem, firstPostSlot, kindLabel } from "@/lib/festivals";
+import { problemState } from "@/lib/form";
 
 describe("festivals", () => {
   it("names kinds and where planning stands in plain words", () => {
@@ -42,5 +43,20 @@ describe("firstPostSlot (bug t2-7)", () => {
   it("moves to tomorrow at 10:00 once today is over", () => {
     // 23:20 IST on 24 Dec.
     expect(firstPostSlot("2026-12-20", zone, new Date("2026-12-24T17:50:00Z"))).toEqual({ date: "2026-12-25", time: "10:00" });
+  });
+});
+
+describe("a refused date names the form's fields (bug t2-15)", () => {
+  it("says First day, not Starts on", () => {
+    const error = {
+      type: "about:blank",
+      status: 422,
+      code: "validation_failed",
+      title: "request validation failed",
+      detail: [{ loc: ["body", "starts_on"], msg: "Value error, must be within 10 years of today", type: "value_error" }],
+    };
+    const state = problemState(error, undefined, EVENT_LABELS);
+    expect(state.details?.join(" ")).toContain("First day");
+    expect(state.details?.join(" ")).not.toContain("Starts on");
   });
 });

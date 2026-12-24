@@ -1,6 +1,17 @@
 import type { Tone } from "@mos/ui";
 
+import type { FieldLabels } from "@/lib/form";
 import { todayIn } from "@/lib/when";
+
+/** The date form's own labels for the API's field names (bug t2-15). */
+export const EVENT_LABELS: FieldLabels = {
+  name: "Name",
+  starts_on: "First day",
+  ends_on: "Last day",
+  lead_days: "Days ahead to plan",
+  regions: "Where",
+  note: "Note",
+};
 
 const KINDS: Readonly<Record<string, string>> = {
   festival: "Festival",

@@ -709,6 +709,25 @@ async def attempt(
     return LaunchAttempt("unknown", retry_after_seconds=UNKNOWN_WAIT)
 
 
+async def gave_up(session: AsyncSession, ctx: OrgContext, campaign_id: UUID) -> LaunchAttempt:
+    """Its workflow stopped trying after a long outage (t5-01): a launch that may have
+    reached the ad account fails for a person to look there; one that never went is a
+    draft again, to launch when ready. Never left "launching"."""
+    c = await session.get(AdCampaign, campaign_id, with_for_update=True)
+    if c is None:
+        return LaunchAttempt("missing", final=True)
+    if c.status != "launching":
+        return state_of(c)
+    decision = await _launch_decision(session, c)
+    if decision is None or decision.status != "requested":
+        return state_of(c)
+    if await worker.may_have_gone(session, decision.action_request_id):
+        await _failed(session, ctx, c, decision, worker.GAVE_UP_UNKNOWN)
+    else:
+        await _back_to_draft(session, ctx, c, decision, "failed", worker.GAVE_UP)
+    return state_of(c)
+
+
 async def end_past(
     session: AsyncSession,
     ctx: OrgContext,

@@ -550,6 +550,19 @@ async def attempt(
     return ChangeAttempt(row.status, retry_after_seconds=RATE_LIMIT_FLOOR)
 
 
+async def gave_up(session: AsyncSession, ctx: OrgContext, change_id: UUID) -> ChangeAttempt:
+    """Its workflow stopped trying after a long outage (t5-01): the change ends failed,
+    saying whether the platform may have made it, so it is never left "in progress"."""
+    row = await session.get(PublicationChange, change_id, with_for_update=True)
+    if row is None:
+        return ChangeAttempt("missing", final=True)
+    if row.status in CHANGE_FINAL:
+        return _final(row)
+    gone = await worker.may_have_gone(session, row.action_request_id)
+    await _set(session, ctx, row, "failed", worker.GAVE_UP_UNKNOWN if gone else worker.GAVE_UP)
+    return _final(row)
+
+
 async def check(session: AsyncSession, change_id: UUID) -> ChangeAttempt:
     """Where a change stands, for the workflow's waits."""
     row = await session.get(PublicationChange, change_id)

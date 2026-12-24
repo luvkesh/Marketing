@@ -300,6 +300,28 @@ async def test_a_worker_stopped_mid_launch_is_found_not_launched_again(
         assert (ex.status, ex.verified) == ("succeeded", True)
 
 
+async def test_a_launch_whose_workflow_gave_up_is_a_draft_again_or_failed(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    """t5-01: a launch is never left "launching". One that never reached the ad account is
+    a draft to launch again; one that may have is failed, for a person to look there."""
+    await budget(t, test_db)
+    _, never = await drafted(t, test_db)
+    assert (await launched(t, never)).status_code == 200
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        await launch.gave_up(session, system(t), UUID(never["id"]))
+    after = await shown(t, never)
+    assert (after["status"], after["reason"]) == ("draft", worker.GAVE_UP)
+    _, begun = await drafted(t, test_db)
+    assert (await launched(t, begun)).status_code == 200
+    with worker_stops_after_send(twin()), pytest.raises(asyncio.CancelledError):
+        await _stepped(t, test_db, s3_store, begun)
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        await launch.gave_up(session, system(t), UUID(begun["id"]))
+    after = await shown(t, begun)
+    assert (after["status"], after["reason"]) == ("failed", worker.GAVE_UP_UNKNOWN)
+
+
 async def test_the_worker_reads_before_it_makes_a_campaign_again(
     t: Team, test_db: DbHandles, s3_store: S3ObjectStore
 ) -> None:

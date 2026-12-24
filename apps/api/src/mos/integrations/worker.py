@@ -128,6 +128,31 @@ UNCHECKED = (
 IN_FLIGHT_WAIT_SECONDS = 30.0
 
 
+# What an item says when its workflow stopped trying after a long outage (t5-01): nothing
+# was sent, or it may have been.
+GAVE_UP = (
+    "We stopped trying after a long outage on our side. Nothing was sent: ask again when "
+    "you are ready."
+)
+GAVE_UP_UNKNOWN = (
+    "We stopped trying after a long outage on our side, and it may have gone out. Check the "
+    "account before sending it again."
+)
+
+
+async def may_have_gone(session: AsyncSession, request_id: UUID | None) -> bool:
+    """The request's send was begun and not refused: the platform may have it."""
+    if request_id is None:
+        return False
+    found = await session.scalar(
+        select(ActionExecution.id).where(
+            ActionExecution.action_request_id == request_id,
+            ActionExecution.status != "failed",
+        )
+    )
+    return found is not None
+
+
 def can_read(connector: Connector) -> bool:
     """The platform can be read for what an earlier send made (``reconcile`` below)."""
     profile = connector.profile

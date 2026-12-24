@@ -737,6 +737,24 @@ async def attempt(
     return ReplyAttempt(row.status, retry_after_seconds=RATE_LIMIT_FLOOR)
 
 
+async def gave_up(session: AsyncSession, ctx: OrgContext, reply_id: UUID) -> ReplyAttempt:
+    """Its workflow stopped trying after a long outage (t5-01): the reply ends, held as
+    unknown when it may have gone, else failed, so it is never left "in progress"."""
+    row = await session.get(CommunityReply, reply_id, with_for_update=True)
+    if row is None:
+        return ReplyAttempt("missing", final=True)
+    if row.status in REPLY_FINAL or (
+        row.status == "unknown" and row.attempts >= MAX_REPLY_ATTEMPTS
+    ):
+        return _final(row)
+    if await worker.may_have_gone(session, row.action_request_id):
+        row.attempts = max(row.attempts, MAX_REPLY_ATTEMPTS)
+        await _set(session, ctx, row, "unknown", worker.GAVE_UP_UNKNOWN)
+    else:
+        await _set(session, ctx, row, "failed", worker.GAVE_UP)
+    return _final(row)
+
+
 # What the approval of a reply says about it (W2-3) ------------------------------------------
 
 

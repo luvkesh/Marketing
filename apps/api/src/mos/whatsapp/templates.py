@@ -472,6 +472,19 @@ async def attempt(
     return TemplateAttempt(row.status, retry_after_seconds=RATE_LIMIT_FLOOR)
 
 
+async def gave_up(session: AsyncSession, ctx: OrgContext, template_id: UUID) -> TemplateAttempt:
+    """Its workflow stopped trying after a long outage (t5-01): the submission ends failed,
+    saying whether Meta may have it, so it is never left "in progress"."""
+    row = await session.get(WhatsAppTemplate, template_id, with_for_update=True)
+    if row is None:
+        return TemplateAttempt("missing", final=True)
+    if row.status not in IN_FLIGHT:
+        return _final(row)
+    gone = await worker.may_have_gone(session, row.action_request_id)
+    await _set(session, ctx, row, "failed", worker.GAVE_UP_UNKNOWN if gone else worker.GAVE_UP)
+    return _final(row)
+
+
 async def check(session: AsyncSession, template_id: UUID) -> TemplateAttempt:
     row = await session.get(WhatsAppTemplate, template_id)
     if row is None:

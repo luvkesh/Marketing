@@ -13,7 +13,7 @@ import pytest
 
 from mos.community import replies
 from mos.connectors.sdk import Account, ApprovedAction, ExecutionResult
-from mos.core.db import OrgContext, stepped_session
+from mos.core.db import OrgContext, stepped_session, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.integrations import worker
 from tests import test_community_replies as comments
@@ -103,3 +103,35 @@ async def test_a_retry_while_the_first_attempt_is_still_sending_waits(
         done = await first
     assert done.status == "sent"
     assert len(twin().replies(ref)) == 1
+
+
+async def _gave_up(ctx: OrgContext, test_db: DbHandles, reply_id: UUID) -> replies.ReplyAttempt:
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        return await replies.gave_up(session, ctx, reply_id)
+
+
+async def test_a_reply_whose_workflow_gave_up_says_so_and_ends(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    """t5-01: never left queued. One that never went fails; one whose send was begun is held
+    as unknown for a person, and neither is sent by a later attempt."""
+    ref = f"ig-{uuid4().hex[:8]}"
+    _, _, (first, second) = await commented(t, test_db, s3_store, ref, "One", "Two")
+    ctx = system(t)
+    never = UUID((await t.made("marketer", "POST", f"/comments/{first['id']}/replies",
+                               body("Thanks!")))["id"])  # fmt: skip
+    ended = await _gave_up(ctx, test_db, never)
+    assert (ended.status, ended.final) == ("failed", True)
+    begun = UUID((await t.made("marketer", "POST", f"/comments/{second['id']}/replies",
+                               body("Thank you!")))["id"])  # fmt: skip
+    with worker_stops_after_send(twin()), pytest.raises(asyncio.CancelledError):
+        await _reply(ctx, test_db, s3_store, begun)
+    held = await _gave_up(ctx, test_db, begun)
+    assert (held.status, held.final) == ("unknown", True)
+    again = await _reply(ctx, test_db, s3_store, begun)
+    assert again.final
+    assert len(twin().replies(ref)) == 1
+    shown = await t.made("viewer", "GET", f"/replies/{begun}", None)
+    assert shown["reason"] == worker.GAVE_UP_UNKNOWN
+    # Asking it to end again changes nothing.
+    assert (await _gave_up(ctx, test_db, never)).status == "failed"

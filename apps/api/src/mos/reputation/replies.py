@@ -401,6 +401,24 @@ async def attempt(
     return Attempt(row.status, None if final else RATE_LIMIT_FLOOR, final)
 
 
+async def gave_up(session: AsyncSession, ctx: OrgContext, reply_id: UUID) -> Attempt:
+    """Its workflow stopped trying after a long outage (t5-01): the reply ends, held as
+    unknown when it may have gone, else failed, so it is never left "in progress"."""
+    row = await session.get(ReviewReply, reply_id, with_for_update=True)
+    if row is None:
+        return Attempt("missing", final=True)
+    if row.status in REPLY_FINAL or (
+        row.status == "unknown" and row.attempts >= MAX_REPLY_ATTEMPTS
+    ):
+        return Attempt(row.status, final=True)
+    if await worker.may_have_gone(session, row.action_request_id):
+        row.attempts = max(row.attempts, MAX_REPLY_ATTEMPTS)
+        await _set(session, ctx, row, "unknown", worker.GAVE_UP_UNKNOWN)
+    else:
+        await _set(session, ctx, row, "failed", worker.GAVE_UP)
+    return Attempt(row.status, final=True)
+
+
 async def check(session: AsyncSession, reply_id: UUID) -> Attempt:
     row = await session.get(ReviewReply, reply_id)
     if row is None:

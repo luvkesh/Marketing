@@ -167,11 +167,14 @@ async def test_a_days_stars_follow_the_reviews_kept(t: Team, test_db: DbHandles)
     account, out = await synced(t, "simulated_app_store", "987654321", days=5)
     org, brand = UUID(t.org), UUID(t.brand)
     ctx = OrgContext(org, "system", None)
-    day, before = date(2026, 11, 20), date(2026, 11, 19)
+    day, before, after = date(2026, 11, 20), date(2026, 11, 19), date(2026, 11, 21)
 
-    def review(ref: str, stars: int, on: date, text: str = "Words") -> ReviewRead:
-        at = datetime.combine(on, time(23, 30), tzinfo=UTC)
-        return ReviewRead(ref, stars, text, "Asha", at, None, None, "en")
+    def review(
+        ref: str, stars: int, on: date, text: str = "Words", at: time = time(17, 0)
+    ) -> ReviewRead:
+        # 17:00 UTC is 22:30 the same day in Asia/Kolkata, the brand's zone.
+        when = datetime.combine(on, at, tzinfo=UTC)
+        return ReviewRead(ref, stars, text, "Asha", when, None, None, "en")
 
     async def take(*reviews: ReviewRead) -> None:
         async with tenant_session(ctx, test_db.app_maker) as session:
@@ -186,7 +189,7 @@ async def test_a_days_stars_follow_the_reviews_kept(t: Team, test_db: DbHandles)
             rows = await session.scalars(
                 select(MetricObservation).where(
                     MetricObservation.brand_id == brand,
-                    MetricObservation.period_start.in_([day, before]),
+                    MetricObservation.period_start.in_([day, before, after]),
                     ~exists().where(newer.supersedes_id == MetricObservation.id),
                 )
             )
@@ -209,6 +212,20 @@ async def test_a_days_stars_follow_the_reviews_kept(t: Team, test_db: DbHandles)
         (before, "review_count"): 1,
         (before, "rating_points"): 1,
     }
+    # t3-4: written at 20:00 UTC on the 20th, 01:30 on the 21st in India: the 21st's.
+    await take(review("d", 3, day, at=time(20, 0)))
+    assert await totals() == {
+        (day, "review_count"): 2,
+        (day, "rating_points"): 9,
+        (before, "review_count"): 1,
+        (before, "rating_points"): 1,
+        (after, "review_count"): 1,
+        (after, "rating_points"): 3,
+    }
+    # The last days are India's days too.
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        found = await reputation.numbers(session, brand, days=1, today=after)
+    assert [(n.channel, n.reviews, n.average_rating) for n in found] == [("app_store", 1, 3.0)]
 
 
 @pytest.mark.integration

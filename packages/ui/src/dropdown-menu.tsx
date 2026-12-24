@@ -57,7 +57,7 @@ export function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof
   return (
     <MenuPrimitive.Label
       data-slot="dropdown-menu-label"
-      className={cn("px-2.5 py-1.5 text-[13px] text-fg-muted", className)}
+      className={cn("px-2.5 py-1.5 text-[0.8125rem] text-fg-muted", className)}
       {...props}
     />
   );

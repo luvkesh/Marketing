@@ -69,9 +69,9 @@ export default async function Guidelines({
                 <div className="mt-4 flex flex-col gap-4">
                   {(proposals.get(section) ?? []).map((p) => (
                     <div key={p.id} className="rounded-md border border-warning/40 p-3">
-                      <p className="mb-1 text-[13px] font-medium text-warning">AI suggestion (not confirmed yet)</p>
+                      <p className="mb-1 text-[0.8125rem] font-medium text-warning">AI suggestion (not confirmed yet)</p>
                       <pre className="whitespace-pre-wrap text-sm">{body(p.content)}</pre>
-                      {p.rationale ? <p className="mt-2 text-[13px] text-fg-muted">Why: {p.rationale}</p> : null}
+                      {p.rationale ? <p className="mt-2 text-[0.8125rem] text-fg-muted">Why: {p.rationale}</p> : null}
                       {canWrite ? (
                       <div className="mt-3 flex gap-2">
                         <ActionForm action={decideProposal.bind(null, org, brand, p.id, true)} submitLabel="Accept" className="flex" />
@@ -95,7 +95,7 @@ export default async function Guidelines({
                   ) : current ? (
                     <p className="whitespace-pre-wrap text-sm">{body(current.content)}</p>
                   ) : (
-                    <p className="text-[13px] text-fg-muted">Not written yet.</p>
+                    <p className="text-[0.8125rem] text-fg-muted">Not written yet.</p>
                   )}
                 </div>
               </details>

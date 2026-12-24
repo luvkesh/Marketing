@@ -174,7 +174,7 @@ export function CommandPalette({
     >
       <span className="min-w-0">
         <span className="block truncate font-medium">{option.label}</span>
-        {option.detail ? <span className="block truncate text-[12px] text-fg-muted">{option.detail}</span> : null}
+        {option.detail ? <span className="block truncate text-[0.75rem] text-fg-muted">{option.detail}</span> : null}
       </span>
       <Badge>{option.tag}</Badge>
     </li>
@@ -217,7 +217,7 @@ export function CommandPalette({
             aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
             autoComplete="off"
             placeholder={labels.placeholder}
-            className="w-full bg-transparent text-[16px] outline-none sm:pointer-fine:text-sm"
+            className="w-full bg-transparent text-[1rem] outline-none sm:pointer-fine:text-sm"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -239,7 +239,7 @@ export function CommandPalette({
           {pages.map((option, index) => renderOption(option, index))}
           {found.map((option, index) => renderOption(option, pages.length + index))}
         </ul>
-        <p className="border-t border-border px-4 py-2 text-[12px] text-fg-muted" aria-live="polite">
+        <p className="border-t border-border px-4 py-2 text-[0.75rem] text-fg-muted" aria-live="polite">
           {q.length > 0 && q.length < MIN_QUERY
             ? labels.min
             : searching

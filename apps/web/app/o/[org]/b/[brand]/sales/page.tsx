@@ -96,7 +96,7 @@ export default async function Sales({
             {demo ? "Show real sales" : "Show sample sales"}
           </Link>
         </div>
-        <p className="text-[13px] text-fg-muted" data-testid="sales-days">
+        <p className="text-[0.8125rem] text-fg-muted" data-testid="sales-days">
           {fullDaysLine(revenue.start, revenue.end, zone)}, full days. Today&apos;s orders are in Recent orders now and in these
           totals from tomorrow.
         </p>
@@ -127,7 +127,7 @@ export default async function Sales({
 
       <Card className="mb-4 flex flex-col gap-3">
         <h2 className="font-medium">Recent orders</h2>
-        <p className="text-[13px] text-fg-muted" data-testid="orders-window">
+        <p className="text-[0.8125rem] text-fg-muted" data-testid="orders-window">
           From {dateOnly(revenue.start, zone)} up to now, today included. The totals above count full days only, so
           today&rsquo;s orders join them tomorrow.
         </p>
@@ -136,7 +136,7 @@ export default async function Sales({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm" data-testid="orders">
-              <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+              <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted">
                 <tr>
                   <th className="px-3 py-2 font-medium">Order</th>
                   <th className="px-3 py-2 font-medium">When</th>
@@ -156,10 +156,10 @@ export default async function Sales({
                         </span>
                       ) : null}
                     </td>
-                    <td className="px-3 py-2 text-[13px] text-fg-muted">{when(o.ordered_at)}</td>
+                    <td className="px-3 py-2 text-[0.8125rem] text-fg-muted">{when(o.ordered_at)}</td>
                     <td className="px-3 py-2">{formatMinor(o.value_minor, o.currency)}</td>
                     <td className="px-3 py-2">{o.refunded_minor ? formatMinor(o.refunded_minor, o.currency) : "–"}</td>
-                    <td className="px-3 py-2 text-[13px]">
+                    <td className="px-3 py-2 text-[0.8125rem]">
                       {o.source === "api" ? "Your systems" : o.source === "csv" ? "A file" : o.source === "paylink" ? "A payment link" : "Sample"}
                     </td>
                   </tr>
@@ -178,7 +178,7 @@ export default async function Sales({
           </h2>
           {demo ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           From the visits your shop sends with each order (links with our tags, or an ad click). Last 30 days, visits up to{" "}
           {credit.lookback_days} days before the order.
         </p>
@@ -228,7 +228,7 @@ export default async function Sales({
             What each ad platform reports
           </abbr>
         </h3>
-        <p className="text-[13px] text-fg-muted">{platforms.note}</p>
+        <p className="text-[0.8125rem] text-fg-muted">{platforms.note}</p>
         {platforms.platforms.length === 0 ? (
           <p className="text-sm">No platform has reported sales for this period.</p>
         ) : (
@@ -275,7 +275,7 @@ export default async function Sales({
             <h2 id="sales-import" className="font-medium">
               Import a CSV file
             </h2>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               Orders: order_id, ordered_at, currency, value, and if you have them margin, customer_id, email, phone,
               refund_id, refund_amount, refunded_at (one row per refund). Leads: conversion_id, name, occurred_at, and
               value with currency if any. Amounts as in 1250.50; times without a zone are read in the brand&apos;s time
@@ -296,7 +296,7 @@ export default async function Sales({
             <h2 id="sales-sample" className="font-medium">
               Sample orders
             </h2>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               90 days of made-up orders and leads, to try the reports before your own arrive. They are marked demo and
               never added to real sales.
             </p>
@@ -310,7 +310,7 @@ export default async function Sales({
           <h2 id="sales-keys" className="font-medium">
             Send orders from your systems
           </h2>
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             Your shop or booking system sends each order as it happens, signed with a key only it and we know (
             <abbr title="HMAC-SHA256 of the timestamp, method, path and body, in the X-MOS-Signature header with X-MOS-Key-Id and X-MOS-Timestamp">
               a signature
@@ -325,8 +325,8 @@ export default async function Sales({
               {keys.map((k) => (
                 <li key={k.id} className="flex flex-wrap items-center gap-3 py-2">
                   <Badge tone={k.status === "active" ? "success" : k.usable ? "warning" : "neutral"}>{keyState(k)}</Badge>
-                  <code className="text-[13px]">{k.id}</code>
-                  <span className="text-[13px] text-fg-muted">
+                  <code className="text-[0.8125rem]">{k.id}</code>
+                  <span className="text-[0.8125rem] text-fg-muted">
                     Key {k.version} · made {when(k.created_at)}
                   </span>
                   {can(rights, "ingestion_keys.manage") && k.usable ? (
@@ -339,7 +339,7 @@ export default async function Sales({
           {can(rights, "ingestion_keys.manage") ? (
             <ActionForm action={makeKey.bind(null, org, brand)} submitLabel={keys.length ? "Make a new key" : "Make a key"} />
           ) : (
-            <p className="text-[13px] text-fg-muted">Only your Super Admin can make or stop keys.</p>
+            <p className="text-[0.8125rem] text-fg-muted">Only your Super Admin can make or stop keys.</p>
           )}
         </Card>
       ) : null}

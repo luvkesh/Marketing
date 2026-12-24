@@ -95,7 +95,7 @@ export default async function SeoRequest({
               <h2 id="gaps" className="mb-2 font-medium">
                 What more evidence would have helped
               </h2>
-              <ul className="list-disc pl-5 text-[13px]">
+              <ul className="list-disc pl-5 text-[0.8125rem]">
                 {s.gaps.map((g) => (
                   <li key={g}>{g}</li>
                 ))}
@@ -108,10 +108,10 @@ export default async function SeoRequest({
           <h2 id="given" className="font-medium">
             What it was given
           </h2>
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             The pages as your website editor had them when you asked, and what was known about them.
           </p>
-          <ul className="flex flex-col gap-3 text-[13px]" data-testid="seo-pages">
+          <ul className="flex flex-col gap-3 text-[0.8125rem]" data-testid="seo-pages">
             {s.pages.map((page) => (
               <li key={page.ref}>
                 <p className="font-medium">{page.path}</p>
@@ -126,8 +126,8 @@ export default async function SeoRequest({
           </ul>
           {s.site_evidence.length > 0 ? (
             <>
-              <h3 className="text-[13px] font-medium">About the whole site</h3>
-              <ul className="flex flex-col gap-1 text-[13px]">
+              <h3 className="text-[0.8125rem] font-medium">About the whole site</h3>
+              <ul className="flex flex-col gap-1 text-[0.8125rem]">
                 {s.site_evidence.map((e) => (
                   <EvidenceLine key={e.ref} e={e} />
                 ))}
@@ -174,7 +174,7 @@ function ProposalCard({
           <Badge tone={status.tone}>{status.label}</Badge>
         </div>
       </div>
-      <dl className="grid gap-x-3 gap-y-2 text-[13px] sm:grid-cols-[9rem_1fr]">
+      <dl className="grid gap-x-3 gap-y-2 text-[0.8125rem] sm:grid-cols-[9rem_1fr]">
         {p.fields.map((f) => (
           <div key={f.name} className="contents">
             <dt className="text-fg-muted">{fieldLabel(f.name)}</dt>
@@ -209,7 +209,7 @@ function ProposalCard({
         </InlineAlert>
       ))}
       {p.issues.length > 0 ? (
-        <ul className="list-disc pl-5 text-[13px] text-danger">
+        <ul className="list-disc pl-5 text-[0.8125rem] text-danger">
           {p.issues.map((i) => (
             <li key={i}>{i}</li>
           ))}
@@ -220,7 +220,7 @@ function ProposalCard({
           <div className="flex flex-wrap items-start gap-4">
             {p.issues.length === 0 ? <ActionForm action={action(true)} submitLabel="Draft this change" /> : null}
             <details>
-              <summary className="cursor-pointer text-[13px] text-accent">Reject…</summary>
+              <summary className="cursor-pointer text-[0.8125rem] text-accent">Reject…</summary>
               <div className="mt-2">
                 <ActionForm action={action(false)} submitLabel="Reject" variant="secondary">
                   <Field id={`note-${index}`} label="Why (optional)">
@@ -231,10 +231,10 @@ function ProposalCard({
             </details>
           </div>
         ) : (
-          <p className="text-[13px] text-fg-muted">Your Super Admin, admins and marketers decide on suggestions.</p>
+          <p className="text-[0.8125rem] text-fg-muted">Your Super Admin, admins and marketers decide on suggestions.</p>
         )
       ) : (
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           {p.status === "accepted" ? "Drafted as a change" : "Rejected"} by a person{p.decided_at ? ` on ${day(p.decided_at)}` : ""}
           {p.note ? `: ${p.note}` : "."}
           {changeHref ? (

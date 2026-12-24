@@ -43,13 +43,13 @@ function Figure({
         realm={value.data_realm}
         size="lg"
       />
-      {value.status !== "ok" && value.reason ? <span className="text-[13px]">{plainReason(value.reason)}</span> : null}
-      <span className="text-[13px] text-fg-muted" data-testid="provenance">
+      {value.status !== "ok" && value.reason ? <span className="text-[0.8125rem]">{plainReason(value.reason)}</span> : null}
+      <span className="text-[0.8125rem] text-fg-muted" data-testid="provenance">
         {provenance(value)}
       </span>
       {value.status === "ok"
         ? (value.notes ?? []).filter((n) => n !== hide).map((n) => (
-            <span key={n} className="text-[13px] text-fg-muted">
+            <span key={n} className="text-[0.8125rem] text-fg-muted">
               {n}
             </span>
           ))
@@ -143,20 +143,20 @@ export default async function Money({
             Download as a spreadsheet (CSV)
           </a>
         </div>
-        <p className="text-[13px] text-fg-muted">{windowLine(found)}. Full days only: today is not counted yet.</p>
+        <p className="text-[0.8125rem] text-fg-muted">{windowLine(found)}. Full days only: today is not counted yet.</p>
 
         <div className="grid gap-6 @xl:grid-cols-2 @4xl:grid-cols-3">
           {found.spend.length === 0 ? (
             <div className="flex min-w-0 flex-col gap-1" data-testid="money-spend">
               <span className="text-sm text-fg-muted">Ad spend</span>
               <span className="text-3xl font-semibold text-fg-muted">—</span>
-              <span className="text-[13px]">No ad spend was recorded for these days.</span>
+              <span className="text-[0.8125rem]">No ad spend was recorded for these days.</span>
             </div>
           ) : (
             found.spend.map((s) => (
               <div key={s.currency} className="flex min-w-0 flex-col gap-1">
                 <Figure label={`Ad spend (${s.currency})`} value={s.value} testId="money-spend" />
-                <span className="text-[13px] text-fg-muted">{spendSplit(s)}</span>
+                <span className="text-[0.8125rem] text-fg-muted">{spendSplit(s)}</span>
               </div>
             ))
           )}
@@ -164,13 +164,13 @@ export default async function Money({
             <div className="flex min-w-0 flex-col gap-1" data-testid="money-sales">
               <span className="text-sm text-fg-muted">Sales after refunds</span>
               <span className="text-3xl font-semibold text-fg-muted">—</span>
-              <span className="text-[13px]">No orders in these days.</span>
+              <span className="text-[0.8125rem]">No orders in these days.</span>
             </div>
           ) : (
             found.revenue.map((r) => (
               <div key={r.currency} className="flex min-w-0 flex-col gap-1">
                 <Figure label={`Sales after refunds (${r.currency})`} value={r.value} testId="money-sales" />
-                <span className="text-[13px] text-fg-muted">
+                <span className="text-[0.8125rem] text-fg-muted">
                   {countOf(r.orders, "order")}
                   {r.refunded_minor ? `, ${formatMinor(r.refunded_minor, r.currency)} refunded` : ""}
                 </span>
@@ -181,7 +181,7 @@ export default async function Money({
             <div className="flex min-w-0 flex-col gap-1" data-testid="money-ai">
               <span className="text-sm text-fg-muted">{words.ai}</span>
               <span className="text-3xl font-semibold text-fg-muted">—</span>
-              <span className="text-[13px]">
+              <span className="text-[0.8125rem]">
                 {demo ? "Sample numbers count no AI use: it is real money." : "No AI use was recorded for this brand in these days."}
               </span>
             </div>
@@ -189,7 +189,7 @@ export default async function Money({
             found.ai_cost.map((a) => (
               <div key={a.currency} className="flex min-w-0 flex-col gap-1">
                 <Figure label={`${words.ai} (${a.currency})`} value={a.value} testId="money-ai" />
-                <span className="text-[13px] text-fg-muted">{aiLine(a)}</span>
+                <span className="text-[0.8125rem] text-fg-muted">{aiLine(a)}</span>
               </div>
             ))
           )}
@@ -199,11 +199,11 @@ export default async function Money({
             {found.cac_ai ? (
               <Figure label={`${words.cacAi} (${found.cac_ai.currency ?? ""})`} value={found.cac_ai} testId="money-cac-ai" hide={found.cac_cost_note} />
             ) : null}
-            <span className="text-[13px] text-fg-muted">Customers: {customersLine(found.customers)}</span>
+            <span className="text-[0.8125rem] text-fg-muted">Customers: {customersLine(found.customers)}</span>
           </div>
           <Figure label={words.contribution} term="contribution" value={found.contribution} testId="money-contribution" hide={found.cost_scope_note} />
         </div>
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           {found.cost_scope_note} {found.cac_cost_note}
         </p>
       </Card>
@@ -215,14 +215,14 @@ export default async function Money({
         <h2 id="money-roas" className="font-medium">
           <GlossaryTerm id="roas">{words.roas}</GlossaryTerm>
         </h2>
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           Your own sales credited to the ad channels that spent, divided by what they spent. How an order is credited
           changes the answer, so each way is shown.
         </p>
         <div className="relative overflow-x-auto">
           {/* On phones each way of crediting is one block: its name, the all-ads figure, then each channel. */}
           <table className="w-full text-sm max-sm:block" data-testid="money-roas-table">
-            <thead className="border-b border-border text-left text-[13px] text-fg-muted max-sm:hidden">
+            <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted max-sm:hidden">
               <tr>
                 <th className="px-3 py-2 font-medium">Credited to</th>
                 <th className="px-3 py-2 font-medium">All ads</th>
@@ -237,7 +237,7 @@ export default async function Money({
                       {modelName(r.model)}
                     </span>
                     {/* No hover on a phone: the explanation is shown as text there. */}
-                    <span className="block text-[13px] text-fg-muted sm:hidden">
+                    <span className="block text-[0.8125rem] text-fg-muted sm:hidden">
                       {MODELS.find((m) => m.key === r.model)?.title}
                     </span>
                   </td>
@@ -271,7 +271,7 @@ export default async function Money({
           <h2 id="money-links" className="font-medium">
             Money from payment links
           </h2>
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             UPI payments recorded against your payment links in these days. They are already inside &ldquo;Sales after
             refunds&rdquo; above, so never add the two.
           </p>
@@ -295,7 +295,7 @@ export default async function Money({
                   reason={links.received.reason}
                   size="lg"
                 />
-                <span className="text-[13px] text-fg-muted">
+                <span className="text-[0.8125rem] text-fg-muted">
                   {count(links.payments)} {links.payments === 1 ? "payment" : "payments"}, recorded by your team · {windowLine(found)}
                 </span>
               </div>
@@ -322,7 +322,7 @@ export default async function Money({
         <h2 id="money-limits" className="font-medium">
           What these numbers leave out
         </h2>
-        <ul className="list-disc pl-5 text-[13px] text-fg-muted">
+        <ul className="list-disc pl-5 text-[0.8125rem] text-fg-muted">
           {found.limitations.map((l) => (
             <li key={l}>{l}</li>
           ))}

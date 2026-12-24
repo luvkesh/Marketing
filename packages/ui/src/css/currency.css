@@ -19,7 +19,7 @@
   border-radius: 0.75rem;
   background: var(--mos-field);
   color: var(--mos-text);
-  font-size: 14px;
+  font-size: 0.875rem;
   text-align: left;
   cursor: pointer;
   transition:
@@ -115,12 +115,12 @@
   background: transparent;
   color: var(--mos-text);
   /* 16px on touch: iOS zooms the whole page into a field with smaller text. */
-  font-size: 16px;
+  font-size: 1rem;
   outline: none;
 }
 @media (pointer: fine) {
   .mos-currency-search input {
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
 }
 .mos-currency-search input::placeholder {
@@ -179,10 +179,10 @@
   line-height: 1.25;
 }
 .mos-currency-text .mos-currency-name {
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .mos-currency-none {
   margin: 0 1.25rem;
   color: var(--mos-text-muted);
-  font-size: 14px;
+  font-size: 0.875rem;
 }

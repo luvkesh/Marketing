@@ -160,7 +160,7 @@ function Section({
         <Art name={art} size={44} />
         <div>
           <h2 className="text-lg font-semibold">{title}</h2>
-          {hint ? <p className="text-[13px] text-fg-muted">{hint}</p> : null}
+          {hint ? <p className="text-[0.8125rem] text-fg-muted">{hint}</p> : null}
         </div>
       </div>
       {children}
@@ -207,7 +207,7 @@ async function Overview({
       <Section title="Details" art="clipboard-list">
         <Facts
           rows={[
-            ["Business ID", <span key="id" className="font-mono text-[13px]">{t.id}</span>],
+            ["Business ID", <span key="id" className="font-mono text-[0.8125rem]">{t.id}</span>],
             ["Legal name", detail.legal_name ?? "Not given"],
             ["Currency", detail.default_currency],
             ["Data region", regionName(detail.region)],
@@ -413,7 +413,7 @@ function People({ detail }: { detail: TenantDetail }) {
                       <Art name={p.role === "owner" ? "key" : "contact"} size={28} small />
                       <div>
                         <p className="font-medium">{p.name ?? p.email}</p>
-                        {p.name ? <p className="text-[13px] text-fg-muted">{p.email}</p> : null}
+                        {p.name ? <p className="text-[0.8125rem] text-fg-muted">{p.email}</p> : null}
                       </div>
                     </div>
                   </td>
@@ -509,7 +509,7 @@ async function Usage({
           }
         >
           <UsageTable figures={usageRows(data.figures)} />
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             Counted from the records themselves. Costs are what the AI providers charge, before any
             price to the business. Demo and test data are left out.
           </p>
@@ -594,7 +594,7 @@ async function Audit({
             </Button>
           ) : null}
         </div>
-        <p id="action-hint" className="text-[13px] text-fg-muted">
+        <p id="action-hint" className="text-[0.8125rem] text-fg-muted">
           For example org., publication. or membership.
         </p>
       </form>
@@ -630,8 +630,8 @@ async function Audit({
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <span className="font-mono text-[13px]">{e.action}</span>
-                    <p className="text-[12px] text-fg-muted">{e.entity_type}</p>
+                    <span className="font-mono text-[0.8125rem]">{e.action}</span>
+                    <p className="text-[0.75rem] text-fg-muted">{e.entity_type}</p>
                   </td>
                   <td className="max-w-md px-4 py-3 break-words text-fg-muted">{detailText(e.data)}</td>
                 </tr>

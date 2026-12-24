@@ -65,13 +65,13 @@ export default async function PolicyVersion({ params }: { params: Promise<{ org:
                     <Badge tone={r.effect === "deny" ? "danger" : "neutral"}>{EFFECTS[r.effect]}</Badge>
                     {isCurrent ? null : <Badge tone={RULE_CHANGE[change].tone}>{RULE_CHANGE[change].label}</Badge>}
                   </div>
-                  <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[6rem_1fr]">
+                  <dl className="grid gap-x-4 gap-y-1 text-[0.8125rem] sm:grid-cols-[6rem_1fr]">
                     <dt className="text-fg-muted">Checks</dt>
                     <dd>{conditionLabel(r.when)}</dd>
                     <dt className="text-fg-muted">Applies to</dt>
                     <dd>{scopeLabel(r.scope, brandName)}</dd>
                     <dt className="text-fg-muted">Named as</dt>
-                    <dd className="font-mono text-[12px]">rule:{r.id}</dd>
+                    <dd className="font-mono text-[0.75rem]">rule:{r.id}</dd>
                   </dl>
                 </li>
               ))}
@@ -91,7 +91,7 @@ export default async function PolicyVersion({ params }: { params: Promise<{ org:
               {comparison.added.length > 0 ? (
                 <div className="flex flex-col gap-1">
                   <h3 className="text-sm font-medium">Added since</h3>
-                  <ul className="list-disc pl-5 text-[13px]">
+                  <ul className="list-disc pl-5 text-[0.8125rem]">
                     {comparison.added.map((r) => (
                       <li key={r.id}>{r.description}</li>
                     ))}
@@ -105,13 +105,13 @@ export default async function PolicyVersion({ params }: { params: Promise<{ org:
                   pendingLabel="Restoring…"
                   className="flex flex-col gap-2"
                 >
-                  <p className="text-[13px] text-fg-muted">
+                  <p className="text-[0.8125rem] text-fg-muted">
                     Saves these rules as a new version, for every brand; history is kept. You confirm it&apos;s you with your
                     sign-in code.
                   </p>
                 </ActionForm>
               ) : (
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-[0.8125rem] text-fg-muted">
                   Your Super Admin and admins with access to every brand can restore a version.
                 </p>
               )}

@@ -15,7 +15,7 @@ import { groupOf, segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
 import { choose, forget, groupsSnapshot, isOpen, parseChoices, subscribe } from "@/lib/nav-state";
 
 const ITEM =
-  "relative flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-[14px] transition-colors duration-150 ease-soft pointer-coarse:py-2.5";
+  "relative flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-[0.875rem] transition-colors duration-150 ease-soft pointer-coarse:py-2.5";
 
 /**
  * The brand's pages: Home and Approvals at the top, the rest in groups that open on

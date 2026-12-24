@@ -31,9 +31,9 @@ export const buttonVariants = cva(
       size: {
         // Touch screens (tablets, phones) get a taller small button and icon button, so a
         // finger finds it; mouse and trackpad keep the compact size.
-        sm: "h-8 px-3.5 text-[13px] pointer-coarse:h-10",
-        md: "h-10 px-5 text-[14px]",
-        lg: "h-12 px-6 text-[15px]",
+        sm: "h-8 px-3.5 text-[0.8125rem] pointer-coarse:h-10",
+        md: "h-10 px-5 text-[0.875rem]",
+        lg: "h-12 px-6 text-[0.9375rem]",
         icon: "size-10",
         "icon-sm": "size-8 pointer-coarse:size-10",
       },

@@ -96,7 +96,7 @@ export function FieldGroup({
           </span>
         ) : null}
         <div className="min-w-0">
-          <p id={`${id}-title`} className="text-[17px] font-semibold tracking-tight text-fg">
+          <p id={`${id}-title`} className="text-[1.0625rem] font-semibold tracking-tight text-fg">
             {title}
           </p>
           {description ? (
@@ -137,7 +137,7 @@ export function OptionTiles({ multiple = false, ...props }: ChoiceProps & { mult
       aria-labelledby={`${id}-legend`}
       className={cn("@container flex flex-col gap-2", className)}
     >
-      <span id={`${id}-legend`} className={hideLegend ? "sr-only" : "text-[13px] font-medium text-fg"}>
+      <span id={`${id}-legend`} className={hideLegend ? "sr-only" : "text-[0.8125rem] font-medium text-fg"}>
         {legend}
       </span>
       <div className={cn("grid gap-3", TILE_COLUMNS[options.length] ?? TILE_FILL)}>
@@ -180,7 +180,7 @@ export function OptionTiles({ multiple = false, ...props }: ChoiceProps & { mult
                 {option.label}
               </span>
               {option.hint ? (
-                <span id={`${id}-${i}-hint`} className="text-[13px] leading-snug text-fg-muted">
+                <span id={`${id}-${i}-hint`} className="text-[0.8125rem] leading-snug text-fg-muted">
                   {option.hint}
                 </span>
               ) : null}
@@ -204,7 +204,7 @@ export function Segmented(props: ChoiceProps) {
       aria-labelledby={`${id}-legend`}
       className={cn("flex flex-col items-start gap-2", className)}
     >
-      <span id={`${id}-legend`} className={hideLegend ? "sr-only" : "text-[13px] font-medium text-fg"}>
+      <span id={`${id}-legend`} className={hideLegend ? "sr-only" : "text-[0.8125rem] font-medium text-fg"}>
         {legend}
       </span>
       {/* One line: with more options than fit (5 on a 744px iPad), the pill scrolls sideways
@@ -246,7 +246,7 @@ export function Segmented(props: ChoiceProps) {
             </span>
             {/* A hint rides beside its own option's label, so it never reads as the other one's. */}
             {option.hint ? (
-              <span id={`${id}-${i}-hint`} className="text-[12px] font-normal text-fg-muted">
+              <span id={`${id}-${i}-hint`} className="text-[0.75rem] font-normal text-fg-muted">
                 {option.hint}
               </span>
             ) : null}

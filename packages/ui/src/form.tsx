@@ -49,7 +49,7 @@ export function Label({
 }: ComponentProps<typeof LabelPrimitive.Root>) {
   return (
     <LabelPrimitive.Root
-      className={cn("text-[13px] font-medium text-fg", className)}
+      className={cn("text-[0.8125rem] font-medium text-fg", className)}
       {...props}
     />
   );
@@ -74,11 +74,11 @@ export function Field({
       <Label htmlFor={id}>{label}</Label>
       {children}
       {error ? (
-        <p id={`${id}-error`} className="text-[13px] text-danger" role="alert">
+        <p id={`${id}-error`} className="text-[0.8125rem] text-danger" role="alert">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-[13px] text-fg-muted">
+        <p id={`${id}-hint`} className="text-[0.8125rem] text-fg-muted">
           {hint}
         </p>
       ) : null}

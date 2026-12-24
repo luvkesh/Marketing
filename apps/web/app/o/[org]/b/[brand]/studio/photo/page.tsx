@@ -39,7 +39,7 @@ export default async function SnapAPhoto({ params }: { params: Promise<{ org: st
         title="Snap a photo"
         description="Take a photo of your product. Get studio pictures ready to post."
         actions={
-          <Link className="text-[13px] text-accent hover:underline" href={`${base}/studio`}>
+          <Link className="text-[0.8125rem] text-accent hover:underline" href={`${base}/studio`}>
             ← Studio
           </Link>
         }

@@ -193,7 +193,7 @@ export default async function Contacts({
                     </label>
                   </ActionForm>
                   <Disclosure label="Which columns?" openLabel="Hide columns">
-                    <p className="pt-2 text-[13px] text-fg-muted">
+                    <p className="pt-2 text-[0.8125rem] text-fg-muted">
                       email, phone, name, tags, email_opt_in_at, whatsapp_opt_in_at, consent_evidence, notice_version. A
                       file never removes an agreement or takes anyone off the do-not-contact list.
                     </p>
@@ -229,7 +229,7 @@ export default async function Contacts({
               Sample contacts <Badge tone="warning">Demo data</Badge>
             </span>
             <span className="glass-stat-value block">{n(demo.total)}</span>
-            <span className="block text-[12px] text-fg-muted">
+            <span className="block text-[0.75rem] text-fg-muted">
               {n(demo.reachable.email ?? 0)} can be emailed, {n(demo.reachable.whatsapp ?? 0)} on WhatsApp. Not in the counts beside.
             </span>
           </div>
@@ -330,7 +330,7 @@ export default async function Contacts({
                       <Link className="block truncate font-medium hover:underline" href={`${base}/contacts/${c.id}`}>
                         {label}
                       </Link>
-                      {sub ? <span className="block truncate text-[13px] text-fg-muted">{sub}</span> : null}
+                      {sub ? <span className="block truncate text-[0.8125rem] text-fg-muted">{sub}</span> : null}
                     </span>
                     <span className="hidden flex-wrap justify-end gap-1 md:flex">
                       {c.tags.slice(0, 3).map((t) => (
@@ -346,7 +346,7 @@ export default async function Contacts({
                         <Badge tone={unreachable.tone}>{unreachable.label}</Badge>
                       ) : null}
                     </span>
-                    <span className="hidden w-24 shrink-0 text-right text-[13px] text-fg-muted sm:block">{when(c.created_at)}</span>
+                    <span className="hidden w-24 shrink-0 text-right text-[0.8125rem] text-fg-muted sm:block">{when(c.created_at)}</span>
                   </li>
                 );
               })}
@@ -407,7 +407,7 @@ export default async function Contacts({
           <h2 id="suppressions" className="font-medium">
             Do-not-contact list
           </h2>
-          <span className="text-[13px] text-fg-muted">
+          <span className="text-[0.8125rem] text-fg-muted">
             {suppressions.length
               ? `${n(suppressions.length)}${suppressions.length === 50 ? "+" : ""} ${suppressions.length === 1 ? "address" : "addresses"}`
               : "Empty"}
@@ -423,9 +423,9 @@ export default async function Contacts({
                   {row.demo ? <Badge tone="warning">Demo data</Badge> : null}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{row.address}</span>
-                    {row.note ? <span className="block break-words text-[13px] text-fg-muted">Why: {row.note}</span> : null}
+                    {row.note ? <span className="block break-words text-[0.8125rem] text-fg-muted">Why: {row.note}</span> : null}
                   </span>
-                  <span className="text-[13px] text-fg-muted">
+                  <span className="text-[0.8125rem] text-fg-muted">
                     {s.channel === "email" ? "Email" : "WhatsApp"} · {when(s.created_at)}
                   </span>
                   {LIFTABLE.has(s.reason) ? (

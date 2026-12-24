@@ -54,7 +54,7 @@ export default async function WorkflowRun({
 
   return (
     <>
-      <p className="mb-2 text-[13px]">
+      <p className="mb-2 text-[0.8125rem]">
         <Link className="text-fg-muted underline-offset-2 hover:underline" href={list}>
           ← Review steps
         </Link>
@@ -70,10 +70,10 @@ export default async function WorkflowRun({
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={stateTone(run.state)}>{stateLabel(run.state)}</Badge>
             {run.held_from ? (
-              <span className="text-[13px] text-fg-muted">resumes to {stateLabel(run.held_from).toLowerCase()}</span>
+              <span className="text-[0.8125rem] text-fg-muted">resumes to {stateLabel(run.held_from).toLowerCase()}</span>
             ) : null}
           </div>
-          <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
+          <dl className="grid gap-x-4 gap-y-1 text-[0.8125rem] sm:grid-cols-[10rem_1fr]">
             {run.state_reason ? (
               <>
                 <dt className="text-fg-muted">Reason</dt>
@@ -129,7 +129,7 @@ export default async function WorkflowRun({
               {/* A sideways scroller clips: the room around it keeps the cards' shadows whole. */}
               {columns.map((column, i) => (
                 <div key={column[0]?.depth ?? i} className="flex min-w-64 flex-col gap-2">
-                  <h3 id={`step-${i + 1}`} className="text-[12px] uppercase tracking-wide text-fg-muted">
+                  <h3 id={`step-${i + 1}`} className="text-[0.75rem] uppercase tracking-wide text-fg-muted">
                     Step {i + 1}
                   </h3>
                   <ol aria-labelledby={`step-${i + 1}`} className="flex flex-col gap-2">
@@ -143,7 +143,7 @@ export default async function WorkflowRun({
                               <span className="font-medium">{taskLabel(task.key)}</span>
                               <Badge tone={stateTone(task.state)}>{stateLabel(task.state)}</Badge>
                             </div>
-                            <dl className="grid grid-cols-[6rem_1fr] gap-x-2 gap-y-0.5 text-[13px]">
+                            <dl className="grid grid-cols-[6rem_1fr] gap-x-2 gap-y-0.5 text-[0.8125rem]">
                               <dt className="text-fg-muted">Done by</dt>
                               <dd>{assigneeLabel(task.agent_key)}</dd>
                               <dt className="text-fg-muted">Waits for</dt>
@@ -174,7 +174,7 @@ export default async function WorkflowRun({
                               ) : null}
                             </dl>
                             {personStepOpen(task) ? (
-                              <p className="text-[13px] text-fg-muted">
+                              <p className="text-[0.8125rem] text-fg-muted">
                                 A person on your team does this step. Anything it needs your yes for waits in{" "}
                                 <Link className="font-medium text-accent hover:underline" href={`/o/${org}/b/${brand}/approvals`}>
                                   Approvals

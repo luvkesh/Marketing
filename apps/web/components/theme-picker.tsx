@@ -50,7 +50,7 @@ export function ThemePicker({ initial, labels }: { initial: Theme; labels: Theme
           );
         })}
       </div>
-      {theme === "auto" && labels.autoHint ? <p className="text-[13px] text-fg-muted">{labels.autoHint}</p> : null}
+      {theme === "auto" && labels.autoHint ? <p className="text-[0.8125rem] text-fg-muted">{labels.autoHint}</p> : null}
     </div>
   );
 }

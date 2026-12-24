@@ -208,7 +208,7 @@ export default async function AcademyPage({
               <h2 id={`path-${lead.id}`} className="text-2xl font-semibold tracking-tight">
                 Your path through the course
               </h2>
-              <p className="mt-1 max-w-2xl text-[15px] text-fg-muted">
+              <p className="mt-1 max-w-2xl text-[0.9375rem] text-fg-muted">
                 {lead.chapters.length} chapters, in the order one campaign is run. Each lesson is a short video and a
                 class you can act on straight away.
               </p>

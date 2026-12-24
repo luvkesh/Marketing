@@ -154,7 +154,7 @@ main :is(p, li) > a.text-accent {
     height: 1.75rem;
     overflow: hidden;
     border-radius: 8px;
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 600;
     color: #fff;
     background: linear-gradient(140deg, var(--mos-mark-a), var(--mos-mark-b));
@@ -183,14 +183,14 @@ main :is(p, li) > a.text-accent {
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 11px;
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
   /* The large size, a brand's picture on a choice tile (Team: which brands someone works on). */
   .mos-business-mark-lg {
     width: 2.75rem;
     height: 2.75rem;
     border-radius: 12px;
-    font-size: 18px;
+    font-size: 1.125rem;
   }
   .mos-business-mark-lg.mos-business-mark-logo img {
     padding: 4px;

@@ -126,7 +126,7 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
                 </SheetHeader>
                 <div className="px-5 pb-6">
                   {blocked.length ? (
-                    <p className="mb-3 text-[13px] text-fg-muted" data-testid="consent-blocked">
+                    <p className="mb-3 text-[0.8125rem] text-fg-muted" data-testid="consent-blocked">
                       {blocked.map((ch) => CHANNEL_LABEL[ch]).join(" and ")}: on the do-not-contact list. Recording that they agreed
                       there will not let you {blocked.length === 1 && blocked[0] === "whatsapp" ? "message" : "email or message"} them. If
                       they stopped by mistake, take them off the list on Contacts first.
@@ -197,7 +197,7 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
             ) : (
               <>
                 <p className="mt-1 text-sm font-medium">Not known yet</p>
-                <p className="text-[12px] text-fg-muted">No order has named a customer yet.</p>
+                <p className="text-[0.75rem] text-fg-muted">No order has named a customer yet.</p>
               </>
             )}
           </div>
@@ -216,7 +216,7 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
         <div className="mos-glass-stat">
           <p className="glass-stat-label">Added</p>
           <p className="mt-1 text-sm font-medium">{dateOnly(found.created_at, zone)}</p>
-          <p className="text-[12px] text-fg-muted">{sourceLabel(found.source)}</p>
+          <p className="text-[0.75rem] text-fg-muted">{sourceLabel(found.source)}</p>
         </div>
       </div>
 
@@ -255,16 +255,16 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
                     {money ? <span className="text-accent"> · {money}</span> : null}
                     {note ? <span className="font-normal text-fg-muted"> · {note}</span> : null}
                   </span>
-                  <time className="text-[12px] text-fg-muted" dateTime={item.at}>
+                  <time className="text-[0.75rem] text-fg-muted" dateTime={item.at}>
                     {when(item.at)}
                   </time>
                 </div>
-                {item.detail ? <p className="break-words text-[13px] text-fg-muted">{item.detail}</p> : null}
+                {item.detail ? <p className="break-words text-[0.8125rem] text-fg-muted">{item.detail}</p> : null}
               </li>
             );
           })}
         </ol>
-        <p className="text-[12px] text-fg-muted">{timeline.orders_note}</p>
+        <p className="text-[0.75rem] text-fg-muted">{timeline.orders_note}</p>
       </Card>
 
       <Card role="region" aria-labelledby="consent-history" className="flex flex-col gap-2">
@@ -295,7 +295,7 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
                     )}{" "}
                     {CHANNEL_LABEL[h.channel]} · {methodLabel(h.method)} · {when(h.occurred_at)}
                   </span>
-                  <span className="text-[13px] text-fg-muted">
+                  <span className="text-[0.8125rem] text-fg-muted">
                     {h.evidence}
                     {h.notice_version ? ` · notice ${h.notice_version}` : ""}
                   </span>

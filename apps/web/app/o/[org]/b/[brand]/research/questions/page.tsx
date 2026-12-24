@@ -94,14 +94,14 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
                 <Textarea id="question" name="question" rows={3} required minLength={3} maxLength={500} />
               </Field>
               <fieldset className="flex flex-col gap-1.5">
-                <legend className="mb-1 text-[13px] font-medium">Sources it may read</legend>
-                <p className="text-[12px] text-fg-muted">
+                <legend className="mb-1 text-[0.8125rem] font-medium">Sources it may read</legend>
+                <p className="text-[0.75rem] text-fg-muted">
                   {sources.length <= MAX_SOURCES
                     ? "Leave all unticked to use every source."
                     : `Leave all unticked for the ${MAX_SOURCES} most recent sources. At most ${MAX_SOURCES}.`}
                 </p>
                 {sources.map((s) => (
-                  <label key={s.id} className="flex items-start gap-2 text-[13px]">
+                  <label key={s.id} className="flex items-start gap-2 text-[0.8125rem]">
                     <input type="checkbox" name="source_ids" value={s.id} className="mt-0.5" />
                     <span className="min-w-0 wrap-anywhere">
                       {s.title}
@@ -125,7 +125,7 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
 function QuestionCard({ q, href }: { q: Question; href: string }) {
   const status = questionStatus(q);
   return (
-    <article aria-label={q.question} className="rounded-md border border-border p-3 text-[13px]">
+    <article aria-label={q.question} className="rounded-md border border-border p-3 text-[0.8125rem]">
       <div className="flex flex-wrap items-center gap-2">
         <Link href={href} className="font-medium text-accent hover:underline">
           {q.question}

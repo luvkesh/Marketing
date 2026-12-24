@@ -77,7 +77,7 @@ function Spend({ spend, c, when }: { spend: AdSpend; c: AdCampaign; when: When }
         {spendTotalLine(spend, c.platform_ref !== null)}
       </p>
       {spend.days.length === 0 ? (
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           {c.platform_ref
             ? "The platform has not been read yet: what it spent shows once the first read comes in."
             : "Nothing is spent before it launches."}
@@ -86,7 +86,7 @@ function Spend({ spend, c, when }: { spend: AdSpend; c: AdCampaign; when: When }
         <Disclosure label="Show spend by day" openLabel="Hide spend by day">
           <div className="overflow-x-auto">
             <table className="w-full max-w-xl text-sm" data-testid="ad-spend-days">
-              <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+              <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted">
                 <tr>
                   <th className="py-1 font-normal">Day</th>
                   <th className="py-1 text-right font-normal">Spent</th>
@@ -108,13 +108,13 @@ function Spend({ spend, c, when }: { spend: AdSpend; c: AdCampaign; when: When }
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-[12px] text-fg-muted">
+          <p className="mt-2 text-[0.75rem] text-fg-muted">
             Days follow the ad account&apos;s time zone ({c.time_zone}). A day stays an estimate while the platform may
             still correct it.
           </p>
         </Disclosure>
       )}
-      {spend.last_read_at ? <p className="text-[12px] text-fg-muted">Last read {when(spend.last_read_at)}.</p> : null}
+      {spend.last_read_at ? <p className="text-[0.75rem] text-fg-muted">Last read {when(spend.last_read_at)}.</p> : null}
     </Card>
   );
 }
@@ -163,7 +163,7 @@ function Ad({ a, creative, base }: { a: Advertisement; creative: Creative | unde
             {creative ? creativeLabel(creative) : "Its creative"}
           </Link>
         </span>
-        <span className="text-[13px] text-fg-muted">
+        <span className="text-[0.8125rem] text-fg-muted">
           {a.media.length} image{a.media.length === 1 ? "" : "s"} uploaded
           {a.platform_status ? ` · the platform says ${a.platform_status.toLowerCase().replaceAll("_", " ")}` : ""}
           {a.replaced_by_id ? " · replaced by a newer ad" : ""}
@@ -194,7 +194,7 @@ function Groups({
         Who sees it and what they see
       </h2>
       {groups.length === 0 ? (
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           No ad group was made here for this campaign: the product makes them for Meta traffic and awareness campaigns and
           Google Search campaigns.
         </p>
@@ -218,7 +218,7 @@ function Groups({
                 <span data-testid="ad-group-audience">{audienceLine(g.audience as Audience)}</span>
               </p>
               {g.ads.length === 0 ? (
-                <p className="text-[13px] text-fg-muted">No ad made here: Google ads are not made by the product yet.</p>
+                <p className="text-[0.8125rem] text-fg-muted">No ad made here: Google ads are not made by the product yet.</p>
               ) : (
                 <ul className="flex flex-col gap-2 pl-3">
                   {g.ads.map((a) => (
@@ -230,7 +230,7 @@ function Groups({
           ))}
         </ul>
       )}
-      <p className="text-[12px] text-fg-muted">As the platform last read them back.</p>
+      <p className="text-[0.75rem] text-fg-muted">As the platform last read them back.</p>
     </Card>
   );
 }
@@ -261,21 +261,21 @@ function Decision({
             {change}
           </span>
         ) : null}
-        <span className="text-[12px] text-fg-muted">
+        <span className="text-[0.75rem] text-fg-muted">
           {d.proposed_by_type === "user" ? "by a person" : `by ${d.proposed_by_ref}`} · {when(d.created_at)}
         </span>
       </div>
       <p className="text-sm">{d.rationale}</p>
-      <p className="text-[13px]">Expected: {expectedLine(d.expected_outcome, currency)}</p>
-      <p className="text-[13px] text-fg-muted">Based on {refsLine(d.data_refs, d.ad_campaign_id)}</p>
-      {d.reason ? <p className="text-[13px] text-fg-muted">{d.reason}</p> : null}
-      {d.executed_at ? <p className="text-[13px] text-fg-muted">Ran {when(d.executed_at)}</p> : null}
+      <p className="text-[0.8125rem]">Expected: {expectedLine(d.expected_outcome, currency)}</p>
+      <p className="text-[0.8125rem] text-fg-muted">Based on {refsLine(d.data_refs, d.ad_campaign_id)}</p>
+      {d.reason ? <p className="text-[0.8125rem] text-fg-muted">{d.reason}</p> : null}
+      {d.executed_at ? <p className="text-[0.8125rem] text-fg-muted">Ran {when(d.executed_at)}</p> : null}
       {observed ? (
-        <p className="text-[13px]" data-testid="ad-decision-observed">
+        <p className="text-[0.8125rem]" data-testid="ad-decision-observed">
           <Badge tone={observed.tone}>What happened</Badge> {observed.text}
         </p>
       ) : d.evaluate_after ? (
-        <p className="text-[13px] text-fg-muted">{judgedLine(d.evaluate_after, lastDay)}</p>
+        <p className="text-[0.8125rem] text-fg-muted">{judgedLine(d.evaluate_after, lastDay)}</p>
       ) : null}
     </li>
   );
@@ -289,7 +289,7 @@ function Automatic({ p, when }: { p: AutomaticPause; when: When }) {
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">{DECISION_KIND.pause}</span>
         <Badge tone={s.tone}>{s.label}</Badge>
-        <span className="text-[12px] text-fg-muted">
+        <span className="text-[0.75rem] text-fg-muted">
           {p.by === "budget" ? `by the hard budget ${p.name}` : `by ${p.name}`} · {when(p.requested_at)}
         </span>
       </div>
@@ -298,8 +298,8 @@ function Automatic({ p, when }: { p: AutomaticPause; when: When }) {
           ? "The platforms reported spend that reached this hard budget, so it paused the campaign."
           : "An emergency pause that pauses the platforms' campaigns paused it."}
       </p>
-      {p.reason ? <p className="text-[13px] text-fg-muted">It could not pause it: {p.reason}</p> : null}
-      {p.finished_at ? <p className="text-[13px] text-fg-muted">Ran {when(p.finished_at)}</p> : null}
+      {p.reason ? <p className="text-[0.8125rem] text-fg-muted">It could not pause it: {p.reason}</p> : null}
+      {p.finished_at ? <p className="text-[0.8125rem] text-fg-muted">Ran {when(p.finished_at)}</p> : null}
     </li>
   );
 }
@@ -488,7 +488,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
             {c.platform_ref ? (
               <>
                 <dt className="text-fg-muted">Id on the platform</dt>
-                <dd className="font-mono text-[13px]">{c.platform_ref}</dd>
+                <dd className="font-mono text-[0.8125rem]">{c.platform_ref}</dd>
               </>
             ) : null}
           </dl>
@@ -506,7 +506,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
             image={previewImages[0] ? `${base}/assets/versions/${previewImages[0]}/file` : null}
             host={linkHost(c.destination_url ?? "")}
           />
-          <p className="text-[12px] text-fg-muted">
+          <p className="text-[0.75rem] text-fg-muted">
             Made from{" "}
             <Link className="text-accent hover:underline" href={`${base}/studio/adaptations/${c.adaptation_id}`}>
               the approved post
@@ -531,13 +531,13 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
               </li>
             ))}
           </ul>
-          <p className="text-[12px] text-fg-muted">Checked {when(c.checked_at)}.</p>
+          <p className="text-[0.75rem] text-fg-muted">Checked {when(c.checked_at)}.</p>
           {manager ? (
             <div className="flex flex-wrap gap-3">
               {c.checks_passed ? (
                 <ActionForm action={launchCampaign.bind(null, org, brand, campaign)} submitLabel="Launch campaign" pendingLabel="Asking…">
                   <Version c={c} />
-                  <p className="text-[13px] text-fg-muted">
+                  <p className="text-[0.8125rem] text-fg-muted">
                     Your rules, AI permissions and pause switches are checked now, as you, and the most it can cost is set
                     aside in every budget it falls under. The platform makes it paused; once that is confirmed, it is
                     switched on.
@@ -633,12 +633,12 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
             Decide
           </h2>
           {stillLearning ? (
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               {stillLearningNote(c.status, endsFirst)}
             </p>
           ) : null}
           {notes.map((n) => (
-            <p key={n} className="text-[13px] text-fg-muted" data-testid="ad-decide-note">
+            <p key={n} className="text-[0.8125rem] text-fg-muted" data-testid="ad-decide-note">
               {n}
             </p>
           ))}
@@ -707,11 +707,11 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
                   </Field>
                 </div>
                 {current.interests?.length ? (
-                  <p className="text-[12px] text-fg-muted">
+                  <p className="text-[0.75rem] text-fg-muted">
                     Interests stay as they are: {current.interests.map((i) => i.name || i.id).join(", ")}.
                   </p>
                 ) : null}
-                <p className="text-[12px] text-fg-muted">
+                <p className="text-[0.75rem] text-fg-muted">
                   Google reaches ages in its ranges (18–24, 25–34, 35–44, 45–54, 55–64, 65+) and takes no languages; what a
                   platform does not take is refused, never dropped.
                 </p>

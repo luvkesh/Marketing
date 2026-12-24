@@ -52,7 +52,7 @@ export function ChipInput({
   };
   return (
     <fieldset className={cn("min-w-0", className)}>
-      <legend id={`${id}-legend`} className="mb-2 text-[13px] font-medium text-fg">
+      <legend id={`${id}-legend`} className="mb-2 text-[0.8125rem] font-medium text-fg">
         {legend}
       </legend>
       <ul className="mos-chips" aria-labelledby={`${id}-legend`}>
@@ -129,7 +129,7 @@ export function RangeChoice({
   const stop = stops[at];
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <label htmlFor={id} className="text-[13px] font-medium text-fg">
+      <label htmlFor={id} className="text-[0.8125rem] font-medium text-fg">
         {label}
       </label>
       <div className="relative pt-9">
@@ -154,7 +154,7 @@ export function RangeChoice({
         />
         <input type="hidden" name={name} value={stop?.value ?? ""} />
       </div>
-      <div className="flex justify-between text-[12px] text-fg-muted" aria-hidden="true">
+      <div className="flex justify-between text-[0.75rem] text-fg-muted" aria-hidden="true">
         <span>{stops[0]?.label}</span>
         <span>{stops[stops.length - 1]?.label}</span>
       </div>

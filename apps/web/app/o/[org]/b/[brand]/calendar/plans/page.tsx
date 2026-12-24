@@ -82,7 +82,7 @@ export default async function MonthlyPlans({
         <Art name="sparkles" size={56} />
         <span>
           <span className="block text-base font-semibold">Plan my month</span>
-          <span className="block text-[13px] text-fg-muted">
+          <span className="block text-[0.8125rem] text-fg-muted">
             Ideas, strategy and every post in one go, around one goal. You
             approve it all once.
           </span>
@@ -179,7 +179,7 @@ function PlanCard({ p, href }: { p: Plan; href: string }) {
   return (
     <article
       aria-label={`Plan for ${month}`}
-      className="rounded-md border border-border p-3 text-[13px]"
+      className="rounded-md border border-border p-3 text-[0.8125rem]"
     >
       <div className="flex flex-wrap items-center gap-2">
         <Link href={href} className="font-medium text-accent hover:underline">

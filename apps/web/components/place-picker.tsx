@@ -81,7 +81,7 @@ export function PlacePicker({
 
   return (
     <fieldset ref={box} className="flex min-w-0 flex-col gap-2" data-testid="place-picker">
-      <legend id={`${id}-legend`} className="mb-1 text-[13px] font-medium text-fg">
+      <legend id={`${id}-legend`} className="mb-1 text-[0.8125rem] font-medium text-fg">
         {legend}
       </legend>
       <input ref={hidden} type="hidden" name={name} value={codes.join(", ")} data-restores="1" />
@@ -100,7 +100,7 @@ export function PlacePicker({
             </button>
           </li>
         ))}
-        {codes.length === 0 ? <li className="text-[13px] text-fg-muted">No places yet.</li> : null}
+        {codes.length === 0 ? <li className="text-[0.8125rem] text-fg-muted">No places yet.</li> : null}
       </ul>
       <div className="flex flex-wrap items-end gap-2">
         <Select aria-label="Kind of place" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className="w-auto max-w-full min-w-0">
@@ -147,11 +147,11 @@ export function PlacePicker({
         </Button>
       </div>
       {problem ? (
-        <p role="alert" className="text-[13px] text-danger">
+        <p role="alert" className="text-[0.8125rem] text-danger">
           {problem}
         </p>
       ) : hint ? (
-        <p className="text-[12px] text-fg-muted">{hint}</p>
+        <p className="text-[0.75rem] text-fg-muted">{hint}</p>
       ) : null}
     </fieldset>
   );

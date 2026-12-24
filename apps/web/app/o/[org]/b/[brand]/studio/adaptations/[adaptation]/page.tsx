@@ -207,7 +207,7 @@ export default async function AdaptationPage({
           <Badge tone={badge.tone}>{badge.label}</Badge>
         }
       />
-      <p className="mb-4 text-[13px]">
+      <p className="mb-4 text-[0.8125rem]">
         <Link className="text-accent hover:underline" href={`${base}/content/${adaptation.master_content_id}`}>
           ← Main version
         </Link>
@@ -219,7 +219,7 @@ export default async function AdaptationPage({
             {copy.length === 0 ? <p className="text-fg-muted">No copy.</p> : null}
             {copy.map(([field, value]) => (
               <section key={field}>
-                <h2 className="text-[13px] font-medium text-fg-muted">{fieldLabel(field)}</h2>
+                <h2 className="text-[0.8125rem] font-medium text-fg-muted">{fieldLabel(field)}</h2>
                 {Array.isArray(value) ? (
                   <ol className="list-decimal pl-5">
                     {value.map((v, i) => (
@@ -232,7 +232,7 @@ export default async function AdaptationPage({
               </section>
             ))}
             {adaptation.decision_note ? (
-              <p className="text-[13px]">
+              <p className="text-[0.8125rem]">
                 <span className="font-medium">{decisionNoteLabel(adaptation.decision_note)}:</span> {decisionNoteText(adaptation.decision_note)}
               </p>
             ) : null}
@@ -262,7 +262,7 @@ export default async function AdaptationPage({
               <h2 className="font-medium">Pictures and videos, in order</h2>
               <ol className="grid grid-cols-2 gap-3 md:grid-cols-4">
                 {adaptation.asset_version_ids.map((id, i) => (
-                  <li key={id} className="flex flex-col gap-1 text-[12px]">
+                  <li key={id} className="flex flex-col gap-1 text-[0.75rem]">
                     <span className="text-fg-muted">#{i + 1}</span>
                     <span className="relative block aspect-square overflow-hidden rounded bg-surface-muted">
                       <Image
@@ -316,12 +316,12 @@ export default async function AdaptationPage({
           <Card className="flex flex-col gap-3">
             <h2 className="font-medium">Decision</h2>
             {!actsHere && (adaptation.status === "draft" || adaptation.status === "in_qa") ? (
-              <p className="text-[13px] text-fg-muted">You can read this. People who write or approve content act on it.</p>
+              <p className="text-[0.8125rem] text-fg-muted">You can read this. People who write or approve content act on it.</p>
             ) : null}
             {adaptation.status === "draft" && canWrite ? (
               <>
                 <ActionForm action={move("in_qa")} submitLabel="Send for checks">
-                  <p className="text-[13px] text-fg-muted">
+                  <p className="text-[0.8125rem] text-fg-muted">
                     The checks look at the format&apos;s limits, the pictures and the right to use them, approved statements and small print at once.
                   </p>
                 </ActionForm>
@@ -332,7 +332,7 @@ export default async function AdaptationPage({
                 </div>
               </>
             ) : null}
-            {failed ? <p className="text-[13px] text-fg-muted">{FAILED_CHECKS_NOTE}</p> : null}
+            {failed ? <p className="text-[0.8125rem] text-fg-muted">{FAILED_CHECKS_NOTE}</p> : null}
             {failed && canWrite ? (
               <ActionForm
                 action={reviseFailedAdaptation.bind(null, org, brand, adaptation.id, adaptation.master_content_id)}
@@ -369,7 +369,7 @@ export default async function AdaptationPage({
               </>
             ) : null}
             {adaptation.status === "approved" ? (
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 Approved for this channel.{adaptation.self_approved ? ` ${SELF_APPROVED_NOTE}` : ""}
               </p>
             ) : null}
@@ -382,7 +382,7 @@ export default async function AdaptationPage({
             ) : null}
             {adaptation.status === "superseded" && adaptation.superseded_by_id ? (
               <Link
-                className="text-[13px] text-accent hover:underline"
+                className="text-[0.8125rem] text-accent hover:underline"
                 href={`${base}/adaptations/${latestVersionId(versions, adaptation.superseded_by_id)}`}
               >
                 Open the latest version
@@ -427,7 +427,7 @@ export default async function AdaptationPage({
           {versions.length > 1 ? (
             <Card>
               <h2 className="mb-2 font-medium">Versions</h2>
-              <ul className="flex flex-col gap-1 text-[13px]">
+              <ul className="flex flex-col gap-1 text-[0.8125rem]">
                 {versions.map((v) => (
                   <li key={v.id} className="flex items-center justify-between gap-2">
                     {v.id === adaptation.id ? (

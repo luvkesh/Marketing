@@ -77,7 +77,7 @@ export default async function AuditLog({
       ) : (
         <Card className="overflow-x-auto p-0" role="region" aria-label="Activity history entries" tabIndex={0}>
           <table className="w-full text-sm">
-            <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+            <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted">
               <tr>
                 <th className="px-4 py-2 font-medium">When</th>
                 <th className="px-4 py-2 font-medium">Action</th>

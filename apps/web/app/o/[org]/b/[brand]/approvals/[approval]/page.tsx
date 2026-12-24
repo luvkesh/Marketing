@@ -138,16 +138,16 @@ export default async function ApprovalRequest({
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={statusBadge(a).tone}>{statusBadge(a).label}</Badge>
             {a.status === "pending" ? (
-              <span className="text-[13px] text-fg-muted">{timeLeft(a.expires_at, new Date())}</span>
+              <span className="text-[0.8125rem] text-fg-muted">{timeLeft(a.expires_at, new Date())}</span>
             ) : null}
             {isDemoRequest(request) ? <Badge tone="warning">Demo data</Badge> : null}
             {opens ? (
-              <Link className="text-[13px] text-accent hover:underline" href={opens.href}>
+              <Link className="text-[0.8125rem] text-accent hover:underline" href={opens.href}>
                 {opens.label}
               </Link>
             ) : null}
           </div>
-          <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
+          <dl className="grid gap-x-4 gap-y-1 text-[0.8125rem] sm:grid-cols-[10rem_1fr]">
             <dt className="text-fg-muted">Asked by</dt>
             <dd>{askedBy}</dd>
             {request.estimated_cost_minor !== null && request.currency ? (
@@ -201,16 +201,16 @@ export default async function ApprovalRequest({
           ) : null}
           {/* A heading and spacing, not a second box inside the card (owner rule). */}
           <section aria-label="Content to approve" className="border-t border-border/60 pt-4">
-            <h2 className="mb-2 text-[13px] font-medium text-fg-muted">
+            <h2 className="mb-2 text-[0.8125rem] font-medium text-fg-muted">
               {pending && (!canDecide || (ownRequest(request, me.id) && !a.you_may_self_approve))
                 ? "What it asks to do"
                 : contentHeading(a.status)}
             </h2>
-            {content.length === 0 ? <p className="text-[13px] text-fg-muted">There is no text to read: it points only at records.</p> : null}
+            {content.length === 0 ? <p className="text-[0.8125rem] text-fg-muted">There is no text to read: it points only at records.</p> : null}
             <dl className="flex flex-col gap-2 text-sm">
               {content.map(([k, v], i) => (
                 <div key={`${k}-${i}`}>
-                  <dt className="text-[12px] font-medium text-fg-muted">{k}</dt>
+                  <dt className="text-[0.75rem] font-medium text-fg-muted">{k}</dt>
                   <dd className="whitespace-pre-wrap break-words">{v}</dd>
                 </div>
               ))}
@@ -226,11 +226,11 @@ export default async function ApprovalRequest({
           ) : ownRequest(request, me.id) ? (
             // The asker may always withdraw, also without the right to decide others' requests.
             <div className="flex flex-col gap-3">
-              <p className="text-[13px] text-fg-muted">{OWN_REQUEST_NOTE}</p>
+              <p className="text-[0.8125rem] text-fg-muted">{OWN_REQUEST_NOTE}</p>
               <WithdrawForm action={decideApproval.bind(null, org, brand, a.id, "withdraw")} id="withdraw-comment" />
             </div>
           ) : !canDecide ? (
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               {whoMayDecide(a.required_permission, { roles, reader: roleIn(me, org) })} decide this.
             </p>
           ) : (

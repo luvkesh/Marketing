@@ -68,7 +68,7 @@ export function PlanFields({
     const n = i + 1;
     return (
       <fieldset key={n} className="flex flex-col gap-3 border-t border-border/60 pt-4">
-        <legend className="text-[13px] font-medium text-fg">Scene {n}</legend>
+        <legend className="text-[0.8125rem] font-medium text-fg">Scene {n}</legend>
         <Field
           id={`scene${n}_visual`}
           label="What happens in this scene"
@@ -222,7 +222,7 @@ export function PlanFields({
                 </Select>
               </Field>
             </div>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               To show the logo inside a scene, on a sign, a cup or a package, open that scene&apos;s fine-tune and tick it.
             </p>
             <Field id="ending_visual" label="What people see (optional)" hint="Leave empty to hold the last scene.">
@@ -430,14 +430,14 @@ export function VideoBasics({
         <Input id={`${prefix}idea`} name="idea" defaultValue={idea} maxLength={200} minLength={3} required />
       </Field>
       <fieldset className="flex flex-col gap-2">
-        <legend className="text-[13px] font-medium text-fg">Sizes</legend>
+        <legend className="text-[0.8125rem] font-medium text-fg">Sizes</legend>
         <div className="flex flex-wrap gap-4">
           {FORMATS.map((f) => (
             <label key={f} className="flex items-start gap-2 text-sm">
               <input type="checkbox" name="formats" value={f} defaultChecked={formats.includes(f)} className="mt-1" />
               <span>
                 {FORMAT_LABEL[f]}
-                <span className="block text-[13px] text-fg-muted">{FORMAT_HINT[f]}</span>
+                <span className="block text-[0.8125rem] text-fg-muted">{FORMAT_HINT[f]}</span>
               </span>
             </label>
           ))}

@@ -61,7 +61,7 @@ export default async function AdaptPage({
   const chosen = from ? placementKey(from) : search.placement;
   const limits = formats.find((f) => placementKey(f) === chosen);
   const back = (
-    <p className="mb-4 text-[13px]">
+    <p className="mb-4 text-[0.8125rem]">
       <Link className="text-accent hover:underline" href={`${base}/content/${master.id}`}>
         ← Main version
       </Link>
@@ -196,7 +196,7 @@ export default async function AdaptPage({
             library={`/o/${org}/b/${brand}/assets`}
           />
         </Card>
-        <Card className="flex flex-col gap-2 text-[13px]" data-testid="about-format">
+        <Card className="flex flex-col gap-2 text-[0.8125rem]" data-testid="about-format">
           <h2 className="font-medium">About this format</h2>
           {summary.length ? (
             <ul className="flex flex-col gap-1">

@@ -109,7 +109,7 @@ export default async function MasterContentPage({
         description={`Main version ${master.version} for "${brief.topic}" · written by ${writtenBy(master, "the AI writer", people.names)}`}
         actions={<Badge tone={badge.tone}>{badge.label}</Badge>}
       />
-      <p className="mb-4 text-[13px]">
+      <p className="mb-4 text-[0.8125rem]">
         <Link className="text-accent hover:underline" href={`${base}/briefs/${master.brief_id}`}>
           ← Brief
         </Link>
@@ -119,28 +119,28 @@ export default async function MasterContentPage({
           <Card className="flex flex-col gap-3" data-testid="master-detail">
             {master.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
             <section>
-              <h2 className="text-[13px] font-medium text-fg-muted">Headline</h2>
+              <h2 className="text-[0.8125rem] font-medium text-fg-muted">Headline</h2>
               <p data-testid="master-headline">{text("headline")}</p>
             </section>
             <section>
-              <h2 className="text-[13px] font-medium text-fg-muted">The idea</h2>
+              <h2 className="text-[0.8125rem] font-medium text-fg-muted">The idea</h2>
               <p>{text("concept")}</p>
             </section>
             <section>
-              <h2 className="text-[13px] font-medium text-fg-muted">Main message</h2>
+              <h2 className="text-[0.8125rem] font-medium text-fg-muted">Main message</h2>
               <p>{text("core_message")}</p>
             </section>
             <section>
-              <h2 className="text-[13px] font-medium text-fg-muted">Text</h2>
+              <h2 className="text-[0.8125rem] font-medium text-fg-muted">Text</h2>
               <p>{text("body")}</p>
             </section>
             {master.cta ? (
               <p>
-                <span className="text-[13px] font-medium text-fg-muted">What readers should do:</span> {text("cta")}
+                <span className="text-[0.8125rem] font-medium text-fg-muted">What readers should do:</span> {text("cta")}
               </p>
             ) : null}
             <section>
-              <h2 className="text-[13px] font-medium text-fg-muted">Approved statements used</h2>
+              <h2 className="text-[0.8125rem] font-medium text-fg-muted">Approved statements used</h2>
               {master.claims.length ? (
                 <ul className="list-disc pl-5">
                   {master.claims.map((c) => (
@@ -152,7 +152,7 @@ export default async function MasterContentPage({
               )}
             </section>
             {master.decision_note ? (
-              <p className="text-[13px]">
+              <p className="text-[0.8125rem]">
                 <span className="font-medium">{decisionNoteLabel(master.decision_note)}:</span> {decisionNoteText(master.decision_note)}
               </p>
             ) : null}
@@ -183,7 +183,7 @@ export default async function MasterContentPage({
                 ) : null}
               </div>
               {adaptations.length ? (
-                <ul className="flex flex-col gap-1 text-[13px]">
+                <ul className="flex flex-col gap-1 text-[0.8125rem]">
                   {adaptations.map((a) => (
                     <li key={a.id} className="flex items-center justify-between gap-2" data-testid="adaptation">
                       <Link className="text-accent hover:underline" href={`${base}/adaptations/${a.id}`}>
@@ -194,7 +194,7 @@ export default async function MasterContentPage({
                   ))}
                 </ul>
               ) : (
-                <p className="text-[13px] text-fg-muted">None yet. Each channel and format gets its own text and pictures.</p>
+                <p className="text-[0.8125rem] text-fg-muted">None yet. Each channel and format gets its own text and pictures.</p>
               )}
             </Card>
           ) : null}
@@ -221,12 +221,12 @@ export default async function MasterContentPage({
           <Card className="flex flex-col gap-3">
             <h2 className="font-medium">Decision</h2>
             {!actsHere && (master.status === "draft" || master.status === "in_qa") ? (
-              <p className="text-[13px] text-fg-muted">You can read this. People who write or approve content act on it.</p>
+              <p className="text-[0.8125rem] text-fg-muted">You can read this. People who write or approve content act on it.</p>
             ) : null}
             {master.status === "draft" && canWrite ? (
               <>
                 <ActionForm action={move("in_qa")} submitLabel="Send for checks">
-                  <p className="text-[13px] text-fg-muted">
+                  <p className="text-[0.8125rem] text-fg-muted">
                     The brand&apos;s checks run at once.{" "}
                     {people.otherApprovers?.length === 0
                       ? "You are the only one who can approve it, so you approve it yourself with a tick."
@@ -240,7 +240,7 @@ export default async function MasterContentPage({
                 </div>
               </>
             ) : null}
-            {failed ? <p className="text-[13px] text-fg-muted">{FAILED_CHECKS_NOTE}</p> : null}
+            {failed ? <p className="text-[0.8125rem] text-fg-muted">{FAILED_CHECKS_NOTE}</p> : null}
             {failed && canWrite ? (
               <ActionForm
                 action={reviseFailedMaster.bind(null, org, brand, master.id, master.brief_id)}
@@ -277,7 +277,7 @@ export default async function MasterContentPage({
               </>
             ) : null}
             {master.status === "approved" ? (
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 Approved. Channel versions can be made now.{master.self_approved ? ` ${SELF_APPROVED_NOTE}` : ""}
               </p>
             ) : null}
@@ -289,7 +289,7 @@ export default async function MasterContentPage({
               </div>
             ) : null}
             {master.status === "superseded" && master.superseded_by_id ? (
-              <Link className="text-[13px] text-accent hover:underline" href={`${base}/content/${latestVersionId(versions, master.superseded_by_id)}`}>
+              <Link className="text-[0.8125rem] text-accent hover:underline" href={`${base}/content/${latestVersionId(versions, master.superseded_by_id)}`}>
                 Open the latest version
               </Link>
             ) : null}
@@ -297,7 +297,7 @@ export default async function MasterContentPage({
           {versions.length > 1 ? (
             <Card>
               <h2 className="mb-2 font-medium">Versions</h2>
-              <ul className="flex flex-col gap-1 text-[13px]">
+              <ul className="flex flex-col gap-1 text-[0.8125rem]">
                 {versions.map((v) => (
                   <li key={v.id} className="flex items-center justify-between gap-2">
                     {v.id === master.id ? (

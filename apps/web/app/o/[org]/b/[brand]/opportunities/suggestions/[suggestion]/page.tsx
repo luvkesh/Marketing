@@ -77,8 +77,8 @@ export default async function OpportunitySuggestion({
               <p className="max-w-prose whitespace-pre-line">{s.summary}</p>
               {s.gaps.length > 0 ? (
                 <>
-                  <h3 className="mt-3 text-[13px] font-medium">What the findings could not support</h3>
-                  <ul className="mt-1 list-disc pl-5 text-[13px]">
+                  <h3 className="mt-3 text-[0.8125rem] font-medium">What the findings could not support</h3>
+                  <ul className="mt-1 list-disc pl-5 text-[0.8125rem]">
                     {s.gaps.map((g) => (
                       <li key={g}>{g}</li>
                     ))}
@@ -103,7 +103,7 @@ export default async function OpportunitySuggestion({
           <h2 id="findings-given" className="mb-2 font-medium">
             Findings it was given
           </h2>
-          <ul className="flex flex-col gap-1 text-[13px]">
+          <ul className="flex flex-col gap-1 text-[0.8125rem]">
             {s.finding_ids.map((id) => {
               const f = names.finding.get(id);
               return (
@@ -146,7 +146,7 @@ function CandidateCard({
         </div>
         <Badge tone={status.tone}>{status.label}</Badge>
       </div>
-      <dl className="grid gap-x-3 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
+      <dl className="grid gap-x-3 gap-y-1 text-[0.8125rem] sm:grid-cols-[9rem_1fr]">
         <dt className="text-fg-muted">Rests on</dt>
         <dd>
           <ul className="flex flex-col gap-1">
@@ -182,7 +182,7 @@ function CandidateCard({
         <InlineAlert key={w} tone="warning" title={w} />
       ))}
       {c.issues.length > 0 ? (
-        <ul className="list-disc pl-5 text-[13px] text-danger">
+        <ul className="list-disc pl-5 text-[0.8125rem] text-danger">
           {c.issues.map((i) => (
             <li key={i}>{i}</li>
           ))}
@@ -209,7 +209,7 @@ function CandidateCard({
           </Disclosure>
         </div>
       ) : (
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           {c.status === "accepted" ? "Accepted" : "Rejected"} by a person{c.decided_at ? ` on ${day(c.decided_at)}` : ""}
           {c.note ? `: ${c.note}` : "."}
           {c.opportunity_id ? (

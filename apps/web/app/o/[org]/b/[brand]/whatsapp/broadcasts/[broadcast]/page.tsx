@@ -104,7 +104,7 @@ export default async function BroadcastPage({
           {row.data_realm === "demo" ? (
             <>
               <Badge tone="warning">Demo data</Badge>
-              <span className="text-[13px] text-fg-muted">Simulated WhatsApp, sample contacts</span>
+              <span className="text-[0.8125rem] text-fg-muted">Simulated WhatsApp, sample contacts</span>
             </>
           ) : null}
         </div>
@@ -171,10 +171,10 @@ export default async function BroadcastPage({
             </dt>
             <dd data-testid="cost-counted">{costLine(row.cost.counted)}</dd>
           </dl>
-          <p className="text-[13px] text-fg-muted" data-testid="cost-note">
+          <p className="text-[0.8125rem] text-fg-muted" data-testid="cost-note">
             {countedNote(row.cost)}
           </p>
-          <p className="text-[12px] text-fg-muted">
+          <p className="text-[0.75rem] text-fg-muted">
             Meta charges only delivered messages, by the country of the number and the template&apos;s category; the
             amount on Meta&apos;s invoice is the final word.
           </p>
@@ -224,7 +224,7 @@ export default async function BroadcastPage({
                   : `It can cost at most ${formatMinor(preflight.most_minor, preflight.currency)}, held in your budgets before anything goes.`}
               </li>
               {preflight.audience > 0 ? (
-                <li className="text-[13px] text-fg-muted">
+                <li className="text-[0.8125rem] text-fg-muted">
                   Sent by {dayLabel(preflight.send_until)}
                   {preflight.messaging_limit !== null
                     ? ` (${count(preflight.messaging_limit)} people a day at most)`
@@ -242,7 +242,7 @@ export default async function BroadcastPage({
               submitLabel="Send broadcast"
               pendingLabel="Asking…"
             >
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 The people are chosen now and your controls decide once: a budget it would go over refuses it, and a
                 policy rule can ask for an approval first. Anyone who opts out before their batch goes is skipped.
               </p>
@@ -275,7 +275,7 @@ export default async function BroadcastPage({
           </h2>
           <div className="overflow-x-auto">
             <table className="w-full text-sm" data-testid="recipients">
-              <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+              <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted">
                 <tr>
                   <th className="px-3 py-2 font-medium">Contact</th>
                   <th className="px-3 py-2 font-medium">Status</th>
@@ -295,7 +295,7 @@ export default async function BroadcastPage({
                       {m.delivery ? DELIVERY[m.delivery] : (SENT[m.status] ?? m.status)}
                     </td>
                     <td className="px-3 py-2 tabular-nums">{messageCost(m, row.currency)}</td>
-                    <td className="px-3 py-2 text-[13px] text-fg-muted">
+                    <td className="px-3 py-2 text-[0.8125rem] text-fg-muted">
                       {skipNote(m.skip_reason) ?? metaError(m.delivery_error ?? m.error) ?? when(m.read_at ?? m.delivered_at ?? m.sent_at)}
                     </td>
                   </tr>

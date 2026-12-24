@@ -57,7 +57,7 @@ export function ConfirmAction({
         aria-describedby={questionId}
         className="flex flex-col gap-2 rounded-md border border-danger/25 bg-danger/5 p-3"
       >
-        <p id={questionId} tabIndex={-1} className="text-[13px] outline-none">
+        <p id={questionId} tabIndex={-1} className="text-[0.8125rem] outline-none">
           {question}
         </p>
         <div className="flex flex-wrap items-start gap-2">

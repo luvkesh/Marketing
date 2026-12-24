@@ -30,7 +30,7 @@ export default async function VideoPeople({ params }: { params: Promise<{ org: s
         title="People in your videos"
         description="Use your own model from their photos, or have the AI make a new person. The same face is kept in every shot."
         actions={
-          <Link className="text-[13px] text-accent hover:underline" href={base}>
+          <Link className="text-[0.8125rem] text-accent hover:underline" href={base}>
             ← Video maker
           </Link>
         }
@@ -63,9 +63,9 @@ export default async function VideoPeople({ params }: { params: Promise<{ org: s
                       {p.kind === "ai_made" ? "AI-made" : "Own photos"}
                     </Badge>
                   </span>
-                  {p.description ? <p className="text-[13px] text-fg-muted">{p.description}</p> : null}
+                  {p.description ? <p className="text-[0.8125rem] text-fg-muted">{p.description}</p> : null}
                   {p.kind === "own_photos" ? (
-                    <p className="text-[13px] text-fg-muted">
+                    <p className="text-[0.8125rem] text-fg-muted">
                       {p.photo_version_ids.length} photo{p.photo_version_ids.length === 1 ? "" : "s"} · consent recorded
                     </p>
                   ) : null}
@@ -86,7 +86,7 @@ export default async function VideoPeople({ params }: { params: Promise<{ org: s
           description="Choose 1 to 5 clear photos of the same person from your Media library (front-facing, good light)."
         >
           {photos.length === 0 ? (
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               Upload photos of the person in the{" "}
               <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/assets`}>
                 Media library
@@ -100,11 +100,11 @@ export default async function VideoPeople({ params }: { params: Promise<{ org: s
                   <Input id="own_name" name="name" maxLength={80} required />
                 </Field>
                 <fieldset className="flex flex-col gap-2">
-                  <legend className="text-[13px] font-medium text-fg">Photos</legend>
+                  <legend className="text-[0.8125rem] font-medium text-fg">Photos</legend>
                   <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">
                     {photos.map((a) => (
                       <li key={a.id}>
-                        <label className="flex flex-col gap-1 text-[13px]">
+                        <label className="flex flex-col gap-1 text-[0.8125rem]">
                           <span className="relative aspect-square overflow-hidden rounded-lg bg-surface-muted">
                             <Image
                               src={`${files}/${a.current_version?.id}/file`}

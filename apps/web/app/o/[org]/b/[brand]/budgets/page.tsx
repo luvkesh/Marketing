@@ -141,13 +141,13 @@ export default async function Budgets({
                     </Badge>
                     {b.protected ? <Badge tone="info">Protected</Badge> : null}
                   </div>
-                  <p className="text-[13px] text-fg-muted">
+                  <p className="text-[0.8125rem] text-fg-muted">
                     {scopeLabel(b, brandName, campaignName)}. {periodLabel(b)},{" "}
                     {zoneName(b.time_zone)}.
                   </p>
                   {b.current ? (
                     <div className="flex flex-col gap-1 text-sm">
-                      <span className="text-[13px] text-fg-muted">
+                      <span className="text-[0.8125rem] text-fg-muted">
                         {windowLabel(b.current)}
                       </span>
                       <UsedMeter
@@ -159,7 +159,7 @@ export default async function Budgets({
                         {leftLine(b.current, b.currency)}.
                       </span>
                       {(demoSpend.get(b.id) ?? 0) > 0 ? (
-                        <span className="flex flex-wrap items-center gap-2 text-[13px] text-fg-muted">
+                        <span className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-fg-muted">
                           <Badge tone="warning">Demo data</Badge>
                           {demoLine(demoSpend.get(b.id) ?? 0, b.currency)}
                         </span>
@@ -167,7 +167,7 @@ export default async function Budgets({
 <BudgetPace budget={b} />
                     </div>
                   ) : (
-                    <p className="text-[13px] text-fg-muted">
+                    <p className="text-[0.8125rem] text-fg-muted">
                       Its last day has passed.
                     </p>
                   )}
@@ -183,7 +183,7 @@ export default async function Budgets({
             className="flex flex-col gap-3"
           >
             <h2 className="font-medium">Make a budget</h2>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               Anything that costs money counts against every budget that covers
               it: the organization&apos;s, the brand&apos;s, a channel&apos;s
               and a campaign&apos;s. You confirm it&apos;s you before it is
@@ -304,7 +304,7 @@ export default async function Budgets({
             </ActionForm>
           </Card>
         ) : (
-          <p className="text-[13px] text-fg-muted">Only your Super Admin makes budgets.</p>
+          <p className="text-[0.8125rem] text-fg-muted">Only your Super Admin makes budgets.</p>
         )}
         {retired.length > 0 ? (
           <Card

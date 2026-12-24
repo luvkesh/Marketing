@@ -130,10 +130,10 @@ export default async function SignIn({
               {a.connected_account_id ? <Badge tone="success">Connected</Badge> : null}
             </div>
             {/* The platform's own id only as a small second line: the name is what people know. */}
-            {a.detail ? <p className="text-[13px] text-fg-muted">{a.detail}</p> : null}
-            <p className="break-all text-[12px] text-fg-muted">ID {a.account_ref}</p>
+            {a.detail ? <p className="text-[0.8125rem] text-fg-muted">{a.detail}</p> : null}
+            <p className="break-all text-[0.75rem] text-fg-muted">ID {a.account_ref}</p>
             {a.connected_account_id ? (
-              <p className="text-[13px] text-success">
+              <p className="text-[0.8125rem] text-success">
                 {`${a.display_name} is connected. Its numbers are read automatically every few hours.`}
               </p>
             ) : null}

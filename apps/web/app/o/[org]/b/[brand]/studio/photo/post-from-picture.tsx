@@ -114,12 +114,12 @@ export function PostFromPicture({
       }}
     >
       <fieldset>
-        <legend className="mb-1.5 text-[13px] font-medium">Where does it go?</legend>
+        <legend className="mb-1.5 text-[0.8125rem] font-medium">Where does it go?</legend>
         <div className="grid grid-cols-2 gap-2">
           {POST_PLACES.map((p, i) => (
             <label
               key={p.key}
-              className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface px-2.5 py-2 text-[13px] shadow-sm transition hover:shadow-md has-[:checked]:border-accent has-[:checked]:bg-accent/5 has-[:checked]:ring-2 has-[:checked]:ring-accent/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent"
+              className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface px-2.5 py-2 text-[0.8125rem] shadow-sm transition hover:shadow-md has-[:checked]:border-accent has-[:checked]:bg-accent/5 has-[:checked]:ring-2 has-[:checked]:ring-accent/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent"
             >
               <input type="radio" name="place" value={p.key} defaultChecked={i === 0} className="sr-only" />
               <ChannelLogo channel={p.key.split("/")[0] ?? ""} size={20} />

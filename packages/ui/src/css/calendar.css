@@ -45,7 +45,7 @@
   padding: 0.6rem 0.25rem 0.5rem;
   border-bottom: 1px solid color-mix(in oklab, var(--mos-border) 70%, transparent);
   text-align: center;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -102,9 +102,9 @@ th.cal-weekday {
   display: flex;
 }
 .cal-cell-more {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
-  line-height: 14px;
+  line-height: 0.875rem;
   color: var(--mos-text-muted);
 }
 @media (max-width: 639.98px), (pointer: coarse) and (max-height: 500px) {
@@ -169,7 +169,7 @@ th.cal-weekday {
   align-self: flex-start;
   border-radius: 999px;
   padding: 0 0.5rem;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--mos-accent);
 }
@@ -198,7 +198,7 @@ th.cal-weekday {
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   font-variant-numeric: tabular-nums;
   color: var(--mos-text);
 }
@@ -225,7 +225,7 @@ th.cal-weekday {
   overflow: hidden;
   border-radius: 8px;
   padding: 2px 6px 2px 2px;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.35;
   background: color-mix(in oklab, var(--cal-c) 13%, var(--mos-surface));
   color: color-mix(in oklab, var(--cal-c) 42%, var(--mos-text));
@@ -286,7 +286,7 @@ th.cal-weekday {
   gap: 0.5rem;
   border-radius: 12px;
   padding: 7px 10px 7px 7px;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 /* The day list is where a phone reads its entries: the topic wraps onto more lines, and the
    tags go under it when the line is full. */
@@ -364,7 +364,7 @@ th.cal-weekday {
   opacity: 0.75;
 }
 .cal-chip[data-layout="card"] .cal-chip-where {
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 .cal-chip-ready {
   flex-shrink: 0;
@@ -384,7 +384,7 @@ th.cal-weekday {
   margin-left: auto;
   border-radius: 999px;
   padding: 0 6px;
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 600;
   text-decoration: none;
   background: color-mix(in oklab, var(--tag, var(--mos-text-muted)) 16%, var(--mos-surface));
@@ -493,7 +493,7 @@ th.cal-weekday {
   border: 1px solid var(--mos-liquid-rim);
   padding: 3px 4px 3px 4px;
   padding-right: 5px;
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   font-weight: 500;
   color: var(--mos-text);
   background: var(--mos-liquid-fill);
@@ -518,7 +518,7 @@ th.cal-weekday {
   border-radius: 999px;
   padding: 0 6px;
   text-align: center;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--mos-text-muted);
@@ -621,7 +621,7 @@ th.cal-weekday {
 .cal-more {
   border-radius: 6px;
   padding: 0 6px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--mos-text-muted);
 }
@@ -689,7 +689,7 @@ th.cal-weekday {
   border: 0;
 }
 .cal-empty {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--mos-text-muted);
 }
 .cal-week-add {
@@ -700,7 +700,7 @@ th.cal-weekday {
   margin-top: auto;
   border-radius: 999px;
   padding: 2px 9px 2px 6px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   /* Never dimmed: at 70% the muted words fell to 2.9:1 and read as switched off. */
   color: var(--mos-text-muted);

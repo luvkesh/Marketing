@@ -66,7 +66,7 @@ export default async function AskPage({
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 @[52rem]/main:grid-cols-[17rem_minmax(0,1fr)]">
         {/* Phones and tablets: the chat comes first and fills the screen; the list follows. */}
         <nav aria-label="Your conversations" className="order-last min-w-0 @[52rem]/main:order-none">
-          <h2 className="mb-2 text-[13px] font-medium text-fg-muted">Your conversations</h2>
+          <h2 className="mb-2 text-[0.8125rem] font-medium text-fg-muted">Your conversations</h2>
           {conversations.length ? (
             <ul className="flex flex-col gap-1">
               {conversations.map((item) => {
@@ -82,7 +82,7 @@ export default async function AskPage({
                       )}
                     >
                       <span className="block truncate font-medium">{item.title}</span>
-                      <span className="block text-[12px] text-fg-muted">
+                      <span className="block text-[0.75rem] text-fg-muted">
                         {dateOnly(item.last_message_at ?? item.created_at, zone)}
                       </span>
                     </Link>

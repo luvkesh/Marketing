@@ -135,7 +135,7 @@ export default async function AiSearch({
                   {all ? heard(all) : "No answers yet"}
                 </p>
                 {total ? (
-                  <p className="-mt-2 text-[13px] text-fg-muted">
+                  <p className="-mt-2 text-[0.8125rem] text-fg-muted">
                     {total.cited === 0
                       ? "None of these answers used your site as a source."
                       : `Your site was a source in ${total.cited} of ${total.answered}.`}
@@ -160,8 +160,8 @@ export default async function AiSearch({
                     <div className="flex flex-col gap-2">
                       <AssistantLogo provider={a.key} name={a.name} />
                       <div className="min-w-0">
-                        <h3 className="text-[15px] font-semibold">{a.name}</h3>
-                        <span className="flex items-center gap-1.5 text-[12px] text-fg-muted sm:whitespace-nowrap">
+                        <h3 className="text-[0.9375rem] font-semibold">{a.name}</h3>
+                        <span className="flex items-center gap-1.5 text-[0.75rem] text-fg-muted sm:whitespace-nowrap">
                           <span className="ais-dot" data-on={a.available} />
                           {/* A test check has made-up answers from every assistant, connected or not. */}
                           {demo ? "Test answers" : a.available ? "Connected" : "Not connected"}
@@ -170,12 +170,12 @@ export default async function AiSearch({
                     </div>
                     <p className="ais-big mt-3">
                       {n ? n.named : "—"}
-                      {n ? <span className="text-[15px] font-medium text-fg-muted"> of {n.answered}</span> : null}
+                      {n ? <span className="text-[0.9375rem] font-medium text-fg-muted"> of {n.answered}</span> : null}
                     </p>
                     <div className="mt-2">
                       <Meter part={n?.named ?? 0} whole={n?.answered ?? 0} />
                     </div>
-                    <p className="mt-2 text-[12px] text-fg-muted">
+                    <p className="mt-2 text-[0.75rem] text-fg-muted">
                       {n ? "sampled answers named you" : tally ? "No answer this time" : "Not asked yet"}
                     </p>
                   </div>
@@ -210,12 +210,12 @@ export default async function AiSearch({
             </div>
             ) : null}
             {!anyConnected ? (
-              <p className="text-[13px] text-fg-muted" data-testid="ai-search-not-connected">
+              <p className="text-[0.8125rem] text-fg-muted" data-testid="ai-search-not-connected">
                 No AI assistant ({assistants.map((a) => a.name).join(", ")}) is connected yet, so a real check
                 cannot run. {SITE_NAME} turns the assistants on; you&apos;ll see Connected on each one here. Test data shows how this works; its answers are made up.
               </p>
             ) : assistants.some((a) => !a.available) ? (
-              <p className="text-[13px] text-fg-muted" data-testid="ai-search-not-connected">
+              <p className="text-[0.8125rem] text-fg-muted" data-testid="ai-search-not-connected">
                 Not connected yet:{" "}
                 {assistants
                   .filter((a) => !a.available)
@@ -257,10 +257,10 @@ export default async function AiSearch({
               <TopIcon className="size-5" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[12px] font-medium tracking-wide text-fg-muted uppercase">Do this first</p>
+              <p className="text-[0.75rem] font-medium tracking-wide text-fg-muted uppercase">Do this first</p>
               <h2 className="mt-0.5 font-semibold">{SUGGESTION_TITLE[top.kind]}</h2>
-              <p className="mt-1 text-[13px] text-fg-muted wrap-anywhere">For “{top.question}”</p>
-              <p className="mt-1 text-[14px] leading-relaxed wrap-anywhere">{top.text}</p>
+              <p className="mt-1 text-[0.8125rem] text-fg-muted wrap-anywhere">For “{top.question}”</p>
+              <p className="mt-1 text-[0.875rem] leading-relaxed wrap-anywhere">{top.text}</p>
             </div>
             {advice && advice.suggestions.length > 1 ? (
               <a className="ais-pill self-center whitespace-nowrap" href={`${here}?view=fixes`}>
@@ -275,7 +275,7 @@ export default async function AiSearch({
         <section aria-label="At a glance" className="ais-glance mb-10">
           <div className="ais-panel" hidden={history.length < 2}>
             <h2 className="font-semibold">Over time</h2>
-            <p className="mb-3 text-[12px] text-fg-muted">Sampled answers that named you, check by check.</p>
+            <p className="mb-3 text-[0.75rem] text-fg-muted">Sampled answers that named you, check by check.</p>
             <div className="ais-bars">
               {history.map((c) => {
                 const t = c.tallies.find((x) => x.provider === null);
@@ -290,14 +290,14 @@ export default async function AiSearch({
               })}
             </div>
             {history.length < 2 ? (
-              <p className="mt-3 text-[12px] text-fg-muted">One check so far. The next ones line up here.</p>
+              <p className="mt-3 text-[0.75rem] text-fg-muted">One check so far. The next ones line up here.</p>
             ) : null}
           </div>
           <div className="ais-panel">
             <h2 className="font-semibold">Where the answers come from</h2>
-            <p className="mb-3 text-[12px] text-fg-muted">Sites the sampled answers used as a source.</p>
+            <p className="mb-3 text-[0.75rem] text-fg-muted">Sites the sampled answers used as a source.</p>
             {sources.length === 0 ? (
-              <p className="text-[13px] text-fg-muted">No sources in this check.</p>
+              <p className="text-[0.8125rem] text-fg-muted">No sources in this check.</p>
             ) : (
               <div className="ais-bars">
                 {sources.map((s) => (
@@ -319,9 +319,9 @@ export default async function AiSearch({
           </div>
           <div className="ais-panel" hidden={rivals.length === 0}>
             <h2 className="font-semibold">Who else is named</h2>
-            <p className="mb-3 text-[12px] text-fg-muted">Competitors on your list that the sampled answers named.</p>
+            <p className="mb-3 text-[0.75rem] text-fg-muted">Competitors on your list that the sampled answers named.</p>
             {rivals.length === 0 ? (
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 None of the competitors on your list was named.{" "}
                 <a className="underline" href={`/o/${org}/b/${brand}/competitors`}>
                   See your competitors
@@ -346,7 +346,7 @@ export default async function AiSearch({
 
       {tab === "overview" && !latest ? (
         // Before the first check the tab would be blank: say what will show here.
-        <p className="mb-6 text-[13px] text-fg-muted" data-testid="ais-overview-empty">
+        <p className="mb-6 text-[0.8125rem] text-fg-muted" data-testid="ais-overview-empty">
           After the first check, what to fix first and where the answers come from show here.
         </p>
       ) : null}
@@ -359,7 +359,7 @@ export default async function AiSearch({
       {tab === "fixes" && advice && advice.suggestions.length > 0 ? (
         <section aria-label="What to fix" className="mb-10">
           <h2 className="mb-1 text-lg font-semibold tracking-tight">What to fix</h2>
-          <p className="mb-3 text-[13px] text-fg-muted">
+          <p className="mb-3 text-[0.8125rem] text-fg-muted">
             The gaps the sampled answers show, biggest first. No fix can promise a mention.
           </p>
           <div className="grid gap-4 lg:grid-cols-2">
@@ -375,10 +375,10 @@ export default async function AiSearch({
                       <h3 className="font-semibold">{SUGGESTION_TITLE[s.kind]}</h3>
                       {demo ? <Badge tone="warning">Test data</Badge> : null}
                     </div>
-                    <p className="mt-1 text-[13px] text-fg-muted wrap-anywhere">For “{s.question}”</p>
-                    <p className="mt-2 text-[14px] leading-relaxed wrap-anywhere">{s.text}</p>
+                    <p className="mt-1 text-[0.8125rem] text-fg-muted wrap-anywhere">For “{s.question}”</p>
+                    <p className="mt-2 text-[0.875rem] leading-relaxed wrap-anywhere">{s.text}</p>
                     {s.missing.length > 0 ? (
-                      <p className="mt-3 flex flex-wrap items-center gap-2 text-[12px] text-fg-muted">
+                      <p className="mt-3 flex flex-wrap items-center gap-2 text-[0.75rem] text-fg-muted">
                         Left you out:
                         {s.missing.map((m) => (
                           <span key={m} className="inline-flex items-center gap-1.5">
@@ -409,16 +409,16 @@ export default async function AiSearch({
       {tab === "answers" && detail && asked.length > 0 ? (
         <section aria-label="Answers" className="mb-10">
           <h2 className="mb-1 text-lg font-semibold tracking-tight">Answers</h2>
-          <p className="mb-3 text-[13px] text-fg-muted">What each assistant said, with the sites it used.</p>
+          <p className="mb-3 text-[0.8125rem] text-fg-muted">What each assistant said, with the sites it used.</p>
           <div className="grid items-start gap-4 xl:grid-cols-2">
             {asked.map((question) => (
               <div key={question} className="ais-panel min-w-0" data-testid="ai-search-question-answers">
-                <h3 className="text-[17px] font-semibold tracking-tight wrap-anywhere">“{question}”</h3>
+                <h3 className="text-[1.0625rem] font-semibold tracking-tight wrap-anywhere">“{question}”</h3>
                 <ul className="mt-3 flex flex-col gap-3">
                   {detail.answers
                     .filter((a) => a.question === question)
                     .map((a) => (
-                      <li key={a.id} className="text-[13px]" data-testid="ai-search-answer">
+                      <li key={a.id} className="text-[0.8125rem]" data-testid="ai-search-answer">
                         <div className="flex flex-wrap items-center gap-2">
                           <AssistantLogo provider={a.provider} name={nameOf.get(a.provider) ?? a.provider} size="sm" />
                           <span className="w-20 font-medium">{nameOf.get(a.provider) ?? a.provider}</span>
@@ -477,7 +477,7 @@ export default async function AiSearch({
                                 className="mt-2 h-16 w-full border-0"
                               />
                             ) : null}
-                            <p className="mt-2 text-[12px] text-fg-muted">
+                            <p className="mt-2 text-[0.75rem] text-fg-muted">
                               {demo
                                 ? "A test answer, made up to show how this works."
                                 : `Asked through ${nameOf.get(a.provider) ?? a.provider}'s API${a.model ? ` (${a.model})` : ""}. The app people use can answer differently.`}
@@ -500,13 +500,13 @@ export default async function AiSearch({
             <span className="ais-pill">{active.length} of 20 in use</span>
           </div>
           {questions.length === 0 ? (
-            <p className="mt-2 text-[13px] text-fg-muted">
+            <p className="mt-2 text-[0.8125rem] text-fg-muted">
               No questions yet. Write what a customer would type, such as “best travel agent in Delhi for Europe trips”.
             </p>
           ) : (
             <ul className="mt-2 divide-y divide-border" aria-label="Questions asked">
               {questions.map((q) => (
-                <li key={q.id} className="flex flex-wrap items-center gap-3 py-2.5 text-[14px]" data-testid="ai-search-question">
+                <li key={q.id} className="flex flex-wrap items-center gap-3 py-2.5 text-[0.875rem]" data-testid="ai-search-question">
                   <span className="min-w-0 flex-1 wrap-anywhere">{q.text}</span>
                   {q.status === "paused" ? <Badge tone="neutral">paused</Badge> : null}
                   {canWrite ? (
@@ -541,7 +541,7 @@ export default async function AiSearch({
 
         <section aria-label="What counts as you" className="ais-panel" hidden={tab !== "settings"}>
           <h2 className="text-lg font-semibold tracking-tight">What counts as you</h2>
-          <p className="mt-1 text-[13px] text-fg-muted">An answer names you when it has one of these names as whole words.</p>
+          <p className="mt-1 text-[0.8125rem] text-fg-muted">An answer names you when it has one of these names as whole words.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {profile.names.map((n) => (
               <span key={n} className="ais-source">
@@ -549,7 +549,7 @@ export default async function AiSearch({
               </span>
             ))}
           </div>
-          <p className="mt-4 text-[13px] text-fg-muted">
+          <p className="mt-4 text-[0.8125rem] text-fg-muted">
             {profile.domains.length > 0
               ? "It uses your site when a source is on one of these."
               : "Add your website to see when an answer uses it as a source."}

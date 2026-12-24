@@ -54,7 +54,7 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
             </EmptyState>
           ) : (
             <Card className="overflow-x-auto p-0">
-              <table className="w-full text-[13px]">
+              <table className="w-full text-[0.8125rem]">
                 <caption className="sr-only">Search query reports, newest first</caption>
                 <thead className="text-left text-fg-muted">
                   <tr>
@@ -139,16 +139,16 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
             <h2 id="terms" className="mb-1 font-medium">
               Search terms
             </h2>
-            <p className="mb-3 text-[13px] text-fg-muted">
+            <p className="mb-3 text-[0.8125rem] text-fg-muted">
               A query that contains one of these, as whole words and in any case, counts as branded: &ldquo;skyline&rdquo; matches
               &ldquo;Skyline hotels&rdquo; but not &ldquo;skylines&rdquo;. Reports keep the terms they used.
             </p>
             {terms.length === 0 ? (
-              <p className="mb-3 text-[13px]">No names added yet, so reports cannot tell searches for your name from other searches.</p>
+              <p className="mb-3 text-[0.8125rem]">No names added yet, so reports cannot tell searches for your name from other searches.</p>
             ) : (
               <ul aria-label="Search terms" className="mb-3 flex flex-col gap-2">
                 {terms.map((t) => (
-                  <li key={t.id} className="flex items-center justify-between gap-2 text-[13px]">
+                  <li key={t.id} className="flex items-center justify-between gap-2 text-[0.8125rem]">
                     <span>{t.term}</span>
                     {canManage ? (
                       <ActionForm action={removeTerm.bind(null, org, brand, t.id)} submitLabel={`Remove ${t.term}`} variant="secondary" />

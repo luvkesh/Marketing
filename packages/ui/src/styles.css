@@ -518,7 +518,7 @@ em.mos-premium {
   flex-shrink: 0;
   padding: 0.375rem 0.875rem;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
   color: var(--mos-text-muted);
@@ -567,7 +567,7 @@ em.mos-premium {
   flex-shrink: 0;
   padding: 0.375rem 0.875rem;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
   color: var(--mos-text-muted);
@@ -638,7 +638,7 @@ em.mos-premium {
 .mos-file {
   cursor: pointer;
   color: var(--mos-text-muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .mos-file::file-selector-button {
   margin-inline-end: 0.75rem;
@@ -870,7 +870,7 @@ em.mos-premium {
     border-inline-start: 2px solid color-mix(in srgb, var(--mos-border) 80%, transparent);
     padding: 0.25rem 0 0.25rem 0.875rem;
     font-family: var(--font-mono, ui-monospace, monospace);
-    font-size: 12px;
+    font-size: 0.75rem;
     line-height: 1.6;
     color: var(--mos-text);
   }
@@ -881,7 +881,7 @@ main table thead {
   border-color: color-mix(in srgb, var(--mos-border) 70%, transparent);
 }
 main table thead th {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--mos-text-muted);
 }
@@ -980,7 +980,7 @@ main table tbody tr + tr {
   .mos-table-stack tbody tr > [data-label]::before {
     content: attr(data-label);
     flex-shrink: 0;
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: var(--mos-text-muted);
     text-align: start;
   }
@@ -1042,7 +1042,7 @@ form[aria-busy="true"] [data-slot="button"] {
  * light and dark both work. Outside a layer so `tile` wins over a utility's border radius.
  */
 .glass-stat-label {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--mos-text-muted);
 }
 .glass-stat-value {
@@ -1136,7 +1136,7 @@ form[aria-busy="true"] [data-slot="button"] {
   gap: 0.375rem;
   padding: 0.25rem 0.625rem;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--mos-text-muted);
   background: var(--mos-surface-muted);
@@ -1175,7 +1175,7 @@ form[aria-busy="true"] [data-slot="button"] {
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 12px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: #ffffff;
   background: linear-gradient(135deg, #10a36f, #07704d 55%, #c9962b);
@@ -1341,14 +1341,14 @@ form[aria-busy="true"] [data-slot="button"] {
 .mos-hero-card-name {
   position: relative;
   margin-top: 14px;
-  font-size: 21px;
+  font-size: 1.3125rem;
   font-weight: 650;
   letter-spacing: -0.01em;
 }
 .mos-hero-card-job {
   position: relative;
   margin-top: 6px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.45;
   color: rgb(255 255 255 / 0.72);
 }

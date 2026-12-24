@@ -37,7 +37,7 @@ export function KpiDrops({ org, brand, found }: { org: string; brand: string; fo
           <h2 id="drops-heading" className="text-lg font-semibold tracking-tight">
             {dropsHeading(count)}
           </h2>
-          <p className="text-[13px] text-fg-muted">Open one to see where it changed and what you can do about it.</p>
+          <p className="text-[0.8125rem] text-fg-muted">Open one to see where it changed and what you can do about it.</p>
         </div>
         {demo ? <Badge tone="warning">Demo data</Badge> : null}
       </div>

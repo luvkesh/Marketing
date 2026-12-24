@@ -28,7 +28,7 @@ export default async function NewVideo({ params }: { params: Promise<{ org: stri
             : "Start with the hook: the first few seconds decide whether people stay. Saving checks the plan and says what to fix."
         }
         actions={
-          <Link className="text-[13px] text-accent hover:underline" href={base}>
+          <Link className="text-[0.8125rem] text-accent hover:underline" href={base}>
             ← Video maker
           </Link>
         }

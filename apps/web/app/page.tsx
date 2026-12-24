@@ -171,7 +171,7 @@ export default async function Landing({
             className="sgm-intro mt-10 flex flex-wrap items-center justify-center gap-3"
             style={{ "--d": "400ms" } as React.CSSProperties}
           >
-            <SignInLink providers={signInProviders} own={ownSignIn} className="sg-btn sg-btn-primary h-auto min-h-12 px-5 py-2 text-[15px] sm:h-12 sm:px-7">
+            <SignInLink providers={signInProviders} own={ownSignIn} className="sg-btn sg-btn-primary h-auto min-h-12 px-5 py-2 text-[0.9375rem] sm:h-12 sm:px-7">
               Switch on your AI marketing team <ArrowRight className="size-4" aria-hidden="true" />
             </SignInLink>
             <LandingTour />
@@ -368,7 +368,7 @@ export default async function Landing({
                     <h3 className="text-lg font-medium">{f.question}</h3>
                     <Plus className="sg-plus sg-muted size-5 shrink-0" aria-hidden="true" />
                   </summary>
-                  <p className="sg-muted mt-3 max-w-2xl text-[15px] leading-relaxed">{f.answer}</p>
+                  <p className="sg-muted mt-3 max-w-2xl text-[0.9375rem] leading-relaxed">{f.answer}</p>
                 </details>
               ))}
             </div>

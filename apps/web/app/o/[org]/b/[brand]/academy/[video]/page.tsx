@@ -180,7 +180,7 @@ async function LessonView({
             </span>
             <div className="min-w-0">
               <h2 className="text-lg font-semibold">The video for this lesson is being made</h2>
-              <p className="mt-1 max-w-2xl text-[15px] text-fg-muted">
+              <p className="mt-1 max-w-2xl text-[0.9375rem] text-fg-muted">
                 {workbook
                   ? "It will play here as soon as it is ready. The lesson itself is below: the challenge, a brief to give the AI, what to check and what to practise."
                   : "It will play here as soon as it is ready."}
@@ -198,7 +198,7 @@ async function LessonView({
               </Button>
             </form>
             {video && !finished && (
-              <p className="text-[13px] text-fg-muted">It is marked for you when the video ends.</p>
+              <p className="text-[0.8125rem] text-fg-muted">It is marked for you when the video ends.</p>
             )}
           </div>
           <nav aria-label="Lessons before and after" className="flex max-w-full min-w-0 flex-wrap items-center gap-3">
@@ -228,7 +228,7 @@ async function LessonView({
         {workbook && <LessonWorkbook workbook={workbook} tryPage={tryPage} />}
         {!workbook && tryPage?.href && (
           <Card className="flex flex-wrap items-center justify-between gap-4">
-            <p className="text-[15px]">Put this lesson to work on the page it is about.</p>
+            <p className="text-[0.9375rem]">Put this lesson to work on the page it is about.</p>
             <Button asChild variant="secondary">
               <Link href={tryPage.href}>Try it in {tryPage.label}</Link>
             </Button>

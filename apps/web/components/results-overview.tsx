@@ -67,7 +67,7 @@ export async function ResultsOverview({
             </h2>
             {realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
           </div>
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             {formatDay(found.first_day)} to {formatDay(found.last_day)}, against {formatDay(found.before_first_day)} to{" "}
             {formatDay(found.before_last_day)}. Full days only.
           </p>
@@ -129,16 +129,16 @@ export async function ResultsOverview({
                   {i.targeted ? <Badge tone="accent">Your goal</Badge> : null}
                 </div>
                 <FigureValue v={i.now} />
-                {i.now.status !== "ok" ? <span className="text-[13px] text-fg-muted">{plainReason(i.now.reason)}</span> : null}
+                {i.now.status !== "ok" ? <span className="text-[0.8125rem] text-fg-muted">{plainReason(i.now.reason)}</span> : null}
                 {partialCoverage(found.days, i.days_with_data) ? (
-                  <span className="text-[13px] text-fg-muted" data-testid={`partial-${i.kpi}`}>
+                  <span className="text-[0.8125rem] text-fg-muted" data-testid={`partial-${i.kpi}`}>
                     {partialCoverage(found.days, i.days_with_data)}
                   </span>
                 ) : null}
                 <WasLine c={i} days={days} />
                 <PairBars now={i.now} before={i.before} label={`Last ${days} days against the ${days} days before`} />
                 <KindNote v={i.now} />
-                <span className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-[13px] font-medium">
+                <span className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-[0.8125rem] font-medium">
                   {dropped.has(i.kpi) ? (
                     <Link className="mos-drop-go" href={fixOf(i.kpi)} data-testid={`fix-${i.kpi}`}>
                       Fix this <span aria-hidden="true">›</span>
@@ -154,7 +154,7 @@ export async function ResultsOverview({
         </ul>
       )}
       {found.on_money_page.length ? (
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           Your goals also track money numbers ({found.on_money_page.map((k) => kpiName(k)).join(", ")}). They are
           worked out from your orders on the{" "}
           <Link className="text-accent" href={`/o/${org}/b/${brand}/money?days=${days}`}>

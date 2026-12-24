@@ -39,21 +39,21 @@ export function PageAccounts({
       <h2 id="page-accounts-title" className="font-medium">
         Page numbers
       </h2>
-      <p className="text-[13px] text-fg-muted">
+      <p className="text-[0.8125rem] text-fg-muted">
         Accounts for <GlossaryTerm id="search_console">Google search data</GlossaryTerm> and{" "}
         <GlossaryTerm id="ga4">website visits data</GlossaryTerm> that read this site&apos;s pages one by one, so a
         changed page can be compared before and after.
       </p>
       <Disclosure label="How page numbers work" openLabel="Hide how page numbers work">
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           Once a change is live, its page is read by these accounts and the {28} days before it are asked for. The two
           periods are the same length, and the day it went live is left out.
         </p>
       </Disclosure>
       {found.accounts.length === 0 ? (
-        <p className="text-[13px]">No account reads this site&apos;s pages yet.</p>
+        <p className="text-[0.8125rem]">No account reads this site&apos;s pages yet.</p>
       ) : (
-        <ul className="flex flex-col gap-1 text-[13px]" data-testid="page-accounts">
+        <ul className="flex flex-col gap-1 text-[0.8125rem]" data-testid="page-accounts">
           {found.accounts.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center gap-2" data-testid="page-account">
               <span className="font-medium">{a.display_name}</span>
@@ -65,7 +65,7 @@ export function PageAccounts({
         </ul>
       )}
       {unreadable.length > 0 ? (
-        <ul className="flex flex-col gap-1 text-[13px] text-fg-muted" data-testid="page-accounts-unreadable">
+        <ul className="flex flex-col gap-1 text-[0.8125rem] text-fg-muted" data-testid="page-accounts-unreadable">
           {unreadable.map((a) => (
             <li key={a.id}>
               <span className="font-medium">{`${a.display_name} (${platformLabel(a.platform)})`}</span> cannot read this
@@ -77,7 +77,7 @@ export function PageAccounts({
       {canChoose ? (
         options.length === 0 ? (
           unreadable.length > 0 ? null : (
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               Connect a Google Search Console or Google Analytics account under{" "}
               <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/integrations`}>
                 Connected accounts
@@ -91,7 +91,7 @@ export function PageAccounts({
             submitLabel="Save accounts"
             className="flex flex-col gap-2"
           >
-            <fieldset className="flex flex-col gap-1 text-[13px]">
+            <fieldset className="flex flex-col gap-1 text-[0.8125rem]">
               <legend className="mb-1 font-medium">Accounts that read this site&apos;s pages</legend>
               {options.map(({ account, linked }) => (
                 <label key={account.id} className="flex items-center gap-2">

@@ -41,7 +41,7 @@ export default async function VideoProjectPage({
         title={p.title}
         description={p.storyboard.idea}
         actions={
-          <Link className="text-[13px] text-accent hover:underline" href={base}>
+          <Link className="text-[0.8125rem] text-accent hover:underline" href={base}>
             ← Video maker
           </Link>
         }
@@ -50,7 +50,7 @@ export default async function VideoProjectPage({
         <Card className="flex flex-col gap-3">
           <span className="flex flex-wrap items-center gap-3">
             <Badge tone={STATUS_TONE[p.status]}>{STATUS_LABEL[p.status]}</Badge>
-            <span className="text-[13px] text-fg-muted">
+            <span className="text-[0.8125rem] text-fg-muted">
               {p.seconds === p.target_seconds ? `${p.seconds} s` : `Runs ${p.seconds} s (you asked for ${p.target_seconds} s)`} · {p.shots}{" "}
               shot{p.shots === 1 ? "" : "s"} to film
               {p.estimate_nanos != null && p.currency ? ` · about ${formatEstimateNanos(p.estimate_nanos, p.currency)} to make` : ""}
@@ -70,7 +70,7 @@ export default async function VideoProjectPage({
             </InlineAlert>
           ) : null}
           {busy ? (
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               {planning
                 ? "The AI is writing the hook, the scenes and the ending from your idea. This takes about a minute; the page updates by itself, and then you can change anything before making it."
                 : p.status === "making"
@@ -82,14 +82,14 @@ export default async function VideoProjectPage({
 
         {p.storyboard.why && !planning ? (
           <Card className="flex flex-col gap-1">
-            <h2 className="text-[15px] font-semibold text-fg">Why the AI planned it this way</h2>
+            <h2 className="text-[0.9375rem] font-semibold text-fg">Why the AI planned it this way</h2>
             <p className="text-sm text-fg-muted">{p.storyboard.why}</p>
           </Card>
         ) : null}
 
         {!planning && (blocks.length || advice.length) ? (
           <Card className="flex flex-col gap-3" data-testid="video-findings">
-            <h2 className="text-[15px] font-semibold text-fg">What the checks found</h2>
+            <h2 className="text-[0.9375rem] font-semibold text-fg">What the checks found</h2>
             <ul className="flex flex-col gap-2">
               {[...blocks, ...advice].map((f) => (
                 <li key={`${f.code}:${f.where}`} className="flex items-start gap-2 text-sm">
@@ -120,14 +120,14 @@ export default async function VideoProjectPage({
 
         {p.cuts.length ? (
           <section className="flex flex-col gap-3">
-            <h2 className="text-[15px] font-semibold text-fg">Sizes</h2>
+            <h2 className="text-[0.9375rem] font-semibold text-fg">Sizes</h2>
             <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="video-cuts">
               {p.cuts.map((c) => (
                 <li key={c.id}>
                   <Card className="flex flex-col gap-2">
                     <span className="flex items-center justify-between gap-2">
                       <span className="font-medium">{FORMAT_LABEL[c.format]}</span>
-                      <span className="text-[13px] text-fg-muted">{FORMAT_HINT[c.format]}</span>
+                      <span className="text-[0.8125rem] text-fg-muted">{FORMAT_HINT[c.format]}</span>
                     </span>
                     {c.status === "ready" && c.asset_version_id ? (
                       <video
@@ -139,7 +139,7 @@ export default async function VideoProjectPage({
                         className="max-h-[28rem] w-full rounded-xl bg-surface-muted object-contain"
                       />
                     ) : (
-                      <p className="text-[13px] text-fg-muted">
+                      <p className="text-[0.8125rem] text-fg-muted">
                         {c.status === "failed"
                           ? p.status === "failed"
                             ? "Not cut, because the video did not finish. It is cut when you make it again."
@@ -148,7 +148,7 @@ export default async function VideoProjectPage({
                       </p>
                     )}
                     {c.status === "ready" ? (
-                      <Link className="text-[13px] text-accent hover:underline" href={`/o/${org}/b/${brand}/assets/${c.asset_id}`}>
+                      <Link className="text-[0.8125rem] text-accent hover:underline" href={`/o/${org}/b/${brand}/assets/${c.asset_id}`}>
                         Open in Media library
                       </Link>
                     ) : null}
@@ -163,7 +163,7 @@ export default async function VideoProjectPage({
           <Card>
             <ActionForm action={addSizes.bind(null, org, brand, project)} submitLabel="Add these sizes" pendingLabel="Starting…">
               <fieldset className="flex flex-col gap-2">
-                <legend className="text-[13px] font-medium text-fg">Cut it for more places, from the same clips</legend>
+                <legend className="text-[0.8125rem] font-medium text-fg">Cut it for more places, from the same clips</legend>
                 <div className="flex flex-wrap gap-4">
                   {missing.map((f) => (
                     <label key={f} className="flex items-center gap-2 text-sm">

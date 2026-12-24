@@ -63,7 +63,7 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
               <input type="checkbox" name="merchant" defaultChecked={payee?.merchant ?? false} />
               This is a business UPI ID from my bank or payment provider
             </label>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               Changing it changes every link&apos;s page at once. QR codes you already printed keep paying the old UPI ID, so
               reprint them.
             </p>
@@ -97,7 +97,7 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
                 <Input id="note" name="note" maxLength={40} placeholder="Diwali offer" />
               </Field>
             </div>
-            <p className="text-[13px] text-fg-muted">A link cannot be edited later, because a printed QR code cannot change. Archive it and make a new one.</p>
+            <p className="text-[0.8125rem] text-fg-muted">A link cannot be edited later, because a printed QR code cannot change. Archive it and make a new one.</p>
           </ActionForm>
         </Card>
       ) : null}
@@ -113,7 +113,7 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm" data-testid="payment-links">
-              <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+              <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted">
                 <tr>
                   <th className="px-3 py-2 font-medium">Link</th>
                   <th className="px-3 py-2 font-medium">Used in</th>
@@ -130,7 +130,7 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
                       <Link className="font-medium underline" href={`${base}/${l.id}`}>
                         {l.name}
                       </Link>
-                      <span className="ml-2 text-[13px] text-fg-muted">{l.code}</span>
+                      <span className="ml-2 text-[0.8125rem] text-fg-muted">{l.code}</span>
                       {l.status === "archived" ? (
                         <span className="ml-2">
                           <Badge tone="neutral">archived</Badge>
@@ -162,7 +162,7 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
             </table>
           </div>
         )}
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           UPI does not tell this app when someone pays. Money shows here once a payment is recorded against its link, or
           your Razorpay account reports it (below), and stays empty, never zero, until then.
         </p>
@@ -202,7 +202,7 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
             className="flex flex-col gap-3"
           />
         ) : null}
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           Razorpay must turn on UPI QR codes for your account first: ask Razorpay Support if you do not see them.
         </p>
       </Card>

@@ -414,7 +414,7 @@ export function useMoves(entries: Entry[], reschedule: Reschedule | null) {
   });
 
   const line = (
-    <p role="status" className={`min-h-5 text-[13px] ${result.error ? "text-danger" : "text-fg-muted"}`}>
+    <p role="status" className={`min-h-5 text-[0.8125rem] ${result.error ? "text-danger" : "text-fg-muted"}`}>
       {pending
         ? "Moving…"
         : result.error

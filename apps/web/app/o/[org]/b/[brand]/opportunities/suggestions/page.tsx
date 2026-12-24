@@ -104,7 +104,7 @@ function SuggestionCard({ s, href }: { s: Suggestion; href: string }) {
   const status = SUGGESTION_STATUS[s.status];
   const title = suggestionTitle(s);
   return (
-    <article aria-label={title} className="rounded-md border border-border p-3 text-[13px]">
+    <article aria-label={title} className="rounded-md border border-border p-3 text-[0.8125rem]">
       <div className="flex flex-wrap items-center gap-2">
         <Link href={href} className="font-medium text-accent hover:underline">
           {title}

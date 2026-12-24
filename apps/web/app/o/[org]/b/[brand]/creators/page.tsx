@@ -58,7 +58,7 @@ export default async function Creators({
         description="Find creators who fit your brand, see how engaged their followers are, and write to them yourself."
       />
       <Disclosure label="How creators are found and scored" openLabel="Hide how creators are scored" className="mb-4">
-        <p className="max-w-2xl text-[13px] text-fg-muted">
+        <p className="max-w-2xl text-[0.8125rem] text-fg-muted">
           Counts come from the platform itself: Instagram for business and creator accounts, YouTube for channels.
           Engagement is likes and comments per post for every 100 followers. The fit adds topics in common (up to 50),
           engagement (up to 30) and followers in your markets (up to 20); anything the platform does not share is left
@@ -139,7 +139,7 @@ function PlatformField({ id }: { id: string }) {
 
 function TestData({ id }: { id: string }) {
   return (
-    <label htmlFor={id} className="flex items-center gap-2 text-[13px]">
+    <label htmlFor={id} className="flex items-center gap-2 text-[0.8125rem]">
       <input id={id} type="checkbox" name="demo" value="1" />
       Use test data (simulated creators, badged Demo)
     </label>
@@ -166,7 +166,7 @@ function CreatorItem({
   return (
     <li>
       <Card className="flex flex-col gap-2" data-testid="creator">
-        <div className="flex flex-wrap items-center gap-2 text-[13px]">
+        <div className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
           <Badge tone={status.tone}>{status.label}</Badge>
           <span className="min-w-0 font-medium wrap-anywhere">{c.display_name}</span>
           <span className="min-w-0 text-fg-muted wrap-anywhere">
@@ -176,8 +176,8 @@ function CreatorItem({
           {fit?.note ? <span className="text-fg-muted">{fit.note}</span> : null}
           {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
-        {c.bio ? <p className="text-[13px] text-fg-muted">{c.bio}</p> : null}
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+        {c.bio ? <p className="text-[0.8125rem] text-fg-muted">{c.bio}</p> : null}
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem]">
           <span>{followersText(c.followers)}</span>
           <span>
             Engagement:{" "}
@@ -195,7 +195,7 @@ function CreatorItem({
           {c.audience_country ? <span>Followers mostly in {placeName(c.audience_country)}</span> : null}
         </div>
         <Disclosure label="Why this fit" openLabel="Hide why">
-          <ul className="flex flex-col gap-1 pt-1 text-[13px] text-fg-muted">
+          <ul className="flex flex-col gap-1 pt-1 text-[0.8125rem] text-fg-muted">
             {fitParts(c.fit_detail).map((p) => (
               <li key={p}>{p}</li>
             ))}
@@ -204,7 +204,7 @@ function CreatorItem({
         {messages
           .filter((m) => m.status !== "draft")
           .map((m) => (
-            <p key={m.id} className="border-l-2 border-border pl-3 text-[13px]">
+            <p key={m.id} className="border-l-2 border-border pl-3 text-[0.8125rem]">
               <span className="text-fg-muted">{m.status === "sent" ? "You sent: " : "Dismissed: "}</span>
               {m.message}
             </p>

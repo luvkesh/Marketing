@@ -49,7 +49,7 @@ export default async function WriteMasterPage({
         title={start ? `New version of "${start.headline}"` : "Write the main version"}
         description={`For the brief "${brief.topic}" (${placement(brief)}). Write it once for every channel: once it is approved, each channel gets its own version.`}
       />
-      <p className="mb-4 text-[13px]">
+      <p className="mb-4 text-[0.8125rem]">
         <Link className="text-accent hover:underline" href={`${base}/briefs/${brief.id}`}>
           ← Brief
         </Link>
@@ -68,7 +68,7 @@ export default async function WriteMasterPage({
       ) : (
         <Card className="max-w-3xl">
           {start?.status === "draft" ? (
-            <p className="mb-4 text-[13px] text-fg-muted">
+            <p className="mb-4 text-[0.8125rem] text-fg-muted">
               This starts from version {start.version}. Saving keeps your changes as the new version, in place of version {start.version}.
             </p>
           ) : null}
@@ -93,12 +93,12 @@ export default async function WriteMasterPage({
               <Textarea id="body" name="body" rows={10} maxLength={20000} defaultValue={start?.body} required />
             </Field>
             <fieldset className="flex flex-col gap-1.5">
-              <legend className="mb-1 text-[13px] font-medium">Approved statements it uses</legend>
+              <legend className="mb-1 text-[0.8125rem] font-medium">Approved statements it uses</legend>
               {brief.claims.length === 0 ? (
-                <p className="text-[13px] text-fg-muted">The brief allows no approved statements, so the text states no facts about the business.</p>
+                <p className="text-[0.8125rem] text-fg-muted">The brief allows no approved statements, so the text states no facts about the business.</p>
               ) : (
                 brief.claims.map((c) => (
-                  <label key={c.id} className="flex items-start gap-2 text-[13px]">
+                  <label key={c.id} className="flex items-start gap-2 text-[0.8125rem]">
                     <input type="checkbox" name="claim_ids" value={c.id} defaultChecked={used.has(c.id)} />
                     <span>
                       {c.claim_text}
@@ -109,7 +109,7 @@ export default async function WriteMasterPage({
                   </label>
                 ))
               )}
-              <p className="text-[12px] text-fg-muted">Any figure in the text must come from these statements, or the checks stop it.</p>
+              <p className="text-[0.75rem] text-fg-muted">Any figure in the text must come from these statements, or the checks stop it.</p>
             </fieldset>
             <Field id="cta" label="What readers should do" hint="Left empty, the brief's call to action is used.">
               <Input id="cta" name="cta" maxLength={200} defaultValue={start?.cta ?? brief.cta ?? ""} />

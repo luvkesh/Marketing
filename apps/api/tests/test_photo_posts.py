@@ -9,13 +9,13 @@ from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from mos.audit.models import AuditEvent
 from mos.core.db import OrgContext, tenant_session
 from mos.creative.models import AdaptationProduction, ContentProduction
 from tests.conftest import DbHandles
-from tests.helpers import make_client
+from tests.helpers import make_client, user_id_of
 from tests.test_calendar import Team, problem, team
 from tests.test_channel_adaptations import adapt, stored_image
 from tests.test_channel_adaptations import move as move_post
@@ -254,3 +254,45 @@ async def test_a_cancelled_entry_stops_the_post_and_other_organizations_see_noth
     now = await shown(t, post)
     assert (now["stage"], now["next_step"]) == ("cancelled", None)
     assert problem(await proceed(t, post)) == (409, "waiting")
+
+
+async def narrow_to_no_brand(test_db: DbHandles, t: Team, who: str) -> None:
+    """The owner took this brand away from ``who`` (as PATCH .../members does)."""
+    user = await user_id_of(t.client, t.subs[who])
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text(
+                "UPDATE membership SET brand_ids = '{}' WHERE user_id = :u AND organization_id = :o"
+            ),
+            {"u": user, "o": UUID(t.org)},
+        )
+
+
+async def test_the_ai_team_stops_working_as_a_person_who_lost_the_brand(
+    t: Team, test_db: DbHandles
+) -> None:
+    """t5-01: after an approval the next step runs as the starter only while they may still
+    work on the brand; otherwise the post is held and waits for someone who can."""
+    picture = await stored_image(t, test_db, 1080, 1080)
+    post = await t.made("marketer", "POST", "/photo-posts", body(t, picture))
+    await narrow_to_no_brand(test_db, t, "marketer")
+    approved = await move_brief(t, "approver", {"id": post["brief_id"]}, "approved")
+    assert approved.status_code == 200, approved.text
+    now = await shown(t, post)
+    assert (now["stage"], now["production_id"]) == ("content_to_write", None)
+    async with tenant_session(system(t), test_db.app_maker) as s:
+        held = await s.scalar(
+            select(AuditEvent).where(
+                AuditEvent.entity_id == UUID(post["id"]),
+                AuditEvent.action == "creative.photo_post_held",
+            )
+        )
+        made = await s.scalar(
+            select(ContentProduction).where(ContentProduction.brief_id == UUID(post["brief_id"]))
+        )
+    assert held is not None and held.data["code"] == "brand_access_lost"
+    assert made is None
+    # Someone who still works on the brand carries it on in their own name.
+    again = await proceed(t, post, "owner")
+    assert again.status_code == 200, again.text
+    assert again.json()["stage"] == "content_writing"

@@ -20,6 +20,7 @@ from tests.conftest import DbHandles
 from tests.helpers import make_client
 from tests.test_calendar import Team, problem, team
 from tests.test_channel_adaptations import stored_image
+from tests.test_photo_posts import narrow_to_no_brand
 from tests.test_content_briefs import brief, entry
 from tests.test_content_briefs import move as move_brief
 from tests.test_master_content import move as move_master
@@ -299,6 +300,33 @@ async def test_the_ai_team_carries_a_post_through_every_approval(
         "Your AI team could not finish the channel post last time. Pick the pictures and ask "
         "again, or make the channel version yourself from the main version."
     )
+
+
+async def test_make_it_for_me_is_held_when_the_asker_lost_the_brand(
+    t: Team, test_db: DbHandles
+) -> None:
+    """t5-01: the AI team does not keep working (and spending) in the name of a person the
+    owner has since taken the brand away from."""
+    e = await entry(t)
+    post = await t.made("marketer", "POST", "/auto-posts", {"calendar_entry_id": e["id"]})
+    await narrow_to_no_brand(test_db, t, "marketer")
+    assert (await t.call("marketer", "GET", f"/auto-posts/{post['id']}")).status_code == 404
+    b = await t.made("viewer", "GET", f"/briefs/{post['brief_id']}", None)
+    approved = await move_brief(t, "approver", b, "approved")
+    assert approved.status_code == 200, approved.text
+    assert (await shown(t, post))["stage"] == "content_to_write"
+    async with tenant_session(system(t), test_db.app_maker) as s:
+        made = await s.scalar(
+            select(ContentProduction).where(ContentProduction.brief_id == UUID(b["id"]))
+        )
+        held = await s.scalar(
+            select(AuditEvent).where(
+                AuditEvent.entity_id == UUID(post["id"]),
+                AuditEvent.action == "creative.auto_post_held",
+            )
+        )
+    assert made is None
+    assert held is not None and held.data["code"] == "brand_access_lost"
 
 
 async def test_a_brief_that_fails_its_checks_says_so_instead_of_asking_for_approval(

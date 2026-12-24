@@ -23,7 +23,7 @@ from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from sqlalchemy import select
+from sqlalchemy import select, tuple_
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -274,8 +274,12 @@ async def listed(
     flag: str | None = None,
     channel: str | None = None,
     limit: int = 200,
+    before: tuple[datetime, UUID] | None = None,
 ) -> list[Review]:
+    """Newest first; ``before`` (a review's ``reviewed_at`` and ``id``) starts after it."""
     q = select(Review).where(Review.brand_id == brand_id)
+    if before is not None:
+        q = q.where(tuple_(Review.reviewed_at, Review.id) < tuple_(*before))
     if status is not None:
         q = q.where(Review.status == status)
     if flag is not None:

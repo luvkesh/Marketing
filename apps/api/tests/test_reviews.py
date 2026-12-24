@@ -419,3 +419,24 @@ async def test_the_next_sync_keeps_a_reply_the_brand_sent(
     gone = (await t.call("viewer", "GET", f"/reviews/{theirs['id']}")).json()
     assert (gone["status"], gone["reply_text"]) == ("new", None)
     assert "needs_reply" in gone["flags"]
+
+
+@pytest.mark.integration
+async def test_older_reviews_come_page_by_page(t: Team) -> None:
+    """t3-3: past the first page, older reviews can still be reached."""
+    await synced(t, "simulated_app_store", "777000222", days=40)
+    everything = (await t.call("viewer", "GET", "/reviews?limit=500")).json()
+    assert len(everything) > 10
+    seen: list[str] = []
+    query = "/reviews?limit=7"
+    while True:
+        page = (await t.call("viewer", "GET", query)).json()
+        seen += [r["id"] for r in page]
+        if len(page) < 7:
+            break
+        last = page[-1]
+        at = last["reviewed_at"].replace("+", "%2B")
+        query = f"/reviews?limit=7&before_at={at}&before_id={last['id']}"
+    assert seen == [r["id"] for r in everything]
+    half = await t.call("viewer", "GET", f"/reviews?before_id={everything[0]['id']}")
+    assert half.status_code == 422

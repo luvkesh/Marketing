@@ -489,6 +489,11 @@ async def _gateway_request(
             return ProblemError(
                 409, "requester_gone", "the person who wrote it is no longer a member"
             )
+    # A WhatsApp reply can go only within 24 hours of the customer's last message: its
+    # approval closes then if that comes before its 48 hours (finding t3-02).
+    closes = (
+        await whatsapp.window_closes(session, comment) if row.channel == whatsapp.CHANNEL else None
+    )
     submitted = await gateway.submit(
         session,
         asker,
@@ -508,6 +513,7 @@ async def _gateway_request(
                 "comment_id": str(comment.id),
                 "integration_account_id": str(account.id),
                 "platform": account.platform,
+                **({"send_by": closes.astimezone(UTC).isoformat()} if closes else {}),
             },
         ),
         Requester("agent", agent) if agent else gateway.user_requester(asker),

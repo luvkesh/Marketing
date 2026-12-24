@@ -34,6 +34,7 @@ change of the original (reviewed and published as any change). Every published v
 taken off the site by a rollback through the gateway.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
@@ -60,8 +61,8 @@ from mos.measurement.registry import KpiDefinition, registry
 from mos.measurement.values import MetricValue
 from mos.page_tests.models import MAX_DAYS, MAX_VARIANTS, MIN_DAYS, PageTest, PageTestVariant
 from mos.tenancy.models import Brand
-from mos.website import changes, page_facts, page_numbers, publishing
-from mos.website.models import Site, SiteChange
+from mos.website import changes, page_facts, page_numbers, publishing, sites, zones
+from mos.website.models import CHANGE_OPEN, Site, SiteChange
 
 METHOD: Final = "page-test@1"
 SESSIONS: Final = "landing_sessions"
@@ -73,7 +74,7 @@ _CHANGE_WORDS: Final = {
     "in_review": "in review",
     "approved": "approved but not published yet",
     "rejected": "rejected",
-    "superseded": "replaced by a newer draft",
+    "superseded": "replaced by another draft of its page",
     "queued": "on its way to the site",
     "awaiting_approval": "waiting for approval",
     "unknown": "being checked on the site",
@@ -165,6 +166,9 @@ async def create(session: AsyncSession, ctx: OrgContext, site: Site, body: TestI
     page = await changes.read_page(session, ctx, account, body.page_ref)
     if page.status != "live" or not page.url:
         raise ProblemError(409, "page_not_live", "only a live page of the site is tested")
+    # Cart, checkout, account and legal pages (and the person's own zones) are never tested:
+    # the start would track them and an accepted winner would draft their text elsewhere.
+    zones.refuse_if_protected(await sites.zones_of(session, site), page.kind, page.path)
     row = PageTest(
         id=uuid7(),
         organization_id=ctx.org_id,
@@ -252,10 +256,22 @@ async def add_variant(
     if row.status != "draft":
         raise ProblemError(409, "test_started", "variants are added before the test starts")
     existing = await variants_of(session, row.id)
-    if len(existing) >= MAX_VARIANTS:
-        raise ProblemError(422, "too_many_variants", f"a test has at most {MAX_VARIANTS} variants")
-    if any(v.name == body.name.strip() for v in existing):
+    name = body.name.strip()
+    found = await _changes_of(session, existing)
+    # A variant whose page draft was rejected or replaced can never go live: adding a
+    # variant of the same name drafts its page again in its place.
+    redo = next(
+        (
+            v
+            for v in existing
+            if v.name == name and found[v.site_change_id].status in _CHANGE_CLOSED
+        ),
+        None,
+    )
+    if redo is None and any(v.name == name for v in existing):
         raise ProblemError(409, "variant_exists", "another variant has this name")
+    if redo is None and len(existing) >= MAX_VARIANTS:
+        raise ProblemError(422, "too_many_variants", f"a test has at most {MAX_VARIANTS} variants")
     canonical = body.fields.get("canonical")
     if canonical is not None and canonical != row.original_url:
         raise ProblemError(
@@ -273,22 +289,27 @@ async def add_variant(
         fields["canonical"] = row.original_url
     else:
         fields.pop("canonical", None)
+    await _refuse_taken_path(session, row, site, website.paths, body.slug)
     change = await changes.draft(
         session,
         ctx,
         site,
         changes.ChangeIn(fields=fields, page_kind=row.original_kind, slug=body.slug),
     )
-    variant = PageTestVariant(
-        id=uuid7(),
-        organization_id=ctx.org_id,
-        brand_id=row.brand_id,
-        page_test_id=row.id,
-        position=len(existing) + 1,
-        name=body.name.strip(),
-        site_change_id=change.id,
-    )
-    session.add(variant)
+    if redo is not None:
+        variant = redo
+        variant.site_change_id = change.id
+    else:
+        variant = PageTestVariant(
+            id=uuid7(),
+            organization_id=ctx.org_id,
+            brand_id=row.brand_id,
+            page_test_id=row.id,
+            position=len(existing) + 1,
+            name=name,
+            site_change_id=change.id,
+        )
+        session.add(variant)
     await session.flush()
     await audit.record(
         session,
@@ -299,6 +320,54 @@ async def add_variant(
         {"variant_id": str(variant.id), "site_change_id": str(change.id), "path": change.path},
     )
     return variant, change
+
+
+# A variant's page change that can no longer be published.
+_CHANGE_CLOSED: Final = ("rejected", "superseded")
+
+
+async def _refuse_taken_path(
+    session: AsyncSession,
+    row: PageTest,
+    site: Site,
+    paths: Mapping[str, str],
+    slug: str | None,
+) -> None:
+    """409 ``path_in_use`` when an open change of the site already drafts the variant's
+    address. Drafting over it would quietly replace that draft (another test's variant, or
+    a person's page), which then never goes live."""
+    clean = (slug or "").strip()
+    if not clean:
+        return  # the draft itself refuses a missing slug
+    template = paths.get(row.original_kind, "/{slug}")
+    try:
+        path = zones.normalized(template.format(slug=clean))
+    except ProblemError:
+        return  # the draft refuses it with its own reason
+    other = await session.scalar(
+        select(SiteChange).where(
+            SiteChange.site_id == site.id,
+            SiteChange.path == path,
+            SiteChange.status.in_(CHANGE_OPEN),
+        )
+    )
+    if other is None:
+        return
+    held = await session.scalar(
+        select(PageTestVariant).where(PageTestVariant.site_change_id == other.id)
+    )
+    test = await session.get(PageTest, held.page_test_id) if held is not None else None
+    if held is not None and test is not None:
+        whose = (
+            f"version {held.name} of this test"
+            if test.id == row.id
+            else f"version {held.name} of the test \u201c{test.name}\u201d"
+        )
+    else:
+        whose = "another open change on the Website page"
+    raise ProblemError(
+        409, "path_in_use", f"the address {path} is already used by {whose}; pick another"
+    )
 
 
 async def _changes_of(
@@ -363,6 +432,13 @@ async def start(session: AsyncSession, ctx: OrgContext, brand_id: UUID, test_id:
     site = await _site(session, row)
     for v in variants:
         change = found[v.site_change_id]
+        if change.status in _CHANGE_CLOSED:
+            raise ProblemError(
+                409,
+                "variant_not_live",
+                f"variant {v.name} is {_CHANGE_WORDS[change.status]}: add version {v.name}"
+                " again to draft its page afresh, then publish it",
+            )
         if change.status != "published" or change.url is None:
             raise ProblemError(
                 409,

@@ -4,9 +4,10 @@ import Link from "next/link";
 import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
+import { ConfirmAction } from "@/components/confirm-action";
 import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
-import { conclusionText, nextVariantName, points, slugFrom, testStatus, variantChangeLabel } from "@/lib/page-tests";
+import { conclusionText, nextVariantName, points, testStatus, variantChangeLabel, variantClosed, variantSlug } from "@/lib/page-tests";
 import { inZone } from "@/lib/publishing";
 import { can, rightsIn } from "@/lib/roles";
 
@@ -116,6 +117,7 @@ export default async function PageTests({ params }: { params: Promise<{ org: str
               canWrite={canWrite}
               canEnd={can(rights, "actions.execute")}
               isCreator={me.id === t.created_by}
+              takenPaths={tests.flatMap((x) => x.variants.filter((v) => !variantClosed(v.change_status)).map((v) => v.path))}
             />
           ))}
         </ul>
@@ -210,6 +212,7 @@ function TestItem({
   canWrite,
   canEnd,
   isCreator,
+  takenPaths,
 }: {
   t: PageTest;
   org: string;
@@ -220,10 +223,13 @@ function TestItem({
   canWrite: boolean;
   canEnd: boolean;
   isCreator: boolean;
+  /** Every open version's address, in every test: the default address avoids them. */
+  takenPaths: readonly string[];
 }) {
   const status = testStatus(t.status);
-  const original = t.original_path.replace(/^\/+|\/+$/g, "") || "home";
-  const nextName = nextVariantName(t.variants.map((v) => v.name));
+  // A version whose page draft was replaced or rejected is added again under its own name.
+  const active = t.variants.filter((v) => !variantClosed(v.change_status));
+  const nextName = nextVariantName(active.map((v) => v.name));
   const winner = results?.conclusion === "variant_better" ? t.variants.find((v) => v.id === results.winner_variant_id) : undefined;
   return (
     <li>
@@ -292,7 +298,7 @@ function TestItem({
         ) : null}
         {t.status === "draft" && canWrite ? (
           <div className="flex flex-col gap-3 border-t border-border pt-2">
-            {t.variants.length < 3 ? (
+            {active.length < 3 ? (
               <Disclosure label="Add a new version" openLabel="Hide the new version form">
                 <ActionForm
                   action={addVariant.bind(null, org, brand, t.id)}
@@ -308,7 +314,7 @@ function TestItem({
                       id={`v-slug-${t.id}`}
                       name="slug"
                       maxLength={100}
-                      defaultValue={slugFrom(nextName, original)}
+                      defaultValue={variantSlug(nextName, t.original_path, takenPaths)}
                       pattern="[a-z0-9]+(-[a-z0-9]+)*"
                       required
                     />
@@ -335,7 +341,13 @@ function TestItem({
             {winner && isCreator ? (
               <span className="text-[13px] text-fg-muted">Someone who did not make this test copies the winner.</span>
             ) : null}
-            <ActionForm action={endPageTest.bind(null, org, brand, t.id, null)} submitLabel="End without changing the page" variant="secondary" />
+            <ConfirmAction
+              action={endPageTest.bind(null, org, brand, t.id, null)}
+              label="End without changing the page"
+              question="This ends the test for good and takes every new version's page off the site. The original page stays as it is."
+              confirmLabel="Yes, end the test"
+              pendingLabel="Ending…"
+            />
           </div>
         ) : null}
         {t.status === "ended" && t.winner_change_id ? (

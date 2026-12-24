@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { engagementLine, matchLine, matchReason, notYetLine, readLine, threadView } from "@/lib/conversations";
+import { engagementLine, matchLine, matchReason, notConnectedLine, notYetLine, readLine, threadView } from "@/lib/conversations";
 import { ROLE_PERMISSIONS } from "@/lib/roles";
 import { visibleNav } from "@/lib/nav";
 
@@ -44,8 +44,19 @@ describe("the thread lists", () => {
 
   it("says how many of a read's threads are listed", () => {
     expect(readLine({ new: 13, known: 0 }, 6)).toBe(
-      "Read: 13 new threads, 0 seen before. 6 threads from this community are about your topics; the others match none of them, so they are not listed.",
+      "Read: 13 new threads, 0 seen before. 6 threads from this community about your topics wait under New.",
     );
+    // More waiting than this read saw (earlier reads): no "the others" that make no sense.
+    expect(readLine({ new: 0, known: 22 }, 62)).toBe(
+      "Read: 0 new threads, 22 seen before. 62 threads from this community about your topics wait under New.",
+    );
+    expect(readLine({ new: 3, known: 0 }, 0)).toBe("Read: 3 new threads, 0 seen before. None from this community is about your topics yet.");
     expect(readLine({ new: 1, known: 2 }, null)).toBe("Read: 1 new thread, 2 seen before.");
+  });
+});
+
+describe("approving before an account is connected", () => {
+  it("names the account and where to connect it", () => {
+    expect(notConnectedLine("Reddit")).toBe("Connect your brand's Reddit account under Connected accounts first, then approve the reply.");
   });
 });

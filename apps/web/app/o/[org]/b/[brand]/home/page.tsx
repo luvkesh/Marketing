@@ -24,6 +24,7 @@ import { flowRows, homeRows } from "@/lib/how-it-works";
 import { targetValue } from "@/lib/objectives";
 import { domainOf, setupProgress } from "@/lib/onboarding";
 import { pauseStatus } from "@/lib/pauses";
+import { preferences } from "@/lib/preferences-server";
 import { dayLabel } from "@/lib/periods";
 import { can, rightsIn } from "@/lib/roles";
 import { soft } from "@/lib/soft-read";
@@ -249,7 +250,9 @@ export default async function BrandHome({
         })
       : null;
   const thingsDone = things?.every((t) => t.done) ?? false;
-  const status = pauseStatus(pauses, brand);
+  // The same status as the top bar's pill, in the same language (the rest of Home is English).
+  const { locale } = await preferences();
+  const status = pauseStatus(pauses, brand, locale);
   const running = status.tone === "neutral";
   const realm = organization.data_realm === "demo" ? "demo" : "live";
   const month = monthOf(new Date(), zone);
@@ -451,7 +454,9 @@ export default async function BrandHome({
             art="bot"
             footer={<More href={`${base}/pauses`}>{running && mayPause ? "Pause the AI" : "See what is paused"}</More>}
           >
-            <Badge tone={status.tone === "neutral" ? "success" : status.tone}>{status.label}</Badge>
+            <Badge tone={status.tone === "neutral" ? "success" : status.tone}>
+              <span lang={locale}>{status.label}</span>
+            </Badge>
             <p className="mt-2 text-[13px] text-fg-muted">
               {pauses === null
                 ? "We couldn't check what is paused just now. Open Pauses to see it."

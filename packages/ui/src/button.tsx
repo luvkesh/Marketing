@@ -13,7 +13,9 @@ export const buttonVariants = cva(
     "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium",
     "transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-soft",
     "active:translate-y-px disabled:pointer-events-none disabled:opacity-50",
-    "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus/40",
+    // Focus is a solid 2px outline, as everywhere else: a box-shadow ring was erased by the filled
+    // button's own shadow (styles.css) and is dropped in forced colours.
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   ],
   {

@@ -150,7 +150,7 @@ export function OptionTiles({ multiple = false, ...props }: ChoiceProps & { mult
               "transition-[transform,box-shadow,border-color,background-color] duration-200 ease-soft",
               "hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0",
               "has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:shadow-md",
-              "has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-focus/40",
+              "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus",
               "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-55 has-[:disabled]:hover:translate-y-0",
             )}
           >
@@ -226,7 +226,7 @@ export function Segmented(props: ChoiceProps) {
               hinted ? "min-h-9 py-1.5" : "h-9 shrink-0 whitespace-nowrap",
               "transition-[color,background-color,box-shadow] duration-150 ease-soft hover:text-fg motion-reduce:transition-none",
               "has-[:checked]:bg-surface-raised has-[:checked]:text-fg has-[:checked]:shadow-sm has-[:checked]:[box-shadow:var(--mos-liquid-shine),0_0_0_1px_color-mix(in_oklab,var(--mos-liquid-edge)_50%,transparent),0_2px_8px_rgb(0_0_0/0.12)]",
-              "has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-focus/40",
+              "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus",
               "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
             )}
           >

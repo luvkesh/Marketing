@@ -57,7 +57,11 @@ export function TabsContent({ className, ...props }: ComponentProps<typeof TabsP
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
-      className={cn("outline-none data-[state=active]:animate-in data-[state=active]:fade-in-0", className)}
+      className={cn(
+        // A panel is a Tab stop (Radix): it shows the same focus outline as everything else.
+        "rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus data-[state=active]:animate-in data-[state=active]:fade-in-0",
+        className,
+      )}
       {...props}
     />
   );

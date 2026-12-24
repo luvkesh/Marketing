@@ -30,7 +30,9 @@
   border-color: color-mix(in srgb, var(--mos-text-muted) 40%, transparent);
 }
 .mos-currency-field:focus-visible {
-  outline: none;
+  /* Clear, but forced colours (Windows contrast themes) paint it, where the ring is dropped. */
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   border-color: var(--mos-focus);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--mos-focus) 25%, transparent);
 }

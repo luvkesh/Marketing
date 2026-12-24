@@ -147,7 +147,7 @@ export function NewScheduledTask({
                       className={cn(
                         "flex w-full items-center gap-4 rounded-[20px] border border-border/70 bg-surface-raised p-4 text-left shadow-xs",
                         "transition-[transform,border-color,background-color,box-shadow] duration-200 ease-soft motion-reduce:transition-none",
-                        "hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md motion-reduce:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus/40",
+                        "hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
                       )}
                     >
                       <Art name={ICON[k]} size={44} className="shrink-0" />

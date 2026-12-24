@@ -120,7 +120,13 @@ async def test_upload_calculate_and_explain(
     explained = r.json()
     assert explained["formula"] == "spend / clicks"
     assert explained["calculation"]["kpi_version"] == 1
-    assert len(explained["observations"]) == 4
+    # Day by day, and every day in the same order, whatever the random ids are.
+    assert [(o["period_start"], o["metric_key"]) for o in explained["observations"]] == [
+        (str(D1), "clicks"),
+        (str(D1), "spend"),
+        (str(D2), "clicks"),
+        (str(D2), "spend"),
+    ]
     assert [s["id"] for s in explained["sources"]] == [src["id"]]
     (stored_run,) = explained["runs"]
     # The raw payload is kept unchanged; its hash ties every number back to it.

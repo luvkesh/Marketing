@@ -75,6 +75,29 @@ async function showLiveAddress(page) {
     .catch(() => {});
 }
 
+/** The pointer rests where the last press left it. When a panel opens under it, the browser
+ * marks what is there now as pointed at only sometimes, so the same step gave two pictures.
+ * A tiny move there and back makes it look every time. */
+async function restPointer(page) {
+  if (!page.__at) return;
+  const [x, y] = page.__at;
+  await page.mouse.move(x + 1, y);
+  await page.mouse.move(x, y);
+}
+
+/** The colour of the practice business's square. The app picks it from the business's id
+ * (apps/web/lib/business-mark.ts), which is new in every recording: the square would change
+ * colour from film to film, and every film would be drawn again whenever the app changes. */
+const MARK_HUE = "5";
+
+async function sameMark(page) {
+  await page
+    .evaluate((hue) => {
+      for (const el of document.querySelectorAll(".mos-business-mark[data-hue]")) el.dataset.hue = hue;
+    }, MARK_HUE)
+    .catch(() => {});
+}
+
 /** What a viewer would call a bug on the screen as it is now (owner, 2026-12-21: "Each video
  * should be bug-free"): broken pictures, error pages, placeholder words such as undefined or
  * NaN, and labels cut off by their own box. Each one stops the build. */
@@ -135,15 +158,17 @@ export async function looksBroken(page) {
  * The dates and times the page shows, which differ in every recording: where each one stands,
  * to the end of its line (a longer time moves the words after it), and the words around it.
  * The fingerprint (mosvideo/build.py) leaves those places out of the pictures and keeps the
- * words, so a film is not drawn again because a clock moved on.
+ * words, so a film is not drawn again because a clock moved on. The code at the end of a
+ * short link (…/l/MZR99ZHT) is made at random, so it counts as one of them.
  */
 export async function clocksOf(page) {
   return page
     .evaluate(() => {
       const month = "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*";
+      const code = "(?<=/l/)[A-Z2-9]{8}\\b"; // mos/paylinks/service.py, new_code
       const time = "\\d{1,2}:\\d{2}(?::\\d{2})?(?:\\s?[ap]\\.?m\\.?)?";
       const when = new RegExp(
-        `\\b\\d{1,2} ${month}(?: \\d{4})?(?:,? ${time})?|\\b${time}|\\b\\d+ (?:second|minute|hour|day|week)s? ago\\b|\\bjust now\\b`,
+        `\\b\\d{1,2} ${month}(?: \\d{4})?(?:,? ${time})?|\\b${time}|\\b\\d+ (?:second|minute|hour|day|week)s? ago\\b|\\bjust now\\b|${code}`,
         "gi",
       );
       const out = [];
@@ -173,6 +198,11 @@ export async function clocksOf(page) {
       for (const el of document.querySelectorAll("input[type=date], input[type=time], input[type=datetime-local]")) {
         const r = el.getBoundingClientRect();
         add(r, r.right, `field ${el.type}`);
+      }
+      for (const el of document.querySelectorAll("input[readonly], textarea[readonly]")) {
+        const said = el.value.replace(new RegExp(code, "g"), "#");
+        const r = el.getBoundingClientRect();
+        if (said !== el.value) add(r, r.right, said);
       }
       return out;
     })
@@ -411,8 +441,10 @@ async function main() {
   const clocks = {};
   let filming = "";
   const shoot = async (page) => {
+    await restPointer(page);
     await settle(page);
     await showLiveAddress(page);
+    await sameMark(page);
     const file = `s${String(++shotCount).padStart(4, "0")}.png`;
     await page.screenshot({ path: path.join(outDir, file), animations: "disabled", caret: "hide" });
     const dated = await clocksOf(page);
@@ -431,6 +463,8 @@ async function main() {
       ev.frame = b.frame;
       if (b.words) ev.words = b.words;
       if (b.scrolled && record) ev.before = await shoot(page);
+      const [x, y, w, h] = b.rect;
+      if (["click", "hover", "type"].includes(step.do)) page.__at = [x + w / 2, y + h / 2];
     }
     switch (step.do) {
       case "goto":

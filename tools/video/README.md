@@ -75,8 +75,11 @@ folder (and by hand). Its jobs:
 
 1. **Record** (six machines, each with the stack started as the e2e job does): downloads
    the last `manifest.json`, records every script and lists those whose pictures or words
-   changed (`mosvideo todo` writes `out/todo.json`). Dates and times on the screen do not
-   count as a change (`clocks` in `rec.json`). The recordings travel on as artifacts.
+   changed (`mosvideo todo` writes `out/todo.json`). Dates, times and the random codes of
+   short links on the screen do not count as a change (`clocks` in `rec.json`), and the
+   practice business's square has one colour in every recording (`sameMark` in
+   `record.mjs`). What the app makes at random and shows in a film belongs in one of these,
+   or that film is drawn again after every merge. The recordings travel on as artifacts.
 2. **Plan**: `mosvideo batches` shares the changed videos out between drawing jobs of about
    two hours each.
 3. **Draw** (no app, no database): `mosvideo voices <ids>` speaks every line first, because

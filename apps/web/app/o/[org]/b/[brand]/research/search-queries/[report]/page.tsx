@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { day } from "@/lib/research";
 import { AGENT_LABEL, KEYWORD_ANALYST, proposalSummary, QUESTION_STATUS } from "@/lib/research-questions";
 import { brandedLabel, formatCount, sourceTitle, totalsLine } from "@/lib/search-queries";
@@ -20,6 +21,8 @@ export default async function SearchQueryReport({
   const returnTo = `${base}/research/search-queries/${report}`;
   const path = { org_id: org, brand_id: brand };
   const client = await api(returnTo);
+  // The day the report was made, on the brand's own clock.
+  const zone = await brandTimeZone(org, brand);
   const [r, cited, analyst, questions] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/search-query-reports/{report_id}", {
@@ -54,7 +57,7 @@ export default async function SearchQueryReport({
       </p>
       <PageHeader
         title={sourceTitle(r)}
-        description={`Made ${day(r.computed_at)} from ${r.days_with_data} day${r.days_with_data === 1 ? "" : "s"} of Google search data. The app adds the numbers up itself; no AI works them out.`}
+        description={`Made ${day(r.computed_at, zone)} from ${r.days_with_data} day${r.days_with_data === 1 ? "" : "s"} of Google search data. The app adds the numbers up itself; no AI works them out.`}
       />
       <div className="mb-4 flex flex-wrap gap-2">
         {r.provisional ? <Badge tone="warning">Not final yet</Badge> : <Badge tone="success">Final</Badge>}

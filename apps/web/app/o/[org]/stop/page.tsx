@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data, ownRoles } from "@/lib/api";
+import { zoneFor } from "@/lib/countries";
 import { canOrgWide, roleIn, whoCan } from "@/lib/roles";
 import { dateTime } from "@/lib/when";
 
@@ -34,8 +35,9 @@ export default async function EmergencyStop({
     client.GET("/api/v1/orgs/{org_id}/governance/pauses", orgPath).then((r) => data(r, path)),
     client.GET("/api/v1/orgs/{org_id}/brands", orgPath).then((r) => data(r, path)),
   ]);
-  // The organization has no time zone of its own: its first brand's, as on the Pause page.
-  const zone = brands[0]?.timezone ?? "Asia/Kolkata";
+  // The organization has no time zone of its own: its first brand's, as on the Pause page,
+  // else the main zone of the country it works from.
+  const zone = brands[0]?.timezone ?? zoneFor(organization.country);
   const when = (iso: string) => dateTime(iso, zone);
   const whole = view.pauses.find((p) => p.scope_type === "org");
   // Lifting happens on a brand's Pause page; any brand's shows the organization's pauses.

@@ -361,7 +361,7 @@ export default async function PolicyRules({
                         <Input id="end" name="end" type="time" required defaultValue={value("end", "18:00")} />
                       </Field>
                     </div>
-                    <Field id="timezone" label="Time zone" hint="For example Asia/Kolkata.">
+                    <Field id="timezone" label="Time zone" hint={`For example ${zone}, the brand's own.`}>
                       <Input id="timezone" name="timezone" required defaultValue={value("timezone", zone)} />
                     </Field>
                     <fieldset className="flex flex-col gap-1">

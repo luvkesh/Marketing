@@ -5,6 +5,7 @@ import { Badge, Button, Card, Field, InlineAlert, Textarea } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
+import { brandTimeZone } from "@/lib/brand-time";
 import { count } from "@/lib/numbers";
 import {
   BILLING_LABEL,
@@ -18,6 +19,7 @@ import {
   type PlanChoice,
 } from "@/lib/plan-choices";
 import { ENTERPRISE, contactEmail, rupees } from "@/lib/site-pricing";
+import { dateOnly } from "@/lib/when";
 
 import { askForPlan, withdrawPlanRequest } from "./actions";
 import { BillingChoice } from "./billing-choice";
@@ -25,7 +27,6 @@ import { BillingChoice } from "./billing-choice";
 type Choices = Schemas["PlanChoicesOut"];
 type Usage = readonly { limit: string; used: number }[];
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { dateStyle: "medium" });
 const gst = (bp: number) => `${bp / 100}%`;
 
 /** The price of a plan on its card: "₹5,999 a month", or "No monthly fee". */
@@ -194,7 +195,7 @@ function ChooseForm({
  * Admin). Until paying online is built, a request goes to the provider, who sets the plan up
  * from the back office.
  */
-export function PlanChoices({
+export async function PlanChoices({
   org,
   brand,
   choices,
@@ -214,6 +215,8 @@ export function PlanChoices({
   usage: Usage;
 }) {
   const base = `/o/${org}/b/${brand}/plan`;
+  // Days on the brand's own clock, not the server's.
+  const zone = await brandTimeZone(org, brand);
   const request = choices.request;
   // Asking again replaces the open request (the API keeps one), so Choose works while one is open.
   const asking = canAsk ? choices.plans.find((p) => p.key === choose && !p.current && p.key !== request?.plan) : undefined;
@@ -223,7 +226,7 @@ export function PlanChoices({
       ? declinedNotice(
           choices.declined,
           choices.plans.find((p) => p.key === choices.declined?.plan),
-          day(choices.declined.declined_at),
+          dateOnly(choices.declined.declined_at, zone),
           canAsk,
         )
       : null;
@@ -246,7 +249,7 @@ export function PlanChoices({
       {request ? (
         <InlineAlert
           tone="info"
-          title={requestTitle(request, askedFor, day(request.created_at))}
+          title={requestTitle(request, askedFor, dateOnly(request.created_at, zone))}
         >
           <p>
             We&apos;ll get in touch to set it up. Your plan stays as it is until then.

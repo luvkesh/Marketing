@@ -119,9 +119,13 @@ export function recordedBy(
   return (f.created_by_id && names[f.created_by_id]) || "a person";
 }
 
-export function day(iso: string): string {
+/**
+ * "17 Dec 2026" on the brand's clock: pass the brand's zone (lib/brand-time.ts). Pages that
+ * do not pass one yet still read India time.
+ */
+export function day(iso: string, timeZone = "Asia/Kolkata"): string {
   return new Date(iso).toLocaleDateString("en-IN", {
-    timeZone: "Asia/Kolkata",
+    timeZone,
     day: "numeric",
     month: "short",
     year: "numeric",

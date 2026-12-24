@@ -410,25 +410,70 @@ async def list_markets(s: Read, maker: Maker) -> Any:
         return await crud.list_rows(session, Market, s.brand_id, Market.country)
 
 
+async def _market_clash(
+    session: AsyncSession, brand_id: UUID, body: MarketIn, market_id: UUID | None = None
+) -> None:
+    """409 ``market_exists`` when another market of the brand has the same country and name
+    (case and spaces aside), or covers exactly the same places: it would be the same market
+    twice. Markets that only overlap (India and Tamil Nadu) are allowed: each is its own
+    language and currency."""
+    query = select(Market).where(Market.brand_id == brand_id, Market.country == body.country)
+    if market_id is not None:
+        query = query.where(Market.id != market_id)
+    others = await session.scalars(query)
+    name = " ".join(body.region.split()).casefold()
+    for other in others:
+        if " ".join(other.region.split()).casefold() == name:
+            raise ProblemError(
+                409,
+                "market_exists",
+                f"there is already a market in {body.country} named {other.region!r}"
+                if other.region
+                else f"there is already a market in {body.country} with no name: give "
+                "this one a name, such as a city or state",
+            )
+        if (
+            body.places
+            and other.status != "exited"
+            and sorted(p.casefold() for p in other.places)
+            == sorted(p.casefold() for p in body.places)
+        ):
+            raise ProblemError(
+                409,
+                "market_exists",
+                f"the market {other.region or other.country!r} already covers the same "
+                "places: change that one instead",
+            )
+
+
 @router.post("/markets", response_model=MarketOut, status_code=201, tags=["catalog"])
 async def create_market(body: MarketIn, s: WriteCatalog, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         await _brand_exists(session, s.brand_id)
+        await _market_clash(session, s.brand_id, body)
         return await crud.create_row(session, s.ctx, Market, s.brand_id, body.model_dump())
 
 
 @router.put("/markets/{market_id}", response_model=MarketOut, tags=["catalog"])
 async def put_market(market_id: UUID, body: MarketIn, s: WriteCatalog, maker: Maker) -> Any:
-    """Change a market. Its currency, and a language versions were written in, stay while
-    those versions are there (409 ``market_in_use``): add a new market instead."""
+    """Change a market. Its country, places and currency, and a language versions were
+    written in, stay while those versions are there (409 ``market_in_use``): add a new
+    market instead."""
     async with tenant_session(s.ctx, maker) as session:
         used = await languages.market_in_use(session, s.brand_id, market_id)
-        if any(c != body.currency or lang not in body.languages for lang, c in used):
-            raise ProblemError(
-                409,
-                "market_in_use",
-                "versions are written in this market's languages and currency",
+        if used:
+            row = await session.get(Market, market_id)
+            moved = row is not None and (
+                row.country != body.country or sorted(row.places) != sorted(body.places)
             )
+            if moved or any(c != body.currency or lang not in body.languages for lang, c in used):
+                raise ProblemError(
+                    409,
+                    "market_in_use",
+                    "This market has language versions, so its country, places, currency "
+                    "and their languages stay as they are. Add a new market for the change.",
+                )
+        await _market_clash(session, s.brand_id, body, market_id)
         return await crud.update_row(
             session, s.ctx, Market, s.brand_id, market_id, body.model_dump()
         )

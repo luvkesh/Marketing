@@ -447,7 +447,7 @@ async def test_markets_competitors_audiences(
     h = auth(owner)
     ok = await client.post(
         f"{base}/markets",
-        json={"country": "IN", "currency": "INR", "languages": ["en", "hi"]},
+        json={"country": "IN", "currency": "INR", "languages": ["en-IN", "hi-IN"]},
         headers=h,
     )
     assert ok.status_code == 201
@@ -456,9 +456,8 @@ async def test_markets_competitors_audiences(
             f"{base}/markets", json={"country": "India", "currency": "INR"}, headers=h
         )
     ).status_code == 422
-    assert (
-        await client.post(f"{base}/markets", json={"country": "IN", "currency": "INR"}, headers=h)
-    ).status_code == 409
+    again = {"country": "IN", "currency": "INR", "languages": ["en-IN"]}
+    assert (await client.post(f"{base}/markets", json=again, headers=h)).status_code == 409
     comp = await client.post(
         f"{base}/competitors", json={"name": "RivalTrips", "domains": ["rival.example"]}, headers=h
     )

@@ -910,7 +910,14 @@ async def explain(session: AsyncSession, brand_id: UUID, calculation_id: UUID) -
         await session.scalars(
             select(MetricObservation)
             .where(MetricObservation.id.in_(ids))
-            .order_by(MetricObservation.period_start, MetricObservation.id)
+            # Every day lists its readings in the same order: ids are random.
+            .order_by(
+                MetricObservation.period_start,
+                MetricObservation.metric_key,
+                MetricObservation.channel,
+                MetricObservation.entity_id,
+                MetricObservation.id,
+            )
         )
     )
     run_ids = {o.sync_run_id for o in observations}

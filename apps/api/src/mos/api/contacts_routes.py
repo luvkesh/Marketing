@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.commerce.customers import org_calling_code
 from mos.contacts import export, imports, service
 from mos.contacts.models import MAX_TAG, MAX_TAGS, ConsentEvent, Contact, Suppression
 from mos.core.db import tenant_session
@@ -74,8 +75,10 @@ class ContactIn(BaseModel):
     name: str | None = Field(default=None, max_length=service.MAX_NAME)
     tags: list[Tag] = Field(default_factory=list, max_length=MAX_TAGS)
     consent: list[ConsentIn] = Field(default_factory=list, max_length=4)
-    default_calling_code: CallingCode = Field(
-        default="91", description="For a phone number given without its country code."
+    default_calling_code: CallingCode | None = Field(
+        default=None,
+        description="For a phone number given without its country code; the "
+        "organization's country's code when not given.",
     )
     data_realm: Realm = Field(default="live", description=REALM_NOTE)
 
@@ -156,7 +159,9 @@ class ImportIn(BaseModel):
     tags: list[Tag] = Field(
         default_factory=list, max_length=5, description="Added to every contact in the file."
     )
-    default_calling_code: CallingCode = "91"
+    default_calling_code: CallingCode | None = Field(
+        default=None, description="The organization's country's code when not given."
+    )
     data_realm: Realm = Field(default="live", description=f"For new contacts. {REALM_NOTE}")
 
 
@@ -192,7 +197,9 @@ class SuppressIn(BaseModel):
         min_length=3, max_length=320, description="An email address, or a phone number."
     )
     note: str = Field(min_length=1, max_length=180, description="Why it is suppressed.")
-    default_calling_code: CallingCode = "91"
+    default_calling_code: CallingCode | None = Field(
+        default=None, description="The organization's country's code when not given."
+    )
 
 
 class SuppressionOut(BaseModel):
@@ -411,7 +418,7 @@ async def add_contact(body: ContactIn, s: Manage, maker: Maker) -> Any:
                 body.name,
                 tuple(body.tags),
                 tuple(c.to_service() for c in body.consent),
-                body.default_calling_code,
+                body.default_calling_code or await org_calling_code(session, s.ctx.org_id),
             ),
             realm=body.data_realm,
         )
@@ -448,7 +455,8 @@ async def import_contacts(body: ImportIn, s: Manage, maker: Maker) -> Any:
             body.csv,
             notice_version=body.notice_version,
             tags=body.tags,
-            default_calling_code=body.default_calling_code,
+            default_calling_code=body.default_calling_code
+            or await org_calling_code(session, s.ctx.org_id),
             realm=body.data_realm,
             time_zone=zone or "UTC",
         )
@@ -535,7 +543,7 @@ async def suppress(body: SuppressIn, s: Manage, maker: Maker) -> Any:
             body.channel,
             body.address,
             body.note,
-            body.default_calling_code,
+            body.default_calling_code or await org_calling_code(session, s.ctx.org_id),
         )
         return {"added": added}
 

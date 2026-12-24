@@ -312,7 +312,11 @@ async def adjust(
     balance. 409 ``not_enough_points`` below zero."""
     row = await required(session, brand_id)
     given = commerce_customers.CustomerIn(
-        customer.id, customer.email, customer.phone, customer.default_calling_code
+        customer.id,
+        customer.email,
+        customer.phone,
+        customer.default_calling_code
+        or await commerce_customers.org_calling_code(session, ctx.org_id),
     )
     try:
         ref = await ingest.customer_reference(session, ctx, keyring, given, brand_id)

@@ -99,7 +99,12 @@ class CustomerBody(BaseModel):
     id: str | None = Field(default=None, max_length=200)
     email: str | None = Field(default=None, max_length=254)
     phone: str | None = Field(default=None, max_length=30)
-    default_calling_code: str = Field(default="91", pattern=r"^[1-9][0-9]{0,2}$")
+    default_calling_code: str | None = Field(
+        default=None,
+        pattern=r"^[1-9][0-9]{0,2}$",
+        description="For a phone number without its country code; the organization's "
+        "country's code when not given.",
+    )
 
 
 # --- rewards (pure) ----------------------------------------------------------------------------
@@ -248,7 +253,11 @@ async def issue_code(
     if programme.status == "ended":
         raise ProblemError(409, "programme_ended", "an ended programme issues no codes")
     given = commerce_customers.CustomerIn(
-        customer.id, customer.email, customer.phone, customer.default_calling_code
+        customer.id,
+        customer.email,
+        customer.phone,
+        customer.default_calling_code
+        or await commerce_customers.org_calling_code(session, ctx.org_id),
     )
     try:
         ref = await ingest.customer_reference(session, ctx, keyring, given, brand_id)

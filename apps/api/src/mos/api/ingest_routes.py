@@ -20,7 +20,7 @@ from sqlalchemy import select
 from mos.api.deps import Maker
 from mos.audit import service as audit
 from mos.commerce import ingest, keys, signing
-from mos.commerce.customers import CustomerIn
+from mos.commerce.customers import CustomerIn, org_calling_code
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.customers import hooks
@@ -43,10 +43,17 @@ class CustomerBody(BaseModel):
     id: str | None = Field(default=None, max_length=200, description="The brand's own customer id.")
     email: str | None = Field(default=None, max_length=320)
     phone: str | None = Field(default=None, max_length=40)
-    default_calling_code: str = Field(default="91", pattern=r"^[1-9][0-9]{0,2}$")
+    default_calling_code: str | None = Field(
+        default=None,
+        pattern=r"^[1-9][0-9]{0,2}$",
+        description="For a phone number without its country code; the organization's "
+        "country's code when not given.",
+    )
 
-    def to_service(self) -> CustomerIn:
-        return CustomerIn(self.id, self.email, self.phone, self.default_calling_code)
+    def to_service(self, calling_code: str | None) -> CustomerIn:
+        return CustomerIn(
+            self.id, self.email, self.phone, self.default_calling_code or calling_code
+        )
 
 
 class RefundBody(BaseModel):
@@ -93,14 +100,14 @@ class OrderBody(BaseModel):
         description="The referral code the customer used, if any; kept the first time.",
     )
 
-    def to_service(self) -> ingest.OrderIn:
+    def to_service(self, calling_code: str | None) -> ingest.OrderIn:
         return ingest.OrderIn(
             self.external_id,
             self.ordered_at,
             self.currency,
             self.value_minor,
             self.margin_minor,
-            self.customer.to_service() if self.customer else None,
+            self.customer.to_service(calling_code) if self.customer else None,
             [ingest.RefundIn(r.external_id, r.amount_minor, r.refunded_at) for r in self.refunds],
             [t.to_service() for t in self.touchpoints],
             self.referral_code,
@@ -115,14 +122,14 @@ class ConversionBody(BaseModel):
     currency: str | None = Field(default=None, min_length=3, max_length=3)
     customer: CustomerBody | None = None
 
-    def to_service(self) -> ingest.ConversionIn:
+    def to_service(self, calling_code: str | None) -> ingest.ConversionIn:
         return ingest.ConversionIn(
             self.external_id,
             self.name,
             self.occurred_at,
             self.value_minor,
             self.currency,
-            self.customer.to_service() if self.customer else None,
+            self.customer.to_service(calling_code) if self.customer else None,
         )
 
 
@@ -139,13 +146,13 @@ class CheckoutBody(BaseModel):
         default=None, max_length=2000, description="An https link back to the checkout."
     )
 
-    def to_service(self) -> ingest.CheckoutIn:
+    def to_service(self, calling_code: str | None) -> ingest.CheckoutIn:
         return ingest.CheckoutIn(
             self.external_id,
             self.started_at,
             self.currency,
             self.value_minor,
-            self.customer.to_service() if self.customer else None,
+            self.customer.to_service(calling_code) if self.customer else None,
             self.summary,
             self.resume_url,
         )
@@ -271,12 +278,13 @@ async def receive_orders(body: OrdersIn, caller: Caller, request: Request, maker
     order that we do not have yet are added to it."""
     keyring: Keyring = request.app.state.secret_keyring
     async with tenant_session(caller.ctx, maker) as session:
+        code = await org_calling_code(session, caller.ctx.org_id)
         received = await ingest.orders(
             session,
             caller.ctx,
             keyring,
             caller.brand_id,
-            [o.to_service() for o in body.orders],
+            [o.to_service(code) for o in body.orders],
             ingest.Received("api", "live", received_with=caller.key_id),
             now=datetime.now(UTC),
         )
@@ -294,12 +302,13 @@ async def receive_conversions(
     """Conversions that are not orders (leads, sign-ups), each once by its external id."""
     keyring: Keyring = request.app.state.secret_keyring
     async with tenant_session(caller.ctx, maker) as session:
+        code = await org_calling_code(session, caller.ctx.org_id)
         received = await ingest.conversions(
             session,
             caller.ctx,
             keyring,
             caller.brand_id,
-            [c.to_service() for c in body.conversions],
+            [c.to_service(code) for c in body.conversions],
             ingest.Received("api", "live", received_with=caller.key_id),
             now=datetime.now(UTC),
         )
@@ -315,12 +324,13 @@ async def receive_checkouts(
     An order from the same customer afterwards marks it recovered."""
     keyring: Keyring = request.app.state.secret_keyring
     async with tenant_session(caller.ctx, maker) as session:
+        code = await org_calling_code(session, caller.ctx.org_id)
         received = await ingest.checkouts(
             session,
             caller.ctx,
             keyring,
             caller.brand_id,
-            [c.to_service() for c in body.checkouts],
+            [c.to_service(code) for c in body.checkouts],
             ingest.Received("api", "live", received_with=caller.key_id),
             now=datetime.now(UTC),
         )

@@ -68,7 +68,7 @@ class ContactIn:
     name: str | None = None
     tags: tuple[str, ...] = ()
     consent: tuple[ConsentIn, ...] = ()
-    default_calling_code: str = "91"
+    default_calling_code: str | None = "91"
 
 
 @dataclass(frozen=True)
@@ -543,13 +543,22 @@ async def states(
 
 
 async def find(
-    session: AsyncSession, ctx: OrgContext, brand_id: UUID, query: str
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    query: str,
+    default_calling_code: str | None = "91",
 ) -> Contact | None:
-    """The brand's contact with exactly this email address or phone number."""
+    """The brand's contact with exactly this email address or phone number; a number
+    without a country code takes ``default_calling_code`` (the organization's country's)."""
     text = query.strip()
     kind: addresses.Kind = "email" if "@" in text else "phone"
     try:
-        value = addresses.email(text) if kind == "email" else addresses.phone(text)
+        value = (
+            addresses.email(text)
+            if kind == "email"
+            else addresses.phone(text, default_calling_code)
+        )
     except addresses.AddressError:
         return None
     column = Contact.email_hash if kind == "email" else Contact.phone_hash
@@ -769,7 +778,7 @@ async def suppress_address(
     channel: Channel,
     value: str,
     note: str,
-    default_calling_code: str = "91",
+    default_calling_code: str | None = "91",
 ) -> bool:
     """A person suppresses an address by hand, whether or not it is a contact."""
     person(ctx)

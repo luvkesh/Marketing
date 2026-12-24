@@ -137,6 +137,18 @@ async def test_what_to_read_is_checked(t: Team) -> None:
     assert discord["reader"] == "simulated_discord"
 
 
+async def test_a_blank_name_is_refused_and_r_slash_is_dropped(t: Team) -> None:
+    r = await t.call("marketer", "POST", "/community-sources", source(name="   "))
+    assert (r.status_code, r.json()["title"]) == (422, "give the community a name")
+    made = await t.made("marketer", "POST", "/community-sources", source(place="r/rajasthan"))
+    assert made["place"] == "rajasthan"
+    r = await t.call(
+        "marketer", "POST", "/community-sources", source(name="x", place="r/not valid")
+    )
+    assert r.status_code == 422
+    assert 'for example "travel"' in r.json()["title"]
+
+
 async def test_stack_exchange_never_takes_ai_written_replies(t: Team) -> None:
     body = source(platform="stackexchange", place="travel/visas", name="se")
     r = await t.call("marketer", "POST", "/community-sources", body)

@@ -31,7 +31,7 @@ from mos.connectors.sdk import SyncWindow
 from mos.connectors.search_console import PAGES as SEARCH_PAGES
 from mos.connectors.search_console import QUERIES as SEARCH_QUERIES
 from mos.connectors.search_console import QUERY_PAGES as SEARCH_QUERY_PAGES
-from mos.core.db import OrgContext, tenant_session
+from mos.core.db import OrgContext, stepped_session, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.storage import ObjectStore
 from mos.data_rights import deletion, exports
@@ -1645,9 +1645,9 @@ class ReplyActivities:
                 target,
                 f"reply {reply_id}",
             )
-        async with tenant_session(ctx, self.maker) as session:
+        async with stepped_session(ctx, self.maker) as session:
             found = await replies.attempt(
-                session, ctx, self.store, self.tokens, reply_id, self.limiter
+                session, ctx, self.store, self.tokens, reply_id, self.limiter, steps=True
             )
         return _reply_state(found)
 
@@ -1723,9 +1723,9 @@ class ReviewReplyActivities:
         if self.tokens is None:
             raise ApplicationError("execution tokens are not configured", type="publish_setup")
         ctx = _system(org_id)
-        async with tenant_session(ctx, self.maker) as session:
+        async with stepped_session(ctx, self.maker) as session:
             found = await review_replies.attempt(
-                session, ctx, self.store, self.tokens, reply_id, self.limiter
+                session, ctx, self.store, self.tokens, reply_id, self.limiter, steps=True
             )
         return _review_reply_state(found)
 
@@ -1762,9 +1762,9 @@ class ListingUpdateActivities:
         if self.tokens is None:
             raise ApplicationError("execution tokens are not configured", type="publish_setup")
         ctx = _system(org_id)
-        async with tenant_session(ctx, self.maker) as session:
+        async with stepped_session(ctx, self.maker) as session:
             found = await listing_updates.attempt(
-                session, ctx, self.store, self.tokens, update_id, self.limiter
+                session, ctx, self.store, self.tokens, update_id, self.limiter, steps=True
             )
         return _listing_update_state(found)
 
@@ -1801,9 +1801,9 @@ class ChangeActivities:
         if self.tokens is None:
             raise ApplicationError("execution tokens are not configured", type="publish_setup")
         ctx = _system(org_id)
-        async with tenant_session(ctx, self.maker) as session:
+        async with stepped_session(ctx, self.maker) as session:
             found = await post_changes.attempt(
-                session, ctx, self.store, self.tokens, change_id, self.limiter
+                session, ctx, self.store, self.tokens, change_id, self.limiter, steps=True
             )
         return _change_state(found)
 
@@ -1971,9 +1971,9 @@ class WhatsAppTemplateActivities:
         if self.tokens is None:
             raise ApplicationError("execution tokens are not configured", type="publish_setup")
         ctx = _system(org_id)
-        async with tenant_session(ctx, self.maker) as session:
+        async with stepped_session(ctx, self.maker) as session:
             found = await whatsapp_templates.attempt(
-                session, ctx, self.store, self.tokens, template_id, self.limiter
+                session, ctx, self.store, self.tokens, template_id, self.limiter, steps=True
             )
         return _template_state(found)
 
@@ -2076,9 +2076,16 @@ class AdCampaignActivities:
         if self.tokens is None:
             raise ApplicationError("execution tokens are not configured", type="publish_setup")
         ctx = _system(org_id)
-        async with tenant_session(ctx, self.maker) as session:
+        async with stepped_session(ctx, self.maker) as session:
             found = await ad_launch.attempt(
-                session, ctx, self.store, self.tokens, campaign_id, self.limiter, self.credentials
+                session,
+                ctx,
+                self.store,
+                self.tokens,
+                campaign_id,
+                self.limiter,
+                self.credentials,
+                steps=True,
             )
         return _launch_state(found)
 

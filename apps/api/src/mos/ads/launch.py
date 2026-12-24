@@ -554,8 +554,14 @@ async def attempt(
     campaign_id: UUID,
     limiter: RateLimiter | None = None,
     credentials: CredentialAccess | None = None,
+    *,
+    steps: bool = False,
 ) -> LaunchAttempt:
-    """One attempt to launch a launching campaign through the connector worker."""
+    """One attempt to launch a launching campaign through the connector worker. With
+    ``steps`` (a ``stepped_session``, as the worker runs it) the launch is committed as
+    begun before the ad platform is called: a worker that dies mid-call leaves it unknown,
+    and the next attempt reads the ad account for it by its tag before launching again
+    (t5-02)."""
     c = await session.get(AdCampaign, campaign_id, with_for_update=True)
     if c is None:
         return LaunchAttempt("missing", final=True)
@@ -568,6 +574,14 @@ async def attempt(
     assert account is not None  # noqa: S101 (FK)
     rules = campaigns.rules_of(account)
     previous = await executed_of(session, decision.action_request_id)
+    if previous is not None and previous.status == "executing":
+        # An earlier attempt began this launch and stopped before it recorded the answer.
+        begun = await session.get(ActionRequest, previous.action_request_id)
+        assert begun is not None  # noqa: S101 (FK)
+        try:
+            previous = await worker.stopped_send(session, ctx, store, begun) or previous
+        except ProblemError as problem:
+            return LaunchAttempt(c.launch_state or "queued", retry_after_seconds=wait_of(problem))
     lost = previous is not None and previous.status == "unknown"
     if account.status != "connected":
         if lost:
@@ -639,6 +653,7 @@ async def attempt(
             limiter,
             account_id=account.id,
             reconcile=c.launch_attempts > 0,
+            steps=steps,
         )
     except ProblemError as problem:
         if problem.status == 429:

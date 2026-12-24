@@ -53,7 +53,7 @@ from mos.connectors.sdk import (
     Verification,
     WhatsAppConnector,
 )
-from mos.core.db import OrgContext
+from mos.core.db import OrgContext, commit_step
 from mos.core.errors import ProblemError
 from mos.core.storage import ObjectStore
 from mos.governance import execution
@@ -111,6 +111,81 @@ class Executed:
     execution: ActionExecution
     # The post's public address when the platform's read gave one.
     url: str | None = None
+    # An earlier attempt began this send and the worker stopped before it recorded the
+    # answer, and this platform can't be read to say whether it went: the caller holds it
+    # as unknown for a person to check, and never sends it again by itself (t5-02).
+    unchecked: bool = False
+
+
+# The outcome kept for a send an earlier attempt began but never recorded.
+STOPPED = "the worker stopped while it was sending"
+# What the caller shows for an ``unchecked`` send.
+UNCHECKED = (
+    "Outcome unknown: the worker stopped while it was sending, and the platform can't be "
+    "asked whether it went. Check the account before sending it again."
+)
+# How long a caller waits when another attempt is sending the same action right now.
+IN_FLIGHT_WAIT_SECONDS = 30.0
+
+
+def can_read(connector: Connector) -> bool:
+    """The platform can be read for what an earlier send made (``reconcile`` below)."""
+    profile = connector.profile
+    return (
+        profile.publishing is not None
+        or profile.website is not None
+        or profile.whatsapp is not None
+        or profile.ads is not None
+    )
+
+
+async def _begun(session: AsyncSession, request: ActionRequest) -> ActionExecution | None:
+    """The send of this request that an earlier attempt began and committed but never
+    recorded. While that attempt is alive it holds the execution's row lock (taken after its
+    first commit), so a locked row means "still sending": the caller tries again shortly."""
+    found = await session.scalar(
+        select(ActionExecution.id).where(
+            ActionExecution.action_request_id == request.id,
+            ActionExecution.batch == 0,
+            ActionExecution.status == "executing",
+        )
+    )
+    if found is None:
+        return None
+    locked = await session.scalar(
+        select(ActionExecution)
+        .where(ActionExecution.id == found)
+        .with_for_update(skip_locked=True)
+        .execution_options(populate_existing=True)
+    )
+    if locked is None:
+        raise ProblemError(
+            429,
+            "in_flight",
+            "an earlier attempt is sending this right now",
+            {"retry_after_seconds": IN_FLIGHT_WAIT_SECONDS},
+        )
+    return locked if locked.status == "executing" else None
+
+
+async def stopped_send(
+    session: AsyncSession, ctx: OrgContext, store: ObjectStore, request: ActionRequest
+) -> ActionExecution | None:
+    """The send of ``request`` an earlier attempt began and committed, then died before it
+    recorded the answer: recorded ``unknown`` now (``STOPPED``), so it is read for, or
+    checked by a person, and never sent again blindly. None when there is none. Raises 429
+    ``in_flight`` while the earlier attempt is still alive."""
+    stopped = await _begun(session, request)
+    if stopped is None:
+        return None
+    return await execution.record(
+        session,
+        ctx,
+        store,
+        execution.Redeemed(execution.sent_action(request, stopped), stopped, request),
+        ExecutionResult("unknown", None, b"", STOPPED),
+        None,
+    )
 
 
 async def execute_allowed(
@@ -142,10 +217,18 @@ async def execute(
     reconcile: bool = False,
     recipient: str | None = None,
     credentials: CredentialAccess | None = None,
+    steps: bool = False,
 ) -> Executed:
     """Redeem one execution token and send it once through the account. A platform reached
     with a person's sign-in (Search Console) is sent only with ``credentials``, which open
-    the access token for this one call."""
+    the access token for this one call.
+
+    With ``steps`` (the session is a ``stepped_session``) the redeemed execution is
+    committed before the platform is called, with everything the caller did before it, so
+    a worker killed during the call leaves an ``executing`` execution behind. The next
+    attempt finds it here and records it ``unknown`` instead of sending again: where the
+    platform can be read, the caller's next attempt reads it (``reconcile``) before sending;
+    where it can't, the result is ``unchecked`` and a person checks (t5-02)."""
     request_id = _request_id(token)
     request = await session.get(ActionRequest, request_id) if request_id else None
     if request is None:
@@ -165,6 +248,9 @@ async def execute(
         raise ProblemError(
             409, "execute_in_worker", f"{row.platform} is reached with a sign-in, in the worker"
         )
+    stopped = await stopped_send(session, ctx, store, request)
+    if stopped is not None:
+        return Executed(stopped, unchecked=not can_read(connector))
     if limiter is not None:
         wait = await limiter.try_acquire(
             row.platform, row.account_ref, connector.profile.rate_limit
@@ -175,6 +261,15 @@ async def execute(
             )
 
     redeemed = await execution.redeem(session, ctx, tokens.key, token)
+    if steps:
+        # "Being sent" is kept before the call; the row lock taken again marks this attempt
+        # alive until it records the answer (see _begun).
+        await commit_step(session, ctx)
+        await session.execute(
+            select(ActionExecution.id)
+            .where(ActionExecution.id == redeemed.execution.id)
+            .with_for_update()
+        )
     if recipient is not None:
         # A one-to-one message's address, from the brand's contacts for this call only.
         redeemed = replace(redeemed, action=replace(redeemed.action, recipient=recipient))

@@ -285,7 +285,12 @@ async def attempt(
     tokens: TokenConfig,
     reply_id: UUID,
     limiter: RateLimiter | None = None,
+    *,
+    steps: bool = False,
 ) -> Attempt:
+    """One attempt to send it. With ``steps`` (a ``stepped_session``, as the worker runs
+    it) the send is committed as begun before the platform is called, so a worker that
+    dies mid-send is never taken for one that never tried (t5-02)."""
     row = await session.get(ReviewReply, reply_id, with_for_update=True)
     if row is None:
         return Attempt("missing", final=True)
@@ -355,6 +360,7 @@ async def attempt(
             limiter,
             account_id=account.id,
             reconcile=row.status == "unknown",
+            steps=steps,
         )
     except ProblemError as problem:
         if problem.status == 429:
@@ -365,6 +371,11 @@ async def attempt(
         return Attempt(row.status, final=True)
     executed = done.execution
     row.attempts += 1
+    if done.unchecked:
+        # Never sent again by itself: a person checks the account first.
+        row.attempts = max(row.attempts, MAX_REPLY_ATTEMPTS)
+        await _set(session, ctx, row, "unknown", worker.UNCHECKED)
+        return Attempt(row.status, final=True)
     if executed.status == "succeeded" and executed.verified:
         row.external_id = executed.platform_ref
         row.verified_at = datetime.now(UTC)

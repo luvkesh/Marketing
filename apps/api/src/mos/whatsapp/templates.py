@@ -374,8 +374,13 @@ async def attempt(
     tokens: TokenConfig,
     template_id: UUID,
     limiter: RateLimiter | None = None,
+    *,
+    steps: bool = False,
 ) -> TemplateAttempt:
-    """One attempt to submit a queued template through the connector worker."""
+    """One attempt to submit a queued template through the connector worker. With ``steps``
+    (a ``stepped_session``, as the worker runs it) the submit is committed as begun before
+    Meta is called: a worker that dies mid-call leaves it unknown, and the next attempt
+    looks for it in the account before submitting again (t5-02)."""
     row = await session.get(WhatsAppTemplate, template_id, with_for_update=True)
     if row is None:
         return TemplateAttempt("missing", final=True)
@@ -420,6 +425,7 @@ async def attempt(
             limiter,
             account_id=account_row.id,
             reconcile=row.attempts > 0,
+            steps=steps,
         )
     except ProblemError as problem:
         if problem.status == 429:

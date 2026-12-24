@@ -18,11 +18,15 @@ import {
   shownInCell,
 } from "@/lib/calendar";
 import { STATUS_ICON } from "@/lib/calendar-icons";
+import { MONDAY_WEEK, type WeekInfo, weekOrder } from "@/lib/calendar-week";
 import { dayLabel } from "@/lib/periods";
 
 import { Chip, type Marks, MoveTo, planOn, type Reschedule, useMoves } from "./chip";
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+/** Short weekday names by getUTCDay number (0 is Sunday). */
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+/** A day's weekday number (0 is Sunday), from its ISO date. */
+export const weekdayOf = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay();
 
 const count = (n: number) => `${n} ${n === 1 ? "entry" : "entries"}`;
 const toggle = <T,>(set: ReadonlySet<T>, item: T) => {
@@ -134,7 +138,10 @@ export function MonthView({
   base,
   marks = {},
   reschedule,
+  week = MONDAY_WEEK,
 }: {
+  /** The business's week: the day it starts on and its weekend (lib/calendar-week.ts). */
+  week?: WeekInfo;
   anchor: string;
   today: string;
   /** The brand's wall clock now: planned entries before it show as missed. */
@@ -170,17 +177,17 @@ export function MonthView({
           <caption className="sr-only">Entries by day</caption>
           <thead>
             <tr>
-              {WEEKDAYS.map((d, col) => (
-                <th key={d} scope="col" className="cal-weekday" data-weekend={col > 4}>
-                  {d}
+              {weekOrder(week.firstDay).map((n) => (
+                <th key={n} scope="col" className="cal-weekday" data-weekend={week.weekend.includes(n)}>
+                  {WEEKDAYS[n]}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {monthGrid(anchor).map((week, row) => (
-              <tr key={week[0]}>
-                {week.map((day, col) => {
+            {monthGrid(anchor, week.firstDay).map((days, row) => (
+              <tr key={days[0]}>
+                {days.map((day, col) => {
                   const list = map.get(day) ?? [];
                   const inMonth = day.slice(0, 7) === month;
                   const isToday = day === today;
@@ -193,7 +200,7 @@ export function MonthView({
                       aria-current={isToday ? "date" : undefined}
                       {...dropProps(day)}
                       data-outside={!inMonth}
-                      data-weekend={col > 4}
+                      data-weekend={week.weekend.includes(weekdayOf(day))}
                       data-past={day < today}
                       data-picked={day === selected}
                       className={`cal-cell cal-cell-month relative align-top ${row > 0 ? "border-t" : ""} ${col > 0 ? "border-l" : ""}`}

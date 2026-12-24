@@ -1,6 +1,6 @@
 import { Input, Textarea } from "@mos/ui";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { lengthProblem } from "../../../packages/ui/src/textarea";
 import { PostPreview } from "@/components/post-preview";
@@ -35,5 +35,41 @@ describe("a text box's limit counts characters as the API does (B07)", () => {
     expect(lengthProblem("😀".repeat(600), 600)).toBe("");
     expect(lengthProblem("😀".repeat(601), 600)).toBe("Keep this to 600 characters. It has 601 now.");
     expect(lengthProblem("anything", undefined)).toBe("");
+  });
+});
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => {}, replace: () => {}, push: () => {} }),
+  useParams: () => ({}),
+  usePathname: () => "/o/o/b/b/studio",
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock("@/app/o/[org]/b/[brand]/studio/actions", () => ({
+  askTranslationDraft: async () => ({}),
+  decideTranslation: async () => ({}),
+  writeTranslation: async () => ({}),
+}));
+
+describe("each version of a post has its own name (C09) and the text box follows the text (C08)", () => {
+  it("names each section by its heading, market included", async () => {
+    const { TranslationsPanel } = await import("@/app/o/[org]/b/[brand]/studio/translations-panel");
+    const version = (id: string, market: string | null) => ({
+      adaptation_id: "a", author_execution_id: null, author_user_id: "u", checks: { checks: {}, passed: true },
+      copy: { text: "வணக்கம்" }, created_at: "2026-12-01T00:00:00Z", data_realm: "live", decided_at: null,
+      decided_by: null, decision_note: null, id, language: "ta-IN", market_id: market, status: "draft", version: 1,
+    });
+    const html = renderToStaticMarkup(
+      <TranslationsPanel
+        org="o" brand="b" adaptation={{ id: "a", copy: { text: "Hello" } }}
+        translations={[version("v1", null), version("v2", "m1")]}
+        languages={["en-IN", "ta-IN", "ur-IN"]} mainLanguage="en-IN"
+        markets={[{ id: "m1", country: "IN", currency: "INR", languages: ["ta-IN"], places: ["IN-TN"], region: "Tamil Nadu", status: "active" }]}
+        aiDrafts={{ ai_can_draft: false, runs: [] }} canWrite canApprove={false}
+      />,
+    );
+    const labels = [...html.matchAll(/aria-labelledby="(version-[^"]+)"/g)].map((m) => m[1]);
+    expect(labels).toEqual(["version-v1", "version-v2"]);
+    expect(html).toMatch(/<h3 id="version-v2"[^>]*>Tamil Nadu, India, /);
+    expect(html).toMatch(/<textarea[^>]*dir="auto"[^>]*name="copy_text"|<textarea[^>]*name="copy_text"[^>]*dir="auto"|<textarea dir="auto"[^>]*id="copy_text"/);
   });
 });

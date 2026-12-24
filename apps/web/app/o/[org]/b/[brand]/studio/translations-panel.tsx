@@ -99,10 +99,11 @@ export function TranslationsPanel({
         const market = t.market_id ? marketOf[t.market_id] : undefined;
         const checks = (t.checks.checks ?? {}) as Record<string, string[]>;
         return (
-          <section key={t.id} className="flex flex-col gap-2 border-t border-border pt-3" aria-label={languageLabel(t.language)}>
+          <section key={t.id} className="flex flex-col gap-2 border-t border-border pt-3" aria-labelledby={`version-${t.id}`}>
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-[14px] font-semibold">
-                {market ? `${marketName(market, nameOf)}, ${languageLabel(t.language)}` : languageLabel(t.language)}
+              {/* Named by its heading: the language alone is not unique (Tamil, and Tamil Nadu in Tamil). */}
+              <h3 id={`version-${t.id}`} className="text-[14px] font-semibold">
+                {targetName(t.language, t.market_id)}
               </h3>
               <Badge tone={STATUS[t.status as keyof typeof STATUS]?.tone ?? "neutral"}>{STATUS[t.status as keyof typeof STATUS]?.label ?? t.status}</Badge>
               {market ? <Badge tone="neutral">{market.currency}</Badge> : null}

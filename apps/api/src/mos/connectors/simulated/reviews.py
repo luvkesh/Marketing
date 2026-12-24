@@ -16,7 +16,7 @@ again. About one review in six is a complaint, one in twenty names a refund or a
 import hashlib
 import json
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta
 from functools import lru_cache
 
@@ -129,6 +129,11 @@ NAMES = (
     "Sunita R.", "Imran", "Lakshmi", "Dev P.", "Farah", "Joseph M.", "Ananya", "Harpreet",
     "Rohan D.", "Zoya", "Suresh", "Tanvi B.", "Aditya", "Nisha G.", "Manoj", "Kavya",
 )  # fmt: skip
+# The replies this process's twins sent, by account and review: a read shows the last one,
+# as the platform would (the App Store keeps one response; Google one reply). Held in memory
+# only, so another process's read does not show it; ``mos.reputation.service.ingest`` keeps a
+# verified reply a read leaves out.
+_SENT: dict[tuple[str, str], tuple[str, datetime]] = {}
 # An account gets fewer reviews than this a day.
 MAX_A_DAY = 3
 BLOCK_DAYS = 100
@@ -301,6 +306,10 @@ class SimulatedReviews:
         while day <= window.end:
             found += self.reviews_on(account.account_ref, day)
             day += timedelta(days=1)
+        for i, r in enumerate(found):
+            ours = _SENT.get((account.account_ref, r.platform_review_id))
+            if ours is not None:
+                found[i] = replace(r, reply_text=ours[0], replied_at=ours[1])
         payload = {
             "platform": self.profile.platform,
             "account": account.account_ref,
@@ -343,6 +352,8 @@ class SimulatedReviews:
         if action.payload.get("simulate") == "unknown":
             return ExecutionResult("unknown", None, b"", "simulated timeout after send")
         ref = self._ref(account, action)
+        review = str(action.payload.get("review_ref", ""))
+        _SENT[(account.account_ref, review)] = (text, datetime.now(UTC))
         raw = json.dumps({"id": ref, "review": action.payload.get("review_ref")}).encode()
         return ExecutionResult("succeeded", ref, raw)
 

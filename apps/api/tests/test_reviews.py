@@ -17,6 +17,7 @@ from sqlalchemy.orm import aliased
 
 from mos.audit.models import AuditEvent
 from mos.connectors.sdk import ReviewRead
+from mos.connectors.simulated import reviews as simulated_reviews
 from mos.core.db import OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.governance.models import ActionRequest
@@ -346,3 +347,58 @@ async def test_another_organization_sees_no_review(
         {"text": "hi", "idempotency_key": f"rr-{uuid4()}"},
     )
     assert r.status_code == 404
+
+
+@pytest.mark.integration
+async def test_the_next_sync_keeps_a_reply_the_brand_sent(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    """t3-1: a read that shows no reply does not erase one the brand sent and the platform
+    verified; a reply really gone on the platform puts the review back to waiting."""
+    account, out = await synced(t, "simulated_app_store", "555000111", days=10)
+    waiting = (await t.call("viewer", "GET", "/reviews?flag=needs_reply")).json()
+    review = waiting[0]
+    words = "Sorry Manoj ji, we will refund. 🙏 माफ़ कीजिए"
+    ask = {"text": words, "idempotency_key": f"rr-{uuid4()}"}
+    queued = await t.made("marketer", "POST", f"/reviews/{review['id']}/replies", ask)
+    assert await send(t, test_db, s3_store, queued["id"]) == "sent"
+    today = datetime.now(UTC).date()
+    window = {"resource": "reviews", "window_start": str(today - timedelta(days=10)),
+              "window_end": str(today)}  # fmt: skip
+
+    async def resync_and_get() -> dict[str, Any]:
+        r = await t.call("owner", "POST", f"/integrations/{account}/sync", window)
+        assert r.status_code in (200, 201), r.text
+        return dict((await t.call("viewer", "GET", f"/reviews/{review['id']}")).json())
+
+    # The twin shows the reply it was sent.
+    after = await resync_and_get()
+    assert (after["status"], after["reply_text"]) == ("replied", ask["text"])
+    assert "needs_reply" not in after["flags"]
+    # A read from somewhere that does not hold it yet (another worker) keeps it too.
+    simulated_reviews._SENT.clear()
+    after = await resync_and_get()
+    assert (after["status"], after["reply_text"]) == ("replied", ask["text"])
+    assert after["replied_at"]
+    assert "needs_reply" not in after["flags"]
+    still = (await t.call("viewer", "GET", "/reviews?flag=needs_reply")).json()
+    assert review["id"] not in {r["id"] for r in still}
+
+    # A reply the platform showed that is gone: the review waits for a reply again.
+    theirs = next(
+        r
+        for r in (await t.call("viewer", "GET", "/reviews")).json()
+        if r["reply_text"] and r["status"] == "replied" and r["id"] != review["id"]
+    )
+    ctx = OrgContext(UUID(t.org), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        row = await session.get(IntegrationAccount, UUID(account))
+        kept = await session.get(Review, UUID(theirs["id"]))
+        assert row is not None
+        assert kept is not None
+        read = ReviewRead(kept.platform_review_id, kept.rating, kept.text, kept.author_name,
+                          kept.reviewed_at, None, None, "en")  # fmt: skip
+        await reputation.ingest(session, ctx, row, UUID(out["sync_run_id"]), [read])
+    gone = (await t.call("viewer", "GET", f"/reviews/{theirs['id']}")).json()
+    assert (gone["status"], gone["reply_text"]) == ("new", None)
+    assert "needs_reply" in gone["flags"]

@@ -35,7 +35,7 @@ from mos.core.ids import uuid7
 from mos.integrations.models import IntegrationAccount
 from mos.measurement import reviews as review_totals
 from mos.outbox import service as outbox
-from mos.reputation.models import MAX_TEXT, Review
+from mos.reputation.models import MAX_TEXT, Review, ReviewReply
 
 RULE = "review_flags@1"
 COMPLAINT_STARS = 2
@@ -145,6 +145,20 @@ async def ingest(
             )
         )
     }
+    # The last reply the brand sent to each known review and the platform verified. A read
+    # that shows no reply does not erase it: the platform may answer from a copy that does
+    # not hold it yet (the twins never do). A reply the platform shows instead wins.
+    sent: dict[UUID, str] = {}
+    if known:
+        for review_id, text in await session.execute(
+            select(ReviewReply.review_id, ReviewReply.text)
+            .where(
+                ReviewReply.review_id.in_([r.id for r in known.values()]),
+                ReviewReply.status == "sent",
+            )
+            .order_by(ReviewReply.verified_at)
+        ):
+            sent[review_id] = text
     new_rows: list[dict[str, Any]] = []
     changed = 0
     # Days whose totals may differ now: those the platform returned reviews of, and the
@@ -180,14 +194,20 @@ async def ingest(
                 }
             )
             continue
-        if (row.rating, row.text, row.reply_text) != (x.rating, text, x.reply_text):
+        reply_text, replied_at = x.reply_text, x.replied_at
+        if not reply_text and row.reply_text and sent.get(row.id) == row.reply_text:
+            reply_text, replied_at = row.reply_text, row.replied_at
+        replied = bool(reply_text)
+        if (row.rating, row.text, row.reply_text) != (x.rating, text, reply_text):
             row.rating, row.text = x.rating, text
-            row.reply_text, row.replied_at = x.reply_text, x.replied_at
+            row.reply_text, row.replied_at = reply_text, replied_at
             touched.add(_day(row.reviewed_at))
             row.reviewed_at = x.reviewed_at
             row.flags = flags(x.rating, text, replied)
             if replied and row.status == "new":
                 row.status = "replied"
+            elif not replied and row.status == "replied":
+                row.status = "new"  # the reply is gone on the platform: it waits again
             changed += 1
     added: list[tuple[UUID, list[str]]] = []
     if new_rows:

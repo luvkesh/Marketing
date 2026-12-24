@@ -13,9 +13,13 @@ pastes the link, which is recorded ("post it yourself").
 An agent (``d5.community_writer``, once active) may ask too: below L4 every reply needs an
 approval; at L4 and L5 it runs without one only when routine (``routine``): the community is
 marked "brand replies welcome", the draft passed QA, the source has had fewer than its daily
-cap of replies today and the thread none. A community marked "no AI-written replies" refuses
-an agent's request, and any request with words an agent wrote, at every level
-(``refusals``). A thread is answered once (a partial unique index).
+cap of replies today and the thread none. The community's rules a person entered refuse a
+request in code, for a person and an agent alike (``refusals``): a community not marked
+"brand replies welcome", one that already had its daily cap of the brand's replies today (the
+brand's own day, in its time zone), and, for an agent's request or any request with words an
+agent wrote, one marked "no AI-written replies". A thread is answered once (a partial unique
+index). A reply stopped before it reached the platform gives its draft back, so a person can
+approve the same words again.
 """
 
 from dataclasses import dataclass
@@ -23,6 +27,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 from urllib.parse import urlsplit
 from uuid import UUID
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -53,6 +58,7 @@ from mos.integrations import worker
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
 from mos.measurement import posts as post_numbers
+from mos.tenancy.models import Brand
 
 DEPARTMENT = "community"
 ACTION = "community.external_reply"
@@ -118,6 +124,28 @@ async def _set(
     )
     if status == "posted":
         await _close_leftover_drafts(session, ctx, row)
+    elif status == "failed":
+        await _reopen_draft(session, ctx, row)
+
+
+async def _reopen_draft(
+    session: AsyncSession, ctx: OrgContext, row: CommunityExternalReply
+) -> None:
+    """The reply did not go out: its draft is open again, so a teammate can approve the same
+    words once the cause is fixed (the thread is still unanswered)."""
+    draft = await session.get(CommunityDraft, row.draft_id, with_for_update=True)
+    if draft is None or draft.status != "used":
+        return
+    draft.status = "draft"
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "community.draft.reopened",
+        "community_draft",
+        draft.id,
+        {"thread_id": str(row.thread_id), "failed_reply": str(row.id)},
+    )
 
 
 async def _close_leftover_drafts(
@@ -142,23 +170,61 @@ async def _close_leftover_drafts(
         )
 
 
-def refusals(source: CommunitySource, written_by: str, requester_type: str) -> tuple[Reason, ...]:
-    """The community's own rules, as a person entered them, that refuse the request."""
+async def refusals(
+    session: AsyncSession,
+    source: CommunitySource,
+    written_by: str,
+    requester_type: str,
+    *,
+    exclude: UUID | None = None,
+    now: datetime | None = None,
+) -> tuple[Reason, ...]:
+    """The community's own rules, as a person entered them, that refuse the request. Checked
+    in code for every requester, a person's approval included."""
+    found: list[Reason] = []
     if not source.ai_replies_allowed and "agent" in (written_by, requester_type):
-        return (
+        found.append(
+            Reason("rules", "ai_replies_not_allowed", f"{source.name} allows no AI-written replies")
+        )
+    if not source.replies_welcome:
+        found.append(
             Reason(
                 "rules",
-                "ai_replies_not_allowed",
-                f"{source.name} allows no AI-written replies",
-            ),
+                "brand_replies_not_welcome",
+                f"{source.name} does not welcome replies from brands, so the brand does not "
+                "reply there",
+            )
         )
-    return ()
+    elif await _today(session, source, now or datetime.now(UTC), exclude) >= (
+        source.daily_reply_cap
+    ):
+        cap = source.daily_reply_cap
+        found.append(
+            Reason(
+                "rules",
+                "daily_reply_cap_reached",
+                f"{source.name} takes at most {cap} {'reply' if cap == 1 else 'replies'} a day "
+                "from the brand, and today has had them: try again tomorrow",
+            )
+        )
+    return tuple(found)
+
+
+async def _day_start(session: AsyncSession, brand_id: UUID, now: datetime) -> datetime:
+    """The start of the brand's day (in its own time zone) that ``now`` falls in."""
+    brand = await session.get(Brand, brand_id)
+    try:
+        tz = ZoneInfo(brand.timezone) if brand is not None else UTC
+    except (ZoneInfoNotFoundError, ValueError):
+        tz = UTC
+    local = now.astimezone(tz)
+    return datetime.combine(local.date(), time.min, tz)
 
 
 async def _today(
     session: AsyncSession, source: CommunitySource, now: datetime, exclude: UUID | None
 ) -> int:
-    start = datetime.combine(now.astimezone(UTC).date(), time.min, UTC)
+    start = await _day_start(session, source.brand_id, now)
     found = await session.scalar(
         select(func.count())
         .select_from(CommunityExternalReply)
@@ -310,7 +376,7 @@ async def approve(
         )
     source = await session.get(CommunitySource, draft.source_id)
     assert source is not None  # noqa: S101 (composite FK)
-    refused = refusals(source, draft.written_by, "user")
+    refused = await refusals(session, source, draft.written_by, "user")
     if refused:
         raise ProblemError(422, refused[0].code, refused[0].message)
     return await _open(
@@ -476,7 +542,9 @@ async def _gateway_request(
         integrations=integrations.AccountIntegrations(),
         delegations=delegations,
         routine=await routine(session, source, draft, exclude=row.id),
-        refusals=refusals(source, row.written_by, row.requester_type),
+        refusals=await refusals(
+            session, source, row.written_by, row.requester_type, exclude=row.id
+        ),
     )
     row.action_request_id = submitted.request.id
     return submitted.request
@@ -511,8 +579,8 @@ async def attempt(
             ctx,
             row,
             "failed",
-            f"The {account.display_name} account is {account.status}: reconnect it, then "
-            "approve the reply again.",
+            f"The {account.display_name} account is not connected any more: reconnect it "
+            "under Connected accounts, then approve the reply again.",
         )
         return Attempt(row.status, final=True)
     asked = await _gateway_request(session, row, source, thread, account, delegations)

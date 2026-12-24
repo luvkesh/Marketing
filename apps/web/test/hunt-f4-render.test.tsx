@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { lengthProblem } from "../../../packages/ui/src/textarea";
+import { focusAfterRemoving, PlacePicker, placesIn } from "@/components/place-picker";
 import { PostPreview } from "@/components/post-preview";
 
 describe("words people write follow their own direction (B04)", () => {
@@ -71,5 +72,32 @@ describe("each version of a post has its own name (C09) and the text box follows
     expect(labels).toEqual(["version-v1", "version-v2"]);
     expect(html).toMatch(/<h3 id="version-v2"[^>]*>Tamil Nadu, India, /);
     expect(html).toMatch(/<textarea[^>]*dir="auto"[^>]*name="copy_text"|<textarea[^>]*name="copy_text"[^>]*dir="auto"|<textarea dir="auto"[^>]*id="copy_text"/);
+  });
+});
+
+describe("the place picker", () => {
+  it("starts from the business's country, not India (D06)", () => {
+    const us = renderToStaticMarkup(<PlacePicker name="locations" legend="Where" country="US" />);
+    expect(us).toMatch(/name="locations" value="US"/);
+    expect(us).toMatch(/<option value="country" selected="">A country<\/option>/);
+    expect(us).toMatch(/<option value="US" selected="">United States<\/option>/);
+    const india = renderToStaticMarkup(<PlacePicker name="locations" legend="Where" />);
+    expect(india).toMatch(/name="locations" value="IN"/);
+    expect(india).toMatch(/<option value="region" selected="">A state in India<\/option>/);
+  });
+  it("keeps only places inside the market's country when it changes (C12)", () => {
+    expect(placesIn(["IN-KL", "IN-MH/Pune"], "NP")).toEqual([]);
+    expect(placesIn(["IN-KL", "IN-MH/Pune"], "IN")).toEqual(["IN-KL", "IN-MH/Pune"]);
+  });
+  it("keeps focus in the list after a place is removed (C17)", () => {
+    const button = (name: string) => ({ name, focus: () => undefined });
+    const row = (next: string | null, prev: string | null) => ({
+      nextElementSibling: next ? { querySelector: () => button(next) } : null,
+      previousElementSibling: prev ? { querySelector: () => button(prev) } : null,
+    });
+    const add = button("add");
+    expect(focusAfterRemoving(row("next", "prev"), add)).toMatchObject({ name: "next" });
+    expect(focusAfterRemoving(row(null, "prev"), add)).toMatchObject({ name: "prev" });
+    expect(focusAfterRemoving(row(null, null), add)).toBe(add);
   });
 });

@@ -55,7 +55,13 @@ def brand_pattern(terms: Sequence[str]) -> re.Pattern[str] | None:
         return None
     # Longest first, so a term inside a longer one never decides alone; whole words only.
     alternatives = "|".join(re.escape(t) for t in sorted(terms, key=len, reverse=True))
-    return re.compile(rf"(?<!\w)(?:{alternatives})(?!\w)")
+    return re.compile(rf"(?<!{_WORD})(?:{alternatives})(?!{_WORD})")
+
+
+# A letter of a word: \w misses combining marks, so a Hindi vowel sign (the ी of जयपुरी)
+# would end a word there. Indic scripts' blocks count whole (bar the danda, ।), as do
+# Latin combining accents and the zero-width joiners.
+_WORD = "[\\w\u0300-\u036f\u0900-\u0963\u0966-\u0dff\u200c\u200d]"
 
 
 def is_branded(query: str, pattern: re.Pattern[str]) -> bool:

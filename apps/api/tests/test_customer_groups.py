@@ -227,4 +227,5 @@ def test_group_meanings_say_they_are_relative_to_the_other_customers() -> None:
     # Scores are ranks among the brand's customers, never fixed days or counts (t5-9).
     for rule in rfm.RULES:
         assert "most" in rule.meaning, rule.group
-        assert "long ago" not in rule.meaning and "not lately" not in rule.meaning
+        assert "long ago" not in rule.meaning
+        assert "not lately" not in rule.meaning

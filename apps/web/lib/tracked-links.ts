@@ -35,12 +35,70 @@ export function shareCode(goUrl: string): string | null {
   return match?.[1] ?? null;
 }
 
-/** The address without "https://" and without the values we add, for a list row. */
+/** One punycode label ("p1b6ci4b4b3a") back to Unicode (RFC 3492 decoding). Null if malformed. */
+function punyDecode(input: string): string | null {
+  const base = 36;
+  const out: number[] = [];
+  const cut = input.lastIndexOf("-");
+  for (let j = 0; j < Math.max(cut, 0); j++) {
+    const code = input.charCodeAt(j);
+    if (code >= 0x80) return null;
+    out.push(code);
+  }
+  let n = 128;
+  let bias = 72;
+  let i = 0;
+  for (let at = cut > 0 ? cut + 1 : 0; at < input.length; ) {
+    const old = i;
+    for (let w = 1, k = base; ; k += base) {
+      if (at >= input.length) return null;
+      const c = input.charCodeAt(at++);
+      const digit = c - 48 < 10 ? c - 22 : c - 65 < 26 ? c - 65 : c - 97 < 26 ? c - 97 : base;
+      if (digit >= base) return null;
+      i += digit * w;
+      const t = k <= bias ? 1 : k >= bias + 26 ? 26 : k - bias;
+      if (digit < t) break;
+      w *= base - t;
+      if (i > 0x10ffff * 4) return null;
+    }
+    const length = out.length + 1;
+    let delta = old === 0 ? Math.floor((i - old) / 700) : Math.floor((i - old) / 2);
+    delta += Math.floor(delta / length);
+    let k = 0;
+    for (; delta > 455; k += base) delta = Math.floor(delta / 35);
+    bias = Math.floor(k + (36 * delta) / (delta + 38));
+    n += Math.floor(i / length);
+    i %= length;
+    if (n > 0x10ffff) return null;
+    out.splice(i++, 0, n);
+  }
+  return String.fromCodePoint(...out);
+}
+
+/** A host as people write it: "xn--h2brj9c" labels shown in their own script. */
+function readableHost(host: string): string {
+  return host
+    .split(".")
+    .map((label) => (label.toLowerCase().startsWith("xn--") ? (punyDecode(label.slice(4)) ?? label) : label))
+    .join(".");
+}
+
+/**
+ * The address without "https://" and without the values we add, for a list row. Shown as
+ * the person wrote it: a host in another script is not punycode, and the path is not
+ * percent-encoded ("उदाहरण.भारत/दिवाली"). Only for reading; the link itself is unchanged.
+ */
 export function shortAddress(value: string): string {
   try {
     const url = new URL(value);
     const path = url.pathname === "/" ? "" : url.pathname;
-    return `${url.hostname}${path}`;
+    let shownPath = path;
+    try {
+      shownPath = decodeURI(path);
+    } catch {
+      // A malformed escape: show the path as it is.
+    }
+    return `${readableHost(url.hostname)}${shownPath}`;
   } catch {
     return value;
   }

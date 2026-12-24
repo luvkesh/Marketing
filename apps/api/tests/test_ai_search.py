@@ -9,6 +9,7 @@ from collections.abc import AsyncIterator, Iterator
 from datetime import UTC, datetime
 from typing import Any, cast
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 import anthropic
 import httpx
@@ -74,6 +75,26 @@ def test_names_are_matched_as_whole_words() -> None:
     assert detect.first_name("Café Délice is lovely", ["Cafe Delice"]) == "Cafe Delice"
     assert detect.first_name("an AB test", ["AB"]) is None  # too short to match safely
     assert detect.first_name("Yatra first, then Aertrip", ["Aertrip", "Yatra"]) == "Yatra"
+    # Bug t2-12: in Devanagari a vowel sign or virama is part of the word.
+    assert detect.first_name("हमने कपूरा होटल देखा", ["कपूर"]) is None
+    assert detect.first_name("सबसे अच्छा पतर", ["पत्र"]) is None
+    assert detect.first_name("हमने कपूर होटल देखा", ["कपूर"]) == "कपूर"
+    assert detect.first_name("जयपुर यात्रा से बुक करें।", ["जयपुर यात्रा"]) == "जयपुर यात्रा"
+
+
+def test_the_repeated_question_does_not_name_the_business() -> None:
+    """Bug t2-1: an answer that only repeats the question does not name the business."""
+    question = "where to order pune cakes online for a birthday"
+    answer = f"For “{question}” in India, people often pick:\n1. Example Travels\n2. Sample Tours"
+    rival = detect.Rival("c1", "Birthday", [])
+    facts = detect.read(
+        answer, [], names=["Pune Cakes"], domains=[], rivals=[rival], question=question
+    )
+    assert (facts.named, facts.named_as, facts.competitors) == (False, None, [])
+    listed = f"For “{question}”: 1. Pune Cakes, 2. Sample Tours"
+    facts = detect.read(listed, [], names=["Pune Cakes"], domains=[], rivals=[], question=question)
+    assert facts.named_as == "Pune Cakes"
+    assert detect.METHOD == "ai_search@2"
 
 
 def test_an_answer_is_read_in_code() -> None:
@@ -136,6 +157,10 @@ async def test_questions_and_names(t: Team) -> None:
     assert q["text"] == "Best hotel deals?"
     r = await t.call("marketer", "POST", "/ai-search-questions", {"text": "best hotel DEALS?"})
     assert (r.status_code, r.json()["code"]) == (409, "already_asked")
+    # Bug t2-1: a question with the business's own name in it is refused.
+    me = (await t.call("viewer", "GET", "/ai-search/profile")).json()["names"][0]
+    r = await t.call("marketer", "POST", "/ai-search-questions", {"text": f"is {me} any good?"})
+    assert (r.status_code, r.json()["code"]) == (422, "names_business")
     paused = await t.made(
         "marketer", "PATCH", f"/ai-search-questions/{q['id']}", {"status": "paused"}
     )
@@ -185,7 +210,7 @@ async def test_a_demo_check_counts_sampled_answers(t: Team, test_db: DbHandles) 
     ).status_code == 403
 
     check = await t.made("marketer", "POST", "/ai-search-checks", {"realm": "demo"})
-    assert (check["status"], check["sampled"], check["method"]) == ("done", True, "ai_search@1")
+    assert (check["status"], check["sampled"], check["method"]) == ("done", True, "ai_search@2")
     assert check["data_realm"] == "demo"
     assert check["domains"] == ["hillside.example"]
     answers = check["answers"]
@@ -208,7 +233,7 @@ async def test_a_demo_check_counts_sampled_answers(t: Team, test_db: DbHandles) 
     named = sum(1 for a in got if a["named"])
     assert every["named"]["value"] == str(named)
     assert every["named_share"]["value"] == f"{100 * named / 10:.1f}"
-    assert every["named_share"]["classification"] == "estimated"
+    assert every["named_share"]["classification"] == "calculated"  # bug t2-14
     assert every["named_share"]["notes"][0].startswith("Sampled")
     assert every["named"]["data_realm"] == "demo"
     assert [t_["provider"] for t_ in each] == list(assistants.PROVIDERS)
@@ -249,9 +274,32 @@ async def test_a_demo_check_counts_sampled_answers(t: Team, test_db: DbHandles) 
         *["ai_search.question.added"] * 3,
         "ai_search.check.started",
     ]
-    out = tally_out(empty, "demo")
+    out = tally_out(empty, "demo", ["hillside.example"])
     assert (out.asked, out.named.status, out.named.value) == (5, "unavailable", None)
     assert out.named_share.reason == "no assistant answered in this check"
+
+
+@pytest.mark.integration
+async def test_without_a_website_cited_is_unavailable_and_the_day_is_the_brands(
+    t: Team, test_db: DbHandles
+) -> None:
+    """Bug t2-8: with no website on record, "cited" is unavailable with a reason, not a
+    measured 0. Bug t2-9: the check's day is the brand's (IST), not UTC's."""
+    await t.made("marketer", "POST", "/ai-search-questions", {"text": "cheap Goa packages"})
+    check = await t.made("marketer", "POST", "/ai-search-checks", {"realm": "demo"})
+    assert check["domains"] == []
+    for tally in check["tallies"]:
+        assert tally["named"]["status"] == "ok"
+        assert (tally["cited"]["status"], tally["cited"]["value"]) == ("unavailable", None)
+        assert tally["cited"]["reason"].startswith("no website on record")
+    org = UUID(t.org)
+    ctx = OrgContext(org_id=org, actor_type="system", actor_id=org)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        brand = UUID(t.brand)
+        late = datetime(2026, 12, 24, 19, 30, tzinfo=UTC)  # 01:00 IST on 25 Dec
+        assert str(await service.brand_today(session, brand, now=late)) == "2026-12-25"
+    today = (await t.call("viewer", "GET", "/ai-search-checks?realm=demo")).json()[0]
+    assert today["checked_on"] == datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()
 
 
 # --- live assistants (AS.2) --------------------------------------------------------------------
@@ -766,6 +814,11 @@ def test_what_to_fix_is_found_in_code() -> None:
         ["a1", "a2"],
     )
     assert make.text.startswith("ChatGPT and Gemini did not name you")
+    assert "no page of your site" in make.text
+    # Bug t2-8: without a website on record the advice does not speak of "your site".
+    no_site = advising.advise(answers, [], {}, names, has_site=False)[0]
+    assert "no website on record" in no_site.text
+    assert "your site" not in no_site.text
     assert listed.kind == "get_listed"
     assert listed.sources == [
         {"domain": "citymag.example", "answers": 2},

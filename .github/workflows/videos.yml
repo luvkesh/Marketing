@@ -209,7 +209,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: todo-*
           path: lists
@@ -264,7 +264,7 @@ jobs:
         working-directory: tools/video
         run: uv sync --extra voice --frozen && ./get-models.sh
       - name: The recordings of this batch's shard
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: rec-${{ matrix.shard }}
           path: tools/video/work
@@ -364,7 +364,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: manifest-*
           path: parts

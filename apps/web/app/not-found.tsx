@@ -41,9 +41,14 @@ export default async function NotFound() {
               switchTitle: "Opening it as {email}",
               switchBody: "The account used here is no longer a member of this business. {email}, also signed in here, is.",
               switchOpen: "Open as {email}",
-              lostTitle: "You no longer have access to this brand",
-              lostBody: "Your access was changed, or the brand was removed. Open the business to go on with a brand you can use.",
+              lostTitle: "You don't have access to this brand",
+              lostBody:
+                "The link may not be complete, the brand was removed, or your access to it changed. Open the business to go on with a brand you can use.",
               openBusiness: "Open the business",
+              otherTitle: "{email} is not in this business",
+              otherBody:
+                "The account signed in here is not a member of the business this page belongs to. If the link was sent to another account, sign in with it and you come back here.",
+              otherOpen: "Sign in with another account",
             }}
           >
             {page}

@@ -470,8 +470,9 @@ export function closedText(
 }
 
 /** The single request page's line under its title, by status. */
-export function requestSummary(status: ApprovalStatus, byPerson: boolean, isWithdrawn: boolean): string {
-  const from = `One request from ${byPerson ? "your team" : "your AI team"}`;
+export function requestSummary(status: ApprovalStatus, byPerson: boolean, isWithdrawn: boolean, own = false): string {
+  // The asker's own request is not "from your team" (t4-12).
+  const from = own ? "One request of yours" : `One request from ${byPerson ? "your team" : "your AI team"}`;
   if (status === "pending") return `${from}. It goes ahead only with a yes.`;
   if (status === "expired") return `${from}. It expired before anyone decided.`;
   if (status === "void") return `${from}. It is no longer valid: what it would do changed, so it must ask again.`;
@@ -479,13 +480,25 @@ export function requestSummary(status: ApprovalStatus, byPerson: boolean, isWith
   return `${from}, already decided.`;
 }
 
+/** The browser tab's name for one request's page: "Change a website page · Approval". */
+export function approvalTabTitle(action: string): string {
+  return `${action} · Approval`;
+}
+
 /** Codes that mean the request is no longer waiting: the list is read again to show it. */
 export const CLOSED_CODES: readonly string[] = ["already_decided", "approval_expired", "approval_void"];
 
-/** Said above the list after a decision found the request already closed (?closed=). */
-export function closedMessage(value: string | string[] | undefined): string | null {
+/**
+ * Said after a decision found the request already closed (?closed=): above the list, or on
+ * the one request's page (`page: "request"`), which then shows who decided it and when. It
+ * may have been the same person on another tab or device, so it does not say "someone else".
+ */
+export function closedMessage(value: string | string[] | undefined, page: "list" | "request" = "list"): string | null {
   const v = Array.isArray(value) ? value[0] : value;
-  if (v === "already_decided") return "Someone else decided that request first. The list now shows where each request stands.";
+  if (v === "already_decided")
+    return page === "request"
+      ? "This request was already decided, maybe on another tab or device, so your decision was not sent. Below is who decided it and when."
+      : "That request was already decided, maybe on another tab or device. The list now shows where each request stands.";
   if (v === "approval_expired") return "That request expired before your decision. The action needs a new request.";
   if (v === "approval_void")
     return "That request is no longer valid, because what it would do changed. The action needs a new request.";

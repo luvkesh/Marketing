@@ -66,15 +66,19 @@ Docs read 2026-12-20:
 
 The message is one template, sent to a number the person typed in themselves with a ticked
 yes (`notice_phone`; opt-in is theirs, and removing the number is the off switch). It says
-how many requests wait and for which brand, never what they are, and its button opens
+how many requests wait and for which business and brand, never what they are, and its button opens
 `<MOS_WEB_URL>/a?to=<org>.<brand>`, which asks for sign-in and holds no right to decide.
 
 The template the operator creates in WhatsApp Manager and Meta must approve:
 
 - Name `approval_digest` (or the name in `MOS_NOTICE_WHATSAPP_TEMPLATE`), category Utility,
   language English (`en`, or the code in `MOS_NOTICE_WHATSAPP_LANGUAGE`), named parameters.
-- Body, for example: `{{count}} requests wait for your approval at {{brand}}.`
-- One button "Visit website", dynamic address: `https://<the web app>/a?to={{1}}`.
+- Body, for example: `Waiting for your approval at {{brand}}: {{count}}.` A template cannot
+  switch between "1 request waits" and "3 requests wait", and `count` is often 1, so the
+  body puts the number where it reads right either way. `brand` names the business and the
+  brand ("T4 Owner Co · Main", at most 60 characters, the business's name shortened first),
+  because two businesses can both have a brand called "Main".
+- One button "See requests", dynamic address: `https://<the web app>/a?to={{1}}`.
 
 Settings (all three together): `MOS_NOTICE_WHATSAPP_PHONE_NUMBER_ID`,
 `MOS_NOTICE_WHATSAPP_TOKEN` (a system user token with `whatsapp_business_messaging`),

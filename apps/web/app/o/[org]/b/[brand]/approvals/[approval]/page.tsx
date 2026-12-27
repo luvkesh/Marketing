@@ -1,4 +1,5 @@
 import { Badge, Card, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -7,6 +8,7 @@ import { api, data, ownRoles } from "@/lib/api";
 import {
   askedBy as askedByLabel,
   closedLabel,
+  closedMessage,
   closedText,
   commentLabel,
   isDemoRequest,
@@ -21,6 +23,7 @@ import {
   reasonText,
   requestPlace,
   requestSummary,
+  approvalTabTitle,
   STATUS_LABEL,
   statusBadge,
   contentHeading,
@@ -44,12 +47,33 @@ import { decideApproval } from "../actions";
  * after sign-in. The link itself decides nothing; the buttons here are the same decision
  * as on the Approvals page.
  */
-export default async function ApprovalRequest({
+/** The tab names the request, so two requests opened from a digest can be told apart (t4-10). */
+export async function generateMetadata({
   params,
 }: {
   params: Promise<{ org: string; brand: string; approval: string }>;
+}): Promise<Metadata> {
+  const { org, brand, approval } = await params;
+  const here = `/o/${org}/b/${brand}/approvals/${approval}`;
+  try {
+    const { data: found } = await (await api(here)).GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals/{approval_id}", {
+      params: { path: { org_id: org, brand_id: brand, approval_id: approval } },
+    });
+    return { title: found ? approvalTabTitle(actionName(found.action_request.action_type)) : "Approval" };
+  } catch {
+    return { title: "Approval" };
+  }
+}
+
+export default async function ApprovalRequest({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string; approval: string }>;
+  searchParams: Promise<{ closed?: string | string[] }>;
 }) {
   const { org, brand, approval } = await params;
+  const closed = closedMessage((await searchParams).closed, "request");
   const list = `/o/${org}/b/${brand}/approvals`;
   const here = `${list}/${approval}`;
   const client = await api(here);
@@ -131,9 +155,10 @@ export default async function ApprovalRequest({
     <>
       <PageHeader
         title={label}
-        description={requestSummary(a.status, byPerson, withdrawn(a))}
+        description={requestSummary(a.status, byPerson, withdrawn(a), ownRequest(request, me.id))}
       />
       <div className="flex max-w-xl flex-col gap-3">
+        {closed ? <InlineAlert tone="info" title={closed} /> : null}
         <Card role="region" aria-label={`${label} request`} className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={statusBadge(a).tone}>{statusBadge(a).label}</Badge>
@@ -220,14 +245,24 @@ export default async function ApprovalRequest({
             <InlineAlert tone="info" title={`This request is ${withdrawn(a) ? "withdrawn" : STATUS_LABEL[a.status].toLowerCase()}. There is nothing left to decide.`} />
           ) : ownRequest(request, me.id) && a.you_may_self_approve ? (
             <div className="flex flex-col gap-4">
-              <SelfApproveForm action={decideApproval.bind(null, org, brand, a.id, "approve")} id="self-approve" />
-              <WithdrawForm action={decideApproval.bind(null, org, brand, a.id, "withdraw")} id="withdraw-comment" />
+              <SelfApproveForm
+                action={decideApproval.bind(null, org, brand, a.id, "approve")}
+                id="self-approve"
+                drafted={!request.action_type.startsWith("content.")}
+              >
+                <input type="hidden" name="from" value="request" />
+              </SelfApproveForm>
+              <WithdrawForm action={decideApproval.bind(null, org, brand, a.id, "withdraw")} id="withdraw-comment">
+                <input type="hidden" name="from" value="request" />
+              </WithdrawForm>
             </div>
           ) : ownRequest(request, me.id) ? (
             // The asker may always withdraw, also without the right to decide others' requests.
             <div className="flex flex-col gap-3">
               <p className="text-[13px] text-fg-muted">{OWN_REQUEST_NOTE}</p>
-              <WithdrawForm action={decideApproval.bind(null, org, brand, a.id, "withdraw")} id="withdraw-comment" />
+              <WithdrawForm action={decideApproval.bind(null, org, brand, a.id, "withdraw")} id="withdraw-comment">
+                <input type="hidden" name="from" value="request" />
+              </WithdrawForm>
             </div>
           ) : !canDecide ? (
             <p className="text-[13px] text-fg-muted">
@@ -240,6 +275,7 @@ export default async function ApprovalRequest({
                 submitLabel="Approve"
                 className="flex flex-col gap-2"
               >
+                <input type="hidden" name="from" value="request" />
                 <Field id="approve-comment" label="Comment (optional)">
                   <Input id="approve-comment" name="comment" maxLength={1000} />
                 </Field>
@@ -250,6 +286,7 @@ export default async function ApprovalRequest({
                 variant="secondary"
                 className="flex flex-col gap-2"
               >
+                <input type="hidden" name="from" value="request" />
                 <Field id="reject-comment" label="Reason" hint="The AI and the team see why.">
                   <Input id="reject-comment" name="comment" maxLength={1000} required pattern=".*\S.*" title="Write why you are rejecting it." />
                 </Field>

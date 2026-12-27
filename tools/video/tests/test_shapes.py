@@ -26,7 +26,20 @@ from mosvideo.build import (
     stills_dir,
     wanted_formats,
 )
-from mosvideo.film import CAPTION_LEAST, FPS, FULL, LATE, RING, SHAPES, VH, VW, AppScene, MotionScene, _inside
+from mosvideo.film import (
+    CAPTION_LEAST,
+    FPS,
+    FULL,
+    LATE,
+    RING,
+    SHAPES,
+    VH,
+    VW,
+    AppScene,
+    MotionScene,
+    _inside,
+    _on,
+)
 from mosvideo.plan import plan
 from mosvideo.script import check, load
 
@@ -458,3 +471,17 @@ def test_a_ring_keeps_off_the_words_beside_its_target() -> None:
     page[:] = 255
     page[848:852, 400:1400] = 120
     assert film.ring_gaps(page, box, 2.0)[2] == five
+
+
+def test_the_pointer_steps_off_the_words_a_ring_goes_around(tmp_path: Path) -> None:
+    """It pointed at "Ask first", the ring came, and the arrow lay across the words."""
+    small, card = [600, 400, 110, 20], [500, 300, 400, 300]
+    for box, stays in ((small, False), (card, True)):
+        steps = [
+            {"step": 0, "do": "hover", "line": 0, "box": box},
+            {"step": 1, "do": "ring", "line": 0, "box": box},
+        ]
+        app = _app(steps, "wide", tmp_path)
+        ring = app.sp.events[1]
+        assert _on(app.pointer(ring.t - 0.01), box)
+        assert _on(app.pointer(ring.t + 0.6), box) is stays

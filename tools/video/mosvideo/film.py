@@ -338,6 +338,9 @@ class AppScene:
                 self.leave = max(tp for tp, _ in self.pictures)
             if ev["do"] == "ring" and box:
                 self.rings.append((t, box))
+                aside = self._aside(t, box)
+                if aside:
+                    self.moves.append((t, t + 0.4, aside))
         self.has_pointer = bool(self.moves)
         if self.narrow:
             self._follow_narrow()
@@ -365,14 +368,48 @@ class AppScene:
                     ends.append(tm)
         return min(ends)
 
+    def _aside(self, t: float, box: list[float]) -> tuple[float, float] | None:
+        """Where the pointer goes when a ring comes around the words it rests on: it covered
+        them just as they were read. Beside a small target, or along a wide field to the part
+        with the least in it; a card is large enough to leave it where it is."""
+        if not self.moves or not _on(self.moves[-1][2], box) or box[3] > 64:
+            return None
+        x, y, w, h = box
+        places = [
+            (x + w + 16, y + h + 8),
+            (x + w + 16, y + h / 2),
+            (x + w * 0.9, y + h / 2),
+            (x + w * 0.7, y + h / 2),
+        ]
+        places = [p for p in (places[2:] if w > 460 else places[:2]) if p[0] < VW - 20]
+        path = self._shown(t)
+        if path is None or not places:
+            return places[0] if places else None
+        gray = cv2.cvtColor(_read(str(path)), cv2.COLOR_BGR2GRAY)
+
+        def letters(p: tuple[float, float]) -> float:
+            left, top = int((p[0] - 2) * self.dsf), int((p[1] - 2) * self.dsf)
+            under = gray[max(0, top) : top + int(24 * self.dsf), max(0, left) : left + int(18 * self.dsf)]
+            return (
+                float((np.abs(np.diff(under.astype(np.int16), axis=1)) > RING_INK).mean())
+                if under.size
+                else 1.0
+            )
+
+        return min(places, key=letters)
+
+    def _shown(self, t: float) -> Path | None:
+        """The recorded picture a step at t is about."""
+        names = [name for tp, name in self.pictures if tp <= t + SWAP] or [self.pictures[0][1]]
+        path = self.dir / names[-1]
+        return path if names[-1] and path.exists() else None
+
     def ring_gap(self, tr: float, box: list[float]) -> tuple[float, float, float, float]:
         """How far each side of the ring that comes at tr stands from its target."""
         key = (tr, tuple(box))
         if key not in self._gaps:
-            shown = [name for tp, name in self.pictures if tp <= tr + SWAP] or [self.pictures[0][1]]
-            path = self.dir / shown[-1]
-            known = shown[-1] and path.exists()
-            self._gaps[key] = ring_gaps(_read(str(path)), box, self.dsf) if known else (RING_GAP,) * 4
+            path = self._shown(tr)
+            self._gaps[key] = ring_gaps(_read(str(path)), box, self.dsf) if path else (RING_GAP,) * 4
         return self._gaps[key]
 
     def _changed(self, box: list[float], was: str, now: str) -> bool:

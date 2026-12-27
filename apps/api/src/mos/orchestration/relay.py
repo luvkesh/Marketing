@@ -271,6 +271,12 @@ logger = logging.getLogger("mos.orchestration.relay")
 # Longest pause between attempts while the database, Redis or Temporal is failing.
 MAX_BACKOFF_SECONDS = 60.0
 
+# Workflows that do one item's outside action read all their state from Postgres, so a
+# second delivery of their event (the operator's redeliver, t5-01) starts a new run when the
+# earlier one ended failed, cancelled, terminated or timed out; one that completed is left
+# alone, as before.
+RESTART_FAILED = WorkflowIDReusePolicy.ALLOW_DUPLICATE_FAILED_ONLY
+
 
 class Relay:
     """Delivers one event: the stream first, then the workflow call it stands for."""
@@ -370,7 +376,7 @@ class Relay:
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,
-                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_reuse_policy=RESTART_FAILED,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
@@ -790,7 +796,7 @@ class Relay:
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,
-                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_reuse_policy=RESTART_FAILED,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
@@ -802,7 +808,7 @@ class Relay:
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,
-                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_reuse_policy=RESTART_FAILED,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
@@ -814,7 +820,7 @@ class Relay:
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,
-                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_reuse_policy=RESTART_FAILED,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
@@ -826,7 +832,7 @@ class Relay:
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,
-                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_reuse_policy=RESTART_FAILED,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
@@ -838,7 +844,7 @@ class Relay:
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,
-                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_reuse_policy=RESTART_FAILED,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
@@ -850,7 +856,7 @@ class Relay:
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,
-                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_reuse_policy=RESTART_FAILED,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
@@ -862,7 +868,7 @@ class Relay:
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,
-                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_reuse_policy=RESTART_FAILED,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
@@ -874,7 +880,7 @@ class Relay:
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,
-                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_reuse_policy=RESTART_FAILED,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
@@ -888,7 +894,7 @@ class Relay:
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,
-                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_reuse_policy=RESTART_FAILED,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
@@ -906,7 +912,7 @@ class Relay:
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,
-                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_reuse_policy=RESTART_FAILED,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
@@ -920,7 +926,7 @@ class Relay:
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,
-                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_reuse_policy=RESTART_FAILED,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
@@ -932,7 +938,7 @@ class Relay:
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,
-                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_reuse_policy=RESTART_FAILED,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
@@ -949,7 +955,7 @@ class Relay:
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,
-                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_reuse_policy=RESTART_FAILED,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
@@ -961,7 +967,7 @@ class Relay:
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,
-                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_reuse_policy=RESTART_FAILED,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
@@ -994,7 +1000,7 @@ class Relay:
                 checks,
                 id=checks.workflow_id,
                 task_queue=self._queue,
-                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_reuse_policy=RESTART_FAILED,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 

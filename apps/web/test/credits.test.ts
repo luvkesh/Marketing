@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { ACTION_LABEL, affordable, affordLine, creditsText, entryLine, leftShare, priceRows } from "@/lib/credits";
+import { ACTION_LABEL, affordable, affordLine, creditsText, entryLine, leftShare, priceRows, creditsEnd } from "@/lib/credits";
 
 /** The actions a price list charges credits for: the keys under its `actions:` line. */
 function pricedActions(yaml: string): string[] {
@@ -75,5 +75,17 @@ describe("credits on Plan and usage", () => {
       amount: "+1,000",
       added: true,
     });
+  });
+});
+
+describe("when credits stop counting (t3-04)", () => {
+  it("names the last day, or the day and time, on the business's clock", () => {
+    // December's credits end at 00:00 UTC on 1 Jan: 05:30 on 1 Jan in India.
+    expect(creditsEnd("2027-01-01T00:00:00+00:00", "Asia/Kolkata")).toBe("Use before 1 Jan 2027, 5:30 am (Kolkata time).");
+    // An end at midnight there is "use by" the day before, the last day they still count.
+    expect(creditsEnd("2027-01-01T00:00:00+00:00", "UTC")).toBe("Use by 31 Dec 2026.");
+    expect(creditsEnd("2026-12-31T18:30:00+00:00", "Asia/Kolkata")).toBe("Use by 31 Dec 2026.");
+    // West of UTC they end the evening before.
+    expect(creditsEnd("2027-01-01T00:00:00+00:00", "America/New_York")).toBe("Use before 31 Dec 2026, 7:00 pm (New York time).");
   });
 });

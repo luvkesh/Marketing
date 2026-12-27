@@ -39906,6 +39906,13 @@
             "title": "Scheduled By",
             "type": "string"
           },
+          "send_by": {
+            "description": "The latest it still goes out: an API post not sent by then (approved late, or the workers were down) is held for a new time (publish_late_limit_hours).",
+            "format": "date-time",
+            "readOnly": true,
+            "title": "Send By",
+            "type": "string"
+          },
           "status": {
             "enum": [
               "awaiting_approval",
@@ -39982,7 +39989,8 @@
           "cancelled_by",
           "cancelled_at",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "send_by"
         ],
         "title": "PublicationOut",
         "type": "object"
@@ -110127,7 +110135,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/strategies/current": {
       "get": {
-        "description": "The approved strategies covering a day (today in UTC by default), shortest period\nfirst: a quarter's strategy before the year's.",
+        "description": "The approved strategies covering a day (by default today in the business's time zone,\nthe day the page calls \"today\"), shortest period first: a quarter's strategy before the\nyear's.",
         "operationId": "current_strategies_api_v1_orgs__org_id__brands__brand_id__strategies_current_get",
         "parameters": [
           {

@@ -173,6 +173,29 @@ async def tenant_session(
 
 
 @asynccontextmanager
+async def stepped_session(
+    ctx: OrgContext, maker: async_sessionmaker[AsyncSession] | None = None
+) -> AsyncIterator[AsyncSession]:
+    """Like :func:`tenant_session`, but the work may be committed part way with
+    :func:`commit_step`: an outside send commits "it is being sent" before the platform is
+    called, so a worker that dies during the call leaves a record a retry can see, instead
+    of a rolled-back transaction that looks never tried (t5-02). Commits what is left on
+    success; an error rolls back only the work since the last step."""
+    maker = maker or get_sessionmaker()
+    async with maker() as session:
+        await set_tenant(session, ctx.org_id, ctx.user_id)
+        yield session
+        await session.commit()
+
+
+async def commit_step(session: AsyncSession, ctx: OrgContext) -> None:
+    """Commit a :func:`stepped_session`'s work so far and scope the next transaction to the
+    same organization again (the tenant setting dies with each transaction)."""
+    await session.commit()
+    await set_tenant(session, ctx.org_id, ctx.user_id)
+
+
+@asynccontextmanager
 async def user_session(
     user_id: UUID, maker: async_sessionmaker[AsyncSession] | None = None
 ) -> AsyncIterator[AsyncSession]:

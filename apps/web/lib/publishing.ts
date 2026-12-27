@@ -98,20 +98,49 @@ function offsetMinutes(timeZone: string, instant: number): number {
   return Math.round((asUtc - instant) / 60_000);
 }
 
-/** "2027-01-05T10:00" in `timeZone` → "2027-01-05T10:00:00+05:30" (what the API wants). */
+/**
+ * "2027-01-05T10:00" in `timeZone` → "2027-01-05T10:00:00+05:30" (what the API wants).
+ *
+ * The same rule as the API (Python's `fold=0`, planning/calendar.py `to_instant`), so the
+ * Calendar and the Publishing card store the same instant:
+ * - a time that happens twice when clocks go back is the first one;
+ * - a time that does not exist when clocks go forward moves forward by the gap
+ *   ("02:30" on a day New York skips 02:00-03:00 becomes "03:30:00-04:00").
+ * The returned wall time is the one that will really be used; `gapMoved` says when it moved.
+ */
 export function withOffset(local: string, timeZone: string): string | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(local);
   if (!match) return null;
   const [y, mo, d, h, mi] = match.slice(1).map(Number) as [number, number, number, number, number];
   const naive = Date.UTC(y, mo - 1, d, h, mi);
-  // Two passes settle the offset around daylight-saving changes.
-  let offset = offsetMinutes(timeZone, naive);
-  offset = offsetMinutes(timeZone, naive - offset * 60_000);
-  const sign = offset >= 0 ? "+" : "-";
-  const abs = Math.abs(offset);
+  const day = 26 * 3_600_000;
+  // The offsets before and after any clock change near this day.
+  const before = offsetMinutes(timeZone, naive - day);
+  const after = offsetMinutes(timeZone, naive + day);
+  const valid = [before, after].filter((o) => offsetMinutes(timeZone, naive - o * 60_000) === o);
+  // The first of two times is the larger offset; a time in the gap uses the offset before it.
+  const offset = valid.length > 0 ? Math.max(...valid) : before;
+  const instant = naive - offset * 60_000;
+  const real = offsetMinutes(timeZone, instant);
+  const wall = new Date(instant + real * 60_000).toISOString().slice(0, 16);
+  const sign = real >= 0 ? "+" : "-";
+  const abs = Math.abs(real);
   const hh = String(Math.floor(abs / 60)).padStart(2, "0");
   const mm = String(abs % 60).padStart(2, "0");
-  return `${match[0]}:00${sign}${hh}:${mm}`;
+  return `${wall}:00${sign}${hh}:${mm}`;
+}
+
+/** True when `local` does not exist in `timeZone` (clocks go forward) and moves forward. */
+export function gapMoved(local: string, timeZone: string): boolean {
+  const out = withOffset(local, timeZone);
+  return out !== null && out.slice(0, 16) !== local.slice(0, 16);
+}
+
+/** A sentence to add after "Scheduled." when the chosen time was moved forward, else "". */
+export function gapNote(local: string, timeZone: string): string {
+  const out = withOffset(local, timeZone);
+  if (out === null || !gapMoved(local, timeZone)) return "";
+  return ` ${local.slice(11, 16)} does not exist that day (the clocks go forward), so ${out.slice(11, 16)} is used.`;
 }
 
 /** An instant shown in a time zone: "5 Jan 2027, 10:00 IST". */

@@ -307,9 +307,7 @@ async def _observation_partitions(months_back: int, months_ahead: int) -> str:
     )
 
 
-def main() -> None:
-    # Workers, the relay and one-off commands: no request URL (or token in one) in the logs.
-    quiet_http_clients()
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="mos")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("migrate", help="alembic upgrade head")
@@ -335,8 +333,10 @@ def main() -> None:
     parts = sub.add_parser(
         "observation-partitions", help="make the monthly metric_observation partitions"
     )
-    parts.add_argument("--months-back", type=int, default=36)
-    parts.add_argument("--months-ahead", type=int, default=12)
+    from mos.measurement.partitions import MONTHS_AHEAD, MONTHS_BACK
+
+    parts.add_argument("--months-back", type=int, default=MONTHS_BACK)
+    parts.add_argument("--months-ahead", type=int, default=MONTHS_AHEAD)
     snap = sub.add_parser(
         "restore-snapshot", help="record what a restore drill must find (9.5.2; read only)"
     )
@@ -359,7 +359,13 @@ def main() -> None:
         cmd.add_argument("--actor", required=True, help="who is doing this (for the record)")
     plans_sync = sub.add_parser("plans-sync", help="add the price list's plans to the catalogue")
     plans_sync.add_argument("--actor", required=True, help="who is doing this (for the record)")
-    args = parser.parse_args()
+    return parser
+
+
+def main() -> None:
+    # Workers, the relay and one-off commands: no request URL (or token in one) in the logs.
+    quiet_http_clients()
+    args = build_parser().parse_args()
 
     if args.command == "plans-sync":
         sys.stdout.write(asyncio.run(_plans_sync(args.actor)) + "\n")

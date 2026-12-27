@@ -164,10 +164,24 @@ async def test_a_campaign_reaches_each_consented_contact_once_with_an_unsubscrib
     pre = (await t.call("marketer", "GET", f"/email-campaigns/{row['id']}/preflight")).json()
     assert (pre["audience"], pre["domain"]["ready"]) == (3, True)
 
-    r = await ask(t, row)
+    key = {"idempotency_key": f"mail-{uuid4()}"}
+    r = await t.call("marketer", "POST", f"/email-campaigns/{row['id']}/send", key)
     assert r.status_code == 202, r.text
     asked = r.json()
     assert (asked["status"], asked["recipient_count"]) == ("queued", 3)
+    replayed = await t.call("marketer", "POST", f"/email-campaigns/{row['id']}/send", key)
+    assert (replayed.status_code, replayed.json()["id"]) == (200, row["id"])
+    # Replayed under another brand's path, the key answers nothing of this brand.
+    second = await t.client.post(
+        f"/api/v1/orgs/{t.org}/brands", json={"name": "Other"}, headers=auth(t.subs["owner"])
+    )
+    assert second.status_code == 201, second.text
+    elsewhere = await t.client.post(
+        f"/api/v1/orgs/{t.org}/brands/{second.json()['id']}/email-campaigns/{row['id']}/send",
+        json=key,
+        headers=auth(t.subs["marketer"]),
+    )
+    assert elsewhere.status_code == 404, elsewhere.text
     assert asked["counts"]["pending"] == 3
     again = await t.call(
         "marketer",

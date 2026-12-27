@@ -46,6 +46,7 @@ HYBRID_RULES: Final = (
 )
 MAX_FINDINGS: Final = 30
 _EXCERPT_CHARS: Final = 120
+_MAX_EXCERPT: Final = 500
 
 Check = Callable[[BaseModel], list[BaseModel]]
 # Returns the merged output and what the merge changed.
@@ -107,8 +108,51 @@ _MONEY_AFTER = re.compile(
 )
 
 
+class NormalText(str):
+    """Text after :func:`normal` that still knows what the person wrote.
+
+    ``starts[i]`` is where the piece of the original that gave normalised character ``i``
+    begins, so :func:`excerpt` can quote the person's own words (joiners and all) rather than
+    the normalised form used for matching.
+    """
+
+    original: str
+    starts: tuple[int, ...]
+
+    def __new__(cls, value: str, original: str, starts: Sequence[int]) -> "NormalText":
+        made = super().__new__(cls, value)
+        made.original = original
+        made.starts = tuple(starts)
+        return made
+
+
+def _segments(text: str) -> list[tuple[int, str]]:
+    """``text`` cut before each character that can't join the one before it under NFKC."""
+    out: list[tuple[int, str]] = []
+    start = 0
+    for i in range(1, len(text) + 1):
+        if i == len(text) or (
+            unicodedata.combining(text[i]) == 0
+            and unicodedata.category(text[i])[0] != "M"
+            and not 0x1160 <= ord(text[i]) <= 0x11FF  # Hangul vowels and finals
+        ):
+            out.append((start, text[start:i]))
+            start = i
+    return out
+
+
 def normal(text: str) -> str:
-    return unicodedata.normalize("NFKC", text).translate(_HIDDEN)
+    """NFKC without hidden characters, for matching. The result is a :class:`NormalText`."""
+    whole = unicodedata.normalize("NFKC", text).translate(_HIDDEN)
+    pieces: list[str] = []
+    starts: list[int] = []
+    for start, segment in _segments(text):
+        piece = unicodedata.normalize("NFKC", segment).translate(_HIDDEN)
+        pieces.append(piece)
+        starts.extend([start] * len(piece))
+    if "".join(pieces) != whole:  # a rare composition across pieces: quote the normal form
+        return whole
+    return NormalText(whole, text, starts)
 
 
 def figure_spans(text: str) -> list[tuple[str, int, int]]:
@@ -136,15 +180,48 @@ def _figures(text: str) -> list[tuple[str, Decimal, int, int]]:
     return out
 
 
+def _extends(char: str) -> bool:
+    """True for a character that belongs to the one before it (a mark, joiner or modifier)."""
+    if char in "\u200c\u200d" or unicodedata.category(char)[0] == "M":
+        return True
+    code = ord(char)
+    return 0x1F3FB <= code <= 0x1F3FF or 0xE0020 <= code <= 0xE007F
+
+
+def _whole(text: str, left: int, right: int) -> tuple[int, int]:
+    """``left`` and ``right`` moved so the cut does not split a letter from its marks."""
+    while left > 0 and (_extends(text[left]) or text[left - 1] == "\u200d"):
+        left -= 1
+    while right < len(text) and (_extends(text[right]) or text[right - 1] == "\u200d"):
+        right += 1
+    return left, right
+
+
 def excerpt(text: str, start: int, end: int) -> str:
-    """The matched text with some context, cut at sentence ends."""
+    """The matched text with some context, cut at sentence ends.
+
+    When ``text`` came from :func:`normal`, the quote is taken from what the person wrote,
+    so it can be found again in their draft.
+    """
     left = max(0, start - _EXCERPT_CHARS)
     right = min(len(text), end + _EXCERPT_CHARS)
     stops = [text.rfind(s, left, start) for s in ".!?\n"]
     left = max([left, *(s + 1 for s in stops if s >= 0)])
     ends = [i for i in (text.find(s, end, right) for s in ".!?\n") if i >= 0]
     right = min([right, *(i + 1 for i in ends)])
-    return " ".join(text[left:right].split())[:500]
+    source = text
+    if isinstance(text, NormalText):
+        source = text.original
+        left = text.starts[left] if left < len(text) else len(source)
+        right = text.starts[right] if right < len(text) else len(source)
+    left, right = _whole(source, left, right)
+    quote = source[left:right].strip()
+    if len(quote) > _MAX_EXCERPT:
+        cut = _MAX_EXCERPT
+        while cut > 0 and (_extends(quote[cut]) or quote[cut - 1] == "\u200d"):
+            cut -= 1
+        quote = quote[:cut].rstrip()
+    return quote
 
 
 def banned_matches(text: str, terms: Sequence[str]) -> list[tuple[str, int, int]]:

@@ -12,7 +12,7 @@ deleted from storage and records why. Every step is audited.
 """
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Final
 from uuid import UUID
@@ -38,7 +38,13 @@ from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.core.malware import ScanError, Scanner, ScanResult
-from mos.core.storage import ObjectStore, PresignedUpload
+from mos.core.storage import (
+    ObjectStore,
+    PresignedUpload,
+    incoming_key,
+    keep_checked,
+    uploaded_key,
+)
 from mos.creative import audio_inspect, licences, video_inspect
 from mos.creative import inspect as images
 from mos.creative.models import AssetVersion, CreativeAsset
@@ -276,8 +282,10 @@ async def _new_version(
     )
     session.add(version)
     await session.flush()
+    # The ticket writes to a staging key; ``verify`` copies the bytes it checked to the
+    # version's own key, so a ticket used again cannot change a checked file.
     upload = await store.presign_upload(
-        version.storage_key, content_type, limits.max_bytes, limits.url_ttl_seconds
+        incoming_key(version.storage_key), content_type, limits.max_bytes, limits.url_ttl_seconds
     )
     await audit.record(
         session,
@@ -390,6 +398,7 @@ async def _end_unsent(
     )
     await _archive_if_empty(session, ctx, brand_id, v)
     # Bytes that arrived after all are not kept: nothing checked them.
+    await store.delete(incoming_key(v.storage_key))
     await store.delete(v.storage_key)
 
 
@@ -457,7 +466,7 @@ async def complete_upload(
     version = await get_version(session, brand_id, version_id)
     if version.status not in {"awaiting_upload", "failed"}:
         raise ProblemError(409, "invalid_state", f"version is {version.status}")
-    if await store.head(version.storage_key) is None:
+    if await uploaded_key(store, version.storage_key) is None:
         raise ProblemError(409, "upload_missing", "no uploaded file found for this version")
     version.status, version.status_reason = "verifying", None
     await session.flush()
@@ -479,17 +488,32 @@ class _Outcome:
     audio: audio_inspect.AudioFacts | None = None
 
 
+@dataclass(frozen=True)
+class _Read:
+    """Where the checked bytes were read from, and the bytes themselves."""
+
+    source: str
+    data: bytes = field(repr=False)
+
+
 async def _check(
     store: ObjectStore, scanner: Scanner, limits: UploadLimits, version: AssetVersion
-) -> _Outcome:
-    info = await store.head(version.storage_key)
-    if info is None:
-        return _Outcome("failed", "upload_missing")
+) -> tuple[_Outcome, _Read | None]:
+    source = await uploaded_key(store, version.storage_key)
+    info = None if source is None else await store.head(source)
+    if source is None or info is None:
+        return _Outcome("failed", "upload_missing"), None
     if info.size > limits.max_bytes:
-        return _Outcome("rejected", "file_too_large")
+        return _Outcome("rejected", "file_too_large"), None
     if info.size != version.size_bytes:
-        return _Outcome("rejected", "size_mismatch")
-    data = await store.read(version.storage_key, limits.max_bytes)
+        return _Outcome("rejected", "size_mismatch"), None
+    data = await store.read(source, limits.max_bytes)
+    if len(data) != version.size_bytes:  # replaced between the size check and the read
+        return _Outcome("rejected", "size_mismatch"), None
+    return await _check_bytes(scanner, version, data), _Read(source, data)
+
+
+async def _check_bytes(scanner: Scanner, version: AssetVersion, data: bytes) -> _Outcome:
     if version.declared_type == video_inspect.MP4:
         return await _check_video(scanner, data)
     if version.declared_type in audio_inspect.AUDIO_TYPES:
@@ -589,7 +613,7 @@ async def verify(
         key = version.storage_key
         session.expunge(version)
 
-    outcome = await _check(store, scanner, limits, version)
+    outcome, read = await _check(store, scanner, limits, version)
 
     async with tenant_session(ctx, maker) as session:
         # One verification per brand at a time, so two uploads of the same bytes cannot
@@ -612,6 +636,9 @@ async def verify(
             if kept is not None:
                 status, reason = "duplicate", None
                 version.duplicate_of_id = kept
+        if status == "stored" and read is not None and outcome.detected_type is not None:
+            # What is served and used from now on is exactly what was checked.
+            await keep_checked(store, read.source, key, read.data, outcome.detected_type)
         version.status, version.status_reason = status, reason
         if outcome.scan is not None:
             version.scan_status = outcome.scan.verdict
@@ -655,6 +682,10 @@ async def verify(
             await _archive_if_empty(session, ctx, brand_id, version)
     if status in NOT_KEPT:
         await store.delete(key)
+    if status in NOT_KEPT or status == "stored":
+        # Checked (and copied, or refused): the upload ticket's object is not needed. A
+        # check that could not run keeps it for the next try.
+        await store.delete(incoming_key(key))
 
 
 #: Version outcomes whose bytes are deleted: nothing of them stays to show or use.

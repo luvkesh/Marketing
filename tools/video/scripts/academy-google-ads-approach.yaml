@@ -13,51 +13,115 @@ fixture: academy-paid-ads
 music: bright
 narrator: aoede
 icon: search
+title_after: two-parents
 sources:
-  - { title: "Choose the right campaign type (Google Ads Help, read 22 Dec 2026)", url: "https://support.google.com/google-ads/answer/2567043?hl=en" }
+  - { title: "Choose the right campaign type (Google Ads Help, read 27 Dec 2026)", url: "https://support.google.com/google-ads/answer/2567043?hl=en" }
   - { title: "AutoGrow X, Ads page: Draft a campaign (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
 
 chapters:
   - id: challenge
     title: { en: "Searching now, or not thinking of it yet?", hi: "अभी खोज रहे हैं, या अभी सोचा भी नहीं?" }
     scenes:
-      - id: hook
+      # The hook: a question to the viewer. One parent searches at night, ready to book.
+      - id: open
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: google
-            format: search
-            side: right
-            kicker: { en: "10:40 pm, Pune · Example", hi: "रात 10:40, पुणे · उदाहरण" }
-            title: { en: "This parent is ready to book", hi: "ये माँ बुक करने को तैयार हैं" }
-            query: { en: "goa family package may", hi: "goa family package may" }
-            results:
-              - { url: "sunriseholidays.example", title: { en: "Goa with the kids this May, one clear price", hi: "इस मई बच्चों के साथ गोवा, एक साफ़ दाम" }, snippet: { en: "Stay, transfers and breakfast included. No hidden costs.", hi: "ठहरना, आना-जाना और नाश्ता शामिल। कोई छिपा ख़र्च नहीं।" }, best: true, line: 0 }
-              - { url: "another-agency.example", title: { en: "Goa holiday packages", hi: "गोवा हॉलिडे पैकेज" }, snippet: { en: "Packages from Pune, every weekend.", hi: "पुणे से पैकेज, हर वीकेंड।" }, line: 1 }
-            callouts:
-              - { icon: search, text: { en: "Already looking", hi: "पहले से खोज रहे हैं" }, accent: { en: "Already", hi: "पहले से" }, line: 0 }
-              - { icon: target, text: { en: "One sentence picks the campaign", hi: "एक वाक्य कैंपेन चुन देता है" }, line: 2 }
-            source: "Example search"
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "10:40 pm, Pune · An example", hi: "रात 10:40, पुणे · एक उदाहरण" }
+            camera:
+              - { x: 56, y: 52, zoom: 1.12, narrow: { x: 50, y: 56, zoom: 1.05 } }
+              - { line: 0, word: { en: four words, hi: चार शब्द }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: traveller, x: 76, y: 98, h: 80, front: true, shadow: false, acts: [{ do: tilt, line: 0, word: { en: picks up, hi: फ़ोन उठाकर }, rot: -4 }, { do: hop, line: 1, word: { en: ready to book, hi: बुक करने }, amt: 5 }, { do: glow, line: 1, word: { en: ready to book, hi: बुक करने }, to: 0.7 }],
+                  tall: { x: 66, y: 85, h: 64 }, square: { x: 78, y: 99, h: 58 } }
+            words:
+              - { kind: bubble, line: 0, after: 0.4, side: right, text: { en: "goa family package may", hi: "goa family package may" }, x: 36, y: 34, w: 74, size: 6.4, dur: 3.2, dots: 0.2,
+                  tall: { x: 50, y: 26, w: 80, size: 6.2 }, square: { x: 42, y: 26, w: 70, size: 5.4 } }
+              - { kind: stamp, tone: good, line: 1, word: { en: ready to book, hi: बुक करने }, after: 0.05, text: { en: "Ready to book", hi: "बुक करने को तैयार" }, x: 36, y: 62, size: 7, rot: -6,
+                  tall: { x: 50, y: 40, size: 7.4 }, square: { x: 40, y: 56, size: 5.6 } }
+            fx:
+              - { fx: steam, line: 0, after: -3, at: [97, 60], amt: 0.4 }
+              - { fx: lamp, line: 0, word: { en: picks up, hi: फ़ोन उठाकर }, at: [72, 52], size: 20, amt: 0.6, tall: { at: [62, 62] }, square: { at: [74, 64] } }
+              - { fx: burst, line: 1, word: { en: ready to book, hi: बुक करने }, after: 0.25, at: [36, 62], size: 36, over: true, tall: { at: [50, 40] }, square: { at: [40, 56] } }
+            shade:
+              - { side: left, line: 0, amt: 0.55, reach: 80, tall: { side: top, reach: 60 } }
         say:
-          - en: It is late at night in Pune. A parent picks up the phone and types four words into Google. Goa, family, package, May. They are not dreaming. They are ready to book.
-            hi: पुणे में देर रात का समय है। एक माँ फ़ोन उठाकर गूगल में चार शब्द टाइप करती हैं। गोवा, फ़ैमिली, पैकेज, मई। वे सपना नहीं देख रहीं। वे बुक करने को तैयार हैं।
+          - en: It is late at night in Pune. A parent picks up the phone and types four words into Google. Goa, family, package, May.
+            hi: पुणे में देर रात का समय है। एक पिता फ़ोन उठाकर गूगल में चार शब्द टाइप करते हैं। गोवा, फ़ैमिली, पैकेज, मई।
+          - en: They are not dreaming. They are ready to book!
+            hi: वे सपना नहीं देख रहे। वे बुक करने को तैयार हैं!
+      # The same city, the same night, a family that is not thinking of a holiday at all.
+      - id: two-parents
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "Pune, tonight", hi: "पुणे, आज रात" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            drift: 0.02
+            cast:
+              - { art: traveller, x: 20, y: 97, h: 62, acts: [{ do: glow, line: 1, word: { en: Which one, hi: किस तक }, to: 0.7 }, { do: hop, line: 1, word: { en: Which one, hi: किस तक }, amt: 4 }],
+                  tall: { x: 26, y: 84, h: 44 }, square: { x: 18, y: 98, h: 46 } }
+              - { art: family, x: 78, y: 97, h: 60, line: 0, word: { en: Another, hi: एक और }, after: -0.3, enter: right, acts: [{ do: dim, line: 0, word: { en: has not, hi: सोचा भी }, to: 0.45 }, { do: light, line: 1, word: { en: or the family, hi: या उस }, dur: 0.5 }, { do: hop, line: 1, word: { en: or the family, hi: या उस }, amt: 4 }],
+                  tall: { x: 72, y: 84, h: 44 }, square: { x: 80, y: 98, h: 44 } }
+            words:
+              - { kind: card, line: 0, word: { en: Another, hi: एक और }, icon: clapperboard, text: { en: "Watching videos", hi: "वीडियो देख रहे हैं" }, note: { en: "A holiday? Not yet", hi: "छुट्टी? अभी नहीं" }, accent: { en: videos, hi: वीडियो }, x: 74, y: 38, w: 64, size: 5, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 33, w: 80, size: 4.6 }, square: { x: 72, y: 36, w: 52, size: 4 } }
+              - { kind: line, line: 1, after: 0.0, text: { en: "Which one do you pay to reach?", hi: "आप किस तक पहुँचने के पैसे देंगे?" }, accent: { en: Which one, hi: किस तक }, x: 50, y: 40, w: 92, size: 9,
+                  tall: { x: 50, y: 34, w: 86, size: 9.4 }, square: { x: 50, y: 38, w: 88, size: 7.2 } }
+              - { kind: card, line: 2, after: 0.05, icon: target, text: { en: "One sentence picks the campaign", hi: "एक वाक्य कैंपेन चुन देता है" }, accent: { en: One sentence, hi: एक वाक्य }, x: 50, y: 60, w: 80, size: 5.4,
+                  tall: { x: 50, y: 49, w: 84, size: 4.8 }, square: { x: 50, y: 58, w: 70, size: 4.2 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: watching videos, hi: वीडियो देख }, from: [78, 60], n: 12, dur: 1.4, wall: [58, 52, 36, 20], cols: 6, gone: { line: 1, after: -0.3 }, tall: { from: [72, 66], wall: [52, 54, 44, 16], cols: 6 }, square: { from: [80, 70], wall: [58, 52, 38, 18], cols: 6 } }
+              - { fx: spot, line: 1, word: { en: Which one, hi: किस तक }, at: [20, 66], size: 30, until: { line: 1, word: { en: or the family, hi: या उस } }, tall: { at: [26, 68] }, square: { at: [18, 76] } }
+              - { fx: burst, line: 2, word: { en: one sentence, hi: एक वाक्य }, after: 0.2, at: [50, 60], size: 40, over: true, tall: { at: [50, 49] }, square: { at: [50, 58] } }
+            shade:
+              - { side: top, line: 1, amt: 0.5, reach: 60 }
+        say:
           - en: Another parent, same city, same night, is watching videos, and has not thought about a holiday at all.
-            hi: उसी शहर में, उसी रात, एक पिता वीडियो देख रहे हैं, और छुट्टियों के बारे में उन्होंने अभी सोचा भी नहीं।
-          - en: Which one do you pay to reach? Your answer, in one sentence, picks your whole Google campaign!
-            hi: आप किस तक पहुँचने के पैसे देंगे? आपका जवाब, एक वाक्य में, आपका पूरा गूगल कैंपेन चुन देता है!
+            hi: उसी शहर में, उसी रात, एक और परिवार वीडियो देख रहा है, और छुट्टियों के बारे में उसने अभी सोचा भी नहीं।
+          - en: Which one do you pay to reach? The parent who is searching, or the family who is not?
+            hi: आप किस तक पहुँचने के पैसे देंगे? खोज रहे पिता तक, या उस परिवार तक जो नहीं खोज रहा?
+          - en: Your answer, in one sentence, picks your whole Google campaign!
+            hi: आपका जवाब, एक वाक्य में, आपका पूरा गूगल कैंपेन चुन देता है!
       - id: sunrise
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Sunrise Holidays on Google", hi: "गूगल पर Sunrise Holidays" }
-            steps:
-              - { icon: target, title: { en: "30 family bookings", hi: "30 फ़ैमिली बुकिंग" }, note: { en: "May trips, by 15 April", hi: "मई की ट्रिप, 15 अप्रैल तक" }, best: true, line: 0 }
-              - { icon: users, title: { en: "Parents", hi: "माता-पिता" }, note: { en: "In Pune and Mumbai", hi: "पुणे और मुंबई में" }, line: 0 }
-              - { icon: wallet, title: { en: "₹15,000 for Google", hi: "गूगल के लिए ₹15,000" }, note: { en: "Of the ₹60,000 (example split)", hi: "₹60,000 में से (उदाहरण)" }, line: 1 }
-              - { icon: compass, title: { en: "Which campaign?", hi: "कौन-सा कैंपेन?" }, note: { en: "Six types to pick from", hi: "छह टाइप में से एक" }, line: 1 }
-            source: "Example business, example numbers"
+            set: shop
+            set_at: { y: 12 }
+            camera:
+              - { x: 50, y: 36, zoom: 1.3, narrow: { x: 50, y: 46, zoom: 1.08 } }
+              - { line: 0, word: { en: thirty, hi: तीस }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: minibus, x: 22, y: 96, h: 40, line: 0, word: { en: May trips, hi: मई की }, after: -0.3, enter: left, idle: none, acts: [{ do: hop, line: 1, word: { en: fifteen thousand, hi: पंद्रह हज़ार }, amt: 3 }],
+                  tall: { x: 30, y: 84, h: 34 }, square: { x: 22, y: 97, h: 32 } }
+              - { art: hero-search, x: 80, y: 97, h: 46, line: 1, word: { en: for Google, hi: गूगल के लिए }, after: -0.3, enter: drop, acts: [{ do: tilt, line: 1, word: { en: what kind, hi: किस तरह }, rot: 6 }],
+                  tall: { x: 74, y: 84, h: 36 }, square: { x: 80, y: 98, h: 36 } }
+            words:
+              - { kind: count, line: 0, word: { en: thirty, hi: तीस }, after: -0.2, to: 30, dur: 0.9, label: { en: "family bookings, by 15 April", hi: "फ़ैमिली बुकिंग, 15 अप्रैल तक" }, accent: { en: by 15 April, hi: 15 अप्रैल तक }, x: 50, y: 48, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 34 }, square: { x: 50, y: 44 } }
+              - { kind: card, line: 0, word: { en: May trips, hi: मई की }, after: 0.2, icon: users, text: { en: "Parents in Pune and Mumbai", hi: "पुणे और मुंबई के माता-पिता" }, x: 50, y: 70, w: 70, size: 5, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 50, w: 84, size: 4.6 }, square: { x: 50, y: 64, w: 64, size: 4 } }
+              - { kind: count, line: 1, after: 0.1, to: 60000, prefix: "₹", dur: 0.8, label: { en: "the whole budget", hi: "पूरा बजट" }, x: 50, y: 44, until: { line: 1, word: { en: That split, hi: यह बँटवारा }, after: -0.2 },
+                  tall: { x: 50, y: 31 }, square: { x: 50, y: 38 } }
+              - { kind: count, line: 1, word: { en: fifteen thousand, hi: पंद्रह हज़ार }, to: 15000, prefix: "₹", dur: 0.8, label: { en: "for Google", hi: "गूगल के लिए" }, accent: { en: Google, hi: गूगल }, x: 50, y: 68, until: { line: 1, word: { en: That split, hi: यह बँटवारा }, after: -0.2 },
+                  tall: { x: 50, y: 48 }, square: { x: 50, y: 68 } }
+              - { kind: line, line: 1, word: { en: That split, hi: यह बँटवारा }, text: { en: "Which campaign should it buy?", hi: "इससे कौन-सा कैंपेन?" }, accent: { en: Which campaign, hi: कौन-सा कैंपेन }, x: 50, y: 46, w: 80, size: 8.6,
+                  tall: { x: 50, y: 34, w: 84, size: 9 }, square: { x: 50, y: 44, w: 76, size: 6.6 } }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
+              - { fx: coins, line: 1, word: { en: fifteen thousand, hi: पंद्रह हज़ार }, from: [40, 48], to: [50, 70], n: 12, dur: 1.0, tall: { from: [50, 32], to: [50, 50] }, square: { from: [40, 46], to: [50, 66] } }
+              - { fx: quake, line: 0, word: { en: thirty, hi: तीस }, after: 0.8, amt: 0.6 }
+            shade:
+              - { side: all, line: 0, amt: 0.4 }
         say:
           - en: At Sunrise Holidays, the goal is thirty family bookings for May trips, by the fifteenth of April, from parents in Pune and Mumbai.
             hi: Sunrise Holidays का लक्ष्य है, पंद्रह अप्रैल तक, मई की ट्रिप की तीस फ़ैमिली बुकिंग, पुणे और मुंबई के माता-पिता से।
@@ -71,54 +135,132 @@ chapters:
       - id: google-says
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            brand: google_ads
-            text: { en: "“You'll choose a campaign type based on your marketing goals, brand strategy, and how much time you can invest.”", hi: "“आप कैंपेन टाइप अपने मार्केटिंग लक्ष्यों, ब्रांड की रणनीति, और आप कितना समय दे सकते हैं, इसके आधार पर चुनेंगे।”" }
-            accent: { en: "your marketing goals", hi: "मार्केटिंग लक्ष्यों" }
-            who: Google Ads Help
-            role: { en: "Choose the right campaign type", hi: "सही कैंपेन टाइप चुनिए" }
-            source: "Google Ads Help, Choose the right campaign type"
-            line: 0
+            set: stage
+            tag: { en: "Google Ads Help · Choose the right campaign type", hi: "Google Ads Help · सही कैंपेन टाइप चुनिए" }
+            camera:
+              - { x: 30, y: 60, zoom: 1.2 }
+              - { line: 0, word: { en: Its help pages, hi: हेल्प पेज }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.1 }
+            cast:
+              - { art: hero-search, x: 24, y: 96, h: 76, acts: [{ do: hop, line: 0, word: { en: goal first, hi: सबसे पहले }, amt: 5 }, { do: tilt, line: 0, word: { en: Its help pages, hi: हेल्प पेज }, rot: 5 }, { do: tilt, line: 0, word: { en: marketing goals, hi: मार्केटिंग लक्ष्यों }, rot: 0 }, { do: glow, line: 0, word: { en: marketing goals, hi: मार्केटिंग लक्ष्यों }, to: 0.7 }],
+                  tall: { x: 50, y: 84, h: 56 }, square: { x: 23, y: 97, h: 50 } }
+              - { art: target, x: 40, y: 95, h: 30, line: 0, word: { en: goal first, hi: सबसे पहले }, enter: drop, idle: none,
+                  tall: { x: 80, y: 84, h: 24 }, square: { x: 44, y: 97, h: 24 } }
+            words:
+              - { kind: card, line: 0, word: { en: Its help pages, hi: हेल्प पेज }, after: 0.2, icon: message-quote, text: { en: "“You'll choose a campaign type based on your marketing goals, brand strategy, and how much time you can invest.”", hi: "“आप कैंपेन टाइप अपने मार्केटिंग लक्ष्यों, ब्रांड की रणनीति, और आप कितना समय दे सकते हैं, इसके आधार पर चुनेंगे।”" }, accent: { en: your marketing goals, hi: मार्केटिंग लक्ष्यों }, x: 68, y: 46, w: 84, size: 5.4,
+                  tall: { x: 50, y: 34, w: 86, size: 4.8 }, square: { x: 68, y: 44, w: 56, size: 4 } }
+            fx:
+              - { fx: spot, line: 0, at: [24, 64], size: 44, until: { line: 0, word: { en: Its help pages, hi: हेल्प पेज } }, tall: { at: [50, 64] }, square: { at: [23, 72] } }
+              - { fx: dust, line: 0, word: { en: goal first, hi: सबसे पहले }, after: 0.42, at: [40, 95], size: 20, tall: { at: [80, 84] }, square: { at: [44, 97] } }
+            shade:
+              - { side: right, line: 0, word: { en: Its help pages, hi: हेल्प पेज }, amt: 0.5, reach: 70, tall: { side: top, reach: 58 } }
         say:
           - en: Google itself puts the goal first. Its help pages say, you'll choose a campaign type based on your marketing goals, brand strategy, and how much time you can invest.
             hi: गूगल ख़ुद लक्ष्य को सबसे पहले रखता है। उसके हेल्प पेज कहते हैं, आप कैंपेन टाइप अपने मार्केटिंग लक्ष्यों, ब्रांड की रणनीति, और आप कितना समय दे सकते हैं, इसके आधार पर चुनेंगे।
-      # The quote's lesson for this owner, word by word as it is said (was one long line under the quote).
       - id: two-hours
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "For you", hi: "आपके लिए" }
-            lines:
-              - { text: { en: "Your time: two hours a week.", hi: "आपका समय: हफ़्ते में दो घंटे।" }, accent: { en: "two hours a week", hi: "हफ़्ते में दो घंटे" }, line: 0 }
-              - { text: { en: "You don't need every setting.", hi: "हर सेटिंग जानना ज़रूरी नहीं।" }, line: 1 }
-              - { text: { en: "You need your goal, said clearly.", hi: "ज़रूरी है आपका लक्ष्य, साफ़ शब्दों में।" }, accent: { en: "your goal", hi: "आपका लक्ष्य" }, line: 2 }
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "For you", hi: "आपके लिए" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: tea, x: 78, y: 96, h: 30, enter: fade, idle: none,
+                  tall: { x: 76, y: 84, h: 22 }, square: { x: 80, y: 98, h: 22 } }
+              - { art: target, x: 60, y: 96, h: 40, line: 2, word: { en: your goal, hi: अपना लक्ष्य }, after: -0.3, enter: drop, idle: none, acts: [{ do: glow, line: 2, word: { en: judge, hi: परख }, to: 0.8 }],
+                  tall: { x: 50, y: 84, h: 34 }, square: { x: 62, y: 98, h: 32 } }
+            words:
+              - { kind: line, line: 0, word: { en: two hours, hi: दो घंटे }, text: { en: "2 hours a week", hi: "हफ़्ते में 2 घंटे" }, accent: { en: 2 hours, hi: 2 घंटे }, x: 66, y: 30, size: 9.6, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 24, size: 10 }, square: { x: 66, y: 26, size: 7.4 } }
+              - { kind: stamp, line: 1, word: { en: every setting, hi: हर सेटिंग }, text: { en: "Every setting? No", hi: "हर सेटिंग? नहीं" }, x: 66, y: 56, size: 6.4, rot: -7, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 42, size: 6 }, square: { x: 66, y: 50, size: 4.6 } }
+              - { kind: card, line: 2, word: { en: your goal, hi: अपना लक्ष्य }, icon: target, text: { en: "Your goal, said clearly", hi: "आपका लक्ष्य, साफ़ शब्दों में" }, note: { en: "Clear enough to judge the AI's choice", hi: "इतना साफ़ कि AI की पसंद परख सकें" }, accent: { en: Your goal, hi: आपका लक्ष्य }, x: 36, y: 34, w: 80, size: 5.6,
+                  tall: { x: 50, y: 30, w: 86, size: 5 }, square: { x: 40, y: 30, w: 68, size: 4.4 } }
+            fx:
+              - { fx: steam, line: 0, after: -3, at: [78, 76], amt: 0.5, tall: { at: [76, 70] }, square: { at: [80, 82] } }
+              - { fx: dial, line: 0, after: -0.2, at: [30, 52], size: 22, from: 0, color: "#3fe39a", steps: [{ line: 0, word: { en: two hours, hi: दो घंटे }, to: 0.17, dur: 0.8 }], until: { line: 2, after: -0.2 }, tall: { at: [32, 62], size: 18 }, square: { at: [30, 56], size: 18 } }
+              - { fx: posts, line: 1, after: -0.1, from: [30, 52], n: 18, dur: 1.0, wall: [44, 62, 46, 22], cols: 9, gone: { line: 1, word: { en: every setting, hi: हर सेटिंग }, after: 0.25 }, tall: { from: [32, 62], wall: [50, 50, 44, 18], cols: 6 }, square: { from: [30, 56], wall: [46, 64, 46, 20], cols: 9 } }
+              - { fx: quake, line: 1, word: { en: every setting, hi: हर सेटिंग }, after: 0.18, amt: 0.8 }
+              - { fx: burst, line: 2, word: { en: judge, hi: परख }, after: 0.1, at: [60, 80], size: 34, tall: { at: [50, 70] }, square: { at: [62, 84] } }
+            shade:
+              - { side: all, line: 0, amt: 0.38 }
         say:
           - en: For you, that time is two hours a week.
             hi: आपके पास वह समय है, हफ़्ते में दो घंटे।
-          - en: So you do not need every setting.
+          - en: So you do not need to learn every setting.
             hi: इसलिए आपको हर सेटिंग जानने की ज़रूरत नहीं।
           - en: You need your goal, said clearly enough to judge the AI's choice.
             hi: आपको चाहिए अपना लक्ष्य, इतना साफ़ कि आप AI की पसंद को परख सकें।
             speak: { hi: "आपको चाहिए अपना लक्ष्य, इतना साफ़ कि आप ए आई की पसंद को परख सकें।" }
+      # Google's main types, each one played by one of the AI team.
       - id: types
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Google's main campaign types, in plain words", hi: "गूगल के मुख्य कैंपेन टाइप, सीधे शब्दों में" }
-            items:
-              - { icon: search, text: { en: "Search: text ads for people searching right now", hi: "Search: अभी खोज रहे लोगों के लिए टेक्स्ट विज्ञापन" }, accent: { en: "searching right now", hi: "अभी खोज रहे" }, tone: do, line: 0 }
-              - { icon: sparkles, text: { en: "Performance Max: one campaign, Google chooses where", hi: "Performance Max: एक कैंपेन, कहाँ दिखे यह गूगल चुनता है" }, tone: do, line: 1 }
-              - { icon: clapperboard, text: { en: "Display and Video: seen before anyone searches", hi: "Display और Video: खोज से पहले ही दिखते हैं" }, tone: do, line: 2 }
-              - { icon: shopping-bag, text: { en: "Shopping: product listings, for retailers", hi: "Shopping: प्रोडक्ट की लिस्टिंग, दुकानदारों के लिए" }, tone: dont, line: 3 }
-            source: "Google Ads Help, Choose the right campaign type"
+            set: stage
+            tag: { en: "Google's main campaign types, in plain words", hi: "गूगल के मुख्य कैंपेन टाइप, सीधे शब्दों में" }
+            camera:
+              - { x: 30, y: 62, zoom: 1.25 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.1 }
+            cast:
+              - { art: hero-search, x: 20, y: 96, h: 56, acts: [{ do: hop, line: 0, word: { en: Search, hi: सर्च }, amt: 6 }, { do: glow, line: 0, word: { en: right now, hi: अभी खोज }, to: 0.8 }, { do: glow, line: 1, to: 0 }],
+                  tall: { x: 30, y: 84, h: 42 }, square: { x: 20, y: 98, h: 40 } }
+              - { art: hero-ideas, x: 50, y: 96, h: 56, line: 1, after: -0.3, enter: drop, acts: [{ do: hop, line: 1, word: { en: chooses, hi: गूगल चुनता }, amt: 6 }, { do: glow, line: 1, word: { en: chooses, hi: गूगल चुनता }, to: 0.7 }],
+                  tall: { x: 70, y: 84, h: 42 }, square: { x: 52, y: 98, h: 40 } }
+            words:
+              - { kind: line, line: 0, after: 0.1, text: { en: "Google's main types", hi: "गूगल के मुख्य टाइप" }, accent: { en: main types, hi: मुख्य टाइप }, x: 66, y: 44, w: 70, size: 8.6, until: { line: 0, word: { en: Search, hi: सर्च }, after: -0.15 },
+                  tall: { x: 50, y: 30, w: 84, size: 8.6 }, square: { x: 64, y: 40, w: 60, size: 6.4 } }
+              - { kind: card, line: 0, word: { en: Search, hi: सर्च }, icon: search, text: { en: "Search", hi: "Search" }, note: { en: "Text ads for people searching right now", hi: "अभी खोज रहे लोगों के लिए टेक्स्ट विज्ञापन" }, x: 68, y: 36, w: 74, size: 5.6, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 5 }, square: { x: 66, y: 32, w: 58, size: 4.4 } }
+              - { kind: card, line: 0, word: { en: right now, hi: अभी खोज }, icon: users, text: { en: "Already looking", hi: "पहले से खोज रहे हैं" }, accent: { en: Already, hi: पहले से }, x: 68, y: 56, w: 60, size: 5, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 40, w: 70, size: 4.6 }, square: { x: 66, y: 52, w: 50, size: 4 } }
+              - { kind: card, line: 1, word: { en: Performance Max, hi: परफ़ॉर्मेंस }, icon: sparkles, text: { en: "Performance Max", hi: "Performance Max" }, note: { en: "One campaign, Google chooses where", hi: "एक कैंपेन, कहाँ दिखे यह गूगल चुनता है" }, x: 50, y: 34, w: 74, size: 5.6,
+                  tall: { x: 50, y: 30, w: 86, size: 5 }, square: { x: 50, y: 30, w: 70, size: 4.4 } }
+            fx:
+              - { fx: spot, line: 0, at: [20, 70], size: 34, until: { line: 1, after: -0.3 }, tall: { at: [30, 72] }, square: { at: [20, 80] } }
+              - { fx: beam, line: 1, word: { en: across, hi: सारी }, path: [[50, 52], [30, 66], [12, 58]], dur: 0.6, until: { line: 1, word: { en: chooses, hi: गूगल चुनता } }, tall: { path: [[70, 62], [50, 72], [24, 66]] }, square: { path: [[52, 62], [32, 76], [12, 70]] } }
+              - { fx: beam, line: 1, word: { en: across, hi: सारी }, after: 0.15, path: [[50, 52], [70, 66], [88, 58]], dur: 0.6, until: { line: 1, word: { en: chooses, hi: गूगल चुनता } }, tall: { path: [[70, 62], [86, 72], [92, 60]] }, square: { path: [[52, 62], [72, 76], [90, 70]] } }
+              - { fx: burst, line: 1, word: { en: chooses, hi: गूगल चुनता }, after: 0.2, at: [50, 70], size: 34, tall: { at: [70, 70] }, square: { at: [52, 80] } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 50 }
         say:
           - en: Here are Google's main types, in plain words. Search. Text ads on the results page, for people who are searching right now.
             hi: ये रहे गूगल के मुख्य टाइप, सीधे शब्दों में। सर्च। नतीजों के पेज पर टेक्स्ट विज्ञापन, उन लोगों के लिए जो अभी खोज रहे हैं।
           - en: Performance Max. One goal based campaign across Google's ad space, where Google chooses where your ad shows.
             hi: परफ़ॉर्मेंस मैक्स। लक्ष्य पर चलने वाला एक ही कैंपेन, गूगल की सारी विज्ञापन जगहों पर, जहाँ यह गूगल चुनता है कि आपका विज्ञापन कहाँ दिखे।
+      - id: types-more
+        type: motion
+        motion:
+          template: story
+          data:
+            set: road
+            set_at: { y: 60 }
+            tag: { en: "Google's main campaign types, in plain words", hi: "गूगल के मुख्य कैंपेन टाइप, सीधे शब्दों में" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-social, x: 24, y: 96, h: 62, acts: [{ do: hop, line: 0, word: { en: YouTube, hi: YouTube }, amt: 5 }, { do: dim, line: 1, to: 0.35 }],
+                  tall: { x: 30, y: 84, h: 44 }, square: { x: 22, y: 98, h: 44 } }
+              - { art: icon-shopping-bag, x: 74, y: 92, h: 28, line: 1, word: { en: Shopping, hi: शॉपिंग }, after: -0.2, enter: drop, idle: float, acts: [{ do: dim, line: 1, word: { en: skip, hi: छोड़ }, to: 0.6 }, { do: leave, line: 1, word: { en: skip, hi: छोड़ }, after: 0.4, to: right }],
+                  tall: { x: 72, y: 80, h: 22 }, square: { x: 76, y: 94, h: 22 } }
+            words:
+              - { kind: card, line: 0, after: 0.1, icon: clapperboard, text: { en: "Display and Video", hi: "Display और Video" }, note: { en: "Seen before anyone searches", hi: "खोज से पहले ही दिखते हैं" }, accent: { en: before, hi: पहले ही }, x: 66, y: 34, w: 74, size: 5.6, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 28, w: 86, size: 5 }, square: { x: 64, y: 30, w: 60, size: 4.4 } }
+              - { kind: card, line: 1, word: { en: Shopping, hi: शॉपिंग }, icon: shopping-bag, text: { en: "Shopping", hi: "Shopping" }, note: { en: "Product listings, for retailers", hi: "प्रोडक्ट की लिस्टिंग, दुकानदारों के लिए" }, x: 50, y: 30, w: 70, size: 5.6,
+                  tall: { x: 50, y: 28, w: 86, size: 5 }, square: { x: 50, y: 28, w: 70, size: 4.4 } }
+              - { kind: stamp, line: 1, word: { en: skip, hi: छोड़ }, text: { en: "A travel agency? Skip", hi: "ट्रैवल एजेंसी? छोड़िए" }, x: 50, y: 52, size: 6, rot: -6,
+                  tall: { x: 50, y: 42, size: 5.4 }, square: { x: 50, y: 48, size: 4.6 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: Picture ads, hi: तस्वीर वाले }, from: [24, 60], n: 10, dur: 1.2, wall: [44, 54, 46, 20], cols: 5, gone: { line: 1, after: -0.2 }, tall: { from: [30, 66], wall: [50, 50, 44, 16], cols: 5 }, square: { from: [22, 70], wall: [44, 56, 46, 18], cols: 5 } }
+              - { fx: quake, line: 1, word: { en: skip, hi: छोड़ }, after: 0.18, amt: 0.8 }
+            shade:
+              - { side: top, line: 0, amt: 0.5, reach: 55 }
+        say:
           - en: Display and Video. Picture ads on other websites, and video ads on YouTube, seen before anyone searches.
             hi: डिस्प्ले और वीडियो। दूसरी वेबसाइटों पर तस्वीर वाले विज्ञापन, और YouTube पर वीडियो विज्ञापन, जो खोज से पहले ही दिखते हैं।
             speak: { hi: "डिस्प्ले और वीडियो। दूसरी वेबसाइटों पर तस्वीर वाले विज्ञापन, और यूट्यूब पर वीडियो विज्ञापन, जो खोज से पहले ही दिखते हैं।" }
@@ -128,32 +270,80 @@ chapters:
   - id: direct
     title: { en: "Brief the approach, not the ad", hi: "विज्ञापन नहीं, तरीक़े का ब्रीफ़ दीजिए" }
     scenes:
-      - id: weak-strong
+      - id: vague
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two ways to ask for a Google approach", hi: "गूगल का तरीक़ा पूछने के दो ढंग" }
-            left:
-              label: { en: "Vague", hi: "गोलमोल" }
-              text: { en: "“Run some Google ads for us.”", hi: "“हमारे लिए कुछ गूगल विज्ञापन चला दो।”" }
-              note: { en: "No goal, no yardstick", hi: "न लक्ष्य, न पैमाना" }
-              line: 0
-            right:
-              label: { en: "Directed", hi: "साफ़ दिशा" }
-              text: { en: "“Goal: 30 family bookings for May trips by 15 April, from parents in Pune and Mumbai. ₹15,000 in total. Recommend one campaign type, say why, and name the number that will judge it.”", hi: "“लक्ष्य: 15 अप्रैल तक मई की ट्रिप की 30 फ़ैमिली बुकिंग, पुणे और मुंबई के माता-पिता से। कुल ₹15,000। एक कैंपेन टाइप सुझाओ, वजह बताओ, और वह आँकड़ा बताओ जो इसे परखेगा।”" }
-              accent: { en: "name the number that will judge it", hi: "वह आँकड़ा बताओ जो इसे परखेगा" }
-              line: 1
-            verdict: { text: { en: "Goal, place, money, one choice, its yardstick", hi: "लक्ष्य, जगह, पैसा, एक चुनाव, उसका पैमाना" }, line: 2 }
-            source: "Example brief"
+            set: shop
+            set_at: { y: 12 }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-assistant, x: 76, y: 97, h: 60, acts: [{ do: tilt, line: 0, word: { en: no goal, hi: न लक्ष्य }, rot: 8 }, { do: shake, line: 1, word: { en: no way, hi: कोई तरीक़ा }, amt: 1 }],
+                  tall: { x: 68, y: 84, h: 48 }, square: { x: 78, y: 98, h: 46 } }
+            words:
+              - { kind: bubble, line: 0, side: left, text: { en: "Run some Google ads for us.", hi: "हमारे लिए कुछ गूगल विज्ञापन चला दो।" }, x: 34, y: 38, w: 70, size: 6.6, dur: 1.0, dots: 0.2,
+                  tall: { x: 50, y: 33, w: 80, size: 6.4 }, square: { x: 40, y: 36, w: 70, size: 5.4 } }
+              - { kind: stamp, line: 0, word: { en: no yardstick, hi: न पैमाना }, text: { en: "No goal. No yardstick", hi: "न लक्ष्य। न पैमाना" }, x: 34, y: 60, size: 6, rot: -6,
+                  tall: { x: 50, y: 45, size: 5.4 }, square: { x: 40, y: 56, size: 4.6 } }
+              - { kind: count, line: 1, word: { en: clicks, hi: क्लिक }, to: 412, dur: 1.2, label: { en: "clicks. Did they matter?", hi: "क्लिक। काम के थे?" }, accent: { en: "Did they matter?", hi: "काम के थे?" }, x: 34, y: 78, until: { line: 1, word: { en: no way, hi: कोई तरीक़ा }, after: 1.4 },
+                  tall: { x: 50, y: 56 }, square: { x: 40, y: 76 } }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
+              - { fx: coins, line: 1, word: { en: clicks, hi: क्लिक }, from: [76, 60], to: [104, 30], n: 18, dur: 1.6, tall: { from: [68, 66], to: [104, 40] }, square: { from: [78, 66], to: [104, 40] } }
+              - { fx: quake, line: 0, word: { en: no yardstick, hi: न पैमाना }, after: 0.18, amt: 0.7 }
+            shade:
+              - { side: all, line: 0, amt: 0.4 }
         say:
-          - en: Run some Google ads for us gives the AI no goal and no yardstick. You get clicks, and no way to know if they mattered.
-            hi: हमारे लिए कुछ गूगल विज्ञापन चला दो, इसमें AI के लिए न लक्ष्य है, न पैमाना। आपको क्लिक मिलेंगे, पर यह जानने का कोई तरीक़ा नहीं कि वे काम के थे या नहीं।
-            speak: { hi: "हमारे लिए कुछ गूगल विज्ञापन चला दो, इसमें ए आई के लिए न लक्ष्य है, न पैमाना। आपको क्लिक मिलेंगे, पर यह जानने का कोई तरीक़ा नहीं कि वे काम के थे या नहीं।" }
-          - en: The directed brief names the result, the place, the money and the date. Then it asks for one recommendation, the reason, and the number that will judge it.
-            hi: साफ़ दिशा वाला ब्रीफ़ नतीजा, जगह, पैसा और तारीख़ बताता है। फिर वह माँगता है एक सुझाव, उसकी वजह, और वह आँकड़ा जो उसे परखेगा।
-          - en: One choice, with its yardstick. Now you have something you can check.
-            hi: एक चुनाव, अपने पैमाने के साथ। अब आपके पास कुछ ऐसा है जिसे आप जाँच सकते हैं।
+          - en: Run some Google ads for us. That brief gives the AI no goal and no yardstick.
+            hi: हमारे लिए कुछ गूगल विज्ञापन चला दो, इसमें AI के लिए न लक्ष्य है, न पैमाना।
+            speak: { hi: "हमारे लिए कुछ गूगल विज्ञापन चला दो, इसमें ए आई के लिए न लक्ष्य है, न पैमाना।" }
+          - en: You get clicks, and no way to know if they mattered.
+            hi: आपको क्लिक मिलेंगे, पर यह जानने का कोई तरीक़ा नहीं कि वे काम के थे या नहीं।
+      - id: directed
+        type: motion
+        motion:
+          template: story
+          data:
+            set: road
+            set_at: { y: 60 }
+            tag: { en: "A directed brief, an example", hi: "साफ़ दिशा वाला ब्रीफ़, एक उदाहरण" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-strategist, x: 20, y: 97, h: 62, acts: [{ do: hop, line: 0, word: { en: the result, hi: नतीजा }, amt: 4 }, { do: hop, line: 1, word: { en: the number, hi: वह आँकड़ा }, amt: 6 }],
+                  tall: { x: 26, y: 84, h: 44 }, square: { x: 18, y: 98, h: 46 } }
+              - { art: target, x: 82, y: 95, h: 40, line: 1, word: { en: one recommendation, hi: एक सुझाव }, enter: drop, idle: none,
+                  tall: { x: 76, y: 84, h: 32 }, square: { x: 84, y: 97, h: 32 } }
+            words:
+              - { kind: card, line: 0, word: { en: the result, hi: नतीजा }, icon: target, text: { en: "30 family bookings", hi: "30 फ़ैमिली बुकिंग" }, x: 62, y: 20, w: 58, size: 4.4, until: { line: 1, word: { en: one recommendation, hi: एक सुझाव }, after: -0.15 },
+                  tall: { x: 50, y: 22, w: 70, size: 4.4 }, square: { x: 62, y: 18, w: 58, size: 3.5 } }
+              - { kind: card, line: 0, word: { en: the place, hi: जगह }, icon: users, text: { en: "Pune and Mumbai", hi: "पुणे और मुंबई" }, x: 62, y: 36, w: 58, size: 4.4, until: { line: 1, word: { en: one recommendation, hi: एक सुझाव }, after: -0.15 },
+                  tall: { x: 50, y: 30, w: 70, size: 4.4 }, square: { x: 62, y: 32, w: 58, size: 3.5 } }
+              - { kind: card, line: 0, word: { en: the money, hi: पैसा }, icon: wallet, text: { en: "₹15,000 in total", hi: "कुल ₹15,000" }, x: 62, y: 52, w: 58, size: 4.4, until: { line: 1, word: { en: one recommendation, hi: एक सुझाव }, after: -0.15 },
+                  tall: { x: 50, y: 38, w: 70, size: 4.4 }, square: { x: 62, y: 46, w: 58, size: 3.5 } }
+              - { kind: card, line: 0, word: { en: the date, hi: तारीख़ }, icon: calendar, text: { en: "By 15 April", hi: "15 अप्रैल तक" }, x: 62, y: 68, w: 58, size: 4.4, until: { line: 1, word: { en: one recommendation, hi: एक सुझाव }, after: -0.15 },
+                  tall: { x: 50, y: 46, w: 70, size: 4.4 }, square: { x: 62, y: 60, w: 58, size: 3.5 } }
+              - { kind: card, line: 1, word: { en: one recommendation, hi: एक सुझाव }, icon: lightbulb, text: { en: "One type, and why", hi: "एक टाइप, और वजह" }, x: 54, y: 24, w: 60, size: 5.2, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 24, w: 76, size: 4.8 }, square: { x: 54, y: 22, w: 54, size: 4 } }
+              - { kind: card, line: 1, word: { en: the number, hi: वह आँकड़ा }, icon: chart-column, text: { en: "The number that judges it", hi: "उसे परखने वाला आँकड़ा" }, accent: { en: judges it, hi: परखने वाला }, x: 54, y: 42, w: 60, size: 5.2, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 34, w: 76, size: 4.8 }, square: { x: 54, y: 38, w: 54, size: 4 } }
+              - { kind: line, line: 2, after: 0.05, text: { en: "Now you can check it.", hi: "अब आप इसे जाँच सकते हैं।" }, accent: { en: check it, hi: जाँच सकते }, x: 50, y: 32, w: 86, size: 9,
+                  tall: { x: 50, y: 28, w: 86, size: 9.4 }, square: { x: 50, y: 26, w: 84, size: 7 } }
+            fx:
+              - { fx: arrow, line: 1, word: { en: the number, hi: वह आँकड़ा }, after: 0.3, from: [26, 70], to: [82, 76], tall: { from: [30, 72], to: [76, 74] }, square: { from: [24, 80], to: [84, 82] } }
+              - { fx: burst, line: 1, word: { en: the number, hi: वह आँकड़ा }, after: 0.65, at: [82, 76], size: 30, tall: { at: [76, 74] }, square: { at: [84, 82] } }
+              - { fx: confetti, line: 2, after: 0.3, at: [50, 62], n: 80, over: true }
+            shade:
+              - { side: top, line: 0, amt: 0.55, reach: 60 }
+        say:
+          - en: The directed brief names the result, the place, the money and the date.
+            hi: साफ़ दिशा वाला ब्रीफ़ नतीजा, जगह, पैसा और तारीख़ बताता है।
+          - en: Then it asks for one recommendation, the reason, and the number that will judge it.
+            hi: फिर वह माँगता है एक सुझाव, उसकी वजह, और वह आँकड़ा जो उसे परखेगा।
+          - en: One choice, with its yardstick. Now you have something you can check!
+            hi: एक चुनाव, अपने पैमाने के साथ। अब आपके पास कुछ ऐसा है जिसे आप जाँच सकते हैं!
       - id: ask-page
         type: app
         route: /ask
@@ -165,27 +355,38 @@ chapters:
           - en: The assistant explains its terms and takes you to the right page. Nothing is done until you confirm it.
             hi: असिस्टेंट अपने शब्द समझाता है और आपको सही पेज पर ले जाता है। आपकी हाँ के बिना कुछ नहीं किया जाता।
         steps:
-          - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5, line: 0 }
+          - { do: zoom, target: { label: "Message the assistant" }, scale: 2.2, line: 0 }
           - { do: type, target: { label: "Message the assistant" }, text: "Goal: 30 family bookings for May trips by 15 April, from parents in Pune and Mumbai. Rs 15,000 in total for Google. Which one campaign type fits, why, and which number should judge it?", line: 0 }
           - { do: ring, target: { text: "Nothing is done until you confirm it", exact: false }, line: 1 }
       - id: answer
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: autogrowx
-            format: chat
-            side: right
-            kicker: { en: "Example", hi: "उदाहरण" }
-            title: { en: "An approach you can check", hi: "ऐसा तरीक़ा जिसे आप जाँच सकें" }
-            handle: AutoGrow X
-            messages:
-              - { from: us, text: { en: "Which one Google campaign type fits our May goal, and why?", hi: "हमारे मई के लक्ष्य के लिए गूगल का कौन-सा एक कैंपेन टाइप सही है, और क्यों?" }, time: "10:15", line: 0 }
-              - { from: them, text: { en: "Search fits: text ads beside Google's results reach parents who are already looking for a May family holiday. Judge it by cost per click (what you pay, on average, each time someone clicks). You draft it on the Ads page.", hi: "Search सही है: गूगल के नतीजों के पास टेक्स्ट विज्ञापन उन माता-पिता तक पहुँचते हैं जो पहले से मई की फ़ैमिली छुट्टी खोज रहे हैं। इसे cost per click से परखिए (हर क्लिक पर औसतन आप जो देते हैं)। ड्राफ़्ट आप Ads पेज पर बनाते हैं।" }, button: { en: "Go to Ads", hi: "Go to Ads" }, time: "10:15", line: 0 }
-            callouts:
-              - { icon: lightbulb, text: { en: "A reason tied to your goal", hi: "आपके लक्ष्य से जुड़ी वजह" }, line: 0 }
-              - { icon: chart-column, text: { en: "A yardstick, named before you spend", hi: "पैमाना, ख़र्च से पहले तय" }, accent: { en: "before you spend", hi: "ख़र्च से पहले" }, line: 1 }
-            source: "Example chat"
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "An example answer", hi: "जवाब का एक उदाहरण" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-assistant, x: 78, y: 98, h: 76, front: true, shadow: false, acts: [{ do: hop, line: 0, word: { en: Search, hi: सर्च }, amt: 5 }, { do: tilt, line: 1, word: { en: cost per click, hi: कॉस्ट पर क्लिक }, rot: -5 }, { do: tilt, line: 2, rot: 0 }, { do: hop, line: 2, word: { en: yourself, hi: ख़ुद }, amt: 5 }],
+                  tall: { x: 70, y: 85, h: 56 }, square: { x: 80, y: 99, h: 54 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: Search, hi: सर्च }, after: -0.3, side: right, text: { en: "Search fits: your ads beside Google's results reach parents already looking for a May family holiday.", hi: "Search सही है: गूगल के नतीजों के पास आपके विज्ञापन उन माता-पिता तक पहुँचते हैं जो पहले से मई की फ़ैमिली छुट्टी खोज रहे हैं।" }, accent: { en: "Search fits:", hi: "Search सही है:" }, x: 36, y: 34, w: 80, size: 5.2, dur: 2.2, dots: 0.2, until: { line: 1, word: { en: cost per click, hi: कॉस्ट पर क्लिक }, after: -0.15 },
+                  tall: { x: 50, y: 28, w: 84, size: 4.8 }, square: { x: 40, y: 30, w: 70, size: 4.2 } }
+              - { kind: card, line: 1, word: { en: cost per click, hi: कॉस्ट पर क्लिक }, icon: chart-column, text: { en: "Cost per click", hi: "Cost per click" }, note: { en: "What you pay, on average, for each click", hi: "हर क्लिक पर औसतन आप जो देते हैं" }, accent: { en: Cost per click, hi: Cost per click }, x: 36, y: 30, w: 76, size: 5.4, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 26, w: 84, size: 4.8 }, square: { x: 40, y: 26, w: 70, size: 4.2 } }
+              - { kind: card, line: 1, word: { en: explains, hi: समझाता }, icon: lightbulb, text: { en: "The term explained in brackets", hi: "शब्द का मतलब ब्रैकेट में" }, x: 36, y: 50, w: 76, size: 5, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 38, w: 84, size: 4.6 }, square: { x: 40, y: 46, w: 70, size: 4 } }
+              - { kind: card, line: 2, word: { en: Ads, hi: Ads }, icon: megaphone, text: { en: "Go to Ads", hi: "Go to Ads" }, x: 36, y: 34, w: 58, size: 5.6,
+                  tall: { x: 50, y: 28, w: 60, size: 5.2 }, square: { x: 40, y: 30, w: 44, size: 4.4 } }
+              - { kind: stamp, tone: good, line: 2, word: { en: yourself, hi: ख़ुद }, text: { en: "You draft it", hi: "ड्राफ़्ट आप बनाते हैं" }, x: 36, y: 56, size: 6, rot: -6,
+                  tall: { x: 50, y: 42, size: 6 }, square: { x: 40, y: 50, size: 4.8 } }
+            fx:
+              - { fx: lamp, line: 0, after: -1, at: [80, 40], size: 26, amt: 0.5, tall: { at: [70, 50] }, square: { at: [80, 50] } }
+              - { fx: burst, line: 2, word: { en: yourself, hi: ख़ुद }, after: 0.25, at: [36, 56], size: 34, over: true, tall: { at: [50, 42] }, square: { at: [40, 50] } }
+            shade:
+              - { side: left, line: 0, amt: 0.55, reach: 80, tall: { side: top, reach: 60 } }
         say:
           - en: Here is an example of a useful answer. It picks one type, Search, and ties it to your goal. Parents who are already looking.
             hi: यह रहा एक काम के जवाब का उदाहरण। वह एक टाइप चुनता है, सर्च, और उसे आपके लक्ष्य से जोड़ता है। वे माता-पिता जो पहले से खोज रहे हैं।
@@ -201,24 +402,76 @@ chapters:
       - id: checks
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Before you say yes to an approach", hi: "किसी तरीक़े को हाँ कहने से पहले" }
-            items:
-              - { icon: target, text: { en: "One type, with a reason tied to your goal", hi: "एक टाइप, आपके लक्ष्य से जुड़ी वजह के साथ" }, tone: do, line: 0 }
-              - { icon: chart-column, text: { en: "The number that judges it, named up front", hi: "परखने वाला आँकड़ा, पहले से तय" }, accent: { en: "named up front", hi: "पहले से तय" }, tone: do, line: 1 }
-              - { icon: wallet, text: { en: "Fits your money and your dates", hi: "आपके पैसे और तारीख़ों में बैठता है" }, tone: do, line: 2 }
-              - { icon: lightbulb, text: { en: "Says what it needs from you", hi: "बताता है कि आपसे क्या चाहिए" }, tone: do, line: 3 }
-              - { icon: circle-pause, text: { en: "A promised number of bookings", hi: "बुकिंग की पक्की गिनती का वादा" }, tone: dont, line: 4 }
+            set: tribunal
+            tag: { en: "Before you say yes to an approach", hi: "किसी तरीक़े को हाँ कहने से पहले" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.2 }
+              - { line: 0, word: { en: one type, hi: एक टाइप }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.1 }
+            cast:
+              - { art: hero-brand, x: 50, y: 97, h: 70, acts: [{ do: hop, line: 0, word: { en: one type, hi: एक टाइप }, amt: 4 }, { do: tilt, line: 1, word: { en: judge it, hi: परखने }, rot: 5 }, { do: tilt, line: 2, word: { en: money, hi: पैसे }, rot: -5 }, { do: tilt, line: 3, rot: 0 }, { do: hop, line: 3, word: { en: from you, hi: आपसे }, amt: 6 }, { do: glow, line: 3, word: { en: from you, hi: आपसे }, to: 0.7 }],
+                  tall: { x: 50, y: 85, h: 48 }, square: { x: 50, y: 98, h: 46 } }
+            words:
+              - { kind: line, line: 0, after: 0.1, text: { en: "Five checks", hi: "पाँच जाँच" }, accent: { en: Five, hi: पाँच }, x: 50, y: 18, w: 90, size: 8.6, until: { line: 0, word: { en: one type, hi: एक टाइप }, after: -0.15 },
+                  tall: { x: 50, y: 30, w: 84, size: 9 }, square: { x: 50, y: 20, w: 84, size: 7 } }
+              - { kind: card, line: 0, word: { en: one type, hi: एक टाइप }, icon: target, text: { en: "One type, tied to your goal", hi: "एक टाइप, आपके लक्ष्य से जुड़ा" }, x: 22, y: 34, w: 60, size: 4.6, until: { line: 3, word: { en: from you, hi: आपसे }, after: 1.4 },
+                  tall: { x: 50, y: 21, w: 86, size: 4.4 }, square: { x: 25, y: 22, w: 46, size: 3.5 } }
+              - { kind: card, line: 1, word: { en: judge it, hi: परखने }, icon: chart-column, text: { en: "Its yardstick, named up front", hi: "उसका पैमाना, पहले से तय" }, accent: { en: up front, hi: पहले से }, x: 78, y: 34, w: 60, size: 4.6, until: { line: 3, word: { en: from you, hi: आपसे }, after: 1.4 },
+                  tall: { x: 50, y: 29.5, w: 86, size: 4.4 }, square: { x: 75, y: 22, w: 46, size: 3.5 } }
+              - { kind: card, line: 2, word: { en: money, hi: पैसे }, icon: wallet, text: { en: "Fits your money and dates", hi: "आपके पैसे और तारीख़ों में फ़िट" }, x: 22, y: 60, w: 60, size: 4.6, until: { line: 3, word: { en: from you, hi: आपसे }, after: 1.4 },
+                  tall: { x: 50, y: 38, w: 86, size: 4.4 }, square: { x: 25, y: 44, w: 46, size: 3.5 } }
+              - { kind: card, line: 3, word: { en: needs, hi: क्या चाहिए }, icon: lightbulb, text: { en: "Says what it needs from you", hi: "बताता है कि आपसे क्या चाहिए" }, x: 78, y: 60, w: 60, size: 4.6, until: { line: 3, word: { en: from you, hi: आपसे }, after: 1.4 },
+                  tall: { x: 50, y: 46.5, w: 86, size: 4.4 }, square: { x: 75, y: 44, w: 46, size: 3.5 } }
+            fx:
+              - { fx: beam, line: 0, word: { en: one type, hi: एक टाइप }, after: -0.2, path: [[50, 40], [34, 30], [22, 34]], dur: 0.4, until: { line: 0, word: { en: one type, hi: एक टाइप }, after: 0.6 }, tall: { path: [[50, 62], [50, 40], [50, 22]] }, square: { path: [[50, 56], [36, 34], [25, 24]] } }
+              - { fx: burst, line: 0, word: { en: one type, hi: एक टाइप }, after: 0.3, at: [22, 34], size: 16, tall: { at: [12, 21] }, square: { at: [25, 22] } }
+              - { fx: beam, line: 1, word: { en: judge it, hi: परखने }, after: -0.2, path: [[50, 40], [66, 30], [78, 34]], dur: 0.4, until: { line: 1, word: { en: judge it, hi: परखने }, after: 0.6 }, tall: { path: [[50, 62], [50, 44], [50, 30]] }, square: { path: [[50, 56], [64, 34], [75, 24]] } }
+              - { fx: burst, line: 1, word: { en: judge it, hi: परखने }, after: 0.3, at: [78, 34], size: 16, tall: { at: [12, 29.5] }, square: { at: [75, 22] } }
+              - { fx: beam, line: 2, word: { en: money, hi: पैसे }, after: -0.2, path: [[50, 50], [34, 60], [22, 60]], dur: 0.4, until: { line: 2, word: { en: money, hi: पैसे }, after: 0.6 }, tall: { path: [[50, 62], [50, 50], [50, 38]] }, square: { path: [[50, 60], [36, 50], [25, 46]] } }
+              - { fx: burst, line: 2, word: { en: money, hi: पैसे }, after: 0.3, at: [22, 60], size: 16, tall: { at: [12, 38] }, square: { at: [25, 44] } }
+              - { fx: beam, line: 3, word: { en: needs, hi: क्या चाहिए }, after: -0.2, path: [[50, 50], [66, 60], [78, 60]], dur: 0.4, until: { line: 3, word: { en: needs, hi: क्या चाहिए }, after: 0.6 }, tall: { path: [[50, 62], [50, 54], [50, 46.5]] }, square: { path: [[50, 60], [64, 50], [75, 46]] } }
+              - { fx: burst, line: 3, word: { en: needs, hi: क्या चाहिए }, after: 0.3, at: [78, 60], size: 16, tall: { at: [12, 46.5] }, square: { at: [75, 44] } }
+            shade:
+              - { side: top, line: 0, amt: 0.45, reach: 60 }
         say:
           - en: Before you say yes, check five things. Does it pick one type, for a reason tied to your goal?
             hi: हाँ कहने से पहले पाँच चीज़ें जाँचिए। क्या वह एक टाइप चुनता है, आपके लक्ष्य से जुड़ी वजह के साथ?
           - en: Does it name the number that will judge it, before a rupee is spent?
             hi: क्या वह एक भी रुपया ख़र्च होने से पहले, परखने वाला आँकड़ा बताता है?
           - en: Does it fit your money and your dates?
-            hi: क्या वह आपके पैसे और आपकी तारीख़ों में बैठता है?
+            hi: क्या वह आपके पैसे और आपकी तारीख़ों में फ़िट बैठता है?
           - en: Does it say what it needs from you?
             hi: क्या वह बताता है कि उसे आपसे क्या चाहिए?
+      # The fifth check is the one that says stop.
+      - id: promise
+        type: motion
+        motion:
+          template: story
+          data:
+            set: tribunal
+            tag: { en: "The fifth check", hi: "पाँचवीं जाँच" }
+            camera:
+              - { x: 72, y: 56, zoom: 1.2, narrow: { x: 50, y: 56, zoom: 1.05 } }
+              - { line: 0, word: { en: stop, hi: रुकिए }, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 0.8 }
+            cast:
+              - { art: airline-boss, x: 76, y: 96, h: 76, acts: [{ do: shake, line: 0, word: { en: stop, hi: रुकिए }, after: 0.2, amt: 1.2 }, { do: dim, line: 0, word: { en: Nobody, hi: इसका वादा }, to: 0.5 }],
+                  tall: { x: 66, y: 85, h: 56 }, square: { x: 78, y: 97, h: 52 } }
+              - { art: gavel, x: 30, y: 82, h: 18, line: 0, word: { en: stop, hi: रुकिए }, after: -0.6, enter: drop, idle: none, acts: [{ do: swing, line: 0, word: { en: stop, hi: रुकिए }, after: -0.4 }],
+                  tall: { x: 30, y: 74, h: 14 }, square: { x: 28, y: 86, h: 14 } }
+            words:
+              - { kind: bubble, line: 0, side: right, text: { en: "30 bookings, guaranteed!", hi: "30 बुकिंग, पक्की!" }, accent: { en: guaranteed!, hi: पक्की! }, x: 40, y: 30, w: 60, size: 7, dur: 0.9, dots: 0.15, until: { line: 0, word: { en: stop, hi: रुकिए }, after: -0.05 },
+                  tall: { x: 50, y: 26, w: 72, size: 7 }, square: { x: 42, y: 24, w: 60, size: 5.6 } }
+              - { kind: stamp, line: 0, word: { en: stop, hi: रुकिए }, after: 0.05, text: { en: "Stop", hi: "रुकिए" }, x: 40, y: 36, size: 13, rot: -8,
+                  tall: { x: 50, y: 30, size: 13 }, square: { x: 42, y: 30, size: 10 } }
+              - { kind: line, line: 0, word: { en: Nobody, hi: इसका वादा }, text: { en: "Nobody can promise an auction.", hi: "नीलामी का वादा कोई नहीं कर सकता।" }, accent: { en: Nobody, hi: कोई नहीं }, x: 40, y: 60, w: 70, size: 6.6,
+                  tall: { x: 50, y: 46, w: 84, size: 6.8 }, square: { x: 42, y: 56, w: 70, size: 5.2 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: stop, hi: रुकिए }, after: 0.12, amt: 1.3 }
+              - { fx: burst, line: 0, word: { en: stop, hi: रुकिए }, after: 0.15, at: [40, 36], size: 40, color: "#ff8a70", over: true, tall: { at: [50, 30] }, square: { at: [42, 30] } }
+            shade:
+              - { side: left, line: 0, amt: 0.5, reach: 70, tall: { side: top, reach: 58 } }
+        say:
           - en: And if it promises a number of bookings, stop. Nobody can promise what an auction will do!
             hi: और अगर वह बुकिंग की पक्की गिनती का वादा करे, तो रुकिए। नीलामी में क्या होगा, इसका वादा कोई नहीं कर सकता!
 
@@ -239,11 +492,15 @@ chapters:
           - en: Here is the approach, running in practice. A search campaign, fifteen thousand rupees in total, judged by cost per click.
             hi: यह रहा वही तरीक़ा, अभ्यास में चलता हुआ। एक सर्च कैंपेन, कुल पंद्रह हज़ार रुपये, जिसे कॉस्ट पर क्लिक से परखा जाता है।
         steps:
-          - { do: zoom, target: { role: link, name: "May family holidays: search" }, scale: 1.5, line: 0 }
-          - { do: ring, target: { text: "Demo data", nth: 1 }, line: 1 }
-          - { do: ring, target: { text: "₹15,000.00 in total", exact: false }, line: 2 }
+          - { do: zoom, target: { role: link, name: "May family holidays: search" }, scale: 2.2, line: 0 }
+          # The campaign's own page: its badge, budget and yardstick sit close together in one card.
+          - { do: click, target: { role: link, name: "May family holidays: search" }, line: 1 }
+          - { do: zoom, target: { text: "Demo data: simulated ad platform", exact: true }, scale: 2.2, line: 1 }
+          - { do: ring, target: { text: "Demo data: simulated ad platform", exact: true }, line: 1 }
+          - { do: ring, target: { text: "Judged by", exact: true }, line: 2 }
       - id: draft-form
         type: app
+        route: /ads
         caption: { en: "Draft a campaign: Google's types in plain words", hi: "Draft a campaign: गूगल के टाइप, सीधे शब्दों में" }
         say:
           - en: To draft one yourself, go down to Draft a campaign, and choose the Google account. The campaign types now appear in plain words. Show up in Google searches is Search.
@@ -259,22 +516,40 @@ chapters:
           # Scrolls to the middle of the form, so every line it reads is in view.
           - { do: scroll, target: { label: "The idea behind it" }, line: 0 }
           - { do: select, target: { role: combobox, name: "Ad account", exact: true }, option: "Simulated Google Ads: Sunrise Holidays search", line: 0 }
-          - { do: zoom, target: { text: "This app makes the campaign and who it reaches; you write its ads on the platform." }, scale: 1.4, line: 0 }
+          - { do: zoom, target: { text: "This app makes the campaign and who it reaches; you write its ads on the platform." }, scale: 2.0, line: 0 }
           - { do: ring, target: { label: "What the ads should achieve" }, line: 0 }
           - { do: ring, target: { text: "This app makes the campaign and who it reaches; you write its ads on the platform." }, line: 1 }
           - { do: ring, target: { label: "Number that judges it" }, line: 2 }
+      # The whole approach is a road: the minibus drives from the goal to the bookings.
       - id: measure
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "The whole approach, on one line", hi: "पूरा तरीक़ा, एक लाइन में" }
-            steps:
-              - { icon: target, title: { en: "One goal", hi: "एक लक्ष्य" }, note: { en: "30 bookings by 15 April", hi: "15 अप्रैल तक 30 बुकिंग" }, line: 0 }
-              - { icon: search, title: { en: "One campaign type", hi: "एक कैंपेन टाइप" }, note: { en: "Search", hi: "Search" }, line: 0 }
-              - { icon: chart-column, title: { en: "One yardstick", hi: "एक पैमाना" }, note: { en: "Cost per click, at most ₹25 (example)", hi: "Cost per click, ज़्यादा से ज़्यादा ₹25 (उदाहरण)" }, line: 1 }
-              - { icon: trending-up, title: { en: "Then bookings", hi: "फिर बुकिंग" }, note: { en: "From your own orders", hi: "आपके अपने ऑर्डर से" }, best: true, line: 2 }
-            source: "Example target"
+            set: road
+            set_at: { y: 60 }
+            tag: { en: "The whole approach, on one line", hi: "पूरा तरीक़ा, एक लाइन में" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: minibus, x: 12, y: 96, h: 30, enter: left, idle: none, acts: [{ do: move, line: 0, word: { en: one campaign type, hi: एक कैंपेन }, x: 36, dur: 0.9 }, { do: move, line: 0, word: { en: one yardstick, hi: एक पैमाना }, x: 60, dur: 0.9 }, { do: move, line: 2, word: { en: bookings, hi: बुकिंग }, x: 86, dur: 1.0 }],
+                  tall: { x: 14, y: 84, h: 22, acts: [{ do: move, line: 0, word: { en: one campaign type, hi: एक कैंपेन }, x: 38, dur: 0.9 }, { do: move, line: 0, word: { en: one yardstick, hi: एक पैमाना }, x: 62, dur: 0.9 }, { do: move, line: 2, word: { en: bookings, hi: बुकिंग }, x: 84, dur: 1.0 }] },
+                  square: { x: 12, y: 97, h: 24 } }
+            words:
+              - { kind: card, line: 0, word: { en: One goal, hi: एक लक्ष्य }, icon: target, text: { en: "One goal", hi: "एक लक्ष्य" }, note: { en: "30 bookings by 15 April", hi: "15 अप्रैल तक 30 बुकिंग" }, x: 16, y: 30, w: 38, size: 4.2,
+                  tall: { x: 50, y: 20, w: 80, size: 4.2 }, square: { x: 26, y: 22, w: 46, size: 3.6 } }
+              - { kind: card, line: 0, word: { en: one campaign type, hi: एक कैंपेन }, icon: search, text: { en: "One type", hi: "एक टाइप" }, note: { en: "Search", hi: "Search" }, x: 39, y: 30, w: 38, size: 4.2,
+                  tall: { x: 50, y: 29, w: 80, size: 4.2 }, square: { x: 74, y: 22, w: 46, size: 3.6 } }
+              - { kind: card, line: 1, word: { en: twenty five, hi: पच्चीस }, after: -0.3, icon: chart-column, text: { en: "One yardstick", hi: "एक पैमाना" }, note: { en: "Cost per click, at most ₹25 (example)", hi: "Cost per click, अधिकतम ₹25 (उदाहरण)" }, x: 62, y: 30, w: 38, size: 4.2,
+                  tall: { x: 50, y: 38, w: 80, size: 4.2 }, square: { x: 26, y: 38, w: 46, size: 3.6 } }
+              - { kind: card, line: 2, word: { en: bookings, hi: बुकिंग }, icon: trending-up, text: { en: "Then bookings", hi: "फिर बुकिंग" }, note: { en: "From your own orders", hi: "आपके अपने ऑर्डर से" }, accent: { en: bookings, hi: बुकिंग }, x: 85, y: 30, w: 38, size: 4.2,
+                  tall: { x: 50, y: 47, w: 80, size: 4.2 }, square: { x: 74, y: 38, w: 46, size: 3.6 } }
+            fx:
+              - { fx: beam, line: 0, word: { en: one yardstick, hi: एक पैमाना }, path: [[16, 46], [39, 46], [62, 46]], dur: 0.8, tall: { path: [[10, 22], [10, 40]] }, square: { path: [[26, 30], [74, 30], [26, 46]] } }
+              - { fx: burst, line: 2, word: { en: bookings, hi: बुकिंग }, after: 0.5, at: [85, 30], size: 30, over: true, tall: { at: [50, 47] }, square: { at: [74, 38] } }
+              - { fx: dust, line: 2, word: { en: bookings, hi: बुकिंग }, after: 0.9, at: [86, 96], size: 22, tall: { at: [84, 84] }, square: { at: [86, 97] } }
+            shade:
+              - { side: top, line: 0, amt: 0.55, reach: 55 }
         say:
           - en: So here is the whole approach, on one line. One goal, one campaign type, one yardstick.
             hi: तो यह रहा पूरा तरीक़ा, एक लाइन में। एक लक्ष्य, एक कैंपेन टाइप, एक पैमाना।
@@ -286,12 +561,31 @@ chapters:
       - id: next
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Goal first", hi: "पहले लक्ष्य" }
-            lines:
-              - { text: { en: "One sentence chose the campaign.", hi: "एक वाक्य ने कैंपेन चुन दिया।" }, accent: { en: "One sentence", hi: "एक वाक्य" }, line: 0 }
-              - { text: { en: "Next: “100% optimised”, by dismissing every tip?", hi: "आगे: हर सुझाव ठुकराकर “100% ऑप्टिमाइज़्ड”?" }, small: true, line: 1 }
+            set: stage
+            tag: { en: "Goal first", hi: "पहले लक्ष्य" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.15 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-search, x: 24, y: 96, h: 74, acts: [{ do: hop, line: 0, word: { en: chose, hi: चुन दिया }, amt: 6 }, { do: tilt, line: 1, word: { en: dismissing, hi: ठुकराकर }, rot: 8 }, { do: shake, line: 1, word: { en: really, hi: असल में }, amt: 0.9 }],
+                  tall: { x: 50, y: 85, h: 52 }, square: { x: 23, y: 97, h: 50 } }
+            words:
+              - { kind: line, line: 0, text: { en: "One sentence chose the campaign.", hi: "एक वाक्य ने कैंपेन चुन दिया।" }, accent: { en: One sentence, hi: एक वाक्य }, x: 66, y: 34, w: 84, size: 8.6, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 26, w: 86, size: 9 }, square: { x: 66, y: 30, w: 58, size: 6.6 } }
+              - { kind: card, line: 0, word: { en: a single setting, hi: एक भी सेटिंग }, icon: settings, text: { en: "Settings touched: 0", hi: "छुई गई सेटिंग: 0" }, x: 66, y: 60, w: 64, size: 5, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 42, w: 76, size: 4.6 }, square: { x: 66, y: 56, w: 54, size: 4 } }
+              - { kind: count, line: 1, after: 0.1, to: 100, suffix: "%", dur: 1.0, label: { en: "optimised, says Google", hi: "ऑप्टिमाइज़्ड, गूगल कहता है" }, x: 66, y: 36,
+                  tall: { x: 50, y: 28 }, square: { x: 66, y: 32 } }
+              - { kind: stamp, line: 1, word: { en: really, hi: असल में }, text: { en: "Really healthy?", hi: "सच में सेहतमंद?" }, x: 66, y: 64, size: 6.4, rot: -7,
+                  tall: { x: 50, y: 44, size: 6 }, square: { x: 66, y: 58, size: 4.8 } }
+            fx:
+              - { fx: spot, line: 0, at: [24, 64], size: 44, until: { line: 1, after: -0.3 }, tall: { at: [50, 66] }, square: { at: [23, 72] } }
+              - { fx: confetti, line: 0, word: { en: chose, hi: चुन दिया }, after: 0.3, at: [30, 60], n: 70, over: true, tall: { at: [50, 60] } }
+              - { fx: quake, line: 1, word: { en: really, hi: असल में }, after: 0.18, amt: 0.9 }
+            shade:
+              - { side: right, line: 0, amt: 0.5, reach: 72, tall: { side: top, reach: 58 } }
         say:
           - en: One clear sentence about your goal just chose your campaign. You did not touch a single setting.
             hi: आपके लक्ष्य के एक साफ़ वाक्य ने अभी आपका कैंपेन चुन दिया। आपने एक भी सेटिंग नहीं छुई।

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
+import { defaultCurrency } from "@/lib/preferences-server";
 import { type FormState, optional, problemState, text } from "@/lib/form";
 import { amountProblem, cleanReference, indiaTimeToIso, isFuture, isPlacement, recordedMessage, rupeesToPaise } from "@/lib/payment-links";
 
@@ -38,6 +39,10 @@ export async function makeLink(org: string, brand: string, _prev: FormState, for
     return { error: amountProblem(amount, "Give an amount of ₹1 or more, or leave it empty.") ?? "Give an amount of ₹1 or more." };
   }
   const client = await api(root(org, brand));
+  // UPI takes rupees only: no link in rupees for a business that works in another currency.
+  if ((await defaultCurrency(client, org)) !== "INR") {
+    return { error: "Payment links take UPI payments in Indian rupees only, so they cannot be made for a business that works in another currency." };
+  }
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links", {
     params: { path: { org_id: org, brand_id: brand } },
     body: { name, placement, amount_minor: amountMinor, note: optional(form, "note") },

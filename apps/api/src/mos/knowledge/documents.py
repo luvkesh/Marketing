@@ -1,15 +1,17 @@
 """Secure document upload and ingest (backlog 1.5.1-1.5.3).
 
-Flow: ``start_upload`` issues a presigned POST limited to one key, one content type and a
-size range. The browser uploads straight to object storage. ``complete_upload`` confirms
-the object exists, then ``verify`` (run after the response; a Temporal activity from P2)
-re-checks size, detects the real type from the bytes, hashes, malware-scans and dedupes.
+Flow: ``start_upload`` issues a presigned POST limited to one staging key (the document's
+key plus ``.incoming``), one content type and a size range. The browser uploads straight to
+object storage. ``complete_upload`` confirms the object exists, then ``verify`` (run after
+the response; a Temporal activity from P2) re-checks size, detects the real type from the
+bytes, hashes, malware-scans and dedupes, and writes the bytes it checked to the document's
+own key, which no upload ticket reaches (a ticket can be used again until it expires).
 A file that fails any check is deleted from storage and the row records why. ``process``
 then extracts text in a sandboxed child process, chunks it and embeds the chunks.
 """
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Final, Literal
 from uuid import UUID
@@ -22,7 +24,13 @@ from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.core.malware import ScanError, Scanner, ScanResult
-from mos.core.storage import ObjectStore, PresignedUpload
+from mos.core.storage import (
+    ObjectStore,
+    PresignedUpload,
+    incoming_key,
+    keep_checked,
+    uploaded_key,
+)
 from mos.knowledge import sniff
 from mos.knowledge.chunking import chunk_segments
 from mos.knowledge.embeddings import Embedder, EmbeddingError
@@ -116,6 +124,7 @@ async def cancel_upload(
         {"brand_id": str(brand_id)},
     )
     # Bytes that arrived after all are not kept: nothing checked them.
+    await store.delete(incoming_key(doc.storage_key))
     await store.delete(doc.storage_key)
     return doc
 
@@ -166,7 +175,7 @@ async def start_upload(
     session.add(doc)
     await session.flush()
     upload = await store.presign_upload(
-        doc.storage_key, content_type, limits.max_bytes, limits.url_ttl_seconds
+        incoming_key(doc.storage_key), content_type, limits.max_bytes, limits.url_ttl_seconds
     )
     await audit.record(
         session,
@@ -191,7 +200,7 @@ async def complete_upload(
     doc = await get_document(session, brand_id, doc_id)
     if doc.status not in {"awaiting_upload", "failed"}:
         raise ProblemError(409, "invalid_state", f"document is {doc.status}")
-    if await store.head(doc.storage_key) is None:
+    if await uploaded_key(store, doc.storage_key) is None:
         raise ProblemError(409, "upload_missing", "no uploaded file found for this document")
     doc.status, doc.status_reason = "verifying", None
     await session.flush()
@@ -237,6 +246,9 @@ async def verify(
             )
             if duplicate is not None:
                 outcome = _Outcome("rejected", f"duplicate_of:{duplicate}")
+        if outcome.status == "stored" and outcome.source is not None:
+            # What is served from now on is exactly what was checked.
+            await keep_checked(store, outcome.source, key, outcome.data, declared)
         doc.status, doc.status_reason = outcome.status, outcome.reason
         if outcome.status == "stored":
             doc.detected_type, doc.sha256 = outcome.detected_type, outcome.sha256
@@ -254,6 +266,10 @@ async def verify(
         )
     if outcome.status in {"rejected", "quarantined"}:
         await store.delete(key)
+    if outcome.status in {"stored", "rejected", "quarantined"}:
+        # Checked (and copied, or refused): the upload ticket's object is not needed. A
+        # check that could not run keeps it for the next try.
+        await store.delete(incoming_key(key))
 
 
 @dataclass(frozen=True)
@@ -263,6 +279,9 @@ class _Outcome:
     detected_type: str | None = None
     sha256: str | None = None
     scan: ScanResult | None = None
+    # Where the checked bytes were read from, and the bytes themselves (``stored`` only).
+    source: str | None = None
+    data: bytes = field(default=b"", repr=False)
 
 
 async def _check(
@@ -273,14 +292,17 @@ async def _check(
     declared: str,
     expected_size: int,
 ) -> _Outcome:
-    info = await store.head(key)
-    if info is None:
+    source = await uploaded_key(store, key)
+    info = None if source is None else await store.head(source)
+    if source is None or info is None:
         return _Outcome("failed", "upload_missing")
     if info.size > limits.max_bytes:
         return _Outcome("rejected", "file_too_large")
     if info.size != expected_size:
         return _Outcome("rejected", "size_mismatch")
-    data = await store.read(key, limits.max_bytes)
+    data = await store.read(source, limits.max_bytes)
+    if len(data) != expected_size:  # replaced between the size check and the read
+        return _Outcome("rejected", "size_mismatch")
     try:
         detected = sniff.resolve(declared, data)
     except sniff.SniffError as exc:
@@ -292,7 +314,13 @@ async def _check(
     if scan.verdict == "infected":
         return _Outcome("quarantined", "malware_detected", scan=scan)
     return _Outcome(
-        "stored", None, detected_type=detected, sha256=hashlib.sha256(data).hexdigest(), scan=scan
+        "stored",
+        None,
+        detected_type=detected,
+        sha256=hashlib.sha256(data).hexdigest(),
+        scan=scan,
+        source=source,
+        data=data,
     )
 
 

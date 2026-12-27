@@ -10,9 +10,11 @@ evaluated). Every version is checked in code when written (``CHECKS_VERSION``):
 - ``glossary_kept@1``: every glossary term found in the original appears in the version
   exactly as written;
 - ``figures_kept@1``: every number in the original (prices, percentages, dates) appears in
-  the version in the same digits, so a claim's figures cannot change in translation;
+  the version as the same number (in any script's digits, grouped the Western or Indian
+  way: ``२``, ``1,50,000``), so a claim's figures cannot change in translation;
 - ``prices_set@1`` (a version for a market, backlog L.3): each price in the original
-  (``mos.core.prices``) has one in the version, every one in the market's currency;
+  (``mos.core.prices``) has one in the version, every one in the market's currency (a rupee
+  word such as "Rs" is the market's rupee, INR in the original);
   when that currency is not the original's, the prices are left out of ``figures_kept``
   (their amounts are the person's to write) and every other figure is still kept.
 
@@ -23,7 +25,7 @@ supersedes the language's approved one.
 
 import re
 from datetime import UTC, datetime
-from typing import Any, Final, Literal
+from typing import Annotated, Any, Final, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -55,7 +57,18 @@ Language = Literal[
     "as-IN",
     "ur-IN",
 ]
-_NUMBER: Final = re.compile(r"\d+(?:[.,]\d+)*")
+_NUMBER: Final = re.compile(r"\d+(?:[.,\u066b\u066c]\d+)*")
+# Digit grouping, Western (150,000) or Indian (1,50,000): the same number either way.
+_GROUPED: Final = re.compile(r"^\d{1,3}(?:,\d{2})*,\d{3}(?:\.\d+)?$|^\d{1,3}(?:,\d{3})+(?:\.\d+)?$")
+# The most fields a version has, items in a list field and characters in one text: as the
+# translator's draft (``mos.agents.contracts.TranslatedField``) and a master's body allow.
+MAX_FIELDS: Final = 60
+MAX_TEXT: Final = 20_000
+
+
+_FieldName = Annotated[str, Field(min_length=1, max_length=60)]
+_Text = Annotated[str, Field(max_length=MAX_TEXT)]
+_Texts = Annotated[list[_Text], Field(max_length=MAX_FIELDS)]
 
 
 class TermIn(BaseModel):
@@ -86,7 +99,7 @@ class TranslationIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     language: Language
     market_id: UUID | None = None
-    copy_: dict[str, str | list[str]] = Field(alias="copy")
+    copy_: dict[_FieldName, _Text | _Texts] = Field(alias="copy", max_length=MAX_FIELDS)
 
     @field_validator("copy_")
     @classmethod
@@ -148,6 +161,14 @@ async def save_languages(
 # --- checks (pure) ------------------------------------------------------------------------------
 
 
+def _figure(text: str) -> str:
+    """A figure as a number, however it is written: native digits as ASCII (``२`` is ``2``,
+    ``٢`` is ``2``) and digit grouping dropped (``1,299`` is ``1299``, ``1,50,000`` is
+    ``150,000``)."""
+    plain = prices.ascii_digits(text)
+    return plain.replace(",", "") if _GROUPED.match(plain) else plain
+
+
 def _flat(value: Any) -> str:
     return value if isinstance(value, str) else " ".join(str(v) for v in value)
 
@@ -188,7 +209,7 @@ def check(
     }
     kept_source, kept_target = source, target
     if currency is not None:
-        asked, written = prices.find(source), prices.find(target)
+        asked, written = prices.find(source), prices.find(target, currency)
         price_findings = [
             f"{p.text}: not in {currency}" for p in written if currency not in p.currencies
         ]
@@ -198,10 +219,13 @@ def check(
             )
         found["prices_set@1"] = price_findings
         if any(currency not in p.currencies for p in asked):
-            kept_source, kept_target = prices.without_prices(source), prices.without_prices(target)
-    have = _NUMBER.findall(kept_target)
+            kept_source = prices.without_prices(source)
+            kept_target = prices.without_prices(target, currency)
+    have = {_figure(n) for n in _NUMBER.findall(kept_target)}
     found["figures_kept@1"] = [
-        f"{n}: missing" for n in dict.fromkeys(_NUMBER.findall(kept_source)) if n not in have
+        f"{n}: missing"
+        for n in dict.fromkeys(_NUMBER.findall(kept_source))
+        if _figure(n) not in have
     ]
     return {
         "passed": not any(found.values()),

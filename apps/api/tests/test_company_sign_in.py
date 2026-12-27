@@ -3,16 +3,21 @@ signs in through its own identity provider names the login provider's organizati
 in at; any other address answers "not set up", the same whether WorkOS knows it or not."""
 
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from uuid import uuid4
 
 import httpx
 import pytest
-from httpx import AsyncClient
+from fastapi import FastAPI
+from httpx import ASGITransport, AsyncClient
 from pydantic import SecretStr
+from starlette.requests import Request
 
+from mos.api import company_sign_in_routes
 from mos.core.config import Settings
 from mos.core.errors import ProblemError
 from mos.iam import company_sign_in
+from mos.main import create_app
 from tests.conftest import DbHandles
 from tests.helpers import make_client
 
@@ -160,23 +165,102 @@ async def test_other_addresses_are_not_set_up(client: AsyncClient, email: str) -
     assert resp.json()["code"] == "company_sign_in_not_set_up"
 
 
-async def test_each_domain_has_a_small_request_budget(test_db: DbHandles) -> None:
-    # A fresh domain each run: the request budget lives in Redis between runs.
-    domain = f"{uuid4().hex}.test"
+def lookup_app(test_db: DbHandles, *domains: str) -> FastAPI:
     settings = Settings(
         environment="ci",
         company_sign_in_provider="local",
-        company_sign_in_local_domains=(domain,),
+        company_sign_in_local_domains=domains,
     )
-    async for c in make_client(test_db, settings=settings):
-        for _ in range(10):
-            ok = await c.post("/api/v1/sign-in/company", json={"email": f"a@{domain}"})
-            assert ok.status_code == 200
+    return create_app(settings, {}, maker=test_db.app_maker, stock_libraries={})
+
+
+@asynccontextmanager
+async def from_client(app: FastAPI, ip: str) -> AsyncIterator[AsyncClient]:
+    """A client that reaches the API from ``ip`` (as uvicorn reports it behind the web tier)."""
+    transport = ASGITransport(app=app, client=(ip, 40_000))
+    async with AsyncClient(transport=transport, base_url="http://test") as c:
+        yield c
+
+
+def fresh_ip() -> str:
+    """A client address of its own each run: the request budgets live in Redis between runs."""
+    n = uuid4().int
+    return f"10.{n % 250 + 1}.{(n >> 8) % 250 + 1}.{(n >> 16) % 250 + 1}"
+
+
+async def lookup(c: AsyncClient, email: str) -> int:
+    return (await c.post("/api/v1/sign-in/company", json={"email": email})).status_code
+
+
+def test_a_client_is_counted_by_its_address_and_an_ipv6_one_by_its_64() -> None:
+    def request(host: str | None) -> Request:
+        return Request({"type": "http", "client": (host, 1) if host else None})
+
+    assert company_sign_in_routes.client_of(request("203.0.113.7")) == "203.0.113.7"
+    assert company_sign_in_routes.client_of(request("2001:db8:1:2:aaaa::1")) == (
+        company_sign_in_routes.client_of(request("2001:db8:1:2:bbbb::9"))
+    )
+    assert company_sign_in_routes.client_of(request("2001:db8:1:2::1")) != (
+        company_sign_in_routes.client_of(request("2001:db8:1:3::1"))
+    )
+    assert company_sign_in_routes.client_of(request("::ffff:203.0.113.7")) == "203.0.113.7"
+    assert company_sign_in_routes.client_of(request(None)) == "unknown"
+
+
+async def test_one_client_asks_about_one_domain_only_a_few_times(test_db: DbHandles) -> None:
+    domain = f"{uuid4().hex}.test"
+    app = lookup_app(test_db, domain)
+    async with from_client(app, fresh_ip()) as c:
+        for _ in range(company_sign_in_routes.LOOKUP_BURST):
+            assert await lookup(c, f"a@{domain}") == 200
         resp = await c.post("/api/v1/sign-in/company", json={"email": f"b@{domain}"})
         assert resp.status_code == 429
-        # Another domain has its own budget.
-        other = await c.post("/api/v1/sign-in/company", json={"email": f"a@x{domain}"})
-        assert other.status_code == 404
+        assert resp.headers["Retry-After"]
+        # The same client may still ask about another domain.
+        assert await lookup(c, f"a@x{domain}") == 404
+
+
+async def test_one_client_running_out_does_not_lock_the_domain_for_everybody(
+    test_db: DbHandles,
+) -> None:
+    """pub #5: a visitor spending a company's budget kept its people out of sign-in."""
+    domain = f"{uuid4().hex}.test"
+    app = lookup_app(test_db, domain)
+    async with from_client(app, fresh_ip()) as attacker:
+        for _ in range(company_sign_in_routes.LOOKUP_BURST + 5):
+            await lookup(attacker, f"a@{domain}")
+        assert await lookup(attacker, f"a@{domain}") == 429
+    async with from_client(app, fresh_ip()) as employee:
+        assert await lookup(employee, f"asha@{domain}") == 200
+
+
+async def test_one_client_cannot_sweep_many_domains(test_db: DbHandles) -> None:
+    """pub #5: each new domain had a fresh budget, so a sweep was never slowed."""
+    app = lookup_app(test_db)
+    async with from_client(app, fresh_ip()) as c:
+        answers = [
+            await lookup(c, f"a@{uuid4().hex}.test")
+            for _ in range(company_sign_in_routes.CLIENT_LOOKUP_BURST + 1)
+        ]
+    assert answers[:-1] == [404] * company_sign_in_routes.CLIENT_LOOKUP_BURST
+    assert answers[-1] == 429
+    # Another client is not held up.
+    async with from_client(app, fresh_ip()) as other:
+        assert await lookup(other, f"a@{uuid4().hex}.test") == 404
+
+
+async def test_a_domain_still_has_a_ceiling_for_everybody(test_db: DbHandles) -> None:
+    domain = f"{uuid4().hex}.test"
+    app = lookup_app(test_db, domain)
+    ceiling = company_sign_in_routes.DOMAIN_LOOKUP_BURST
+    per_client = company_sign_in_routes.LOOKUP_BURST
+    answers: list[int] = []
+    # The bucket refills while the test runs, so ask until it runs dry (well before twice).
+    while 429 not in answers and len(answers) < 2 * ceiling:
+        async with from_client(app, fresh_ip()) as c:
+            answers += [await lookup(c, f"a@{domain}") for _ in range(per_client)]
+    assert answers[:ceiling] == [200] * ceiling
+    assert 429 in answers
 
 
 async def test_not_offered_without_a_provider(test_db: DbHandles) -> None:

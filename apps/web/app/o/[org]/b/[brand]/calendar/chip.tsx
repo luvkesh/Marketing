@@ -205,14 +205,14 @@ export function Chip({
             {realm}
             {statusTag}
           </span>
-          <span className="cal-chip-topic">{e.topic}</span>
+          <span dir="auto" className="cal-chip-topic">{e.topic}</span>
           <span className="cal-chip-where">{placement(e)}</span>
           {markTag ? <span className="cal-chip-line">{markTag}</span> : null}
         </span>
       ) : (
         <>
           <span className="cal-chip-time">{timeOf(e)}</span>
-          <span className="cal-chip-topic">
+          <span dir="auto" className="cal-chip-topic">
             {e.topic}
             {words ? <span className="cal-chip-where"> · {placement(e)}</span> : null}
           </span>

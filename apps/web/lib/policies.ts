@@ -8,7 +8,7 @@ import type { components } from "@mos/api-client";
 import { CHANNEL_SUGGESTIONS } from "./autonomy";
 import { channelName } from "./inbox";
 import { actionName, departmentName, words } from "./names";
-import { formatMinor, minorToDecimal, toMinor } from "./money";
+import { exponent, formatMinor, minorToDecimal, toMinor } from "./money";
 
 export type Rule = components["schemas"]["Rule-Output"];
 export type RuleIn = components["schemas"]["Rule-Input"];
@@ -201,6 +201,24 @@ export function knownTimeZone(zone: string): boolean {
   }
 }
 
+/**
+ * Why an amount was not taken, in the currency's own decimals: "5000.5" yen has none, so
+ * the example never suggests decimals a currency does not have.
+ */
+function amountProblem(raw: string, currency: string): string {
+  const digits = exponent(currency);
+  const plain = raw.trim().replaceAll(",", "");
+  const decimals = /\.(\d*)$/.exec(plain)?.[1]?.replace(/0+$/, "") ?? "";
+  if (/^\d+(?:\.\d*)?$/.test(plain) && decimals.length > digits) {
+    return digits === 0
+      ? `Enter the amount as a whole number: ${currency} has no decimals, for example 5000.`
+      : `Enter the amount with at most ${digits} decimals: that is what ${currency} has, for example ${(5000).toFixed(digits)}.`;
+  }
+  return digits === 0
+    ? `Enter the amount as a whole number, for example 5000.`
+    : `Enter the amount as a number, for example 5000 or ${(5000.5).toFixed(digits)}.`;
+}
+
 function condition(kind: ConditionKind, search: Search): RuleIn["when"] | string {
   switch (kind) {
     case "contains_terms": {
@@ -216,7 +234,7 @@ function condition(kind: ConditionKind, search: Search): RuleIn["when"] | string
       if (!/^[A-Z]{3}$/.test(currency)) return "Enter a three-letter currency code, for example INR.";
       if (!knownCurrency(currency)) return `${currency} is not a currency. Use a code such as INR, USD or EUR.`;
       const amount = toMinor(one(search, "amount"), currency);
-      if (amount === null || amount < 0) return "Enter the amount as a number, for example 5000 or 5000.50.";
+      if (amount === null || amount < 0) return amountProblem(one(search, "amount"), currency);
       return { kind, amount_minor: amount, currency };
     }
     case "outside_hours": {

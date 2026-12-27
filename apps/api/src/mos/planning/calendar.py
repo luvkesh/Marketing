@@ -112,6 +112,30 @@ def to_instant(local: datetime, tz: ZoneInfo) -> datetime:
     return local.replace(tzinfo=None).replace(tzinfo=tz).astimezone(UTC)
 
 
+def skipped_time(local: datetime, tz: ZoneInfo) -> str | None:
+    """Why ``local`` cannot be planned in ``tz`` when the clocks jump past it that night
+    (02:30 on the day New York springs forward), in words a person can act on; else None."""
+    wall = local.replace(tzinfo=None)
+    back = wall.replace(tzinfo=tz).astimezone(UTC).astimezone(tz).replace(tzinfo=None)
+    if back == wall:
+        return None
+    return (
+        f"{wall:%H:%M} doesn't happen on {wall.day} {wall:%B %Y} in {tz.key}, because the "
+        f"clocks go forward that night. Pick another time, such as {back:%H:%M}."
+    )
+
+
+def planned_instant(local: datetime, tz: ZoneInfo) -> datetime:
+    """A planned wall-clock time as a UTC instant. A time the clocks skip is refused
+    (422 ``time_does_not_exist``) rather than moved without a word. A time that happens
+    twice (01:30 on the night the clocks go back) is the first of the two (``fold=0``),
+    which is when the hour is first reached."""
+    reason = skipped_time(local, tz)
+    if reason is not None:
+        raise ProblemError(422, "time_does_not_exist", reason)
+    return to_instant(local, tz)
+
+
 def local_of(entry: CalendarEntry) -> datetime:
     """The planned wall-clock time in the zone it was planned in, without the offset."""
     return entry.planned_at.astimezone(ZoneInfo(entry.timezone)).replace(tzinfo=None)
@@ -312,7 +336,7 @@ async def create(
         opportunity_id=fields.opportunity_id,
         channel=fields.channel,
         format=fields.format,
-        planned_at=to_instant(fields.planned_local, tz),
+        planned_at=planned_instant(fields.planned_local, tz),
         timezone=brand.timezone,
         status=status,
         version=1,
@@ -376,7 +400,7 @@ async def plan_edit(
     values: dict[str, Any] = {key: getattr(fields, key) for key in EDITABLE}
     values["strategy_id"] = await _check(session, brand_id, fields, entry)
     if "planned_local" in changes:
-        values["planned_at"] = to_instant(fields.planned_local, tz)
+        values["planned_at"] = planned_instant(fields.planned_local, tz)
         values["timezone"] = brand.timezone
     return values
 

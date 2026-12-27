@@ -16,7 +16,15 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 from opentelemetry.trace import SpanKind
 
 from mos.core.config import Settings
-from mos.core.observability import JsonFormatter, configure_tracing, org_id_var, request_id_var
+from mos.core.observability import (
+    HTTP_CLIENT_LOGGERS,
+    JsonFormatter,
+    configure_logging,
+    configure_tracing,
+    org_id_var,
+    request_id_var,
+    traced_path,
+)
 from mos.main import create_app
 from tests.conftest import DbHandles
 from tests.helpers import auth, first_brand, make_client, new_org, new_sub
@@ -152,3 +160,29 @@ def test_hosted_logs_default_to_json() -> None:
     assert Settings(environment="local").resolved_log_format == "text"
     assert Settings(environment="ci").resolved_log_format == "json"
     assert Settings(environment="ci", log_format="text").resolved_log_format == "text"
+
+
+def test_traces_never_keep_a_token_from_a_public_address() -> None:
+    """Security round (secrets #4): unsubscribe, pay page and link tokens ride in the path;
+    traces keep its shape only. Other paths are kept as they are."""
+    assert traced_path("/api/v1/unsubscribe/AbC.def_123") == "/api/v1/unsubscribe/{token}"
+    assert (
+        traced_path("/api/v1/unsubscribe/AbC.def_123/resubscribe")
+        == "/api/v1/unsubscribe/{token}/resubscribe"
+    )
+    assert traced_path("/api/v1/pay/go/x9Y_z") == "/api/v1/pay/go/{token}"
+    assert traced_path("/api/v1/pay/eyJ0.abc/qr") == "/api/v1/pay/{token}/qr"
+    assert traced_path("/api/v1/pay/short/K7M2QX9P") == "/api/v1/pay/short/{token}"
+    plain = "/api/v1/orgs/0190a3b2-0000-7000-8000-000000000001/brands"
+    assert traced_path(plain) == plain
+
+
+def test_http_client_libraries_never_log_request_urls() -> None:
+    """Security round (secrets #1): httpx logs each URL at INFO, and some platform calls
+    carry a token in it; with the root logger at INFO they stay at WARNING."""
+    for name in HTTP_CLIENT_LOGGERS:
+        logging.getLogger(name).setLevel(logging.NOTSET)
+    configure_logging("json", "info")
+    for name in ("httpx", "httpcore"):
+        assert not logging.getLogger(name).isEnabledFor(logging.INFO)
+    assert logging.getLogger("mos.anything").isEnabledFor(logging.INFO)

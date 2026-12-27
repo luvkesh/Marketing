@@ -22,6 +22,7 @@ from mos.connectors.ratelimit import BucketSpec, RateLimiter
 from mos.core.config import Settings
 from mos.core.db import limit_statement_time
 from mos.core.errors import ProblemError
+from mos.main import create_app, documentation_urls
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client, new_sub
 
@@ -201,3 +202,31 @@ async def test_postgres_stops_a_statement_that_runs_past_the_limit(test_db: DbHa
         await free.dispose()
     finally:
         await engine.dispose()
+
+
+def test_api_documentation_is_served_only_locally_and_in_ci() -> None:
+    """pub #6: /docs, /redoc and /openapi.json gave signed-out visitors the route map."""
+    for hosted in ("staging", "production"):
+        assert documentation_urls(hosted) == (None, None, None)
+    for local in ("local", "ci"):
+        assert documentation_urls(local) == ("/openapi.json", "/docs", "/redoc")
+
+
+async def test_a_hosted_api_answers_404_for_its_documentation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import mos.main
+
+    # Build the CI app, but with the URLs a hosted one gets.
+    monkeypatch.setattr(mos.main, "documentation_urls", lambda _env: documentation_urls("staging"))
+    app = create_app(Settings(environment="ci"), {})
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+        for path in ("/openapi.json", "/docs", "/redoc", "/docs/oauth2-redirect"):
+            assert (await c.get(path)).status_code == 404, path
+    # The API client is still made from the document itself.
+    assert "/api/v1/me" in app.openapi()["paths"]
+
+
+async def test_a_local_api_serves_its_documentation(client: AsyncClient) -> None:
+    assert (await client.get("/openapi.json")).status_code == 200
+    assert (await client.get("/docs")).status_code == 200

@@ -6082,6 +6082,20 @@
       },
       "AuditEventOut": {
         "properties": {
+          "about": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "About"
+          },
           "action": {
             "title": "Action",
             "type": "string"
@@ -17131,11 +17145,17 @@
             "type": "string"
           },
           "default_calling_code": {
-            "default": "91",
-            "description": "For a phone number given without its country code.",
-            "pattern": "^[1-9][0-9]{0,2}$",
-            "title": "Default Calling Code",
-            "type": "string"
+            "anyOf": [
+              {
+                "pattern": "^[1-9][0-9]{0,2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a phone number given without its country code; the organization's country's code when not given.",
+            "title": "Default Calling Code"
           },
           "email": {
             "anyOf": [
@@ -25704,10 +25724,17 @@
             "type": "string"
           },
           "default_calling_code": {
-            "default": "91",
-            "pattern": "^[1-9][0-9]{0,2}$",
-            "title": "Default Calling Code",
-            "type": "string"
+            "anyOf": [
+              {
+                "pattern": "^[1-9][0-9]{0,2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The organization's country's code when not given.",
+            "title": "Default Calling Code"
           },
           "notice_version": {
             "anyOf": [
@@ -29130,7 +29157,7 @@
         "type": "object"
       },
       "MarketIn": {
-        "description": "A market: a country, optionally a region's name, the states and cities in it ads and\ncontent are for (``places``, ``mos.core.places``; none: the whole country), the\nlanguages its content is in (brand language codes, such as ta-IN) and its currency.",
+        "description": "A market: a country, optionally a region's name, the states and cities in it ads and\ncontent are for (``places``, ``mos.core.places``; none: the whole country), the\nlanguages its content is in (at least one, brand language codes such as ta-IN) and its\ncurrency.",
         "properties": {
           "country": {
             "pattern": "^[A-Z]{2}$",
@@ -46557,10 +46584,17 @@
             "type": "string"
           },
           "default_calling_code": {
-            "default": "91",
-            "pattern": "^[1-9][0-9]{0,2}$",
-            "title": "Default Calling Code",
-            "type": "string"
+            "anyOf": [
+              {
+                "pattern": "^[1-9][0-9]{0,2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For phone numbers without a country code; the organization's country's code when not given.",
+            "title": "Default Calling Code"
           },
           "kind": {
             "enum": [
@@ -52694,10 +52728,17 @@
             "type": "string"
           },
           "default_calling_code": {
-            "default": "91",
-            "pattern": "^[1-9][0-9]{0,2}$",
-            "title": "Default Calling Code",
-            "type": "string"
+            "anyOf": [
+              {
+                "pattern": "^[1-9][0-9]{0,2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The organization's country's code when not given.",
+            "title": "Default Calling Code"
           },
           "note": {
             "description": "Why it is suppressed.",
@@ -54574,15 +54615,23 @@
             "additionalProperties": {
               "anyOf": [
                 {
+                  "maxLength": 20000,
                   "type": "string"
                 },
                 {
                   "items": {
+                    "maxLength": 20000,
                     "type": "string"
                   },
+                  "maxItems": 60,
                   "type": "array"
                 }
               ]
+            },
+            "maxProperties": 60,
+            "propertyNames": {
+              "maxLength": 60,
+              "minLength": 1
             },
             "title": "Copy",
             "type": "object"
@@ -61999,10 +62048,17 @@
         "description": "Who bought: hashed with the organization's key on arrival and never stored as sent.\nThe first given of id, email and phone is used.",
         "properties": {
           "default_calling_code": {
-            "default": "91",
-            "pattern": "^[1-9][0-9]{0,2}$",
-            "title": "Default Calling Code",
-            "type": "string"
+            "anyOf": [
+              {
+                "pattern": "^[1-9][0-9]{0,2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a phone number without its country code; the organization's country's code when not given.",
+            "title": "Default Calling Code"
           },
           "email": {
             "anyOf": [
@@ -63432,10 +63488,17 @@
         "additionalProperties": false,
         "properties": {
           "default_calling_code": {
-            "default": "91",
-            "pattern": "^[1-9][0-9]{0,2}$",
-            "title": "Default Calling Code",
-            "type": "string"
+            "anyOf": [
+              {
+                "pattern": "^[1-9][0-9]{0,2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a phone number without its country code; the organization's country's code when not given.",
+            "title": "Default Calling Code"
           },
           "email": {
             "anyOf": [
@@ -91412,7 +91475,7 @@
         ]
       },
       "put": {
-        "description": "Change a market. Its currency, and a language versions were written in, stay while\nthose versions are there (409 ``market_in_use``): add a new market instead.",
+        "description": "Change a market. Its country, places and currency, and a language versions were\nwritten in, stay while those versions are there (409 ``market_in_use``): add a new\nmarket instead.",
         "operationId": "put_market_api_v1_orgs__org_id__brands__brand_id__markets__market_id__put",
         "parameters": [
           {
@@ -119326,7 +119389,7 @@
         ]
       },
       "put": {
-        "description": "Set the organization's thresholds. 422 ``below_platform_minimum`` or\n``above_platform_maximum`` names the field and its bound; 403 ``people_only``.",
+        "description": "Set the organization's thresholds. 422 ``below_platform_minimum`` or\n``above_platform_maximum`` names the field and its bound; 403 ``people_only``. They\ngate every brand's optimizations: 403 ``all_brands_required`` for someone limited to\nsome brands.",
         "operationId": "set_optimization_thresholds_api_v1_orgs__org_id__optimization_thresholds_put",
         "parameters": [
           {
@@ -120441,7 +120504,7 @@
     },
     "/api/v1/orgs/{org_id}/spend-alert-thresholds/{currency}": {
       "put": {
-        "description": "How far past what it was allowed an ad account's day in this currency may spend\nbefore it alerts: both the amount (minor units) and the percent must be passed.",
+        "description": "How far past what it was allowed an ad account's day in this currency may spend\nbefore it alerts: both the amount (minor units) and the percent must be passed.\nOne threshold per currency holds every brand's ad accounts: 403 ``all_brands_required``\nfor someone limited to some brands.",
         "operationId": "set_spend_alert_threshold_api_v1_orgs__org_id__spend_alert_thresholds__currency__put",
         "parameters": [
           {
@@ -120685,7 +120748,7 @@
     },
     "/api/v1/pay/go/{token}": {
       "post": {
-        "description": "Counts one click and says where the link leads (the web app then sends the visitor\nthere). ``count=false`` for a request that is not a person's click (a HEAD request, a\nlink-preview bot): nothing is counted. 404 for a link that is not ours or is archived.",
+        "description": "Counts one click and says where the link leads (the web app then sends the visitor\nthere). ``count=false`` for a request that is not a person's click (a HEAD request, a\nlink-preview bot): nothing is counted. 404 for a link that is not ours or is archived,\nor whose organization is not active (suspended or being deleted).",
         "operationId": "follow_tracked_link_api_v1_pay_go__token__post",
         "parameters": [
           {
@@ -120743,7 +120806,7 @@
     },
     "/api/v1/pay/hooks/razorpay/{token}": {
       "post": {
-        "description": "Where a brand's Razorpay account sends its events. The signature\n(``X-Razorpay-Signature``, over the body as sent) is checked with the brand's webhook\nsecret before anything is read: 401 without a good one. A repeated event changes\nnothing. 404 for an address that is not ours.",
+        "description": "Where a brand's Razorpay account sends its events. The signature\n(``X-Razorpay-Signature``, over the body as sent) is checked with the brand's webhook\nsecret before anything is read: 401 without a good one. A repeated event changes\nnothing. 404 for an address that is not ours. Payments made to a suspended\norganization are still recorded (inbound data from Razorpay), though its pages no\nlonger answer.",
         "operationId": "razorpay_webhook_api_v1_pay_hooks_razorpay__token__post",
         "parameters": [
           {
@@ -120789,7 +120852,7 @@
     },
     "/api/v1/pay/links/{token}": {
       "get": {
-        "description": "What a brand's link page shows. Changes nothing. 404 for a page that is not ours.",
+        "description": "What a brand's link page shows. Changes nothing. 404 for a page that is not ours\nor whose organization is not active.",
         "operationId": "read_link_page_api_v1_pay_links__token__get",
         "parameters": [
           {
@@ -120835,7 +120898,7 @@
     },
     "/api/v1/pay/short/{code}": {
       "post": {
-        "description": "What a short address (``<site>/l/<code>``) stands for. A tracked link counts one\nclick (unless ``count=false``: not a person's click) and gives the address to send the\nvisitor to; a link page or a payment link's page gives the token of its long address.\nCapital and small letters are the same. 404 for a code that is not ours or a tracked\nlink that is archived.",
+        "description": "What a short address (``<site>/l/<code>``) stands for. A tracked link counts one\nclick (unless ``count=false``: not a person's click) and gives the address to send the\nvisitor to; a link page or a payment link's page gives the token of its long address.\nCapital and small letters are the same. 404 for a code that is not ours, a tracked\nlink that is archived, or an organization that is not active.",
         "operationId": "follow_short_address_api_v1_pay_short__code__post",
         "parameters": [
           {
@@ -120893,7 +120956,7 @@
     },
     "/api/v1/pay/{token}": {
       "get": {
-        "description": "What a link's page shows: who is paid, how much and the UPI address. Changes\nnothing. 404 for a link that is not ours.",
+        "description": "What a link's page shows: who is paid, how much and the UPI address. Changes\nnothing. 404 for a link that is not ours or whose organization is not active\n(suspended or being deleted).",
         "operationId": "read_payment_page_api_v1_pay__token__get",
         "parameters": [
           {

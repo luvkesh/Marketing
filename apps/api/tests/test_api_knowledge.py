@@ -308,6 +308,62 @@ async def test_an_upload_that_never_reached_storage_leaves_no_row(
     assert kept.status_code == 409
 
 
+async def test_a_reused_upload_ticket_cannot_replace_a_checked_document(
+    client: AsyncClient, s3_store: S3ObjectStore, brand: tuple[str, str, str]
+) -> None:
+    """The ticket stays valid for its TTL and can be POSTed again. It writes to a staging key
+    only; ``verify`` copies the bytes it checked to the document's own key, so what is
+    downloaded and ingested is what was scanned, whatever reaches the ticket later."""
+    owner, _, base = brand
+    clean = b"Opening hours: 9 to 5."
+    r = await client.post(
+        f"{base}/knowledge/documents",
+        json={
+            "title": "Doc",
+            "filename": "doc.txt",
+            "content_type": "text/plain",
+            "size_bytes": len(clean),
+        },
+        headers=auth(owner),
+    )
+    assert r.status_code == 201, r.text
+    ticket, doc_id = r.json()["upload"], r.json()["document"]["id"]
+    key = f"org/{base.split('/')[4]}/brand/{base.split('/')[6]}/knowledge/{doc_id}/original"
+    policy = json.loads(base64.b64decode(ticket["fields"]["policy"]))
+    assert {"key": f"{key}.incoming"} in policy["conditions"]
+    async with httpx.AsyncClient() as s3:
+        sent = await s3.post(
+            ticket["url"], data=ticket["fields"], files={"file": ("doc", clean, "text/plain")}
+        )
+        assert sent.status_code in {200, 201, 204}, sent.text
+        done = await client.post(
+            f"{base}/knowledge/documents/{doc_id}/complete", headers=auth(owner)
+        )
+        assert done.status_code == 202, done.text
+        doc = (await client.get(f"{base}/knowledge/documents/{doc_id}", headers=auth(owner))).json()
+        assert (doc["status"], doc["scan_status"]) == ("ready", "clean")
+        # Checked and copied: the staging object is gone.
+        assert await s3_store.head(f"{key}.incoming") is None
+
+        evil = b"harmless" + EICAR
+        again = await s3.post(
+            ticket["url"], data=ticket["fields"], files={"file": ("doc", evil, "text/plain")}
+        )
+        assert again.status_code in {200, 201, 204}, again.text
+        # Completing again does not re-open a checked document.
+        refused = await client.post(
+            f"{base}/knowledge/documents/{doc_id}/complete", headers=auth(owner)
+        )
+        assert refused.status_code == 409
+        link = await client.get(
+            f"{base}/knowledge/documents/{doc_id}/download", headers=auth(owner)
+        )
+        assert link.status_code == 200, link.text
+        served = (await s3.get(link.json()["url"])).content
+    assert served == clean
+    assert await s3_store.read(key, 1000) == clean
+
+
 async def test_presigned_policy_pins_type_and_size(s3_store: S3ObjectStore) -> None:
     ticket = await s3_store.presign_upload("k/1", "application/pdf", 1234, 60)
     policy = json.loads(base64.b64decode(ticket.fields["policy"]))

@@ -168,7 +168,7 @@ async def test_an_approved_blog_post_becomes_a_new_page_checked_decided_and_publ
     assert await send(t, test_db, s3_store, again["id"]) == "published"
     done = await shown(t, site, again["id"])
     assert done["url"] == f"{site['base_url']}{again['path']}"
-    status, html = await public(ref, again["path"])
+    status, html = await public(t, ref, again["path"])
     assert status == 200
     assert "Toy train &lt;slow&gt;" in html
     # Published, the content has its page: another one is refused.

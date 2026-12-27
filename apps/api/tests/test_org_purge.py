@@ -202,6 +202,37 @@ async def test_a_due_deletion_purges_everything_but_the_audit_log(
     assert (again.status, again.objects) == ("purged", 0)
 
 
+async def test_the_purge_also_deletes_objects_no_row_refers_to(
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore, purge_maker: Maker
+) -> None:
+    """A settled action's first raw platform answer (``<exec>.raw``, replaced in
+    ``raw_storage_key`` by ``<exec>.settled.raw``), an upload's staging object, an export
+    retry's orphan: no row refers to them, so the purge sweeps the organization's folders
+    too. Another organization's objects stay."""
+    org = await busy_org(client, test_db, s3_store)
+    other = await busy_org(client, test_db, s3_store)
+    deletion_id = await schedule(client, org)
+    orphans = [
+        f"org/{org['id']}/actions/{uuid7()}/{uuid7()}.raw",
+        f"org/{org['id']}/brand/{uuid7()}/knowledge/{uuid7()}/original.incoming",
+        f"exports/{org['id']}/{uuid7()}/{uuid7()}.zip",
+    ]
+    kept = [f"org/{other['id']}/actions/{uuid7()}/{uuid7()}.raw", f"exports/{other['id']}/x.zip"]
+    for k in orphans + kept:
+        await s3_store.put_once(k, b"{}", "application/json")
+    await make_due(test_db, deletion_id)
+    done = await purge(test_db, purge_maker, s3_store, org["id"], deletion_id)
+    assert (done.status, done.objects, done.unreferenced) == ("purged", 2, len(orphans))
+    for k in orphans:
+        assert await s3_store.head(k) is None, k
+    for k in kept:
+        assert await s3_store.head(k) is not None, k
+    with pytest.raises(ValueError, match="not a folder prefix"):
+        await s3_store.delete_prefix("org/")
+    with pytest.raises(ValueError, match="not a folder prefix"):
+        await s3_store.delete_prefix("")
+
+
 async def test_a_cancelled_deletion_is_never_purged(
     client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore, purge_maker: Maker
 ) -> None:

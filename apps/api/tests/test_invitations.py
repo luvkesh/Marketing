@@ -11,6 +11,7 @@ from sqlalchemy import func, select, text, update
 
 from mos.audit.models import AuditEvent
 from mos.iam.models import Invitation, Membership
+from mos.iam.permissions import permissions_for
 from tests.conftest import DbHandles
 from tests.helpers import add_member, auth, make_client, new_org, user_id_of
 from tests.helpers import new_sub as _sub
@@ -595,3 +596,212 @@ async def test_accepting_an_invitation_back_drops_an_old_own_role(
         if m["id"] == str(membership)
     )
     assert (row["role"], row["custom_role_id"]) == ("viewer", None)
+
+
+async def _status(test_db: DbHandles, invitation_id: str) -> str:
+    """The invitation's status; a revoked one must say when."""
+    async with test_db.owner_engine.connect() as conn:
+        found = (
+            await conn.execute(
+                select(Invitation.status, Invitation.revoked_at).where(
+                    Invitation.id == UUID(invitation_id)
+                )
+            )
+        ).one()
+    assert (found.status == "revoked") == (found.revoked_at is not None)
+    return str(found.status)
+
+
+async def _revoked_reasons(test_db: DbHandles, invitation_id: str) -> list[Any]:
+    async with test_db.owner_engine.connect() as conn:
+        rows = await conn.scalars(
+            select(AuditEvent.data).where(
+                AuditEvent.action == "invitation.revoked",
+                AuditEvent.entity_id == UUID(invitation_id),
+            )
+        )
+        return [(d or {}).get("reason") for d in rows]
+
+
+async def test_removing_a_member_withdraws_their_open_invitations(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """An admin about to be removed invites a second address of theirs: once removed, that
+    link no longer brings them (or anyone they chose) back."""
+    owner = _sub()
+    org = await new_org(client, owner)
+    org_id = UUID(org["id"])
+    owner_id = await user_id_of(client, owner)
+    admin, admin_m = await add_member(test_db, org_id, owner_id, "admin")
+    alt, other = _sub(), _sub()
+    as_admin = await invite(client, org["id"], admin, email_of(alt), "admin", mfa=True)
+    as_marketer = await invite(client, org["id"], admin, email_of(other), "marketer")
+    by_owner = await invite(client, org["id"], owner, email_of(_sub()), "marketer")
+    assert {as_admin.status_code, as_marketer.status_code, by_owner.status_code} == {201}
+
+    removed = await client.patch(
+        f"/api/v1/orgs/{org_id}/members/{admin_m}",
+        json={"status": "revoked"},
+        headers=auth(owner, mfa=True),
+    )
+    assert removed.status_code == 200, removed.text
+    for made in (as_admin, as_marketer):
+        made_id = made.json()["invitation"]["id"]
+        assert await _status(test_db, made_id) == "revoked"
+        assert await _revoked_reasons(test_db, made_id) == ["inviter_removed"]
+    # Someone else's invitation stays open.
+    assert await _status(test_db, by_owner.json()["invitation"]["id"]) == "pending"
+
+    accepted = await accept(client, alt, link(org["id"], as_admin))
+    assert (accepted.status_code, accepted.json()["code"]) == (409, "invitation_revoked")
+    accepted = await accept(client, other, link(org["id"], as_marketer))
+    assert (accepted.status_code, accepted.json()["code"]) == (409, "invitation_revoked")
+
+
+async def test_narrowing_a_member_withdraws_the_invitations_beyond_what_they_hold(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """Lowering someone's role or brands withdraws their open invitations that now give more
+    than they hold; the ones still within their rights stay open."""
+    owner = _sub()
+    org = await new_org(client, owner)
+    org_id = UUID(org["id"])
+    owner_id = await user_id_of(client, owner)
+    brands = f"/api/v1/orgs/{org_id}/brands"
+    main = (await client.get(brands, headers=auth(owner))).json()[0]["id"]
+    second = (await client.post(brands, json={"name": "Second"}, headers=auth(owner))).json()
+    admin, admin_m = await add_member(test_db, org_id, owner_id, "admin")
+    x, y, z = _sub(), _sub(), _sub()
+    as_admin = await invite(client, org["id"], admin, email_of(x), "admin", mfa=True)
+    everywhere = await invite(client, org["id"], admin, email_of(y), "viewer")
+    on_main = await invite(client, org["id"], admin, email_of(z), "viewer", brand_ids=[main])
+    assert {as_admin.status_code, everywhere.status_code, on_main.status_code} == {201}
+    member = f"/api/v1/orgs/{org_id}/members/{admin_m}"
+
+    lowered = await client.patch(member, json={"role": "marketer"}, headers=auth(owner, mfa=True))
+    assert lowered.status_code == 200, lowered.text
+    assert await _status(test_db, as_admin.json()["invitation"]["id"]) == "revoked"
+    assert await _revoked_reasons(test_db, as_admin.json()["invitation"]["id"]) == [
+        "inviter_narrowed"
+    ]
+    assert await _status(test_db, everywhere.json()["invitation"]["id"]) == "pending"
+
+    limited = await client.patch(member, json={"brand_ids": [main]}, headers=auth(owner, mfa=True))
+    assert limited.status_code == 200, limited.text
+    # Limited to one brand, they could no longer invite to every brand.
+    assert await _status(test_db, everywhere.json()["invitation"]["id"]) == "revoked"
+    assert await _status(test_db, on_main.json()["invitation"]["id"]) == "pending"
+
+    moved = await client.patch(
+        member, json={"brand_ids": [second["id"]]}, headers=auth(owner, mfa=True)
+    )
+    assert moved.status_code == 200, moved.text
+    assert await _status(test_db, on_main.json()["invitation"]["id"]) == "revoked"
+    accepted = await accept(client, z, link(org["id"], on_main))
+    assert (accepted.status_code, accepted.json()["code"]) == (409, "invitation_revoked")
+
+
+async def test_accepting_checks_the_inviter_still_may_give_the_access(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """Accepting checks the invitation against whoever made it, as they stand now, however
+    their rights shrank (here, a change made outside the member routes): it is withdrawn for
+    good and refused, and the invited person does not join."""
+    owner = _sub()
+    org = await new_org(client, owner)
+    org_id = UUID(org["id"])
+    owner_id = await user_id_of(client, owner)
+    admin, admin_m = await add_member(test_db, org_id, owner_id, "admin")
+    invitee, fine = _sub(), _sub()
+    as_admin = await invite(client, org["id"], admin, email_of(invitee), "admin", mfa=True)
+    as_viewer = await invite(client, org["id"], admin, email_of(fine), "viewer")
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE membership SET role = 'marketer' WHERE id = :m"), {"m": admin_m}
+        )
+
+    accepted = await accept(client, invitee, link(org["id"], as_admin))
+    assert (accepted.status_code, accepted.json()["code"]) == (409, "invitation_revoked")
+    made_id = as_admin.json()["invitation"]["id"]
+    assert await _status(test_db, made_id) == "revoked"
+    assert await _revoked_reasons(test_db, made_id) == ["inviter_no_longer_may_invite"]
+    mine = (await client.get("/api/v1/me", headers=auth(invitee))).json()["memberships"]
+    assert mine == []
+    # Still within what the inviter holds: it works.
+    assert (await accept(client, fine, link(org["id"], as_viewer))).status_code == 200
+
+    # An inviter no longer a member (removed outside the member routes): refused too.
+    second, second_m = await add_member(test_db, org_id, owner_id, "admin")
+    other = _sub()
+    by_second = await invite(client, org["id"], second, email_of(other), "viewer")
+    assert by_second.status_code == 201, by_second.text
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE membership SET status = 'revoked' WHERE id = :m"), {"m": second_m}
+        )
+    accepted = await accept(client, other, link(org["id"], by_second))
+    assert (accepted.status_code, accepted.json()["code"]) == (409, "invitation_revoked")
+
+
+async def test_narrowing_an_own_role_withdraws_its_holders_invitations_beyond_it(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """Security round: taking rights out of an own role withdraws the open invitations its
+    holders made that now give more than the role holds; the rest stay open."""
+    owner = _sub()
+    org = await new_org(client, owner)
+    org_id = UUID(org["id"])
+    owner_id = await user_id_of(client, owner)
+    lead_perms = sorted(permissions_for("analyst") | {"members.read", "members.manage"})
+    made = await client.post(
+        f"/api/v1/orgs/{org_id}/roles",
+        json={"name": "Team lead", "permissions": lead_perms},
+        headers=auth(owner, mfa=True),
+    )
+    assert made.status_code == 201, made.text
+    role_id = made.json()["id"]
+    lead, _ = await add_member(test_db, org_id, owner_id, "custom", custom_role_id=UUID(role_id))
+    as_analyst = await invite(client, org["id"], lead, email_of(_sub()), "analyst")
+    as_viewer = await invite(client, org["id"], lead, email_of(_sub()), "viewer")
+    assert {as_analyst.status_code, as_viewer.status_code} == {201}, as_analyst.text
+
+    narrower = [p for p in lead_perms if p != "reports.write"]
+    changed = await client.patch(
+        f"/api/v1/orgs/{org_id}/roles/{role_id}",
+        json={"permissions": narrower},
+        headers=auth(owner, mfa=True),
+    )
+    assert changed.status_code == 200, changed.text
+    assert await _status(test_db, as_analyst.json()["invitation"]["id"]) == "revoked"
+    assert await _status(test_db, as_viewer.json()["invitation"]["id"]) == "pending"
+
+
+async def test_the_history_keeps_no_address_or_name_of_its_own(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """Owner 2026-12-27: nothing personal outlives a deleted business in the kept history.
+    Entries record neither an invitee's address nor a brand's or the business's name; the
+    history reads them from the rows (``about``), which the purge removes."""
+    owner = _sub()
+    org = await new_org(client, owner)
+    invitee = _sub()
+    made = await invite(client, org["id"], owner, email_of(invitee), "viewer")
+    assert made.status_code == 201, made.text
+    async with test_db.owner_engine.connect() as conn:
+        kept = (
+            await conn.execute(
+                text("SELECT action, data::text FROM audit_event WHERE organization_id = :o"),
+                {"o": UUID(org["id"])},
+            )
+        ).all()
+    for action, data in kept:
+        assert email_of(invitee) not in data, action
+        assert org["name"] not in data, action
+    page = await client.get(
+        f"/api/v1/orgs/{org['id']}/audit", params={"limit": 200}, headers=auth(owner)
+    )
+    assert page.status_code == 200, page.text
+    about = {(i["action"], i["entity_id"]): i["about"] for i in page.json()["items"]}
+    invitation_id = made.json()["invitation"]["id"]
+    assert about[("invitation.created", invitation_id)] == {"email": email_of(invitee)}
+    assert about[("organization.created", org["id"])] == {"name": org["name"]}

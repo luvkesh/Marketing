@@ -231,6 +231,26 @@ def brand_scope(permission: str) -> Callable[..., Coroutine[Any, Any, BrandScope
     return dependency
 
 
+async def still_allowed(
+    maker: async_sessionmaker[AsyncSession], scope: BrandScope, permission: str
+) -> bool:
+    """For a long-lived answer (a live updates stream): whether the person who opened it
+    still holds ``permission`` on that brand of an active organization, read afresh. A
+    removed, suspended or narrowed member gets False, and the answer ends."""
+    user_id = scope.ctx.user_id
+    if user_id is None:
+        return False
+    try:
+        async with user_session(user_id, maker) as session:
+            ctx = await _member_context(session, scope.ctx.org_id, user_id)
+            if permission not in ctx.permissions:
+                return False
+            ensure_brand_access(ctx, scope.brand_id)
+    except ProblemError:
+        return False
+    return True
+
+
 # --- platform admin (backlog 1.7.1) ------------------------------------------------------
 
 

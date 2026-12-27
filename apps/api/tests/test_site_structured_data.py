@@ -148,7 +148,7 @@ async def test_a_new_post_is_served_with_its_structured_data(
     await queued(t, site, change)
     assert await send(t, test_db, s3_store, change["id"]) == "published"
     asked = await publish_request(t, test_db, change["id"])
-    status, body = await public(ref, "/blog/monsoon-offers")
+    status, body = await public(t, ref, "/blog/monsoon-offers")
     assert status == 200
     served = _served(body)
     assert json.loads(str(asked.payload["structured_data"])) == served
@@ -185,4 +185,4 @@ async def test_invalid_structured_data_blocks_the_page(
         "again."
     )
     assert wordpress().sent(ref, change["id"]) == 0
-    assert (await public(ref, "/blog/monsoon-offers"))[0] == 404
+    assert (await public(t, ref, "/blog/monsoon-offers"))[0] == 404

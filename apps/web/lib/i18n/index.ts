@@ -6,6 +6,8 @@
  * rule holds it to that), and formats numbers, money and dates with the helpers here, so
  * INR amounts and counts use Indian digit grouping (1,23,456) in both languages.
  */
+import { CURRENCY_LIST } from "@mos/ui/currencies";
+
 import { formatMinor } from "@/lib/money";
 
 import { en, type MessageKey } from "./en";
@@ -39,6 +41,28 @@ export function asLocale(tag: string | null | undefined): Locale | null {
   return null;
 }
 
+/**
+ * The brand pages whose own words are all translated (the rest are still English). Their
+ * content takes the person's language; every other page's content is marked English, so a
+ * screen reader reads it with an English voice and the browser does not offer to translate it
+ * "from Hindi". The menu and the top bar are always in the person's language.
+ */
+export const TRANSLATED_PAGES: ReadonlySet<string> = new Set(["preferences"]);
+
+/** The language of a brand page's own content (the part inside the frame). */
+export function pageLang(segment: string | undefined, locale: Locale): Locale {
+  return segment !== undefined && TRANSLATED_PAGES.has(segment) ? locale : DEFAULT_LOCALE;
+}
+
+/**
+ * The document's language for a first load of `path`. Only a brand's pages have words in the
+ * person's language (the menu and the top bar); the landing page, sign-in, the business list
+ * and setup outside a brand are English.
+ */
+export function documentLang(path: string, locale: Locale): Locale {
+  return /^\/o\/[^/]+\/b\/[^/]+(\/|$)/.test(path) ? locale : DEFAULT_LOCALE;
+}
+
 /** The best supported locale for an Accept-Language header (RFC 9110 §12.5.4), by weight. */
 export function negotiate(acceptLanguage: string | null | undefined): Locale {
   const ranked = (acceptLanguage ?? "")
@@ -55,6 +79,40 @@ export function negotiate(acceptLanguage: string | null | undefined): Locale {
     if (locale) return locale;
   }
   return DEFAULT_LOCALE;
+}
+
+const ROLE_KEYS: Record<string, MessageKey> = {
+  owner: "role.owner",
+  admin: "role.admin",
+  marketer: "role.marketer",
+  approver: "role.approver",
+  analyst: "role.analyst",
+  viewer: "role.viewer",
+};
+
+/**
+ * A member's role in the person's language: a built-in role's name from the catalogue, or
+ * the business's own role's name as the business wrote it.
+ */
+export function roleName(role: string, customName: string | null | undefined, t: (key: MessageKey) => string): string {
+  if (role === "custom") return customName ?? t("role.custom");
+  const key = ROLE_KEYS[role];
+  return key ? t(key) : role;
+}
+
+/**
+ * Every currency's name in the locale ("भारतीय रुपया"), by code, for the currency picker;
+ * none for English, whose names the list already holds.
+ */
+export function currencyNames(locale: Locale): Record<string, string> | undefined {
+  if (locale === DEFAULT_LOCALE) return undefined;
+  const names = new Intl.DisplayNames([locale], { type: "currency", fallback: "none" });
+  const out: Record<string, string> = {};
+  for (const { code } of CURRENCY_LIST) {
+    const name = names.of(code);
+    if (name && name !== code) out[code] = name;
+  }
+  return out;
 }
 
 /** Whole numbers and counts with the locale's grouping (en-IN and hi-IN: 12,34,567). */

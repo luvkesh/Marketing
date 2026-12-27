@@ -323,7 +323,7 @@ chapters:
           - { do: ring, target: { role: region, name: Current rules }, line: 1 }
 
   - id: wrap-up
-    title: { en: "What happens now", hi: "अब क्या होता है" }
+    title: { en: "Three checks, every time", hi: "हर बार तीन जाँचें" }
     scenes:
       - id: three-checks
         type: motion

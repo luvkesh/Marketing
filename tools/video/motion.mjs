@@ -38,15 +38,16 @@ ${face("Sora Variable", SORA, "font-weight: 100 800;")}
 ${face("Instrument Serif", SERIF_UP, "font-style: normal;")}
 ${face("Instrument Serif", SERIF, "font-style: italic;")}
 ${readFileSync(path.join(HERE, "motion/motion.css"), "utf8")}
-</style><body><div id="stage"></div><script>${readFileSync(path.join(HERE, "motion/motion.js"), "utf8")}</script></body></html>`;
+</style><body><div id="stage"></div><script>${readFileSync(path.join(HERE, "motion/motion.js"), "utf8")}</script><script>${readFileSync(path.join(HERE, "motion/story.js"), "utf8")}</script></body></html>`;
 
 // Text that does not fit: an element whose content is wider or taller than its box, or that
 // leaves the frame. Checked at the scene's last frame, when everything is in.
 const OVERFLOW = ([W, H]) => {
   const out = [];
   const stage = document.getElementById("stage");
+  const hidden = (e) => { const c = getComputedStyle(e); return c.opacity === "0" || c.visibility === "hidden"; };
   // Words first: one that ends at the frame's edge is cut.
-  const shown = (e) => { for (; e && e !== stage; e = e.parentElement) if (getComputedStyle(e).opacity === "0") return false; return true; };
+  const shown = (e) => { for (; e && e !== stage; e = e.parentElement) if (hidden(e)) return false; return true; };
   const words = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);
   for (let n = words.nextNode(); n; n = words.nextNode()) {
     const e = n.parentElement;
@@ -65,7 +66,7 @@ const OVERFLOW = ([W, H]) => {
   for (const e of document.querySelectorAll("#stage *")) {
     if ((!e.childElementCount && !e.textContent.trim()) || e.closest(".back") || e.matches(".page, .kinetic, .quote")) continue;
     const r = e.getBoundingClientRect();
-    if (r.width < 2 || r.height < 2 || getComputedStyle(e).opacity === "0") continue;
+    if (r.width < 2 || r.height < 2 || hidden(e)) continue;
     const label = (e.textContent || "").trim().slice(0, 50);
     if (e.closest(".screen") === null && (r.right > W + 1 || r.bottom > H + 1 || r.left < -1 || r.top < -1)) out.push(`"${label}" runs off the screen`);
     if (["DIV", "SPAN", "BLOCKQUOTE", "H1", "B", "P", "SMALL"].includes(e.tagName) && !e.classList.contains("track") && !e.classList.contains("w") && !e.closest(".track")) {
@@ -77,8 +78,8 @@ const OVERFLOW = ([W, H]) => {
     }
   }
   // Two text boxes on top of each other (not inside each other) are a slip as well.
-  const boxes = [...document.querySelectorAll("#stage .glass, #stage .title, #stage .kicker, #stage .source, #stage .stat, #stage .stat-label, #stage .bars, #stage .verdict, #stage .phone, #stage .callout")]
-    .filter((e) => getComputedStyle(e).opacity !== "0").map((e) => [e, e.getBoundingClientRect()]);
+  const boxes = [...document.querySelectorAll("#stage .glass, #stage .title, #stage .kicker, #stage .source, #stage .stat, #stage .stat-label, #stage .bars, #stage .verdict, #stage .phone, #stage .callout, #stage .hud:not(.stamp)")]
+    .filter((e) => !hidden(e)).map((e) => [e, e.getBoundingClientRect()]);
   for (let i = 0; i < boxes.length; i++)
     for (let j = i + 1; j < boxes.length; j++) {
       const [a, ra] = boxes[i], [b, rb] = boxes[j];
@@ -145,9 +146,25 @@ async function restless(page, calm, fps) {
   return [...out];
 }
 
+/** In an acted scene words come and go, so what does not fit is looked for just before each
+ * goes, and at the end. Its pictures fill the frame, so there is no space above or below to
+ * compare; but in the tall film its words, too, keep to the part the apps leave free. */
+async function acted(page, spec, size) {
+  const goes = await page.evaluate(() => [...document.querySelectorAll("#stage .hud[data-out]")].map((e) => Number(e.dataset.out) - 0.3));
+  const [lo, hi] = FRAME[spec.shape ?? "wide"], out = new Set();
+  for (const t of [...new Set([...goes, spec.dur])]) {
+    await page.evaluate((x) => window.render(x), t);
+    for (const p of await page.evaluate(OVERFLOW, size)) out.add(p);
+    const low = await page.evaluate(([a, b]) => [...document.querySelectorAll("#stage .hud")].filter((e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return c.opacity !== "0" && c.visibility !== "hidden" && (r.top < a - 1 || r.bottom > b + 1); }).map((e) => e.textContent.trim().slice(0, 50)), [lo, hi]);
+    for (const w of low) out.add(`"${w}" stands where the apps put their own buttons`);
+  }
+  return [...out];
+}
+
 /** Everything wrong with a scene that stands at its end. */
 async function faults(page, spec, size, calm, fps) {
-  return [...(await page.evaluate(OVERFLOW, size)), ...(await uneven(page, FRAME[spec.shape ?? "wide"])), ...(await restless(page, calm, fps))];
+  const layout = spec.template === "story" ? await acted(page, spec, size) : [...(await page.evaluate(OVERFLOW, size)), ...(await uneven(page, FRAME[spec.shape ?? "wide"]))];
+  return [...layout, ...(await restless(page, calm, fps))];
 }
 
 async function film(page, job, size) {
@@ -155,11 +172,13 @@ async function film(page, job, size) {
   const fps = job.fps ?? 30;
   const icons = Object.fromEntries((spec.icons ?? []).map((n) => [n, icon(n)]));
   const photos = Object.fromEntries(Object.entries(spec.photos ?? {}).map(([n, f]) => [n, `data:image/jpeg;base64,${b64(f)}`]));
+  const kind = (f) => ({ ".webp": "webp", ".png": "png" })[path.extname(f)] ?? "jpeg";
+  const art = Object.fromEntries(Object.entries(spec.art ?? {}).map(([n, f]) => [n, `data:image/${kind(f)};base64,${b64(f)}`]));
   await page.setContent(PAGE);
   // Fonts load only once text asks for them, so load them first: the layout fit measures text.
   await page.evaluate(() => Promise.all(["700 78px 'Sora Variable'", "400 60px 'Sora Variable'", "italic 400 80px 'Instrument Serif'",
     "400 80px 'Instrument Serif'"].map((f) => document.fonts.load(f))).then(() => document.fonts.ready));
-  await page.evaluate((s) => window.build(s), { ...spec, icons, photos });
+  await page.evaluate((s) => window.build(s), { ...spec, icons, photos, art });
   await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => null))));
   // MOSVIDEO_MOTION_STILL=end (or seconds): one still per scene as <out>.jpg, for a quick look.
   const n = Math.max(1, Math.ceil(spec.dur * fps));

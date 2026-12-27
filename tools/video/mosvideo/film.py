@@ -836,8 +836,8 @@ class Film:
 
     def frame(self, t: float) -> np.ndarray:
         plan = self.plan
-        if t < plan.intro_end:
-            return self._card("title", 0.0, t, [])
+        if plan.intro_start <= t < plan.intro_end:
+            return self._cross(self._card("title", plan.intro_start, t, []), t - plan.intro_start)
         if t >= plan.end_start:
             k = ease((t - plan.end_start) / 0.6)
             end = self._card("end", plan.end_start, t, [])
@@ -867,11 +867,13 @@ class Film:
             a = ease((t - sp.start - 0.3) / 0.4) * (1 - ease((t - sp.start - CHAPTER_SHOWN + 0.5) / 0.5))
             # Where the caption will sit: the caption waits until the chapter pill has gone.
             self._pill(frame, f"chapter-{sp.chapter}", a)
-        # Cross-fade from wherever the film was when this scene began.
-        start_frame = self._from
-        if t - sp.start < CROSS and start_frame is not None:
-            k = ease((t - sp.start) / CROSS)
-            frame = cv2.addWeighted(start_frame, 1 - k, frame, k, 0)
+        return self._cross(frame, t - sp.start)
+
+    def _cross(self, frame: np.ndarray, since: float) -> np.ndarray:
+        """Cross-fades from wherever the film was when this scene, or the title, began."""
+        if since < CROSS and self._from is not None:
+            k = ease(since / CROSS)
+            return cv2.addWeighted(self._from, 1 - k, frame, k, 0)
         return frame
 
     def render(self, out: Path, audio: Path, crf: int, preset: str = "slow") -> None:
@@ -922,7 +924,7 @@ class Film:
         ]
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         assert proc.stdin is not None
-        bounds = [s.start for s in self.plan.scenes] + [self.plan.end_start]
+        bounds = [s.start for s in self.plan.scenes] + [self.plan.end_start, self.plan.intro_start]
         self._from = None
         self.last = None
         for i in range(n):

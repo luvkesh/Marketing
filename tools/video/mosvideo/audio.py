@@ -7,12 +7,13 @@ from __future__ import annotations
 import json
 import subprocess
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import soundfile as sf
 
-from mosvideo import music
-from mosvideo.plan import Plan, typing_time
+from mosvideo import motion, music, sfx
+from mosvideo.plan import Plan, ScenePlan, typing_time
 
 RATE = 24_000
 VOICE_RMS_DB = -20.0
@@ -41,6 +42,16 @@ def _tick(freq: float, dur: float = 0.035, gain: float = CLICK_GAIN, decay: floa
     return (body * attack * np.exp(-t * decay) * gain).astype(np.float32)
 
 
+def acted(sp: ScenePlan, lang: str) -> dict[str, Any] | None:
+    """An acted scene's data with its moments in seconds from the scene's start; else None."""
+    m = sp.scene.motion
+    if m is None or m.template != "story":
+        return None
+    said = [motion.Said(round(c.start - sp.start, 3), c.dur, c.text, c.said) for c in sp.lines]
+    data: dict[str, Any] = motion.timed(m.data, said, lang)
+    return data
+
+
 def mix(
     plan: Plan, lines: dict[str, list[np.ndarray]], title: np.ndarray, mood: str, seed: int, work: Path
 ) -> Path:
@@ -60,15 +71,19 @@ def mix(
     rms = float(np.sqrt(np.mean(voice[speaking > 0] ** 2))) if speaking.any() else 1.0
     voice *= _db(VOICE_RMS_DB) / max(rms, 1e-6)
 
-    sfx = np.zeros(n, np.float32)
+    effects = np.zeros(n, np.float32)
     rng = np.random.default_rng(seed)
     for sp in plan.scenes:
+        for sound in sfx.cues(acted(sp, plan.lang) or {}):
+            x = sfx.make(sound, RATE, _db(VOICE_RMS_DB))
+            i = int((sp.start + sound.t) * RATE)
+            effects[i : i + len(x)] += x[: max(0, n - i)]
         for ev_cue in sp.events:
             do = ev_cue.ev["do"]
             if do in ("click", "select", "upload"):
                 x = _tick(987.8)
                 i = int(ev_cue.t * RATE)
-                sfx[i : i + len(x)] += x[: n - i]
+                effects[i : i + len(x)] += x[: n - i]
             if do == "type":
                 dur = min(TYPING_MAX, typing_time(ev_cue.ev.get("text", "")))
                 k = ev_cue.t + 0.08
@@ -76,7 +91,7 @@ def mix(
                     freq = float(rng.choice([1396.9, 1568.0, 1760.0]))
                     x = _tick(freq, 0.02, KEY_GAIN * float(rng.uniform(0.7, 1.0)), 250.0)
                     i = int(k * RATE)
-                    sfx[i : i + len(x)] += x[: n - i]
+                    effects[i : i + len(x)] += x[: n - i]
                     k += float(rng.uniform(0.11, 0.17))
 
     bed = np.zeros((n, 2), np.float32)
@@ -90,7 +105,7 @@ def mix(
         env = np.convolve(speaking, np.ones(k) / k, mode="same")
         bed *= (1 - env * (1 - _db(DUCK_DB)))[:, None]
 
-    out = bed + (voice + sfx)[:, None]
+    out = bed + (voice + effects)[:, None]
     raw = work / "mix-raw.wav"
     sf.write(raw, out, RATE, subtype="FLOAT")
     final = work / "mix.wav"
@@ -137,7 +152,7 @@ def vtt(plan: Plan, chapter_titles: list[str]) -> tuple[str, str]:
         return f"{int(h):02d}:{int(m):02d}:{s:06.3f}"
 
     subs = ["WEBVTT", ""]
-    cues = [plan.title_line] + [c for sp in plan.scenes for c in sp.lines]
+    cues = sorted([plan.title_line, *(c for sp in plan.scenes for c in sp.lines)], key=lambda c: c.start)
     for i, c in enumerate(cues, 1):
         subs += [str(i), f"{ts(c.start)} --> {ts(c.start + c.dur + 0.25)}", c.text, ""]
     chapters = ["WEBVTT", ""]

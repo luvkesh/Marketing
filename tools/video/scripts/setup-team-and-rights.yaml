@@ -162,10 +162,11 @@ chapters:
             hi: या “सिर्फ़ ये ब्रांड” चुनें, और उन पर टिक करें जिन्हें वे सँभालते हैं।
         steps:
           - { do: scroll, y: 160 }
-          - { do: zoom, target: { css: "[aria-label='Invite someone'] fieldset:has(legend:text-is('Brands'))" }, scale: 1.6, middle: true, line: 0 }
+          - { do: zoom, target: { css: "[aria-label='Invite someone'] [role=radiogroup]" }, scale: 1.6, middle: true, line: 0 }
           - { do: ring, target: { css: "[aria-label='Invite someone'] label:has-text('All brands')" }, line: 0 }
           - { do: click, target: { css: "[aria-label='Invite someone'] label:has-text('Only these brands')" }, line: 1 }
-          - { do: zoom, target: { css: "[aria-label='Invite someone'] fieldset:has(legend:text-is('Brands'))" }, scale: 1.6, middle: true, line: 1 }
+          - { do: scroll, y: 260 }
+          - { do: zoom, target: { role: group, name: Brands to share }, scale: 1.6, middle: true, line: 1 }
           - { do: click, target: { css: "[aria-label='Invite someone'] label:has-text('Sunrise Holidays')" }, line: 1 }
       - id: invite-link
         type: app
@@ -246,8 +247,8 @@ chapters:
           - en: Its name is filled in for you. Change it if you like.
             hi: इसका नाम आपके लिए भर दिया गया है। चाहें तो बदल दें।
         steps:
-          - { do: scroll, target: { css: "[aria-label='Make a role'] fieldset:has(legend:text-is('1. Start from'))" } }
-          - { do: zoom, target: { css: "[aria-label='Make a role'] fieldset:has(legend:text-is('1. Start from'))" }, scale: 1.5, middle: true, line: 0 }
+          - { do: scroll, target: { role: radiogroup, name: 1. Start from } }
+          - { do: zoom, target: { role: radiogroup, name: 1. Start from }, scale: 1.5, middle: true, line: 0 }
           - { do: click, target: { text: Ads manager, exact: true }, line: 1 }
           - { do: ring, target: { label: Name it }, line: 2 }
       - id: role-rights
@@ -262,11 +263,11 @@ chapters:
             hi: जब सब ठीक लगे, “भूमिका बनाएँ” दबाएँ।
         steps:
           - { do: scroll, target: { css: "[aria-label='Make a role'] :text-is('Make posts, pictures and videos')" } }
-          - { do: zoom, target: { css: "[aria-label='Make a role'] fieldset:has(:text-is('Make posts, pictures and videos'))" }, scale: 1.5, middle: true, line: 0 }
+          - { do: zoom, target: { role: group, name: Planning and content, exact: true }, scale: 1.5, middle: true, line: 0 }
           - { do: click, target: { css: "[aria-label='Make a role'] :text-is('Make posts, pictures and videos')" }, line: 0 }
           - { do: zoom, scale: 1 }
           - { do: scroll, target: { css: "[aria-label='Make a role'] :text('Ads manager can do')" } }
-          - { do: zoom, target: { css: "[aria-label='Make a role'] :text('Ads manager can do')" }, scale: 1.6, middle: true, line: 1 }
+          - { do: zoom, target: { role: group, name: AI controls, exact: true }, scale: 1.5, middle: true, line: 1 }
           - { do: ring, target: { css: "[aria-label='Make a role'] :text('Ads manager can do')" }, line: 1 }
           - { do: click, target: { role: button, name: Make role }, line: 2 }
           - { do: ring, target: { text: "Role made. You can give it to people on the Team page." }, line: 2 }

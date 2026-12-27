@@ -221,7 +221,8 @@ chapters:
         steps:
           - { do: zoom, target: { css: "[data-testid=sales-assistant]" }, scale: 1.25, line: 0 }
           - { do: ring, target: { text: "Answers customers who write to your WhatsApp number" }, line: 1 }
-          - { do: ring, target: { text: "On, drafting only. It writes an answer for each new message and you send it." }, line: 2 }
+          - { do: zoom, target: { text: "On, drafting only. It writes an answer for each new message and you send it." }, scale: 1.8, line: 2 }
+          - { do: ring, target: { text: "On, drafting only. It writes an answer for each new message and you send it." }, line: 3 }
           - { do: click, target: { role: button, name: What the assistant may say and do }, line: 4 }
           - { do: ring, target: { text: "never promises a" }, line: 5 }
       - id: routine-or-not
@@ -383,6 +384,7 @@ chapters:
             hi: और अपने साइन-इन कोड से कन्फ़र्म करते हैं।
         steps:
           - { do: zoom, target: { text: More freedom, exact: true }, scale: 1.6, line: 0 }
+          - { do: ring, target: { css: "[data-testid=change-group]" }, line: 1 }
           - { do: ring, target: { text: More freedom, exact: true }, line: 2 }
           - { do: type, target: { label: "Why the change?" }, text: "WhatsApp only: a month of drafts, 9 in 10 sent unchanged", line: 3 }
           - { do: ring, target: { css: "label:has-text('I understand: less checking by a person')" }, line: 4 }

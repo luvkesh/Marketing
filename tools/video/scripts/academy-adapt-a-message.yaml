@@ -160,6 +160,8 @@ chapters:
         steps:
           - { do: ring, target: { text: Approved, exact: true, nth: 0 }, line: 0 }
           - { do: zoom, target: { css: "section:has(> h2:text-is('Text'))" }, scale: 1.7, line: 1 }
+          - { do: zoom, target: { css: "section:has(> h2:text-is('Preview'))" }, scale: 1.7, line: 2 }
+          - { do: zoom, target: { css: "section:has(> h2:text-is('Text'))" }, scale: 1.7, line: 3 }
           - { do: ring, target: { css: "section:has(> h2:text-is('Text'))" }, line: 3 }
 
   - id: concept
@@ -476,6 +478,7 @@ chapters:
           - { do: ring, target: { css: "[data-testid=translations] section:nth-of-type(1) ul" }, line: 1 }
           - { do: zoom, target: { css: "[data-testid=translations] section:nth-of-type(2)" }, scale: 2.6, line: 2 }
           - { do: ring, target: { css: "[data-testid=translations] section:nth-of-type(2) ul" }, line: 2 }
+          - { do: ring, target: { css: "[data-testid=translations] section:nth-of-type(2) ul > li:first-child" }, line: 3 }
           - { do: click, target: { css: "[data-testid=translations] section:nth-of-type(2) summary" }, line: 4 }
           - { do: zoom, target: { css: "[data-testid=translations] section:nth-of-type(2) textarea[name=note]" }, scale: 2.4, line: 5 }
           - { do: type, target: { css: "[data-testid=translations] section:nth-of-type(2) textarea[name=note]" }, text: "The price is still in rupees. Use our approved AED price.", line: 5 }

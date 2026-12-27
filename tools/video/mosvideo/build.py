@@ -489,11 +489,12 @@ def _title_said(script: Script, lang: str) -> str:
 
 
 def _heard(script: Script, lang: str, lines: dict[str, list[Any]]) -> dict[str, list[pace.At]]:
-    """When each word is said in the acted scenes' takes: their pictures move on words."""
+    """When each word is said in the takes of the scenes whose pictures move on words: the acted
+    ones, and an app scene with a step that waits for a word."""
     return {
         s.id: [pace.said_at(line.texts()[lang], x, RATE) for line, x in zip(s.say, lines[s.id], strict=True)]
         for s in script.scenes()
-        if s.motion and s.motion.template == "story"
+        if (s.motion and s.motion.template == "story") or any(x.word for x in s.steps or [])
     }
 
 

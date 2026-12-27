@@ -123,6 +123,40 @@ def test_a_line_waits_for_its_step_so_words_never_run_ahead() -> None:
     assert sync_problems(p) == []
 
 
+def test_a_step_can_wait_for_a_word_of_its_line() -> None:
+    from mosvideo.plan import sync_problems
+
+    script = load(HERE / "examples/smoke.yaml")
+    durations = {s.id: [10.0] * len(s.say) for s in script.scenes()}
+    home = next(s for s in script.scenes() if s.id == "home")
+    spoken = {lang: text.split() for lang, text in home.say[0].texts().items()}
+    late = {lang: words[len(words) // 2] for lang, words in spoken.items()}
+    for lang, word in late.items():
+        rec = _home(
+            [
+                {"step": 0, "do": "ring", "line": 0, "box": [0, 0, 300, 40]},
+                {"step": 1, "do": "ring", "line": 0, "word": late, "box": [0, 100, 100, 40]},
+            ]
+        )
+        p = plan(script, lang, durations, 1.5, rec)
+        scene = next(s for s in p.scenes if s.scene.id == "home")
+        first, second = (c.t - scene.lines[0].start for c in scene.events)
+        assert first == pytest.approx(0.35, abs=0.02)
+        at = home.say[0].texts()[lang].index(word) / len(home.say[0].texts()[lang])
+        assert second == pytest.approx(10 * at, abs=1.5)
+        assert sync_problems(p) == []
+
+
+def test_a_word_a_step_waits_for_is_in_its_line(tmp_path: Path) -> None:
+    src = (HERE / "examples/smoke.yaml").read_text(encoding="utf-8")
+    step = re.search(r"(?m)^( +)- \{ do: .*line: 0 \}$", src)
+    assert step
+    ring = step[1] + "- { do: ring, target: { text: Home }, line: 0, word: { en: zebra, hi: zebra } }"
+    bad = tmp_path / "smoke.yaml"
+    bad.write_text(src.replace(step[0], step[0] + "\n" + ring, 1), encoding="utf-8")
+    assert any("'zebra' is not said in line 0 (en)" in p for p in check(bad))
+
+
 def test_a_zoom_frames_the_label_and_follows_later_steps(tmp_path: Path) -> None:
     from mosvideo.film import FULL, AppScene, _inside
 

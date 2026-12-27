@@ -351,7 +351,8 @@ chapters:
           - { do: click, target: { role: link, name: Copywriter, exact: true }, line: 0 }
           - { do: click, target: { role: tab, name: What it does }, line: 0 }
           - { do: zoom, target: { text: "Use only the claims the brief gives" }, scale: 1.5, line: 1 }
-          - { do: hover, target: { text: "Use only the claims the brief gives" }, line: 1 }
+          - { do: ring, target: { css: "dt:text-is('Responsibilities')" }, line: 1 }
+          - { do: ring, target: { text: "Use only the claims the brief gives" }, line: 1, word: { en: may use only, hi: सिर्फ़ आपके ब्रीफ़ } }
           - { do: ring, target: { css: "dt:text-is('Never asks for')" }, line: 2 }
           - { do: ring, target: { css: "dt:text-is('Hands over to')" }, line: 3 }
       - id: chore
@@ -467,6 +468,7 @@ chapters:
           - { do: scroll, target: { text: No AI helper of its own }, line: 1 }
           - { do: zoom, target: { text: No AI helper of its own }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: No AI helper of its own }, line: 1 }
+          - { do: ring, target: { role: region, name: Controls }, line: 1, word: { en: the controls are always yours, hi: कंट्रोल हमेशा } }
       - id: gate
         type: motion
         motion:

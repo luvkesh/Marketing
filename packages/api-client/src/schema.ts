@@ -2131,7 +2131,8 @@ export interface paths {
         };
         /**
          * List Conversations
-         * @description The caller's own, latest message first.
+         * @description The caller's own, latest message first, a page at a time (``before``: 404 when it is
+         *     not one of the caller's conversations about this brand).
          */
         get: operations["list_conversations_api_v1_orgs__org_id__brands__brand_id__assistant_conversations_get"];
         put?: never;
@@ -13290,7 +13291,7 @@ export interface components {
             channel: string;
             /**
              * Checks Passed
-             * @description Waiting for a decision and its newest QA checks and AI reviews passed, so a person may approve it now (mos.creative.qa.passed). False otherwise.
+             * @description Waiting for a decision and its newest QA checks and AI reviews passed, and no QA reviewer is still to give a verdict, so a person may approve it now (mos.creative.qa.approvable). False otherwise.
              * @default false
              */
             checks_passed: boolean;
@@ -21553,7 +21554,7 @@ export interface components {
             tool_calls: number;
             /**
              * Tools
-             * @description Each tool call: tool, outcome, ms.
+             * @description Each tool call: tool, outcome, ms, and label: what the tool does in words (its catalogue description), or null for a name outside the catalogue.
              */
             tools: {
                 [key: string]: unknown;
@@ -24284,7 +24285,7 @@ export interface components {
             calendar_entry_id: string;
             /**
              * Checks Passed
-             * @description Waiting for a decision and its newest QA checks and AI reviews passed, so a person may approve it now (mos.creative.qa.passed). False otherwise.
+             * @description Waiting for a decision and its newest QA checks and AI reviews passed, and no QA reviewer is still to give a verdict, so a person may approve it now (mos.creative.qa.approvable). False otherwise.
              * @default false
              */
             checks_passed: boolean;
@@ -34947,6 +34948,12 @@ export interface components {
             filename: string;
             /** Size Bytes */
             size_bytes: number;
+            /**
+             * Source
+             * @default outside
+             * @enum {string}
+             */
+            source: "own" | "outside";
             /** Title */
             title: string;
         };
@@ -42105,6 +42112,8 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: number;
+                /** @description The last conversation already shown: the next page follows it. */
+                before?: string | null;
             };
             header?: never;
             path: {

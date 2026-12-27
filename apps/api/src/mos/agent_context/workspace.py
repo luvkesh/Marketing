@@ -242,9 +242,7 @@ async def _trends(tc: ToolContext, args: TrendArgs) -> str | ToolAnswer:
                 "research",
                 "untrusted",
                 "Search term typed by the public (for the trend signal above)",
-                json.dumps(
-                    {"term": t.term, "evidence": trends.sentence(t)}, ensure_ascii=False
-                ),
+                json.dumps({"term": t.term, "evidence": trends.sentence(t)}, ensure_ascii=False),
                 ref,
             )
         )

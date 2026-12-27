@@ -38,7 +38,7 @@ def test_the_two_voices_take_turns_by_chapter() -> None:
     assert abs(2 * women - len(who)) <= len(who) // 5
 
 
-def test_every_line_is_asked_for_once_with_a_direction_and_a_rest() -> None:
+def test_every_line_is_asked_for_once_with_a_direction_and_no_mark() -> None:
     for lang in ("en", "hi"):
         found = spoken.passages(LESSON, lang)
         lines = [s for p in found for s in p.lines]
@@ -47,8 +47,8 @@ def test_every_line_is_asked_for_once_with_a_direction_and_a_rest() -> None:
         for p in found:
             assert sum(len(s.text) for s in p.lines) <= spoken.PASSAGE or len({s.scene for s in p.lines}) == 1
             parts = p.parts()
-            assert all(part.feel for part in parts) and parts[-1].then == ""
-            assert sum(part.then == "long" for part in parts) == len(p.lines) - 1
+            assert all(part.feel for part in parts)
+            assert not any(part.then for part in parts)  # a pause mark is read aloud
             assert not any("](/" in part.text for part in parts)
 
 
@@ -105,6 +105,16 @@ def test_a_line_rests_between_its_sentences_and_is_never_too_soft() -> None:
 def test_hindi_is_compared_by_its_letters() -> None:
     assert spoken.alike("हाँ, यह बड़ा है।", "हां यह बडा है") == 1.0
     assert spoken.alike("आप, और आपकी मार्केटर प्रिया।", "कल बारिश होगी") < spoken.HEARD
+
+
+def test_a_pause_mark_read_aloud_is_wrong() -> None:
+    p = spoken.passages(LESSON, "en")[0]
+    fine = [said.text for said in p.lines]
+    assert spoken.wrong(p, fine) == []
+    assert "read aloud" in spoken.wrong(p, [fine[0] + " Long pause.", *fine[1:]])[0]
+    hi = spoken.passages(LESSON, "hi")[0]
+    fine = [said.text for said in hi.lines]
+    assert "read aloud" in spoken.wrong(hi, [fine[0] + " लॉन्ग पॉज़।", *fine[1:]])[0]
 
 
 def _refusal(code: int, text: str) -> urllib.error.HTTPError:

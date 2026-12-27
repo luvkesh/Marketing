@@ -69,7 +69,7 @@ jobs:
           aws s3 sync "s3://$bucket/_spoken/" .cache/spoken/ --only-show-errors
       - name: Speak
         env:
-          GEMINI_VOICE_API_KEY: ${{ secrets.GEMINI_VOICE_API_KEY }}
+          GEMINI_VOICE_API_KEY: ${{ secrets.GEMINI_VOICE_API_KEY_2 }}
           ONLY: ${{ inputs.only }}
           LANGUAGES: ${{ inputs.languages }}
           LIMIT: ${{ inputs.limit }}

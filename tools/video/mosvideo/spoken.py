@@ -3,7 +3,7 @@
 They are Google's Gemini voices, which take direction: every line has a file of its own that
 says how it is meant (feel/<id>.yaml), and a film is spoken a passage at a time, a passage
 being the scenes of about a minute, so the voice carries its feeling from line to line. The
-passage is then cut into its lines at the long rests it was told to make, and each line is
+passage is then cut into its lines at the rests the voice makes, and each line is
 listened to: English by Whisper (mosvideo/hear.py), Hindi by a Gemini model that writes down
 what it hears.
 
@@ -61,6 +61,8 @@ WORKERS = 4  # passages asked for at once
 TRIES = 3  # a passage that cannot be cut or says other words is asked for again
 HEARD = 0.6  # of a Hindi line's letters: below this other words were said
 SENTENCE = re.compile(r"(?<!\b[A-Z]\.[A-Z])(?<!\b[A-Z])[.!?।…]+[\"”’)]*\s+")
+# "Long pause", as it was once heard in the voice instead of a pause.
+MARK = re.compile(r"\b(?:short|long)[ -]pause|(?:शॉ|शो)र्ट\s*पॉ?ज|(?:लॉ|लौ|लां)(?:न्ग|ंग)\s*पॉ?ज", re.IGNORECASE)
 MARKED = re.compile(r"\[([^\]]+)\]\(/[^)]*/\)")
 
 # A sentence nobody wrote a direction for is said by the mark it ends with.
@@ -106,15 +108,13 @@ class Passage:
         return self.file.with_suffix(".json")
 
     def parts(self) -> list[gemini.Part]:
-        """The passage as it is asked: a rest after every sentence, a long one after a line."""
+        """The passage as it is asked: each sentence a part of its own, with its direction."""
         out: list[gemini.Part] = []
         for said in self.lines:
             all_of_it = sentences(said.text)
             for i, one in enumerate(all_of_it):
                 feel = said.feel[i * len(said.feel) // len(all_of_it)]
-                last = i == len(all_of_it) - 1
-                out.append(gemini.Part(one, feel, "long" if last else "short"))
-        out[-1] = gemini.Part(out[-1].text, out[-1].feel)
+                out.append(gemini.Part(one, feel))
         return out
 
 
@@ -388,9 +388,12 @@ def write_down(recorded: list[Audio]) -> list[str]:
 
 
 def wrong(p: Passage, heard: list[str]) -> list[str]:
-    """The lines that were heard saying something else."""
+    """The lines that were heard saying something else, or their pause marks out loud."""
     out = []
     for said, h in zip(p.lines, heard, strict=True):
+        if MARK.search(h) and not MARK.search(said.text):
+            out.append(f'{said.scene} line {said.line}: a pause mark is read aloud, heard "{h}"')
+            continue
         score = hear.match(said.text, h) if p.lang == "en" else alike(said.text, h)
         if score < (hear.MIN_MATCH if p.lang == "en" else HEARD):
             out.append(f'{said.scene} line {said.line}: heard "{h}" for "{said.text}" ({score:.0%})')

@@ -24,7 +24,7 @@ RATE = 24_000
 def test_each_model_is_asked_in_the_shape_it_reads() -> None:
     new = gemini.request("gemini-3.8-flash-tts", "Puck", PARTS)
     assert new["contents"][0]["parts"] == [
-        {"text": "Who will do it? <long pause>", "speech_metadata": {"style": "curious"}},
+        {"text": "Who will do it?", "speech_metadata": {"style": "curious"}},
         {"text": "They will!", "speech_metadata": {"style": "thrilled"}},
     ]
     assert new["generationConfig"]["speechConfig"] == {"voiceConfig": {"voice": "Puck"}}

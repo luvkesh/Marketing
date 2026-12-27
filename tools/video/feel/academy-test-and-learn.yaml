@@ -35,3 +35,5 @@ page-tests:
   - "clear and helpful, here it is in the app"
   - ["helpful", "reassuring"]
   - ["clear", "inviting"]
+this-week:
+  - ["energetic, a call to action", "calm, patient, the last word"]

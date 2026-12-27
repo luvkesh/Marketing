@@ -80,6 +80,7 @@ export function ChipInput({
             <span className="mos-chip" data-on="">
               <input
                 type="text"
+                dir="auto"
                 autoFocus
                 aria-label={`${legend}: ${addLabel}`}
                 value={draft}

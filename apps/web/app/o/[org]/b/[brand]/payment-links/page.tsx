@@ -1,5 +1,5 @@
 import { count } from "@/lib/numbers";
-import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
+import { Badge, Card, currencyInfo, EmptyState, Field, InlineAlert, Input, PageHeader, Select } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -7,6 +7,7 @@ import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
 import { CopyField } from "@/components/copy-field";
 import { PLACEMENTS, RAZORPAY_OUTCOMES, amountLine, indiaTime, moneyValue, placementLabel } from "@/lib/payment-links";
+import { defaultCurrency } from "@/lib/preferences-server";
 import { can, rightsIn } from "@/lib/roles";
 
 import { makeLink, makeRazorpaySecret, savePayee } from "./actions";
@@ -17,7 +18,7 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
   const base = `/o/${org}/b/${brand}/payment-links`;
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
-  const [rights, payee, links, provider] = await Promise.all([
+  const [rights, payee, links, provider, currency] = await Promise.all([
     client
       .GET("/api/v1/me")
       .then((r) => data(r, base))
@@ -25,15 +26,28 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-payee", { params: { path } }).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links", { params: { path } }).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-provider", { params: { path } }).then((r) => data(r, base)),
+    defaultCurrency(client, org),
   ]);
-  const canSetPayee = can(rights, "payments.manage");
-  const canMake = can(rights, "planning.write");
+  // UPI takes Indian rupees only: a business that works in another currency is told so and
+  // is not offered links in rupees (links it already has stay listed).
+  const rupees = currency === "INR";
+  const canSetPayee = rupees && can(rights, "payments.manage");
+  const canMake = rupees && can(rights, "planning.write");
   return (
     <>
       <PageHeader
         title="Payment links"
         description="A UPI link and QR code for each offer, post, message or poster, so you can see which one brought in money. Customers pay you directly: the money never passes through this app."
       />
+
+      {rupees ? null : (
+        <div className="mb-4" data-testid="rupees-only">
+          <InlineAlert title="For UPI payments in Indian rupees only">
+            Payment links take UPI payments in Indian rupees (₹), from UPI apps in India. Your business works in{" "}
+            {currencyInfo(currency).name} ({currency}), so links cannot be made here.
+          </InlineAlert>
+        </div>
+      )}
 
       <Card role="region" aria-labelledby="payee" className="mb-4 flex flex-col gap-3">
         <h2 id="payee" className="font-medium">
@@ -46,7 +60,8 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
           </p>
         ) : (
           <p className="text-sm" data-testid="payee">
-            No UPI ID yet. {canSetPayee ? "Add yours to start making links." : "Ask your Super Admin to add it: only they can."}
+            No UPI ID yet.{" "}
+            {!rupees ? "" : canSetPayee ? "Add yours to start making links." : "Ask your Super Admin to add it: only they can."}
           </p>
         )}
         {canSetPayee ? (
@@ -168,44 +183,46 @@ export default async function PaymentLinks({ params }: { params: Promise<{ org: 
         </p>
       </Card>
 
-      <Card role="region" aria-labelledby="auto-count" className="mt-4 flex flex-col gap-3">
-        <h2 id="auto-count" className="font-medium">
-          Count payments by themselves with Razorpay
-        </h2>
-        <p className="text-sm">
-          If you take payments through your own Razorpay account, it can tell this app about each payment, so nobody has to
-          type them in. The money still goes straight to you.
-        </p>
-        <p className="text-sm" data-testid="razorpay-state">
-          {provider.last_event
-            ? `Connected. Last message from Razorpay: ${indiaTime(provider.last_event.received_at)} (${RAZORPAY_OUTCOMES[provider.last_event.outcome]}).`
-            : provider.secret_made_at
-              ? "Secret made. Nothing has arrived from Razorpay yet."
-              : "Not set up yet."}
-        </p>
-        <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">
-          <li>In Razorpay, open Account &amp; Settings, then Webhooks, and add a webhook with the address below.</li>
-          <li>
-            {canSetPayee ? "Make a secret here and paste it as the webhook's Secret." : "Your Super Admin makes a secret here and pastes it as the webhook's Secret."}
-          </li>
-          <li>
-            Tick the event <span className="font-medium">{provider.events.join(", ")}</span> and save.
-          </li>
-          <li>Make a QR code in Razorpay for a link, then enter its id (it starts with qr_) on that link&apos;s page here.</li>
-        </ol>
-        <CopyField label="Webhook address" value={provider.webhook_url} />
-        {canSetPayee ? (
-          <ActionForm
-            action={makeRazorpaySecret.bind(null, org, brand)}
-            submitLabel={provider.secret_made_at ? "Make a new secret" : "Make the secret"}
-            variant="secondary"
-            className="flex flex-col gap-3"
-          />
-        ) : null}
-        <p className="text-[13px] text-fg-muted">
-          Razorpay must turn on UPI QR codes for your account first: ask Razorpay Support if you do not see them.
-        </p>
-      </Card>
+      {rupees ? (
+        <Card role="region" aria-labelledby="auto-count" className="mt-4 flex flex-col gap-3">
+          <h2 id="auto-count" className="font-medium">
+            Count payments by themselves with Razorpay
+          </h2>
+          <p className="text-sm">
+            If you take payments through your own Razorpay account, it can tell this app about each payment, so nobody has to
+            type them in. The money still goes straight to you.
+          </p>
+          <p className="text-sm" data-testid="razorpay-state">
+            {provider.last_event
+              ? `Connected. Last message from Razorpay: ${indiaTime(provider.last_event.received_at)} (${RAZORPAY_OUTCOMES[provider.last_event.outcome]}).`
+              : provider.secret_made_at
+                ? "Secret made. Nothing has arrived from Razorpay yet."
+                : "Not set up yet."}
+          </p>
+          <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">
+            <li>In Razorpay, open Account &amp; Settings, then Webhooks, and add a webhook with the address below.</li>
+            <li>
+              {canSetPayee ? "Make a secret here and paste it as the webhook's Secret." : "Your Super Admin makes a secret here and pastes it as the webhook's Secret."}
+            </li>
+            <li>
+              Tick the event <span className="font-medium">{provider.events.join(", ")}</span> and save.
+            </li>
+            <li>Make a QR code in Razorpay for a link, then enter its id (it starts with qr_) on that link&apos;s page here.</li>
+          </ol>
+          <CopyField label="Webhook address" value={provider.webhook_url} />
+          {canSetPayee ? (
+            <ActionForm
+              action={makeRazorpaySecret.bind(null, org, brand)}
+              submitLabel={provider.secret_made_at ? "Make a new secret" : "Make the secret"}
+              variant="secondary"
+              className="flex flex-col gap-3"
+            />
+          ) : null}
+          <p className="text-[13px] text-fg-muted">
+            Razorpay must turn on UPI QR codes for your account first: ask Razorpay Support if you do not see them.
+          </p>
+        </Card>
+      ) : null}
     </>
   );
 }

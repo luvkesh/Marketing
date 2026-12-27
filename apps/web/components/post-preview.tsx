@@ -54,7 +54,7 @@ function Author({ name, channel }: { name: string; channel: string }) {
         {initial(name)}
       </span>
       <span className="min-w-0">
-        <span className="block truncate text-sm font-medium">{name}</span>
+        <span dir="auto" className="block truncate text-sm font-medium">{name}</span>
         <span className="block text-[12px] text-fg-muted">{channelLabel(channel)} · when it goes out</span>
       </span>
     </div>
@@ -83,7 +83,7 @@ export function PostPreview({
   const parts = previewParts(copy);
   const tags = parts.tags.length ? parts.tags.map((t) => (t.startsWith("#") ? t : `#${t.replaceAll(" ", "")}`)).join(" ") : "";
   const text = (
-    <p className="whitespace-pre-line break-words text-sm">
+    <p dir="auto" className="whitespace-pre-line break-words text-sm">
       <Marked text={parts.body} />
       {tags ? (
         <>
@@ -98,16 +98,16 @@ export function PostPreview({
     frame = (
       <div className="rounded-lg bg-surface-muted p-4">
         <div className="ml-auto flex max-w-[85%] flex-col gap-1 rounded-lg rounded-tr-sm bg-success/15 p-3 shadow-xs">
-          {parts.title ? <p className="text-sm font-semibold">{parts.title}</p> : null}
+          {parts.title ? <p dir="auto" className="text-sm font-semibold">{parts.title}</p> : null}
           {media.length ? (
             <div className="overflow-hidden rounded">
               <Media sources={media} count={media.length} />
             </div>
           ) : null}
           {text}
-          {parts.footer ? <p className="text-[12px] text-fg-muted">{parts.footer}</p> : null}
+          {parts.footer ? <p dir="auto" className="text-[12px] text-fg-muted">{parts.footer}</p> : null}
           {parts.buttons.map((b) => (
-            <span key={b} className="mt-1 rounded border border-border bg-surface py-1.5 text-center text-sm text-accent">
+            <span key={b} dir="auto" className="mt-1 rounded border border-border bg-surface py-1.5 text-center text-sm text-accent">
               {b}
             </span>
           ))}
@@ -119,8 +119,8 @@ export function PostPreview({
       <div className="overflow-hidden rounded-lg">
         <div className="border-b border-border px-4 py-3">
           <p className="text-[12px] text-fg-muted">From {brandName}</p>
-          <p className="font-medium">{parts.title || "No subject yet"}</p>
-          {parts.footer ? <p className="truncate text-[13px] text-fg-muted">{parts.footer}</p> : null}
+          <p dir="auto" className="font-medium">{parts.title || "No subject yet"}</p>
+          {parts.footer ? <p dir="auto" className="truncate text-[13px] text-fg-muted">{parts.footer}</p> : null}
         </div>
         <div className="px-4 py-3">{text}</div>
       </div>
@@ -134,7 +134,7 @@ export function PostPreview({
           <Media sources={media} count={media.length} />
         )}
         <div className="flex flex-col gap-2 px-4 py-3">
-          {parts.title ? <p className="text-lg font-semibold leading-snug">{parts.title}</p> : null}
+          {parts.title ? <p dir="auto" className="text-lg font-semibold leading-snug">{parts.title}</p> : null}
           {kind === "video" ? <p className="text-[12px] text-fg-muted">{brandName}</p> : null}
           {text}
         </div>
@@ -147,7 +147,7 @@ export function PostPreview({
         {posts.map((post, i) => (
           <li key={i} className="py-3 first:pt-0">
             <Author name={brandName} channel={channel} />
-            <p className="whitespace-pre-line break-words px-3 pt-2 text-sm">
+            <p dir="auto" className="whitespace-pre-line break-words px-3 pt-2 text-sm">
               <Marked text={post} />
             </p>
             <p className="px-3 pt-1 text-[12px] text-fg-muted">
@@ -167,14 +167,14 @@ export function PostPreview({
               <Media sources={media} count={media.length} square />
             </div>
             <div className="px-3 pt-3">
-              {parts.title ? <p className="text-sm font-semibold">{parts.title}</p> : null}
+              {parts.title ? <p dir="auto" className="text-sm font-semibold">{parts.title}</p> : null}
               {text}
             </div>
           </>
         ) : (
           <>
             <div className="px-3 py-3">
-              {parts.title ? <p className="text-sm font-semibold">{parts.title}</p> : null}
+              {parts.title ? <p dir="auto" className="text-sm font-semibold">{parts.title}</p> : null}
               {text}
             </div>
             <Media sources={media} count={media.length} />

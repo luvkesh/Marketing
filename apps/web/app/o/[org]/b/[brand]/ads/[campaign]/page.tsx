@@ -49,6 +49,7 @@ import { dateTime } from "@/lib/when";
 import { formatDay } from "@/lib/budgets";
 import { GLOSSARY } from "@/lib/glossary";
 import { platformLabel } from "@/lib/integrations";
+import { orgCountry } from "@/lib/preferences-server";
 import { formatMinor, minorToDecimal } from "@/lib/money";
 import { can, rightsIn } from "@/lib/roles";
 
@@ -316,7 +317,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
   const here = `${base}/ads/${campaign}`;
   const client = await api(here);
   const path = { org_id: org, brand_id: brand, campaign_id: campaign };
-  const [me, c, decisions, spend, accounts, groups, connectors, brandRow, automatic] = await Promise.all([
+  const [me, c, decisions, spend, accounts, groups, connectors, brandRow, automatic, country] = await Promise.all([
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}", { params: { path } }).then((r) => data(r, here)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/decisions", { params: { path } }).then(data),
@@ -329,6 +330,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/automatic-pauses", { params: { path } })
       .then((r) => r.data ?? []),
+    orgCountry(client, org),
   ]);
   const rights = rightsIn(me, org);
   const manager = can(rights, "ads.manage");
@@ -687,7 +689,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
                   Who sees it (only to change who sees it)
                 </legend>
                 <input type="hidden" name="aud_interests" value={interestsValue(current)} />
-                <PlacePicker name="aud_locations" legend="Places" defaultValues={current.locations ?? []} />
+                <PlacePicker name="aud_locations" legend="Places" country={country} defaultValues={current.locations ?? []} />
                 {takesLanguages ? (
                   <LanguageChips name="aud_languages" legend="Languages they speak" defaultValues={current.languages ?? []} />
                 ) : null}

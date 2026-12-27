@@ -11,6 +11,8 @@ import { notShown } from "@/lib/calendar-gaps";
 import { can, rightsIn } from "@/lib/roles";
 import { pageMarks } from "@/lib/content-pages";
 import { nowIn } from "@/lib/calendar-past";
+import { weekInfo } from "@/lib/calendar-week";
+import { orgCountry } from "@/lib/preferences-server";
 import {
   addDays,
   anchorDay,
@@ -64,11 +66,16 @@ export default async function Calendar({
   const returnTo = here(view, query.date);
   const path = { org_id: org, brand_id: brand };
   const client = await api(returnTo);
-  const brandRow = data(await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }), returnTo);
+  const [brandRow, country] = await Promise.all([
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then((r) => data(r, returnTo)),
+    orgCountry(client, org),
+  ]);
+  // Weeks start on the business's country's first day: Sunday in the US, Monday in India.
+  const week = weekInfo(country);
   const today = todayIn(brandRow.timezone);
   const now = nowIn(brandRow.timezone);
   const anchor = anchorDay(query.date, today);
-  const p = period(view, anchor);
+  const p = period(view, anchor, week.firstDay);
   const [entries, dayCounts, waiting, plans, campaigns, { choices, names }, posts, pages, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
@@ -201,6 +208,7 @@ export default async function Calendar({
               // does not carry over to a month where it is not shown.
               key={anchor}
               anchor={anchor}
+              week={week}
               today={today}
               now={now}
               entries={entries}
@@ -215,6 +223,7 @@ export default async function Calendar({
               key={anchor}
               start={p.start}
               end={p.end}
+              week={week}
               today={today}
               now={now}
               entries={entries}

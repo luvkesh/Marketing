@@ -1,0 +1,45 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "warm and curious, a small paradox"
+hook:
+  - "amused, everybody does this, then flat for the last words"
+  - ["leaning in, a good secret", "clear and sure"]
+mailchimp:
+  - ["friendly, a little impressed", "inviting", "warm, quoting something wise"]
+  - "tender, then light"
+mailchimp-traits:
+  - ["interested", "plain and clear", "warm and easy"]
+  - "friendly, explaining"
+  - ["dry, a hint of a wink", "playful, then firm"]
+dials:
+  - ["curious, unpacking research", "picturing a dial, turning it"]
+  - "playing with the words, serious then funny"
+  - ["flat, then enthusiastic", "helpful, the point of it all"]
+trust-stat:
+  - ["intrigued", "clear, setting the test", "impressed, slowing on the number"]
+  - ["light, almost dismissing it", "firm, a warning"]
+playful-insurance:
+  - ["leaning in, here it gets good", "surprised, the joke backfired"]
+  - ["pleased", "ticking off the wins"]
+  - ["measured", "clear, good advice", "raised eyebrow, a serious warning"]
+amul:
+  - ["fond and proud, an Indian classic", "amazed at the number"]
+  - ["picking up speed", "brisk"]
+amul-format:
+  - ["calm, the constant", "picturing it, fond"]
+  - "singing it a little, fond"
+  - ["respectful", "leaning in", "energetic, the line to remember"]
+rewrite:
+  - ["challenging, a dare", "short, an instruction", "flat, sorry but no"]
+  - ["fresh, here it comes", "smiling, enjoying the details", "satisfied"]
+tone-shift:
+  - ["quieter, the mood drops", "worried, sympathetic"]
+  - ["gentle, sincere", "steady", "reassuring, kind"]
+  - "warm, a promise kept"
+voice-chart:
+  - ["playful, stealing a trick", "clear and helpful", "warm, with a smile"]
+  - "clear and helpful"
+  - "crisp, practical"
+  - ["practical", "bright, the tip that matters most"]
+guidelines-page:
+  - "clear and helpful, here it is in the app"
+  - "reassuring"

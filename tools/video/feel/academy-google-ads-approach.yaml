@@ -1,0 +1,60 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "confident, one clean stroke"
+open:
+  - ["hushed, late at night", "curious, watching", "slowly, typing it word by word"]
+  - ["soft", "thrilled, a jolt of energy"]
+two-parents:
+  - "relaxed, a lazy evening"
+  - ["a real choice, asking", "weighing it up"]
+  - "confident, excited, a big promise"
+sunrise:
+  - "brisk, the target"
+  - ["clear, money on the table", "fair", "asking, let's find out"]
+google-says:
+  - ["respectful", "quoting, clear and even"]
+two-hours:
+  - "honest, a small number"
+  - "relieved, let go of it"
+  - "firm, this is what counts"
+types:
+  - ["brisk, plain talk", "the first, sharp", "alert, ready now"]
+  - ["bigger", "sweeping, everywhere at once"]
+types-more:
+  - ["dreamy", "colourful, early days"]
+  - ["quick", "light, wave it away"]
+vague:
+  - ["vague, a lazy boss", "unimpressed"]
+  - "flat, a wasted day"
+directed:
+  - "firm, each part clear"
+  - "curious, demanding a reason"
+  - ["crisp", "triumphant"]
+ask-page:
+  - "clear and helpful"
+  - ["helpful", "reassuring"]
+answer:
+  - ["bright, look at this", "pleased", "warm, they are looking for you"]
+  - "clear, exact"
+  - "respectful, over to you"
+checks:
+  - ["careful, five fingers up", "the first, asking"]
+  - "the second, strict"
+  - "the third, practical"
+  - "the fourth, thorough"
+promise:
+  - ["sharp, a hand raised, stop", "amused and firm, nobody can"]
+ads-list:
+  - ["clear and helpful", "honest, sincere", "plain, straight talk"]
+  - "easy, safe"
+  - ["pleased, there it runs", "clear, exact"]
+draft-form:
+  - ["helpful", "pleased, no jargon", "clear"]
+  - ["careful, read it", "clear", "honest, that part is yours"]
+  - ["decisive", "clear", "firm, real money"]
+measure:
+  - ["bringing it together", "crisp, one, one, one"]
+  - ["clear, a line in the sand", "fair"]
+  - "serious, the honest count"
+next:
+  - ["proud, look what you did", "amazed, laughing"]
+  - ["quick, a new claim", "sly, a trick revealed", "teasing, a cliffhanger"]

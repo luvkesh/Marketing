@@ -1,0 +1,51 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "bright and inviting"
+why:
+  - "a small sigh, it is a lot"
+  - ["relieved, help is here", "warm, you are in charge"]
+inspirations:
+  - ["playful", "quick, excited, one after another", "inviting"]
+  - "amused"
+  - ["clear", "picturing it, bold"]
+  - "respectful"
+caught:
+  - ["a happy surprise", "curious"]
+  - ["inviting", "easy"]
+  - "showing them off"
+make-it:
+  - ["energetic, let's go", "easy"]
+  - "clear"
+  - "delighted, just one"
+  - "easy to follow"
+approve-brief:
+  - ["clear", "fair, firm"]
+  - "interested"
+  - "light, off it goes"
+written:
+  - "amazed, already done"
+  - ["presenting it", "proud"]
+  - ["careful, thorough", "pleased"]
+  - ["asking", "satisfied", "helpful"]
+pick:
+  - "clear, a human job"
+  - "warm, choosing"
+  - "picturing each one, the last one glowing"
+  - "pleased"
+review-post:
+  - "proud, here it is"
+  - "curious, a first look"
+  - ["relaxed", "generous"]
+  - ["satisfied", "safe"]
+month-form:
+  - ["bigger, exciting", "easy"]
+  - ["easy", "light"]
+  - "amazed, just one"
+month-ready:
+  - ["suspense, then done", "impressed"]
+  - "delighted"
+  - ["energetic, off they go", "reassuring"]
+approvals-page:
+  - "calm, all in one place"
+  - ["quick", "relaxed, a cup of tea in hand"]
+end:
+  - "proud, a big finish"

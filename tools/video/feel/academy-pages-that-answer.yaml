@@ -1,0 +1,38 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "curious, something has changed"
+hook:
+  - "interested, a hidden step"
+  - ["impressed, all at once", "serious, it matters"]
+definition:
+  - ["naming it, interested", "reading it out clearly"]
+  - ["amused, picturing weeds", "clear"]
+fan-out-example:
+  - ["inviting", "a caring question, a little worried"]
+  - "one after another, curious"
+  - ["satisfied, all in one place", "flat"]
+skip:
+  - ["wry, so much advice", "flat, no"]
+  - ["dismissive, relieved", "reassuring"]
+  - ["turning, here is the hard part", "warm, sincere"]
+city-pages:
+  - ["disapproving, an old trick", "stern"]
+  - ["encouraging, honest work", "vivid, you were there"]
+chat:
+  - ["leaning in, a surprise", "delighted"]
+  - ["fond, listening to them", "three real worries, one by one"]
+  - ["pleased, it fits", "practical"]
+answer-first:
+  - ["energetic", "bored, a hollow welcome"]
+  - ["direct", "quick and useful, all of it"]
+  - ["crisp", "clear, no doubt"]
+overview:
+  - ["serious", "exact, careful"]
+  - ["clear", "explaining"]
+  - ["hopeful, proud of the work", "honest, level"]
+measure:
+  - ["bright, good news", "clear"]
+  - "practical"
+  - "like a detective, watching"
+website-page:
+  - ["clear and helpful, here it is in the app", "easy"]
+  - ["reassuring", "firm, safe"]

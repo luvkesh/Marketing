@@ -1,0 +1,47 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "upbeat, a beat to follow"
+hook:
+  - ["easy, the usual question", "intrigued"]
+  - ["slower, the better question", "firm, a surprise"]
+consistency:
+  - "explaining"
+  - ["impressed, slowing on the number", "amazed"]
+  - ["fair, honest", "grinning"]
+frequency:
+  - ["interested", "climbing"]
+  - ["worried, then relieved", "pleased"]
+  - ["leaning in, the sweet spot", "clear"]
+burst-vs-rhythm:
+  - ["playful", "a wild rush, then nothing"]
+  - ["steady, like a drum", "pleased"]
+  - ["wise", "firm, encouraging"]
+week-shape:
+  - ["easy, inviting", "bright", "dreamy, picturing the place"]
+  - "light"
+  - ["relaxed, a clever gap", "proud"]
+dates-2027:
+  - ["brisk, eyes on the calendar", "news", "bright, festive"]
+  - ["helpful tip", "delighted, a long weekend", "encouraging"]
+  - ["festive, warm", "pleased"]
+  - ["cheerful", "practical, respectful"]
+two-waves:
+  - ["interested, two crowds", "calm, careful planners"]
+  - ["quick, impulsive", "surprised"]
+  - ["clear, a plan", "steady, then fast"]
+aertrip-dussehra:
+  - ["admiring, festive", "inviting"]
+  - ["short, struck by it", "picturing it, gliding"]
+  - ["clever", "uplifting, a little grand"]
+  - ["quiet, tasteful", "satisfied"]
+backwards:
+  - ["energetic, a countdown", "calm, plenty of time"]
+  - "steady"
+  - ["quicker, urgent", "quick"]
+  - ["festive, proud", "relaxed"]
+rule:
+  - ["leaning in", "hopeful, still climbing"]
+  - ["friendly warning", "wise, slow"]
+try-calendar:
+  - "clear and helpful, here it is in the app"
+  - "easy, inviting"
+  - "festive, practical"

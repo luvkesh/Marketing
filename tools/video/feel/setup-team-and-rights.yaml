@@ -1,0 +1,44 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "friendly and clear"
+intro-card:
+  - "honest and reassuring, then turning, there is more to it"
+  - "inviting, everyone is welcome"
+  - "firm, fair"
+  - "easy, let's go"
+team-page:
+  - "clear"
+  - "clear"
+  - ["warm, it is you", "a little grand"]
+invite-form:
+  - "easy"
+  - ["clear", "helpful"]
+  - "explaining, then a firm limit"
+  - "protective"
+invite-brands:
+  - ["clear", "generous"]
+  - "careful, just enough"
+invite-link:
+  - "light, there it is"
+  - "honest, a small thing to know"
+  - ["easy", "clear"]
+roles-table:
+  - ["asking", "clear"]
+  - ["pleased, no jargon", "short"]
+  - "firm"
+role-start:
+  - ["asking", "confident", "clear"]
+  - ["easy", "picking one", "clear, with a limit"]
+  - ["light", "relaxed"]
+role-rights:
+  - ["clear", "playful, tap tap"]
+  - "helpful"
+  - "satisfied"
+change-member:
+  - ["bright", "clear"]
+  - ["introducing her, warm", "easy"]
+  - "careful, just enough"
+  - ["satisfied", "instant, impressed"]
+wrap-card:
+  - ["leaning in", "firm, fair", "clear", "careful, honest"]
+  - "open, on the record"
+  - ["helpful, protective", "delighted", "proud"]

@@ -1,0 +1,40 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "confident, no tricks here"
+hook:
+  - ["suspicious, imitating a sales call", "firm, it is a myth"]
+  - ["curious", "clear, exactly three"]
+three-factors:
+  - "clear, the first"
+  - ["clear, the second", "shrugging"]
+  - ["bigger, the third", "hopeful"]
+complete:
+  - ["encouraging", "clear, reading it out"]
+  - ["brisk, filling it in", "a small regret"]
+name:
+  - ["disapproving, a cheap trick", "firm, a warning"]
+  - ["amused", "fine, then pompous, then flat"]
+  - "honest, helpful"
+profile-rules:
+  - ["clear", "practical, then wry"]
+  - "helpful"
+  - ["firm", "protective"]
+  - ["short and firm", "serious"]
+ask:
+  - ["bright, this is the good way", "warm, welcome home"]
+  - ["firm, three times no", "clear"]
+  - ["brave, honest", "sincere"]
+not-allowed:
+  - ["brisk, down to business", "stern"]
+  - ["disapproving", "firm"]
+  - "clear, raised eyebrow"
+  - "stern, and no way round it"
+scale:
+  - ["serious", "amazed at the number"]
+  - "more and more"
+  - "explaining, a public embarrassment"
+reply:
+  - ["warm", "leaning in, a secret audience"]
+  - ["calm, then kind, three small steps", "proud, a line to remember"]
+reviews-page:
+  - ["clear and helpful, here it is in the app", "honest, light"]
+  - ["alert", "practical, caring"]

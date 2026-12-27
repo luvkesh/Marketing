@@ -1,0 +1,51 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "confident, you are in charge"
+intro-card:
+  - "playful, then firm"
+  - "clear"
+  - "short and strong"
+  - ["firm", "inviting"]
+right-now:
+  - "clear"
+  - ["interested", "careful", "light"]
+  - ["firm, always", "clear"]
+levels:
+  - "opening it up"
+  - "the careful one"
+  - "a little freer"
+  - "freer still"
+  - "the boldest, still safe"
+  - "decisive"
+scope:
+  - "clear"
+  - ["asking", "helpful"]
+  - "firm, reassuring"
+preview:
+  - ["inviting", "reassuring"]
+  - "clear, everything on the table"
+  - "plain"
+  - "careful, a promise"
+  - ["protective", "satisfied"]
+pause-brand:
+  - ["concerned", "clear", "strong, a big red button", "quick, everything stops"]
+  - ["clear", "calm"]
+  - "helpful"
+pause-active:
+  - ["clear, on the record", "quiet"]
+  - "protective"
+  - ["serious", "light, a friendly nudge"]
+add-rule:
+  - ["brisk", "clear", "firm, no exceptions"]
+  - ["clear", "four choices, one after another"]
+  - ["protective", "clear"]
+rule-words:
+  - ["clear", "imitating a pushy salesman"]
+  - "firm, with a fair second way"
+  - ["careful, clever", "reassuring"]
+rule-review:
+  - "clear"
+  - ["satisfied", "on the record"]
+wrap-card:
+  - ["bringing it together", "the first question"]
+  - "the second"
+  - ["the third", "firm, serious", "proud, empowering"]

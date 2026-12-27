@@ -1,0 +1,43 @@
+# TEMPORARY on this branch: is the second voice key on Google's paid tier?
+name: Key check
+on:
+  push:
+    branches-ignore: [main]
+    paths: [".github/workflows/key-check.yml"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          KEY: ${{ secrets.GEMINI_VOICE_API_KEY_2 }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          HOST = "https://generativelanguage.googleapis.com/v1beta/models"
+          key = os.environ["KEY"].strip()
+          print("key present:", bool(key), "spaces around it:", key != os.environ["KEY"])
+          def ask(what, model, body):
+              req = urllib.request.Request(f"{HOST}/{model}:generateContent", json.dumps(body).encode(),
+                  {"Content-Type": "application/json", "x-goog-api-key": key})
+              try:
+                  with urllib.request.urlopen(req, timeout=90) as r:
+                      out = json.load(r)
+                      print("ANSWER", what, model, r.status, json.dumps(out.get("usageMetadata")))
+              except urllib.error.HTTPError as e:
+                  print("REFUSED", what, model, e.code, e.read().decode()[:3000])
+              except Exception as e:
+                  print("FAILED", what, model, type(e).__name__, e)
+          say = {"contents": [{"role": "user", "parts": [{"text": "Say one word: yes"}]}],
+                 "generationConfig": {"maxOutputTokens": 64}}
+          # These two have no free tier: only a project with billing gets an answer.
+          ask("paid only", "gemini-3.1-pro-preview", say)
+          ask("paid only", "gemini-4-carbon", say)
+          ask("free too", "gemini-3.8-flash", say)
+          voice = {"contents": [{"role": "user", "parts": [{"text": "They will."}]}],
+                   "generationConfig": {"responseModalities": ["AUDIO"],
+                     "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Sulafat"}}}}}
+          ask("voice", "gemini-3.8-flash-tts", voice)
+          PY

@@ -1,11 +1,12 @@
 """Recovery rules, checkouts and planning their follow-ups (backlog H.3.1 to H.3.3).
 
 A person with ``creative.write`` sets the brand's rule (``PUT …/recovery-rule``): up to
-three steps, each a delay (from the checkout's start for the first, from the step before
-for the others), a channel and what it sends: an approved WhatsApp **marketing** template
-(Meta counts a cart or booking reminder as marketing, even when the person asked for it)
-or an approved email adaptation. Quiet hours are local times in the brand's time zone; a
-step due inside them waits for their end. A changed rule goes back to a draft. Messaging
+three steps, each a delay (from the checkout's start for the first, from when the step
+before went for the others, so a step held by quiet hours pushes the later ones back), a
+channel and what it sends: an approved WhatsApp **marketing** template (Meta counts a
+cart or booking reminder as marketing, even when the person asked for it) or an approved
+email adaptation. Quiet hours are local times in the brand's time zone; a step due inside
+them waits for their end. A changed rule goes back to a draft. Messaging
 customers on its own is a standing instruction, so turning it on needs ``actions.execute``
 and is recorded with who did it; each message is still its own gateway request when sent.
 
@@ -14,7 +15,9 @@ after it started is ``recovered``, and its follow-ups not sent yet are cancelled
 (on request, and on the worker's schedule) gives every open checkout its due steps, once
 each: ``planned`` when its contact can be reached on that channel now, else ``skipped``
 with the reason (``no_contact``, ``no_address``, ``no_consent``, ``opted_out``,
-``suppressed``). A checkout older than the rule's follow-up hours is ``expired``.
+``suppressed``). A step is planned only once the step before went (or was skipped). A
+checkout older than the rule's follow-up hours is ``expired`` and its follow-ups not sent
+yet are cancelled (``expired``).
 """
 
 from dataclasses import dataclass
@@ -44,6 +47,8 @@ from mos.whatsapp.models import WhatsAppTemplate
 MIN_DELAY: Final = 30
 MAX_DELAY: Final = 7 * 24 * 60
 NOT_SENT: Final = ("planned",)
+# A step not gone yet: the step after it is not planned until it has.
+WAITING: Final = ("planned", "sending")
 
 
 class StepIn(BaseModel):
@@ -103,6 +108,8 @@ def allowed_at(when: datetime, zone: ZoneInfo, start: time, end: time) -> dateti
 
 
 def due_times(started_at: datetime, steps: list[dict[str, Any]]) -> list[datetime]:
+    """Each step's due time when every step before it went on time (``plan`` counts each
+    from when the one before really went)."""
     out, at = [], started_at
     for step in steps:
         at = at + timedelta(minutes=int(step["delay_minutes"]))
@@ -293,16 +300,31 @@ async def plan(
         raise not_found("brand")
     zone = brand_zone(brand)
     cutoff = now - timedelta(hours=rule.follow_up_hours)
-    result = await session.execute(
-        update(Checkout)
-        .where(
-            Checkout.brand_id == brand_id,
-            Checkout.status == "open",
-            Checkout.started_at < cutoff,
-        )
-        .values(status="expired")
+    lapsed = list(
+        (
+            await session.scalars(
+                update(Checkout)
+                .where(
+                    Checkout.brand_id == brand_id,
+                    Checkout.status == "open",
+                    Checkout.started_at < cutoff,
+                )
+                .values(status="expired")
+                .returning(Checkout.id)
+            )
+        ).all()
     )
-    expired = int(getattr(result, "rowcount", 0) or 0)
+    expired = len(lapsed)
+    if lapsed:
+        # Past the follow-up window: what has not gone yet does not go.
+        await session.execute(
+            update(RecoveryMessage)
+            .where(
+                RecoveryMessage.checkout_id.in_(lapsed),
+                RecoveryMessage.status.in_(NOT_SENT),
+            )
+            .values(status="cancelled", reason="expired")
+        )
     checkouts = (
         await session.scalars(
             select(Checkout)
@@ -312,21 +334,28 @@ async def plan(
     ).all()
     planned = skipped = 0
     for checkout in checkouts:
-        have = set(
-            (
+        have = {
+            m.step: m
+            for m in (
                 await session.scalars(
-                    select(RecoveryMessage.step).where(RecoveryMessage.checkout_id == checkout.id)
+                    select(RecoveryMessage).where(RecoveryMessage.checkout_id == checkout.id)
                 )
             ).all()
-        )
+        }
         contact = (
             None if checkout.contact_id is None else await session.get(Contact, checkout.contact_id)
         )
         state = None if contact is None else (await contacts.states(session, [contact]))[contact.id]
-        for step, (spec, due) in enumerate(
-            zip(rule.steps, due_times(checkout.started_at, rule.steps), strict=True)
-        ):
-            if step in have:
+        # Each step counts from when the step before really went (or would have), so a
+        # step held by quiet hours or a late sender pushes the later ones back with it.
+        went = checkout.started_at
+        for step, spec in enumerate(rule.steps):
+            due = went + timedelta(minutes=int(spec["delay_minutes"]))
+            done = have.get(step)
+            if done is not None:
+                if done.status in WAITING:
+                    break  # the next step waits until this one went
+                went = done.sent_at or done.due_at
                 continue
             at = allowed_at(due, zone, rule.quiet_start, rule.quiet_end)
             if at > now:
@@ -354,8 +383,10 @@ async def plan(
             )
             if why:
                 skipped += 1
+                went = at
             else:
                 planned += 1
+                break  # the next step is planned once this one went
     await session.flush()
     out = Planned(planned, skipped, expired)
     if any((planned, skipped, out.expired)):

@@ -40,3 +40,8 @@
 .mos-ticked-count:empty {
   display: none;
 }
+/* While the float shows, keyboard focus scrolled into view stops above it, not under it
+   (WCAG 2.4.11): its height (a small button and padding) plus its gap from the bottom. */
+:root:has(.mos-ticked-float) {
+  scroll-padding-bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 3.75rem);
+}

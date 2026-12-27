@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { day, KIND_LABEL } from "@/lib/research";
 import { can, rightsIn } from "@/lib/roles";
 import {
@@ -23,6 +24,7 @@ const LIMIT = 200;
 
 export default async function ResearchQuestions({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
+  const timeZone = await brandTimeZone(org, brand);
   const base = `/o/${org}/b/${brand}`;
   const returnTo = `${base}/research/questions`;
   const path = { org_id: org, brand_id: brand };
@@ -64,7 +66,7 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
           {asked.length === 0 ? (
             <EmptyState title="No questions yet">Your questions and the AI researcher&rsquo;s answers appear here, newest first.</EmptyState>
           ) : (
-            asked.map((q) => <QuestionCard key={q.id} q={q} href={`${returnTo}/${q.id}`} />)
+            asked.map((q) => <QuestionCard key={q.id} q={q} href={`${returnTo}/${q.id}`} timeZone={timeZone} />)
           )}
         </section>
 
@@ -94,20 +96,20 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
                 <Textarea id="question" name="question" rows={3} required minLength={3} maxLength={500} />
               </Field>
               <fieldset className="flex flex-col gap-1.5">
-                <legend className="mb-1 text-[13px] font-medium">Sources it may read</legend>
-                <p className="text-[12px] text-fg-muted">
+                <legend className="mb-1 text-[0.8125rem] font-medium">Sources it may read</legend>
+                <p className="text-[0.75rem] text-fg-muted">
                   {sources.length <= MAX_SOURCES
                     ? "Leave all unticked to use every source."
                     : `Leave all unticked for the ${MAX_SOURCES} most recent sources. At most ${MAX_SOURCES}.`}
                 </p>
                 {sources.map((s) => (
-                  <label key={s.id} className="flex items-start gap-2 text-[13px]">
+                  <label key={s.id} className="flex items-start gap-2 text-[0.8125rem]">
                     <input type="checkbox" name="source_ids" value={s.id} className="mt-0.5" />
                     <span className="min-w-0 wrap-anywhere">
                       {s.title}
                       <span className="text-fg-muted">
                         {" "}
-                        · {KIND_LABEL[s.kind] ?? s.kind} · up to grade {s.max_grade} · retrieved {day(s.retrieved_at)}
+                        · {KIND_LABEL[s.kind] ?? s.kind} · up to grade {s.max_grade} · retrieved {day(s.retrieved_at, timeZone)}
                       </span>
                     </span>
                   </label>
@@ -122,10 +124,10 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
   );
 }
 
-function QuestionCard({ q, href }: { q: Question; href: string }) {
+function QuestionCard({ q, href, timeZone }: { q: Question; href: string; timeZone: string }) {
   const status = questionStatus(q);
   return (
-    <article aria-label={q.question} className="rounded-md border border-border p-3 text-[13px]">
+    <article aria-label={q.question} className="rounded-md border border-border p-3 text-[0.8125rem]">
       <div className="flex flex-wrap items-center gap-2">
         <Link href={href} className="font-medium text-accent hover:underline">
           {q.question}
@@ -136,7 +138,7 @@ function QuestionCard({ q, href }: { q: Question; href: string }) {
         {q.data_realm !== "live" ? <Badge tone="warning">{q.data_realm === "demo" ? "Demo data" : "Test data"}</Badge> : null}
       </div>
       <p className="mt-1 text-fg-muted">
-        Asked {day(q.created_at)} · {q.source_ids.length} source{q.source_ids.length === 1 ? "" : "s"}
+        Asked {day(q.created_at, timeZone)} · {q.source_ids.length} source{q.source_ids.length === 1 ? "" : "s"}
         {q.status === "answered" ? ` · ${proposalSummary(q)}` : ""}
       </p>
       {q.reason ? <p className="mt-1 text-fg-muted">{q.reason}</p> : null}

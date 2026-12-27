@@ -159,6 +159,8 @@ describe("research", () => {
   });
 
   it("shows days in India's time zone", () => {
-    expect(day("2026-12-14T20:30:00Z")).toBe("15 Dec 2026");
+    expect(day("2026-12-14T20:30:00Z", "Asia/Kolkata")).toBe("15 Dec 2026");
+    // t4-07: a finding recorded at 20:00 in New York is that day there, not the next.
+    expect(day("2026-12-15T01:00:00Z", "America/New_York")).toBe("14 Dec 2026");
   });
 });

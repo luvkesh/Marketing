@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { day } from "@/lib/research";
 import { AGENT_LABEL, KEYWORD_ANALYST, proposalSummary, QUESTION_STATUS } from "@/lib/research-questions";
 import { brandedLabel, formatCount, sourceTitle, totalsLine } from "@/lib/search-queries";
@@ -16,6 +17,7 @@ export default async function SearchQueryReport({
   params: Promise<{ org: string; brand: string; report: string }>;
 }) {
   const { org, brand, report } = await params;
+  const timeZone = await brandTimeZone(org, brand);
   const base = `/o/${org}/b/${brand}`;
   const returnTo = `${base}/research/search-queries/${report}`;
   const path = { org_id: org, brand_id: brand };
@@ -54,7 +56,7 @@ export default async function SearchQueryReport({
       </p>
       <PageHeader
         title={sourceTitle(r)}
-        description={`Made ${day(r.computed_at)} from ${r.days_with_data} day${r.days_with_data === 1 ? "" : "s"} of Google search data. The app adds the numbers up itself; no AI works them out.`}
+        description={`Made ${day(r.computed_at, timeZone)} from ${r.days_with_data} day${r.days_with_data === 1 ? "" : "s"} of Google search data. The app adds the numbers up itself; no AI works them out.`}
       />
       <div className="mb-4 flex flex-wrap gap-2">
         {r.provisional ? <Badge tone="warning">Not final yet</Badge> : <Badge tone="success">Final</Badge>}
@@ -68,7 +70,7 @@ export default async function SearchQueryReport({
             <h2 id="totals" className="mb-2 font-medium">
               Totals
             </h2>
-            <dl className="grid gap-2 text-[13px] sm:grid-cols-[10rem_1fr]">
+            <dl className="grid gap-2 text-[0.8125rem] sm:grid-cols-[10rem_1fr]">
               <dt className="text-fg-muted">All listed searches</dt>
               <dd>{totalsLine(t.all)}</dd>
               <dt className="text-fg-muted">Searches for your name</dt>
@@ -79,7 +81,7 @@ export default async function SearchQueryReport({
               <dd>{r.terms.length > 0 ? r.terms.join(", ") : "None"}</dd>
             </dl>
             {r.notes.length > 0 ? (
-              <ul className="mt-3 list-disc pl-5 text-[13px] text-fg-muted">
+              <ul className="mt-3 list-disc pl-5 text-[0.8125rem] text-fg-muted">
                 {r.notes.map((n) => (
                   <li key={n}>{n}</li>
                 ))}
@@ -88,7 +90,7 @@ export default async function SearchQueryReport({
           </Card>
 
           <Card className="overflow-x-auto p-0">
-            <table className="w-full text-[13px]">
+            <table className="w-full text-[0.8125rem]">
               <caption className="px-4 py-2 text-left font-medium">
                 Top {r.rows.length} search{r.rows.length === 1 ? "" : "es"} by clicks
               </caption>
@@ -135,7 +137,7 @@ export default async function SearchQueryReport({
             </h2>
             {!source ? (
               <>
-                <p className="mb-3 text-[13px]">
+                <p className="mb-3 text-[0.8125rem]">
                   Cite the report in research first. The analyst then groups these queries into topics and proposes findings
                   that a person accepts or rejects; the numbers in each finding come from this report, not from the model.
                 </p>
@@ -160,7 +162,7 @@ export default async function SearchQueryReport({
               <h2 id="asked" className="mb-2 font-medium">
                 Questions about this report
               </h2>
-              <ul className="flex flex-col gap-2 text-[13px]">
+              <ul className="flex flex-col gap-2 text-[0.8125rem]">
                 {asked.map((q) => (
                   <li key={q.id}>
                     <Link href={`${base}/research/questions/${q.id}`} className="text-accent hover:underline">

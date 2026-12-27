@@ -349,7 +349,7 @@ export function AcademyPlayer({
         </div>
         {failed && (
           <Card role="alert" className="flex flex-wrap items-center justify-between gap-4" data-testid="video-failed">
-            <p className="text-[15px]">
+            <p className="text-[0.9375rem]">
               {t("academy.player.failed")}{" "}
               {next ? t("academy.player.failed.lesson") : t("academy.player.failed.later")}
             </p>
@@ -358,7 +358,7 @@ export function AcademyPlayer({
             </Button>
           </Card>
         )}
-        {onWatched && !failed && <p className="text-[13px] text-fg-muted">{t("academy.player.marks_on_end")}</p>}
+        {onWatched && !failed && <p className="text-[0.8125rem] text-fg-muted">{t("academy.player.marks_on_end")}</p>}
         {film.tracks.length > 1 && (
           <Segmented
             name="language"

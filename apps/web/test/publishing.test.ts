@@ -23,6 +23,8 @@ import {
   publicationStatus,
   supersededIds,
   withOffset,
+  gapMoved,
+  gapNote,
 } from "@/lib/publishing";
 
 describe("publishing helpers", () => {
@@ -57,6 +59,25 @@ describe("publishing helpers", () => {
     expect(withOffset("2027-07-01T09:30", "Europe/London")).toBe("2027-07-01T09:30:00+01:00");
     expect(withOffset("2027-01-01T09:30", "America/New_York")).toBe("2027-01-01T09:30:00-05:00");
     expect(withOffset("tomorrow", "Asia/Kolkata")).toBeNull();
+  });
+
+  it("treats clock changes like the Calendar does (t1-07)", () => {
+    // New York skips 02:00-03:00 on 14 Mar 2027: 02:30 moves forward to 03:30 EDT (07:30Z),
+    // as planning/calendar.py to_instant stores it.
+    expect(withOffset("2027-03-14T02:30", "America/New_York")).toBe("2027-03-14T03:30:00-04:00");
+    expect(gapMoved("2027-03-14T02:30", "America/New_York")).toBe(true);
+    expect(gapMoved("2027-03-14T03:30", "America/New_York")).toBe(false);
+    expect(gapNote("2027-03-14T02:30", "America/New_York")).toBe(
+      " 02:30 does not exist that day (the clocks go forward), so 03:30 is used.",
+    );
+    expect(gapNote("2027-03-14T03:30", "America/New_York")).toBe("");
+    // 01:30 happens twice on 7 Nov 2027: the first one (EDT).
+    expect(withOffset("2027-11-07T01:30", "America/New_York")).toBe("2027-11-07T01:30:00-04:00");
+    // London skips 01:00-02:00 on 28 Mar 2027.
+    expect(withOffset("2027-03-28T01:15", "Europe/London")).toBe("2027-03-28T02:15:00+01:00");
+    // A zone east of UTC: Sydney skips 02:00-03:00 on 3 Oct 2027.
+    expect(withOffset("2027-10-03T02:30", "Australia/Sydney")).toBe("2027-10-03T03:30:00+11:00");
+    expect(withOffset("2027-04-04T02:30", "Australia/Sydney")).toBe("2027-04-04T02:30:00+11:00");
   });
 
   it("shows instants in the brand's zone", () => {

@@ -1,6 +1,7 @@
 import { Badge, Card, EmptyState, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
+import { BackLink } from "@/components/back-link";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
 import {
@@ -35,13 +36,13 @@ export default async function Publishing({ params }: { params: Promise<{ org: st
         title="Publishing"
         description={`Where approved channel versions go out and how they did. Times are in ${brandRow.timezone}. A post counts as published only once the platform shows it is live.`}
       />
-      <p className="mb-4 text-[13px]">
-        <Link className="text-accent hover:underline" href={base}>
-          ← Studio
-        </Link>
+      <p className="mb-4 text-[0.8125rem]">
+        <BackLink className="text-accent hover:underline" href={base}>
+          Studio
+        </BackLink>
       </p>
       {attention ? (
-        <p className="mb-4 text-[13px]" data-testid="attention">
+        <p className="mb-4 text-[0.8125rem]" data-testid="attention">
           {attention}
         </p>
       ) : null}
@@ -52,7 +53,7 @@ export default async function Publishing({ params }: { params: Promise<{ org: st
           </div>
         ) : (
           <table className="w-full text-sm">
-            <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+            <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted">
               <tr>
                 <th className="px-4 py-2 font-medium">When</th>
                 <th className="px-4 py-2 font-medium">What</th>
@@ -74,7 +75,7 @@ export default async function Publishing({ params }: { params: Promise<{ org: st
                         {postHeadline(p.content) ?? placement(p)}
                       </Link>
                       {postHeadline(p.content) ? (
-                        <span className="block text-[12px] text-fg-muted">{placement(p)}</span>
+                        <span className="block text-[0.75rem] text-fg-muted">{placement(p)}</span>
                       ) : null}
                     </td>
                     <td className="px-4 py-2">
@@ -90,9 +91,9 @@ export default async function Publishing({ params }: { params: Promise<{ org: st
                     </td>
                     <td className="px-4 py-2">
                       <Badge tone={status.tone}>{status.label}</Badge>
-                      {attemptsText(p) ? <span className="block text-[12px] text-fg-muted">{attemptsText(p)}</span> : null}
+                      {attemptsText(p) ? <span className="block text-[0.75rem] text-fg-muted">{attemptsText(p)}</span> : null}
                     </td>
-                    <td className="px-4 py-2 text-[13px]">
+                    <td className="px-4 py-2 text-[0.8125rem]">
                       {p.reason ?? (p.mode === "assisted" && p.status === "awaiting_person" ? p.mode_reason : null) ?? ""}
                       {replaced.has(p.id) ? <span className="block text-fg-muted">Scheduled again since.</span> : null}
                       {p.status === "awaiting_person" ? (

@@ -36,7 +36,7 @@ test("free libraries: search photos and sounds, save them with their licence and
   await expect(door.getByText('Put this credit with the post: "Door creak" by foley_guy, CC BY (Freesound)')).toBeVisible();
 
   // Both are in the library with a recorded right to use.
-  await page.getByRole("link", { name: "← Media library" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Media library", exact: true }).click();
   const files = page.getByTestId("asset");
   await expect(files.filter({ hasText: "Brown Rocks During Golden Hour" })).toBeVisible();
   await expect(files.filter({ hasText: "Door creak" }).getByText("Sound", { exact: true })).toBeVisible();

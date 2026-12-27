@@ -56,10 +56,10 @@ export function StrategyGoalChoices({
   const hidden = goals.length - shown.length;
   return (
     <fieldset ref={ref} className="flex flex-col gap-1.5">
-      <legend className="mb-1 text-[13px] font-medium">Goals it serves</legend>
-      {goals.length === 0 ? <p className="text-[13px] text-fg-muted">No active goals yet. Add one under Goals.</p> : null}
+      <legend className="mb-1 text-[0.8125rem] font-medium">Goals it serves</legend>
+      {goals.length === 0 ? <p className="text-[0.8125rem] text-fg-muted">No active goals yet. Add one under Goals.</p> : null}
       {shown.map((o) => (
-        <label key={o.id} htmlFor={`${idPrefix}-objective-${o.id}`} className="flex items-start gap-2 text-[13px]">
+        <label key={o.id} htmlFor={`${idPrefix}-objective-${o.id}`} className="flex items-start gap-2 text-[0.8125rem]">
           <input
             id={`${idPrefix}-objective-${o.id}`}
             type="checkbox"
@@ -72,7 +72,7 @@ export function StrategyGoalChoices({
         </label>
       ))}
       {hidden > 0 ? (
-        <p className="text-[12px] text-fg-muted">
+        <p className="text-[0.75rem] text-fg-muted">
           {hidden === 1 ? "1 goal is" : `${hidden} goals are`} left out: {within
             ? `${hidden === 1 ? "its" : "their"} dates do not overlap this period.`
             : `${hidden === 1 ? "it has" : "they have"} already ended.`}

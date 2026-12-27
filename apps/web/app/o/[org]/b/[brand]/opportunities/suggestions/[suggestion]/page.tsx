@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import {
   type Candidate,
   CANDIDATE_STATUS,
@@ -25,6 +26,7 @@ export default async function OpportunitySuggestion({
   params: Promise<{ org: string; brand: string; suggestion: string }>;
 }) {
   const { org, brand, suggestion } = await params;
+  const timeZone = await brandTimeZone(org, brand);
   const base = `/o/${org}/b/${brand}`;
   const returnTo = `${base}/opportunities/suggestions/${suggestion}`;
   const path = { org_id: org, brand_id: brand };
@@ -59,7 +61,7 @@ export default async function OpportunitySuggestion({
           All suggestions
         </Link>
       </p>
-      <PageHeader title={title} description={`Asked ${day(s.created_at)}. ${candidateSummary(s)}`} />
+      <PageHeader title={title} description={`Asked ${day(s.created_at, timeZone)}. ${candidateSummary(s)}`} />
       <div className="mb-4 flex flex-wrap gap-2">
         <Badge tone={status.tone}>{status.label}</Badge>
         {s.confidence ? <Badge>{CONFIDENCE_LABEL[s.confidence]}</Badge> : null}
@@ -77,8 +79,8 @@ export default async function OpportunitySuggestion({
               <p className="max-w-prose whitespace-pre-line">{s.summary}</p>
               {s.gaps.length > 0 ? (
                 <>
-                  <h3 className="mt-3 text-[13px] font-medium">What the findings could not support</h3>
-                  <ul className="mt-1 list-disc pl-5 text-[13px]">
+                  <h3 className="mt-3 text-[0.8125rem] font-medium">What the findings could not support</h3>
+                  <ul className="mt-1 list-disc pl-5 text-[0.8125rem]">
                     {s.gaps.map((g) => (
                       <li key={g}>{g}</li>
                     ))}
@@ -93,7 +95,7 @@ export default async function OpportunitySuggestion({
                 Suggested ideas
               </h2>
               {s.candidates.map((c) => (
-                <CandidateCard key={c.index} c={c} names={names} base={base} org={org} brand={brand} suggestion={s.id} />
+                <CandidateCard key={c.index} c={c} names={names} base={base} org={org} brand={brand} suggestion={s.id} timeZone={timeZone} />
               ))}
             </section>
           ) : null}
@@ -103,7 +105,7 @@ export default async function OpportunitySuggestion({
           <h2 id="findings-given" className="mb-2 font-medium">
             Findings it was given
           </h2>
-          <ul className="flex flex-col gap-1 text-[13px]">
+          <ul className="flex flex-col gap-1 text-[0.8125rem]">
             {s.finding_ids.map((id) => {
               const f = names.finding.get(id);
               return (
@@ -127,6 +129,7 @@ function CandidateCard({
   org,
   brand,
   suggestion,
+  timeZone,
 }: {
   c: Candidate;
   names: Names;
@@ -134,6 +137,7 @@ function CandidateCard({
   org: string;
   brand: string;
   suggestion: string;
+  timeZone: string;
 }) {
   const status = CANDIDATE_STATUS[c.status];
   const listed = (ids: string[], map: Map<string, string>) => ids.map((id) => map.get(id) ?? "Unknown").join(", ") || "None";
@@ -146,7 +150,7 @@ function CandidateCard({
         </div>
         <Badge tone={status.tone}>{status.label}</Badge>
       </div>
-      <dl className="grid gap-x-3 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
+      <dl className="grid gap-x-3 gap-y-1 text-[0.8125rem] sm:grid-cols-[9rem_1fr]">
         <dt className="text-fg-muted">Rests on</dt>
         <dd>
           <ul className="flex flex-col gap-1">
@@ -182,7 +186,7 @@ function CandidateCard({
         <InlineAlert key={w} tone="warning" title={w} />
       ))}
       {c.issues.length > 0 ? (
-        <ul className="list-disc pl-5 text-[13px] text-danger">
+        <ul className="list-disc pl-5 text-[0.8125rem] text-danger">
           {c.issues.map((i) => (
             <li key={i}>{i}</li>
           ))}
@@ -209,8 +213,8 @@ function CandidateCard({
           </Disclosure>
         </div>
       ) : (
-        <p className="text-[13px] text-fg-muted">
-          {c.status === "accepted" ? "Accepted" : "Rejected"} by a person{c.decided_at ? ` on ${day(c.decided_at)}` : ""}
+        <p className="text-[0.8125rem] text-fg-muted">
+          {c.status === "accepted" ? "Accepted" : "Rejected"} by a person{c.decided_at ? ` on ${day(c.decided_at, timeZone)}` : ""}
           {c.note ? `: ${c.note}` : "."}
           {c.opportunity_id ? (
             <>

@@ -20,6 +20,9 @@ test("contacts: a list longer than one page says so and reaches the older ones",
   await file.getByRole("button", { name: "Import" }).click();
   await expect(file.getByText("Imported 105 rows.")).toBeVisible();
   await page.reload();
+  // Sample contacts are listed apart from real ones, as they are counted (rule 8).
+  await page.getByTestId("contacts-demo").click();
+  await page.waitForURL(/data=demo/);
 
   const pages = page.getByTestId("contacts-pages");
   const list = page.getByTestId("contacts").locator(":scope > li");

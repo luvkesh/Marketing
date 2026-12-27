@@ -30,6 +30,8 @@ import {
   decisionKind,
   decisionTitle,
   failureWords,
+  LATE_HELD,
+  LATE_SENDS,
   outcomeWithPublication,
   platformWords,
   requestPlace,
@@ -110,6 +112,11 @@ describe("approvals helpers", () => {
       ["Page list for AI search (llms.txt)", "Included"],
     ]);
     expect(contentEntries({ platform: "simulated_facebook" })).toEqual([["Platform", "Facebook (simulated)"]]);
+    // t4-02: a scheduled email's send time is the date and time in the business's zone.
+    expect(contentEntries({ send_at: "2026-12-31T21:30:00+00:00" }, "Asia/Kolkata")).toEqual([
+      ["Sends at", "1 Jan 2027, 3:00 am (Kolkata time)"],
+    ]);
+    expect(contentEntries({ send_until: "2027-01-05" }, "Asia/Kolkata")).toEqual([["Sends until", "5 Jan 2027 (UTC)"]]);
     expect(platformWords("x")).toBe("X");
     expect(referenceEntries({ publication_id: "p1" }, { publication_id: "p1" })).toEqual([["Publication reference", "p1"]]);
     expect(referenceEntries({ text: "x", publication_id: "p1", content_hash: "ab" }, { integration_account_id: "a1" })).toEqual([
@@ -397,6 +404,36 @@ describe("where a request goes and what became of it", () => {
     expect(withoutPlace(asked, false)).toEqual({ publication_id: "p1", integration_account_id: "a1", platform: "x" });
   });
 
+  it("warns when a waiting post's time has passed, and says what approving does (t1-03, t3-01)", () => {
+    const now = new Date("2026-12-26T14:30:00Z");
+    const waiting = (scheduled: string, sendBy: string) => [
+      { id: "p1", scheduled_at: scheduled, status: "awaiting_approval", send_by: sendBy },
+    ];
+    // Within the late limit: it goes out at once.
+    const soon = requestPlace(target, accounts, waiting("2026-12-26T12:00:00Z", "2026-12-26T18:00:00Z"), when, now);
+    expect(soon.at(-1)).toEqual(["Its time has passed", LATE_SENDS]);
+    expect(LATE_SENDS).toBe("It goes out as soon as you approve.");
+    // Past it: it will be held for a new time.
+    const stale = requestPlace(target, accounts, waiting("2026-12-25T03:30:00Z", "2026-12-25T09:30:00Z"), when, now);
+    expect(stale.at(-1)).toEqual(["Its time has passed", LATE_HELD]);
+    expect(LATE_HELD).toBe("It will be held for a new time.");
+    // Still ahead, already decided, or no clock given: no warning.
+    const ahead = requestPlace(target, accounts, waiting("2026-12-27T03:30:00Z", "2026-12-27T09:30:00Z"), when, now);
+    expect(ahead.map(([k]) => k)).not.toContain("Its time has passed");
+    const out = [{ id: "p1", scheduled_at: "2026-12-25T03:30:00Z", status: "published" }];
+    expect(requestPlace(target, accounts, out, when, now).map(([k]) => k)).not.toContain("Its time has passed");
+    expect(requestPlace(target, accounts, waiting("2026-12-25T03:30:00Z", "x"), when).map(([k]) => k)).not.toContain(
+      "Its time has passed",
+    );
+  });
+
+  it("names the time a WhatsApp reply must be sent by (t3-02)", () => {
+    const reply = { comment_id: "c1", integration_account_id: "a1", platform: "x", send_by: "2026-12-25T10:00:00+00:00" };
+    const place = requestPlace(reply, accounts, [], when);
+    expect(place.at(-1)).toEqual(["Must be sent by", "at 2026-12-25T10:00:00+00:00 (24 hours after the customer's last message)"]);
+    expect(withoutPlace(reply, true)).toEqual({ comment_id: "c1", integration_account_id: "a1" });
+  });
+
   it("says a second request after a lost answer is a resend (r2-N3)", () => {
     const resent = { ...target, scheduled_at: "2026-12-22T19:27:00+00:00", resend: "lost_answer_not_found" };
     const place = requestPlace(resent, accounts, [], when);
@@ -436,7 +473,7 @@ describe("approval cards in plain words", () => {
     expect(entries.get("Language")).toBe("English");
     expect(entries.get("Audience tags")).toBe("Everyone who agreed to hear from you");
     expect(entries.get("People it goes to")).toBe("1 person");
-    expect(entries.get("Sends until")).toBe("23 Dec 2026");
+    expect(entries.get("Sends until")).toBe("23 Dec 2026, 10:00 am (UTC)");
     expect(entries.get("Platform")).toBe("WhatsApp (simulated)");
     expect(platformName("simulated_google_business")).toBe("Google (your business listing) (simulated)");
     expect(isDemoRequest({ payload: {}, target_ref: { platform: "simulated_whatsapp" } })).toBe(true);

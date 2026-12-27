@@ -212,3 +212,13 @@ async def test_lookups_read_only_their_months(test_db: DbHandles) -> None:
     assert f"metric_observation_{before:%Y_%m}" not in document
     assert "metric_observation_default" not in document
     assert document.count('"Index Scan"') == 2
+
+
+def test_a_deploy_makes_two_years_of_months_ahead() -> None:
+    """t5-04: partitions are made at deploy only (as the schema owner, never by a worker),
+    so the deploy's run reaches far enough that a year without one still has partitions."""
+    from mos.cli import build_parser
+
+    args = build_parser().parse_args(["observation-partitions"])
+    assert args.months_ahead >= 24
+    assert add_months(date(2026, 12, 24), args.months_ahead) >= date(2028, 12, 1)

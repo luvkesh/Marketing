@@ -25,7 +25,7 @@ export function LiveRefresh({ url }: { url: string }) {
     };
   }, [url, router]);
   return (
-    <p role="status" className="mb-4 text-[13px] text-fg-muted">
+    <p role="status" className="mb-4 text-[0.8125rem] text-fg-muted">
       {LIVE_LABEL[status]}
     </p>
   );

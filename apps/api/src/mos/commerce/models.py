@@ -33,6 +33,7 @@ from sqlalchemy import (
     exists,
     func,
     or_,
+    select,
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -120,12 +121,33 @@ class CustomerOrder(IdMixin, TimestampMixin, Base):
     imported_by: Mapped[UUID | None]
 
 
-def kept_margin() -> ColumnElement[int]:
-    """The order's margin after refunds, in proportion to the part refunded (a refund of a
-    quarter of the order takes a quarter of its margin), rounded to a minor unit. ``NULL``
-    when the order gives no margin."""
+def refunded_by(end: datetime | None) -> ColumnElement[int]:
+    """What the order was refunded before ``end``: every refund when ``end`` is None. Totals
+    of full days pass the start of today, so a refund made today does not change them yet,
+    while a later refund of an older order still counts against that order's window."""
     o = CustomerOrder
-    share = cast(o.margin_minor, Numeric) * (o.value_minor - o.refunded_minor) / o.value_minor
+    if end is None:
+        return o.refunded_minor.expression
+    made = (
+        select(func.sum(OrderRefund.amount_minor))
+        .where(
+            OrderRefund.organization_id == o.organization_id,
+            OrderRefund.order_id == o.id,
+            OrderRefund.refunded_at < end,
+        )
+        .correlate(o)
+        .scalar_subquery()
+    )
+    return cast(func.coalesce(made, 0), BigInteger)
+
+
+def kept_margin(refunded: ColumnElement[int] | None = None) -> ColumnElement[int]:
+    """The order's margin after refunds (``refunded``, every refund by default), in
+    proportion to the part refunded (a refund of a quarter of the order takes a quarter of
+    its margin), rounded to a minor unit. ``NULL`` when the order gives no margin."""
+    o = CustomerOrder
+    gone = o.refunded_minor if refunded is None else refunded
+    share = cast(o.margin_minor, Numeric) * (o.value_minor - gone) / o.value_minor
     return case(
         (o.value_minor == 0, o.margin_minor),
         else_=cast(func.round(share), BigInteger),

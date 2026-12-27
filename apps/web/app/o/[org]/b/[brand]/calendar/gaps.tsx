@@ -39,7 +39,7 @@ export async function ContentGaps({
       <h2 id="content-gaps" className="mb-2 font-medium">
         Gaps in the next two weeks
       </h2>
-      <p className="mb-3 text-[13px] text-fg-muted">Days and channels with nothing planned. Cancelled entries do not count.</p>
+      <p className="mb-3 text-[0.8125rem] text-fg-muted">Days and channels with nothing planned. Cancelled entries do not count.</p>
       <ul className="flex flex-col gap-1.5 text-sm">
         {gaps.runs.map((r) => (
           <li key={r.from}>

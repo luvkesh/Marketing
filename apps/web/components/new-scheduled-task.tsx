@@ -20,7 +20,7 @@ import {
   Textarea,
 } from "@mos/ui";
 import { ArrowLeft, Pencil, Plus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { FormState } from "@/lib/form";
 import {
@@ -94,9 +94,23 @@ export function NewScheduledTask({
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<KindKey | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  // Choosing (or going back) removes the pressed button: focus moves to the new step's first
+  // control instead of falling back to the whole panel.
+  const step = useRef<HTMLDivElement>(null);
+  const moved = useRef(false);
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    step.current?.querySelector<HTMLElement>("button, input, select, textarea, a[href]")?.focus();
+  }, [kind, done]);
   const start = () => {
     setKind(null);
     setDone(null);
+  };
+  const choose = (next: KindKey | null) => {
+    moved.current = true;
+    if (next) setKind(next);
+    else start();
   };
   return (
     <Sheet
@@ -119,12 +133,12 @@ export function NewScheduledTask({
             {kind ? CHOICE[kind].title : "Choose what should happen. You pick when next."}
           </SheetDescription>
         </SheetHeader>
-        <div className="flex flex-col gap-4 px-5 pb-6">
+        <div ref={step} className="flex flex-col gap-4 px-5 pb-6">
           {done ? (
             <FadeIn className="flex flex-col gap-4">
               <InlineAlert tone="success" title={done} />
               <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="secondary" onClick={start}>
+                <Button type="button" variant="secondary" onClick={() => choose(null)}>
                   Set up another
                 </Button>
                 <SheetClose asChild>
@@ -143,17 +157,17 @@ export function NewScheduledTask({
                   <li key={k}>
                     <button
                       type="button"
-                      onClick={() => setKind(k)}
+                      onClick={() => choose(k)}
                       className={cn(
                         "flex w-full items-center gap-4 rounded-[20px] border border-border/70 bg-surface-raised p-4 text-left shadow-xs",
                         "transition-[transform,border-color,background-color,box-shadow] duration-200 ease-soft motion-reduce:transition-none",
-                        "hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md motion-reduce:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus/40",
+                        "hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
                       )}
                     >
                       <Art name={ICON[k]} size={44} className="shrink-0" />
                       <span className="flex flex-col gap-0.5">
                         <span className="text-sm font-medium">{CHOICE[k].title}</span>
-                        <span className="text-[13px] text-fg-muted">{CHOICE[k].detail}</span>
+                        <span className="text-[0.8125rem] text-fg-muted">{CHOICE[k].detail}</span>
                       </span>
                     </button>
                   </li>
@@ -163,7 +177,7 @@ export function NewScheduledTask({
           ) : (
             <FadeIn key={kind} className="flex flex-col gap-4">
               <div>
-                <Button type="button" variant="link" onClick={start} className="text-[13px]">
+                <Button type="button" variant="link" onClick={() => choose(null)} className="text-[0.8125rem]">
                   <ArrowLeft aria-hidden="true" />
                   Choose something else
                 </Button>
@@ -361,7 +375,7 @@ function KindFields({
     }
     if (consoles.length === 1) {
       return (
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           It reads the <GlossaryTerm id="search_console">Google search numbers</GlossaryTerm> of {consoles[0]?.name}.
         </p>
       );
@@ -387,7 +401,7 @@ function KindFields({
     );
   }
   return (
-    <p className="text-[13px] text-fg-muted">
+    <p className="text-[0.8125rem] text-fg-muted">
       It shows the numbers your goals track, or times shown, engagement and engaged visits when no goal tracks any. Each
       number is worked out the same way as on Results, and a missing one says why instead of showing zero.
     </p>
@@ -476,7 +490,7 @@ function When({ timezone: brandZone, initial }: { timezone: string; initial?: Ta
           ))}
         </Select>
       </Field>
-      <p aria-live="polite" className="rounded-md bg-accent-soft px-3 py-2 text-[13px]">
+      <p aria-live="polite" className="rounded-md bg-accent-soft px-3 py-2 text-[0.8125rem]">
         It will run <span className="font-medium">{sentence}</span>.
       </p>
     </fieldset>
@@ -511,14 +525,14 @@ function ReportOptions({
         </Select>
       </Field>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-[13px] font-medium">Numbers to show</legend>
-        <p className="text-[12px] text-fg-muted">
+        <legend className="mb-1 text-[0.8125rem] font-medium">Numbers to show</legend>
+        <p className="text-[0.75rem] text-fg-muted">
           Leave all unticked for the numbers your goals track. {chosen.size} of {MAX_KPIS} chosen.
         </p>
         <div className="flex max-h-72 flex-col gap-3 overflow-y-auto rounded-md border border-border p-3">
           {categories.map((category) => (
             <div key={category} role="group" aria-label={categoryName(category)} className="flex flex-col gap-1.5">
-              <p aria-hidden="true" className="text-[12px] font-medium text-fg-muted">
+              <p aria-hidden="true" className="text-[0.75rem] font-medium text-fg-muted">
                 {categoryName(category)}
               </p>
               {kpis
@@ -526,7 +540,7 @@ function ReportOptions({
                 .map((k) => {
                   const on = chosen.has(k.key);
                   return (
-                    <label key={k.key} className="flex items-start gap-2 text-[13px]">
+                    <label key={k.key} className="flex items-start gap-2 text-[0.8125rem]">
                       <input
                         type="checkbox"
                         checked={on}

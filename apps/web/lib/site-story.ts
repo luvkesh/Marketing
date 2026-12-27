@@ -94,6 +94,7 @@ export type HubChannel = {
 
 /** The fix: AutoGrow X in the middle, every channel branching out (owner, 2026-12-20). */
 export const HUB: HubChannel[] = [
+  // Instagram and Facebook publish for real once a business signs in with Meta (PR 592).
   { name: "Instagram", logo: "instagram", where: { connector: "instagram" } },
   { name: "Website", icon: "globe", where: { connector: "ga4" } },
   { name: "Facebook", logo: "facebook", where: { connector: "facebook_pages" } },

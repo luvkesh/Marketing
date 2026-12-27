@@ -278,7 +278,7 @@ export default async function MonthPlan({
                       <Badge tone="danger">Left out: breaks a rule</Badge>
                     ) : null}
                   </span>
-                  <span className="flex flex-wrap items-center gap-1.5 text-[13px] text-fg-muted">
+                  <span className="flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-fg-muted">
                     <span data-channel={p.channel} className="mp-channel">
                       <ChannelTile channel={p.channel} size={18} />
                     </span>
@@ -288,7 +288,7 @@ export default async function MonthPlan({
                       : ""}
                   </span>
                   {p.issues.length > 0 ? (
-                    <ul className="list-disc pl-4 text-[13px] text-danger">
+                    <ul className="list-disc pl-4 text-[0.8125rem] text-danger">
                       {issueLines(p.issues).map((line) => (
                         <li key={line}>{line}</li>
                       ))}
@@ -323,7 +323,7 @@ export default async function MonthPlan({
               >
                 Approve everything
               </h2>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 {does.length > 0
                   ? `${does.join(" · ")}.`
                   : "Nothing here can be used. Reject it and plan the month again."}
@@ -365,7 +365,7 @@ function ByPerson({ brief, studio }: { brief: { id: string; status: string }; st
   const label =
     brief.status === "draft" ? "Brief being written" : brief.status === "in_review" ? "Brief to approve" : `Brief ${(STATUS_LABEL[brief.status] ?? brief.status).toLowerCase()}`;
   return (
-    <span className="mt-2 flex flex-wrap items-center gap-1.5 text-[13px]" data-testid="made-by-person">
+    <span className="mt-2 flex flex-wrap items-center gap-1.5 text-[0.8125rem]" data-testid="made-by-person">
       <Badge tone={BRIEF_TONE[brief.status] ?? "neutral"}>{label}</Badge>
       <Link href={`${studio}/briefs/${brief.id}`} className="font-medium text-accent hover:underline">
         Open the brief
@@ -399,7 +399,7 @@ function MadeBy({ post, studio, assets }: { post: AutoPost; studio: string; asse
         : null;
   const picture = post.picture_ids[0];
   return (
-    <span className="mt-2 flex flex-wrap items-center gap-3 text-[13px]" data-testid="made-by-ai">
+    <span className="mt-2 flex flex-wrap items-center gap-3 text-[0.8125rem]" data-testid="made-by-ai">
       {picture ? (
         <Image
           src={`${assets}/versions/${picture}/file`}

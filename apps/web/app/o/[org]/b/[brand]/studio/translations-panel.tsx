@@ -87,7 +87,7 @@ export function TranslationsPanel({
         Other languages and markets
       </h2>
       {languages.length === 0 ? (
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           Choose your languages and markets on{" "}
           <Link className="text-accent underline-offset-4 hover:underline" href={`/o/${org}/b/${brand}/languages`}>
             Languages and markets
@@ -101,7 +101,7 @@ export function TranslationsPanel({
         return (
           <section key={t.id} className="flex flex-col gap-2 border-t border-border pt-3" aria-label={languageLabel(t.language)}>
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-[14px] font-semibold">
+              <h3 className="text-[0.875rem] font-semibold">
                 {market ? `${marketName(market, nameOf)}, ${languageLabel(t.language)}` : languageLabel(t.language)}
               </h3>
               <Badge tone={STATUS[t.status as keyof typeof STATUS]?.tone ?? "neutral"}>{STATUS[t.status as keyof typeof STATUS]?.label ?? t.status}</Badge>
@@ -112,17 +112,17 @@ export function TranslationsPanel({
                   Drafted by AI
                 </Badge>
               ) : null}
-              <span className="text-[12px] text-fg-muted">Version {t.version}</span>
+              <span className="text-[0.75rem] text-fg-muted">Version {t.version}</span>
             </div>
-            <dl className="flex flex-col gap-1 text-[13px]" dir={isRtl(t.language) ? "rtl" : undefined} lang={t.language}>
+            <dl className="flex flex-col gap-1 text-[0.8125rem]" dir={isRtl(t.language) ? "rtl" : undefined} lang={t.language}>
               {Object.entries(t.copy as Record<string, string | string[]>).map(([f, v]) => (
                 <div key={f}>
-                  <dt className="text-[12px] text-fg-muted">{fieldLabel(f)}</dt>
+                  <dt className="text-[0.75rem] text-fg-muted">{fieldLabel(f)}</dt>
                   <dd className="whitespace-pre-line">{Array.isArray(v) ? v.join("\n") : v}</dd>
                 </div>
               ))}
             </dl>
-            <ul className="flex flex-col gap-1 text-[13px]" aria-label="Checks">
+            <ul className="flex flex-col gap-1 text-[0.8125rem]" aria-label="Checks">
               {Object.entries(checks).map(([name, found]) => (
                 <li key={name} className="flex items-start gap-1.5">
                   {found.length ? (
@@ -137,8 +137,8 @@ export function TranslationsPanel({
                 </li>
               ))}
             </ul>
-            {aiNotes.get(t.id) ? <p className="text-[13px] text-fg-muted">The AI asks you to check: {aiNotes.get(t.id)}</p> : null}
-            {t.decision_note ? <p className="text-[13px] text-fg-muted">Note: {t.decision_note}</p> : null}
+            {aiNotes.get(t.id) ? <p className="text-[0.8125rem] text-fg-muted">The AI asks you to check: {aiNotes.get(t.id)}</p> : null}
+            {t.decision_note ? <p className="text-[0.8125rem] text-fg-muted">Note: {t.decision_note}</p> : null}
             {canApprove && t.status === "draft" ? (
               <div className="flex flex-wrap items-start gap-2">
                 {t.checks.passed ? (
@@ -162,13 +162,13 @@ export function TranslationsPanel({
         );
       })}
       {working.map((r) => (
-        <p key={r.id} className="flex items-center gap-1.5 text-[13px] text-fg-muted" role="status">
+        <p key={r.id} className="flex items-center gap-1.5 text-[0.8125rem] text-fg-muted" role="status">
           <Sparkles aria-hidden="true" className="size-4" />
           The AI is drafting {targetName(r.language, r.market_id)}. Refresh in a minute.
         </p>
       ))}
       {failed.map((r) => (
-        <p key={r.id} className="text-[13px] text-fg-muted">
+        <p key={r.id} className="text-[0.8125rem] text-fg-muted">
           The last AI draft ({targetName(r.language, r.market_id)}) did not arrive: {r.reason}
         </p>
       ))}
@@ -205,7 +205,7 @@ export function TranslationsPanel({
                 ))}
               </Select>
             </Field>
-            <p className="text-[12px] text-fg-muted">
+            <p className="text-[0.75rem] text-fg-muted">
               Start from the original below. Keep brand words as written and every number the same. For a market, write each price in its currency.
             </p>
             {fields.map((f) => (

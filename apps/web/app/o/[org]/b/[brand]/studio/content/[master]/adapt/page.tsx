@@ -1,6 +1,7 @@
 import { Button, Card, Disclosure, Field, InlineAlert, PageHeader, Select } from "@mos/ui";
 import Link from "next/link";
 
+import { BackLink } from "@/components/back-link";
 import { AdaptationEditor, type AssetChoice } from "@/components/adaptation-editor";
 import { api, data } from "@/lib/api";
 import { DEFAULT_MODE, editable, fieldsOf, formatSummary, placementKey, startingCopy } from "@/lib/adaptation";
@@ -61,10 +62,10 @@ export default async function AdaptPage({
   const chosen = from ? placementKey(from) : search.placement;
   const limits = formats.find((f) => placementKey(f) === chosen);
   const back = (
-    <p className="mb-4 text-[13px]">
-      <Link className="text-accent hover:underline" href={`${base}/content/${master.id}`}>
-        ← Main version
-      </Link>
+    <p className="mb-4 text-[0.8125rem]">
+      <BackLink className="text-accent hover:underline" href={`${base}/content/${master.id}`}>
+        Main version
+      </BackLink>
     </p>
   );
 
@@ -196,7 +197,7 @@ export default async function AdaptPage({
             library={`/o/${org}/b/${brand}/assets`}
           />
         </Card>
-        <Card className="flex flex-col gap-2 text-[13px]" data-testid="about-format">
+        <Card className="flex flex-col gap-2 text-[0.8125rem]" data-testid="about-format">
           <h2 className="font-medium">About this format</h2>
           {summary.length ? (
             <ul className="flex flex-col gap-1">

@@ -233,7 +233,7 @@ async function LessonView({
             </span>
             <div className="min-w-0">
               <h2 className="text-lg font-semibold">{t("academy.lesson.coming.title")}</h2>
-              <p className="mt-1 max-w-2xl text-[15px] text-fg-muted">
+              <p className="mt-1 max-w-2xl text-[0.9375rem] text-fg-muted">
                 {workbook ? t("academy.lesson.coming.body_class") : t("academy.lesson.coming.body")}
               </p>
             </div>
@@ -274,7 +274,7 @@ async function LessonView({
         {workbook && <LessonWorkbook workbook={workbook} tryPage={tryPage} />}
         {!workbook && tryPage?.href && (
           <Card className="flex flex-wrap items-center justify-between gap-4">
-            <p className="text-[15px]">{t("academy.lesson.try.body")}</p>
+            <p className="text-[0.9375rem]">{t("academy.lesson.try.body")}</p>
             <Button asChild variant="secondary">
               <Link href={tryPage.href}>{t("academy.lesson.try", { page: tryPage.label })}</Link>
             </Button>

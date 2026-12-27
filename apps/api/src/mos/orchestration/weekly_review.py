@@ -41,6 +41,7 @@ from mos.brand.models import ApprovedClaim
 from mos.brand.service import brand_rules
 from mos.core.db import OrgContext
 from mos.core.errors import not_found
+from mos.core.timezones import local_today
 from mos.measurement import service as measurement
 from mos.objectives import service as objectives
 from mos.objectives.models import BusinessObjective
@@ -131,10 +132,11 @@ async def prepare(
 
 
 async def add_review(
-    session: AsyncSession, ctx: OrgContext, instance_id: UUID, today: date
+    session: AsyncSession, ctx: OrgContext, instance_id: UUID, today: date | None = None
 ) -> UUID | None:
     """The Brand Guardian's task for the analyst's narrative, or None when there is no
-    narrative to review."""
+    narrative to review. Claims are those valid ``today``: by default the brand's own
+    date now, not the UTC one."""
     tasks = await _tasks(session, instance_id)
     if REVIEW in tasks:
         return tasks[REVIEW].id
@@ -150,6 +152,9 @@ async def add_review(
         ]
     )
     guidelines, banned = await brand_rules(session, work.task.brand_id)
+    if today is None:
+        brand = await session.get(Brand, work.task.brand_id)
+        today = local_today(None if brand is None else brand.timezone)
     review = BrandReviewRequest(
         content=content,
         channel="internal report",
@@ -245,13 +250,20 @@ async def _objective_kpis(session: AsyncSession, brand_id: UUID) -> list[str]:
 
 
 async def claims_valid_on(session: AsyncSession, brand_id: UUID, today: date) -> list[str]:
+    return await claims_valid_during(session, brand_id, today, today)
+
+
+async def claims_valid_during(
+    session: AsyncSession, brand_id: UUID, start: date, end: date
+) -> list[str]:
+    """Approved claims valid on at least one day from ``start`` to ``end``."""
     rows = await session.scalars(
         select(ApprovedClaim.claim_text)
         .where(
             ApprovedClaim.brand_id == brand_id,
             ApprovedClaim.status == "approved",
-            or_(ApprovedClaim.valid_from.is_(None), ApprovedClaim.valid_from <= today),
-            or_(ApprovedClaim.valid_to.is_(None), ApprovedClaim.valid_to >= today),
+            or_(ApprovedClaim.valid_from.is_(None), ApprovedClaim.valid_from <= end),
+            or_(ApprovedClaim.valid_to.is_(None), ApprovedClaim.valid_to >= start),
         )
         .order_by(ApprovedClaim.created_at, ApprovedClaim.id)
         .limit(200)

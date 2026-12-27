@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import {
   actorLabel,
   channelLabel,
@@ -25,6 +26,7 @@ import {
 import { pageMark } from "@/lib/content-pages";
 import { dayLabel } from "@/lib/periods";
 import { can, rightsIn } from "@/lib/roles";
+import { dateOnly } from "@/lib/when";
 
 import { decideProposal, editEntry, moveEntry } from "../actions";
 import { loadChoices, type Names } from "../choices";
@@ -41,7 +43,7 @@ export default async function CalendarEntryPage({
   const returnTo = `${base}/calendar/${id}`;
   const path = { org_id: org, brand_id: brand, entry_id: id };
   const client = await api(returnTo);
-  const [e, revisions, proposals, { choices, names }, pages, me, members] = await Promise.all([
+  const [e, revisions, proposals, { choices, names }, pages, me, members, timeZone] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}", { params: { path } }).then((r) => data(r, returnTo)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}/revisions", { params: { path } })
@@ -63,6 +65,7 @@ export default async function CalendarEntryPage({
       .GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: org } } })
       .then((r) => r.data ?? [])
       .catch(() => []),
+    brandTimeZone(org, brand),
   ]);
   // What is being made for it (bugs t1-4, t2-7, t3-2, t4-6): its brief, versions and posts.
   const brandPath = { org_id: org, brand_id: brand };
@@ -115,7 +118,7 @@ export default async function CalendarEntryPage({
               <Badge>Version {e.version}</Badge>
             </div>
             {e.brief ? <p className="max-w-prose whitespace-pre-line text-sm">{e.brief}</p> : null}
-            <dl className="grid gap-x-3 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
+            <dl className="grid gap-x-3 gap-y-1 text-[0.8125rem] sm:grid-cols-[9rem_1fr]">
               <dt className="text-fg-muted">Goal</dt>
               <dd>{names.objective.get(e.objective_id) ?? "Unknown"}</dd>
               <dt className="text-fg-muted">
@@ -173,7 +176,7 @@ export default async function CalendarEntryPage({
               <h2 id="entry-pages" className="font-medium">
                 On the website
               </h2>
-              <ul className="flex flex-col gap-1.5 text-[13px]" data-testid="entry-pages">
+              <ul className="flex flex-col gap-1.5 text-[0.8125rem]" data-testid="entry-pages">
                 {pages.map((pg) => {
                   const mark = pageMark(pg.status);
                   return (
@@ -199,7 +202,7 @@ export default async function CalendarEntryPage({
               <h2 id="proposals" className="font-medium">
                 Changes the AI suggests
               </h2>
-              <p className="max-w-prose text-[13px] text-fg-muted">
+              <p className="max-w-prose text-[0.8125rem] text-fg-muted">
                 The AI never changes the calendar without the app&apos;s safety checks. It may make a change itself only more
                 than 48 hours ahead and when AI permissions allow it; otherwise you accept or reject it here.
               </p>
@@ -207,7 +210,7 @@ export default async function CalendarEntryPage({
                 {[...proposals]
                   .sort((a, b) => Number(b.status === "pending") - Number(a.status === "pending"))
                   .map((p) => (
-                    <ProposalItem key={p.id} p={p} e={e} names={names} org={org} brand={brand} />
+                    <ProposalItem key={p.id} p={p} e={e} names={names} org={org} brand={brand} timeZone={timeZone} />
                   ))}
               </ol>
             </section>
@@ -223,7 +226,7 @@ export default async function CalendarEntryPage({
             >
               <ol className="flex flex-col gap-2">
                 {[...revisions].reverse().map((r) => (
-                  <RevisionItem key={r.id} r={r} names={names} person={person} />
+                  <RevisionItem key={r.id} r={r} names={names} person={person} timeZone={timeZone} />
                 ))}
               </ol>
             </Disclosure>
@@ -311,15 +314,25 @@ const LABEL: Record<string, string> = {
   timezone: "Time zone",
 };
 
-function RevisionItem({ r, names, person }: { r: Revision; names: Names; person: (userId: string) => string | undefined }) {
+function RevisionItem({
+  r,
+  names,
+  person,
+  timeZone,
+}: {
+  r: Revision;
+  names: Names;
+  person: (userId: string) => string | undefined;
+  timeZone: string;
+}) {
   const zone = String(r.after.timezone ?? "UTC");
   const zoneBefore = String(r.before?.timezone ?? zone);
   const fields = r.change === "edited" ? r.changed_fields.filter((f) => f in LABEL) : [];
   return (
-    <li aria-label={`Version ${r.version}`} className="rounded-md border border-border p-3 text-[13px]">
+    <li aria-label={`Version ${r.version}`} className="rounded-md border border-border p-3 text-[0.8125rem]">
       <p>
         <span className="font-medium">Version {r.version}</span> · {revisionSummary(r)} · by {actorLabel(r, person)} ·{" "}
-        <span className="text-fg-muted">{dayLabel(r.created_at.slice(0, 10))}</span>
+        <span className="text-fg-muted">{dateOnly(r.created_at, timeZone)}</span>
       </p>
       {r.reason ? <p className="mt-1">Why: {r.reason}</p> : null}
       {fields.length > 0 && r.before ? (
@@ -335,17 +348,31 @@ function RevisionItem({ r, names, person }: { r: Revision; names: Names; person:
   );
 }
 
-function ProposalItem({ p, e, names, org, brand }: { p: Proposal; e: Entry; names: Names; org: string; brand: string }) {
+function ProposalItem({
+  p,
+  e,
+  names,
+  org,
+  brand,
+  timeZone,
+}: {
+  p: Proposal;
+  e: Entry;
+  names: Names;
+  org: string;
+  brand: string;
+  timeZone: string;
+}) {
   const status = PROPOSAL_STATUS[p.status];
   const pending = p.status === "pending";
   const current: Record<string, unknown> = { ...e };
   return (
     <li>
-      <article aria-label={`Suggestion: ${p.reason}`} className="rounded-md border border-border p-3 text-[13px]">
+      <article aria-label={`Suggestion: ${p.reason}`} className="rounded-md border border-border p-3 text-[0.8125rem]">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="font-medium">{proposalAgent(p.agent_ref)}</span>
           <Badge tone={status.tone}>{status.label}</Badge>
-          <span className="text-fg-muted">{dayLabel(p.created_at.slice(0, 10))}</span>
+          <span className="text-fg-muted">{dateOnly(p.created_at, timeZone)}</span>
         </div>
         <p className="mt-1">Why: {p.reason}</p>
         <ul className="mt-1 flex flex-col gap-0.5">
@@ -360,7 +387,7 @@ function ProposalItem({ p, e, names, org, brand }: { p: Proposal; e: Entry; name
         <p className="mt-1 text-fg-muted">{gatewayNote(p)}</p>
         {p.decided_at ? (
           <p className="mt-1 text-fg-muted">
-            {status.label} by a person on {dayLabel(p.decided_at.slice(0, 10))}
+            {status.label} by a person on {dateOnly(p.decided_at, timeZone)}
             {p.note ? `: ${p.note}` : "."}
           </p>
         ) : null}

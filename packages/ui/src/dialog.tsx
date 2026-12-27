@@ -5,6 +5,7 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
 
 import { cn } from "./cn";
+import { useOpener } from "./opener";
 
 /**
  * A centred pop-up on Radix Dialog: modal, focus kept inside, Escape or the backdrop closes
@@ -21,14 +22,17 @@ export function DialogContent({
   children,
   closeLabel = "Close",
   onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: ComponentProps<typeof DialogPrimitive.Content> & { closeLabel?: string }) {
+  const opener = useOpener();
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="mos-dialog-backdrop" />
       <DialogPrimitive.Content
         className={cn("mos-dialog", className)}
         onOpenAutoFocus={(event) => {
+          opener.remember();
           onOpenAutoFocus?.(event);
           if (event.defaultPrevented) return;
           // On a touch screen focusing the first field brings the keyboard up over the dialog
@@ -38,6 +42,7 @@ export function DialogContent({
             (event.currentTarget as HTMLElement | null)?.focus();
           }
         }}
+        onCloseAutoFocus={(event) => opener.restore(event, onCloseAutoFocus)}
         {...props}
       >
         <div className="mos-dialog-scroll">{children}</div>

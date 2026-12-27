@@ -4,6 +4,7 @@ import { Button, InlineAlert, StepBar } from "@mos/ui";
 import { unstable_isUnrecognizedActionError, usePathname, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 
+import { scrollBehavior } from "@/lib/focus";
 import { MAYBE_SAVED, type FormState } from "@/lib/form";
 import { fieldsOf, ownFields } from "@/lib/form-fields";
 import { putBackAll, type Restorable } from "@/lib/form-put-back";
@@ -362,7 +363,7 @@ export function ActionForm({
     >
       {lone ? (
         <>
-          <Button type="submit" variant={variant} size={size} disabled={pending} className={wrap} aria-label={pending ? undefined : submitAriaLabel}>
+          <Button type="submit" variant={variant} size={size} aria-disabled={pending || undefined} className={wrap} aria-label={pending ? undefined : submitAriaLabel}>
             {pending ? pendingLabel : submitLabel}
           </Button>
           {state.error ? <InlineAlert compact tone="danger" title={state.error} /> : null}
@@ -428,7 +429,7 @@ export function ActionForm({
           {state.reveal ? <CopyField label={state.reveal.label} value={state.reveal.value} hint={state.reveal.hint} /> : null}
           {(() => {
             const button = (
-              <Button type="submit" variant={variant} size={size} disabled={pending} className={wrap} aria-label={pending ? undefined : submitAriaLabel}>
+              <Button type="submit" variant={variant} size={size} aria-disabled={pending || undefined} className={wrap} aria-label={pending ? undefined : submitAriaLabel}>
                 {pending ? pendingLabel : submitLabel}
               </Button>
             );
@@ -441,7 +442,7 @@ export function ActionForm({
               <div className="flex flex-wrap gap-2">
                 {button}
                 {also.map((b) => (
-                  <Button key={b.value} type="submit" name={b.name} value={b.value} variant={b.variant ?? "secondary"} disabled={pending}>
+                  <Button key={b.value} type="submit" name={b.name} value={b.value} variant={b.variant ?? "secondary"} aria-disabled={pending || undefined}>
                     {b.label}
                   </Button>
                 ))}
@@ -503,7 +504,7 @@ function showForm(form: HTMLFormElement): void {
     }
   }
   // After the panel has opened.
-  window.requestAnimationFrame(() => form.scrollIntoView({ block: "center", behavior: "smooth" }));
+  window.requestAnimationFrame(() => form.scrollIntoView({ block: "center", behavior: scrollBehavior() }));
 }
 
 /** The fields the server filled in, which tell this form apart from others on the page. */

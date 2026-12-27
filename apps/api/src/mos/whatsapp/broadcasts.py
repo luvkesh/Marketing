@@ -13,7 +13,9 @@ template's realm, and the most it can cost is computed in code from Meta's rates
 account is billed in: every message delivered, each at its dearest rate on the days it may
 be charged. A contact in a country without a rate is skipped, never sent. The days are UTC:
 from today to the last day a batch may go, paced by the account's messaging limit (one day
-more than the limit needs, for its moving 24 hours), and on to the last day Meta may still
+more than the limit needs, for its moving 24 hours, and the days its approval may stay
+open, so one approved late still has its sending days, t5-03), and on to the last day Meta
+may still
 deliver a message (``DELIVERY_DAYS``, the templates' default time-to-live), since a message
 is charged when delivered. One ``whatsapp.broadcast`` gateway request decides it with that
 spend (``payload["spend"]``, held in every enclosing budget), as that person; an agent's
@@ -46,6 +48,7 @@ from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.creative.models import ChannelAdaptation
 from mos.governance import service as gateway
+from mos.governance.approvals import APPROVAL_TTL
 from mos.integrations import service as integrations
 from mos.integrations.credentials import CredentialAccess
 from mos.integrations.models import IntegrationAccount
@@ -259,9 +262,14 @@ def digits(phone: str) -> str:
     return phone.lstrip("+")
 
 
+# How many UTC dates later than asked an approval may be decided (48 hours: at most two):
+# the sending days start then (t5-03).
+APPROVAL_DAYS: Final = ceil(APPROVAL_TTL / timedelta(days=1))
+
+
 def sending_days(recipients: int, limit: int | None) -> int:
-    """Days a batch may go on: as many as the limit needs, and one more for its moving 24
-    hours (other broadcasts of the number count toward it too)."""
+    """Days a batch may go on once approved: as many as the limit needs, and one more for
+    its moving 24 hours (other broadcasts of the number count toward it too)."""
     if limit is None:
         return 1
     return ceil(recipients / limit) + 1
@@ -297,7 +305,10 @@ async def plan(
     ]
     priced = set(recipients)
     unpriced = [i for i in ids if i not in priced]
-    send_until = first + timedelta(days=sending_days(len(recipients), business.messaging_limit) - 1)
+    # The sending days follow the approval, which may come up to two days later: one asked
+    # at 05:00 IST and approved at 09:00 IST, after midnight UTC, still goes (t5-03).
+    days = sending_days(len(recipients), business.messaging_limit) + APPROVAL_DAYS
+    send_until = first + timedelta(days=days - 1)
     reserved_until = send_until + timedelta(days=DELIVERY_DAYS)
     most = None
     if recipients:

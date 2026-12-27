@@ -15,25 +15,25 @@ export function BeforeAfter({ found }: { found: ChangeNumbers }) {
         Before and after
       </h2>
       {found.went_live_on ? (
-        <p className="text-[13px]">
+        <p className="text-[0.8125rem]">
           {`Went live ${dayLabel(found.went_live_on)}. Before: ${windowLabel(found.before)}. After: ${windowLabel(found.after)}.`}
         </p>
       ) : null}
-      <p className="text-[13px] text-fg-muted">{found.statement}</p>
-      {found.reason ? <p className="text-[13px]">{found.reason}</p> : null}
+      <p className="text-[0.8125rem] text-fg-muted">{found.statement}</p>
+      {found.reason ? <p className="text-[0.8125rem]">{found.reason}</p> : null}
       {found.accounts.map((a) => (
         <div key={a.account_id} className="flex flex-col gap-2" data-testid="before-after-account">
-          <div className="flex flex-wrap items-center gap-2 text-[13px]">
+          <div className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
             <span className="font-medium">{a.display_name}</span>
             <span className="text-fg-muted">{platformLabel(a.platform)}</span>
             {a.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
           </div>
           {a.reason ? (
-            <p className="text-[13px] text-fg-muted">{a.reason}</p>
+            <p className="text-[0.8125rem] text-fg-muted">{a.reason}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm" aria-label={`${a.display_name} before and after`}>
-                <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+                <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted">
                   <tr>
                     <th className="px-3 py-2 font-medium">Number</th>
                     <th className="px-3 py-2 text-right font-medium">{`Before (${found.window_days} days)`}</th>
@@ -48,13 +48,13 @@ export function BeforeAfter({ found }: { found: ChangeNumbers }) {
                       <tr key={v.kpi} data-testid={`before-after-${v.kpi}`}>
                         <td className="px-3 py-2">{kpiName(v.kpi, v.name)}</td>
                         <td
-                          className={`px-3 py-2 text-right ${before.available ? "tabular-nums" : "text-[13px] text-fg-muted"}`}
+                          className={`px-3 py-2 text-right ${before.available ? "tabular-nums" : "text-[0.8125rem] text-fg-muted"}`}
                           data-testid="before"
                         >
                           {before.text}
                         </td>
                         <td
-                          className={`px-3 py-2 text-right ${after.available ? "tabular-nums" : "text-[13px] text-fg-muted"}`}
+                          className={`px-3 py-2 text-right ${after.available ? "tabular-nums" : "text-[0.8125rem] text-fg-muted"}`}
                           data-testid="after"
                         >
                           {after.text}

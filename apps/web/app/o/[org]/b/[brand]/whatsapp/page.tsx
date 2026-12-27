@@ -91,7 +91,7 @@ export default async function WhatsApp({
                 {account.status !== "connected" ? <Badge tone="danger">{account.status.replaceAll("_", " ")}</Badge> : null}
               </div>
               {own.length === 0 ? (
-                <p className="text-[13px] text-fg-muted">No <GlossaryTerm id="whatsapp_template">pre-approved messages</GlossaryTerm> yet.</p>
+                <p className="text-[0.8125rem] text-fg-muted">No <GlossaryTerm id="whatsapp_template">pre-approved messages</GlossaryTerm> yet.</p>
               ) : (
                 <ul className="flex flex-col gap-2" data-testid="whatsapp-templates">
                   {own.map((t) => {
@@ -105,16 +105,16 @@ export default async function WhatsApp({
                           {languageLabel(t.language)} · {t.category.toLowerCase()}
                         </span>
                         <Badge tone={s.tone}>{s.label}</Badge>
-                        <span className="text-[13px] text-fg-muted">{sourceLine(t)}</span>
+                        <span className="text-[0.8125rem] text-fg-muted">{sourceLine(t)}</span>
                         {templateReason(t) ? (
-                          <span className="text-[13px] text-fg-muted">{templateReason(t)}</span>
+                          <span className="text-[0.8125rem] text-fg-muted">{templateReason(t)}</span>
                         ) : null}
                       </li>
                     );
                   })}
                 </ul>
               )}
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 {own.some((t) => t.read_at)
                   ? `Last read from WhatsApp ${when(own.map((t) => t.read_at ?? "").sort().at(-1)!)}; read again every hour.`
                   : "Read from WhatsApp every hour, with Meta's review of each template."}

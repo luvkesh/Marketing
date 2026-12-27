@@ -38,6 +38,13 @@ with workflow.unsafe.imports_passed_through():
 CHECK_EVERY: Final = timedelta(seconds=20)
 MAX_WAIT: Final = timedelta(minutes=30)
 _DB_RETRY: Final = RetryPolicy(initial_interval=timedelta(seconds=2), maximum_attempts=5)
+# Recording the failure (and its credit refund) is retried until it gets through (t5-01).
+_CLOSE_RETRY: Final = RetryPolicy(
+    initial_interval=timedelta(seconds=2),
+    backoff_coefficient=2.0,
+    maximum_interval=timedelta(minutes=5),
+    maximum_attempts=0,
+)
 # While the provider cannot answer: retried with backoff, then the job fails.
 _PROVIDER_RETRY: Final = RetryPolicy(
     initial_interval=timedelta(seconds=10),
@@ -194,16 +201,35 @@ def _reason(err: ActivityError) -> tuple[str, str | None]:
 
 @workflow.defn(name="VideoGeneration")
 class VideoGenerationWorkflow:
+    async def _fail(
+        self, request: VideoRunRequest, agents: str, reason: tuple[str, str | None]
+    ) -> str:
+        status: str = await workflow.execute_activity_method(
+            VideoActivities.fail,
+            args=[request, reason[0], reason[1]],
+            task_queue=agents,
+            start_to_close_timeout=timedelta(minutes=1),
+            retry_policy=_CLOSE_RETRY,
+        )
+        return status
+
     @workflow.run
     async def run(self, request: VideoRunRequest) -> VideoReport:
         agents = sibling(workflow.info().task_queue, "agents")
-        step: VideoStartStep = await workflow.execute_activity_method(
-            VideoActivities.start,
-            request,
-            task_queue=agents,
-            start_to_close_timeout=timedelta(minutes=3),
-            retry_policy=_DB_RETRY,
-        )
+        try:
+            step: VideoStartStep = await workflow.execute_activity_method(
+                VideoActivities.start,
+                request,
+                task_queue=agents,
+                start_to_close_timeout=timedelta(minutes=3),
+                retry_policy=_DB_RETRY,
+            )
+        except ActivityError as err:
+            # The start never got through (t5-01): the job fails with the reason and its
+            # credit back, instead of staying "in progress" for good.
+            failed = _reason(err)
+            status = await self._fail(request, agents, failed)
+            return VideoReport(status=status, reason=failed[0])
         if step.status != "running":
             return VideoReport(status=step.status)
         waited = timedelta()
@@ -249,14 +275,7 @@ class VideoGenerationWorkflow:
         if outcome is None or outcome.state != "succeeded":
             if outcome is not None and outcome.state == "failed":
                 reason = (outcome.error_kind or "video_failed", outcome.detail)
-            status: str = await workflow.execute_activity_method(
-                VideoActivities.fail,
-                args=[request, reason[0], reason[1]],
-                task_queue=agents,
-                start_to_close_timeout=timedelta(minutes=1),
-                retry_policy=_DB_RETRY,
-            )
-            report = VideoReport(status=status, reason=reason[0])
+            report = VideoReport(status=await self._fail(request, agents, reason), reason=reason[0])
         try:
             await workflow.execute_activity_method(
                 VideoActivities.discard,

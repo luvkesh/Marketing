@@ -85,7 +85,7 @@ export default async function CompanyProfile({
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Card className="min-w-0">
           {!canWrite ? (
-            <p className="mb-4 text-[13px] text-fg-muted">
+            <p className="mb-4 text-[0.8125rem] text-fg-muted">
               {whoCan("company.write", { roles, reader: roleIn(me, org) })} change the profile.
             </p>
           ) : null}
@@ -110,7 +110,7 @@ export default async function CompanyProfile({
               </Field>
               {/* One list of languages, kept under Languages and markets (setup writes it there too). */}
               <div className="flex flex-col gap-1.5">
-                <span className="text-[13px] font-medium">Languages</span>
+                <span className="text-[0.8125rem] font-medium">Languages</span>
                 <p className="text-sm wrap-anywhere">
                   {languages?.languages.length
                     ? languages.languages.map(languageLabel).join(", ")
@@ -118,13 +118,13 @@ export default async function CompanyProfile({
                       ? p.languages.join(", ")
                       : "Not chosen yet"}
                 </p>
-                <Link className="text-[13px] text-accent hover:underline" href={`/o/${org}/b/${brand}/languages`}>
+                <Link className="text-[0.8125rem] text-accent hover:underline" href={`/o/${org}/b/${brand}/languages`}>
                   Change under Languages and markets
                 </Link>
               </div>
             </div>
             <fieldset>
-              <legend className="mb-1.5 text-[13px] font-medium">Who you sell to and how</legend>
+              <legend className="mb-1.5 text-[0.8125rem] font-medium">Who you sell to and how</legend>
               <div className="flex flex-wrap gap-4">
                 {BUSINESS_MODELS.map((m) => (
                   <label key={m} className="flex items-center gap-1.5 text-sm">
@@ -181,13 +181,13 @@ export default async function CompanyProfile({
                       <span className="font-medium">Version {v.version}</span>
                       {v.is_current ? <Badge tone="success">Current</Badge> : null}
                     </div>
-                    <p className="text-[12px] text-fg-muted">
+                    <p className="text-[0.75rem] text-fg-muted">
                       {dateTime(v.created_at, zone)} · {CREATED_BY[v.created_by_type] ?? "saved"}
                     </p>
                     {!v.is_current ? (
                       <div className="flex items-center gap-3">
                         {/* Restore is a write: shown to the roles that may. */}
-                        <Link className="text-[13px] text-accent hover:underline" href={`${base}?compare=${v.version}`}>
+                        <Link className="text-[0.8125rem] text-accent hover:underline" href={`${base}?compare=${v.version}`}>
                           Compare with current
                         </Link>
                         {canWrite ? (

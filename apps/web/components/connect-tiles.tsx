@@ -130,7 +130,7 @@ function TokenConnect({
             <ChannelTile channel={platformLogo(platform)} size={40} />
             <DialogTitle className="text-lg font-semibold">Connect {name}</DialogTitle>
           </div>
-          <DialogDescription className="text-[13px] text-fg-muted">
+          <DialogDescription className="text-[0.8125rem] text-fg-muted">
             Copy this from {name}&apos;s own settings and paste it here. It is checked with {name}, then locked away:
             nobody can see it again, and your AI team never gets it.{" "}
             <a href={spec.how_to} target="_blank" rel="noreferrer" className="text-accent underline-offset-2 hover:underline">

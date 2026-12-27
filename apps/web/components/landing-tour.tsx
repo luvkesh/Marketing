@@ -221,7 +221,7 @@ export function LandingTour() {
       <button
         ref={opener}
         type="button"
-        className="sg-btn sg-btn-ghost h-12 px-7 text-[15px]"
+        className="sg-btn sg-btn-ghost h-12 px-7 text-[0.9375rem]"
         aria-expanded={open}
         onClick={(e) => {
           if (open) close();

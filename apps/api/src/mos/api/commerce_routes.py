@@ -263,9 +263,15 @@ async def first_party_revenue(
         if start is None and end is None:
             win = _money_window(30, await _time_zone(session, scope.brand_id), None)
             window = (win.start, win.end)
+            before = win.refunds_before
         else:
             window = _window(start, end)
-        rows = await commerce.revenue(session, scope.brand_id, *window, realm=data_realm)
+            # Refunds made today are not in yet, as on the Money page.
+            zone = await _time_zone(session, scope.brand_id)
+            before = commercial.window(7, zone, datetime.now(UTC)).refunds_before
+        rows = await commerce.revenue(
+            session, scope.brand_id, *window, realm=data_realm, refunds_before=before
+        )
     return {
         "start": window[0],
         "end": window[1],
@@ -467,13 +473,16 @@ async def attribution_report(
     With neither start nor end, the window is the 30 full days ending yesterday in the
     brand's time zone, the same days ``/revenue`` and the Money page count."""
     async with tenant_session(scope.ctx, maker) as session:
+        zone = await _time_zone(session, scope.brand_id)
         if start is None and end is None:
-            win = _money_window(30, await _time_zone(session, scope.brand_id), None)
+            win = _money_window(30, zone, None)
             window = (win.start, win.end)
         else:
             window = _window(start, end)
+        # Refunds made today are not in yet, as on the Money page and in /revenue.
+        before = commercial.window(7, zone, datetime.now(UTC)).refunds_before
         found = await commerce.attribution_report(
-            session, scope.brand_id, *window, model, realm=data_realm
+            session, scope.brand_id, *window, model, realm=data_realm, refunds_before=before
         )
     return {
         **{

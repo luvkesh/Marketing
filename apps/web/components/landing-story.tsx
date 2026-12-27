@@ -193,6 +193,12 @@ export function HubSection() {
         </span>
         Works today. The outer ring is coming soon.
       </p>
+      {/* Facebook and Instagram post through Meta's own API (PR 592), which first needs Meta's
+          review of the app for businesses outside its own team: said plainly, not hidden. */}
+      <p className="sg-muted mx-auto mt-2 max-w-2xl text-center text-sm">
+        Facebook and Instagram post for you once you sign in with Meta. Posting opens to every business as soon as Meta
+        has reviewed the app.
+      </p>
       <p className="sgm-head sg-title mx-auto mt-14 max-w-4xl text-center text-3xl font-semibold md:text-5xl">
         You run the business.
         <br />

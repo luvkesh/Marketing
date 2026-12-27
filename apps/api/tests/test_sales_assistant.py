@@ -224,6 +224,35 @@ def test_an_answer_that_promises_what_no_product_states_goes_to_a_person(text: s
         assert "@" not in (decision.reason or "")
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Goa is ₹24,999. Feel free to ask anything else!",
+        "Goa is a hassle-free trip at ₹24,999.",
+        "Goa is ₹24,999, with free time on the beach every afternoon.",
+        "Goa is ₹24,999. Please feel free to write to us here.",
+    ],
+)
+def test_free_in_a_turn_of_phrase_is_not_a_promise(text: str) -> None:
+    assert sales_assistant.decide(answer(text), message="How much is Goa?", products=CATALOG).send
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Goa is ₹24,999 and breakfast is free.", "Goa is ₹24,999 and we add a free upgrade."],
+)
+def test_something_free_is_a_promise_unless_the_product_says_it(text: str) -> None:
+    said = answer(text)
+    assert not sales_assistant.decide(said, products=CATALOG).send
+    generous = SalesProduct.model_validate(
+        {**GOA, "description": "Breakfast is free. Every stay gets a free upgrade."}
+    )
+    assert sales_assistant.decide(said, products=[generous]).send
+    # "For free" names nothing a product could back.
+    alone = answer("Goa is ₹24,999 and the airport pick-up is for free.")
+    assert not sales_assistant.decide(alone, products=[generous]).send
+
+
 def test_a_date_the_cited_product_states_is_not_a_promise() -> None:
     friday = SalesProduct.model_validate({**GOA, "description": "Departs every Friday."})
     said = answer("Goa departs every Friday and is ₹24,999.")
@@ -247,6 +276,10 @@ def test_a_date_the_cited_product_states_is_not_a_promise() -> None:
         "Quit",
         "please stop",
         "I want to cancel my trip",
+        "Please cancel my Goa booking",
+        "My Shimla trip was cancelled, what now?",
+        "booking cancel karo",
+        "मेरी बुकिंग रद्द करो",
     ],
 )
 def test_a_customer_who_asks_for_a_person_or_to_stop_gets_one_whatever_the_model_says(
@@ -268,6 +301,10 @@ def test_a_customer_who_asks_for_a_person_or_to_stop_gets_one_whatever_the_model
         "Thanks a lot",
         "नमस्ते",
         "How much is Shimla for a person?",
+        # Owner 2026-12-27: read in context. A question about cancelling is answered.
+        "What's your cancellation policy?",
+        "Can I cancel later if my plans change?",
+        "क्या बुकिंग रद्द करने की सुविधा है?",
     ],
 )
 def test_ordinary_messages_are_not_handed_to_a_person(message: str) -> None:

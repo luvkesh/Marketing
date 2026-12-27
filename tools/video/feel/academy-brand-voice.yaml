@@ -1,5 +1,12 @@
 # How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
 title: "warm and curious, a small paradox"
+amul:
+  - ["storytelling, a year to remember", "fond, a famous face", "amazed, a huge number"]
+  - ["impressed, faster and faster", "light, always new"]
+amul-format:
+  - ["calm, the constant", "picturing it, fond"]
+  - "singing it a little, fond"
+  - ["respectful", "leaning in", "energetic, the line to remember"]
 hook:
   - "amused, everybody does this, then flat for the last words"
   - ["leaning in, a good secret", "clear and sure"]
@@ -21,13 +28,6 @@ playful-insurance:
   - ["leaning in, here it gets good", "surprised, the joke backfired"]
   - ["pleased", "ticking off the wins"]
   - ["measured", "clear, good advice", "raised eyebrow, a serious warning"]
-amul:
-  - ["fond and proud, an Indian classic", "amazed at the number"]
-  - ["picking up speed", "brisk"]
-amul-format:
-  - ["calm, the constant", "picturing it, fond"]
-  - "singing it a little, fond"
-  - ["respectful", "leaning in", "energetic, the line to remember"]
 rewrite:
   - ["challenging, a dare", "short, an instruction", "flat, sorry but no"]
   - ["fresh, here it comes", "smiling, enjoying the details", "satisfied"]
@@ -43,3 +43,5 @@ voice-chart:
 guidelines-page:
   - "clear and helpful, here it is in the app"
   - "reassuring"
+remember:
+  - ["warm, the line to remember", "encouraging, a promise"]

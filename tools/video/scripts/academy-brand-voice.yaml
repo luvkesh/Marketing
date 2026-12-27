@@ -12,6 +12,7 @@ fixture: demo-business
 music: calm
 narrator: bella
 icon: message-quote
+title_after: amul-format
 sources:
   - { title: "Voice and Tone (Mailchimp Content Style Guide)", url: "https://styleguide.mailchimp.com/voice-and-tone/" }
   - { title: "The Four Dimensions of Tone of Voice (Kate Moran, Nielsen Norman Group, 17 Jul 2016, reviewed 2023)", url: "https://www.nngroup.com/articles/tone-of-voice-dimensions/" }
@@ -22,15 +23,95 @@ chapters:
   - id: voice-and-tone
     title: { en: "Voice stays, tone moves", hi: "आवाज़ वही, लहजा बदलता है" }
     scenes:
+      - id: amul
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            tag: { en: "A true story · 1966 to 2016", hi: "एक सच्ची कहानी · 1966 से 2016" }
+            source: "Business Standard, 24 October 2016"
+            camera:
+              - { x: 40, y: 52, zoom: 1.14 }
+              - { line: 0, word: { en: four thousand, hi: चार हज़ार }, x: 56, y: 46, zoom: 1.08, dur: 1.4 }
+              - { line: 1, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: hero-copywriter, x: 22, y: 98, h: 64, acts: [{ do: hop, line: 0, word: { en: Amul girl, hi: अमूल गर्ल }, amt: 4 }, { do: hop, line: 1, word: { en: five or six, hi: पाँच या छह }, amt: 5 }, { do: tilt, line: 1, word: { en: changes, hi: बदलती }, rot: 4 }] }
+              - { art: icon-notebook-pen, x: 36, y: 86, h: 22, enter: pop, idle: float, acts: [{ do: glow, line: 0, word: { en: topical, hi: टॉपिकल }, after: 0.1 }] }
+            words:
+              - { kind: line, line: 0, word: { en: Nineteen sixty-six, hi: उन्नीस सौ छियासठ }, after: -0.1, text: { en: "1966", hi: "1966" }, x: 66, y: 24, w: 60, size: 12, until: { line: 0, word: { en: twenty sixteen, hi: "2016" }, after: -0.3 } }
+              - { kind: count, line: 0, word: { en: four thousand, hi: चार हज़ार }, after: -0.3, to: 4000, dur: 1.4, suffix: "+", label: { en: "topical ads in 50 years", hi: "टॉपिकल विज्ञापन, 50 साल में" }, x: 66, y: 26, until: { line: 1, after: -0.3 } }
+              - { kind: stamp, style: board, tone: gold, line: 1, word: { en: five or six, hi: पाँच या छह }, after: -0.1, text: { en: "5 or 6 a week", hi: "हफ़्ते में 5-6" }, x: 66, y: 20, size: 5.6 }
+              - { kind: line, line: 1, word: { en: The news changes, hi: ख़बर बदलती }, after: -0.1, text: { en: "The news changes every time.", hi: "हर बार ख़बर बदलती है।" }, x: 66, y: 86, w: 100, size: 5.6 }
+            fx:
+              - { fx: posts, line: 1, word: { en: one ad a month, hi: महीने में एक }, after: -0.2, n: 12, dur: 2.2, from: [36, 86], wall: [44, 34, 46, 40], cols: 6 }
+            shade:
+              - { side: all, amt: 0.2 }
+        say:
+          - en: Nineteen sixty-six. India meets the Amul girl. By twenty sixteen, she had appeared in over four thousand topical ads, in fifty years.
+            hi: उन्नीस सौ छियासठ। भारत की मुलाक़ात अमूल गर्ल से होती है। 2016 तक वह पचास साल में चार हज़ार से ज़्यादा टॉपिकल विज्ञापनों में आ चुकी थी।
+            speak: { en: "Nineteen sixty-six. India meets the [Amul](/ˈʌmʊl/) girl. By twenty sixteen, she had appeared in over four thousand topical ads, in fifty years.", hi: "उन्नीस सौ छियासठ। भारत की मुलाक़ात अमूल गर्ल से होती है। दो हज़ार सोलह तक वह पचास साल में चार हज़ार से ज़्यादा टॉपिकल विज्ञापनों में आ चुकी थी।" }
+          - en: The agency went from one ad a month in the early years to five or six a week. The news changes every time.
+            hi: एजेंसी शुरुआती सालों में महीने में एक विज्ञापन से बढ़कर हफ़्ते में पाँच या छह तक पहुँची। हर बार ख़बर बदलती है।
+      - id: amul-format
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            tag: { en: "A true story · 1966 to 2016", hi: "एक सच्ची कहानी · 1966 से 2016" }
+            source: "Business Standard, 24 October 2016"
+            camera:
+              - { x: 50, y: 48, zoom: 1.1 }
+              - { line: 1, x: 46, y: 50, zoom: 1.04, dur: 1.2 }
+              - { line: 2, word: { en: That is the lesson, hi: यही सबक }, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-brand, x: 50, y: 99, h: 44, acts: [{ do: hop, line: 0, word: { en: stays the same, hi: वही रहता }, amt: 4 }, { do: hop, line: 1, word: { en: utterly, hi: अटरली }, amt: 6 }, { do: tilt, line: 2, word: { en: never the voice, hi: आवाज़ कभी नहीं }, rot: -4 }] }
+              - { art: icon-megaphone, x: 22, y: 82, h: 24, line: 0, word: { en: week's news, hi: हफ़्ते की ख़बर }, after: -0.3, enter: pop, idle: float, acts: [{ do: leave, line: 2, word: { en: That is the lesson, hi: यही सबक }, after: -0.3, to: left }] }
+              - { art: icon-sparkles, x: 78, y: 82, h: 24, line: 0, word: { en: play on words, hi: शब्दों के खेल }, after: -0.3, enter: pop, idle: float, acts: [{ do: leave, line: 2, word: { en: That is the lesson, hi: यही सबक }, after: -0.3, to: right }] }
+            words:
+              - { kind: line, line: 0, word: { en: frame, hi: ढाँचा }, after: -0.1, text: { en: "The frame stays.", hi: "ढाँचा वही रहता है।" }, x: 50, y: 18, w: 110, size: 7, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 0, word: { en: week's news, hi: हफ़्ते की ख़बर }, after: 0.0, text: { en: "The week's news", hi: "हफ़्ते की ख़बर" }, x: 22, y: 92, w: 40, size: 5, until: { line: 2, word: { en: That is the lesson, hi: यही सबक }, after: -0.4 } }
+              - { kind: line, line: 0, word: { en: play on words, hi: शब्दों के खेल }, after: 0.0, text: { en: "A play on words", hi: "शब्दों का खेल" }, x: 78, y: 92, w: 40, size: 5, until: { line: 2, word: { en: That is the lesson, hi: यही सबक }, after: -0.4 } }
+              - { kind: line, line: 1, word: { en: utterly, hi: अटरली }, after: -0.1, text: { en: "“Utterly butterly delicious”", hi: "“अटरली बटरली डिलीशियस”" }, accent: { en: Utterly butterly, hi: अटरली बटरली }, x: 50, y: 22, w: 120, size: 7.4, until: { line: 2, after: -0.2 } }
+            fx:
+              - { fx: paint, style: wall, line: 2, word: { en: Change the topic, hi: विषय हर हफ़्ते }, after: -0.2, text: { en: "New topic.\nSame voice.", hi: "विषय नया।\nआवाज़ वही।" }, tone: gold, at: [50, 28], w: 90, size: 20 }
+              - { fx: spot, line: 1, at: [50, 50] }
+            shade:
+              - { side: all, amt: 0.2 }
+        say:
+          - en: But the frame stays the same. A headline on the week's news with a play on words, and the Amul girl.
+            speak: { en: "But the frame stays the same. A headline on the week's news with a play on words, and the [Amul](/ˈʌmʊl/) girl." }
+            hi: पर ढाँचा वही रहता है। हफ़्ते की ख़बर पर शब्दों के खेल वाली हेडलाइन, और अमूल गर्ल।
+          - en: Then the name, and the same line, utterly butterly delicious.
+            speak: { en: "Then the name, and the same line, utterly [butterly](/bˈʌtəɹli/) delicious." }
+            hi: फिर नाम, और वही लाइन, अटरली बटरली डिलीशियस।
+          - en: Experts quoted on the campaign credit simplicity, consistency, honesty and humour. That is the lesson. Change the topic every week, never the voice!
+            hi: इस कैंपेन पर बोलने वाले जानकार इसका श्रेय सादगी, एकरूपता, ईमानदारी और हास्य को देते हैं। यही सबक है। विषय हर हफ़्ते बदलिए, आवाज़ कभी नहीं!
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Brand voice, past the basics", hi: "ब्रांड वॉइस, बुनियादी बातों से आगे" }
-            lines:
-              - { text: { en: "Your voice never changes.", hi: "आपकी आवाज़ कभी नहीं बदलती।" }, accent: { en: "never", hi: "कभी नहीं" }, line: 0 }
-              - { text: { en: "Your tone always does.", hi: "आपका लहजा हमेशा बदलता है।" }, accent: { en: "always", hi: "हमेशा" }, line: 1 }
+            set: shop
+            camera:
+              - { x: 50, y: 50, zoom: 1.06 }
+              - { line: 0, word: { en: sale post, hi: सेल की पोस्ट }, x: 36, y: 52, zoom: 1.12, dur: 1.0 }
+              - { line: 0, word: { en: apology, hi: माफ़ी }, x: 64, y: 52, zoom: 1.12, dur: 1.0 }
+              - { line: 1, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: icon-megaphone, x: 50, y: 97, h: 20, enter: pop, idle: float, acts: [{ do: shake, line: 0, word: { en: sale post, hi: सेल की पोस्ट }, amt: 2 }, { do: shake, line: 0, word: { en: apology, hi: माफ़ी }, amt: 2 }, { do: leave, line: 1, after: -0.3, to: down }] }
+              - { art: traveller, x: 14, y: 99, h: 56, line: 0, word: { en: sale post, hi: सेल की पोस्ट }, after: -0.6, enter: left, acts: [{ do: hop, line: 1, word: { en: never changes, hi: कभी नहीं बदलती }, amt: 4 }] }
+              - { art: family, x: 86, y: 99, h: 50, line: 0, word: { en: apology, hi: माफ़ी }, after: -0.6, enter: right, acts: [{ do: shake, line: 0, word: { en: apology, hi: माफ़ी }, after: 0.4, amt: 2 }, { do: hop, line: 1, word: { en: changes with, hi: मौके के साथ }, amt: 4 }] }
+            words:
+              - { kind: line, line: 0, word: { en: friendly, hi: दोस्ताना }, after: 0.0, text: { en: "Friendly", hi: "दोस्ताना" }, x: 30, y: 36, w: 30, size: 5.4, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 0, word: { en: fun, hi: मज़ेदार }, after: 0.0, text: { en: "Fun", hi: "मज़ेदार" }, x: 50, y: 36, w: 24, size: 5.4, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 0, word: { en: premium, hi: प्रीमियम }, after: 0.0, text: { en: "Premium", hi: "प्रीमियम" }, x: 70, y: 36, w: 30, size: 5.4, until: { line: 1, after: -0.2 } }
+              - { kind: bubble, side: left, line: 0, word: { en: sale post, hi: सेल की पोस्ट }, after: 0.0, text: { en: "Big sale! So much fun!", hi: "बड़ी सेल! कितना मज़ा!" }, x: 29, y: 52, w: 64, size: 5.4, until: { line: 1, after: -0.2 } }
+              - { kind: bubble, side: right, line: 0, word: { en: apology, hi: माफ़ी }, after: 0.0, text: { en: "So sorry! So much fun!", hi: "माफ़ कीजिए! कितना मज़ा!" }, x: 71, y: 52, w: 64, size: 5.4, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, line: 0, word: { en: the same, hi: एक जैसे }, after: 0.2, text: { en: "Same sound", hi: "एक जैसी आवाज़" }, x: 50, y: 68, size: 5, rot: -6, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: A voice, hi: एक आवाज़ }, after: -0.1, text: { en: "Voice: never changes", hi: "आवाज़: कभी नहीं बदलती" }, accent: { en: Voice, hi: आवाज़ }, x: 34, y: 42, w: 80, size: 6.4 }
+              - { kind: line, line: 1, word: { en: a tone, hi: एक लहजा }, after: -0.1, text: { en: "Tone: fits the moment", hi: "लहजा: मौके के हिसाब से" }, accent: { en: Tone, hi: लहजा }, x: 66, y: 62, w: 80, size: 6.4 }
         say:
           - en: Most brands write one list of adjectives, friendly, fun, premium, and then sound the same in a sale post and in an apology.
             hi: ज़्यादातर ब्रांड विशेषणों की एक लिस्ट लिख लेते हैं, दोस्ताना, मज़ेदार, प्रीमियम, और फिर सेल की पोस्ट और माफ़ी, दोनों में एक जैसे सुनाई देते हैं।
@@ -39,14 +120,25 @@ chapters:
       - id: mailchimp
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            text: { en: "You have the same voice all the time, but your tone changes.", hi: "आपकी आवाज़ हमेशा वही रहती है, पर आपका लहजा बदलता है।" }
-            accent: { en: "your tone changes", hi: "आपका लहजा बदलता है" }
-            who: Mailchimp
-            role: { en: "Content Style Guide, Voice and Tone", hi: "कंटेंट स्टाइल गाइड, वॉइस एंड टोन" }
-            source: "styleguide.mailchimp.com"
-            line: 0
+            set: airport
+            source: "Mailchimp Content Style Guide"
+            camera:
+              - { x: 50, y: 46, zoom: 1.1 }
+              - { line: 1, word: { en: scared, hi: डरा हुआ }, x: 30, y: 52, zoom: 1.16, dur: 1.0 }
+              - { line: 1, word: { en: laughing, hi: हँसते }, x: 70, y: 52, zoom: 1.16, dur: 1.2 }
+            cast:
+              - { art: icon-mail, x: 50, y: 70, h: 24, enter: pop, idle: float, acts: [{ do: glow, line: 0, word: { en: one line, hi: एक लाइन }, after: 0.0 }, { do: leave, line: 1, after: -0.4, to: up }] }
+              - { art: traveller, x: 24, y: 99, h: 58, line: 1, after: -0.4, enter: left, acts: [{ do: shake, line: 1, word: { en: scared, hi: डरा हुआ }, amt: 3 }] }
+              - { art: family, x: 76, y: 99, h: 52, line: 1, word: { en: laughing, hi: हँसते }, after: -0.6, enter: right, acts: [{ do: hop, line: 1, word: { en: laughing, hi: हँसते }, amt: 6 }] }
+            words:
+              - { kind: line, line: 0, word: { en: Mailchimp, hi: मेलचिम्प }, after: 0.0, text: { en: "Mailchimp's writing guide", hi: "मेलचिम्प की लिखने की गाइड" }, x: 50, y: 18, w: 110, size: 6, until: { line: 1, after: -0.3 } }
+              - { kind: bubble, side: left, line: 0, word: { en: same voice, hi: आवाज़ हमेशा }, after: -0.2, text: { en: "“Same voice all the time. Your tone changes.”", hi: "“आवाज़ हमेशा वही। लहजा बदलता है।”" }, x: 50, y: 40, w: 66, size: 5.4, until: { line: 1, after: -0.3 } }
+              - { kind: line, line: 1, word: { en: scared, hi: डरा हुआ }, after: 0.0, text: { en: "Upset: calm and kind", hi: "परेशान: शांत और नरम" }, x: 26, y: 26, w: 46, size: 5.2 }
+              - { kind: line, line: 1, word: { en: laughing, hi: हँसते }, after: 0.0, text: { en: "Laughing: join in", hi: "हँसते हुए: साथ हँसिए" }, x: 74, y: 26, w: 46, size: 5.2 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: Mailchimp, the email company, publishes its writing guide for anyone to read. It puts the idea in one line. You have the same voice all the time, but your tone changes.
             say_as: { read: present }
@@ -58,15 +150,29 @@ chapters:
       - id: mailchimp-traits
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Mailchimp's voice in four words", hi: "चार शब्दों में मेलचिम्प की आवाज़" }
-            items:
-              - { icon: lightbulb, text: { en: "Plainspoken: clarity above all", hi: "सीधी बात: सबसे ऊपर साफ़ बात" }, accent: { en: "Plainspoken", hi: "सीधी बात" }, line: 0 }
-              - { icon: handshake, text: { en: "Genuine: familiar, warm, accessible", hi: "सच्ची: अपनापन, गर्मजोशी, आसान" }, accent: { en: "Genuine", hi: "सच्ची" }, line: 0 }
-              - { icon: library, text: { en: "Translator: demystify the jargon", hi: "अनुवादक: मुश्किल शब्दों को आसान बनाना" }, accent: { en: "Translator", hi: "अनुवादक" }, line: 1 }
-              - { icon: sparkles, text: { en: "Dry humour: winking, not shouting", hi: "हल्का मज़ाक: इशारों में, शोर में नहीं" }, accent: { en: "Dry humour", hi: "हल्का मज़ाक" }, line: 2 }
+            set: night-desk
             source: "Mailchimp Content Style Guide"
+            camera:
+              - { x: 40, y: 50, zoom: 1.1 }
+              - { line: 1, x: 60, y: 50, zoom: 1.1, dur: 1.4 }
+              - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: hero-copywriter, x: 8, y: 99, h: 54, acts: [{ do: hop, line: 0, word: { en: four traits, hi: चार खूबियाँ }, amt: 4 }, { do: hop, line: 2, word: { en: winking, hi: इशारों }, amt: 5 }] }
+              - { art: icon-message-circle, x: 28, y: 72, h: 24, line: 0, word: { en: Plain spoken, hi: सीधी बात }, after: -0.3, enter: pop, idle: float }
+              - { art: icon-handshake, x: 46, y: 72, h: 24, line: 0, word: { en: genuine, hi: सच्ची }, after: -0.3, enter: pop, idle: float }
+              - { art: icon-scroll-text, x: 64, y: 72, h: 24, line: 1, word: { en: translator, hi: अनुवादक }, after: -0.3, enter: pop, idle: float }
+              - { art: icon-party-popper, x: 82, y: 72, h: 24, line: 2, word: { en: dry sense, hi: हल्का }, after: -0.3, enter: pop, idle: float, acts: [{ do: hop, line: 2, word: { en: winking, hi: इशारों }, after: 0.2, amt: 5 }] }
+            words:
+              - { kind: line, line: 0, word: { en: four traits, hi: चार खूबियाँ }, after: -0.1, text: { en: "One voice, four traits", hi: "एक आवाज़, चार खूबियाँ" }, x: 54, y: 18, w: 110, size: 6.4, until: { line: 2, word: { en: In their own words, hi: अपने शब्दों }, after: -0.3 } }
+              - { kind: line, line: 0, word: { en: Plain spoken, hi: सीधी बात }, after: 0.0, text: { en: "Plain spoken", hi: "सीधी बात" }, x: 28, y: 82, w: 30, size: 4.8 }
+              - { kind: line, line: 0, word: { en: genuine, hi: सच्ची }, after: 0.0, text: { en: "Genuine", hi: "सच्ची" }, x: 46, y: 82, w: 30, size: 4.8 }
+              - { kind: line, line: 1, word: { en: translator, hi: अनुवादक }, after: 0.0, text: { en: "Translator", hi: "अनुवादक" }, x: 64, y: 82, w: 30, size: 4.8 }
+              - { kind: line, line: 2, word: { en: dry sense, hi: हल्का }, after: 0.0, text: { en: "Dry humour", hi: "हल्का मज़ाक" }, x: 82, y: 82, w: 30, size: 4.8 }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: more important, hi: ज़्यादा ज़रूरी }, after: -0.2, text: { en: "Clear beats funny", hi: "मज़े से पहले साफ़ बात" }, x: 54, y: 24, size: 5.4, rot: -2 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: Its voice is four traits. Plain spoken, which means clarity above all. And genuine, which means familiar, warm and easy to follow.
             hi: उसकी आवाज़ चार खूबियाँ हैं। सीधी बात, यानी सबसे ऊपर साफ़ बात। और सच्ची, यानी अपनापन, गर्मजोशी और समझने में आसान।
@@ -74,22 +180,34 @@ chapters:
             hi: एक अनुवादक, जिसका काम है इंडस्ट्री के भारी शब्दों को आसान भाषा में बदलना।
           - en: And a dry sense of humour. In their own words, they prefer winking to shouting, and it is always more important to be clear than entertaining.
             hi: और हल्का, दबा-दबा मज़ाक। उनके अपने शब्दों में, वे शोर मचाने के बजाय इशारों में मज़ाक पसंद करते हैं, और मनोरंजन से ज़्यादा ज़रूरी हमेशा साफ़ बात है।
-
-  - id: four-dials
-    title: { en: "Four dials, tested on readers", hi: "चार डायल, पाठकों पर परखे हुए" }
-    scenes:
       - id: dials
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "The four dials of tone", hi: "लहजे के चार डायल" }
-            steps:
-              - { icon: building, title: { en: "Formal ↔ casual", hi: "औपचारिक ↔ सहज" }, line: 0 }
-              - { icon: sparkles, title: { en: "Serious ↔ funny", hi: "गंभीर ↔ मज़ेदार" }, line: 1 }
-              - { icon: handshake, title: { en: "Respectful ↔ irreverent", hi: "आदर भरा ↔ बेबाक" }, line: 1 }
-              - { icon: flame, title: { en: "Factual ↔ enthusiastic", hi: "सीधा-सादा ↔ जोशीला" }, line: 2 }
+            set: stage
             source: "Kate Moran, Nielsen Norman Group, 2016"
+            camera:
+              - { x: 30, y: 50, zoom: 1.12 }
+              - { line: 1, x: 50, y: 50, zoom: 1.08, dur: 1.4 }
+              - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: hero-researcher, x: 8, y: 99, h: 52, acts: [{ do: hop, line: 0, word: { en: four dials, hi: चार डायल }, amt: 4 }, { do: hop, line: 2, word: { en: normal day, hi: आम दिन }, amt: 5 }] }
+            words:
+              - { kind: count, line: 0, word: { en: thirty-seven, hi: सैंतीस }, after: -0.2, to: 37, dur: 0.8, label: { en: tone words, hi: लहजे के शब्द }, x: 50, y: 22, until: { line: 0, word: { en: four dials, hi: चार डायल }, after: 0.4 } }
+              - { kind: line, line: 0, word: { en: four dials, hi: चार डायल }, after: 0.3, text: { en: "Four dials", hi: "चार डायल" }, x: 54, y: 18, w: 60, size: 7, until: { line: 2, word: { en: Your voice, hi: आपकी आवाज़ }, after: -0.3 } }
+              - { kind: line, line: 0, word: { en: formal, hi: औपचारिक }, after: 0.0, text: { en: "Formal ↔ casual", hi: "औपचारिक ↔ सहज" }, x: 24, y: 76, w: 34, size: 4.6 }
+              - { kind: line, line: 1, word: { en: serious, hi: गंभीर }, after: 0.0, text: { en: "Serious ↔ funny", hi: "गंभीर ↔ मज़ेदार" }, x: 44, y: 76, w: 34, size: 4.6 }
+              - { kind: line, line: 1, word: { en: respectful, hi: आदर }, after: 0.0, text: { en: "Respectful ↔ irreverent", hi: "आदर भरा ↔ बेबाक" }, x: 64, y: 76, w: 34, size: 4.6 }
+              - { kind: line, line: 2, word: { en: matter-of-fact, hi: सीधे-सादे }, after: 0.0, text: { en: "Factual ↔ enthusiastic", hi: "सीधा-सादा ↔ जोशीला" }, x: 84, y: 76, w: 34, size: 4.6 }
+              - { kind: line, line: 2, word: { en: Your voice, hi: आपकी आवाज़ }, after: -0.1, text: { en: "Your voice: where each dial sits", hi: "आपकी आवाज़: हर डायल कहाँ है" }, accent: { en: Your voice, hi: आपकी आवाज़ }, x: 54, y: 18, w: 120, size: 6.4 }
+            fx:
+              - { fx: dial, line: 0, word: { en: formal, hi: औपचारिक }, after: -0.4, at: [24, 50], size: 13, from: 0.5, steps: [{ line: 0, word: { en: casual, hi: सहज }, to: 0.7, dur: 0.6 }] }
+              - { fx: dial, line: 1, word: { en: serious, hi: गंभीर }, after: -0.4, at: [44, 50], size: 13, from: 0.5, steps: [{ line: 1, word: { en: funny, hi: मज़ेदार }, to: 0.35, dur: 0.6 }] }
+              - { fx: dial, line: 1, word: { en: respectful, hi: आदर }, after: -0.4, at: [64, 50], size: 13, from: 0.5, steps: [{ line: 1, word: { en: irreverent, hi: बेबाक }, to: 0.3, dur: 0.6 }] }
+              - { fx: dial, line: 2, word: { en: matter-of-fact, hi: सीधे-सादे }, after: -0.4, at: [84, 50], size: 13, from: 0.5, steps: [{ line: 2, word: { en: enthusiastic, hi: जोशीले }, to: 0.6, dur: 0.6 }] }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: Researchers at the Nielsen Norman Group boiled thirty-seven tone words down to four dials. The first runs from formal to casual.
             hi: नीलसन नॉर्मन ग्रुप के शोधकर्ताओं ने लहजे के सैंतीस शब्दों को चार डायल में समेटा। पहला औपचारिक से सहज तक जाता है।
@@ -123,21 +241,26 @@ chapters:
       - id: playful-insurance
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Same dial, different results", hi: "एक ही डायल, अलग नतीजे" }
-            left:
-              label: { en: "Playful car insurance", hi: "मज़ाकिया कार इंश्योरेंस" }
-              text: { en: "Friendlier, but less trusted, and no more likely to be recommended", hi: "ज़्यादा दोस्ताना, पर कम भरोसेमंद, और सिफ़ारिश में कोई बढ़त नहीं" }
-              accent: { en: "less trusted", hi: "कम भरोसेमंद" }
-              line: 0
-            right:
-              label: { en: "Conversational banking", hi: "बातचीत वाली बैंकिंग" }
-              text: { en: "Friendlier, more trusted and more likely to be recommended", hi: "ज़्यादा दोस्ताना, ज़्यादा भरोसेमंद, और सिफ़ारिश की ज़्यादा संभावना" }
-              accent: { en: "more trusted", hi: "ज़्यादा भरोसेमंद" }
-              line: 1
-            verdict: { text: { en: "Casual and warm helps. Jokes where nobody expects fun can hurt.", hi: "सहज और गर्मजोशी मदद करती है। जहाँ कोई मज़े की उम्मीद नहीं करता, वहाँ मज़ाक नुकसान कर सकता है।" }, accent: { en: "can hurt", hi: "नुकसान कर सकता है" }, line: 2 }
+            set: tribunal
             source: "Kate Moran, Nielsen Norman Group, August 2016"
+            camera:
+              - { x: 34, y: 52, zoom: 1.14 }
+              - { line: 1, x: 66, y: 52, zoom: 1.14, dur: 1.4 }
+              - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: judge, x: 50, y: 58, h: 38, on_set: true, acts: [{ do: hop, line: 0, word: { en: trusted less, hi: भरोसा कम }, amt: 3 }, { do: hop, line: 1, word: { en: won on all three, hi: तीनों में जीता }, amt: 4 }] }
+              - { art: icon-shield-check, x: 24, y: 88, h: 28, line: 0, word: { en: car insurance, hi: कार इंश्योरेंस }, after: -0.3, enter: drop, idle: none, acts: [{ do: dim, line: 1, after: -0.2, to: 0.5 }] }
+              - { art: icon-wallet, x: 76, y: 88, h: 28, line: 1, word: { en: bank page, hi: बैंक का पेज }, after: -0.3, enter: drop, idle: none, acts: [{ do: glow, line: 1, word: { en: won on all three, hi: तीनों में जीता }, after: 0.0 }] }
+            words:
+              - { kind: line, line: 0, word: { en: playful page, hi: मज़ाकिया पेज }, after: -0.1, text: { en: "Playful car insurance", hi: "मज़ाकिया कार इंश्योरेंस" }, x: 24, y: 58, w: 40, size: 4.6 }
+              - { kind: stamp, line: 0, word: { en: trusted less, hi: भरोसा कम }, after: -0.1, text: { en: "Trusted less", hi: "भरोसा कम" }, x: 24, y: 36, size: 5.6, rot: -6 }
+              - { kind: line, line: 1, word: { en: conversation, hi: बातचीत }, after: -0.1, text: { en: "A bank, as a conversation", hi: "बैंक, बातचीत की तरह" }, x: 76, y: 58, w: 40, size: 4.6 }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: won on all three, hi: तीनों में जीता }, after: -0.1, text: { en: "Won all three", hi: "तीनों में जीता" }, x: 76, y: 36, size: 5, rot: 2 }
+              - { kind: stamp, style: board, tone: bad, line: 2, word: { en: extremely risky, hi: बहुत जोखिम }, after: -0.2, text: { en: "Humour: risky", hi: "मज़ाक: जोखिम" }, x: 50, y: 16, size: 5 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: The surprise was in the details. A playful page for car insurance felt friendlier, but was trusted less, and was no more likely to be recommended.
             hi: असली चौंकाने वाली बात बारीकियों में थी। कार इंश्योरेंस का एक मज़ाकिया पेज ज़्यादा दोस्ताना लगा, पर उस पर भरोसा कम हुआ, और सिफ़ारिश में कोई बढ़त नहीं मिली।
@@ -145,75 +268,26 @@ chapters:
             hi: बातचीत की तरह लिखा बैंक का पेज तीनों में जीता। ज़्यादा दोस्ताना, ज़्यादा भरोसेमंद, और सिफ़ारिश की ज़्यादा संभावना।
           - en: Their conclusion. Casual, conversational and moderately enthusiastic tones did best. And humour, they warn, is extremely risky, most of all where people do not expect fun.
             hi: उनका नतीजा। सहज, बातचीत वाले और थोड़े जोशीले लहजे सबसे अच्छे रहे। और वे चेताते हैं कि मज़ाक बहुत जोखिम भरा है, ख़ासकर वहाँ जहाँ लोग मज़े की उम्मीद नहीं करते।
-
-  - id: recognised
-    title: { en: "A voice people recognise", hi: "एक आवाज़ जिसे लोग पहचानें" }
-    scenes:
-      - id: amul
-        type: motion
-        motion:
-          template: stat
-          data:
-            kicker: { en: "Amul's topical ads, 1966 to 2016", hi: "अमूल के टॉपिकल विज्ञापन, 1966 से 2016" }
-            title: { en: "One format for fifty years", hi: "पचास साल, एक फ़ॉर्मैट" }
-            value: 4000
-            suffix: { en: "+", hi: "+" }
-            label: { en: "topical ads in 50 years, every one in the same voice", hi: "टॉपिकल विज्ञापन 50 साल में, हर एक उसी आवाज़ में" }
-            accent: { en: "the same voice", hi: "उसी आवाज़" }
-            line: 0
-            bars:
-              - { label: { en: "Early years", hi: "शुरुआती साल" }, value: 1, text: { en: "1 a month", hi: "महीने में 1" }, line: 1 }
-              - { label: { en: "By 2016", hi: "2016 तक" }, value: 22, text: { en: "5 or 6 a week", hi: "हफ़्ते में 5 या 6" }, best: true, line: 1 }
-            source: "Business Standard, Swinging at fifty, 24 October 2016"
-        say:
-          - en: Now an Indian example of a voice kept for decades. By 2016, the Amul girl had appeared in over four thousand topical ads in fifty years.
-            hi: अब दशकों तक संभाली गई आवाज़ का एक भारतीय उदाहरण। 2016 तक अमूल गर्ल पचास साल में चार हज़ार से ज़्यादा टॉपिकल विज्ञापनों में आ चुकी थी।
-            speak: { en: "Now an Indian example of a voice kept for decades. By 2016, the [Amul](/ˈʌmʊl/) girl had appeared in over four thousand topical ads in fifty years." }
-          - en: The agency went from one ad a month in the early years to five or six a week. The news changes every time.
-            hi: एजेंसी शुरुआती सालों में महीने में एक विज्ञापन से बढ़कर हफ़्ते में पाँच या छह तक पहुँची। हर बार ख़बर बदलती है।
-      - id: amul-format
-        type: motion
-        motion:
-          template: checklist
-          data:
-            title: { en: "What stays the same at Amul", hi: "अमूल में क्या वही रहता है" }
-            items:
-              - { icon: message-quote, text: { en: "A topical headline with wordplay", hi: "शब्दों के खेल वाली ताज़ा हेडलाइन" }, accent: { en: "wordplay", hi: "शब्दों के खेल" }, line: 0 }
-              - { icon: users, text: { en: "The Amul girl", hi: "अमूल गर्ल" }, line: 0 }
-              - { icon: star, text: { en: "The name, and Utterly Butterly Delicious", hi: "नाम, और “अटरली बटरली डिलीशियस”" }, line: 1 }
-              - { icon: sparkles, text: { en: "Gentle humour, never cruel", hi: "हल्का मज़ाक, कभी चुभता हुआ नहीं" }, line: 2 }
-            source: "Business Standard, October 2016"
-        say:
-          - en: But the frame stays the same. A headline on the week's news with a play on words, and the Amul girl.
-            speak: { en: "But the frame stays the same. A headline on the week's news with a play on words, and the [Amul](/ˈʌmʊl/) girl." }
-            hi: पर ढाँचा वही रहता है। हफ़्ते की ख़बर पर शब्दों के खेल वाली हेडलाइन, और अमूल गर्ल।
-          - en: Then the name, and the same line, utterly butterly delicious.
-            speak: { en: "Then the name, and the same line, utterly [butterly](/bˈʌtəɹli/) delicious." }
-            hi: फिर नाम, और वही लाइन, अटरली बटरली डिलीशियस।
-          - en: Experts quoted on the campaign credit simplicity, consistency, honesty and humour. That is the lesson. Change the topic every week, never the voice!
-            hi: इस कैंपेन पर बोलने वाले जानकार इसका श्रेय सादगी, एकरूपता, ईमानदारी और हास्य को देते हैं। यही सबक है। विषय हर हफ़्ते बदलिए, आवाज़ कभी नहीं!
-
-  - id: write-yours
-    title: { en: "Write your own voice", hi: "अपनी आवाज़ लिखिए" }
-    scenes:
       - id: rewrite
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Generic, then in a voice", hi: "आम लिखावट, फिर अपनी आवाज़ में" }
-            left:
-              label: { en: "Could be anyone", hi: "कोई भी हो सकता है" }
-              text: { en: "We offer best-in-class holiday packages at affordable prices!", hi: "हम किफ़ायती दामों पर बेहतरीन हॉलिडे पैकेज देते हैं!" }
-              note: { en: "No fact, no picture, no person", hi: "न कोई तथ्य, न तस्वीर, न इंसान" }
-              line: 0
-            right:
-              label: { en: "Sunrise Holidays", hi: "सनराइज़ हॉलिडेज़" }
-              text: { en: "Munnar, 3 nights for two, ₹18,500. Tea trails at 6, before the buses.", hi: "मुन्नार, दो लोगों के लिए 3 रातें, ₹18,500। सुबह 6 बजे चाय के बाग़, बसों से पहले।" }
-              accent: { en: "before the buses", hi: "बसों से पहले" }
-              note: { en: "Plain, specific, a quiet wink", hi: "सीधी, ठोस, हल्की-सी मुस्कान" }
-              line: 1
+            set: shop
             source: "Example"
+            camera:
+              - { x: 40, y: 50, zoom: 1.1 }
+              - { line: 1, word: { en: real price, hi: असली कीमत }, x: 60, y: 50, zoom: 1.1, dur: 1.2 }
+              - { line: 1, word: { en: tourist buses, hi: टूरिस्ट बसों }, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: icon-badge-check, x: 26, y: 88, h: 24, enter: pop, idle: none, acts: [{ do: dim, line: 0, word: { en: Cover the logo, hi: लोगो ढक }, after: 0.1, to: 0.15 }, { do: leave, line: 1, after: -0.4, to: left }] }
+              - { art: tea, x: 62, y: 92, h: 26, line: 1, word: { en: real hour, hi: असली समय }, after: -0.3, enter: drop, idle: none, acts: [{ do: hop, line: 1, word: { en: small wink, hi: छोटी-सी मुस्कान }, amt: 4 }] }
+              - { art: minibus, x: 86, y: 96, h: 30, line: 1, word: { en: tourist buses, hi: टूरिस्ट बसों }, after: -0.5, enter: right }
+            words:
+              - { kind: bubble, side: left, line: 0, word: { en: Here is the test, hi: यह रहा टेस्ट }, after: 0.2, text: { en: "“Best-in-class holiday packages at affordable prices!”", hi: "“किफ़ायती दामों पर बेहतरीन हॉलिडे पैकेज!”" }, x: 46, y: 44, w: 84, size: 5.6, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: no voice, hi: कोई आवाज़ नहीं }, after: -0.2, text: { en: "Could be anyone", hi: "कोई भी हो सकता है" }, x: 70, y: 66, size: 4.6, rot: 3, until: { line: 1, after: -0.2 } }
+              - { kind: bubble, side: left, line: 1, word: { en: a voice, hi: आवाज़ वाला }, after: -0.1, text: { en: "“Munnar, 3 nights, ₹18,500. Tea trails at 6, before the buses.”", hi: "“मुन्नार, 3 रातें, ₹18,500। सुबह 6 बजे चाय के बाग़, बसों से पहले।”" }, accent: { en: before the buses, hi: बसों से पहले }, x: 42, y: 44, w: 92, size: 5.6 }
+              - { kind: line, line: 1, word: { en: Plain, hi: सीधा }, after: 0.0, text: { en: "Plain · specific · a little dry", hi: "सीधा · ठोस · हल्का मज़ाक" }, x: 40, y: 70, w: 70, size: 4.8 }
         say:
           - en: Here is the test. Cover the logo. If any travel company could have written the line, it has no voice.
             hi: यह रहा टेस्ट। लोगो ढक दीजिए। अगर वह लाइन कोई भी ट्रैवल कंपनी लिख सकती थी, तो उसमें कोई आवाज़ नहीं है।
@@ -222,23 +296,25 @@ chapters:
       - id: tone-shift
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            side: left
-            kicker: { en: "Same voice, serious tone", hi: "आवाज़ वही, लहजा गंभीर" }
-            title: { en: "When a trip goes wrong", hi: "जब ट्रिप में गड़बड़ हो" }
-            platform: whatsapp
-            format: chat
-            handle: Sunrise Holidays
-            messages:
-              - { from: them, text: { en: "Our flight to Kochi is cancelled. We land tomorrow now. What about the hotel??", hi: "कोच्चि की हमारी फ़्लाइट कैंसल हो गई। अब कल पहुँचेंगे। होटल का क्या होगा??" }, time: "21:40", line: 0 }
-              - { from: us, text: { en: "I'm sorry, that's a stressful evening. Your first night is moved to tomorrow at no cost, and the driver will meet the new flight.", hi: "माफ़ कीजिए, यह परेशानी वाली शाम है। आपकी पहली रात बिना किसी खर्च के कल पर कर दी है, और ड्राइवर नई फ़्लाइट पर मिलेगा।" }, time: "21:46", line: 1 }
-              - { from: us, text: { en: "I'll message you the new times in 10 minutes.", hi: "10 मिनट में नए समय भेजती हूँ।" }, time: "21:47", line: 2 }
-            callouts:
-              - { icon: shield-check, text: { en: "No jokes, no exclamation marks", hi: "मज़ाक नहीं, “!” भी नहीं" }, line: 0 }
-              - { icon: lightbulb, text: { en: "Still plain and specific: what, when, who", hi: "फिर भी सीधी और ठोस: क्या, कब, कौन" }, accent: { en: "plain and specific", hi: "सीधी और ठोस" }, line: 1 }
-              - { icon: alarm-clock, text: { en: "A promise with a time on it", hi: "समय बताकर वादा" }, line: 2 }
-            source: "Example chat"
+            set: airport
+            tag: { en: "Example chat", hi: "उदाहरण चैट" }
+            camera:
+              - { x: 40, y: 50, zoom: 1.12 }
+              - { line: 1, x: 56, y: 48, zoom: 1.08, dur: 1.4 }
+              - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: family, x: 16, y: 99, h: 52, acts: [{ do: shake, line: 0, word: { en: worried, hi: परेशान }, amt: 3 }, { do: hop, line: 2, word: { en: promise, hi: वादा }, amt: 5 }] }
+              - { art: minibus, x: 86, y: 96, h: 28, line: 1, word: { en: who will be waiting, hi: कौन इंतज़ार }, after: -0.6, enter: right }
+            words:
+              - { kind: stamp, style: board, tone: bad, line: 0, word: { en: cancelled, hi: कैंसल }, after: -0.2, text: { en: "Kochi: cancelled", hi: "कोच्चि: कैंसल" }, x: 76, y: 13, size: 4.2 }
+              - { kind: bubble, side: left, line: 0, word: { en: flight is cancelled, hi: फ़्लाइट कैंसल }, after: -0.2, text: { en: "Our flight is cancelled. What about the hotel??", hi: "फ़्लाइट कैंसल हो गई। होटल का क्या??" }, x: 40, y: 34, w: 72, size: 5.4, until: { line: 1, word: { en: says sorry, hi: माफ़ी }, after: -0.3 } }
+              - { kind: bubble, side: right, line: 1, word: { en: says sorry, hi: माफ़ी }, after: -0.1, text: { en: "I'm sorry. Your first night moves to tomorrow, at no cost.", hi: "माफ़ कीजिए। पहली रात कल पर, बिना किसी ख़र्च के।" }, x: 60, y: 46, w: 80, size: 5.4, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: drops the jokes, hi: मज़ाक छोड़ }, after: 0.0, text: { en: "No jokes. No “!”", hi: "मज़ाक नहीं। “!” भी नहीं" }, x: 60, y: 72, w: 70, size: 5, until: { line: 2, after: -0.2 } }
+              - { kind: bubble, side: right, line: 2, word: { en: promise, hi: वादा }, after: -0.2, text: { en: "New times in 10 minutes.", hi: "10 मिनट में नए समय।" }, accent: { en: 10 minutes, hi: 10 मिनट }, x: 60, y: 46, w: 70, size: 6 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: Now the same company on a bad night. A family's flight is cancelled, and they are worried.
             hi: अब वही कंपनी एक मुश्किल रात में। एक परिवार की फ़्लाइट कैंसल हो गई है, और वे परेशान हैं।
@@ -249,14 +325,26 @@ chapters:
       - id: voice-chart
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "A voice your AI team can follow", hi: "ऐसी आवाज़ जिसे आपकी AI टीम मान सके" }
-            items:
-              - { tone: do, icon: list-checks, text: { en: "Three traits, each with a ‘but not’", hi: "तीन खूबियाँ, हर एक के साथ एक “पर नहीं”" }, accent: { en: "but not", hi: "पर नहीं" }, line: 0 }
-              - { tone: do, icon: settings, text: { en: "Where each tone dial sits on a normal day", hi: "आम दिन पर लहजे का हर डायल कहाँ है" }, line: 1 }
-              - { tone: do, icon: messages-square, text: { en: "Words you always use, and words you never use", hi: "वे शब्द जो हमेशा, और वे जो कभी नहीं" }, line: 2 }
-              - { tone: do, icon: message-quote, text: { en: "Two real examples: a good day and a bad day", hi: "दो असली उदाहरण: एक अच्छा दिन, एक बुरा दिन" }, accent: { en: "a bad day", hi: "एक बुरा दिन" }, line: 3 }
+            set: road
+            camera:
+              - { x: 40, y: 50, zoom: 1.12 }
+              - { line: 2, x: 56, y: 50, zoom: 1.08, dur: 1.2 }
+              - { line: 3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: hero-brand, x: 12, y: 99, h: 56, acts: [{ do: hop, line: 0, word: { en: but not, hi: पर नहीं }, amt: 4 }, { do: hop, line: 3, word: { en: good day, hi: अच्छे दिन }, amt: 5 }, { do: hop, line: 3, word: { en: Examples teach, hi: उदाहरण }, amt: 6 }] }
+              - { art: icon-sparkles, x: 40, y: 86, h: 22, line: 3, word: { en: good day, hi: अच्छे दिन }, after: -0.3, enter: pop, idle: float, acts: [{ do: move, line: 3, word: { en: Examples teach, hi: उदाहरण }, after: -0.2, x: 16, y: 70, dur: 0.8 }, { do: leave, line: 3, word: { en: Examples teach, hi: उदाहरण }, after: 0.6, to: left }] }
+              - { art: icon-message-circle, x: 64, y: 86, h: 22, line: 3, word: { en: bad day, hi: बुरे दिन }, after: -0.3, enter: pop, idle: float, acts: [{ do: move, line: 3, word: { en: Examples teach, hi: उदाहरण }, after: 0.0, x: 16, y: 70, dur: 0.8 }, { do: leave, line: 3, word: { en: Examples teach, hi: उदाहरण }, after: 0.8, to: left }] }
+            words:
+              - { kind: line, line: 0, word: { en: smart but not snobbish, hi: स्मार्ट पर घमंडी }, after: -0.1, text: { en: "Smart, but not snobbish", hi: "स्मार्ट, पर घमंडी नहीं" }, x: 56, y: 22, w: 100, size: 6, until: { line: 0, word: { en: For example, hi: जैसे }, after: -0.3 } }
+              - { kind: line, line: 0, word: { en: For example, hi: जैसे }, after: 0.0, text: { en: "Warm, but not gushing", hi: "गर्मजोशी, पर चापलूसी नहीं" }, accent: { en: but not, hi: पर }, x: 56, y: 22, w: 100, size: 7, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: four dials, hi: चारों डायल }, after: -0.1, text: { en: "Each dial, on a normal day", hi: "हर डायल, आम दिन पर" }, x: 56, y: 40, w: 90, size: 5.4, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: luggage, tone: good, line: 2, word: { en: stay, hi: ठहरना }, after: -0.1, text: { en: "Always: stay", hi: "हमेशा: ठहरना" }, x: 40, y: 36, size: 4.4, rot: -2, until: { line: 3, after: -0.2 } }
+              - { kind: stamp, style: luggage, tone: bad, line: 2, word: { en: never use, hi: कभी नहीं }, after: -0.2, text: { en: "Never: accommodation", hi: "कभी नहीं: अकोमोडेशन" }, x: 70, y: 56, size: 4.4, rot: 2, until: { line: 3, after: -0.2 } }
+              - { kind: line, line: 3, word: { en: good day, hi: अच्छे दिन }, after: 0.0, text: { en: "A good day", hi: "अच्छा दिन" }, x: 40, y: 96, w: 30, size: 4.6, until: { line: 3, word: { en: Examples teach, hi: उदाहरण }, after: 0.2 } }
+              - { kind: line, line: 3, word: { en: bad day, hi: बुरे दिन }, after: 0.0, text: { en: "A bad day", hi: "बुरा दिन" }, x: 64, y: 96, w: 30, size: 4.6, until: { line: 3, word: { en: Examples teach, hi: उदाहरण }, after: 0.2 } }
+              - { kind: line, line: 3, word: { en: Examples teach, hi: उदाहरण }, after: 0.0, text: { en: "Examples beat adjectives.", hi: "उदाहरण विशेषणों से बेहतर।" }, accent: { en: Examples, hi: उदाहरण }, x: 56, y: 30, w: 110, size: 7 }
         say:
           - en: So borrow a trick from Mailchimp's humour trait, smart but not snobbish. Write three traits, each with a but not. For example, warm, but not gushing.
             hi: इसलिए मेलचिम्प की मज़ाक वाली खूबी से एक तरकीब लीजिए, स्मार्ट पर घमंडी नहीं। तीन खूबियाँ लिखिए, हर एक के साथ एक “पर नहीं”। जैसे, गर्मजोशी, पर चापलूसी नहीं।
@@ -290,3 +378,22 @@ chapters:
           - { do: ring, target: { text: Tone of voice, exact: true }, line: 0 }
           - { do: ring, target: { text: Approved terminology, exact: true }, line: 0 }
           - { do: ring, target: { text: Calls to action, exact: true }, line: 0 }
+      - id: remember
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 50, zoom: 1.12 }
+              - { line: 0, word: { en: Write yours once, hi: एक बार लिखिए }, x: 50, y: 50, zoom: 1.0, dur: 1.6 }
+            cast:
+              - { art: hero-brand, x: 26, y: 99, h: 42, acts: [{ do: hop, line: 0, word: { en: many tones, hi: कई लहजे }, amt: 5 }] }
+              - { art: hero-copywriter, x: 74, y: 99, h: 42, line: 0, word: { en: every post, hi: हर पोस्ट }, after: -0.6, enter: right, acts: [{ do: hop, line: 0, word: { en: like you, hi: आप जैसी }, amt: 6 }] }
+            fx:
+              - { fx: paint, style: wall, line: 0, word: { en: One voice, hi: एक आवाज़ }, after: -0.2, text: { en: "One voice.\nMany tones.", hi: "एक आवाज़।\nकई लहजे।" }, tone: gold, at: [50, 30], w: 80, size: 18 }
+            shade:
+              - { side: all, amt: 0.2 }
+        say:
+          - en: One voice, many tones. Write yours once, and every post sounds like you.
+            hi: एक आवाज़, कई लहजे। अपनी आवाज़ एक बार लिखिए, और हर पोस्ट आप जैसी सुनाई देगी।

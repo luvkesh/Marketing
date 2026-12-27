@@ -554,16 +554,18 @@ async def make(
     *,
     realm: str = "live",
     now: datetime | None = None,
+    today: date | None = None,
 ) -> tuple[MarketingReview, bool]:
     """Last week's review: made once per brand, week and realm (``created`` False when it
-    was already there)."""
+    was already there). ``today`` is the day it is made for (a scheduled run's own due
+    day); by default the brand's local date now."""
     await features.require(session, ctx.org_id, "insights")
     moment = now or datetime.now(UTC)
     brand = await session.get(Brand, brand_id)
     if brand is None:
         raise not_found("brand")
     zone = brand_zone(brand)
-    today = moment.astimezone(zone).date()
+    today = today or moment.astimezone(zone).date()
     week = last_week(today)
     existing = await session.scalar(
         select(MarketingReview).where(

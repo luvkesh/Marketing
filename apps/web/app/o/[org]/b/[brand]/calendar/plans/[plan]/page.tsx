@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { placement } from "@/lib/calendar";
 import {
   approveLabel,
@@ -18,6 +19,7 @@ import {
   WAITING,
 } from "@/lib/monthly-plans";
 import { dayLabel } from "@/lib/periods";
+import { dateOnly } from "@/lib/when";
 
 import { loadChoices, type Names } from "../../choices";
 import { decidePlan } from "../actions";
@@ -29,7 +31,7 @@ export default async function MonthlyPlanPage({ params }: { params: Promise<{ or
   const base = `/o/${org}/b/${brand}`;
   const returnTo = `${base}/calendar/plans/${id}`;
   const client = await api(returnTo);
-  const [p, { names }, kits] = await Promise.all([
+  const [p, { names }, kits, timeZone] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/monthly-plans/{plan_id}", {
         params: { path: { org_id: org, brand_id: brand, plan_id: id } },
@@ -41,6 +43,7 @@ export default async function MonthlyPlanPage({ params }: { params: Promise<{ or
         params: { path: { org_id: org, brand_id: brand } },
       })
       .then((r) => data(r, returnTo)),
+    brandTimeZone(org, brand),
   ]);
   // A plan made by "Plan my month" is decided with its month plan, not here.
   const kit = kits.find((k) => k.plan?.id === p.id);
@@ -95,7 +98,7 @@ export default async function MonthlyPlanPage({ params }: { params: Promise<{ or
             ) : null}
             {p.decided_at ? (
               <p className="text-fg-muted">
-                {p.status === "applied" ? "Approved" : "Rejected"} by a person on {dayLabel(p.decided_at.slice(0, 10))}
+                {p.status === "applied" ? "Approved" : "Rejected"} by a person on {dateOnly(p.decided_at, timeZone)}
                 {p.note ? `: ${p.note}` : "."}
               </p>
             ) : null}

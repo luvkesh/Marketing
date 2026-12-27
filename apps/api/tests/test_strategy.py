@@ -384,3 +384,38 @@ async def test_a_one_person_team_approves_its_own_strategy_with_the_tick(
     assert (refused.status_code, refused.json()["code"]) == (403, "other_approver_exists")
     other = await t.move("approver", nxt.json()["id"], "approved")
     assert (other.status_code, other.json()["self_approved"]) == (200, False)
+
+
+async def test_in_use_today_is_the_business_s_day(
+    client: AsyncClient, test_db: DbHandles, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Bug t4-01: at 01:30 IST on 1 Jan it is still 31 Dec in UTC; the strategy that starts
+    on 1 Jan is the one in use today for an Indian business."""
+    from mos.api import strategy_routes
+
+    class _At(datetime):
+        @classmethod
+        def now(cls, tz: Any = None) -> "_At":
+            return cls(2026, 12, 31, 20, 0, tzinfo=UTC).astimezone(tz)
+
+    t = await team(client, test_db)
+    r = await client.patch(
+        f"/api/v1/orgs/{t.org}/brands/{t.brand}",
+        json={"timezone": "Asia/Kolkata"},
+        headers=auth(t.subs["owner"]),
+    )
+    assert r.status_code == 200, r.text
+    q1 = await t.draft(title="Q1")
+    await t.move("marketer", q1["id"], "in_review")
+    await t.move("approver", q1["id"], "approved")
+    monkeypatch.setattr(strategy_routes, "datetime", _At)
+    today = await t.call("viewer", "GET", "/strategies/current")
+    assert [s["title"] for s in today.json()] == ["Q1"]
+    r = await client.patch(
+        f"/api/v1/orgs/{t.org}/brands/{t.brand}",
+        json={"timezone": "Pacific/Honolulu"},
+        headers=auth(t.subs["owner"]),
+    )
+    assert r.status_code == 200, r.text
+    # 10:00 on 31 Dec in Honolulu: the new quarter has not started yet.
+    assert (await t.call("viewer", "GET", "/strategies/current")).json() == []

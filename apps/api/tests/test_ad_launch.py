@@ -6,6 +6,7 @@ anything was made leaves a draft to launch again, its launch decision keeping th
 An agent's first spend on a new ad account waits for a person; while the platform learns
 only a pause changes a campaign."""
 
+import asyncio
 from collections.abc import AsyncIterator
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
@@ -25,7 +26,7 @@ from mos.budget.models import BudgetReservation
 from mos.connectors import ads as ad_rules
 from mos.connectors import registry
 from mos.connectors.simulated.ads import _SimulatedAds
-from mos.core.db import OrgContext, tenant_session
+from mos.core.db import OrgContext, stepped_session, tenant_session
 from mos.core.errors import ProblemError
 from mos.core.ids import uuid7
 from mos.core.storage import S3ObjectStore
@@ -43,6 +44,7 @@ from tests.test_ad_campaigns import ZONE, body, draft, many, today
 from tests.test_calendar import Team, problem, team
 from tests.test_publications import approved_adaptation, connect
 from tests.test_publish_engine import TOKENS
+from tests.test_sends_survive_worker_stop import worker_stops_after_send
 
 pytestmark = pytest.mark.integration
 
@@ -263,6 +265,61 @@ async def test_a_lost_answer_is_found_in_the_ad_account_before_anything_is_sent_
             select(AuditEvent.action).where(AuditEvent.entity_id == ex.id).order_by(AuditEvent.seq)
         )
         assert list(settled) == ["governance.action.executed", "governance.action.settled"]
+
+
+async def _stepped(t: Team, test_db: DbHandles, store: S3ObjectStore, c: dict[str, Any]) -> str:
+    async with stepped_session(system(t), test_db.app_maker) as session:
+        done = await launch.attempt(session, system(t), store, TOKENS, UUID(c["id"]), steps=True)
+    return done.status
+
+
+async def test_a_worker_stopped_mid_launch_is_found_not_launched_again(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    """t5-02: the platform made the campaign, then the worker was stopped before the
+    answer was committed. The begun launch was kept, so the retry reads the ad account by
+    the campaign's tag and finds it: one campaign, one hold."""
+    await budget(t, test_db)
+    account, c = await drafted(t, test_db)
+    assert (await launched(t, c)).status_code == 200
+    with worker_stops_after_send(twin()) as took, pytest.raises(asyncio.CancelledError):
+        await _stepped(t, test_db, s3_store, c)
+    assert took == ["ads.create_campaign"]
+    assert twin().made(account["account_ref"]) == 1
+    assert await _stepped(t, test_db, s3_store, c) == "active"
+    after = await shown(t, c)
+    assert after["platform_ref"]
+    assert twin().made(account["account_ref"]) == 1
+    [request] = await requests_of(test_db, t, c)
+    [hold] = await holds(test_db, t, request.id)
+    assert (hold.status, hold.campaign_ref) == ("committed", after["platform_ref"])
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        [ex] = await session.scalars(
+            select(ActionExecution).where(ActionExecution.action_request_id == request.id)
+        )
+        assert (ex.status, ex.verified) == ("succeeded", True)
+
+
+async def test_a_launch_whose_workflow_gave_up_is_a_draft_again_or_failed(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    """t5-01: a launch is never left "launching". One that never reached the ad account is
+    a draft to launch again; one that may have is failed, for a person to look there."""
+    await budget(t, test_db)
+    _, never = await drafted(t, test_db)
+    assert (await launched(t, never)).status_code == 200
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        await launch.gave_up(session, system(t), UUID(never["id"]))
+    after = await shown(t, never)
+    assert (after["status"], after["reason"]) == ("draft", worker.GAVE_UP)
+    _, begun = await drafted(t, test_db)
+    assert (await launched(t, begun)).status_code == 200
+    with worker_stops_after_send(twin()), pytest.raises(asyncio.CancelledError):
+        await _stepped(t, test_db, s3_store, begun)
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        await launch.gave_up(session, system(t), UUID(begun["id"]))
+    after = await shown(t, begun)
+    assert (after["status"], after["reason"]) == ("failed", worker.GAVE_UP_UNKNOWN)
 
 
 async def test_the_worker_reads_before_it_makes_a_campaign_again(

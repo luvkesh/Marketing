@@ -332,7 +332,7 @@ async def test_a_real_instagram_account_publishes_through_the_engine(
     assert (pub["mode"], pub["status"]) == ("api", "scheduled")
 
     store = HttpsLinks(s3_store)
-    later = datetime.now(UTC) + timedelta(days=2)
+    later = datetime.now(UTC) + timedelta(minutes=6)
     tokens = TokenConfig(SETTINGS.execution_token_key, 300)
     access = CredentialAccess(
         build_opener(SETTINGS),
@@ -340,16 +340,15 @@ async def test_a_real_instagram_account_publishes_through_the_engine(
         twin.client(),
         oauth.configured_apps(SETTINGS),
     )
-    async with tenant_session(ctx, test_db.app_maker) as s:
-        done = await engine.attempt(
-            s,
-            ctx,
-            cast("ObjectStore", store),
-            tokens,
-            UUID(pub["id"]),
-            now=later,
-            credentials=access,
-        )
+    done = await engine.attempt(
+        test_db.app_maker,
+        ctx,
+        cast("ObjectStore", store),
+        tokens,
+        UUID(pub["id"]),
+        now=later,
+        credentials=access,
+    )
     assert done.status == "published", done
     shown = await t.made("viewer", "GET", f"/publications/{pub['id']}", None)
     media = twin.live("ig")

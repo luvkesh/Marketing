@@ -136,9 +136,15 @@ export default async function AiSearch({
                 </p>
                 {total ? (
                   <p className="-mt-2 text-[13px] text-fg-muted">
-                    {total.cited === 0
-                      ? "None of these answers used your site as a source."
-                      : `Your site was a source in ${total.cited} of ${total.answered}.`}
+                    {total.cited === null ? (
+                      <>
+                        Add your website in <a className="underline" href={`${here}?view=settings`}>Settings</a> to see if answers use it as a source.
+                      </>
+                    ) : total.cited === 0 ? (
+                      "None of these answers used your site as a source."
+                    ) : (
+                      `Your site was a source in ${total.cited} of ${total.answered}.`
+                    )}
                   </p>
                 ) : null}
                 <div className="flex flex-wrap items-center justify-center gap-2">
@@ -257,7 +263,10 @@ export default async function AiSearch({
               <TopIcon className="size-5" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[12px] font-medium tracking-wide text-fg-muted uppercase">Do this first</p>
+              <p className="flex flex-wrap items-center gap-2 text-[12px] font-medium tracking-wide text-fg-muted uppercase">
+                Do this first
+                {demo ? <Badge tone="warning">Test data</Badge> : null}
+              </p>
               <h2 className="mt-0.5 font-semibold">{SUGGESTION_TITLE[top.kind]}</h2>
               <p className="mt-1 text-[13px] text-fg-muted wrap-anywhere">For “{top.question}”</p>
               <p className="mt-1 text-[14px] leading-relaxed wrap-anywhere">{top.text}</p>

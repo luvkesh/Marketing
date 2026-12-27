@@ -20,7 +20,7 @@ audited.
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 from uuid import UUID
 
@@ -49,6 +49,7 @@ from mos.core.countries import is_country
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
+from mos.core.timezones import known_zone
 from mos.outbox import service as outbox
 from mos.research.models import ResearchSource
 from mos.tenancy.models import Brand
@@ -197,6 +198,15 @@ async def add_question(
         raise ProblemError(
             422, "too_many_questions", f"at most {MAX_ACTIVE_QUESTIONS} active questions"
         )
+    # An answer repeats the question, so one with the business's name in it would tell
+    # nothing about whether the assistant brings the business up (bug t2-1).
+    mine = await own(session, brand_id)
+    if named := detect.first_name(text, [*mine.names, *mine.domains]):
+        raise ProblemError(
+            422,
+            "names_business",
+            f"leave your business name ({named}) out: ask as a customer who does not know you",
+        )
     row = AiSearchQuestion(
         id=uuid7(),
         organization_id=ctx.org_id,
@@ -319,6 +329,7 @@ def _answered(
         names=list(check.names),
         domains=list(check.domains),
         rivals=rivals,
+        question=row.question,
     )
     row.status = "answered"
     row.asked_at = datetime.now(UTC)
@@ -327,6 +338,14 @@ def _answered(
     row.named, row.named_as, row.cited = facts.named, facts.named_as, facts.cited
     row.sources, row.competitors = facts.sources, facts.competitors
     row.suggestions_html = reading.suggestions_html
+
+
+async def brand_today(session: AsyncSession, brand_id: UUID, now: datetime | None = None) -> date:
+    """Today in the brand's time zone."""
+    brand = await session.get(Brand, brand_id)
+    if brand is None:
+        raise not_found("brand")
+    return (now or datetime.now(UTC)).astimezone(known_zone(brand.timezone)).date()
 
 
 async def start_check(
@@ -354,12 +373,12 @@ async def start_check(
         )
     mine = await own(session, brand_id)
     rivals = await _rivals(session, brand_id)
-    now = datetime.now(UTC)
     check = AiSearchCheck(
         id=uuid7(),
         organization_id=ctx.org_id,
         brand_id=brand_id,
-        checked_on=now.date(),
+        # The business's own day: a check at 00:30 IST is the new day's (bug t2-9).
+        checked_on=await brand_today(session, brand_id),
         status="running",
         names=mine.names,
         domains=mine.domains,
@@ -677,5 +696,6 @@ async def advice(session: AsyncSession, brand_id: UUID, realm: str) -> Advice:
         list(pages.values()),
         issues,
         dict(assistants.NAMES),
+        has_site=bool(domains),
     )
     return Advice(check, suggestions, len(pages))

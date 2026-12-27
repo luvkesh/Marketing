@@ -42,6 +42,34 @@ export const TREND_KIND: Record<string, string> = {
   emerging: "New this week",
 };
 
+/** Days after its window ends that a trend is still current news (bug t2-5). */
+export const STALE_AFTER_DAYS = 14;
+
+const dayNumber = (iso: string) => Math.floor(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
+
+/** Whether a trend's newest window ended too long before today to act on as current. */
+export function isStale(currentEnd: string, today: string): boolean {
+  return dayNumber(today) - dayNumber(currentEnd) > STALE_AFTER_DAYS;
+}
+
+/**
+ * A trend's kind in words. An old one is not "New this week": it names its window instead,
+ * since the sync may have stopped since (bug t2-5).
+ */
+export function trendKind(kind: string, window: string, stale: boolean): string {
+  if (kind === "emerging") return stale ? `New in ${window}` : "New this week";
+  return TREND_KIND[kind] ?? kind;
+}
+
+/** The reasons a person can give for dismissing a trend. */
+export const DISMISS_REASONS: readonly string[] = [
+  "A search for our own brand",
+  "Not about what we sell",
+  "A one-off, not a trend",
+  "We have this covered already",
+  "Too old to act on",
+];
+
 /** A count, or "not listed" when the source did not list it (which is not zero). */
 export function count(value: number | null | undefined): string {
   return value === null || value === undefined

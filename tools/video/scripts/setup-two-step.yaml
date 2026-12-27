@@ -59,9 +59,10 @@ chapters:
               - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
               - { art: airline-boss, x: 22, y: 97, h: 74, enter: fade, flip: true, acts: [{ do: hop, line: 0, word: { en: complicated, hi: मुश्किल }, amt: 4 }, { do: shake, line: 1, word: { en: second step, hi: दूसरा चरण }, amt: 1.4 }] }
-              - { art: icon-key, x: 60, y: 92, h: 36, line: 1, after: 0.1, enter: pop, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: password was, hi: बस पासवर्ड }, amt: 4 }] }
+              - { art: icon-key, x: 60, y: 92, h: 38, line: 0, after: 0.1, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 0, word: { en: weak, hi: कमज़ोर }, after: 0.0, amt: 2 }, { do: hop, line: 1, word: { en: password was, hi: बस पासवर्ड }, amt: 4 }] }
               - { art: icon-smartphone, x: 81, y: 92, h: 40, line: 1, word: { en: second step, hi: दूसरा चरण }, after: -0.4, enter: fade, idle: none, shadow: 1, acts: [{ do: dim, line: 1, word: { en: second step, hi: दूसरा चरण }, after: 0.0 }] }
             words:
+              - { kind: line, line: 0, word: { en: a weak, hi: पासवर्ड }, after: -0.2, text: { en: "A weak password?", hi: "कमज़ोर पासवर्ड?" }, accent: { en: weak, hi: कमज़ोर }, x: 66, y: 30, w: 100, size: 9, until: { line: 0, word: { en: complicated, hi: मुश्किल }, after: -0.8 } }
               - { kind: bubble, line: 0, word: { en: complicated, hi: मुश्किल }, after: -0.5, side: left, text: { en: "It was a complicated password.", hi: "पासवर्ड मुश्किल था।" }, accent: { en: complicated, hi: मुश्किल }, x: 64, y: 34, w: 74, size: 7.4, until: { line: 1, after: -0.1 } }
               - { kind: line, line: 1, word: { en: password was, hi: बस पासवर्ड }, after: -0.2, text: { en: "One lock. No second step.", hi: "एक ताला। दूसरा चरण नहीं।" }, accent: { en: No second step, hi: दूसरा चरण नहीं }, x: 69, y: 27, w: 96, size: 9 }
             shade:
@@ -250,8 +251,8 @@ chapters:
               - { line: 2, word: { en: Your account, hi: आपका खाता }, after: -0.2, x: 50, y: 58, zoom: 1.1, dur: 1.2 }
             cast:
               - { art: icon-shield-check, x: 50, y: 94, h: 58, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, amt: 6 }, { do: glow, line: 2, word: { en: Your account, hi: आपका खाता }, to: 0.8 }] }
-              - { art: icon-mail, x: 20, y: 94, h: 34, line: 1, word: { en: Text, hi: टेक्स्ट }, after: 0.0, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 2, after: -0.3, to: left }] }
-              - { art: icon-message-circle, x: 80, y: 94, h: 36, line: 1, word: { en: WhatsApp codes, hi: "WhatsApp, दोनों" }, after: 0.0, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 2, after: -0.3, to: right }] }
+              - { art: icon-mail, x: 20, y: 94, h: 34, line: 1, word: { en: Text, hi: टेक्स्ट }, after: 0.0, enter: left, idle: none, shadow: 1, acts: [{ do: leave, line: 2, after: -0.3, to: left }] }
+              - { art: icon-message-circle, x: 80, y: 94, h: 36, line: 1, word: { en: WhatsApp codes, hi: "WhatsApp, दोनों" }, after: 0.0, enter: right, idle: none, shadow: 1, acts: [{ do: leave, line: 2, after: -0.3, to: right }] }
               - { art: hero-community, x: 22, y: 97, h: 62, line: 2, after: 0.1, enter: left, acts: [{ do: hop, line: 2, word: { en: reset it, hi: रीसेट कर }, amt: 6 }] }
               - { art: hero-assistant, x: 79, y: 97, h: 62, line: 2, word: { en: reset it, hi: रीसेट कर }, after: 0.2, enter: right, acts: [{ do: hop, line: 2, word: { en: Your account, hi: आपका खाता }, amt: 5 }] }
             words:

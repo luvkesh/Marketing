@@ -125,6 +125,7 @@ chapters:
           - en: You started the account, so you're the Super Admin. The Super Admin has every right, including budgets, payments and deleting the account.
             hi: खाता आपने शुरू किया, इसलिए आप सुपर एडमिन हैं। सुपर एडमिन के पास हर अधिकार है, बजट, भुगतान और खाता हटाना भी।
         steps:
+          - { do: zoom, target: { role: table }, scale: 1.45, middle: true, line: 1 }
           - { do: ring, target: { role: table }, line: 1 }
           - { do: ring, target: { role: cell, name: Super Admin, exact: true }, line: 2 }
 
@@ -146,7 +147,7 @@ chapters:
             hi: सुपर एडमिन, एडमिन या अप्रूवर के लिए, ऐप पहले आपसे दूसरे चरण से पुष्टि करवाता है कि यह आप ही हैं।
         steps:
           - { do: scroll, target: { role: region, name: Invite someone } }
-          - { do: zoom, target: { role: region, name: Invite someone }, scale: 1.3, line: 0 }
+          - { do: zoom, target: { role: region, name: Invite someone }, scale: 1.5, middle: true, line: 0 }
           - { do: type, target: { label: Email, exact: true }, text: aman@sunriseholidays.example, line: 0 }
           - { do: select, target: { css: "[aria-label='Invite someone'] select" }, option: "Analyst: Manages data sources and uploads, reads the activity history.", line: 1 }
           - { do: ring, target: { css: "[aria-label='Invite someone'] select" }, line: 2 }
@@ -160,6 +161,8 @@ chapters:
           - en: Or choose Only these brands, and tick the ones they look after.
             hi: या “सिर्फ़ ये ब्रांड” चुनें, और उन पर टिक करें जिन्हें वे सँभालते हैं।
         steps:
+          - { do: scroll, y: 160 }
+          - { do: zoom, target: { css: "[aria-label='Invite someone'] label:has-text('Only these brands')" }, scale: 1.7, middle: true, line: 0 }
           - { do: ring, target: { css: "[aria-label='Invite someone'] label:has-text('All brands')" }, line: 0 }
           - { do: click, target: { css: "[aria-label='Invite someone'] label:has-text('Only these brands')" }, line: 1 }
           - { do: click, target: { css: "[aria-label='Invite someone'] label:has-text('Sunrise Holidays')" }, line: 1 }
@@ -176,9 +179,11 @@ chapters:
             say_as: { address: noun }
         steps:
           - { do: click, target: { role: button, name: Create invitation }, line: 0 }
+          - { do: zoom, target: { label: Invitation link }, scale: 1.55, middle: true, line: 1 }
           - { do: ring, target: { label: Invitation link }, line: 1 }
           - { do: zoom, scale: 1 }
           - { do: scroll, target: { text: Open invitations, exact: true }, line: 2 }
+          - { do: zoom, target: { role: listitem, name: "Invitation for aman@sunriseholidays.example" }, scale: 1.7, middle: true, line: 2 }
           - { do: ring, target: { role: listitem, name: "Invitation for aman@sunriseholidays.example" }, line: 2 }
 
   - id: roles
@@ -222,7 +227,7 @@ chapters:
         steps:
           - { do: scroll, y: -4000 }
           - { do: click, target: { role: link, name: Roles and rights }, line: 0 }
-          - { do: zoom, target: { role: region, name: Account, exact: true }, scale: 1.4, line: 1 }
+          - { do: zoom, target: { role: region, name: Account, exact: true }, scale: 1.45, middle: true, line: 1 }
           - { do: ring, target: { text: Super Admin only, nth: 0 }, line: 2 }
           - { do: ring, target: { text: Super Admin only, nth: 1 }, line: 2 }
 
@@ -241,7 +246,7 @@ chapters:
             hi: इसका नाम आपके लिए भर दिया गया है। चाहें तो बदल दें।
         steps:
           - { do: scroll, target: { role: region, name: Make a role } }
-          - { do: zoom, target: { role: region, name: Make a role }, scale: 1.3, line: 0 }
+          - { do: zoom, target: { role: region, name: Make a role }, scale: 1.45, middle: true, line: 0 }
           - { do: click, target: { text: Ads manager, exact: true }, line: 1 }
           - { do: ring, target: { label: Name it }, line: 2 }
       - id: role-rights
@@ -256,10 +261,11 @@ chapters:
             hi: जब सब ठीक लगे, “भूमिका बनाएँ” दबाएँ।
         steps:
           - { do: scroll, target: { css: "[aria-label='Make a role'] :text-is('Make posts, pictures and videos')" } }
-          - { do: zoom, target: { css: "[aria-label='Make a role'] :text-is('Make posts, pictures and videos')" }, scale: 1.4, line: 0 }
+          - { do: zoom, target: { css: "[aria-label='Make a role'] :text-is('Make posts, pictures and videos')" }, scale: 1.6, middle: true, line: 0 }
           - { do: click, target: { css: "[aria-label='Make a role'] :text-is('Make posts, pictures and videos')" }, line: 0 }
           - { do: zoom, scale: 1 }
           - { do: scroll, target: { css: "[aria-label='Make a role'] :text('Ads manager can do')" } }
+          - { do: zoom, target: { css: "[aria-label='Make a role'] :text('Ads manager can do')" }, scale: 1.6, middle: true, line: 1 }
           - { do: ring, target: { css: "[aria-label='Make a role'] :text('Ads manager can do')" }, line: 1 }
           - { do: click, target: { role: button, name: Make role }, line: 2 }
           - { do: ring, target: { text: "Role made. You can give it to people on the Team page." }, line: 2 }
@@ -285,6 +291,7 @@ chapters:
           - { do: scroll, y: -6000 }
           - { do: click, target: { role: link, name: Back to Team }, line: 0 }
           - { do: click, target: { css: "tr:has-text('riya@') a:has-text('Change rights')" }, line: 1 }
+          - { do: zoom, target: { css: "[aria-label^='Change rights for']" }, scale: 1.5, middle: true, line: 1 }
           - { do: select, target: { css: "[aria-label^='Change rights for'] select" }, option: Ads manager, line: 1 }
           - { do: click, target: { css: "[aria-label^='Change rights for'] label:has-text('Only the brands ticked below')" }, line: 2 }
           - { do: click, target: { css: "[aria-label^='Change rights for'] label:has-text('Sunrise Holidays')" }, line: 2 }

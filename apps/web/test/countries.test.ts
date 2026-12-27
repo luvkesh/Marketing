@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { callingCode, countryChoices, countryName, currencyOf, guessCountry, numberLocale, zoneFor } from "@/lib/countries";
 
@@ -18,6 +18,23 @@ describe("countries", () => {
   it("names a country in the person's language", () => {
     expect(countryName("IN", "en-IN")).toBe("India");
     expect(countryName("IN", "hi-IN")).toBe("भारत");
+  });
+
+  it("gives every offered country a fixed English name, the same on the server and in a browser (t1-5)", () => {
+    expect(countryName("HK", "en-IN")).toBe("Hong Kong");
+    expect(countryName("hk", "en-IN")).toBe("Hong Kong");
+    // A country outside the list still gets the runtime's name.
+    expect(countryName("FJ", "en-IN")).toBe("Fiji");
+    // With the runtime's names gone, every offered country still has its name.
+    const spy = vi.spyOn(Intl, "DisplayNames").mockImplementation(() => {
+      throw new Error("no ICU names here");
+    });
+    try {
+      for (const c of countryChoices("IN")) expect(countryName(c, "en-IN"), c).not.toBe(c);
+      expect(countryName("FJ", "en-IN")).toBe("FJ");
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("groups plain numbers the country's way", () => {

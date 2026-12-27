@@ -8,7 +8,7 @@ import { cn } from "./cn";
  * Buttons after shadcn/ui's (MIT, see THIRD_PARTY_NOTICES.md), on our tokens. Colour
  * and shadow ease in over 150 ms; a press nudges the button down a pixel.
  */
-export const buttonVariants = cva(
+const buttonBase = cva(
   [
     // A label too long for its card (400% zoom, larger text) wraps and the button grows taller,
     // instead of running out of the card and making the page scroll sideways.
@@ -44,12 +44,26 @@ export const buttonVariants = cva(
         icon: "size-10 whitespace-nowrap",
         "icon-sm": "size-8 whitespace-nowrap pointer-coarse:size-10",
       },
+      // Text someone else wrote (a business's link names on its link page) can be of any
+      // length: it wraps inside the button, which grows taller, instead of running off it.
+      wrap: {
+        true: "h-auto pointer-coarse:h-auto min-h-10 shrink whitespace-normal py-2 text-center [overflow-wrap:anywhere]",
+        false: "",
+      },
     },
     // A link-style button sits in running text: no box height or padding.
     compoundVariants: [{ variant: "link", className: "min-h-0 px-0 py-0 shadow-none" }],
-    defaultVariants: { variant: "primary", size: "md" },
+    defaultVariants: { variant: "primary", size: "md", wrap: false },
   },
 );
+
+/**
+ * The classes of a button. A wrapping button's own height and white-space replace the
+ * size's fixed ones (merged, so the order of the CSS does not decide).
+ */
+export function buttonVariants(props?: Parameters<typeof buttonBase>[0]): string {
+  return props?.wrap ? cn(buttonBase(props)) : buttonBase(props);
+}
 
 export interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement>,
@@ -58,12 +72,12 @@ export interface ButtonProps
   asChild?: boolean;
 }
 
-export function Button({ variant, size, asChild = false, className, ...props }: ButtonProps) {
+export function Button({ variant, size, wrap, asChild = false, className, ...props }: ButtonProps) {
   const Component = asChild ? Slot.Root : "button";
   return (
     <Component
       data-slot="button"
-      className={cn(buttonVariants({ variant, size }), className)}
+      className={cn(buttonVariants({ variant, size, wrap }), className)}
       {...props}
     />
   );

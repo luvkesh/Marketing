@@ -121,7 +121,7 @@ describe("upiAmountWarning", () => {
 
 describe("the pay page's head", () => {
   it("names the business, never the product or the link's own name", () => {
-    const meta = payPageMetadata({ brand: "Rao Yatra" });
+    const meta = payPageMetadata({ brand: "Rao Yatra", payee_name: "Rao Yatra", active: true });
     expect(meta.title).toEqual({ absolute: "Pay Rao Yatra" });
     expect(meta.openGraph).toMatchObject({ title: "Pay Rao Yatra", images: [] });
     expect(meta.twitter).toMatchObject({ card: "summary", images: [] });
@@ -132,5 +132,15 @@ describe("the pay page's head", () => {
     expect(meta.robots).toEqual({ index: false, follow: false });
     expect(meta.referrer).toBe("no-referrer");
     expect(payPageMetadata(null).title).toEqual({ absolute: "Pay by UPI" });
+  });
+
+  it("names the payee the page and the UPI app show, and does not say Pay for a closed link (t2-11)", () => {
+    const open = payPageMetadata({ brand: "Sunrise Holidays", payee_name: "Sunrise Holidays Pvt Ltd", active: true });
+    expect(open.title).toEqual({ absolute: "Pay Sunrise Holidays Pvt Ltd" });
+    expect(open.description).toBe("Pay Sunrise Holidays Pvt Ltd by UPI.");
+    const closed = payPageMetadata({ brand: "Sunrise Holidays", payee_name: "Sunrise Holidays Pvt Ltd", active: false });
+    expect(closed.title).toEqual({ absolute: "Sunrise Holidays Pvt Ltd" });
+    expect(String(closed.description)).toMatch(/closed/);
+    expect(JSON.stringify(closed)).not.toMatch(/"Pay /);
   });
 });

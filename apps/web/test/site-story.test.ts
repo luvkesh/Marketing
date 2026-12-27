@@ -28,17 +28,32 @@ describe("landing page story: problem, then fix", () => {
     for (const name of cannot.split(" ")) expect(names, name).not.toContain(name);
   });
 
-  it("ticks in the fix only channels the API's code reaches, and marks the rest Soon", () => {
+  it("ticks in the fix only channels with a live, registered connector, and marks the rest Soon", () => {
+    const registry = readFileSync(join(API, "connectors", "registry.py"), "utf8");
     for (const h of HUB) {
       // Exactly one of the two: proof in the code, or "Soon" on the page.
       expect(Boolean(h.where) !== Boolean(h.soon), h.name).toBe(true);
       if (!h.where) continue;
-      const file = join(API, h.where.file);
+      const pkg = h.where.connector;
+      // A real connector, not a simulated twin (connectors/simulated/*) ...
+      expect(pkg, h.name).toMatch(/^[a-z0-9_]+$/);
+      expect(pkg, h.name).not.toBe("simulated");
+      const file = join(API, "connectors", pkg, "__init__.py");
       expect(existsSync(file), h.name).toBe(true);
-      expect(readFileSync(file, "utf8"), h.name).toContain(h.where.has);
+      const code = readFileSync(file, "utf8");
+      expect(code, h.name).toContain("simulated=False");
+      expect(code, h.name).not.toContain("simulated=True");
+      // ... that this deployment registers.
+      expect(registry, h.name).toMatch(new RegExp(`^from mos\\.connectors\\.${pkg}(\\.\\w+)? import `, "m"));
     }
-    // No channel the app has no code for may carry a tick.
-    for (const name of ["Snapchat", "Threads"]) expect(HUB.find((h) => h.name === name)?.soon, name).toBe(true);
+    // Channels with only a simulated twin, or no code at all, may not carry a tick.
+    for (const name of ["Snapchat", "Threads", "YouTube", "LinkedIn", "X", "WhatsApp", "Google Business"]) {
+      expect(HUB.find((h) => h.name === name)?.soon, name).toBe(true);
+    }
+    // Channels whose live connector publishes are ticked, not "Soon".
+    for (const name of ["Discord", "Bluesky", "Telegram", "Viber", "LINE", "Mastodon"]) {
+      expect(HUB.find((h) => h.name === name)?.where, name).toBeTruthy();
+    }
   });
 
   it("uses only public research, each with its publisher, title, month, sample and link", () => {

@@ -290,6 +290,11 @@ export default function CssLibrary() {
               <Button variant="danger-quiet">Remove from team</Button>
               <Button variant="link">Link</Button>
             </div>
+            <div className="flex max-w-xs flex-col gap-3">
+              <Button variant="secondary" wrap>
+                A long name a business wrote for its link page wraps inside the button instead of running off the screen
+              </Button>
+            </div>
             <div className="flex flex-wrap items-center gap-3">
               <Button size="sm">Small</Button>
               <Button size="md">Medium</Button>
@@ -298,7 +303,7 @@ export default function CssLibrary() {
             </div>
             {/* A form the browser sent before the page was ready (lib/early-press.ts). */}
             <form aria-busy="true" className="flex flex-wrap items-center gap-3">
-              <Button type="button">Sending (pressed before the page was ready)</Button>
+              <Button type="button">Sending (pressed early)</Button>
             </form>
             <Code>{`<Button>Save</Button>\n<Button variant="secondary" size="sm">Cancel</Button>`}</Code>
           </Card>

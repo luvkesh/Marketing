@@ -78,46 +78,49 @@ export const PROOF: Proof[] = [
 ];
 
 /**
- * `where` proves the app reaches the channel: a file under apps/api/src/mos and a word that
- * file must hold (test/site-story.test.ts reads it). A channel the app does not reach yet has
- * `soon` instead, and the page marks it "Soon".
+ * `where` proves the app reaches the channel: the folder under apps/api/src/mos/connectors of a
+ * live connector (not a simulated twin) that mos/connectors/registry.py registers
+ * (test/site-story.test.ts checks both). A channel with only a simulated twin, or nothing, has
+ * `soon` instead, and the page lists it under "Coming soon".
  */
 export type HubChannel = {
   name: string;
   logo?: string;
   icon?: string;
-  where?: { file: string; has: string };
+  where?: { connector: string };
   soon?: true;
 };
 
 /** The fix: AutoGrow X in the middle, every channel branching out (owner, 2026-12-20). */
 export const HUB: HubChannel[] = [
-  { name: "YouTube", logo: "youtube", where: { file: "publishing/capabilities.py", has: '"youtube"' } },
-  { name: "Instagram", logo: "instagram", where: { file: "connectors/instagram/__init__.py", has: "" } },
-  { name: "LinkedIn", logo: "linkedin", where: { file: "publishing/capabilities.py", has: '"linkedin"' } },
-  { name: "Website", icon: "globe", where: { file: "connectors/pages.py", has: "" } },
-  { name: "Facebook", logo: "facebook", where: { file: "connectors/facebook_pages/__init__.py", has: "" } },
-  { name: "WhatsApp", logo: "whatsapp", where: { file: "connectors/whatsapp_cloud/__init__.py", has: "" } },
-  { name: "X", logo: "x", where: { file: "publishing/capabilities.py", has: '"x"' } },
-  { name: "Discord", logo: "discord", where: { file: "connectors/simulated/community_posting.py", has: "simulated_discord" } },
-  { name: "Google Business", logo: "google", where: { file: "connectors/simulated/listing.py", has: "Google Business Profile" } },
+  // Instagram and Facebook publish for real once a business signs in with Meta (PR 592).
+  { name: "Instagram", logo: "instagram", where: { connector: "instagram" } },
+  { name: "Website", icon: "globe", where: { connector: "ga4" } },
+  { name: "Facebook", logo: "facebook", where: { connector: "facebook_pages" } },
+  { name: "Discord", logo: "discord", where: { connector: "discord" } },
+  { name: "Bluesky", logo: "bluesky", where: { connector: "bluesky" } },
+  { name: "Telegram", logo: "telegram", where: { connector: "telegram" } },
+  { name: "Mastodon", logo: "mastodon", where: { connector: "mastodon" } },
+  { name: "Viber", logo: "viber", where: { connector: "viber" } },
+  { name: "LINE", logo: "line", where: { connector: "line" } },
   // The rest of the owner's list (2026-12-20) that a business can connect to, each marked
-  // "Soon" until a connector reaches it. Left out (owner, 16:44Z: "Remove the options that
-  // cannot be a part"): Quora, Signal, Josh, Likee, Tieba, Xiaohongshu, Picsart and Qzone have
-  // no way for a business to post; Weibo, Douyin, Kuaishou and QQ need a company in China.
+  // "Soon" until a live connector reaches it (YouTube, LinkedIn, X, WhatsApp and Google
+  // Business have only simulated twins so far). Left out (owner, 16:44Z: "Remove the options
+  // that cannot be a part"): Quora, Signal, Josh, Likee, Tieba, Xiaohongshu, Picsart and Qzone
+  // have no way for a business to post; Weibo, Douyin, Kuaishou and QQ need a company in China.
+  { name: "YouTube", logo: "youtube", soon: true },
+  { name: "LinkedIn", logo: "linkedin", soon: true },
+  { name: "X", logo: "x", soon: true },
+  { name: "WhatsApp", logo: "whatsapp", soon: true },
+  { name: "Google Business", logo: "google", soon: true },
   { name: "Threads", logo: "threads", soon: true },
   { name: "TikTok", logo: "tiktok", soon: true },
   { name: "Snapchat", logo: "snapchat", soon: true },
   { name: "Pinterest", logo: "pinterest", soon: true },
   { name: "Reddit", logo: "reddit", soon: true },
   { name: "Messenger", logo: "messenger", soon: true },
-  { name: "Telegram", logo: "telegram", soon: true },
-  { name: "Viber", logo: "viber", soon: true },
-  { name: "LINE", logo: "line", soon: true },
   { name: "Twitch", logo: "twitch", soon: true },
   { name: "Tumblr", logo: "tumblr", soon: true },
-  { name: "Bluesky", logo: "bluesky", soon: true },
-  { name: "Mastodon", logo: "mastodon", soon: true },
   { name: "WeChat", logo: "wechat", soon: true },
 ];
 

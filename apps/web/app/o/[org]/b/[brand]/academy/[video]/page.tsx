@@ -7,11 +7,11 @@ import type { CSSProperties } from "react";
 import { ChapterMark } from "@/components/academy-course";
 import { AcademyPlayer, type UpNext } from "@/components/academy-player";
 import { LessonWorkbook } from "@/components/academy-workbook";
-import { lessonHref, lessonIdOf, lessonOfTotal, pickLanguage, said, share } from "@/lib/academy";
+import { lessonHref, lessonIdOf, pickLanguage, said, share } from "@/lib/academy";
 import { api, data } from "@/lib/api";
+import { asLocale, translator } from "@/lib/i18n";
 import { localizeNav } from "@/lib/i18n/nav";
 import { NAV, NAV_GROUPS, visibleNav } from "@/lib/nav";
-import { recordMetadata } from "@/lib/record-title";
 import { rightsIn } from "@/lib/roles";
 import { preferences } from "@/lib/preferences-server";
 
@@ -27,29 +27,36 @@ type Search = Promise<{
 
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
-/**
- * The tab names the lesson or video by its title ("You are the marketing director now ·
- * Academy"), not its address. A title that cannot be read leaves "Academy".
- */
 export async function generateMetadata({ params, searchParams }: { params: Params; searchParams: Search }) {
-  const { org, brand, video: videoId } = await params;
-  if (!VIDEO_ID.test(videoId)) return recordMetadata(null, "academy");
-  const base = `/o/${org}/b/${brand}`;
-  const client = await api(`${base}/academy/${videoId}`);
-  const path = { org_id: org, brand_id: brand };
+  const { org, brand, video } = await params;
+  const asked = one((await searchParams).lang);
   const { locale } = await preferences();
-  const lang = (one((await searchParams).lang) ?? locale).slice(0, 16);
-  const lessonId = lessonIdOf(videoId);
+  let name = video.replace(/^academy-/, "").replaceAll("-", " ");
+  const lessonId = VIDEO_ID.test(video) ? lessonIdOf(video) : null;
   if (lessonId) {
-    const r = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/academy/lessons/{lesson_id}", {
-      params: { path: { ...path, lesson_id: lessonId }, query: { lang } },
-    });
-    return recordMetadata(r.data?.lesson.title, "academy");
+    // The lesson's own name, as the page shows it (the request is the page's own, so it is
+    // answered once for both).
+    const client = await api(lessonHref(`/o/${org}/b/${brand}`, lessonId));
+    const lang = (asked ?? locale).slice(0, 16);
+    const r = await client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/academy/lessons/{lesson_id}", {
+        params: { path: { org_id: org, brand_id: brand, lesson_id: lessonId }, query: { lang } },
+      })
+      .catch(() => null);
+    const page = r?.data;
+    if (page) {
+      const spoken = page.video
+        ? pickLanguage(
+            page.video.tracks.map((x) => x.language),
+            asked,
+            locale,
+          )
+        : "en";
+      name = (spoken === "en" ? undefined : page.video?.summary.title[spoken]) ?? page.lesson.title;
+    }
   }
-  const r = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/academy/videos/{video_id}", {
-    params: { path: { ...path, video_id: videoId } },
-  });
-  return recordMetadata(r.data ? said(r.data.summary.title, lang.slice(0, 2)) : null, "academy");
+  const t = translator((asked ? asLocale(asked) : null) ?? locale);
+  return { title: t("academy.tab", { title: name }) };
 }
 
 /**
@@ -106,13 +113,17 @@ async function LessonView({
   const { lesson, course, chapter, video, workbook, previous, next } = page;
   const lang = video
     ? pickLanguage(
-        video.tracks.map((t) => t.language),
+        video.tracks.map((x) => x.language),
         asked,
         locale,
       )
     : (workbook?.language ?? "en");
   const finished = Boolean(lesson.finished_at);
   const item = lesson.id;
+  // The page's own words are in the app's language, or in the language asked for in the
+  // address (the switch under the film), so the line under a Hindi title is Hindi too.
+  const ui = (asked ? asLocale(asked) : null) ?? locale;
+  const t = translator(ui);
   // The course outline is written in English. A film carries its title in each language it
   // speaks, so a lesson watched in Hindi is named in Hindi.
   const film = lang === "en" ? undefined : video?.summary;
@@ -121,7 +132,8 @@ async function LessonView({
 
   // "Try it" opens a page of the person's own menu, under the name their menu gives it.
   const membership = me.memberships.find((m) => m.organization_id === org);
-  const menu = localizeNav(NAV, NAV_GROUPS, locale).items;
+  // Named in the class's language: the sentence around it is written in that one.
+  const menu = localizeNav(NAV, NAV_GROUPS, (workbook ? asLocale(workbook.language) : null) ?? ui).items;
   const tryItem = menu.find((n) => n.segment === lesson.try_segment);
   const allowed = membership ? visibleNav(rightsIn(me, org)).some((n) => n.segment === lesson.try_segment) : false;
   const tryPage = tryItem
@@ -134,18 +146,34 @@ async function LessonView({
   const upNext: UpNext | undefined = next
     ? {
         href: lessonHref(base, next.id),
-        kicker: `Up next · ${lessonOfTotal(next.position, course.total)}`,
+        kicker: t("academy.upnext.kicker", {
+          lesson: t("academy.lesson.of", { position: next.position, total: course.total }),
+        }),
         title: next.title,
-        action: next.has_video ? "Play now" : "Open the lesson",
+        action: next.has_video ? t("academy.upnext.play") : t("academy.upnext.open"),
+        // Only into a lesson whose film is there (the API says has_video only then).
         auto: next.has_video,
       }
-    : {
-        href: `${base}/academy`,
-        kicker: "That was the last lesson",
-        title: `You have reached the end of ${course.title}`,
-        action: "Back to the Academy",
-        auto: false,
-      };
+    : lesson.position < course.total
+      ? {
+          // Nothing after this one can be opened yet, but the course goes on.
+          href: `${base}/academy`,
+          kicker: t("academy.upnext.later.kicker"),
+          title: t("academy.upnext.later.title", {
+            from: lesson.position + 1,
+            to: course.total,
+            course: course.title,
+          }),
+          action: t("academy.lesson.back"),
+          auto: false,
+        }
+      : {
+          href: `${base}/academy`,
+          kicker: t("academy.upnext.last.kicker"),
+          title: t("academy.upnext.last.title", { course: course.title }),
+          action: t("academy.lesson.back"),
+          auto: false,
+        };
 
   return (
     <>
@@ -162,20 +190,25 @@ async function LessonView({
                 {course.title}
               </Link>
               <span className="text-fg-muted">
-                {" "}
-                · Chapter {chapter.number} of {course.chapters}: {chapter.title}
+                {" · "}
+                {t("academy.lesson.chapter", { number: chapter.number, total: course.chapters, title: chapter.title })}
               </span>
             </p>
             <p className="text-sm whitespace-nowrap">
-              <span className="font-semibold">{lessonOfTotal(lesson.position, course.total)}</span>
-              <span className="text-fg-muted"> · {course.finished} finished</span>
+              <span className="font-semibold">
+                {t("academy.lesson.of", { position: lesson.position, total: course.total })}
+              </span>
+              <span className="text-fg-muted">
+                {" · "}
+                {t("academy.lesson.finished_count", { count: course.finished })}
+              </span>
             </p>
           </div>
           <div
             className="mos-meter"
             style={{ "--at": share(course.finished, course.total) } as CSSProperties}
             role="progressbar"
-            aria-label={`Your progress in ${course.title}`}
+            aria-label={t("academy.lesson.progress", { course: course.title })}
             aria-valuemin={0}
             aria-valuemax={course.total}
             aria-valuenow={course.finished}
@@ -187,7 +220,8 @@ async function LessonView({
             key={video.summary.id}
             video={video}
             start={lang}
-            languageAsked={Boolean(asked)}
+            asked={asked}
+            locale={ui}
             autoPlay={autoPlay}
             next={upNext}
             onWatched={finished ? undefined : setFinished.bind(null, org, brand, item, true)}
@@ -198,47 +232,40 @@ async function LessonView({
               <ChapterMark icon={chapter.icon} size={44} />
             </span>
             <div className="min-w-0">
-              <h2 className="text-lg font-semibold">The video for this lesson is being made</h2>
+              <h2 className="text-lg font-semibold">{t("academy.lesson.coming.title")}</h2>
               <p className="mt-1 max-w-2xl text-[0.9375rem] text-fg-muted">
-                {workbook
-                  ? "It will play here as soon as it is ready. The lesson itself is below: the challenge, a brief to give the AI, what to check and what to practise."
-                  : "It will play here as soon as it is ready."}
+                {workbook ? t("academy.lesson.coming.body_class") : t("academy.lesson.coming.body")}
               </p>
             </div>
           </Card>
         )}
 
         <Card className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <form action={setFinished.bind(null, org, brand, item, !finished)}>
-              <Button type="submit" variant={finished ? "secondary" : "primary"}>
-                {finished && <Check aria-hidden="true" />}
-                {finished ? "Finished: mark as not finished" : "Mark as finished"}
-              </Button>
-            </form>
-            {video && !finished && (
-              <p className="text-[0.8125rem] text-fg-muted">It is marked for you when the video ends.</p>
-            )}
-          </div>
-          <nav aria-label="Lessons before and after" className="flex max-w-full min-w-0 flex-wrap items-center gap-3">
+          <form action={setFinished.bind(null, org, brand, item, !finished)}>
+            <Button type="submit" variant={finished ? "secondary" : "primary"}>
+              {finished && <Check aria-hidden="true" />}
+              {finished ? t("academy.lesson.unmark") : t("academy.lesson.mark")}
+            </Button>
+          </form>
+          <nav aria-label={t("academy.lesson.nav")} className="flex max-w-full min-w-0 flex-wrap items-center gap-3">
             {previous && (
               <Button asChild variant="secondary">
                 <Link href={lessonHref(base, previous.id)} title={previous.title}>
                   <ArrowLeft aria-hidden="true" />
-                  Lesson {previous.position}
+                  {t("academy.lesson.previous", { position: previous.position })}
                 </Link>
               </Button>
             )}
             {next ? (
               <Button asChild variant="secondary" className="max-w-full min-w-0">
                 <Link href={lessonHref(base, next.id)} title={next.title}>
-                  <span className="min-w-0 truncate">Next: {next.title}</span>
+                  <span className="min-w-0 truncate">{t("academy.lesson.next", { title: next.title })}</span>
                   <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
             ) : (
               <Button asChild variant="secondary">
-                <Link href={`${base}/academy`}>Back to the Academy</Link>
+                <Link href={`${base}/academy`}>{t("academy.lesson.back")}</Link>
               </Button>
             )}
           </nav>
@@ -247,9 +274,9 @@ async function LessonView({
         {workbook && <LessonWorkbook workbook={workbook} tryPage={tryPage} />}
         {!workbook && tryPage?.href && (
           <Card className="flex flex-wrap items-center justify-between gap-4">
-            <p className="text-[0.9375rem]">Put this lesson to work on the page it is about.</p>
+            <p className="text-[0.9375rem]">{t("academy.lesson.try.body")}</p>
             <Button asChild variant="secondary">
-              <Link href={tryPage.href}>Try it in {tryPage.label}</Link>
+              <Link href={tryPage.href}>{t("academy.lesson.try", { page: tryPage.label })}</Link>
             </Button>
           </Card>
         )}
@@ -289,12 +316,15 @@ async function ExplainerView({
   const guide = academy.guides.find((g) => g.video.id === videoId);
   // Only the explainers have a page here: a lesson's video is shown on its lesson.
   if (!guide) notFound();
+  const { locale } = await preferences();
   const lang = pickLanguage(
-    video.tracks.map((t) => t.language),
+    video.tracks.map((x) => x.language),
     asked,
-    (await preferences()).locale,
+    locale,
   );
   const finished = Boolean(guide.finished_at);
+  const ui = (asked ? asLocale(asked) : null) ?? locale;
+  const t = translator(ui);
 
   return (
     <>
@@ -304,18 +334,19 @@ async function ExplainerView({
           key={video.summary.id}
           video={video}
           start={lang}
-          languageAsked={Boolean(asked)}
+          asked={asked}
+          locale={ui}
           onWatched={finished ? undefined : setFinished.bind(null, org, brand, guide.item, true)}
         />
         <Card className="flex flex-wrap items-center justify-between gap-4">
           <form action={setFinished.bind(null, org, brand, guide.item, !finished)}>
             <Button type="submit" variant={finished ? "secondary" : "primary"}>
               {finished && <Check aria-hidden="true" />}
-              {finished ? "Finished: mark as not finished" : "Mark as finished"}
+              {finished ? t("academy.lesson.unmark") : t("academy.lesson.mark")}
             </Button>
           </form>
           <Link href={`${base}/academy`} className="text-sm font-medium text-accent underline-offset-4 hover:underline">
-            All lessons and videos
+            {t("academy.explainer.all")}
           </Link>
         </Card>
       </div>

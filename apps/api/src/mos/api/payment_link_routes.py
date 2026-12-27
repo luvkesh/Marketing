@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from mos.api.deps import BrandScope, Maker, RecentSignIn, brand_scope
+from mos.api.tracked_link_routes import public_limit
 from mos.connectors.razorpay import events as razorpay_events
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
@@ -654,7 +655,9 @@ async def count_payment_page_open(token: Token, request: Request, maker: Maker) 
     and scanners that do not run scripts are not counted). 404 for a link that is not ours
     or is archived."""
     org_id, link_id = _named(request, token)
+    # Over the request limit for this link, the open is not counted (bug t2-9).
+    count = await public_limit(request, "opened", str(link_id))
     async with tenant_session(OrgContext(org_id, "system", None), maker) as session:
-        if not await service.opened(session, org_id, link_id, now=datetime.now(UTC)):
+        if not await service.opened(session, org_id, link_id, now=datetime.now(UTC), count=count):
             raise not_found("payment link")
     return Response(status_code=204)

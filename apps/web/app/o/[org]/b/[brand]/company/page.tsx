@@ -18,6 +18,7 @@ import { dateTime } from "@/lib/when";
 // The form's own labels for each field, so a comparison names them the same way.
 const FIELD_LABEL: Record<string, string> = {
   legal_identity: "Registered company name",
+  postal_address: "Postal address",
   industry: "Industry",
   business_category: "Kind of business",
   languages: "Languages",
@@ -97,6 +98,9 @@ export default async function CompanyProfile({
             <div className="grid gap-4 md:grid-cols-2">
               <Field id="legal_identity" label="Registered company name">
                 <Input id="legal_identity" name="legal_identity" defaultValue={p?.legal_identity ?? ""} maxLength={300} />
+              </Field>
+              <Field id="postal_address" label="Postal address" hint="Shown with the company name at the foot of your campaign email. Left out when empty.">
+                <Input id="postal_address" name="postal_address" defaultValue={p?.postal_address ?? ""} maxLength={300} />
               </Field>
               <Field id="industry" label="Industry">
                 <Input id="industry" name="industry" defaultValue={p?.industry ?? ""} maxLength={200} />

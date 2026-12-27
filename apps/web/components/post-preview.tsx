@@ -3,7 +3,7 @@ import Image from "next/image";
 
 import { channelLabel } from "@/lib/calendar";
 import { initial } from "@/lib/names";
-import { type Copy, highlight, type PreviewKind, previewKind, previewParts } from "@/lib/post-preview";
+import { type Copy, emailOpening, highlight, type PreviewKind, previewKind, previewParts } from "@/lib/post-preview";
 
 const WHERE: Partial<Record<PreviewKind, string>> = { email: "in an inbox", page: "on your website" };
 const FINAL: Partial<Record<PreviewKind, string>> = {
@@ -81,13 +81,15 @@ export function PostPreview({
 }) {
   const kind = previewKind(channel, format);
   const parts = previewParts(copy);
+  // Plain-text email: the preheader is the first line of the body too (see emailOpening).
+  const body = kind === "email" ? emailOpening(typeof copy.preheader === "string" ? copy.preheader : "", parts.body) : parts.body;
   const tags = parts.tags.length ? parts.tags.map((t) => (t.startsWith("#") ? t : `#${t.replaceAll(" ", "")}`)).join(" ") : "";
   const text = (
     <p className="whitespace-pre-line break-words text-sm">
-      <Marked text={parts.body} />
+      <Marked text={body} />
       {tags ? (
         <>
-          {parts.body ? "\n" : ""}
+          {body ? "\n" : ""}
           <span className="text-accent">{tags}</span>
         </>
       ) : null}

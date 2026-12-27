@@ -42,7 +42,8 @@ export async function followShortAddress(code: string, count = true): Promise<Sh
     cache: "no-store",
   });
   if (result.data) return result.data;
-  if (result.response.status === 404 || result.response.status === 422) return null;
+  // 429: too many unknown codes in a row (someone guessing); this one is not known either.
+  if ([404, 422, 429].includes(result.response.status)) return null;
   throw new Error(`The short address could not be followed (${result.response.status})`);
 }
 

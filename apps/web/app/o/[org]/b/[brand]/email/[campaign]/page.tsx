@@ -276,7 +276,7 @@ export default async function CampaignPage({
             </>
           ) : null}
           <dt className="text-fg-muted">Replies go to</dt>
-          <dd>{row.reply_to ?? "The sender"}</dd>
+          <dd className="wrap-anywhere">{row.reply_to ?? `${row.from_address} (the sending address; this app does not read replies)`}</dd>
           <dt className="text-fg-muted">Who gets it</dt>
           <dd>{row.audience_tags.length ? `Contacts tagged ${row.audience_tags.join(" or ")}` : "Everyone who agreed to email"}</dd>
           {row.requested_at ? (

@@ -5,6 +5,8 @@ import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
+import { PageLinks } from "@/components/page-links";
+import { offsetOf, pageHref, pageNumber, pageOf } from "@/lib/paging";
 import { placeName } from "@/lib/ads";
 import { api, data } from "@/lib/api";
 import { fitBadge } from "@/lib/creator-fit";
@@ -22,6 +24,8 @@ type Creator = Omit<CreatorOut, "engagement_rate"> & { engagement_rate: MetricLi
 type Outreach = components["schemas"]["OutreachOut"];
 type Status = CreatorOut["status"];
 
+/** Creators on one page (speed hunt 3: 150 at once, 4 forms each, froze a phone for 5 s). */
+const CREATORS_PER_PAGE = 50;
 
 /** Influencer finder (growth backlog EG.4): creators found or added, their counts as the
  * platform returns them, a fit worked out in code, and messages for a person to send. */
@@ -30,27 +34,34 @@ export default async function Creators({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; page?: string | string[] }>;
 }) {
   const { org, brand } = await params;
   const search = await searchParams;
   const filter = CREATOR_FILTERS.find((f) => f.value === search.status)?.value ?? "";
+  const page = pageNumber(search.page);
+  const status = (filter || undefined) as Status | undefined;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/creators`);
   const path = { org_id: org, brand_id: brand };
-  const [me, creators, outreach] = await Promise.all([
+  const [me, creators, total, outreach] = await Promise.all([
     client.GET("/api/v1/me").then(data),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/creators", {
-        params: { path, query: { status: (filter || undefined) as Status | undefined } },
+        params: { path, query: { status, limit: CREATORS_PER_PAGE, offset: offsetOf(page, CREATORS_PER_PAGE) } },
       })
       .then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/creators/count", { params: { path, query: { status } } })
+      .then((r) => data(r).count),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/creator-outreach", { params: { path } }).then(data),
   ]);
   const rights = rightsIn(me, org);
   const canWrite = can(rights, "knowledge.write");
   const messages = new Map<string, Outreach[]>();
   for (const o of outreach) messages.set(o.creator_id, [...(messages.get(o.creator_id) ?? []), o]);
+  const pages = pageOf(total, page, CREATORS_PER_PAGE, creators.length, "Creators");
+  const pageLink = (n: number) => pageHref(`${base}/creators`, { status: filter || undefined }, n);
   return (
     <>
       <PageHeader
@@ -111,16 +122,27 @@ export default async function Creators({
           ),
         )}
       </nav>
-      {creators.length === 0 ? (
+      {creators.length === 0 && page > 1 ? (
+        <Card>
+          <EmptyState title="No more creators here">
+            <Link className="text-accent hover:underline" href={pageLink(pages.previous ?? 1)}>
+              Back to the last page
+            </Link>
+          </EmptyState>
+        </Card>
+      ) : creators.length === 0 ? (
         <Card>
           <EmptyState title={filter ? "No creators here" : "No creators yet"}>Search by topic or add a creator you know.</EmptyState>
         </Card>
       ) : (
-        <ul className="flex flex-col gap-3" data-testid="creators">
-          {creators.map((c) => (
-            <CreatorItem key={c.id} c={c} org={org} brand={brand} messages={messages.get(c.id) ?? []} canWrite={canWrite} />
-          ))}
-        </ul>
+        <>
+          <ul className="flex flex-col gap-3" data-testid="creators">
+            {creators.map((c) => (
+              <CreatorItem key={c.id} c={c} org={org} brand={brand} messages={messages.get(c.id) ?? []} canWrite={canWrite} />
+            ))}
+          </ul>
+          <PageLinks pages={pages} href={pageLink} label="More creators" previousLabel="Previous creators" nextLabel="More creators" />
+        </>
       )}
     </>
   );

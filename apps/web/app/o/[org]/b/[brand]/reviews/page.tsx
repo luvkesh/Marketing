@@ -9,7 +9,9 @@ import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
+import { PageLinks } from "@/components/page-links";
 import { api, data } from "@/lib/api";
+import { offsetOf, pageHref, pageNumber, pageOf } from "@/lib/paging";
 import { inZone } from "@/lib/publishing";
 import {
   FILTERS,
@@ -32,6 +34,9 @@ type Reply = components["schemas"]["ReviewReplyOut"];
 type Metric = components["schemas"]["ChannelNumbersOut"]["average_rating"];
 type Flag = Review["flags"][number];
 
+/** Reviews on one page (speed hunt 3: 200 of 348 were shown and the rest could not be reached). */
+const REVIEWS_PER_PAGE = 50;
+
 /** Reviews of the brand's business listing and apps (growth backlog EG.2), read by each
  * connected account's sync. Replies go out only through the Action Gateway. */
 export default async function Reviews({
@@ -39,19 +44,27 @@ export default async function Reviews({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ flag?: string }>;
+  searchParams: Promise<{ flag?: string; page?: string | string[] }>;
 }) {
   const { org, brand } = await params;
   const search = await searchParams;
   const filter = FILTERS.find((f) => f.value === search.flag)?.value ?? "";
+  const page = pageNumber(search.page);
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/reviews`);
   const path = { org_id: org, brand_id: brand };
   const flag = (filter || undefined) as Flag | undefined;
-  const [brandRow, me, reviews, numbers, replies] = await Promise.all([
+  const [brandRow, me, reviews, total, numbers, replies] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then(data),
     client.GET("/api/v1/me").then(data),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/reviews", { params: { path, query: { flag } } }).then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/reviews", {
+        params: { path, query: { flag, limit: REVIEWS_PER_PAGE, offset: offsetOf(page, REVIEWS_PER_PAGE) } },
+      })
+      .then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/reviews/count", { params: { path, query: { flag } } })
+      .then((r) => data(r).count),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/reviews/numbers", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/review-replies", { params: { path } }).then(data),
   ]);
@@ -62,6 +75,8 @@ export default async function Reviews({
   for (const r of [...replies].sort((a, b) => a.created_at.localeCompare(b.created_at))) {
     byReview.set(r.review_id, [...(byReview.get(r.review_id) ?? []), r]);
   }
+  const pages = pageOf(total, page, REVIEWS_PER_PAGE, reviews.length, "Reviews");
+  const pageLink = (n: number) => pageHref(`${base}/reviews`, { flag: filter || undefined }, n);
   return (
     <>
       <HashHighlight />
@@ -117,7 +132,15 @@ export default async function Reviews({
           ),
         )}
       </nav>
-      {reviews.length === 0 ? (
+      {reviews.length === 0 && page > 1 ? (
+        <Card>
+          <EmptyState title="No more reviews here">
+            <Link className="text-accent hover:underline" href={pageLink(pages.previous ?? 1)}>
+              Back to the last page
+            </Link>
+          </EmptyState>
+        </Card>
+      ) : reviews.length === 0 ? (
         <Card>
           {filter ? (
             <EmptyState title="No reviews here">No reviews of this kind right now.</EmptyState>
@@ -130,6 +153,8 @@ export default async function Reviews({
           )}
         </Card>
       ) : (
+        <>
+        <PageLinks pages={pages} href={pageLink} label="Pages of reviews" previousLabel="Newer reviews" nextLabel="Older reviews" />
         <ul className="flex flex-col gap-3" data-testid="reviews">
           {reviews.map((r) => (
             <ReviewItem
@@ -143,6 +168,8 @@ export default async function Reviews({
             />
           ))}
         </ul>
+        <PageLinks pages={pages} href={pageLink} label="More reviews" previousLabel="Newer reviews" nextLabel="Older reviews" />
+        </>
       )}
     </>
   );

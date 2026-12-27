@@ -28,6 +28,9 @@ import { can, rightsIn } from "@/lib/roles";
 
 
 /** The brand's own orders and leads, how they arrive, and the keys its systems sign with (7.6.1). */
+/** Orders listed under Recent orders: the newest ones, and the page says so (speed hunt 3). */
+const ORDERS_SHOWN = 50;
+
 export default async function Sales({
   params,
   searchParams,
@@ -60,7 +63,7 @@ export default async function Sales({
     loadRevenue.then((rev) =>
       client
         .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/orders", {
-          params: { path, query: { data_realm: realm, limit: 50, start: rev.start } },
+          params: { path, query: { data_realm: realm, limit: ORDERS_SHOWN, start: rev.start } },
         })
         .then((r) => data(r, base)),
     ),
@@ -130,6 +133,9 @@ export default async function Sales({
         <p className="text-[13px] text-fg-muted" data-testid="orders-window">
           From {dateOnly(revenue.start, zone)} up to now, today included. The totals above count full days only, so
           today&rsquo;s orders join them tomorrow.
+          {orders.length >= ORDERS_SHOWN
+            ? ` Only the ${ORDERS_SHOWN} most recent are listed here; the totals above count every order of those days.`
+            : ""}
         </p>
         {orders.length === 0 ? (
           <p className="text-sm">No orders in these days.</p>

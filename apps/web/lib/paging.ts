@@ -25,9 +25,17 @@ export interface PageOf {
 
 /**
  * Where a page sits in the list. `shown` is how many rows the API gave for it; a page past
- * the end (`?page=99` of 3) says nothing and links back to the last page.
+ * the end (`?page=99` of 3) says nothing and links back to the last page. With no total
+ * (`null`: the API does not count that list), a full page links to the next one.
  */
-export function pageOf(total: number, page: number, perPage: number, shown: number, noun: string): PageOf {
+export function pageOf(total: number | null, page: number, perPage: number, shown: number, noun: string): PageOf {
+  if (total === null) {
+    const full = shown >= perPage;
+    if (shown === 0) return { page, line: "", previous: page > 1 ? page - 1 : null, next: null };
+    const from = offsetOf(page, perPage) + 1;
+    const line = full || page > 1 ? `${noun} ${count(from)} to ${count(from + shown - 1)}.` : "";
+    return { page, line, previous: page > 1 ? page - 1 : null, next: full ? page + 1 : null };
+  }
   const last = Math.max(1, Math.ceil(total / perPage));
   if (shown === 0) return { page, line: "", previous: page > 1 ? Math.min(page - 1, last) : null, next: null };
   const from = offsetOf(page, perPage) + 1;

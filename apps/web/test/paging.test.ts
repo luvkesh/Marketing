@@ -35,6 +35,13 @@ describe("numbered pages for long lists", () => {
     expect(pageOf(0, 1, 50, 0, "Products")).toEqual({ page: 1, line: "", previous: null, next: null });
   });
 
+  it("links a full page to the next when the list has no total", () => {
+    expect(pageOf(null, 1, 50, 50, "Comments")).toEqual({ page: 1, line: "Comments 1 to 50.", previous: null, next: 2 });
+    expect(pageOf(null, 2, 50, 7, "Comments")).toEqual({ page: 2, line: "Comments 51 to 57.", previous: 1, next: null });
+    expect(pageOf(null, 1, 50, 7, "Comments")).toEqual({ page: 1, line: "", previous: null, next: null });
+    expect(pageOf(null, 3, 50, 0, "Comments")).toEqual({ page: 3, line: "", previous: 2, next: null });
+  });
+
   it("keeps the filters in the page's address and leaves out empty ones", () => {
     expect(pageHref("/o/a/b/c/catalog", { q: "goa", edit: undefined }, 2)).toBe("/o/a/b/c/catalog?q=goa&page=2");
     expect(pageHref("/o/a/b/c/catalog", { q: "" }, 1)).toBe("/o/a/b/c/catalog");

@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ActionForm } from "@/components/action-form";
+import { PageLinks } from "@/components/page-links";
+import { offsetOf, pageHref, pageNumber, pageOf } from "@/lib/paging";
 import { can, rightsIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { WeightAllocator } from "@/components/weight-allocator";
@@ -31,7 +33,8 @@ import { GRADE_TONE } from "@/lib/research";
 
 import { createOpportunity, editOpportunity, move, previewFactorWeights, rate, rescore, saveFactorWeights } from "./actions";
 
-const LIMIT = 100;
+/** Ideas on one page (speed hunt 3: 100 of 300 were shown, silently, each with its edit forms). */
+const IDEAS_PER_PAGE = 50;
 
 function RealmBadge({ realm }: { realm: string }) {
   if (realm === "live") return null;
@@ -135,16 +138,21 @@ export default async function Opportunities({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const { org, brand } = await params;
-  const current = view((await searchParams).view);
+  const query = await searchParams;
+  const current = view(query.view);
+  const page = pageNumber(query.page);
   const base = `/o/${org}/b/${brand}`;
   const path = { org_id: org, brand_id: brand };
   const client = await api(`${base}/opportunities`);
-  const [opportunities, weights, objectives, audiences, findings, me] = await Promise.all([
+  const [opportunities, total, weights, objectives, audiences, findings, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities", {
-        params: { path, query: { status: current, limit: LIMIT } },
+        params: { path, query: { status: current, limit: IDEAS_PER_PAGE, offset: offsetOf(page, IDEAS_PER_PAGE) } },
       })
       .then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities/count", { params: { path, query: { status: current } } })
+      .then((r) => data(r).count),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/opportunity-weights", { params: { path } }).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", { params: { path } }).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/audiences", { params: { path } }).then((r) => data(r)),
@@ -166,6 +174,11 @@ export default async function Opportunities({
   const liveAudiences = audiences.filter((a) => a.status !== "archived");
   const activeFindings = findings.filter((f) => f.status === "active");
   const stale = opportunities.filter((o) => o.score.stale).length;
+  const pages = pageOf(total, page, IDEAS_PER_PAGE, opportunities.length, "Ideas");
+  const viewQuery = { view: current === "open" ? undefined : current };
+  const pageLink = (n: number) => pageHref(`${base}/opportunities`, viewQuery, n);
+  // Only the idea being changed (?edit=<id>) carries its edit and rating forms.
+  const editing = canWrite ? opportunities.find((o) => o.id === query.edit)?.id : undefined;
 
   return (
     <>
@@ -211,7 +224,15 @@ export default async function Opportunities({
               <ActionForm action={rescore.bind(null, org, brand)} submitLabel="Update the scores" variant="secondary" />
             </InlineAlert>
           ) : null}
-          {opportunities.length === 0 ? (
+          {opportunities.length === 0 && page > 1 ? (
+            <Card>
+              <EmptyState title="No more ideas here">
+                <Link className="text-accent hover:underline" href={pageLink(pages.previous ?? 1)}>
+                  Back to the last page
+                </Link>
+              </EmptyState>
+            </Card>
+          ) : opportunities.length === 0 ? (
             <Card>
               <EmptyState
                 title={current === "open" ? "No open ideas" : `Nothing ${VIEW_LABEL[current].toLowerCase()}`}
@@ -227,7 +248,7 @@ export default async function Opportunities({
             <OpportunityCard
               key={o.id}
               o={o}
-              rank={current === "open" && o.score.value !== null ? i + 1 : null}
+              rank={current === "open" && o.score.value !== null ? offsetOf(page, IDEAS_PER_PAGE) + i + 1 : null}
               org={org}
               brand={brand}
               names={{ objective: objectiveName, audience: audienceName }}
@@ -240,8 +261,12 @@ export default async function Opportunities({
                 segment: liveAudiences.map((a) => ({ id: a.id, label: a.name })),
                 finding: activeFindings.map((f) => ({ id: f.id, label: `${f.summary} (grade ${f.evidence_grade})` })),
               }}
+              editing={o.id === editing}
+              editHref={`${pageHref(`${base}/opportunities`, { ...viewQuery, edit: o.id }, page)}#idea-${o.id}`}
+              closeHref={`${pageLink(page)}#idea-${o.id}`}
             />
           ))}
+          <PageLinks pages={pages} href={pageLink} label="More ideas" previousLabel="Previous ideas" nextLabel="More ideas" />
         </div>
 
         {canWrite ? (
@@ -363,7 +388,13 @@ function OpportunityCard({
   findingById,
   canWrite,
   choices,
+  editing,
+  editHref,
+  closeHref,
 }: {
+  editing: boolean;
+  editHref: string;
+  closeHref: string;
   audiencesHref: string;
   goalsHref: string;
   o: Opportunity;
@@ -384,7 +415,7 @@ function OpportunityCard({
     ...linked.filter((id) => !list.some((c) => c.id === id)).map((id) => ({ id, label: label(id) })),
   ];
   return (
-    <Card role="article" aria-label={o.topic} className="flex flex-col gap-3">
+    <Card role="article" aria-label={o.topic} id={`idea-${o.id}`} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 className="font-medium">
@@ -484,8 +515,18 @@ function OpportunityCard({
         )}
       </div>
       ) : null}
-      {canWrite && open ? (
-        <Disclosure label="Edit the idea" openLabel="Hide the edit">
+      {canWrite && open && !editing ? (
+        <Link href={editHref} className="text-sm font-medium text-accent hover:underline">
+          Edit or rate the idea
+        </Link>
+      ) : null}
+      {canWrite && open && editing ? (
+        <Link href={closeHref} className="text-sm text-accent hover:underline">
+          Close the edit
+        </Link>
+      ) : null}
+      {canWrite && open && editing ? (
+        <Disclosure label="Edit the idea" openLabel="Hide the edit" defaultOpen>
           <ActionForm action={editOpportunity.bind(null, org, brand, o.id)} submitLabel="Save the idea" variant="secondary">
             <Field id={`topic-${o.id}`} label="Topic">
               <Input id={`topic-${o.id}`} name="topic" required maxLength={200} defaultValue={o.topic} />
@@ -508,8 +549,8 @@ function OpportunityCard({
           </ActionForm>
         </Disclosure>
       ) : null}
-      {canWrite && open ? (
-        <Disclosure label="Rate it" openLabel="Hide the ratings">
+      {canWrite && open && editing ? (
+        <Disclosure label="Rate it" openLabel="Hide the ratings" defaultOpen>
           <ActionForm action={rate.bind(null, org, brand, o.id)} submitLabel="Save ratings" variant="secondary">
             {RATINGS.map((r) => (
               <RatingSelect

@@ -94,7 +94,7 @@ export function PicksInOrder({
                   <Badge tone="warning">{p.note}</Badge>
                 </span>
               ) : null}
-              {p.blocked ? <span className="text-[12px] text-fg-muted">{p.blocked}</span> : null}
+              {p.blocked ? <span className="text-[0.75rem] text-fg-muted">{p.blocked}</span> : null}
             </label>
           </li>
         );

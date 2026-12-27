@@ -79,7 +79,7 @@ export default async function Voice({
         description="What customers tell you in comments, WhatsApp messages and reviews, counted by themes you choose. Matched by your words, not by AI, so every number links to its messages."
       />
       <div className="flex max-w-4xl flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-3 text-[13px]">
+        <div className="flex flex-wrap items-center gap-3 text-[0.8125rem]">
           <nav aria-label="Period" className="mos-segmented">
             {PERIODS.map((p) => (
               <Link
@@ -104,7 +104,7 @@ export default async function Voice({
           <h2 className="font-medium">Messages in this period</h2>
           <Number m={voice.messages} />
           {sourcesLine(voice.by_source) ? (
-            <p className="text-[13px] text-fg-muted">{sourcesLine(voice.by_source)}</p>
+            <p className="text-[0.8125rem] text-fg-muted">{sourcesLine(voice.by_source)}</p>
           ) : null}
         </Card>
 
@@ -120,11 +120,11 @@ export default async function Voice({
                 <li key={t.key} aria-label={t.name} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-medium">{t.name}</span>
-                    <Link className="text-[13px] underline" href={here({ theme: t.key })}>
+                    <Link className="text-[0.8125rem] underline" href={here({ theme: t.key })}>
                       Show messages
                     </Link>
                   </div>
-                  <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
+                  <dl className="grid gap-x-4 gap-y-1 text-[0.8125rem] sm:grid-cols-[10rem_1fr]">
                     <dt className="text-fg-muted">Messages</dt>
                     <dd>
                       <Number m={t.count} />
@@ -161,16 +161,16 @@ export default async function Voice({
           <Card role="region" aria-label={`Messages about ${open.name}`} className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <h2 className="font-medium">Messages about {open.name}</h2>
-              <Link className="text-[13px] underline" href={here()}>
+              <Link className="text-[0.8125rem] underline" href={here()}>
                 Close
               </Link>
             </div>
             {messages.length === 0 ? (
-              <p className="text-[13px] text-fg-muted">None in this period.</p>
+              <p className="text-[0.8125rem] text-fg-muted">None in this period.</p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {messages.map((m) => (
-                  <li key={m.id} className="rounded-md border border-border p-2 text-[13px]">
+                  <li key={m.id} className="rounded-md border border-border p-2 text-[0.8125rem]">
                     <div className="flex flex-wrap gap-2 text-fg-muted">
                       <span>
                         {SOURCE_ONE[m.source] ?? m.source}
@@ -201,7 +201,7 @@ export default async function Voice({
               </Field>
             </ActionForm>
             <Disclosure label="How counting works">
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 Spam is left out. Reviews flagged as complaints or urgent are counted as their own themes. A period
                 with no messages shows a dash, not zero.
               </p>

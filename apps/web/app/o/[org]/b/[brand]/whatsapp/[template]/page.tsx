@@ -39,7 +39,7 @@ export default async function TemplatePage({
     <>
       {IN_FLIGHT.has(t.status) ? <PollRefresh seconds={5} /> : null}
       <PageHeader title={shortName(t.name)} description={`${languageLabel(t.language)} · ${t.category.toLowerCase()} template`} />
-      <Link className="mb-3 inline-block text-[13px] text-accent hover:underline" href={`${base}/whatsapp`}>
+      <Link className="mb-3 inline-block text-[0.8125rem] text-accent hover:underline" href={`${base}/whatsapp`}>
         All templates
       </Link>
       <Card className="mb-4 flex flex-col gap-2">
@@ -48,7 +48,7 @@ export default async function TemplatePage({
             <Badge tone={s.tone}>{s.label}</Badge>
           </span>
           {t.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
-          <span className="text-[13px] text-fg-muted" data-testid="template-sendable">
+          <span className="text-[0.8125rem] text-fg-muted" data-testid="template-sendable">
             {t.sendable ? "Can be sent in broadcasts." : "Cannot be sent: only a template Meta approved is sent."}
           </span>
         </div>
@@ -99,10 +99,10 @@ export default async function TemplatePage({
         <div className="flex flex-col gap-1 text-sm" data-testid="template-preview">
           {preview.header ? <p className="font-semibold">{preview.header}</p> : null}
           <p className="whitespace-pre-wrap">{preview.body}</p>
-          {preview.footer ? <p className="text-[12px] text-fg-muted">{preview.footer}</p> : null}
+          {preview.footer ? <p className="text-[0.75rem] text-fg-muted">{preview.footer}</p> : null}
         </div>
         {preview.buttons.length ? (
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-2 text-[13px]" aria-label="Quick replies">
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-2 text-[0.8125rem]" aria-label="Quick replies">
             {preview.buttons.map((b) => (
               <li key={b} className="text-accent">
                 {b}

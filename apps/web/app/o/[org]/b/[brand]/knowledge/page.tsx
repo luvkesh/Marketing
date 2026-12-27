@@ -42,7 +42,7 @@ export default async function KnowledgeDocuments({
             </div>
           ) : (
             <table className="w-full text-sm">
-              <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+              <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted">
                 <tr>
                   <th className="px-4 py-2 font-medium">Document</th>
                   <th className="hidden px-4 py-2 font-medium sm:table-cell">Size</th>
@@ -56,7 +56,7 @@ export default async function KnowledgeDocuments({
                   <tr key={d.id}>
                     <td className="px-4 py-2 wrap-anywhere">
                       <p className="font-medium">{d.title}</p>
-                      <p className="text-[12px] text-fg-muted">
+                      <p className="text-[0.75rem] text-fg-muted">
                         {d.filename}
                         {d.chunk_count ? ` · ${passages(d.chunk_count)}` : ""}
                         {d.text_truncated ? " · text truncated" : ""}
@@ -64,7 +64,7 @@ export default async function KnowledgeDocuments({
                         <span className="sm:hidden"> · {formatBytes(d.size_bytes)}</span>
                       </p>
                       {downloadable(d.status) ? (
-                        <a className="text-[13px] text-accent hover:underline sm:hidden" href={`${base}/documents/${d.id}/download`}>
+                        <a className="text-[0.8125rem] text-accent hover:underline sm:hidden" href={`${base}/documents/${d.id}/download`}>
                           Download
                         </a>
                       ) : null}
@@ -75,7 +75,7 @@ export default async function KnowledgeDocuments({
                     <td className="px-4 py-2 align-top">
                       <Badge tone={STATUS_TONE[d.status] ?? "neutral"}>{STATUS_LABEL[d.status] ?? d.status.replaceAll("_", " ")}</Badge>
                       {d.status_reason ? (
-                        <p className="mt-0.5 text-[12px] text-fg-muted">{reasonLabel(d.status_reason)}</p>
+                        <p className="mt-0.5 text-[0.75rem] text-fg-muted">{reasonLabel(d.status_reason)}</p>
                       ) : null}
                       <div className="mt-1 sm:hidden">
                         <ScanCheck document={d} />
@@ -86,7 +86,7 @@ export default async function KnowledgeDocuments({
                     </td>
                     <td className="hidden px-4 py-2 text-right sm:table-cell">
                       {downloadable(d.status) ? (
-                        <a className="text-[13px] text-accent hover:underline" href={`${base}/documents/${d.id}/download`}>
+                        <a className="text-[0.8125rem] text-accent hover:underline" href={`${base}/documents/${d.id}/download`}>
                           Download
                         </a>
                       ) : null}
@@ -126,7 +126,7 @@ const downloadable = (status: string) => ["stored", "processing", "ready", "unpa
 function ScanCheck({ document: d }: { document: KnowledgeDocument }) {
   if (d.scan_status === "pending" && ["rejected", "failed"].includes(d.status)) {
     // Refused before the virus check ran: it never will.
-    return <span className="text-[13px] text-fg-muted">Not needed</span>;
+    return <span className="text-[0.8125rem] text-fg-muted">Not needed</span>;
   }
   if (d.scan_status === "not_scanned") return <Badge tone="warning" wrap>Not checked (local setup)</Badge>;
   return (

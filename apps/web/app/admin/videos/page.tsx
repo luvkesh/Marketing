@@ -47,7 +47,7 @@ export default async function AdminVideosPage() {
             <div key={s.label} className="mos-glass-stat flex items-center gap-3">
               <Art name={s.art} size={44} eager />
               <div>
-                <p className="text-[13px] text-fg-muted">{s.label}</p>
+                <p className="text-[0.8125rem] text-fg-muted">{s.label}</p>
                 <p className="text-2xl font-semibold tabular-nums">{s.value}</p>
               </div>
             </div>
@@ -81,7 +81,7 @@ export default async function AdminVideosPage() {
                   rowSpan={Math.max(1, rows.length)}
                   className="min-w-56 px-4 py-3 text-left font-normal"
                 >
-                  <span className="block text-[13px] text-fg-muted">{placeText(v)}</span>
+                  <span className="block text-[0.8125rem] text-fg-muted">{placeText(v)}</span>
                   <span className="font-medium">{v.title}</span>
                 </th>
               );

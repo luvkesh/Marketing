@@ -72,8 +72,8 @@ export default async function SeoProposals({ params }: { params: Promise<{ org: 
                       <Badge tone={SEO_STATUS[s.status].tone}>{SEO_STATUS[s.status].label}</Badge>
                       {s.data_realm !== "live" ? <Badge tone="warning">{s.data_realm === "demo" ? "Demo data" : "Test data"}</Badge> : null}
                     </div>
-                    <p className="text-[13px] text-fg-muted">{proposalSummary(s)}</p>
-                    {s.reason ? <p className="text-[13px]">{s.reason}</p> : null}
+                    <p className="text-[0.8125rem] text-fg-muted">{proposalSummary(s)}</p>
+                    {s.reason ? <p className="text-[0.8125rem]">{s.reason}</p> : null}
                   </Card>
                 </li>
               ))}
@@ -96,10 +96,10 @@ export default async function SeoProposals({ params }: { params: Promise<{ org: 
           ) : site.mode !== "cms" ? (
             <InlineAlert title="This site has no website editor connected">A person changes its pages, so there is nothing to suggest here.</InlineAlert>
           ) : !canAsk ? (
-            <p className="text-[13px] text-fg-muted">Your Super Admin, admins and marketers ask for suggestions.</p>
+            <p className="text-[0.8125rem] text-fg-muted">Your Super Admin, admins and marketers ask for suggestions.</p>
           ) : (
             <ActionForm action={askSeo.bind(null, org, brand, siteId)} submitLabel="Ask the SEO strategist">
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 It looks at up to 10 pages: first those the health check found title or description problems on, then
                 those with Google search data. Read the site or connect Google Search Console first, so there is evidence.
               </p>

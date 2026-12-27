@@ -72,6 +72,7 @@ const COLOURS = [
   ["--mos-surface-raised", "Cards"],
   ["--mos-surface", "Fields and menus"],
   ["--mos-border", "Lines"],
+  ["--mos-field-edge", "Field edges"],
   ["--mos-text", "Text"],
   ["--mos-text-muted", "Quiet text"],
   ["--mos-accent", "Links"],
@@ -92,10 +93,10 @@ const TYPE = [
   ["text-[2.5rem] font-semibold tracking-tight", "Display 40"],
   ["text-3xl font-semibold tracking-tight", "Page title 30"],
   ["text-lg font-semibold", "Section 18"],
-  ["text-[15px]", "Body 15"],
+  ["text-[0.9375rem]", "Body 15"],
   ["text-sm", "Small 14"],
-  ["text-[13px] text-fg-muted", "Hint 13"],
-  ["text-[12px] text-fg-muted", "Caption 12"],
+  ["text-[0.8125rem] text-fg-muted", "Hint 13"],
+  ["text-[0.75rem] text-fg-muted", "Caption 12"],
 ] as const;
 
 function Section({ id, title, intro, children }: { id: string; title: string; intro: string; children: ReactNode }) {
@@ -104,7 +105,7 @@ function Section({ id, title, intro, children }: { id: string; title: string; in
       <h2 id={`${id}-title`} className="text-2xl font-semibold tracking-tight">
         {title}
       </h2>
-      <p className="mt-1 mb-5 max-w-2xl text-[15px] text-fg-muted">{intro}</p>
+      <p className="mt-1 mb-5 max-w-2xl text-[0.9375rem] text-fg-muted">{intro}</p>
       {children}
     </section>
   );
@@ -179,12 +180,12 @@ export default function CssLibrary() {
           ))}
         </nav>
         <Card>
-          <p className="text-[15px]">
-            All styles come from <code className="font-mono text-[13px]">packages/ui/src/styles.css</code> and the
-            parts in <code className="font-mono text-[13px]">@mos/ui</code>. A page imports them once:
+          <p className="text-[0.9375rem]">
+            All styles come from <code className="font-mono text-[0.8125rem]">packages/ui/src/styles.css</code> and the
+            parts in <code className="font-mono text-[0.8125rem]">@mos/ui</code>. A page imports them once:
           </p>
           <Code>{`@import "tailwindcss";\n@import "@mos/ui/styles.css";\n@source "../../../packages/ui/src";`}</Code>
-          <p className="mt-3 text-[13px] text-fg-muted">
+          <p className="mt-3 text-[0.8125rem] text-fg-muted">
             Use a token (<code className="font-mono">var(--mos-…)</code> or its Tailwind name such as{" "}
             <code className="font-mono">bg-surface-raised</code>) or a library class (<code className="font-mono">mos-…</code>
             ) instead of a raw colour, so light and dark both work and every text keeps 4.5:1.
@@ -196,7 +197,7 @@ export default function CssLibrary() {
             {TYPE.map(([cls, label]) => (
               <div key={label} className="flex flex-wrap items-baseline justify-between gap-3">
                 <span className={cls}>Marketing that runs itself</span>
-                <code className="font-mono text-[12px] text-fg-muted">{label}</code>
+                <code className="font-mono text-[0.75rem] text-fg-muted">{label}</code>
               </div>
             ))}
             <div className="mt-2 grid gap-3 border-t border-border/60 pt-4 sm:grid-cols-2">
@@ -204,13 +205,13 @@ export default function CssLibrary() {
                 <p className="text-lg">
                   Your posts went out <span className="mos-hand">on time</span>, every day.
                 </p>
-                <code className="font-mono text-[12px] text-fg-muted">mos-hand · Caveat, for a word or two</code>
+                <code className="font-mono text-[0.75rem] text-fg-muted">mos-hand · Caveat, for a word or two</code>
               </div>
               <div>
                 <p className="mos-premium text-[2rem] leading-tight">
                   Marketing, <em>handled</em>.
                 </p>
-                <code className="font-mono text-[12px] text-fg-muted">mos-premium · Instrument Serif, titles only</code>
+                <code className="font-mono text-[0.75rem] text-fg-muted">mos-premium · Instrument Serif, titles only</code>
               </div>
             </div>
             <Code>{`font-family: var(--font-sans);    /* Sora, then the device's own */\n<span className="mos-hand">on time</span>    /* var(--font-hand) */\n<h1 className="mos-premium">…</h1>          /* var(--font-premium) */`}</Code>
@@ -226,8 +227,8 @@ export default function CssLibrary() {
                   className="block h-14 rounded-xl border border-border/60"
                   style={{ background: `var(${token})` }}
                 />
-                <p className="mt-2 text-[13px] font-medium">{label}</p>
-                <code className="block truncate font-mono text-[11px] text-fg-muted">{token}</code>
+                <p className="mt-2 text-[0.8125rem] font-medium">{label}</p>
+                <code className="block truncate font-mono text-[0.6875rem] text-fg-muted">{token}</code>
               </div>
             ))}
           </div>
@@ -353,6 +354,18 @@ export default function CssLibrary() {
                 <input type="radio" name="lib-radio" defaultChecked /> Choice
               </label>
             </div>
+            <div className="flex flex-col gap-2">
+              <p className="text-[0.8125rem] font-medium">
+                mos-option: the highlighted row of a menu, the search palette or the currency list (data-highlighted or data-active)
+              </p>
+              <ul className="mos-liquid flex flex-col gap-0.5 rounded-2xl p-1.5 text-sm">
+                <li className="mos-option rounded-lg px-2.5 py-1.5">Preferences</li>
+                <li className="mos-option rounded-lg px-2.5 py-1.5" data-active="">
+                  Your account (highlighted)
+                </li>
+                <li className="mos-option rounded-lg px-2.5 py-1.5">Sign out</li>
+              </ul>
+            </div>
             <Code>{`<Field id="name" label="Company name" hint="…">\n  <Input id="name" name="name" />\n</Field>`}</Code>
           </Card>
         </Section>
@@ -421,7 +434,7 @@ export default function CssLibrary() {
             </Card>
             <Card className="flex flex-col gap-4">
               <div>
-                <p className="mb-2 text-[13px] font-medium">mos-segmented (links, chosen one has aria-current=&quot;page&quot;)</p>
+                <p className="mb-2 text-[0.8125rem] font-medium">mos-segmented (links, chosen one has aria-current=&quot;page&quot;)</p>
                 <nav aria-label="Example status" className="mos-segmented">
                   <a href="#choices" aria-current="page">
                     Waiting
@@ -431,7 +444,7 @@ export default function CssLibrary() {
                 </nav>
               </div>
               <div>
-                <p className="mb-2 text-[13px] font-medium">
+                <p className="mb-2 text-[0.8125rem] font-medium">
                   Strong chosen state (buttons with aria-pressed, tabs with aria-selected, inside mos-segmented)
                 </p>
                 <div role="group" aria-label="Example budget period" className="mos-segmented">
@@ -447,7 +460,7 @@ export default function CssLibrary() {
                 </div>
               </div>
               <div>
-                <p className="mb-2 text-[13px] font-medium">mos-segmented-even (fills the width) · mos-segmented-wrap (many options wrap)</p>
+                <p className="mb-2 text-[0.8125rem] font-medium">mos-segmented-even (fills the width) · mos-segmented-wrap (many options wrap)</p>
                 <div role="group" aria-label="Example even switcher" className="mos-segmented mos-segmented-even max-w-sm">
                   <button type="button" aria-pressed="false">
                     Ask me
@@ -461,7 +474,7 @@ export default function CssLibrary() {
                 </div>
               </div>
               <div>
-                <label htmlFor="lib-range" className="mb-2 block text-[13px] font-medium">
+                <label htmlFor="lib-range" className="mb-2 block text-[0.8125rem] font-medium">
                   mos-range (a liquid glass slider: clear glass knob, green fill to the knob; set --at from 0 to 1)
                 </label>
                 <LibraryRange id="lib-range" />
@@ -478,6 +491,30 @@ export default function CssLibrary() {
                   The track is the same glass as the pill switcher.
                 </TabsContent>
               </Tabs>
+              <div>
+                <p className="mb-2 text-[0.8125rem] font-medium">
+                  Chosen everywhere: the same emerald pill on Tabs, Segmented and mos-pick (a radio button with aria-checked); a chosen
+                  row in a list is mos-chosen-row; a chip link with aria-current=&quot;page&quot; is chosen too.
+                </p>
+                <div role="radiogroup" aria-label="Example pick" className="mb-3 inline-flex gap-1 rounded-lg border border-border bg-surface-muted p-1">
+                  <button type="button" role="radio" aria-checked="true" className="mos-pick rounded-md px-3 py-1.5 text-sm font-medium">
+                    Light
+                  </button>
+                  <button type="button" role="radio" aria-checked="false" className="mos-pick rounded-md px-3 py-1.5 text-sm text-fg-muted">
+                    Dark
+                  </button>
+                </div>
+                <ul className="flex max-w-xs flex-col gap-1 text-sm">
+                  <li className="mos-chosen-row rounded-xl px-3 py-2 font-medium">The chosen row</li>
+                  <li className="rounded-xl px-3 py-2 text-fg-muted">Another row</li>
+                </ul>
+                <nav aria-label="Example chip links" className="mos-chips mt-3">
+                  <span className="mos-chip" aria-current="page">
+                    All
+                  </span>
+                  <span className="mos-chip">Photos</span>
+                </nav>
+              </div>
               <Code>{`<nav className="mos-segmented">\n  <Link href="?s=a" aria-current="page">A</Link>\n  <Link href="?s=b">B</Link>\n</nav>\n<button aria-pressed="true">Monthly</button>   /* inside mos-segmented */\n<input type="range" className="mos-range" style={{ "--at": 0.4 }} />`}</Code>
             </Card>
           </div>
@@ -501,7 +538,7 @@ export default function CssLibrary() {
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1" data-testid="css-lib-compact-alert">
               <Button variant="secondary">Check now</Button>
               <InlineAlert compact tone="success" title="2 changes found." />
-              <span className="text-[13px] text-fg-muted">InlineAlert compact: one line beside a button, no box.</span>
+              <span className="text-[0.8125rem] text-fg-muted">InlineAlert compact: one line beside a button, no box.</span>
             </div>
             <Code>{`<Badge tone="success">Live</Badge>\n<InlineAlert tone="warning" title="…" />`}</Code>
           </Card>
@@ -517,15 +554,15 @@ export default function CssLibrary() {
             <ol className="mos-timeline text-sm">
               <li data-tone="success">
                 <span className="font-medium">Placed an order · ₹4,500.00</span>
-                <span className="block text-[13px] text-fg-muted">12 Dec, 7:10 pm</span>
+                <span className="block text-[0.8125rem] text-fg-muted">12 Dec, 7:10 pm</span>
               </li>
               <li data-tone="info">
                 <span className="font-medium">Email delivered</span>
-                <span className="block text-[13px] text-fg-muted">Monsoon newsletter · 10 Dec, 9:00 am</span>
+                <span className="block text-[0.8125rem] text-fg-muted">Monsoon newsletter · 10 Dec, 9:00 am</span>
               </li>
               <li>
                 <span className="font-medium">Became a contact</span>
-                <span className="block text-[13px] text-fg-muted">Imported from a file · 1 Dec</span>
+                <span className="block text-[0.8125rem] text-fg-muted">Imported from a file · 1 Dec</span>
               </li>
             </ol>
             <Code>{`<ol className="mos-timeline">\n  <li data-tone="success">…</li>\n</ol>`}</Code>
@@ -569,7 +606,7 @@ export default function CssLibrary() {
               </span>
               <span>
                 <span className="block font-medium">welcome-card, welcome-initial</span>
-                <span className="block text-[12px] text-fg-muted">The welcome screen&apos;s card and a business&apos;s initial</span>
+                <span className="block text-[0.75rem] text-fg-muted">The welcome screen&apos;s card and a business&apos;s initial</span>
               </span>
             </div>
           </div>
@@ -653,18 +690,18 @@ export default function CssLibrary() {
                     <ImageOff aria-hidden="true" className="size-4" />
                     <span>Can&apos;t show this one</span>
                   </span>
-                  <span className="text-[13px] text-fg-muted">SitePicture, and mos-picture-missing when it cannot load</span>
+                  <span className="text-[0.8125rem] text-fg-muted">SitePicture, and mos-picture-missing when it cannot load</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="block w-28">
                     <SitePicture src="/landing/tour-poster.webp" alt="A wide photo, shown whole" className="mos-photo-whole" />
                   </span>
-                  <span className="text-[13px] text-fg-muted">mos-photo-whole: a photo to choose from, never cropped</span>
+                  <span className="text-[0.8125rem] text-fg-muted">mos-photo-whole: a photo to choose from, never cropped</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   <SiteLogo sources={["/icon-192.png"]} fallback={<Art name="binoculars" size={40} />} />
                   <SiteLogo sources={[]} fallback={<Art name="binoculars" size={40} />} />
-                  <span className="text-[13px] text-fg-muted">SiteLogo (mos-site-logo): a company&apos;s logo from its own site, its stand-in picture when it has none</span>
+                  <span className="text-[0.8125rem] text-fg-muted">SiteLogo (mos-site-logo): a company&apos;s logo from its own site, its stand-in picture when it has none</span>
                 </div>
                 <ChipChoice
                   name="lib_countries"
@@ -725,7 +762,7 @@ export default function CssLibrary() {
               <Card className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[1fr_auto]">
                 <div>
                   <p className="mb-3 text-sm font-semibold">ScanChecklist (mos-scan-list, mos-scan-mark) and Orbit (mos-orbit-clip keeps its turning ring inside the page)</p>
-                  <p className="mb-4 text-[13px] text-fg-muted">
+                  <p className="mb-4 text-[0.8125rem] text-fg-muted">
                     Orbit: mos-orbit, mos-orbit-centre, mos-orbit-ring, mos-orbit-item; busy spins faster. Progress rail: mos-rail,
                     mos-rail-step, mos-rail-dot, mos-rail-meter.
                   </p>
@@ -751,13 +788,13 @@ export default function CssLibrary() {
               </Card>
               <Card>
                 <p className="mb-1 text-sm font-semibold">List row with actions (mos-list-row, mos-list-row-main, mos-list-row-actions)</p>
-                <p className="text-[13px] text-fg-muted">The buttons go onto their own line when the row has no room, so the words keep their width.</p>
+                <p className="text-[0.8125rem] text-fg-muted">The buttons go onto their own line when the row has no room, so the words keep their width.</p>
                 <ul className="flex flex-col divide-y divide-border">
                   <li className="mos-list-row">
                     <Art name="binoculars" size={40} />
                     <div className="mos-list-row-main">
                       <p className="truncate font-semibold">Chai Point Beverages International</p>
-                      <p className="truncate text-[13px] text-fg-muted">chaipoint.example · Instagram @chaipoint</p>
+                      <p className="truncate text-[0.8125rem] text-fg-muted">chaipoint.example · Instagram @chaipoint</p>
                     </div>
                     <div className="mos-list-row-actions">
                       <a className="text-sm font-medium text-accent hover:underline" href="#setup">
@@ -789,7 +826,7 @@ export default function CssLibrary() {
               ))}
             </Carousel>
           </div>
-          <p className="mt-3 text-[13px] text-fg-muted">
+          <p className="mt-3 text-[0.8125rem] text-fg-muted">
             Carousel: mos-carousel, mos-carousel-track, mos-carousel-slide, mos-carousel-nav, mos-carousel-btn; on a dark band add mos-carousel-on-dark; mos-carousel-band is the dark band itself where a page has none
           </p>
         </Section>
@@ -799,7 +836,7 @@ export default function CssLibrary() {
             <BrandLogo id="css-lib-logo" className="mos-logo h-8" />
             <BrandGlyph id="css-lib-glyph" size={56} />
           </div>
-          <p className="mt-3 text-[13px] text-fg-muted">
+          <p className="mt-3 text-[0.8125rem] text-fg-muted">
             mos-logo (the wordmark, in --mos-logo-ink) · mos-logo-arrow (the arrow, in --mos-logo-gold) · mos-glyph-tile, mos-glyph-x, mos-glyph-arrow (the icon, in --mos-glyph-tile, --mos-glyph-x, --mos-glyph-gold). Parts: BrandLogo, BrandGlyph, BrandMark from components/brand-mark.tsx
           </p>
           <Code>{`<BrandLogo id="top-logo" />\n<BrandGlyph id="menu-icon" size={28} />`}</Code>
@@ -821,7 +858,7 @@ export default function CssLibrary() {
                 <DialogContent>
                   <div className="mos-dialog-body">
                     <DialogTitle className="text-lg font-semibold">Connect Telegram</DialogTitle>
-                    <DialogDescription className="text-[13px] text-fg-muted">
+                    <DialogDescription className="text-[0.8125rem] text-fg-muted">
                       A dialog that holds a form pads its inside with mos-dialog-body.
                     </DialogDescription>
                     <Field id="css-lib-dialog-token" label="Bot token">
@@ -833,7 +870,7 @@ export default function CssLibrary() {
               </Dialog>
             </div>
           </div>
-          <p className="mt-3 text-[13px] text-fg-muted">
+          <p className="mt-3 text-[0.8125rem] text-fg-muted">
             mos-dialog (a centred glass pop-up) · mos-dialog-backdrop (the dimmed page behind) · mos-dialog-close (its round close button) · mos-dialog-scroll (the inside that scrolls, so the close button stays put) · mos-dialog-body (the padded inside of a dialog that holds a form, its first row clear of the close button) · mos-signin (the panel) · mos-signin-head · mos-signin-title and mos-signin-logo (the wordmark as the heading) · mos-signin-or (the or-rule) · mos-signin-note (the small print) · mos-signin-who (who is signing in, with Change) · mos-signin-code (a six-digit code field) · mos-signin-qr (the authenticator QR code on white) · mos-signin-secret (its setup key). Parts: Dialog, DialogContent from @mos/ui; SignInPanel, SignInLink from components/sign-in.tsx; OwnSignIn from components/own-sign-in.tsx
           </p>
           <Code>{`<SignInLink className="…">Sign in</SignInLink>\n<Dialog open={open} onOpenChange={setOpen}>\n  <DialogContent>…</DialogContent>\n</Dialog>\n<DialogContent><div className="mos-dialog-body">…form…</div></DialogContent>`}</Code>
@@ -865,7 +902,7 @@ export default function CssLibrary() {
               <img src="/icon.svg" alt="" />
             </span>
           </div>
-          <p className="mt-3 font-mono text-[12px] text-fg-muted">
+          <p className="mt-3 font-mono text-[0.75rem] text-fg-muted">
             mos-business-mark data-hue=&quot;0&quot;…&quot;7&quot; · mos-business-mark mos-business-mark-logo (with an img inside) · add
             mos-business-mark-md for the business list and sidebar, mos-business-mark-lg for a choice tile
           </p>
@@ -880,7 +917,7 @@ export default function CssLibrary() {
             <PlainTile kind="ads" size={48} />
             <PlainTile kind="more" size={48} />
           </div>
-          <p className="mt-3 text-[13px] text-fg-muted">
+          <p className="mt-3 text-[0.8125rem] text-fg-muted">
             mos-brand-tile (sets its colour from --mos-tile) · mos-brand-tile-edge · mos-brand-tile-web, mos-brand-tile-mail, mos-brand-tile-ads, mos-brand-tile-more. Parts: ChannelLogo with tile, PlainTile from components/channel-logo.tsx
           </p>
           <Code>{`<ChannelLogo channel="instagram" size={48} tile />\n<PlainTile kind="web" size={48} />\n<ChannelTile channel={entry.channel} size={20} /> // either one, picked by channel`}</Code>
@@ -929,7 +966,7 @@ export default function CssLibrary() {
               </div>
             </li>
           </ul>
-          <p className="mt-3 text-[13px] text-fg-muted">
+          <p className="mt-3 text-[0.8125rem] text-fg-muted">
             mos-connect-grid · mos-connect-tile data-state=&quot;ready|on|soon&quot; · mos-connect-head · mos-connect-name · mos-connect-what · mos-connect-foot · mos-connect-how · mos-connect-done. Part: ConnectTiles from components/connect-tiles.tsx
           </p>
           <Code>{`<ConnectTiles org={org} brand={brand} connectors={connectors} connected={countsByPlatform} />`}</Code>
@@ -993,7 +1030,7 @@ export default function CssLibrary() {
               </span>
             </span>
           </div>
-          <p className="mt-3 text-[13px] text-fg-muted">
+          <p className="mt-3 text-[0.8125rem] text-fg-muted">
             cal-chip (data-layout cell, row or card; data-channel; data-status) · cal-chip-time, cal-chip-topic, cal-chip-where, cal-chip-tag, cal-chip-tag-text (words that end in “…” in a narrow chip), cal-chip-ready · touch drag: cal-chip-ghost (the copy that follows the finger) · cal-views (the view switcher, one row on a phone) · cal-key, cal-key-icon, cal-key-count · cal-month, cal-week, cal-cell, cal-daynum · compact month (phone, or a touch phone sideways): cal-cell-month, cal-cell-head, cal-cell-pick, cal-cell-dots, cal-cell-chips, cal-cell-more, cal-day-list · moving with taps: cal-move, cal-move-form, cal-move-touch, cal-hint-drag, cal-hint-tap. Parts: Chip in calendar/chip.tsx, Filters in calendar/month-view.tsx, ChannelTile, STATUS_ICON from lib/calendar-icons.ts
           </p>
           <Code>{`<Chip e={entry} href={href} layout="card" />\n<ChannelTile channel="whatsapp" size={22} />`}</Code>
@@ -1005,7 +1042,7 @@ export default function CssLibrary() {
               <Image src="/landing/tour-poster.webp" alt="" width={1920} height={1200} unoptimized className="h-auto w-full" />
             </div>
           </div>
-          <p className="mt-3 text-[13px] text-fg-muted">
+          <p className="mt-3 text-[0.8125rem] text-fg-muted">
             mos-frame: put the picture, or a poster image and its video, straight inside. Colours: --mos-frame-ring, --mos-frame-glow; corner: --mos-frame-radius
           </p>
           <Code>{`<div className="mos-frame">\n  <Image src="…" alt="…" width={1920} height={1200} className="h-auto w-full" />\n</div>`}</Code>
@@ -1013,7 +1050,7 @@ export default function CssLibrary() {
 
         <Section id="preview" title="Page preview" intro="A page shown in a sandboxed frame, with a thin edge and room inside, the same in light and dark.">
           <iframe title="Example page preview" sandbox="" srcDoc={PREVIEW_EXAMPLE} className="mos-preview" />
-          <p className="mt-3 text-[13px] text-fg-muted">mos-preview: put it on the iframe. The frame&apos;s page should be see-through (background: transparent).</p>
+          <p className="mt-3 text-[0.8125rem] text-fg-muted">mos-preview: put it on the iframe. The frame&apos;s page should be see-through (background: transparent).</p>
           <Code>{`<iframe title="…" sandbox="" srcDoc={html} className="mos-preview" />`}</Code>
         </Section>
 
@@ -1022,7 +1059,7 @@ export default function CssLibrary() {
             <Card className="flex flex-col gap-3">
               <p className="font-semibold">mos-meter</p>
               <div className="mos-meter" style={{ "--at": 0.4 } as CSSProperties} role="img" aria-label="4 of 10 finished" />
-              <p className="text-[13px] text-fg-muted">Set --at from 0 to 1 on the bar.</p>
+              <p className="text-[0.8125rem] text-fg-muted">Set --at from 0 to 1 on the bar.</p>
             </Card>
             <Card className="flex flex-col gap-3">
               <p className="font-semibold">mos-cover</p>
@@ -1033,7 +1070,7 @@ export default function CssLibrary() {
                 <span className="mos-cover-done">Finished</span>
                 <span className="mos-cover-time">4:12</span>
               </span>
-              <p className="text-[13px] text-fg-muted">mos-cover-art without a poster yet; mos-cover-time, mos-cover-done on top.</p>
+              <p className="text-[0.8125rem] text-fg-muted">mos-cover-art without a poster yet; mos-cover-time, mos-cover-done on top.</p>
             </Card>
             <Card className="flex flex-col gap-3">
               <p className="font-semibold">mos-chapters</p>
@@ -1051,7 +1088,7 @@ export default function CssLibrary() {
                   </button>
                 </li>
               </ol>
-              <p className="text-[13px] text-fg-muted">The one playing has aria-current=&quot;true&quot;. A video sits straight inside mos-frame.</p>
+              <p className="text-[0.8125rem] text-fg-muted">The one playing has aria-current=&quot;true&quot;. A video sits straight inside mos-frame.</p>
             </Card>
           </div>
           <Code>{`<div className="mos-meter" style={{ "--at": 0.4 }} />\n<span className="mos-cover"><img …/><span className="mos-cover-time">4:12</span></span>\n<ol className="mos-chapters"><li><button className="mos-chapter" aria-current="true">…</button></li></ol>`}</Code>
@@ -1071,8 +1108,8 @@ export default function CssLibrary() {
                     <Check className="size-4" strokeWidth={3} />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[13px] font-medium text-fg-muted">Chapter 1 · 1 of 1 finished</p>
-                    <p className="text-[17px] font-semibold">A chapter that is finished</p>
+                    <p className="text-[0.8125rem] font-medium text-fg-muted">Chapter 1 · 1 of 1 finished</p>
+                    <p className="text-[1.0625rem] font-semibold">A chapter that is finished</p>
                   </div>
                   <div className="mos-path-wide">
                     <div className="tile mos-lesson" data-state="done">
@@ -1101,8 +1138,8 @@ export default function CssLibrary() {
                     2
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[13px] font-medium text-fg-muted">Chapter 2</p>
-                    <p className="text-[17px] font-semibold">The chapter being worked on</p>
+                    <p className="text-[0.8125rem] font-medium text-fg-muted">Chapter 2</p>
+                    <p className="text-[1.0625rem] font-semibold">The chapter being worked on</p>
                   </div>
                   <div className="mos-path-wide">
                     <div className="tile mos-lesson" data-state="next">
@@ -1127,12 +1164,12 @@ export default function CssLibrary() {
                     3
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[13px] font-medium text-fg-muted">Chapter 3</p>
-                    <p className="text-[17px] font-semibold">A chapter still ahead</p>
+                    <p className="text-[0.8125rem] font-medium text-fg-muted">Chapter 3</p>
+                    <p className="text-[1.0625rem] font-semibold">A chapter still ahead</p>
                   </div>
                 </li>
               </ol>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 data-state on mos-path-step and mos-node: done, current, or none. mos-path-wide holds the lessons (full
                 width on a phone). mos-lesson goes on a tile; data-state=&quot;next&quot; rings it. mos-node-sm is the small
                 number beside a heading.
@@ -1149,7 +1186,7 @@ export default function CssLibrary() {
                 <blockquote className="mos-brief">
                   We are a family travel agency in Pune. What is the first step I should take, and on which page?
                 </blockquote>
-                <p className="text-[13px] text-fg-muted">Words to copy and give to the AI. Line breaks are kept.</p>
+                <p className="text-[0.8125rem] text-fg-muted">Words to copy and give to the AI. Line breaks are kept.</p>
               </Card>
               <Card className="flex flex-col gap-3">
                 <p className="font-semibold">mos-checks</p>
@@ -1175,7 +1212,7 @@ export default function CssLibrary() {
                     </div>
                   </div>
                 </div>
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-[0.8125rem] text-fg-muted">
                   Over a video that has ended, inside mos-frame. Set --at on mos-upnext-count from 1 down to 0 as the
                   seconds run out.
                 </p>
@@ -1204,7 +1241,7 @@ export default function CssLibrary() {
                 <span className="mos-pair-now" style={{ "--share": "100%" } as CSSProperties} />
                 <span className="mos-pair-before" style={{ "--share": "91%" } as CSSProperties} />
               </div>
-              <code className="font-mono text-[12px] text-fg-muted">mos-pair · mos-pair-now · mos-pair-before (--share)</code>
+              <code className="font-mono text-[0.75rem] text-fg-muted">mos-pair · mos-pair-now · mos-pair-before (--share)</code>
             </article>
             <ul className="mos-ledger">
               {(
@@ -1252,7 +1289,7 @@ export default function CssLibrary() {
         >
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
             <Card className="@container/main flex max-w-xs flex-col gap-2">
-              <span className="text-[13px] text-fg-muted">mos-table-scroll</span>
+              <span className="text-[0.8125rem] text-fg-muted">mos-table-scroll</span>
               <div className="mos-table-scroll" data-testid="lib-table-scroll">
                 <table className="w-full text-sm">
                   <thead>
@@ -1277,7 +1314,7 @@ export default function CssLibrary() {
               </div>
             </Card>
             <Card className="@container/main flex max-w-xs flex-col gap-2">
-              <span className="text-[13px] text-fg-muted">mos-table-stack · data-label</span>
+              <span className="text-[0.8125rem] text-fg-muted">mos-table-stack · data-label</span>
               <table className="mos-table-stack w-full text-sm" data-testid="lib-table-stack">
                 <thead>
                   <tr className="text-left">
@@ -1387,7 +1424,7 @@ export default function CssLibrary() {
               open="instagram"
             />
             <FlowLater />
-            <code className="font-mono text-[12px] text-fg-muted">
+            <code className="font-mono text-[0.75rem] text-fg-muted">
               mos-flow-road (data-size=small) · mos-flow-stop · mos-flow-stop-label · mos-flow-stop-hint · mos-flow-key ·
               mos-flow-dot (data-state=live|practice|you|todo|none) · mos-flow-map · mos-flow-legend (the key line of step pictures on a narrow map) · mos-flow-head · mos-flow-head-step ·
               mos-flow-head-label (the step name under its picture on a wide map) · mos-flow-row ·
@@ -1440,8 +1477,8 @@ export default function CssLibrary() {
               </div>
             </div>
           </article>
-          <p className="mt-3 text-[13px] text-fg-muted">The form beside the list sits in camp-new with a camp-new-head.</p>
-          <p className="mt-6 text-[13px] font-medium">Campaign creator: starting points and the posts it would plan</p>
+          <p className="mt-3 text-[0.8125rem] text-fg-muted">The form beside the list sits in camp-new with a camp-new-head.</p>
+          <p className="mt-6 text-[0.8125rem] font-medium">Campaign creator: starting points and the posts it would plan</p>
           <div className="camp-starters mt-2">
             <button type="button" className="camp-starter" aria-pressed="true">
               <Art name="calendar" size={44} />
@@ -1517,7 +1554,7 @@ export default function CssLibrary() {
           </ul>
           <div className="mos-prompt mt-4">
             <div className="mos-prompt-head">
-              <label htmlFor="lib-prompt" className="text-[13px] font-medium">
+              <label htmlFor="lib-prompt" className="text-[0.8125rem] font-medium">
                 What should your AI team make?
               </label>
               <button type="button" className="mos-prompt-refine">
@@ -1531,7 +1568,7 @@ export default function CssLibrary() {
                 Undo
               </button>
             </p>
-            <span className="text-[13px] text-fg-muted">
+            <span className="text-[0.8125rem] text-fg-muted">
               mos-prompt · mos-prompt-head · mos-prompt-refine · mos-prompt-said (data-tone done or error) · mos-prompt-undo;
               data-busy=&quot;true&quot; while refining. The working part is PromptBox (components/prompt-box.tsx).
             </span>
@@ -1557,7 +1594,7 @@ export default function CssLibrary() {
                 </button>
               </li>
             </ul>
-            <span className="text-[13px] text-fg-muted">
+            <span className="text-[0.8125rem] text-fg-muted">
               mos-create-effort (the box&apos;s effort tiles: they share the row, one fact to a line) ·
               mos-create-files · mos-create-file (data-state sending or failed) · mos-create-file-video · mos-create-file-name ·
               mos-create-file-remove: the files in the Studio&apos;s one creation box (components/create-box.tsx), next to mos-drop,
@@ -1579,12 +1616,12 @@ export default function CssLibrary() {
               <FeatureDemo art="plan" />
             </div>
           </div>
-          <p className="mt-3 text-[13px] text-fg-muted">
+          <p className="mt-3 text-[0.8125rem] text-fg-muted">
             Parts: EverywhereSection, ProofSection, HubSection from components/landing-story.tsx; StoryDemo, FeatureDemo,
             ControlDemo from components/landing-demos.tsx. The landing colours (--sg-*) come with the sg wrapper.
           </p>
-          <p className="mt-3 text-[13px] font-medium">landing-story.css: the story and the examples</p>
-          <code className="block font-mono text-[12px] text-fg-muted">
+          <p className="mt-3 text-[0.8125rem] font-medium">landing-story.css: the story and the examples</p>
+          <code className="block font-mono text-[0.75rem] text-fg-muted">
             sg-cal-day · sg-flow · sg-flow-dot · sg-flow-shot · sg-flow-step · sg-flow-words · sg-marquee-track · sg-montage ·
             sg-montage-body · sg-montage-tile · sg-montage-title · sg-outcome · sg-outcome-sub · sg-outcomes · sg-story-step ·
             sgd-art-hand · sgd-art-outline · sgd-art-poster · sgd-art-serif · sgd-btn-small · sgd-cal · sgd-cal-badge ·
@@ -1603,10 +1640,10 @@ export default function CssLibrary() {
             sgs-hub-node · sgs-hub-node-soon · sgs-hub-ring · sgs-hub-soon · sgs-hub-soon-title · sgs-hub-upright · sgs-mark ·
             sgs-mark-initial · sgs-mark-more · sgs-mark-web · sgs-proof · sgs-proof-head · sgs-proof-says · sgs-proof-source
           </code>
-          <p className="mt-3 text-[13px] font-medium">
+          <p className="mt-3 text-[0.8125rem] font-medium">
             landing-motion.css: scroll motion (only when motion is on and the browser has scroll timelines)
           </p>
-          <code className="block font-mono text-[12px] text-fg-muted">
+          <code className="block font-mono text-[0.75rem] text-fg-muted">
             sg-detail · sg-eyebrow · sg-gradient · sg-member · sg-pain · sg-pain-text · sg-power · sg-sky-page · sg-step ·
             sgm-chapnav · sgm-chapnav-n · sgm-chapters · sgm-expand · sgm-flow · sgm-from-left · sgm-from-right · sgm-head ·
             sgm-hub · sgm-hub-node · sgm-hub-soon · sgm-intro · sgm-intro-title · sgm-p2-chip · sgm-p2-demand · sgm-p2-end ·

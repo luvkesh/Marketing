@@ -41,7 +41,7 @@ export default async function SavedReports({
         description="Summaries your scheduled tasks saved, newest first. Each number is kept exactly as it was worked out; a missing one says why instead of showing zero."
       />
       {filtered ? (
-        <p className="mb-4 text-[13px] text-fg-muted">
+        <p className="mb-4 text-[0.8125rem] text-fg-muted">
           Showing the reports of {filtered}.{" "}
           <Link href={returnTo} className="text-accent hover:underline">
             Show all reports
@@ -71,7 +71,7 @@ export default async function SavedReports({
                   {r.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                   {r.data_realm === "test" ? <Badge tone="warning">Test data</Badge> : null}
                 </div>
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-[0.8125rem] text-fg-muted">
                   {reportCounts(r.kpis)} · from {taskTitle.get(r.task_id) ?? "a removed task"} · saved {when(r.created_at, r.timezone)}
                 </p>
               </Card>

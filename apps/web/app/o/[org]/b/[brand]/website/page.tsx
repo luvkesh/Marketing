@@ -46,7 +46,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
                 <Link className="font-medium text-accent hover:underline" href={`${base}/website/${s.id}`}>
                   {s.name}
                 </Link>
-                <span className="text-[13px] text-fg-muted">{s.base_url}</span>
+                <span className="text-[0.8125rem] text-fg-muted">{s.base_url}</span>
                 <Badge tone={s.mode === "cms" ? "accent" : "neutral"}>
                   {s.mode === "cms" ? `Through ${s.cms?.name ?? platformLabel(s.platform ?? "")}` : "Changed by a person"}
                 </Badge>

@@ -43,8 +43,9 @@ export function DropdownMenuItem({ className, ...props }: ComponentProps<typeof 
     <MenuPrimitive.Item
       data-slot="dropdown-menu-item"
       className={cn(
-        "relative flex w-full cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none select-none",
-        "transition-colors duration-100 focus:bg-accent-soft data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        // mos-option marks the highlighted item (data-highlighted) with a 3:1 line, not a tint alone.
+        "mos-option relative flex w-full cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-hidden select-none",
+        "transition-colors duration-100 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         "[&_svg]:shrink-0 [&_svg]:text-fg-muted [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
@@ -57,7 +58,7 @@ export function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof
   return (
     <MenuPrimitive.Label
       data-slot="dropdown-menu-label"
-      className={cn("px-2.5 py-1.5 text-[13px] text-fg-muted", className)}
+      className={cn("px-2.5 py-1.5 text-[0.8125rem] text-fg-muted", className)}
       {...props}
     />
   );

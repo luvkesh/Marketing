@@ -46,12 +46,12 @@ export function AdPreview({
         </span>
         <span className="flex min-w-0 flex-col leading-tight">
           <span className="truncate text-sm font-semibold">{name}</span>
-          <span className="flex items-center gap-1 text-[12px] text-fg-muted">
+          <span className="flex items-center gap-1 text-[0.75rem] text-fg-muted">
             Sponsored <Globe aria-hidden="true" className="size-3" />
           </span>
         </span>
       </div>
-      <p className="px-3.5 py-2.5 text-[14px] leading-snug break-words whitespace-pre-line" data-testid="ad-preview-text">
+      <p className="px-3.5 py-2.5 text-[0.875rem] leading-snug break-words whitespace-pre-line" data-testid="ad-preview-text">
         {shown || <span className="text-fg-muted">No text yet</span>}
         {long ? <span className="text-fg-muted"> See more</span> : null}
       </p>
@@ -60,7 +60,7 @@ export function AdPreview({
           // A plain image: the library is not tied to Next.js, and the address is a short-lived signed link.
           <img src={image} alt="The ad's picture" className="absolute inset-0 size-full object-cover" />
         ) : (
-          <span className="absolute inset-0 grid place-items-center text-[13px] text-fg-muted">
+          <span className="absolute inset-0 grid place-items-center text-[0.8125rem] text-fg-muted">
             <span className="flex flex-col items-center gap-1">
               <ImageOff aria-hidden="true" className="size-6" />
               No picture
@@ -69,7 +69,7 @@ export function AdPreview({
         )}
       </div>
       {host ? (
-        <p className="border-t border-border/70 bg-surface-muted/60 px-3.5 py-2 text-[12px] tracking-wide text-fg-muted uppercase" data-testid="ad-preview-host">
+        <p className="border-t border-border/70 bg-surface-muted/60 px-3.5 py-2 text-[0.75rem] tracking-wide text-fg-muted uppercase" data-testid="ad-preview-host">
           {host}
         </p>
       ) : null}

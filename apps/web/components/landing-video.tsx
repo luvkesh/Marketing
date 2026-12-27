@@ -237,7 +237,7 @@ export function LandingVideo() {
       </p>
       <figcaption>
         {/* On a phone the words on the picture are too small to read, so they are repeated here. */}
-        <p className="sg-muted mx-auto mt-5 min-h-[4.25rem] max-w-md text-[15px] leading-snug md:hidden" aria-hidden="true">
+        <p className="sg-muted mx-auto mt-5 min-h-[4.25rem] max-w-md text-[0.9375rem] leading-snug md:hidden" aria-hidden="true">
           <span className="sg-video-now font-semibold">{now ? now.title : "See how it works."}</span>{" "}
           {now ? now.text : "Press play to watch."}
         </p>

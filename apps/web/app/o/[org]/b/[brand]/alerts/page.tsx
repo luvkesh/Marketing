@@ -83,8 +83,8 @@ export default async function Alerts({
                       {a.title}
                     </Link>
                   </div>
-                  {a.body ? <p className="text-[13px]">{a.body}</p> : null}
-                  <div className="flex flex-wrap items-center gap-3 text-[13px] text-fg-muted">
+                  {a.body ? <p className="text-[0.8125rem]">{a.body}</p> : null}
+                  <div className="flex flex-wrap items-center gap-3 text-[0.8125rem] text-fg-muted">
                     <span>{when(a.created_at)}</span>
                     {a.read_at ? (
                       <span>Read</span>
@@ -107,23 +107,23 @@ export default async function Alerts({
           className="flex flex-col gap-2"
         >
           <h2 className="font-medium">Use it on your phone</h2>
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             Add this app to your phone&apos;s Home Screen to open it like any
             other app. Alerts on your phone itself come in a later update; until
             then they show on this page.
           </p>
           <Disclosure label="iPhone or iPad (iOS 17 or later)">
-            <ol className="list-decimal pl-5 text-[13px]">
+            <ol className="list-decimal pl-5 text-[0.8125rem]">
               <li>Open this page in Safari.</li>
               <li>Tap Share, then Add to Home Screen.</li>
               <li>Open the app from your Home Screen and sign in.</li>
             </ol>
-            <p className="mt-2 text-[13px] text-fg-muted">
+            <p className="mt-2 text-[0.8125rem] text-fg-muted">
               Older iPhones (before iOS 17) are not supported.
             </p>
           </Disclosure>
           <Disclosure label="Android">
-            <ol className="list-decimal pl-5 text-[13px]">
+            <ol className="list-decimal pl-5 text-[0.8125rem]">
               <li>Open this page in Chrome.</li>
               <li>Tap the menu, then Add to Home screen or Install app.</li>
             </ol>

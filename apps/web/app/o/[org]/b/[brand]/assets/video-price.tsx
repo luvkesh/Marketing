@@ -36,7 +36,7 @@ export function VideoPrice({
   }, [seconds, resolution]);
   const line = videoPriceLine(perSecond, currency, chosen.seconds, chosen.resolution);
   return (
-    <p ref={ref} className="text-[13px] text-fg-muted" data-testid="video-price" aria-live="polite">
+    <p ref={ref} className="text-[0.8125rem] text-fg-muted" data-testid="video-price" aria-live="polite">
       {line ?? "It is charged per second only once it is made."}
     </p>
   );

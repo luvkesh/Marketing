@@ -88,7 +88,7 @@ export default async function PauseSwitches({
           </InlineAlert>
         ) : null}
         {done ? <InlineAlert tone="success" title={done} /> : null}
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           In an emergency anyone in the team can stop everything from the{" "}
           <Link className="text-accent hover:underline" href={`/o/${org}/stop`}>
             emergency stop
@@ -114,7 +114,7 @@ export default async function PauseSwitches({
                       <span className="font-medium">{label}</span>
                       <Badge tone={badge.tone}>{badge.label}</Badge>
                     </div>
-                    <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[8rem_1fr]">
+                    <dl className="grid gap-x-4 gap-y-1 text-[0.8125rem] sm:grid-cols-[8rem_1fr]">
                       <dt className="text-fg-muted">Reason</dt>
                       <dd>{p.reason}</dd>
                       <dt className="text-fg-muted">Paused by</dt>
@@ -125,12 +125,12 @@ export default async function PauseSwitches({
                       <dd>{p.pause_platform ? "Also paused on the ad platforms" : "Not paused on the ad platforms"}</dd>
                     </dl>
                     {heldByDeletion ? (
-                      <p className="text-[13px] text-fg-muted">
+                      <p className="text-[0.8125rem] text-fg-muted">
                         This organization is set to be deleted, so this pause ends only when the deletion is cancelled.
                         Your Super Admin can cancel it on Export &amp; delete.
                       </p>
                     ) : canPause && !mayLift(p, mine) ? (
-                      <p className="text-[13px] text-fg-muted">
+                      <p className="text-[0.8125rem] text-fg-muted">
                         This pause covers every brand, so someone who works on every brand lifts it.
                       </p>
                     ) : canPause ? (
@@ -157,9 +157,9 @@ export default async function PauseSwitches({
             <div className="grid gap-4 md:grid-cols-2">
               <Card role="region" aria-label="Pause this brand" className="flex flex-col gap-3">
                 <h2 className="font-medium">Pause {here}</h2>
-                <p className="text-[13px] text-fg-muted">Everything for this brand stops; other brands carry on.</p>
+                <p className="text-[0.8125rem] text-fg-muted">Everything for this brand stops; other brands carry on.</p>
                 {brandPaused ? (
-                  <p className="text-[13px] font-medium">Already paused. Lift it under Active pauses.</p>
+                  <p className="text-[0.8125rem] font-medium">Already paused. Lift it under Active pauses.</p>
                 ) : (
                   <ActionForm action={activatePause.bind(null, org, brand, "brand")} submitLabel="Pause brand" variant="danger">
                     {reasonField("brand-reason")}
@@ -168,9 +168,9 @@ export default async function PauseSwitches({
               </Card>
               <Card role="region" aria-label="Pause the organization" className="flex flex-col gap-3">
                 <h2 className="font-medium">Pause the whole organization</h2>
-                <p className="text-[13px] text-fg-muted">Every brand, department and channel stops at once.</p>
+                <p className="text-[0.8125rem] text-fg-muted">Every brand, department and channel stops at once.</p>
                 {orgPaused ? (
-                  <p className="text-[13px] font-medium">
+                  <p className="text-[0.8125rem] font-medium">
                     {mine === null ? "Already paused. Lift it under Active pauses." : "Already paused."}
                   </p>
                 ) : (
@@ -215,7 +215,7 @@ export default async function PauseSwitches({
             </Disclosure>
           </>
         ) : (
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             {whoCan("governance.manage", { roles: await ownRoles(client, org), reader: roleIn(me, org) })} pause or lift
             a pause here. Anyone can use the emergency stop.
           </p>

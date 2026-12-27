@@ -67,15 +67,15 @@ chapters:
               - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
               - { art: hero-copywriter, x: 10, y: 99, h: 56, acts: [{ do: shake, line: 0, word: { en: single post, hi: किसी भी पोस्ट }, amt: 3 }, { do: hop, line: 1, word: { en: three things, hi: तीन चीज़ें }, amt: 5 }, { do: hop, line: 2, word: { en: plan, hi: योजना }, amt: 6 }] }
-              - { art: icon-target, x: 40, y: 86, h: 24, line: 1, word: { en: A job, hi: एक काम }, after: -0.3, enter: drop, idle: float }
-              - { art: icon-clapperboard, x: 60, y: 86, h: 24, line: 1, word: { en: a format, hi: एक फ़ॉर्मैट }, after: -0.3, enter: drop, idle: float }
-              - { art: icon-calendar, x: 80, y: 86, h: 24, line: 1, word: { en: a share, hi: एक हिस्सा }, after: -0.3, enter: drop, idle: float }
+              - { art: icon-target, x: 40, y: 81, h: 24, line: 1, word: { en: A job, hi: एक काम }, after: -0.3, enter: drop, idle: float }
+              - { art: icon-clapperboard, x: 60, y: 81, h: 24, line: 1, word: { en: a format, hi: एक फ़ॉर्मैट }, after: -0.3, enter: drop, idle: float }
+              - { art: icon-calendar, x: 80, y: 81, h: 24, line: 1, word: { en: a share, hi: एक हिस्सा }, after: -0.3, enter: drop, idle: float }
             words:
               - { kind: line, line: 0, word: { en: list of topics, hi: विषयों की लिस्ट }, after: -0.1, text: { en: "Destinations · tips · offers · our team", hi: "जगहें · टिप्स · ऑफ़र · हमारी टीम" }, x: 56, y: 30, w: 120, size: 5.6, until: { line: 1, after: -0.3 } }
               - { kind: line, line: 0, word: { en: what it is for, hi: किसलिए }, after: -0.1, text: { en: "…but what is each post for?", hi: "…पर हर पोस्ट किसलिए?" }, x: 56, y: 48, w: 110, size: 6, until: { line: 1, after: -0.3 } }
-              - { kind: line, line: 1, word: { en: A job, hi: एक काम }, after: 0.0, text: { en: "A job", hi: "एक काम" }, x: 40, y: 96, w: 30, size: 5 }
-              - { kind: line, line: 1, word: { en: a format, hi: एक फ़ॉर्मैट }, after: 0.0, text: { en: "A format", hi: "एक फ़ॉर्मैट" }, x: 60, y: 96, w: 30, size: 5 }
-              - { kind: line, line: 1, word: { en: a share, hi: एक हिस्सा }, after: 0.0, text: { en: "A share", hi: "एक हिस्सा" }, x: 80, y: 96, w: 30, size: 5 }
+              - { kind: line, line: 1, word: { en: A job, hi: एक काम }, after: 0.0, text: { en: "A job", hi: "एक काम" }, x: 40, y: 91, w: 30, size: 5 }
+              - { kind: line, line: 1, word: { en: a format, hi: एक फ़ॉर्मैट }, after: 0.0, text: { en: "A format", hi: "एक फ़ॉर्मैट" }, x: 60, y: 91, w: 30, size: 5 }
+              - { kind: line, line: 1, word: { en: a share, hi: एक हिस्सा }, after: 0.0, text: { en: "A share", hi: "एक हिस्सा" }, x: 80, y: 91, w: 30, size: 5 }
               - { kind: line, line: 2, word: { en: A topic, hi: विषय एक }, after: -0.1, text: { en: "A topic is a label.\nA pillar is a plan.", hi: "विषय एक नाम है।\nपिलर एक योजना है।" }, accent: { en: A pillar is a plan., hi: पिलर एक योजना है। }, x: 58, y: 34, w: 120, size: 7.4 }
             shade:
               - { side: all, amt: 0.2 }
@@ -133,17 +133,17 @@ chapters:
               - { line: 3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
               - { art: hero-researcher, x: 10, y: 99, h: 52, acts: [{ do: hop, line: 0, word: { en: fifty, hi: पचास }, amt: 4 }, { do: shake, line: 1, word: { en: more than five, hi: पाँच से ज़्यादा }, amt: 3 }, { do: hop, line: 3, word: { en: Reel, hi: रील }, amt: 5 }] }
-              - { art: icon-sparkles, x: 30, y: 88, h: 22, line: 2, word: { en: inspire, hi: प्रेरित }, after: -0.3, enter: pop, idle: float }
-              - { art: icon-lightbulb, x: 46, y: 88, h: 22, line: 2, word: { en: help, hi: मदद }, after: -0.3, enter: pop, idle: float }
-              - { art: icon-badge-check, x: 62, y: 88, h: 22, line: 2, word: { en: prove, hi: साबित }, after: -0.3, enter: pop, idle: float }
-              - { art: icon-shopping-bag, x: 78, y: 88, h: 22, line: 2, word: { en: sell, hi: बेचना }, after: -0.3, enter: pop, idle: float }
+              - { art: icon-sparkles, x: 30, y: 82, h: 22, line: 2, word: { en: inspire, hi: प्रेरित }, after: -0.3, enter: pop, idle: float }
+              - { art: icon-lightbulb, x: 46, y: 82, h: 22, line: 2, word: { en: help, hi: मदद }, after: -0.3, enter: pop, idle: float }
+              - { art: icon-badge-check, x: 62, y: 82, h: 22, line: 2, word: { en: prove, hi: साबित }, after: -0.3, enter: pop, idle: float }
+              - { art: icon-shopping-bag, x: 78, y: 82, h: 22, line: 2, word: { en: sell, hi: बेचना }, after: -0.3, enter: pop, idle: float }
             words:
               - { kind: count, line: 0, word: { en: fifty, hi: पचास }, after: -0.2, to: 50, dur: 0.8, label: { en: real questions, hi: असली सवाल }, x: 50, y: 22, until: { line: 1, after: -0.3 } }
               - { kind: count, line: 1, word: { en: three to five, hi: तीन से पाँच }, after: -0.2, to: 5, dur: 0.5, prefix: "3 – ", label: { en: "pillars at most", hi: "पिलर, इससे ज़्यादा नहीं" }, x: 50, y: 22, until: { line: 2, after: -0.3 } }
-              - { kind: line, line: 2, word: { en: inspire, hi: प्रेरित }, after: 0.0, text: { en: "Inspire", hi: "प्रेरित" }, x: 30, y: 96, w: 26, size: 4.6 }
-              - { kind: line, line: 2, word: { en: help, hi: मदद }, after: 0.0, text: { en: "Help", hi: "मदद" }, x: 46, y: 96, w: 26, size: 4.6 }
-              - { kind: line, line: 2, word: { en: prove, hi: साबित }, after: 0.0, text: { en: "Prove", hi: "साबित" }, x: 62, y: 96, w: 26, size: 4.6 }
-              - { kind: line, line: 2, word: { en: sell, hi: बेचना }, after: 0.0, text: { en: "Sell", hi: "बेचना" }, x: 78, y: 96, w: 26, size: 4.6 }
+              - { kind: line, line: 2, word: { en: inspire, hi: प्रेरित }, after: 0.0, text: { en: "Inspire", hi: "प्रेरित" }, x: 30, y: 91, w: 26, size: 4.6 }
+              - { kind: line, line: 2, word: { en: help, hi: मदद }, after: 0.0, text: { en: "Help", hi: "मदद" }, x: 46, y: 91, w: 26, size: 4.6 }
+              - { kind: line, line: 2, word: { en: prove, hi: साबित }, after: 0.0, text: { en: "Prove", hi: "साबित" }, x: 62, y: 91, w: 26, size: 4.6 }
+              - { kind: line, line: 2, word: { en: sell, hi: बेचना }, after: 0.0, text: { en: "Sell", hi: "बेचना" }, x: 78, y: 91, w: 26, size: 4.6 }
               - { kind: line, line: 2, word: { en: one job, hi: एक काम }, after: -0.1, text: { en: "One job each", hi: "हर एक का एक काम" }, x: 54, y: 22, w: 80, size: 6.4, until: { line: 3, after: -0.3 } }
               - { kind: line, line: 3, word: { en: step by step, hi: कदम दर कदम }, after: -0.2, text: { en: "Step by step → carousel", hi: "कदम दर कदम → कैरोसेल" }, x: 54, y: 20, w: 100, size: 5.6 }
               - { kind: line, line: 3, word: { en: Reel, hi: रील }, after: -0.1, text: { en: "A place to feel → Reel", hi: "महसूस करने वाली जगह → रील" }, x: 54, y: 34, w: 100, size: 5.6 }
@@ -273,13 +273,13 @@ chapters:
             cast:
               - { art: hero-data, x: 50, y: 99, h: 50, acts: [{ do: hop, line: 0, word: { en: most likes, hi: सबसे ज़्यादा लाइक्स }, amt: 4 }, { do: hop, line: 1, word: { en: twice the saves, hi: दोगुने सेव }, amt: 6 }] }
             words:
-              - { kind: line, line: 0, word: { en: paperwork pillar, hi: काग़ज़ात वाले }, after: -0.1, text: { en: "Paperwork", hi: "काग़ज़ात" }, x: 24, y: 18, w: 40, size: 6 }
+              - { kind: line, line: 0, word: { en: paperwork pillar, hi: काग़ज़ात वाले }, after: -0.1, text: { en: "Paperwork", hi: "काग़ज़ात" }, x: 24, y: 18, w: 60, size: 6, until: { line: 2, after: -0.3 } }
               - { kind: count, line: 0, word: { en: most likes, hi: सबसे ज़्यादा लाइक्स }, after: -0.2, to: 2400, dur: 1.0, label: { en: likes, hi: लाइक्स }, x: 24, y: 36 }
               - { kind: count, line: 0, word: { en: twelve posts, hi: बारह पोस्ट }, after: -0.2, to: 12, dur: 0.6, label: { en: posts, hi: पोस्ट }, x: 24, y: 62 }
-              - { kind: line, line: 1, word: { en: Monsoon trips, hi: मानसून ट्रिप }, after: -0.1, text: { en: "Monsoon trips", hi: "मानसून ट्रिप" }, x: 76, y: 18, w: 40, size: 6 }
+              - { kind: line, line: 1, word: { en: Monsoon trips, hi: मानसून ट्रिप }, after: -0.1, text: { en: "Monsoon trips", hi: "मानसून ट्रिप" }, x: 76, y: 18, w: 60, size: 6, until: { line: 2, after: -0.3 } }
               - { kind: count, line: 1, word: { en: three posts, hi: तीन पोस्ट }, after: -0.2, to: 3, dur: 0.4, label: { en: posts, hi: पोस्ट }, x: 76, y: 62 }
               - { kind: line, line: 1, word: { en: twice the saves, hi: दोगुने सेव }, after: -0.2, text: { en: "2× saves per person", hi: "हर व्यक्ति पर 2× सेव" }, accent: { en: 2×, hi: 2× }, x: 76, y: 40, w: 50, size: 6 }
-              - { kind: line, line: 2, word: { en: Rates show, hi: दर दिखाती }, after: -0.1, text: { en: "Rates, not totals", hi: "कुल नहीं, दर" }, accent: { en: Rates, hi: दर }, x: 50, y: 84, w: 80, size: 6.6 }
+              - { kind: line, line: 2, word: { en: Rates show, hi: दर दिखाती }, after: -0.1, text: { en: "Rates, not totals", hi: "कुल नहीं, दर" }, accent: { en: Rates, hi: दर }, x: 50, y: 18, w: 70, size: 6.6 }
             shade:
               - { side: all, amt: 0.2 }
         say:

@@ -289,6 +289,8 @@ cards as tall as their words, and then all of it is moved to the middle of the f
 free). It keeps at least 84 pixels above and below in the wide film and 54 in the square one.
 The build and `stills` refuse a scene whose two spaces differ by more than 30 pixels. A new
 template gets this without doing anything, as long as its parts are on the list in `balance`.
+The title card, the point cards and the closing card are put in the middle in the same way
+(`balance` in `overlays.mjs`).
 
 ## Lessons of a course
 

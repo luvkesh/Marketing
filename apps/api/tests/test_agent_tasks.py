@@ -34,7 +34,7 @@ from mos.orchestration.workflows import AgentTaskWorkflow
 from mos.workflow import service as workflow
 from mos.workflow.models import Task
 from tests.conftest import DbHandles
-from tests.helpers import make_client
+from tests.helpers import auth, make_client
 from tests.test_agent_runtime import NARRATIVE, REQUEST
 from tests.test_api_governance import Org
 from tests.test_connector_sync import make_org
@@ -252,6 +252,70 @@ async def test_held_and_mismatched_tasks_do_not_run(test_db: DbHandles, org: Org
     with pytest.raises(ValueError, match="needs its contract"):
         async with tenant_session(ctx, test_db.app_maker) as session:
             await workflow.add_task(session, ctx, instance, key="half", input={"a": 1})
+
+
+@pytest.mark.integration
+async def test_a_pause_holds_agent_work_wherever_it_was_asked(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    """t5-08, t2-03: every agent task runs here, whether a page, the chat, an event or a
+    schedule asked for it, so a pause or the emergency stop covering the brand or the agent's
+    department holds it before any model call or charge; resuming after the release runs it."""
+    pauses = f"{org.base}/governance/pauses"
+    elsewhere = await client.post(
+        pauses,
+        json={"scope_type": "department", "scope_key": "paid_media", "reason": "Ads review"},
+        headers=auth(org.owner),
+    )
+    assert elsewhere.status_code == 201, elsewhere.text
+    brand = await client.post(
+        pauses,
+        json={"scope_type": "brand", "brand_id": str(org.brand_id), "reason": "Hold"},
+        headers=auth(org.owner),
+    )
+    assert brand.status_code == 201, brand.text
+
+    task_id = await new_task(test_db, org)
+    outcome = await run(test_db, org, task_id, services(Scripted()))
+    assert outcome == TaskRun("blocked")
+    assert await executions(test_db, org, task_id) == []
+    task = await load(test_db, org, task_id)
+    assert task.state_reason == agent_tasks.paused_text("brand")
+    assert task.state_reason == (
+        "Work is paused for this brand, so the AI did not do this. Ask again once the pause"
+        " is released."
+    )
+
+    released = await client.post(
+        f"{pauses}/{brand.json()['id']}/release", json={}, headers=auth(org.owner, mfa=True)
+    )
+    assert released.status_code == 200, released.text
+    # The analyst's own department is paused now: held again, in those words.
+    analytics = await client.post(
+        pauses,
+        json={"scope_type": "department", "scope_key": "analytics", "reason": "Data check"},
+        headers=auth(org.owner),
+    )
+    assert analytics.status_code == 201, analytics.text
+    ctx = system(org)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        held = await session.get(Task, task_id)
+        assert held is not None
+        await workflow.transition(session, ctx, held, "in_progress")
+    assert await run(test_db, org, task_id, services(Scripted())) == TaskRun("blocked")
+    assert (await load(test_db, org, task_id)).state_reason == agent_tasks.paused_text("department")
+
+    # Released, and resumed: the work runs. A pause of another department does not hold it.
+    released = await client.post(
+        f"{pauses}/{analytics.json()['id']}/release", json={}, headers=auth(org.owner, mfa=True)
+    )
+    assert released.status_code == 200, released.text
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        held = await session.get(Task, task_id)
+        assert held is not None
+        await workflow.transition(session, ctx, held, "in_progress")
+    outcome = await run(test_db, org, task_id, services(Scripted(done(NARRATIVE))))
+    assert outcome.task_state == "qa_review"
 
 
 # --- through Temporal ----------------------------------------------------------------------

@@ -117,6 +117,11 @@ async def _end(session: AsyncSession, ctx: OrgContext, plan: MonthlyPlan) -> Mon
             await workflow.transition(session, ctx, instance, "cancelled", why)
         else:
             await workflow.transition(session, ctx, instance, "qa_review")
+        if plan.status in ("failed", "refused") or (
+            plan.status == "escalated" and not monthly.valid(plan.items)
+        ):
+            # Nothing a person can approve: the plan's credits are given back (t5-06).
+            await agent_tasks.give_back(session, ctx, instance, agent_tasks.NOTHING_CAME)
     return _done(plan)
 
 

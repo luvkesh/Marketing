@@ -12,6 +12,7 @@ import pytest
 from httpx import AsyncClient, Response
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.agents.models import AgentExecution
 from mos.core.db import OrgContext, tenant_session
@@ -40,6 +41,8 @@ class Team:
         self.base = f"/api/v1/orgs/{org}/brands/{brand}"
         self.subs = subs
         self.objective = ""
+        # Set by ``team``: for steps the API tests stand in for (the QA team's workflow).
+        self.maker: async_sessionmaker[AsyncSession] | None = None
 
     async def call(self, who: str, method: str, path: str, body: Any = None) -> Response:
         return await self.client.request(
@@ -78,6 +81,7 @@ async def team(client: AsyncClient, test_db: DbHandles) -> Team:
     for role in ("marketer", "approver", "viewer"):
         subs[role], _ = await add_member(test_db, UUID(org["id"]), owner_id, role)
     t = Team(client, org["id"], brand, **subs)
+    t.maker = test_db.app_maker
     goal = await t.made(
         "owner",
         "POST",

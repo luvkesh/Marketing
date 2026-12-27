@@ -193,6 +193,7 @@ async def _end(session: AsyncSession, ctx: OrgContext, kit: MonthKit) -> MonthKi
             if kit.status == "failed":
                 why = workflow.Evidence(reason=(kit.reason or "failed")[:500])
                 await workflow.transition(session, ctx, instance, "cancelled", why)
+                await agent_tasks.give_back(session, ctx, instance, agent_tasks.NOTHING_CAME)
             else:
                 await workflow.transition(session, ctx, instance, "qa_review")
     return await _step(session, kit)

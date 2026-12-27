@@ -105,7 +105,8 @@ class AdaptationOut(BaseModel):
     checks_passed: bool = Field(
         default=False,
         description="Waiting for a decision and its newest QA checks and AI reviews passed,"
-        " so a person may approve it now (mos.creative.qa.passed). False otherwise.",
+        " and no QA reviewer is still to give a verdict, so a person may approve it now"
+        " (mos.creative.qa.approvable). False otherwise.",
     )
 
 
@@ -141,7 +142,7 @@ async def _passed(session: AsyncSession, rows: Sequence[Any]) -> set[UUID]:
     return {
         r.id
         for r in rows
-        if r.status == "in_qa" and await qa.passed(session, "channel_adaptation", r.id)
+        if r.status == "in_qa" and await qa.approvable(session, "channel_adaptation", r.id)
     }
 
 

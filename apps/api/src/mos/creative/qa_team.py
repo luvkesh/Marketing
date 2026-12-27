@@ -14,7 +14,7 @@ team's work (an agent run is its author) is held to ``strict`` and passes only w
 ``pass`` verdict, no blocking or major issue and a score of at least ``STRICT_SCORE``; a
 person's own work is reviewed ``moderate``ly: only a blocking issue (or a rejection) fails
 it, and everything else is advice. Approving needs every reviewer's newest review of the
-version passed (``qa.passed``).
+version passed, and none still to read it (``qa.approvable``).
 
 The production workflows run the team on what the AI writes and send a failed review back
 to the writer with the problems, cycle after cycle. Any other draft gets a ``QaTeamRun``

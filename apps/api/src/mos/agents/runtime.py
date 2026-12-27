@@ -194,13 +194,17 @@ async def run(
     context: Sequence[ContextItem] = (),
     allow_draft: bool = False,
     charge: bool = True,
+    charge_key: str | None = None,
 ) -> Execution:
     """Run one agent once and record it. ``tools`` maps catalogue names to implementations;
     only those the definition allows are offered. ``context`` items must come from scopes
     the definition declares (``mos.agent_context.build``). ``allow_draft`` is for evals.
     ``charge``: an organization on a priced plan needs the credits for the agent's action
     before the model is asked (409 ``credits_exhausted``, nothing is recorded) and pays them
-    when the run succeeds; evals pass False."""
+    when the run succeeds; evals pass False. ``charge_key`` names the request the run serves
+    (``mos.orchestration.agent_tasks.charge_key``): the request is paid once, by its first
+    run that succeeds, so a retry or another agent's run in the same request costs nothing
+    more (bug t5-06); without it each run is paid on its own."""
     if definition.status == "retired" or (definition.status == "draft" and not allow_draft):
         raise AgentNotRunnableError(f"{definition.ref} is {definition.status}")
     if definition.runtime_template not in TEMPLATES:
@@ -216,6 +220,12 @@ async def run(
         raise ProblemError(403, "forbidden", "members limited to brands run brand agents only")
     data = validated_input(definition, payload)
     action = CREDIT_ACTION.get(definition.id) if charge else None
+    if (
+        action is not None
+        and charge_key is not None
+        and await credits.paid(session, ctx.org_id, charge_key)
+    ):
+        action = None  # the request this run serves is paid already
     metered = action is not None and await credits.require(session, ctx, action)
     output_model = CONTRACTS[definition.output_contract]
     limit = definition.cost_limits.per_execution_nanos
@@ -337,7 +347,8 @@ async def run(
     session.add(row)
     await session.flush()
     if metered and action is not None and status == "succeeded":
-        await credits.spend(session, ctx, action, key=f"agent:{row.id}", by=definition.ref)
+        key = charge_key or f"agent:{row.id}"
+        await credits.spend(session, ctx, action, key=key, by=definition.ref)
     summary = {
         "agent": definition.ref,
         "status": status,

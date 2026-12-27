@@ -107,6 +107,16 @@ def test_hindi_is_compared_by_its_letters() -> None:
     assert spoken.alike("आप, और आपकी मार्केटर प्रिया।", "कल बारिश होगी") < spoken.HEARD
 
 
+def test_a_pause_mark_read_aloud_is_wrong() -> None:
+    p = spoken.passages(LESSON, "en")[0]
+    fine = [said.text for said in p.lines]
+    assert spoken.wrong(p, fine) == []
+    assert "read aloud" in spoken.wrong(p, [fine[0] + " Long pause.", *fine[1:]])[0]
+    hi = spoken.passages(LESSON, "hi")[0]
+    fine = [said.text for said in hi.lines]
+    assert "read aloud" in spoken.wrong(hi, [fine[0] + " लॉन्ग पॉज़।", *fine[1:]])[0]
+
+
 def _refusal(code: int, text: str) -> urllib.error.HTTPError:
     return urllib.error.HTTPError("https://x", code, "no", {}, io.BytesIO(text.encode()))  # type: ignore[arg-type]
 

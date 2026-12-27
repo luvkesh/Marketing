@@ -58,6 +58,8 @@ WORKERS = 4  # passages asked for at once
 TRIES = 3  # a passage that cannot be cut or says other words is asked for again
 HEARD = 0.6  # of a Hindi line's letters: below this other words were said
 SENTENCE = re.compile(r"(?<!\b[A-Z]\.[A-Z])(?<!\b[A-Z])[.!?।…]+[\"”’)]*\s+")
+# "Long pause", as it was once heard in the voice instead of a pause.
+MARK = re.compile(r"\b(?:short|long)[ -]pause|(?:शॉ|शो)र्ट\s*पॉ?ज|(?:लॉ|लौ|लां)(?:न्ग|ंग)\s*पॉ?ज", re.IGNORECASE)
 MARKED = re.compile(r"\[([^\]]+)\]\(/[^)]*/\)")
 
 # A sentence nobody wrote a direction for is said by the mark it ends with.
@@ -380,9 +382,12 @@ def write_down(recorded: list[Audio]) -> list[str]:
 
 
 def wrong(p: Passage, heard: list[str]) -> list[str]:
-    """The lines that were heard saying something else."""
+    """The lines that were heard saying something else, or their pause marks out loud."""
     out = []
     for said, h in zip(p.lines, heard, strict=True):
+        if MARK.search(h) and not MARK.search(said.text):
+            out.append(f'{said.scene} line {said.line}: a pause mark is read aloud, heard "{h}"')
+            continue
         score = hear.match(said.text, h) if p.lang == "en" else alike(said.text, h)
         if score < (hear.MIN_MATCH if p.lang == "en" else HEARD):
             out.append(f'{said.scene} line {said.line}: heard "{h}" for "{said.text}" ({score:.0%})')

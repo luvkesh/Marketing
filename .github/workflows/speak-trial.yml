@@ -1,0 +1,53 @@
+# TEMPORARY trial on this branch: do the voices still rest when the pause marks stand elsewhere?
+name: Speak trial
+on:
+  push:
+    branches-ignore: [main]
+    paths: [".github/workflows/speak-trial.yml"]
+permissions:
+  contents: read
+jobs:
+  speak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tools/video
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - uses: actions/cache@v4
+        with:
+          path: tools/video/.cache/models
+          key: video-models-${{ hashFiles('tools/video/get-models.sh') }}
+      - run: uv sync --extra voice --frozen && ./get-models.sh
+      - env:
+          GEMINI_VOICE_API_KEY: ${{ secrets.GEMINI_VOICE_API_KEY }}
+        run: |
+          uv run python - <<'PY'
+          import dataclasses, json
+          from pathlib import Path
+          from mosvideo import gemini, spoken
+          from mosvideo.script import load
+          spoken.TRIES = 1
+          plain = spoken.Passage.parts
+          def none(self): return [dataclasses.replace(p, then="") for p in plain(self)]
+          def before(self):
+              out, then = [], ""
+              for p in plain(self):
+                  out.append(gemini.Part((f"<{then} pause> " if then else "") + p.text, p.feel))
+                  then = p.then
+              return out
+          for lang, film in (("en", "academy-meet-your-ai-team"), ("hi", "academy-director-mindset")):
+              p = spoken.passages(load(Path(f"scripts/{film}.yaml")), lang)[0]
+              for name, how in (("none", none), ("before", before)):
+                  spoken.Passage.parts = how
+                  try:
+                      print("SPOKEN", lang, name, json.dumps(spoken.ask(p), ensure_ascii=False), flush=True)
+                      spoken._show(p)
+                  except Exception as e:
+                      print("FAILED", lang, name, type(e).__name__, e, flush=True)
+          PY

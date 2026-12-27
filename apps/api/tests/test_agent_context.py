@@ -212,7 +212,9 @@ async def test_the_runtime_sends_labelled_context_before_the_input(
     gateway = Gateway({"anthropic": gateway_primary, "backup": Scripted()}, ROUTES, BACKUP_PRICES)
     ctx = system(org)
     async with tenant_session(ctx, test_db.app_maker) as session:
-        items = await build(session, ctx, definition, org.brand_id)
+        # The seeded "New year sale" starts on 25 Dec: build on a fixed day so the test
+        # does not change its answer once that day comes.
+        items = await build(session, ctx, definition, org.brand_id, today=TODAY)
         execution = await runtime.run(
             session, ctx, gateway, definition, REQUEST, brand_id=org.brand_id, context=items
         )

@@ -31,7 +31,7 @@ LESSON = "goals-and-funnel"
 FIRST, SECOND, THIRD = "director-mindset", "meet-your-ai-team", "ask-for-an-answer"
 REPO = Path(__file__).resolve().parents[3]
 
-MANIFEST = {
+MANIFEST: dict[str, Any] = {
     "videos": [
         {
             "id": f"academy-{LESSON}",
@@ -57,6 +57,16 @@ MANIFEST = {
             "seconds": {"en": 300.0, "hi": 320.0},
             "chapters": [],
             "path": f"academy-{SECOND}/fed987",
+        },
+        {
+            "id": f"academy-{THIRD}",
+            "kind": "academy",
+            "title": {"en": "Ask for an answer"},
+            "summary": {"en": "Ask"},
+            "languages": ["en"],
+            "seconds": {"en": 100.0},
+            "chapters": [],
+            "path": f"academy-{THIRD}/aaa111",
         },
         {
             "id": "onboarding-first-day",
@@ -91,6 +101,16 @@ def published(s3_store: S3ObjectStore) -> str:
             Bucket=BUCKET, CreateBucketConfiguration={"LocationConstraint": "ap-south-1"}
         )
     client.put_object(Bucket=BUCKET, Key="manifest.json", Body=json.dumps(MANIFEST).encode())
+    # The files themselves. Lesson 3's film is in the manifest but was never uploaded (a
+    # partial upload), and lesson 2 has no poster: neither may be linked as if it were there.
+    for v in MANIFEST["videos"]:
+        if v["id"] == f"academy-{THIRD}":
+            continue
+        names = [f"{lang}.mp4" for lang in v["languages"]]
+        if v["id"] != f"academy-{SECOND}":
+            names.append("poster.jpg")
+        for name in names:
+            client.put_object(Bucket=BUCKET, Key=f"{v['path']}/{name}", Body=b"x")
     return BUCKET
 
 
@@ -307,6 +327,10 @@ async def test_the_academy_lists_courses_chapters_and_lessons_with_their_videos(
     assert lessons["brand-voice"]["video"] is None  # not built yet
     assert lessons[FIRST]["video"] is None
     assert lessons[SECOND]["video"]["title"]["hi"] == "अपनी AI टीम से मिलिए"
+    # Its poster was never uploaded: no link that would only show a broken image.
+    assert lessons[SECOND]["video"]["poster_url"] is None
+    # Lesson 3 is in the manifest but its film is not in the bucket: it is not "filmed".
+    assert lessons[THIRD]["video"] is None
     # The list stays light: the workbook's texts come with the lesson itself.
     assert "challenge" not in lessons[FIRST]
     # Search facets: every lesson has a level and three or more known tags.
@@ -406,9 +430,31 @@ async def test_a_video_gives_short_lived_links_per_language(t: Team) -> None:
     assert tracks["hi"]["name"] == "हिन्दी"
     assert f"academy-{LESSON}/abc123/hi.mp4" in tracks["hi"]["video_url"]
     assert "hi.chapters.vtt" in tracks["hi"]["chapters_url"]
+    # The browser may keep the film, and the same link is handed out again for a while, so a
+    # second visit comes from its cache instead of downloading the film again.
+    assert "response-cache-control=private" in tracks["hi"]["video_url"]
+    again = await t.call("viewer", "GET", f"/academy/videos/academy-{LESSON}")
+    assert {x["language"]: x for x in again.json()["tracks"]}["hi"]["video_url"] == (
+        tracks["hi"]["video_url"]
+    )
     assert r.json()["chapters"][0]["title"]["hi"] == "एक"
     missing = await t.call("viewer", "GET", "/academy/videos/academy-brand-voice")
     assert missing.status_code == 404
+    # In the manifest, but its film was never uploaded: not offered as playable.
+    unuploaded = await t.call("viewer", "GET", f"/academy/videos/academy-{THIRD}")
+    assert unuploaded.status_code == 404
+
+
+async def test_a_lesson_with_nothing_to_open_has_no_page_and_cannot_be_finished(t: Team) -> None:
+    # brand-voice (channel course) has no workbook and no video yet: "coming soon".
+    page = await t.call("viewer", "GET", "/academy/lessons/brand-voice")
+    assert page.status_code == 404
+    mark = await t.call("viewer", "PUT", "/academy/finished/brand-voice")
+    assert mark.status_code == 404
+    # A mark made before can still be taken away.
+    assert (await t.call("viewer", "DELETE", "/academy/finished/brand-voice")).status_code == 204
+    body = (await t.call("viewer", "GET", "/academy")).json()
+    assert body["courses"][1]["finished"] == 0
 
 
 async def test_each_person_marks_their_own_progress_and_it_is_audited(

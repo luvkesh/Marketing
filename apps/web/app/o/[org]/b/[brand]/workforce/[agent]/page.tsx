@@ -12,6 +12,7 @@ import {
   departmentName,
   durationLabel,
   escalationLabel,
+  reasonLabel,
   EXECUTION_STATUSES,
   handovers,
   objectiveLabel,
@@ -189,7 +190,7 @@ export default async function Agent({
                         </Badge>
                         {e.reason ? (
                           <span className="block text-[0.8125rem] text-fg-muted">
-                            {e.reason.replaceAll("_", " ")}
+                            {reasonLabel(e.reason)}
                           </span>
                         ) : null}
                         {e.escalated_to ? (
@@ -219,7 +220,7 @@ export default async function Agent({
                             className="underline"
                             href={`${brandBase}/workflows/${e.run_id}`}
                           >
-                            Task {e.task_key}
+                            The work it was part of
                           </Link>
                         ) : (
                           requesterLabel(

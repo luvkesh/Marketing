@@ -17,7 +17,10 @@ import {
   objectiveLabel,
   handovers,
   issues,
+  lookupLabel,
+  outputFields,
   paragraphs,
+  reasonLabel,
   prohibitedLabel,
   requestedLabel,
   redactionLabel,
@@ -29,6 +32,39 @@ import {
   tokensLabel,
 } from "@/lib/workforce";
 
+describe("a run in plain words (t5-05)", () => {
+  it("says why a run ended, never its reason code", () => {
+    expect(reasonLabel("invalid_output")).toBe("Its answer was not in a form the app can use");
+    expect(reasonLabel("validation_failed")).toBe("Its draft did not pass the app's checks");
+    expect(reasonLabel("something_new")).toBe("The AI could not finish it");
+  });
+
+  it("names each look-up by what it does, not its tool id", () => {
+    expect(lookupLabel({ tool: "claims.read", label: "Read the brand's approved claims", outcome: "ok" })).toBe(
+      "Read the brand's approved claims: answered",
+    );
+    expect(lookupLabel({ tool: "settings_read", label: null, outcome: "refused" })).toBe(
+      "A look-up the app does not know: refused: not one of its look-ups",
+    );
+  });
+
+  it("shows an answer's fields in words and leaves internal ids out", () => {
+    expect(
+      outputFields({
+        objective_id: "00000000-0000-0000-0000-000000000000",
+        summary: "Bookings rose",
+        items: [{ title: "Diwali post", campaign_id: "x", day: 3 }],
+        confident: true,
+      }),
+    ).toEqual([
+      ["Summary", "Bookings rose"],
+      ["Items", "Title: Diwali post · Day: 3"],
+      ["Confident", "Yes"],
+    ]);
+    expect(outputFields("plain")).toEqual([["Answer", "plain"]]);
+  });
+});
+
 describe("workforce", () => {
   it("names agents and departments", () => {
     expect(agentName("d10.data_analyst")).toBe("Data analyst");
@@ -39,7 +75,9 @@ describe("workforce", () => {
     expect(departmentTerm("qa_governance")).toBe("QA and brand governance");
     expect(departmentTerm("research")).toBe("Research and intelligence");
     expect(departmentName("new_department")).toBe("New department");
-    expect(escalationLabel("human.analyst")).toBe("A person (analyst)");
+    expect(escalationLabel("human.analyst")).toBe("an analyst on your team");
+    expect(escalationLabel("human.marketer")).toBe("a marketer on your team");
+    expect(escalationLabel("human.someone_new")).toBe("a person on your team");
     expect(escalationLabel("d4.creative_director")).toBe("Creative director");
     expect(prohibitedLabel(["*"])).toBe("Every action");
     expect(prohibitedLabel(["ads.*", "budget.*"])).toBe("Every ads action, Every budget action");
@@ -53,7 +91,7 @@ describe("workforce", () => {
     expect(
       handovers({ on_invalid_output: "human.analyst", on_low_confidence: null, on_policy_flag: "d5.brand_guardian" }),
     ).toEqual([
-      ["Invalid answer", "A person (analyst)"],
+      ["Invalid answer", "an analyst on your team"],
       ["A rule flags it", "Brand guardian"],
     ]);
     expect(paragraphs("You are\n  the analyst.\n\n\nCite every\nnumber.\n")).toEqual(["You are the analyst.", "Cite every number."]);

@@ -1,8 +1,28 @@
+import { execFileSync } from "node:child_process";
+import path from "node:path";
+
 import { expect, type Browser, type Locator, type Page } from "@playwright/test";
 
 import { freshPage, hydrated, openPage } from "./helpers";
 
 /** A day `days` from now, as the calendar form takes it. */
+/**
+ * Sends the version on screen for checks. Browser tests run no worker, so the QA team's
+ * reading of it (approving waits for every reviewer's verdict) is done by
+ * apps/api/tests/e2e_qa_team_reads.py, as the QA team workflow would.
+ */
+export async function sendForChecks(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Send for checks" }).click();
+  await expect(page.getByTestId("qa-check").first()).toBeVisible();
+  const match = /\/o\/([^/]+)\/b\/([^/]+)\//.exec(new URL(page.url()).pathname);
+  if (!match) throw new Error(`not on a brand page: ${page.url()}`);
+  const out = execFileSync("uv", ["run", "python", "-m", "tests.e2e_qa_team_reads", match[1]!, match[2]!], {
+    cwd: path.join(__dirname, "..", "..", "api"),
+    encoding: "utf8",
+  });
+  expect(out.trim().split("\n").at(-1) ?? "").toMatch(/^read \d+$/);
+}
+
 export function dayFromNow(days: number): string {
   return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 }
@@ -104,7 +124,7 @@ export async function approvedAdaptation(owner: Page, writer: Page, text: string
   await writer.getByLabel("Text", { exact: true }).fill("Hill stations are a short flight away, and cool all monsoon.");
   await writer.getByRole("button", { name: "Save version" }).click();
   await writer.waitForURL(/\/studio\/content\//);
-  await writer.getByRole("button", { name: "Send for checks" }).click();
+  await sendForChecks(writer);
   await expect(writer.getByTestId("qa-panel").getByTestId("qa-check").first()).toBeVisible();
   await approve(owner, writer.url(), "Approve content", "Approved. Channel versions can be made now.");
 
@@ -120,7 +140,7 @@ export async function approvedAdaptation(owner: Page, writer: Page, text: string
   for (const title of media) await writer.getByLabel(`Use ${title}`).check();
   await writer.getByRole("button", { name: "Save channel version" }).click();
   await writer.waitForURL(/\/studio\/adaptations\//);
-  await writer.getByRole("button", { name: "Send for checks" }).click();
+  await sendForChecks(writer);
   await expect(writer.getByTestId("qa-panel").getByText("Within the format's limits")).toBeVisible();
   const url = writer.url();
   await approve(owner, url, "Approve channel version", "Approved for this channel.");

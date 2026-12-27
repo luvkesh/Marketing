@@ -298,10 +298,9 @@ async def move(
         master.decision_note = note
     else:
         if target == "approved":
-            if not await qa.passed(session, "master_content", master.id):
-                raise ProblemError(
-                    409, "qa_not_passed", "this version has not passed its QA review"
-                )
+            why = await qa.not_passed_reason(session, "master_content", master.id)
+            if why is not None:
+                raise ProblemError(409, "qa_not_passed", why)
             brief = await session.get(ContentBrief, master.brief_id)
             entry = await session.get(CalendarEntry, master.calendar_entry_id)
             if brief is None or entry is None or brief.status != "approved":

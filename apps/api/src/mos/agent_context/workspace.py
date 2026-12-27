@@ -230,24 +230,39 @@ async def _trends(tc: ToolContext, args: TrendArgs) -> str | ToolAnswer:
     found = await trends.signals(tc.session, _brand(tc), status="new", limit=args.limit)
     if not found:
         return NOTHING
-    items = [
-        _item(
-            "research",
-            t.term,
-            {
-                "trend_id": str(t.id),
-                "kind": t.kind,
-                "evidence": trends.sentence(t),
-                "growth_percent": trends.percent(t.growth) if t.growth is not None else None,
-                "growth_reason": t.growth_reason,
-                "provisional": t.provisional,
-                "data_realm": t.data_realm,
-            },
-            f"trend:{t.id}",
+    # The numbers are measured (confirmed); the term itself is a query anyone can type into
+    # a search engine, so it and the sentence quoting it go in an untrusted item of its own,
+    # as research.source.read frames the same report.
+    items: list[ContextItem] = []
+    for t in found:
+        ref = f"trend:{t.id}"
+        items.append(
+            _item(
+                "research",
+                f"Trend signal ({t.kind})",
+                {
+                    "trend_id": str(t.id),
+                    "kind": t.kind,
+                    "current": [str(t.current_start), str(t.current_end), t.current_value],
+                    "previous": [str(t.previous_start), str(t.previous_end), t.previous_value],
+                    "growth_percent": trends.percent(t.growth) if t.growth is not None else None,
+                    "growth_reason": t.growth_reason,
+                    "provisional": t.provisional,
+                    "data_realm": t.data_realm,
+                },
+                ref,
+            )
         )
-        for t in found
-    ]
-    return ToolAnswer(render(items), tuple(i.ref for i in items if i.ref))
+        items.append(
+            ContextItem(
+                "research",
+                "untrusted",
+                "Search term typed by the public (for the trend signal above)",
+                json.dumps({"term": t.term, "evidence": trends.sentence(t)}, ensure_ascii=False),
+                ref,
+            )
+        )
+    return ToolAnswer(render(items), tuple(dict.fromkeys(i.ref for i in items if i.ref)))
 
 
 # --- settings.read --------------------------------------------------------------------------

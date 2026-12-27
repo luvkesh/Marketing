@@ -30,11 +30,13 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.creative import brand_card, checks, claims, formats, licences, media
 from mos.creative.models import (
+    OPEN_QA_TEAM_RUN,
     AssetVersion,
     ChannelAdaptation,
     ContentBrief,
     MasterContent,
     QaReview,
+    QaTeamRun,
 )
 from mos.planning.calendar import local_of
 from mos.planning.models import CalendarEntry
@@ -332,9 +334,55 @@ async def ai_outcomes(session: AsyncSession, subject_type: str, subject_id: UUID
     return newest
 
 
+# Why a version may not be approved yet, in words for the person deciding.
+CHECKS_NOT_PASSED: Final = "This version has not passed its QA checks."
+TEAM_READING: Final = "The QA team is still reading this version: approve it once they are done."
+NOT_REVIEWED: Final = (
+    "Not every QA reviewer has a verdict on this version yet: ask the QA team to read it"
+    " before approving."
+)
+REVIEW_FAILED: Final = "A QA reviewer did not pass this version: see its review."
+
+
+async def not_passed_reason(
+    session: AsyncSession, subject_type: str, subject_id: UUID
+) -> str | None:
+    """Why the version may not be approved yet, or ``None`` when it may: its newest
+    deterministic review passed and, for master content and adaptations, no QA team run is
+    still reading it and every reviewer the team has now (the Brand Guardian, the content
+    critic) has a newest AI review that passed. A reviewer still to read it, or one that
+    could not (skipped: escalated, invalid output), is not a pass."""
+    from mos.creative import qa_team
+
+    if await _newest(session, subject_type, subject_id, ai=False) != "passed":
+        return CHECKS_NOT_PASSED
+    if subject_type not in AI_SUBJECTS:
+        return None
+    reading = await session.scalar(
+        select(QaTeamRun.id)
+        .where(QaTeamRun.version_id == subject_id, QaTeamRun.status.in_(OPEN_QA_TEAM_RUN))
+        .limit(1)
+    )
+    if reading is not None:
+        return TEAM_READING
+    outcomes = await ai_outcomes(session, subject_type, subject_id)
+    if any(outcome != "passed" for outcome in outcomes.values()):
+        return REVIEW_FAILED
+    if any(agent not in outcomes for agent in qa_team.team()):
+        return NOT_REVIEWED
+    return None
+
+
+async def approvable(session: AsyncSession, subject_type: str, subject_id: UUID) -> bool:
+    """Whether a person may approve the waiting version now (see ``not_passed_reason``)."""
+    return await not_passed_reason(session, subject_type, subject_id) is None
+
+
 async def passed(session: AsyncSession, subject_type: str, subject_id: UUID) -> bool:
-    """Whether the version's newest deterministic review passed and, for every agent that
-    has reviewed it, that agent's newest AI review too."""
+    """Whether nothing has failed: the version's newest deterministic review passed and, for
+    every agent that has reviewed it, that agent's newest AI review too. The production
+    workflows use it between reviewers, and publishing on versions already approved;
+    deciding on a waiting version needs ``approvable``."""
     if await _newest(session, subject_type, subject_id, ai=False) != "passed":
         return False
     outcomes = await ai_outcomes(session, subject_type, subject_id)

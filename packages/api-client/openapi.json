@@ -1765,7 +1765,7 @@
           },
           "checks_passed": {
             "default": false,
-            "description": "Waiting for a decision and its newest QA checks and AI reviews passed, so a person may approve it now (mos.creative.qa.passed). False otherwise.",
+            "description": "Waiting for a decision and its newest QA checks and AI reviews passed, and no QA reviewer is still to give a verdict, so a person may approve it now (mos.creative.qa.approvable). False otherwise.",
             "title": "Checks Passed",
             "type": "boolean"
           },
@@ -22600,7 +22600,7 @@
             "type": "integer"
           },
           "tools": {
-            "description": "Each tool call: tool, outcome, ms.",
+            "description": "Each tool call: tool, outcome, ms, and label: what the tool does in words (its catalogue description), or null for a name outside the catalogue.",
             "items": {
               "additionalProperties": true,
               "type": "object"
@@ -29469,7 +29469,7 @@
           },
           "checks_passed": {
             "default": false,
-            "description": "Waiting for a decision and its newest QA checks and AI reviews passed, so a person may approve it now (mos.creative.qa.passed). False otherwise.",
+            "description": "Waiting for a decision and its newest QA checks and AI reviews passed, and no QA reviewer is still to give a verdict, so a person may approve it now (mos.creative.qa.approvable). False otherwise.",
             "title": "Checks Passed",
             "type": "boolean"
           },
@@ -56254,6 +56254,15 @@
             "title": "Size Bytes",
             "type": "integer"
           },
+          "source": {
+            "default": "outside",
+            "enum": [
+              "own",
+              "outside"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
           "title": {
             "maxLength": 200,
             "minLength": 1,
@@ -72683,7 +72692,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations": {
       "get": {
-        "description": "The caller's own, latest message first.",
+        "description": "The caller's own, latest message first, a page at a time (``before``: 404 when it is\nnot one of the caller's conversations about this brand).",
         "operationId": "list_conversations_api_v1_orgs__org_id__brands__brand_id__assistant_conversations_get",
         "parameters": [
           {
@@ -72716,6 +72725,25 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "description": "The last conversation already shown: the next page follows it.",
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The last conversation already shown: the next page follows it.",
+              "title": "Before"
             }
           }
         ],

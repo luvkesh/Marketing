@@ -16,6 +16,7 @@ from mos.agents.models import AgentExecution
 from mos.agents.validation import CHECKS
 from mos.core.db import OrgContext, tenant_session
 from mos.creative import note_runs as svc
+from mos.creative import qa_team
 from mos.creative.models import DraftNoteRun
 from mos.workflow import service as workflow
 from tests.conftest import DbHandles
@@ -193,6 +194,14 @@ async def test_the_ai_accepts_changes_and_answers_and_its_version_goes_for_check
     )
     assert by_id[stale["id"]]["status"] == "open"
     assert [r["status"] for r in listed["runs"]] == ["done"]
+    # Not before the QA team has read the new version (t5-03): the workflow asks it next.
+    decide = {"status": "approved", "note": None}
+    early = await t.call("approver", "POST", f"/master-content/{new['id']}/status", decide)
+    assert problem(early) == (409, "qa_not_passed")
+    async with tenant_session(system(t), test_db.app_maker) as s:
+        finished = await s.get(DraftNoteRun, done.id)
+        assert finished is not None
+        await qa_team.after_notes(s, system(t), finished)
     assert (await move(t, "approver", new, "approved")).status_code == 200
 
     # The same answers again change nothing more.

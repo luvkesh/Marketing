@@ -14,7 +14,7 @@ from pydantic import ValidationError
 
 from mos.agent_context import tools
 from mos.agents import evaluation, runtime
-from mos.agents.context import LABELS
+from mos.agents.context import LABELS, ContextItem, render
 from mos.agents.contracts import (
     ProposedFinding,
     ResearchFindings,
@@ -294,11 +294,24 @@ def findings(*cited: tuple[str, list[UUID]]) -> ResearchFindings:
     )
 
 
-def issues(output: ResearchFindings, given: ResearchRequest, *read: UUID) -> list[tuple[str, ...]]:
+SOURCE_TEXT = "Domestic air travel grew 11% year on year, the ministry said."
+
+
+def shown(*read: UUID, text: str = SOURCE_TEXT) -> tuple[str, ...]:
+    """What the source tool showed of each source read (as ``tools._source`` renders it)."""
+    items = [ContextItem("research", "untrusted", "Source", text, f"source:{s}") for s in read]
+    return (render(items),) if items else ()
+
+
+def issues(
+    output: ResearchFindings, given: ResearchRequest, *read: UUID, text: str = SOURCE_TEXT
+) -> list[tuple[str, ...]]:
     seen = frozenset(f"source:{s}" for s in read)
     return [
         (i.code, i.severity, i.path, i.detail)
-        for i in validate("research.findings@1", output, given, read=seen)
+        for i in validate(
+            "research.findings@1", output, given, read=seen, said=shown(*read, text=text)
+        )
     ]
 
 
@@ -327,6 +340,28 @@ def test_a_finding_is_graded_no_stronger_than_its_best_source() -> None:
     assert [i[0] for i in issues(findings(("A", [A, B])), given, A)] == [
         "source_not_read",
         "grade_above_sources",
+    ]
+
+
+def test_a_quote_must_be_in_what_the_tool_showed_of_its_source() -> None:
+    """t5-04: a made-up quote under a real source is refused; a number the cited sources do
+    not show is flagged."""
+    given = request(a="C")
+
+    def quoted(quote: str, summary: str = "Domestic air travel grew 11% year on year.") -> Any:
+        out = findings(("C", [A]))
+        citation = out.findings[0].citations[0].model_copy(update={"quote": quote})
+        finding = out.findings[0].model_copy(update={"citations": [citation], "summary": summary})
+        return out.model_copy(update={"findings": [finding]})
+
+    # Case, spacing and typographic quotes aside, the quote is the source's words.
+    assert issues(quoted("domestic  air travel GREW 11%"), given, A) == []
+    assert issues(quoted("Bookings doubled in 2026."), given, A) == [
+        ("quote_not_in_source", "block", "findings[0].citations[0].quote", str(A))
+    ]
+    # A number none of the cited sources shows is flagged for the person.
+    assert issues(quoted("grew 11%", "Demand grew 45% in a year."), given, A) == [
+        ("unsupported_number", "flag", "findings[0].summary", "45%")
     ]
 
 

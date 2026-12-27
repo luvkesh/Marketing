@@ -35,7 +35,9 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from typing import Any, Final
 from uuid import UUID
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+import sqlalchemy as sa
 from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -56,8 +58,10 @@ from mos.core.config import Settings
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, forbidden, not_found
 from mos.outbox import service as outbox
+from mos.research import service as research
 from mos.scheduled_tasks import api as schedules
 from mos.tenancy.models import Brand, Organization
+from mos.website import sites
 
 AGENT: Final = "d0.assistant"
 TURN_REQUESTED: Final = "assistant.turn_requested"
@@ -83,11 +87,13 @@ NOT_STARTED: Final = "turn_not_started"
 
 # Why a reply is held or failed, with the sentence the person sees (never model text).
 HELD_NUMBER: Final = "unchecked_number"
+_HELD: Final = "My answer had a number I could not check against your data, so I did not show it."
+# A held reply that keeps a checked page or request (``hold``).
+HELD_KEPT: Final = (
+    f"{_HELD} What I suggested is below: it was checked, and nothing is done until you confirm it."
+)
 PLAIN: Final[dict[str, str]] = {
-    HELD_NUMBER: (
-        "My answer had a number I could not check against your data, so I did not show it. "
-        "Please ask again in other words, or open the page with the numbers."
-    ),
+    HELD_NUMBER: f"{_HELD} Please ask again, naming the page or the result you mean.",
     "assistant_off": (
         "The assistant is not switched on yet: it has to pass its tests before it can answer."
     ),
@@ -161,21 +167,36 @@ async def start(
     return row
 
 
+def _last_said() -> Any:
+    return func.coalesce(AssistantConversation.last_message_at, AssistantConversation.created_at)
+
+
 async def mine(
-    session: AsyncSession, ctx: OrgContext, brand_id: UUID, *, limit: int = MAX_LISTED
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    *,
+    limit: int = MAX_LISTED,
+    before: UUID | None = None,
 ) -> list[AssistantConversation]:
-    """The caller's conversations about the brand, latest message first."""
+    """The caller's conversations about the brand, latest message first. ``before``: one of
+    them, the last one already shown: the page goes on with those listed after it (404 for
+    anyone else's)."""
     who = _person(ctx)
-    rows = await session.scalars(
-        select(AssistantConversation)
-        .where(AssistantConversation.user_id == who, AssistantConversation.brand_id == brand_id)
-        .order_by(
-            func.coalesce(
-                AssistantConversation.last_message_at, AssistantConversation.created_at
-            ).desc(),
-            AssistantConversation.id.desc(),
+    query = select(AssistantConversation).where(
+        AssistantConversation.user_id == who, AssistantConversation.brand_id == brand_id
+    )
+    if before is not None:
+        after = await get(session, ctx, brand_id, before)
+        said = after.last_message_at or after.created_at
+        query = query.where(
+            sa.tuple_(_last_said(), AssistantConversation.id)
+            < sa.tuple_(sa.literal(said, sa.DateTime(timezone=True)), after.id)
         )
-        .limit(min(limit, MAX_LISTED))
+    rows = await session.scalars(
+        query.order_by(_last_said().desc(), AssistantConversation.id.desc()).limit(
+            min(limit, MAX_LISTED)
+        )
     )
     return list(rows)
 
@@ -449,14 +470,34 @@ def flagged(issues: Sequence[Any]) -> Flagged:
 
 
 async def known_for(
-    session: AsyncSession, brand_id: UUID, person: UUID, permissions: frozenset[str]
+    session: AsyncSession,
+    brand_id: UUID,
+    person: UUID,
+    permissions: frozenset[str],
+    *,
+    now: datetime | None = None,
+    source_ids: Sequence[UUID] = (),
 ) -> actions.Known:
-    """The brand's time zone and its scheduled tasks that were not removed, each with
-    whether ``person`` may manage it when someone else made it."""
+    """The brand's time zone (and today there, from ``now``), its scheduled tasks that were
+    not removed, each with whether ``person`` may manage it when someone else made it
+    (``schedules.can_manage_task``'s rule), its active sites, and of ``source_ids`` those
+    that are its Search Console report sources, with their names."""
     brand = await session.get(Brand, brand_id)
     if brand is None:
         raise not_found("brand")
     tasks = await schedules.list_tasks(session, brand_id, limit=schedules.MAX_LIST)
+    try:
+        today = now.astimezone(ZoneInfo(brand.timezone)).date() if now is not None else None
+    except (ZoneInfoNotFoundError, ValueError):
+        today = now.date() if now is not None else None
+    sources: dict[UUID, str] = {}
+    for source_id in dict.fromkeys(source_ids):
+        try:
+            source = await research.get_source(session, brand_id, source_id)
+        except ProblemError:
+            continue
+        if source.kind == SEARCH_REPORT:
+            sources[source.id] = _name(source.title)
     return actions.Known(
         brand.timezone,
         {
@@ -471,12 +512,37 @@ async def known_for(
             )
             for t in tasks
         },
+        today=today,
+        sites={
+            s.id: _name(s.name)
+            for s in await sites.listed(session, brand_id)
+            if s.status == "active"
+        },
+        sources=sources,
     )
 
 
-def _needs_known(reply: AssistantReply) -> bool:
-    found = [actions.ACTIONS.get(p.action) for p in reply.proposals]
-    return any(a is not None and (a.schedules or a.on_task is not None) for a in found)
+# A research source that cites one Search Console query report (``research.models``).
+SEARCH_REPORT: Final = "search_query_report"
+# A site or report name in a card is this long at most.
+MAX_NAME: Final = 120
+
+
+def _name(text: str) -> str:
+    words = " ".join(text.split())
+    return words if len(words) <= MAX_NAME else words[: MAX_NAME - 1].rstrip() + "\u2026"
+
+
+def _source_ids(reply: AssistantReply) -> list[UUID]:
+    found: list[UUID] = []
+    for proposal in reply.proposals:
+        for arg in proposal.args:
+            if arg.name == "source_id" and arg.value:
+                try:
+                    found.append(UUID(arg.value.strip()))
+                except ValueError:
+                    continue
+    return found
 
 
 def checked_reply(
@@ -533,6 +599,37 @@ def checked_reply(
     return destination, proposals, dropped, refs
 
 
+async def _checked(
+    session: AsyncSession,
+    turn: Turn,
+    reply: AssistantReply,
+    *,
+    permissions: frozenset[str],
+    read: frozenset[str],
+    flags: Flagged,
+    now: datetime,
+) -> tuple[dict[str, Any] | None, list[dict[str, Any]], list[dict[str, Any]], list[str]]:
+    """``checked_reply`` with what the checks read from the brand, when it has proposals."""
+    known = (
+        await known_for(
+            session,
+            turn.conversation.brand_id,
+            turn.conversation.user_id,
+            permissions,
+            now=now,
+            source_ids=_source_ids(reply),
+        )
+        if reply.proposals
+        else None
+    )
+    return checked_reply(reply, permissions=permissions, read=read, flags=flags, known=known)
+
+
+# Why ``checked_reply`` drops an item, beside ``actions.DROP_REASONS`` and
+# ``destinations.DROP_REASONS`` (the web app has a sentence for each; a test checks it).
+DROP_REASONS: Final = frozenset({"id_not_read", "another_page_given", "not_read"})
+
+
 def _finished(reply: AssistantMessage, conversation: AssistantConversation, now: datetime) -> None:
     reply.finished_at = now
     conversation.last_message_at = now
@@ -552,13 +649,8 @@ async def answer(
 ) -> AssistantMessage:
     """Records the agent's checked reply: the text, the page that passed and the proposals
     that passed (``proposed``, waiting for the person), with what was dropped and why."""
-    known = (
-        await known_for(session, turn.conversation.brand_id, turn.conversation.user_id, permissions)
-        if _needs_known(reply)
-        else None
-    )
-    destination, proposals, dropped, refs = checked_reply(
-        reply, permissions=permissions, read=read, flags=flags, known=known
+    destination, proposals, dropped, refs = await _checked(
+        session, turn, reply, permissions=permissions, read=read, flags=flags, now=now
     )
     row = turn.reply
     row.status = "answered"
@@ -595,13 +687,36 @@ async def hold(
     execution_id: UUID,
     numbers: int,
     now: datetime,
+    reply: AssistantReply | None = None,
+    permissions: frozenset[str] = frozenset(),
+    read: frozenset[str] = frozenset(),
+    flags: Flagged | None = None,
 ) -> AssistantMessage:
     """The reply had ``numbers`` figures no tool showed: the person gets our sentence, never
-    the model's text (it stays on the agent execution)."""
+    the model's text (it stays on the agent execution). The page and the requests in
+    ``reply`` are checked as ``answer`` checks them and kept: they are written by code from
+    the catalogues, not the model's words, so a held text does not take a request that
+    passed every check away from the person."""
+    destination: dict[str, Any] | None = None
+    proposals: list[dict[str, Any]] = []
+    dropped: list[dict[str, Any]] = []
+    if reply is not None:
+        destination, proposals, dropped, _refs = await _checked(
+            session,
+            turn,
+            reply,
+            permissions=permissions,
+            read=read,
+            flags=flags or Flagged(),
+            now=now,
+        )
     row = turn.reply
     row.status = "held"
     row.reason = HELD_NUMBER
-    row.text = PLAIN[HELD_NUMBER]
+    row.text = HELD_KEPT if destination is not None or proposals else PLAIN[HELD_NUMBER]
+    row.destination = destination
+    row.proposals = proposals
+    row.dropped = dropped
     row.agent_execution_id = execution_id
     _finished(row, turn.conversation, now)
     await session.flush()
@@ -616,6 +731,9 @@ async def hold(
             "agent_execution_id": str(execution_id),
             "reason": HELD_NUMBER,
             "numbers": numbers,
+            "destination": destination["key"] if destination else None,
+            "proposals": [p["action"] for p in proposals],
+            "dropped": [f"{d['kind']}:{d['reason']}" for d in dropped],
         },
     )
     return row
@@ -713,7 +831,9 @@ async def confirm(
         raise not_found("proposal")
     proposal: dict[str, Any] = reply.proposals[index]
     if proposal["status"] != "proposed":
-        raise ProblemError(409, "proposal_used", "this request was already confirmed")
+        # Answered already (two windows, or twice): it may have run or been refused.
+        then = "was already done" if proposal["status"] == "confirmed" else "was already tried"
+        raise ProblemError(409, "proposal_used", f"this request {then}")
     ends = expires_at(reply)
     if ends is None or now >= ends:
         raise ProblemError(409, "proposal_expired", "this request expired; ask again")

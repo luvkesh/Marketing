@@ -39,7 +39,7 @@ test("whatsapp: an approved broadcast becomes a template, submitted once and app
   // An approved broadcast, written by a marketer and approved by the owner.
   await planEntry(owner, "Monsoon fares", "WhatsApp broadcast", dayFromNow(30));
   const writer = await marketer(browser, owner, `writer-${stamp}@example.test`);
-  const adaptation = await approvedAdaptation(owner, writer, "Five hill stations within two hours of the city, from 2,499 rupees.");
+  const adaptation = await approvedAdaptation(owner, writer, "Five hill stations within two hours of the city.");
 
   await writer.goto(adaptation);
   const panel = writer.getByRole("region", { name: "WhatsApp templates" });

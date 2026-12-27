@@ -46,7 +46,8 @@ from mos.website import seo, sites
 # The page that lists the brand's scheduled tasks (a destination of the assistant).
 SCHEDULES_PAGE: Final = "schedules"
 
-# The reason a task paused from the chat keeps when the person gave none.
+# The reason a task paused from the chat keeps: the code's sentence, never model text (the
+# card the person confirmed did not show any other).
 PAUSED_FROM_CHAT: Final = "Paused from the chat."
 
 
@@ -208,9 +209,7 @@ def _scheduler(kind: str) -> Executor:
 async def _pause(
     session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: PauseTaskArgs, today: date
 ) -> Done:
-    task = await schedules.pause(
-        session, ctx, brand_id, args.task_id, reason=args.reason or PAUSED_FROM_CHAT
-    )
+    task = await schedules.pause(session, ctx, brand_id, args.task_id, reason=PAUSED_FROM_CHAT)
     return Done(
         "scheduled_task",
         task.id,

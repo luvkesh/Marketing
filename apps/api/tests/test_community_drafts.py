@@ -56,6 +56,22 @@ def test_the_affiliation_must_be_with_the_brand() -> None:
         "skyline.travel",
     ]
     assert links("e.g. 3.5 hours, i.e. not long") == []
+    # t3-01: any top-level domain, e-mail addresses, full-width and written-out dots.
+    assert links("pay at main-pay.xyz or pay.zz/abc, mail help@pay.co") == [
+        "main-pay.xyz",
+        "pay.zz/abc",
+        "help@pay.co",
+    ]
+    assert links(
+        "book on \uff4d\uff41\uff49\uff4e\uff0d\uff50\uff41\uff59\uff0e\uff43\uff4f\uff4d"
+    ) == ["main-pay.com"]
+    assert links("pay[.]com, pay (dot) in, pay dot shop, pay\u200b.com") == [
+        "pay.com",
+        "pay.in",
+        "pay.shop",
+        "pay.com",
+    ]
+    assert links("U.S. and U.K. trips at 10.30am, St.Petersburg, the A.I. team") == []
 
 
 def test_the_writer_agent_output_is_checked_like_a_draft() -> None:

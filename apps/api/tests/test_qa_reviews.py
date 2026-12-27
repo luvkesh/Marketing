@@ -15,7 +15,7 @@ from mos.core.db import OrgContext, tenant_session
 from mos.creative import checks
 from mos.creative.claims import Unusable
 from tests.conftest import DbHandles
-from tests.helpers import auth, make_client, new_org, new_sub
+from tests.helpers import auth, make_client, new_org, new_sub, qa_team_reads
 from tests.test_calendar import Team, problem, team
 from tests.test_content_briefs import brief, claim, entry
 from tests.test_content_briefs import move as move_brief
@@ -170,6 +170,11 @@ async def test_master_content_with_an_unclaimed_figure_fails_qa(t: Team) -> None
     await move(t, "marketer", second, "in_qa")
     [review] = await reviews(t, "master_content", second["id"])
     assert review["outcome"] == "passed"
+    listed = await t.call("approver", "GET", "/master-content?status=in_qa")
+    # Its checks passed, but the QA team has not read it yet (t5-03).
+    assert [(x["id"], x["checks_passed"]) for x in listed.json()] == [(second["id"], False)]
+    assert t.maker is not None
+    await qa_team_reads(t.maker, UUID(t.org), UUID(second["id"]))
     listed = await t.call("approver", "GET", "/master-content?status=in_qa")
     assert [(x["id"], x["checks_passed"]) for x in listed.json()] == [(second["id"], True)]
     assert (await move(t, "approver", second, "approved")).status_code == 200

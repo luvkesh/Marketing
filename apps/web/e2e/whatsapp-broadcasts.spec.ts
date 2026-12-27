@@ -45,7 +45,7 @@ test("whatsapp broadcasts: the most it can cost is held before sending, and the 
   // An approved template made from approved content.
   await planEntry(owner, "Monsoon fares", "WhatsApp broadcast", dayFromNow(30));
   const writer = await marketer(browser, owner, `writer-${stamp}@example.test`);
-  const adaptation = await approvedAdaptation(owner, writer, "Five hill stations within two hours of the city, from 2,499 rupees.");
+  const adaptation = await approvedAdaptation(owner, writer, "Five hill stations within two hours of the city.");
   await writer.goto(adaptation);
   await writer.getByRole("region", { name: "WhatsApp templates" }).getByRole("link", { name: "Submit as a template" }).click();
   await writer.waitForURL(/\/whatsapp\?adaptation=/);

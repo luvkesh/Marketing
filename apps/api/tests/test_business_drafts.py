@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio.client import Client
 
 from mos.agents import evaluation, registry
+from mos.agents.context import ContextItem, render
 from mos.agents.contracts import (
     BusinessProfileProposal,
     BusinessProfileRequest,
@@ -68,6 +69,20 @@ HOME = UUID("01900000-0000-7000-8000-00000000e001")
 ABOUT = UUID("01900000-0000-7000-8000-00000000e002")
 UNREAD = UUID("01900000-0000-7000-8000-00000000e003")
 ELSEWHERE = UUID("01900000-0000-7000-8000-00000000e099")
+
+# What the page tool showed of each page read (as ``agent_context.tools`` renders it).
+PAGE_TEXT = {
+    HOME: "Book flights and hotels across India. Simple prices. Over 2,000 partner hotels.",
+    ABOUT: "We started in Pune. Over 2,000 partner hotels. Help any time.",
+}
+SHOWN = (
+    render(
+        [
+            ContextItem("research", "untrusted", "Page", t, f"source:{p}")
+            for p, t in PAGE_TEXT.items()
+        ]
+    ),
+)
 INPUT = re.compile(r'<input contract="business_profile.request@1">\n(.*)\n</input>', re.S)
 Brand = dict[str, str]
 
@@ -98,7 +113,7 @@ def codes(output: BusinessProfileProposal) -> list[tuple[str, str, str]]:
     read = frozenset({f"source:{HOME}", f"source:{ABOUT}"})
     return [
         (i.code, i.severity, i.path)
-        for i in validate("business_profile.proposal@1", output, request(), read=read)
+        for i in validate("business_profile.proposal@1", output, request(), read=read, said=SHOWN)
     ]
 
 
@@ -127,6 +142,19 @@ def test_answers_cite_pages_it_read_once_and_name_offered_countries() -> None:
         ("unknown_country", "block", "countries[1]"),
         # 2,000 is quoted; 98% is not.
         ("unsupported_number", "flag", "unique_selling_propositions[1]"),
+    ]
+    # t3-06: a quote that is not on the page is refused and backs no figure.
+    invented = output.model_copy(
+        update={
+            "citations": [PageQuote(source_id=ABOUT, quote="98% happy customers.")],
+            "countries": [],
+            "unique_selling_propositions": ["98% happy customers"],
+            "products_and_services_summary": None,
+        }
+    )
+    assert codes(invented) == [
+        ("quote_not_in_source", "block", "citations[0].quote"),
+        ("unsupported_number", "flag", "unique_selling_propositions[0]"),
     ]
     uncited = output.model_copy(update={"citations": [], "countries": []})
     assert codes(uncited) == [

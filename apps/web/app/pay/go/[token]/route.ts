@@ -5,6 +5,8 @@ import { notAClick } from "@/lib/tracked-links";
 
 export const dynamic = "force-dynamic";
 
+const GONE = "/pay/gone";
+
 /**
  * A tracked link (backlog P.1.5): counts the click and sends the visitor to the address the
  * business chose, with its UTM values. Only an HTTPS address the API returned is followed.
@@ -14,10 +16,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
   const { token } = await params;
   const url = await followLink(token, !notAClick(request.method, request.headers.get("user-agent")));
   if (url === null || !url.startsWith("https://")) {
-    return new NextResponse("This link does not work any more.", {
-      status: 404,
-      headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" },
-    });
+    // The styled not-found card (app/pay/not-found.tsx), answered with a 404 there.
+    return new NextResponse(null, { status: 302, headers: { Location: GONE, "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
   }
   return new NextResponse(null, {
     status: 302,

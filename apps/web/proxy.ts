@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { PATH_HEADER, URL_HEADER } from "@/lib/page-title";
 import { ACCOUNT_SLOTS, ACTING_COOKIE, KEEP_SIGNED_OUT_SECONDS, accountCookie } from "@/lib/accounts";
 import { actingDecision } from "@/lib/acting-proxy";
+import { brokenAddressRewrite } from "@/lib/broken-address";
 import { refreshSessionCookie } from "@/lib/session-refresh";
 
 /**
@@ -38,6 +39,14 @@ export async function proxy(request: NextRequest) {
     "base-uri 'self'",
     "object-src 'none'",
   ].join("; ");
+  const broken = brokenAddressRewrite(request.nextUrl.pathname);
+  if (broken !== null) {
+    const target = request.nextUrl.clone();
+    target.pathname = broken;
+    target.search = "";
+    const response = NextResponse.rewrite(target);
+    return securityHeaders(response, csp);
+  }
   // The page asked for, so a layout can name the browser tab after it (lib/page-title.ts).
   // Set here, so whatever a client sends under this name is replaced.
   // Sign-ins on the own screens: new tokens just before the old ones end, for every account
@@ -87,6 +96,10 @@ export async function proxy(request: NextRequest) {
     }
     if (result.kind === "ended") response.cookies.delete(name);
   }
+  return securityHeaders(response, csp);
+}
+
+function securityHeaders(response: NextResponse, csp: string): NextResponse {
   response.headers.set("Content-Security-Policy", csp);
   // On a deploy served over HTTPS, browsers are told to never fall back to plain HTTP.
   if ((process.env.MOS_WEB_URL ?? "").startsWith("https://")) {

@@ -327,10 +327,10 @@ export default async function Contacts({
                       <input type="checkbox" name="ids" form={BULK} value={c.id} aria-label={`Choose ${label}`} className="shrink-0" />
                     </label>
                     <span className="min-w-0 flex-1">
-                      <Link className="block truncate font-medium hover:underline" href={`${base}/contacts/${c.id}`}>
+                      <Link className="block font-medium wrap-anywhere hover:underline" href={`${base}/contacts/${c.id}`}>
                         {label}
                       </Link>
-                      {sub ? <span className="block truncate text-[0.8125rem] text-fg-muted">{sub}</span> : null}
+                      {sub ? <span className="block wrap-anywhere text-[0.8125rem] text-fg-muted">{sub}</span> : null}
                     </span>
                     <span className="hidden flex-wrap justify-end gap-1 md:flex">
                       {c.tags.slice(0, 3).map((t) => (
@@ -422,7 +422,7 @@ export default async function Contacts({
                   <Badge tone="danger">{row.label}</Badge>
                   {row.demo ? <Badge tone="warning">Demo data</Badge> : null}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate">{row.address}</span>
+                    <span className="block wrap-anywhere">{row.address}</span>
                     {row.note ? <span className="block break-words text-[0.8125rem] text-fg-muted">Why: {row.note}</span> : null}
                   </span>
                   <span className="text-[0.8125rem] text-fg-muted">

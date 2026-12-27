@@ -141,11 +141,13 @@ export async function ResultsOverview({
                 <span className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-[0.8125rem] font-medium">
                   {dropped.has(i.kpi) ? (
                     <Link className="mos-drop-go" href={fixOf(i.kpi)} data-testid={`fix-${i.kpi}`}>
-                      Fix this <span aria-hidden="true">›</span>
+                      Fix this<span className="sr-only">: {kpiName(i.kpi, i.name)}</span>{" "}
+                      <span aria-hidden="true">›</span>
                     </Link>
                   ) : null}
                   <Link className="text-accent hover:underline" href={trendOf(i.kpi)}>
-                    See it over time <span aria-hidden="true">›</span>
+                    See it over time<span className="sr-only">: {kpiName(i.kpi, i.name)}</span>{" "}
+                    <span aria-hidden="true">›</span>
                   </Link>
                 </span>
               </article>

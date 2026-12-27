@@ -14,11 +14,13 @@ import {
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { can, rightsIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
+import { recordMetadata } from "@/lib/record-title";
 import { brandTimeZone } from "@/lib/brand-time";
 import { lastFullMonth, monthForGoal, progress } from "@/lib/goal-progress";
 import { groupKpis } from "@/lib/kpi-groups";
@@ -40,10 +42,22 @@ import { todayIn } from "@/lib/when";
 import { removeTarget, saveObjective, saveTarget } from "../actions";
 import { KpiPicker, type PickerGroup } from "./kpi-picker";
 
+type ObjectiveParams = Promise<{ org: string; brand: string; objective: string }>;
+
+/** The tab names the goal ("Revenue growth · Goals"), read with the same request as the page. */
+export async function generateMetadata({ params }: { params: ObjectiveParams }) {
+  const { org, brand, objective } = await params;
+  const client = await api(`/o/${org}/b/${brand}/objectives/${objective}`);
+  const r = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", {
+    params: { path: { org_id: org, brand_id: brand } },
+  });
+  return recordMetadata(r.data?.find((x) => x.id === objective)?.name, "objectives");
+}
+
 export default async function ObjectiveDetail({
   params,
 }: {
-  params: Promise<{ org: string; brand: string; objective: string }>;
+  params: ObjectiveParams;
 }) {
   const { org, brand, objective } = await params;
   const base = `/o/${org}/b/${brand}/objectives`;
@@ -105,9 +119,9 @@ export default async function ObjectiveDetail({
 
   return (
     <>
-      <Link href={base} className="inline-flex items-center max-sm:min-h-11 pointer-coarse:min-h-11 text-[0.8125rem] text-fg-muted hover:text-fg">
-        ← Goals
-      </Link>
+      <BackLink href={base} className="inline-flex items-center max-sm:min-h-11 pointer-coarse:min-h-11 text-[0.8125rem] text-fg-muted hover:text-fg">
+        Goals
+      </BackLink>
       <PageHeader
         actions={
           o.status !== "active" ? (

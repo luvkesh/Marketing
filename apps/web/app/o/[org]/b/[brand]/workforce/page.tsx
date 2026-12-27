@@ -116,20 +116,22 @@ export default async function Workforce({
             pauses, AI permissions and rules.
           </p>
           {/* Plain figures, not boxes inside the header's glass (owner rule: no box in a box). */}
-          <dl role="region" aria-label="Summary" className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
-            <div className="min-w-0">
-              <dt className="glass-stat-label">AI helpers in use</dt>
-              <dd className="glass-stat-value">{active}</dd>
-            </div>
-            <div className="min-w-0">
-              <dt className="glass-stat-label">Runs, last {view.days} days</dt>
-              <dd className="glass-stat-value">{runs}</dd>
-            </div>
-            <div className="min-w-0">
-              <dt className="glass-stat-label">AI cost, last {view.days} days</dt>
-              <dd className="glass-stat-value wrap-anywhere">{spendLabel(spend)}</dd>
-            </div>
-          </dl>
+          <section aria-label="Summary" className="mt-6">
+            <dl className="flex flex-wrap gap-x-8 gap-y-3">
+              <div className="min-w-0">
+                <dt className="glass-stat-label">AI helpers in use</dt>
+                <dd className="glass-stat-value">{active}</dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="glass-stat-label">Runs, last {view.days} days</dt>
+                <dd className="glass-stat-value">{runs}</dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="glass-stat-label">AI cost, last {view.days} days</dt>
+                <dd className="glass-stat-value wrap-anywhere">{spendLabel(spend)}</dd>
+              </div>
+            </dl>
+          </section>
         </div>
       </header>
 

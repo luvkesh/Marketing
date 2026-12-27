@@ -2,6 +2,7 @@ import { Badge, Card, Disclosure, InlineAlert, PageHeader } from "@mos/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api } from "@/lib/api";
@@ -41,9 +42,9 @@ export default async function VideoProjectPage({
         title={p.title}
         description={p.storyboard.idea}
         actions={
-          <Link className="text-[0.8125rem] text-accent hover:underline" href={base}>
-            ← Video maker
-          </Link>
+          <BackLink className="text-[0.8125rem] text-accent hover:underline" href={base}>
+            Video maker
+          </BackLink>
         }
       />
       <div className="flex flex-col gap-5">

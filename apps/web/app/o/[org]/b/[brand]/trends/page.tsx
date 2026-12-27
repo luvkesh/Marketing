@@ -1,6 +1,7 @@
 import { Badge, Card, EmptyState, Field, PageHeader, Select } from "@mos/ui";
 import Link from "next/link";
 
+import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { datesText } from "@/lib/festivals";
@@ -50,12 +51,12 @@ export default async function Trends({
         description="Searches rising on your site, the pages made from them, and how each is doing, from your own Search Console data. A page goes live only after its checks and approvals."
       />
       <p className="mb-4 text-[0.8125rem]">
-        <Link
+        <BackLink
           className="text-accent hover:underline"
           href={`${brandBase}/studio`}
         >
-          ← Studio
-        </Link>
+          Studio
+        </BackLink>
       </p>
 
       <section aria-label="Pages made from trends" className="mb-8">

@@ -10,6 +10,7 @@ import { dateOnly, dateTime } from "@/lib/when";
 import { formatMinor } from "@/lib/money";
 import {
   MODELS,
+  modelMeaning,
   coverageLine,
   creditLine,
   customersPart,
@@ -195,6 +196,10 @@ export default async function Sales({
             ),
           )}
         </nav>
+        {/* The chosen model's meaning as text: a title reaches neither keyboard, touch nor most screen readers. */}
+        <p className="text-[0.8125rem] text-fg-muted" data-testid="sales-model-meaning">
+          {modelMeaning(model)}
+        </p>
         {/* Said once: with no orders the coverage line already says so, otherwise the reason. */}
         <p className="text-sm" data-testid="sales-coverage">
           {credit.status !== "ok" && credit.orders > 0 && credit.reason ? `${coverageLine(credit)} ${credit.reason}` : coverageLine(credit)}

@@ -20,7 +20,7 @@ import {
   Textarea,
 } from "@mos/ui";
 import { ArrowLeft, Pencil, Plus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { FormState } from "@/lib/form";
 import {
@@ -94,9 +94,23 @@ export function NewScheduledTask({
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<KindKey | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  // Choosing (or going back) removes the pressed button: focus moves to the new step's first
+  // control instead of falling back to the whole panel.
+  const step = useRef<HTMLDivElement>(null);
+  const moved = useRef(false);
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    step.current?.querySelector<HTMLElement>("button, input, select, textarea, a[href]")?.focus();
+  }, [kind, done]);
   const start = () => {
     setKind(null);
     setDone(null);
+  };
+  const choose = (next: KindKey | null) => {
+    moved.current = true;
+    if (next) setKind(next);
+    else start();
   };
   return (
     <Sheet
@@ -119,12 +133,12 @@ export function NewScheduledTask({
             {kind ? CHOICE[kind].title : "Choose what should happen. You pick when next."}
           </SheetDescription>
         </SheetHeader>
-        <div className="flex flex-col gap-4 px-5 pb-6">
+        <div ref={step} className="flex flex-col gap-4 px-5 pb-6">
           {done ? (
             <FadeIn className="flex flex-col gap-4">
               <InlineAlert tone="success" title={done} />
               <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="secondary" onClick={start}>
+                <Button type="button" variant="secondary" onClick={() => choose(null)}>
                   Set up another
                 </Button>
                 <SheetClose asChild>
@@ -143,7 +157,7 @@ export function NewScheduledTask({
                   <li key={k}>
                     <button
                       type="button"
-                      onClick={() => setKind(k)}
+                      onClick={() => choose(k)}
                       className={cn(
                         "flex w-full items-center gap-4 rounded-[20px] border border-border/70 bg-surface-raised p-4 text-left shadow-xs",
                         "transition-[transform,border-color,background-color,box-shadow] duration-200 ease-soft motion-reduce:transition-none",
@@ -163,7 +177,7 @@ export function NewScheduledTask({
           ) : (
             <FadeIn key={kind} className="flex flex-col gap-4">
               <div>
-                <Button type="button" variant="link" onClick={start} className="text-[0.8125rem]">
+                <Button type="button" variant="link" onClick={() => choose(null)} className="text-[0.8125rem]">
                   <ArrowLeft aria-hidden="true" />
                   Choose something else
                 </Button>

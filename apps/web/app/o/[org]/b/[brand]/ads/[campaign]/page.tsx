@@ -44,6 +44,7 @@ import {
   stillLearningNote,
 } from "@/lib/ads";
 import { api, data } from "@/lib/api";
+import { recordMetadata } from "@/lib/record-title";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 import { formatDay } from "@/lib/budgets";
@@ -302,6 +303,16 @@ function Automatic({ p, when }: { p: AutomaticPause; when: When }) {
       {p.finished_at ? <p className="text-[0.8125rem] text-fg-muted">Ran {when(p.finished_at)}</p> : null}
     </li>
   );
+}
+
+/** The tab names the campaign ("Monsoon hill stations · Ads"). */
+export async function generateMetadata({ params }: { params: Promise<{ org: string; brand: string; campaign: string }> }) {
+  const { org, brand, campaign } = await params;
+  const client = await api(`/o/${org}/b/${brand}/ads/${campaign}`);
+  const r = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}", {
+    params: { path: { org_id: org, brand_id: brand, campaign_id: campaign } },
+  });
+  return recordMetadata(r.data?.name, "ads");
 }
 
 /**

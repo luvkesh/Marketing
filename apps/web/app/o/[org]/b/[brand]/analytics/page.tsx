@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { FocusOnArrival } from "@/components/focus-on-arrival";
 import { Drawer } from "@/components/drawer";
 import { KpiName } from "@/components/kpi-name";
 import { MetricValue } from "@/components/metric-value";
@@ -153,7 +154,15 @@ export default async function Analytics({
               <EmptyState title="No number chosen yet">Choose a number and a period, then calculate it.</EmptyState>
             </Card>
           ) : (
-            <Card role="region" aria-label="Your result" id="result" className="flex scroll-mt-4 flex-col gap-4">
+            <Card
+              role="region"
+              aria-label="Your result"
+              id="result"
+              tabIndex={-1}
+              className="flex scroll-mt-4 flex-col gap-4"
+            >
+              {/* Calculate lands here (#result): focus follows, so the result is read out. */}
+              <FocusOnArrival id="result" token={calc.id} />
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="font-medium">

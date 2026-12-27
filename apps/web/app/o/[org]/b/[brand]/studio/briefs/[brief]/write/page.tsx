@@ -1,6 +1,7 @@
 import { Card, Field, Input, InlineAlert, PageHeader, Textarea } from "@mos/ui";
 import Link from "next/link";
 
+import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
@@ -50,9 +51,9 @@ export default async function WriteMasterPage({
         description={`For the brief "${brief.topic}" (${placement(brief)}). Write it once for every channel: once it is approved, each channel gets its own version.`}
       />
       <p className="mb-4 text-[0.8125rem]">
-        <Link className="text-accent hover:underline" href={`${base}/briefs/${brief.id}`}>
-          ← Brief
-        </Link>
+        <BackLink className="text-accent hover:underline" href={`${base}/briefs/${brief.id}`}>
+          Brief
+        </BackLink>
       </p>
       {!canWrite ? (
         <InlineAlert title="Your role reads content here">

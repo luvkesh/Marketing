@@ -1,6 +1,7 @@
 import { Badge, Card, EmptyState, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
+import { BackLink } from "@/components/back-link";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
 import {
@@ -36,9 +37,9 @@ export default async function Publishing({ params }: { params: Promise<{ org: st
         description={`Where approved channel versions go out and how they did. Times are in ${brandRow.timezone}. A post counts as published only once the platform shows it is live.`}
       />
       <p className="mb-4 text-[0.8125rem]">
-        <Link className="text-accent hover:underline" href={base}>
-          ← Studio
-        </Link>
+        <BackLink className="text-accent hover:underline" href={base}>
+          Studio
+        </BackLink>
       </p>
       {attention ? (
         <p className="mb-4 text-[0.8125rem]" data-testid="attention">

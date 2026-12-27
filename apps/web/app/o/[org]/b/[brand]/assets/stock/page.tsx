@@ -1,6 +1,7 @@
 import { Badge, Button, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Segmented } from "@mos/ui";
 import Link from "next/link";
 
+import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { api, data } from "@/lib/api";
@@ -66,9 +67,9 @@ export default async function FreeLibraries({
         title="Free photos, videos and sounds"
         description="Search free libraries and save what you like to your Media library. Only files you may use in ads and change are shown, and each one keeps its credit."
         actions={
-          <Link className="text-[0.8125rem] text-accent hover:underline" href={base}>
-            ← Media library
-          </Link>
+          <BackLink className="text-[0.8125rem] text-accent hover:underline" href={base}>
+            Media library
+          </BackLink>
         }
       />
       {sources.length === 0 ? (

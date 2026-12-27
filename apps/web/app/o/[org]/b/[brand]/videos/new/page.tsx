@@ -1,6 +1,6 @@
 import { Disclosure, PageHeader } from "@mos/ui";
-import Link from "next/link";
 
+import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { blankPlan } from "@/lib/video-maker";
 
@@ -28,9 +28,9 @@ export default async function NewVideo({ params }: { params: Promise<{ org: stri
             : "Start with the hook: the first few seconds decide whether people stay. Saving checks the plan and says what to fix."
         }
         actions={
-          <Link className="text-[0.8125rem] text-accent hover:underline" href={base}>
-            ← Video maker
-          </Link>
+          <BackLink className="text-[0.8125rem] text-accent hover:underline" href={base}>
+            Video maker
+          </BackLink>
         }
       />
       {choices.options.director ? (

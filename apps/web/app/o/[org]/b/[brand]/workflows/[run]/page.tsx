@@ -1,6 +1,7 @@
 import { Badge, Card, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
+import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { LiveRefresh } from "@/components/live-refresh";
 import { api, data } from "@/lib/api";
@@ -55,9 +56,9 @@ export default async function WorkflowRun({
   return (
     <>
       <p className="mb-2 text-[0.8125rem]">
-        <Link className="text-fg-muted underline-offset-2 hover:underline" href={list}>
-          ← Review steps
-        </Link>
+        <BackLink className="text-fg-muted underline-offset-2 hover:underline" href={list}>
+          Review steps
+        </BackLink>
       </p>
       <PageHeader
         title={runLabel(run.definition_key, run.definition_version)}

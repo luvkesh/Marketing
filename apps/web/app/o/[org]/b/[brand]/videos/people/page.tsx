@@ -2,6 +2,7 @@ import { Badge, Card, EmptyState, Field, FieldGroup, Input, PageHeader, Textarea
 import Image from "next/image";
 import Link from "next/link";
 
+import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { usablePhotos } from "@/lib/photo-shoot";
@@ -30,9 +31,9 @@ export default async function VideoPeople({ params }: { params: Promise<{ org: s
         title="People in your videos"
         description="Use your own model from their photos, or have the AI make a new person. The same face is kept in every shot."
         actions={
-          <Link className="text-[0.8125rem] text-accent hover:underline" href={base}>
-            ← Video maker
-          </Link>
+          <BackLink className="text-[0.8125rem] text-accent hover:underline" href={base}>
+            Video maker
+          </BackLink>
         }
       />
       <div className="flex flex-col gap-5">

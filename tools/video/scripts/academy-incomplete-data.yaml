@@ -13,6 +13,7 @@ fixture: academy-data-gaps
 music: upbeat
 narrator: bella
 icon: plug
+title_after: looks-complete
 sources:
   - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
   - { title: "What a Hancock-up: Excel spreadsheet blunder blamed after England under-reports 16,000 COVID-19 cases (The Register, 5 Oct 2020, read 22 Dec 2026)", url: "https://www.theregister.com/2020/10/05/excel_england_coronavirus_contact_error/" }
@@ -25,17 +26,49 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "England · October 2020", hi: "इंग्लैंड · अक्टूबर 2020" }
-            lines:
-              - { text: { en: "For a week, the daily count was wrong.", hi: "एक हफ़्ते तक, रोज़ की गिनती ग़लत थी।" }, small: true, line: 0 }
-              - { text: { en: "15,841 cases.", hi: "15,841 मामले।" }, accent: { en: "15,841", hi: "15,841" }, line: 1 }
-              - { text: { en: "Missing from the count.", hi: "गिनती से ग़ायब।" }, line: 1 }
-              - { text: { en: "Nobody hid them.", hi: "किसी ने छिपाए नहीं थे।" }, small: true, line: 2 }
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "England · October 2020", hi: "इंग्लैंड · अक्टूबर 2020" }
+            source: "The Register, 5 October 2020"
+            camera:
+              - { x: 50, y: 62, zoom: 1.16, narrow: { x: 50, y: 58, zoom: 1.06 } }
+              - { line: 1, after: -0.1, x: 50, y: 50, zoom: 1.0, dur: 1.6 }
+            cast:
+              - { art: icon-clipboard-list, x: 50, y: 95, h: 58, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: were wrong, hi: ग़लत थे }, amt: 3 }, { do: strain, line: 2, word: { en: An old, hi: एक पुराने }, after: 0.0, dur: 2.2 }, { do: shake, line: 2, word: { en: ran out of, hi: लाइनें ख़त्म }, amt: 2.6 }],
+                  tall: { x: 50, y: 84, h: 42 }, square: { x: 50, y: 97, h: 44 } }
+              - { art: icon-contact, x: 42, y: 74, h: 20, line: 0, after: -0.5, enter: drop, front: true, idle: none, shadow: false, rot: -8, acts: [{ do: shake, line: 2, word: { en: ran out of, hi: लाइनें ख़त्म }, amt: 1.6 }],
+                  tall: { x: 38, y: 69, h: 14 }, square: { x: 40, y: 81, h: 14 } }
+              - { art: icon-contact, x: 58, y: 80, h: 20, line: 0, after: 0.0, enter: drop, front: true, idle: none, shadow: false, rot: 7, acts: [{ do: shake, line: 2, word: { en: ran out of, hi: लाइनें ख़त्म }, amt: 1.6 }],
+                  tall: { x: 62, y: 73, h: 14 }, square: { x: 60, y: 86, h: 14 } }
+              - { art: icon-contact, x: 46, y: 91, h: 20, line: 0, after: 0.5, enter: drop, front: true, idle: none, shadow: false, rot: -3, acts: [{ do: shake, line: 2, word: { en: ran out of, hi: लाइनें ख़त्म }, amt: 1.6 }],
+                  tall: { x: 43, y: 81, h: 14 }, square: { x: 45, y: 94, h: 14 } }
+              - { art: icon-contact, x: 74, y: 72, h: 20, line: 2, word: { en: everything after, hi: आख़िरी लाइन }, after: -0.2, enter: drop, front: true, idle: none, shadow: false, rot: 16, acts: [{ do: tilt, line: 2, word: { en: everything after, hi: आख़िरी लाइन }, after: 0.25, rot: 60 }, { do: move, line: 2, word: { en: everything after, hi: आख़िरी लाइन }, after: 0.3, x: 88, y: 140, dur: 0.9 }],
+                  tall: { x: 84, y: 66, h: 14, acts: [{ do: tilt, line: 2, word: { en: everything after, hi: आख़िरी लाइन }, after: 0.25, rot: 60 }, { do: move, line: 2, word: { en: everything after, hi: आख़िरी लाइन }, after: 0.3, x: 94, y: 130, dur: 0.9 }] }, square: { x: 80, y: 78, h: 14 } }
+              - { art: icon-contact, x: 26, y: 78, h: 20, line: 2, word: { en: everything after, hi: आख़िरी लाइन }, after: 0.2, enter: drop, front: true, idle: none, shadow: false, rot: -14, acts: [{ do: tilt, line: 2, word: { en: everything after, hi: आख़िरी लाइन }, after: 0.65, rot: -60 }, { do: move, line: 2, word: { en: everything after, hi: आख़िरी लाइन }, after: 0.7, x: 12, y: 140, dur: 0.9 }],
+                  tall: { x: 16, y: 70, h: 14, acts: [{ do: tilt, line: 2, word: { en: everything after, hi: आख़िरी लाइन }, after: 0.65, rot: -60 }, { do: move, line: 2, word: { en: everything after, hi: आख़िरी लाइन }, after: 0.7, x: 6, y: 130, dur: 0.9 }] }, square: { x: 20, y: 82, h: 14 } }
+              - { art: icon-contact, x: 79, y: 80, h: 20, line: 2, word: { en: everything after, hi: आख़िरी लाइन }, after: 0.6, enter: drop, front: true, idle: none, shadow: false, rot: 10, acts: [{ do: tilt, line: 2, word: { en: everything after, hi: आख़िरी लाइन }, after: 1.05, rot: 50 }, { do: move, line: 2, word: { en: everything after, hi: आख़िरी लाइन }, after: 1.1, x: 90, y: 140, dur: 0.9 }],
+                  tall: { x: 82, y: 74, h: 14, acts: [{ do: tilt, line: 2, word: { en: everything after, hi: आख़िरी लाइन }, after: 1.05, rot: 50 }, { do: move, line: 2, word: { en: everything after, hi: आख़िरी लाइन }, after: 1.1, x: 90, y: 130, dur: 0.9 }] }, square: { x: 82, y: 84, h: 14 } }
+              - { art: icon-contact, x: 21, y: 74, h: 20, line: 2, word: { en: left out, hi: छूट गया }, after: -0.5, enter: drop, front: true, idle: none, shadow: false, rot: -10, acts: [{ do: tilt, line: 2, word: { en: left out, hi: छूट गया }, after: -0.05, rot: -50 }, { do: move, line: 2, word: { en: left out, hi: छूट गया }, after: 0.0, x: 10, y: 140, dur: 0.9 }],
+                  tall: { x: 18, y: 66, h: 14, acts: [{ do: tilt, line: 2, word: { en: left out, hi: छूट गया }, after: -0.05, rot: -50 }, { do: move, line: 2, word: { en: left out, hi: छूट गया }, after: 0.0, x: 8, y: 130, dur: 0.9 }] }, square: { x: 18, y: 78, h: 14 } }
+            words:
+              - { kind: line, line: 0, word: { en: For one, hi: एक हफ़्ते }, after: -0.2, text: { en: "The daily count was wrong", hi: "रोज़ की गिनती ग़लत थी" }, accent: { en: wrong, hi: ग़लत }, x: 50, y: 24, w: 160, size: 9.6, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 27, w: 86, size: 10 }, square: { x: 50, y: 23, w: 90, size: 7.8 } }
+              - { kind: count, line: 1, after: 0.0, to: 15841, dur: 1.9, label: { en: "cases missing from the count", hi: "मामले गिनती से ग़ायब" }, x: 50, y: 27, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 29 }, square: { x: 50, y: 25 } }
+              - { kind: line, line: 2, after: 0.0, text: { en: "Nobody hid them", hi: "किसी ने छिपाए नहीं थे" }, accent: { en: Nobody, hi: किसी ने }, x: 50, y: 24, w: 150, size: 9.6, until: { line: 2, word: { en: ran out of, hi: लाइनें ख़त्म }, after: -0.1 },
+                  tall: { x: 50, y: 27, w: 86, size: 10 }, square: { x: 50, y: 23, w: 90, size: 7.8 } }
+              - { kind: stamp, line: 2, word: { en: ran out of, hi: लाइनें ख़त्म }, after: 0.0, text: { en: "Sheet full", hi: "शीट भर गई" }, x: 50, y: 25, size: 11, rot: -5,
+                  tall: { x: 50, y: 29, size: 9.4 }, square: { x: 50, y: 25, size: 9 } }
+            fx:
+              - { fx: quake, line: 2, word: { en: ran out of, hi: लाइनें ख़त्म }, after: 0.18, amt: 1.0 }
+              - { fx: dust, line: 2, word: { en: ran out of, hi: लाइनें ख़त्म }, after: 0.2, at: [50, 94], size: 30, tall: { at: [50, 83] }, square: { at: [50, 96] } }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.42, reach: 60 }
         say:
-          - en: For one week in twenty twenty, England's daily virus figures were wrong.
-            hi: दो हज़ार बीस में एक हफ़्ते तक, इंग्लैंड के कोरोना के रोज़ के आँकड़े ग़लत थे।
+          - en: England, twenty twenty. For one week, the daily virus figures were wrong.
+            hi: इंग्लैंड, दो हज़ार बीस। एक हफ़्ते तक, कोरोना के रोज़ के आँकड़े ग़लत थे।
           - en: Fifteen thousand, eight hundred and forty one cases were missing from the count.
             hi: पंद्रह हज़ार आठ सौ इकतालीस मामले गिनती में थे ही नहीं।
           - en: Nobody hid them. An old spreadsheet format ran out of rows, and everything after the last row was left out.
@@ -44,17 +77,29 @@ chapters:
       - id: excel
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "England · 25 September to 2 October 2020", hi: "पब्लिक हेल्थ इंग्लैंड · 25 सितंबर से 2 अक्टूबर 2020" }
-            title: { en: "The sheet was full. Nobody was told.", hi: "शीट भर चुकी थी। किसी को पता नहीं चला।" }
-            value: 65536
-            label: { en: "rows: all an old .XLS sheet can hold", hi: "लाइनें: पुरानी .XLS शीट में बस इतनी ही आती हैं" }
-            accent: { en: all an old .XLS sheet can hold, hi: बस इतनी ही आती हैं }
-            line: 0
-            bars:
-              - { label: { en: "Cases left out of the daily figures", hi: "रोज़ के आँकड़ों से छूटे मामले" }, value: 15841, text: { en: "15,841", hi: "15,841" }, best: true, line: 1 }
+            set: stage
+            tag: { en: "25 September to 2 October 2020", hi: "25 सितंबर से 2 अक्टूबर 2020" }
             source: "The Register, 5 October 2020"
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: They just, hi: वे बस }, after: -0.2, x: 50, y: 62, zoom: 1.12, dur: 1.4, narrow: { x: 50, y: 56, zoom: 1.04 } }
+            cast:
+              - { art: icon-archive, x: 50, y: 95, h: 46, enter: fade, idle: none, shadow: 1, acts: [{ do: strain, line: 0, after: 0.3, dur: 2.6 }, { do: hop, line: 0, word: { en: That is, hi: पुराने }, amt: 5 }, { do: leave, line: 1, after: -0.3, to: down }],
+                  tall: { x: 50, y: 84, h: 34 }, square: { x: 50, y: 97, h: 36 } }
+              - { art: icon-chart-column, x: 50, y: 95, h: 52, line: 1, after: -0.1, enter: rise, idle: none, shadow: 1, acts: [{ do: move, line: 1, word: { en: out lower, hi: कम निकले }, after: -0.1, h: 28, dur: 0.7 }, { do: dim, line: 1, word: { en: out lower, hi: कम निकले }, after: 0.4 }],
+                  tall: { x: 50, y: 84, h: 38, acts: [{ do: move, line: 1, word: { en: out lower, hi: कम निकले }, after: -0.1, h: 20, dur: 0.7 }, { do: dim, line: 1, word: { en: out lower, hi: कम निकले }, after: 0.4 }] }, square: { x: 50, y: 97, h: 40, acts: [{ do: move, line: 1, word: { en: out lower, hi: कम निकले }, after: -0.1, h: 22, dur: 0.7 }, { do: dim, line: 1, word: { en: out lower, hi: कम निकले }, after: 0.4 }] } }
+            words:
+              - { kind: count, line: 0, after: 0.0, to: 65536, dur: 2.4, label: { en: "rows: all an old .XLS sheet can hold", hi: "लाइनें: पुरानी .XLS शीट में बस इतनी" }, x: 50, y: 27, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 29, w: 84 }, square: { x: 50, y: 25, w: 88 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "No warning.", hi: "कोई चेतावनी नहीं।" }, accent: { en: "No", hi: "नहीं" }, x: 50, y: 20, w: 150, size: 9.6,
+                  tall: { x: 50, y: 25, w: 86, size: 10 }, square: { x: 50, y: 19, w: 90, size: 8.4 } }
+              - { kind: line, line: 1, word: { en: They just, hi: वे बस }, after: -0.1, text: { en: "Just a lower number.", hi: "बस एक कम आँकड़ा।" }, accent: { en: lower, hi: कम }, x: 50, y: 34, w: 150, size: 9.6,
+                  tall: { x: 50, y: 37, w: 86, size: 9 }, square: { x: 50, y: 32, w: 90, size: 8 } }
+            fx:
+              - { fx: dust, line: 0, word: { en: That is, hi: पुराने }, after: 0.4, at: [50, 94], size: 28, tall: { at: [50, 83] }, square: { at: [50, 96] } }
+              - { fx: dust, line: 1, word: { en: out lower, hi: कम निकले }, after: 0.2, at: [50, 94], size: 26, tall: { at: [50, 83] }, square: { at: [50, 96] } }
         say:
           - en: Sixty five thousand, five hundred and thirty six. That is every row the old Excel format can hold.
             hi: पैंसठ हज़ार पाँच सौ छत्तीस। पुराने एक्सेल फ़ॉर्मैट की एक शीट में बस इतनी ही लाइनें आती हैं।
@@ -64,12 +109,30 @@ chapters:
       - id: looks-complete
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "The real danger", hi: "असली ख़तरा" }
-            lines:
-              - { text: { en: "The worst thing data can do?", hi: "डेटा की सबसे बुरी हरकत?" }, line: 0 }
-              - { text: { en: "Look complete.", hi: "पूरा दिखना।" }, accent: { en: Look complete, hi: पूरा दिखना }, line: 1 }
+            set: tribunal
+            tag: { en: "The real danger", hi: "असली ख़तरा" }
+            camera:
+              - { x: 50, y: 40, zoom: 1.5, tall: { x: 50, y: 44, zoom: 1.25 }, square: { x: 50, y: 42, zoom: 1.3 } }
+              - { line: 1, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 0.9 }
+            cast:
+              - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, enter: fade, shadow: false, acts: [{ do: hop, line: 0, word: { en: the worst, hi: सबसे बुरी }, amt: 1.6 }, { do: leave, line: 1, after: -0.4, dur: 0.4 }] }
+              - { art: chatbot-happy, x: 24, y: 97, h: 62, line: 1, after: -0.5, enter: left, acts: [{ do: hop, line: 1, word: { en: Look complete, hi: पूरा दिखना }, amt: 7 }, { do: swap, line: 1, word: { en: it is not, hi: वह पूरा }, after: 0.0, art: chatbot-worried }, { do: shake, line: 1, word: { en: it is not, hi: वह पूरा }, after: 0.05, amt: 2 }],
+                  tall: { x: 32, y: 85, h: 48 }, square: { x: 26, y: 98, h: 48 } }
+              - { art: hero-search, x: 78, y: 97, h: 58, line: 1, word: { en: when, hi: जबकि }, after: -0.2, enter: right, acts: [{ do: hop, line: 1, word: { en: it is not, hi: वह पूरा }, amt: 5 }],
+                  tall: { x: 76, y: 85, h: 42 }, square: { x: 77, y: 98, h: 44 } }
+            words:
+              - { kind: line, line: 0, word: { en: the worst, hi: सबसे बुरी }, after: -0.2, text: { en: "The worst thing data can do?", hi: "डेटा की सबसे बुरी हरकत?" }, accent: { en: worst, hi: सबसे बुरी }, x: 50, y: 84, w: 160, size: 9.4, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 70, w: 86, size: 9.6 }, square: { x: 50, y: 82, w: 90, size: 7.8 } }
+              - { kind: bubble, line: 1, after: -0.1, side: left, text: { en: "It is all here!", hi: "सब कुछ यहीं है!" }, x: 50, y: 24, w: 74, size: 8.6, dur: 0.6, dots: 0.05,
+                  tall: { x: 50, y: 25, w: 78, size: 8 }, square: { x: 48, y: 21, w: 72, size: 7 } }
+              - { kind: stamp, line: 1, word: { en: it is not, hi: वह पूरा }, after: 0.0, text: { en: "It is not", hi: "पूरा नहीं है" }, x: 53, y: 50, size: 11, rot: -6,
+                  tall: { x: 50, y: 41, size: 9.4 }, square: { x: 50, y: 41, size: 9 } }
+            fx:
+              - { fx: quake, line: 1, word: { en: it is not, hi: वह पूरा }, after: 0.18, amt: 1.0 }
+            shade:
+              - { side: bottom, line: 0, after: -2, amt: 0.6, reach: 46, until: { line: 1, after: -0.3 } }
         say:
           - en: And that is the worst thing data can do.
             hi: और डेटा की सबसे बुरी हरकत यही है।
@@ -78,25 +141,67 @@ chapters:
       - id: fake-zero
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "The most dangerous number is a fake zero", hi: "सबसे ख़तरनाक आँकड़ा है नक़ली शून्य" }
-            left:
-              label: { en: "Missing, shown as zero", hi: "ग़ायब को शून्य दिखाना" }
-              text: { en: "“Website visits: 0”", hi: "“Website visits: 0”" }
-              note: { en: "You stop the ad that was working", hi: "आप वही विज्ञापन बंद कर देते हैं जो अच्छा चल रहा था" }
-              line: 0
-            right:
-              label: { en: How AutoGrow X shows it, hi: AutoGrow X ऐसे दिखाता है }
-              text: { en: "“Website visits: — Unavailable, not zero. No readings for these days.”", hi: "“Website visits: — Unavailable, not zero. इन दिनों की कोई रीडिंग नहीं।”" }
-              accent: { en: "Unavailable, not zero", hi: "Unavailable, not zero" }
-              note: { en: "A gap, with its reason", hi: "कमी, अपनी वजह के साथ" }
-              line: 1
-            verdict: { text: { en: "Zero is a fact. Missing is a question.", hi: "शून्य एक तथ्य है। ग़ायब होना एक सवाल है।" }, line: 2 }
-            source: "Left: example. Right: AutoGrow X, Results"
+            set: shop
+            set_at: { y: 30 }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: director-chair, x: 15, y: 97, h: 46, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: You panic, hi: आप घबराकर }, amt: 8 }],
+                  tall: { x: 22, y: 84, h: 34 }, square: { x: 18, y: 98, h: 34 } }
+              - { art: icon-megaphone, x: 45, y: 95, h: 32, enter: fade, idle: none, shadow: 1, acts: [{ do: swing, line: 0, after: 0.2, amt: 8 }, { do: shake, line: 0, word: { en: stop the, hi: बंद कर }, amt: 2 }, { do: dim, line: 0, word: { en: stop the, hi: बंद कर }, after: 0.2 }],
+                  tall: { x: 52, y: 84, h: 22 }, square: { x: 46, y: 97, h: 24 } }
+              - { art: family, x: 82, y: 97, h: 56, enter: fade, acts: [{ do: hop, line: 0, after: 0.4, amt: 4 }, { do: move, line: 0, word: { en: that was, hi: जो अच्छा }, after: 0.0, x: 130, dur: 1.6, steps: 5 }],
+                  tall: { x: 80, y: 84, h: 40, acts: [{ do: hop, line: 0, after: 0.4, amt: 4 }, { do: move, line: 0, word: { en: that was, hi: जो अच्छा }, after: 0.0, x: 150, dur: 1.6, steps: 5 }] }, square: { x: 80, y: 98, h: 42 } }
+            words:
+              - { kind: line, line: 0, word: { en: website visits, hi: वेबसाइट विज़िट }, after: -0.1, text: { en: "Website visits: 0", hi: "वेबसाइट विज़िट: 0" }, accent: { en: "0", hi: "0" }, x: 50, y: 38, w: 130, size: 10.6, until: { line: 0, word: { en: stop the, hi: बंद कर }, after: -0.1 },
+                  tall: { x: 50, y: 34, w: 86, size: 9.6 }, square: { x: 50, y: 37, w: 90, size: 8.4 } }
+              - { kind: stamp, line: 0, word: { en: stop the, hi: बंद कर }, after: 0.0, text: { en: "Good ad: stopped", hi: "अच्छा विज्ञापन: बंद" }, x: 50, y: 40, size: 9, rot: -5,
+                  tall: { x: 50, y: 37, size: 7.2 }, square: { x: 50, y: 39, size: 7 } }
+            fx:
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, tall: { w: 29 }, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" } }
+              - { fx: quake, line: 0, word: { en: stop the, hi: बंद कर }, after: 0.18, amt: 0.9 }
+              - { fx: dust, line: 0, word: { en: that was, hi: जो अच्छा }, after: 0.3, at: [84, 95], size: 24, tall: { at: [78, 83] }, square: { at: [80, 96] } }
+            shade:
+              - { side: all, line: 0, after: -3, amt: 0.3 }
         say:
           - en: Now your Monday. A report says website visits, zero. You panic, and stop the ad that was working. This is an example.
             hi: अब आपका सोमवार। रिपोर्ट कहती है, वेबसाइट विज़िट, शून्य। आप घबराकर वही विज्ञापन बंद कर देते हैं जो अच्छा चल रहा था। यह एक उदाहरण है।
+      - id: a-dash
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            tag: { en: "How AutoGrow X shows it", hi: "AutoGrow X ऐसे दिखाता है" }
+            camera:
+              - { x: 50, y: 48, zoom: 1.08, narrow: { x: 50, y: 50, zoom: 1.02 } }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-data, x: 84, y: 97, h: 60, line: 0, after: -0.2, enter: right, acts: [{ do: hop, line: 0, word: { en: shows a dash, hi: एक डैश }, amt: 6 }, { do: leave, line: 1, after: -0.4, to: right }],
+                  tall: { x: 70, y: 84, h: 44 }, square: { x: 79, y: 98, h: 44 } }
+              - { art: icon-badge-check, x: 27, y: 94, h: 42, line: 1, after: -0.1, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: a fact, hi: एक तथ्य }, amt: 6 }],
+                  tall: { x: 27, y: 83, h: 26 }, square: { x: 27, y: 96, h: 30 } }
+              - { art: hero-search, x: 73, y: 97, h: 56, line: 1, word: { en: Missing, hi: ग़ायब होना }, after: -0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: a question, hi: एक सवाल }, amt: 7 }],
+                  tall: { x: 72, y: 84, h: 38 }, square: { x: 74, y: 98, h: 42 } }
+            words:
+              - { kind: line, line: 0, after: 0.2, text: { en: "0", hi: "0" }, x: 40, y: 44, w: 60, size: 34, until: { line: 0, word: { en: as zero, hi: कभी शून्य }, after: 0.3 },
+                  tall: { x: 50, y: 34, w: 60, size: 30 }, square: { x: 40, y: 38, w: 60, size: 28 } }
+              - { kind: stamp, line: 0, word: { en: as zero, hi: कभी शून्य }, after: 0.35, text: { en: "Never a fake zero", hi: "नक़ली शून्य कभी नहीं" }, x: 42, y: 36, size: 9.4, rot: -6, until: { line: 0, word: { en: shows a dash, hi: एक डैश }, after: -0.15 },
+                  tall: { x: 50, y: 33, size: 7 }, square: { x: 48, y: 32, size: 7 } }
+              - { kind: line, line: 0, word: { en: shows a dash, hi: एक डैश }, after: 0.0, text: { en: "—", hi: "—" }, x: 40, y: 34, w: 60, size: 30, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 29, w: 60, size: 26 }, square: { x: 42, y: 27, w: 60, size: 24 } }
+              - { kind: card, line: 0, word: { en: Unavailable, hi: Unavailable }, after: -0.1, icon: message-quote, text: { en: "Unavailable, not zero", hi: "Unavailable, not zero" }, accent: { en: Unavailable, hi: Unavailable }, x: 40, y: 58, w: 84, size: 6, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 42, w: 84, size: 5.6 }, square: { x: 44, y: 46, w: 72, size: 5 } }
+              - { kind: line, line: 1, after: 0.0, text: { en: "Zero is a fact.", hi: "शून्य एक तथ्य है।" }, accent: { en: fact, hi: तथ्य }, x: 50, y: 20, w: 150, size: 9.6,
+                  tall: { x: 50, y: 25, w: 86, size: 10 }, square: { x: 50, y: 19, w: 90, size: 8.4 } }
+              - { kind: line, line: 1, word: { en: Missing, hi: ग़ायब होना }, after: -0.1, text: { en: "Missing is a question.", hi: "ग़ायब होना एक सवाल है।" }, accent: { en: question, hi: सवाल }, x: 50, y: 34, w: 160, size: 9.6,
+                  tall: { x: 50, y: 37, w: 88, size: 8.8 }, square: { x: 50, y: 32, w: 92, size: 7.8 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: as zero, hi: कभी शून्य }, after: 0.5, amt: 0.7 }
+              - { fx: burst, line: 1, word: { en: a question, hi: एक सवाल }, after: 0.1, at: [73, 70], size: 40, tall: { at: [72, 70] }, square: { at: [74, 78] } }
+        say:
           - en: AutoGrow X never shows missing as zero. A number it cannot work out shows a dash, and the words, Unavailable, not zero.
             hi: AutoGrow X जो नहीं है, उसे कभी शून्य नहीं दिखाता। जो आँकड़ा वह निकाल नहीं सकता, वहाँ एक डैश दिखता है, और लिखा होता है, Unavailable, not zero।
             speak: { hi: "ऑटोग्रो एक्स जो नहीं है, उसे कभी शून्य नहीं दिखाता। जो आँकड़ा वह निकाल नहीं सकता, वहाँ एक डैश दिखता है, और लिखा होता है, अनअवेलेबल, नॉट ज़ीरो।" }
@@ -109,14 +214,43 @@ chapters:
       - id: three-gaps
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Three ways data lets you down", hi: "डेटा तीन तरह से धोखा देता है" }
-            steps:
-              - { icon: plug, title: { en: Not connected, hi: जुड़ा ही नहीं }, note: { en: "The AI team can't see it at all", hi: "AI टीम उसे देख ही नहीं सकती" }, line: 0 }
-              - { icon: hourglass, title: { en: "Never synced or stale", hi: "सिंक नहीं, या पुराना" }, note: { en: "Connected, but the numbers stopped", hi: "जुड़ा है, पर आँकड़े रुक गए" }, line: 1 }
-              - { icon: history, title: { en: Still settling, hi: अभी पक रहा है }, note: { en: "Processing can take 24 to 48 hours", hi: "प्रोसेसिंग में 24 से 48 घंटे लग सकते हैं" }, best: true, line: 2 }
-            source: "Google Analytics Help, Data freshness"
+            set: road
+            drift: 0
+            tag: { en: "Three ways data lets you down", hi: "डेटा तीन तरह से धोखा देता है" }
+            source: "Google Analytics Help: data freshness"
+            camera:
+              - { x: 34, y: 58, zoom: 1.2, narrow: { x: 50, y: 54, zoom: 1.04 } }
+              - { line: 1, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 22, y: 97, h: 62, enter: fade, acts: [{ do: hop, line: 0, word: { en: Not connected, hi: जुड़ा ही नहीं }, amt: 5 }, { do: tilt, line: 0, word: { en: cannot see, hi: देख ही }, rot: -6 }, { do: tilt, line: 1, after: -0.2, rot: 0 }, { do: hop, line: 2, word: { en: Google, hi: गूगल }, amt: 5 }],
+                  tall: { x: 25, y: 84, h: 46 }, square: { x: 22, y: 98, h: 46 } }
+              - { art: icon-plug, x: 55, y: 93, h: 30, line: 0, word: { en: Not connected, hi: जुड़ा ही नहीं }, after: -0.2, enter: drop, idle: none, shadow: 1, rot: -14, acts: [{ do: dim, line: 0, word: { en: cannot see, hi: देख ही }, after: 0.0 }, { do: leave, line: 1, after: -0.4, to: down }],
+                  tall: { x: 70, y: 83, h: 22 }, square: { x: 64, y: 96, h: 24 } }
+              - { art: minibus, x: 128, y: 95, h: 54, enter: fade, idle: none,
+                  acts: [{ do: move, line: 1, after: -0.1, x: 74, dur: 1.5 }, { do: shake, line: 1, word: { en: stopped arriving, hi: आना बंद }, after: -0.1, amt: 2 }, { do: tilt, line: 1, word: { en: stopped arriving, hi: आना बंद }, after: 0.2, rot: 3 }, { do: tilt, line: 2, after: -0.1, rot: 0 }, { do: move, line: 2, after: 0.1, x: 66, dur: 7 }],
+                  tall: { x: 170, y: 83, h: 44, acts: [{ do: move, line: 1, after: -0.1, x: 72, dur: 1.5 }, { do: shake, line: 1, word: { en: stopped arriving, hi: आना बंद }, after: -0.1, amt: 2 }, { do: tilt, line: 1, word: { en: stopped arriving, hi: आना बंद }, after: 0.2, rot: 3 }, { do: tilt, line: 2, after: -0.1, rot: 0 }, { do: move, line: 2, after: 0.1, x: 66, dur: 7 }] },
+                  square: { x: 150, y: 97, h: 42, acts: [{ do: move, line: 1, after: -0.1, x: 73, dur: 1.5 }, { do: shake, line: 1, word: { en: stopped arriving, hi: आना बंद }, after: -0.1, amt: 2 }, { do: tilt, line: 1, word: { en: stopped arriving, hi: आना बंद }, after: 0.2, rot: 3 }, { do: tilt, line: 2, after: -0.1, rot: 0 }, { do: move, line: 2, after: 0.1, x: 67, dur: 7 }] } }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "Three ways to go wrong", hi: "धोखे के तीन रास्ते" }, accent: { en: Three, hi: तीन }, x: 50, y: 23, w: 150, size: 9.6, until: { line: 0, word: { en: Not connected, hi: जुड़ा ही नहीं }, after: -0.1 },
+                  tall: { x: 50, y: 27, w: 86, size: 10 }, square: { x: 50, y: 22, w: 90, size: 8 } }
+              - { kind: stamp, line: 0, word: { en: Not connected, hi: जुड़ा ही नहीं }, after: 0.0, text: { en: "1. Not connected", hi: "1. जुड़ा ही नहीं" }, x: 50, y: 25, size: 9.6, rot: -4, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 28, size: 7 }, square: { x: 50, y: 24, size: 7.2 } }
+              - { kind: stamp, line: 1, word: { en: or stale, hi: या पुराना }, after: 0.0, text: { en: "2. Stopped arriving", hi: "2. आना बंद" }, x: 50, y: 25, size: 9.6, rot: 3, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 28, size: 6.2 }, square: { x: 50, y: 24, size: 6.6 } }
+              - { kind: stamp, tone: gold, line: 2, after: 0.0, text: { en: "3. Still settling", hi: "3. अभी पक रहा है" }, x: 50, y: 25, size: 9.6, rot: -3, until: { line: 2, word: { en: twenty four, hi: चौबीस }, after: -0.3 },
+                  tall: { x: 50, y: 28, size: 8 }, square: { x: 50, y: 24, size: 7.6 } }
+              - { kind: line, line: 2, word: { en: twenty four, hi: चौबीस }, after: -0.2, text: { en: "24 to 48 hours", hi: "24 से 48 घंटे" }, accent: { en: 24 to 48, hi: 24 से 48 }, x: 50, y: 22, w: 150, size: 11, until: { line: 2, word: { en: So the newest, hi: इसलिए सबसे }, after: -0.1 },
+                  tall: { x: 50, y: 27, w: 86, size: 11 }, square: { x: 50, y: 22, w: 90, size: 9 } }
+              - { kind: line, line: 2, word: { en: So the newest, hi: इसलिए सबसे }, after: 0.0, text: { en: "Newest days: least finished", hi: "सबसे ताज़ा दिन, सबसे अधूरे" }, accent: { en: least finished, hi: सबसे अधूरे }, x: 50, y: 22, w: 165, size: 9,
+                  tall: { x: 50, y: 27, w: 86, size: 9.4 }, square: { x: 50, y: 22, w: 92, size: 7.4 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: Not connected, hi: जुड़ा ही नहीं }, after: 0.18, amt: 0.7 }
+              - { fx: steam, line: 1, word: { en: stopped arriving, hi: आना बंद }, after: 0.0, at: [66, 58], until: { line: 2, after: 0.0 }, tall: { at: [58, 58] }, square: { at: [62, 66] } }
+              - { fx: dust, line: 1, after: 0.6, at: [84, 94], size: 26, tall: { at: [82, 82] }, square: { at: [84, 96] } }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }
         say:
           - en: Data lets you down in three ways. Not connected. Your AI team cannot see that account at all.
             hi: डेटा तीन तरह से धोखा देता है। जुड़ा ही नहीं। आपकी AI टीम उस अकाउंट को देख ही नहीं सकती।
@@ -228,16 +362,54 @@ chapters:
       - id: kinds
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Every number says what kind it is", hi: "हर आँकड़ा बताता है कि वह किस क़िस्म का है" }
-            items:
-              - { icon: chart-column, text: { en: "Measured: reported by the platform or your own records", hi: "Measured: प्लेटफ़ॉर्म या आपके अपने रिकॉर्ड से" }, accent: { en: Measured, hi: Measured }, tone: do, line: 0 }
-              - { icon: list-checks, text: { en: "Calculated: from measured numbers, with a fixed formula", hi: "Calculated: मापे गए आँकड़ों से, तय फ़ॉर्मूले से" }, accent: { en: Calculated, hi: Calculated }, tone: do, line: 1 }
-              - { icon: lightbulb, text: { en: "Estimate or Forecast: not measured, or not happened yet", hi: "Estimate या Forecast: मापा नहीं गया, या अभी हुआ नहीं" }, tone: do, line: 2 }
-              - { icon: search, text: { en: "Stand-in: not the number you asked for", hi: "Stand-in: वह आँकड़ा नहीं जो आपने माँगा था" }, tone: do, line: 3 }
-              - { icon: circle-pause, text: { en: "Unavailable: missing, with a reason", hi: "Unavailable: ग़ायब, वजह के साथ" }, accent: { en: Unavailable, hi: Unavailable }, tone: do, line: 4 }
-            source: "AutoGrow X, Results"
+            set: tribunal
+            tag: { en: "Every number says what kind it is", hi: "हर आँकड़ा अपनी क़िस्म बताता है" }
+            camera:
+              - { x: 60, y: 52, zoom: 1.12, narrow: { x: 50, y: 52, zoom: 1.03 } }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
+            cast:
+              - { art: judge, x: 82, y: 103, h: 80, enter: fade, shadow: false, acts: [{ do: hop, line: 0, word: { en: Measured, hi: Measured }, amt: 2 }, { do: hop, line: 1, word: { en: never by, hi: कभी नहीं }, amt: 2 }, { do: tilt, line: 2, word: { en: best guess, hi: अंदाज़ा }, rot: -4 }, { do: tilt, line: 4, after: -0.1, rot: 0 }, { do: hop, line: 4, word: { en: with a reason, hi: वजह के साथ }, amt: 3 }],
+                  tall: { on_set: true, x: 50, y: 58, h: 38, behind: 40.4 }, square: { x: 77, y: 101, h: 58 } }
+              - { art: icon-chart-column, x: 36, y: 94, h: 36, line: 0, word: { en: Measured, hi: Measured }, after: -0.3, enter: left, idle: none, shadow: 1, acts: [{ do: leave, line: 1, after: -0.35, to: left }],
+                  tall: { x: 50, y: 85, h: 24 }, square: { x: 28, y: 97, h: 28 } }
+              - { art: icon-list-checks, x: 36, y: 94, h: 38, line: 1, after: -0.1, enter: left, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: never by, hi: कभी नहीं }, amt: 5 }, { do: leave, line: 2, after: -0.35, to: left }],
+                  tall: { x: 50, y: 85, h: 25 }, square: { x: 28, y: 97, h: 29 } }
+              - { art: icon-compass, x: 36, y: 94, h: 38, line: 2, after: -0.1, enter: left, idle: none, shadow: 1, acts: [{ do: swing, line: 2, word: { en: best guess, hi: अंदाज़ा }, after: -0.3, amt: 14 }, { do: leave, line: 3, after: -0.35, to: left }],
+                  tall: { x: 50, y: 85, h: 25 }, square: { x: 28, y: 97, h: 29 } }
+              - { art: icon-clapperboard, x: 36, y: 94, h: 36, line: 3, after: -0.1, enter: left, idle: none, shadow: 1, acts: [{ do: hop, line: 3, word: { en: a substitute, hi: जगह रखा }, amt: 5 }, { do: leave, line: 4, after: -0.35, to: left }],
+                  tall: { x: 50, y: 85, h: 24 }, square: { x: 28, y: 97, h: 28 } }
+              - { art: icon-archive, x: 36, y: 94, h: 36, line: 4, after: -0.1, enter: left, idle: none, shadow: 1, acts: [{ do: shake, line: 4, word: { en: missing, hi: ग़ायब }, amt: 2 }],
+                  tall: { x: 50, y: 85, h: 24 }, square: { x: 28, y: 97, h: 28 } }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "What kind of number are you?", hi: "तुम किस क़िस्म के आँकड़े हो?" }, accent: { en: What kind, hi: किस क़िस्म }, x: 38, y: 30, w: 96, size: 9, until: { line: 0, word: { en: Measured, hi: Measured }, after: -0.1 },
+                  tall: { x: 50, y: 54, w: 86, size: 9.2 }, square: { x: 50, y: 22, w: 90, size: 7.8 } }
+              - { kind: line, line: 0, word: { en: Measured, hi: Measured }, after: 0.0, text: { en: "Measured", hi: "Measured" }, accent: { en: Measured, hi: Measured }, x: 36, y: 25, w: 90, size: 11.6, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 54, w: 86, size: 11.6 }, square: { x: 50, y: 19, w: 90, size: 10 } }
+              - { kind: line, line: 0, word: { en: read straight, hi: सीधे अकाउंट }, after: -0.1, text: { en: "Read straight from an account", hi: "सीधे अकाउंट से" }, x: 36, y: 40, w: 84, size: 6.2, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 63, w: 84, size: 6.6 }, square: { x: 50, y: 30, w: 90, size: 5.8 } }
+              - { kind: line, line: 1, after: 0.0, text: { en: "Calculated", hi: "Calculated" }, accent: { en: Calculated, hi: Calculated }, x: 36, y: 25, w: 90, size: 11.6, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 54, w: 86, size: 11.6 }, square: { x: 50, y: 19, w: 90, size: 10 } }
+              - { kind: line, line: 1, word: { en: fixed formula, hi: तय फ़ॉर्मूले }, after: -0.1, text: { en: "A fixed formula. Never an AI.", hi: "तय फ़ॉर्मूला। AI कभी नहीं।" }, x: 36, y: 40, w: 84, size: 6.2, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 63, w: 84, size: 6.6 }, square: { x: 50, y: 30, w: 90, size: 5.8 } }
+              - { kind: line, line: 2, after: 0.0, text: { en: "Estimate, Forecast", hi: "Estimate, Forecast" }, accent: { en: "Estimate, Forecast", hi: "Estimate, Forecast" }, x: 36, y: 25, w: 96, size: 9.6, until: { line: 3, after: -0.1 },
+                  tall: { x: 50, y: 54, w: 88, size: 9.4 }, square: { x: 50, y: 19, w: 92, size: 8.8 } }
+              - { kind: line, line: 2, word: { en: best guess, hi: अंदाज़ा }, after: -0.2, text: { en: "A best guess", hi: "एक अंदाज़ा" }, x: 36, y: 40, w: 84, size: 6.2, until: { line: 3, after: -0.1 },
+                  tall: { x: 50, y: 63, w: 84, size: 6.6 }, square: { x: 50, y: 30, w: 90, size: 5.8 } }
+              - { kind: line, line: 3, after: 0.0, text: { en: "Stand-in", hi: "Stand-in" }, accent: { en: Stand-in, hi: Stand-in }, x: 36, y: 25, w: 90, size: 11.6, until: { line: 4, after: -0.1 },
+                  tall: { x: 50, y: 54, w: 86, size: 11.6 }, square: { x: 50, y: 19, w: 90, size: 10 } }
+              - { kind: line, line: 3, word: { en: a substitute, hi: जगह रखा }, after: -0.1, text: { en: "A substitute for the real one", hi: "असली आँकड़े की जगह कोई और" }, x: 36, y: 40, w: 84, size: 6.2, until: { line: 4, after: -0.1 },
+                  tall: { x: 50, y: 63, w: 84, size: 6.6 }, square: { x: 50, y: 30, w: 90, size: 5.8 } }
+              - { kind: line, line: 4, after: 0.0, text: { en: "Unavailable", hi: "Unavailable" }, accent: { en: Unavailable, hi: Unavailable }, x: 36, y: 25, w: 90, size: 11.6,
+                  tall: { x: 50, y: 54, w: 86, size: 11.6 }, square: { x: 50, y: 19, w: 90, size: 10 } }
+              - { kind: line, line: 4, word: { en: with a reason, hi: वजह के साथ }, after: -0.2, text: { en: "Missing, with a reason", hi: "ग़ायब, वजह के साथ" }, accent: { en: with a reason, hi: वजह के साथ }, x: 36, y: 40, w: 84, size: 6.2,
+                  tall: { x: 50, y: 63, w: 84, size: 6.6 }, square: { x: 50, y: 30, w: 90, size: 5.8 } }
+            fx:
+              - { fx: dust, line: 0, word: { en: Measured, hi: Measured }, after: 0.2, at: [36, 93], size: 20, tall: { at: [50, 84] }, square: { at: [28, 96] } }
+              - { fx: dust, line: 4, after: 0.3, at: [36, 93], size: 20, tall: { at: [50, 84] }, square: { at: [28, 96] } }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.5, reach: 62, tall: { amt: 0.12 } }
         say:
           - en: That label is the kind of number. Measured is read straight from an account.
             hi: वह लेबल बताता है कि आँकड़ा किस क़िस्म का है। Measured सीधे अकाउंट से पढ़ा गया है।
@@ -263,21 +435,37 @@ chapters:
       - id: weak-strong
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Make the AI show its gaps", hi: "AI से उसकी कमियाँ दिखवाइए" }
-            left:
-              label: { en: Vague, hi: अधूरा }
-              text: { en: "“How are bookings going?”", hi: "“बुकिंग कैसी चल रही है?”" }
-              note: { en: "An answer, but standing on what?", hi: "जवाब मिलेगा, पर टिका किस पर है?" }
-              line: 0
-            right:
-              label: { en: Directed, hi: साफ़ }
-              text: { en: "“How are bookings going? For each number: what kind it is, whether it may still change, and what is unavailable, and why. Never treat missing as zero.”", hi: "“बुकिंग कैसी चल रही है? हर आँकड़े के लिए: वह किस क़िस्म का है, क्या अभी बदल सकता है, और क्या उपलब्ध नहीं है, और क्यों। ग़ायब को शून्य कभी मत मानो।”" }
-              accent: { en: Never treat missing as zero, hi: ग़ायब को शून्य कभी मत मानो }
-              line: 1
-            verdict: { text: { en: "Kind, freshness, gaps", hi: "क़िस्म, ताज़गी, कमियाँ" }, line: 2 }
-            source: "Example brief"
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "Example chat on Ask", hi: "Ask पर एक उदाहरण" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.06, narrow: { x: 50, y: 54, zoom: 1.04 } }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: director-chair, x: 17, y: 96, h: 50, enter: fade, idle: none, acts: [{ do: hop, line: 1, word: { en: Add one line, hi: एक लाइन }, amt: 7 }],
+                  tall: { x: 24, y: 85, h: 36 }, square: { x: 20, y: 98, h: 36 } }
+              - { art: hero-assistant, x: 85, y: 96, h: 62, enter: fade, acts: [{ do: hop, line: 0, word: { en: gets an answer, hi: जवाब मिल }, amt: 5 }, { do: tilt, line: 0, word: { en: But what does, hi: पर वह }, rot: 6 }, { do: tilt, line: 1, after: -0.2, rot: 0 }, { do: hop, line: 2, after: 0.2, amt: 6 }],
+                  tall: { x: 78, y: 85, h: 44 }, square: { x: 82, y: 98, h: 46 } }
+              - { art: tea, x: 38, y: 95, h: 17, enter: fade, idle: none, shadow: 0.8,
+                  tall: { x: 50, y: 84, h: 11 }, square: { x: 45, y: 97, h: 12 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: How are bookings, hi: बुकिंग कैसी }, after: -0.3, side: left, text: { en: "How are bookings going?", hi: "बुकिंग कैसी चल रही है?" }, x: 42, y: 25, w: 92, size: 6.4, dur: 1.0, dots: 0.05, until: { line: 1, after: -0.1 },
+                  tall: { x: 45, y: 22, w: 78, size: 6 }, square: { x: 43, y: 19, w: 74, size: 5.6 } }
+              - { kind: bubble, line: 0, word: { en: gets an answer, hi: जवाब मिल }, after: -0.1, side: right, text: { en: "Going well!", hi: "बढ़िया चल रही है!" }, x: 58, y: 45, w: 60, size: 6.4, dur: 0.5, dots: 0.05, until: { line: 1, after: -0.1 },
+                  tall: { x: 58, y: 34, w: 62, size: 6 }, square: { x: 58, y: 35, w: 58, size: 5.6 } }
+              - { kind: stamp, line: 0, word: { en: But what does, hi: पर वह }, after: 0.1, text: { en: "Standing on what?", hi: "टिकी किस पर है?" }, x: 48, y: 65, size: 7.8, rot: -4, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 44, size: 6.6 }, square: { x: 50, y: 51, size: 6.2 } }
+              - { kind: bubble, line: 1, word: { en: For each, hi: हर आँकड़े }, after: -0.3, side: left, text: { en: "For each number: what kind is it? May it still change? What is unavailable, and why?", hi: "हर आँकड़े के लिए: वह किस क़िस्म का है? क्या अभी बदल सकता है? क्या उपलब्ध नहीं है, और क्यों?" }, accent: { en: "For each number", hi: "हर आँकड़े के लिए" }, x: 43, y: 29, w: 96, size: 5.6, dur: 5.2, dots: 0.05, until: { line: 2, after: -0.1 },
+                  tall: { x: 46, y: 27, w: 80, size: 5.6 }, square: { x: 44, y: 24, w: 76, size: 5 } }
+              - { kind: bubble, line: 2, after: -0.1, side: right, text: { en: "Bookings: 12, Measured. Website visits: Unavailable, never synced.", hi: "बुकिंग: 12, Measured। वेबसाइट विज़िट: Unavailable, कभी सिंक नहीं हुआ।" }, accent: { en: Unavailable, hi: Unavailable }, x: 50, y: 32, w: 84, size: 6.2, dur: 1.5, dots: 0.05,
+                  tall: { x: 52, y: 28, w: 80, size: 6 }, square: { x: 53, y: 25, w: 76, size: 5.4 } }
+            fx:
+              - { fx: steam, line: 0, after: -2, at: [38, 77], tall: { at: [50, 72] }, square: { at: [45, 84] } }
+              - { fx: quake, line: 0, word: { en: But what does, hi: पर वह }, after: 0.28, amt: 0.6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.42, reach: 66 }
         say:
           - en: So brief your AI team the same way. How are bookings going, gets an answer. But what does it stand on?
             hi: अपनी AI टीम को भी इसी तरह ब्रीफ़ कीजिए। बुकिंग कैसी चल रही है, पूछेंगे तो जवाब मिल जाएगा। पर वह टिका किस पर है?
@@ -289,30 +477,41 @@ chapters:
       - id: stale
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            brand: autogrowx
-            text: { en: "“Sunrise Holidays ads has not synced within the freshness target, so this value may be out of date.”", hi: "“Sunrise Holidays ads has not synced within the freshness target, so this value may be out of date.”" }
-            accent: { en: may be out of date, hi: may be out of date }
-            who: AutoGrow X
-            role: { en: "Results, under “Data may be out of date”", hi: "Results, “Data may be out of date” के नीचे" }
+            set: airport
+            tag: { en: "Results · “Data may be out of date”", hi: "Results · “Data may be out of date”" }
             source: "AutoGrow X, Results; the account name is an example"
-            line: 0
+            camera:
+              - { x: 40, y: 56, zoom: 1.14, narrow: { x: 50, y: 54, zoom: 1.04 } }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: icon-chart-column, x: 14, y: 95, h: 42, line: 0, after: -0.6, enter: left, idle: none, shadow: 1, acts: [{ do: move, line: 0, word: { en: travels with, hi: आँकड़े के साथ }, after: -0.2, x: 44, dur: 1.6 }, { do: dim, line: 1, word: { en: do not decide, hi: फ़ैसला मत }, after: 0.0 }, { do: light, line: 2, word: { en: up to date, hi: सिंक ठीक }, after: 0.4 }, { do: hop, line: 2, word: { en: up to date, hi: सिंक ठीक }, after: 0.4, amt: 8 }],
+                  tall: { x: 18, y: 84, h: 28, acts: [{ do: move, line: 0, word: { en: travels with, hi: आँकड़े के साथ }, after: -0.2, x: 40, dur: 1.6 }, { do: dim, line: 1, word: { en: do not decide, hi: फ़ैसला मत }, after: 0.0 }, { do: light, line: 2, word: { en: up to date, hi: सिंक ठीक }, after: 0.4 }, { do: hop, line: 2, word: { en: up to date, hi: सिंक ठीक }, after: 0.4, amt: 8 }] }, square: { x: 16, y: 97, h: 32 } }
+              - { art: icon-bell, x: 31, y: 95, h: 24, line: 0, after: -0.4, enter: left, front: true, idle: none, shadow: 1, acts: [{ do: move, line: 0, word: { en: travels with, hi: आँकड़े के साथ }, after: -0.1, x: 61, dur: 1.6 }, { do: swing, line: 0, word: { en: out of date, hi: पुराना हो }, after: -0.2, amt: 18 }, { do: leave, line: 2, word: { en: up to date, hi: सिंक ठीक }, after: 0.3, to: down }],
+                  tall: { x: 38, y: 84, h: 17, acts: [{ do: move, line: 0, word: { en: travels with, hi: आँकड़े के साथ }, after: -0.1, x: 60, dur: 1.6 }, { do: swing, line: 0, word: { en: out of date, hi: पुराना हो }, after: -0.2, amt: 18 }, { do: leave, line: 2, word: { en: up to date, hi: सिंक ठीक }, after: 0.3, to: down }] }, square: { x: 35, y: 97, h: 19 } }
+              - { art: icon-plug, x: 74, y: 94, h: 34, line: 2, after: -0.1, enter: drop, front: true, idle: none, shadow: 1, acts: [{ do: move, line: 2, word: { en: up to date, hi: सिंक ठीक }, after: 0.0, x: 63, dur: 0.4 }, { do: leave, line: 3, after: -0.3, to: down }],
+                  tall: { x: 76, y: 83, h: 23, acts: [{ do: move, line: 2, word: { en: up to date, hi: सिंक ठीक }, after: 0.0, x: 66, dur: 0.4 }, { do: leave, line: 3, after: -0.3, to: down }] }, square: { x: 78, y: 96, h: 26 } }
+              - { art: hero-assistant, x: 82, y: 97, h: 62, line: 3, after: -0.2, enter: right, acts: [{ do: hop, line: 3, word: { en: ask again, hi: दोबारा }, amt: 6 }],
+                  tall: { x: 78, y: 85, h: 44 }, square: { x: 82, y: 98, h: 44 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: the warning, hi: तो चेतावनी }, after: -0.3, side: left, text: { en: "Sunrise Holidays ads has not synced within the freshness target, so this value may be out of date.", hi: "Sunrise Holidays ads has not synced within the freshness target, so this value may be out of date." }, accent: { en: may be out of date, hi: may be out of date }, x: 50, y: 34, w: 104, size: 5.8, dur: 3.0, dots: 0.05, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 30, w: 84, size: 5.8 }, square: { x: 48, y: 28, w: 80, size: 5.2 } }
+              - { kind: stamp, line: 1, word: { en: do not decide, hi: फ़ैसला मत }, after: 0.0, text: { en: "Do not decide yet", hi: "अभी फ़ैसला नहीं" }, x: 50, y: 28, size: 10, rot: -5, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 30, size: 6.6 }, square: { x: 50, y: 26, size: 7.2 } }
+              - { kind: line, line: 2, after: 0.0, text: { en: "Bring it up to date", hi: "पहले सिंक ठीक कीजिए" }, accent: { en: up to date, hi: सिंक ठीक }, x: 50, y: 22, w: 150, size: 9.6,
+                  tall: { x: 50, y: 26, w: 86, size: 9.6 }, square: { x: 50, y: 20, w: 90, size: 8 } }
+              - { kind: line, line: 3, after: 0.0, text: { en: "Then ask again", hi: "फिर दोबारा पूछिए" }, accent: { en: ask again, hi: दोबारा पूछिए }, x: 50, y: 36, w: 150, size: 9.6,
+                  tall: { x: 50, y: 37, w: 86, size: 9.6 }, square: { x: 50, y: 33, w: 90, size: 8 } }
+            fx:
+              - { fx: quake, line: 1, word: { en: do not decide, hi: फ़ैसला मत }, after: 0.18, amt: 0.8 }
+              - { fx: burst, line: 2, word: { en: up to date, hi: सिंक ठीक }, after: 0.4, at: [50, 78], size: 44, tall: { at: [48, 74] }, square: { at: [44, 84] } }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.45, reach: 62 }
         say:
           - en: And when an account goes stale, the warning travels with the number. This value may be out of date.
             hi: और जब कोई अकाउंट पुराना पड़ जाए, तो चेतावनी आँकड़े के साथ चलती है। This value may be out of date, यानी यह आँकड़ा पुराना हो सकता है।
             speak: { hi: "और जब कोई अकाउंट पुराना पड़ जाए, तो चेतावनी आँकड़े के साथ चलती है। दिस वैल्यू मे बी आउट ऑफ़ डेट, यानी यह आँकड़ा पुराना हो सकता है।" }
-      - id: when-stale
-        type: motion
-        motion:
-          template: kinetic
-          data:
-            kicker: { en: "When you see that warning", hi: "यह चेतावनी दिखे, तो" }
-            lines:
-              - { text: { en: "Do not decide yet.", hi: "अभी फ़ैसला नहीं।" }, accent: { en: Do not decide, hi: फ़ैसला नहीं }, line: 0 }
-              - { text: { en: "Bring it up to date.", hi: "पहले सिंक ठीक कीजिए।" }, line: 1 }
-              - { text: { en: "Then ask again.", hi: "फिर दोबारा पूछिए।" }, small: true, line: 2 }
-        say:
           - en: See that, and do not decide on that number yet.
             hi: यह दिखे, तो उस आँकड़े पर अभी फ़ैसला मत कीजिए।
           - en: First, bring that account up to date.
@@ -322,15 +521,43 @@ chapters:
       - id: monday
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "The two-minute Monday check", hi: "सोमवार की दो मिनट की जाँच" }
-            steps:
-              - { icon: plug, title: { en: Connected accounts, hi: Connected accounts }, note: { en: "Is everything Fresh?", hi: "क्या सब Fresh है?" }, line: 0 }
-              - { icon: chart-column, title: { en: Results, hi: Results }, note: { en: "Any dash? Read its reason", hi: "कहीं डैश? वजह पढ़िए" }, line: 1 }
-              - { icon: history, title: { en: Newest days, hi: सबसे ताज़ा दिन }, note: { en: "May still change", hi: "May still change" }, line: 2 }
-              - { icon: badge-check, title: { en: Then decide, hi: फिर फ़ैसला }, note: { en: "On numbers that are whole", hi: "उन आँकड़ों पर जो पूरे हैं" }, best: true, line: 2 }
-            source: "AutoGrow X"
+            set: shop
+            set_at: { y: 30 }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: director-chair, x: 13, y: 97, h: 44, enter: fade, idle: none, acts: [{ do: hop, line: 2, word: { en: Then decide, hi: फिर फ़ैसला }, amt: 9 }],
+                  tall: { x: 20, y: 84, h: 32 }, square: { x: 16, y: 98, h: 32 } }
+              - { art: icon-alarm-clock, x: 55, y: 95, h: 34, line: 0, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: shake, line: 0, word: { en: every Monday, hi: हर सोमवार }, amt: 1.6 }, { do: leave, line: 0, word: { en: Connected accounts, hi: Connected accounts }, after: -0.3, to: down }],
+                  tall: { x: 58, y: 84, h: 24 }, square: { x: 56, y: 97, h: 26 } }
+              - { art: icon-plug, x: 38, y: 95, h: 32, line: 0, word: { en: Connected accounts, hi: Connected accounts }, after: -0.1, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 2, word: { en: Then decide, hi: फिर फ़ैसला }, after: -0.4, to: down }],
+                  tall: { x: 46, y: 84, h: 19 }, square: { x: 41, y: 97, h: 23 } }
+              - { art: icon-chart-column, x: 61, y: 95, h: 32, line: 1, after: -0.1, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 2, word: { en: Then decide, hi: फिर फ़ैसला }, after: -0.35, to: down }],
+                  tall: { x: 67, y: 84, h: 19 }, square: { x: 63, y: 97, h: 23 } }
+              - { art: icon-history, x: 85, y: 95, h: 32, line: 2, after: 0.0, enter: drop, idle: none, shadow: 1, acts: [{ do: swing, line: 2, word: { en: unfinished, hi: अधूरा }, amt: 14 }, { do: leave, line: 2, word: { en: Then decide, hi: फिर फ़ैसला }, after: -0.3, to: down }],
+                  tall: { x: 88, y: 84, h: 19 }, square: { x: 85, y: 97, h: 23 } }
+              - { art: icon-megaphone, x: 45, y: 95, h: 34, line: 2, word: { en: Then decide, hi: फिर फ़ैसला }, after: 0.0, enter: pop, idle: none, shadow: 1, acts: [{ do: glow, line: 2, word: { en: Then decide, hi: फिर फ़ैसला }, after: 0.2, to: 0.7 }, { do: swing, line: 2, word: { en: Then decide, hi: फिर फ़ैसला }, after: 0.4, amt: 10 }],
+                  tall: { x: 50, y: 84, h: 22 }, square: { x: 46, y: 97, h: 24 } }
+              - { art: family, x: 80, y: 97, h: 56, line: 2, word: { en: Then decide, hi: फिर फ़ैसला }, after: 0.0, enter: right, acts: [{ do: hop, line: 2, word: { en: Then decide, hi: फिर फ़ैसला }, after: 0.7, amt: 7 }],
+                  tall: { x: 79, y: 84, h: 40 }, square: { x: 79, y: 98, h: 42 } }
+            words:
+              - { kind: line, line: 0, word: { en: two minute, hi: दो मिनट }, after: -0.3, text: { en: "2 minutes, every Monday", hi: "हर सोमवार, 2 मिनट" }, accent: { en: 2 minutes, hi: 2 मिनट }, x: 50, y: 38, w: 150, size: 9, until: { line: 0, word: { en: Connected accounts, hi: Connected accounts }, after: -0.2 },
+                  tall: { x: 50, y: 35, w: 86, size: 9.4 }, square: { x: 50, y: 37, w: 90, size: 7.4 } }
+              - { kind: line, line: 0, word: { en: Connected accounts, hi: Connected accounts }, after: 0.0, text: { en: "All Fresh?", hi: "सब Fresh?" }, accent: { en: Fresh, hi: Fresh }, x: 50, y: 38, w: 130, size: 10, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 35, w: 86, size: 10.4 }, square: { x: 50, y: 37, w: 90, size: 8.4 } }
+              - { kind: line, line: 1, after: 0.0, text: { en: "Any dash? Why?", hi: "कहीं डैश? क्यों?" }, accent: { en: Any dash, hi: डैश }, x: 50, y: 38, w: 130, size: 10, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 35, w: 86, size: 9.8 }, square: { x: 50, y: 37, w: 90, size: 8.4 } }
+              - { kind: line, line: 2, after: 0.0, text: { en: "Newest days: unfinished", hi: "ताज़ा दिन: अधूरे" }, accent: { en: unfinished, hi: अधूरे }, x: 50, y: 38, w: 150, size: 9, until: { line: 2, word: { en: Then decide, hi: फिर फ़ैसला }, after: -0.2 },
+                  tall: { x: 50, y: 35, w: 86, size: 9.4 }, square: { x: 50, y: 37, w: 90, size: 7.4 } }
+              - { kind: stamp, tone: good, line: 2, word: { en: Then decide, hi: फिर फ़ैसला }, after: 0.1, text: { en: "Good ad: still on", hi: "अच्छा विज्ञापन: चालू" }, x: 50, y: 40, size: 9, rot: -4,
+                  tall: { x: 50, y: 37, size: 7.2 }, square: { x: 50, y: 39, size: 7 } }
+            fx:
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, tall: { w: 29 }, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" } }
+              - { fx: confetti, line: 2, word: { en: Then decide, hi: फिर फ़ैसला }, after: 0.7, at: [66, 46], n: 50, over: true, tall: { at: [66, 48] } }
+            shade:
+              - { side: all, line: 0, after: -3, amt: 0.26 }
         say:
           - en: Make it a two minute habit, every Monday. Connected accounts. Is everything Fresh?
             hi: इसे हर सोमवार की दो मिनट की आदत बना लीजिए। Connected accounts। क्या सब Fresh है?
@@ -349,15 +576,48 @@ chapters:
       - id: can-do
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "What you can do now", hi: "अब आप क्या कर सकते हैं" }
-            items:
-              - { icon: compass, text: { en: "Set a goal and a budget your AI team works inside", hi: "ऐसा लक्ष्य और बजट, जिसके अंदर AI टीम काम करे" }, tone: do, line: 0 }
-              - { icon: notebook-pen, text: { en: "Brief a helper so the first draft lands close", hi: "ऐसा ब्रीफ़ कि पहला ड्राफ़्ट ही लगभग सही निकले" }, tone: do, line: 1 }
-              - { icon: shield-check, text: { en: "Check claims, proof and numbers before your yes", hi: "हाँ से पहले दावे, सबूत और आँकड़े जाँचना" }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "Decide what the AI does alone, and when to pause", hi: "AI अकेले क्या करे, और कब रुके, यह तय करना" }, tone: do, line: 3 }
-              - { icon: plug, text: { en: "Know when the data is too thin to decide", hi: "पहचानना कि डेटा कब फ़ैसले के लिए कम है" }, accent: { en: too thin to decide, hi: फ़ैसले के लिए कम }, tone: do, line: 4 }
+            set: stage
+            tag: { en: "What you can do now", hi: "अब आप क्या कर सकते हैं" }
+            camera:
+              - { x: 24, y: 58, zoom: 1.3, narrow: { x: 50, y: 52, zoom: 1.03 } }
+              - { line: 1, after: -0.3, x: 36, y: 56, zoom: 1.22, dur: 1.0, narrow: { x: 50, y: 51, zoom: 1.02 } }
+              - { line: 2, after: -0.3, x: 50, y: 54, zoom: 1.12, dur: 1.0, narrow: { x: 50, y: 51, zoom: 1.01 } }
+              - { line: 3, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: director-chair, x: 50, y: 95, h: 52, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: last lesson, hi: आख़िरी पाठ }, amt: 9 }, { do: leave, line: 0, word: { en: Set a goal, hi: ऐसा लक्ष्य }, after: -0.6, to: right }],
+                  tall: { x: 50, y: 84, h: 42 }, square: { x: 50, y: 97, h: 42 } }
+              - { art: hero-strategist, x: 12, y: 95, h: 48, line: 0, word: { en: Set a goal, hi: ऐसा लक्ष्य }, after: -0.4, enter: pop, acts: [{ do: hop, line: 4, word: { en: too thin, hi: फ़ैसले के लिए }, amt: 6 }],
+                  tall: { x: 17, y: 65, h: 35 }, square: { x: 16, y: 74, h: 32 } }
+              - { art: hero-copywriter, x: 31, y: 97, h: 48, line: 1, after: -0.2, enter: pop, acts: [{ do: hop, line: 4, word: { en: too thin, hi: फ़ैसले के लिए }, after: 0.1, amt: 6 }],
+                  tall: { x: 50, y: 65, h: 35 }, square: { x: 50, y: 74, h: 32 } }
+              - { art: hero-brand, x: 50, y: 95, h: 48, line: 2, after: -0.2, enter: pop, acts: [{ do: hop, line: 4, word: { en: too thin, hi: फ़ैसले के लिए }, after: 0.2, amt: 6 }],
+                  tall: { x: 83, y: 65, h: 35 }, square: { x: 84, y: 74, h: 32 } }
+              - { art: hero-community, x: 69, y: 97, h: 48, line: 3, after: -0.2, enter: pop, acts: [{ do: hop, line: 4, word: { en: too thin, hi: फ़ैसले के लिए }, after: 0.3, amt: 6 }],
+                  tall: { x: 31, y: 86, h: 38, front: true }, square: { x: 32, y: 98, h: 34, front: true } }
+              - { art: hero-data, x: 88, y: 95, h: 48, line: 4, after: -0.2, enter: pop, acts: [{ do: hop, line: 4, word: { en: too thin, hi: फ़ैसले के लिए }, after: 0.4, amt: 6 }],
+                  tall: { x: 70, y: 86, h: 38, front: true }, square: { x: 68, y: 98, h: 34, front: true } }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "That was the last lesson!", hi: "यह था आख़िरी पाठ!" }, accent: { en: last lesson, hi: आख़िरी पाठ }, x: 50, y: 24, w: 160, size: 10, until: { line: 0, word: { en: Set a goal, hi: ऐसा लक्ष्य }, after: -0.2 },
+                  tall: { x: 50, y: 25, w: 86, size: 9.6 }, square: { x: 50, y: 21, w: 90, size: 8 } }
+              - { kind: line, line: 0, word: { en: Set a goal, hi: ऐसा लक्ष्य }, after: -0.1, text: { en: "Set a goal and a budget", hi: "लक्ष्य और बजट तय करना" }, accent: { en: goal, hi: लक्ष्य }, x: 50, y: 24, w: 160, size: 9.6, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 24, w: 86, size: 9.2 }, square: { x: 50, y: 21, w: 90, size: 7.8 } }
+              - { kind: line, line: 1, after: 0.0, text: { en: "Write a brief that lands", hi: "ऐसा ब्रीफ़ जो निशाने पर लगे" }, accent: { en: brief, hi: ब्रीफ़ }, x: 50, y: 24, w: 160, size: 9.6, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 24, w: 86, size: 9.2 }, square: { x: 50, y: 21, w: 90, size: 7.8 } }
+              - { kind: line, line: 2, after: 0.0, text: { en: "Check before you say yes", hi: "हाँ से पहले जाँचना" }, accent: { en: Check, hi: जाँचना }, x: 50, y: 24, w: 160, size: 9.6, until: { line: 3, after: -0.1 },
+                  tall: { x: 50, y: 24, w: 86, size: 9.2 }, square: { x: 50, y: 21, w: 90, size: 7.8 } }
+              - { kind: line, line: 3, after: 0.0, text: { en: "Let it work, or pause it", hi: "काम करने देना, या रोकना" }, accent: { en: pause it, hi: रोकना }, x: 50, y: 24, w: 160, size: 9.6, until: { line: 4, after: -0.1 },
+                  tall: { x: 50, y: 24, w: 86, size: 9.2 }, square: { x: 50, y: 21, w: 90, size: 7.8 } }
+              - { kind: line, line: 4, after: 0.0, text: { en: "Spot data too thin to trust", hi: "अधूरा डेटा पहचानना" }, accent: { en: too thin, hi: अधूरा डेटा }, x: 50, y: 24, w: 160, size: 9.6,
+                  tall: { x: 50, y: 24, w: 86, size: 9.2 }, square: { x: 50, y: 21, w: 90, size: 7.8 } }
+            fx:
+              - { fx: confetti, line: 0, word: { en: last lesson, hi: आख़िरी पाठ }, after: 0.1, at: [50, 42], n: 60, over: true }
+              - { fx: burst, line: 0, word: { en: Set a goal, hi: ऐसा लक्ष्य }, after: -0.2, at: [12, 74], size: 40, tall: { at: [18, 50] }, square: { at: [16, 60] } }
+              - { fx: burst, line: 1, after: 0.0, at: [31, 76], size: 40, tall: { at: [50, 50] }, square: { at: [50, 60] } }
+              - { fx: burst, line: 2, after: 0.0, at: [50, 74], size: 40, tall: { at: [82, 50] }, square: { at: [84, 60] } }
+              - { fx: burst, line: 3, after: 0.0, at: [69, 76], size: 40, tall: { at: [32, 72] }, square: { at: [32, 84] } }
+              - { fx: burst, line: 4, after: 0.0, at: [88, 74], size: 40, tall: { at: [68, 72] }, square: { at: [68, 84] } }
         say:
           - en: And that was the last lesson. Look at what you can do now. Set a goal and a budget your AI team works inside.
             hi: और यह था आख़िरी पाठ। देखिए, अब आप क्या-क्या कर सकते हैं। ऐसा लक्ष्य और बजट तय करना, जिसके अंदर आपकी AI टीम काम करे।
@@ -375,13 +635,50 @@ chapters:
       - id: send-off
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "48 of 48 · Course complete", hi: "48 में से 48 · कोर्स पूरा" }
-            lines:
-              - { text: { en: "48 lessons. Finished.", hi: "48 पाठ। पूरे।" }, accent: { en: "48 lessons", hi: "48 पाठ" }, line: 0 }
-              - { text: { en: "Ask. Check. Then say yes.", hi: "पूछिए। जाँचिए। फिर हाँ कहिए।" }, line: 1 }
-              - { text: { en: "You are the director now.", hi: "अब डायरेक्टर आप हैं।" }, small: true, line: 2 }
+            set: shop
+            set_at: { y: 30 }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 2, word: { en: Go and direct, hi: कमान }, after: -0.2, x: 50, y: 54, zoom: 1.06, dur: 1.4, narrow: { x: 50, y: 52, zoom: 1.02 } }
+            cast:
+              - { art: hero-ideas, x: 22, y: 89, h: 38, line: 0, after: -0.3, enter: pop, acts: [{ do: hop, line: 0, word: { en: finished, hi: पूरे }, amt: 8 }, { do: hop, line: 2, word: { en: Go and direct, hi: कमान }, amt: 9 }],
+                  tall: { x: 36, y: 76.5, h: 28 }, square: { x: 32, y: 84, h: 26 } }
+              - { art: hero-social, x: 78, y: 89, h: 38, line: 0, after: -0.2, enter: pop, acts: [{ do: hop, line: 0, word: { en: finished, hi: पूरे }, after: 0.05, amt: 8 }, { do: hop, line: 2, word: { en: Go and direct, hi: कमान }, after: 0.05, amt: 9 }],
+                  tall: { x: 64, y: 76.5, h: 28 }, square: { x: 68, y: 84, h: 26 } }
+              - { art: hero-strategist, x: 9, y: 96, h: 44, line: 0, after: -0.1, enter: pop, acts: [{ do: hop, line: 0, word: { en: finished, hi: पूरे }, after: 0.1, amt: 8 }, { do: hop, line: 2, word: { en: Go and direct, hi: कमान }, after: 0.1, amt: 9 }],
+                  tall: { x: 13, y: 79.5, h: 33 }, square: { x: 11, y: 90, h: 30 } }
+              - { art: hero-data, x: 91, y: 96, h: 44, line: 0, after: 0.0, enter: pop, acts: [{ do: hop, line: 0, word: { en: finished, hi: पूरे }, after: 0.15, amt: 8 }, { do: hop, line: 2, word: { en: Go and direct, hi: कमान }, after: 0.15, amt: 9 }],
+                  tall: { x: 87, y: 79.5, h: 33 }, square: { x: 89, y: 90, h: 30 } }
+              - { art: hero-brand, x: 33, y: 98, h: 44, line: 0, after: 0.1, enter: pop, front: true, acts: [{ do: hop, line: 0, word: { en: finished, hi: पूरे }, after: 0.2, amt: 8 }, { do: hop, line: 2, word: { en: Go and direct, hi: कमान }, after: 0.2, amt: 9 }],
+                  tall: { x: 22, y: 90, h: 34 }, square: { x: 25, y: 98, h: 30 } }
+              - { art: hero-community, x: 68, y: 98, h: 44, line: 0, after: 0.2, enter: pop, front: true, acts: [{ do: hop, line: 0, word: { en: finished, hi: पूरे }, after: 0.25, amt: 8 }, { do: hop, line: 2, word: { en: Go and direct, hi: कमान }, after: 0.25, amt: 9 }],
+                  tall: { x: 78, y: 90, h: 34 }, square: { x: 75, y: 98, h: 30 } }
+              - { art: director-chair, x: 50, y: 99, h: 40, line: 0, after: 0.4, enter: drop, front: true, idle: none, acts: [{ do: glow, line: 2, word: { en: Go and direct, hi: कमान }, after: 0.0, to: 0.9 }, { do: hop, line: 2, word: { en: Go and direct, hi: कमान }, after: 0.3, amt: 8 }],
+                  tall: { x: 50, y: 91, h: 31 }, square: { x: 50, y: 99, h: 28 } }
+            words:
+              - { kind: count, line: 0, after: 0.1, to: 48, dur: 1.2, label: { en: "lessons, finished", hi: "पाठ, पूरे" }, x: 50, y: 42, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 36 }, square: { x: 50, y: 41 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "Not every detail. Just this:", hi: "हर बारीकी नहीं। बस यह:" }, accent: { en: Just this, hi: बस यह }, x: 50, y: 42, w: 150, size: 8.4, until: { line: 1, word: { en: what to ask, hi: क्या पूछना }, after: -0.15 },
+                  tall: { x: 50, y: 36, w: 86, size: 8.6 }, square: { x: 50, y: 42, w: 90, size: 7 } }
+              - { kind: stamp, tone: gold, line: 1, word: { en: what to ask, hi: क्या पूछना }, after: 0.0, text: { en: "Ask", hi: "पूछिए" }, x: 24, y: 42, size: 9, rot: -5, until: { line: 2, word: { en: Your business, hi: आपके कारोबार }, after: -0.4 },
+                  tall: { x: 18, y: 36, size: 5.6 }, square: { x: 19, y: 42, size: 5.6 } }
+              - { kind: stamp, tone: gold, line: 1, word: { en: what to check, hi: क्या जाँचना }, after: 0.0, text: { en: "Check", hi: "जाँचिए" }, x: 48, y: 42, size: 9, rot: 3, until: { line: 2, word: { en: Your business, hi: आपके कारोबार }, after: -0.4 },
+                  tall: { x: 47, y: 36, size: 5.6 }, square: { x: 47, y: 42, size: 5.6 } }
+              - { kind: stamp, tone: good, line: 1, word: { en: say yes, hi: हाँ कब }, after: 0.0, text: { en: "Say yes", hi: "हाँ कहिए" }, x: 76, y: 42, size: 9, rot: -3, until: { line: 2, word: { en: Your business, hi: आपके कारोबार }, after: -0.4 },
+                  tall: { x: 79, y: 36, size: 5.6 }, square: { x: 79, y: 42, size: 5.6 } }
+              - { kind: line, line: 2, word: { en: its own goal, hi: अपना लक्ष्य }, after: 0.1, text: { en: "You are the director now", hi: "अब डायरेक्टर आप हैं" }, accent: { en: director, hi: डायरेक्टर }, x: 50, y: 40, w: 160, size: 9.6,
+                  tall: { x: 50, y: 35, w: 86, size: 9.4 }, square: { x: 50, y: 40, w: 92, size: 7.6 } }
+            fx:
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, tall: { w: 29 }, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, until: { line: 2, word: { en: Your business, hi: आपके कारोबार }, after: -0.35 } }
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, tall: { w: 29 }, line: 2, word: { en: Your business, hi: आपके कारोबार }, after: -0.2, dur: 0.9, text: { en: "Your business", hi: "आपका कारोबार" } }
+              - { fx: confetti, line: 0, word: { en: finished, hi: पूरे }, after: 0.1, at: [50, 40], n: 90, over: true }
+              - { fx: confetti, line: 2, word: { en: Go and direct, hi: कमान }, after: 0.3, at: [30, 44], n: 60, over: true }
+              - { fx: confetti, line: 2, word: { en: Go and direct, hi: कमान }, after: 0.5, at: [70, 44], n: 60, over: true }
+            shade:
+              - { side: all, line: 0, after: -3, amt: 0.32, until: { line: 2, word: { en: Go and direct, hi: कमान }, after: 0.0 } }
+              - { side: all, line: 2, word: { en: Go and direct, hi: कमान }, after: 0.0, amt: 0.24 }
         say:
           - en: Forty eight lessons, finished. That is a whole course in directing a marketing team, and you saw it through.
             hi: अड़तालीस पाठ, पूरे। यह मार्केटिंग टीम को दिशा देने का पूरा कोर्स था, और आपने इसे पूरा कर दिखाया।

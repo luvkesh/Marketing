@@ -1,5 +1,6 @@
 import { Card, InlineAlert, buttonVariants } from "@mos/ui";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import { CopyField } from "@/components/copy-field";
 import { formatMinor } from "@/lib/money";
@@ -35,15 +36,8 @@ function Frame({ title, children }: { title: string; children: React.ReactNode }
 export default async function PayPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const found = await readPayPage(token);
-  if (!found) {
-    return (
-      <Frame title="Pay by UPI">
-        <InlineAlert tone="danger" title="This payment link does not work">
-          Check the link or ask the business for a new one.
-        </InlineAlert>
-      </Frame>
-    );
-  }
+  // A link we do not know: the not-found card (app/pay/not-found.tsx) with a 404 status.
+  if (!found) notFound();
   if (!found.active) {
     return (
       <Frame title={found.payee_name}>

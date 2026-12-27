@@ -455,7 +455,11 @@ class SimulatedSite:
             else ""
         )
         return (
-            f"<!doctype html><html><head><title>{title}</title>"
+            # A charset and a phone viewport, as any real theme has, so ₹ and Hindi show
+            # without the HTTP header and phone checks see a phone layout (bug t2-14).
+            '<!doctype html><html><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            f"<title>{title}</title>"
             f'<meta name="description" content="{description}">{link}{script}</head>'
             f"<body>{fields.get('body', '')}</body></html>"
         )

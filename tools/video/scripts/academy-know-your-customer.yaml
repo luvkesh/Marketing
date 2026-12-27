@@ -63,7 +63,7 @@ chapters:
               - { art: traveller, x: 88, y: 97, h: 62, line: 0, word: { en: Forty percent, hi: चालीस प्रतिशत }, after: 0.2, enter: right, flip: true, acts: [{ do: move, line: 0, word: { en: to take away, hi: साथ ले जाने }, after: 0.0, x: 66, dur: 1.4 }, { do: hop, line: 1, word: { en: What job, hi: किस काम }, amt: 4 }] }
               - { art: icon-alarm-clock, x: 52, y: 90, h: 26, line: 0, word: { en: first thing, hi: सुबह-सुबह }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: shake, line: 0, word: { en: first thing, hi: सुबह-सुबह }, after: 0.4, amt: 2 }, { do: leave, line: 1, after: -0.3, to: down }] }
             words:
-              - { kind: count, line: 0, word: { en: Forty percent, hi: चालीस प्रतिशत }, after: -0.3, to: 40, suffix: "%", dur: 1.0, label: { en: "of the shakes, bought early, to go", hi: "शेक सुबह-सुबह, साथ ले जाने को" }, accent: { en: early, hi: सुबह-सुबह }, x: 60, y: 40, until: { line: 1, after: -0.2 } }
+              - { kind: count, line: 0, word: { en: Forty percent, hi: चालीस प्रतिशत }, after: -0.3, to: 40, suffix: "%", dur: 1.0, label: { en: "of the shakes, bought early, to go", hi: "शेक सुबह-सुबह, साथ ले जाने को" }, accent: { en: early, hi: सुबह-सुबह }, x: 40, y: 30, until: { line: 1, after: -0.2 } }
               - { kind: bubble, line: 1, word: { en: What job, hi: किस काम }, after: -0.3, side: left, text: { en: "“What job did you hire this shake to do?”", hi: "“आपने इस शेक को किस काम के लिए रखा?”" }, accent: { en: What job, hi: किस काम }, x: 44, y: 40, w: 60, size: 5 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }

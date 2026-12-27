@@ -34,7 +34,7 @@ chapters:
               - { x: 66, y: 56, zoom: 1.25, narrow: { x: 50, y: 56, zoom: 1.08 } }
               - { line: 0, word: { en: switch off, hi: बंद }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 0.9 }
             cast:
-              - { art: icon-smartphone, x: 58, y: 92, h: 40, enter: fade, idle: float, front: true, acts: [{ do: glow, line: 0, after: 0.2, to: 0.8 }, { do: shake, line: 0, word: { en: switch off, hi: बंद }, after: 0.1, amt: 1.4 }, { do: dim, line: 0, word: { en: switch off, hi: बंद }, after: 0.3, to: 0.85 }],
+              - { art: icon-smartphone, x: 58, y: 98, h: 34, enter: fade, idle: float, front: true, acts: [{ do: glow, line: 0, after: 0.2, to: 0.8 }, { do: shake, line: 0, word: { en: switch off, hi: बंद }, after: 0.1, amt: 1.4 }, { do: dim, line: 0, word: { en: switch off, hi: बंद }, after: 0.3, to: 0.85 }],
                   tall: { x: 50, y: 84, h: 36 }, square: { x: 62, y: 95, h: 32 } }
               - { art: icon-megaphone, x: 80, y: 93, h: 34, enter: fade, idle: float, acts: [{ do: hop, line: 0, word: { en: social, hi: सोशल }, amt: 5 }, { do: dim, line: 0, word: { en: switch off, hi: बंद }, after: 0.45, to: 0.85 }],
                   tall: { x: 78, y: 70, h: 26 }, square: { x: 84, y: 94, h: 26 } }
@@ -67,11 +67,11 @@ chapters:
               - { x: 50, y: 24, zoom: 1.4 }
               - { line: 0, word: { en: almost, hi: क़रीब }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
             cast:
-              - { art: icon-messages-square, x: 62, y: 56, h: 26, line: 1, word: { en: Facebook, hi: फ़ेसबुक }, enter: pop, idle: float,
+              - { art: icon-messages-square, x: 62, y: 56, h: 26, line: 1, word: { en: Facebook, hi: फ़ेसबुक }, enter: pop, idle: float, acts: [{ do: leave, line: 2, after: -0.35, to: down }],
                   tall: { x: 50, y: 52, h: 20 }, square: { x: 64, y: 52, h: 22 } }
-              - { art: icon-images, x: 62, y: 72, h: 26, line: 1, word: { en: Instagram, hi: इंस्टाग्राम }, enter: pop, idle: float,
+              - { art: icon-images, x: 62, y: 72, h: 26, line: 1, word: { en: Instagram, hi: इंस्टाग्राम }, enter: pop, idle: float, acts: [{ do: leave, line: 2, after: -0.3, to: down }],
                   tall: { x: 50, y: 60, h: 20 }, square: { x: 64, y: 68, h: 22 } }
-              - { art: icon-megaphone, x: 62, y: 88, h: 26, line: 1, word: { en: Twitter, hi: ट्विटर }, enter: pop, idle: float,
+              - { art: icon-megaphone, x: 62, y: 88, h: 26, line: 1, word: { en: Twitter, hi: ट्विटर }, enter: pop, idle: float, acts: [{ do: leave, line: 2, after: -0.25, to: down }],
                   tall: { x: 50, y: 68, h: 20 }, square: { x: 64, y: 84, h: 22 } }
               - { art: airline-boss, x: 16, y: 97, h: 66, line: 0, after: 0.2, enter: left, acts: [{ do: hop, line: 1, word: { en: In one day, hi: एक ही दिन }, amt: 3 }, { do: tilt, line: 1, word: { en: Twitter, hi: ट्विटर }, after: 0.4, rot: -4 }],
                   tall: { x: 24, y: 85, h: 50 }, square: { x: 16, y: 98, h: 46 } }
@@ -112,13 +112,13 @@ chapters:
             cast:
               - { art: airline-boss, x: 24, y: 97, h: 76, enter: fade, acts: [{ do: tilt, line: 0, word: { en: whatsoever, hi: ज़रा भी }, rot: 4 }, { do: hop, line: 2, word: { en: They chose, hi: उन्होंने चुना }, amt: 6 }],
                   tall: { x: 50, y: 86, h: 46 }, square: { x: 22, y: 98, h: 50 } }
-              - { art: icon-globe, x: 52, y: 80, h: 18, line: 1, word: { en: website, hi: वेबसाइट }, after: -0.2, enter: pop, idle: float,
+              - { art: icon-globe, x: 50, y: 96, h: 15, line: 1, word: { en: website, hi: वेबसाइट }, after: -0.2, enter: pop, idle: float,
                   tall: { x: 20, y: 54, h: 10 }, square: { x: 52, y: 84, h: 14 } }
-              - { art: icon-smartphone, x: 68, y: 80, h: 18, line: 1, word: { en: app, hi: ऐप }, after: -0.2, enter: pop, idle: float,
+              - { art: icon-smartphone, x: 62, y: 96, h: 15, line: 1, word: { en: app, hi: ऐप }, after: -0.2, enter: pop, idle: float,
                   tall: { x: 40, y: 54, h: 10 }, square: { x: 68, y: 84, h: 14 } }
-              - { art: icon-scroll-text, x: 84, y: 80, h: 18, line: 1, word: { en: magazine, hi: पत्रिका }, after: -0.2, enter: pop, idle: float,
+              - { art: icon-scroll-text, x: 74, y: 96, h: 15, line: 1, word: { en: magazine, hi: पत्रिका }, after: -0.2, enter: pop, idle: float,
                   tall: { x: 60, y: 54, h: 10 }, square: { x: 84, y: 84, h: 14 } }
-              - { art: icon-users, x: 68, y: 99, h: 16, line: 1, word: { en: managers, hi: मैनेजर }, after: -0.2, enter: pop, idle: float,
+              - { art: icon-users, x: 86, y: 96, h: 15, line: 1, word: { en: managers, hi: मैनेजर }, after: -0.2, enter: pop, idle: float,
                   tall: { x: 80, y: 54, h: 10 }, square: { x: 76, y: 99, h: 12 } }
             words:
               - { kind: bubble, line: 0, after: 0.2, side: left, text: { en: "“I don't believe that closing these accounts will affect our business whatsoever.”", hi: "“मुझे नहीं लगता कि ये अकाउंट बंद करने से हमारे कारोबार पर ज़रा भी असर पड़ेगा।”" }, accent: { en: whatsoever, hi: ज़रा भी }, x: 66, y: 30, w: 84, size: 5.6, dur: 3.2, until: { line: 1, after: -0.2 },
@@ -291,7 +291,7 @@ chapters:
                   tall: { x: 50, y: 54, h: 20 }, square: { x: 62, y: 47, h: 22 } }
               - { art: icon-hourglass, x: 76, y: 56, h: 26, line: 0, word: { en: three tests, hi: तीन कसौटियों }, after: 0.5, enter: pop, idle: float,
                   tall: { x: 50, y: 62, h: 20 }, square: { x: 62, y: 62, h: 22 } }
-              - { art: icon-smartphone, x: 8, y: 94, h: 30, enter: drop, acts: [{ do: move, line: 0, word: { en: really there, hi: सचमुच }, after: -0.2, x: 26, dur: 0.9, steps: 3 }, { do: hop, line: 0, word: { en: Not people, hi: आम लोग }, amt: 5 }, { do: move, line: 1, after: 0.1, x: 50, dur: 0.9, steps: 3 }, { do: move, line: 2, after: 0.1, x: 74, dur: 0.9, steps: 3 }, { do: hop, line: 2, word: { en: in seconds, hi: सेकंडों }, amt: 4 }, { do: move, line: 2, word: { en: real limit, hi: असली सीमा }, after: 0.3, x: 93, dur: 0.9, steps: 3 }],
+              - { art: icon-smartphone, x: 8, y: 94, h: 30, enter: drop, acts: [{ do: move, line: 0, word: { en: really there, hi: सचमुच }, after: -0.2, x: 26, dur: 0.9, steps: 3 }, { do: hop, line: 0, word: { en: Not people, hi: आम लोग }, amt: 5 }, { do: move, line: 1, after: 0.1, x: 50, dur: 0.9, steps: 3 }, { do: move, line: 2, after: 0.1, x: 74, dur: 0.9, steps: 3 }, { do: hop, line: 2, word: { en: in seconds, hi: सेकंडों }, amt: 4 }, { do: move, line: 2, word: { en: real limit, hi: असली सीमा }, after: 0.3, x: 86, dur: 0.9, steps: 3 }],
                   tall: { h: 20, y: 86 }, square: { h: 22, y: 96 } }
               - { art: icon-megaphone, x: -10, y: 94, h: 26, line: 3, after: -0.4, enter: left, acts: [{ do: move, line: 3, word: { en: competitor, hi: प्रतिस्पर्धी }, after: -0.3, x: 22, dur: 0.6, steps: 2 }, { do: shake, line: 3, word: { en: competitor, hi: प्रतिस्पर्धी }, after: 0.4, amt: 2 }, { do: leave, line: 3, word: { en: a guess, hi: अंदाज़ा }, after: -0.2, to: left }],
                   tall: { h: 18, y: 86 }, square: { h: 20, y: 96 } }
@@ -300,9 +300,9 @@ chapters:
             words:
               - { kind: line, line: 2, word: { en: real limit, hi: असली सीमा }, text: { en: "Your 2 hours: the real limit", hi: "आपके 2 घंटे: असली सीमा" }, x: 58, y: 20, w: 90, size: 5.8, until: { line: 3, after: -0.2 },
                   tall: { x: 50, y: 24, size: 4.8, w: 86 }, square: { x: 56, y: 18, size: 4.2, w: 62 } }
-              - { kind: bubble, line: 3, word: { en: competitor, hi: प्रतिस्पर्धी }, after: -0.2, side: left, text: { en: "“A competitor is there!”", hi: "“कोई प्रतिस्पर्धी वहाँ है!”" }, x: 34, y: 62, w: 50, size: 5.4, dur: 0.8,
+              - { kind: bubble, line: 3, word: { en: competitor, hi: प्रतिस्पर्धी }, after: -0.2, side: left, text: { en: "“A competitor is there!”", hi: "“कोई प्रतिस्पर्धी वहाँ है!”" }, x: 34, y: 62, w: 50, size: 5.4, dur: 0.8, until: { line: 3, word: { en: a guess, hi: अंदाज़ा }, after: -0.15 },
                   tall: { x: 50, y: 60, w: 80, size: 5.4 }, square: { x: 36, y: 68, w: 46, size: 4.4 } }
-              - { kind: stamp, line: 3, word: { en: a guess, hi: अंदाज़ा }, text: { en: "Does not count", hi: "गिना नहीं जाता" }, x: 66, y: 64, size: 7, rot: -7,
+              - { kind: stamp, line: 3, word: { en: a guess, hi: अंदाज़ा }, text: { en: "Does not count", hi: "गिना नहीं जाता" }, x: 58, y: 62, size: 7, rot: -7,
                   tall: { x: 50, y: 70, size: 5.6 }, square: { x: 68, y: 64, size: 4.6 } }
             fx:
               - { fx: burst, line: 0, word: { en: really there, hi: सचमुच }, after: 0.75, at: [26, 40], size: 22, over: true, tall: { at: [50, 34] } }
@@ -430,13 +430,13 @@ chapters:
               - { x: 50, y: 50, zoom: 1.0 }
               - { line: 2, after: -0.3, x: 36, y: 60, zoom: 1.12, dur: 1.0, narrow: { x: 50, y: 56, zoom: 1.0 } }
             cast:
-              - { art: hero-social, x: 20, y: 82, h: 34, line: 0, word: { en: Instagram and Facebook, hi: इंस्टाग्राम और फ़ेसबुक }, after: -0.3, enter: drop, acts: [{ do: hop, line: 0, word: { en: be discovered, hi: नज़र में }, amt: 5 }, { do: leave, line: 2, after: -0.3, to: up }],
+              - { art: hero-social, x: 20, y: 82, h: 34, line: 0, word: { en: Instagram and Facebook, hi: इंस्टाग्राम और फ़ेसबुक }, after: -0.3, enter: drop, acts: [{ do: hop, line: 0, word: { en: be discovered, hi: नज़र में }, amt: 5 }, { do: leave, line: 1, word: { en: Two skips, hi: दो चैनल }, after: -0.5, to: up }],
                   tall: { x: 20, y: 80, h: 22 }, square: { x: 18, y: 84, h: 24 } }
-              - { art: hero-search, x: 50, y: 82, h: 34, line: 0, word: { en: Your website, hi: आपकी वेबसाइट }, after: -0.3, enter: drop, acts: [{ do: hop, line: 0, word: { en: be compared, hi: तुलना }, amt: 5 }, { do: leave, line: 2, after: -0.2, to: up }],
+              - { art: hero-search, x: 50, y: 82, h: 34, line: 0, word: { en: Your website, hi: आपकी वेबसाइट }, after: -0.3, enter: drop, acts: [{ do: hop, line: 0, word: { en: be compared, hi: तुलना }, amt: 5 }, { do: leave, line: 1, word: { en: Two skips, hi: दो चैनल }, after: -0.4, to: up }],
                   tall: { x: 50, y: 80, h: 22 }, square: { x: 50, y: 84, h: 24 } }
-              - { art: hero-community, x: 80, y: 82, h: 34, line: 0, word: { en: WhatsApp to talk, hi: "व्हाट्सऐप, बातचीत" }, after: -0.3, enter: drop, acts: [{ do: hop, line: 0, word: { en: WhatsApp to talk, hi: "व्हाट्सऐप, बातचीत" }, after: 0.5, amt: 5 }, { do: leave, line: 2, after: -0.1, to: up }],
+              - { art: hero-community, x: 80, y: 82, h: 34, line: 0, word: { en: WhatsApp to talk, hi: "व्हाट्सऐप, बातचीत" }, after: -0.3, enter: drop, acts: [{ do: hop, line: 0, word: { en: WhatsApp to talk, hi: "व्हाट्सऐप, बातचीत" }, after: 0.5, amt: 5 }, { do: leave, line: 1, word: { en: Two skips, hi: दो चैनल }, after: -0.3, to: up }],
                   tall: { x: 80, y: 80, h: 22 }, square: { x: 82, y: 84, h: 24 } }
-              - { art: minibus, x: -12, y: 97, h: 30, line: 1, after: -0.3, enter: left, idle: none, acts: [{ do: move, line: 1, word: { en: Two skips, hi: दो चैनल }, x: 40, dur: 0.8, steps: 3 }, { do: move, line: 1, word: { en: a claim, hi: दावा }, after: 0.2, x: 125, dur: 1.4, steps: 4 }],
+              - { art: minibus, x: -12, y: 98, h: 22, line: 1, after: -0.3, enter: left, idle: none, acts: [{ do: move, line: 1, word: { en: Two skips, hi: दो चैनल }, x: 40, dur: 0.8, steps: 3 }, { do: move, line: 1, word: { en: a claim, hi: दावा }, after: 0.2, x: 125, dur: 1.4, steps: 4 }],
                   tall: { y: 96, h: 18 }, square: { y: 99, h: 22 } }
               - { art: hero-assistant, x: 22, y: 97, h: 62, line: 2, after: -0.2, enter: rise, acts: [{ do: tilt, line: 2, word: { en: admits, hi: मानता }, rot: -5 }, { do: hop, line: 2, word: { en: Confirm, hi: कन्फ़र्म }, amt: 5 }],
                   tall: { x: 28, y: 86, h: 40 }, square: { x: 18, y: 98, h: 44 } }
@@ -451,7 +451,7 @@ chapters:
                   tall: { x: 50, y: 38, size: 6.4, w: 86 }, square: { x: 62, y: 35, size: 5.6, w: 62 } }
               - { kind: line, line: 0, word: { en: WhatsApp to talk, hi: "व्हाट्सऐप, बातचीत" }, text: { en: WhatsApp, hi: व्हाट्सऐप }, x: 62, y: 34, w: 90, size: 7, until: { line: 2, after: -0.1 },
                   tall: { x: 50, y: 46, size: 6.4, w: 86 }, square: { x: 62, y: 50, size: 5.6, w: 62 } }
-              - { kind: card, line: 1, word: { en: Two skips, hi: दो चैनल }, icon: circle-pause, text: { en: "LinkedIn and X: skipped for now", hi: "LinkedIn और X: फ़िलहाल नहीं" }, note: { en: "Parents rarely plan a holiday there", hi: "माता-पिता वहाँ छुट्टी कम सोचते हैं" }, x: 50, y: 60, w: 70, size: 4.6, until: { line: 2, after: -0.3 },
+              - { kind: card, line: 1, word: { en: Two skips, hi: दो चैनल }, icon: circle-pause, text: { en: "LinkedIn and X: skipped for now", hi: "LinkedIn और X: फ़िलहाल नहीं" }, note: { en: "Parents rarely plan a holiday there", hi: "माता-पिता वहाँ छुट्टी कम सोचते हैं" }, x: 50, y: 56, w: 70, size: 4.6, until: { line: 2, after: -0.3 },
                   tall: { y: 58, w: 80, size: 4.2 }, square: { y: 68, w: 60, size: 3.6 } }
               - { kind: line, line: 1, word: { en: a claim, hi: दावा }, text: { en: "A claim: test it", hi: "दावा: परखिए" }, x: 50, y: 18, w: 90, size: 7, until: { line: 2, after: -0.3 },
                   tall: { y: 22, size: 6.4, w: 86 }, square: { y: 16, size: 5.6, w: 62 } }

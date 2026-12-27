@@ -133,9 +133,9 @@ chapters:
             tag: { en: "Google Search Central", hi: "गूगल सर्च सेंट्रल" }
             camera:
               - { x: 50, y: 52, zoom: 1.06 }
-              - { line: 1, word: { en: doesn't use, hi: इस्तेमाल नहीं करता }, after: -0.3, x: 54, y: 50, zoom: 1.1, dur: 0.8 }
+              - { line: 1, word: { en: doesn't use, hi: इस्तेमाल नहीं करता }, after: -0.3, x: 52, y: 50, zoom: 1.08, dur: 0.8 }
             cast:
-              - { art: hero-seo, x: 20, y: 97, h: 64, enter: fade, acts: [{ do: strain, line: 0, word: { en: many guides, hi: कई गाइड }, dur: 1.2 }, { do: tilt, line: 1, word: { en: doesn't use, hi: इस्तेमाल नहीं करता }, rot: -5 }, { do: tilt, line: 1, word: { en: other services, hi: दूसरी सेवाएँ }, rot: 0 }] }
+              - { art: hero-seo, x: 24, y: 97, h: 64, enter: fade, acts: [{ do: strain, line: 0, word: { en: many guides, hi: कई गाइड }, dur: 1.2 }, { do: tilt, line: 1, word: { en: doesn't use, hi: इस्तेमाल नहीं करता }, rot: -5 }, { do: tilt, line: 1, word: { en: other services, hi: दूसरी सेवाएँ }, rot: 0 }] }
               - { art: icon-scroll-text, x: 62, y: 92, h: 26, line: 0, word: { en: many guides, hi: कई गाइड }, after: -0.3, enter: drop, idle: none, shadow: 1, acts: [{ do: dim, line: 1, word: { en: doesn't use, hi: इस्तेमाल नहीं करता }, after: 0.3, to: 0.45 }] }
             words:
               - { kind: line, line: 0, word: { en: many guides, hi: कई गाइड }, after: -0.3, text: { en: "Add an llms.txt?", hi: "llms.txt जोड़ें?" }, x: 64, y: 30, w: 100, size: 8.4, until: { line: 1, word: { en: doesn't use, hi: इस्तेमाल नहीं करता }, after: -0.4 } }

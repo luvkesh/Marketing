@@ -190,7 +190,7 @@ chapters:
               - { kind: stamp, style: board, line: 0, word: { en: took the place, hi: की जगह आया }, after: -0.2, text: { en: "INP replaces FID", hi: "FID की जगह INP" }, x: 66, y: 36, size: 6.6, until: { line: 1, after: -0.2 } }
               - { kind: count, line: 1, word: { en: Two hundred, hi: दो सौ }, after: -0.3, to: 200, suffix: " ms", dur: 0.9, label: { en: "or less: good", hi: "या कम: अच्छा" }, accent: { en: good, hi: अच्छा }, x: 66, y: 32, size: 10, until: { line: 2, after: -0.2 } }
               - { kind: count, line: 2, word: { en: five hundred, hi: पाँच सौ }, after: -0.3, to: 500, prefix: "> ", suffix: " ms", dur: 0.9, label: { en: "poor", hi: "ख़राब" }, x: 66, y: 32, size: 10 }
-              - { kind: line, line: 2, word: { en: slow visitors, hi: धीमे विज़िटर }, after: -0.2, text: { en: "Your slow visitors count", hi: "धीमे विज़िटर भी गिने जाते हैं" }, accent: { en: slow visitors, hi: धीमे विज़िटर }, x: 66, y: 62, w: 100, size: 7 }
+              - { kind: line, line: 2, word: { en: slow visitors, hi: धीमे विज़िटर }, after: -0.2, text: { en: "Your slow visitors count", hi: "धीमे विज़िटर भी गिने जाते हैं" }, accent: { en: slow visitors, hi: धीमे विज़िटर }, x: 70, y: 62, w: 80, size: 7 }
             shade:
               - { side: right, line: 0, after: -2, amt: 0.45, reach: 70 }
         say:

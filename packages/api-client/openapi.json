@@ -6063,6 +6063,20 @@
       },
       "AuditEventOut": {
         "properties": {
+          "about": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "About"
+          },
           "action": {
             "title": "Action",
             "type": "string"

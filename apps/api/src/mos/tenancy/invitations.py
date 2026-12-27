@@ -198,8 +198,9 @@ async def create_invitation(
         "invitation.created",
         "invitation",
         invitation.id,
+        # No address: the invitation row holds it (gone with the organization's purge), and
+        # the history reads it from there (``about``).
         {
-            "email": address,
             "role": role,
             "brand_ids": [str(b) for b in brands] if brands is not None else None,
             "expires_at": invitation.expires_at.isoformat(),

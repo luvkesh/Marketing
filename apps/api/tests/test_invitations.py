@@ -774,3 +774,34 @@ async def test_narrowing_an_own_role_withdraws_its_holders_invitations_beyond_it
     assert changed.status_code == 200, changed.text
     assert await _status(test_db, as_analyst.json()["invitation"]["id"]) == "revoked"
     assert await _status(test_db, as_viewer.json()["invitation"]["id"]) == "pending"
+
+
+async def test_the_history_keeps_no_address_or_name_of_its_own(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """Owner 2026-12-27: nothing personal outlives a deleted business in the kept history.
+    Entries record neither an invitee's address nor a brand's or the business's name; the
+    history reads them from the rows (``about``), which the purge removes."""
+    owner = _sub()
+    org = await new_org(client, owner)
+    invitee = _sub()
+    made = await invite(client, org["id"], owner, email_of(invitee), "viewer")
+    assert made.status_code == 201, made.text
+    async with test_db.owner_engine.connect() as conn:
+        kept = (
+            await conn.execute(
+                text("SELECT action, data::text FROM audit_event WHERE organization_id = :o"),
+                {"o": UUID(org["id"])},
+            )
+        ).all()
+    for action, data in kept:
+        assert email_of(invitee) not in data, action
+        assert org["name"] not in data, action
+    page = await client.get(
+        f"/api/v1/orgs/{org['id']}/audit", params={"limit": 200}, headers=auth(owner)
+    )
+    assert page.status_code == 200, page.text
+    about = {(i["action"], i["entity_id"]): i["about"] for i in page.json()["items"]}
+    invitation_id = made.json()["invitation"]["id"]
+    assert about[("invitation.created", invitation_id)] == {"email": email_of(invitee)}
+    assert about[("organization.created", org["id"])] == {"name": org["name"]}

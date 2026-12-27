@@ -139,7 +139,17 @@ export async function ownSignIn(prev: OwnSignInState, form: FormData): Promise<O
         const made = await createAccount(email, password.slice(0, 1000));
         if (made === "weak") return { step: "sign_up", email, error: "Choose a stronger password: longer, and not a common one." };
         if (made === "failed") return { step: "sign_up", email, error: UNREACHABLE };
-        if (made === "exists") return { step: "password", email, notice: "You already have an account. Sign in with your password." };
+        if (made === "exists") {
+          // Never say an address already has an account (a stranger could learn who uses
+          // the app). Its owner, who typed the right password, is simply signed in; anyone
+          // else sees the same "we emailed a code to check it's yours" step a new account
+          // gets, and the code emailed is a sign-in code only the address's owner reads.
+          const tried = await signInWithPassword(email, password.slice(0, 1000), await visitor());
+          if (tried.ok || !("error" in tried)) return next(tried, email, returnTo, add);
+          await clearPending();
+          if (!(await sendCode(email))) return { step: "sign_up", email, error: UNREACHABLE };
+          return { step: "verify", email };
+        }
         return next(await signInWithPassword(email, password, await visitor()), email, returnTo, add);
       }
       case "verify_resend": {
@@ -157,8 +167,15 @@ export async function ownSignIn(prev: OwnSignInState, form: FormData): Promise<O
       case "verify": {
         const code = typedCode(form);
         const pending = await readPending();
-        if (pending?.pending.kind !== "verify_email") return { step: "email", email, error: "That took too long. Please start again." };
         if (!CODE.test(code)) return { step: "verify", email, error: "Enter the 6 digits from the email." };
+        if (pending?.pending.kind !== "verify_email") {
+          // Sign-up for an address that already had an account: the code emailed was a
+          // sign-in code (see "sign_up").
+          if (!EMAIL.test(email)) return { step: "email", email, error: "That took too long. Please start again." };
+          const outcome = await signInWithCode(email, code, await visitor());
+          if (!outcome.ok && "error" in outcome) return { step: "verify", email, error: outcome.error };
+          return next(outcome, email, returnTo, add);
+        }
         const outcome = await verifyEmail(pending.pending.token, code, await visitor());
         if (!outcome.ok && "error" in outcome) return { step: "verify", email, error: outcome.error };
         return next(outcome, email, pending.returnTo, pending.add === true || add);

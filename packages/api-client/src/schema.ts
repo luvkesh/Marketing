@@ -15052,6 +15052,10 @@ export interface components {
         };
         /** AuditEventOut */
         AuditEventOut: {
+            /** About */
+            about?: {
+                [key: string]: string;
+            } | null;
             /** Action */
             action: string;
             /** Actor Id */

@@ -85,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
     vs.add_argument("--out", type=Path, default=ROOT / "out/voice-samples")
     vs.add_argument("--show", action="store_true", help="also print each clip as text")
     sp = sub.add_parser("speak", help="have the lines nobody has spoken yet said in the films' two voices")
-    sp.add_argument("ids", nargs="*")
+    sp.add_argument("ids", nargs="*", help="default: every script with a file in feel/")
     sp.add_argument("--languages", default="en,hi")
     sp.add_argument("--limit", type=int, default=0, help="at most this many passages; each is paid for")
     sp.add_argument("--show", action="store_true", help="also print each passage as a small mp3 in text")
@@ -121,9 +121,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "speak":
         from mosvideo import spoken
 
-        found = [ROOT / "scripts" / f"{i}.yaml" for i in args.ids] or sorted(
-            (ROOT / "scripts").glob("*.yaml")
-        )
+        # A script without directions of its own waits: its words may still be rewritten.
+        found = [
+            ROOT / "scripts" / f"{i}.yaml"
+            for i in args.ids or sorted(f.stem for f in (ROOT / "feel").glob("*.yaml"))
+        ]
         return spoken.speak([load(f) for f in found], args.languages.split(","), args.limit, args.show)
 
     if args.command == "stills":

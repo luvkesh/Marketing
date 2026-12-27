@@ -2,6 +2,7 @@
 ``python -m mos.cli schedules-bootstrap`` at deploy time (Temporal docs, "Schedules - Python
 SDK", read 2026-12-13: https://docs.temporal.io/develop/python/schedules)."""
 
+from dataclasses import replace as replace_dataclass
 from datetime import timedelta
 
 from temporalio.client import (
@@ -110,7 +111,9 @@ def recovery_schedule(settings: Settings) -> Schedule:
 
 
 async def ensure_schedules(client: Client, settings: Settings) -> list[str]:
-    """Creates each schedule, or replaces an existing one's definition. Returns their ids."""
+    """Creates each schedule, or replaces an existing one's definition. Returns their ids.
+    A schedule an operator paused stays paused, with their note (t2-06): only its spec,
+    action and policy are replaced."""
     wanted = {
         schedule_id(settings, AUDIT_VERIFY_SCHEDULE_ID): audit_verify_schedule(settings),
         schedule_id(settings, AUDIT_RETENTION_SCHEDULE_ID): audit_retention_schedule(settings),
@@ -122,7 +125,15 @@ async def ensure_schedules(client: Client, settings: Settings) -> list[str]:
             await client.create_schedule(sid, schedule)
         except ScheduleAlreadyRunningError:
 
-            def replace(_: ScheduleUpdateInput, schedule: Schedule = schedule) -> ScheduleUpdate:
+            def replace(
+                found: ScheduleUpdateInput, schedule: Schedule = schedule
+            ) -> ScheduleUpdate:
+                now = found.description.schedule.state
+                if now.paused:
+                    schedule = replace_dataclass(
+                        schedule,
+                        state=replace_dataclass(schedule.state, paused=True, note=now.note),
+                    )
                 return ScheduleUpdate(schedule=schedule)
 
             await client.get_schedule_handle(sid).update(replace)

@@ -49,6 +49,7 @@ from mos.core.countries import is_country
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
+from mos.core.timezones import local_today
 from mos.outbox import service as outbox
 from mos.research.models import ResearchSource
 from mos.tenancy.models import Brand
@@ -355,11 +356,13 @@ async def start_check(
     mine = await own(session, brand_id)
     rivals = await _rivals(session, brand_id)
     now = datetime.now(UTC)
+    brand = await session.get(Brand, brand_id)
     check = AiSearchCheck(
         id=uuid7(),
         organization_id=ctx.org_id,
         brand_id=brand_id,
-        checked_on=now.date(),
+        # One a day by the business's own date, not the UTC one.
+        checked_on=local_today(None if brand is None else brand.timezone, now),
         status="running",
         names=mine.names,
         domains=mine.domains,

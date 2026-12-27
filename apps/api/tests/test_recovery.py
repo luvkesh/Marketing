@@ -277,3 +277,112 @@ async def test_no_consent_at_send_time_skips_the_follow_up_and_asks_nothing(
     done = await round_(t, test_db)
     assert (done.requested, done.skipped) == (0, 1)
     assert (await t.call("viewer", "GET", "/email-campaigns")).json() == []
+
+
+async def timed_rule(
+    client: AsyncClient,
+    test_db: DbHandles,
+    t: Team,
+    steps: list[dict[str, Any]],
+    start: datetime,
+    quiet: tuple[datetime, datetime],
+    hours: int,
+) -> None:
+    """A rule with quiet hours at these moments (Kolkata wall times) and one demo checkout
+    started at ``start``."""
+    q0, q1 = (q.astimezone(IST).time().replace(second=0, microsecond=0) for q in quiet)
+    rule = {
+        "steps": steps,
+        "quiet_start": q0.isoformat(),
+        "quiet_end": q1.isoformat(),
+        "follow_up_hours": hours,
+    }
+    await t.made("marketer", "PUT", "/recovery-rule", rule)
+    await t.made("marketer", "POST", "/recovery-rule/status", {"status": "active"})
+    shop = Shop(client, t.org, t.brand, t.subs["owner"], t.subs["marketer"])
+    batch = [checkout("CO-ASHA", "asha@example.test", start.isoformat())]
+    r = await shop.send(await shop.issue(), "checkouts", {"checkouts": batch})
+    assert r.status_code == 200, r.text
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE checkout SET data_realm = 'demo' WHERE organization_id = :org"),
+            {"org": t.org},
+        )
+
+
+async def round_at(t: Team, test_db: DbHandles, now: datetime) -> sending.Round:
+    ctx = system(t)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        return await sending.run(session, ctx, now=now)
+
+
+async def follow_ups(test_db: DbHandles, t: Team) -> list[tuple[int, str, str | None, str]]:
+    async with test_db.owner_engine.begin() as conn:
+        rows = (
+            await conn.execute(
+                text(
+                    "SELECT m.step, m.status, m.reason, c.status FROM recovery_message m "
+                    "JOIN checkout c ON c.id = m.checkout_id WHERE m.organization_id = :o "
+                    "ORDER BY m.step"
+                ),
+                {"o": t.org},
+            )
+        ).all()
+    return [(r[0], r[1], r[2], r[3]) for r in rows]
+
+
+async def test_a_step_held_by_quiet_hours_pushes_the_next_step_back(
+    client: AsyncClient, test_db: DbHandles, t: Team
+) -> None:
+    account = await connect(t, "simulated_email", f"rec-{uuid4().hex[:8]}")
+    mail = await email_adaptation(t, test_db)
+    await contact(t, "asha@example.test")
+    start = NOW.replace(second=0, microsecond=0) - timedelta(hours=3)
+    steps = [email_step(mail, account, 60), email_step(mail, account, 180)]
+    # Quiet from 30 min after the start until 5 h after: step 1 waits until 5 h.
+    quiet = (start + timedelta(minutes=30), start + timedelta(hours=5))
+    await timed_rule(client, test_db, t, steps, start, quiet, 72)
+
+    after_quiet = start + timedelta(hours=5, minutes=1)
+    first = await round_at(t, test_db, after_quiet)
+    assert (first.planned, first.requested) == (1, 1)  # step 2 does not go with it
+    assert await follow_ups(test_db, t) == [(0, "sending", None, "open")]
+    [sent] = (await t.call("viewer", "GET", "/email-campaigns")).json()
+    when = after_quiet.astimezone(IST)
+    assert sent["name"] == f"Booking follow-up 1, {when:%d %b %H:%M} (Asia/Kolkata)"
+
+    # It went at the end of the quiet hours; step 2 is 3 h after that, not 3 h after its
+    # planned time (which had passed already).
+    went = start + timedelta(hours=5)
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text(
+                "UPDATE recovery_message SET status = 'sent', sent_at = :at "
+                "WHERE organization_id = :o AND step = 0"
+            ),
+            {"o": t.org, "at": went},
+        )
+    early = await round_at(t, test_db, went + timedelta(hours=2, minutes=59))
+    assert (early.planned, early.requested) == (0, 0)
+    later = await round_at(t, test_db, went + timedelta(hours=3, minutes=1))
+    assert (later.planned, later.requested) == (1, 1)
+    assert [s for s, *_ in await follow_ups(test_db, t)] == [0, 1]
+
+
+async def test_a_follow_up_waiting_past_the_window_is_cancelled_not_sent(
+    client: AsyncClient, test_db: DbHandles, t: Team
+) -> None:
+    account = await connect(t, "simulated_email", f"rec-{uuid4().hex[:8]}")
+    mail = await email_adaptation(t, test_db)
+    await contact(t, "asha@example.test")
+    start = NOW.replace(second=0, microsecond=0) - timedelta(hours=6)
+    quiet = (start + timedelta(minutes=45), start + timedelta(hours=4))
+    await timed_rule(client, test_db, t, [email_step(mail, account, 30)], start, quiet, 1)
+
+    held = await round_at(t, test_db, start + timedelta(minutes=50))
+    assert (held.planned, held.requested) == (1, 0)  # due, but quiet hours began
+    assert await follow_ups(test_db, t) == [(0, "planned", None, "open")]
+    morning = await round_at(t, test_db, start + timedelta(hours=4, minutes=1))
+    assert morning.requested == 0
+    assert await follow_ups(test_db, t) == [(0, "cancelled", "expired", "expired")]
+    assert (await t.call("viewer", "GET", "/email-campaigns")).json() == []

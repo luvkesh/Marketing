@@ -120,6 +120,25 @@ async def notify_permission(
     )
 
 
+async def clear(session: AsyncSession, ctx: OrgContext, source_key: str) -> int:
+    """Mark read everyone's unread alerts for ``source_key``, once what they ask for is no
+    longer waiting (an approval decided, expired or voided). Returns how many."""
+    result = await session.execute(
+        update(Alert)
+        .where(
+            Alert.organization_id == ctx.org_id,
+            Alert.source_key == source_key,
+            Alert.read_at.is_(None),
+        )
+        .values(read_at=datetime.now(UTC))
+    )
+    count = int(result.rowcount or 0)  # type: ignore[attr-defined]
+    if count:
+        body = {"source_key": source_key, "read": count}
+        await audit.record(session, ctx, "alerts.cleared", "organization", ctx.org_id, body)
+    return count
+
+
 def _mine_where(ctx: OrgContext, unread_only: bool) -> list[ColumnElement[bool]]:
     where: list[ColumnElement[bool]] = [
         Alert.organization_id == ctx.org_id,

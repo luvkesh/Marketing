@@ -28,6 +28,7 @@ from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from mos.agent_context import builder
 from mos.agents.context import ContextItem, render
 from mos.agents.tools import AgentTool, Handler, ToolAnswer, ToolContext
 from mos.budget import service as budgets
@@ -96,10 +97,6 @@ def _brand(tc: ToolContext) -> UUID:
     return tc.brand_id
 
 
-def _today() -> date:
-    return datetime.now(UTC).date()
-
-
 def _item(scope: str, title: str, body: Any, ref: str | None = None) -> ContextItem:
     return ContextItem(scope, "confirmed", title, json.dumps(body, ensure_ascii=False), ref)
 
@@ -113,22 +110,43 @@ def money(minor: int, currency: str) -> str:
 
 
 def periods(period: Period, today: date) -> tuple[tuple[date, date], tuple[date, date]]:
-    """The asked period and the one before it, as whole calendar weeks (Monday to Sunday)
-    or months. This week and this month end today."""
+    """The asked period and the one it is compared with. Last week and last month are whole
+    calendar weeks (Monday to Sunday) or months, against the whole one before. This week and
+    this month run to today, so they are compared with the same days at the start of the
+    week or month before (1 to 17 December against 1 to 17 November), never with a whole
+    one; a shorter month before ends at its last day."""
     if period in ("this_week", "last_week"):
         monday = today - timedelta(days=today.weekday())
         if period == "last_week":
             monday -= timedelta(days=7)
-        end = today if period == "this_week" else monday + timedelta(days=6)
-        return (monday, end), (monday - timedelta(days=7), monday - timedelta(days=1))
+            return (monday, monday + timedelta(days=6)), (
+                monday - timedelta(days=7),
+                monday - timedelta(days=1),
+            )
+        before = monday - timedelta(days=7)
+        return (monday, today), (before, before + (today - monday))
     first = today.replace(day=1)
-    if period == "last_month":
-        first = (first - timedelta(days=1)).replace(day=1)
-    end = today if period == "this_month" else (first + timedelta(days=32)).replace(day=1)
-    if period == "last_month":
-        end -= timedelta(days=1)
     before_end = first - timedelta(days=1)
-    return (first, end), (before_end.replace(day=1), before_end)
+    before_first = before_end.replace(day=1)
+    if period == "this_month":
+        same_day = before_first + timedelta(days=today.day - 1)
+        return (first, today), (before_first, min(same_day, before_end))
+    end = before_end
+    before_end = before_first - timedelta(days=1)
+    return (before_first, end), (before_end.replace(day=1), before_end)
+
+
+def compared(period: Period, asked: tuple[date, date], before: tuple[date, date]) -> str:
+    """In plain words, what the change compares."""
+    if period in ("last_week", "last_month"):
+        unit = "week" if period == "last_week" else "month"
+        return f"The whole {unit} against the whole {unit} before."
+    unit = "week" if period == "this_week" else "month"
+    n, m = (asked[1] - asked[0]).days + 1, (before[1] - before[0]).days + 1
+    return (
+        f"This {unit} is not over: its first {n} days against the first {m} days of the "
+        f"{unit} before, not the whole {unit}."
+    )
 
 
 def _shown(value: str | None, decimals: int) -> str | None:
@@ -157,17 +175,15 @@ async def _results(tc: ToolContext, args: ResultsArgs) -> str | ToolAnswer:
         return f"No KPI {args.kpi!r}. Read kpis.read for the keys."
     brand = _brand(tc)
     realm = await research.org_realm(tc.session, tc.ctx)
-    asked, before = periods(args.period, _today())
+    asked, before = periods(args.period, await builder.brand_today(tc.session, brand))
     found: list[dict[str, Any]] = []
     values: list[str | None] = []
     for start, end in (asked, before):
-        granularity: Literal["week", "month"] = "week" if "week" in args.period else "month"
         try:
-            series = await measurement.kpi_series(
+            total = await measurement.kpi_total(
                 tc.session,
                 brand,
                 kpi_key=kpi.key,
-                granularity=granularity,
                 period_start=start,
                 period_end=end,
                 channel=args.channel,
@@ -175,8 +191,7 @@ async def _results(tc: ToolContext, args: ResultsArgs) -> str | ToolAnswer:
             )
         except ProblemError as exc:
             return f"The KPI cannot be computed here: {exc.title}"
-        point = series.points[0]
-        value = point.value
+        value = total.value
         values.append(value.value)
         found.append(
             {
@@ -188,7 +203,7 @@ async def _results(tc: ToolContext, args: ResultsArgs) -> str | ToolAnswer:
                 "classification": value.classification,
                 "reason": value.reason,
                 "provisional": value.provisional,
-                "days_with_data": point.days_with_data,
+                "days_with_data": total.days_with_data,
             }
         )
     body = {
@@ -202,6 +217,7 @@ async def _results(tc: ToolContext, args: ResultsArgs) -> str | ToolAnswer:
         "current": found[0],
         "previous": found[1],
         "change_from_previous": _change(values[0], values[1]),
+        "compared": compared(args.period, asked, before),
     }
     ref = f"kpi:{kpi.key}@{kpi.version}"
     return ToolAnswer(render([_item("performance_history", kpi.name, body, ref)]), (ref,))

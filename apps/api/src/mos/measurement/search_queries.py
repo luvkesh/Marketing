@@ -21,14 +21,19 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import distinct, exists, func, select
+from sqlalchemy import distinct, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
 
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.measurement.models import DataSource, MetricObservation, SearchQueryReport, SearchTerm
+from mos.measurement.models import (
+    DataSource,
+    MetricObservation,
+    SearchQueryReport,
+    SearchTerm,
+    not_superseded,
+)
 
 QUERY_ENTITY = "search_query"
 CLICKS, IMPRESSIONS, WEIGHTED = "query_clicks", "query_impressions", "query_position_impressions"
@@ -203,7 +208,6 @@ async def create_report(
         raise ProblemError(
             422, "period_too_long", f"a report covers at most {MAX_PERIOD_DAYS} days"
         )
-    newer = aliased(MetricObservation)
     conditions = [
         MetricObservation.brand_id == brand_id,
         MetricObservation.entity_type == QUERY_ENTITY,
@@ -214,7 +218,7 @@ async def create_report(
         MetricObservation.period_end <= period_end,
         # An upper bound on the partition key: only the window's months are read.
         MetricObservation.period_start <= period_end,
-        ~exists().where(newer.supersedes_id == MetricObservation.id),
+        not_superseded(period_start, period_end),
     ]
     if data_source_id is not None:
         conditions.append(MetricObservation.data_source_id == data_source_id)

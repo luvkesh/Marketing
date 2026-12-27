@@ -21,12 +21,11 @@ from uuid import UUID
 
 from sqlalchemy import exists, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
 
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import not_found
-from mos.measurement.models import DataSource, MetricObservation, SyncRun
+from mos.measurement.models import DataSource, MetricObservation, SyncRun, not_superseded
 
 ACCOUNT_ENTITY: Final = "review_account"
 COUNT: Final = "review_count"
@@ -78,7 +77,6 @@ async def record(
     source = await session.get(DataSource, source_id)
     if source is None:
         raise not_found("data source")
-    newer = aliased(MetricObservation)
     current = {
         (o.period_start, o.metric_key): o
         for o in await session.scalars(
@@ -89,7 +87,7 @@ async def record(
                 MetricObservation.entity_id == str(account_id),
                 MetricObservation.period_start >= min(days),
                 MetricObservation.period_start <= max(days),
-                ~exists().where(newer.supersedes_id == MetricObservation.id),
+                not_superseded(min(days), max(days)),
             )
         )
     }

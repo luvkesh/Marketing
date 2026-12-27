@@ -8,6 +8,7 @@ import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
+import { PageLinks } from "@/components/page-links";
 import { api, data } from "@/lib/api";
 import { GLOSSARY } from "@/lib/glossary";
 import {
@@ -31,6 +32,7 @@ import {
   replyStatus,
   triageText,
 } from "@/lib/community";
+import { offsetOf, pageHref, pageNumber, pageOf } from "@/lib/paging";
 import { inZone } from "@/lib/publishing";
 import { zoneLabel } from "@/lib/when";
 import { can, rightsIn } from "@/lib/roles";
@@ -42,6 +44,9 @@ type Reply = components["schemas"]["ReplyOut"];
 type AssistantAnswer = components["schemas"]["SalesAssistantAnswerOut"];
 type Status = Comment["status"];
 
+/** Comments on one page (speed hunt 3: 200 at once, each with its forms, was 2.8 MB). */
+const COMMENTS_PER_PAGE = 50;
+
 /** The community inbox (backlog 5.6.1): comments on the brand's posts and messages to its
  * WhatsApp number (6.6.3), read by each account's sync. Replies go out only through the
  * Action Gateway, from the reply workflow. */
@@ -50,19 +55,24 @@ export default async function Community({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; page?: string | string[] }>;
 }) {
   const { org, brand } = await params;
   const search = await searchParams;
   const filter = FILTERS.find((f) => f.value === search.status)?.value ?? "";
+  const page = pageNumber(search.page);
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/community`);
   const path = { org_id: org, brand_id: brand };
   const status = (filter || undefined) as Status | undefined;
-  const [brandRow, me, comments, waiting, accounts, publications, replies, triages, assistant, assisted] = await Promise.all([
+  const [brandRow, me, listed, waiting, accounts, publications, replies, triages, assistant, assisted] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then(data),
     client.GET("/api/v1/me").then(data),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comments", { params: { path, query: { status } } }).then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comments", {
+        params: { path, query: { status, limit: COMMENTS_PER_PAGE, offset: offsetOf(page, COMMENTS_PER_PAGE) } },
+      })
+      .then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comments/waiting", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publishing/accounts", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", { params: { path } }).then(data),
@@ -71,6 +81,8 @@ export default async function Community({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-assistant", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-assistant/answers", { params: { path } }).then(data),
   ]);
+  // Never more than a page, even from an API that does not page yet.
+  const comments = listed.slice(0, COMMENTS_PER_PAGE);
   const rights = rightsIn(me, org);
   const canDecide = can(rights, "actions.execute");
   const accountName = new Map(accounts.map((a) => [a.account_id, a.display_name]));
@@ -83,6 +95,10 @@ export default async function Community({
   const latestText = latest ? triageText(latest) : null;
   const asking = latest !== undefined && OPEN_TRIAGE.has(latest.status);
   const now = new Date().getTime();
+  // Needs a person and New are counted; the other tabs are not, so they page on without a total.
+  const total = filter === "escalated" ? waiting.escalated : filter === "new" ? waiting.new : null;
+  const pages = pageOf(total, page, COMMENTS_PER_PAGE, comments.length, "Comments");
+  const pageLink = (n: number) => pageHref(`${base}/community`, { status: filter || undefined }, n);
   return (
     <>
       <HashHighlight />
@@ -193,13 +209,23 @@ export default async function Community({
           ) : null}
         </Card>
       ) : null}
-      {comments.length === 0 ? (
+      {comments.length === 0 && page > 1 ? (
+        <Card>
+          <EmptyState title="No more comments here">
+            <Link className="text-accent hover:underline" href={pageLink(pages.previous ?? 1)}>
+              Back to the previous page
+            </Link>
+          </EmptyState>
+        </Card>
+      ) : comments.length === 0 ? (
         <Card>
           <EmptyState title={filter ? "No comments here" : "No comments yet"}>
             Comments on your published posts arrive each time the account they were posted to syncs.
           </EmptyState>
         </Card>
       ) : (
+        <>
+        <PageLinks pages={pages} href={pageLink} label="Pages of comments" previousLabel="Previous comments" nextLabel="More comments" />
         <ul className="flex flex-col gap-3" data-testid="comments">
           {comments.map((c) => (
             <CommentItem
@@ -218,6 +244,8 @@ export default async function Community({
             />
           ))}
         </ul>
+        <PageLinks pages={pages} href={pageLink} label="More comments" previousLabel="Previous comments" nextLabel="More comments" />
+        </>
       )}
     </>
   );

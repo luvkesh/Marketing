@@ -12,9 +12,8 @@ from decimal import Decimal
 from typing import Any, Literal
 from uuid import UUID
 
-from sqlalchemy import exists, select, text
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
 
 from mos.audit import service as audit
 from mos.connectors.sdk import ObservationDraft, SyncResult, SyncWindow
@@ -24,7 +23,13 @@ from mos.core.ids import uuid7
 from mos.core.storage import ObjectStore
 from mos.measurement.engine import InputRow, calculate, unavailable
 from mos.measurement.freshness import SourceFreshness, assess
-from mos.measurement.models import DataSource, MetricCalculation, MetricObservation, SyncRun
+from mos.measurement.models import (
+    DataSource,
+    MetricCalculation,
+    MetricObservation,
+    SyncRun,
+    not_superseded,
+)
 from mos.measurement.registry import KpiDefinition, registry
 from mos.measurement.series import Granularity, TooManyPointsError, bucket_of, buckets
 from mos.measurement.values import MetricValue
@@ -302,7 +307,6 @@ async def _check_supersedes(
         return
     if len(set(ids)) != len(ids):
         raise ProblemError(422, "observations_invalid", "an observation is corrected twice")
-    newer = aliased(MetricObservation)
     current = {
         r.id: r
         for r in (
@@ -315,7 +319,7 @@ async def _check_supersedes(
                     MetricObservation.period_end,
                 ).where(
                     MetricObservation.id.in_(ids),
-                    ~exists().where(newer.supersedes_id == MetricObservation.id),
+                    not_superseded(),
                 )
             )
         ).all()
@@ -436,7 +440,6 @@ async def ingest_connector_sync(
             502, "connector_output_invalid", "rows outside the window or reported twice"
         )
 
-    newer = aliased(MetricObservation)
     current = {
         _obs_key(o): o
         for o in await session.scalars(
@@ -449,7 +452,7 @@ async def ingest_connector_sync(
                 MetricObservation.period_end <= window.end,
                 # An upper bound on the partition key: only the window's months are read.
                 MetricObservation.period_start <= window.end,
-                ~exists().where(newer.supersedes_id == MetricObservation.id),
+                not_superseded(window.start, window.end),
             )
         )
     }
@@ -533,7 +536,6 @@ async def _current_observations(
     channel: str | None,
     data_source_id: UUID | None,
 ) -> list[tuple[MetricObservation, DataSource]]:
-    newer = aliased(MetricObservation)
     query = (
         select(MetricObservation, DataSource)
         .join(DataSource, DataSource.id == MetricObservation.data_source_id)
@@ -545,7 +547,7 @@ async def _current_observations(
             MetricObservation.period_end <= period_end,
             # An upper bound on the partition key: only the window's months are read.
             MetricObservation.period_start <= period_end,
-            ~exists().where(newer.supersedes_id == MetricObservation.id),
+            not_superseded(period_start, period_end),
         )
         .order_by(MetricObservation.period_start, MetricObservation.id)
     )

@@ -43,8 +43,8 @@ chapters:
                   tall: { x: 40, y: 62, w: 72, size: 6.2 }, square: { x: 40, y: 82, w: 72, size: 5.2 } }
               - { kind: bubble, line: 1, after: -0.3, side: right, text: { en: "Discover the magic of Kerala! Book your dream getaway today.", hi: "केरल का जादू महसूस कीजिए! अपनी ड्रीम ट्रिप आज ही बुक करें।" }, x: 38, y: 84, w: 110, size: 5.4, dur: 2.4, until: { line: 3, after: -0.2 },
                   tall: { x: 42, y: 62, w: 74, size: 5 }, square: { x: 40, y: 80, w: 70, size: 4.4 } }
-              - { kind: stamp, line: 2, word: { en: All of them, hi: सबने }, text: { en: "All of them", hi: "सबने" }, x: 40, y: 38, size: 9, rot: -7, until: { line: 3, after: -0.2 },
-                  tall: { x: 50, y: 32, size: 7.4 }, square: { x: 42, y: 32, size: 7 } }
+              - { kind: stamp, style: luggage, line: 2, word: { en: All of them, hi: सबने }, text: { en: "All of them", hi: "सबने" }, x: 40, y: 38, size: 7.7, rot: -3, until: { line: 3, after: -0.2 },
+                  tall: { x: 50, y: 32, size: 6.4 }, square: { x: 42, y: 32, size: 6.0 } }
               - { kind: line, line: 4, text: { en: "Only one sounds like that.", hi: "ऐसी आवाज़ बस एक की।" }, accent: { en: Only one, hi: बस एक }, x: 36, y: 87, w: 110, size: 6.4,
                   tall: { x: 40, y: 64, w: 72, size: 6.2 }, square: { x: 40, y: 85, w: 72, size: 5.2 } }
             fx:
@@ -126,8 +126,8 @@ chapters:
             words:
               - { kind: line, line: 0, word: { en: every, hi: हर पोस्ट }, after: -0.2, text: { en: "Written by the AI team", hi: "लिखती है AI टीम" }, accent: { en: AI team, hi: AI टीम }, x: 52, y: 36, size: 7, until: { line: 1, after: -0.2 },
                   tall: { x: 50, y: 36, size: 7.4 }, square: { x: 52, y: 40, size: 6 } }
-              - { kind: stamp, tone: gold, line: 1, word: { en: no hidden, hi: कोई छिपा }, text: { en: "One voice: no hidden costs", hi: "एक आवाज़: कोई छिपा ख़र्च नहीं" }, x: 52, y: 52, size: 6.6, rot: -5, until: { line: 2, after: -0.15 },
-                  tall: { x: 50, y: 44, size: 4.6, rot: -3 }, square: { x: 52, y: 50, size: 4, rot: -3 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: no hidden, hi: कोई छिपा }, text: { en: "One voice: no hidden costs", hi: "एक आवाज़: कोई छिपा ख़र्च नहीं" }, x: 52, y: 52, size: 5.7, rot: -3, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 44, size: 4.0, rot: -3 }, square: { x: 52, y: 50, size: 3.4, rot: -3 } }
               - { kind: card, line: 2, word: { en: two hours, hi: दो घंटे }, after: -0.2, icon: hourglass, text: { en: "2 hours a week", hi: "हफ़्ते में 2 घंटे" }, accent: { en: "2 hours", hi: "2 घंटे" }, note: { en: "No time to rewrite", hi: "दोबारा लिखने का समय नहीं" }, x: 52, y: 42, w: 56, size: 5,
                   tall: { x: 50, y: 38, w: 78, size: 5 }, square: { x: 52, y: 40, w: 50, size: 4.2 } }
               - { kind: line, line: 2, word: { en: before, hi: पहले ही }, after: -0.2, text: { en: "Voice first. Then the writing.", hi: "पहले आवाज़। फिर लिखना।" }, accent: { en: Voice first., hi: पहले आवाज़। }, x: 52, y: 64, w: 100, size: 6,
@@ -167,16 +167,16 @@ chapters:
               - { art: tea, x: 14, y: 92, h: 22, idle: none, front: true, shadow: 0.9,
                   tall: { x: 18, y: 84, h: 18 }, square: { x: 10, y: 95, h: 18 } }
             words:
-              - { kind: stamp, tone: gold, line: 0, word: { en: friendly, hi: दोस्ताना }, text: { en: Friendly, hi: दोस्ताना }, x: 22, y: 26, size: 7.4, rot: -8, until: { line: 2, word: { en: choices, hi: चुनाव }, after: -0.3 },
-                  tall: { x: 30, y: 20, size: 7 }, square: { x: 22, y: 20, size: 6 } }
-              - { kind: stamp, tone: gold, line: 0, word: { en: fun, hi: मज़ेदार }, text: { en: Fun, hi: मज़ेदार }, x: 44, y: 40, size: 7.4, rot: 6, until: { line: 2, word: { en: choices, hi: चुनाव }, after: -0.3 },
-                  tall: { x: 68, y: 30, size: 7 }, square: { x: 52, y: 32, size: 6 } }
-              - { kind: stamp, tone: gold, line: 0, word: { en: premium, hi: प्रीमियम }, text: { en: Premium, hi: प्रीमियम }, x: 26, y: 54, size: 7.4, rot: -4, until: { line: 2, word: { en: choices, hi: चुनाव }, after: -0.3 },
-                  tall: { x: 32, y: 40, size: 7 }, square: { x: 26, y: 44, size: 6 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 0, word: { en: friendly, hi: दोस्ताना }, text: { en: Friendly, hi: दोस्ताना }, x: 22, y: 26, size: 6.7, rot: -3, until: { line: 2, word: { en: choices, hi: चुनाव }, after: -0.3 },
+                  tall: { x: 30, y: 20, size: 6.3 }, square: { x: 22, y: 20, size: 5.4 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 0, word: { en: fun, hi: मज़ेदार }, text: { en: Fun, hi: मज़ेदार }, x: 44, y: 40, size: 6.7, rot: 3, until: { line: 2, word: { en: choices, hi: चुनाव }, after: -0.3 },
+                  tall: { x: 68, y: 30, size: 6.3 }, square: { x: 52, y: 32, size: 5.4 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 0, word: { en: premium, hi: प्रीमियम }, text: { en: Premium, hi: प्रीमियम }, x: 26, y: 54, size: 6.7, rot: -3, until: { line: 2, word: { en: choices, hi: चुनाव }, after: -0.3 },
+                  tall: { x: 32, y: 40, size: 6.3 }, square: { x: 26, y: 44, size: 5.4 } }
               - { kind: bubble, line: 1, word: { en: discover, hi: केरल }, after: -0.4, side: right, text: { en: "Discover the magic of Kerala!", hi: "केरल का जादू महसूस कीजिए!" }, x: 42, y: 76, w: 70, size: 5.4, dur: 1.4, until: { line: 2, word: { en: choices, hi: चुनाव }, after: -0.3 },
                   tall: { x: 44, y: 50, w: 74, size: 5 }, square: { x: 38, y: 68, w: 62, size: 4.4 } }
-              - { kind: stamp, line: 1, word: { en: Again, hi: फिर से }, text: { en: Again, hi: फिर से }, x: 54, y: 62, size: 8, rot: 8, until: { line: 2, word: { en: choices, hi: चुनाव }, after: -0.3 },
-                  tall: { x: 70, y: 51, size: 7.4 }, square: { x: 60, y: 56, size: 6.4 } }
+              - { kind: stamp, style: ribbon, line: 1, word: { en: Again, hi: फिर से }, text: { en: Again, hi: फिर से }, x: 58, y: 20, size: 7.2, rot: 3, until: { line: 2, word: { en: choices, hi: चुनाव }, after: -0.3 },
+                  tall: { x: 24, y: 62, size: 6.7 }, square: { x: 50, y: 56, size: 5.8 } }
               - { kind: line, line: 2, word: { en: choices, hi: चुनाव }, after: -0.1, text: { en: "Choices, not compliments.", hi: "तारीफ़ नहीं, चुनाव।" }, accent: { en: Choices, hi: चुनाव }, x: 36, y: 44, w: 80, size: 9.4,
                   tall: { x: 50, y: 30, w: 88, size: 10 }, square: { x: 38, y: 36, w: 66, size: 7.6 } }
             fx:
@@ -214,14 +214,14 @@ chapters:
                   tall: { x: 50, y: 29, w: 74, size: 4.8 }, square: { x: 68, y: 46, w: 52, size: 4.2 } }
               - { kind: card, line: 0, word: { en: budget, hi: बजट }, icon: wallet, text: { en: Budget friendly, hi: बजट फ़्रेंडली }, x: 68, y: 70, w: 60, size: 6,
                   tall: { x: 50, y: 38, w: 74, size: 4.8 }, square: { x: 68, y: 70, w: 52, size: 4.2 } }
-              - { kind: stamp, tone: gold, line: 1, after: 0.1, text: { en: "How you talk about price", hi: "दाम की बात कैसे होगी" }, x: 68, y: 88, size: 5, rot: -3, until: { line: 2, word: { en: Mid-market, hi: मिड }, after: -0.3 },
-                  tall: { x: 50, y: 47, size: 4, rot: -2 }, square: { x: 62, y: 88, size: 3.6 } }
-              - { kind: stamp, tone: good, line: 2, word: { en: Sunrise, hi: Sunrise }, after: 0.6, text: { en: "Sunrise", hi: "Sunrise" }, x: 90, y: 48, size: 4, rot: 4,
-                  tall: { x: 76, y: 25, size: 6 }, square: { x: 78, y: 36, size: 4 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, after: 0.1, text: { en: "How you talk about price", hi: "दाम की बात कैसे होगी" }, x: 68, y: 88, size: 4.3, rot: -3, until: { line: 2, word: { en: Mid-market, hi: मिड }, after: -0.3 },
+                  tall: { x: 50, y: 47, size: 3.4, rot: -2 }, square: { x: 62, y: 88, size: 3.1 } }
+              - { kind: stamp, style: luggage, tone: good, line: 2, word: { en: Sunrise, hi: Sunrise }, after: 0.6, text: { en: "Sunrise", hi: "Sunrise" }, x: 90, y: 48, size: 3.4, rot: 3,
+                  tall: { x: 76, y: 60, size: 5.2 }, square: { x: 30, y: 20, size: 3.4 } }
             fx:
               - { fx: arrow, line: 0, word: { en: budget, hi: बजट }, after: 0.3, from: [40, 30], to: [40, 72], size: 16, arc: 0, tall: { from: [14, 18], to: [14, 40] }, square: { from: [42, 24], to: [42, 72] } }
               - { fx: spot, line: 2, word: { en: Mid-market, hi: मिड }, at: [68, 48], size: 30, tall: { at: [50, 29], size: 34 }, square: { at: [68, 46] } }
-              - { fx: burst, line: 2, word: { en: Sunrise, hi: Sunrise }, after: 0.75, at: [90, 48], size: 26, over: true, tall: { at: [76, 25] }, square: { at: [78, 36] } }
+              - { fx: burst, line: 2, word: { en: Sunrise, hi: Sunrise }, after: 0.75, at: [90, 48], size: 26, over: true, tall: { at: [76, 60] }, square: { at: [30, 20] } }
         say:
           - en: Choice one. Where you sit, from ultra luxury to budget friendly.
             hi: पहला चुनाव। आप कहाँ खड़े हैं, अल्ट्रा लग्ज़री से लेकर बजट फ़्रेंडली तक।
@@ -244,18 +244,18 @@ chapters:
               - { art: family, x: 82, y: 97, h: 58, acts: [{ do: hop, line: 1, word: { en: family, hi: परिवार }, amt: 6 }, { do: hop, line: 2, word: { en: clearer, hi: उतनी साफ़ }, amt: 4 }],
                   tall: { x: 50, y: 87, h: 55 }, square: { x: 82, y: 98, h: 48 } }
             words:
-              - { kind: stamp, tone: gold, line: 0, word: { en: personality, hi: पर्सनैलिटी }, after: 0.0, text: { en: Bold, hi: बोल्ड }, x: 16, y: 40, size: 5.6, rot: -6, until: { line: 1, word: { en: warm, hi: अपनापन }, after: -0.35 },
-                  tall: { x: 26, y: 33, size: 5.6 }, square: { x: 16, y: 36, size: 4.6 } }
-              - { kind: stamp, tone: gold, line: 0, word: { en: personality, hi: पर्सनैलिटी }, after: 0.25, text: { en: Quirky, hi: अनोखा }, x: 64, y: 38, size: 5.6, rot: 5, until: { line: 1, word: { en: warm, hi: अपनापन }, after: -0.35 },
-                  tall: { x: 74, y: 34, size: 5.6 }, square: { x: 64, y: 36, size: 4.6 } }
-              - { kind: stamp, tone: gold, line: 0, word: { en: personality, hi: पर्सनैलिटी }, after: 0.5, text: { en: Luxe, hi: शाही }, x: 40, y: 66, size: 5.6, rot: -3, until: { line: 1, word: { en: warm, hi: अपनापन }, after: -0.35 },
-                  tall: { x: 50, y: 42, size: 5.6 }, square: { x: 40, y: 66, size: 4.6 } }
-              - { kind: stamp, tone: good, line: 1, word: { en: warm, hi: अपनापन }, text: { en: Warm, hi: अपनापन }, x: 22, y: 50, size: 7.4, rot: -7,
-                  tall: { x: 26, y: 32, size: 7 }, square: { x: 22, y: 48, size: 5.4 } }
-              - { kind: stamp, tone: good, line: 1, word: { en: family, hi: परिवार }, text: { en: Family, hi: परिवार }, x: 44, y: 42, size: 7.4, rot: 4,
-                  tall: { x: 72, y: 34, size: 7 }, square: { x: 50, y: 34, size: 5.4 } }
-              - { kind: stamp, tone: good, line: 1, word: { en: local, hi: लोकल }, text: { en: Local, hi: लोकल }, x: 68, y: 60, size: 7.4, rot: -4,
-                  tall: { x: 48, y: 41.5, size: 7 }, square: { x: 74, y: 52, size: 5.4 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 0, word: { en: personality, hi: पर्सनैलिटी }, after: 0.0, text: { en: Bold, hi: बोल्ड }, x: 16, y: 40, size: 5.0, rot: -3, until: { line: 1, word: { en: warm, hi: अपनापन }, after: -0.35 },
+                  tall: { x: 26, y: 33, size: 5.0 }, square: { x: 16, y: 36, size: 4.1 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 0, word: { en: personality, hi: पर्सनैलिटी }, after: 0.25, text: { en: Quirky, hi: अनोखा }, x: 64, y: 38, size: 5.0, rot: 3, until: { line: 1, word: { en: warm, hi: अपनापन }, after: -0.35 },
+                  tall: { x: 74, y: 34, size: 5.0 }, square: { x: 64, y: 36, size: 4.1 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 0, word: { en: personality, hi: पर्सनैलिटी }, after: 0.5, text: { en: Luxe, hi: शाही }, x: 40, y: 66, size: 5.0, rot: -3, until: { line: 1, word: { en: warm, hi: अपनापन }, after: -0.35 },
+                  tall: { x: 50, y: 42, size: 5.0 }, square: { x: 40, y: 66, size: 4.1 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: warm, hi: अपनापन }, text: { en: Warm, hi: अपनापन }, x: 20, y: 54, size: 6.7, rot: -3,
+                  tall: { x: 26, y: 32, size: 6.3 }, square: { x: 22, y: 48, size: 4.9 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: family, hi: परिवार }, text: { en: Family, hi: परिवार }, x: 42, y: 38, size: 6.7, rot: 3,
+                  tall: { x: 72, y: 34, size: 6.3 }, square: { x: 50, y: 34, size: 4.9 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: local, hi: लोकल }, text: { en: Local, hi: लोकल }, x: 64, y: 54, size: 6.7, rot: -3,
+                  tall: { x: 48, y: 41.5, size: 6.3 }, square: { x: 74, y: 52, size: 4.9 } }
               - { kind: line, line: 2, word: { en: Fewer, hi: जितने कम }, after: -0.1, text: { en: "Fewer traits, clearer voice.", hi: "गुण कम, आवाज़ साफ़।" }, accent: { en: clearer voice, hi: आवाज़ साफ़ }, x: 42, y: 80, w: 110, size: 7,
                   tall: { x: 50, y: 49.5, w: 90, size: 5.6 }, square: { x: 40, y: 80, w: 70, size: 5.6 } }
             fx:
@@ -320,12 +320,12 @@ chapters:
               - { art: family, x: 18, y: 97, h: 58, enter: left, acts: [{ do: tilt, line: 0, word: { en: No hype, hi: कोई हाइप }, rot: 5 }, { do: hop, line: 1, word: { en: late start, hi: आराम से }, amt: 4 }, { do: hop, line: 1, word: { en: washrooms, hi: वॉशरूम }, amt: 6 }, { do: hop, line: 2, word: { en: price you pay, hi: वही देना }, amt: 7 }],
                   tall: { x: 26, y: 94, h: 40 }, square: { x: 18, y: 99, h: 46 } }
             words:
-              - { kind: stamp, tone: good, line: 0, word: { en: No hype, hi: कोई हाइप }, after: -0.1, text: { en: "No hype", hi: "कोई हाइप नहीं" }, x: 84, y: 22, size: 4.2, rot: 6,
-                  tall: { x: 72, y: 62, size: 4.6 }, square: { x: 25, y: 20, size: 3.3 } }
-              - { kind: stamp, tone: good, line: 1, word: { en: worry about, hi: चिंता }, after: -0.1, text: { en: "Real worries", hi: "असली चिंताएँ" }, x: 84, y: 42, size: 4.2, rot: -5,
-                  tall: { x: 72, y: 70, size: 4.6 }, square: { x: 25, y: 32, size: 3.3 } }
-              - { kind: stamp, tone: gold, line: 2, word: { en: promise, hi: वादा }, after: -0.1, text: { en: "No hidden costs", hi: "कोई छिपा ख़र्च नहीं" }, x: 84, y: 62, size: 4.2, rot: 4,
-                  tall: { x: 72, y: 78, size: 4.6 }, square: { x: 25, y: 44, size: 3.3 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: No hype, hi: कोई हाइप }, after: -0.1, text: { en: "No hype", hi: "कोई हाइप नहीं" }, x: 84, y: 22, size: 3.8, rot: 3,
+                  tall: { x: 72, y: 62, size: 4.1 }, square: { x: 25, y: 20, size: 3.0 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: worry about, hi: चिंता }, after: -0.1, text: { en: "Real worries", hi: "असली चिंताएँ" }, x: 84, y: 34, size: 3.8, rot: -3,
+                  tall: { x: 72, y: 70, size: 4.1 }, square: { x: 25, y: 32, size: 3.0 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 2, word: { en: promise, hi: वादा }, after: -0.1, text: { en: "No hidden costs", hi: "कोई छिपा ख़र्च नहीं" }, x: 84, y: 46, size: 3.8, rot: 3,
+                  tall: { x: 72, y: 78, size: 4.1 }, square: { x: 25, y: 44, size: 3.0 } }
             fx:
               - { fx: posts, line: 0, word: { en: a post, hi: पोस्ट }, after: -0.3, n: 1, dur: 0.4, from: [56, 110], wall: [44, 38, 24, 40], cols: 1, keep: 0,
                   choose: { line: 0, word: { en: proud, hi: नाज़ }, after: -0.1 }, hold: [52, 46], big: 50,
@@ -420,11 +420,11 @@ chapters:
                   tall: { x: 76, y: 87, h: 60 }, square: { x: 84, y: 98, h: 52 } }
             words:
               - { kind: bubble, line: 0, word: { en: aloud, hi: ज़ोर से }, after: -0.2, side: left, text: { en: "Munnar in May. Two stops, clean washrooms, one price.", hi: "मई में मुन्नार। दो स्टॉप, साफ़ वॉशरूम, एक ही दाम।" }, x: 50, y: 42, w: 100, size: 5.2, dur: 2.2,
-                  tall: { x: 50, y: 36, w: 82, size: 5 }, square: { x: 50, y: 34, w: 72, size: 4.4 } }
-              - { kind: card, line: 1, word: { en: Would you, hi: काउंटर }, icon: megaphone, text: { en: "Would you say it at the counter?", hi: "क्या काउंटर पर ऐसा कहेंगे?" }, accent: { en: at the counter, hi: काउंटर पर }, x: 50, y: 65, w: 90, size: 4.6,
-                  tall: { x: 50, y: 50, w: 80, size: 4.6 }, square: { x: 50, y: 56, w: 70, size: 4 } }
-              - { kind: card, line: 2, word: { en: Cover, hi: ढक }, icon: search, text: { en: "Cover the name. Still clearly Sunrise?", hi: "नाम ढकिए। क्या अब भी साफ़ Sunrise?" }, accent: { en: "Still clearly Sunrise?", hi: "क्या अब भी साफ़ Sunrise?" }, x: 50, y: 81, w: 90, size: 4.6,
-                  tall: { x: 50, y: 60, w: 80, size: 4.6 }, square: { x: 50, y: 74, w: 70, size: 4 } }
+                  tall: { x: 50, y: 48, w: 82, size: 5 }, square: { x: 50, y: 34, w: 72, size: 4.4 } }
+              - { kind: card, line: 1, word: { en: Would you, hi: काउंटर }, icon: megaphone, text: { en: "Would you say it at the counter?", hi: "क्या काउंटर पर ऐसा कहेंगे?" }, accent: { en: at the counter, hi: काउंटर पर }, x: 48, y: 62.5, w: 74, size: 4.6,
+                  tall: { x: 50, y: 59.5, w: 80, size: 4.6 }, square: { x: 52, y: 52.5, w: 52, size: 3.6 } }
+              - { kind: card, line: 2, word: { en: Cover, hi: ढक }, icon: search, text: { en: "Cover the name. Still clearly Sunrise?", hi: "नाम ढकिए। क्या अब भी साफ़ Sunrise?" }, accent: { en: "Still clearly Sunrise?", hi: "क्या अब भी साफ़ Sunrise?" }, x: 48, y: 81, w: 74, size: 4.6,
+                  tall: { x: 50, y: 70, w: 80, size: 4.6 }, square: { x: 52, y: 68, w: 52, size: 3.6 } }
             fx:
               - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
               - { fx: dust, line: 1, after: 0.4, at: [82, 97], size: 20, tall: { at: [76, 87] }, square: { at: [84, 98] } }
@@ -452,14 +452,14 @@ chapters:
               - { art: icon-scroll-text, x: 50, y: 52, h: 38, line: 1, word: { en: Fix the guideline, hi: गाइडलाइन सुधारिए }, after: -0.2, enter: drop, idle: float, acts: [{ do: glow, line: 1, word: { en: every post, hi: हर पोस्ट }, to: 0.9 }],
                   tall: { x: 50, y: 40, h: 18 }, square: { x: 50, y: 50, h: 26 } }
             words:
-              - { kind: stamp, tone: good, line: 0, word: { en: fix the post, hi: पोस्ट मत }, after: 0.2, text: { en: "Fixed", hi: "सुधारी" }, x: 30, y: 66, size: 5.4, rot: -6, until: { line: 1, after: -0.3 },
-                  tall: { x: 30, y: 46, size: 5 }, square: { x: 28, y: 64, size: 4.2 } }
-              - { kind: stamp, line: 0, word: { en: wrong again, hi: फिर ग़लत }, after: -0.1, text: { en: "Wrong again", hi: "फिर ग़लत" }, x: 70, y: 66, size: 4.4, rot: 6, until: { line: 1, after: -0.3 },
-                  tall: { x: 70, y: 46, size: 5 }, square: { x: 72, y: 64, size: 4.2 } }
-              - { kind: stamp, tone: gold, line: 1, word: { en: Fix the guideline, hi: गाइडलाइन सुधारिए }, after: 0.3, text: { en: "Guideline fixed", hi: "गाइडलाइन सुधरी" }, x: 50, y: 18, size: 5.6, rot: -4,
-                  tall: { x: 50, y: 16, size: 5.4 }, square: { x: 50, y: 16, size: 4.4 } }
-              - { kind: stamp, tone: good, line: 1, word: { en: right too, hi: सही आए }, after: -0.1, text: { en: "All right", hi: "सब सही" }, x: 82, y: 54, size: 5, rot: 6,
-                  tall: { x: 72, y: 50, size: 5 }, square: { x: 82, y: 50, size: 4 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: fix the post, hi: पोस्ट मत }, after: 0.2, text: { en: "Fixed", hi: "सुधारी" }, x: 30, y: 66, size: 4.9, rot: -3, until: { line: 1, after: -0.3 },
+                  tall: { x: 30, y: 46, size: 4.5 }, square: { x: 28, y: 64, size: 3.8 } }
+              - { kind: stamp, style: ribbon, line: 0, word: { en: wrong again, hi: फिर ग़लत }, after: -0.1, text: { en: "Wrong again", hi: "फिर ग़लत" }, x: 70, y: 66, size: 4.0, rot: 3, until: { line: 1, after: -0.3 },
+                  tall: { x: 70, y: 46, size: 4.5 }, square: { x: 72, y: 64, size: 3.8 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: Fix the guideline, hi: गाइडलाइन सुधारिए }, after: 0.3, text: { en: "Guideline fixed", hi: "गाइडलाइन सुधरी" }, x: 50, y: 18, size: 5.0, rot: -3,
+                  tall: { x: 50, y: 16, size: 4.9 }, square: { x: 50, y: 16, size: 4.0 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: right too, hi: सही आए }, after: -0.1, text: { en: "All right", hi: "सब सही" }, x: 82, y: 54, size: 4.5, rot: 3,
+                  tall: { x: 72, y: 50, size: 4.5 }, square: { x: 82, y: 50, size: 3.6 } }
             fx:
               - { fx: posts, line: 0, word: { en: "off", hi: बात नहीं }, after: -0.3, n: 1, dur: 0.4, from: [30, 110], wall: [22, 30, 16, 30], cols: 1, keep: 0,
                   choose: { line: 0, word: { en: "off", hi: बात नहीं }, after: 0.0 }, hold: [30, 40], big: 34, gone: { line: 1, after: -0.3 },
@@ -498,8 +498,8 @@ chapters:
               - { art: director-chair, x: 84, y: 95, h: 56, line: 3, word: { en: a person, hi: इंसान }, after: -0.3, enter: drop, idle: none, acts: [{ do: glow, line: 3, word: { en: follow, hi: नहीं चलता }, to: 0.8 }],
                   tall: { x: 80, y: 92, h: 32 }, square: { x: 84, y: 97, h: 44 } }
             words:
-              - { kind: stamp, tone: gold, line: 1, word: { en: AI suggestion, hi: AI suggestion }, text: { en: "Not confirmed yet", hi: "अभी पक्का नहीं" }, x: 52, y: 68, size: 6, rot: -6,
-                  tall: { x: 56, y: 64, size: 5.6 }, square: { x: 52, y: 70, size: 4.6 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: AI suggestion, hi: AI suggestion }, text: { en: "Not confirmed yet", hi: "अभी पक्का नहीं" }, x: 52, y: 68, size: 5.2, rot: -3,
+                  tall: { x: 56, y: 64, size: 4.8 }, square: { x: 52, y: 70, size: 4.0 } }
               - { kind: card, line: 2, word: { en: reason, hi: वजह }, icon: search, text: { en: "Read its reason", hi: "उसकी वजह पढ़िए" }, note: { en: "Accept only if it sounds like you", hi: "तभी मानिए, जब आप जैसा लगे" }, accent: { en: reason, hi: वजह }, x: 56, y: 24, w: 70, size: 4.8, until: { line: 3, after: -0.1 },
                   tall: { x: 50, y: 24, w: 80, size: 4.6 }, square: { x: 56, y: 22, w: 60, size: 4 } }
               - { kind: line, line: 3, word: { en: does not follow, hi: नहीं चलता }, after: -0.3, text: { en: "Not confirmed, not followed.", hi: "पक्का नहीं, तो लागू नहीं।" }, accent: { en: not followed, hi: लागू नहीं }, x: 52, y: 26, w: 100, size: 7.4,
@@ -565,12 +565,12 @@ chapters:
                   tall: { x: 50, y: 38 }, square: { x: 58, y: 46 } }
               - { kind: count, line: 0, word: { en: then one, hi: फिर एक }, after: 0.1, to: 1, dur: 0.6, label: { en: Week 3, hi: हफ़्ता 3 }, accent: { en: Week 3, hi: हफ़्ता 3 }, x: 84, y: 50, until: { line: 2, after: -0.4 },
                   tall: { x: 76, y: 38 }, square: { x: 82, y: 46 } }
-              - { kind: stamp, tone: good, line: 1, after: 0.2, text: { en: "The voice is working", hi: "आवाज़ काम कर रही है" }, x: 60, y: 76, size: 6.4, rot: -5, until: { line: 2, after: -0.4 },
-                  tall: { x: 50, y: 62, size: 6.4 }, square: { x: 58, y: 70, size: 5 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, after: 0.2, text: { en: "The voice is working", hi: "आवाज़ काम कर रही है" }, x: 60, y: 76, size: 5.8, rot: -3, until: { line: 2, after: -0.4 },
+                  tall: { x: 50, y: 62, size: 5.8 }, square: { x: 58, y: 70, size: 4.5 } }
               - { kind: line, line: 2, word: { en: fill in, hi: ब्रांड का }, after: -0.2, text: { en: "Fill in your brand's style.", hi: "अपने ब्रांड का स्टाइल भरिए।" }, accent: { en: "brand's style", hi: ब्रांड का स्टाइल }, x: 60, y: 22, w: 110, size: 5.6, until: { line: 3, after: -0.2 },
                   tall: { x: 50, y: 22, w: 86, size: 5.6 }, square: { x: 58, y: 18, w: 74, size: 4.6 } }
-              - { kind: stamp, tone: good, line: 3, word: { en: Tone of voice, hi: टोन ऑफ़ वॉइस }, after: 0.3, text: { en: "Tone of voice: confirmed", hi: "टोन ऑफ़ वॉइस: पक्का" }, x: 60, y: 78, size: 5, rot: -4,
-                  tall: { x: 50, y: 66, size: 5 }, square: { x: 58, y: 80, size: 4 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 3, word: { en: Tone of voice, hi: टोन ऑफ़ वॉइस }, after: 0.3, text: { en: "Tone of voice: confirmed", hi: "टोन ऑफ़ वॉइस: पक्का" }, x: 60, y: 78, size: 4.5, rot: -3,
+                  tall: { x: 50, y: 66, size: 4.5 }, square: { x: 58, y: 80, size: 3.6 } }
             fx:
               - { fx: dial, line: 2, after: -0.3, at: [60, 54], size: 30, from: 0.6, color: "#3ddc97", steps: [{ line: 2, word: { en: down, hi: घटाने }, to: 0.1, dur: 1.4 }], until: { line: 3, after: -0.2 }, over: true,
                   tall: { at: [50, 46], size: 30 }, square: { at: [58, 50], size: 26 } }
@@ -609,12 +609,12 @@ chapters:
             words:
               - { kind: line, line: 0, text: { en: "Choices, not compliments.", hi: "तारीफ़ नहीं, चुनाव।" }, accent: { en: Choices, hi: चुनाव }, x: 58, y: 40, w: 110, size: 9, until: { line: 1, after: -0.15 },
                   tall: { x: 50, y: 30, w: 88, size: 10 }, square: { x: 58, y: 36, w: 70, size: 7.4 } }
-              - { kind: stamp, tone: gold, line: 1, word: { en: number one, hi: नंबर वन }, after: -0.2, text: { en: "“World's No. 1”", hi: "“दुनिया का No. 1”" }, x: 78, y: 22, size: 6.4, rot: -6, until: { line: 2, after: 0.4 },
-                  tall: { x: 50, y: 15.6, size: 5.4, rot: -2 }, square: { x: 58, y: 24, size: 6.4 } }
-              - { kind: stamp, line: 1, word: { en: stop the ads, hi: रोकने }, after: -0.1, text: { en: "Ads stopped", hi: "विज्ञापन बंद" }, x: 80, y: 44, size: 7, rot: 7, until: { line: 2, after: 0.4 },
-                  tall: { x: 50, y: 46, size: 8 }, square: { x: 64, y: 46, size: 7 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: number one, hi: नंबर वन }, after: -0.2, text: { en: "“World's No. 1”", hi: "“दुनिया का No. 1”" }, x: 78, y: 22, size: 5.5, rot: -3, until: { line: 2, after: 0.4 },
+                  tall: { x: 50, y: 15.6, size: 4.6, rot: -2 }, square: { x: 56, y: 28, size: 5 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: stop the ads, hi: रोकने }, after: -0.1, text: { en: "Ads stopped", hi: "विज्ञापन बंद" }, x: 80, y: 44, size: 6.0, rot: 3, until: { line: 2, after: 0.4 },
+                  tall: { x: 50, y: 46, size: 6.9 }, square: { x: 64, y: 46, size: 6.0 } }
               - { kind: count, line: 1, word: { en: ten lakh, hi: दस लाख }, after: -0.2, to: 10, prefix: "₹", suffix: { en: " lakh", hi: " लाख" }, dur: 0.9, label: { en: penalty, hi: जुर्माना }, x: 72, y: 70, until: { line: 2, after: 0.4 },
-                  tall: { x: 56, y: 58 }, square: { x: 58, y: 70 } }
+                  tall: { x: 56, y: 64 }, square: { x: 58, y: 70 } }
               - { kind: line, line: 2, after: 0.5, text: { en: "Next: the one sentence your AI must never write.", hi: "आगे: वह एक वाक्य, जो AI कभी न लिखे।" }, accent: { en: never, hi: कभी }, x: 58, y: 44, w: 110, size: 7,
                   tall: { x: 50, y: 32, w: 88, size: 7.4 }, square: { x: 58, y: 40, w: 70, size: 5.6 } }
             fx:

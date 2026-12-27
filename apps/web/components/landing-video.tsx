@@ -82,8 +82,10 @@ export function LandingVideo() {
         if (!entry) return;
         if (!entry.isIntersecting) {
           // A visitor who moved it into its own small window, or made it fill the screen, is
-          // still watching it.
-          if (document.pictureInPictureElement === el || document.fullscreenElement === el) return;
+          // still watching it. iPhone Safari's own video full screen sets only
+          // webkitDisplayingFullscreen, not document.fullscreenElement.
+          const iphoneFull = (el as HTMLVideoElement & { webkitDisplayingFullscreen?: boolean }).webkitDisplayingFullscreen === true;
+          if (document.pictureInPictureElement === el || document.fullscreenElement === el || iphoneFull) return;
           // Out of sight it stops, and it does not start talking again when it comes back.
           quiet();
           if (!el.paused) {

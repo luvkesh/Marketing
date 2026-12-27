@@ -47,6 +47,8 @@ from mos.core.storage import ObjectStore
 from mos.governance import service as governance
 from mos.knowledge.embeddings import Embedder
 from mos.model_gateway.service import Gateway
+from mos.planning.models import MonthKit, MonthlyPlan
+from mos.plans import credits
 from mos.workflow import service as workflow
 from mos.workflow.models import Task, WorkflowInstance
 
@@ -184,6 +186,62 @@ def paused_text(scope: str) -> str:
     return f"{why}, so the AI did not do this. Ask again once the pause is released."
 
 
+# --- paying for a request (bug t5-06) ------------------------------------------------------
+# The price list charges a request (a monthly plan, a research report, a weekly review), not
+# each agent run in it: a retry the code asks for after the AI's own mistake, or several
+# agents working on one "Plan my month", are one charge. A request that ends with nothing to
+# use gives it back (``give_back``), as a failed post does (COST_MODEL.md 3b).
+
+
+NOTHING_CAME: Final = "The request ended with nothing to use, so its credits were given back."
+
+
+def _uuid(text: str) -> UUID | None:
+    try:
+        return UUID(text)
+    except ValueError:
+        return None
+
+
+async def _kit_of(session: AsyncSession, instance: WorkflowInstance) -> UUID | None:
+    """The month kit ("Plan my month") the instance's request is a part of, if any."""
+    kind, _, ref = (instance.trigger_ref or "").partition(":")
+    found = _uuid(ref)
+    if found is None:
+        return None
+    if kind == "month_kit":
+        return found
+    if kind == "monthly_plan":
+        plan = await session.get(MonthlyPlan, found)
+        return None if plan is None else plan.month_kit_id
+    if kind == "opportunity_suggestion":
+        kit: UUID | None = await session.scalar(
+            select(MonthKit.id).where(MonthKit.suggestion_id == found).limit(1)
+        )
+        return kit
+    return None
+
+
+async def charge_key(session: AsyncSession, instance: WorkflowInstance) -> str:
+    """The one credit spend the instance's request pays: its own, or its month kit's."""
+    kit = await _kit_of(session, instance)
+    return f"request:month_kit:{kit}" if kit is not None else f"request:{instance.id}"
+
+
+async def give_back(
+    session: AsyncSession, ctx: OrgContext, instance: WorkflowInstance | None, reason: str
+) -> int:
+    """The request ended with nothing to use: what it paid is given back, once. A part of a
+    month kit gives nothing back by itself; the kit does when it ends with nothing."""
+    if instance is None:
+        return 0
+    kit = await _kit_of(session, instance)
+    if kit is not None and instance.definition_key != "month_kit":
+        return 0
+    key = await charge_key(session, instance)
+    return await credits.refund(session, ctx, key=key, by=instance.definition_key, reason=reason)
+
+
 async def claim(session: AsyncSession, ctx: OrgContext, task_id: UUID) -> str:
     """The task's state after claiming: ``in_progress`` means run it now."""
     task = await _locked(session, task_id)
@@ -239,6 +297,7 @@ async def run(
             workflow_key=instance.definition_key if instance is not None else None,
             tools=services.tools(),
             context=context,
+            charge_key=None if instance is None else await charge_key(session, instance),
         )
     except (AgentNotRunnableError, InputContractError) as exc:
         logger.warning("task %s: %s cannot run: %s", task.id, definition.ref, exc)

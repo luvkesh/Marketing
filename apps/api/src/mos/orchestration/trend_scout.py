@@ -65,6 +65,7 @@ async def _end(session: AsyncSession, ctx: OrgContext, row: TrendScout) -> Profi
             if row.status == "failed":
                 why = workflow.Evidence(reason=(row.reason or "failed")[:500])
                 await workflow.transition(session, ctx, instance, "cancelled", why)
+                await agent_tasks.give_back(session, ctx, instance, agent_tasks.NOTHING_CAME)
             else:
                 await workflow.transition(session, ctx, instance, "qa_review")
     return _done(row)

@@ -329,6 +329,18 @@ async def spend(
     return rows
 
 
+async def paid(session: AsyncSession, org_id: UUID, key: str) -> bool:
+    """Whether the spend ``key`` was made (refunded or not)."""
+    found = await session.scalar(
+        select(CreditEntry.id).where(
+            CreditEntry.organization_id == org_id,
+            CreditEntry.kind == "spend",
+            CreditEntry.key == key,
+        )
+    )
+    return found is not None
+
+
 async def refund(session: AsyncSession, ctx: OrgContext, *, key: str, by: str, reason: str) -> int:
     """Give back what the spend ``key`` took, once: one grant per spend row, ending when
     the grant it came from ends. Returns the credits given back by this call (0 when there

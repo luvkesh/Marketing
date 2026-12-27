@@ -22,7 +22,7 @@ from typing import Any
 from mos.core import prices as price_marks
 from mos.core.money import format_minor
 
-WORD = re.compile(r"[a-z0-9]+")
+WORD = re.compile(r"[a-z0-9]+", re.IGNORECASE)
 DIGITS = re.compile(r"[0-9][0-9,.]*")
 MAX_PRICES = 50
 FOLLOWERS_MOVE = 0.05
@@ -48,7 +48,8 @@ def prices(text: str, prefer: str | None = None) -> list[dict[str, Any]]:
             minor = price_marks.amount_minor(found.amount, currency)
             if minor is None:
                 continue
-            words = WORD.findall(line[: found.start].lower())[-6:]
+            # The words as the page writes them, for people; matched without case.
+            words = WORD.findall(line[: found.start])[-6:]
             context = " ".join(words) or "price"
             key = _key(currency, context)
             if key not in out and len(out) < MAX_PRICES:

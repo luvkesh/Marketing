@@ -119,7 +119,7 @@ def test_prices_are_read_in_each_currency_s_own_decimals_and_signs() -> None:
     before = {"prices": changes.prices("Tokyo ¥15,000"), "counts": {}, "excerpt": ""}
     after = {"prices": changes.prices("Tokyo ¥16,500"), "counts": {}, "excerpt": ""}
     (up,) = changes.compare(before, after)
-    assert up.summary == "Price up: tokyo ¥15,000 → ¥16,500"
+    assert up.summary == "Price up: Tokyo ¥15,000 → ¥16,500"
 
 
 @pytest.mark.integration

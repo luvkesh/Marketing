@@ -5,7 +5,7 @@ import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { PromptBox } from "@/components/prompt-box";
 import { SelfApproveTick } from "@/components/self-approve-form";
-import { SELF_APPROVED_NOTE } from "@/lib/approvals";
+import { selfApprovedNote } from "@/lib/approvals";
 import { kpiName } from "@/lib/kpi-names";
 import { can, rightsIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
@@ -446,7 +446,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                 ) : (
                   "Approved. The main version can be written now."
                 )}
-                {brief.self_approved ? ` ${SELF_APPROVED_NOTE}` : ""}
+                {brief.self_approved ? ` ${selfApprovedNote(brief.decided_by_id, me.id, people.names)}` : ""}
               </p>
             ) : null}
             {canWrite && (brief.status === "rejected" || brief.status === "approved") ? (

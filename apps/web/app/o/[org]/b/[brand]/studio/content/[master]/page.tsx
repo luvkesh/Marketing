@@ -4,7 +4,7 @@ import Link from "next/link";
 import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { SelfApproveTick } from "@/components/self-approve-form";
-import { SELF_APPROVED_NOTE } from "@/lib/approvals";
+import { selfApprovedNote } from "@/lib/approvals";
 import { DraftNotesPanel, NoteTarget } from "@/components/draft-notes";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { QaPanel } from "@/components/qa-panel";
@@ -279,7 +279,7 @@ export default async function MasterContentPage({
             ) : null}
             {master.status === "approved" ? (
               <p className="text-[0.8125rem] text-fg-muted">
-                Approved. Channel versions can be made now.{master.self_approved ? ` ${SELF_APPROVED_NOTE}` : ""}
+                Approved. Channel versions can be made now.{master.self_approved ? ` ${selfApprovedNote(master.decided_by_id, me.id, people.names)}` : ""}
               </p>
             ) : null}
             {(master.status === "approved" || master.status === "rejected") && !open && canWrite ? (

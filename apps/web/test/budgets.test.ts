@@ -7,6 +7,7 @@ import {
   channelOptions,
   countedLine,
   demoCountedMinor,
+  replacedShown,
   demoLine,
   spentCell,
   otherBrands,
@@ -112,6 +113,7 @@ describe("budgets", () => {
   it("says why a campaign counts what it does", () => {
     const c = {
       campaign_ref: "c-1",
+      waiting_launch: false,
       brand_id: null,
       channel: "meta_ads",
       integration_account_id: null,
@@ -129,6 +131,44 @@ describe("budgets", () => {
     expect(countedLine({ ...c, reserved_minor: 0, counted_minor: 200_000 }, "INR")).toBe(
       "Nothing set aside for it: all ₹2,000.00 it spent counts",
     );
+  });
+
+  it("says a launch waiting for approval holds its money", () => {
+    const c = {
+      campaign_ref: null,
+      waiting_launch: true,
+      ad_campaign_id: "a-1",
+      brand_id: "b-1",
+      channel: "google_ads",
+      integration_account_id: "demo",
+      reserved_minor: 600_000,
+      estimated_minor: 0,
+      confirmed_minor: 0,
+      counted_minor: 600_000,
+      days: 0,
+      last_read_at: null,
+    };
+    expect(countedLine(c, "INR")).toBe("₹6,000.00 set aside for its launch, waiting for an approval or for the platform");
+    // r3-02: its line names a simulated account, so it is counted as demo money.
+    expect(demoCountedMinor([c], [{ id: "demo", data_realm: "demo" }])).toBe(600_000);
+  });
+
+  it("shows a reservation a budget change replaced as replaced, with what it still counts", () => {
+    const row = { status: "committed" as const, replaced_from: "2026-12-25", replaced_applied: true, counted_minor: 0 };
+    expect(replacedShown(row)).toEqual({
+      label: "Replaced",
+      tone: "neutral",
+      counted: 0,
+      line: ", replaced by the budget change from 25 Dec 2026: it counts only its days before then",
+    });
+    expect(replacedShown({ ...row, replaced_applied: false })).toEqual({
+      label: "Used",
+      tone: "success",
+      counted: null,
+      line: ", a budget change replaces it from 25 Dec 2026 once that change runs; until then it still counts",
+    });
+    expect(replacedShown({ ...row, replaced_from: null })).toBeNull();
+    expect(replacedShown({ ...row, status: "released" })).toBeNull();
   });
 
   it("reads the new-budget form as the API takes it", () => {

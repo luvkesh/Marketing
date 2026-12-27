@@ -12632,6 +12632,19 @@
       },
       "CampaignSpendOut": {
         "properties": {
+          "ad_campaign_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A waiting launch: the ad campaign drafted here; None for a brand you cannot see.",
+            "title": "Ad Campaign Id"
+          },
           "brand_id": {
             "anyOf": [
               {
@@ -12713,6 +12726,12 @@
             "description": "What its reservations count in this window: held and committed, the earlier ones counted only before the day a budget change replaces them from.",
             "title": "Reserved Minor",
             "type": "integer"
+          },
+          "waiting_launch": {
+            "default": false,
+            "description": "Held for a launch the platform has not made yet (waiting for approval or for the platform): no campaign_ref yet.",
+            "title": "Waiting Launch",
+            "type": "boolean"
           }
         },
         "required": [
@@ -19732,6 +19751,18 @@
           "requested_by_email": {
             "title": "Requested By Email",
             "type": "string"
+          },
+          "requested_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name the person gave themselves, if any; else show the email.",
+            "title": "Requested By Name"
           },
           "sha256": {
             "anyOf": [
@@ -33765,6 +33796,18 @@
             ],
             "title": "Requested By Email"
           },
+          "requested_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name the person gave themselves, if any; else show the email.",
+            "title": "Requested By Name"
+          },
           "status": {
             "enum": [
               "scheduled",
@@ -44264,6 +44307,18 @@
             ],
             "title": "Committed At"
           },
+          "counted_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Replaced: what it still counts in its window, as the ledger weighs it.",
+            "title": "Counted Minor"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -44309,6 +44364,25 @@
               }
             ],
             "title": "Released At"
+          },
+          "replaced_applied": {
+            "default": false,
+            "description": "Whether the platform said the change replacing it ran; until then the reservation may still count in full.",
+            "title": "Replaced Applied",
+            "type": "boolean"
+          },
+          "replaced_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A later budget change of the same campaign replaces this reservation from this day: it counts only its days before it (counted_minor).",
+            "title": "Replaced From"
           },
           "replaces_from": {
             "anyOf": [

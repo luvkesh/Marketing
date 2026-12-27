@@ -22,6 +22,7 @@ import {
   periodLabel,
   reachedLine,
   RELEASE_REASON,
+  replacedShown,
   RESERVATION_STATUS,
   scopeLabel,
   spentCell,
@@ -116,6 +117,8 @@ export default async function BudgetDetail({
   const isDemoAccount = (x: string | null) => accounts.some((a) => a.id === x && a.data_realm === "demo");
   const demoCounted = demoCountedMinor(spend, accounts);
   const adCampaigns = namesByRef(adCampaignRows);
+  // A launch not yet on the platform has no campaign id: name it by the campaign drafted here.
+  const draftedName = (x: string | null | undefined) => (x ? adCampaignRows.find((c) => c.id === x)?.name : undefined);
   const rights = rightsIn(me, org);
   const active = b.status === "active";
   const canChange = active && can(rights, "governance.manage");
@@ -276,7 +279,7 @@ export default async function BudgetDetail({
               <ul className="flex flex-col gap-2 text-sm">
                 {spend.map((c, i) => (
                   <li
-                    key={c.campaign_ref ?? `hidden-${i}`}
+                    key={c.campaign_ref ?? `${c.waiting_launch ? "waiting" : "hidden"}-${i}`}
                     className="flex flex-col gap-1 border-b border-border pb-2 last:border-0"
                   >
                     <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -284,7 +287,9 @@ export default async function BudgetDetail({
                       <span>
                         {c.campaign_ref
                           ? adCampaigns.get(c.campaign_ref) ?? `${adChannelLabel(c.channel)} ${campaignRefName(c.campaign_ref, adCampaigns)}`
-                          : "A campaign in another brand"}
+                          : c.waiting_launch && c.brand_id
+                            ? `${draftedName(c.ad_campaign_id) ?? `A ${adChannelLabel(c.channel)} campaign`}, waiting to launch`
+                            : "A campaign in another brand"}
                       </span>
                       {accountName(c.integration_account_id) ? (
                         <span className="text-[0.8125rem] text-fg-muted">{accountName(c.integration_account_id)}</span>
@@ -310,19 +315,23 @@ export default async function BudgetDetail({
           ) : (
             <ul className="flex flex-col gap-2 text-sm">
               {reservations.map((r) => {
-                const status = RESERVATION_STATUS[r.status];
+                // A row a later budget change replaced shows what it still counts, as settled rows do.
+                const replaced = replacedShown(r);
+                const status = replaced ?? RESERVATION_STATUS[r.status];
+                const settled = r.settled_minor != null && r.status !== "released";
+                const counted = replaced?.counted ?? (settled ? r.settled_minor : null);
                 return (
                   <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border pb-2 last:border-0">
-                    {r.settled_minor != null && r.status !== "released" ? (
+                    {counted != null ? (
                       <span className="tabular-nums font-medium" title={`Held ${formatMinor(r.amount_minor, r.currency)} at first`}>
-                        {formatMinor(r.settled_minor, r.currency)}{" "}
+                        {formatMinor(counted, r.currency)}{" "}
                         <s className="font-normal text-fg-muted">{formatMinor(r.amount_minor, r.currency)}</s>
                       </span>
                     ) : (
                       <span className="tabular-nums font-medium">{formatMinor(r.amount_minor, r.currency)}</span>
                     )}
                     <Badge tone={status.tone}>{status.label}</Badge>
-                    {r.settled_minor != null && r.status !== "released" ? (
+                    {settled && replaced?.counted == null ? (
                       <Badge tone="info">Lowered to what can still be charged</Badge>
                     ) : null}
                     <span>{r.action_type ? actionName(r.action_type) : "A request in another brand"}</span>
@@ -336,6 +345,7 @@ export default async function BudgetDetail({
                       {r.replaces_from
                         ? `, a budget change: what was set aside for the campaign earlier counts only before ${formatDay(r.replaces_from)}${r.applied_at ? "" : " once it runs"}`
                         : ""}
+                      {replaced?.line ?? ""}
                     </span>
                   </li>
                 );

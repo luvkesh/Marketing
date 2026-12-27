@@ -17778,6 +17778,11 @@ export interface components {
         };
         /** CampaignSpendOut */
         CampaignSpendOut: {
+            /**
+             * Ad Campaign Id
+             * @description A waiting launch: the ad campaign drafted here; None for a brand you cannot see.
+             */
+            ad_campaign_id?: string | null;
             /** Brand Id */
             brand_id: string | null;
             /**
@@ -17810,6 +17815,12 @@ export interface components {
              * @description What its reservations count in this window: held and committed, the earlier ones counted only before the day a budget change replaces them from.
              */
             reserved_minor: number;
+            /**
+             * Waiting Launch
+             * @description Held for a launch the platform has not made yet (waiting for approval or for the platform): no campaign_ref yet.
+             * @default false
+             */
+            waiting_launch: boolean;
         };
         /** Candidate */
         Candidate: {
@@ -20648,6 +20659,11 @@ export interface components {
             id: string;
             /** Requested By Email */
             requested_by_email: string;
+            /**
+             * Requested By Name
+             * @description The name the person gave themselves, if any; else show the email.
+             */
+            requested_by_name?: string | null;
             /** Sha256 */
             sha256: string | null;
             /** Size Bytes */
@@ -26166,6 +26182,11 @@ export interface components {
             /** Requested By Email */
             requested_by_email: string | null;
             /**
+             * Requested By Name
+             * @description The name the person gave themselves, if any; else show the email.
+             */
+            requested_by_name?: string | null;
+            /**
              * Status
              * @enum {string}
              */
@@ -30418,6 +30439,11 @@ export interface components {
             /** Committed At */
             committed_at: string | null;
             /**
+             * Counted Minor
+             * @description Replaced: what it still counts in its window, as the ledger weighs it.
+             */
+            counted_minor?: number | null;
+            /**
              * Created At
              * Format: date-time
              */
@@ -30440,6 +30466,17 @@ export interface components {
             release_reason: string | null;
             /** Released At */
             released_at: string | null;
+            /**
+             * Replaced Applied
+             * @description Whether the platform said the change replacing it ran; until then the reservation may still count in full.
+             * @default false
+             */
+            replaced_applied: boolean;
+            /**
+             * Replaced From
+             * @description A later budget change of the same campaign replaces this reservation from this day: it counts only its days before it (counted_minor).
+             */
+            replaced_from?: string | null;
             /**
              * Replaces From
              * @description A budget change: from this day the campaign's earlier reservations stop counting.

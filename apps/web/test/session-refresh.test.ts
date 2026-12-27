@@ -1,7 +1,8 @@
 import { SignJWT } from "jose";
 import { describe, expect, it, vi } from "vitest";
 
-import { SESSION_COOKIE, type Session, seal, unseal } from "../lib/session";
+import { isSignedOut } from "../lib/accounts";
+import { SESSION_COOKIE, type Session, seal, signedOutCookie, unseal } from "../lib/session";
 import { OWN_SESSION_SECONDS, refreshSessionCookie, sessionFrom, sessionUntil } from "../lib/session-refresh";
 
 const SECRET = "x".repeat(40);
@@ -66,5 +67,29 @@ describe("own sign-in sessions", () => {
       throw new TypeError("fetch failed");
     });
     expect(await refreshSessionCookie(await cookie(own), SESSION_COOKIE, ENV, NOW, unreachable as unknown as typeof fetch)).toEqual({ kind: "same" });
+  });
+});
+
+describe("a sign-in WorkOS ended (r4-06)", () => {
+  it("is kept as a signed-out account, with no token, instead of deleted", async () => {
+    const name = "mos_session_1";
+    const value = await seal({ ...own, subject: "user_1", orgs: ["01a29413536"] }, SECRET, name, NOW + 3600);
+    const kept = await signedOutCookie(value, name, SECRET, 30 * 24 * 3600, NOW);
+    expect(kept?.until).toBe(NOW + 30 * 24 * 3600);
+    const session = await unseal<Session>(kept?.value, SECRET, name);
+    expect(session).toEqual({ accessToken: "", expiresAt: 0, email: "a@example.test", subject: "user_1", orgs: ["01a29413536"] });
+    expect(session && isSignedOut(session)).toBe(true);
+  });
+
+  it("is deleted only when its cookie cannot be read", async () => {
+    expect(await signedOutCookie("not a cookie", "mos_session_1", SECRET, 60, NOW)).toBeNull();
+    expect(await signedOutCookie(undefined, "mos_session_1", SECRET, 60, NOW)).toBeNull();
+  });
+
+  it("the proxy keeps the signed-out copy rather than deleting the cookie", async () => {
+    const { readFileSync } = await import("node:fs");
+    const source = readFileSync(new URL("../proxy.ts", import.meta.url), "utf8");
+    expect(source).toContain("signedOutCookie(");
+    expect(source).not.toMatch(/if \(result\.kind === "ended"\) (request|response)\.cookies\.delete/);
   });
 });

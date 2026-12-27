@@ -28,11 +28,13 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Final
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
+from mos.commerce.models import Checkout
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError
 from mos.customers.groups import brand_zone
@@ -168,13 +170,15 @@ async def _send_group(
     step: int,
     group: list[RecoveryMessage],
     now: datetime,
+    zone: ZoneInfo,
     credentials: CredentialAccess | None,
 ) -> str:
     """One send for these follow-ups of one step. What became of them."""
     spec = service.StepIn.model_validate(rule.steps[step])
     contact_ids = sorted({m.contact_id for m in group if m.contact_id is not None})
     key = batch_key([m.id for m in group])
-    name = f"Booking follow-up {step + 1}, {now:%d %b %H:%M} UTC"
+    # Named in the business's own time, the way its people read the day.
+    name = f"Booking follow-up {step + 1}, {now.astimezone(zone):%d %b %H:%M} ({zone.key})"
     campaign_id: UUID | None = None
     broadcast_id: UUID | None = None
     refused: str | None = None
@@ -281,19 +285,22 @@ async def _round(
     brand = await session.get(Brand, rule.brand_id)
     if brand is None:
         return
-    local = now.astimezone(brand_zone(brand)).time()
-    if service.in_quiet(local, rule.quiet_start, rule.quiet_end):
+    zone = brand_zone(brand)
+    if service.in_quiet(now.astimezone(zone).time(), rule.quiet_start, rule.quiet_end):
         return
     due = (
         await session.scalars(
             select(RecoveryMessage)
+            .join(Checkout, Checkout.id == RecoveryMessage.checkout_id)
             .where(
                 RecoveryMessage.brand_id == rule.brand_id,
                 RecoveryMessage.status == "planned",
                 RecoveryMessage.due_at <= now,
+                # Only while the checkout is still open (not booked, not past its window).
+                Checkout.status == "open",
             )
             .order_by(RecoveryMessage.step, RecoveryMessage.due_at, RecoveryMessage.id)
-            .with_for_update(skip_locked=True)
+            .with_for_update(of=RecoveryMessage, skip_locked=True)
         )
     ).all()
     steps: dict[int, list[RecoveryMessage]] = defaultdict(list)
@@ -301,7 +308,7 @@ async def _round(
         if len(steps[m.step]) < MAX_GROUP:
             steps[m.step].append(m)
     for step, group in sorted(steps.items()):
-        became = await _send_group(session, ctx, rule, step, group, now, credentials)
+        became = await _send_group(session, ctx, rule, step, group, now, zone, credentials)
         if became == "sending":
             out.requested += len(group)
         elif became == "skipped":

@@ -464,8 +464,7 @@ class ReviewActivities:
     async def add_review(self, org_id: UUID, instance_id: UUID) -> UUID | None:
         ctx = _system(org_id)
         async with tenant_session(ctx, self.maker) as session:
-            today = datetime.now(UTC).date()
-            return await weekly_review.add_review(session, ctx, instance_id, today)
+            return await weekly_review.add_review(session, ctx, instance_id)
 
     @activity.defn(name="weekly_review_apply_review")
     async def apply_review(self, org_id: UUID, instance_id: UUID) -> str | None:
@@ -502,8 +501,7 @@ class MonthlyPlanActivities:
         ctx = _system(request.org_id)
         try:
             async with tenant_session(ctx, self.maker) as session:
-                today = datetime.now(UTC).date()
-                return await monthly_plan.check(session, ctx, request, task_id, today)
+                return await monthly_plan.check(session, ctx, request, task_id)
         except ProblemError as problem:
             raise as_application_error(problem) from None
 

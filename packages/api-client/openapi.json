@@ -4092,6 +4092,11 @@
             "title": "Alerts",
             "type": "array"
           },
+          "total": {
+            "description": "How many alerts the list pages through (same filter).",
+            "title": "Total",
+            "type": "integer"
+          },
           "unread": {
             "title": "Unread",
             "type": "integer"
@@ -4099,6 +4104,7 @@
         },
         "required": [
           "unread",
+          "total",
           "alerts"
         ],
         "title": "AlertsOut",
@@ -4366,6 +4372,19 @@
           "note_ids"
         ],
         "title": "ApplyIn",
+        "type": "object"
+      },
+      "ApprovalCountOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "title": "ApprovalCountOut",
         "type": "object"
       },
       "ApprovalOut": {
@@ -8611,6 +8630,19 @@
           "valid_to"
         ],
         "title": "BriefClaimOut",
+        "type": "object"
+      },
+      "BriefCountOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "title": "BriefCountOut",
         "type": "object"
       },
       "BriefIn": {
@@ -17985,6 +18017,19 @@
         "title": "CourseRef",
         "type": "object"
       },
+      "CreatorCountOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "title": "CreatorCountOut",
+        "type": "object"
+      },
       "CreatorOut": {
         "properties": {
           "audience_country": {
@@ -25826,7 +25871,7 @@
             "additionalProperties": {
               "type": "integer"
             },
-            "description": "Waiting items by kind and by urgency, and in all, before any filter; '<kind>:<urgency>' keys count the items of that kind and urgency. 'blocked' counts the WhatsApp messages nobody may answer, which the other counts leave out.",
+            "description": "Totals of the waiting items by kind and by urgency, and in all, before any filter (not only the items listed); '<kind>:<urgency>' keys count the items of that kind and urgency. 'blocked' counts the listed WhatsApp messages nobody may answer, which the other counts leave out.",
             "title": "Counts",
             "type": "object"
           },
@@ -32210,6 +32255,19 @@
         "title": "OpportunityCandidateRejectIn",
         "type": "object"
       },
+      "OpportunityCountOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "title": "OpportunityCountOut",
+        "type": "object"
+      },
       "OpportunityIn": {
         "additionalProperties": false,
         "properties": {
@@ -38109,6 +38167,19 @@
           }
         },
         "title": "ProceedIn",
+        "type": "object"
+      },
+      "ProductCountOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "title": "ProductCountOut",
         "type": "object"
       },
       "ProductIn": {
@@ -44962,6 +45033,19 @@
           "facts"
         ],
         "title": "ReviewActionOut",
+        "type": "object"
+      },
+      "ReviewCountOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "title": "ReviewCountOut",
         "type": "object"
       },
       "ReviewOut": {
@@ -54121,6 +54205,19 @@
           "seconds"
         ],
         "title": "TrackOut",
+        "type": "object"
+      },
+      "TrackedLinkCountOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "title": "TrackedLinkCountOut",
         "type": "object"
       },
       "TrackedLinkOut": {
@@ -65087,7 +65184,7 @@
     },
     "/api/v1/orgs/{org_id}/alerts": {
       "get": {
-        "description": "Your alerts in this organization, newest first, and how many are unread.",
+        "description": "Your alerts in this organization, newest first, one page at a time, with how many\nthere are and how many are unread.",
         "operationId": "my_alerts_api_v1_orgs__org_id__alerts_get",
         "parameters": [
           {
@@ -65119,6 +65216,18 @@
               "maximum": 200,
               "minimum": 1,
               "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "title": "Offset",
               "type": "integer"
             }
           }
@@ -70387,6 +70496,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/approvals": {
       "get": {
+        "description": "Newest first, one page at a time; ``/approvals/count`` says how many there are.",
         "operationId": "list_approvals_api_v1_orgs__org_id__brands__brand_id__approvals_get",
         "parameters": [
           {
@@ -70441,6 +70551,18 @@
               "maximum": 200,
               "minimum": 1,
               "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "title": "Offset",
               "type": "integer"
             }
           }
@@ -70550,6 +70672,88 @@
           }
         ],
         "summary": "Approve Together",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/approvals/count": {
+      "get": {
+        "description": "How many requests the list pages through, with the same filter.",
+        "operationId": "count_approvals_api_v1_orgs__org_id__brands__brand_id__approvals_count_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "approved",
+                    "rejected",
+                    "expired",
+                    "void"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalCountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count Approvals",
         "tags": [
           "governance"
         ]
@@ -74378,7 +74582,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/briefs": {
       "get": {
-        "description": "Newest first.",
+        "description": "Newest first, one page at a time; ``/briefs/count`` says how many there are.",
         "operationId": "list_briefs_api_v1_orgs__org_id__brands__brand_id__briefs_get",
         "parameters": [
           {
@@ -74450,6 +74654,18 @@
               "maximum": 200,
               "minimum": 1,
               "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "title": "Offset",
               "type": "integer"
             }
           }
@@ -74553,6 +74769,105 @@
           }
         ],
         "summary": "Draft Brief",
+        "tags": [
+          "briefs"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/count": {
+      "get": {
+        "description": "How many briefs the same filters as the list cover.",
+        "operationId": "count_briefs_api_v1_orgs__org_id__brands__brand_id__briefs_count_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "calendar_entry_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Calendar Entry Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "in_review",
+                    "approved",
+                    "rejected",
+                    "superseded"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BriefCountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count Briefs",
         "tags": [
           "briefs"
         ]
@@ -77765,7 +78080,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/comments": {
       "get": {
-        "description": "Escalated first, then new, then the rest; newest first within each (at most 200).",
+        "description": "Escalated first, then new, then the rest; newest first within each. A page of at\nmost 200 (``limit``), from ``offset``.",
         "operationId": "list_comments_api_v1_orgs__org_id__brands__brand_id__comments_get",
         "parameters": [
           {
@@ -77825,6 +78140,29 @@
                 }
               ],
               "title": "Publication Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
             }
           }
         ],
@@ -82200,6 +82538,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/creators": {
       "get": {
+        "description": "Best fit first, one page at a time; ``/creators/count`` says how many there are.",
         "operationId": "list_creators_api_v1_orgs__org_id__brands__brand_id__creators_get",
         "parameters": [
           {
@@ -82242,6 +82581,30 @@
                 }
               ],
               "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
             }
           }
         ],
@@ -82344,6 +82707,87 @@
           }
         ],
         "summary": "Add Creator",
+        "tags": [
+          "creators"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/creators/count": {
+      "get": {
+        "description": "How many creators the same filter as the list covers.",
+        "operationId": "count_creators_api_v1_orgs__org_id__brands__brand_id__creators_count_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "new",
+                    "shortlisted",
+                    "contacted",
+                    "dismissed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatorCountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count Creators",
         "tags": [
           "creators"
         ]
@@ -87056,7 +87500,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/inbox": {
       "get": {
-        "description": "Everything that waits for the brand, most urgent first, then newest.",
+        "description": "Everything that waits for the brand, most urgent first, then newest: each source is\nread most urgent first, so an older urgent item is listed before newer routine ones.",
         "operationId": "get_inbox_api_v1_orgs__org_id__brands__brand_id__inbox_get",
         "parameters": [
           {
@@ -94093,7 +94537,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities": {
       "get": {
-        "description": "Ranked: scored first by score, then coverage, then oldest; unscored last.",
+        "description": "Ranked: scored first by score, then coverage, then oldest; unscored last. One page at a\ntime; ``/opportunities/count`` says how many there are.",
         "operationId": "list_opportunities_api_v1_orgs__org_id__brands__brand_id__opportunities_get",
         "parameters": [
           {
@@ -94164,6 +94608,18 @@
               "maximum": 200,
               "minimum": 1,
               "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "title": "Offset",
               "type": "integer"
             }
           }
@@ -94266,6 +94722,104 @@
           }
         ],
         "summary": "Create Opportunity",
+        "tags": [
+          "opportunities"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities/count": {
+      "get": {
+        "description": "How many ideas the same filters as the list cover.",
+        "operationId": "count_opportunities_api_v1_orgs__org_id__brands__brand_id__opportunities_count_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "open",
+              "enum": [
+                "open",
+                "new",
+                "accepted",
+                "rejected",
+                "planned",
+                "all"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "live",
+                    "demo",
+                    "test"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Realm"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpportunityCountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count Opportunities",
         "tags": [
           "opportunities"
         ]
@@ -98423,6 +98977,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/products": {
       "get": {
+        "description": "By product code; one page at a time (``limit``, ``offset``), and ``/products/count``\nsays how many the same filters cover.",
         "operationId": "list_products_api_v1_orgs__org_id__brands__brand_id__products_get",
         "parameters": [
           {
@@ -98443,6 +98998,69 @@
               "format": "uuid",
               "title": "Brand Id",
               "type": "string"
+            }
+          },
+          {
+            "description": "Only products whose name or code (SKU) has this text.",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only products whose name or code (SKU) has this text.",
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "active",
+                    "archived"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
             }
           }
         ],
@@ -98544,6 +99162,104 @@
           }
         ],
         "summary": "Create Product",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/products/count": {
+      "get": {
+        "description": "How many products the same filters as the list cover.",
+        "operationId": "count_products_api_v1_orgs__org_id__brands__brand_id__products_count_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only products whose name or code (SKU) has this text.",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only products whose name or code (SKU) has this text.",
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "active",
+                    "archived"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductCountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count Products",
         "tags": [
           "catalog"
         ]
@@ -104483,6 +105199,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/reviews": {
       "get": {
+        "description": "Newest first, one page at a time; ``/reviews/count`` says how many there are.",
         "operationId": "list_reviews_api_v1_orgs__org_id__brands__brand_id__reviews_get",
         "parameters": [
           {
@@ -104574,6 +105291,18 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
           }
         ],
         "responses": {
@@ -104608,6 +105337,123 @@
           }
         ],
         "summary": "List Reviews",
+        "tags": [
+          "reviews"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/reviews/count": {
+      "get": {
+        "description": "How many reviews the same filters as the list cover.",
+        "operationId": "count_reviews_api_v1_orgs__org_id__brands__brand_id__reviews_count_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "new",
+                    "replied",
+                    "dismissed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "flag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "complaint",
+                    "urgent",
+                    "needs_reply"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Flag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "channel",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Channel"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewCountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count Reviews",
         "tags": [
           "reviews"
         ]
@@ -110794,7 +111640,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links": {
       "get": {
-        "description": "Newest first.",
+        "description": "Newest first; ``/tracked-links/count`` says how many there are.",
         "operationId": "list_tracked_links_api_v1_orgs__org_id__brands__brand_id__tracked_links_get",
         "parameters": [
           {
@@ -110960,6 +111806,85 @@
           }
         ],
         "summary": "Create Tracked Link",
+        "tags": [
+          "tracked links"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links/count": {
+      "get": {
+        "description": "How many links the list pages through, with the same filter.",
+        "operationId": "count_tracked_links_api_v1_orgs__org_id__brands__brand_id__tracked_links_count_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "active",
+                    "archived"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackedLinkCountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count Tracked Links",
         "tags": [
           "tracked links"
         ]

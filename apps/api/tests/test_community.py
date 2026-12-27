@@ -300,3 +300,31 @@ async def test_the_list_pages_in_status_order(
         ]
     for bad in ("?limit=0", "?limit=201", "?offset=-1"):
         assert (await t.call("viewer", "GET", f"/comments{bad}")).status_code == 422
+
+
+async def test_a_busy_sync_keeps_every_comment(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, client: AsyncClient
+) -> None:
+    # One INSERT of 2,500 comments would pass Postgres's 32,767 values per statement
+    # (19 columns each); they are kept in batches, all of them, once.
+    pub, post = await published(t, test_db, s3_store, days=0)
+    ctx = OrgContext(UUID(t.org), "system", None)
+    now = datetime.now(UTC)
+    drafts = [
+        CommentDraft(f"busy-{n}", post, f"u-{n}", "Asha R", f"Nice trip {n}", now)
+        for n in range(2_500)
+    ]
+    today = str(now.date())
+    window = {"resource": POST_METRICS, "window_start": today, "window_end": today}
+    synced = await t.made(
+        "owner", "POST", f"/integrations/{pub['integration_account_id']}/sync", window
+    )
+    run = UUID(synced["sync_run_id"])
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        account = await session.get(IntegrationAccount, UUID(pub["integration_account_id"]))
+        assert account is not None
+        first = await community.ingest(session, ctx, account, run, drafts)
+        replay = await community.ingest(session, ctx, account, run, drafts)
+    assert (first.new, first.known) == (2_500, 0)
+    assert (replay.new, replay.known) == (0, 2_500)
+    assert len(first.added) == 2_500

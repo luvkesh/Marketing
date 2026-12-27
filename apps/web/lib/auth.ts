@@ -28,6 +28,7 @@ import {
   withAccount,
   withActing,
 } from "./accounts";
+import type { LinkAccount } from "./approval-links";
 import { config } from "./config";
 import { type Session, seal, unseal } from "./session";
 
@@ -58,6 +59,30 @@ export async function memberships(account: Session): Promise<string[] | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * Every live account signed in here, with who it is and whether it is in `org` (for a
+ * digest's link, lib/approval-links.ts `linkOpening`). `id` is null when the API could not
+ * say just now.
+ */
+export async function linkAccounts(org: string): Promise<LinkAccount[]> {
+  const live = (await readAccounts()).filter((a) => !a.signedOut);
+  return Promise.all(
+    live.map(async (account) => {
+      try {
+        const { data } = await createApiClient(config().apiUrl, account.accessToken).GET("/api/v1/me");
+        return {
+          slot: account.slot,
+          email: account.email,
+          id: data ? data.id : null,
+          member: Boolean(data?.memberships.some((m) => m.organization_id === org)),
+        };
+      } catch {
+        return { slot: account.slot, email: account.email, id: null, member: false };
+      }
+    }),
+  );
 }
 
 /**
@@ -285,7 +310,9 @@ export async function clearSession(): Promise<void> {
 export type AccessHelp =
   /** Another signed-in account is a member of the address's business: open it as that one. */
   | { kind: "switch"; href: string; email: string }
-  /** The acting account is still a member of the business, but no longer of this brand. */
+  /** No account signed in here is a member of the address's business: sign in with another. */
+  | { kind: "not_member"; email: string; href: string }
+  /** The acting account is a member of the business, but not of this brand. */
   | { kind: "brand_lost"; org: string }
   | null;
 
@@ -308,7 +335,9 @@ export async function accessHelp(path: string): Promise<AccessHelp> {
   const actingAnswer = actingIndex >= 0 ? answers[actingIndex] : null;
   if (actingAnswer && !actingAnswer.includes(org)) {
     const other = accounts.find((a, i) => a.slot !== acting.slot && answers[i]?.includes(org));
-    return other ? { kind: "switch", href: withAccount(path, other.slot), email: other.email } : null;
+    if (other) return { kind: "switch", href: withAccount(path, other.slot), email: other.email };
+    // No account here is in the business: offer to add the right one and come back (t4-2).
+    return { kind: "not_member", email: acting.email, href: signInAgainPathAdding(path) };
   }
   if (!actingAnswer) return null;
   const brand = /^\/o\/[^/]+\/b\/([0-9a-f-]{36})(?:[/?#]|$)/i.exec(path)?.[1];
@@ -322,6 +351,11 @@ export async function accessHelp(path: string): Promise<AccessHelp> {
   } catch {
     return null;
   }
+}
+
+/** "Add another account", then back to `returnTo`. */
+function signInAgainPathAdding(returnTo: string): string {
+  return `/auth/login?${new URLSearchParams({ add: "1", returnTo }).toString()}`;
 }
 
 export interface AccountBusiness {

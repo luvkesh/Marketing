@@ -72,6 +72,7 @@ const COLOURS = [
   ["--mos-surface-raised", "Cards"],
   ["--mos-surface", "Fields and menus"],
   ["--mos-border", "Lines"],
+  ["--mos-field-edge", "Field edges"],
   ["--mos-text", "Text"],
   ["--mos-text-muted", "Quiet text"],
   ["--mos-accent", "Links"],

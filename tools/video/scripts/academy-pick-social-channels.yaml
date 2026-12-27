@@ -240,9 +240,9 @@ chapters:
               - { line: 1, after: -0.3, x: 50, y: 58, zoom: 1.12, dur: 1.2, narrow: { x: 50, y: 56, zoom: 1.0 } }
               - { line: 2, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
             cast:
-              - { art: family, x: 4, y: 98, h: 32, enter: left, acts: [{ do: move, line: 1, after: -0.2, x: 32, dur: 1.4, steps: 4 }, { do: move, line: 2, after: -0.2, x: 68, dur: 1.4, steps: 4 }, { do: hop, line: 2, word: { en: quick answer, hi: फ़ौरन }, amt: 6 }],
+              - { art: family, x: 28, y: 98, h: 32, enter: left, acts: [{ do: move, line: 1, after: -0.2, x: 34, dur: 1.4, steps: 4 }, { do: move, line: 2, after: -0.2, x: 68, dur: 1.4, steps: 4 }, { do: hop, line: 2, word: { en: quick answer, hi: फ़ौरन }, amt: 6 }],
                   tall: { x: 50, y: 98, h: 22, acts: [{ do: hop, line: 1, after: -0.2, amt: 4 }, { do: hop, line: 2, word: { en: quick answer, hi: फ़ौरन }, amt: 6 }] },
-                  square: { x: 8, y: 99, h: 30, acts: [{ do: move, line: 1, after: -0.2, x: 40, dur: 1.4, steps: 4 }, { do: move, line: 2, after: -0.2, x: 72, dur: 1.4, steps: 4 }, { do: hop, line: 2, word: { en: quick answer, hi: फ़ौरन }, amt: 6 }] } }
+                  square: { x: 34, y: 99, h: 26, acts: [{ do: move, line: 1, after: -0.2, x: 34, dur: 1.4, steps: 4 }, { do: move, line: 2, after: -0.2, x: 66, dur: 1.4, steps: 4 }, { do: hop, line: 2, word: { en: quick answer, hi: फ़ौरन }, amt: 6 }] } }
               - { art: hero-social, x: 14, y: 82, h: 34, line: 0, word: { en: be discovered, hi: नज़र में }, after: -0.3, enter: drop, acts: [{ do: hop, line: 0, word: { en: never heard, hi: नाम नहीं }, amt: 5 }],
                   tall: { x: 20, y: 80, h: 22 }, square: { x: 18, y: 84, h: 24 } }
               - { art: hero-search, x: 50, y: 82, h: 34, line: 1, word: { en: be compared, hi: तुलना }, after: -0.3, enter: drop, acts: [{ do: hop, line: 1, word: { en: look you up, hi: खोजकर }, amt: 5 }],

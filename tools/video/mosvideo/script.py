@@ -79,6 +79,7 @@ class Step(Strict):
     ms: int | None = Field(default=None, ge=0, le=60_000)
     y: int | None = None
     scale: float | None = Field(default=None, ge=1, le=4)
+    middle: bool | None = None  # a zoom puts its target in the middle, past the window's edge if need be
     file: str | None = None
     script: str | None = None
     args: list[str] = Field(default_factory=list)
@@ -104,6 +105,8 @@ class Step(Strict):
             raise ValueError("scroll needs a target or y")
         if self.do == "zoom" and self.target is None and self.scale not in (None, 1):
             raise ValueError("zoom closer needs a target")
+        if self.middle is not None and self.do != "zoom":
+            raise ValueError("middle is for a zoom")
         return self
 
 

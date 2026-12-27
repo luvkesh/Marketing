@@ -163,6 +163,30 @@ def test_a_zoom_frames_the_label_and_follows_later_steps(tmp_path: Path) -> None
     assert app.framing_problems() == []
 
 
+def test_a_form_at_the_windows_side_may_stand_in_the_middle(tmp_path: Path) -> None:
+    from mosvideo.film import VW, AppScene
+
+    script = load(HERE / "examples/smoke.yaml")
+    durations = {s.id: [3.0] * len(s.say) for s in script.scenes()}
+    field, button = [1200, 600, 340, 100], [1200, 780, 110, 40]
+
+    def view(middle: bool | None) -> list[tuple[float, float, float, float]]:
+        steps = [
+            {"step": n, "do": "zoom", "line": n, "box": box, "frame": box, "scale": 2, "middle": middle}
+            for n, box in enumerate([field, button])
+        ]
+        p = plan(script, "en", durations, 1.5, _home(steps))
+        sp = next(s for s in p.scenes if s.scene.id == "home")
+        app = AppScene(sp, tmp_path, 2)
+        return [app.camera(e.t + 1.0) for e in sp.events]
+
+    at_field, at_button = view(None)
+    assert at_field[0] + at_field[2] == VW  # the camera stops at the window's edge
+    at_field, at_button = view(True)
+    assert at_field[0] + at_field[2] / 2 == 1200 + 340 / 2
+    assert at_button[0] == at_field[0]  # and does not sway on its way down the form
+
+
 def test_a_shown_step_must_name_its_line(tmp_path: Path) -> None:
     src = (HERE / "examples/smoke.yaml").read_text(encoding="utf-8")
     bad = tmp_path / "smoke.yaml"

@@ -79,7 +79,11 @@ const OVERFLOW = ([W, H]) => {
   }
   // Two text boxes on top of each other (not inside each other) are a slip as well.
   const boxes = [...document.querySelectorAll("#stage .glass, #stage .title, #stage .kicker, #stage .source, #stage .stat, #stage .stat-label, #stage .bars, #stage .verdict, #stage .phone, #stage .callout, #stage .hud:not(.stamp)")]
-    .filter((e) => !hidden(e)).map((e) => [e, e.getBoundingClientRect()]);
+    .filter((e) => !hidden(e)).map((e) => {
+      // A line of an acted scene may be set in a box wider than its words.
+      const r = e.getBoundingClientRect(), w = e.classList.contains("big") && window.M.ink ? window.M.ink(e)[0] : r.width, x = (r.left + r.right) / 2;
+      return [e, { left: x - w / 2, right: x + w / 2, top: r.top, bottom: r.bottom }];
+    });
   for (let i = 0; i < boxes.length; i++)
     for (let j = i + 1; j < boxes.length; j++) {
       const [a, ra] = boxes[i], [b, rb] = boxes[j];
@@ -146,24 +150,53 @@ async function restless(page, calm, fps) {
   return [...out];
 }
 
+// Boxes one under another keep one space between them (owner, 2026-12-27: "here the spacing is
+// inconsistent"), and no words stand on anybody's face.
+const STANDS = (t) => {
+  const out = [], label = (e) => e.textContent.trim().slice(0, 30);
+  const seen = [...document.querySelectorAll("#stage .hud:not(.tag):not(.sign):not([data-over])")]
+    .filter((e) => { const c = getComputedStyle(e); return c.opacity > 0.5 && c.visibility !== "hidden"; })
+    .map((e) => {
+      const b = e.getBoundingClientRect(), [w, h] = window.M.ink?.(e) ?? [b.width, b.height], x = (b.left + b.right) / 2, y = (b.top + b.bottom) / 2;
+      return { e, r: { left: x - w / 2, right: x + w / 2, top: y - h / 2, bottom: y + h / 2 } };
+    });
+  const cards = seen.filter(({ e }) => e.classList.contains("scard")).sort((a, b) => a.r.top - b.r.top);
+  for (let i = 0; i + 2 < cards.length; i++) {
+    const three = cards.slice(i, i + 3), mid = three.map(({ r }) => (r.left + r.right) / 2);
+    if (Math.max(...mid) - Math.min(...mid) > 20) continue;
+    const [a, b] = [three[1].r.top - three[0].r.bottom, three[2].r.top - three[1].r.bottom].map(Math.round);
+    if (Math.max(a, b) < 120 && Math.abs(a - b) > 4) out.push(`the cards around "${label(three[1].e)}" have ${a} px of space above and ${b} px below`);
+  }
+  for (const h of window.M.heads?.(t) ?? [])
+    for (const { e, r } of seen) {
+      const w = Math.min(r.right, h.right) - Math.max(r.left, h.left), v = Math.min(r.bottom, h.bottom) - Math.max(r.top, h.top);
+      if (w > 0 && v > 0 && (w * v) / ((h.right - h.left) * (h.bottom - h.top)) > 0.15) out.push(`"${label(e)}" stands on the head of ${h.who}`);
+    }
+  return out;
+};
+
 /** In an acted scene words come and go, so what does not fit is looked for just before each
  * goes, and at the end. Its pictures fill the frame, so there is no space above or below to
  * compare; but in the tall film its words, too, keep to the part the apps leave free. */
-async function acted(page, spec, size) {
+async function acted(page, spec, size, keep) {
   const goes = await page.evaluate(() => [...document.querySelectorAll("#stage .hud[data-out]")].map((e) => Number(e.dataset.out) - 0.3));
   const [lo, hi] = FRAME[spec.shape ?? "wide"], out = new Set();
   for (const t of [...new Set([...goes, spec.dur])]) {
     await page.evaluate((x) => window.render(x), t);
+    const before = out.size;
     for (const p of await page.evaluate(OVERFLOW, size)) out.add(p);
     const low = await page.evaluate(([a, b]) => [...document.querySelectorAll("#stage .hud")].filter((e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return c.opacity !== "0" && c.visibility !== "hidden" && (r.top < a - 1 || r.bottom > b + 1); }).map((e) => e.textContent.trim().slice(0, 50)), [lo, hi]);
     for (const w of low) out.add(`"${w}" stands where the apps put their own buttons`);
+    for (const p of await page.evaluate(STANDS, t)) out.add(p);
+    // The moment a fault was found at, to look at (`mosvideo stills`).
+    if (keep && out.size > before) await page.screenshot({ path: `${keep}.fault-${t.toFixed(1)}s.jpg`, type: "jpeg", quality: 82 });
   }
   return [...out];
 }
 
 /** Everything wrong with a scene that stands at its end. */
-async function faults(page, spec, size, calm, fps) {
-  const layout = spec.template === "story" ? await acted(page, spec, size) : [...(await page.evaluate(OVERFLOW, size)), ...(await uneven(page, FRAME[spec.shape ?? "wide"]))];
+async function faults(page, spec, size, calm, fps, keep = null) {
+  const layout = spec.template === "story" ? await acted(page, spec, size, keep) : [...(await page.evaluate(OVERFLOW, size)), ...(await uneven(page, FRAME[spec.shape ?? "wide"]))];
   return [...layout, ...(await restless(page, calm, fps))];
 }
 
@@ -190,7 +223,7 @@ async function film(page, job, size) {
   if (still) {
     await page.evaluate((t) => window.render(t), still === "end" ? spec.dur : Number(still));
     await page.screenshot({ path: `${out}.jpg`, type: "jpeg", quality: 85 });
-    const problems = await faults(page, spec, size, calm, fps);
+    const problems = await faults(page, spec, size, calm, fps, out.replace(/\.mp4$/, ""));
     writeFileSync(`${out}.json`, JSON.stringify({ frames: 0, kept: [], problems }));
     return problems;
   }

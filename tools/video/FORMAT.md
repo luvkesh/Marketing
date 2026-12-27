@@ -99,7 +99,7 @@ film shows the pointer moving to the target, the click ripple and the typing.
 | `press` | `key` | a key such as `Enter` or `Escape` |
 | `wait` | `ms` or `target` | wait (not shown as time in the film) |
 | `ring` | `target` | draw a soft ring around something for a moment |
-| `zoom` | `target`, `scale` (default 1.6) | move the camera close to something; `{ do: zoom, scale: 1 }` goes back to the whole window |
+| `zoom` | `target`, `scale` (default 1.6) | move the camera close to something; `{ do: zoom, scale: 1 }` goes back to the whole window. `middle: true` for a form in a side column whose neighbour is empty: it stands in the middle, and the page's background goes on past the window's edge |
 | `upload` | `target`, `file` | choose a file (path under `tools/video/fixtures/`, e.g. `assets/beach.jpg`) for a file field or the button that opens one |
 | `py` | `script`, `args` | run (not photographed; in `setup` or mid-scene) a `tests/e2e_<name>.py` helper in `apps/api` with uv, as the e2e specs do (for example a scripted AI team that fills a month plan); `{base}`, `{org}`, `{brand}` and `{id}` (the last part of the current page's address) in an arg are filled in; it runs as `python -m tests.e2e_<name>` |
 
@@ -278,8 +278,18 @@ the set's picture instead, so a thing stays on its desk or its road in every sha
 | part | what it takes |
 | --- | --- |
 | `cast` | `art` (`assets/story/<name>.webp`, or `icon-<name>` for one of the app's own 3D objects), `enter` (fade, rise, left, right, pop, drop), `idle` (breathe, float, none), `behind`, `mirror`, `acts` (`do`: move, hop, shake, tilt, swing, swap, flip, dim, light, glow, strain, leave) |
-| `words` | `kind`: line, bubble, stamp, count (`to`), card (`icon`), sign; `text`, `accent`, `size`, `w`, `at`, `until` |
-| `fx` | coins (`style: pin` for pins), burst, dust, confetti, steam, spot, arrow, posts, beam, quake, dial, lamp, paint (words on a sign in the picture; `until` takes them off again) |
+| `words` | `kind`: line, bubble, stamp (`style`: board, luggage, ribbon), count (`to`), card (`icon`), sign; `text`, `accent`, `size`, `w`, `at`, `until` |
+| `fx` | coins (`style: pin` for pins), burst, dust, confetti, steam, spot, arrow, posts, beam, quake, dial, lamp, paint (words on a sign in the picture; `until` takes them off again; `style: wall`: giant words behind the people) |
+
+**Ways to land a point.** A stamp is one of five. `style:` on a `stamp` changes how it lands:
+`board` (a departures board whose letters turn over; good for a status, a time, a yes or no),
+`luggage` (a tag on its string that swings in; good for a label on a thing or a price) and
+`ribbon` (satin that unrolls; good for a rule or a win). `tone` works as before. The fifth is
+`{ fx: paint, style: wall, text, at: [50, 40] }`: giant words that rise behind the people while
+the place steps back (`tone`: gold, white, good, bad; `size`, the tallest its letters may be; `w`,
+the share of the frame they may fill; a line break in `text` starts a new line). Keep every letter
+that matters clear of the people. A lesson uses at most three crooked stamps, and no two scenes in
+a row land their point the same way.
 
 **Sounds** come from the scene itself (`mosvideo/sfx.py`): what lands, pops up, is stamped,
 counted or hit makes one short, soft sound at the moment it is seen, each kind its own. Nothing
@@ -288,9 +298,16 @@ is written in the script for them, and none is a whoosh (owner: "Pls ensure subt
 **Opening with the story.** `title_after: <scene id>` at the top of a script starts the film in
 the middle of its story and shows the title card after that scene of the first chapter.
 
+**Room.** Cards one under another keep one space between them, whatever each one holds, and cards
+side by side (the same `y`) are equally high. Words that would stand on somebody's face, on the
+tag or on other words move, all that stand together at once, to the nearest place that is free for
+as long as they are there. `over: true` on words leaves them where they are written.
+
 **Checks.** `stills` and the build look at the words just before each one goes, and at the end:
-text on other text, off the screen, or (tall film) where the apps put their own buttons stops the
-build. New pictures go in `assets/story/` with a line in its README; no real person's likeness.
+text on other text, on a face, unevenly spaced, off the screen, or (tall film) where the apps put
+their own buttons stops the build; `stills` keeps a picture of each fault. `rehearse` also names
+words that come more than 0.7 s after they are said, or go before they can be read
+(`mosvideo/reading.py`). New pictures go in `assets/story/` with a line in its README; no real person's likeness.
 
 ## More shapes: the 4K master and the social films
 

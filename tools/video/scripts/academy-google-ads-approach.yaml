@@ -253,7 +253,7 @@ chapters:
                   tall: { x: 50, y: 28, w: 86, size: 5 }, square: { x: 64, y: 30, w: 60, size: 4.4 } }
               - { kind: card, line: 1, word: { en: Shopping, hi: शॉपिंग }, icon: shopping-bag, text: { en: "Shopping", hi: "Shopping" }, note: { en: "Product listings, for retailers", hi: "प्रोडक्ट की लिस्टिंग, दुकानदारों के लिए" }, x: 50, y: 30, w: 70, size: 5.6,
                   tall: { x: 50, y: 28, w: 86, size: 5 }, square: { x: 50, y: 28, w: 70, size: 4.4 } }
-              - { kind: stamp, line: 1, word: { en: skip, hi: छोड़ }, text: { en: "A travel agency? Skip", hi: "ट्रैवल एजेंसी? छोड़िए" }, x: 50, y: 52, size: 6, rot: -6,
+              - { kind: stamp, line: 1, word: { en: A travel agency, hi: ट्रैवल एजेंसी }, text: { en: "A travel agency? Skip", hi: "ट्रैवल एजेंसी? छोड़िए" }, x: 50, y: 52, size: 6, rot: -6,
                   tall: { x: 50, y: 42, size: 5.4 }, square: { x: 50, y: 48, size: 4.6 } }
             fx:
               - { fx: posts, line: 0, word: { en: Picture ads, hi: तस्वीर वाले }, from: [24, 60], n: 10, dur: 1.2, wall: [44, 54, 46, 20], cols: 5, gone: { line: 1, after: -0.2 }, tall: { from: [30, 66], wall: [50, 50, 44, 16], cols: 5 }, square: { from: [22, 70], wall: [44, 56, 46, 18], cols: 5 } }
@@ -421,7 +421,7 @@ chapters:
                   tall: { x: 50, y: 29.5, w: 86, size: 4.4 }, square: { x: 75, y: 22, w: 46, size: 3.5 } }
               - { kind: card, line: 2, word: { en: money, hi: पैसे }, icon: wallet, text: { en: "Fits your money and dates", hi: "आपके पैसे और तारीख़ों में फ़िट" }, x: 22, y: 60, w: 60, size: 4.6, until: { line: 3, word: { en: from you, hi: आपसे }, after: 1.4 },
                   tall: { x: 50, y: 38, w: 86, size: 4.4 }, square: { x: 25, y: 44, w: 46, size: 3.5 } }
-              - { kind: card, line: 3, word: { en: needs, hi: क्या चाहिए }, icon: lightbulb, text: { en: "Says what it needs from you", hi: "बताता है कि आपसे क्या चाहिए" }, x: 78, y: 60, w: 60, size: 4.6, until: { line: 3, word: { en: from you, hi: आपसे }, after: 1.4 },
+              - { kind: card, line: 3, word: { en: say what, hi: बताता है }, icon: lightbulb, text: { en: "Says what it needs from you", hi: "बताता है कि आपसे क्या चाहिए" }, x: 78, y: 60, w: 60, size: 4.6, until: { line: 3, word: { en: from you, hi: आपसे }, after: 1.4 },
                   tall: { x: 50, y: 46.5, w: 86, size: 4.4 }, square: { x: 75, y: 44, w: 46, size: 3.5 } }
             fx:
               - { fx: beam, line: 0, word: { en: one type, hi: एक टाइप }, after: -0.2, path: [[50, 40], [34, 30], [22, 34]], dur: 0.4, until: { line: 0, word: { en: one type, hi: एक टाइप }, after: 0.6 }, tall: { path: [[50, 62], [50, 40], [50, 22]] }, square: { path: [[50, 56], [36, 34], [25, 24]] } }

@@ -32,6 +32,11 @@ const LINKS = [
   ["Goa family trip (Google listing)", "https://sunriseholidays.example/goa-family-may", "Somewhere else", 6],
 ];
 
+/** The app counts a click only when a person's browser opens the link (since #586), and the
+ * recorder's own browser says it is an automatic one: these opens come from a phone. */
+const PHONE =
+  "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+
 async function addContact(page, base, [name, email, phone, tags, method, evidence]) {
   await page.goto(`${base}/contacts`);
   await page.waitForLoadState("networkidle");
@@ -97,7 +102,7 @@ export async function fixture(ctx) {
     // which need not be this stack: open the same path here, never on another host.
     const address = await page.getByLabel(`Address to share for ${name}`).inputValue();
     const here = new URL(new URL(address).pathname, ctx.web).toString();
-    for (let i = 0; i < opened; i++) await page.request.get(here, { maxRedirects: 0 }).catch(() => {});
+    for (let i = 0; i < opened; i++) await page.request.get(here, { maxRedirects: 0, headers: { "user-agent": PHONE } }).catch(() => {});
   }
 
   await page.goto(`${base}/home`);

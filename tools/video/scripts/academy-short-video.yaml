@@ -306,4 +306,4 @@ chapters:
             hi: आप यहाँ पाँच या नौ सेकंड की एक खड़ी क्लिप भी बना सकते हैं, किसी रील की शुरुआत के लिए। उसकी जाँच भी अपलोड की तरह ही होती है।
         steps:
           - { do: ring, target: { text: No files yet }, line: 0 }
-          - { do: zoom, target: { role: heading, name: Make a short video }, scale: 1.5, line: 1 }
+          - { do: zoom, target: { role: heading, name: Make a short video }, scale: 1.9, middle: true, line: 1 }

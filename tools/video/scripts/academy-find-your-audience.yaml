@@ -236,7 +236,7 @@ chapters:
         steps:
           - { do: zoom, target: { label: Name, exact: true }, scale: 1.5, line: 0 }
           - { do: ring, target: { label: Name, exact: true }, line: 0 }
-          - { do: zoom, target: { role: alert }, scale: 1.7, line: 1 }
+          - { do: zoom, target: { role: alert }, scale: 1.7, middle: true, line: 1 }
           - { do: ring, target: { role: alert }, line: 1 }
           - { do: hover, target: { label: Name, exact: true }, line: 2 }
       - id: main-niche

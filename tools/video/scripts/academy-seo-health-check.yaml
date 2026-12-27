@@ -147,9 +147,9 @@ chapters:
           - en: Now open Website, and your site. The Health check has the result. Two pages checked, three issues. Two high, one medium.
             hi: अब Website खोलिए, और अपनी साइट। नतीजा Health check में है। दो पेज जाँचे गए, तीन दिक़्क़तें। दो ज़्यादा ज़रूरी, एक मध्यम।
             speak: { hi: "अब वेबसाइट खोलिए, और अपनी साइट। नतीजा हेल्थ चेक में है। दो पेज जाँचे गए, तीन दिक़्क़तें। दो ज़्यादा ज़रूरी, एक मध्यम।" }
-          - en: High. A page answers an error.
+          - en: The first is high. A page answers an error.
             hi: ज़्यादा ज़रूरी। एक पेज एरर देता है।
-          - en: High. The home page links to that dead page.
+          - en: The second is high too. The home page links to that dead page.
             hi: ज़्यादा ज़रूरी। होम पेज उसी बंद पेज का लिंक देता है।
           - en: Medium. The About page has no description for search results.
             hi: मध्यम। About पेज पर सर्च नतीजों के लिए कोई डिस्क्रिप्शन नहीं है।

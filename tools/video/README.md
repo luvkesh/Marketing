@@ -16,6 +16,9 @@ the pipeline makes the video again. The format of a script is in [FORMAT.md](FOR
    Hindi is Amazon Polly's generative voice Kiara (needs AWS credentials with
    `polly:SynthesizeSpeech`; CI has them; without them Kokoro's Hindi voice stands in and the
    build says so). Takes are cached by their words, so a rebuild only records changed lines.
+   Kokoro runs its sentences together with no silence between them, so it says each on its own
+   and the line is put together with 0.55 s of rest after each. Every English line is then
+   listened to; one that is slurred is said again a little slower.
    The course's two new voices are being made ready beside them (`mosvideo/spoken.py`; owner,
    2026-12-27): a woman and a man, both Google's Gemini voices, who take direction and take
    turns by chapter. `feel/<id>.yaml` says how each line is meant, and `mosvideo speak` (the

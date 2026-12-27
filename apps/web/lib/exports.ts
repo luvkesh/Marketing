@@ -72,8 +72,9 @@ export function deletionNotice(deletion: OrgDeletion, now: Date = new Date()): s
 }
 
 /**
- * How soon, never later than it is (t3-S2: "in 1 day" with 10 minutes left): whole days
- * from one day up, counted down; under a day the hours, "in less than 3 hours".
+ * How soon (t3-S2: "in 1 day" with 10 minutes left): under a day the hours, "in less than
+ * 3 hours"; from a day up the whole days as `daysLeft` counts them, so a deletion just
+ * scheduled reads "in 30 days" (the exact time is printed under the notice).
  */
 function deletionWhen(ms: number): string {
   if (ms <= 0) return "today";
@@ -81,6 +82,6 @@ function deletionWhen(ms: number): string {
   if (ms < hour) return "in less than an hour";
   if (ms <= 2 * hour) return "in less than 2 hours";
   if (ms < 24 * hour) return `in less than ${Math.ceil(ms / hour)} hours`;
-  const days = Math.floor(ms / (24 * hour));
+  const days = Math.ceil(ms / (24 * hour));
   return days === 1 ? "in 1 day" : `in ${days} days`;
 }

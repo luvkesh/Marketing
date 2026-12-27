@@ -19671,6 +19671,18 @@
             "title": "Requested By Email",
             "type": "string"
           },
+          "requested_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name the person gave themselves, if any; else show the email.",
+            "title": "Requested By Name"
+          },
           "sha256": {
             "anyOf": [
               {
@@ -33674,6 +33686,18 @@
               }
             ],
             "title": "Requested By Email"
+          },
+          "requested_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name the person gave themselves, if any; else show the email.",
+            "title": "Requested By Name"
           },
           "status": {
             "enum": [

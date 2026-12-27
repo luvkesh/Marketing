@@ -58,6 +58,8 @@ METHOD_WORDS = {
     "unsubscribe": "by the unsubscribe link",
     "whatsapp_stop": "by a WhatsApp stop message",
     "marketing_stopped": "by stopping marketing messages in WhatsApp",
+    "resubscribe": "subscribed again from the unsubscribe page",
+    "whatsapp_start": "by a WhatsApp START message",
 }
 WILL_BE_SKIPPED = "Email waiting, but it will be skipped: the address is on the do-not-contact list"
 EMAIL_STATUS = {
@@ -275,7 +277,7 @@ async def of_contact(
         blocked = agreed and since is not None and since <= event.recorded_at
         how = METHOD_WORDS.get(event.method, event.method)
         campaign = campaign_names.get((event.source_ref or "").removeprefix("email-campaign:"))
-        if event.method == "unsubscribe" and campaign:
+        if event.method in ("unsubscribe", "resubscribe") and campaign:
             how = f"{how} · {campaign}"
         items.append(
             Item(

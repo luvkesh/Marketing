@@ -25,6 +25,7 @@ import {
   consentNow,
   formatPhone,
   MAX_NAME,
+  evidenceText,
   methodLabel,
   ORDER_STATUS,
   reach,
@@ -296,7 +297,7 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
                     {CHANNEL_LABEL[h.channel]} · {methodLabel(h.method)} · {when(h.occurred_at)}
                   </span>
                   <span className="text-[13px] text-fg-muted">
-                    {h.evidence}
+                    {evidenceText(h.evidence)}
                     {h.notice_version ? ` · notice ${h.notice_version}` : ""}
                   </span>
                 </li>

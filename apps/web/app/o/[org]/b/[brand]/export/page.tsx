@@ -120,7 +120,7 @@ export default async function DataExportPage({
                   <tr key={e.id} aria-label={`Export of ${when(e.created_at)}`}>
                     <td className="px-4 py-2">
                       <p>{when(e.created_at)}</p>
-                      <p className="text-[13px] text-fg-muted">by {e.requested_by_email}</p>
+                      <p className="text-[13px] text-fg-muted">by {e.requested_by_name?.trim() || e.requested_by_email}</p>
                     </td>
                     <td className="px-4 py-2">
                       <Badge tone={STATUS[e.status].tone}>{STATUS[e.status].label}</Badge>
@@ -168,7 +168,7 @@ export default async function DataExportPage({
           {deletion ? (
             <>
               <InlineAlert tone="warning" title={deletionNotice(deletion)}>
-                Asked by {deletion.requested_by_email ?? "a former member"} on {when(deletion.created_at)}; the data
+                Asked by {deletion.requested_by_name?.trim() || deletion.requested_by_email || "a former member"} on {when(deletion.created_at)}; the data
                 goes on {when(deletion.purge_after)}.
                 {deletion.reason ? <> Reason: {deletion.reason}</> : null}
               </InlineAlert>

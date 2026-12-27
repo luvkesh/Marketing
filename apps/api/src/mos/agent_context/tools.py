@@ -8,7 +8,7 @@ handler runs. Nothing here writes.
 
 import json
 import math
-from datetime import UTC, date, datetime
+from datetime import date
 from typing import Any, Final
 from uuid import UUID
 
@@ -103,17 +103,17 @@ def _answer(items: list[ContextItem]) -> str:
 
 
 async def _facts(tc: ToolContext, args: FactArgs) -> str:
-    items = await builder.confirmed_facts(tc.session, _brand(tc), _today())
+    items = await builder.confirmed_facts(tc.session, _brand(tc), await _today(tc))
     return _answer([i for i in items if args.key is None or i.title == args.key])
 
 
 async def _guidelines(tc: ToolContext, args: GuidelineArgs) -> str:
-    items = await builder.guidelines(tc.session, _brand(tc), _today())
+    items = await builder.guidelines(tc.session, _brand(tc), await _today(tc))
     return _answer([i for i in items if args.section is None or i.title == args.section])
 
 
 async def _claims(tc: ToolContext, args: NoArgs) -> str:
-    return _answer(await builder.approved_claims(tc.session, _brand(tc), _today()))
+    return _answer(await builder.approved_claims(tc.session, _brand(tc), await _today(tc)))
 
 
 async def _kpis(tc: ToolContext, args: KpiArgs) -> str:
@@ -333,8 +333,8 @@ def _search(embedder: Embedder) -> Handler:
     return run
 
 
-def _today() -> date:
-    return datetime.now(UTC).date()
+async def _today(tc: ToolContext) -> date:
+    return await builder.brand_today(tc.session, _brand(tc))
 
 
 def catalogue(

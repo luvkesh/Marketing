@@ -500,6 +500,21 @@ async def account_to_read(session: AsyncSession, broadcast_id: UUID) -> tuple[UU
     return row.brand_id, account.id
 
 
+async def gave_up(session: AsyncSession, ctx: OrgContext, broadcast_id: UUID) -> BroadcastAttempt:
+    """Its workflow stopped trying after a long outage (t5-01): what went stays counted,
+    messages whose answer was lost are unknown (never sent again), the rest are skipped,
+    and the broadcast ends failed with a plain reason instead of staying "sending"."""
+    row = await session.get(WhatsAppBroadcast, broadcast_id, with_for_update=True)
+    if row is None:
+        return BroadcastAttempt("missing", final=True)
+    if row.status not in BROADCAST_IN_FLIGHT:
+        return _final(row)
+    gone = await broadcasts.settle_unanswered(session, row) > 0
+    found = await broadcasts.counts(session, row.id)
+    gone = gone or found["sent"] + found["unknown"] > 0
+    return await _stop(session, ctx, row, worker.GAVE_UP_UNKNOWN if gone else worker.GAVE_UP)
+
+
 async def check(session: AsyncSession, broadcast_id: UUID) -> BroadcastAttempt:
     """Where a broadcast stands, for the workflow's waits."""
     row = await session.get(WhatsAppBroadcast, broadcast_id)

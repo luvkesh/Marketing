@@ -164,14 +164,15 @@ async def test_a_broadcast_goes_only_to_contacts_with_a_whatsapp_opt_in_once_eac
     sent_row = asked.json()
     assert (sent_row["status"], sent_row["recipient_count"]) == ("queued", 2)
     today = datetime.now(UTC).date()
-    assert sent_row["send_until"] == (today + timedelta(days=1)).isoformat()
-    assert sent_row["reserved_until"] == (today + timedelta(days=31)).isoformat()
+    # Two days the limit needs, and two more an approval may take (t5-03).
+    assert sent_row["send_until"] == (today + timedelta(days=3)).isoformat()
+    assert sent_row["reserved_until"] == (today + timedelta(days=33)).isoformat()
     most = rates.most(
         "INR",
         ["919876500001", "919876500002"],
         "MARKETING",
         today,
-        today + timedelta(days=31),
+        today + timedelta(days=33),
     )
     assert sent_row["reserved_minor"] == most
     async with tenant_session(system(t), test_db.app_maker) as session:
@@ -217,6 +218,30 @@ async def test_a_broadcast_goes_only_to_contacts_with_a_whatsapp_opt_in_once_eac
     assert (again.status_code, again.json()["id"]) == (200, tagged["id"])
 
 
+async def test_an_unlimited_number_s_broadcast_approved_on_a_later_day_still_goes(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    """t5-03: the sending days follow the approval, which may come up to 48 hours after
+    the ask (asked at 05:00 IST, approved at 09:00 IST is already the next UTC day)."""
+    ref = f"waba-{uuid4().hex[:8]}"
+    _, template = await ready(t, test_db, s3_store, ref)
+    await budget(t, test_db)
+    twin().set_business(ref, limit="TIER_UNLIMITED")
+    await contact(t, "+919876500201", opt_in())
+    row = (await draft(t, template)).json()
+    asked = (await ask(t, row)).json()
+    today = datetime.now(UTC).date()
+    assert asked["send_until"] == (today + timedelta(days=2)).isoformat()
+    # The last moment the approval could still be decided.
+    late = datetime.now(UTC) + timedelta(hours=47, minutes=59)
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        claimed = await broadcasting.claim(session, system(t), UUID(row["id"]), now=late)
+    assert isinstance(claimed, broadcasting.Claim), claimed
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        await broadcasting.send(session, system(t), s3_store, TOKENS, claimed)
+    assert len(twin().sent(ref)) == 1
+
+
 async def test_each_batch_reads_consent_again_and_keeps_to_the_messaging_limit(
     t: Team, test_db: DbHandles, s3_store: S3ObjectStore, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -227,10 +252,11 @@ async def test_each_batch_reads_consent_again_and_keeps_to_the_messaging_limit(
     people = [await contact(t, f"+91987650010{n}", opt_in()) for n in range(4)]
     row = (await draft(t, template)).json()
     asked = (await ask(t, row)).json()
-    # Four customers at two a day: three days to send, then thirty to be delivered.
+    # Four customers at two a day: three days to send once approved (an approval may take
+    # two more), then thirty to be delivered.
     assert asked["messaging_limit"] == 2
     today = datetime.now(UTC).date()
-    assert asked["send_until"] == (today + timedelta(days=2)).isoformat()
+    assert asked["send_until"] == (today + timedelta(days=4)).isoformat()
 
     first = await run(t, test_db, s3_store, row)
     assert first.status == "sending"

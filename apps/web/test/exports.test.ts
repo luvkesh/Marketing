@@ -92,7 +92,14 @@ describe("data export", () => {
     expect(deletionNotice(deletion("2027-01-12T10:00:00Z"), now)).toBe(
       "This organization will be deleted in 30 days. Everything is paused until then.",
     );
-    expect(deletionNotice(deletion("2026-12-14T09:00:00Z"), now)).toMatch(/deleted in 1 day\./);
+    expect(deletionNotice(deletion("2026-12-14T10:00:00Z"), now)).toMatch(/deleted in 1 day\./);
+    // t3-S2: under a day it says the hours, never "in 1 day" with minutes left.
+    expect(deletionNotice(deletion("2026-12-14T09:00:00Z"), now)).toMatch(/deleted in less than 23 hours\./);
+    expect(deletionNotice(deletion("2026-12-13T10:10:00Z"), now)).toMatch(/deleted in less than an hour\./);
+    expect(deletionNotice(deletion("2026-12-13T11:30:00Z"), now)).toMatch(/deleted in less than 2 hours\./);
+    expect(deletionNotice(deletion("2026-12-15T09:00:00Z"), now)).toMatch(/deleted in 2 days\./);
+    // Just scheduled (a few seconds already gone): still "in 30 days", as the e2e spec reads.
+    expect(deletionNotice(deletion("2027-01-12T09:59:55Z"), now)).toMatch(/deleted in 30 days\./);
     expect(deletionNotice(deletion("2026-12-13T09:00:00Z"), now)).toMatch(/deleted today\./);
     expect(deletionNotice(deletion("2026-12-13T09:00:00Z", "purging"), now)).toBe(
       "This organization's data is being deleted now.",

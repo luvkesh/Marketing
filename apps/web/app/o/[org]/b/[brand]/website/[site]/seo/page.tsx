@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { day } from "@/lib/research";
 import { OPEN, proposalSummary, SEO_STATUS, STRATEGIST } from "@/lib/seo";
 import { can, rightsIn } from "@/lib/roles";
@@ -17,6 +18,7 @@ import { askSeo } from "../../actions";
  */
 export default async function SeoProposals({ params }: { params: Promise<{ org: string; brand: string; site: string }> }) {
   const { org, brand, site: siteId } = await params;
+  const timeZone = await brandTimeZone(org, brand);
   const base = `/o/${org}/b/${brand}`;
   const siteHref = `${base}/website/${siteId}`;
   const returnTo = `${siteHref}/seo`;
@@ -65,7 +67,7 @@ export default async function SeoProposals({ params }: { params: Promise<{ org: 
                   <Card className="flex flex-col gap-1" data-testid="seo-request">
                     <div className="flex flex-wrap items-center gap-2">
                       <Link href={`${returnTo}/${s.id}`} className="font-medium text-accent hover:underline">
-                        Asked {day(s.created_at)}
+                        Asked {day(s.created_at, timeZone)}
                       </Link>
                       <Badge tone={SEO_STATUS[s.status].tone}>{SEO_STATUS[s.status].label}</Badge>
                       {s.data_realm !== "live" ? <Badge tone="warning">{s.data_realm === "demo" ? "Demo data" : "Test data"}</Badge> : null}

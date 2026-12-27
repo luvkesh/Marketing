@@ -391,6 +391,7 @@
           const q = canvas(2400, 420), k = q.getContext("2d"); k.font = `${f.weight ?? 780} 260px ${getComputedStyle(root).fontFamily}`; k.textAlign = "center"; k.textBaseline = "middle"; k.fillStyle = f.color ?? "#0b4a30"; k.fillText(f.text, 1200, 218, 2340); f.wide = Math.min(2340, k.measureText(f.text).width); f.made = q;
         }
         const k = ease((t - f.t) / (f.dur ?? 1.4)), w = (f.w / 100) * setBox().w, u = w / f.wide, [x, y, z] = onto(c, ...inSet(...f.at), SET), full = 2400 * u * z, high = 420 * u * z, seen = (1200 - f.wide / 2 + f.wide * k) / 2400;
+        f.box = { who: `the sign "${f.text}"`, left: x - (f.wide * u * z) / 2, top: y - 130 * u * z, w: f.wide * u * z, h: 260 * u * z, share: 1, on: (p, q) => p >= 0 && p <= 1 && q >= 0 && q <= 1 };
         g.save(); g.globalAlpha = 1 - ease((t - (f.out ?? 1e9)) / 0.4); g.beginPath(); g.rect(x - full / 2, y - high / 2, full * seen, high); g.clip(); g.drawImage(f.made, x - full / 2, y - high / 2, full, high); g.restore();
       } },
       // A lamp that comes on.
@@ -521,6 +522,9 @@
     const puffSprite = (() => { const c = canvas(128, 128), k = c.getContext("2d"), s = k.createRadialGradient(64, 64, 0, 64, 64, 64); s.addColorStop(0, "rgba(233,220,192,.9)"); s.addColorStop(0.45, "rgba(233,220,192,.45)"); s.addColorStop(1, "rgba(233,220,192,0)"); k.fillStyle = s; k.fillRect(0, 0, 128, 128); return c; })();
     const steamSprite = (() => { const c = canvas(128, 128), k = c.getContext("2d"), s = k.createRadialGradient(64, 64, 0, 64, 64, 64); s.addColorStop(0, "rgba(255,248,235,.55)"); s.addColorStop(1, "rgba(255,248,235,0)"); k.fillStyle = s; k.fillRect(0, 0, 128, 128); return c; })();
     for (const f of fxs) { if (!FX[f.fx]) throw new Error(`no story effect ${f.fx}`); const dur = FX[f.fx].dur(f); if (dur) busy(f.t, f.t + dur); if (f.fx === "posts" && f.choose) busy(f.choose, f.choose + 1); if (f.out) busy(f.out, f.out + 0.6); if (f.gone) busy(f.gone, f.gone + 0.6); }
+
+    /** The painted signs that can be read at `t`, once a frame is drawn: words on them make a mess of both. */
+    M.signs = (t) => fxs.filter((f) => f.box && t >= f.t && t < (f.out ?? 1e9)).map((f) => f.box);
 
     // ---------- the picture as a whole ----------
     const shades = (d.shade ?? []).map(pick);

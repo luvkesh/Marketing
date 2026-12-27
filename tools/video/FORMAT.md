@@ -317,7 +317,7 @@ text on other text, on a face, unevenly spaced, off the screen, or (tall film) w
 their own buttons stops the build; `stills` keeps a picture of each fault. `rehearse` also names
 words that come more than 0.7 s after they are said, or go before they can be read
 (`mosvideo/reading.py`). `stills --laid` lists what to look at, worst first: words that lie on a
-picture, and faces and icons partly outside the frame. A word may belong on its box and a figure
+picture or a painted sign, and faces and icons partly outside the frame. A word may belong on its box and a figure
 may walk in, so none of it stops a build; look at each at the second it names. New pictures go in `assets/story/` with a line in its README; no real person's likeness.
 
 ## More shapes: the 4K master and the social films

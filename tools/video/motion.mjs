@@ -175,7 +175,7 @@ const STANDS = (t) => {
   return out;
 };
 
-// Words that lie on a picture, or a card that hides part of one: how much of the smaller of the
+// Words that lie on a picture or a painted sign, or a card that hides part of one: how much of the smaller of the
 // two is under the other. Not a fault by itself (a word may belong on a box), so it is only
 // listed, for somebody to look at (`stills --laid`). So is a face cut by the frame.
 const LAID = (t) => {
@@ -184,7 +184,7 @@ const LAID = (t) => {
   for (const e of words) {
     const b = e.getBoundingClientRect(), [w, h] = window.M.ink?.(e) ?? [b.width, b.height], x = (b.left + b.right) / 2, y = (b.top + b.bottom) / 2;
     const r = { left: x - w / 2, top: y - h / 2 };
-    for (const p of window.M.pictures?.(t) ?? []) {
+    for (const p of [...(window.M.pictures?.(t) ?? []), ...(window.M.signs?.(t) ?? [])]) {
       let hit = 0;
       for (let i = 0; i < 40; i++) for (let j = 0; j < 16; j++) hit += p.on((r.left + ((i + 0.5) / 40) * w - p.left) / p.w, (r.top + ((j + 0.5) / 16) * h - p.top) / p.h) ? 1 : 0;
       const over = (hit / 640) * w * h, part = over / Math.min(w * h, p.share * p.w * p.h);

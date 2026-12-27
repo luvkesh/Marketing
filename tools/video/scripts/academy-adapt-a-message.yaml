@@ -335,7 +335,7 @@ chapters:
               - { art: icon-notebook-pen, x: 34, y: 95, h: 40, line: 1, word: { en: brand guidelines, hi: ब्रांड गाइडलाइन }, after: -0.35, enter: drop, front: true, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: tone of, hi: आपका लहजा }, to: 0.8 }, { do: hop, line: 2, word: { en: one note, hi: एक नोट }, amt: 6 }],
                   tall: { x: 24, y: 85, h: 26 }, square: { x: 30, y: 97, h: 30 } }
             words:
-              - { kind: stamp, line: 0, word: { en: Not in, hi: चैट में }, after: 0.05, text: { en: "Not in a chat", hi: "चैट में नहीं" }, x: 31, y: 45, size: 10, rot: -6, until: { line: 1, after: -0.15 },
+              - { kind: stamp, line: 0, word: { en: Not in, hi: चैट में }, after: 0.05, text: { en: "Not in a chat", hi: "चैट में नहीं" }, x: 29, y: 45, size: 9.2, rot: -6, until: { line: 1, after: -0.15 },
                   tall: { x: 50, y: 30, size: 9.4 }, square: { x: 42, y: 30, size: 8.4 } }
               - { kind: card, line: 1, word: { en: brand guidelines, hi: ब्रांड गाइडलाइन }, after: 0.0, icon: library, text: { en: "Brand guidelines", hi: "ब्रांड गाइडलाइन" }, note: { en: "Read before it writes", hi: "लिखने से पहले पढ़ता है" }, x: 34, y: 24, w: 80, size: 6.4, until: { line: 2, after: -0.1 },
                   tall: { x: 50, y: 23, w: 82, size: 5.8 }, square: { x: 40, y: 20, w: 64, size: 5 } }

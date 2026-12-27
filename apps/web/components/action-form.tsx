@@ -7,6 +7,7 @@ import { useActionState, useEffect, useRef, useState, useTransition, type ReactN
 import { MAYBE_SAVED, type FormState } from "@/lib/form";
 import { fieldsOf, ownFields } from "@/lib/form-fields";
 import { putBackAll, type Restorable } from "@/lib/form-put-back";
+import { twinFinder, unsavedGuard, type TwinFinder } from "@/lib/form-twins";
 import {
   NOT_KEPT,
   RESTORE_EVENT,
@@ -223,16 +224,8 @@ export function ActionForm({
     }
   }, [state, resetOnSuccess]);
   // Typed words not yet saved: leaving the page (Refresh, closing it, another address) asks first.
-  useEffect(() => {
-    const warn = (event: BeforeUnloadEvent) => {
-      if (!dirty.current || leaving.current) return;
-      event.preventDefault();
-      // Older browsers need a value; they show their own words, not this.
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, []);
+  // One listener for the whole page, however many forms it has (`unsavedGuard`).
+  useEffect(() => guardUnsaved()(() => dirty.current && !leaving.current), []);
   const changed = () => {
     const form = ref.current;
     if (form && baseline.current !== null) dirty.current = snapshot(form) !== baseline.current;
@@ -255,7 +248,7 @@ export function ActionForm({
   const goStepUp = () => {
     const form = ref.current;
     const to = stepUpNow.current;
-    if (!ready.current || !to || confirmed.current || !form || twinsOf(form, mark).length) return;
+    if (!ready.current || !to || confirmed.current || !form || twins().twinCount(form) > 0) return;
     confirmed.current = true;
     void send(entryOf("step_up")).then((kept) => {
       if (kept) leave(() => window.location.assign(to));
@@ -275,9 +268,9 @@ export function ActionForm({
     const form = ref.current;
     if (!form) return;
     serverHidden.current = hiddenOf(form);
-    form.dataset.identity = identityOf(form);
+    twins().remember(form, identityOf(form));
     baseline.current = snapshot(form);
-    if (twinsOf(form, mark).length) {
+    if (twins().twinCount(form) > 0) {
       // Another form here looks the same: never guess which one to save again.
       setAlike(true);
       ready.current = true;
@@ -456,11 +449,24 @@ export function ActionForm({
   );
 }
 
-/** Other forms on the page with the same button and hidden fields as `form`, as the server rendered them. */
-function twinsOf(form: HTMLFormElement, mark: string): HTMLFormElement[] {
-  const identityOf = (f: HTMLFormElement) => f.dataset.identity ?? formIdentity(f.dataset.actionForm ?? "", hiddenOf(f));
-  const identity = form.dataset.identity ?? formIdentity(mark, hiddenOf(form));
-  return [...document.querySelectorAll<HTMLFormElement>("form[data-action-form]")].filter((f) => f !== form && identityOf(f) === identity);
+let pageTwins: TwinFinder<HTMLFormElement> | null = null;
+/**
+ * Other forms on the page with the same button and hidden fields, as the server rendered them:
+ * each form's identity is worked out once, and the forms are counted once for all the forms that
+ * show together, not once per form (t4: 600 forms froze a slow phone for seconds).
+ */
+function twins(): TwinFinder<HTMLFormElement> {
+  pageTwins ??= twinFinder(
+    () => document.querySelectorAll<HTMLFormElement>("form[data-action-form]"),
+    (f) => formIdentity(f.dataset.actionForm ?? "", hiddenOf(f)),
+  );
+  return pageTwins;
+}
+
+let pageGuard: ReturnType<typeof unsavedGuard> | null = null;
+function guardUnsaved(): ReturnType<typeof unsavedGuard> {
+  pageGuard ??= unsavedGuard(window);
+  return pageGuard;
 }
 
 /** The form's own fields as they are now, to tell whether something typed is not saved yet. */

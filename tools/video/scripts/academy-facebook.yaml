@@ -12,6 +12,7 @@ fixture: demo-business
 music: upbeat
 narrator: bella
 icon: "brand:facebook"
+title_after: hook
 sources:
   - { title: "Facebook Feed Recommendations AI system (Meta Transparency Center, system card, read 2026-12-21)", url: "https://transparency.meta.com/features/explaining-ranking/fb-feed-recommendations/" }
   - { title: "Facebook Feed AI system (Meta Transparency Center, system card, read 2026-12-21)", url: "https://transparency.meta.com/features/explaining-ranking/fb-feed" }
@@ -30,12 +31,20 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Facebook, past the basics", hi: "फ़ेसबुक, बुनियादी बातों से आगे" }
-            lines:
-              - { text: { en: Your next customer doesn't follow you., hi: आपका अगला ग्राहक आपको फ़ॉलो नहीं करता। }, line: 0 }
-              - { text: { en: A prediction decides if they see you., hi: एक अंदाज़ा तय करता है कि वह आपको देखेगा या नहीं। }, accent: { en: A prediction, hi: एक अंदाज़ा }, line: 1 }
+            set: road
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: traveller, x: 20, y: 97, h: 66, enter: fade, acts: [{ do: tilt, line: 0, word: { en: never heard, hi: नाम तक नहीं }, rot: -4 }, { do: tilt, line: 1, rot: 0 }] }
+              - { art: icon-building, x: 74, y: 92, h: 26, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 0, word: { en: never heard, hi: नाम तक नहीं }, to: 0.4 }, { do: dim, line: 1, word: { en: Meta publishes, hi: मेटा खुद बताता }, to: 1 }] }
+              - { art: icon-scroll-text, x: 56, y: 92, h: 24, line: 1, word: { en: Meta publishes, hi: मेटा खुद बताता }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, after: 0.3, text: { en: "Never heard of your Page", hi: "आपके पेज का नाम तक नहीं सुना" }, accent: { en: Never, hi: नाम तक नहीं }, x: 62, y: 24, w: 110, size: 8, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, after: 0.2, text: { en: "It comes down to predictions", hi: "सब अंदाज़ों पर टिका है" }, accent: { en: predictions, hi: अंदाज़ों }, x: 62, y: 24, w: 110, size: 8 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: Most people who could buy from you have never heard of your Page.
             hi: जो लोग आपसे ख़रीद सकते हैं, उनमें से ज़्यादातर ने आपके पेज का नाम तक नहीं सुना है।
@@ -44,23 +53,23 @@ chapters:
       - id: two-feeds
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            equal: true
-            title: { en: "One feed, two kinds of posts", hi: "एक फ़ीड, दो तरह की पोस्ट" }
-            left:
-              label: { en: From people you're connected to, hi: जिनसे आप जुड़े हैं }
-              text: { en: "Friends, Pages you follow, groups you joined", hi: "दोस्त, फ़ॉलो किए पेज, जॉइन किए ग्रुप" }
-              note: { en: About 500 posts are picked and then scored, hi: करीब 500 पोस्ट चुनी जाती हैं और फिर उन्हें स्कोर मिलता है }
-              line: 0
-            right:
-              label: { en: Recommended to you, hi: आपके लिए सुझाई गई }
-              text: { en: "Public posts from Pages and groups you don't follow", hi: "उन पेज और ग्रुप की पब्लिक पोस्ट जिन्हें आप फ़ॉलो नहीं करते" }
-              accent: { en: you don't follow, hi: फ़ॉलो नहीं करते }
-              note: { en: This is how a stranger finds your business, hi: इसी तरह कोई अजनबी आपका बिज़नेस ढूँढता है }
-              line: 1
-            verdict: { text: { en: "Meta calls these system cards. They list what the AI predicts.", hi: "मेटा इन्हें सिस्टम कार्ड कहता है। इनमें लिखा है कि AI क्या अंदाज़ा लगाता है।" }, accent: { en: system cards, hi: सिस्टम कार्ड }, line: 2 }
-            source: "Meta Transparency Center, Facebook Feed and Feed Recommendations system cards"
+            set: stage
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-social, x: 20, y: 97, h: 64, enter: fade, acts: [{ do: hop, line: 0, word: { en: five hundred, hi: पाँच सौ }, amt: 4 }, { do: hop, line: 1, word: { en: stranger meets, hi: अजनबी }, amt: 6 }] }
+              - { art: icon-users, x: 56, y: 92, h: 22, line: 0, word: { en: Posts from friends, hi: दोस्तों }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 1, to: 0.45 }] }
+              - { art: icon-compass, x: 72, y: 92, h: 24, line: 1, word: { en: recommendations, hi: सुझाव }, after: -0.3, enter: pop, idle: float, shadow: 1, acts: [{ do: glow, line: 1, word: { en: stranger meets, hi: अजनबी }, to: 0.9 }] }
+              - { art: icon-scroll-text, x: 88, y: 92, h: 24, line: 2, word: { en: system cards, hi: सिस्टम कार्ड }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: count, line: 0, word: { en: five hundred, hi: पाँच सौ }, after: -0.4, to: 500, dur: 1.0, label: { en: "posts from people you follow, each scored", hi: "जुड़े लोगों की पोस्ट, हर एक को स्कोर" }, x: 62, y: 30, size: 11, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "Recommendations: how a stranger meets you", hi: "सुझाव: अजनबी आपसे ऐसे मिलता है" }, accent: { en: a stranger, hi: अजनबी }, x: 62, y: 26, w: 110, size: 7, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: board, line: 2, word: { en: system cards, hi: सिस्टम कार्ड }, after: -0.2, text: { en: "System cards", hi: "सिस्टम कार्ड" }, x: 62, y: 30, size: 7 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 50 }
         say:
           - en: Your Facebook feed mixes two things. Posts from friends, Pages and groups you are connected to. The system gathers about five hundred of them, then scores each one.
             hi: आपकी फ़ेसबुक फ़ीड में दो चीज़ें मिली होती हैं। उन दोस्तों, पेज और ग्रुप की पोस्ट जिनसे आप जुड़े हैं। सिस्टम ऐसी करीब पाँच सौ पोस्ट इकट्ठा करता है, फिर हर एक को स्कोर देता है।
@@ -72,16 +81,26 @@ chapters:
       - id: predictions
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: What Facebook predicts before it recommends you, hi: आपको सुझाने से पहले फ़ेसबुक क्या अंदाज़ा लगाता है }
-            items:
-              - { icon: hourglass, text: { en: How long they will spend on your post, hi: वे आपकी पोस्ट पर कितना समय बिताएँगे }, line: 0 }
-              - { icon: message-circle, text: { en: "Whether they'll share it, even privately on another app", hi: "क्या वे इसे शेयर करेंगे, दूसरे ऐप पर प्राइवेट में भी" }, accent: { en: privately on another app, hi: दूसरे ऐप पर प्राइवेट में }, line: 1 }
-              - { icon: smartphone, text: { en: Whether they'll take a screenshot, hi: क्या वे स्क्रीनशॉट लेंगे }, line: 1 }
-              - { icon: users, text: { en: "Whether they'll join a group, or RSVP to an event", hi: "क्या वे कोई ग्रुप जॉइन करेंगे, या किसी इवेंट के लिए RSVP करेंगे" }, line: 2 }
-              - { tone: dont, icon: archive, text: { en: Whether they'll hide it with the X, hi: क्या वे X दबाकर इसे छिपा देंगे }, line: 3 }
-            source: "Meta Transparency Center, Facebook Feed Recommendations AI system"
+            set: tribunal
+            tag: { en: "Meta Transparency Center", hi: "मेटा ट्रांसपेरेंसी सेंटर" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 26, y: 70, h: 56, enter: fade, acts: [{ do: tilt, line: 0, word: { en: how long, hi: कितना समय }, rot: 4 }, { do: tilt, line: 1, rot: 0 }, { do: tilt, line: 3, word: { en: works against you, hi: ख़िलाफ़ }, rot: -4 }] }
+              - { art: icon-hourglass, x: 56, y: 92, h: 22, line: 0, word: { en: how long, hi: कितना समय }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-message-circle, x: 68, y: 92, h: 22, line: 1, word: { en: share it, hi: शेयर करेंगे }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-users, x: 80, y: 92, h: 22, line: 2, word: { en: join a group, hi: ग्रुप जॉइन }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-circle-pause, x: 92, y: 92, h: 22, line: 3, word: { en: hide your post, hi: छिपा दें }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 3, word: { en: limits posts like it, hi: कम दिखती }, amt: 1.6 }] }
+            words:
+              - { kind: line, line: 0, word: { en: how long, hi: कितना समय }, after: -0.3, text: { en: "1 · Time spent looking", hi: "1 · देखने में लगा समय" }, x: 62, y: 26, w: 110, size: 7.6, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: share it, hi: शेयर करेंगे }, after: -0.3, text: { en: "2 · Shared, even screenshotted", hi: "2 · शेयर, स्क्रीनशॉट भी" }, x: 62, y: 26, w: 110, size: 7.6, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "3 · Join a group, tap RSVP", hi: "3 · ग्रुप जॉइन, RSVP" }, x: 62, y: 26, w: 110, size: 7.6, until: { line: 3, after: -0.2 } }
+              - { kind: line, line: 3, after: 0.1, text: { en: "4 · Hidden with the X", hi: "4 · X दबाकर छिपाई" }, accent: { en: Hidden, hi: छिपाई }, x: 62, y: 26, w: 110, size: 7.6 }
+              - { kind: stamp, line: 3, word: { en: hide your post, hi: छिपा दें }, after: -0.1, text: { en: "Hidden", hi: "छिपाई" }, x: 62, y: 46, size: 10, rot: -5 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 72 }
         say:
           - en: Here is what the recommendations card lists. First, how long a person will spend looking at your post.
             hi: सुझावों वाले कार्ड में यह लिखा है। पहला, कोई इंसान आपकी पोस्ट देखने में कितना समय बिताएगा।
@@ -98,27 +117,25 @@ chapters:
       - id: reel-signals
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            side: left
-            kicker: { en: The Reels system card, hi: रील्स का सिस्टम कार्ड }
-            title: { en: Three things it predicts, hi: तीन चीज़ें जिनका यह अंदाज़ा लगाता है }
-            platform: facebook
-            format: reel
-            handle: Sunrise Holidays
-            image: hills
-            caption: { en: "Munnar with parents: 3 days, zero rushing", hi: "माता-पिता के साथ मुन्नार: 3 दिन, कोई भागदौड़ नहीं" }
-            overlays:
-              - { text: { en: "Munnar with parents. Zero rushing.", hi: "माता-पिता के साथ मुन्नार। कोई भागदौड़ नहीं।" }, accent: { en: Zero rushing, hi: कोई भागदौड़ नहीं }, big: true, top: 14, line: 0 }
-            likes: "3,906"
-            comments_count: "142"
-            shares: "1,288"
-            callouts:
-              - { text: { en: "Will they watch it to the end?", hi: "क्या वे इसे आख़िर तक देखेंगे?" }, line: 0 }
-              - { text: { en: "Will they share it to WhatsApp?", hi: "क्या वे इसे व्हाट्सऐप पर शेयर करेंगे?" }, accent: { en: WhatsApp, hi: व्हाट्सऐप }, line: 1 }
-              - { text: { en: "Will they follow you after?", hi: "क्या वे बाद में आपको फ़ॉलो करेंगे?" }, line: 2 }
-              - { text: { en: "Since June 2025, every video is a Reel, any length", hi: "जून 2025 से हर वीडियो रील है, किसी भी लंबाई का" }, line: 3 }
-            source: "Meta Transparency Center, Facebook Reels AI system; Meta, June 2025"
+            set: airport
+            tag: { en: "Reels system card", hi: "रील्स का सिस्टम कार्ड" }
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 3, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-data, x: 20, y: 97, h: 64, enter: fade, acts: [{ do: hop, line: 0, word: { en: to the end, hi: आख़िर तक }, amt: 4 }, { do: hop, line: 2, word: { en: follow the creator, hi: क्रिएटर को फ़ॉलो }, amt: 5 }] }
+              - { art: icon-clapperboard, x: 52, y: 92, h: 24, line: 0, after: 0.3, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-smartphone, x: 66, y: 92, h: 24, line: 1, word: { en: WhatsApp, hi: व्हाट्सऐप }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+              - { art: family, x: 86, y: 97, h: 40, line: 1, word: { en: family group, hi: फ़ैमिली ग्रुप }, after: -0.4, enter: right, acts: [{ do: hop, line: 1, word: { en: family group, hi: फ़ैमिली ग्रुप }, after: 0.3, amt: 4 }] }
+            words:
+              - { kind: line, line: 0, word: { en: to the end, hi: आख़िर तक }, after: -0.3, text: { en: "1 · Watched to the end", hi: "1 · आख़िर तक देखा" }, x: 62, y: 24, w: 110, size: 7.6, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: WhatsApp, hi: व्हाट्सऐप }, after: -0.3, text: { en: "2 · Shared to WhatsApp", hi: "2 · व्हाट्सऐप पर शेयर" }, accent: { en: WhatsApp, hi: व्हाट्सऐप }, x: 62, y: 24, w: 110, size: 7.6, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "3 · Follow the creator", hi: "3 · क्रिएटर को फ़ॉलो" }, x: 62, y: 24, w: 110, size: 7.6, until: { line: 3, after: -0.2 } }
+              - { kind: line, line: 3, word: { en: every video, hi: जो भी वीडियो }, after: -0.3, text: { en: "Every video is now a reel", hi: "हर वीडियो अब रील है" }, x: 62, y: 24, w: 110, size: 8 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: Reels have a system card of their own. The first thing it predicts is whether someone will watch your video all the way to the end.
             hi: रील्स का अपना अलग सिस्टम कार्ड है। पहली चीज़ जिसका यह अंदाज़ा लगाता है, वह है कि कोई आपका वीडियो आख़िर तक देखेगा या नहीं।
@@ -131,17 +148,22 @@ chapters:
       - id: same-day
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: Freshness now counts, hi: अब ताज़गी गिनी जाती है }
-            title: { en: Facebook is showing more Reels posted that same day, hi: फ़ेसबुक उसी दिन डाली गई रील्स ज़्यादा दिखा रहा है }
-            value: 25
-            prefix: { en: "+", hi: "+" }
-            suffix: { en: "%", hi: "%" }
-            label: { en: "same-day Reels surfaced in Q4 2025, compared with Q3", hi: "उसी दिन की रील्स ज़्यादा दिखाई गईं, Q3 के मुकाबले Q4 2025 में" }
-            accent: { en: same-day Reels, hi: उसी दिन की रील्स }
-            line: 0
-            source: "Meta, 2026: AI drives performance, January 2026"
+            set: night-desk
+            tag: { en: "Meta, January 2026", hi: "मेटा, जनवरी 2026" }
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-strategist, x: 20, y: 97, h: 66, enter: fade, acts: [{ do: hop, line: 0, word: { en: twenty-five percent, hi: पच्चीस प्रतिशत }, amt: 5 }, { do: hop, line: 1, word: { en: Post it the day, hi: उसी दिन पोस्ट }, amt: 6 }] }
+              - { art: icon-calendar, x: 74, y: 92, h: 26, line: 1, word: { en: this morning, hi: आज सुबह }, after: -0.3, enter: rise, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, after: 0.2, text: { en: "Freshness counts", hi: "ताज़गी गिनी जाती है" }, x: 62, y: 26, w: 110, size: 8.4, until: { line: 0, word: { en: twenty-five percent, hi: पच्चीस प्रतिशत }, after: -0.6 } }
+              - { kind: count, line: 0, word: { en: twenty-five percent, hi: पच्चीस प्रतिशत }, after: -0.4, to: 25, prefix: "+", suffix: "%", dur: 0.9, label: { en: "more same-day Reels shown", hi: "उसी दिन की ज़्यादा रील्स दिखीं" }, x: 62, y: 30, size: 12, until: { line: 1, word: { en: Post it the day, hi: उसी दिन पोस्ट }, after: -0.5 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: Post it the day, hi: उसी दिन पोस्ट }, after: -0.2, text: { en: "Post it today", hi: "आज ही पोस्ट" }, x: 62, y: 34, size: 7, rot: -2 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.45, reach: 72 }
         say:
           - en: Freshness now counts. In January 2026, Meta said Facebook was surfacing over twenty-five percent more Reels posted that same day than in the quarter before.
             hi: अब ताज़गी गिनी जाती है। जनवरी 2026 में मेटा ने बताया कि फ़ेसबुक उसी दिन डाली गई रील्स, पिछली तिमाही से पच्चीस प्रतिशत से भी ज़्यादा दिखा रहा है।
@@ -150,14 +172,22 @@ chapters:
       - id: same-day-routine
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: A same-day Reel from a real trip, hi: असली ट्रिप से उसी दिन की रील }
-            steps:
-              - { icon: smartphone, title: { en: Film it on the trip, hi: ट्रिप पर ही शूट कीजिए }, note: { en: "Your guide or the traveller, with permission", hi: "आपका गाइड या यात्री, इजाज़त के साथ" }, line: 0 }
-              - { icon: clapperboard, title: { en: "Promise first, reveal last", hi: "वादा पहले, असली नज़ारा आख़िर में" }, note: { en: "Name the view up front, show it at the end", hi: "नज़ारे का नाम शुरू में, नज़ारा आख़िर में" }, line: 1 }
-              - { icon: users, title: { en: Make it for the family group, hi: फ़ैमिली ग्रुप के लिए बनाइए }, note: { en: "Useful to parents, kids, the planner", hi: "माता-पिता, बच्चों, प्लान करने वाले के काम का" }, line: 2, best: true }
-              - { icon: rocket, title: { en: Post it the same day, hi: उसी दिन पोस्ट कीजिए }, note: { en: Fresh is now favoured, hi: अब ताज़ा को तरजीह मिलती है }, line: 3 }
+            set: road
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: minibus, x: 6, y: 94, h: 22, enter: left, acts: [{ do: move, line: 0, word: { en: every trip, hi: हर ट्रिप }, x: 24, dur: 1.0 }, { do: move, line: 2, after: 0.1, x: 44, dur: 1.2 }] }
+              - { art: icon-clapperboard, x: 72, y: 92, h: 24, line: 0, word: { en: film one moment, hi: एक पल शूट }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: full reveal, hi: पूरा नज़ारा }, amt: 5 }] }
+              - { art: icon-users, x: 88, y: 92, h: 24, line: 2, after: 0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: glow, line: 2, word: { en: family group, hi: फ़ैमिली ग्रुप }, to: 0.8 }] }
+            words:
+              - { kind: line, line: 0, word: { en: film one moment, hi: एक पल शूट }, after: -0.3, text: { en: "1 · One moment a trip, with permission", hi: "1 · हर ट्रिप एक पल, इजाज़त से" }, x: 62, y: 24, w: 110, size: 7, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: Open with the promise, hi: शुरुआत वादे }, after: -0.3, text: { en: "2 · Promise first, reveal last", hi: "2 · पहले वादा, आख़िर में नज़ारा" }, accent: { en: reveal last, hi: आख़िर में }, x: 62, y: 24, w: 110, size: 7.4, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "3 · Useful to a whole family", hi: "3 · पूरे परिवार के काम का" }, x: 62, y: 24, w: 110, size: 7.4, until: { line: 3, after: -0.2 } }
+              - { kind: line, line: 3, after: 0.1, text: { en: "4 · Post it the same day", hi: "4 · उसी दिन पोस्ट" }, accent: { en: same day, hi: उसी दिन }, x: 62, y: 24, w: 110, size: 8 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: Make it a habit. Have your guide film one moment on every trip, with the traveller's permission.
             hi: इसे आदत बना लीजिए। अपने गाइड से हर ट्रिप पर एक पल शूट करवाइए, यात्री की इजाज़त से।
@@ -175,22 +205,22 @@ chapters:
       - id: bait
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Ask for advice, not for clicks", hi: "क्लिक नहीं, सलाह माँगिए" }
-            left:
-              label: { en: Engagement bait, hi: एंगेजमेंट बेट }
-              text: { en: "Comment YES if you want Goa! Tag 3 friends!", hi: "गोवा जाना है तो YES कमेंट कीजिए! 3 दोस्तों को टैग कीजिए!" }
-              note: { en: Meta demotes posts that ask for comments or tags for their own sake, hi: मेटा उन पोस्ट को नीचे कर देता है जो बस कमेंट या टैग माँगती हैं }
-              line: 0
-            right:
-              label: { en: A real question, hi: एक असली सवाल }
-              text: { en: "Goa with parents in December? Tell us their pace, we'll pick a beach.", hi: "दिसंबर में माता-पिता के साथ गोवा? उनकी रफ़्तार बताइए, हम बीच चुनेंगे।" }
-              accent: { en: Tell us their pace, hi: उनकी रफ़्तार बताइए }
-              note: { en: "Asking for help, advice or travel tips is fine, Meta says", hi: "मेटा कहता है, मदद, सलाह या ट्रैवल टिप्स माँगना ठीक है" }
-              line: 1
-            verdict: { text: { en: Pages that bait again and again see bigger drops in reach, hi: जो पेज बार-बार ऐसा करते हैं उनकी पहुँच और ज़्यादा गिरती है }, line: 2 }
-            source: "Meta, Fighting engagement bait (2017, updated 2019); Content Distribution Guidelines"
+            set: shop
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-copywriter, x: 20, y: 97, h: 64, enter: fade, acts: [{ do: shake, line: 0, word: { en: shown less, hi: कम दिखाई }, amt: 1.4 }, { do: hop, line: 1, word: { en: a real question, hi: असली सवाल }, amt: 5 }, { do: tilt, line: 2, word: { en: bigger drops, hi: ज़्यादा गिरती }, rot: -5 }] }
+            words:
+              - { kind: bubble, line: 0, word: { en: Comment yes, hi: यस कमेंट }, after: -0.3, side: left, text: { en: "Comment YES! Tag 3 friends! Like if you're an Aries!", hi: "यस कमेंट करें! 3 दोस्त टैग करें! मेष हैं तो लाइक!" }, x: 62, y: 36, w: 70, size: 6, until: { line: 1, word: { en: a real question, hi: असली सवाल }, after: -0.5 } }
+              - { kind: stamp, line: 0, word: { en: shown less, hi: कम दिखाई }, after: -0.1, text: { en: "Shown less", hi: "कम दिखेगी" }, x: 70, y: 58, size: 9, rot: 5, until: { line: 1, word: { en: a real question, hi: असली सवाल }, after: -0.5 } }
+              - { kind: bubble, line: 1, word: { en: a real question, hi: असली सवाल }, after: -0.2, side: left, text: { en: "Any tips for Munnar with kids?", hi: "बच्चों के साथ मुन्नार के लिए कोई टिप?" }, x: 62, y: 36, w: 60, size: 6, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "Bait again and again: bigger drops", hi: "बार-बार चारा: और ज़्यादा गिरावट" }, accent: { en: bigger drops, hi: ज़्यादा गिरावट }, x: 64, y: 38, w: 100, size: 7.4 }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2.5, dur: 0.1, at: [49.8, 19.7], w: 30, text: { en: "Ask, don't beg", hi: "पूछिए, माँगिए नहीं" } }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 70 }
         say:
           - en: Meta has a name for posts that beg. Engagement bait. Comment yes, tag three friends, like this if you are an Aries. Those get shown less.
             hi: मेटा के पास भीख माँगने वाली पोस्ट के लिए एक नाम है। एंगेजमेंट बेट। यस कमेंट कीजिए, तीन दोस्तों को टैग कीजिए, अगर आप मेष राशि के हैं तो लाइक कीजिए। ऐसी पोस्ट कम दिखाई जाती हैं।
@@ -201,30 +231,46 @@ chapters:
       - id: watermark-quote
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            brand: facebook
-            text: { en: "Simply stitching together clips or adding your watermark does not qualify as meaningful enhancement.", hi: "सिर्फ़ क्लिप जोड़ देना या अपना वॉटरमार्क लगा देना कोई असली सुधार नहीं माना जाता।" }
-            accent: { en: adding your watermark, hi: अपना वॉटरमार्क लगा देना }
-            who: Facebook
-            role: { en: "Combating unoriginal content, July 2025", hi: "बिना ओरिजिनल कंटेंट के ख़िलाफ़, जुलाई 2025" }
-            source: "Facebook for Creators blog, 14 July 2025"
-            line: 0
+            set: tribunal
+            tag: { en: "Facebook for Creators, July 2025", hi: "फ़ेसबुक फ़ॉर क्रिएटर्स, जुलाई 2025" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 26, y: 70, h: 56, enter: fade, acts: [{ do: tilt, line: 0, word: { en: reuse other people's work, hi: दोबारा इस्तेमाल }, rot: 4 }, { do: hop, line: 0, word: { en: does not make it yours, hi: आपका नहीं बनाता }, amt: 4 }] }
+              - { art: icon-images, x: 66, y: 92, h: 26, line: 0, word: { en: Stitching clips, hi: क्लिप जोड़ }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 0, word: { en: does not make it yours, hi: आपका नहीं बनाता }, amt: 1.6 }] }
+              - { art: icon-paintbrush, x: 84, y: 92, h: 24, line: 0, word: { en: adding your logo, hi: अपना लोगो }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: reuse other people's work, hi: दोबारा इस्तेमाल }, after: -0.3, text: { en: "Reusing other people's work", hi: "दूसरों का काम दोबारा" }, x: 62, y: 26, w: 110, size: 7.6, until: { line: 0, word: { en: Stitching clips, hi: क्लिप जोड़ }, after: -0.4 } }
+              - { kind: line, line: 0, word: { en: Stitching clips, hi: क्लिप जोड़ }, after: -0.3, text: { en: "Stitched clips, your logo: still not yours", hi: "क्लिप जोड़ीं, लोगो लगाया: फिर भी आपका नहीं" }, accent: { en: not yours, hi: आपका नहीं }, x: 62, y: 26, w: 110, size: 7 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 72 }
         say:
           - en: In July 2025, Facebook went after accounts that reuse other people's work. And it closed the easy loophole in one sentence. Stitching clips together, or adding your logo, does not make it yours.
             hi: जुलाई 2025 में फ़ेसबुक ने दूसरों का काम दोबारा इस्तेमाल करने वाले अकाउंट पर सख़्ती की। और एक वाक्य में आसान रास्ता बंद कर दिया। क्लिप जोड़ देना, या अपना लोगो लगा देना, वीडियो को आपका नहीं बनाता।
       - id: unoriginal
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: What costs a Page its reach, hi: किन बातों से पेज की पहुँच घटती है }
-            items:
-              - { tone: dont, icon: archive, text: { en: "Reusing others' videos without credit, again and again", hi: "दूसरों के वीडियो बिना क्रेडिट के बार-बार डालना" }, line: 0 }
-              - { tone: dont, icon: images, text: { en: A visible watermark from another app, hi: किसी दूसरे ऐप का दिखता वॉटरमार्क }, line: 1 }
-              - { tone: dont, icon: flame, text: { en: "The penalty hits everything you share, not one post", hi: "सज़ा हर शेयर की गई चीज़ पर लगती है, सिर्फ़ एक पोस्ट पर नहीं" }, accent: { en: everything you share, hi: हर शेयर की गई चीज़ }, line: 2 }
-              - { tone: do, icon: sparkles, text: { en: A Page made mostly of your own footage, hi: ऐसा पेज जिसमें ज़्यादातर आपकी अपनी फ़ुटेज हो }, line: 3 }
-            source: "Facebook for Creators, Combating unoriginal content, 14 July 2025"
+            set: airport
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 3, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 20, y: 97, h: 64, enter: fade, acts: [{ do: tilt, line: 2, word: { en: the part that hurts, hi: सबसे ज़्यादा चुभता }, rot: -5 }, { do: tilt, line: 3, rot: 0 }, { do: hop, line: 3, word: { en: original posts, hi: ओरिजिनल पोस्ट }, amt: 6 }] }
+              - { art: icon-wallet, x: 56, y: 92, h: 24, line: 0, word: { en: payout programs, hi: कमाई के प्रोग्राम }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 0, word: { en: for a while, hi: कुछ समय }, to: 0.4 }] }
+              - { art: icon-images, x: 72, y: 92, h: 24, line: 1, word: { en: watermarks, hi: वॉटरमार्क }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: other apps, hi: दूसरे ऐप }, amt: 1.6 }] }
+              - { art: icon-badge-check, x: 88, y: 92, h: 26, line: 3, word: { en: original posts, hi: ओरिजिनल पोस्ट }, after: -0.3, enter: rise, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: payout programs, hi: कमाई के प्रोग्राम }, after: -0.3, text: { en: "Reused, no credit: no payouts", hi: "बिना क्रेडिट: कमाई बंद" }, x: 62, y: 24, w: 110, size: 7.6, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "No other app's watermark", hi: "दूसरे ऐप का वॉटरमार्क नहीं" }, x: 62, y: 24, w: 110, size: 7.6, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: applies to everything, hi: हर शेयर }, after: -0.3, text: { en: "Less reach for everything it shares", hi: "हर पोस्ट की पहुँच घटती है" }, accent: { en: everything, hi: हर पोस्ट }, x: 62, y: 24, w: 110, size: 7.4, until: { line: 2, word: { en: ten million, hi: एक करोड़ }, after: -0.4 } }
+              - { kind: line, line: 2, word: { en: ten million, hi: एक करोड़ }, after: -0.3, text: { en: "About 10 million fake creator profiles removed", hi: "करीब 1 करोड़ नकली क्रिएटर प्रोफ़ाइल हटाईं" }, x: 62, y: 24, w: 110, size: 6.8, until: { line: 3, after: -0.2 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 3, word: { en: original posts, hi: ओरिजिनल पोस्ट }, after: -0.2, text: { en: "Mostly original", hi: "ज़्यादातर ओरिजिनल" }, x: 62, y: 32, size: 7, rot: -2 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: Accounts that keep reusing other people's videos without credit lose access to Facebook's payout programs for a while.
             hi: जो अकाउंट दूसरों के वीडियो बिना क्रेडिट के बार-बार इस्तेमाल करते हैं, वे कुछ समय के लिए कमाई के प्रोग्राम से बाहर हो जाते हैं।
@@ -241,23 +287,23 @@ chapters:
       - id: group-post
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            side: right
-            kicker: { en: "A group, not just a Page", hi: "सिर्फ़ पेज नहीं, एक ग्रुप" }
-            title: { en: Where members answer each other, hi: जहाँ सदस्य एक-दूसरे को जवाब देते हैं }
-            platform: facebook
-            format: post
-            handle: Sunrise Family Travellers
-            image: beach
-            overlay: { en: "Your trip photos, this week", hi: "इस हफ़्ते आपकी ट्रिप की फ़ोटो" }
-            likes: "612"
-            caption: { en: "Post one photo from your last family trip and the one tip you'd give others.", hi: "अपनी पिछली फ़ैमिली ट्रिप की एक फ़ोटो डालिए, और एक टिप जो आप दूसरों को देंगे।" }
-            callouts:
-              - { text: { en: Joining a group is one of the predictions, hi: ग्रुप जॉइन करना भी एक अंदाज़ा है }, line: 0 }
-              - { text: { en: "Members' photos and tips, not your adverts", hi: "सदस्यों की फ़ोटो और टिप्स, आपके विज्ञापन नहीं" }, accent: { en: not your adverts, hi: आपके विज्ञापन नहीं }, line: 1 }
-              - { text: { en: Their questions become your next posts, hi: उनके सवाल आपकी अगली पोस्ट बनते हैं }, line: 2 }
-            source: "Meta Transparency Center, Facebook Feed Recommendations AI system"
+            set: stage
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-community, x: 20, y: 97, h: 64, enter: fade, acts: [{ do: hop, line: 0, word: { en: a way to be found, hi: ढूँढे जाने }, amt: 5 }, { do: hop, line: 2, word: { en: best next posts, hi: अगली सबसे अच्छी }, amt: 6 }] }
+              - { art: icon-users, x: 56, y: 92, h: 24, line: 0, word: { en: join a group, hi: ग्रुप जॉइन }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-images, x: 72, y: 92, h: 24, line: 1, word: { en: photos and tips, hi: फ़ोटो और टिप्स }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-messages-square, x: 88, y: 92, h: 24, line: 2, word: { en: ask each other, hi: एक-दूसरे से }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: glow, line: 2, word: { en: best next posts, hi: अगली सबसे अच्छी }, to: 0.8 }] }
+            words:
+              - { kind: line, line: 0, word: { en: not only a club, hi: सिर्फ़ आपके ग्राहकों }, after: -0.3, text: { en: "A group is a way to be found", hi: "ग्रुप, ढूँढे जाने का रास्ता" }, accent: { en: be found, hi: ढूँढे जाने }, x: 62, y: 24, w: 110, size: 8, until: { line: 1, after: -0.2 } }
+              - { kind: bubble, line: 1, after: 0.2, side: left, text: { en: "This week: share your best trip photo!", hi: "इस हफ़्ते: अपनी सबसे अच्छी ट्रिप फ़ोटो डालिए!" }, x: 62, y: 30, w: 62, size: 6, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "Their questions: your next posts", hi: "उनके सवाल: आपकी अगली पोस्ट" }, accent: { en: your next posts, hi: अगली पोस्ट }, x: 62, y: 24, w: 110, size: 8 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 50 }
         say:
           - en: Whether someone will join a group is on that list of predictions too. So a group is not only a club for your customers. It is a way to be found.
             hi: कोई ग्रुप जॉइन करेगा या नहीं, यह भी अंदाज़ों की उसी लिस्ट में है। तो ग्रुप सिर्फ़ आपके ग्राहकों का क्लब नहीं है। यह ढूँढे जाने का एक रास्ता है।
@@ -269,15 +315,23 @@ chapters:
       - id: private-to-public
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Start private, grow public", hi: "प्राइवेट शुरू कीजिए, पब्लिक बढ़ाइए" }
-            steps:
-              - { icon: shield-check, title: { en: Start private, hi: प्राइवेट शुरू कीजिए }, note: { en: Early members speak freely, hi: शुरुआती सदस्य खुलकर बात करते हैं }, line: 0 }
-              - { icon: sprout, title: { en: Switch to public when ready, hi: तैयार हों तो पब्लिक कीजिए }, note: { en: "Possible since November 2025", hi: "नवंबर 2025 से मुमकिन" }, line: 1 }
-              - { icon: key, title: { en: Old posts stay private, hi: पुरानी पोस्ट प्राइवेट रहती हैं }, note: { en: Only earlier members and admins see them, hi: सिर्फ़ पुराने सदस्य और एडमिन देखते हैं }, line: 2, best: true }
-              - { icon: hourglass, title: { en: Three days to undo it, hi: वापस लेने के लिए तीन दिन }, note: { en: Cancel the switch in that window, hi: उस दौरान बदलाव रद्द कीजिए }, line: 3 }
-            source: "Meta, 3 November 2025"
+            set: night-desk
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 3, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-brand, x: 20, y: 97, h: 64, enter: fade, acts: [{ do: hop, line: 0, word: { en: feel safe, hi: बेझिझक }, amt: 4 }, { do: hop, line: 1, word: { en: switch a private group, hi: पब्लिक कर }, amt: 5 }, { do: hop, line: 3, word: { en: three days, hi: तीन दिन }, amt: 4 }] }
+              - { art: icon-key, x: 60, y: 92, h: 24, line: 0, word: { en: Start your group private, hi: प्राइवेट शुरू }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 1, word: { en: switch a private group, hi: पब्लिक कर }, to: 0.45 }] }
+              - { art: icon-globe, x: 80, y: 92, h: 26, line: 1, word: { en: switch a private group, hi: पब्लिक कर }, after: -0.3, enter: pop, idle: float, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: Start your group private, hi: प्राइवेट शुरू }, after: -0.3, text: { en: "1 · Start private", hi: "1 · प्राइवेट शुरू" }, x: 62, y: 24, w: 110, size: 8, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "2 · Switch to public (since Nov 2025)", hi: "2 · पब्लिक कीजिए (नवंबर 2025 से)" }, x: 62, y: 24, w: 110, size: 7.4, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "Older posts stay members-only", hi: "पुरानी पोस्ट सिर्फ़ तब के सदस्यों को" }, x: 62, y: 24, w: 110, size: 7.4, until: { line: 3, after: -0.2 } }
+              - { kind: count, line: 3, word: { en: three days, hi: तीन दिन }, after: -0.4, to: 3, dur: 0.5, label: { en: "days to cancel", hi: "दिन, रद्द करने के लिए" }, x: 62, y: 30, size: 12 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.45, reach: 72 }
         say:
           - en: Here is a newer move. Start your group private, so the first members feel safe to talk.
             hi: यह एक नया तरीका है। अपना ग्रुप प्राइवेट शुरू कीजिए, ताकि पहले सदस्य बेझिझक बात कर सकें।

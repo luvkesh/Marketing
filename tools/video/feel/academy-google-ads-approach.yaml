@@ -44,11 +44,13 @@ checks:
 promise:
   - ["sharp, a hand raised, stop", "amused and firm, nobody can"]
 ads-list:
-  - ["clear and helpful", "honest, sincere", "plain, straight talk"]
+  - "clear and helpful"
+  - ["honest, sincere", "plain, straight talk"]
   - "easy, safe"
   - ["pleased, there it runs", "clear, exact"]
 draft-form:
-  - ["helpful", "pleased, no jargon", "clear"]
+  - "helpful"
+  - ["pleased, no jargon", "clear"]
   - ["careful, read it", "clear", "honest, that part is yours"]
   - ["decisive", "clear", "firm, real money"]
 measure:

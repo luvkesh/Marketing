@@ -12,6 +12,7 @@ fixture: demo-business
 music: calm
 narrator: bella
 icon: wallet
+title_after: hook
 sources:
   - { title: "The ad auction (Google Ads Help, read 21 Dec 2026)", url: "https://support.google.com/google-ads/answer/1704431?hl=en" }
   - { title: "About Ad Rank (Google Ads Help, read 21 Dec 2026)", url: "https://support.google.com/google-ads/answer/1722122?hl=en" }
@@ -24,33 +25,59 @@ chapters:
   - id: the-auction
     title: { en: The auction behind every search, hi: हर खोज के पीछे की नीलामी }
     scenes:
+      # An auction room: the big spender shouts the top price, the judge's gavel falls for the better ad.
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Paid ads, past the basics", hi: "पेड ऐड्स, बुनियादी बातों से आगे" }
-            lines:
-              - { text: { en: The biggest bid can lose., hi: सबसे बड़ी बोली भी हार सकती है। }, accent: { en: can lose, hi: हार सकती है }, line: 0 }
-              - { text: { en: "A better ad can win the higher spot, for less.", hi: "बेहतर विज्ञापन ऊँची जगह जीत सकता है, कम दाम में।" }, accent: { en: for less, hi: कम दाम में }, line: 1 }
+            set: tribunal
+            tag: { en: "What Google's help pages say", hi: "गूगल के हेल्प पेज क्या कहते हैं" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, enter: fade, shadow: false,
+                  acts: [{ do: hop, line: 1, word: { en: beat a bigger bid, hi: बड़ी बोली को }, amt: 0.8, dur: 0.3 }] }
+              - { art: gavel, on_set: true, x: 59.5, y: 41, h: 8.5, line: 1, after: -0.4, enter: pop, shadow: false, idle: none, pivot: [0.95, 0.5], front: true,
+                  acts: [{ do: swing, line: 1, word: { en: beat a bigger bid, hi: बड़ी बोली को }, after: -0.4, back: 40, rot: -6, dur: 0.6 }] }
+              - { art: airline-boss, x: 16, y: 97, h: 62, enter: left, acts: [{ do: hop, line: 0, word: { en: pays the most, hi: सबसे ज़्यादा }, amt: 5 }, { do: dim, line: 1, word: { en: beat a bigger bid, hi: बड़ी बोली को }, after: 0.2 }] }
+              - { art: hero-brand, x: 84, y: 97, h: 60, line: 1, after: -0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: beat a bigger bid, hi: बड़ी बोली को }, after: 0.3, amt: 6 }, { do: glow, line: 1, word: { en: pay less, hi: कम पैसे }, to: 0.7 }] }
+            words:
+              - { kind: bubble, line: 0, word: { en: pays the most, hi: सबसे ज़्यादा }, after: -0.3, side: left, text: { en: "I bid the most. I win!", hi: "सबसे बड़ी बोली मेरी। मैं जीता!" }, x: 30, y: 30, w: 40, size: 5.6, dur: 0.8, until: { line: 1, after: -0.1 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: beat a bigger bid, hi: बड़ी बोली को }, after: 0.15, text: { en: "Better ad wins", hi: "बेहतर विज्ञापन जीता" }, x: 76, y: 22, size: 6.2, rot: -2 }
+              - { kind: card, line: 1, word: { en: pay less, hi: कम पैसे }, icon: banknote-arrow-up, tone: good, text: { en: "And pays less a click", hi: "और हर क्लिक पर कम दाम" }, x: 50, y: 84, w: 50, size: 4.6 }
+            fx:
+              - { fx: burst, on_set: true, line: 1, word: { en: beat a bigger bid, hi: बड़ी बोली को }, after: 0.05, at: [51.6, 40.6], size: 30, over: true }
+              - { fx: coins, line: 0, word: { en: pays the most, hi: सबसे ज़्यादा }, from: [20, 60], to: [50, 46], n: 14, dur: 1.2 }
         say:
           - en: Most people think ads are a simple bidding war. Whoever pays the most gets the top spot.
             hi: ज़्यादातर लोग सोचते हैं कि विज्ञापन सीधी बोली की लड़ाई है। जो सबसे ज़्यादा देगा, उसे सबसे ऊपर की जगह मिलेगी।
           - en: Google's own help pages say the opposite. A more useful ad and page can beat a bigger bid, and pay less for the click.
             hi: गूगल के अपने हेल्प पेज इसका उल्टा कहते हैं। ज़्यादा काम का विज्ञापन और पेज बड़ी बोली को हरा सकता है, और क्लिक के कम पैसे दे सकता है।
+      # A departures hall: every search is a new "flight". Ads gather, the unfit and the weak drop out, the rest board in order.
       - id: split-second
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: The split second after a search, hi: खोज के बाद का एक पल }
-            steps:
-              - { icon: search, title: { en: Someone searches, hi: कोई खोजता है }, note: { en: A new auction starts, hi: एक नई नीलामी शुरू }, line: 0 }
-              - { icon: shield-check, title: { en: Unfit ads drop out, hi: अयोग्य विज्ञापन बाहर }, note: { en: "Wrong country, disapproved", hi: "ग़लत देश, नामंज़ूर" }, line: 0 }
-              - { icon: target, title: { en: Below the bar removed, hi: सीमा से नीचे वाले हटे }, note: { en: Ad Rank thresholds, hi: ऐड रैंक की न्यूनतम सीमा }, line: 1 }
-              - { icon: chart-column, title: { en: Ordered by Ad Rank, hi: ऐड रैंक से क्रम }, note: { en: Then shown, hi: फिर दिखाए जाते हैं }, best: true, line: 2 }
-              - { icon: history, title: { en: "Next search, start again", hi: "अगली खोज, फिर से शुरू" }, note: { en: Positions move all day, hi: जगह दिन भर बदलती है }, line: 3 }
-            source: "Google Ads Help, The ad auction"
+            set: airport
+            tag: { en: "Google Ads Help · The ad auction", hi: "Google Ads Help · The ad auction" }
+            camera:
+              - { x: 30, y: 60, zoom: 1.15 }
+              - { line: 0, word: { en: gathers, hi: इकट्ठा }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: traveller, x: 14, y: 97, h: 58, enter: left, acts: [{ do: hop, line: 0, amt: 3 }, { do: tilt, line: 3, word: { en: next search, hi: अगली खोज }, rot: -5 }] }
+            words:
+              - { kind: stamp, style: board, line: 0, after: 0.1, text: { en: "New auction", hi: "नई नीलामी" }, x: 60, y: 18, size: 5.2, until: { line: 1, after: -0.15 } }
+              - { kind: stamp, style: board, tone: bad, line: 1, word: { en: minimum bar, hi: न्यूनतम सीमा }, text: { en: "Below the bar: out", hi: "सीमा से नीचे: बाहर" }, x: 60, y: 18, size: 5.2, until: { line: 2, after: -0.15 } }
+              - { kind: stamp, style: board, tone: good, line: 2, after: 0.1, text: { en: "Ranked. Shown.", hi: "क्रम लगा। दिखाया।" }, x: 60, y: 18, size: 5.2, until: { line: 3, after: -0.15 } }
+              - { kind: stamp, style: board, line: 3, word: { en: next search, hi: अगली खोज }, text: { en: "Start again", hi: "फिर से शुरू" }, x: 60, y: 18, size: 5.2 }
+              - { kind: card, line: 0, word: { en: another country, hi: दूसरे देश }, after: -0.2, icon: globe, tone: bad, text: { en: "Wrong country: dropped", hi: "ग़लत देश: बाहर" }, x: 74, y: 80, w: 54, size: 4.4, until: { line: 1, after: -0.15 } }
+              - { kind: line, line: 3, word: { en: all day, hi: दिन भर }, text: { en: "One look tells you little", hi: "एक बार देखने से कम पता चलता है" }, x: 62, y: 80, w: 64, size: 5 }
+            fx:
+              - { fx: posts, line: 0, word: { en: gathers, hi: इकट्ठा }, from: [14, 64], n: 10, dur: 1.2, wall: [34, 32, 52, 40], cols: 5, gone: { line: 3, after: -0.2 } }
+              - { fx: dust, line: 1, word: { en: minimum bar, hi: न्यूनतम सीमा }, after: 0.3, at: [60, 70], amt: 0.7 }
         say:
           - en: Every search runs its own auction. Google gathers the ads whose keywords fit, and drops the ones that cannot run, like an ad aimed at another country.
             hi: हर खोज की अपनी नीलामी होती है। गूगल उन विज्ञापनों को इकट्ठा करता है जिनके कीवर्ड मेल खाते हैं, और उन्हें हटा देता है जो चल ही नहीं सकते, जैसे किसी दूसरे देश के लिए बना विज्ञापन।
@@ -60,39 +87,55 @@ chapters:
             hi: जो बचते हैं, उन्हें ऐड रैंक के क्रम में लगाकर दिखाया जाता है।
           - en: And the next search starts from zero. That is why your position moves around all day, and why one look at it tells you very little.
             hi: और अगली खोज फिर शून्य से शुरू होती है। इसीलिए आपकी जगह दिन भर ऊपर-नीचे होती है, और एक बार देखकर कुछ ख़ास पता नहीं चलता।
+      # Late at night, the researcher finds the line on Google's page.
       - id: google-says
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            brand: google_ads
-            text: { en: "“So even if your competition bids higher than you, you can still win a higher position...”", hi: "“तो भले ही आपका प्रतियोगी आपसे ऊँची बोली लगाए, आप फिर भी ऊँची जगह जीत सकते हैं...”" }
-            accent: { en: win a higher position, hi: ऊँची जगह जीत सकते हैं }
-            who: Google Ads Help
-            role: { en: "On beating a competitor who bids more", hi: "ज़्यादा बोली लगाने वाले से जीतने पर" }
-            source: "Google Ads Help, The ad auction"
-            line: 0
+            set: night-desk
+            tag: { en: "Google Ads Help · The ad auction", hi: "Google Ads Help · The ad auction" }
+            camera:
+              - { x: 30, y: 60, zoom: 1.15 }
+              - { line: 0, word: { en: competitor, hi: प्रतियोगी }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 22, y: 97, h: 70, acts: [{ do: tilt, line: 0, after: 0.2, rot: -5 }, { do: tilt, line: 0, word: { en: competitor, hi: प्रतियोगी }, rot: 0 }, { do: hop, line: 0, word: { en: lower price, hi: कम दाम }, amt: 6 }, { do: glow, line: 0, word: { en: lower price, hi: कम दाम }, to: 0.7 }] }
+            words:
+              - { kind: card, line: 0, word: { en: competitor, hi: प्रतियोगी }, icon: message-quote, text: { en: "“So even if your competition bids higher than you, you can still win a higher position...”", hi: "“तो भले ही आपका प्रतियोगी आपसे ऊँची बोली लगाए, आप फिर भी ऊँची जगह जीत सकते हैं...”" }, note: { en: "Google Ads Help, The ad auction", hi: "Google Ads Help, The ad auction" }, accent: { en: higher position, hi: ऊँची जगह }, x: 64, y: 40, w: 90, size: 4.6 }
+            fx:
+              - { fx: lamp, line: 0, at: [24, 40], size: 24, amt: 0.6 }
+              - { fx: spot, line: 0, word: { en: competitor, hi: प्रतियोगी }, at: [64, 40], size: 34 }
         say:
           - en: Google puts it plainly. Even when a competitor bids more than you, high quality ads and landing pages can still win a higher position, at a lower price.
             hi: गूगल साफ़ कहता है। जब कोई प्रतियोगी आपसे ज़्यादा बोली लगाए, तब भी अच्छे विज्ञापन और लैंडिंग पेज आपको ऊँची जगह दिला सकते हैं, और वह भी कम दाम में।
-
   - id: ad-rank
     title: { en: What Ad Rank is made of, hi: ऐड रैंक किससे बनता है }
     scenes:
+      # On the stage, the strategist is handed the six weights one by one; the bid is only the first.
       - id: six-factors
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: The six parts of Ad Rank, hi: ऐड रैंक के छह हिस्से }
-            items:
-              - { icon: coins, text: { en: Your bid, hi: आपकी बोली }, line: 0 }
-              - { icon: badge-check, text: { en: The quality of your ad and its page, hi: आपके विज्ञापन और उसके पेज की क्वालिटी }, accent: { en: its page, hi: उसके पेज }, line: 1 }
-              - { icon: target, text: { en: The minimum bar for that search, hi: उस खोज की न्यूनतम सीमा }, line: 1 }
-              - { icon: users, text: { en: How hard the competition is, hi: मुक़ाबला कितना कड़ा है }, line: 2 }
-              - { icon: compass, text: { en: The context of the search, hi: खोज का संदर्भ }, line: 2 }
-              - { icon: sparkles, text: { en: "The expected impact of extras, like a call button", hi: "एक्स्ट्रा चीज़ों का अनुमानित असर, जैसे कॉल बटन" }, accent: { en: extras, hi: एक्स्ट्रा चीज़ों }, line: 3 }
-            source: "Google Ads Help, About Ad Rank"
+            set: stage
+            tag: { en: "Google Ads Help · About Ad Rank", hi: "Google Ads Help · About Ad Rank" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.1 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-strategist, x: 18, y: 97, h: 60, acts: [{ do: hop, line: 0, word: { en: six things, hi: छह चीज़ें }, amt: 4 }, { do: move, line: 2, x: 26, dur: 0.8, steps: 3 }, { do: hop, line: 3, word: { en: not decoration, hi: सजावट नहीं }, amt: 6 }] }
+              - { art: weight, x: 46, y: 97, h: 24, line: 0, word: { en: bid, hi: बोली }, after: -0.2, enter: drop, idle: none, acts: [{ do: dim, line: 1, after: -0.2, to: 0.5 }] }
+            words:
+              - { kind: count, line: 0, word: { en: six things, hi: छह चीज़ें }, to: 6, dur: 0.6, label: { en: "things in Ad Rank", hi: "चीज़ें ऐड रैंक में" }, x: 64, y: 26, until: { line: 0, word: { en: bid, hi: बोली }, after: -0.15 } }
+              - { kind: stamp, style: board, tone: gold, line: 0, word: { en: bid, hi: बोली }, text: { en: "1 · Your bid", hi: "1 · आपकी बोली" }, x: 46, y: 62, size: 5.2, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 1, word: { en: quality, hi: क्वालिटी }, icon: star, text: { en: "2 · Ad and page quality", hi: "2 · विज्ञापन और पेज की क्वालिटी" }, x: 64, y: 24, w: 78, size: 4.8, until: { line: 1, word: { en: minimum bar, hi: न्यूनतम सीमा }, after: -0.15 } }
+              - { kind: card, line: 1, word: { en: minimum bar, hi: न्यूनतम सीमा }, after: 0.05, icon: target, text: { en: "3 · The minimum bar", hi: "3 · न्यूनतम सीमा" }, x: 64, y: 24, w: 78, size: 4.8, until: { line: 2, after: -0.15 } }
+              - { kind: card, line: 2, after: 0.1, icon: users, text: { en: "4 · The competition", hi: "4 · मुक़ाबला" }, x: 64, y: 24, w: 78, size: 4.8, until: { line: 2, word: { en: context, hi: संदर्भ }, after: -0.15 } }
+              - { kind: card, line: 2, word: { en: context, hi: संदर्भ }, icon: search, text: { en: "5 · The moment of the search", hi: "5 · खोज का वह पल" }, x: 64, y: 24, w: 78, size: 4.8, until: { line: 3, after: -0.15 } }
+              - { kind: card, line: 3, after: 0.1, icon: smartphone, tone: good, text: { en: "6 · Extras: call button, links", hi: "6 · एक्स्ट्रा: कॉल बटन, लिंक" }, x: 64, y: 24, w: 78, size: 4.8 }
+            fx:
+              - { fx: dust, line: 0, word: { en: bid, hi: बोली }, after: 0.15, at: [46, 94] }
+              - { fx: burst, line: 3, word: { en: not decoration, hi: सजावट नहीं }, after: 0.1, at: [64, 24], size: 30, over: true }
         say:
           - en: Google lists six things that go into Ad Rank. Your bid is only the first.
             hi: गूगल छह चीज़ें बताता है जो ऐड रैंक में गिनी जाती हैं। आपकी बोली उनमें सिर्फ़ पहली है।
@@ -102,23 +145,32 @@ chapters:
             hi: फिर यह कि मुक़ाबला कितना कड़ा है, और उस पल खोज का संदर्भ क्या है।
           - en: And the expected impact of extras under your ad, like a call button or more links. They are part of how you compete, not decoration.
             hi: और आपके विज्ञापन के नीचे की एक्स्ट्रा चीज़ों का अनुमानित असर, जैसे कॉल बटन या और लिंक। ये सजावट नहीं, मुक़ाबले का हिस्सा हैं।
+      # In the shop, a warning light on the counter: Quality Score is a gauge, not a price tag.
       - id: quality-score
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Quality Score: a warning light, not a price", hi: "क्वालिटी स्कोर: चेतावनी की बत्ती, दाम नहीं" }
-            left:
-              label: { en: What many people think, hi: ज़्यादातर लोग क्या सोचते हैं }
-              text: { en: "My score from 1 to 10 sets what I pay", hi: "1 से 10 का मेरा स्कोर तय करता है कि मैं कितना दूँगा" }
-              line: 0
-            right:
-              label: { en: What Google says, hi: गूगल क्या कहता है }
-              text: { en: "Quality Score is not an input in the ad auction. It is a diagnostic tool.", hi: "क्वालिटी स्कोर नीलामी में नहीं गिना जाता। यह जाँच का एक औज़ार है।" }
-              accent: { en: diagnostic tool, hi: जाँच का एक औज़ार }
-              line: 1
-            verdict: { text: { en: "Fix the part rated below average: expected clicks, ad relevance or landing page", hi: "जो हिस्सा औसत से नीचे है, उसे सुधारिए: अनुमानित क्लिक, विज्ञापन का मेल या लैंडिंग पेज" }, accent: { en: below average, hi: औसत से नीचे }, line: 2 }
-            source: "Google Ads Help, About Quality Score"
+            set: shop
+            set_at: { y: 12 }
+            tag: { en: "Google Ads Help", hi: "Google Ads Help" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.1 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-data, x: 22, y: 97, h: 62, acts: [{ do: hop, line: 0, word: { en: one to ten, hi: एक से दस }, amt: 4 }, { do: shake, line: 1, word: { en: not used, hi: इस्तेमाल होता ही नहीं }, amt: 0.6 }, { do: move, line: 2, x: 30, dur: 0.8, steps: 3 }] }
+            words:
+              - { kind: count, line: 0, word: { en: one to ten, hi: एक से दस }, from: 1, to: 7, suffix: "/10", dur: 0.9, label: { en: "Quality Score, an example", hi: "क्वालिटी स्कोर, एक उदाहरण" }, x: 62, y: 44, until: { line: 1, word: { en: diagnostic, hi: जाँच }, after: -0.15 } }
+              - { kind: stamp, line: 1, word: { en: not used, hi: इस्तेमाल होता ही नहीं }, after: 0.1, text: { en: "Not in the auction", hi: "नीलामी में नहीं" }, x: 62, y: 76, size: 5.6, rot: -5, until: { line: 1, word: { en: diagnostic, hi: जाँच }, after: -0.15 } }
+              - { kind: card, line: 1, word: { en: diagnostic, hi: जाँच }, icon: lightbulb, text: { en: "A warning light", hi: "चेतावनी की बत्ती" }, note: { en: "Your ads against other advertisers'", hi: "दूसरों के विज्ञापनों के मुक़ाबले" }, x: 62, y: 42, w: 72, size: 5, until: { line: 2, after: -0.15 } }
+              - { kind: card, line: 2, word: { en: expected click rate, hi: क्लिक की अनुमानित दर }, icon: list-checks, text: { en: "Click rate · Ad relevance · Landing page", hi: "क्लिक दर · विज्ञापन का मेल · लैंडिंग पेज" }, x: 62, y: 42, w: 80, size: 4.6 }
+              - { kind: stamp, style: luggage, tone: bad, line: 2, word: { en: landing page experience, hi: लैंडिंग पेज का अनुभव }, text: { en: "Page: below average? Fix it", hi: "पेज: औसत से नीचे? सुधारिए" }, x: 62, y: 70, size: 5, rot: -2 }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
+              - { fx: lamp, line: 1, word: { en: diagnostic, hi: जाँच }, at: [40, 30], size: 20, amt: 0.7 }
+              - { fx: quake, line: 1, word: { en: not used, hi: इस्तेमाल होता ही नहीं }, after: 0.25, amt: 0.6 }
+            shade:
+              - { side: right, line: 0, amt: 0.4, reach: 70 }
         say:
           - en: Then there is Quality Score, the number from one to ten next to each keyword. Many people treat it as the price they pay.
             hi: फिर है क्वालिटी स्कोर, हर कीवर्ड के आगे एक से दस तक का नंबर। बहुत लोग इसे वह दाम समझते हैं जो वे देते हैं।
@@ -128,22 +180,31 @@ chapters:
           - say_as: { read: present }
             en: So read its three parts, expected click rate, ad relevance and landing page experience, and fix whichever one says below average.
             hi: इसलिए इसके तीन हिस्से देखिए, क्लिक की अनुमानित दर, विज्ञापन का मेल और लैंडिंग पेज का अनुभव, और जो भी औसत से नीचे हो, उसे सुधारिए।
-
   - id: your-ceiling
     title: { en: Know your ceiling before you bid, hi: बोली से पहले अपनी सीमा जानिए }
     scenes:
+      # On the road, the minibus of one booking: its profit, the share of enquiries that book, and the ceiling that follows.
       - id: break-even
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "The most an enquiry is worth (example)", hi: "एक पूछताछ ज़्यादा से ज़्यादा कितने की है (उदाहरण)" }
-            steps:
-              - { icon: receipt, title: { en: Profit per booking, hi: हर बुकिंग का मुनाफ़ा }, value: "₹8,000", line: 0 }
-              - { icon: users, title: { en: Enquiries that book, hi: बुक करने वाली पूछताछ }, value: "20%", line: 1 }
-              - { icon: wallet, title: { en: Break-even per enquiry, hi: हर पूछताछ पर बराबरी }, value: "₹1,600", line: 2 }
-              - { icon: shield-check, title: { en: Your target, hi: आपका लक्ष्य }, value: "₹1,000", note: { en: Room left for profit, hi: मुनाफ़े की जगह बचती है }, best: true, line: 3 }
-            source: "Example numbers"
+            set: road
+            tag: { en: "Example numbers", hi: "उदाहरण के आँकड़े" }
+            camera:
+              - { x: 30, y: 60, zoom: 1.15 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: minibus, x: 18, y: 96, h: 34, enter: left, idle: none, acts: [{ do: move, line: 0, word: { en: holiday booking, hi: हॉलिडे बुकिंग }, x: 26, dur: 1.0 }] }
+              - { art: hero-data, x: 84, y: 97, h: 60, line: 1, after: -0.3, enter: right, acts: [{ do: hop, line: 2, word: { en: sixteen hundred, hi: सोलह सौ }, amt: 5 }, { do: shake, line: 2, word: { en: loses money, hi: घाटा }, amt: 0.6 }, { do: glow, line: 3, word: { en: room for profit, hi: मुनाफ़े की जगह }, to: 0.7 }] }
+            words:
+              - { kind: count, line: 0, word: { en: eight thousand, hi: आठ हज़ार }, to: 8000, prefix: "₹", dur: 0.9, tone: good, label: { en: "profit on one booking", hi: "एक बुकिंग का मुनाफ़ा" }, x: 50, y: 26, until: { line: 1, after: -0.15 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: one in five, hi: पाँच में से एक }, text: { en: "1 in 5 enquiries books", hi: "5 में से 1 पूछताछ बुक" }, x: 50, y: 26, size: 6, rot: -2, until: { line: 2, after: -0.15 } }
+              - { kind: count, line: 2, word: { en: sixteen hundred, hi: सोलह सौ }, to: 1600, prefix: "₹", dur: 0.8, label: { en: "the most an enquiry is worth", hi: "एक पूछताछ की ज़्यादा से ज़्यादा क़ीमत" }, x: 50, y: 26, until: { line: 3, after: -0.15 } }
+              - { kind: count, line: 3, word: { en: a thousand, hi: एक हज़ार }, from: 1600, to: 1000, prefix: "₹", dur: 0.8, tone: good, label: { en: "aim here, room for profit", hi: "यहाँ का लक्ष्य, मुनाफ़े की जगह" }, x: 50, y: 26 }
+            fx:
+              - { fx: coins, line: 0, word: { en: eight thousand, hi: आठ हज़ार }, after: 0.3, from: [26, 70], to: [50, 30], n: 14, dur: 1.2 }
+              - { fx: quake, line: 2, word: { en: loses money, hi: घाटा }, after: 0.1, amt: 0.6 }
         say:
           - en: Before you set any bid, work out your ceiling. Say each holiday booking leaves you eight thousand rupees of profit, after costs.
             hi: कोई भी बोली लगाने से पहले अपनी सीमा निकालिए। मान लीजिए हर हॉलिडे बुकिंग से ख़र्च के बाद आठ हज़ार रुपये का मुनाफ़ा होता है।
@@ -154,65 +215,80 @@ chapters:
           - say_as: { use: verb }
             en: So aim well below it, here a thousand rupees, and leave room for profit. These are example numbers. Use your own.
             hi: इसलिए इससे काफ़ी नीचे का लक्ष्य रखिए, यहाँ एक हज़ार रुपये, ताकि मुनाफ़े की जगह बचे। ये उदाहरण के नंबर हैं। अपने नंबर लगाइए।
+      # In court, the judge rules on two ads against the ceiling: keep one, stop the other.
       - id: three-ads
         type: motion
         motion:
-          template: chart
+          template: story
           data:
-            title: { en: "Cost per enquiry, three ads (example)", hi: "हर पूछताछ की लागत, तीन विज्ञापन (उदाहरण)" }
-            kind: bar
-            points:
-              - { x: { en: Ad A, hi: विज्ञापन A }, y: 650, label: { en: "₹650", hi: "₹650" } }
-              - { x: { en: Ad B, hi: विज्ञापन B }, y: 1200, label: { en: "₹1,200", hi: "₹1,200" } }
-              - { x: { en: Ad C, hi: विज्ञापन C }, y: 2300, label: { en: "₹2,300", hi: "₹2,300" } }
-            highlight: { index: 2, text: { en: "Over the ₹1,600 ceiling: stop it", hi: "₹1,600 की सीमा से ऊपर: रोकिए" }, line: 1 }
-            source: "Example numbers"
-            line: 0
+            set: tribunal
+            tag: { en: "Example numbers · ceiling ₹1,600", hi: "उदाहरण के आँकड़े · सीमा ₹1,600" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, enter: fade, shadow: false,
+                  acts: [{ do: hop, line: 0, word: { en: Keep it, hi: इसे रखिए }, amt: 0.8, dur: 0.3 }, { do: hop, line: 1, word: { en: Stop it, hi: इसे रोकिए }, amt: 0.8, dur: 0.3 }] }
+              - { art: gavel, on_set: true, x: 59.5, y: 41, h: 8.5, line: 0, after: -0.4, enter: pop, shadow: false, idle: none, pivot: [0.95, 0.5], front: true,
+                  acts: [{ do: swing, line: 0, word: { en: Keep it, hi: इसे रखिए }, after: -0.5, back: 40, rot: -6, dur: 0.6 }, { do: swing, line: 1, word: { en: Stop it, hi: इसे रोकिए }, after: -0.5, back: 40, rot: -6, dur: 0.6 }] }
+            words:
+              - { kind: count, line: 0, word: { en: six hundred and fifty, hi: साढ़े छह सौ }, to: 650, prefix: "₹", dur: 0.8, tone: good, label: { en: "Ad A, per enquiry", hi: "विज्ञापन A, हर पूछताछ" }, x: 20, y: 64 }
+              - { kind: stamp, style: board, tone: good, line: 0, word: { en: Keep it, hi: इसे रखिए }, text: { en: "Keep", hi: "रखिए" }, x: 20, y: 86, size: 5.4 }
+              - { kind: count, line: 1, word: { en: twenty three hundred, hi: तेईस सौ }, to: 2300, prefix: "₹", dur: 0.8, tone: bad, label: { en: "Ad C, per enquiry", hi: "विज्ञापन C, हर पूछताछ" }, x: 80, y: 64 }
+              - { kind: stamp, style: board, tone: bad, line: 1, word: { en: Stop it, hi: इसे रोकिए }, text: { en: "Stop", hi: "रोकिए" }, x: 80, y: 86, size: 5.4 }
+            fx:
+              - { fx: burst, on_set: true, line: 0, word: { en: Keep it, hi: इसे रखिए }, after: 0.05, at: [51.6, 40.6], size: 30, over: true }
+              - { fx: burst, on_set: true, line: 1, word: { en: Stop it, hi: इसे रोकिए }, after: 0.05, at: [51.6, 40.6], size: 30, color: "#ff8a70", over: true }
         say:
           - en: Now every result has a yardstick. Ad A brings enquiries at six hundred and fifty rupees. Keep it, and give it more.
             hi: अब हर नतीजे के लिए एक पैमाना है। विज्ञापन A साढ़े छह सौ रुपये में पूछताछ लाता है। इसे रखिए, और इसे और पैसा दीजिए।
           - en: Ad C costs twenty three hundred. That is over your ceiling, so it loses money on every booking. Stop it, however good it looks.
             hi: विज्ञापन C तेईस सौ का पड़ता है। यह आपकी सीमा से ऊपर है, यानी हर बुकिंग पर घाटा। इसे रोकिए, चाहे यह कितना भी अच्छा दिखे।
-
   - id: enough-data
     title: { en: Feed the machine enough data, hi: मशीन को पूरा डेटा दीजिए }
     scenes:
+      # On the stage, the AI helper learns from results: below fifty a week it worries and guesses.
       - id: fifty
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "Meta, October 2026", hi: "मेटा, अक्टूबर 2026" }
-            title: { en: Results a week each ad set needs to learn, hi: सीखने के लिए हर ऐड सेट को हफ़्ते में इतने नतीजे चाहिए }
-            value: 50
-            prefix: { en: "~", hi: "~" }
-            label: { en: "Below that, ad sets ran about 28% more expensive per purchase", hi: "इससे कम पर ऐड सेट हर ख़रीद पर करीब 28% महँगे पड़े" }
-            accent: { en: 28% more expensive, hi: 28% महँगे }
-            source: "Meta for Business, 21 October 2026"
-            line: 0
+            set: stage
+            tag: { en: "Meta, October 2026", hi: "मेटा, अक्टूबर 2026" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.1 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: chatbot-happy, x: 24, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: learns from results, hi: नतीजों से सीखता }, amt: 5 }, { do: swap, line: 1, word: { en: guessing, hi: अंदाज़ा }, after: -0.3, art: chatbot-worried }, { do: shake, line: 1, word: { en: guessing, hi: अंदाज़ा }, amt: 0.8 }] }
+            words:
+              - { kind: count, line: 0, word: { en: fifty a week, hi: पचास नतीजे }, to: 50, prefix: "~", dur: 0.8, label: { en: "results a week, each ad set", hi: "नतीजे हर हफ़्ते, हर ऐड सेट" }, x: 64, y: 28, until: { line: 1, after: -0.15 } }
+              - { kind: count, line: 1, word: { en: twenty eight percent, hi: अट्ठाईस प्रतिशत }, to: 28, prefix: "+", suffix: "%", dur: 0.8, tone: bad, label: { en: "cost per purchase, below that", hi: "हर ख़रीद की लागत, उससे कम पर" }, x: 64, y: 28 }
+              - { kind: bubble, line: 1, word: { en: guessing, hi: अंदाज़ा }, after: 0.1, side: left, text: { en: "I'm only guessing…", hi: "मैं बस अंदाज़ा लगा रहा हूँ…" }, x: 46, y: 52, w: 34, size: 5, dur: 0.6 }
+            fx:
+              - { fx: posts, line: 0, word: { en: learns from results, hi: नतीजों से सीखता }, from: [24, 60], n: 8, dur: 1.0, wall: [44, 52, 40.8, 23], cols: 4, gone: { line: 1, after: -0.2 } }
         say:
           - en: Today the platform's system decides who sees each ad, and it learns from results. In October 2026, Meta said each ad set needs roughly fifty a week.
             hi: आज प्लेटफ़ॉर्म का सिस्टम तय करता है कि हर विज्ञापन कौन देखे, और वह नतीजों से सीखता है। अक्टूबर 2026 में मेटा ने कहा कि हर ऐड सेट को हफ़्ते में करीब पचास नतीजे चाहिए।
           - en: In Meta's own analysis, ad sets below that ran about twenty eight percent more expensive per purchase. Below that, Meta said, the system is guessing.
             hi: मेटा के अपने विश्लेषण में, इससे कम वाले ऐड सेट हर ख़रीद पर करीब अट्ठाईस प्रतिशत महँगे पड़े। मेटा के शब्दों में, इससे नीचे सिस्टम बस अंदाज़ा लगा रहा होता है।
+      # At the airport, five thin flights each carry ten passengers; the budget can fill one full flight.
       - id: how-many
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "How many ad sets can ₹35,000 a week feed? (example)", hi: "हफ़्ते के ₹35,000 कितने ऐड सेट चला सकते हैं? (उदाहरण)" }
-            left:
-              label: { en: Five ad sets, hi: पाँच ऐड सेट }
-              text: { en: "₹7,000 each at ₹700 a result: 10 results each, all still guessing", hi: "हर एक को ₹7,000, ₹700 प्रति नतीजा: हर एक के 10 नतीजे, सब अंदाज़े पर" }
-              line: 0
-            right:
-              label: { en: One ad set, hi: एक ऐड सेट }
-              text: { en: "₹35,000 ÷ (₹700 × 50) = 1", hi: "₹35,000 ÷ (₹700 × 50) = 1" }
-              accent: { en: "= 1", hi: "= 1" }
-              note: { en: "Meta's rule of thumb: weekly budget ÷ (cost per result × 50) = most ad sets", hi: "मेटा का मोटा नियम: हफ़्ते का बजट ÷ (प्रति नतीजा लागत × 50) = ज़्यादा से ज़्यादा ऐड सेट" }
-              line: 1
-            verdict: { text: { en: "Fewer, fuller ad sets learn faster", hi: "कम, पर भरे-पूरे ऐड सेट जल्दी सीखते हैं" }, line: 2 }
-            source: "Rule of thumb: Meta for Business, October 2026, via PPC Land. Numbers are an example."
+            set: airport
+            tag: { en: "Example numbers · Meta's rule of thumb", hi: "उदाहरण के आँकड़े · मेटा का मोटा नियम" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-strategist, x: 14, y: 97, h: 58, acts: [{ do: shake, line: 0, word: { en: None of them learns, hi: कोई भी नहीं }, amt: 0.6 }, { do: hop, line: 1, word: { en: just one, hi: सिर्फ़ एक }, amt: 6 }, { do: glow, line: 2, word: { en: A full one, hi: भरा हुआ }, to: 0.7 }] }
+            words:
+              - { kind: stamp, style: board, line: 0, word: { en: five ad sets, hi: पाँच ऐड सेट }, text: { en: "5 ad sets · 10 each", hi: "5 ऐड सेट · 10-10" }, x: 60, y: 18, size: 5, until: { line: 1, word: { en: rule of thumb, hi: मोटा नियम }, after: -0.15 } }
+              - { kind: stamp, style: board, tone: bad, line: 0, word: { en: None of them learns, hi: कोई भी नहीं }, text: { en: "None learns", hi: "कोई नहीं सीखता" }, x: 60, y: 84, size: 5, until: { line: 1, word: { en: just one, hi: सिर्फ़ एक }, after: -0.3 } }
+              - { kind: card, line: 1, word: { en: rule of thumb, hi: मोटा नियम }, icon: calendar, text: { en: "₹35,000 ÷ (₹700 × 50) = 1", hi: "₹35,000 ÷ (₹700 × 50) = 1" }, note: { en: "the most ad sets this budget can feed", hi: "इतने ऐड सेट यह बजट चला सकता है" }, x: 60, y: 22, w: 84, size: 5 }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: fewer ad sets, hi: कम कीजिए }, text: { en: "Fewer, not smaller", hi: "छोटे नहीं, कम" }, x: 60, y: 86, size: 5.6, rot: -2 }
+            fx:
+              - { fx: posts, line: 0, word: { en: five ad sets, hi: पाँच ऐड सेट }, from: [14, 64], n: 5, dur: 1.0, wall: [32, 36, 56, 30], cols: 5, keep: 0, choose: { line: 1, word: { en: just one, hi: सिर्फ़ एक }, after: -0.2 }, hold: [60, 56], big: 22 }
         say:
           - en: Say you spend thirty five thousand rupees a week, and a result costs about seven hundred. Split over five ad sets, each gets ten results. None of them learns.
             hi: मान लीजिए आप हफ़्ते में पैंतीस हज़ार रुपये ख़र्च करते हैं, और एक नतीजा करीब सात सौ का पड़ता है। पाँच ऐड सेट में बाँटा, तो हर एक को दस नतीजे मिलते हैं। कोई भी नहीं सीखता।
@@ -220,7 +296,6 @@ chapters:
             hi: मेटा की अपनी पीक सीज़न गाइड कहती है कि हर ऐड सेट को सीखने के लिए हफ़्ते में करीब पचास नतीजे चाहिए, और एक मोटा नियम देती है। हफ़्ते का बजट, भाग प्रति नतीजा लागत गुणा पचास, उतने ही ऐड सेट आपका बजट ज़्यादा से ज़्यादा चला सकता है, यहाँ सिर्फ़ एक।
           - en: So when money is tight, run fewer ad sets, not smaller ones. A full one learns, a thin one keeps guessing.
             hi: इसलिए जब पैसा कम हो, तो ऐड सेट छोटे नहीं, कम कीजिए। भरा हुआ सीखता है, पतला अंदाज़ा ही लगाता रहता है।
-
   - id: try-it
     title: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
     scenes:

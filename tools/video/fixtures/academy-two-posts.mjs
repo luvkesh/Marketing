@@ -9,6 +9,7 @@
 import { fileURLToPath } from "node:url";
 
 import { GOAL, PRIYA, day, fixture as mayTeam } from "./academy-may-team.mjs";
+import { sendForChecks } from "./lib/studio.mjs";
 
 export const TOPIC = "Munnar with the kids: one clear price";
 export const NEXT_TOPIC = "Goa with the kids: what the price includes";
@@ -68,7 +69,7 @@ async function channelVersion(writer, placement, text) {
   await writer.getByLabel(`Use ${PICTURE}`).check();
   await writer.getByRole("button", { name: "Save channel version" }).click();
   await writer.waitForURL(/\/studio\/adaptations\//);
-  await writer.getByRole("button", { name: "Send for checks" }).click();
+  await sendForChecks(writer);
   await writer.getByTestId("qa-panel").getByText("Within the format's limits").waitFor();
 }
 
@@ -105,8 +106,7 @@ export async function fixture(ctx) {
   await priya.getByLabel("Text", { exact: true }).fill(`${MESSAGE} Message us on WhatsApp for the day-by-day plan.`);
   await priya.getByRole("button", { name: "Save version" }).click();
   await priya.waitForURL(/\/studio\/content\//);
-  await priya.getByRole("button", { name: "Send for checks" }).click();
-  await priya.getByTestId("qa-panel").getByTestId("qa-check").first().waitFor();
+  await sendForChecks(priya);
   const main = priya.url();
   await page.goto(main);
   await page.getByRole("button", { name: "Approve content" }).click();

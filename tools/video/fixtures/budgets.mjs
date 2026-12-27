@@ -5,7 +5,7 @@
  * as such, made through the app's own screens (FORMAT.md, "Fixtures").
  */
 import { fixture as demoBusiness } from "./demo-business.mjs";
-import { saveBudget } from "./lib/studio.mjs";
+import { saveBudget, sendForChecks } from "./lib/studio.mjs";
 
 /** "2026-12-20" in the business's time zone, `offset` days from today. */
 export function day(offset = 0) {
@@ -101,8 +101,7 @@ async function approvedPost(page, writer, base, text) {
   await writer.getByLabel("Text", { exact: true }).fill(text);
   await writer.getByRole("button", { name: "Save version" }).click();
   await writer.waitForURL(/\/studio\/content\//);
-  await writer.getByRole("button", { name: "Send for checks" }).click();
-  await writer.getByTestId("qa-panel").getByTestId("qa-check").first().waitFor();
+  await sendForChecks(writer);
   await page.goto(writer.url());
   await page.getByRole("button", { name: "Approve content" }).click();
   await page.getByText("Approved. Channel versions can be made now.").waitFor();
@@ -118,7 +117,7 @@ async function approvedPost(page, writer, base, text) {
   }
   await writer.getByRole("button", { name: "Save channel version" }).click();
   await writer.waitForURL(/\/studio\/adaptations\//);
-  await writer.getByRole("button", { name: "Send for checks" }).click();
+  await sendForChecks(writer);
   await writer.getByTestId("qa-panel").getByText("Within the format's limits").waitFor();
   await page.goto(writer.url());
   await page.getByRole("button", { name: "Approve channel version" }).click();

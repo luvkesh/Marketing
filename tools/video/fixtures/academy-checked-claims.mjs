@@ -7,6 +7,7 @@
  */
 import { joinAsMarketer } from "./academy-join.mjs";
 import { fixture as demoBusiness } from "./demo-business.mjs";
+import { sendForChecks } from "./lib/studio.mjs";
 
 export const WRITER_EMAIL = "priya@sunriseholidays.example";
 export const GOAL = "30 family bookings for May";
@@ -114,8 +115,7 @@ export async function fixture(ctx) {
   await writer.getByLabel("Text", { exact: true }).fill(DRAFT.text);
   await writer.getByRole("button", { name: "Save version" }).click();
   await writer.waitForURL(/\/studio\/content\//);
-  await writer.getByRole("button", { name: "Send for checks" }).click();
-  await writer.getByTestId("qa-panel").getByTestId("qa-check").first().waitFor();
+  await sendForChecks(writer);
 
   await page.goto(`${base}/home`);
   return { ...made, content: new URL(writer.url()).pathname };

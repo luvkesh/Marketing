@@ -9,7 +9,7 @@
  */
 import { fixture as demoBusiness } from "./demo-business.mjs";
 import { KERALA_PRICE, PROMISE, languages, market, statement } from "./academy-markets.mjs";
-import { brandPath, dayFromNow, marketer, planEntry } from "./lib/studio.mjs";
+import { brandPath, dayFromNow, marketer, planEntry, sendForChecks } from "./lib/studio.mjs";
 
 export const WRITER_EMAIL = "priya@sunriseholidays.example";
 export const TOPIC = "Kerala in May, with the kids";
@@ -53,8 +53,7 @@ async function approvedPost(owner, writer, { idea, headline, message, text }) {
   await writer.getByLabel("Text", { exact: true }).fill(text);
   await writer.getByRole("button", { name: "Save version" }).click();
   await writer.waitForURL(/\/studio\/content\//);
-  await writer.getByRole("button", { name: "Send for checks" }).click();
-  await writer.getByTestId("qa-panel").getByTestId("qa-check").first().waitFor();
+  await sendForChecks(writer);
   await owner.goto(writer.url());
   if (!(await owner.getByRole("button", { name: "Approve content" }).count())) {
     throw new Error(`the checks refused the post:\n${await owner.getByTestId("qa-panel").innerText()}`);
@@ -74,7 +73,7 @@ async function approvedPost(owner, writer, { idea, headline, message, text }) {
   }
   await writer.getByRole("button", { name: "Save channel version" }).click();
   await writer.waitForURL(/\/studio\/adaptations\//);
-  await writer.getByRole("button", { name: "Send for checks" }).click();
+  await sendForChecks(writer);
   await writer.getByTestId("qa-panel").getByText("Within the format's limits").waitFor();
   const url = writer.url();
   await owner.goto(url);

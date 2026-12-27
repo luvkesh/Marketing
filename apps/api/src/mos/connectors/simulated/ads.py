@@ -12,7 +12,8 @@ Spend runs on a clock (``clock``, the real one unless a test sets another) withi
 platform's documented limits: a Meta day spends at most 25% more than a daily budget and
 never past the campaign's spend cap; a Google day at most twice an average daily budget
 and a calendar month at most 30.4 times it; a lifetime budget never past its total. Days
-are the ad account's (Asia/Kolkata). Each campaign spends from 55% of its budget,
+are the ad account's, in the brand's own time zone (Asia/Kolkata when none is given).
+Each campaign spends from 55% of its budget,
 deterministically from its id and the day (most days up to 130% of a daily budget, about
 one in seven up to the day's most), on the days it was turned on. Today reads as
 the share of the day gone by; the last ``settlement_days`` days read low (85%, 90%, 95%)
@@ -136,6 +137,7 @@ class _Campaign:
     # Days it was on: [first day, last day or None while on].
     on: list[list[date | None]] = field(default_factory=list)
     groups: list[_Group] = field(default_factory=list)
+    time_zone: str = TIME_ZONE  # the ad account's
 
     def budget_on(self, day: date) -> AdBudget:
         found = self.budgets[0][1]
@@ -154,6 +156,8 @@ class _AdAccount:
     platform_id: str
     currency: str
     campaigns: list[_Campaign] = field(default_factory=list)
+    # The zone its days are counted in: the business's own (``Account.time_zone``).
+    time_zone: str = TIME_ZONE
     made: int = 0
     extra: dict[tuple[str, date], int] = field(default_factory=dict)
     # Uploaded images by sha256 (Meta: hash; Google: asset resource name), and objects
@@ -238,15 +242,15 @@ class _SimulatedAds:
 
     # The simulated account.
 
-    def today(self) -> date:
-        return self.clock().astimezone(ZoneInfo(TIME_ZONE)).date()
+    def today(self, zone: str = TIME_ZONE) -> date:
+        return self.clock().astimezone(ZoneInfo(zone)).date()
 
-    def _account(self, account_ref: str, currency: str) -> _AdAccount:
+    def _account(self, account_ref: str, currency: str, time_zone: str = TIME_ZONE) -> _AdAccount:
         found = self._accounts.get(account_ref)
         if found is None:
-            found = _AdAccount(account_ref, "", currency)
+            found = _AdAccount(account_ref, "", currency, time_zone=time_zone)
             found.platform_id = self._new_id(found, "account")
-            last = self.today() - timedelta(days=1)
+            last = self.today(time_zone) - timedelta(days=1)
             first = last - timedelta(days=SAMPLE_DAYS - 1)
             sample = _Campaign(
                 ref=self._new_id(found, "campaign"),
@@ -256,6 +260,7 @@ class _SimulatedAds:
                 last_day=last,
                 budgets=[(first, AdBudget("daily", 2_000 * 10 ** exponent(currency)))],
                 on=[[first, last]],
+                time_zone=time_zone,
             )
             if not self.rules.spend_cap:
                 sample.budget_ref = self._new_id(found, "budget")
@@ -271,7 +276,7 @@ class _SimulatedAds:
         flag = _flag(account.account_ref)
         if flag in ("auth_expired", "rate_limited"):
             raise self._error(flag)
-        return self._account(account.account_ref, account.currency)
+        return self._account(account.account_ref, account.currency, account.time_zone or TIME_ZONE)
 
     def reset(self) -> None:
         self._accounts = {}
@@ -326,8 +331,8 @@ class _SimulatedAds:
     def _reported(
         self, a: _AdAccount, c: _Campaign, first: date, last: date
     ) -> list[tuple[date, int]]:
-        today = self.today()
-        local = self.clock().astimezone(ZoneInfo(TIME_ZONE))
+        today = self.today(a.time_zone)
+        local = self.clock().astimezone(ZoneInfo(a.time_zone))
         gone = local.hour * 3600 + local.minute * 60 + local.second
         out = []
         for day, amount in self._final(c, min(last, today)).items():
@@ -348,7 +353,7 @@ class _SimulatedAds:
         the days before ``before`` (tests)."""
         a = self._accounts[account_ref]
         c = next(x for x in a.campaigns if x.ref == campaign_ref)
-        days = self._final(c, self.today())
+        days = self._final(c, self.today(a.time_zone))
         return sum(v for d, v in days.items() if before is None or d < before)
 
     # The connector contract.
@@ -401,7 +406,7 @@ class _SimulatedAds:
             for key, value in (("impressions", d.impressions), ("clicks", d.clicks)):
                 if value is not None:
                     drafts.append(ObservationDraft(key, value=value, **common))
-        read = AdSpendRead(a.currency, TIME_ZONE, self.today(), days)
+        read = AdSpendRead(a.currency, a.time_zone, self.today(a.time_zone), days)
         return SyncResult(raw, "application/json", tuple(drafts), ad_spend=read)
 
     def _find(self, a: _AdAccount, ref: str) -> _Campaign:
@@ -412,9 +417,9 @@ class _SimulatedAds:
 
     def _create(self, account: Account, a: _AdAccount, action: ApprovedAction) -> ExecutionResult:
         new = ads.read_create(action.payload)
-        if new.time_zone != TIME_ZONE:
-            raise PermanentError(f"the ad account's days are in {TIME_ZONE}")
-        if new.first_day < self.today():
+        if new.time_zone != a.time_zone:
+            raise PermanentError(f"the ad account's days are in {a.time_zone}")
+        if new.first_day < self.today(a.time_zone):
             raise PermanentError("a campaign cannot start in the past")
         if new.budget.kind not in self.rules.budget_kinds:
             raise PermanentError(f"{self.rules.name} takes no {new.budget.kind} budget")
@@ -441,6 +446,7 @@ class _SimulatedAds:
             first_day=new.first_day,
             last_day=new.last_day,
             budgets=[(new.first_day, new.budget)],
+            time_zone=a.time_zone,
         )
         if self.rules.spend_cap:
             c.cap_minor = reserved
@@ -548,7 +554,7 @@ class _SimulatedAds:
         return self._groups_read(a, self._find(a, campaign_ref))
 
     def _turn(self, c: _Campaign, *, on: bool) -> None:
-        today = self.today()
+        today = self.today(c.time_zone)
         if on and c.status != "active":
             c.status = "active"
             c.on.append([max(today, c.first_day), None])
@@ -559,14 +565,14 @@ class _SimulatedAds:
     def _change(self, a: _AdAccount, action: ApprovedAction) -> ExecutionResult:
         change = ads.read_budget_change(action.payload)
         c = self._find(a, change.campaign_ref)
-        current = c.budget_on(self.today())
+        current = c.budget_on(self.today(a.time_zone))
         if change.budget.kind != current.kind:
             raise PermanentError("a campaign's budget type cannot change")
-        if change.time_zone != TIME_ZONE or change.last_day != c.last_day:
+        if change.time_zone != a.time_zone or change.last_day != c.last_day:
             raise PermanentError("the change covers other days than the campaign")
-        if change.first_day < self.today():
+        if change.first_day < self.today(a.time_zone):
             raise PermanentError("a budget changes from today on")
-        spent = sum(self._final(c, self.today()).values())
+        spent = sum(self._final(c, self.today(a.time_zone)).values())
         if change.budget.kind == "lifetime":
             most = max(0, change.budget.amount_minor - spent)
             if change.spend.currency != a.currency or most > change.spend.total_minor:
@@ -587,7 +593,9 @@ class _SimulatedAds:
             # What it spent before the days the new reservation covers, and that reservation:
             # a new total covers the whole campaign.
             before = sum(
-                v for d, v in self._final(c, self.today()).items() if d < change.spend.first_day
+                v
+                for d, v in self._final(c, self.today(a.time_zone)).items()
+                if d < change.spend.first_day
             )
             c.cap_minor = before + change.spend.total_minor
         return ExecutionResult("succeeded", c.ref, self._changed_body(c))
@@ -600,7 +608,7 @@ class _SimulatedAds:
             return self._change(a, action)
         if action.action_type in (ads.PAUSE, ads.RESUME):
             c = self._find(a, str(action.payload.get("campaign_ref", "")))
-            if action.action_type == ads.RESUME and c.last_day < self.today():
+            if action.action_type == ads.RESUME and c.last_day < self.today(a.time_zone):
                 raise PermanentError("the campaign's last day has passed")
             self._turn(c, on=action.action_type == ads.RESUME)
             return ExecutionResult("succeeded", c.ref, self._changed_body(c))
@@ -760,13 +768,13 @@ class SimulatedMetaAds(_SimulatedAds):
         return meta.error(body, status)
 
     def _account_body(self, a: _AdAccount) -> bytes:
-        spent = sum(sum(self._final(c, self.today()).values()) for c in a.campaigns)
+        spent = sum(sum(self._final(c, self.today(a.time_zone)).values()) for c in a.campaigns)
         return _dump(
             {
                 "id": f"act_{a.platform_id}",
                 "name": "Simulated ad account",
                 "currency": a.currency,
-                "timezone_name": TIME_ZONE,
+                "timezone_name": a.time_zone,
                 "account_status": 1,
                 "amount_spent": str(meta.budget_value(spent, a.currency)),
                 "spend_cap": "0",
@@ -776,12 +784,12 @@ class SimulatedMetaAds(_SimulatedAds):
     def _read_account(self, raw: bytes) -> AdAccountRead:
         return meta.ad_account(raw)
 
-    def _time(self, day: date, end: bool = False) -> str:
+    def _time(self, day: date, zone: str, end: bool = False) -> str:
         moment = datetime.combine(day + timedelta(days=1 if end else 0), datetime.min.time())
-        return moment.replace(tzinfo=ZoneInfo(TIME_ZONE)).strftime("%Y-%m-%dT%H:%M:%S%z")
+        return moment.replace(tzinfo=ZoneInfo(zone)).strftime("%Y-%m-%dT%H:%M:%S%z")
 
     def _item(self, c: _Campaign, currency: str) -> dict[str, Any]:
-        b = c.budget_on(self.today())
+        b = c.budget_on(self.today(c.time_zone))
         value = str(meta.budget_value(b.amount_minor, currency))
         return {
             "id": c.ref,
@@ -796,9 +804,9 @@ class SimulatedMetaAds(_SimulatedAds):
                 if c.cap_minor is not None
                 else str(meta.NO_SPEND_CAP)
             ),
-            "start_time": self._time(c.first_day),
+            "start_time": self._time(c.first_day, c.time_zone),
             # Meta's stop time is the moment it ends; the day before is its last.
-            "stop_time": self._time(c.last_day, end=True),
+            "stop_time": self._time(c.last_day, c.time_zone, end=True),
         }
 
     def _campaigns_body(self, a: _AdAccount) -> bytes:
@@ -979,7 +987,7 @@ class SimulatedGoogleAds(_SimulatedAds):
             "id": a.platform_id,
             "descriptiveName": "Simulated Google Ads account",
             "currencyCode": a.currency,
-            "timeZone": TIME_ZONE,
+            "timeZone": a.time_zone,
             "status": "ENABLED",
         }
         return _dump(
@@ -990,7 +998,7 @@ class SimulatedGoogleAds(_SimulatedAds):
         return google.customer(raw)
 
     def _row(self, c: _Campaign, currency: str) -> dict[str, Any]:
-        b = c.budget_on(self.today())
+        b = c.budget_on(self.today(c.time_zone))
         budget: dict[str, Any] = {"resourceName": c.budget_ref}
         if b.kind == "daily":
             budget |= {

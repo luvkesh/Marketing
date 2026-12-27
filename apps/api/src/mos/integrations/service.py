@@ -162,10 +162,24 @@ async def practice_currency(session: AsyncSession, org_id: UUID, platform: str) 
     return found if isinstance(found, str) and len(found) == 3 else None
 
 
+async def practice_time_zone(session: AsyncSession, brand_id: UUID, platform: str) -> str | None:
+    """The time zone a simulated platform's practice account counts its days in: the
+    brand's own, so its "today" and daily caps are the business's days. A real platform
+    reports its account's zone itself: None."""
+    if not connector_for(platform).profile.simulated:
+        return None
+    found = await session.scalar(
+        text("SELECT timezone FROM brand WHERE id = :brand"), {"brand": brand_id}
+    )
+    return found if isinstance(found, str) and found else None
+
+
 async def platform_account(session: AsyncSession, row: IntegrationAccount) -> Account:
     """The account a connector call is for (``account_for``), with a practice account's
-    currency."""
-    return account_for(row, await practice_currency(session, row.organization_id, row.platform))
+    currency and time zone."""
+    account = account_for(row, await practice_currency(session, row.organization_id, row.platform))
+    zone = await practice_time_zone(session, row.brand_id, row.platform)
+    return account if zone is None else replace(account, time_zone=zone)
 
 
 def _refused(request: ActionRequest) -> ProblemError:
@@ -331,6 +345,9 @@ async def connect(
     account = Account(ctx.org_id, brand_id, account_ref, _realm(realm))
     if currency is not None:
         account = replace(account, currency=currency)
+    zone = await practice_time_zone(session, brand_id, platform)
+    if zone is not None:
+        account = replace(account, time_zone=zone)
     if sign_in is not None:
         # The API cannot open the sealed tokens; the provider listing the account for this
         # sign-in is the check. The first sync confirms it can be read.

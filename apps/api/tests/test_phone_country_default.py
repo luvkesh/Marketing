@@ -69,9 +69,7 @@ async def test_a_us_shops_order_and_contact_use_plus_one(
     client: AsyncClient, test_db: DbHandles
 ) -> None:
     s = await shop(client, test_db)
-    r = await client.patch(
-        f"/api/v1/orgs/{s.org}", json={"country": "US"}, headers=auth(s.owner)
-    )
+    r = await client.patch(f"/api/v1/orgs/{s.org}", json={"country": "US"}, headers=auth(s.owner))
     assert r.status_code == 200, r.text
     key = await s.issue()
     body = {
@@ -93,7 +91,8 @@ async def test_a_us_shops_order_and_contact_use_plus_one(
             )
         ).all()
     refs = {str(k): v for k, v in rows}
-    assert refs["U-1"] is not None and refs["U-1"] == refs["U-2"]
+    assert refs["U-1"] is not None
+    assert refs["U-1"] == refs["U-2"]
 
     r = await client.post(
         f"{s.base}/contacts", json={"phone": "212 555 0123"}, headers=auth(s.owner)

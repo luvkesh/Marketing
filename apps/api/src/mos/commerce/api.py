@@ -274,6 +274,22 @@ async def attribution_report(
     )
 
 
+async def attribution_reports(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: datetime,
+    end: datetime,
+    models: Sequence[attribution.Model] = attribution.MODELS,
+    *,
+    realm: Realm = "live",
+    refunds_before: datetime | None = None,
+) -> dict[attribution.Model, attribution.Report]:
+    """``attribution_report`` for several models over one window, reading the orders once."""
+    return await attribution.reports(
+        session, brand_id, start, end, models, realm=realm, refunds_before=refunds_before
+    )
+
+
 async def platform_reported_figures(
     session: AsyncSession,
     brand_id: UUID,
@@ -324,6 +340,23 @@ async def campaign_credit(
     )
 
 
+async def attribution_report_and_campaign_credit(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: datetime,
+    end: datetime,
+    model: attribution.Model,
+    *,
+    realm: Realm = "live",
+    refunds_before: datetime | None = None,
+) -> tuple[attribution.Report, list[attribution.CampaignCredit]]:
+    """``attribution_report`` and, when it is ``ok``, ``campaign_credit`` (else none), for
+    one model and window, reading the orders once."""
+    return await attribution.report_and_campaigns(
+        session, brand_id, start, end, model, realm=realm, refunds_before=refunds_before
+    )
+
+
 async def order_days(
     session: AsyncSession,
     brand_id: UUID,
@@ -345,7 +378,12 @@ async def order_days(
     o = CustomerOrder
     local_day = func.date(func.timezone(zone.key, o.ordered_at))
     rows = await session.execute(
-        select(local_day, o.currency, func.sum(o.value_minor - refunded_by(refunds_before)), func.count())
+        select(
+            local_day,
+            o.currency,
+            func.sum(o.value_minor - refunded_by(refunds_before)),
+            func.count(),
+        )
         .where(
             o.brand_id == brand_id,
             o.data_realm == realm,

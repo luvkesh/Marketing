@@ -133,28 +133,20 @@ async def export(
     writer = csv.writer(out, lineterminator="\r\n")
     writer.writerow(HEADER)
     written = 0
-    after: tuple[datetime, UUID] | None = None
-    while True:
-        stmt = service.filtered(select(Contact), brand_id, where)
-        if after is not None:
-            stmt = stmt.where(
-                (Contact.created_at < after[0])
-                | ((Contact.created_at == after[0]) & (Contact.id < after[1]))
-            )
-        rows = list(
-            await session.scalars(
-                stmt.order_by(Contact.created_at.desc(), Contact.id.desc()).limit(_BATCH)
-            )
-        )
-        if not rows:
-            break
+    # One read, streamed in batches (each batch's consent read alongside), instead of one
+    # query per batch that filters the whole brand again.
+    stmt = service.filtered(select(Contact), brand_id, where)
+    result = await session.stream_scalars(
+        stmt.order_by(Contact.created_at.desc(), Contact.id.desc())
+        .limit(MAX_ROWS)
+        .execution_options(yield_per=_BATCH)
+    )
+    async for batch in result.partitions(_BATCH):
+        rows = list(batch)
         states = await service.states(session, rows)
         for contact in rows:
             writer.writerow(row_of(contact, states[contact.id], zone))
         written += len(rows)
-        after = (rows[-1].created_at, rows[-1].id)
-        if written >= MAX_ROWS or len(rows) < _BATCH:
-            break
     await audit.record(
         session,
         ctx,

@@ -8,7 +8,7 @@ the owner gets a read policy of its own on ``customer_order``, as in migration 0
 only.
 
 Revision ID: 0425
-Revises: 0410
+Revises: 0415
 """
 
 from alembic import op
@@ -16,7 +16,7 @@ from alembic import op
 from mos.core.rls import APP_ROLE
 
 revision = "0425"
-down_revision = "0410"
+down_revision = "0415"
 branch_labels = None
 depends_on = None
 

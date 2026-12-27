@@ -268,3 +268,28 @@ async def test_another_organization_sees_nothing(
     # Someone of the other organization asking for this brand's inbox gets nothing.
     r = await t.client.get(f"{t.base}/inbox", headers=auth(other.subs["owner"]))
     assert r.status_code in (403, 404)
+
+
+async def test_counts_are_totals_and_the_most_urgent_are_read_first(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Speed hunt 3: each source is read a few hundred rows at a time. The counts are totals
+    of everything waiting, and the rows read are the most urgent, not the newest."""
+    await everything(t, test_db, s3_store)
+    full = await inbox(t)
+    comments = [i for i in full["items"] if i["kind"] == "comment"]
+    assert len(comments) >= 2
+    monkeypatch.setattr("mos.inbox.service.PER_SOURCE", 1)
+    few = await inbox(t)
+    assert few["counts"] == full["counts"]
+    assert few["more"] is True
+    # The one comment read is the most urgent of them all, whatever its age.
+    (read,) = [i for i in few["items"] if i["kind"] == "comment"]
+    assert read["id"] == comments[0]["id"]
+    # A narrowed list is read from every waiting row, not from the rows read unnarrowed.
+    for u in URGENCIES:
+        if full["counts"][f"comment:{u}"]:
+            narrowed = await inbox(t, f"?kind=comment&urgency={u}")
+            assert [i["id"] for i in narrowed["items"]] == [
+                next(i["id"] for i in comments if i["urgency"] == u)
+            ]

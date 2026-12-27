@@ -31,15 +31,14 @@ from decimal import Decimal
 from typing import Final, Literal
 from uuid import UUID
 
-from sqlalchemy import exists, select, text
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
 
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.ids import uuid7
 from mos.core.storage import ObjectStore
-from mos.measurement.models import DataSource, MetricObservation, SyncRun
+from mos.measurement.models import DataSource, MetricObservation, SyncRun, not_superseded
 
 KIND: Final = "first_party_orders"
 SALES: Final = "first_party_revenue"
@@ -181,7 +180,6 @@ async def record(
         # Paused by a person (the sources list on Results): its readings stay as they are.
         return Recorded(src.id, None, 0)
     wanted = _rows({d: f for d, f in days.items() if first <= d <= last})
-    newer = aliased(MetricObservation)
     current: dict[_Key, MetricObservation] = {
         (o.metric_key, o.channel, o.entity_type or "", o.entity_id or "", o.period_start): o
         for o in await session.scalars(
@@ -190,7 +188,7 @@ async def record(
                 MetricObservation.metric_key.in_(KEYS),
                 MetricObservation.period_start >= first,
                 MetricObservation.period_start <= last,
-                ~exists().where(newer.supersedes_id == MetricObservation.id),
+                not_superseded(first, last),
             )
         )
     }

@@ -23,7 +23,7 @@ from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from sqlalchemy import select, tuple_
+from sqlalchemy import ColumnElement, func, select, tuple_
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -144,6 +144,10 @@ async def _hand_over_totals(
     await review_totals.record(session, ctx, source_id, account.id, days)
 
 
+# Reviews kept per INSERT statement (see ingest).
+INSERT_BATCH = 1000
+
+
 async def ingest(
     session: AsyncSession,
     ctx: OrgContext,
@@ -228,16 +232,18 @@ async def ingest(
                 row.status = "new"  # the reply is gone on the platform: it waits again
             changed += 1
     added: list[tuple[UUID, list[str]]] = []
-    if new_rows:
+    # One statement per batch: Postgres takes at most 32,767 values in one statement, which
+    # a sync of about 1,700 new reviews (19 columns each) would pass.
+    for start in range(0, len(new_rows), INSERT_BATCH):
         statement = (
             insert(Review)
-            .values(new_rows)
+            .values(new_rows[start : start + INSERT_BATCH])
             .on_conflict_do_nothing(
                 index_elements=[Review.integration_account_id, Review.platform_review_id]
             )
             .returning(Review.id, Review.flags)
         )
-        added = [(rid, list(f)) for rid, f in await session.execute(statement)]
+        added += [(rid, list(f)) for rid, f in await session.execute(statement)]
     await session.flush()
     await _hand_over_totals(session, ctx, account, sync_run_id, touched, zone)
     complaints = [str(rid) for rid, f in added if "complaint" in f]
@@ -266,6 +272,22 @@ async def ingest(
     return result
 
 
+def _listed_where(
+    brand_id: UUID, status: str | None, flag: str | None, channel: str | None
+) -> list[ColumnElement[bool]]:
+    where: list[ColumnElement[bool]] = [Review.brand_id == brand_id]
+    if status is not None:
+        where.append(Review.status == status)
+    if flag is not None:
+        where.append(Review.flags.any(flag))  # type: ignore[arg-type]
+        if flag == "needs_reply":
+            # A review set aside needs nothing: it leaves the "waiting for a reply" list.
+            where.append(Review.status != "dismissed")
+    if channel is not None:
+        where.append(Review.channel == channel)
+    return where
+
+
 async def listed(
     session: AsyncSession,
     brand_id: UUID,
@@ -274,24 +296,36 @@ async def listed(
     flag: str | None = None,
     channel: str | None = None,
     limit: int = 200,
+    offset: int = 0,
     before: tuple[datetime, UUID] | None = None,
 ) -> list[Review]:
-    """Newest first; ``before`` (a review's ``reviewed_at`` and ``id``) starts after it."""
-    q = select(Review).where(Review.brand_id == brand_id)
+    """Newest first, one page at a time; ``before`` (a review's ``reviewed_at`` and ``id``)
+    starts after it."""
+    q = select(Review).where(*_listed_where(brand_id, status, flag, channel))
     if before is not None:
         q = q.where(tuple_(Review.reviewed_at, Review.id) < tuple_(*before))
-    if status is not None:
-        q = q.where(Review.status == status)
-    if flag is not None:
-        q = q.where(Review.flags.any(flag))  # type: ignore[arg-type]
-        if flag == "needs_reply":
-            # A review set aside needs nothing: it leaves the "waiting for a reply" list.
-            q = q.where(Review.status != "dismissed")
-    if channel is not None:
-        q = q.where(Review.channel == channel)
     return list(
-        await session.scalars(q.order_by(Review.reviewed_at.desc(), Review.id.desc()).limit(limit))
+        await session.scalars(
+            q.order_by(Review.reviewed_at.desc(), Review.id.desc()).limit(limit).offset(offset)
+        )
     )
+
+
+async def counted(
+    session: AsyncSession,
+    brand_id: UUID,
+    *,
+    status: str | None = None,
+    flag: str | None = None,
+    channel: str | None = None,
+) -> int:
+    """How many reviews the same filters as ``listed`` cover."""
+    q = (
+        select(func.count())
+        .select_from(Review)
+        .where(*_listed_where(brand_id, status, flag, channel))
+    )
+    return int(await session.scalar(q) or 0)
 
 
 async def get(session: AsyncSession, brand_id: UUID, review_id: UUID) -> Review:

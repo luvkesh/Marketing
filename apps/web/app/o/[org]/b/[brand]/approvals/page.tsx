@@ -345,8 +345,8 @@ export default async function Approvals({
               typeof adCampaign === "string" ? campaignNames.get(adCampaign) : null,
             ) ?? uniqueEntries([
               ...place,
-              ...contentEntries(request.payload),
-              ...contentEntries(withoutPlace(request.target_ref, place.length > 0)),
+              ...contentEntries(request.payload, timeZone),
+              ...contentEntries(withoutPlace(request.target_ref, place.length > 0), timeZone),
             ]);
           const references = referenceEntries(request.payload, request.target_ref);
           const technical = technicalEntries(request.payload, request.target_ref);

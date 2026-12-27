@@ -67,7 +67,20 @@ export function daysLeft(purgeAfter: string, now: Date = new Date()): number {
 
 export function deletionNotice(deletion: OrgDeletion, now: Date = new Date()): string {
   if (deletion.status === "purging") return "This organization's data is being deleted now.";
-  const days = daysLeft(deletion.purge_after, now);
-  const when = days === 0 ? "today" : days === 1 ? "in 1 day" : `in ${days} days`;
-  return `This organization will be deleted ${when}. Everything is paused until then.`;
+  const ms = new Date(deletion.purge_after).getTime() - now.getTime();
+  return `This organization will be deleted ${deletionWhen(ms)}. Everything is paused until then.`;
+}
+
+/**
+ * How soon, never later than it is (t3-S2: "in 1 day" with 10 minutes left): whole days
+ * from one day up, counted down; under a day the hours, "in less than 3 hours".
+ */
+function deletionWhen(ms: number): string {
+  if (ms <= 0) return "today";
+  const hour = 3_600_000;
+  if (ms < hour) return "in less than an hour";
+  if (ms <= 2 * hour) return "in less than 2 hours";
+  if (ms < 24 * hour) return `in less than ${Math.ceil(ms / hour)} hours`;
+  const days = Math.floor(ms / (24 * hour));
+  return days === 1 ? "in 1 day" : `in ${days} days`;
 }

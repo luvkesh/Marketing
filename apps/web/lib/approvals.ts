@@ -7,6 +7,7 @@ import { formatMinor } from "./money";
 import { words } from "./names";
 import { can, type Rights, whoCan, type WhoCanContext } from "./roles";
 import { agentName } from "./workforce";
+import { dateTimeIn } from "./when";
 
 export type Approval = components["schemas"]["ApprovalOut"];
 export type ApprovalStatus = Approval["status"];
@@ -172,7 +173,7 @@ const PICTURE_KEYS = new Set(["media", "images", "asset_version_ids"]);
 /** Keys that are machine data for search engines or crawlers, kept under the request's details. */
 export const TECHNICAL_KEYS = new Set(["structured_data", "json_ld", "llms_txt"]);
 
-function contentValue(key: string, value: unknown): string {
+function contentValue(key: string, value: unknown, timeZone: string): string {
   if (key === "platform" && typeof value === "string") return platformName(value);
   if (key === "category" && typeof value === "string") return CATEGORY_WORDS[value] ?? value;
   if (key === "language" && typeof value === "string") return languageName(value);
@@ -187,8 +188,9 @@ function contentValue(key: string, value: unknown): string {
   }
   if (key === "audience_tags" && Array.isArray(value) && value.length === 0) return "Everyone who agreed to hear from you";
   if ((key === "send_until" || key === "send_at") && typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value)) {
-    // A bare date is a UTC day (a broadcast's last sending day); a time is shown as its UTC day too.
-    return /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${day(value)} (UTC)` : day(value);
+    // A bare date is a UTC day (a broadcast's last sending day); a time is shown with its
+    // date and time in the business's zone (t4-02: 21:30 UTC is 03:00 IST the next day).
+    return /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${day(value)} (UTC)` : dateTimeIn(value, timeZone);
   }
   if (key === "spend" && value && typeof value === "object" && !Array.isArray(value)) {
     const text = spendText(value as Record<string, unknown>);
@@ -229,12 +231,14 @@ const GROUP_KEYS = new Set(["copy", "fields", "content"]);
   * and `technicalEntries` list them. A request's payload and target are read one at a time;
   * a page that shows both passes them through `uniqueEntries`, so each pair is shown once.
   */
-export function contentEntries(payload: Record<string, unknown>): [string, string][] {
+export function contentEntries(payload: Record<string, unknown>, timeZone = "UTC"): [string, string][] {
   return uniqueEntries(
     Object.entries(payload)
       .filter(([key]) => !isReferenceKey(key) && !TECHNICAL_KEYS.has(key) && !DETAIL_KEYS.has(key))
       .flatMap(([key, value]): [string, string][] =>
-        GROUP_KEYS.has(key) && isPlainObject(value) ? contentEntries(value) : [[contentLabel(key), contentValue(key, value)]],
+        GROUP_KEYS.has(key) && isPlainObject(value)
+          ? contentEntries(value, timeZone)
+          : [[contentLabel(key), contentValue(key, value, timeZone)]],
       ),
   );
 }

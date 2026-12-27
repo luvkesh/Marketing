@@ -240,28 +240,28 @@ chapters:
               - { line: 1, after: -0.3, x: 50, y: 58, zoom: 1.12, dur: 1.2, narrow: { x: 50, y: 56, zoom: 1.0 } }
               - { line: 2, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
             cast:
-              - { art: family, x: 8, y: 98, h: 40, enter: left, acts: [{ do: move, line: 1, after: -0.2, x: 40, dur: 1.4, steps: 4 }, { do: move, line: 2, after: -0.2, x: 72, dur: 1.4, steps: 4 }, { do: hop, line: 2, word: { en: quick answer, hi: फ़ौरन }, amt: 6 }],
+              - { art: family, x: 4, y: 98, h: 32, enter: left, acts: [{ do: move, line: 1, after: -0.2, x: 32, dur: 1.4, steps: 4 }, { do: move, line: 2, after: -0.2, x: 68, dur: 1.4, steps: 4 }, { do: hop, line: 2, word: { en: quick answer, hi: फ़ौरन }, amt: 6 }],
                   tall: { x: 50, y: 98, h: 22, acts: [{ do: hop, line: 1, after: -0.2, amt: 4 }, { do: hop, line: 2, word: { en: quick answer, hi: फ़ौरन }, amt: 6 }] },
                   square: { x: 8, y: 99, h: 30, acts: [{ do: move, line: 1, after: -0.2, x: 40, dur: 1.4, steps: 4 }, { do: move, line: 2, after: -0.2, x: 72, dur: 1.4, steps: 4 }, { do: hop, line: 2, word: { en: quick answer, hi: फ़ौरन }, amt: 6 }] } }
-              - { art: hero-social, x: 20, y: 82, h: 34, line: 0, word: { en: be discovered, hi: नज़र में }, after: -0.3, enter: drop, acts: [{ do: hop, line: 0, word: { en: never heard, hi: नाम नहीं }, amt: 5 }],
+              - { art: hero-social, x: 14, y: 82, h: 34, line: 0, word: { en: be discovered, hi: नज़र में }, after: -0.3, enter: drop, acts: [{ do: hop, line: 0, word: { en: never heard, hi: नाम नहीं }, amt: 5 }],
                   tall: { x: 20, y: 80, h: 22 }, square: { x: 18, y: 84, h: 24 } }
-              - { art: hero-search, x: 52, y: 82, h: 34, line: 1, word: { en: be compared, hi: तुलना }, after: -0.3, enter: drop, acts: [{ do: hop, line: 1, word: { en: look you up, hi: खोजकर }, amt: 5 }],
+              - { art: hero-search, x: 50, y: 82, h: 34, line: 1, word: { en: be compared, hi: तुलना }, after: -0.3, enter: drop, acts: [{ do: hop, line: 1, word: { en: look you up, hi: खोजकर }, amt: 5 }],
                   tall: { x: 50, y: 80, h: 22 }, square: { x: 50, y: 84, h: 24 } }
-              - { art: hero-community, x: 84, y: 82, h: 34, line: 2, word: { en: be talked to, hi: बातचीत }, after: -0.3, enter: drop, acts: [{ do: hop, line: 2, word: { en: quick answer, hi: फ़ौरन }, after: 0.15, amt: 5 }],
+              - { art: hero-community, x: 86, y: 82, h: 34, line: 2, word: { en: be talked to, hi: बातचीत }, after: -0.3, enter: drop, acts: [{ do: hop, line: 2, word: { en: quick answer, hi: फ़ौरन }, after: 0.15, amt: 5 }],
                   tall: { x: 80, y: 80, h: 22 }, square: { x: 82, y: 84, h: 24 } }
             words:
-              - { kind: line, line: 0, word: { en: be discovered, hi: नज़र में }, text: { en: Be discovered, hi: नज़र में आना }, x: 40, y: 30, w: 90, size: 7, until: { line: 1, word: { en: be compared, hi: तुलना }, after: -0.1 },
+              - { kind: line, line: 0, word: { en: be discovered, hi: नज़र में }, text: { en: Be discovered, hi: नज़र में आना }, x: 50, y: 30, w: 90, size: 7, until: { line: 1, word: { en: be compared, hi: तुलना }, after: -0.1 },
                   tall: { x: 50, y: 22, size: 6.4, w: 86 }, square: { x: 50, y: 16, size: 5.6, w: 62 } }
-              - { kind: line, line: 1, word: { en: be compared, hi: तुलना }, text: { en: Be compared, hi: तुलना में टिकना }, x: 52, y: 30, w: 90, size: 7, until: { line: 2, word: { en: be talked to, hi: बातचीत }, after: -0.1 },
+              - { kind: line, line: 1, word: { en: be compared, hi: तुलना }, text: { en: Be compared, hi: तुलना में टिकना }, x: 50, y: 30, w: 90, size: 7, until: { line: 2, word: { en: be talked to, hi: बातचीत }, after: -0.1 },
                   tall: { x: 50, y: 32, size: 6.4, w: 86 }, square: { x: 50, y: 30, size: 5.6, w: 62 } }
-              - { kind: line, line: 2, word: { en: be talked to, hi: बातचीत }, text: { en: Be talked to, hi: बातचीत होना }, x: 62, y: 30, w: 90, size: 7,
+              - { kind: line, line: 2, word: { en: be talked to, hi: बातचीत }, text: { en: Be talked to, hi: बातचीत होना }, x: 50, y: 30, w: 90, size: 7,
                   tall: { x: 50, y: 42, size: 6.4, w: 86 }, square: { x: 50, y: 44, size: 5.6, w: 62 } }
-              - { kind: line, line: 3, after: 0.1, text: { en: Each job once, hi: हर काम एक बार }, x: 52, y: 54, w: 90, size: 8,
+              - { kind: line, line: 3, after: 0.1, text: { en: Each job once, hi: हर काम एक बार }, x: 50, y: 42, w: 90, size: 8,
                   tall: { x: 50, y: 56, size: 6.4, w: 86 }, square: { x: 50, y: 60, size: 5.6, w: 62 } }
             fx:
-              - { fx: dust, line: 0, word: { en: be discovered, hi: नज़र में }, after: 0.02, at: [20, 82], size: 22, tall: { at: [20, 80] }, square: { at: [18, 84] } }
-              - { fx: dust, line: 1, word: { en: be compared, hi: तुलना }, after: 0.02, at: [52, 82], size: 22, tall: { at: [50, 80] }, square: { at: [50, 84] } }
-              - { fx: dust, line: 2, word: { en: be talked to, hi: बातचीत }, after: 0.02, at: [84, 82], size: 22, tall: { at: [80, 80] }, square: { at: [82, 84] } }
+              - { fx: dust, line: 0, word: { en: be discovered, hi: नज़र में }, after: 0.02, at: [14, 82], size: 22, tall: { at: [20, 80] }, square: { at: [18, 84] } }
+              - { fx: dust, line: 1, word: { en: be compared, hi: तुलना }, after: 0.02, at: [50, 82], size: 22, tall: { at: [50, 80] }, square: { at: [50, 84] } }
+              - { fx: dust, line: 2, word: { en: be talked to, hi: बातचीत }, after: 0.02, at: [86, 82], size: 22, tall: { at: [80, 80] }, square: { at: [82, 84] } }
               - { fx: quake, line: 3, after: 0.25, amt: 0.7 }
             shade:
               - { side: top, amt: 0.5, reach: 55 }
@@ -502,16 +502,16 @@ chapters:
                   tall: { x: 50, y: 32 }, square: { x: 60, y: 46 } }
               - { kind: line, line: 1, word: { en: honest answers, hi: सच्चे जवाब }, text: { en: "10 real answers beat any guess", hi: "10 सच्चे जवाब, किसी भी अंदाज़े से बेहतर" }, accent: { en: real answers, hi: सच्चे जवाब }, x: 66, y: 76, w: 84, size: 5.4, until: { line: 2, after: -0.2 },
                   tall: { x: 50, y: 52, w: 84, size: 5.4 }, square: { x: 66, y: 76, w: 60, size: 4.4 } }
-              - { kind: count, line: 2, word: { en: Four channels, hi: चार चैनलों }, to: 4, dur: 0.6, label: { en: "checked every week", hi: "हर हफ़्ते जाँचे गए" }, x: 30, y: 50,
+              - { kind: count, line: 2, word: { en: Four channels, hi: चार चैनलों }, to: 4, dur: 0.6, label: { en: "checked every week", hi: "हर हफ़्ते जाँचे गए" }, x: 52, y: 58,
                   tall: { x: 50, y: 32 }, square: { x: 26, y: 46 } }
-              - { kind: count, line: 2, word: { en: eight, hi: आठ }, to: 8, dur: 0.6, label: { en: "you never open", hi: "जिन्हें आप कभी नहीं खोलते" }, x: 72, y: 50,
+              - { kind: count, line: 2, word: { en: eight, hi: आठ }, to: 8, dur: 0.6, label: { en: "you never open", hi: "जिन्हें आप कभी नहीं खोलते" }, x: 78, y: 58,
                   tall: { x: 50, y: 56 }, square: { x: 72, y: 46 } }
-              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: beat, hi: बेहतर }, after: 0.1, text: { en: "4 wins", hi: "4 जीते" }, x: 52, y: 76, size: 7, rot: -3,
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: beat, hi: बेहतर }, after: 0.1, text: { en: "4 wins", hi: "4 जीते" }, x: 52, y: 84, size: 7, rot: -3,
                   tall: { x: 50, y: 44, size: 7.2 }, square: { x: 50, y: 70, size: 4.2 } }
             fx:
               - { fx: quake, line: 0, word: { en: hobby, hi: शौक़ }, after: 0.12, amt: 0.6 }
               - { fx: dust, line: 1, after: 0.0, at: [26, 97], size: 26, tall: { at: [30, 86] }, square: { at: [22, 98] } }
-              - { fx: burst, line: 2, word: { en: beat, hi: बेहतर }, after: 0.2, at: [30, 74], size: 34, over: true, tall: { at: [50, 44] }, square: { at: [32, 68] } }
+              - { fx: burst, line: 2, word: { en: beat, hi: बेहतर }, after: 0.2, at: [52, 82], size: 34, over: true, tall: { at: [50, 44] }, square: { at: [32, 68] } }
               - { fx: paint, on_set: true, line: 0, after: -2.5, dur: 0.1, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
             shade:
               - { side: all, amt: 0.4 }
@@ -598,23 +598,23 @@ chapters:
               - { x: 50, y: 50, zoom: 1.0 }
               - { line: 1, after: -0.3, x: 50, y: 56, zoom: 1.1, dur: 1.0, narrow: { x: 50, y: 50, zoom: 1.0 } }
             cast:
-              - { art: hero-copywriter, x: 22, y: 96, h: 62, line: 1, after: -0.4, enter: rise, acts: [{ do: hop, line: 1, word: { en: Two posts, hi: दो पोस्ट }, amt: 6 }],
+              - { art: hero-copywriter, x: 18, y: 96, h: 62, line: 1, after: -0.4, enter: rise, acts: [{ do: hop, line: 1, word: { en: Two posts, hi: दो पोस्ट }, amt: 6 }],
                   tall: { x: 50, y: 86, h: 40 }, square: { x: 20, y: 98, h: 46 } }
               - { art: icon-megaphone, x: 22, y: 92, h: 44, enter: pop, idle: float, acts: [{ do: glow, line: 0, word: { en: Give it one, hi: उसे एक काम }, to: 0.8 }, { do: shake, line: 0, word: { en: skip it, hi: छोड़ दीजिए }, amt: 1.4 }, { do: leave, line: 0, word: { en: skip it, hi: छोड़ दीजिए }, after: 0.35, to: down }],
                   tall: { x: 50, y: 82, h: 32 }, square: { x: 20, y: 94, h: 34 } }
             words:
-              - { kind: line, line: 0, text: { en: "A channel is a job.", hi: "चैनल एक काम है।" }, accent: { en: a job, hi: काम }, x: 66, y: 32, w: 90, size: 9, until: { line: 1, after: -0.15 },
+              - { kind: line, line: 0, text: { en: "A channel is a job.", hi: "चैनल एक काम है।" }, accent: { en: a job, hi: काम }, x: 72, y: 32, w: 78, size: 9, until: { line: 1, after: -0.15 },
                   tall: { x: 50, y: 24, size: 10, w: 86 }, square: { x: 64, y: 28, w: 62, size: 7.4 } }
-              - { kind: line, line: 0, word: { en: Give it one, hi: उसे एक काम }, text: { en: "Give it one, or skip it.", hi: "उसे एक काम दीजिए, या छोड़ दीजिए।" }, accent: { en: skip it, hi: छोड़ दीजिए }, x: 66, y: 50, w: 92, size: 7, until: { line: 1, after: -0.15 },
+              - { kind: line, line: 0, word: { en: Give it one, hi: उसे एक काम }, text: { en: "Give it one, or skip it.", hi: "उसे एक काम दीजिए, या छोड़ दीजिए।" }, accent: { en: skip it, hi: छोड़ दीजिए }, x: 72, y: 50, w: 78, size: 7, until: { line: 1, after: -0.15 },
                   tall: { x: 50, y: 36, w: 86, size: 7.6 }, square: { x: 64, y: 48, w: 62, size: 5.6 } }
-              - { kind: line, line: 1, text: { en: "Next: one brief, two posts", hi: "आगे: एक ब्रीफ़, दो पोस्ट" }, accent: { en: two posts, hi: दो पोस्ट }, x: 66, y: 32, w: 92, size: 8, until: { line: 1, word: { en: No copy, hi: कोई कॉपी }, after: -0.1 },
+              - { kind: line, line: 1, text: { en: "Next: one brief, two posts", hi: "आगे: एक ब्रीफ़, दो पोस्ट" }, accent: { en: two posts, hi: दो पोस्ट }, x: 72, y: 32, w: 78, size: 8, until: { line: 1, word: { en: No copy, hi: कोई कॉपी }, after: -0.1 },
                   tall: { x: 50, y: 24, w: 86, size: 8.6 }, square: { x: 64, y: 28, w: 62, size: 6.4 } }
-              - { kind: line, line: 1, word: { en: No copy, hi: कोई कॉपी }, text: { en: No copy and paste, hi: कोई कॉपी-पेस्ट नहीं }, x: 66, y: 50, w: 90, size: 8,
+              - { kind: line, line: 1, word: { en: No copy, hi: कोई कॉपी }, text: { en: No copy and paste, hi: कोई कॉपी-पेस्ट नहीं }, x: 72, y: 50, w: 78, size: 8,
                   tall: { x: 50, y: 34, size: 6, w: 86 }, square: { x: 62, y: 46, size: 5.8, w: 62 } }
             fx:
               - { fx: dust, line: 0, word: { en: skip it, hi: छोड़ दीजिए }, after: 0.5, at: [22, 96], size: 30, tall: { at: [50, 86] }, square: { at: [20, 98] } }
               - { fx: quake, line: 0, word: { en: skip it, hi: छोड़ दीजिए }, after: 0.5, amt: 0.8 }
-              - { fx: posts, line: 1, word: { en: Two posts, hi: दो पोस्ट }, after: 0.1, n: 2, cols: 2, dur: 0.8, from: [22, 70], wall: [8, 8, 30, 40], keep: 0,
+              - { fx: posts, line: 1, word: { en: Two posts, hi: दो पोस्ट }, after: 0.1, n: 2, cols: 2, dur: 0.8, from: [18, 70], wall: [31, 44, 14, 40], keep: 0,
                   tall: { from: [50, 80], wall: [20, 46, 60, 14] }, square: { from: [20, 80], wall: [4, 8, 34, 40] } }
               - { fx: confetti, line: 1, word: { en: No copy, hi: कोई कॉपी }, after: 0.3, at: [50, 50], n: 90, over: true }
             shade:

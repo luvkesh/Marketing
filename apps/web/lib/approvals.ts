@@ -800,17 +800,31 @@ export function waitingCount(requests: number, decisions: number, handPosts = 0)
 /** An account as the integrations list names it. */
 type AccountName = { id: string; display_name: string; platform: string };
 /** A publication as the publishing list gives it. */
-type PublicationWhen = { id: string; scheduled_at: string; status: string; published_at?: string | null };
+type PublicationWhen = {
+  id: string;
+  scheduled_at: string;
+  status: string;
+  published_at?: string | null;
+  /** The latest it still goes out; past it, it is held for a new time (the API's late limit). */
+  send_by?: string | null;
+};
+
+/** What approving a post whose time has passed does (t1-03, t3-01). */
+export const LATE_SENDS = "It goes out as soon as you approve.";
+export const LATE_HELD = "It will be held for a new time.";
 
 /**
  * Where and when a publishing request goes out, in words: the account's own name in place
  * of its reference, and the planned time, so two requests for the same post can be told apart.
+ * With `now`, a post still waiting for this approval whose time has passed says what approving
+ * it does; a WhatsApp reply names the time it must be sent by.
  */
 export function requestPlace(
   target: Record<string, unknown>,
   accounts: readonly AccountName[],
   publications: readonly PublicationWhen[],
   when: (iso: string) => string,
+  now?: Date,
 ): [string, string][] {
   const out: [string, string][] = [];
   const accountId = target.integration_account_id;
@@ -825,6 +839,13 @@ export function requestPlace(
   if (publication && (!askedFor || Date.parse(askedFor) !== Date.parse(publication.scheduled_at))) {
     out.push(["Now goes out", when(publication.scheduled_at)]);
   }
+  if (now && publication && publication.status === "awaiting_approval" && Date.parse(publication.scheduled_at) <= now.getTime()) {
+    const held = typeof publication.send_by === "string" && Date.parse(publication.send_by) <= now.getTime();
+    out.push(["Its time has passed", held ? LATE_HELD : LATE_SENDS]);
+  }
+  if (typeof target.send_by === "string") {
+    out.push(["Must be sent by", `${when(target.send_by)} (24 hours after the customer's last message)`]);
+  }
   if (target.resend === RESEND_LOST) out.push(["Why it is asked again", RESEND_WORDS]);
   return out;
 }
@@ -837,7 +858,7 @@ const RESEND_WORDS =
 
 /** The keys that `requestPlace` puts in words, left out of the target's content (platform too, which the account names). */
 export function withoutPlace(target: Record<string, unknown>, placed: boolean): Record<string, unknown> {
-  const said = new Set(["scheduled_at", "resend", ...(placed ? ["platform"] : [])]);
+  const said = new Set(["scheduled_at", "resend", "send_by", ...(placed ? ["platform"] : [])]);
   return Object.fromEntries(Object.entries(target).filter(([key]) => !said.has(key)));
 }
 

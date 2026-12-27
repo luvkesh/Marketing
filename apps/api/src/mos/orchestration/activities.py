@@ -1587,10 +1587,11 @@ class PublishActivities:
         if self.tokens is None:
             raise ApplicationError("execution tokens are not configured", type="publish_setup")
         ctx = _system(org_id)
-        async with tenant_session(ctx, self.maker) as session:
-            found = await publishing.attempt(
-                session, ctx, self.store, self.tokens, publication_id, self.limiter
-            )
+        # Two transactions: the attempt is committed as under way before the platform is
+        # called, so a worker stopped mid-send never makes the retry post it again (t1-01).
+        found = await publishing.attempt(
+            self.maker, ctx, self.store, self.tokens, publication_id, self.limiter
+        )
         return _state(found)
 
 

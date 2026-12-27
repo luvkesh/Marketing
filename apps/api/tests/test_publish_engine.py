@@ -22,7 +22,7 @@ from mos.governance.models import ActionExecution, ActionRequest, Approval
 from mos.integrations.service import TokenConfig
 from mos.outbox.models import OutboxEvent
 from mos.publishing import engine
-from mos.publishing.models import MAX_ATTEMPTS
+from mos.publishing.models import MAX_ATTEMPTS, Publication
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client
 from tests.test_calendar import Team, team
@@ -66,11 +66,22 @@ async def scheduled(
 
 
 async def attempt(
-    t: Team, test_db: DbHandles, store: S3ObjectStore, pub: dict[str, Any], now: datetime = LATER
+    t: Team,
+    test_db: DbHandles,
+    store: S3ObjectStore,
+    pub: dict[str, Any],
+    now: datetime | None = None,
 ) -> engine.Attempt:
+    """One attempt, by default a minute after the post's time as it is now."""
     ctx = OrgContext(UUID(t.org), "system", None)
-    async with tenant_session(ctx, test_db.app_maker) as session:
-        return await engine.attempt(session, ctx, store, TOKENS, UUID(pub["id"]), now=now)
+    if now is None:
+        async with tenant_session(ctx, test_db.app_maker) as session:
+            due = await session.scalar(
+                select(Publication.scheduled_at).where(Publication.id == UUID(pub["id"]))
+            )
+        assert due is not None
+        now = due + timedelta(minutes=1)
+    return await engine.attempt(test_db.app_maker, ctx, store, TOKENS, UUID(pub["id"]), now=now)
 
 
 async def get(t: Team, pub: dict[str, Any]) -> dict[str, Any]:

@@ -334,7 +334,7 @@ export default async function Approvals({
           const request = a.action_request;
           const label = actionName(request.action_type);
           const adCampaign = request.target_ref.ad_campaign_id;
-          const place = requestPlace(request.target_ref, accounts, publications, when);
+          const place = requestPlace(request.target_ref, accounts, publications, when, now);
           const content =
             adRequestEntries(
               request.action_type,

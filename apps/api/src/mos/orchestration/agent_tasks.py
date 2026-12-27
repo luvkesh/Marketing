@@ -14,9 +14,11 @@ Running a task:
    transaction:
 
    - a validated output goes to ``qa_review`` (a reviewer, never the same agent, decides next);
-   - an escalation, a used-up spend quota, a rejected request, an input that no longer fits, or
-     a model that stayed unavailable on the final attempt goes to ``blocked`` with the reason a
-     person needs (resuming returns the task to ``in_progress`` to run again);
+   - a pause or the emergency stop covering the brand or the agent's department (checked
+     first, so no model is called and nothing is charged), an escalation, a used-up spend
+     quota, a rejected request, an input that no longer fits, or a model that stayed
+     unavailable on the final attempt goes to ``blocked`` with the reason a person needs
+     (resuming returns the task to ``in_progress`` to run again);
    - a model that is unavailable before the final attempt leaves the task ``in_progress``, and
      the caller retries later.
 """
@@ -42,6 +44,7 @@ from mos.agents.tools import AgentTool
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.storage import ObjectStore
+from mos.governance import service as governance
 from mos.knowledge.embeddings import Embedder
 from mos.model_gateway.service import Gateway
 from mos.workflow import service as workflow
@@ -164,6 +167,21 @@ PROVIDER_REFUSED: Final = (
 MODEL_DOWN: Final = (
     "The AI service did not answer, even after several tries. Ask for it again in a while."
 )
+# A pause or the emergency stop holds AI work at its next step, wherever it was asked (a
+# page, the chat, an event or a schedule: they all run here), before any model call or
+# credit (bugs t5-08, t2-03). The same sentences as scheduled work's (scheduled_tasks).
+PAUSED: Final[Mapping[str, str]] = {
+    "global": "Work is paused on the whole platform",
+    "org": "Work is paused for the whole organization",
+    "brand": "Work is paused for this brand",
+    "department": "Work is paused for this part of the AI team",
+}
+
+
+def paused_text(scope: str) -> str:
+    """Why paused work did not run, in words people read."""
+    why = PAUSED.get(scope, "Work is paused")
+    return f"{why}, so the AI did not do this. Ask again once the pause is released."
 
 
 async def claim(session: AsyncSession, ctx: OrgContext, task_id: UUID) -> str:
@@ -201,6 +219,11 @@ async def run(
             definition.input_contract,
         )
         return await _block(session, ctx, task, AGENT_CANNOT_START)
+    scope = await governance.covering_pause(
+        session, task.brand_id, definition.department, None, None
+    )
+    if scope is not None:
+        return await _block(session, ctx, task, paused_text(scope))
     instance = await session.get(WorkflowInstance, task.workflow_instance_id)
     try:
         context = await build_context(session, ctx, definition, task.brand_id)

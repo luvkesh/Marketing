@@ -17,7 +17,7 @@ import {
   STARTERS,
   STORIES,
   toPart,
-  wallClock,
+  postWhen,
   WEEKDAYS,
 } from "@/lib/post-series";
 import { startingKpi } from "@/lib/inspirations";
@@ -399,7 +399,7 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
                     {part.posts.map((x) => (
                       <li key={x.number} className="camp-post">
                         <span className="camp-post-number">{x.number}</span>
-                        <span className="camp-post-when">{wallClock(x.planned_local, new Date().getFullYear())}</span>
+                        <span className="camp-post-when">{postWhen(x.planned_local, preview.timezone)}</span>
                         <span className="camp-post-topic">{x.topic}</span>
                         <details>
                           <summary>What the AI writer is told</summary>

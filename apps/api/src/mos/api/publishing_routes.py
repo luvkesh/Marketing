@@ -13,7 +13,7 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api.deps import BrandScope, Maker, brand_scope, require
@@ -27,6 +27,7 @@ from mos.measurement.values import MetricValue
 from mos.planning.models import CalendarEntry
 from mos.publishing import capabilities, hero, reuse, timing
 from mos.publishing import changes as post_changes
+from mos.publishing import engine as publish_engine
 from mos.publishing import service as publications
 from mos.publishing.models import (
     CHANGE_KINDS,
@@ -227,6 +228,16 @@ class PublicationOut(BaseModel):
     cancelled_at: datetime | None
     created_at: datetime
     updated_at: datetime
+
+    @computed_field(  # type: ignore[prop-decorator]
+        description=(
+            "The latest it still goes out: an API post not sent by then (approved late, or "
+            "the workers were down) is held for a new time (publish_late_limit_hours)."
+        )
+    )
+    @property
+    def send_by(self) -> datetime:
+        return self.scheduled_at + publish_engine.late_limit()
 
 
 @router.get("/brands/{brand_id}/publications", response_model=list[PublicationOut])

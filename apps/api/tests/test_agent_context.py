@@ -4,15 +4,16 @@ any other scope."""
 
 import dataclasses
 from collections.abc import AsyncIterator
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Any
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 import pytest
 from httpx import AsyncClient
 from sqlalchemy import func, select
 
-from mos.agent_context.builder import MAX_ITEM_CHARS, TRUNCATED, build
+from mos.agent_context.builder import MAX_ITEM_CHARS, TRUNCATED, brand_today, build
 from mos.agents import runtime
 from mos.agents.context import (
     CONTEXT_RULES,
@@ -32,6 +33,7 @@ from mos.core.errors import ProblemError
 from mos.core.ids import uuid7
 from mos.knowledge import facts
 from mos.model_gateway.service import Gateway
+from mos.orchestration.weekly_review import claims_valid_during
 from mos.tenancy.models import Brand
 from tests.conftest import DbHandles
 from tests.helpers import make_client
@@ -101,7 +103,7 @@ async def seed(test_db: DbHandles, org: Org, brand_id: UUID | None = None) -> di
         approved = await claim(session, ctx, brand, "No hidden fees", markets=["IN"])
         await claim(session, ctx, brand, "Cheapest fares", approve=False)
         await claim(session, ctx, brand, "Monsoon sale", valid_to=date(2026, 9, 30))
-        await claim(session, ctx, brand, "New year sale", valid_from=date(2099, 12, 25))
+        await claim(session, ctx, brand, "New year sale", valid_from=date(2026, 12, 25))
         segments = (("Families", "confirmed"), ("Pilgrims", "ai_proposed"), ("Old", "archived"))
         for name, status in segments:
             session.add(
@@ -210,7 +212,9 @@ async def test_the_runtime_sends_labelled_context_before_the_input(
     gateway = Gateway({"anthropic": gateway_primary, "backup": Scripted()}, ROUTES, BACKUP_PRICES)
     ctx = system(org)
     async with tenant_session(ctx, test_db.app_maker) as session:
-        items = await build(session, ctx, definition, org.brand_id)
+        # The seeded "New year sale" starts on 25 Dec: build on a fixed day so the test
+        # does not change its answer once that day comes.
+        items = await build(session, ctx, definition, org.brand_id, today=TODAY)
         execution = await runtime.run(
             session, ctx, gateway, definition, REQUEST, brand_id=org.brand_id, context=items
         )
@@ -252,3 +256,35 @@ async def test_the_runtime_refuses_context_from_undeclared_scopes(
                 )  # fmt: skip
         assert await session.scalar(select(func.count()).select_from(AgentExecution)) == 0
     assert primary.calls == []
+
+
+@pytest.mark.integration
+async def test_today_is_the_brands_own_date_and_a_month_reads_its_own_claims(
+    test_db: DbHandles, org: Org
+) -> None:
+    """Without a date, agents read claims valid on the brand's local date (a zone whose date
+    differs from the UTC one at this hour); a month plan reads the claims of its month."""
+    now = datetime.now(UTC)
+    zone = "Pacific/Kiritimati" if now.hour >= 10 else "Etc/GMT+12"  # UTC+14 or UTC-12
+    local = now.astimezone(ZoneInfo(zone)).date()
+    ctx = org.ctx()
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        brand = await session.get(Brand, org.brand_id)
+        assert brand is not None
+        brand.timezone = zone
+        await claim(session, ctx, org.brand_id, "Local day", valid_from=local, valid_to=local)
+        utc_day = now.date()
+        await claim(session, ctx, org.brand_id, "UTC day", valid_from=utc_day, valid_to=utc_day)
+        await claim(session, ctx, org.brand_id, "Year end", valid_to=date(2026, 12, 31))
+        await claim(session, ctx, org.brand_id, "New year", valid_from=date(2027, 1, 1))
+    async with tenant_session(system(org), test_db.app_maker) as session:
+        assert await brand_today(session, org.brand_id) == local
+        items = await build(session, system(org), scoped("approved_claims"), org.brand_id)
+        texts = {i.text for i in items}
+        assert "Local day" in texts
+        assert "UTC day" not in texts
+        january = await claims_valid_during(
+            session, org.brand_id, date(2027, 1, 1), date(2027, 1, 31)
+        )
+        assert "New year" in january
+        assert "Year end" not in january

@@ -490,8 +490,12 @@ async def attempt(
     reply_id: UUID,
     limiter: RateLimiter | None = None,
     delegations: gateway.Delegations | None = None,
+    *,
+    steps: bool = False,
 ) -> Attempt:
-    """Post an approved API reply now, or say why not yet."""
+    """Post an approved API reply now, or say why not yet. With ``steps`` (a
+    ``stepped_session``) the post is committed as begun before the platform is called, so
+    a process that dies mid-call is never taken for one that never tried (t5-02)."""
     row = await session.get(CommunityExternalReply, reply_id, with_for_update=True)
     if row is None:
         return Attempt("missing", final=True)
@@ -534,7 +538,7 @@ async def attempt(
     token = execution.issue(tokens.key, ctx, asked, tokens.ttl_seconds, approval)
     try:
         done = await worker.execute(
-            session, ctx, store, tokens, token, limiter, account_id=account.id
+            session, ctx, store, tokens, token, limiter, account_id=account.id, steps=steps
         )
     except ProblemError as problem:
         if problem.status == 429:
@@ -545,6 +549,11 @@ async def attempt(
         return Attempt(row.status, final=True)
     executed = done.execution
     row.attempts += 1
+    if executed.error == worker.STOPPED:
+        # Never posted again by itself (it is not read back first): a person checks.
+        row.attempts = max(row.attempts, MAX_EXTERNAL_ATTEMPTS)
+        await _set(session, ctx, row, "unknown", worker.UNCHECKED)
+        return Attempt(row.status, final=True)
     if executed.status == "succeeded" and executed.verified:
         now = datetime.now(UTC)
         row.external_id = executed.platform_ref

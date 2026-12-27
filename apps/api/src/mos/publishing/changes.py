@@ -58,6 +58,10 @@ RATE_LIMIT_FLOOR = 30.0
 # What people read; the platform's own words go to the audit log with the event.
 REFUSED = "The platform refused it. Check the post on the platform, then ask again."
 NO_ANSWER = "The platform did not answer in time. We check the post before sending it again."
+STOPPED = (
+    "We were stopped while sending it, so we don't know if the platform made the change. "
+    "Check the post on the platform, then ask again if needed."
+)
 
 
 @dataclass(frozen=True)
@@ -405,7 +409,12 @@ async def attempt(
     tokens: TokenConfig,
     change_id: UUID,
     limiter: RateLimiter | None = None,
+    *,
+    steps: bool = False,
 ) -> ChangeAttempt:
+    """One attempt to make the change. With ``steps`` (a ``stepped_session``, as the worker
+    runs it) the send is committed as begun before the platform is called, so a worker that
+    dies mid-send is never taken for one that never tried (t5-02)."""
     row = await session.get(PublicationChange, change_id, with_for_update=True)
     if row is None:
         return ChangeAttempt("missing", final=True)
@@ -483,7 +492,7 @@ async def attempt(
     token = execution.issue(tokens.key, ctx, asked_now, tokens.ttl_seconds, approval)
     try:
         done = await worker.execute(
-            session, ctx, store, tokens, token, limiter, account_id=account.id
+            session, ctx, store, tokens, token, limiter, account_id=account.id, steps=steps
         )
     except ProblemError as problem:
         if problem.status == 429:
@@ -495,6 +504,10 @@ async def attempt(
 
     executed = done.execution
     row.attempts += 1
+    if executed.error == worker.STOPPED:
+        # A change is never read back before it is sent again: a person checks the post.
+        await _set(session, ctx, row, "failed", STOPPED, error=executed.error)
+        return _final(row)
     if executed.status == "succeeded" and executed.verified:
         row.verified_at = datetime.now(UTC)
         await _set(session, ctx, row, "done", None)
@@ -535,6 +548,19 @@ async def attempt(
         return _final(row)
     await _set(session, ctx, row, "unknown", reason, error=executed.error)
     return ChangeAttempt(row.status, retry_after_seconds=RATE_LIMIT_FLOOR)
+
+
+async def gave_up(session: AsyncSession, ctx: OrgContext, change_id: UUID) -> ChangeAttempt:
+    """Its workflow stopped trying after a long outage (t5-01): the change ends failed,
+    saying whether the platform may have made it, so it is never left "in progress"."""
+    row = await session.get(PublicationChange, change_id, with_for_update=True)
+    if row is None:
+        return ChangeAttempt("missing", final=True)
+    if row.status in CHANGE_FINAL:
+        return _final(row)
+    gone = await worker.may_have_gone(session, row.action_request_id)
+    await _set(session, ctx, row, "failed", worker.GAVE_UP_UNKNOWN if gone else worker.GAVE_UP)
+    return _final(row)
 
 
 async def check(session: AsyncSession, change_id: UUID) -> ChangeAttempt:

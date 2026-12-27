@@ -18,6 +18,7 @@ import {
   type PlanChoice,
 } from "@/lib/plan-choices";
 import { ENTERPRISE, contactEmail, rupees } from "@/lib/site-pricing";
+import { dateOnly } from "@/lib/when";
 
 import { askForPlan, withdrawPlanRequest } from "./actions";
 import { BillingChoice } from "./billing-choice";
@@ -25,7 +26,6 @@ import { BillingChoice } from "./billing-choice";
 type Choices = Schemas["PlanChoicesOut"];
 type Usage = readonly { limit: string; used: number }[];
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { dateStyle: "medium" });
 const gst = (bp: number) => `${bp / 100}%`;
 
 /** The price of a plan on its card: "₹5,999 a month", or "No monthly fee". */
@@ -197,6 +197,7 @@ function ChooseForm({
 export function PlanChoices({
   org,
   brand,
+  timeZone,
   choices,
   canAsk,
   notAsking,
@@ -205,6 +206,8 @@ export function PlanChoices({
 }: {
   org: string;
   brand: string;
+  /** The business's zone: days are shown on its clock, not the server's (t4-07). */
+  timeZone: string;
   choices: Choices;
   canAsk: boolean;
   /** For someone who may not ask: who does (from the rights), or why not here. */
@@ -223,7 +226,7 @@ export function PlanChoices({
       ? declinedNotice(
           choices.declined,
           choices.plans.find((p) => p.key === choices.declined?.plan),
-          day(choices.declined.declined_at),
+          dateOnly(choices.declined.declined_at, timeZone),
           canAsk,
         )
       : null;
@@ -246,7 +249,7 @@ export function PlanChoices({
       {request ? (
         <InlineAlert
           tone="info"
-          title={requestTitle(request, askedFor, day(request.created_at))}
+          title={requestTitle(request, askedFor, dateOnly(request.created_at, timeZone))}
         >
           <p>
             We&apos;ll get in touch to set it up. Your plan stays as it is until then.

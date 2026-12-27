@@ -19,7 +19,6 @@ person can ask again. Every step is idempotent: Temporal may run an activity aga
 committed.
 """
 
-from datetime import date
 from typing import Final
 from uuid import UUID
 
@@ -36,7 +35,7 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.orchestration import agent_tasks
 from mos.orchestration.types import MonthlyPlanRunRequest, MonthlyPlanStep
-from mos.orchestration.weekly_review import claims_valid_on
+from mos.orchestration.weekly_review import claims_valid_during
 from mos.planning import monthly
 from mos.planning.models import OPEN_PLAN, MonthlyPlan
 from mos.workflow import service as workflow
@@ -197,9 +196,9 @@ async def check(
     ctx: OrgContext,
     request: MonthlyPlanRunRequest,
     task_id: UUID,
-    today: date,
 ) -> MonthlyPlanStep:
-    """Keeps the planner's attempt and says what runs next."""
+    """Keeps the planner's attempt and says what runs next. The Brand Guardian is given the
+    claims valid on any day of the plan's own month (not the claims valid today)."""
     plan = await _plan(session, request.plan_id)
     if plan.status not in OPEN_PLAN:
         return _done(plan)
@@ -222,7 +221,9 @@ async def check(
             content=_review_text(plan),
             channel="content calendar",
             guidelines=guidelines,
-            approved_claims=await claims_valid_on(session, plan.brand_id, today),
+            approved_claims=await claims_valid_during(
+                session, plan.brand_id, plan.month, monthly.last_of(plan.month)
+            ),
             banned_terms=banned,
         )
         try:

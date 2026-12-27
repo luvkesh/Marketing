@@ -12,6 +12,7 @@ fixture: demo-business
 music: calm
 narrator: fenrir
 icon: mail
+title_after: court
 sources:
   - { title: "Email sender guidelines (Google, Gmail Help, requirements from 1 February 2024)", url: "https://support.google.com/a/answer/81126" }
   - { title: "Email sender guidelines FAQ (Google, Gmail Help: bulk sender status, enforcement from November 2025)", url: "https://support.google.com/mail/answer/14229414?hl=en" }
@@ -20,20 +21,85 @@ sources:
   - { title: "DPDP Rules 2025 notified, backgrounder (Press Information Bureau, Government of India, 14 November 2025)", url: "https://pib.gov.in/PressReleasePage.aspx?PRID=2190655" }
   - { title: "MeitY notifies final DPDP Rules 2025: notice and consent rules take effect 13 May 2027, 18 months after notification on 13 November 2025 (Bar & Bench, November 2025)", url: "https://www.barandbench.com/view-point/meity-notifies-final-digital-personal-data-protection-rules-2025" }
   - { title: "Apple privacy changes FAQ: Mail Privacy Protection and open rates (Mailchimp)", url: "https://mailchimp.com/help/apple-privacy-faq/" }
+  - { title: "Pre-ticked checkbox is not valid consent: judgment in case C-673/17, Planet49 (Court of Justice of the EU, press release 125/19, 1 October 2019; read 27 Dec 2026)", url: "https://curia.europa.eu/jcms/upload/docs/application/pdf/2019-10/cp190125en.pdf" }
 
 chapters:
+  - id: intro
+    title: { en: A box ticked for you, hi: आपके लिए टिक किया बॉक्स }
+    scenes:
+      - id: open
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            tag: { en: "A true story · Germany", hi: "एक सच्ची कहानी · जर्मनी" }
+            source: "Court of Justice of the EU, C-673/17"
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 1, after: -0.2, x: 54, y: 52, zoom: 1.06, dur: 1.0 }
+            cast:
+              - { art: hero-ideas, x: 26, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 0, word: { en: one button, hi: एक बटन }, amt: 6 }, { do: shake, line: 1, word: { en: track you, hi: नज़र }, amt: 1.4 }] }
+              - { art: icon-gift, x: 70, y: 92, h: 36, line: 0, word: { en: lottery, hi: लॉटरी }, after: -0.1, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: one button, hi: एक बटन }, amt: 5 }] }
+            words:
+              - { kind: line, line: 0, word: { en: lottery, hi: लॉटरी }, after: -0.2, text: { en: "Press to play!", hi: "खेलने के लिए दबाइए!" }, accent: { en: play, hi: खेलने }, x: 66, y: 22, w: 96, size: 9.4, until: { line: 0, word: { en: already ticked, hi: पहले से }, after: -0.2 } }
+              - { kind: stamp, style: board, line: 0, word: { en: already ticked, hi: पहले से }, after: 0.0, text: { en: "Already ticked", hi: "पहले से टिक" }, x: 66, y: 24, size: 7.6 }
+              - { kind: line, line: 1, word: { en: track you, hi: नज़र }, after: -0.2, text: { en: "Tracked for advertisers", hi: "विज्ञापनदाताओं के लिए नज़र" }, accent: { en: Tracked, hi: नज़र }, x: 66, y: 41, w: 92, size: 8.2 }
+            fx:
+              - { fx: dust, line: 0, word: { en: lottery, hi: लॉटरी }, after: 0.3, at: [70, 93] }
+        say:
+          - en: A German online lottery. To play, you pressed one button. Beside it, a box was already ticked for you.
+            hi: जर्मनी की एक ऑनलाइन लॉटरी। खेलने के लिए, आप एक बटन दबाते थे। उसके पास एक बॉक्स पहले से आपके लिए टिक किया हुआ था।
+          - en: That tick let the company track you for its advertising partners.
+            hi: वह टिक कंपनी को अपने विज्ञापन पार्टनरों के लिए आप पर नज़र रखने देता था।
+      - id: court
+        type: motion
+        motion:
+          template: story
+          data:
+            set: tribunal
+            tag: { en: "Europe's top court · October 2019", hi: "यूरोप की सबसे बड़ी अदालत · अक्टूबर 2019" }
+            source: "Court of Justice of the EU, C-673/17"
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: judge, x: 76, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 0, word: { en: ruled, hi: फ़ैसला }, amt: 4 }, { do: hop, line: 1, word: { en: specific, hi: विशिष्ट }, amt: 4 }] }
+              - { art: gavel, x: 52, y: 92, h: 26, line: 0, word: { en: ruled, hi: फ़ैसला }, after: -0.3, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 2, after: -0.3, to: left }] }
+            words:
+              - { kind: bubble, line: 0, word: { en: not your yes, hi: आपकी हाँ }, after: -0.6, side: right, text: { en: "A ticked box is not a yes.", hi: "टिक किया बॉक्स हाँ नहीं है।" }, accent: { en: not a yes, hi: हाँ नहीं }, x: 34, y: 34, w: 60, size: 6.8, until: { line: 1, after: -0.1 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: specific, hi: विशिष्ट }, after: 0.0, text: { en: "Consent is specific", hi: "सहमति विशिष्ट है" }, x: 34, y: 34, size: 6.8, rot: -3, until: { line: 2, after: -0.1 } }
+              - { kind: line, line: 2, word: { en: two gatekeepers, hi: दो पहरेदार }, after: -0.2, text: { en: "Two gatekeepers: the inbox and the law", hi: "दो पहरेदार: इनबॉक्स और क़ानून" }, accent: { en: Two gatekeepers, hi: दो पहरेदार }, x: 36, y: 30, w: 96, size: 8.2 }
+            fx:
+              - { fx: quake, line: 0, word: { en: ruled, hi: फ़ैसला }, after: 0.1, amt: 1 }
+        say:
+          - en: In 2019, Europe's top court ruled on it. A box ticked for you is not your yes.
+            hi: 2019 में, यूरोप की सबसे बड़ी अदालत ने इस पर फ़ैसला दिया। आपके लिए टिक किया गया बॉक्स आपकी हाँ नहीं है।
+          - en: And pressing play is not a yes to anything else. Consent must be specific.
+            hi: और खेलने का बटन दबाना किसी और चीज़ के लिए हाँ नहीं है। सहमति विशिष्ट होनी चाहिए।
+          - en: Today, every email list faces two gatekeepers. The inbox, and the law.
+            hi: आज, हर ईमेल लिस्ट के सामने दो पहरेदार हैं। इनबॉक्स, और क़ानून।
+
   - id: new-rules
     title: { en: The rules most senders missed, hi: वे नियम जो ज़्यादातर सेंडर चूक गए }
     scenes:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Email lists, past the basics", hi: "ईमेल लिस्ट, बुनियादी बातों से आगे" }
-            lines:
-              - { text: { en: Gmail now checks who you are, hi: जीमेल अब देखता है कि आप कौन हैं }, line: 0 }
-              - { text: { en: before it lets your email in., hi: आपका ईमेल अंदर आने देने से पहले। }, accent: { en: before it lets your email in, hi: अंदर आने देने से पहले }, line: 1 }
+            set: road
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+              - { line: 1, word: { en: rejected outright, hi: सीधे लौटाया }, after: -0.3, x: 58, y: 56, zoom: 1.12, dur: 0.8 }
+            cast:
+              - { art: icon-mail, x: 16, y: 92, h: 30, enter: fade, idle: none, shadow: 1, acts: [{ do: move, line: 0, word: { en: firm rules, hi: पक्के नियम }, after: 0.2, x: 50, y: 90, h: 30, dur: 2.4, steps: 7 }, { do: shake, line: 1, word: { en: rejected outright, hi: सीधे लौटाया }, amt: 2.6 }, { do: leave, line: 1, word: { en: rejected outright, hi: सीधे लौटाया }, after: 0.7, to: left }] }
+              - { art: icon-shield-check, x: 74, y: 94, h: 52, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: enforcement, hi: सख़्ती }, amt: 5 }] }
+            words:
+              - { kind: line, line: 0, word: { en: February 2024, hi: फ़रवरी 2024 }, after: -0.2, text: { en: "Gmail and Yahoo check first", hi: "जीमेल और याहू पहले जाँचते हैं" }, accent: { en: check first, hi: पहले जाँचते }, x: 50, y: 22, w: 150, size: 9.2, until: { line: 1, word: { en: rejected outright, hi: सीधे लौटाया }, after: -0.3 } }
+              - { kind: stamp, style: board, line: 1, word: { en: rejected outright, hi: सीधे लौटाया }, after: 0.0, text: { en: "Rejected", hi: "लौटाया गया" }, x: 50, y: 24, size: 8.4 }
+            fx:
+              - { fx: quake, line: 1, word: { en: rejected outright, hi: सीधे लौटाया }, after: 0.1, amt: 1 }
         say:
           - en: Since February 2024, Gmail and Yahoo have set firm rules for anyone who sends email in bulk. Many small businesses still have not noticed.
             speak: { en: "Since February 2024, Gee mail and Yahoo have set firm rules for anyone who sends email in bulk. Many small businesses still have not noticed." }
@@ -44,14 +110,20 @@ chapters:
       - id: bulk-sender
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: When the strict rules start, hi: सख़्त नियम कब लागू होते हैं }
-            value: 5000
-            label: { en: emails to Gmail addresses in a day make you a bulk sender, hi: एक दिन में जीमेल पतों पर इतने ईमेल आपको बल्क सेंडर बना देते हैं }
-            accent: { en: bulk sender, hi: बल्क सेंडर }
+            set: shop
             source: "Google, Email sender guidelines FAQ"
-            line: 0
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-strategist, x: 24, y: 97, h: 72, enter: fade, acts: [{ do: hop, line: 0, word: { en: five thousand, hi: पाँच हज़ार }, amt: 5 }, { do: shake, line: 1, word: { en: for good, hi: हमेशा }, amt: 1.6 }] }
+            words:
+              - { kind: count, line: 0, word: { en: five thousand, hi: पाँच हज़ार }, after: -0.2, to: 5000, dur: 1.0, label: { en: "emails to Gmail in one day", hi: "ईमेल, जीमेल पर, एक दिन में" }, accent: { en: one day, hi: एक दिन }, x: 68, y: 42, until: { line: 1, word: { en: a bulk sender, hi: हमेशा }, after: -0.4 } }
+              - { kind: line, line: 1, word: { en: Diwali sale, hi: दिवाली }, after: -0.2, text: { en: "One big Diwali sale…", hi: "दिवाली की एक बड़ी सेल…" }, accent: { en: Diwali, hi: दिवाली }, x: 68, y: 64, w: 84, size: 7.4, until: { line: 1, word: { en: a bulk sender, hi: हमेशा }, after: -0.4 } }
+              - { kind: stamp, style: luggage, tone: bad, line: 1, word: { en: a bulk sender, hi: हमेशा }, after: -0.1, text: { en: "Bulk sender, for good", hi: "हमेशा के लिए बल्क सेंडर" }, x: 68, y: 48, size: 7, rot: -3 }
+            fx:
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" } }
         say:
           - en: The strictest rules apply at about five thousand emails to personal Gmail accounts in one day. Everything from your domain counts together.
             speak: { en: "The strictest rules apply at about five thousand emails to personal Gee mail accounts in one day. Everything from your domain counts together." }
@@ -62,15 +134,21 @@ chapters:
       - id: the-rules
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: What a bulk sender must have, hi: बल्क सेंडर के पास क्या होना ज़रूरी है }
-            items:
-              - { icon: key, text: { en: "SPF and DKIM set up for your domain", hi: "आपके डोमेन के लिए SPF और DKIM" }, accent: { en: SPF and DKIM, hi: SPF और DKIM }, line: 0 }
-              - { icon: shield-check, text: { en: "A DMARC record, even one set to none", hi: "एक DMARC रिकॉर्ड, भले ही none पर सेट हो" }, accent: { en: DMARC, hi: DMARC }, line: 1 }
-              - { icon: mail, text: { en: "One-click unsubscribe, and a visible link", hi: "एक क्लिक में अनसब्सक्राइब, और दिखता हुआ लिंक" }, accent: { en: One-click unsubscribe, hi: एक क्लिक में अनसब्सक्राइब }, line: 2 }
-              - { icon: hourglass, text: { en: "Every unsubscribe honoured within two days", hi: "हर अनसब्सक्राइब दो दिन में लागू हो" }, accent: { en: within two days, hi: दो दिन में }, line: 3 }
+            set: night-desk
             source: "Google, Email sender guidelines; Yahoo, Sender best practices"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: hero-seo, x: 17, y: 97, h: 72, enter: fade, acts: [{ do: hop, line: 0, word: { en: really yours, hi: सच में आपका }, amt: 4 }, { do: hop, line: 1, word: { en: good news, hi: अच्छी बात }, amt: 6 }, { do: hop, line: 3, word: { en: two days, hi: दो दिन }, amt: 4 }] }
+            words:
+              - { kind: card, line: 0, word: { en: SPF, hi: SPF }, after: -0.1, icon: key, text: { en: "SPF and DKIM", hi: "SPF और DKIM" }, x: 66, y: 24, w: 92, size: 5.4 }
+              - { kind: card, line: 1, word: { en: DMARC, hi: DMARC }, after: -0.1, icon: shield-check, text: { en: "A DMARC record", hi: "एक DMARC रिकॉर्ड" }, x: 66, y: 40, w: 92, size: 5.4 }
+              - { kind: card, line: 2, word: { en: one-click, hi: एक क्लिक }, after: -0.1, icon: mail, text: { en: "One-click unsubscribe", hi: "एक क्लिक में अनसब्सक्राइब" }, x: 66, y: 56, w: 92, size: 5.4 }
+              - { kind: card, line: 3, word: { en: honoured, hi: दो दिन }, after: -0.1, icon: hourglass, text: { en: "Honoured within two days", hi: "दो दिन में लागू" }, x: 66, y: 72, w: 92, size: 5.4 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.45, reach: 70 }
         say:
           - en: First, your domain must prove the email is really yours. That means two settings called SPF and DKIM.
             hi: पहला, आपके डोमेन को साबित करना होगा कि ईमेल सच में आपका है। इसके लिए दो सेटिंग चाहिए, SPF और DKIM।
@@ -91,19 +169,19 @@ chapters:
       - id: spam-rate
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: The number that decides delivery, hi: वह नंबर जो डिलीवरी तय करता है }
-            value: 0.3
-            decimals: 1
-            suffix: { en: "%", hi: "%" }
-            label: { en: of emails reported as spam is the most Gmail and Yahoo allow, hi: "ईमेल स्पैम बताए जाएँ, यही जीमेल और याहू की अधिकतम सीमा है" }
-            accent: { en: the most Gmail and Yahoo allow, hi: अधिकतम सीमा }
-            bars:
-              - { label: { en: Google's target, hi: गूगल का लक्ष्य }, value: 0.1, text: { en: "under 0.1%", hi: "0.1% से कम" }, best: true, line: 1 }
-              - { label: { en: The hard line, hi: पक्की सीमा }, value: 0.3, text: { en: "never 0.3%", hi: "0.3% कभी नहीं" }, line: 1 }
+            set: tribunal
             source: "Google, Email sender guidelines FAQ; Yahoo, Sender best practices"
-            line: 0
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+            cast:
+              - { art: judge, x: 76, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 1, word: { en: never, hi: कभी मत }, amt: 4 }, { do: shake, line: 2, word: { en: Go over, hi: ऊपर गए }, amt: 1.2 }] }
+            words:
+              - { kind: line, line: 0, word: { en: spam rate, hi: स्पैम रेट }, after: -0.2, text: { en: "Your spam rate", hi: "आपका स्पैम रेट" }, accent: { en: spam rate, hi: स्पैम रेट }, x: 34, y: 24, w: 90, size: 9.4, until: { line: 1, after: -0.2 } }
+              - { kind: count, line: 1, word: { en: three in a thousand, hi: तीन तक }, after: -0.2, to: 0.3, decimals: 1, suffix: "%", dur: 0.9, label: { en: "the line never to reach", hi: "वह सीमा जहाँ कभी न पहुँचें" }, accent: { en: never, hi: कभी न }, x: 34, y: 40, until: { line: 2, word: { en: seven days, hi: सात दिन }, after: -0.3 } }
+              - { kind: line, line: 1, word: { en: one in a thousand, hi: एक से नीचे }, after: -0.2, text: { en: "Aim under 0.1%", hi: "0.1% से नीचे रहिए" }, accent: { en: under 0.1%, hi: 0.1% से नीचे }, x: 34, y: 66, w: 80, size: 7, until: { line: 2, word: { en: seven days, hi: सात दिन }, after: -0.3 } }
+              - { kind: stamp, style: board, line: 2, word: { en: seven days, hi: सात दिन }, after: 0.0, text: { en: "7 days below", hi: "7 दिन नीचे" }, x: 34, y: 36, size: 7.6 }
         say:
           - en: The number that decides whether you reach the inbox is your spam rate. Out of every thousand emails, how many get marked as spam.
             hi: आप इनबॉक्स तक पहुँचेंगे या नहीं, यह आपका स्पैम रेट तय करता है। हर हज़ार ईमेल में से कितने लोग उसे स्पैम बताते हैं।
@@ -116,22 +194,21 @@ chapters:
       - id: bought-list
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Same email, ten thousand people", hi: "वही ईमेल, दस हज़ार लोग" }
-            left:
-              label: { en: A list you bought, hi: ख़रीदी हुई लिस्ट }
-              text: { en: "40 spam reports = 0.4%", hi: "40 स्पैम रिपोर्ट = 0.4%" }
-              note: { en: Over the line on day one, hi: पहले ही दिन सीमा के पार }
-              line: 0
-            right:
-              label: { en: People who asked for it, hi: जिन्होंने ख़ुद माँगा }
-              text: { en: "5 spam reports = 0.05%", hi: "5 स्पैम रिपोर्ट = 0.05%" }
-              accent: { en: "0.05%", hi: "0.05%" }
-              note: { en: Well inside the line, hi: सीमा के काफ़ी अंदर }
-              line: 1
-            verdict: { text: { en: "A bought list costs you the inbox for everyone else too", hi: "ख़रीदी लिस्ट बाकी सबके लिए भी आपका इनबॉक्स छीन लेती है" }, line: 2 }
+            set: stage
             source: "Example numbers"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: icon-shopping-bag, x: 28, y: 92, h: 38, enter: fade, idle: none, shadow: 1, acts: [{ do: shake, line: 0, word: { en: forty strangers, hi: चालीस अजनबी }, amt: 2.2 }, { do: dim, line: 2, after: 0.2 }] }
+              - { art: icon-users, x: 72, y: 92, h: 38, line: 1, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: five reports, hi: पाँच रिपोर्ट }, amt: 6 }] }
+            words:
+              - { kind: count, line: 0, word: { en: zero point four, hi: शून्य दशमलव चार }, after: -0.2, to: 0.4, decimals: 1, suffix: "%", dur: 0.8, label: { en: "bought list", hi: "ख़रीदी हुई लिस्ट" }, accent: { en: bought, hi: ख़रीदी }, x: 28, y: 40 }
+              - { kind: count, line: 1, word: { en: zero point zero five, hi: शून्य पाँच }, after: -0.2, to: 0.05, decimals: 2, suffix: "%", dur: 0.8, label: { en: "opted-in list", hi: "जिन्होंने ख़ुद माँगा" }, accent: { en: opted-in, hi: माँगा }, x: 72, y: 40 }
+              - { kind: line, line: 2, word: { en: next email, hi: अगला ईमेल }, after: -0.2, text: { en: "It follows your next email", hi: "असर अगले ईमेल पर भी" }, accent: { en: next email, hi: अगले ईमेल }, x: 50, y: 18, w: 150, size: 8.6 }
+            fx:
+              - { fx: dust, line: 1, after: 0.1, at: [72, 93] }
         say:
           - en: Here is a worked example, with made-up numbers. You send ten thousand emails to a list you bought, and forty strangers press spam. That is zero point four percent, already over the line.
             hi: एक उदाहरण देखिए, बनाए हुए नंबरों के साथ। आप ख़रीदी हुई लिस्ट पर दस हज़ार ईमेल भेजते हैं, और चालीस अजनबी स्पैम दबाते हैं। यह शून्य दशमलव चार प्रतिशत है, सीमा के पार।
@@ -146,14 +223,19 @@ chapters:
       - id: dpdp
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            text: { en: "free, specific, informed, unconditional and unambiguous with a clear affirmative action", hi: "स्वतंत्र, विशिष्ट, सूचित, बिना शर्त और स्पष्ट, एक साफ़ सकारात्मक कार्य के साथ" }
-            accent: { en: clear affirmative action, hi: साफ़ सकारात्मक कार्य }
-            who: "Digital Personal Data Protection Act, 2023"
-            role: { en: "India, section 6(1), on consent", hi: "भारत, धारा 6(1), सहमति पर" }
-            source: "DPDP Act 2023, section 6(1); applies from May 2027 under the DPDP Rules 2025"
-            line: 0
+            set: night-desk
+            source: "DPDP Act 2023, section 6(1); DPDP Rules 2025"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: hero-researcher, x: 22, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 0, word: { en: affirmative, hi: सकारात्मक }, amt: 5 }, { do: hop, line: 1, word: { en: right way, hi: सही तरीके }, amt: 5 }] }
+              - { art: icon-calendar, x: 70, y: 90, h: 32, line: 1, word: { en: May 2027, hi: मई 2027 }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: free, hi: स्वतंत्र }, after: -0.2, text: { en: "Free, specific, informed, unconditional, unambiguous", hi: "स्वतंत्र, विशिष्ट, सूचित, बिना शर्त, स्पष्ट" }, accent: { en: specific, hi: विशिष्ट }, x: 66, y: 26, w: 92, size: 6.6, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 0, word: { en: affirmative, hi: सकारात्मक }, after: -0.2, text: { en: "A clear action", hi: "एक साफ़ कार्य" }, accent: { en: clear action, hi: साफ़ कार्य }, x: 66, y: 50, w: 92, size: 9, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: May 2027, hi: मई 2027 }, after: -0.2, text: { en: "From May 2027", hi: "मई 2027 से" }, accent: { en: May 2027, hi: मई 2027 }, x: 66, y: 30, w: 90, size: 9.4 }
         say:
           - en: In India, the Digital Personal Data Protection Act spells out what consent is. It must be free, specific, informed, unconditional and unambiguous, with a clear affirmative action.
             hi: भारत में डिजिटल पर्सनल डेटा प्रोटेक्शन एक्ट साफ़ बताता है कि सहमति क्या है। वह स्वतंत्र, विशिष्ट, सूचित, बिना शर्त और स्पष्ट होनी चाहिए, एक साफ़ सकारात्मक कार्य के साथ।
@@ -162,22 +244,21 @@ chapters:
       - id: tick-box
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: The sign-up box at checkout, hi: चेकआउट पर साइन अप का बॉक्स }
-            left:
-              label: { en: Not a clear yes, hi: साफ़ हाँ नहीं }
-              text: { en: "☑ I agree to the terms and to receive offers", hi: "☑ मैं शर्तों और ऑफ़र पाने के लिए सहमत हूँ" }
-              note: { en: "Ticked for them, and tied to the booking", hi: "उनके लिए पहले से टिक, और बुकिंग से जुड़ा" }
-              line: 0
-            right:
-              label: { en: A clear yes, hi: साफ़ हाँ }
-              text: { en: "☐ Email me monsoon trip deals, about twice a month", hi: "☐ मुझे मानसून ट्रिप के ऑफ़र ईमेल कीजिए, महीने में करीब दो बार" }
-              accent: { en: about twice a month, hi: महीने में करीब दो बार }
-              note: { en: "Empty, separate, and says what and how often", hi: "ख़ाली, अलग, और बताता है क्या और कितनी बार" }
-              line: 1
-            verdict: { text: { en: "Leaving must be as easy as joining: section 6(4)", hi: "छोड़ना उतना ही आसान हो जितना जुड़ना: धारा 6(4)" }, accent: { en: as easy as joining, hi: उतना ही आसान }, line: 2 }
-            source: "DPDP Act 2023, sections 6(1) and 6(4); apply from May 2027"
+            set: shop
+            source: "DPDP Act 2023, sections 6(1) and 6(4)"
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: family, x: 24, y: 97, h: 62, enter: fade, acts: [{ do: shake, line: 0, word: { en: not their action, hi: अपना कार्य }, amt: 1.2 }, { do: hop, line: 1, word: { en: empty box, hi: ख़ाली बॉक्स }, amt: 5 }] }
+            words:
+              - { kind: card, line: 0, after: -0.1, text: { en: "☑ I agree to the terms and to receive offers", hi: "☑ मैं शर्तों और ऑफ़र पाने के लिए सहमत हूँ" }, x: 68, y: 40, w: 84, size: 5.4, until: { line: 1, after: -0.2 } }
+              - { kind: card, line: 1, after: -0.1, text: { en: "☐ Email me monsoon trip deals, about twice a month", hi: "☐ मुझे मानसून ट्रिप के ऑफ़र ईमेल कीजिए, महीने में करीब दो बार" }, accent: { en: about twice a month, hi: महीने में करीब दो बार }, x: 68, y: 40, w: 84, size: 5.4, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: One tick in, hi: एक टिक से }, after: 0.0, text: { en: "One tick in, one click out", hi: "एक टिक अंदर, एक क्लिक बाहर" }, x: 68, y: 44, size: 6.8, rot: -2 }
+            fx:
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" } }
+              - { fx: burst, line: 2, word: { en: One tick in, hi: एक टिक से }, after: 0.05, at: [68, 44], size: 34 }
         say:
           - en: By that test, a box ticked for people is not their action. And a yes folded into the booking terms is neither specific nor unconditional.
             hi: इस कसौटी पर, लोगों के लिए पहले से टिक किया बॉक्स उनका अपना कार्य नहीं है। और बुकिंग की शर्तों में छिपी हाँ न विशिष्ट है, न बिना शर्त।
@@ -192,20 +273,18 @@ chapters:
       - id: welcome
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            kicker: { en: The first email after the yes, hi: हाँ के बाद पहला ईमेल }
-            title: { en: Remind them why they are here, hi: उन्हें याद दिलाइए कि वे यहाँ क्यों हैं }
-            platform: google
-            format: inbox
-            emails:
-              - { from: "Sunrise Holidays", subject: { en: "You're in: monsoon deals, twice a month", hi: "आप जुड़ गए: मानसून ऑफ़र, महीने में दो बार" }, accent: { en: twice a month, hi: महीने में दो बार }, preview: { en: "You asked at checkout on your Munnar booking. One click to leave, any time.", hi: "आपने मुन्नार बुकिंग के चेकआउट पर माँगा था। जाना हो तो बस एक क्लिक।" }, best: true, line: 0 }
-              - { from: "Bank alerts", subject: { en: "Your monthly statement", hi: "आपका मासिक स्टेटमेंट" }, preview: { en: "Your statement is ready…", hi: "आपका स्टेटमेंट तैयार है…" } }
-              - { from: "Food delivery", subject: { en: "Hungry? 20% off tonight", hi: "भूख लगी? आज रात 20% छूट" }, preview: { en: "Order now…", hi: "अभी ऑर्डर कीजिए…" } }
-            callouts:
-              - { text: { en: "Sent at once, while they remember saying yes", hi: "तुरंत भेजा, जब उन्हें हाँ कहना याद है" }, line: 0 }
-              - { text: { en: "Says where they signed up, and how often you will write", hi: "बताता है कहाँ साइन अप किया, और आप कितनी बार लिखेंगे" }, accent: { en: how often, hi: कितनी बार }, line: 1 }
-              - { text: { en: "The way out is right there, so nobody needs the spam button", hi: "बाहर का रास्ता सामने है, ताकि किसी को स्पैम बटन न दबाना पड़े" }, accent: { en: spam button, hi: स्पैम बटन }, line: 2 }
+            set: airport
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+            cast:
+              - { art: traveller, x: 24, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 0, word: { en: says yes, hi: हाँ कहे }, amt: 5 }, { do: hop, line: 2, word: { en: way out, hi: बाहर का रास्ता }, amt: 4 }] }
+              - { art: icon-smartphone, x: 72, y: 92, h: 36, line: 0, word: { en: says yes, hi: हाँ कहे }, after: 0.1, enter: pop, idle: none, shadow: 1 }
+            words:
+              - { kind: bubble, line: 0, word: { en: says yes, hi: हाँ कहे }, after: 0.2, side: left, text: { en: "You're in: monsoon deals, twice a month", hi: "आप जुड़ गए: मानसून ऑफ़र, महीने में दो बार" }, accent: { en: twice a month, hi: महीने में दो बार }, x: 66, y: 32, w: 76, size: 6, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: reports it, hi: स्पैम बताता }, after: -0.2, text: { en: "Forgot why? Reports it.", hi: "भूल गए क्यों? स्पैम बताया।" }, accent: { en: Reports it, hi: स्पैम }, x: 66, y: 62, w: 84, size: 7, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: board, line: 2, word: { en: way out, hi: बाहर का रास्ता }, after: 0.0, text: { en: "One click out", hi: "एक क्लिक में बाहर" }, x: 66, y: 34, size: 7 }
         say:
           - en: The best moment to send the first email is the minute someone says yes, while they still remember doing it.
             say_as: { minute: time }
@@ -217,14 +296,18 @@ chapters:
       - id: consent-record
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: Keep proof of every yes, hi: हर हाँ का सबूत रखिए }
-            steps:
-              - { icon: magnet, title: { en: Where, hi: कहाँ }, note: { en: "Checkout, website, a trip enquiry", hi: "चेकआउट, वेबसाइट, ट्रिप की पूछताछ" }, line: 0 }
-              - { icon: calendar, title: { en: When, hi: कब }, note: { en: The date and time they said yes, hi: जिस तारीख़ और समय हाँ कहा }, line: 0 }
-              - { icon: scroll-text, title: { en: What they saw, hi: उन्होंने क्या देखा }, note: { en: The exact words beside the box, hi: बॉक्स के पास लिखे ठीक वही शब्द }, line: 1 }
-              - { icon: shield-check, title: { en: When they left, hi: कब छोड़ा }, note: { en: "Never re-added from an old file", hi: "पुरानी फ़ाइल से दोबारा कभी नहीं जोड़ा" }, best: true, line: 2 }
+            set: night-desk
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: hero-data, x: 22, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 0, word: { en: short record, hi: छोटा रिकॉर्ड }, amt: 5 }, { do: shake, line: 2, word: { en: old spreadsheet, hi: पुरानी स्प्रेडशीट }, amt: 1.4 }] }
+              - { art: icon-archive, x: 72, y: 90, h: 34, line: 0, word: { en: short record, hi: छोटा रिकॉर्ड }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: Where, hi: कहाँ }, after: 0.0, text: { en: "Where and when", hi: "कहाँ और कब" }, x: 68, y: 30, size: 7, rot: -3, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: exact words, hi: वही शब्द }, after: 0.0, text: { en: "The words they saw", hi: "जो शब्द देखे" }, x: 68, y: 30, size: 7, rot: 3, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: never add, hi: दोबारा कभी }, after: -0.2, text: { en: "Gone means gone", hi: "गया तो गया" }, accent: { en: gone, hi: गया }, x: 68, y: 30, w: 84, size: 9 }
         say:
           - en: For every person on the list, keep a short record. Where they signed up, and when.
             say_as: { record: noun }
@@ -236,15 +319,19 @@ chapters:
       - id: clean-list
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: Clean the list the 2026 way, hi: लिस्ट 2026 के तरीके से साफ़ कीजिए }
-            items:
-              - { tone: dont, icon: chart-column, text: { en: Judging who is active by opens, hi: खुलने से तय करना कि कौन सक्रिय है }, line: 0 }
-              - { tone: do, icon: target, text: { en: "Judge by clicks, replies and bookings", hi: "क्लिक, जवाब और बुकिंग से परखिए" }, accent: { en: clicks, hi: क्लिक }, line: 1 }
-              - { tone: do, icon: archive, text: { en: Remove addresses that bounce, hi: बाउंस होने वाले पते हटाइए }, line: 2 }
-              - { tone: do, icon: message-circle, text: { en: "Ask the silent ones once, then let them go", hi: "चुप लोगों से एक बार पूछिए, फिर उन्हें जाने दीजिए" }, line: 2 }
+            set: road
             source: "Mailchimp, Apple privacy changes FAQ"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: hero-assistant, x: 22, y: 97, h: 72, enter: fade, acts: [{ do: shake, line: 0, word: { en: count as opened, hi: खोला हुआ }, amt: 1.2 }, { do: hop, line: 1, word: { en: real person, hi: असली इंसान }, amt: 6 }] }
+              - { art: icon-mail, x: 70, y: 92, h: 34, enter: fade, idle: none, shadow: 1, acts: [{ do: dim, line: 0, word: { en: count as opened, hi: खोला हुआ }, after: 0.3 }, { do: leave, line: 2, word: { en: let them go, hi: जाने दीजिए }, after: 0.2, to: right }] }
+            words:
+              - { kind: stamp, line: 0, word: { en: count as opened, hi: खोला हुआ }, after: -0.1, text: { en: "Opened? Maybe not", hi: "खोला? शायद नहीं" }, x: 66, y: 30, size: 7, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: clicks, hi: क्लिक }, after: -0.2, text: { en: "Clicks, replies, bookings", hi: "क्लिक, जवाब, बुकिंग" }, accent: { en: bookings, hi: बुकिंग }, x: 66, y: 30, w: 90, size: 8.6, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: ask the silent, hi: चुप लोगों }, after: -0.2, text: { en: "Ask once, then let go", hi: "एक बार पूछिए, फिर जाने दीजिए" }, accent: { en: let go, hi: जाने दीजिए }, x: 66, y: 30, w: 90, size: 8.6 }
         say:
           - en: Old advice says remove people who never open. But Apple Mail can load emails on its own, so an Apple user who never looks can still count as opened.
             hi: पुरानी सलाह कहती है, जो कभी नहीं खोलते उन्हें हटाइए। लेकिन ऐपल मेल ईमेल को ख़ुद ही लोड कर लेता है, इसलिए जो ऐपल यूज़र कभी नहीं देखता, वह भी खोला हुआ गिना जा सकता है।
@@ -269,3 +356,26 @@ chapters:
           - { do: ring, target: { role: button, name: Add a contact }, line: 0 }
           - { do: ring, target: { text: Can be emailed, exact: true }, line: 1 }
           - { do: zoom, target: { role: heading, name: Do-not-contact list }, scale: 1.5, line: 1 }
+      - id: remember
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 54, zoom: 1.08 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 50, y: 96, h: 50, enter: fade, idle: none, acts: [{ do: hop, line: 1, word: { en: let your email in, hi: अंदर आने }, amt: 6 }] }
+              - { art: icon-mail, x: 22, y: 92, h: 32, line: 1, after: -0.2, enter: left, idle: none, shadow: 1 }
+              - { art: icon-shield-check, x: 78, y: 92, h: 34, line: 1, after: -0.2, enter: right, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "Ask clearly. Keep the proof. Let go.", hi: "साफ़ पूछिए। सबूत रखिए। जाने दीजिए।" }, accent: { en: Keep the proof, hi: सबूत रखिए }, x: 50, y: 24, w: 160, size: 8.4, until: { line: 1, after: -0.1 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: let your email in, hi: अंदर आने }, after: 0.0, text: { en: "Both gates open", hi: "दोनों दरवाज़े खुले" }, x: 50, y: 24, size: 8.4, rot: -2 }
+            fx:
+              - { fx: confetti, line: 1, word: { en: let your email in, hi: अंदर आने }, after: 0.1, at: [50, 30] }
+        say:
+          - en: Ask clearly, keep the proof, and let people go when they ask.
+            hi: साफ़ पूछिए, सबूत रखिए, और जब लोग जाना चाहें तो उन्हें जाने दीजिए।
+          - en: Then both gatekeepers let your email in.
+            hi: तब दोनों पहरेदार आपका ईमेल अंदर आने देते हैं।

@@ -76,7 +76,7 @@ chapters:
                   tall: { x: 50, y: 38, w: 84, size: 7.6 }, square: { x: 50, y: 36, w: 90, size: 6 } }
               - { kind: count, line: 1, after: 0.1, to: 380, dur: 1.2, label: { en: "people got it", hi: "लोगों को मिला" }, x: 26, y: 58, until: { line: 2, word: { en: made-up, hi: गढ़ा }, after: -0.2 },
                   tall: { x: 50, y: 40 }, square: { x: 26, y: 50 } }
-              - { kind: count, line: 2, after: -0.1, to: 0, dur: 0.4, label: { en: "bookings", hi: "बुकिंग" }, x: 74, y: 58, until: { line: 2, word: { en: made-up, hi: गढ़ा }, after: -0.2 },
+              - { kind: count, line: 2, after: -0.1, to: 0, dur: 0.4, label: { en: "bookings", hi: "बुकिंग" }, x: 60, y: 58, until: { line: 2, word: { en: made-up, hi: गढ़ा }, after: -0.2 },
                   tall: { x: 50, y: 60 }, square: { x: 74, y: 50 } }
               - { kind: card, line: 2, word: { en: made-up, hi: गढ़ा }, icon: lightbulb, text: { en: "A made-up example", hi: "एक गढ़ा हुआ उदाहरण" }, note: { en: "and a very common mistake", hi: "और बहुत आम ग़लती" }, x: 50, y: 40, w: 76, size: 5.4, until: { line: 2, word: { en: wrong kind, hi: ग़लत तरह }, after: -0.15 },
                   tall: { x: 50, y: 40, w: 80, size: 4.8 }, square: { x: 50, y: 34, w: 62, size: 4.4 } }

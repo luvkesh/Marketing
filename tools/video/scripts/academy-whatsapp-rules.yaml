@@ -12,6 +12,7 @@ fixture: demo-business
 music: calm
 narrator: heart
 icon: "brand:whatsapp"
+title_after: open
 sources:
   - { title: "Pricing on the WhatsApp Business Platform (Meta for Developers, updated 30 Sep 2026, read Dec 2026)", url: "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing" }
   - { title: "Template categorization (Meta for Developers)", url: "https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/template-categorization" }
@@ -24,15 +25,48 @@ chapters:
   - id: the-meter
     title: { en: What a message costs now, hi: अब एक मैसेज की क़ीमत }
     scenes:
+      - id: open
+        type: motion
+        motion:
+          template: story
+          data:
+            set: shop
+            source: "Meta, Pricing on the WhatsApp Business Platform"
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-community, x: 22, y: 97, h: 72, enter: fade, acts: [{ do: hop, line: 0, word: { en: thousandth, hi: हज़ारवाँ }, amt: 6 }, { do: shake, line: 1, word: { en: stop arriving, hi: पहुँचना बंद }, amt: 1.8 }] }
+              - { art: icon-message-circle, x: 70, y: 92, h: 30, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: thousandth, hi: हज़ारवाँ }, amt: 5 }, { do: dim, line: 1, word: { en: stop arriving, hi: पहुँचना बंद }, after: 0.2 }] }
+            words:
+              - { kind: count, line: 0, word: { en: thousandth, hi: हज़ारवाँ }, after: -0.4, to: 1000, dur: 1.2, label: { en: "replies this month", hi: "जवाब, इस महीने" }, x: 68, y: 46, until: { line: 1, word: { en: stop arriving, hi: पहुँचना बंद }, after: -0.3 } }
+              - { kind: stamp, style: board, line: 1, word: { en: stop arriving, hi: पहुँचना बंद }, after: 0.0, text: { en: "Not delivered", hi: "नहीं पहुँचा" }, x: 68, y: 46, size: 7.6 }
+            fx:
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" } }
+              - { fx: quake, line: 1, word: { en: stop arriving, hi: पहुँचना बंद }, after: 0.1, amt: 1 }
+        say:
+          - en: October 2026. A busy travel desk sends its thousandth WhatsApp reply of the month.
+            hi: अक्टूबर 2026। एक व्यस्त ट्रैवल डेस्क इस महीने अपना हज़ारवाँ व्हाट्सऐप जवाब भेजती है।
+          - en: It has no way to pay on file with Meta. So once the free replies run out, the next ones stop arriving.
+            hi: मेटा के पास उसका कोई पेमेंट तरीका दर्ज नहीं है। इसलिए मुफ़्त जवाब ख़त्म होते ही, अगले जवाब पहुँचना बंद हो जाते हैं।
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "WhatsApp, past the basics", hi: "व्हाट्सऐप, बुनियादी बातों से आगे" }
-            lines:
-              - { text: { en: Their message to you is free., hi: उनका मैसेज आपके लिए मुफ़्त है। }, line: 0 }
-              - { text: { en: Yours has a meter running., hi: आपके मैसेज पर मीटर चल रहा है। }, accent: { en: meter running, hi: मीटर चल रहा है }, line: 1 }
+            set: night-desk
+            source: "Meta, Pricing on the WhatsApp Business Platform"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: hero-data, x: 22, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 0, word: { en: cost nothing, hi: कोई पैसा नहीं }, amt: 5 }, { do: hop, line: 1, word: { en: country code, hi: कंट्री कोड }, amt: 4 }] }
+              - { art: icon-globe, x: 84, y: 92, h: 30, line: 1, word: { en: country code, hi: कंट्री कोड }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "Since 1 July 2025", hi: "1 जुलाई 2025 से" }, accent: { en: 1 July 2025, hi: 1 जुलाई 2025 }, x: 66, y: 34, w: 80, size: 8, until: { line: 0, word: { en: each message delivered, hi: डिलीवर हुए }, after: -0.3 } }
+              - { kind: card, line: 0, word: { en: each message delivered, hi: डिलीवर हुए }, after: -0.1, icon: coins, text: { en: "Yours: a meter running", hi: "आपका: मीटर चालू" }, x: 66, y: 26, w: 88, size: 5.8 }
+              - { kind: card, line: 0, word: { en: cost nothing, hi: कोई पैसा नहीं }, after: -0.1, icon: message-circle, text: { en: "Theirs to you: free", hi: "उनका आपको: मुफ़्त" }, accent: { en: free, hi: मुफ़्त }, x: 66, y: 42, w: 88, size: 5.8 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: why you are writing, hi: क्यों लिख }, after: 0.0, text: { en: "Why, and to where", hi: "क्यों, और कहाँ" }, x: 66, y: 62, size: 7, rot: -3 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.45, reach: 70 }
         say:
           - en: Since the first of July 2025, WhatsApp has billed businesses for each message delivered, not for each conversation. Messages people send you cost nothing.
             hi: एक जुलाई 2025 से व्हाट्सऐप बिज़नेस से हर डिलीवर हुए मैसेज का पैसा लेता है, हर बातचीत का नहीं। लोग जो मैसेज आपको भेजते हैं, उनका कोई पैसा नहीं।
@@ -41,15 +75,23 @@ chapters:
       - id: categories
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Four kinds of message, four prices", hi: "चार तरह के मैसेज, चार दाम" }
-            steps:
-              - { icon: megaphone, title: { en: Marketing, hi: मार्केटिंग }, note: { en: "Offers, festival sales, new trips", hi: "ऑफ़र, त्योहार की सेल, नई ट्रिप" }, line: 0 }
-              - { icon: receipt, title: { en: Utility, hi: यूटिलिटी }, note: { en: "Booking confirmed, flight time changed", hi: "बुकिंग पक्की, फ़्लाइट का समय बदला" }, line: 1 }
-              - { icon: key, title: { en: Auth codes, hi: OTP कोड }, note: { en: "Authentication: one-time codes", hi: "ऑथेंटिकेशन: वन टाइम कोड" }, line: 1 }
-              - { icon: message-circle, title: { en: Service, hi: सर्विस }, note: { en: "Your own replies, typed by a person or an AI", hi: "आपके अपने जवाब, किसी इंसान या AI के लिखे" }, best: true, line: 2 }
-            source: "Meta, Pricing on the WhatsApp Business Platform"
+            set: stage
+            source: "Meta, Template categorization"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: icon-megaphone, x: 20, y: 94, h: 26, line: 0, word: { en: Marketing templates, hi: मार्केटिंग टेम्पलेट }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-receipt, x: 40, y: 94, h: 26, line: 1, word: { en: Utility, hi: यूटिलिटी }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-key, x: 60, y: 94, h: 26, line: 1, word: { en: Authentication, hi: ऑथेंटिकेशन }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-message-circle, x: 80, y: 94, h: 26, line: 2, word: { en: service messages, hi: सर्विस मैसेज }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "Four kinds, four prices", hi: "चार तरह, चार दाम" }, accent: { en: four prices, hi: चार दाम }, x: 50, y: 20, w: 150, size: 9 }
+              - { kind: card, line: 0, word: { en: Marketing templates, hi: मार्केटिंग टेम्पलेट }, after: 0.0, text: { en: "Marketing", hi: "मार्केटिंग" }, note: { en: "offers", hi: "ऑफ़र" }, x: 20, y: 46, w: 36, size: 5 }
+              - { kind: card, line: 1, word: { en: Utility, hi: यूटिलिटी }, after: 0.0, text: { en: "Utility", hi: "यूटिलिटी" }, note: { en: "asked for", hi: "जो माँगा" }, x: 40, y: 46, w: 36, size: 5 }
+              - { kind: card, line: 1, word: { en: Authentication, hi: ऑथेंटिकेशन }, after: 0.0, text: { en: "Codes", hi: "लॉगिन कोड" }, note: { en: "authentication", hi: "ऑथेंटिकेशन" }, x: 60, y: 46, w: 36, size: 5 }
+              - { kind: card, line: 2, word: { en: service messages, hi: सर्विस मैसेज }, after: 0.0, text: { en: "Service", hi: "सर्विस" }, note: { en: "your replies", hi: "आपके जवाब" }, x: 80, y: 46, w: 36, size: 5 }
         say:
           - en: Marketing templates are for offers and promotions, like a Diwali sale or a new trip.
             hi: मार्केटिंग टेम्पलेट ऑफ़र और प्रमोशन के लिए हैं, जैसे दिवाली की सेल या कोई नई ट्रिप।
@@ -60,21 +102,19 @@ chapters:
       - id: october
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            equal: true
-            title: { en: "What changed on 1 October 2026", hi: "1 अक्टूबर 2026 को क्या बदला" }
-            left:
-              label: { en: July 2025 to September 2026, hi: जुलाई 2025 से सितंबर 2026 }
-              text: { en: "Service messages and utility messages in an open chat were free", hi: "खुली चैट में सर्विस मैसेज और यूटिलिटी मैसेज मुफ़्त थे" }
-              line: 0
-            right:
-              label: { en: From 1 October 2026, hi: 1 अक्टूबर 2026 से }
-              text: { en: "1,000 free service messages a month per number, then charged. Utility messages in an open chat are charged too.", hi: "हर नंबर पर महीने में 1,000 सर्विस मैसेज मुफ़्त, फिर पैसा लगता है। खुली चैट में यूटिलिटी मैसेज का भी पैसा लगता है।" }
-              accent: { en: "1,000 free service messages", hi: "1,000 सर्विस मैसेज मुफ़्त" }
-              line: 1
-            verdict: { text: { en: "Now count your replies, not only your broadcasts", hi: "अब सिर्फ़ ब्रॉडकास्ट नहीं, अपने जवाब भी गिनिए" }, line: 2 }
-            source: "Meta, Pricing on the WhatsApp Business Platform, updated September 2026"
+            set: road
+            source: "Meta, Pricing on the WhatsApp Business Platform"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: minibus, on_set: true, x: 25, y: 98, h: 28, enter: fade, idle: none, flip: true, acts: [{ do: move, line: 1, after: 0.2, x: 30, y: 86, h: 22, dur: 3.0, steps: 8 }] }
+            words:
+              - { kind: line, line: 0, word: { en: were free, hi: मुफ़्त थे }, after: -0.2, text: { en: "Replies in an open chat: free", hi: "खुली चैट में जवाब: मुफ़्त" }, accent: { en: free, hi: मुफ़्त }, x: 64, y: 26, w: 96, size: 8, until: { line: 1, after: -0.2 } }
+              - { kind: count, line: 1, word: { en: one thousand free, hi: एक हज़ार सर्विस }, after: -0.3, to: 1000, dur: 1.0, label: { en: "free a month, per number", hi: "मुफ़्त हर महीने, हर नंबर पर" }, x: 64, y: 30, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: one thousand and first, hi: एक हज़ार एकवें }, after: -0.2, text: { en: "Then each one is charged", hi: "फिर हर एक का पैसा" }, accent: { en: charged, hi: पैसा }, x: 64, y: 56, w: 92, size: 7.4, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 2, word: { en: now watch, hi: जवाबों की गिनती }, after: -0.1, text: { en: "Watch the reply count", hi: "जवाबों की गिनती देखिए" }, x: 64, y: 32, size: 7.4, rot: -2 }
         say:
           - en: Until the end of September 2026, your service messages inside an open chat were free, and so were utility messages sent there.
             hi: सितंबर 2026 के आख़िर तक खुली चैट में आपके सर्विस मैसेज मुफ़्त थे, और वहाँ भेजे गए यूटिलिटी मैसेज भी।
@@ -89,24 +129,20 @@ chapters:
       - id: chat
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            kicker: { en: How a chat really works, hi: चैट असल में कैसे चलती है }
-            title: { en: Their message opens the door, hi: उनका मैसेज दरवाज़ा खोलता है }
-            platform: whatsapp
-            format: chat
-            side: left
-            handle: "Sunrise Holidays"
-            messages:
-              - { from: them, text: { en: "Is the Alleppey houseboat trip still on for 14 Feb?", hi: "क्या 14 फ़रवरी की अलेप्पी हाउसबोट ट्रिप अब भी है?" }, time: "10:02", line: 0 }
-              - { from: us, text: { en: "Yes! Two cabins left. Shall I hold one for you?", hi: "जी हाँ! दो केबिन बचे हैं। क्या एक आपके लिए रोक दूँ?" }, time: "10:04", line: 1 }
-              - { from: them, text: { en: "Let me check with my husband", hi: "मैं अपने पति से पूछकर बताती हूँ" }, time: "10:05", line: 1 }
-              - { from: us, text: { en: "Your cabin hold for 14 Feb ends tonight. Keep it?", hi: "14 फ़रवरी के लिए आपके केबिन की होल्ड आज रात ख़त्म होगी। रखें?" }, button: { en: Keep my cabin, hi: मेरा केबिन रखिए }, time: "Next day", line: 2 }
-            callouts:
-              - { text: { en: Their message opens a 24-hour window, hi: उनका मैसेज चौबीस घंटे की विंडो खोलता है }, accent: { en: 24-hour window, hi: चौबीस घंटे की विंडो }, line: 0 }
-              - { text: { en: "Inside it, reply in your own words", hi: "उसके अंदर, अपने शब्दों में जवाब दीजिए" }, line: 1 }
-              - { text: { en: "After it closes, only an approved template", hi: "विंडो बंद होने के बाद, सिर्फ़ मंज़ूर टेम्पलेट" }, accent: { en: only an approved template, hi: सिर्फ़ मंज़ूर टेम्पलेट }, line: 2 }
+            set: airport
             source: "Meta, Pricing on the WhatsApp Business Platform"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: family, x: 24, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: writes to you, hi: लिखता है }, amt: 5 }] }
+              - { art: hero-community, x: 77, y: 97, h: 58, line: 1, after: -0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: own words, hi: अपने शब्दों }, amt: 5 }] }
+            words:
+              - { kind: bubble, line: 0, word: { en: writes to you, hi: लिखता है }, after: -0.2, side: left, text: { en: "Is the houseboat trip still on?", hi: "क्या हाउसबोट ट्रिप अब भी है?" }, x: 54, y: 26, w: 56, size: 6, until: { line: 1, word: { en: own words, hi: अपने शब्दों }, after: -0.2 } }
+              - { kind: line, line: 0, word: { en: twenty-four hour, hi: चौबीस घंटे }, after: -0.2, text: { en: "24 hours open", hi: "24 घंटे खुली" }, accent: { en: 24 hours, hi: 24 घंटे }, x: 52, y: 62, w: 44, size: 7.4 }
+              - { kind: bubble, line: 1, word: { en: own words, hi: अपने शब्दों }, after: -0.2, side: right, text: { en: "Yes! Two cabins left. Hold one?", hi: "जी हाँ! दो केबिन बचे हैं। एक रोकूँ?" }, x: 54, y: 26, w: 56, size: 6, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 2, word: { en: approved, hi: मंज़ूर }, after: 0.0, text: { en: "After that, a template", hi: "उसके बाद, टेम्पलेट" }, x: 52, y: 22, size: 6.4, rot: 3 }
         say:
           - en: Every time a customer writes to you, a twenty-four hour customer service window opens, and each new message from them resets it.
             hi: हर बार जब ग्राहक आपको लिखता है, चौबीस घंटे की कस्टमर सर्विस विंडो खुलती है, और उनका हर नया मैसेज उसे फिर से शुरू कर देता है।
@@ -118,23 +154,20 @@ chapters:
       - id: one-line
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            equal: true
-            title: { en: One line changes the category, hi: एक लाइन कैटेगरी बदल देती है }
-            left:
-              label: { en: Utility, hi: यूटिलिटी }
-              text: { en: "Your Goa booking is confirmed for 12 Jan. Check-in is at 2 pm.", hi: "12 जनवरी की आपकी गोवा बुकिंग पक्की है। चेक इन दोपहर 2 बजे है।" }
-              note: { en: "Asked for by the customer, nothing to sell", hi: "ग्राहक ने माँगा, बेचने को कुछ नहीं" }
-              line: 0
-            right:
-              label: { en: Now it is marketing, hi: अब यह मार्केटिंग है }
-              text: { en: "Your Goa booking is confirmed for 12 Jan. Add a sunset cruise for ₹999!", hi: "12 जनवरी की आपकी गोवा बुकिंग पक्की है। ₹999 में सनसेट क्रूज़ जोड़िए!" }
-              accent: { en: "Add a sunset cruise for ₹999!", hi: "₹999 में सनसेट क्रूज़ जोड़िए!" }
-              note: { en: Mixed content counts as marketing, hi: मिला जुला कंटेंट मार्केटिंग गिना जाता है }
-              line: 1
-            verdict: { text: { en: "Meta can move it to marketing, even after approval", hi: "मेटा इसे मंज़ूरी के बाद भी मार्केटिंग में डाल सकता है" }, accent: { en: even after approval, hi: मंज़ूरी के बाद भी }, line: 2 }
+            set: night-desk
             source: "Meta, Template categorization"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: hero-copywriter, x: 22, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 1, word: { en: one line that sells, hi: बेचने वाली }, amt: 5 }, { do: shake, line: 2, word: { en: no advance notice, hi: कोई सूचना नहीं }, amt: 1.4 }] }
+            words:
+              - { kind: card, line: 0, word: { en: booking confirmation, hi: बुकिंग कन्फ़र्मेशन }, after: -0.1, icon: receipt, text: { en: "Your Goa booking is confirmed. Check-in at 2 pm.", hi: "आपकी गोवा बुकिंग पक्की है। चेक इन दोपहर 2 बजे।" }, x: 66, y: 24, w: 88, size: 5.4 }
+              - { kind: card, line: 1, word: { en: one line that sells, hi: बेचने वाली }, after: -0.1, icon: megaphone, text: { en: "+ 10% off your next trip!", hi: "+ अगली ट्रिप पर 10% छूट!" }, x: 66, y: 46, w: 88, size: 5.4 }
+              - { kind: stamp, line: 1, word: { en: Mixed content, hi: मिला जुला }, after: 0.0, text: { en: "Marketing", hi: "मार्केटिंग" }, x: 66, y: 66, size: 7.6 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.45, reach: 70 }
         say:
           - en: A utility template must be non-promotional. A booking confirmation the customer is waiting for is exactly that.
             hi: यूटिलिटी टेम्पलेट में कोई प्रमोशन नहीं होना चाहिए। ग्राहक जिस बुकिंग कन्फ़र्मेशन का इंतज़ार कर रहा है, वह ठीक ऐसा ही है।
@@ -145,20 +178,26 @@ chapters:
             hi: और मेटा किसी मंज़ूर टेम्पलेट की कैटेगरी ख़ुद बदल सकता है। अप्रैल 2025 से, जिस बिज़नेस को वह पहले चेतावनी दे चुका है, उसे पहले से कोई सूचना नहीं मिलती।
 
   - id: who-decides
-    title: { en: Who decides your message arrives, hi: कौन तय करता है कि मैसेज पहुँचे }
+    title: { en: Who decides your message arrives, hi: कौन तय करता है कि आपका मैसेज पहुँचे }
     scenes:
       - id: limits
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "How many people a day you can message first", hi: "एक दिन में कितने लोगों को आप पहले मैसेज कर सकते हैं" }
-            steps:
-              - { icon: sprout, title: { en: "250", hi: "250" }, note: { en: "Every new portfolio, shared by all its numbers", hi: "हर नया पोर्टफ़ोलियो, उसके सभी नंबरों में बँटी" }, line: 0 }
-              - { icon: shield-check, title: { en: "2,000", hi: "2,000" }, note: { en: "Verify, or 2,000 good sends in 30 days", hi: "वेरिफ़ाई कीजिए, या 30 दिन में 2,000 अच्छे मैसेज" }, line: 1 }
-              - { icon: trending-up, title: { en: "10,000 and 100,000", hi: "10,000 और 1,00,000" }, note: { en: "Automatic, with high quality", hi: "अपने आप, अच्छी क्वालिटी पर" }, line: 2 }
-              - { icon: rocket, title: { en: Unlimited, hi: अनलिमिटेड }, note: { en: No daily cap, hi: रोज़ की कोई सीमा नहीं }, best: true, line: 2 }
-            source: "Meta, Messaging limits, updated May 2026"
+            set: road
+            source: "Meta, Messaging limits"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: icon-sprout, x: 22, y: 92, h: 30, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: two hundred and fifty, hi: ढाई सौ }, amt: 5 }] }
+              - { art: icon-badge-check, x: 50, y: 92, h: 32, line: 1, word: { en: verify, hi: वेरिफ़ाई }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-rocket, x: 78, y: 92, h: 34, line: 2, word: { en: rises on its own, hi: अपने आप }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 2, word: { en: unlimited, hi: अनलिमिटेड }, amt: 7 }] }
+            words:
+              - { kind: count, line: 0, word: { en: two hundred and fifty, hi: ढाई सौ }, after: -0.2, to: 250, dur: 0.8, label: { en: "people a day, at the start", hi: "लोग एक दिन में, शुरू में" }, x: 22, y: 44, until: { line: 1, word: { en: two thousand, hi: दो हज़ार }, after: -0.3 } }
+              - { kind: count, line: 1, word: { en: two thousand, hi: दो हज़ार }, after: -0.2, to: 2000, dur: 0.8, label: { en: "once verified", hi: "वेरिफ़ाई होने पर" }, x: 50, y: 44, until: { line: 2, word: { en: unlimited, hi: अनलिमिटेड }, after: -0.3 } }
+              - { kind: line, line: 2, word: { en: unlimited, hi: अनलिमिटेड }, after: -0.2, text: { en: "Then up to unlimited", hi: "फिर अनलिमिटेड तक" }, accent: { en: unlimited, hi: अनलिमिटेड }, x: 78, y: 44, w: 44, size: 6.6 }
+              - { kind: stamp, style: board, line: 2, word: { en: shared by every number, hi: हर नंबर में }, after: 0.0, text: { en: "Shared by all numbers", hi: "सब नंबरों में बँटी" }, x: 50, y: 20, size: 7 }
         say:
           - en: A new business portfolio can reach two hundred and fifty different people a day outside an open chat. That is the messaging limit, counted over any twenty-four hours.
             hi: एक नया बिज़नेस पोर्टफ़ोलियो खुली चैट के बाहर एक दिन में ढाई सौ अलग लोगों तक पहुँच सकता है। यही मैसेजिंग लिमिट है, किन्हीं भी चौबीस घंटों में गिनी जाती है।
@@ -170,15 +209,19 @@ chapters:
       - id: quality
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: Each template has a quality rating, hi: हर टेम्पलेट की एक क्वालिटी रेटिंग होती है }
-            items:
-              - { tone: do, icon: shield-check, text: { en: "Green: little or no negative feedback", hi: "हरी: बहुत कम या कोई शिकायत नहीं" }, accent: { en: Green, hi: हरी }, line: 0 }
-              - { tone: dont, icon: bell, text: { en: "Yellow: complaints or low read rates", hi: "पीली: शिकायतें या कम लोग पढ़ते हैं" }, accent: { en: Yellow, hi: पीली }, line: 1 }
-              - { tone: dont, icon: flame, text: { en: "Red: in danger of being paused or disabled", hi: "लाल: रुकने या बंद होने का ख़तरा" }, accent: { en: Red, hi: लाल }, line: 1 }
-              - { tone: dont, icon: circle-pause, text: { en: "Low quality for long: WhatsApp limits your sending", hi: "लंबे समय तक ख़राब क्वालिटी: व्हाट्सऐप भेजना सीमित करता है" }, line: 2 }
-            source: "Meta, Template quality rating; Get opt-in for WhatsApp"
+            set: tribunal
+            source: "Meta, Template quality rating"
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+            cast:
+              - { art: judge, x: 78, y: 97, h: 72, enter: fade, acts: [{ do: hop, line: 0, word: { en: Green, hi: हरी }, amt: 4 }, { do: shake, line: 1, word: { en: in danger, hi: ख़तरे }, amt: 1.2 }] }
+            words:
+              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: Green, hi: हरी }, after: 0.0, text: { en: "Green", hi: "हरी" }, x: 34, y: 32, size: 8.4, rot: -3, until: { line: 1, word: { en: Red means, hi: लाल का }, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: blocks and reports, hi: ब्लॉक और रिपोर्ट }, after: -0.2, text: { en: "Blocks, reports, unread", hi: "ब्लॉक, रिपोर्ट, अनपढ़े" }, x: 34, y: 62, w: 84, size: 7.4, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: luggage, tone: bad, line: 1, word: { en: Red means, hi: लाल का }, after: 0.0, text: { en: "Red: may be paused", hi: "लाल: रुक सकता है" }, x: 34, y: 32, size: 7.4, rot: 3, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: limits, hi: सीमित }, after: -0.2, text: { en: "Low for long? You send less.", hi: "लंबे समय ख़राब? कम भेज पाएँगे।" }, accent: { en: send less, hi: कम }, x: 34, y: 32, w: 90, size: 8 }
         say:
           - en: Every template gets a rating from how people respond. Green means little or no negative feedback.
             hi: हर टेम्पलेट को इस हिसाब से रेटिंग मिलती है कि लोग कैसा जवाब देते हैं। हरी का मतलब है बहुत कम या कोई शिकायत नहीं।
@@ -190,13 +233,19 @@ chapters:
       - id: per-user
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: The cap most businesses never hear about, hi: वह सीमा जिसके बारे में ज़्यादातर बिज़नेस नहीं जानते }
-            lines:
-              - { text: { en: WhatsApp decides how many offers each person gets., hi: व्हाट्सऐप तय करता है कि हर व्यक्ति को कितने ऑफ़र मिलें। }, line: 0 }
-              - { text: { en: "Ignore offers, get fewer.", hi: "ऑफ़र अनदेखे किए, तो कम मिलेंगे।" }, accent: { en: get fewer, hi: कम मिलेंगे }, line: 1 }
-              - { text: { en: Wait 24 hours before you try again., hi: दोबारा भेजने से पहले चौबीस घंटे रुकिए। }, accent: { en: Wait 24 hours, hi: चौबीस घंटे रुकिए }, small: true, line: 2 }
+            set: airport
+            source: "Meta, Per-user marketing template message limits"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: traveller, x: 22, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 1, word: { en: ignore offers, hi: अनदेखे }, amt: 3 }] }
+              - { art: icon-gift, x: 70, y: 92, h: 30, line: 0, word: { en: cap, hi: सीमित }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: dim, line: 1, word: { en: fewer, hi: कम मिलते }, after: 0.1 }] }
+            words:
+              - { kind: line, line: 0, word: { en: about the person, hi: व्यक्ति के बारे }, after: -0.2, text: { en: "A cap for each person", hi: "हर व्यक्ति की एक सीमा" }, accent: { en: each person, hi: हर व्यक्ति }, x: 66, y: 26, w: 92, size: 8.4, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: ignore offers, hi: अनदेखे }, after: -0.2, text: { en: "Ignored offers mean fewer offers", hi: "अनदेखे ऑफ़र, तो कम ऑफ़र" }, accent: { en: fewer, hi: कम }, x: 66, y: 26, w: 92, size: 7.8, until: { line: 2, word: { en: twenty-four hours, hi: चौबीस घंटे }, after: -0.2 } }
+              - { kind: stamp, style: board, line: 2, word: { en: twenty-four hours, hi: चौबीस घंटे }, after: 0.0, text: { en: "Wait 24 hours", hi: "24 घंटे रुकिए" }, x: 66, y: 30, size: 7.6 }
         say:
           - en: There is one more limit, and it is about the person, not you. WhatsApp can cap how many marketing messages a person receives from businesses.
             hi: एक और सीमा है, और वह आपके बारे में नहीं, उस व्यक्ति के बारे में है। व्हाट्सऐप सीमित कर सकता है कि किसी व्यक्ति को बिज़नेस से कितने मार्केटिंग मैसेज मिलें।
@@ -211,22 +260,20 @@ chapters:
       - id: opt-in
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: The opt-in at booking, hi: बुकिंग के समय सहमति }
-            left:
-              label: { en: One vague yes, hi: एक धुंधली हाँ }
-              text: { en: "☑ I agree to be contacted", hi: "☑ मैं संपर्क के लिए सहमत हूँ" }
-              note: { en: "No business name, no channel, no kinds of message", hi: "न बिज़नेस का नाम, न चैनल, न मैसेज की क़िस्म" }
-              line: 0
-            right:
-              label: { en: A yes for each kind, hi: हर क़िस्म के लिए अलग हाँ }
-              text: { en: "Sunrise Holidays may WhatsApp me: ☐ trip updates ☐ offers", hi: "सनराइज़ हॉलिडेज़ मुझे व्हाट्सऐप कर सकता है: ☐ ट्रिप अपडेट ☐ ऑफ़र" }
-              accent: { en: "☐ offers", hi: "☐ ऑफ़र" }
-              note: { en: "Separate opt-ins lower the chance of blocks, says Meta", hi: "मेटा कहता है, अलग अलग सहमति से ब्लॉक का ख़तरा घटता है" }
-              line: 1
-            verdict: { text: { en: "And a clear way to stop each kind, honoured every time", hi: "और हर क़िस्म को रोकने का साफ़ तरीका, जो हर बार माना जाए" }, line: 2 }
+            set: shop
             source: "Meta, Get opt-in for WhatsApp"
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: family, x: 25, y: 97, h: 62, enter: fade, acts: [{ do: hop, line: 1, word: { en: separately, hi: अलग से }, amt: 5 }, { do: hop, line: 2, word: { en: way to stop, hi: रोकने का }, amt: 4 }] }
+            words:
+              - { kind: card, line: 0, word: { en: clearly opt in, hi: साफ़ तौर पर }, after: -0.1, text: { en: "☑ I agree to be contacted", hi: "☑ मैं संपर्क के लिए सहमत हूँ" }, note: { en: "No name, no channel: not enough", hi: "न नाम, न चैनल: काफ़ी नहीं" }, x: 68, y: 40, w: 84, size: 5.4, until: { line: 1, after: -0.2 } }
+              - { kind: card, line: 1, word: { en: separately, hi: अलग से }, after: -0.1, text: { en: "Sunrise Holidays may WhatsApp me: ☐ trip updates ☐ offers", hi: "Sunrise Holidays मुझे WhatsApp कर सकता है: ☐ ट्रिप अपडेट ☐ ऑफ़र" }, accent: { en: ☐ offers, hi: ☐ ऑफ़र }, x: 68, y: 40, w: 84, size: 5.4, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: way to stop, hi: रोकने का }, after: 0.0, text: { en: "Easy to stop, every time", hi: "रोकना आसान, हर बार" }, x: 68, y: 44, size: 7, rot: -2 }
+            fx:
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" } }
         say:
           - en: Meta's rule is simple. People must clearly opt in to messages from your business, and your business must be named.
             hi: मेटा का नियम सीधा है। लोगों को साफ़ तौर पर आपके बिज़नेस से मैसेज पाने के लिए हाँ कहनी होगी, और आपके बिज़नेस का नाम साफ़ लिखा होना चाहिए।
@@ -252,3 +299,24 @@ chapters:
           - { do: zoom, target: { text: No WhatsApp account connected }, scale: 1.5, line: 1 }
           - { do: zoom, scale: 1 }
           - { do: ring, target: { text: Submit a template, exact: true }, line: 1 }
+      - id: remember
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 54, zoom: 1.08 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 50, y: 96, h: 50, enter: fade, idle: none, acts: [{ do: hop, line: 1, word: { en: arrives, hi: पहुँचता }, amt: 6 }] }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "Know the meter. Ask for each kind.", hi: "मीटर जानिए। हर क़िस्म के लिए पूछिए।" }, accent: { en: Ask for each kind, hi: हर क़िस्म }, x: 50, y: 24, w: 160, size: 8.4, until: { line: 1, after: -0.1 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: people wanted, hi: वही मैसेज }, after: -0.1, text: { en: "Wanted, and delivered", hi: "चाहा गया, और पहुँचा" }, x: 50, y: 24, size: 8.4, rot: -2 }
+            fx:
+              - { fx: confetti, line: 1, word: { en: arrives, hi: पहुँचता }, after: 0.1, at: [50, 30] }
+        say:
+          - en: Know what each message costs, and ask for each kind of yes.
+            hi: जानिए कि हर मैसेज की क़ीमत क्या है, और हर क़िस्म की हाँ अलग से माँगिए।
+          - en: Then the message people wanted is the one that arrives.
+            hi: तब वही मैसेज पहुँचता है जो लोग चाहते थे।

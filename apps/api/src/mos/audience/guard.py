@@ -73,10 +73,10 @@ _BLOCKED_TERMS = {
         r"judaism",
         r"caste",
     ],
-    "ethnicity": [r"ethnic\w*", r"\brace\b", r"racial"],
+    "ethnicity": [r"ethnic\w*", r"race", r"racial"],
     "sexual_orientation": [
         r"sexual orientation",
-        r"\bgay\b",
+        r"gay",
         r"lesbian",
         r"bisexual",
         r"lgbt\w*",
@@ -84,10 +84,10 @@ _BLOCKED_TERMS = {
     ],
     "political_opinion": [r"political (view|opinion|affiliation)\w*", r"party member\w*", r"voter"],
     "union_membership": [r"trade union", r"union member\w*"],
-    "genetic_biometric": [r"genetic", r"biometric", r"\bdna\b"],
+    "genetic_biometric": [r"genetic", r"biometric", r"dna"],
     "criminal_record": [r"criminal (record|history)", r"convict\w*"],
     "financial_vulnerability": [
-        r"\bdebt\b",
+        r"debt",
         r"bankrupt\w*",
         r"low credit",
         r"payday",
@@ -95,9 +95,15 @@ _BLOCKED_TERMS = {
     ],
 }
 # Every term matches whole words only, so a place or product that contains one ("Hindustan",
-# "forecaster", "Shivajinagar", "jewellery") is not refused.
+# "forecaster", "Shivajinagar", "jewellery") is not refused; its plural is the same term
+# ("diseases", "castes", "voters", "criminal histories", "loan defaults").
+_PLURAL = r"(?:s|es)?"
 _COMPILED = {
-    k: [re.compile(rf"\b(?:{p})\b", re.IGNORECASE) for p in v] for k, v in _BLOCKED_TERMS.items()
+    k: [
+        re.compile(rf"\b(?:{p.replace('history', 'histor(?:y|ies)')}){_PLURAL}\b", re.IGNORECASE)
+        for p in v
+    ]
+    for k, v in _BLOCKED_TERMS.items()
 }
 
 

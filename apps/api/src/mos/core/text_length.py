@@ -12,8 +12,12 @@ Counting = Literal["characters", "x_weighted", "youtube_tags"]
 _URL: Final = re.compile(
     r"(?i)\b(?:https?://\S+|www\.\S+|(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?:/\S*)?)"
 )
-_HASHTAG: Final = re.compile(r"(?<![\w&#])[#\uff03]\w+")  # also the fullwidth sign
-_MENTION: Final = re.compile(r"(?<![\w.@])@\w[\w.]*")
+# Python's \w leaves out vowel signs and other marks (Mn, Mc), so ``#दिवाली`` would match only
+# ``#द``. The patterns find where a tag starts; ``_word_end`` then takes the whole word,
+# marks and the joiners Indic scripts use included.
+_HASHTAG_START: Final = re.compile(r"[#\uff03](?=\w)")  # also the fullwidth sign
+_MENTION_START: Final = re.compile(r"@(?=\w)")
+_JOINERS: Final = frozenset("\u200c\u200d")
 # twitter-text v3: these code point ranges weigh 1, everything else 2.
 _LIGHT: Final = ((0, 4351), (8192, 8205), (8208, 8223), (8242, 8247))
 X_URL_LENGTH: Final = 23
@@ -77,9 +81,45 @@ def length(value: str | Sequence[str], counting: Counting) -> int:
     return len(unicodedata.normalize("NFC", value))
 
 
+def _in_word(char: str, extra: str = "") -> bool:
+    return (
+        char.isalnum()
+        or char == "_"
+        or char in extra
+        or char in _JOINERS
+        or unicodedata.category(char)[0] == "M"
+    )
+
+
+def _tags(text: str, start: re.Pattern[str], before: str, inside: str) -> list[str]:
+    found: list[str] = []
+    end = 0
+    for match in start.finditer(text):
+        i = match.start()
+        if i < end:
+            continue
+        if i > 0 and (_in_word(text[i - 1]) or text[i - 1] in before):
+            continue
+        end = match.end()
+        while end < len(text) and _in_word(text[end], inside):
+            end += 1
+        found.append(text[i:end])
+    return found
+
+
+def hashtag_words(text: str) -> list[str]:
+    """Each hashtag in full, the sign included (``#दिवाली``, ``#عرض_خاص``)."""
+    return _tags(text, _HASHTAG_START, "&#\uff03", "")
+
+
+def mention_words(text: str) -> list[str]:
+    """Each @mention in full, the sign included."""
+    return _tags(text, _MENTION_START, ".@", ".")
+
+
 def hashtags(text: str) -> int:
-    return len(_HASHTAG.findall(text))
+    return len(hashtag_words(text))
 
 
 def mentions(text: str) -> int:
-    return len(_MENTION.findall(text))
+    return len(mention_words(text))

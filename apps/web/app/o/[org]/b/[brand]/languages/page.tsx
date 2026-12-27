@@ -75,6 +75,8 @@ function MarketFields({ market, languages, main }: { market?: Market; languages:
           name="places"
           legend="States or cities (optional)"
           kinds={["region", "city"]}
+          // A new market's country can change: outside India the picker holds no states or cities.
+          countryField={market ? undefined : "country"}
           defaultValues={market?.places ?? []}
           hint={market ? "Leave empty for all of India." : "For a market in India. Leave empty for the whole country."}
         />
@@ -167,7 +169,11 @@ export default async function LanguagesPage({ params }: { params: Promise<{ org:
                       </p>
                       <p className="flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-fg-muted">
                         <Languages aria-hidden="true" className="size-4" />
-                        {m.languages.length ? m.languages.map(languageLabel).join(", ") : "No languages yet: tick one so posts can be written for this market."}
+                        {m.languages.length
+                          ? m.languages.map(languageLabel).join(", ")
+                          : canMarkets
+                            ? "No languages yet: tick one so posts can be written for this market."
+                            : "No languages yet, so no posts are written for this market."}
                       </p>
                       {canMarkets ? (
                         <MoreFields label="Change">

@@ -1,0 +1,36 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "bright, a good old friend"
+intro-card:
+  - ["warm, enthusiastic", "inviting"]
+  - ["brisk", "the first"]
+  - "the second, respectful"
+  - ["the third", "pleased", "let's go"]
+provider-connect:
+  - ["clear", "exact"]
+  - ["reassuring", "honest"]
+  - ["easy", "light"]
+  - "done"
+contacts-page:
+  - ["brisk", "clear"]
+  - ["light", "clear"]
+  - ["asking", "pleased, all in one go"]
+add-contact:
+  - ["light", "clear"]
+  - ["careful", "helpful"]
+  - ["serious", "protective, firm"]
+write:
+  - ["bright", "pleased, it is ready"]
+  - ["easy", "relieved, already done"]
+  - ["asking", "clear"]
+  - ["playful, a little contest", "curious"]
+test-send:
+  - ["clear", "reassuring"]
+  - ["friendly", "a first look, pleased"]
+schedule:
+  - "clear"
+  - "easy, take your pick"
+  - ["respectful", "fair"]
+wrap-card:
+  - ["delighted, done", "pleased"]
+  - "respectful"
+  - ["proud", "looking ahead, confident"]

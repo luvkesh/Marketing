@@ -1,0 +1,183 @@
+"""The films' two voices: who speaks, what is asked, and how a take is cut into its lines."""
+
+from __future__ import annotations
+
+import io
+import json
+import urllib.error
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+
+from mosvideo import gemini, spoken
+from mosvideo.script import load
+
+RATE = spoken.RATE
+SCRIPTS = Path(__file__).parents[1] / "scripts"
+LESSON = load(SCRIPTS / "academy-meet-your-ai-team.yaml")
+
+
+def _tone(seconds: float) -> np.ndarray[Any, Any]:
+    return (np.sin(np.arange(int(seconds * RATE)) / 8) * 0.3).astype(np.float32)
+
+
+def _take(*lengths: float) -> np.ndarray[Any, Any]:
+    """Speech and rest by turns, in seconds."""
+    parts = [_tone(s) if i % 2 == 0 else np.zeros(int(s * RATE), np.float32) for i, s in enumerate(lengths)]
+    return np.concatenate(parts)
+
+
+def test_the_two_voices_take_turns_by_chapter() -> None:
+    who = {p.stem: spoken.voice_of(load(p)) for p in sorted(SCRIPTS.glob("*.yaml"))}
+    assert who["academy-director-mindset"] == who["academy-meet-your-ai-team"] == spoken.WOMAN
+    assert who["academy-ask-for-an-answer"] == who["academy-brief-with-context"] == spoken.MAN
+    assert who["academy-outcomes-that-matter"] == spoken.WOMAN
+    women = sum(v == spoken.WOMAN for v in who.values())
+    assert abs(2 * women - len(who)) <= len(who) // 5
+
+
+def test_every_line_is_asked_for_once_with_a_direction_and_no_mark() -> None:
+    for lang in ("en", "hi"):
+        found = spoken.passages(LESSON, lang)
+        lines = [s for p in found for s in p.lines]
+        assert lines[0].scene == "title"
+        assert len(lines) == 1 + sum(len(s.say) for s in LESSON.scenes())
+        for p in found:
+            assert sum(len(s.text) for s in p.lines) <= spoken.PASSAGE or len({s.scene for s in p.lines}) == 1
+            parts = p.parts()
+            assert all(part.feel for part in parts)
+            assert not any(part.then for part in parts)  # a pause mark is read aloud
+            assert not any("](/" in part.text for part in parts)
+
+
+def test_a_new_direction_asks_again_for_its_passage_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(spoken, "feelings", lambda _: {})
+    before = [p.key for p in spoken.passages(LESSON, "en")]
+    last = list(LESSON.scenes())[-1]
+    monkeypatch.setattr(spoken, "feelings", lambda _: {last.id: ["proud"] * len(last.say)})
+    after = [p.key for p in spoken.passages(LESSON, "en")]
+    assert before[:-1] == after[:-1] and before[-1] != after[-1]
+    monkeypatch.setattr(spoken, "feelings", lambda _: {"again": {last.id: 1}})
+    assert [p.key for p in spoken.passages(LESSON, "en")][-1] not in {before[-1], after[-1]}
+
+
+def test_a_direction_for_a_line_that_is_not_there_is_a_problem(monkeypatch: pytest.MonkeyPatch) -> None:
+    first = next(iter(LESSON.scenes()))
+    monkeypatch.setattr(
+        spoken,
+        "feelings",
+        lambda _: {"nowhere": ["x"], first.id: ["x"] * (len(first.say) + 1), "again": {"no": 1}},
+    )
+    assert len(spoken.problems(LESSON)) == 3
+
+
+def test_every_direction_belongs_to_a_line() -> None:
+    names = {p.stem for p in SCRIPTS.glob("*.yaml")}
+    for path in spoken.FEEL.glob("*.yaml"):
+        assert path.stem in names, path.name
+        assert spoken.problems(load(SCRIPTS / path.name)) == []
+
+
+def test_a_take_is_cut_at_the_rests_its_lines_end_at() -> None:
+    # Two lines: the first has two sentences and a comma's rest, the second one sentence.
+    texts = ["Who is going to do it all? They will, all nine of them.", "Here they are, your whole new team."]
+    x = _take(1.5, 0.5, 0.5, 0.15, 0.9, 1.0, 2.0)
+    cuts = spoken.cut(texts, x, RATE)
+    assert cuts is not None
+    assert cuts[0] == pytest.approx((0.0, 3.55), abs=0.03)
+    assert cuts[1] == pytest.approx((4.55, 6.55), abs=0.03)
+    assert spoken.cut([*texts, "And more.", "And more.", "And more."], _take(3.0), RATE) is None
+
+
+def test_a_line_rests_between_its_sentences_and_is_never_too_soft() -> None:
+    x = _take(1.0, 0.4, 1.0, 0.2, 1.0, 2.0, 1.0)
+    y = spoken.finished(x, spoken._speaks(x))
+    found = [b - a for a, b in spoken.rests(y, RATE)]
+    assert found == pytest.approx([spoken.LEAST, 0.2, spoken.MOST], abs=0.03)
+    soft = spoken.finished(x * 0.2, spoken._speaks(x))
+    assert 20 * np.log10(spoken._speaks(soft) / spoken._speaks(x)) == pytest.approx(
+        spoken.SOFTEST_DB, abs=0.2
+    )
+
+
+def test_hindi_is_compared_by_its_letters() -> None:
+    assert spoken.alike("हाँ, यह बड़ा है।", "हां यह बडा है") == 1.0
+    assert spoken.alike("आप, और आपकी मार्केटर प्रिया।", "कल बारिश होगी") < spoken.HEARD
+
+
+def test_a_pause_mark_read_aloud_is_wrong() -> None:
+    p = spoken.passages(LESSON, "en")[0]
+    fine = [said.text for said in p.lines]
+    assert spoken.wrong(p, fine) == []
+    assert "read aloud" in spoken.wrong(p, [fine[0] + " Long pause.", *fine[1:]])[0]
+    hi = spoken.passages(LESSON, "hi")[0]
+    fine = [said.text for said in hi.lines]
+    assert "read aloud" in spoken.wrong(hi, [fine[0] + " लॉन्ग पॉज़।", *fine[1:]])[0]
+
+
+def _refusal(code: int, text: str) -> urllib.error.HTTPError:
+    return urllib.error.HTTPError("https://x", code, "no", {}, io.BytesIO(text.encode()))  # type: ignore[arg-type]
+
+
+def test_a_busy_minute_is_waited_out_and_a_spent_day_is_not() -> None:
+    naps: list[float] = []
+    answers: list[Any] = [_refusal(429, '{"retryDelay": "7s"}'), _refusal(503, "busy"), {"ok": 1}]
+
+    def ask() -> dict[str, Any]:
+        a = answers.pop(0)
+        if isinstance(a, Exception):
+            raise a
+        return dict(a)
+
+    assert spoken.patient(ask, naps.append) == {"ok": 1}
+    assert naps[0] == 8 and len(naps) == 2
+    answers[:] = [_refusal(429, '{"quotaId": "RequestsPerDayPerProject", "quotaValue": "100"}')]
+    with pytest.raises(spoken.Spent, match="100"):
+        spoken.patient(ask, naps.append)
+    answers[:] = [_refusal(400, "bad")]
+    with pytest.raises(RuntimeError, match="400 bad"):
+        spoken.patient(ask, naps.append)
+
+
+def test_a_film_is_spoken_kept_and_read_back(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(spoken, "KEPT", tmp_path)
+    asked: list[dict[str, Any]] = []
+
+    def post(model: str, body: dict[str, Any]) -> dict[str, Any]:
+        asked.append(body)
+        parts = body["contents"][0]["parts"]
+        x = [np.zeros(1200, np.float32)]
+        for p in parts:
+            words = p["text"].split(" <")[0]
+            rest = 1.2 if "<long" in p["text"] else 0.5 if "<short" in p["text"] else 0.2
+            x += [_tone(spoken.weight(words) / 15), np.zeros(int(rest * RATE), np.float32)]
+        sound = (np.concatenate(x) * 32767).astype("<i2").tobytes()
+        inline = {"mimeType": "audio/L16;rate=24000", "data": __import__("base64").b64encode(sound).decode()}
+        return {
+            "candidates": [{"content": {"parts": [{"inlineData": inline}]}}],
+            "usageMetadata": {"candidatesTokenCount": 10},
+        }
+
+    monkeypatch.setattr(gemini, "post", post)
+    monkeypatch.setattr(spoken.hear, "transcribe", lambda x, rate: "")
+    monkeypatch.setattr(spoken, "wrong", lambda p, heard: [])
+    assert spoken.takes(LESSON, "en") is None
+    assert spoken.speak([LESSON], ["en"]) == 0
+    assert len(asked) == len(spoken.passages(LESSON, "en"))
+    assert spoken.speak([LESSON], ["en"]) == 0 and len(asked) == len(spoken.passages(LESSON, "en"))
+    got = spoken.takes(LESSON, "en")
+    assert got is not None
+    assert {k: len(v) for k, v in got.lines.items()} == {s.id: len(s.say) for s in LESSON.scenes()}
+    for scene in LESSON.scenes():
+        for line, x in zip(scene.say, got.lines[scene.id], strict=True):
+            speech = len(x) / RATE - sum(b - a for a, b in spoken.rests(x, RATE))
+            assert speech == pytest.approx(spoken.weight(line.texts()["en"]) / 15, rel=0.25)
+    note = json.loads(next(tmp_path.rglob("*.json")).read_text())
+    assert note["takes"] == 1 and note["tokens"] == 10
+
+
+def test_only_a_film_with_directions_is_spoken() -> None:
+    assert spoken.directed(LESSON.id)
+    assert not spoken.directed("no-such-film")

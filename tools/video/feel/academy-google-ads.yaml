@@ -1,0 +1,42 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "confident, turning an idea upside down"
+hook:
+  - ["surprising them", "clear"]
+  - ["mysterious, Google decides", "leaning in"]
+googles-example:
+  - ["bright, a real example", "clear"]
+  - ["amused, listing the odd ones", "surprised"]
+  - ["honest, letting go of a belief", "firm, follow the money"]
+match-types:
+  - "clear, the loosest first"
+  - "a step tighter"
+  - ["dry, not what it says", "clear"]
+critical:
+  - ["raised eyebrow", "reading out a strong word", "explaining, clear and quick"]
+broad-pairs:
+  - ["warning", "dismayed, a silly waste"]
+  - "relieved, this is better, then hopeful"
+  - ["serious", "flat, nothing there"]
+ai-max-stat:
+  - ["bright, news", "impressed"]
+  - "even more impressed"
+  - ["storyteller, a famous name", "fair, keep your head"]
+ai-max-parts:
+  - ["brisk, opening a list", "clear, the first"]
+  - "clear, the second"
+  - "clear, the third"
+  - ["firm, now your turn", "practical"]
+pmax-priority:
+  - ["energetic, bigger still", "sweeping, naming place after place", "clear"]
+  - ["leaning in", "firm, the rule that saves you"]
+  - ["practical, protective", "light, letting it run"]
+three-parts:
+  - ["clear", "easy", "clear, ticking them off"]
+  - ["surprise, the odd one out", "clear, it is the page"]
+home-vs-offer:
+  - ["warm, picturing it", "frustrated for them"]
+  - "relieved, everything is there"
+  - "practical, encouraging"
+ads-page:
+  - ["clear and helpful, here it is in the app", "reassuring"]
+  - "alert, someone is watching"

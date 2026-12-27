@@ -1,0 +1,25 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "calm and safe"
+intro-card:
+  - ["clear, one lock, then another", "protective, reassuring"]
+  - "easy, take your pick"
+  - "warm, a spare key"
+preferences:
+  - "clear"
+  - "clear"
+  - ["clear", "relaxed"]
+text-number:
+  - ["clear", "easy to follow"]
+  - ["clear", "quick, there it is"]
+  - ["easy", "clear"]
+  - "satisfied, done"
+whatsapp-number:
+  - ["wise, friendly", "light"]
+  - ["easy", "quick, one two three"]
+  - "plain"
+lost-phone:
+  - ["calm, no panic", "reassuring, caring"]
+wrap-card:
+  - ["delighted, done", "firm, safe"]
+  - "pleased"
+  - ["caring", "warm, slow, a promise"]

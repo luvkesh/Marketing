@@ -1,10 +1,10 @@
 "use server";
 
-import type { Schemas } from "@mos/api-client";
+import { isProblem, type Schemas } from "@mos/api-client";
 import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
-import { currencyOf } from "@/lib/countries";
+import { countryName, currencyOf } from "@/lib/countries";
 import { type FormState, problemState, text } from "@/lib/form";
 import { glossaryOf } from "@/lib/languages";
 import { refsOf } from "@/lib/ads";
@@ -46,6 +46,29 @@ function marketBody(form: FormData) {
   };
 }
 
+/**
+ * The API's refusals for markets in plain words that say what to do: a second market with the
+ * same country and name (409 `conflict`), and a change to the currency or a language that
+ * versions are already written in (409 `market_in_use`).
+ */
+function marketProblem(error: unknown, body: { country: string; region: string }, fallback?: string): FormState {
+  if (isProblem(error) && error.code === "conflict") {
+    const country = countryName(body.country, "en-IN");
+    return {
+      error: body.region
+        ? `You already have a market called ${body.region} in ${country}. Give this one another name.`
+        : `You already have a market in ${country} with no name. Give this one a name, such as a state or city.`,
+    };
+  }
+  if (isProblem(error) && error.code === "market_in_use") {
+    return {
+      error:
+        "This market's currency and languages cannot change now, because posts are already written for it. Keep them as they are, or add a new market instead.",
+    };
+  }
+  return problemState(error, fallback);
+}
+
 /** A new market: a country (and a region's name), its states or cities, languages and currency. */
 export async function addMarket(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const body = marketBody(form);
@@ -63,7 +86,7 @@ export async function addMarket(org: string, brand: string, _prev: FormState, fo
     params: { path: { org_id: org, brand_id: brand } },
     body,
   });
-  if (made.error) return problemState(made.error);
+  if (made.error) return marketProblem(made.error, body);
   revalidatePath(base(org, brand));
   return { ok: "Market added." };
 }
@@ -72,14 +95,17 @@ export async function addMarket(org: string, brand: string, _prev: FormState, fo
 export async function saveMarket(org: string, brand: string, market: string, _prev: FormState, form: FormData): Promise<FormState> {
   const body = marketBody(form);
   if (!/^[A-Z]{3}$/.test(body.currency)) return { error: "Write the currency as its three-letter code, such as INR or AED." };
+  // The same rule as adding one: a market with no language gets no posts written for it.
+  if (!body.languages.length) return { error: "Tick at least one language for this market." };
   const client = await api(base(org, brand));
   const saved = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/markets/{market_id}", {
     params: { path: { org_id: org, brand_id: brand, market_id: market } },
     body,
   });
   if (saved.error)
-    return problemState(
+    return marketProblem(
       saved.error,
+      body,
       "That did not save. A market keeps its currency and languages once posts are written for it: add a new market instead.",
     );
   revalidatePath(base(org, brand));

@@ -3,10 +3,11 @@
 import { Plus } from "lucide-react";
 
 import { byDay, dayHeading, days, type Entry } from "@/lib/calendar";
+import { MONDAY_WEEK, type WeekInfo } from "@/lib/calendar-week";
 import { dayLabel } from "@/lib/periods";
 
 import { Chip, type Marks, MoveTo, planOn, type Reschedule, useMoves } from "./chip";
-import { Filters, useFilters } from "./month-view";
+import { Filters, useFilters, weekdayOf } from "./month-view";
 
 const WEEKDAY = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" });
 
@@ -25,7 +26,10 @@ export function WeekView({
   base,
   marks = {},
   reschedule,
+  week = MONDAY_WEEK,
 }: {
+  /** The business's week: its weekend is marked (the start is in `start`). */
+  week?: WeekInfo;
   start: string;
   end: string;
   today: string;
@@ -46,7 +50,7 @@ export function WeekView({
     <div className="flex flex-col gap-3">
       <Filters entries={shown} {...filters} />
       <div className="cal-month cal-week mos-liquid">
-        {days(start, end).map((day, col) => {
+        {days(start, end).map((day) => {
           const list = map.get(day) ?? [];
           const isToday = day === today;
           return (
@@ -55,7 +59,7 @@ export function WeekView({
               aria-label={dayLabel(day)}
               aria-current={isToday ? "date" : undefined}
               {...dropProps(day)}
-              data-weekend={col > 4}
+              data-weekend={week.weekend.includes(weekdayOf(day))}
               data-past={day < today}
               className="cal-cell cal-week-day"
             >

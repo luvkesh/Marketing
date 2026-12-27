@@ -46,11 +46,24 @@ def upi_id(value: str) -> str:
     return text
 
 
+# Joiners hold Indic letters (क्‍ष) and emoji sequences (👨‍👩‍👧) together, and tag characters
+# make subdivision flags. They are format characters, which ``str.isprintable`` refuses.
+_JOINERS: Final = frozenset("\u200c\u200d")
+
+
+def _printable(char: str) -> bool:
+    return char.isprintable() or char in _JOINERS or 0xE0020 <= ord(char) <= 0xE007F
+
+
 def words(value: str, limit: int) -> str:
-    """Printable text with single spaces; ``UpiError`` when empty or too long."""
+    """Printable text with single spaces; ``UpiError`` when empty, too long or unusable."""
     text = " ".join(value.split())
-    if not text or len(text) > limit or not text.isprintable():
-        raise UpiError(f"1 to {limit} printable characters")
+    if not text:
+        raise UpiError("this can't be empty")
+    if len(text) > limit:
+        raise UpiError(f"this can be up to {limit} characters")
+    if not all(_printable(c) for c in text):
+        raise UpiError("this has a hidden character that can't be used; remove it and try again")
     return text
 
 

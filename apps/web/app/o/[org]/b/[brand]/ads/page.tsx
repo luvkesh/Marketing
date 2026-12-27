@@ -17,7 +17,7 @@ import {
 } from "@/lib/ads";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
-import { defaultCurrency } from "@/lib/preferences-server";
+import { defaultCurrency, orgCountry } from "@/lib/preferences-server";
 import { formatDay } from "@/lib/budgets";
 import { platformLabel, platformLogo } from "@/lib/integrations";
 import { todayIn } from "@/lib/when";
@@ -50,7 +50,7 @@ export default async function Ads({
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/ads`);
   const path = { org_id: org, brand_id: brand };
-  const [me, campaigns, accounts, alerts, currency, brandRow, zone] = await Promise.all([
+  const [me, campaigns, accounts, alerts, currency, brandRow, zone, country] = await Promise.all([
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns", { params: { path, query: { limit: 100 } } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path } }).then(data),
@@ -58,6 +58,7 @@ export default async function Ads({
     defaultCurrency(client, org),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then((r) => r.data ?? null),
     brandTimeZone(org, brand),
+    orgCountry(client, org),
   ]);
   const brandName = brandRow?.name ?? "Your brand";
   const rights = rightsIn(me, org);
@@ -226,6 +227,7 @@ export default async function Ads({
                 creative={heroAdaptation}
                 brandName={brandName}
                 currency={currency}
+                country={country}
                 firstDay={first}
                 fromHero={Boolean(heroAdaptation)}
               />

@@ -16,6 +16,12 @@ the pipeline makes the video again. The format of a script is in [FORMAT.md](FOR
    Hindi is Amazon Polly's generative voice Kiara (needs AWS credentials with
    `polly:SynthesizeSpeech`; CI has them; without them Kokoro's Hindi voice stands in and the
    build says so). Takes are cached by their words, so a rebuild only records changed lines.
+   The course's two new voices are being made ready beside them (`mosvideo/spoken.py`; owner,
+   2026-12-27): a woman and a man, both Google's Gemini voices, who take direction and take
+   turns by chapter. `feel/<id>.yaml` says how each line is meant, and `mosvideo speak` (the
+   Speak workflow) has each passage said once, cuts it into its lines at their rests, listens
+   to them, and keeps it in the bucket under `_spoken/`, because each is paid for. No film uses
+   them yet. The key is the Actions secret `GEMINI_VOICE_API_KEY_2`.
    Sounds: one soft 35 ms tap per click and quiet key taps for at most 1.2 s of typing.
 4. **Plan** (`mosvideo/plan.py`): when each line is said and each step happens, per language.
 5. **Titles** (`overlays.mjs`): title card, end card, chapter marks, captions and card points,
@@ -108,3 +114,16 @@ Without the bucket's settings the files are kept as workflow artifacts instead.
 The build machine cannot play sound: the words are checked by the voice model's own
 pronunciation step, not by ear. Send a new video for listening before it goes in front of
 customers.
+
+## Hearing another voice first
+
+`mosvideo voice-sample voice-samples/lesson-2.yaml` speaks a few lines of a film in one of
+Google's Gemini voices, which take direction (`feel: "thrilled, a triumphant reveal"`), over
+the film's own music, in English and Hindi. No film uses these voices: the clips are for the
+owner to hear before any is drawn again. In the cloud it is the workflow **Voice sample**,
+started by hand or by a push to a branch that changes a sample. It needs
+`GEMINI_VOICE_API_KEY` in the repository's Actions secrets, and says so when it is missing.
+`voice-samples/lesson-2-elevenlabs.yaml` speaks the same words in
+ElevenLabs voices when `ELEVENLABS_VOICE_API_KEY` is there; made on their free plan, those
+clips are for comparing only and may not go into a film. One clip is one request, because the
+free tier allows few a day.

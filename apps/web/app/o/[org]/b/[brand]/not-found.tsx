@@ -31,36 +31,39 @@ export default async function BrandNotFound() {
   const help = await accessHelp(h.get(URL_HEADER) ?? path).catch(() => null);
   const links = notFoundLinks(path, items);
   const title = t("notfound.title");
+  // Its words are translated, unlike most pages inside the frame (main is marked English).
   return (
-    <AccessCheck
-      initial={help}
-      frame="brand"
-      labels={{
-        switchTitle: t("notfound.switchTitle"),
-        switchBody: t("notfound.switchBody"),
-        switchOpen: t("notfound.switchOpen"),
-        lostTitle: t("notfound.lostTitle"),
-        lostBody: t("notfound.lostBody"),
-        openBusiness: t("notfound.openBusiness"),
-      }}
-    >
-      <DocumentTitle title={title} />
-      <section className="mos-liquid mx-auto flex max-w-xl flex-col items-center rounded-[22px] px-6 py-10 text-center">
-        <h1 className="text-lg font-semibold">{title}</h1>
-        <p className="mt-1 text-sm text-fg-muted">{t("notfound.body")}</p>
-        {links ? (
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            {links.section ? (
-              <Button asChild variant="secondary">
-                <Link href={links.section.href}>{t("notfound.back", { page: links.section.label })}</Link>
+    <div lang={locale}>
+      <AccessCheck
+        initial={help}
+        frame="brand"
+        labels={{
+          switchTitle: t("notfound.switchTitle"),
+          switchBody: t("notfound.switchBody"),
+          switchOpen: t("notfound.switchOpen"),
+          lostTitle: t("notfound.lostTitle"),
+          lostBody: t("notfound.lostBody"),
+          openBusiness: t("notfound.openBusiness"),
+        }}
+      >
+        <DocumentTitle title={title} />
+        <section className="mos-liquid mx-auto flex max-w-xl flex-col items-center rounded-[22px] px-6 py-10 text-center">
+          <h1 className="text-lg font-semibold">{title}</h1>
+          <p className="mt-1 text-sm text-fg-muted">{t("notfound.body")}</p>
+          {links ? (
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              {links.section ? (
+                <Button asChild variant="secondary">
+                  <Link href={links.section.href}>{t("notfound.back", { page: links.section.label })}</Link>
+                </Button>
+              ) : null}
+              <Button asChild variant={links.section ? "ghost" : "secondary"}>
+                <Link href={links.home}>{t("notfound.home")}</Link>
               </Button>
-            ) : null}
-            <Button asChild variant={links.section ? "ghost" : "secondary"}>
-              <Link href={links.home}>{t("notfound.home")}</Link>
-            </Button>
-          </div>
-        ) : null}
-      </section>
-    </AccessCheck>
+            </div>
+          ) : null}
+        </section>
+      </AccessCheck>
+    </div>
   );
 }

@@ -8,8 +8,8 @@ export type Counting = "characters" | "x_weighted" | "youtube_tags";
 
 const URL =
   /\b(?:https?:\/\/\S+|www\.\S+|(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?:\/\S*)?)/giu;
-const HASHTAG = /(?<![\p{L}\p{N}_&#])[#＃][\p{L}\p{N}_]+/gu;
-const MENTION = /(?<![\p{L}\p{N}_.@])@[\p{L}\p{N}_][\p{L}\p{N}_.]*/gu;
+const HASHTAG = /(?<![\p{L}\p{M}\p{N}_&#])[#＃][\p{L}\p{N}_][\p{L}\p{M}\p{N}_]*/gu;
+const MENTION = /(?<![\p{L}\p{M}\p{N}_.@])@[\p{L}\p{N}_][\p{L}\p{M}\p{N}_.]*/gu;
 const LIGHT: readonly [number, number][] = [
   [0, 4351],
   [8192, 8205],

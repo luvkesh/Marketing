@@ -12,7 +12,10 @@ describe("toMinor", () => {
     expect(toMinor("1500", "JPY")).toBe(1500);
     expect(toMinor("1.234", "KWD")).toBe(1234);
     expect(toMinor("2.50", "JPY")).toBeNull();
-    expect(toMinor("2.500", "INR")).toBe(250);
+    expect(toMinor("2.50", "INR")).toBe(250);
+    // "2.500" is two thousand five hundred in much of Europe: refused, not guessed (D02).
+    expect(toMinor("2.500", "INR")).toBeNull();
+    expect(toMinor("2.5000", "INR")).toBe(250);
   });
 
   it("refuses excess precision and junk", () => {

@@ -51,8 +51,12 @@ test("website: setup shows what the scan found, keeps what is ticked, and Home s
   await expect(step.getByText("Saved to your brand guidelines and Products.")).toBeVisible();
   await expect(step.getByText("Kept", { exact: true })).toHaveCount(3);
   await expect(owner.getByRole("navigation", { name: "Setup steps" }).getByText("(done)")).toHaveCount(1);
+  // Saved: Continue goes on to the next step without asking to leave unsaved answers.
+  await owner.getByRole("link", { name: "Continue", exact: true }).click();
+  await owner.waitForURL((url) => url.searchParams.get("step") !== "website");
+  await expect(owner.getByRole("dialog", { name: "Leave without saving?" })).toHaveCount(0);
 
-  await owner.goto(owner.url().replace(/\/setup\?step=website$/, "/catalog"));
+  await owner.goto(owner.url().replace(/\/setup(\?.*)?$/, "/catalog"));
   await expect(owner.getByText("Goa trip", { exact: true })).toBeVisible();
   await owner.goto(owner.url().replace(/\/catalog$/, "/guidelines"));
   await expect(owner.getByLabel("Color palettes guideline")).toHaveValue(/#e4002b \(the site's theme colour\)/);

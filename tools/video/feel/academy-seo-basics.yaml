@@ -1,0 +1,42 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "curious, cutting through the noise"
+hook:
+  - "wry, tired of padding"
+  - ["asking the question", "short and flat, a clear no"]
+eeat:
+  - "clear, four words, each one weighed"
+trust-quote:
+  - "leaning in, a secret in plain sight"
+  - ["slow, a line to remember", "fair, careful"]
+who-how-why:
+  - ["brisk, a detective's first question", "clear"]
+  - ["asking", "honest"]
+  - ["deeper, the real question", "sincere"]
+  - ["disapproving", "caught"]
+inp:
+  - ["news, brisk", "clear, a new measure"]
+  - ["explaining, tap tap tap", "pleased"]
+  - ["flat, bad", "fair, a warning"]
+redbus:
+  - ["proud, a real story", "frustrated, waiting"]
+  - ["smart, a simple fix", "impressed, the number falls"]
+  - "delighted, the reward"
+economic-times:
+  - ["storyteller, that is slow", "impressed"]
+  - ["pleased, two wins", "clear"]
+switched-off:
+  - ["easy, a habit", "surprised, it is gone"]
+  - "matter of fact"
+  - ["helpful, listing them", "practical"]
+  - ["leaning in", "relieved"]
+result:
+  - ["inviting, look closely", "bored, empty words"]
+  - ["warm, real things", "satisfied"]
+  - ["firm", "reassuring"]
+mass-produced:
+  - ["fair, no panic", "stern"]
+  - ["encouraging", "respectful, careful"]
+  - ["calm", "slow, a line to remember"]
+website-page:
+  - "clear and helpful, here it is in the app, reassuring"
+  - ["encouraging", "alert"]

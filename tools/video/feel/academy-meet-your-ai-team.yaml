@@ -1,0 +1,62 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "bright and inviting, with a hint of mystery"
+open:
+  - ["hushed, like the first line of a thriller", "sly, a whispered command", "brash and cheeky, playing the villain"]
+exam:
+  - ["whispering, full of suspense", "tense, holding the moment", "relieved, letting the smile come back"]
+  - ["matter of fact, amused", "warning, a raised eyebrow", "impressed, telling a good secret"]
+  - ["measured, setting the bar", "thrilled, bursting with pride"]
+two-people:
+  - ["warm and lively, setting the scene for a friend", "amused, letting it sink in", "friendly, smiling"]
+  - ["piling it up, each word a little more overwhelmed", "exasperated and curious, building suspense"]
+  - "thrilled, bursting with excitement, a triumphant reveal"
+team-page:
+  - ["proud and delighted, showing off the team", "clear and helpful", "impressed, with a satisfied smile"]
+  - "clear and helpful, walking a friend through it"
+  - "light and friendly"
+pins:
+  - ["genuinely curious", "playful, a little cheeky", "lowering the voice, intriguing, sharing a secret"]
+  - ["storyteller, warm and unhurried", "sympathetic, shaking the head"]
+  - ["picking up speed, something is about to happen", "amazed, slowing down on the number"]
+  - "astonished, almost laughing"
+relay:
+  - ["energetic, like a sports commentator at the start", "brisk", "warm and clear"]
+  - "brisk, passing the baton"
+  - "quick and bright, passing the baton"
+  - "steady and protective"
+  - ["slowing down, respectful", "delighted, pointing at the listener"]
+rule:
+  - "low and suspenseful, watch this"
+  - ["sharp and firm, stopping everything", "serious, laying down the law", "even firmer, leaving no doubt"]
+  - ["calm and clear", "calm and clear, building the pattern"]
+  - ["generous, letting go", "proud and firm, the line to remember"]
+job-card:
+  - ["helpful, inviting", "light, a small tip between friends"]
+  - ["clear and helpful", "careful and reassuring"]
+  - ["leaning in, this is the good part", "surprised and pleased", "firm and reassuring"]
+  - "gentle, trusting"
+chore:
+  - ["curious, really asking", "flat and bored on purpose, making fun of it"]
+  - "dry and disappointed, a sad little joke"
+outcome:
+  - ["waking up, full of energy", "confident, giving a clear order", "crisp", "firm and honest"]
+  - "excited, everyone moving together"
+  - ["warm, sure of it", "overjoyed, a big finish"]
+tests:
+  - ["clear and helpful", "pleased, remember this one", "measured and firm"]
+  - ["proud", "a friendly warning"]
+honest:
+  - ["respectful, almost surprised", "plain and honest"]
+  - ["matter of fact", "light, counting them off", "easy", "warm and reassuring"]
+gate:
+  - ["slowing down, serious", "grave, very clear"]
+  - ["simple and clear", "firm, each part weighed"]
+  - ["curious, a little worried", "relieved, a warm smile", "calm and amused"]
+handover:
+  - ["encouraging, let's begin", "clear", "clear", "counting them off"]
+  - ["clear", "light and friendly", "gentle but serious"]
+  - "knowing, a wise tip"
+  - "proud and inspiring, the listener can do this"
+remember:
+  - ["pleased, look how far you have come", "crisp", "crisp", "crisp, closing the list"]
+  - ["bright, looking ahead", "eager, like an owner in a hurry", "playful, catching them out", "intriguing, with a smile"]

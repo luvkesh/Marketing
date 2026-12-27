@@ -38,6 +38,7 @@ import {
   PAINS,
   SITE_DESCRIPTION,
   SITE_NAME,
+  SITE_OPEN_GRAPH,
   SITE_TITLE,
   jsonLd,
   siteUrl,
@@ -49,6 +50,7 @@ export function generateMetadata(): Metadata {
     title: { absolute: SITE_TITLE },
     description: SITE_DESCRIPTION,
     alternates: { canonical: "/" },
+    openGraph: { ...SITE_OPEN_GRAPH, url: "/" },
     robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   };
 }

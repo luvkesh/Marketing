@@ -107,7 +107,7 @@ export default async function Community({
         description={`Comments on your posts and messages to your WhatsApp number, in one place. Replies are written by people and go out as the person who wrote them, unless you turn the WhatsApp sales assistant on. Times are in ${zoneLabel(zone)}.`}
       />
       <Disclosure label="How comments are sorted" openLabel="Hide how comments are sorted" className="mb-4">
-        <p className="max-w-2xl text-[13px] text-fg-muted">
+        <p className="max-w-2xl text-[0.8125rem] text-fg-muted">
           New comments and messages arrive each time the connected accounts sync. One that names a legal, press, safety
           or refund topic goes straight to a person (Needs a person). A WhatsApp STOP stops marketing messages to that
           number by itself. The AI can suggest a category and a reply, but only a person sends anything.
@@ -136,12 +136,12 @@ export default async function Community({
           <span className="font-medium">Community manager</span>
           <Badge tone="accent">AI suggestions</Badge>
         </div>
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           Suggests a category and drafts a reply in your brand&apos;s voice for new comments nobody has sorted. It never
           sends anything: you edit a suggested reply and send it yourself.
         </p>
         <Disclosure label="What the AI may see and do" openLabel="Hide what the AI may see and do">
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             Comments a rule sent to a person are never given to it. It can send more comments to a person, but it cannot
             dismiss, handle or answer any.
           </p>
@@ -161,11 +161,11 @@ export default async function Community({
             <Art name="bot" size={72} className="size-14 shrink-0 drop-shadow-md sm:size-18" />
             <div className="flex min-w-0 flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[15px] font-semibold">WhatsApp sales assistant</span>
+                <span className="text-[0.9375rem] font-semibold">WhatsApp sales assistant</span>
                 <Badge tone={assistant.enabled ? "success" : "neutral"}>{assistant.enabled ? "On" : "Off"}</Badge>
                 <Badge tone="accent">AI</Badge>
               </div>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 Answers customers who write to your WhatsApp number from your{" "}
                 <Link className="text-accent hover:underline" href={`${base}/catalog`}>
                   products
@@ -187,7 +187,7 @@ export default async function Community({
             ) : null}
           </InlineAlert>
           <Disclosure label="What the assistant may say and do" openLabel="Hide what the assistant may say and do">
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               It only states a price, a feature or availability that is in your products, and never promises a
               discount, a refund or a date. Every answer is checked before it goes: one with a price that is not in
               your products is thrown away and the chat comes to you. It never sees the customer&apos;s phone number,
@@ -202,7 +202,7 @@ export default async function Community({
                 variant="secondary"
               />
             ) : assistant.products === 0 ? (
-              <p className="text-[13px] text-fg-muted">Add your products first: the assistant answers from them.</p>
+              <p className="text-[0.8125rem] text-fg-muted">Add your products first: the assistant answers from them.</p>
             ) : (
               <ActionForm action={setSalesAssistant.bind(null, org, brand, true)} submitLabel="Turn the assistant on" />
             )
@@ -292,7 +292,7 @@ function CommentItem({
   return (
     <li id={`comment-${c.id}`} className="scroll-mt-24 rounded-2xl target:ring-2 target:ring-accent data-[hashed=true]:ring-2 data-[hashed=true]:ring-accent">
       <Card className="flex flex-col gap-2" data-testid="comment">
-        <div className="flex flex-wrap items-center gap-2 text-[13px]">
+        <div className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
           <Badge tone={status.tone}>{status.label}</Badge>
           <span className="font-medium">{c.author_name}</span>
           <span className="text-fg-muted">
@@ -301,7 +301,7 @@ function CommentItem({
           {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
         <p className="whitespace-pre-wrap wrap-anywhere">{c.text}</p>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-fg-muted">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem] text-fg-muted">
           {category ? <span>Category: {category}</span> : <span>Not categorized yet</span>}
           {why ? <span data-testid="escalated-because">Why a person: {why}</span> : null}
           {window !== null ? (
@@ -325,12 +325,12 @@ function CommentItem({
           {c.note ? <span className="wrap-anywhere">Note: {c.note}</span> : null}
         </div>
         {c.suggestion_note ? (
-          <p className="text-[13px] text-fg-muted" data-testid="suggestion-note">
+          <p className="text-[0.8125rem] text-fg-muted" data-testid="suggestion-note">
             The AI&apos;s note ({c.suggestion_confidence ?? "unknown"} confidence): {c.suggestion_note}
           </p>
         ) : null}
         {said ? (
-          <p className="flex flex-wrap items-center gap-2 text-[13px]" data-testid="assistant-line">
+          <p className="flex flex-wrap items-center gap-2 text-[0.8125rem]" data-testid="assistant-line">
             <Badge tone={said.tone}>Sales assistant</Badge>
             <span className="text-fg-muted">{said.text}</span>
           </p>
@@ -340,7 +340,7 @@ function CommentItem({
             {replies.map((r) => {
               const status = replyStatus(r.status);
               return (
-                <li key={r.id} className="flex flex-col gap-1 text-[13px]" data-testid="reply">
+                <li key={r.id} className="flex flex-col gap-1 text-[0.8125rem]" data-testid="reply">
                   <span className="flex flex-wrap items-center gap-2">
                     <Badge tone={status.tone}>{status.label}</Badge>
                     {r.requested_by_agent ? <Badge tone="accent">By the sales assistant (AI)</Badge> : null}
@@ -362,11 +362,11 @@ function CommentItem({
           </ul>
         ) : null}
         {blocked !== null ? (
-          <p className="text-[13px] text-fg-muted" data-testid="reply-blocked">
+          <p className="text-[0.8125rem] text-fg-muted" data-testid="reply-blocked">
             {blocked}
           </p>
         ) : window !== null && c.status !== "handled" && c.status !== "dismissed" ? (
-          <p className="text-[13px] text-fg-muted" data-testid="reply-window">
+          <p className="text-[0.8125rem] text-fg-muted" data-testid="reply-window">
             {windowText(window, zone)}{" "}
             <Term term={GLOSSARY.service_window.term} explanation={GLOSSARY.service_window.explanation}>
               About the 24-hour reply window

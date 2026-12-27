@@ -9,9 +9,7 @@ import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
-import { PageLinks } from "@/components/page-links";
 import { api, data } from "@/lib/api";
-import { offsetOf, pageHref, pageNumber, pageOf } from "@/lib/paging";
 import { inZone } from "@/lib/publishing";
 import {
   FILTERS,
@@ -19,6 +17,8 @@ import {
   flagLabel,
   MAX_REPLY,
   maxReply,
+  REVIEWS_PAGE,
+  reviewsHref,
   shownFlags,
   reviewReplyStatus,
   reviewStatus,
@@ -34,9 +34,6 @@ type Reply = components["schemas"]["ReviewReplyOut"];
 type Metric = components["schemas"]["ChannelNumbersOut"]["average_rating"];
 type Flag = Review["flags"][number];
 
-/** Reviews on one page (speed hunt 3: 200 of 348 were shown and the rest could not be reached). */
-const REVIEWS_PER_PAGE = 50;
-
 /** Reviews of the brand's business listing and apps (growth backlog EG.2), read by each
  * connected account's sync. Replies go out only through the Action Gateway. */
 export default async function Reviews({
@@ -44,27 +41,21 @@ export default async function Reviews({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ flag?: string; page?: string | string[] }>;
+  searchParams: Promise<{ flag?: string; before_at?: string; before_id?: string }>;
 }) {
   const { org, brand } = await params;
   const search = await searchParams;
   const filter = FILTERS.find((f) => f.value === search.flag)?.value ?? "";
-  const page = pageNumber(search.page);
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/reviews`);
   const path = { org_id: org, brand_id: brand };
   const flag = (filter || undefined) as Flag | undefined;
-  const [brandRow, me, reviews, total, numbers, replies] = await Promise.all([
+  // Older reviews: the page starts after the review these name (newest first).
+  const older = search.before_at && search.before_id ? { before_at: search.before_at, before_id: search.before_id } : {};
+  const [brandRow, me, reviews, numbers, replies] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then(data),
     client.GET("/api/v1/me").then(data),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/reviews", {
-        params: { path, query: { flag, limit: REVIEWS_PER_PAGE, offset: offsetOf(page, REVIEWS_PER_PAGE) } },
-      })
-      .then(data),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/reviews/count", { params: { path, query: { flag } } })
-      .then((r) => data(r).count),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/reviews", { params: { path, query: { flag, limit: REVIEWS_PAGE, ...older } } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/reviews/numbers", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/review-replies", { params: { path } }).then(data),
   ]);
@@ -75,8 +66,6 @@ export default async function Reviews({
   for (const r of [...replies].sort((a, b) => a.created_at.localeCompare(b.created_at))) {
     byReview.set(r.review_id, [...(byReview.get(r.review_id) ?? []), r]);
   }
-  const pages = pageOf(total, page, REVIEWS_PER_PAGE, reviews.length, "Reviews");
-  const pageLink = (n: number) => pageHref(`${base}/reviews`, { flag: filter || undefined }, n);
   return (
     <>
       <HashHighlight />
@@ -85,7 +74,7 @@ export default async function Reviews({
         description={`What customers say about you on Google, Google Play and the App Store, and your replies. Times are in ${zoneLabel(zone)}.`}
       />
       <Disclosure label="How reviews arrive and are sorted" openLabel="Hide how reviews are sorted" className="mb-4">
-        <p className="max-w-2xl text-[13px] text-fg-muted">
+        <p className="max-w-2xl text-[0.8125rem] text-fg-muted">
           Reviews arrive each time a connected listing or app syncs. Google Play shares only the last 7 days of reviews,
           so older ones appear only if they were read before. A review of 1 or 2 stars, or one that complains, is marked
           Complaint; one about legal, press, safety or refund topics needs a person. Replies are written by people and go out
@@ -96,11 +85,11 @@ export default async function Reviews({
       <Card className="mb-4" data-testid="review-numbers">
         <h2 className="mb-2 font-medium">Last 28 days</h2>
         {numbers.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             No reviews read yet: {SITE_NAME} is still finishing its links with Google listings and app stores.
           </p>
         ) : (
-          <ul className="flex flex-col gap-2 text-[13px]">
+          <ul className="flex flex-col gap-2 text-[0.8125rem]">
             {numbers.map((n) => (
               <li key={`${n.channel}-${n.data_realm}`} className="flex flex-wrap items-baseline gap-3">
                 <span className="font-medium">{channelLabel(n.channel)}</span>
@@ -123,26 +112,22 @@ export default async function Reviews({
               {f.label}
             </span>
           ) : (
-            <Link
-              key={f.value}
-              href={f.value ? `${base}/reviews?flag=${f.value}` : `${base}/reviews`}
-            >
+            <Link key={f.value} href={reviewsHref(base, f.value)}>
               {f.label}
             </Link>
           ),
         )}
       </nav>
-      {reviews.length === 0 && page > 1 ? (
+      {"before_at" in older ? (
+        <p className="mb-3 text-[0.8125rem] text-fg-muted">
+          Showing older reviews. <Link className="underline" href={reviewsHref(base, filter)}>Back to the newest</Link>
+        </p>
+      ) : null}
+      {reviews.length === 0 ? (
         <Card>
-          <EmptyState title="No more reviews here">
-            <Link className="text-accent hover:underline" href={pageLink(pages.previous ?? 1)}>
-              Back to the last page
-            </Link>
-          </EmptyState>
-        </Card>
-      ) : reviews.length === 0 ? (
-        <Card>
-          {filter ? (
+          {"before_at" in older ? (
+            <EmptyState title="No older reviews">There are no reviews older than these.</EmptyState>
+          ) : filter ? (
             <EmptyState title="No reviews here">No reviews of this kind right now.</EmptyState>
           ) : (
             <EmptyState title="No reviews yet">
@@ -153,8 +138,6 @@ export default async function Reviews({
           )}
         </Card>
       ) : (
-        <>
-        <PageLinks pages={pages} href={pageLink} label="Pages of reviews" previousLabel="Newer reviews" nextLabel="Older reviews" />
         <ul className="flex flex-col gap-3" data-testid="reviews">
           {reviews.map((r) => (
             <ReviewItem
@@ -168,9 +151,13 @@ export default async function Reviews({
             />
           ))}
         </ul>
-        <PageLinks pages={pages} href={pageLink} label="More reviews" previousLabel="Newer reviews" nextLabel="Older reviews" />
-        </>
       )}
+      {reviews.length === REVIEWS_PAGE ? (
+        <p className="mt-4 text-[0.8125rem]" data-testid="older-reviews">
+          <span className="text-fg-muted">Showing {REVIEWS_PAGE} reviews, newest first. </span>
+          <Link className="underline" href={reviewsHref(base, filter, reviews[reviews.length - 1])}>Show older reviews</Link>
+        </p>
+      ) : null}
     </>
   );
 }
@@ -210,7 +197,7 @@ function ReviewItem({
   return (
     <li id={`review-${r.id}`} className="scroll-mt-24 rounded-2xl target:ring-2 target:ring-accent data-[hashed=true]:ring-2 data-[hashed=true]:ring-accent">
       <Card className="flex flex-col gap-2" data-testid="review">
-        <div className="flex flex-wrap items-center gap-2 text-[13px]">
+        <div className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
           <Badge tone={status.tone}>{status.label}</Badge>
           <span aria-label={`${r.rating} of 5 stars`} className="text-warning">
             {stars(r.rating)}
@@ -231,7 +218,7 @@ function ReviewItem({
         </div>
         {r.text ? <p className="whitespace-pre-wrap wrap-anywhere">{r.text}</p> : <p className="text-fg-muted">Rating only, no text.</p>}
         {r.reply_text ? (
-          <p className="whitespace-pre-wrap wrap-anywhere border-l-2 border-border pl-3 text-[13px]">
+          <p className="whitespace-pre-wrap wrap-anywhere border-l-2 border-border pl-3 text-[0.8125rem]">
             <span className="text-fg-muted">Your reply on the platform: </span>
             {r.reply_text}
           </p>
@@ -241,7 +228,7 @@ function ReviewItem({
             {replies.map((p) => {
               const s = reviewReplyStatus(p.status);
               return (
-                <li key={p.id} className="flex flex-col gap-1 text-[13px]" data-testid="review-reply">
+                <li key={p.id} className="flex flex-col gap-1 text-[0.8125rem]" data-testid="review-reply">
                   <span className="flex flex-wrap items-center gap-2">
                     <Badge tone={s.tone}>{s.label}</Badge>
                     <span className="text-fg-muted">{inZone(p.verified_at ?? p.created_at, zone)}</span>

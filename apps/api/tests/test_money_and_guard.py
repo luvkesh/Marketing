@@ -93,6 +93,29 @@ def test_guard_allows_ordinary_segments() -> None:
 
 
 @pytest.mark.parametrize(
+    ("name", "definition"),
+    [
+        ("Pune families", {"geographies": ["Shivajinagar, Pune"]}),
+        ("Jewellery lovers", {"geographies": ["Jaipur"]}),
+        ("Hindustan Times readers", {"interests": ["Hindustani music"]}),
+        ("Weather forecaster fans", {"geographies": ["Chhatrapati Shivaji Terminus"]}),
+        ("Sikkim and Jaisalmer trips", {"geographies": ["Sikkim", "Jaisalmer", "Shivpuri"]}),
+        ("Festive shoppers", {"interests": ["Christmas markets", "Jewel box hotels"]}),
+    ],
+)
+def test_guard_allows_indian_places_and_products(name: str, definition: dict[str, object]) -> None:
+    check_definition(definition, name=name)
+
+
+@pytest.mark.parametrize(
+    "text", ["HIV support", "Jewish families", "Hindus abroad", "Muslims", "caste groups"]
+)
+def test_guard_still_blocks_whole_words(text: str) -> None:
+    with pytest.raises(SensitiveAttributeError):
+        check_definition({"interests": [text]})
+
+
+@pytest.mark.parametrize(
     ("minor", "currency", "text"),
     [
         (5_000_000, "INR", "₹50,000.00"),

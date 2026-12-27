@@ -29,6 +29,27 @@ def test_a_disclosure_names_the_brand_and_says_the_writer_is_with_it() -> None:
     assert has_disclosure("I'm from Aertrip.com, for what it's worth.", "Aertrip.com")
     assert not has_disclosure("Skyline Travel is great. I work in tech.", "Skyline Travel")
     assert not has_disclosure("I work at a travel company.", "Skyline Travel")
+
+
+def test_the_affiliation_must_be_with_the_brand() -> None:
+    brand = "Jaipur Yatra"
+    hidden = (
+        "I work at TCS and once booked a Rajasthan trip with Jaipur Yatra. Go early.",
+        "An employee of Jaipur Yatra told me the forts close at 5. Plan accordingly.",
+        "The team at Jaipur Yatra was lovely to us.",
+    )
+    for text in hidden:
+        assert not has_disclosure(text, brand), text
+    open_ = (
+        "I am the founder of Jaipur Yatra.",
+        "Jaipur Yatra is my company.",
+        "I'm an employee of Jaipur Yatra, for what it's worth.",
+        "Our team at Jaipur Yatra sees this a lot.",
+        "Disclosure: I\u2019m with Jaipur Yatra.",
+        "I run Jaipur Yatra, so take this with salt.",
+    )
+    for text in open_:
+        assert has_disclosure(text, brand), text
     assert links("see www.example.com or https://x.io/a and skyline.travel") == [
         "www.example.com",
         "https://x.io/a",
@@ -139,6 +160,17 @@ async def test_a_draft_without_the_disclosure_fails_qa(t: Team) -> None:
     assert [d["id"] for d in listed] == [again["id"], copy["id"]]
     r = await t.call("viewer", "POST", f"/community-threads/{first['id']}/drafts", {"text": "x"})
     assert r.status_code == 403
+
+
+@pytest.mark.integration
+async def test_a_failed_draft_blocks_no_reply_like_it(t: Team) -> None:
+    brand, (first, second, *_) = await threads(t)
+    words = f"{ANSWER} I work at {brand}."
+    failed = await draft(t, first, f"{words} See https://example.com")
+    assert checks(failed) == ["no_link@1"]
+    # The corrected words on another thread pass: the failed draft never goes out.
+    fixed = await draft(t, second, words)
+    assert fixed["qa_passed"] is True, fixed["qa"]
 
 
 @pytest.mark.integration

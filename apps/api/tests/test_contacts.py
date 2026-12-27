@@ -105,7 +105,7 @@ async def test_a_contact_is_reachable_only_with_a_recorded_opt_in(t: Team) -> No
         "total": 2,
         "reachable": {"email": 1, "whatsapp": 0},
         "tags": {"goa trips": 1, "newsletter": 1},
-        "demo": {"total": 0, "reachable": {"email": 0, "whatsapp": 0}},
+        "demo": {"total": 0, "reachable": {"email": 0, "whatsapp": 0}, "tags": {}},
     }
 
     # The same address again, in another case, is the same contact.
@@ -516,3 +516,41 @@ async def test_other_organizations_never_see_a_contact(
     for who in ("approver", "viewer"):
         r = await t.call(who, "GET", f"/contacts/{asha['id']}")
         assert r.status_code == 403
+
+
+async def test_a_sample_import_never_changes_a_real_contact_nor_the_other_way(t: Team) -> None:
+    """tester-e #3 and #4 (rule 8): rows only change contacts of their own realm, and the
+    list and its count follow the same realm choice as the summary."""
+    real = await contact(t, phone="98000 00003", name="Real person")
+    sample = await contact(t, email="a5@demo.test", data_realm="demo")
+    opt_in = "whatsapp_opt_in_at,consent_evidence"
+    demo_csv = f"phone,tags,{opt_in}\n+919800000003,sample,2026-12-03,sample form\n"
+    body = {"csv": demo_csv, "notice_version": "privacy-2026-01", "data_realm": "demo"}
+    result = await t.made("marketer", "POST", "/contacts/import", body)
+    assert (result["created"], result["updated"], result["consented"]["whatsapp"]) == (0, 0, 0)
+    assert result["invalid"] == [
+        {"line": 2, "reason": "a real contact has this address, and sample contacts never "
+         "change real ones"}
+    ]  # fmt: skip
+    after = await t.made("owner", "GET", f"/contacts/{real['id']}", None)
+    assert after["tags"] == []
+    assert after["channels"]["whatsapp"]["reachable"] is False
+    # A real import over a sample contact does not put a real person's consent in the
+    # sample realm, nor make the sample contact real.
+    live_csv = "email,email_opt_in_at,consent_evidence\na5@demo.test,2026-12-03,form\n"
+    body = {"csv": live_csv, "notice_version": "privacy-2026-01"}
+    result = await t.made("marketer", "POST", "/contacts/import", body)
+    assert (result["updated"], result["consented"]["email"]) == (0, 0)
+    assert result["invalid"][0]["reason"].startswith("a sample contact has this address")
+    kept = await t.made("owner", "GET", f"/contacts/{sample['id']}", None)
+    assert (kept["data_realm"], kept["channels"]["email"]["reachable"]) == ("demo", False)
+
+    # The list and its count can follow the summary's realm.
+    summary = await t.made("owner", "GET", "/contacts/summary", None)
+    assert (summary["total"], summary["demo"]["total"]) == (1, 1)
+    live = await many(t, "owner", "/contacts?data_realm=live")
+    demo = await many(t, "owner", "/contacts?data_realm=demo")
+    assert ([c["id"] for c in live], [c["id"] for c in demo]) == ([real["id"]], [sample["id"]])
+    assert len(await many(t, "owner", "/contacts")) == 2
+    counted = await t.made("owner", "GET", "/contacts/count?data_realm=live", None)
+    assert counted == {"count": summary["total"]}

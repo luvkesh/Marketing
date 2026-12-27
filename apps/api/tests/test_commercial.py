@@ -8,11 +8,14 @@ from collections.abc import AsyncIterator
 from datetime import date, datetime, timedelta
 from typing import Any, Literal
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import text
 
 from mos.budget import spend as budget_spend
+from mos.commerce import commercial
 from mos.core.db import tenant_session
 from mos.core.ids import uuid7
 from mos.core.storage import S3ObjectStore
@@ -487,3 +490,138 @@ async def test_sample_numbers_say_they_leave_ai_out_of_the_cost_to_win_a_custome
     assert cac["status"] == "ok", cac
     assert "Sample numbers count no AI use: it is real money." in cac["notes"]
     assert not any("No AI use was recorded" in n for n in cac["notes"])
+
+
+def test_a_last_day_of_today_or_later_is_yesterday() -> None:
+    """Full days only (tester-b 7): today is not over, and the future has not happened."""
+    now = datetime(2026, 12, 24, 6, 0, tzinfo=ZoneInfo("Asia/Kolkata"))
+    yesterday = date(2026, 12, 23)
+    for last in (date(2026, 12, 24), date(2026, 12, 31), None):
+        win = commercial.window(7, "Asia/Kolkata", now, last)
+        assert (win.first, win.last) == (date(2026, 12, 17), yesterday), last
+    assert commercial.window(7, "Asia/Kolkata", now, date(2026, 12, 12)).last == date(2026, 12, 12)
+
+
+@pytest.mark.integration
+async def test_spend_read_for_only_some_days_says_so_on_every_figure_divided_by_it(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """Days the ad accounts sent nothing for are unknown, not zero (rule 6): the spend and
+    every ratio over it say how many days it covers (tester-b 2, tester-e 2)."""
+    s = await shop(client, test_db)
+    o = await as_org(client, s)
+    meta = await connect(client, o, "simulated_meta_ads")
+    await spend(
+        test_db, o, meta, ("m1", date(2026, 12, 10), 10_000), ("m1", date(2026, 12, 11), 10_000)
+    )
+    key = await s.issue()
+    body = {
+        "orders": [
+            order(
+                "P-1",
+                ordered_at="2026-12-10T10:00:00Z",
+                value_minor=100_000,
+                margin_minor=30_000,
+                customer={"id": "c-1"},
+                touchpoints=[{"occurred_at": "2026-12-10T09:00:00Z", "fbclid": "f-1"}],
+            )
+        ]
+    }
+    assert (await s.send(key, "orders", body)).json()["created"] == 1
+    note = commercial.spend_coverage(7, 2)
+    assert note is not None
+    assert note.startswith("Ad spend covers 2 of 7 days only")
+    found = await money(s)
+    assert found["mer"]["value"] == "5.00"
+    roas = {r["model"]: r["value"] for r in found["roas"]}
+    for v in (
+        found["spend"][0]["value"],
+        found["mer"],
+        found["cac"],
+        found["contribution"],
+        roas["last_touch"],
+    ):
+        assert v["status"] == "ok", v
+        assert note in v["notes"], v
+
+    # Every day read: nothing to say.
+    days = [("m1", date(2026, 12, d), 1_000) for d in (6, 7, 8, 9, 12)]
+    await spend(test_db, o, meta, *days)
+    whole = await money(s)
+    assert not any("Ad spend covers" in n for n in whole["mer"]["notes"])
+    assert commercial.spend_coverage(7, 7) is None
+    assert commercial.spend_coverage(7, 0) is None
+
+
+@pytest.mark.integration
+async def test_refunds_made_today_wait_like_today_s_orders(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """A full-days total does not move with a refund made today (tester-e 6), while a later
+    refund of an older order still counts against that order's window. Sales, margin and
+    the sales credited to channels all agree."""
+    s = await shop(client, test_db)
+    key = await s.issue()
+    now = datetime.now(ZoneInfo("UTC")).replace(microsecond=0)
+    refunds = [
+        {"external_id": "R-in", "amount_minor": 10_000, "refunded_at": "2026-12-11T10:00:00Z"},
+        # After the window's last day (12 Dec, Asia/Kolkata), before today: it counts.
+        {"external_id": "R-out", "amount_minor": 20_000, "refunded_at": "2026-12-12T19:00:00Z"},
+        # Today: not in yet.
+        {"external_id": "R-now", "amount_minor": 5_000, "refunded_at": now.isoformat()},
+    ]
+    body = {
+        "orders": [
+            order(
+                "F-1",
+                ordered_at="2026-12-10T10:00:00Z",
+                value_minor=100_000,
+                margin_minor=40_000,
+                refunds=refunds,
+                touchpoints=[{"occurred_at": "2026-12-10T09:00:00Z", "fbclid": "f-1"}],
+            )
+        ]
+    }
+    assert (await s.send(key, "orders", body)).json()["created"] == 1
+    found = await money(s)
+    [line] = found["revenue"]
+    assert (line["refunded_minor"], line["net_minor"]) == (30_000, 70_000)
+    # The margin keeps its share of 700.00 of 1000.00.
+    assert line["margin_minor"] == 28_000
+    report = await s.get(
+        "/attribution?model=last_touch&start=2026-12-05T18:30:00Z&end=2026-12-12T18:30:00Z"
+    )
+    assert sum(c["credited_minor"] for c in report["by_channel"]) == 70_000, report
+    sales = await s.get("/revenue?start=2026-12-05T18:30:00Z&end=2026-12-12T18:30:00Z")
+    assert sales["by_currency"][0]["refunded_minor"] == 30_000
+
+
+@pytest.mark.integration
+async def test_a_missing_margin_names_the_payment_link_payments(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """A payment-link payment never carries a margin: "Left after costs" says that is why
+    (tester-b 8)."""
+    s = await shop(client, test_db)
+    o = await as_org(client, s)
+    meta = await connect(client, o, "simulated_meta_ads")
+    await spend(test_db, o, meta, ("m1", date(2026, 12, 10), 10_000))
+    key = await s.issue()
+    body = {
+        "orders": [
+            order(
+                "S-1", ordered_at="2026-12-10T10:00:00Z", value_minor=50_000, margin_minor=10_000
+            ),
+            order("L-1", ordered_at="2026-12-10T11:00:00Z", value_minor=49_900),
+        ]
+    }
+    assert (await s.send(key, "orders", body)).json()["created"] == 2
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE customer_order SET source = 'paylink' WHERE external_id = 'L-1'")
+        )
+    found = await money(s)
+    assert found["contribution"]["reason"] == (
+        "A margin is not given for every order (1 of 2 have one). 1 of the orders without "
+        "one is a payment through a payment link, which never carries a margin."
+    )

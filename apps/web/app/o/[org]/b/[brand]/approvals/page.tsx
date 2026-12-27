@@ -240,7 +240,7 @@ export default async function Approvals({
           <Card role="region" aria-label="Waiting for you in the Studio and in planning" className="flex flex-col gap-3">
             <div>
               <h2 className="font-medium">Waiting for you in the Studio and in planning</h2>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 Briefs, content, strategies and month plans sent for your yes, and posts to put up by hand. Open one to decide it on its own page.
               </p>
             </div>
@@ -259,7 +259,7 @@ export default async function Approvals({
           <Card role="region" aria-label="Statements waiting for your yes" className="flex flex-col gap-3">
             <div>
               <h2 className="font-medium">Statements waiting for your yes</h2>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 Claims your team wants to make about the brand. Open one on Approved statements to read its evidence and approve
                 or reject it.
               </p>
@@ -278,13 +278,13 @@ export default async function Approvals({
         {inReview.length > 0 ? (
           <Card role="region" aria-label="Website changes to review" className="flex flex-col gap-2" data-testid="site-reviews">
             <h2 className="font-medium">Website changes waiting for review</h2>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               Each is approved or rejected on its own page, where you see the page before and after.{" "}
               {can(rights, "content.approve")
                 ? "Someone other than its writer decides."
                 : `${whoMayDecide("content.approve", who)} decide them.`}
             </p>
-            <ul className="flex flex-col gap-1 text-[13px]">
+            <ul className="flex flex-col gap-1 text-[0.8125rem]">
               {inReview.map((r) => (
                 <li key={r.change.id} className="flex flex-wrap items-baseline gap-2">
                   <Link
@@ -331,7 +331,7 @@ export default async function Approvals({
           >
             <div>
               <h2 className="font-medium">Approve several at once</h2>
-              <p className="text-[13px] text-fg-muted max-sm:sr-only">
+              <p className="text-[0.8125rem] text-fg-muted max-sm:sr-only">
                 Tick the requests you have read, then approve them together, up to {TOGETHER_MAX} at a time. Anything
                 that involves money, or that one of your rules holds back, is still approved on its own.
               </p>
@@ -387,16 +387,16 @@ export default async function Approvals({
                 <h2 className="font-medium">{label}</h2>
                 <Badge tone={statusBadge(a).tone}>{statusBadge(a).label}</Badge>
                 {a.status === "pending" ? (
-                  <span className="text-[13px] text-fg-muted">{timeLeft(a.expires_at, now)}</span>
+                  <span className="text-[0.8125rem] text-fg-muted">{timeLeft(a.expires_at, now)}</span>
                 ) : null}
                 {isDemoRequest(request) ? <Badge tone="warning">Demo data</Badge> : null}
                 {opens ? (
-                  <Link className="text-[13px] text-accent hover:underline" href={opens.href}>
+                  <Link className="text-[0.8125rem] text-accent hover:underline" href={opens.href}>
                     {opens.label}
                   </Link>
                 ) : null}
               </div>
-              <dl className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_minmax(0,1fr)]">
+              <dl className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1 text-[0.8125rem] sm:grid-cols-[10rem_minmax(0,1fr)]">
                 <dt className="text-fg-muted">Asked by</dt>
                 <dd>{askedBy(request, me.id, members)}</dd>
                 {request.estimated_cost_minor !== null && request.currency ? (
@@ -455,23 +455,23 @@ export default async function Approvals({
               ) : null}
               {/* A heading and spacing, not a second box inside the card (owner rule). */}
               <section aria-label="Content to approve" className="border-t border-border/60 pt-4">
-                <h3 className="mb-2 text-[13px] font-medium text-fg-muted">
+                <h3 className="mb-2 text-[0.8125rem] font-medium text-fg-muted">
                   {a.status === "pending" && (!canDecide || (mine(a) && !a.you_may_self_approve))
                     ? "What it asks to do"
                     : contentHeading(a.status)}
                 </h3>
-                {content.length === 0 ? <p className="text-[13px] text-fg-muted">There is no text to read: it points only at records.</p> : null}
+                {content.length === 0 ? <p className="text-[0.8125rem] text-fg-muted">There is no text to read: it points only at records.</p> : null}
                 <dl className="flex flex-col gap-2 text-sm">
                   {content.map(([k, v], i) => (
                     <div key={`${k}-${i}`}>
-                      <dt className="text-[12px] font-medium text-fg-muted">{k}</dt>
+                      <dt className="text-[0.75rem] font-medium text-fg-muted">{k}</dt>
                       <dd className="whitespace-pre-wrap break-words">{v}</dd>
                     </div>
                   ))}
                 </dl>
               </section>
               <Disclosure>
-                <dl className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_minmax(0,1fr)]">
+                <dl className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1 text-[0.8125rem] sm:grid-cols-[10rem_minmax(0,1fr)]">
                   <dt className="text-fg-muted">Department</dt>
                   <dd>{departmentName(request.department)}</dd>
                   {request.channel ? (
@@ -512,11 +512,11 @@ export default async function Approvals({
                 </div>
               ) : a.status === "pending" && mine(a) ? (
                 <div className="flex flex-col gap-3">
-                  <p className="text-[13px] text-fg-muted">{OWN_REQUEST_NOTE}</p>
+                  <p className="text-[0.8125rem] text-fg-muted">{OWN_REQUEST_NOTE}</p>
                   <WithdrawForm action={decideApproval.bind(null, org, brand, a.id, "withdraw")} id={`withdraw-${a.id}`} />
                 </div>
               ) : a.status === "pending" && !canDecide ? (
-                <p className="text-[13px] text-fg-muted">{whoMayDecide(a.required_permission, who)} decide this.</p>
+                <p className="text-[0.8125rem] text-fg-muted">{whoMayDecide(a.required_permission, who)} decide this.</p>
               ) : null}
               {together && a.status === "pending" && a.low_risk && !mine(a) ? (
                 <label className="flex min-h-11 items-center gap-2 text-sm sm:min-h-0">
@@ -565,7 +565,7 @@ export default async function Approvals({
               <Art name="mail" size={48} className="size-12 shrink-0" />
               <div className="min-w-0">
                 <h2 className="font-medium">Get this list by email</h2>
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-[0.8125rem] text-fg-muted">
                   {digest
                     ? `You get an email at ${digest.time_of_day.slice(0, 5)} on each day that something waits for your yes${digest.status === "paused" ? " (paused now)" : ""}. It goes to ${me.email}, and each link opens the request after you sign in.`
                     : `One email on each day that something waits for your yes, sent to ${me.email}. Each link opens the request on your phone after you sign in. Nothing is sent on days when nothing waits.`}
@@ -595,7 +595,7 @@ export default async function Approvals({
               <ChannelLogo channel="whatsapp" className="size-12 shrink-0" />
               <div className="min-w-0">
                 <h2 className="font-medium">Get this list on WhatsApp</h2>
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-[0.8125rem] text-fg-muted">
                   {whatsappDigest && myNumber
                     ? `You get a WhatsApp message at ${whatsappDigest.time_of_day.slice(0, 5)} on each day that something waits for your yes${whatsappDigest.status === "paused" ? " (paused now)" : ""}. It goes to ${myNumber}, and its button opens this list after you sign in.`
                     : myNumber

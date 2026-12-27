@@ -83,6 +83,7 @@ export const RESERVATION_STATUS: Record<Reservation["status"], { label: string; 
 export const RELEASE_REASON: Record<string, string> = {
   failed: "the action failed",
   rejected: "the approval was rejected",
+  withdrawn: "the person who asked withdrew it",
   expired: "the approval expired",
 };
 
@@ -244,6 +245,23 @@ export function spentLine(
   return `${formatMinor(spent, currency)} spent, ${formatMinor(w.confirmed_minor, currency)} of it confirmed`;
 }
 
+/**
+ * A period's Spent cell in "By period": "None reported" when the platforms reported no
+ * spend for its days, so a period nobody read is not shown as ₹0.00 spent (missing is not
+ * zero). The platforms leave out days and campaigns with no spend, so nothing reported is
+ * all the page can say.
+ */
+export function spentCell(
+  w: Pick<BudgetWindow, "estimated_minor" | "confirmed_minor">,
+  currency: string,
+  channel?: string | null,
+): string {
+  const spent = w.estimated_minor + w.confirmed_minor;
+  if (spent > 0) return formatMinor(spent, currency);
+  // WhatsApp charges are not ad spend: they are in Used (spentLine).
+  return channel === "whatsapp" ? "In Used" : "None reported";
+}
+
 const AD_CHANNELS: Record<string, string> = { meta_ads: "Meta Ads", google_ads: "Google Ads" };
 
 /** "meta_ads" → "Meta Ads"; other channels as they are named. */
@@ -266,6 +284,15 @@ export function demoCountedMinor(
   return spend.reduce((sum, c) => (c.integration_account_id && demo.has(c.integration_account_id) ? sum + c.counted_minor : sum), 0);
 }
 
+/**
+ * The other brands whose campaigns count in an org-wide budget's lines, so the page reads
+ * their ad accounts too (names, and which are simulated). Lines of a brand you cannot see
+ * carry no brand.
+ */
+export function otherBrands(spend: readonly Pick<CampaignSpend, "brand_id">[], brand: string): string[] {
+  return [...new Set(spend.flatMap((c) => (c.brand_id && c.brand_id !== brand ? [c.brand_id] : [])))];
+}
+
 /** "₹1,11,640.83 of what is used comes from simulated ad accounts", beside the Demo data badge. */
 export function demoLine(demoMinor: number, currency: string): string {
   return `${formatMinor(demoMinor, currency)} of what is used comes from simulated ad accounts, and counts against this limit like real spend`;
@@ -281,10 +308,14 @@ export function countedLine(c: CampaignSpend, currency: string): string {
   return `${formatMinor(c.reserved_minor, currency)} set aside counts until it spends more`;
 }
 
-/** How full the window is, 0 to 100, for a meter. */
+/**
+ * How full the window is, 0 to 100, for a meter: rounded down, as the API rounds the
+ * "% used" badge and the 50, 80 and 100% alerts, so the meter never shows a share the badge
+ * and the alerts have not reached.
+ */
 export function usedPercent(w: BudgetWindow): number {
   if (w.limit_minor <= 0) return 100;
-  return Math.min(100, Math.round((w.used_minor * 100) / w.limit_minor));
+  return Math.min(100, Math.floor((w.used_minor * 100) / w.limit_minor));
 }
 
 export type Parsed<T> = { body: T; error?: undefined } | { body?: undefined; error: string };

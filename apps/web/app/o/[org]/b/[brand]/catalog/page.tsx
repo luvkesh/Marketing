@@ -116,7 +116,7 @@ export default async function Catalog({
               </div>
             ) : (
               <table className="w-full text-sm">
-                <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+                <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted">
                   <tr>
                     <th className="px-4 py-2 font-medium">Product</th>
                     <th className="px-4 py-2 text-right font-medium">Price</th>
@@ -135,7 +135,7 @@ export default async function Catalog({
                     <tr>
                       <td className="px-4 py-2">
                         <p className="font-medium wrap-anywhere">{p.name}</p>
-                        <p className="text-[12px] text-fg-muted">
+                        <p className="text-[0.75rem] text-fg-muted">
                           {p.sku}
                           {p.category ? ` · ${p.category}` : ""}
                         </p>
@@ -150,7 +150,7 @@ export default async function Catalog({
                         {p.gross_margin?.status === "ok" ? (
                           `${p.gross_margin.value_pct}%`
                         ) : (
-                          <span className="text-[12px] text-fg-muted" title="Worked out only when the price and your cost are known">
+                          <span className="text-[0.75rem] text-fg-muted" title="Worked out only when the price and your cost are known">
                             Not available{p.gross_margin?.reason ? `: ${marginReason(p.gross_margin.reason)}` : ""}
                           </span>
                         )}
@@ -245,7 +245,7 @@ export default async function Catalog({
             <Card>
               <h2 className="mb-3 font-medium">Archived</h2>
               {archivedTotal > archived.length ? (
-                <p className="mb-3 text-[13px] text-fg-muted">
+                <p className="mb-3 text-[0.8125rem] text-fg-muted">
                   The first {count(archived.length)} of {count(archivedTotal)} by product code. Search above to find the others.
                 </p>
               ) : null}
@@ -310,7 +310,7 @@ export default async function Catalog({
           </Card>
           <Card>
             <h2 className="mb-1 font-medium">Import a spreadsheet</h2>
-            <p className="mb-4 text-[13px] text-fg-muted">
+            <p className="mb-4 text-[0.8125rem] text-fg-muted">
               Save the sheet as CSV with these column names: sku, name, currency, and if you have them category, description,
               price, unit_cost, availability. Rows with a product code already here are updated. Any error rejects the whole file.
             </p>

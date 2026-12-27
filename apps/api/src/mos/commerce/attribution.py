@@ -45,6 +45,7 @@ from mos.commerce.models import (
     OrderTouchpoint,
     counted,
     kept_margin,
+    refunded_by,
 )
 from mos.core.db import OrgContext
 from mos.core.ids import uuid7
@@ -262,15 +263,21 @@ _Parts = list[tuple[int, int, str, UUID | None]]
 
 
 async def _orders(
-    session: AsyncSession, brand_id: UUID, start: datetime, end: datetime, realm: str
+    session: AsyncSession,
+    brand_id: UUID,
+    start: datetime,
+    end: datetime,
+    realm: str,
+    refunds_before: datetime | None = None,
 ) -> list[tuple[UUID, str, int, int | None]]:
-    """The window's counted orders: id, currency, net value after refunds, kept margin."""
+    """The window's counted orders: id, currency, net value after the refunds made before
+    ``refunds_before`` (as the sales totals count them), kept margin."""
     rows = await session.execute(
         select(
             CustomerOrder.id,
             CustomerOrder.currency,
-            CustomerOrder.value_minor - CustomerOrder.refunded_minor,
-            kept_margin(),
+            CustomerOrder.value_minor - refunded_by(refunds_before),
+            kept_margin(refunded_by(refunds_before)),
         ).where(
             CustomerOrder.brand_id == brand_id,
             CustomerOrder.data_realm == realm,
@@ -330,10 +337,14 @@ async def report(
     model: Model,
     *,
     realm: str = "live",
+    refunds_before: datetime | None = None,
 ) -> Report:
     """Revenue per channel and per our campaign under one model, for orders placed in
     ``[start, end)``."""
-    return (await reports(session, brand_id, start, end, (model,), realm=realm))[model]
+    found = await reports(
+        session, brand_id, start, end, (model,), realm=realm, refunds_before=refunds_before
+    )
+    return found[model]
 
 
 async def reports(
@@ -344,10 +355,11 @@ async def reports(
     models: Sequence[Model] = MODELS,
     *,
     realm: str = "live",
+    refunds_before: datetime | None = None,
 ) -> dict[Model, Report]:
     """``report`` for several models over one window, reading the orders and the shares
     once."""
-    orders = await _orders(session, brand_id, start, end, realm)
+    orders = await _orders(session, brand_id, start, end, realm, refunds_before)
     credits = await _credits(session, brand_id, start, end, models, realm)
     minimum = await linear_min_coverage(session, brand_id)
     return {m: _report(m, start, end, realm, orders, credits[m], minimum) for m in models}
@@ -436,11 +448,12 @@ async def by_campaign(
     model: Model,
     *,
     realm: str = "live",
+    refunds_before: datetime | None = None,
 ) -> list[CampaignCredit]:
     """Sales and margin credited to our campaigns (touchpoints tagged ``mos-<uuid>``) for
     orders placed in ``[start, end)``, split by the same shares as ``report``. A campaign
     with no credited order is not listed; the caller says why a value is missing."""
-    orders = await _orders(session, brand_id, start, end, realm)
+    orders = await _orders(session, brand_id, start, end, realm, refunds_before)
     if not orders:
         return []
     credits = await _credits(session, brand_id, start, end, (model,), realm)
@@ -455,10 +468,11 @@ async def report_and_campaigns(
     model: Model,
     *,
     realm: str = "live",
+    refunds_before: datetime | None = None,
 ) -> tuple[Report, list[CampaignCredit]]:
     """``report`` and, when it is ``ok``, ``by_campaign`` for one model and window, reading
     the orders and the shares once."""
-    orders = await _orders(session, brand_id, start, end, realm)
+    orders = await _orders(session, brand_id, start, end, realm, refunds_before)
     by_order = (await _credits(session, brand_id, start, end, (model,), realm))[model]
     minimum = await linear_min_coverage(session, brand_id)
     found = _report(model, start, end, realm, orders, by_order, minimum)

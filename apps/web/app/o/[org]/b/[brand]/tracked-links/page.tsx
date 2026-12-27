@@ -70,7 +70,7 @@ export default async function TrackedLinks({
             ? "Nothing is on it yet. Choose links from the list below."
             : `On it now, in this order: ${page.links.map((l) => l.name).join(", ")}.`}
         </p>
-        <p className="text-[13px] text-fg-muted">It holds up to {MAX_ON_LINK_PAGE} links, oldest first.</p>
+        <p className="text-[0.8125rem] text-fg-muted">It holds up to {MAX_ON_LINK_PAGE} links, oldest first.</p>
       </Card>
 
       {canMake ? (
@@ -111,11 +111,11 @@ export default async function TrackedLinks({
               Show it on my link page
             </label>
             {pageFull ? (
-              <p id="page-full" className="text-[13px] text-fg-muted" data-testid="link-page-full">
+              <p id="page-full" className="text-[0.8125rem] text-fg-muted" data-testid="link-page-full">
                 Your link page is full ({MAX_ON_LINK_PAGE} links). Take one off it first, below.
               </p>
             ) : null}
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               A link cannot be edited later, so an address you already shared keeps leading to the same place. Archive it and
               make a new one.
             </p>
@@ -142,7 +142,7 @@ export default async function TrackedLinks({
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <span className="min-w-0 font-medium wrap-anywhere">{l.name}</span>
                   {shareCode(l.go_url) ? (
-                    <span className="text-[13px] text-fg-muted" data-testid="tracked-link-code">
+                    <span className="text-[0.8125rem] text-fg-muted" data-testid="tracked-link-code">
                       {shareCode(l.go_url)}
                     </span>
                   ) : null}
@@ -169,7 +169,7 @@ export default async function TrackedLinks({
                         variant="secondary"
                       />
                     ) : (
-                      <p className="self-center text-[13px] text-fg-muted">
+                      <p className="self-center text-[0.8125rem] text-fg-muted">
                         Link page full: take one off to show this one.
                       </p>
                     )}
@@ -189,7 +189,7 @@ export default async function TrackedLinks({
           </ul>
         )}
         <PageLinks pages={pages} href={pageLink} label="More links" previousLabel="Newer links" nextLabel="Older links" />
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           Clicks are measured by us: each time a person opens a link&apos;s address. The previews that WhatsApp, Instagram
           and similar apps draw are not counted, but one person who opens a link twice counts twice.
         </p>

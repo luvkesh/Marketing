@@ -1,6 +1,7 @@
 import { Badge, Button, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Segmented } from "@mos/ui";
 import Link from "next/link";
 
+import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { api, data } from "@/lib/api";
@@ -66,9 +67,9 @@ export default async function FreeLibraries({
         title="Free photos, videos and sounds"
         description="Search free libraries and save what you like to your Media library. Only files you may use in ads and change are shown, and each one keeps its credit."
         actions={
-          <Link className="text-[13px] text-accent hover:underline" href={base}>
-            ← Media library
-          </Link>
+          <BackLink className="text-[0.8125rem] text-accent hover:underline" href={base}>
+            Media library
+          </BackLink>
         }
       />
       {sources.length === 0 ? (
@@ -193,7 +194,7 @@ export default async function FreeLibraries({
             </div>
           ) : null}
 
-          <p className="mt-8 text-[12px] text-fg-muted">
+          <p className="mt-8 text-[0.75rem] text-fg-muted">
             Free files from{" "}
             {sources.map((s, i) => (
               <span key={s.name}>
@@ -232,7 +233,7 @@ function StockTile({
         ) : item.preview_url ? (
           <StockPreview src={item.preview_url} alt={item.title} />
         ) : (
-          <p className="grid h-full place-items-center text-[13px] text-fg-muted">No preview</p>
+          <p className="grid h-full place-items-center text-[0.8125rem] text-fg-muted">No preview</p>
         )}
         {item.kind === "video" && length ? (
           <span className="absolute bottom-2 right-2">
@@ -244,7 +245,7 @@ function StockTile({
         <a href={item.page_url} target="_blank" rel="noreferrer" className="line-clamp-2 font-medium hover:underline">
           {item.title}
         </a>
-        <p className="text-[12px] text-fg-muted">
+        <p className="text-[0.75rem] text-fg-muted">
           {item.creator ? (
             <>
               by{" "}
@@ -266,7 +267,7 @@ function StockTile({
             {item.credit_required ? "Credit needed" : "No credit needed"}
           </Badge>
         </div>
-        <p className="text-[12px] text-fg-muted">
+        <p className="text-[0.75rem] text-fg-muted">
           <a className="hover:underline" href={item.licence_url} target="_blank" rel="noreferrer">
             {item.licence_name}
           </a>

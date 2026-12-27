@@ -40,8 +40,8 @@ export function ThemePicker({ initial, labels }: { initial: Theme; labels: Theme
               aria-checked={chosen}
               onClick={() => setTheme(option)}
               className={cn(
-                "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm max-[360px]:px-2 transition-colors duration-150 ease-soft",
-                chosen ? "bg-surface-raised font-medium text-fg shadow-xs" : "text-fg-muted hover:text-fg",
+                "mos-pick flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm max-[360px]:px-2 transition-colors duration-150 ease-soft",
+                chosen ? "font-medium" : "text-fg-muted hover:text-fg",
               )}
             >
               <Icon aria-hidden="true" className="size-4" />
@@ -50,7 +50,7 @@ export function ThemePicker({ initial, labels }: { initial: Theme; labels: Theme
           );
         })}
       </div>
-      {theme === "auto" && labels.autoHint ? <p className="text-[13px] text-fg-muted">{labels.autoHint}</p> : null}
+      {theme === "auto" && labels.autoHint ? <p className="text-[0.8125rem] text-fg-muted">{labels.autoHint}</p> : null}
     </div>
   );
 }

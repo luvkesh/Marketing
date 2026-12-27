@@ -38,9 +38,9 @@ export default async function Facts({ params }: { params: Promise<{ org: string;
               <ul className="flex flex-col gap-3">
                 {facts.proposals.map((p) => (
                   <li key={p.id} className="rounded-md border border-warning/40 p-3">
-                    <p className="font-mono text-[13px]">{p.key}</p>
+                    <p className="font-mono text-[0.8125rem]">{p.key}</p>
                     <p className="text-sm">{showValue(p.value)}</p>
-                    {p.rationale ? <p className="text-[13px] text-fg-muted">Why: {p.rationale}</p> : null}
+                    {p.rationale ? <p className="text-[0.8125rem] text-fg-muted">Why: {p.rationale}</p> : null}
                     {canConfirm ? (
                     <div className="mt-2 flex gap-2">
                       <ActionForm action={decideFact.bind(null, org, brand, p.id, true)} submitLabel="Accept" className="flex" />
@@ -59,7 +59,7 @@ export default async function Facts({ params }: { params: Promise<{ org: string;
               </div>
             ) : (
               <table className="w-full text-sm">
-                <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+                <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted">
                   <tr>
                     <th className="px-4 py-2 font-medium">Fact</th>
                     <th className="px-4 py-2 font-medium">Value</th>
@@ -70,12 +70,12 @@ export default async function Facts({ params }: { params: Promise<{ org: string;
                 <tbody className="divide-y divide-border">
                   {facts.confirmed.map((f) => (
                     <tr key={f.id}>
-                      <td className="px-4 py-2 font-mono text-[13px]">{f.key}</td>
+                      <td className="px-4 py-2 font-mono text-[0.8125rem]">{f.key}</td>
                       <td className="px-4 py-2">
                         {showValue(f.value)}
-                        {f.source_ref ? <p className="text-[12px] text-fg-muted">Source: {f.source_ref}</p> : null}
+                        {f.source_ref ? <p className="text-[0.75rem] text-fg-muted">Source: {f.source_ref}</p> : null}
                       </td>
-                      <td className="px-4 py-2 text-[13px] text-fg-muted">
+                      <td className="px-4 py-2 text-[0.8125rem] text-fg-muted">
                         <Badge tone="success">v{f.version}</Badge>{" "}
                         {f.confirmed_at ? dateOnly(f.confirmed_at, zone) : ""}
                       </td>

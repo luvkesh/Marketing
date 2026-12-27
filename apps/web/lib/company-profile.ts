@@ -18,6 +18,7 @@ type BusinessModel = NonNullable<Profile["business_models"]>[number];
  */
 export const PROFILE_FIELD_SOURCE: Record<Exclude<keyof Profile, "brand_style">, "form" | "kept" | "languages"> = {
   legal_identity: "form",
+  postal_address: "form",
   industry: "form",
   business_category: "form",
   business_models: "form",
@@ -66,6 +67,7 @@ export function profileFromForm(previous: Profile | undefined, form: FormData, l
     existing_marketing_assets: previous?.existing_marketing_assets ?? [],
     languages: languages ? languageNames(languages) : (previous?.languages ?? []),
     legal_identity: optional(form, "legal_identity"),
+    postal_address: optional(form, "postal_address"),
     industry: optional(form, "industry"),
     business_category: optional(form, "business_category"),
     business_models: unique(form.getAll("business_models").map(String)) as BusinessModel[],

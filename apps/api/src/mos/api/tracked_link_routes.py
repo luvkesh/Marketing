@@ -13,9 +13,10 @@ from fastapi import APIRouter, Depends, Path, Query, Request
 from pydantic import BaseModel, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.api.http_security import public_key, within_request_limit
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
-from mos.core.errors import not_found
+from mos.core.errors import ProblemError, not_found
 from mos.paylinks import links, service, short, tokens
 from mos.paylinks.models import TrackedLink
 
@@ -73,6 +74,20 @@ class FollowOut(BaseModel):
 def _settings(request: Request) -> Settings:
     settings: Settings = request.app.state.settings
     return settings
+
+
+async def public_limit(request: Request, kind: str, target: str) -> bool:
+    """Whether one more request of a public address fits the request limit
+    (``MOS_API_RATE_LIMIT_*``, per link rather than per person: visitors have no account).
+    Over it, a click still leads on but is not counted, so a loop cannot inflate the counts
+    (bug t2-9)."""
+    settings = _settings(request)
+    return await within_request_limit(
+        request.app.state.rate_limiter,
+        public_key(kind, target),
+        per_minute=settings.api_rate_limit_per_minute,
+        burst=settings.api_rate_limit_burst,
+    )
 
 
 def _go_url(settings: Settings, row: TrackedLink, code: str | None = None) -> str:
@@ -226,6 +241,7 @@ async def follow_tracked_link(
     if found is None:
         raise not_found("link")
     org_id, link_id = found
+    count = count and await public_limit(request, "go", str(link_id))
     async with tenant_session(OrgContext(org_id, "system", None), maker) as session:
         url = await links.follow(session, org_id, link_id, now=datetime.now(UTC), count=count)
     if url is None:
@@ -279,9 +295,14 @@ async def follow_short_address(
     link that is archived."""
     found = await short.find(maker, code.upper())
     if found is None:
+        # Guessing codes: unknown codes share one bucket, so trying many in a row is
+        # refused while every real code keeps working.
+        if not await public_limit(request, "short-unknown", "all"):
+            raise ProblemError(429, "rate_limited", "too many unknown addresses; try later")
         raise not_found("address")
     key = _settings(request).payment_link_token_key
     if found.kind == "go":
+        count = count and await public_limit(request, "go", str(found.target_id))
         async with tenant_session(OrgContext(found.org_id, "system", None), maker) as session:
             url = await links.follow(
                 session, found.org_id, found.target_id, now=datetime.now(UTC), count=count

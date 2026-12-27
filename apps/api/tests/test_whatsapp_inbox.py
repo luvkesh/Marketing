@@ -335,6 +335,84 @@ async def test_a_customer_who_sent_stop_can_start_again_themselves(
     )
 
 
+async def test_a_start_older_than_a_stop_never_turns_the_customer_back_on(
+    t: Team, test_db: DbHandles
+) -> None:
+    """t3-5: the newest message wins. A START sent before a STOP stays undone when both
+    come in one sync with the STOP listed first, or when the START comes in a later sync."""
+    ref = f"waba-{uuid4().hex[:8]}"
+    account = await connect(t, "simulated_whatsapp", ref)
+    await read(t, account)
+    asha_id = (await inbox_of(t))["Do you have fares to Shimla this weekend?"]["contact_id"]
+    agreed = {
+        "channel": "whatsapp",
+        "status": "opted_in",
+        "method": "form",
+        "evidence": "Ticked 'WhatsApp offers' at checkout",
+        "notice_version": "privacy-2026-01",
+        "occurred_at": (datetime.now(UTC) - timedelta(hours=1)).isoformat(),
+    }
+    r = await t.call("marketer", "POST", f"/contacts/{asha_id}/consent", agreed)
+    assert r.status_code in (200, 201), r.text
+    now = datetime.now(UTC)
+    # One sync, the STOP (sent later) listed before the START (sent earlier).
+    twin().receive(ref, ASHA, "Asha", "Stop", at=now - timedelta(minutes=5))
+    twin().receive(ref, ASHA, "Asha", "Start", at=now - timedelta(minutes=10))
+    await read(t, account)
+    # Ravi: STOP read first, then a START sent before it arrives in a later sync.
+    twin().receive(ref, RAVI, "Ravi", "STOP!", at=now - timedelta(minutes=5))
+    await read(t, account)
+    twin().receive(ref, RAVI, "Ravi", "START!", at=now - timedelta(minutes=10))
+    await read(t, account)
+
+    messages = await inbox_of(t)
+    # Read in the order they were sent, Asha's START came while she still agreed (nothing to
+    # take back) and her STOP then stood; Ravi's late START changed nothing: a person reads it.
+    assert messages["START!"]["status"] == "new"
+    asha = await t.made("marketer", "GET", f"/contacts/{asha_id}", None)
+    assert asha["channels"]["whatsapp"]["reachable"] is False
+    assert asha["history"][0]["method"] == "whatsapp_stop"
+    ravi = await t.made("marketer", "GET", f"/contacts/{messages['STOP!']['contact_id']}", None)
+    assert ravi["channels"]["whatsapp"]["reachable"] is False
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        lifted = await session.scalar(
+            select(Suppression.id).where(
+                Suppression.channel == "whatsapp", Suppression.lifted_at.is_not(None)
+            )
+        )
+    assert lifted is None
+
+
+def test_hindi_full_stops_hinglish_and_full_width_stops_are_read() -> None:
+    """t3-3, t3-4: the danda is punctuation, full-width letters are letters, and the usual
+    Hinglish ways to say stop go to a person (never an opt-out by guessing)."""
+    for text in (
+        "बंद करो।",
+        "रोको।",
+        "बंद।",
+        "बंद करो॥",
+        "\uff53\uff54\uff4f\uff50",
+        "\uff33\uff34\uff2f\uff30!",
+    ):
+        assert parse.is_stop(text), text
+        assert parse.maybe_stop(text) is None, text
+    for text, words in (
+        ("Band kar do", "band kar do"),
+        ("Stop karo", "stop karo"),
+        ("stop kar do please", "stop kar do"),
+        ("बंद कर दो", "बंद कर दो"),
+        ("बंद कर दो।", "बंद कर दो"),
+        ("ये मैसेज बंद करें।", "बंद करें"),
+    ):
+        assert not parse.is_stop(text), text
+        assert parse.maybe_stop(text) == words, text
+    for text in ("Cancel", "please stop sending these"):
+        assert not parse.is_stop(text), text
+        assert parse.maybe_stop(text) is not None, text
+    assert parse.is_start("शुरू करो।")
+    assert parse.maybe_stop("Bandra se Goa ka fare?") is None
+
+
 def test_webhook_bodies_and_stop_words_are_read_as_meta_sends_them() -> None:
     raw = (
         b'{"object":"whatsapp_business_account","entry":[{"id":"1","changes":[{"field":'

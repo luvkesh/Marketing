@@ -7,6 +7,7 @@ import {
   longTag,
   repeatedLine,
   listHref,
+  sampleTags,
   narrowed,
   pageLine,
   retagLine,
@@ -43,11 +44,25 @@ describe("contact list filters", () => {
   });
 
   it("asks the API for who can and cannot be reached", () => {
-    expect(apiFilter(filterOf({ reach: "email" }))).toEqual({ reachable_on: "email" });
-    expect(apiFilter(filterOf({ reach: "no-whatsapp", q: "98765" }))).toEqual({ q: "98765", unreachable_on: "whatsapp" });
-    expect(apiFilter(filterOf({}))).toEqual({});
+    expect(apiFilter(filterOf({ reach: "email" }))).toEqual({ reachable_on: "email", data_realm: "live" });
+    expect(apiFilter(filterOf({ reach: "no-whatsapp", q: "98765" }))).toEqual({
+      q: "98765",
+      unreachable_on: "whatsapp",
+      data_realm: "live",
+    });
+    expect(apiFilter(filterOf({}))).toEqual({ data_realm: "live" });
     expect(narrowed(filterOf({}))).toBe(false);
     expect(narrowed(filterOf({ tag: "vip" }))).toBe(true);
+  });
+
+  it("lists real or sample contacts, as the counts above the list do (tester-e #4)", () => {
+    const sample = filterOf({ tag: "sample", data: "demo" });
+    expect(sample.sample).toBe(true);
+    expect(apiFilter(sample)).toEqual({ tag: "sample", data_realm: "demo" });
+    expect(listHref("/o/1/b/2", sample, 2)).toBe("/o/1/b/2/contacts?tag=sample&page=2&data=demo");
+    expect(filterOf({ data: "other" }).sample).toBeUndefined();
+    expect(sampleTags({ total: 2, tags: { goa: 2 } })).toEqual({ goa: 2 });
+    expect(sampleTags({ total: 2 })).toEqual({});
   });
 
   it("keeps the filters in every link, and the page from 2 on", () => {

@@ -90,9 +90,11 @@ export function AssistantDrawer({
 
   const toggle = useRef(() => {});
   const closedForOther = useRef(false);
+  const openNow = useRef(false);
   const askButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     toggle.current = () => change(!open);
+    openNow.current = open;
   });
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -103,7 +105,10 @@ export function AssistantDrawer({
     };
     window.addEventListener("keydown", onKey);
     const stop = closeWhenOtherOpens("ask", () => {
-      // The palette is opening on top: focus stays in it, not back on the Ask button.
+      // The palette is opening on top: focus stays in it, not back on the Ask button. Only when
+      // Ask was open: a flag left from a palette opened over a closed Ask would keep the next
+      // real close from returning focus to the Ask button.
+      if (!openNow.current) return;
       closedForOther.current = true;
       setOpen(false);
     });

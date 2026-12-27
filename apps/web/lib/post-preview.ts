@@ -34,6 +34,17 @@ export function previewParts(copy: Copy): { title: string; body: string; posts: 
   };
 }
 
+/**
+ * An email's body as it goes out (`mos.email.sending.opening`): campaign email is plain
+ * text, which has no hidden preview line, so mail apps show the start of the body under the
+ * subject. The preheader therefore opens the body, unless the text already starts with it.
+ */
+export function emailOpening(preheader: string, text: string): string {
+  const first = preheader.split(/\s+/).filter(Boolean).join(" ");
+  if (!first || text.trimStart().startsWith(first)) return text;
+  return `${first}\n\n${text.trimStart()}`;
+}
+
 /** Text split so hashtags, mentions and links can be coloured as platforms do. */
 export function highlight(text: string): { text: string; marked: boolean }[] {
   return text

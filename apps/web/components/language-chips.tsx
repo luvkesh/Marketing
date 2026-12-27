@@ -27,7 +27,7 @@ export function LanguageChips({ name, legend, defaultValues = [] }: { name: stri
   const extra = defaultValues.filter((c) => !known.has(c)).map((c) => [c, c] as [string, string]);
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-2 flex items-center gap-1.5 text-[13px] font-medium text-fg">
+      <legend className="mb-2 flex items-center gap-1.5 text-[0.8125rem] font-medium text-fg">
         <Languages aria-hidden="true" className="size-4" />
         {legend}
       </legend>

@@ -187,7 +187,7 @@ export async function retagContacts(org: string, brand: string, _prev: FormState
   const ids = form.getAll("ids").filter((v): v is string => typeof v === "string" && v.length > 0);
   if (!everyone && !ids.length) return { error: "Tick the contacts to change, or choose everyone who matches." };
   const filter = apiFilter(
-    filterOf({ q: text(form, "q"), tag: text(form, "tag"), reach: text(form, "reach") }),
+    filterOf({ q: text(form, "q"), tag: text(form, "tag"), reach: text(form, "reach"), data: text(form, "data") }),
   );
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/tags", {

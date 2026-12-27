@@ -163,6 +163,7 @@ async def test_brand_wide_reads_agree_with_each_contacts_state(
     assert summary["demo"] == {
         "total": len(demo),
         "reachable": {c: sum(states[i][c] for i in demo) for c in CHANNELS},
+        "tags": {},  # the sample contact here has no tags
     }
     assert summary["reachable"] == {"email": 3, "whatsapp": 2}
 

@@ -120,7 +120,7 @@ export function AdaptationEditor({
                 />
               )}
             </Field>
-            <p className="text-[12px]" data-testid={`count-${field}`}>
+            <p className="text-[0.75rem]" data-testid={`count-${field}`}>
               {use.label ? (
                 <Counter label={use.label} over={use.over} problem={use.problem} />
               ) : (
@@ -134,7 +134,7 @@ export function AdaptationEditor({
         );
       })}
       {tags.length ? (
-        <p className="flex gap-3 text-[12px]" data-testid="count-tags">
+        <p className="flex gap-3 text-[0.75rem]" data-testid="count-tags">
           {tags.map((t) => (
             <Counter key={t.label} label={t.label} over={t.over} />
           ))}
@@ -144,12 +144,12 @@ export function AdaptationEditor({
           page then reads none, so "the brand has no pictures yet" would not be true. */}
       {!limits.images && count === 0 ? null : (
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-[13px] font-medium">Pictures</legend>
-          <p className="text-[12px]" data-testid="count-media">
+          <legend className="mb-1 text-[0.8125rem] font-medium">Pictures</legend>
+          <p className="text-[0.75rem]" data-testid="count-media">
             <Counter label={`This post takes ${mediaRule(limits).replace(/^(\w)/, (c) => c.toLowerCase())} ${count} chosen.`} over={mediaOver} under={mediaUnder} />
           </p>
           {full ? (
-            <p className="text-[12px] text-fg-muted" data-testid="media-full">
+            <p className="text-[0.75rem] text-fg-muted" data-testid="media-full">
               That is as many as this kind of post takes. Untick one to choose another.
             </p>
           ) : null}
@@ -157,7 +157,7 @@ export function AdaptationEditor({
             <input key={id} type="hidden" name="asset_version_ids" value={id} />
           ))}
           {assets.length === 0 ? (
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               The brand has no pictures yet. Add them in the{" "}
               {library ? (
                 <Link className="text-accent hover:underline" href={library}>
@@ -177,7 +177,7 @@ export function AdaptationEditor({
                 return (
                   <li key={a.versionId}>
                     <label
-                      className={`flex flex-col gap-1 rounded-md border p-2 text-[12px] ${shut && position < 0 ? "cursor-not-allowed opacity-60" : "cursor-pointer"} ${position >= 0 ? "border-accent" : "border-border"}`}
+                      className={`flex flex-col gap-1 rounded-md border p-2 text-[0.75rem] ${shut && position < 0 ? "cursor-not-allowed opacity-60" : "cursor-pointer"} ${position >= 0 ? "border-accent" : "border-border"}`}
                     >
                       <span className="flex items-center gap-2">
                         <input

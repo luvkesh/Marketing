@@ -3387,7 +3387,7 @@
             "type": "string"
           },
           "method": {
-            "default": "ai_search@1",
+            "default": "ai_search@2",
             "title": "Method",
             "type": "string"
           },
@@ -3510,7 +3510,7 @@
             "type": "string"
           },
           "method": {
-            "default": "ai_search@1",
+            "default": "ai_search@2",
             "title": "Method",
             "type": "string"
           },
@@ -16190,6 +16190,18 @@
             ],
             "title": "Marketing History"
           },
+          "postal_address": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postal Address"
+          },
           "products_and_services_summary": {
             "anyOf": [
               {
@@ -17002,6 +17014,22 @@
       },
       "ContactFilter": {
         "properties": {
+          "data_realm": {
+            "anyOf": [
+              {
+                "enum": [
+                  "live",
+                  "demo"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only live or only sample (demo) contacts, as the summary counts them; none: both.",
+            "title": "Data Realm"
+          },
           "q": {
             "anyOf": [
               {
@@ -18231,6 +18259,7 @@
                 "type": "null"
               }
             ],
+            "description": "What the spend paid for, or what a refund gives back for.",
             "title": "Action"
           },
           "created_at": {
@@ -18239,6 +18268,7 @@
             "type": "string"
           },
           "credits": {
+            "description": "A spend is the whole charge, however many grants paid it; a refund is all it gave back for one charge.",
             "title": "Credits",
             "type": "integer"
           },
@@ -18249,6 +18279,12 @@
             ],
             "title": "Kind",
             "type": "string"
+          },
+          "refund": {
+            "default": false,
+            "description": "Credits given back for work that failed, not a new grant.",
+            "title": "Refund",
+            "type": "boolean"
           },
           "source": {
             "anyOf": [
@@ -19973,6 +20009,14 @@
               "type": "integer"
             },
             "title": "Reachable",
+            "type": "object"
+          },
+          "tags": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "The 100 most used tags and their sample contacts.",
+            "title": "Tags",
             "type": "object"
           },
           "total": {
@@ -24658,8 +24702,15 @@
             "title": "Expires At"
           },
           "left": {
+            "description": "What is left of it, with what refunds gave back to it (a refund is not a grant of its own here).",
             "title": "Left",
             "type": "integer"
+          },
+          "refund": {
+            "default": false,
+            "description": "Credits given back for failed work whose own grant is not listed.",
+            "title": "Refund",
+            "type": "boolean"
           },
           "source": {
             "enum": [
@@ -50711,7 +50762,7 @@
                 "type": "null"
               }
             ],
-            "description": "The organization's default if left out.",
+            "description": "An ISO 4217 code; the organization's default if left out.",
             "title": "Currency"
           },
           "data_realm": {
@@ -51383,8 +51434,14 @@
             "title": "Label",
             "type": "string"
           },
+          "removed": {
+            "default": 0,
+            "description": "Dates of the list the brand removed; restore them from the removed dates.",
+            "title": "Removed",
+            "type": "integer"
+          },
           "to_add": {
-            "description": "Dates of the list the brand does not have yet (a removed one counts as had).",
+            "description": "Dates of the list the brand never had (a removed one is not added again).",
             "title": "To Add",
             "type": "integer"
           }
@@ -55873,11 +55930,23 @@
             "title": "Brand",
             "type": "string"
           },
+          "can_rejoin": {
+            "default": false,
+            "description": "Unsubscribed by their own choice only, so 'Subscribe me again' can work (not a bounce, a spam complaint or a person's do-not-contact entry).",
+            "title": "Can Rejoin",
+            "type": "boolean"
+          },
           "organization": {
             "default": "",
             "description": "The organization: unsubscribing stops email from all its brands.",
             "title": "Organization",
             "type": "string"
+          },
+          "test": {
+            "default": false,
+            "description": "The link of a test copy a team member sent themselves: it changes nothing.",
+            "title": "Test",
+            "type": "boolean"
           },
           "unsubscribed": {
             "title": "Unsubscribed",
@@ -62996,7 +63065,7 @@
             "type": "string"
           },
           "rule": {
-            "default": "season-plan@2",
+            "default": "season-plan@3",
             "title": "Rule",
             "type": "string"
           }
@@ -81005,6 +81074,28 @@
               "description": "Part of a name or an email address, or four or more digits of a phone number; case ignored.",
               "title": "Q"
             }
+          },
+          {
+            "description": "Only live or only sample (demo) contacts; none: both.",
+            "in": "query",
+            "name": "data_realm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "live",
+                    "demo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only live or only sample (demo) contacts; none: both.",
+              "title": "Data Realm"
+            }
           }
         ],
         "responses": {
@@ -81211,6 +81302,28 @@
               "description": "Part of a name or an email address, or four or more digits of a phone number; case ignored.",
               "title": "Q"
             }
+          },
+          {
+            "description": "Only live or only sample (demo) contacts; none: both.",
+            "in": "query",
+            "name": "data_realm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "live",
+                    "demo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only live or only sample (demo) contacts; none: both.",
+              "title": "Data Realm"
+            }
           }
         ],
         "responses": {
@@ -81345,6 +81458,28 @@
               ],
               "description": "Part of a name or an email address, or four or more digits of a phone number; case ignored.",
               "title": "Q"
+            }
+          },
+          {
+            "description": "Only live or only sample (demo) contacts; none: both.",
+            "in": "query",
+            "name": "data_realm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "live",
+                    "demo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only live or only sample (demo) contacts; none: both.",
+              "title": "Data Realm"
             }
           }
         ],
@@ -105207,7 +105342,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/reviews": {
       "get": {
-        "description": "Newest first, one page at a time; ``/reviews/count`` says how many there are.",
+        "description": "Newest first, one page at a time: by ``offset`` (``/reviews/count`` says how many\nthere are), or after the last review's ``reviewed_at`` and ``id`` given as\n``before_at`` and ``before_id``.",
         "operationId": "list_reviews_api_v1_orgs__org_id__brands__brand_id__reviews_get",
         "parameters": [
           {
@@ -105310,6 +105445,40 @@
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before_at",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before At"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before Id"
             }
           }
         ],
@@ -106902,6 +107071,7 @@
         ]
       },
       "post": {
+        "description": "409 ``already_listed`` for the same name on the same first day.",
         "operationId": "add_event_api_v1_orgs__org_id__brands__brand_id__season_events_post",
         "parameters": [
           {
@@ -107039,6 +107209,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/starter-lists": {
       "get": {
+        "description": "The starter lists with a date still to come (one whose dates have all passed is not\noffered, bug t2-10), each with how many of its dates the brand has not got or removed.",
         "operationId": "starter_lists_api_v1_orgs__org_id__brands__brand_id__season_events_starter_lists_get",
         "parameters": [
           {
@@ -107309,7 +107480,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/{event_id}/remove": {
       "post": {
-        "description": "Removes it from the list; a removed starter date is not added again.",
+        "description": "Removes it from the list; a removed starter date is not added again by its list, but\ncan be restored.",
         "operationId": "remove_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__remove_post",
         "parameters": [
           {
@@ -107371,6 +107542,75 @@
           }
         ],
         "summary": "Remove Event",
+        "tags": [
+          "seasons"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/{event_id}/restore": {
+      "post": {
+        "description": "Puts a removed date back on the list. 409 ``already_listed`` when the same name on the\nsame day is on the list again.",
+        "operationId": "restore_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonEventOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Restore Event",
         "tags": [
           "seasons"
         ]
@@ -117190,7 +117430,7 @@
     },
     "/api/v1/orgs/{org_id}/credits": {
       "get": {
-        "description": "The organization's credits: the balance, each grant with what is left of it, the\nprice of each action and the latest entries. For a metered organization the month's plan\ncredits are granted on the first read or spend of the month.",
+        "description": "The organization's credits: the balance, each grant with what is left of it, the\nprice of each action and the latest entries (one per charge, grant or refund). For a\nmetered organization the month's plan credits are granted on the first read or spend of\nthe month.",
         "operationId": "get_credits_api_v1_orgs__org_id__credits_get",
         "parameters": [
           {

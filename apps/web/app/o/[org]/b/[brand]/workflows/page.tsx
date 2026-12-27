@@ -69,7 +69,7 @@ export default async function Workflows({
       ) : (
         <Card role="region" aria-label="Runs" className="max-w-5xl overflow-x-auto p-0">
           <table className="w-full text-sm">
-            <thead className="border-b border-border text-left text-[12px] uppercase tracking-wide text-fg-muted">
+            <thead className="border-b border-border text-left text-[0.75rem] uppercase tracking-wide text-fg-muted">
               <tr>
                 <th scope="col" className="px-4 py-2 font-medium">Work</th>
                 <th scope="col" className="px-4 py-2 font-medium">Status</th>
@@ -89,7 +89,7 @@ export default async function Workflows({
                   <td className="px-4 py-2">
                     <Badge tone={stateTone(run.state)}>{stateLabel(run.state)}</Badge>
                     {run.held_from ? (
-                      <span className="ml-2 text-[13px] text-fg-muted">from {stateLabel(run.held_from).toLowerCase()}</span>
+                      <span className="ml-2 text-[0.8125rem] text-fg-muted">from {stateLabel(run.held_from).toLowerCase()}</span>
                     ) : null}
                   </td>
                   <td className="px-4 py-2 text-fg-muted">{taskCounts(run.tasks)}</td>

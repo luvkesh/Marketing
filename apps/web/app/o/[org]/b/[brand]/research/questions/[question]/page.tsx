@@ -70,8 +70,8 @@ export default async function ResearchQuestion({
               <p className="max-w-prose whitespace-pre-line">{q.summary}</p>
               {q.gaps.length > 0 ? (
                 <>
-                  <h3 className="mt-3 text-[13px] font-medium">What the sources could not answer</h3>
-                  <ul className="mt-1 list-disc pl-5 text-[13px]">
+                  <h3 className="mt-3 text-[0.8125rem] font-medium">What the sources could not answer</h3>
+                  <ul className="mt-1 list-disc pl-5 text-[0.8125rem]">
                     {q.gaps.map((g) => (
                       <li key={g}>{g}</li>
                     ))}
@@ -96,7 +96,7 @@ export default async function ResearchQuestion({
           <h2 id="sources-given" className="mb-2 font-medium">
             Sources it could read
           </h2>
-          <ul className="flex flex-col gap-1 text-[13px]">
+          <ul className="flex flex-col gap-1 text-[0.8125rem]">
             {q.source_ids.map((id) => {
               const s = byId.get(id);
               return (
@@ -152,8 +152,8 @@ function ProposalCard({
       </div>
       {p.queries && p.queries.length > 0 ? (
         <div>
-          <h4 className="text-[13px] font-medium">Search queries in this topic</h4>
-          <ul aria-label="Search queries in this topic" className="mt-1 flex flex-wrap gap-1.5 text-[13px]">
+          <h4 className="text-[0.8125rem] font-medium">Search queries in this topic</h4>
+          <ul aria-label="Search queries in this topic" className="mt-1 flex flex-wrap gap-1.5 text-[0.8125rem]">
             {p.queries.map((query) => (
               <li key={query} className="rounded border border-border px-1.5 py-0.5">
                 {query}
@@ -163,8 +163,8 @@ function ProposalCard({
         </div>
       ) : null}
       <div>
-        <h4 className="text-[13px] font-medium">Cites</h4>
-        <ol className="mt-1 flex list-decimal flex-col gap-1 pl-5 text-[13px]">
+        <h4 className="text-[0.8125rem] font-medium">Cites</h4>
+        <ol className="mt-1 flex list-decimal flex-col gap-1 pl-5 text-[0.8125rem]">
           {p.citations.map((c) => (
             <li key={c.source_id}>
               {sources.get(c.source_id)?.title ?? "A source that is no longer listed"}
@@ -175,7 +175,7 @@ function ProposalCard({
         </ol>
       </div>
       {p.issues.length > 0 ? (
-        <ul className="list-disc pl-5 text-[13px] text-danger">
+        <ul className="list-disc pl-5 text-[0.8125rem] text-danger">
           {p.issues.map((i) => (
             <li key={i}>{i}</li>
           ))}
@@ -187,7 +187,7 @@ function ProposalCard({
             <ActionForm action={decideProposal.bind(null, org, brand, question, p.index, true)} submitLabel="Accept as a finding" />
           ) : null}
           <details>
-            <summary className="cursor-pointer text-[13px] text-accent">Reject…</summary>
+            <summary className="cursor-pointer text-[0.8125rem] text-accent">Reject…</summary>
             <div className="mt-2">
               <ActionForm
                 action={decideProposal.bind(null, org, brand, question, p.index, false)}
@@ -202,7 +202,7 @@ function ProposalCard({
           </details>
         </div>
       ) : (
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           {p.status === "accepted" ? "Accepted" : "Rejected"} by a person{p.decided_at ? ` on ${day(p.decided_at, timeZone)}` : ""}
           {p.note ? `: ${p.note}` : "."}
           {p.finding_id ? (

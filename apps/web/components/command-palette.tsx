@@ -165,16 +165,17 @@ export function CommandPalette({
       id={`${listId}-${index}`}
       role="option"
       aria-selected={index === active}
+      data-active={index === active ? "" : undefined}
       className={cn(
-        "flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm",
-        index === active ? "bg-accent-soft" : "hover:bg-fg/5",
+        "mos-option flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm",
+        index === active ? undefined : "hover:bg-fg/5",
       )}
       onMouseDown={(event) => event.preventDefault()}
       onClick={() => choose(option)}
     >
       <span className="min-w-0">
         <span className="block truncate font-medium">{option.label}</span>
-        {option.detail ? <span className="block truncate text-[12px] text-fg-muted">{option.detail}</span> : null}
+        {option.detail ? <span className="block truncate text-[0.75rem] text-fg-muted">{option.detail}</span> : null}
       </span>
       <Badge>{option.tag}</Badge>
     </li>
@@ -186,24 +187,30 @@ export function CommandPalette({
       <button
         type="button"
         onClick={open}
-        aria-label={label}
+        aria-keyshortcuts="Control+K Meta+K"
         className="flex h-9 w-full items-center gap-2 rounded-full border border-transparent bg-fg/[0.06] px-3.5 text-sm max-sm:size-10 max-sm:justify-center max-sm:px-0 text-fg-muted transition-[color,border-color] duration-150 ease-soft hover:border-fg-muted/40 hover:text-fg"
       >
         <Search aria-hidden="true" className="size-4 shrink-0" />
-        {/* A phone's bar has room for the magnifier only; the button keeps its name. */}
-        <span className="min-w-0 flex-1 truncate text-left max-sm:hidden">{label}</span>
-        {/* Phones have no keyboard shortcut, and the top bar has no room for one. */}
-        <Kbd className="hidden sm:inline-flex pointer-coarse:hidden!">{shortcut}</Kbd>
+        {/* A phone's bar has room for the magnifier only; the words stay as the button's name
+            (sr-only), so the name is the words on screen and needs no aria-label. */}
+        <span className="min-w-0 flex-1 truncate text-left max-sm:sr-only">{label}</span>
+        {/* Phones have no keyboard shortcut, and the top bar has no room for one. The key is
+            said by aria-keyshortcuts, not read out as part of the name. */}
+        <Kbd aria-hidden="true" className="hidden sm:inline-flex pointer-coarse:hidden!">
+          {shortcut}
+        </Kbd>
       </button>
       <dialog
         ref={dialog}
         aria-label={labels.dialog}
-        className="mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl overflow-hidden mos-liquid rounded-[22px] p-0 text-fg backdrop:bg-black/30 backdrop:backdrop-blur-sm open:animate-in open:fade-in-0 open:zoom-in-95 open:duration-150"
+        className="mx-auto mt-[12vh] max-h-[calc(100dvh-12vh-1rem)] w-[calc(100%-2rem)] max-w-xl overflow-hidden open:flex open:flex-col mos-liquid rounded-[22px] p-0 text-fg backdrop:bg-black/30 backdrop:backdrop-blur-sm open:animate-in open:fade-in-0 open:zoom-in-95 open:duration-150"
         onClick={(event) => {
           if (event.target === dialog.current) dialog.current.close();
         }}
       >
-        <div className="border-b border-border p-3">
+        {/* On a short screen (400% zoom) the list shrinks and scrolls; the box and the live
+            count under it always stay in view. */}
+        <div className="shrink-0 border-b border-border p-3">
           <label htmlFor={`${listId}-input`} className="sr-only">
             {labels.input}
           </label>
@@ -217,7 +224,7 @@ export function CommandPalette({
             aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
             autoComplete="off"
             placeholder={labels.placeholder}
-            className="w-full bg-transparent text-[16px] outline-none sm:pointer-fine:text-sm"
+            className="w-full bg-transparent text-[1rem] outline-none sm:pointer-fine:text-sm"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -235,11 +242,11 @@ export function CommandPalette({
             }}
           />
         </div>
-        <ul id={listId} role="listbox" aria-label={labels.results} className="max-h-[50vh] overflow-y-auto p-2">
+        <ul id={listId} role="listbox" aria-label={labels.results} className="max-h-[50vh] min-h-0 overflow-y-auto p-2">
           {pages.map((option, index) => renderOption(option, index))}
           {found.map((option, index) => renderOption(option, pages.length + index))}
         </ul>
-        <p className="border-t border-border px-4 py-2 text-[12px] text-fg-muted" aria-live="polite">
+        <p className="shrink-0 border-t border-border px-4 py-2 text-[0.75rem] text-fg-muted" aria-live="polite">
           {q.length > 0 && q.length < MIN_QUERY
             ? labels.min
             : searching

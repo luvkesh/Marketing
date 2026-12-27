@@ -134,7 +134,7 @@ export default async function Listing({
             openLabel="Hide history"
           >
             <ul
-              className="flex flex-col gap-3 pt-2 text-[13px]"
+              className="flex flex-col gap-3 pt-2 text-[0.8125rem]"
               data-testid="listing-updates"
             >
               {updates.map((r) => (
@@ -144,7 +144,7 @@ export default async function Listing({
           </Disclosure>
         ) : null}
         <Disclosure label="How this works" openLabel="Hide how this works">
-          <p className="max-w-2xl pt-2 text-[13px] text-fg-muted">
+          <p className="max-w-2xl pt-2 text-[0.8125rem] text-fg-muted">
             Each change goes to Google as you, once your controls allow it, and
             shows Live only when Google confirms it. This page shows what was
             set from here: a change made in Google&apos;s own app is not read
@@ -216,7 +216,7 @@ function Account({
         />
         {/* A basis, so on a phone the words drop below the picture instead of shrinking. */}
         <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1">
-          <span className="flex flex-wrap items-center gap-2 text-[13px] text-fg-muted">
+          <span className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-fg-muted">
             {u.account_name}
             {u.data_realm === "demo" ? (
               <Badge tone="warning">Demo data</Badge>
@@ -225,13 +225,13 @@ function Account({
           <h2 className="text-xl font-semibold">
             {first ? first.title : "Your listing is up to date"}
           </h2>
-          <p className="max-w-xl text-[14px] text-fg-muted">
+          <p className="max-w-xl text-[0.875rem] text-fg-muted">
             {first
               ? first.body
               : "Nothing to do right now. We will tell you when something needs you."}
           </p>
           {others.length ? (
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               Also:{" "}
               {others.map((o, i) => (
                 <span key={o.title}>
@@ -251,7 +251,7 @@ function Account({
             </p>
           ) : null}
           {u.in_progress ? (
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               {u.in_progress}{" "}
               {u.in_progress === 1 ? "change is" : "changes are"} on the way.
               See History below.
@@ -281,7 +281,7 @@ function Account({
               ) : null}
               <Art name={t.art} size={56} />
               <span className="font-medium">{t.label}</span>
-              <span className="line-clamp-2 text-[12px] text-fg-muted">
+              <span className="line-clamp-2 text-[0.75rem] text-fg-muted">
                 {tileState(t.key, u)}
               </span>
               {/* The library tile keeps its own rim, so the open one says so in words. */}
@@ -321,7 +321,7 @@ function Account({
           data-testid="listing-form"
         >
           <h2 className="mb-1 text-lg font-semibold">{tile.action}</h2>
-          <p className="mb-3 text-[13px] text-fg-muted">{tile.hint}</p>
+          <p className="mb-3 text-[0.8125rem] text-fg-muted">{tile.hint}</p>
           {tile.key === "offer" ? (
             <>
               <ActionForm
@@ -438,7 +438,7 @@ function Account({
                   <Field
                     id={`update-url-${id}`}
                     label="Button link"
-                    hint="Not needed for Call now."
+                    hint="Starts with https://. Not needed for Call now."
                   >
                     <Input
                       id={`update-url-${id}`}
@@ -462,7 +462,7 @@ function Account({
                     Safari draws with a grey placeholder time) never stands for "open". */}
                 <div
                   aria-hidden
-                  className="grid grid-cols-[minmax(0,6rem)_5rem_minmax(0,1fr)_minmax(0,1fr)] gap-2 text-[12px] text-fg-muted"
+                  className="grid grid-cols-[minmax(0,6rem)_5rem_minmax(0,1fr)_minmax(0,1fr)] gap-2 text-[0.75rem] text-fg-muted"
                 >
                   <span />
                   <span />
@@ -474,7 +474,7 @@ function Account({
                   return (
                     <div
                       key={d}
-                      className="group/closed grid grid-cols-[minmax(0,6rem)_5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 text-[13px]"
+                      className="group/closed grid grid-cols-[minmax(0,6rem)_5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 text-[0.8125rem]"
                     >
                       <span>{dayName(d)}</span>
                       <label className="flex items-center gap-2">
@@ -537,14 +537,14 @@ function Account({
                 </div>
                 {/* Ticking Closed hides the times, which are then not used. */}
                 <div className="group/closed flex flex-col gap-3">
-                  <label className="flex items-center gap-2 text-[13px]">
+                  <label className="flex items-center gap-2 text-[0.8125rem]">
                     <input type="checkbox" name="closed" /> Closed that day
                   </label>
                   <div className="grid gap-3 group-has-checked/closed:hidden sm:grid-cols-2">
                     <Field id={`special-open-${id}`} label="Opens">
                       <Input id={`special-open-${id}`} name="open" type="time" />
                     </Field>
-                    <Field id={`special-close-${id}`} label="Closes">
+                    <Field id={`special-close-${id}`} label="Closes" hint="Before the opening time means the next day.">
                       <Input
                         id={`special-close-${id}`}
                         name="close"
@@ -558,7 +558,7 @@ function Account({
           ) : (
             <>
               {pictures.length === 0 ? (
-                <p className="pt-2 text-[13px] text-fg-muted">
+                <p className="pt-2 text-[0.8125rem] text-fg-muted">
                   No picture is ready. Upload one in your{" "}
                   <Link className="text-accent hover:underline" href={`${base}/assets`}>
                     Media library

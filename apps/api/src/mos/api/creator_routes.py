@@ -168,7 +168,7 @@ async def search_creators(body: service.SearchIn, s: Write, maker: Maker) -> Any
 @router.get("/creators/{creator_id}", response_model=CreatorOut)
 async def get_creator(creator_id: UUID, s: Read, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
-        return creator_out(await service.get(session, s.brand_id, creator_id))
+        return creator_out(await service.current(session, s.brand_id, creator_id))
 
 
 @router.post("/creators/{creator_id}/read", response_model=CreatorOut)

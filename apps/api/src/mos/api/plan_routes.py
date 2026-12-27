@@ -14,7 +14,7 @@ from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.model_gateway import quota
 from mos.plans import credits, features, requests
-from mos.plans.models import CreditEntry, PlanRequest
+from mos.plans.models import PlanRequest
 from mos.tenancy import service as tenancy
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["plan"])
@@ -99,16 +99,31 @@ async def get_plan(ctx: Read, maker: Maker, request: Request) -> PlanOut:
 class GrantOut(BaseModel):
     source: Literal["plan", "pack", "trial", "adjustment"]
     credits: int
-    left: int
+    left: int = Field(
+        description="What is left of it, with what refunds gave back to it (a refund is not "
+        "a grant of its own here)."
+    )
     expires_at: datetime | None = Field(description="None: these credits do not end.")
+    refund: bool = Field(
+        default=False,
+        description="Credits given back for failed work whose own grant is not listed.",
+    )
 
 
 class CreditEntryOut(BaseModel):
     kind: Literal["grant", "spend"]
-    credits: int
+    credits: int = Field(
+        description="A spend is the whole charge, however many grants paid it; a refund is "
+        "all it gave back for one charge."
+    )
     source: str | None
-    action: str | None
+    action: str | None = Field(
+        description="What the spend paid for, or what a refund gives back for."
+    )
     created_at: datetime
+    refund: bool = Field(
+        default=False, description="Credits given back for work that failed, not a new grant."
+    )
 
 
 class CreditsOut(BaseModel):
@@ -124,15 +139,16 @@ class CreditsOut(BaseModel):
     recent: list[CreditEntryOut]
 
 
-def _entry(e: CreditEntry) -> CreditEntryOut:
+def _entry(e: credits.Activity) -> CreditEntryOut:
     return CreditEntryOut.model_validate(e, from_attributes=True)
 
 
 @router.get("/credits", response_model=CreditsOut)
 async def get_credits(ctx: Read, maker: Maker) -> CreditsOut:
     """The organization's credits: the balance, each grant with what is left of it, the
-    price of each action and the latest entries. For a metered organization the month's plan
-    credits are granted on the first read or spend of the month."""
+    price of each action and the latest entries (one per charge, grant or refund). For a
+    metered organization the month's plan credits are granted on the first read or spend of
+    the month."""
     async with tenant_session(ctx, maker) as session:
         s = await credits.status(session, ctx)
         latest = await credits.recent(session, ctx.org_id) if s.plan is not None else []
@@ -146,8 +162,9 @@ async def get_credits(ctx: Read, maker: Maker) -> CreditsOut:
                     credits=g.grant.credits,
                     left=g.left,
                     expires_at=g.grant.expires_at,
+                    refund=credits.is_refund(g.grant),
                 )
-                for g in s.grants
+                for g in credits.by_source(s.grants)
             ],
             prices=dict(s.prices.actions),
             price_list_version=s.prices.version,

@@ -27,6 +27,15 @@ from tests.test_community_sources import RULES
 MARKS = Brandmarks("Aero Saver", ("aerosaver.example",), "https://aerosaver.example/")
 
 
+def test_a_text_that_repeats_its_title_is_scanned_once() -> None:
+    title = "Does anyone know a good way to sort out Jaipur Yatra"
+    text = "Does anyone know a good way to sort out Jaipur Yatra? First time doing this."
+    assert mentions.scanned(title, text) == text
+    assert mentions.scanned("Fort tips", "Go early.") == "Fort tips\nGo early."
+    assert mentions.scanned("Fort tips", "") == "Fort tips"
+    assert mentions.scanned(None, "Go early.") == "Go early."
+
+
 def test_a_mention_is_the_name_or_a_domain_outside_an_address() -> None:
     assert mentions.named(MARKS, "Tried aero  saver last week.") == ("name:Aero Saver", 6, 17)
     assert mentions.named(MARKS, "Booked on aerosaver.example, fine.")[0] == (  # type: ignore[index]

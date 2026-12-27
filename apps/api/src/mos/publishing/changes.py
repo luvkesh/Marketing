@@ -39,6 +39,7 @@ from mos.governance.models import ActionExecution, ActionRequest, Approval
 from mos.iam import service as iam
 from mos.integrations import service as integrations
 from mos.integrations import worker
+from mos.integrations.credentials import CredentialAccess
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
 from mos.outbox import service as outbox
@@ -409,12 +410,15 @@ async def attempt(
     tokens: TokenConfig,
     change_id: UUID,
     limiter: RateLimiter | None = None,
+    credentials: CredentialAccess | None = None,
     *,
     steps: bool = False,
 ) -> ChangeAttempt:
     """One attempt to make the change. With ``steps`` (a ``stepped_session``, as the worker
     runs it) the send is committed as begun before the platform is called, so a worker that
-    dies mid-send is never taken for one that never tried (t5-02)."""
+    dies mid-send is never taken for one that never tried (t5-02). ``credentials`` (the
+    connector worker's) open the account's sign-in for a platform reached with one (Meta, a
+    pasted token)."""
     row = await session.get(PublicationChange, change_id, with_for_update=True)
     if row is None:
         return ChangeAttempt("missing", final=True)
@@ -492,7 +496,15 @@ async def attempt(
     token = execution.issue(tokens.key, ctx, asked_now, tokens.ttl_seconds, approval)
     try:
         done = await worker.execute(
-            session, ctx, store, tokens, token, limiter, account_id=account.id, steps=steps
+            session,
+            ctx,
+            store,
+            tokens,
+            token,
+            limiter,
+            account_id=account.id,
+            credentials=credentials,
+            steps=steps,
         )
     except ProblemError as problem:
         if problem.status == 429:

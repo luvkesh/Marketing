@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { type FormState, csv, optional, problemState, text } from "@/lib/form";
+import { domainOf, readingProblem } from "@/lib/competitors";
 import { instagramHandleOf } from "@/lib/onboarding";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/competitors`;
@@ -61,7 +62,7 @@ export async function checkNow(
     return { ok: "Reading the page. Check again in a few minutes." };
   }
   if (result.data.snapshot.status === "failed") {
-    return { error: result.data.snapshot.reason ?? "It could not be read." };
+    return { error: `It could not be read. ${readingProblem(result.data.snapshot.reason)}` };
   }
   return { ok: found ? `${found} change${found === 1 ? "" : "s"} found.` : "No changes." };
 }
@@ -109,9 +110,7 @@ function competitorFrom(form: FormData): { name: string; domains: string[] } | {
   const name = text(form, "name");
   if (!name) return { error: "Enter the competitor's name." };
   if (name.length > 200) return { error: "Keep the name to 200 characters." };
-  const domains = csv(form, "domains").map((d) =>
-    d.replace(/^https?:\/\//, "").replace(/\/.*$/, "").toLowerCase(),
-  );
+  const domains = csv(form, "domains").map(domainOf);
   const bad = domains.find((d) => !DOMAIN.test(d));
   if (bad) return { error: `“${bad}” is not a website. Write it as a domain, such as example.com.` };
   return { name, domains };

@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 import { type FormState, optional, problemState, text } from "@/lib/form";
 import { ALREADY_SENT, STALE_PAGE, keyFor, replayed, sentProblem } from "@/lib/idempotency";
 import { FIELDS, newPageMissing, plainZone, siteAddressProblem } from "@/lib/sites";
-import { pagesFrom, sentence } from "@/lib/vitals";
+import { pagesFrom, problemUrl, readable, sentence } from "@/lib/vitals";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/website`;
 
@@ -55,6 +55,17 @@ export async function removeZone(
   if (result.error) return problemState(plainZone(result.error));
   revalidatePath(`${root(org, brand)}/${site}`);
   return { ok: "Removed." };
+}
+
+/** Archives a site added by mistake or no longer used; its address can then back a new site. */
+export async function archiveSite(org: string, brand: string, site: string, _prev: FormState, _form: FormData): Promise<FormState> {
+  const client = await api(`${root(org, brand)}/${site}`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/archive", {
+    params: { path: { org_id: org, brand_id: brand, site_id: site } },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand));
+  redirect(root(org, brand));
 }
 
 /** Drafts a change of one page: an update (`page_ref`) or a new page (`page_kind`, `slug`). */
@@ -164,12 +175,16 @@ export async function decideChange(
 const VITALS_MESSAGES: Record<string, string> = {
   not_web_vitals: "That service does not read page speed (Core Web Vitals).",
   no_web_vitals_account: "Start reading this site's page speed first.",
+  realm_mismatch: "A simulated page speed service reads only demo sites, and a real one only real sites.",
 };
 
 function vitalsProblem(error: unknown): FormState {
   const state = problemState(error);
   const code = isProblem(error) ? error.code : "";
   if (VITALS_MESSAGES[code]) return { ...state, error: VITALS_MESSAGES[code] };
+  // Which of the lines typed is wrong: the API names it beside its reason.
+  const line = isProblem(error) && code === "invalid_page" ? problemUrl(error.detail) : null;
+  if (line && state.error) return { ...state, error: `${readable(line)}: ${sentence(state.error)}` };
   return state.error ? { ...state, error: sentence(state.error) } : state;
 }
 

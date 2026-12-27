@@ -10,6 +10,7 @@ from httpx import AsyncClient
 from sqlalchemy import select
 
 from mos.audit.models import AuditEvent
+from mos.commerce.models import CustomerOrder
 from mos.core.db import OrgContext, tenant_session
 from mos.customers import referrals
 from tests.conftest import DbHandles
@@ -221,3 +222,53 @@ async def test_no_referrals_is_unavailable_and_codes_need_contacts_permission(
         f"{s.base}/referral-programmes/{p['id']}/codes", json={}, headers=auth(s.owner)
     )
     assert (r.status_code, r.json()["code"]) == (422, "customer_required")
+
+
+async def test_an_ended_programme_and_sample_orders_make_no_referrals(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    s = await shop(client, test_db)
+    p = await programme(client, s, hold_days=0)
+    url = f"{s.base}/referral-programmes/{p['id']}"
+    r = await client.post(f"{url}/codes", json={"email": "inv@example.test"}, headers=auth(s.owner))
+    code = r.json()["code"]["code"]
+    r = await client.post(f"{url}/status", json={"status": "active"}, headers=auth(s.owner))
+    assert r.status_code == 200, r.text
+    key = await s.issue()
+    friend_b = order(
+        "B", ordered_at=ago(2), customer={"email": "b@example.test"}, referral_code=code
+    )
+    assert (await s.send(key, "orders", {"orders": [friend_b]})).status_code == 200
+
+    ctx = OrgContext(UUID(s.org), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        session.add(
+            CustomerOrder(
+                organization_id=ctx.org_id,
+                brand_id=UUID(s.brand),
+                source="demo",
+                external_id="SAMPLE-1",
+                dedup_key="d" * 64,
+                content_hash="c" * 64,
+                ordered_at=NOW - timedelta(days=1),
+                currency="INR",
+                value_minor=300_000,
+                customer_ref="sample-customer",
+                referral_code=code,
+                data_realm="demo",
+            )
+        )
+        await session.flush()
+        assert (await referrals.match(session, ctx, UUID(s.brand))).matched == 0
+
+    r = await client.post(f"{url}/status", json={"status": "ended"}, headers=auth(s.owner))
+    assert r.status_code == 200, r.text
+    friend_c = order(
+        "C", ordered_at=NOW.isoformat(), customer={"email": "c@example.test"}, referral_code=code
+    )
+    assert (await s.send(key, "orders", {"orders": [friend_c]})).status_code == 200
+    listed = await s.get(f"/referrals?programme_id={p['id']}")
+    assert sorted((x["status"], x["reason"]) for x in listed) == [
+        ("confirmed", None),
+        ("refused", "outside_programme"),
+    ]

@@ -59,7 +59,8 @@ export async function fixture(ctx) {
   for (const person of PEOPLE) await addContact(page, base, person);
 
   // Asha also ticked WhatsApp updates on the enquiry form (her second yes).
-  await page.goto(`${base}/contacts?q=asha.kulkarni`);
+  // Sample contacts have a list of their own (since #581): data=demo shows it.
+  await page.goto(`${base}/contacts?q=asha.kulkarni&data=demo`);
   await page.getByRole("link", { name: "Asha Kulkarni" }).click();
   await page.waitForURL(/\/contacts\/[0-9a-f-]+$/);
   await page.getByRole("button", { name: "Record consent" }).click();

@@ -6,7 +6,8 @@
  * Every channel runs the same eight steps. What each step does with a real account and with a
  * practice account is written here from what the code does today, so the page never claims
  * more than the app can do:
- * - real accounts: Instagram and Facebook read account numbers only (no posting, no comments),
+ * - real accounts: Instagram and Facebook read account numbers and post by themselves (a
+ *   Facebook story by a person; no comments yet),
  *   Google Analytics and Search Console read the site's numbers, Amazon SES sends email,
  *   Mastodon, Bluesky, Telegram, Viber, LINE and Discord (a channel's webhook) post text
  *   themselves but read no numbers or replies (mos/connectors/registry.py;
@@ -71,7 +72,8 @@ const P = (s: string): Plan => {
 };
 
 const PRACTICE = P("practice live live live live practice practice practice");
-const SOCIAL_REAL = P("live live live live live you practice live");
+/** Posts itself and reads its numbers; replies to comments are practice only. */
+const SOCIAL_REAL = P("live live live live live live practice live");
 /** Posts itself with a pasted token, but reads no replies or numbers yet. */
 const POSTS_ONLY = P("live live live live live live none none");
 
@@ -83,8 +85,8 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     logo: { brand: "instagram" },
     real: SOCIAL_REAL,
     practice: PRACTICE,
-    words: { connect: "Meta sign-in", write: "Caption + picture", publish: "You post, paste link", results: "Account numbers" },
-    toGoLive: "we're finishing our link with Meta, so posts can go out by themselves",
+    words: { connect: "Meta sign-in", write: "Caption + picture", publish: "Posts itself", results: "Account numbers" },
+    toGoLive: "",
     page: "calendar",
   },
   {
@@ -94,8 +96,8 @@ export const FLOW_CHANNELS: readonly FlowChannel[] = [
     logo: { brand: "facebook" },
     real: SOCIAL_REAL,
     practice: PRACTICE,
-    words: { connect: "Pick your Page", publish: "You post, paste link", results: "Page numbers" },
-    toGoLive: "we're finishing our link with Meta, so posts can go out by themselves",
+    words: { connect: "Pick your Page", publish: "Posts itself; stories by you", results: "Page numbers" },
+    toGoLive: "",
     page: "calendar",
   },
   {

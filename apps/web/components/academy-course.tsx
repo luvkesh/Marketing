@@ -93,7 +93,7 @@ export function CourseLead({ base, course, lang }: { base: string; course: Cours
           >
             {course.title}
           </h2>
-          <p className="max-w-2xl text-[15px] leading-relaxed text-pretty text-fg-muted">{course.summary}</p>
+          <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-pretty text-fg-muted">{course.summary}</p>
         </div>
         <CourseProgress course={course} lang={lang} />
         {next && label ? (
@@ -110,7 +110,7 @@ export function CourseLead({ base, course, lang }: { base: string; course: Cours
           </div>
         ) : done ? (
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <p className="text-[15px] font-medium">You have finished the whole course.</p>
+            <p className="text-[0.9375rem] font-medium">You have finished the whole course.</p>
             {first && canOpen(first) && (
               <Button asChild variant="secondary">
                 <Link href={lessonHref(base, first.id)}>Watch it again from lesson 1</Link>
@@ -148,7 +148,7 @@ export function CourseHeading({ base, course, lang }: { base: string; course: Co
           <h2 id={`course-${course.id}`} className="mt-1 scroll-mt-24 text-2xl font-semibold tracking-tight">
             {course.title}
           </h2>
-          <p className="mt-1 max-w-2xl text-[15px] text-fg-muted">{course.summary}</p>
+          <p className="mt-1 max-w-2xl text-[0.9375rem] text-fg-muted">{course.summary}</p>
         </div>
         {next && label && (
           <Button asChild variant="secondary">
@@ -182,13 +182,13 @@ export function CoursePath({ base, course, lang }: { base: string; course: Cours
               {state === "done" ? <Check className="size-4" strokeWidth={3} /> : chapter.number}
             </span>
             <div className="min-w-0">
-              <p className="text-[13px] font-medium text-fg-muted">
+              <p className="text-[0.8125rem] font-medium text-fg-muted">
                 Chapter {chapter.number}
                 {finished > 0 && ` · ${finished} of ${chapter.lessons.length} finished`}
               </p>
               <h3
                 id={`chapter-${chapter.id}`}
-                className="scroll-mt-24 text-[17px] leading-snug font-semibold text-balance"
+                className="scroll-mt-24 text-[1.0625rem] leading-snug font-semibold text-balance"
               >
                 {chapter.title}
               </h3>

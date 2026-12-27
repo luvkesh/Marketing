@@ -13,192 +13,536 @@ fixture: academy-may-campaign
 music: bright
 narrator: heart
 icon: compass
+title_after: verdict
 sources:
-  - { title: "Air Canada found liable for chatbot's bad advice on plane tickets (Jason Proctor, CBC News, 15 Feb 2024, read 22 Dec 2026)", url: "https://amp.cbc.ca/lite/story/1.7116416" }
-
+  - { title: "Air Canada found liable for chatbot's bad advice on plane tickets (Jason Proctor, CBC News, 15 Feb 2024, read 27 Dec 2026)", url: "https://amp.cbc.ca/lite/story/1.7116416" }
 chapters:
   - id: challenge
     title: { en: "The chatbot that made a promise", hi: "वह चैटबॉट जिसने वादा कर दिया" }
     scenes:
+      - id: open
+        type: motion
+        motion:
+          template: story
+          data:
+            set: airport
+            tag: { en: "A true story · CBC News, February 2024", hi: "एक सच्ची कहानी · CBC News, फ़रवरी 2024" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 0, after: -0.5, x: 58, y: 48, zoom: 1.12, dur: 2.6 }
+              - { line: 0, word: { en: legal, hi: मुक़दमा }, after: -0.1, x: 50, y: 50, zoom: 1.0, dur: 0.5 }
+            cast:
+              - { art: chatbot-happy, x: 76, y: 100, h: 84, acts: [{ do: hop, line: 0, after: -0.45, amt: 7 }, { do: swap, line: 0, word: { en: legal, hi: मुक़दमा }, after: 0.35, art: chatbot-worried }, { do: shake, line: 0, word: { en: legal, hi: मुक़दमा }, after: 0.35 }],
+                  tall: { x: 56, y: 87, h: 76 }, square: { x: 70, y: 99, h: 64 } }
+              - { art: gavel, x: 31, y: 95, h: 22, line: 0, word: { en: lose, hi: एयरलाइन }, after: -0.35, enter: pop, front: true, idle: none, pivot: [0.95, 0.5], acts: [{ do: swing, line: 0, word: { en: legal, hi: मुक़दमा }, after: -0.35 }],
+                  tall: { x: 38, y: 88, h: 22 }, square: { x: 28, y: 94, h: 18 } }
+            words:
+              - { kind: line, line: 0, after: -0.5, text: { en: "This chatbot is about to lose its airline a legal case.", hi: "यह चैटबॉट अपनी एयरलाइन को मुक़दमा हरवाने वाला है।" }, accent: { en: a legal case, hi: मुक़दमा }, x: 5.5, y: 43, at: left, style: left, w: 92, size: 10,
+                  tall: { x: 50, y: 28, at: center, w: 88, size: 9.4 }, square: { x: 6, y: 25.5, w: 88, size: 8 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: legal, hi: मुक़दमा }, after: 0.4, amt: 1.2 }
+              - { fx: burst, line: 0, word: { en: legal, hi: मुक़दमा }, after: 0.4, at: [24, 90], size: 34, tall: { at: [18, 86] }, square: { at: [18, 92] } }
+            shade:
+              - { side: left, amt: 0.5, reach: 60 }
+        say:
+          - en: This friendly chatbot is about to lose its airline a legal case.
+            hi: यह हँसमुख चैटबॉट अपनी एयरलाइन को एक मुक़दमा हरवाने वाला है।
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "A true story · CBC News, February 2024", hi: "एक सच्ची कहानी · CBC News, फ़रवरी 2024" }
-            lines:
-              - { text: { en: "An airline's chatbot gave wrong advice.", hi: "एक एयरलाइन के चैटबॉट ने ग़लत सलाह दी।" }, accent: { en: wrong advice, hi: ग़लत सलाह }, line: 0 }
-              - { text: { en: "The airline blamed the chatbot.", hi: "एयरलाइन ने दोष चैटबॉट पर डाला।" }, line: 1 }
-              - { text: { en: "The tribunal made the airline pay.", hi: "ट्रिब्यूनल ने पैसे एयरलाइन से भरवाए।" }, accent: { en: the airline pay, hi: एयरलाइन से भरवाए }, line: 2 }
+            set: airport
+            tag: { en: "A true story · CBC News, February 2024", hi: "एक सच्ची कहानी · CBC News, फ़रवरी 2024" }
+            camera:
+              - { x: 26, y: 44, zoom: 1.85 }
+              - { line: 0, after: 0.7, x: 24, y: 50, zoom: 1.3, dur: 3.2 }
+              - { line: 1, x: 50, y: 52, zoom: 1.06, dur: 1.3 }
+              - { line: 2, word: { en: wrong, hi: ग़लत }, after: -0.5, x: 58, y: 52, zoom: 1.2, dur: 0.7 }
+              - { line: 3, x: 50, y: 54, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: traveller, x: 21, y: 94, h: 70, enter: fade,
+                  acts: [{ do: hop, line: 1, word: { en: Buy, hi: टिकट }, amt: 1.5, dur: 0.4 }, { do: move, line: 3, x: 13, dur: 1.0, steps: 2 }],
+                  tall: { x: 25, y: 86, h: 74 }, square: { x: 20, h: 66 } }
+              - { art: chatbot-happy, x: 78, y: 95, h: 64, line: 1, after: -0.1, enter: drop,
+                  acts: [{ do: hop, line: 1, word: { en: happy, hi: मदद }, amt: 5 }, { do: swap, line: 2, word: { en: wrong, hi: ग़लत }, art: chatbot-worried }, { do: shake, line: 2, word: { en: wrong, hi: ग़लत } }, { do: move, line: 3, x: 47, h: 56, dur: 0.9, steps: 3 }, { do: shake, line: 3, word: { en: chatbot, hi: चैटबॉट }, amt: 1.6 }],
+                  tall: { x: 74, y: 87, h: 62, acts: [{ do: hop, line: 1, word: { en: happy, hi: मदद }, amt: 5 }, { do: swap, line: 2, word: { en: wrong, hi: ग़लत }, art: chatbot-worried }, { do: shake, line: 2, word: { en: wrong, hi: ग़लत } }, { do: move, line: 3, x: 42, h: 50, dur: 0.9, steps: 3 }, { do: shake, line: 3, word: { en: chatbot, hi: चैटबॉट }, amt: 1.6 }] },
+                  square: { x: 74, h: 58 } }
+              - { art: airline-boss, x: 80, y: 97, h: 76, line: 3, word: { en: And the airline, hi: और एयरलाइन }, after: -0.3, enter: right,
+                  tall: { x: 78, y: 88, h: 72 }, square: { x: 81, h: 70 } }
+            words:
+              - { kind: line, line: 0, text: { en: "November 2022", hi: "नवंबर 2022" }, x: 74, y: 42, size: 9.5, until: { line: 1, after: -0.35 },
+                  tall: { x: 50, y: 22, size: 11 }, square: { x: 50, y: 15, size: 8.4 } }
+              - { kind: bubble, line: 1, word: { en: Buy, hi: टिकट }, after: -0.5, side: right, text: { en: "Buy your ticket now. Claim the discount within 90 days.", hi: "टिकट अभी ले लीजिए। छूट 90 दिन के अंदर माँग लीजिएगा।" }, accent: { en: "90 days", hi: "90 दिन" }, x: 50, y: 25, w: 66, dur: 3.4, until: { line: 3, after: -0.1 },
+                  tall: { x: 50, y: 27, w: 78, size: 5.2 }, square: { x: 52, y: 22, w: 72 } }
+              - { kind: stamp, line: 2, word: { en: wrong, hi: ग़लत }, text: { en: Wrong, hi: ग़लत }, x: 50, y: 25, size: 14, rot: -8, until: { line: 3, after: -0.1 },
+                  tall: { x: 50, y: 27, size: 16 }, square: { x: 52, y: 22, size: 13 } }
+              - { kind: line, line: 3, word: { en: The chatbot is, hi: अपने किए }, text: { en: "“The chatbot is responsible for its own actions.”", hi: "“अपने किए का ज़िम्मेदार चैटबॉट ख़ुद है।”" }, accent: { en: its own actions, hi: चैटबॉट ख़ुद }, x: 54, y: 23, w: 124, size: 7,
+                  tall: { x: 50, y: 24, w: 86, size: 7.6 }, square: { x: 50, y: 18.5, w: 92, size: 5.7 } }
+            fx:
+              - { fx: dust, line: 1, after: 0.32, at: [78, 95], tall: { at: [74, 87] } }
+              - { fx: quake, line: 2, word: { en: wrong, hi: ग़लत }, after: 0.18, amt: 0.9 }
+              - { fx: burst, line: 2, word: { en: wrong, hi: ग़लत }, after: 0.18, at: [50, 26], color: "#ff8a70", size: 30, over: true }
+            shade:
+              - { side: top, line: 1, amt: 0.55, reach: 60 }
         say:
-          - en: In 2022, an airline's chatbot told a grieving customer to buy a ticket now, and claim the discount within ninety days. The advice was wrong.
-            hi: साल 2022 में एक एयरलाइन के चैटबॉट ने शोक में डूबे एक ग्राहक से कहा, टिकट अभी ले लीजिए, छूट नब्बे दिन के अंदर माँग लीजिएगा। सलाह ग़लत थी।
-          - en: When the customer asked for the money, the airline argued that the chatbot was responsible for its own actions.
-            hi: जब ग्राहक ने पैसे माँगे, तो एयरलाइन ने दलील दी कि अपने किए का ज़िम्मेदार चैटबॉट ख़ुद है।
-          - en: In February 2024, a tribunal in Canada called that a remarkable argument, and made the airline pay!
-            hi: फ़रवरी 2024 में कनाडा के एक ट्रिब्यूनल ने इस दलील को हैरान करने वाला बताया, और पैसे एयरलाइन से ही भरवाए!
+          - en: November 2022. A grandmother has died, and her grandchild needs a flight.
+            hi: नवंबर 2022। घर में किसी अपने का देहांत हो गया है, और एक ग्राहक को फ़्लाइट चाहिए।
+          - en: "The airline's chatbot is happy to help. Buy your ticket now, it says. Claim the discount within ninety days."
+            hi: एयरलाइन का चैटबॉट मदद को तैयार है। टिकट अभी ले लीजिए, वह कहता है। छूट नब्बे दिन के अंदर माँग लीजिएगा।
+          - en: It sounds so sure. And it is wrong.
+            hi: सुनने में कितना पक्का लगता है। और है बिल्कुल ग़लत।
+          - en: "The customer asks for the money back. And the airline has an answer. The chatbot is responsible for its own actions!"
+            hi: ग्राहक पैसे वापस माँगता है। और एयरलाइन के पास जवाब तैयार है। अपने किए का ज़िम्मेदार चैटबॉट ख़ुद है!
       - id: verdict
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            text: { en: "“It should be obvious to Air Canada that it is responsible for all the information on its website.”", hi: "“एयर कनाडा के लिए यह साफ़ होना चाहिए कि अपनी वेबसाइट की हर जानकारी का ज़िम्मेदार वही है।”" }
-            accent: { en: responsible for all the information, hi: ज़िम्मेदार वही है }
-            who: Christopher Rivers
-            role: { en: "Tribunal member, Civil Resolution Tribunal of British Columbia", hi: "ट्रिब्यूनल सदस्य, सिविल रेज़ोल्यूशन ट्रिब्यूनल, ब्रिटिश कोलंबिया" }
-            source: "Quoted by CBC News, 15 Feb 2024"
-            line: 0
+            set: tribunal
+            tag: { en: "The tribunal's words · CBC News, February 2024", hi: "ट्रिब्यूनल के शब्द · CBC News, फ़रवरी 2024" }
+            camera:
+              - { x: 50, y: 40, zoom: 1.35 }
+              - { line: 0, after: 0.6, x: 50, y: 52, zoom: 1.0, dur: 1.8 }
+              - { line: 2, x: 62, y: 45, zoom: 1.16, dur: 1.2 }
+            cast:
+              - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, enter: fade, shadow: false,
+                  acts: [{ do: hop, line: 1, amt: 0.8, dur: 0.3 }, { do: leave, line: 2, after: -0.35, dur: 0.4 }] }
+              - { art: judge, x: 80, y: 103, h: 84, line: 2, after: -0.2, enter: right, shadow: false, mirror: false,
+                  tall: { x: 50, y: 88, h: 78 }, square: { x: 76, y: 101, h: 64 } }
+              - { art: airline-boss, x: 84, y: 97, h: 56, enter: fade, acts: [{ do: hop, line: 1, amt: 2 }, { do: shake, line: 1, after: 0.1 }, { do: leave, line: 2, after: -0.3, to: right }],
+                  tall: { x: 78, y: 86, h: 50 }, square: { x: 82, h: 52 } }
+              - { art: traveller, x: 17, y: 97, h: 54, enter: fade, acts: [{ do: hop, line: 1, after: 0.9, amt: 3 }, { do: leave, line: 2, after: -0.3, to: left }],
+                  tall: { x: 22, y: 86, h: 50 }, square: { x: 17, h: 50 } }
+              - { art: gavel, on_set: true, x: 59.5, y: 41, h: 8.5, line: 0, word: { en: gives, hi: फ़ैसला }, enter: pop, shadow: false, idle: none, pivot: [0.95, 0.5], front: true,
+                  acts: [{ do: swing, line: 1, after: -0.55, back: 40, rot: -6, dur: 0.6 }, { do: leave, line: 2, after: -0.35 }] }
+            words:
+              - { kind: count, line: 1, after: 0.35, to: 812, prefix: "$", dur: 1.2, label: { en: "The airline pays", hi: "पैसे एयरलाइन भरेगी" }, accent: { en: airline pays, hi: एयरलाइन भरेगी }, x: 50, y: 74, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 48 }, square: { x: 50, y: 78 } }
+              - { kind: line, line: 2, text: { en: "“It should be obvious to Air Canada that it is responsible for all the information on its website.”", hi: "“एयर कनाडा के लिए यह साफ़ होना चाहिए कि अपनी वेबसाइट की हर जानकारी का ज़िम्मेदार वही है।”" }, accent: { en: responsible, hi: ज़िम्मेदार वही है }, x: 5.5, y: 52, at: left, style: left, w: 94, size: 6.4,
+                  tall: { x: 50, y: 25, at: center, w: 86, size: 6 }, square: { x: 5, y: 32, w: 66, size: 5.2 } }
+            fx:
+              - { fx: burst, on_set: true, line: 1, after: 0.05, at: [51.6, 40.6], size: 30, over: true }
+              - { fx: quake, line: 1, after: 0.05, amt: 1.3 }
+              - { fx: coins, line: 1, after: 0.45, from: [80, 66], to: [18, 66], n: 26, dur: 1.5, arc: 14, tall: { from: [76, 70], to: [24, 70], arc: 12 } }
+            shade:
+              - { side: left, line: 2, amt: 0.8, reach: 70, tall: { side: top, reach: 60 }, square: { side: left, reach: 90 } }
+              - { side: bottom, line: 1, amt: 0.6, reach: 55, until: { line: 2 }, tall: { side: all, amt: 0.3 } }
         say:
-          - en: "The tribunal said it should be obvious. The airline is responsible for all the information on its website."
-            hi: "ट्रिब्यूनल ने कहा, यह तो साफ़ होना चाहिए। अपनी वेबसाइट की हर जानकारी की ज़िम्मेदार एयरलाइन ख़ुद है।"
-          - en: "So AI can write the words. It cannot carry the responsibility. That stays with you. And that is good news."
-            hi: "तो शब्द AI लिख सकता है। ज़िम्मेदारी नहीं उठा सकता। वह आपके पास रहती है। और यह अच्छी ख़बर है।"
-            speak: { hi: "तो शब्द ए आई लिख सकता है। ज़िम्मेदारी नहीं उठा सकता। वह आपके पास रहती है। और यह अच्छी ख़बर है।" }
+          - en: February 2024. A tribunal in Canada gives its answer.
+            hi: फ़रवरी 2024। कनाडा का एक ट्रिब्यूनल अपना फ़ैसला सुनाता है।
+          - en: The airline pays!
+            hi: पैसे एयरलाइन भरेगी!
+          - en: "It should be obvious, the tribunal writes. The airline is responsible for all the information on its website."
+            hi: ट्रिब्यूनल लिखता है, यह तो साफ़ होना चाहिए। अपनी वेबसाइट की हर जानकारी की ज़िम्मेदार एयरलाइन ख़ुद है।
+      - id: weight
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 38, y: 60, zoom: 1.25 }
+              - { line: 1, x: 44, y: 58, zoom: 1.12, dur: 1.2 }
+              - { line: 2, x: 58, y: 55, zoom: 1.0, dur: 1.3 }
+            cast:
+              - { art: chatbot-happy, x: 31, y: 90, h: 60,
+                  acts: [{ do: hop, line: 0, word: { en: An AI, hi: शब्द }, amt: 4 }, { do: swap, line: 1, word: { en: carry, hi: उठाने }, art: chatbot-worried }, { do: strain, line: 1, word: { en: carry, hi: उठाने }, after: 0.2, dur: 1.6 }, { do: shake, line: 1, word: { en: it cannot, hi: नहीं उठा } }, { do: dim, line: 2, to: 0.75 }, { do: move, line: 2, x: 16, h: 46, dur: 1.0 }],
+                  tall: { x: 28, y: 82, h: 58, acts: [{ do: hop, line: 0, word: { en: An AI, hi: शब्द }, amt: 4 }, { do: swap, line: 1, word: { en: carry, hi: उठाने }, art: chatbot-worried }, { do: strain, line: 1, word: { en: carry, hi: उठाने }, after: 0.2, dur: 1.6 }, { do: shake, line: 1, word: { en: it cannot, hi: नहीं उठा } }, { do: leave, line: 2, to: left }] },
+                  square: { x: 28, h: 54 } }
+              - { art: director-chair, x: 74, y: 94, h: 64, line: 2, after: 0.1, enter: drop, idle: none, acts: [{ do: glow, line: 2, after: 0.9 }],
+                  tall: { x: 58, y: 84, h: 66 }, square: { x: 72, h: 56 } }
+              - { art: weight, x: 47, y: 95, h: 34, line: 1, after: 0.1, enter: drop, idle: none,
+                  acts: [{ do: tilt, line: 1, word: { en: carry, hi: उठाने }, after: 0.3, rot: -5, dur: 0.6 }, { do: tilt, line: 1, word: { en: it cannot, hi: नहीं उठा }, rot: 0, dur: 0.25 }, { do: move, line: 2, after: 0.7, x: 51, dur: 0.8, steps: 2 }, { do: glow, line: 2, after: 1.4 }],
+                  tall: { x: 66, y: 84, h: 36, acts: [{ do: tilt, line: 1, word: { en: carry, hi: उठाने }, after: 0.3, rot: -5, dur: 0.6 }, { do: tilt, line: 1, word: { en: it cannot, hi: नहीं उठा }, rot: 0, dur: 0.25 }, { do: move, line: 2, after: 0.7, x: 22, dur: 0.8, steps: 2 }, { do: glow, line: 2, after: 1.4 }] },
+                  square: { x: 52, h: 30 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: An AI, hi: शब्द }, after: -0.2, side: left, text: { en: "Ten ideas? A hundred posts? Done.", hi: "दस आइडिया? सौ पोस्ट? हो गया।" }, x: 67, y: 25, w: 58, dur: 1.1, until: { line: 1, after: -0.1 },
+                  tall: { x: 56, y: 32, w: 70, size: 5 }, square: { x: 66, y: 15, w: 60 } }
+              - { kind: line, line: 1, word: { en: responsibility, hi: ज़िम्मेदारी }, text: { en: Responsibility, hi: ज़िम्मेदारी }, accent: { en: Responsibility, hi: ज़िम्मेदारी }, x: 66, y: 24, size: 11, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 26, size: 12 }, square: { x: 50, y: 18, size: 11 } }
+              - { kind: line, line: 2, word: { en: is yours, hi: आपका }, after: -0.15, text: { en: The responsibility is yours., hi: ज़िम्मेदारी आपकी है। }, accent: { en: is yours, hi: आपकी है }, x: 50, y: 18, w: 160, size: 9,
+                  tall: { x: 50, y: 24, w: 86, size: 9.5 }, square: { x: 50, y: 15, w: 90, size: 7.4 } }
+            fx:
+              - { fx: dust, line: 1, after: 0.52, at: [47, 95], size: 34, tall: { at: [66, 84] }, square: { at: [52, 95] } }
+              - { fx: quake, line: 1, after: 0.52, amt: 1.2 }
+              - { fx: dust, line: 1, word: { en: it cannot, hi: नहीं उठा }, after: 0.2, at: [47, 95], size: 24, tall: { at: [66, 84] }, square: { at: [52, 95] } }
+              - { fx: spot, line: 2, after: 0.4, at: [66, 72], size: 42, tall: { at: [50, 70], size: 50 }, square: { at: [64, 74] } }
+              - { fx: dust, line: 2, after: 0.52, at: [74, 94], size: 26, tall: { at: [58, 84] }, square: { at: [72, 95] } }
+              - { fx: burst, line: 2, after: 1.5, at: [51, 84], size: 22, tall: { at: [22, 76] } }
+        say:
+          - en: Here is the lesson in one picture. An AI can write all the words you want.
+            hi: पूरा सबक़ एक तस्वीर में देखिए। शब्द तो AI जितने चाहें लिख सकता है।
+            speak: { hi: पूरा सबक़ एक तस्वीर में देखिए। शब्द तो ए आई जितने चाहें लिख सकता है। }
+          - en: "But ask it to carry the responsibility, and it cannot."
+            hi: लेकिन ज़िम्मेदारी उठाने को कहिए, तो वह नहीं उठा सकता।
+          - en: That weight is yours. And that is very good news.
+            hi: वह वज़न आपका है। और यह बहुत अच्छी ख़बर है।
       - id: new-job
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Your new job", hi: "आपका नया काम" }
-            lines:
-              - { text: { en: "The AI team does the making.", hi: "बनाने का काम AI टीम करती है।" }, line: 0 }
-              - { text: { en: "You do the directing.", hi: "दिशा आप देते हैं।" }, accent: { en: directing, hi: दिशा }, line: 1 }
-              - { text: { en: "Marketing director. In this course, that is you.", hi: "मार्केटिंग डायरेक्टर। इस कोर्स में, वह आप हैं।" }, small: true, line: 2 }
+            set: night-desk
+            set_at: { y: 78 }
+            camera:
+              - { x: 74, y: 78, zoom: 1.7 }
+              - { line: 0, word: { en: Tonight, hi: आज रात }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.5 }
+            cast:
+              - { art: hero-copywriter, x: 17, y: 72, h: 46, line: 0, word: { en: an AI team, hi: AI टीम }, after: -0.5, enter: rise, shadow: false, acts: [{ do: hop, line: 0, word: { en: a hundred, hi: सौ }, amt: 3 }, { do: hop, line: 2, word: { en: Marketing, hi: मार्केटिंग }, amt: 6 }],
+                  tall: { x: 17, y: 66, h: 40 }, square: { x: 13, h: 38 } }
+              - { art: hero-social, x: 36, y: 73, h: 46, line: 0, word: { en: an AI team, hi: AI टीम }, after: -0.35, enter: rise, shadow: false, acts: [{ do: hop, line: 0, word: { en: a hundred, hi: सौ }, after: 0.15, amt: 3 }, { do: hop, line: 2, word: { en: Marketing, hi: मार्केटिंग }, after: 0.12, amt: 6 }],
+                  tall: { x: 40, y: 67, h: 40 }, square: { x: 37, h: 38 } }
+              - { art: hero-ideas, x: 57, y: 73, h: 44, line: 0, word: { en: an AI team, hi: AI टीम }, after: -0.2, enter: rise, shadow: false, acts: [{ do: hop, line: 0, word: { en: a hundred, hi: सौ }, after: 0.3, amt: 3 }, { do: hop, line: 2, word: { en: Marketing, hi: मार्केटिंग }, after: 0.24, amt: 6 }],
+                  tall: { x: 63, y: 67, h: 38 }, square: { x: 62, h: 36 } }
+              - { art: hero-data, x: 76, y: 72, h: 47, line: 0, word: { en: an AI team, hi: AI टीम }, after: -0.05, enter: rise, shadow: false, acts: [{ do: hop, line: 0, word: { en: a hundred, hi: सौ }, after: 0.45, amt: 3 }, { do: hop, line: 2, word: { en: Marketing, hi: मार्केटिंग }, after: 0.36, amt: 6 }],
+                  tall: { x: 84, y: 66, h: 40 }, square: { x: 86, h: 38 } }
+              - { art: tea, x: 86, y: 95, h: 34, idle: none, front: true, shadow: 0.9, depth: 1.05,
+                  tall: { x: 78, y: 89, h: 28 }, square: { x: 84, y: 97, h: 30 } }
+            words:
+              - { kind: count, line: 0, word: { en: a hundred, hi: सौ }, after: -0.2, to: 100, dur: 2.0, label: { en: posts, hi: पोस्ट }, x: 50, y: 82, size: 7, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 72.5 }, square: { x: 48, y: 84 } }
+              - { kind: line, line: 1, word: { en: Which, hi: इनमें }, text: { en: "Which one goes out with your name on it?", hi: "कौन-सी आपके नाम के साथ जाएगी?" }, accent: { en: your name, hi: आपके नाम }, x: 43, y: 83, w: 126, size: 7.6, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 71.5, w: 88, size: 7.4 }, square: { x: 38, y: 83, w: 72, size: 5.8 } }
+              - { kind: line, line: 2, word: { en: Marketing, hi: मार्केटिंग }, after: -0.1, text: { en: "Marketing director: you", hi: "मार्केटिंग डायरेक्टर: आप" }, accent: { en: you, hi: आप }, x: 43, y: 83, w: 140, size: 10,
+                  tall: { x: 50, y: 71.5, w: 88, size: 8.4 }, square: { x: 40, y: 84, w: 72, size: 8.4 } }
+            fx:
+              - { fx: steam, line: 0, after: -3, at: [84.5, 66], tall: { at: [76.5, 76] }, square: { at: [82.5, 71] } }
+              - { fx: posts, line: 0, word: { en: a hundred, hi: सौ }, after: -0.35, n: 84, dur: 2.2, from: [46, 52], wall: [3, 4, 94, 62], keep: 41, choose: { line: 1, word: { en: Which, hi: इनमें }, after: -0.2 }, hold: [50, 34], post: { art: set-road, with: minibus, text: { en: "May trips\nfor the family", hi: "मई की यात्राएँ\nपूरे परिवार के लिए" } }, big: 32, gone: { line: 2, word: { en: Marketing, hi: मार्केटिंग }, after: -0.4 }, 
+                  tall: { n: 48, cols: 8, wall: [3, 13, 94, 32], keep: 20, hold: [50, 32], big: 40 }, square: { n: 50, cols: 10, wall: [2, 3, 96, 50], keep: 24, hold: [50, 32], big: 34 } }
+              - { fx: burst, line: 1, word: { en: Which, hi: इनमें }, after: 0.55, at: [50, 34], size: 36, over: true, tall: { at: [50, 32] }, square: { at: [50, 32] } }
+              - { fx: confetti, line: 2, word: { en: that is you, hi: वह आप }, at: [50, 62], n: 110, over: true }
+            shade:
+              - { side: bottom, line: 0, word: { en: a hundred, hi: सौ }, amt: 0.75, reach: 46, tall: { reach: 50 } }
         say:
-          - en: "Because tonight, an AI team can write a hundred posts and draft every ad before your tea goes cold."
-            hi: "क्योंकि आज रात AI टीम आपकी चाय ठंडी होने से पहले सौ पोस्ट लिख सकती है और हर विज्ञापन का ड्राफ़्ट बना सकती है।"
-            speak: { hi: "क्योंकि आज रात ए आई टीम आपकी चाय ठंडी होने से पहले सौ पोस्ट लिख सकती है और हर विज्ञापन का ड्राफ़्ट बना सकती है।" }
-          - en: "The hard part is no longer making. It is deciding what is worth making, and what is good enough to go out."
-            hi: "अब मुश्किल बनाना नहीं है। मुश्किल है तय करना कि क्या बनाने लायक है, और क्या बाहर जाने लायक।"
-          - en: That job has a name. Marketing director. In this course, it is yours.
-            hi: इस काम का एक नाम है। मार्केटिंग डायरेक्टर। इस कोर्स में यह काम आपका है।
+          - en: "Because look what is on the other side. Tonight, an AI team can write a hundred posts before your tea goes cold."
+            hi: "क्योंकि ज़रा दूसरी तरफ़ देखिए। आज रात, आपकी चाय ठंडी होने से पहले, एक AI टीम सौ पोस्ट लिख सकती है।"
+            speak: { hi: "क्योंकि ज़रा दूसरी तरफ़ देखिए। आज रात, आपकी चाय ठंडी होने से पहले, एक ए आई टीम सौ पोस्ट लिख सकती है।" }
+          - en: So making is not the hard part any more. Choosing is. Which one deserves to go out, with your name on it?
+            hi: तो अब मुश्किल बनाना नहीं है। मुश्किल है चुनना। इनमें से कौन-सी पोस्ट आपके नाम के साथ बाहर जाने लायक है?
+          - en: "The person who decides that has a title. Marketing director. Starting now, that is you!"
+            hi: जो यह तय करता है, उसका एक पद होता है। मार्केटिंग डायरेक्टर। और आज से, वह आप हैं!
       - id: sunrise
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: instagram
-            format: post
-            side: right
-            kicker: { en: "Your business for this course", hi: "इस कोर्स में आपका बिज़नेस" }
-            title: { en: "Sunrise Holidays, Pune", hi: "Sunrise Holidays, पुणे" }
-            handle: sunrise.holidays
-            image: beach
-            overlay: { en: "Goa with the kids this May", hi: "इस मई, बच्चों के साथ गोवा" }
-            likes: "318"
-            caption: { en: "Four nights by the beach. One price. No hidden costs.", hi: "समंदर किनारे चार रातें। एक दाम। कोई छिपा ख़र्च नहीं।" }
-            callouts:
-              - { icon: target, text: { en: "30 family bookings by 15 April", hi: "15 अप्रैल तक 30 फ़ैमिली बुकिंग" }, accent: { en: 30 family bookings, hi: 30 फ़ैमिली बुकिंग }, line: 0 }
-              - { icon: wallet, text: { en: "₹60,000 for the whole campaign", hi: "पूरे कैंपेन के लिए ₹60,000" }, line: 1 }
-              - { icon: hourglass, text: { en: "2 hours a week of your time", hi: "हफ़्ते में आपके 2 घंटे" }, line: 1 }
-              - { icon: handshake, text: { en: "The promise: no hidden costs", hi: "वादा: कोई छिपा ख़र्च नहीं" }, line: 2 }
-            source: "Example business, example numbers"
+            set: shop
+            set_at: { y: 12 }
+            camera:
+              - { x: 50, y: 22, zoom: 1.42 }
+              - { line: 0, word: { en: a small, hi: पुणे }, x: 50, y: 50, zoom: 1.0, dur: 2.0 }
+            drift: 0
+            cast:
+              - { art: minibus, x: 85, y: 94, h: 38, line: 0, word: { en: a small, hi: पुणे }, enter: right, idle: none, acts: [{ do: hop, line: 1, word: { en: thirty, hi: तीस }, after: 0.1, amt: 2 }, { do: hop, line: 3, word: { en: No hidden, hi: कोई छिपा }, after: 0.15, amt: 3 }],
+                  tall: { x: 77, y: 80, h: 42 }, square: { x: 83, y: 95, h: 34 } }
+              - { art: family, x: 18, y: 97, h: 62, line: 1, after: -0.3, enter: left, acts: [{ do: hop, line: 1, word: { en: thirty, hi: तीस }, amt: 4 }, { do: hop, line: 3, word: { en: No hidden, hi: कोई छिपा }, amt: 7 }],
+                  tall: { x: 28, y: 83, h: 60 }, square: { x: 21, y: 98, h: 50 } }
+            words:
+              - { kind: stamp, tone: good, line: 0, word: { en: free, hi: मुफ़्त }, text: { en: "Mistakes: free", hi: "ग़लतियाँ: मुफ़्त" }, x: 46, y: 80, size: 8.5, rot: -4, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 57, size: 9 }, square: { x: 36, y: 82, size: 7.4 } }
+              - { kind: count, line: 1, word: { en: thirty, hi: तीस }, after: -0.2, to: 30, dur: 1.2, label: { en: "family bookings by 15 April", hi: "फ़ैमिली बुकिंग, 15 अप्रैल तक" }, accent: { en: 15 April, hi: 15 अप्रैल }, x: 52, y: 55, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 42 }, square: { x: 54, y: 46 } }
+              - { kind: card, line: 2, after: 0.1, icon: wallet, text: { en: "₹60,000 for everything", hi: "सब मिलाकर ₹60,000" }, accent: { en: "₹60,000", hi: "₹60,000" }, x: 54, y: 48, size: 5, until: { line: 3, after: -0.1 },
+                  tall: { x: 50, y: 40, size: 5.4 }, square: { x: 60, y: 46 } }
+              - { kind: card, line: 2, word: { en: Your time, hi: आपका समय }, icon: hourglass, text: { en: 2 hours a week, hi: हफ़्ते में 2 घंटे }, accent: { en: 2 hours, hi: 2 घंटे }, x: 54, y: 67, size: 5, until: { line: 3, after: -0.1 },
+                  tall: { x: 50, y: 49.5, size: 5.4 }, square: { x: 60, y: 62 } }
+              - { kind: stamp, tone: gold, line: 3, word: { en: No hidden, hi: कोई छिपा }, text: { en: No hidden costs, hi: कोई छिपा ख़र्च नहीं }, x: 56, y: 57, size: 8.6, rot: -5,
+                  tall: { x: 50, y: 43, size: 8 }, square: { x: 55, y: 48, size: 7 } }
+            fx:
+              - { fx: lamp, on_set: true, line: 0, after: 0.5, at: [30.4, 11.5], size: 13 }
+              - { fx: lamp, on_set: true, line: 0, after: 0.75, at: [49.8, 11.5], size: 13 }
+              - { fx: lamp, on_set: true, line: 0, after: 1.0, at: [68.6, 11.5], size: 13 }
+              - { fx: paint, on_set: true, line: 0, word: { en: Sunrise, hi: Sunrise }, after: -0.15, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 32 } }
+              - { fx: coins, line: 2, after: 0.2, from: [84, 60], to: [44, 48], n: 14, dur: 0.9, size: 2.8 }
+              - { fx: burst, line: 3, word: { en: No hidden, hi: कोई छिपा }, after: 0.18, at: [56, 57], size: 42, over: true, tall: { at: [50, 45] } }
+              - { fx: quake, line: 3, word: { en: No hidden, hi: कोई छिपा }, after: 0.18, amt: 0.8 }
+            shade:
+              - { side: all, line: 1, amt: 0.26 }
+            tag: { en: "An example business", hi: "एक उदाहरण वाला बिज़नेस" }
         say:
-          - en: "You will learn it on one example business. Sunrise Holidays, a small travel agency in Pune. This season it wants thirty family bookings for May trips, by the fifteenth of April."
-            hi: "यह सब आप एक ही उदाहरण वाले बिज़नेस पर सीखेंगे। Sunrise Holidays, पुणे की एक छोटी ट्रैवल एजेंसी। इस सीज़न उसे मई की यात्राओं के लिए तीस फ़ैमिली बुकिंग चाहिए, पंद्रह अप्रैल तक।"
-            speak: { hi: "यह सब आप एक ही उदाहरण वाले बिज़नेस पर सीखेंगे। सनराइज़ हॉलिडेज़, पुणे की एक छोटी ट्रैवल एजेंसी। इस सीज़न उसे मई की यात्राओं के लिए तीस फ़ैमिली बुकिंग चाहिए, पंद्रह अप्रैल तक।" }
-          - en: It has sixty thousand rupees for the whole campaign. And you, the owner, have about two hours a week.
-            hi: पूरे कैंपेन के लिए साठ हज़ार रुपये हैं। और आपके पास, यानी मालिक के पास, हफ़्ते में क़रीब दो घंटे।
-          - en: One promise is never broken. No hidden costs. Every lesson moves this one campaign forward.
-            hi: एक वादा कभी नहीं टूटता। कोई छिपा ख़र्च नहीं। हर पाठ इसी एक कैंपेन को आगे बढ़ाता है।
+          - en: "And here is your company. Sunrise Holidays, a small travel agency in Pune. We made it up, so every mistake here is free."
+            hi: "और यह रही आपकी कंपनी। Sunrise Holidays, पुणे की एक छोटी ट्रैवल एजेंसी। यह हमने बनाई है, इसलिए यहाँ हर ग़लती मुफ़्त है।"
+            speak: { hi: "और यह रही आपकी कंपनी। सनराइज़ हॉलिडेज़, पुणे की एक छोटी ट्रैवल एजेंसी। यह हमने बनाई है, इसलिए यहाँ हर ग़लती मुफ़्त है।" }
+          - en: The goal is thirty family bookings for May, by the fifteenth of April.
+            hi: लक्ष्य है मई के लिए तीस फ़ैमिली बुकिंग, पंद्रह अप्रैल तक।
+          - en: The money, sixty thousand rupees for everything. Your time, two hours a week.
+            hi: पैसा, सब मिलाकर साठ हज़ार रुपये। आपका समय, हफ़्ते में दो घंटे।
+          - en: And one promise nobody may ever break. No hidden costs!
+            hi: और एक वादा, जिसे कोई कभी नहीं तोड़ेगा। कोई छिपा ख़र्च नहीं!
+      - id: two-hours
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            set_at: { y: 78 }
+            camera:
+              - { x: 50, y: 50, zoom: 1.12 }
+              - { line: 1, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            words:
+              - { kind: line, line: 0, text: { en: 2 hours a week, hi: हफ़्ते में 2 घंटे }, accent: { en: 2 hours, hi: 2 घंटे }, x: 71, y: 34, size: 8.4, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 19.5, size: 9.6 }, square: { x: 50, y: 11, size: 8 } }
+              - { kind: stamp, line: 0, word: { en: disappear, hi: ख़त्म }, text: { en: Gone, hi: ख़त्म }, x: 71, y: 57, size: 13, rot: -7, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 68, size: 14 }, square: { x: 50, y: 85, size: 11 } }
+              - { kind: line, line: 1, after: 0.35, text: { en: "The same 2 hours", hi: "वही 2 घंटे" }, accent: { en: 2 hours, hi: 2 घंटे }, x: 71, y: 50, w: 66, size: 9.4, until: { line: 1, word: { en: The goal, hi: लक्ष्य }, after: -0.02 },
+                  tall: { x: 50, y: 68, w: 84 }, square: { x: 74, y: 50, w: 46, size: 7.6 } }
+              - { kind: card, line: 1, word: { en: The goal, hi: लक्ष्य }, icon: target, text: { en: The goal, hi: लक्ष्य }, x: 71, y: 23, w: 62, size: 5.6, tall: { x: 50, y: 56, w: 74 }, square: { x: 75, y: 24, w: 47, size: 4.4 } }
+              - { kind: card, line: 1, word: { en: the limits, hi: सीमाएँ }, icon: shield-check, text: { en: The limits, hi: सीमाएँ }, x: 71, y: 41, w: 62, size: 5.6, tall: { x: 50, y: 63.5, w: 74 }, square: { x: 75, y: 41, w: 47, size: 4.4 } }
+              - { kind: card, line: 1, word: { en: the proof, hi: सबूत }, icon: search, text: { en: The proof, hi: सबूत }, x: 71, y: 59, w: 62, size: 5.6, tall: { x: 50, y: 71, w: 74 }, square: { x: 75, y: 58, w: 47, size: 4.4 } }
+              - { kind: card, line: 1, word: { en: the final, hi: आख़िरी }, icon: badge-check, text: { en: The final yes, hi: आख़िरी हाँ }, x: 71, y: 77, w: 62, size: 5.6, tall: { x: 50, y: 78.5, w: 74 }, square: { x: 75, y: 75, w: 47, size: 4.4 } }
+            fx:
+              - { fx: dial, line: 0, after: -0.5, at: [27, 50], size: 33, from: 1, color: "#ff7a5c", steps: [{ line: 0, word: { en: Do everything, hi: सब कुछ }, to: 0, dur: 3.2 }], until: { line: 1, after: 0.05 }, over: true,
+                  tall: { at: [50, 45], size: 28 }, square: { at: [50, 51], size: 26 } }
+              - { fx: posts, line: 0, word: { en: Do everything, hi: सब कुछ }, n: 48, dur: 3.4, from: [27, 50], wall: [2, 2, 96, 92], gone: { line: 1, after: -0.2 },
+                  tall: { from: [50, 44], wall: [4, 14, 92, 66] }, square: { from: [50, 50] } }
+              - { fx: dial, line: 1, after: 0.2, at: [29, 50], size: 35, from: 0, parts: 4, steps: [{ line: 1, word: { en: The goal, hi: लक्ष्य }, to: 0.25, dur: 0.5 }, { line: 1, word: { en: the limits, hi: सीमाएँ }, to: 0.5, dur: 0.5 }, { line: 1, word: { en: the proof, hi: सबूत }, to: 0.75, dur: 0.5 }, { line: 1, word: { en: the final, hi: आख़िरी }, to: 1, dur: 0.5 }], over: true,
+                  tall: { at: [50, 34], size: 29 }, square: { at: [27, 50], size: 23 } }
+              - { fx: burst, line: 1, word: { en: the final, hi: आख़िरी }, after: 0.45, at: [29, 50], size: 44, over: true, tall: { at: [50, 34] }, square: { at: [27, 50] } }
+            shade:
+              - { side: all, line: 0, amt: 0.42 }
+              - { side: right, line: 0, word: { en: Do everything, hi: सब कुछ }, amt: 0.7, reach: 70, tall: { side: bottom }, square: { side: top, reach: 30 } }
+        say:
+          - en: Two hours a week. Do everything yourself, and they simply disappear.
+            hi: हफ़्ते में दो घंटे। सब कुछ ख़ुद कीजिए, तो ये यूँ ही ख़त्म।
+          - en: "Direct an AI team, and the same two hours go on four decisions. The goal, the limits, the proof, and the final yes."
+            hi: "AI टीम को दिशा दीजिए, तो यही दो घंटे चार फ़ैसलों में लगते हैं। लक्ष्य, सीमाएँ, सबूत, और आख़िरी हाँ।"
+            speak: { hi: "ए आई टीम को दिशा दीजिए, तो यही दो घंटे चार फ़ैसलों में लगते हैं। लक्ष्य, सीमाएँ, सबूत, और आख़िरी हाँ।" }
+      - id: goal
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            tag: { en: "Decision 1 · The goal", hi: "फ़ैसला 1 · लक्ष्य" }
+            camera:
+              - { x: 30, y: 58, zoom: 1.35 }
+              - { line: 0, word: { en: what must, hi: क्या होना }, after: -0.5, x: 82, y: 46, zoom: 1.5, dur: 0.9 }
+              - { line: 1, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: hero-strategist, x: 20, y: 95, h: 74, enter: rise, acts: [{ do: hop, line: 0, word: { en: what must, hi: क्या होना }, amt: 5 }, { do: hop, line: 1, word: { en: fifteenth, hi: पंद्रह }, after: 0.4, amt: 7 }],
+                  tall: { x: 26, y: 83, h: 60 }, square: { x: 19, h: 58 } }
+              - { art: target, x: 78, y: 96, h: 74, line: 0, after: -0.2, enter: drop, idle: none,
+                  tall: { x: 71, y: 83, h: 66 }, square: { x: 79, h: 60 } }
+            words:
+              - { kind: count, line: 1, word: { en: Thirty, hi: तीस }, after: -0.15, to: 30, dur: 0.9, label: { en: family bookings, hi: फ़ैमिली बुकिंग }, x: 49, y: 38,
+                  tall: { x: 50, y: 25 }, square: { x: 45, y: 22 } }
+              - { kind: line, line: 1, word: { en: fifteenth, hi: पंद्रह }, after: -0.2, text: { en: by 15 April, hi: 15 अप्रैल तक }, accent: { en: 15 April, hi: 15 अप्रैल }, x: 49, y: 60, size: 7.6,
+                  tall: { x: 50, y: 36.5, size: 9 }, square: { x: 45, y: 40, size: 6.2 } }
+            fx:
+              - { fx: dust, line: 0, after: 0.2, at: [78, 96], tall: { at: [71, 83] }, square: { at: [79, 95] } }
+              - { fx: arrow, line: 0, word: { en: what must, hi: क्या होना }, after: 0.1, from: [38, 92], to: [76.8, 45.2], size: 26, arc: 5, tall: { from: [20, 82], to: [69.1, 57.4] }, square: { from: [30, 90], to: [77.2, 54.6], size: 22 } }
+              - { fx: burst, line: 0, word: { en: what must, hi: क्या होना }, after: 0.42, at: [76.8, 45.2], size: 26, tall: { at: [69.1, 57.4] }, square: { at: [77.2, 54.6] } }
+              - { fx: quake, line: 0, word: { en: what must, hi: क्या होना }, after: 0.42, amt: 0.6 }
+              - { fx: spot, line: 1, at: [52, 52], size: 74, tall: { at: [60, 60], size: 56 } }
+        say:
+          - en: "One. The goal. You decide what must happen, and by when."
+            hi: "एक। लक्ष्य। आप तय करते हैं कि क्या होना चाहिए, और कब तक।"
+          - en: Not more bookings. Thirty family bookings, by the fifteenth of April.
+            hi: सिर्फ़ ज़्यादा बुकिंग नहीं। तीस फ़ैमिली बुकिंग, पंद्रह अप्रैल तक।
+      - id: limits
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            tag: { en: "Decision 2 · The limits", hi: "फ़ैसला 2 · सीमाएँ" }
+            camera:
+              - { x: 26, y: 48, zoom: 1.4 }
+              - { line: 0, word: { en: How much, hi: कितना }, after: -0.5, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-brand, x: 24, y: 97, h: 84, line: 0, after: -0.5, enter: drop, acts: [{ do: hop, line: 1, word: { en: never, hi: कभी नहीं }, amt: 4 }, { do: glow, line: 1, word: { en: never, hi: कभी नहीं }, after: 0.4 }],
+                  tall: { x: 50, y: 58, h: 64 }, square: { x: 23, h: 64 } }
+            words:
+              - { kind: card, line: 0, word: { en: How much, hi: कितना }, icon: wallet, text: { en: "₹60,000 at most", hi: "ज़्यादा से ज़्यादा ₹60,000" }, accent: { en: "₹60,000", hi: "₹60,000" }, x: 69, y: 32, w: 88, size: 5.4,
+                  tall: { x: 50, y: 62.6, w: 86, size: 4.1 }, square: { x: 70, y: 30, w: 57, size: 4.1 } }
+              - { kind: card, line: 0, word: { en: What it may, hi: क्या कह }, icon: message-circle, text: { en: "No discount above 10%", hi: "10% से ज़्यादा छूट नहीं" }, accent: { en: "10%", hi: "10%" }, x: 69, y: 52, w: 88, size: 5.4,
+                  tall: { x: 50, y: 70.3, w: 86, size: 4.1 }, square: { x: 70, y: 49, w: 57, size: 4.1 } }
+              - { kind: card, line: 1, word: { en: never, hi: कभी नहीं }, icon: shield-check, text: { en: No hidden costs, hi: कोई छिपा ख़र्च नहीं }, accent: { en: No hidden costs, hi: कोई छिपा ख़र्च नहीं }, x: 69, y: 72, w: 88, size: 5.4,
+                  tall: { x: 50, y: 78, w: 86, size: 4.1 }, square: { x: 70, y: 68, w: 57, size: 4.1 } }
+            fx:
+              - { fx: dust, line: 0, after: -0.09, at: [24, 97], size: 36, tall: { at: [50, 58] }, square: { at: [23, 95] } }
+              - { fx: quake, line: 0, after: -0.09, amt: 1.0 }
+              - { fx: burst, line: 1, word: { en: never, hi: कभी नहीं }, after: 0.45, at: [29, 50], size: 30, over: true, tall: { at: [56, 45] }, square: { at: [30, 64] } }
+            shade:
+              - { side: right, line: 0, word: { en: How much, hi: कितना }, amt: 0.5, reach: 66, tall: { side: bottom, reach: 55 } }
+        say:
+          - en: "Two. The limits. How much it may spend. What it may say."
+            hi: "दो। सीमाएँ। वह कितना ख़र्च कर सकता है। वह क्या कह सकता है।"
+          - en: "And what it must never do, however good the idea sounds."
+            hi: "और वह क्या कभी नहीं करेगा, आइडिया चाहे कितना भी अच्छा लगे।"
+      - id: proof
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "Decision 3 · The proof", hi: "फ़ैसला 3 · सबूत" }
+            camera:
+              - { x: 72, y: 52, zoom: 1.4 }
+              - { line: 0, word: { en: So your, hi: इसलिए }, after: -0.6, x: 50, y: 50, zoom: 1.0, dur: 1.1 }
+            cast:
+              - { art: hero-search, x: 78, y: 96, h: 80, enter: right, front: true, shadow: false, acts: [{ do: tilt, line: 0, word: { en: AI can, hi: AI }, rot: -5 }, { do: tilt, line: 1, rot: 4 }, { do: hop, line: 1, word: { en: Where, hi: कहाँ }, amt: 6 }],
+                  tall: { x: 62, y: 85, h: 66 }, square: { x: 78, y: 98, h: 60 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: AI can, hi: AI }, after: -0.3, side: side, text: { en: "Families love us! 98% come back!", hi: "परिवार हमें बहुत पसंद करते हैं! 98% लौटकर आते हैं!" }, x: 33, y: 33, w: 84, size: 6, dur: 1.4,
+                  tall: { x: 50, y: 25, w: 80, size: 6.4 }, square: { x: 40, y: 22, w: 70, size: 5.4 } }
+              - { kind: stamp, line: 1, word: { en: Where, hi: कहाँ }, text: { en: "Says who?", hi: "किसने कहा?" }, x: 34, y: 33, size: 10.5, rot: -7,
+                  tall: { x: 50, y: 25, size: 12 }, square: { x: 40, y: 22, size: 9.4 } }
+              - { kind: card, line: 1, word: { en: No answer, hi: जवाब नहीं }, icon: search, text: { en: "No source, no post", hi: "स्रोत नहीं, तो पोस्ट नहीं" }, accent: { en: No source, hi: स्रोत नहीं }, x: 33, y: 68, w: 84, size: 6,
+                  tall: { x: 50, y: 42, w: 80 }, square: { x: 34, y: 66, w: 62, size: 4.5 } }
+            fx:
+              - { fx: burst, line: 1, word: { en: Where, hi: कहाँ }, after: 0.18, at: [34, 33], size: 34, color: "#ff8a70", over: true, tall: { at: [50, 25] }, square: { at: [40, 22] } }
+              - { fx: quake, line: 1, word: { en: Where, hi: कहाँ }, after: 0.18, amt: 0.8 }
+            shade:
+              - { side: left, line: 0, amt: 0.6, reach: 80, tall: { side: top, reach: 60 } }
+        say:
+          - en: "Three. The proof. AI can sound certain about anything. So your question never changes."
+            hi: "तीन। सबूत। AI किसी भी बात पर पक्का लग सकता है। इसलिए आपका सवाल हमेशा वही रहता है।"
+            speak: { hi: "तीन। सबूत। ए आई किसी भी बात पर पक्का लग सकता है। इसलिए आपका सवाल हमेशा वही रहता है।" }
+          - en: "Where did that number come from? No answer, no post."
+            hi: "यह आँकड़ा कहाँ से आया? जवाब नहीं, तो पोस्ट नहीं।"
+      - id: final-yes
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            tag: { en: "Decision 4 · The final yes", hi: "फ़ैसला 4 · आख़िरी हाँ" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: Until you, hi: जब तक }, after: -0.4, x: 50, y: 56, zoom: 1.14, dur: 0.8 }
+            cast:
+              - { art: stamp, x: 50, y: 88, h: 46, line: 0, after: 0.2, enter: drop, idle: float, front: true,
+                  acts: [{ do: move, line: 1, word: { en: Until you, hi: जब तक }, after: -0.2, x: 50, y: 55, h: 22, dur: 0.6 }, { do: move, line: 1, word: { en: press, hi: दबाते }, after: -0.1, x: 50, y: 62, dur: 0.2 }, { do: move, line: 1, word: { en: press, hi: दबाते }, after: 0.75, x: 81, y: 93, h: 42, dur: 0.7 }],
+                  tall: { x: 50, y: 80, h: 46, acts: [{ do: move, line: 1, word: { en: Until you, hi: जब तक }, after: -0.2, x: 50, y: 52, h: 28, dur: 0.6 }, { do: move, line: 1, word: { en: press, hi: दबाते }, after: -0.1, x: 50, y: 62, dur: 0.2 }, { do: move, line: 1, word: { en: press, hi: दबाते }, after: 0.75, x: 74, y: 84, dur: 0.7 }] },
+                  square: { x: 24, h: 38 } }
+            words:
+              - { kind: line, line: 0, after: -0.4, text: { en: Nothing goes out, hi: कुछ भी बाहर नहीं जाता }, accent: { en: Nothing, hi: कुछ भी }, x: 50, y: 15, size: 8.4, until: { line: 1, word: { en: Until you, hi: जब तक }, after: -0.1 },
+                  tall: { x: 50, y: 23, w: 84 }, square: { x: 50, y: 17, size: 7.4 } }
+              - { kind: line, line: 1, word: { en: Until you, hi: जब तक }, text: { en: until you say yes, hi: जब तक आप हाँ न कहें }, accent: { en: you say yes, hi: आप हाँ }, x: 50, y: 15, size: 8.4,
+                  tall: { x: 50, y: 23, w: 88 }, square: { x: 50, y: 17, size: 7.4 } }
+              - { kind: stamp, tone: good, line: 1, word: { en: press, hi: दबाते }, after: 0.05, text: { en: Approved, hi: मंज़ूर }, x: 50, y: 50, size: 9, rot: -7,
+                  tall: { x: 50, y: 50, size: 11 }, square: { x: 50, y: 48, size: 8 } }
+            fx:
+              - { fx: posts, line: 0, after: -0.55, n: 24, dur: 1.2, from: [50, 110], wall: [4, 20, 92, 66], keep: 6, choose: { line: 1, after: -0.1 }, hold: [50, 62], post: { art: set-road, with: minibus, text: { en: "May trips\nfor the family", hi: "मई की यात्राएँ\nपूरे परिवार के लिए" } }, big: 40,
+                  tall: { wall: [4, 28, 92, 46], keep: 5, hold: [50, 54], big: 46 }, square: { keep: 6, hold: [50, 60], big: 42 } }
+              - { fx: quake, line: 1, word: { en: press, hi: दबाते }, after: 0.08, amt: 1.3 }
+              - { fx: burst, line: 1, word: { en: press, hi: दबाते }, after: 0.08, at: [50, 52], size: 48, over: true, tall: { at: [50, 48] } }
+              - { fx: confetti, line: 1, word: { en: press, hi: दबाते }, after: 0.5, at: [50, 70], n: 90, over: true, tall: { at: [50, 56] } }
+        say:
+          - en: "And four. The final yes. The team can write it, check it, and line it up."
+            hi: "और चार। आख़िरी हाँ। टीम इसे लिख सकती है, जाँच सकती है, और तैयार रख सकती है।"
+          - en: "But nothing goes out. Until you press the button."
+            hi: "लेकिन कुछ भी बाहर नहीं जाता। जब तक आप बटन नहीं दबाते।"
 
-  - id: concept
-    title: { en: "What a director keeps", hi: "डायरेक्टर अपने पास क्या रखता है" }
+  - id: demonstrate
+    title: { en: "One sentence, two results", hi: "एक वाक्य, दो नतीजे" }
     scenes:
-      - id: maker-to-director
+      - id: vague
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Where your two hours go", hi: "आपके दो घंटे कहाँ जाते हैं" }
-            left:
-              label: { en: Doing it all yourself, hi: सब ख़ुद करना }
-              text: { en: "Write the posts, design the pictures, set up the ads, pull the report.", hi: "पोस्ट लिखना, तस्वीरें बनाना, विज्ञापन सेट करना, रिपोर्ट निकालना।" }
-              note: { en: "The hours go on making", hi: "घंटे बनाने में जाते हैं" }
-              line: 0
-            right:
-              label: { en: Directing an AI team, hi: AI टीम को दिशा देना }
-              text: { en: "Set the goal and the limits, judge the proof, approve what goes out.", hi: "लक्ष्य और सीमाएँ तय करना, सबूत परखना, जो बाहर जाए उसे मंज़ूरी देना।" }
-              accent: { en: judge the proof, hi: सबूत परखना }
-              note: { en: "The hours go on deciding", hi: "घंटे फ़ैसलों में जाते हैं" }
-              line: 1
-            verdict: { text: { en: "You judge the work. You do not have to do it.", hi: "काम आप परखते हैं। करना आपको नहीं है।" }, line: 2 }
+            set: road
+            tag: { en: "An unclear brief", hi: "अधूरा ब्रीफ़" }
+            camera:
+              - { x: 24, y: 60, zoom: 1.35 }
+              - { line: 0, word: { en: Get us, hi: हमें }, after: 0.3, x: 50, y: 50, zoom: 1.0, dur: 1.3 }
+            cast:
+              - { art: target, x: 84, y: 93, h: 52, enter: fade, idle: none, tall: { x: 74, y: 82, h: 54 }, square: { x: 82, y: 94, h: 44 } }
+              - { art: hero-ideas, x: 15, y: 95, h: 50, enter: rise, acts: [{ do: hop, line: 1, amt: 8 }, { do: hop, line: 1, after: 0.6, amt: 8 }], tall: { x: 17, y: 82, h: 40 }, square: { x: 14, y: 95, h: 38 } }
+              - { art: hero-social, x: 33, y: 97, h: 50, line: 0, after: 0.15, enter: rise, acts: [{ do: hop, line: 1, after: 0.2, amt: 7 }, { do: hop, line: 1, after: 0.9, amt: 7 }], tall: { x: 44, y: 83, h: 40 }, square: { x: 36, y: 97, h: 38 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: Get us, hi: हमें }, after: -0.35, side: left, text: { en: "Get us more bookings!", hi: "हमें ज़्यादा बुकिंग दिलाओ!" }, x: 37, y: 25, w: 78, size: 6.2, dur: 0.9, until: { line: 2, after: -0.1 },
+                  tall: { x: 46, y: 25, w: 76, size: 6.4 }, square: { x: 44, y: 22, w: 72, size: 5.8 } }
+              - { kind: line, line: 2, text: { en: "How many?", hi: "कितनी?" }, accent: { en: "How many?", hi: "कितनी?" }, x: 27, y: 28, size: 9.5,
+                  tall: { x: 50, y: 21, size: 11 }, square: { x: 25, y: 18, size: 7.2 } }
+              - { kind: line, line: 2, word: { en: By when, hi: कब तक }, text: { en: "By when?", hi: "कब तक?" }, accent: { en: "By when?", hi: "कब तक?" }, x: 53, y: 42, size: 9.5,
+                  tall: { x: 50, y: 29, size: 11 }, square: { x: 52, y: 32, size: 7.2 } }
+              - { kind: line, line: 2, word: { en: For whom, hi: किसके }, text: { en: "For whom?", hi: "किसके लिए?" }, accent: { en: "For whom?", hi: "किसके लिए?" }, x: 76, y: 24, size: 9.5,
+                  tall: { x: 50, y: 37, size: 11 }, square: { x: 76, y: 20, size: 7.2 } }
+            fx:
+              - { fx: arrow, line: 1, after: 0.0, from: [18, 60], to: [58, 86], size: 22, under: true, arc: 18, tall: { from: [20, 70], to: [60, 78] } }
+              - { fx: arrow, line: 1, after: 0.2, from: [18, 60], to: [-14, 20], size: 22, under: true, arc: 2, tall: { from: [20, 70], to: [-14, 40] } }
+              - { fx: arrow, line: 1, after: 0.4, from: [33, 60], to: [66, 97], size: 22, under: true, arc: 20, tall: { from: [44, 70], to: [50, 86] } }
+              - { fx: arrow, line: 1, after: 0.6, from: [18, 60], to: [116, 14], size: 22, under: true, arc: 6, tall: { from: [20, 70], to: [116, 34] } }
+              - { fx: arrow, line: 1, after: 0.8, from: [33, 60], to: [48, 92], size: 22, under: true, arc: 26, tall: { from: [44, 70], to: [30, 87] } }
+              - { fx: arrow, line: 1, after: 1.0, from: [18, 60], to: [96, 98], size: 22, under: true, arc: 22, tall: { from: [20, 70], to: [93, 85] } }
+              - { fx: arrow, line: 1, after: 1.2, from: [33, 60], to: [44, -14], size: 22, under: true, arc: 0, tall: { from: [44, 70], to: [60, -14] } }
+              - { fx: arrow, line: 1, after: 1.4, from: [18, 60], to: [73.5, 93], size: 22, under: true, arc: 24, tall: { from: [20, 70], to: [64, 84] } }
+            shade:
+              - { side: top, line: 2, amt: 0.5, reach: 60 }
         say:
-          - en: "Do everything yourself, and your two hours vanish into making."
-            hi: "सब कुछ ख़ुद कीजिए, तो आपके दो घंटे बनाने में ही निकल जाते हैं।"
-          - en: Direct an AI team, and the same two hours go on deciding. What to aim at, where the limits are, and what goes out.
-            hi: AI टीम को दिशा दीजिए, तो वही दो घंटे फ़ैसलों में लगते हैं। निशाना क्या है, सीमाएँ कहाँ हैं, और बाहर क्या जाएगा।
-            speak: { hi: "ए आई टीम को दिशा दीजिए, तो वही दो घंटे फ़ैसलों में लगते हैं। निशाना क्या है, सीमाएँ कहाँ हैं, और बाहर क्या जाएगा।" }
-          - en: You do not need every setting of every channel. The AI knows those. You need to judge its work.
-            hi: आपको हर चैनल की हर सेटिंग जानने की ज़रूरत नहीं। वह AI जानता है। आपको उसका काम परखना है।
-            speak: { hi: "आपको हर चैनल की हर सेटिंग जानने की ज़रूरत नहीं। वह ए आई जानता है। आपको उसका काम परखना है।" }
-      - id: four-decisions
+          - en: "Now try it. You say, get us more bookings."
+            hi: "अब आज़माकर देखिए। आप कहते हैं, हमें ज़्यादा बुकिंग दिलाओ।"
+          - en: And off they go. In every direction!
+            hi: और टीम निकल पड़ी। हर दिशा में!
+          - en: "How many? By when? For whom? The AI has to guess, and it will not tell you that it guessed."
+            hi: "कितनी? कब तक? किसके लिए? AI को अंदाज़ा लगाना पड़ता है, और वह यह बताएगा भी नहीं कि उसने अंदाज़ा लगाया।"
+            speak: { hi: "कितनी? कब तक? किसके लिए? ए आई को अंदाज़ा लगाना पड़ता है, और वह यह बताएगा भी नहीं कि उसने अंदाज़ा लगाया।" }
+      - id: directed
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Four decisions you never hand over", hi: "चार फ़ैसले जो आप कभी नहीं सौंपते" }
-            items:
-              - { icon: target, text: { en: "What winning looks like", hi: "जीत कैसी दिखती है" }, accent: { en: winning, hi: जीत }, tone: do, line: 0 }
-              - { icon: shield-check, text: { en: "The limits: money, words, rules", hi: "सीमाएँ: पैसा, शब्द, नियम" }, accent: { en: limits, hi: सीमाएँ }, tone: do, line: 1 }
-              - { icon: search, text: { en: "What counts as proof", hi: "सबूत किसे मानेंगे" }, accent: { en: proof, hi: सबूत }, tone: do, line: 2 }
-              - { icon: badge-check, text: { en: "The final yes", hi: "आख़िरी हाँ" }, accent: { en: final yes, hi: आख़िरी हाँ }, tone: do, line: 3 }
+            set: road
+            tag: { en: "A clear brief · Example", hi: "साफ़ ब्रीफ़ · उदाहरण" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 2, after: -0.2, x: 66, y: 54, zoom: 1.12, dur: 0.8, narrow: { x: 50, y: 50, zoom: 1.0 } }
+            cast:
+              - { art: target, x: 80, y: 95, h: 66, enter: fade, idle: none, acts: [{ do: hop, line: 2, after: 0.5, amt: 1, dur: 0.25 }, { do: glow, line: 2, after: 0.6, to: 0.8 }], tall: { x: 66, y: 83, h: 50 }, square: { x: 80, y: 96, h: 48 } }
+            words:
+              - { kind: card, line: 0, word: { en: thirty family, hi: तीस }, after: -0.2, icon: target, text: { en: "30 family bookings for May", hi: "मई के लिए 30 फ़ैमिली बुकिंग" }, accent: { en: "30", hi: "30" }, x: 31, y: 24, w: 90, size: 5,
+                  tall: { x: 50, y: 20, w: 88, size: 4.7 }, square: { x: 33, y: 22, w: 58, size: 4 } }
+              - { kind: card, line: 0, word: { en: by the, hi: पंद्रह }, icon: calendar, text: { en: "By 15 April", hi: "15 अप्रैल तक" }, accent: { en: 15 April, hi: 15 अप्रैल }, x: 31, y: 39, w: 90, size: 5,
+                  tall: { x: 50, y: 27.5, w: 88, size: 4.7 }, square: { x: 33, y: 37, w: 58, size: 4 } }
+              - { kind: card, line: 0, word: { en: Sixty, hi: साठ }, icon: wallet, text: { en: "₹60,000 at most", hi: "ज़्यादा से ज़्यादा ₹60,000" }, accent: { en: "₹60,000", hi: "₹60,000" }, x: 31, y: 54, w: 90, size: 5,
+                  tall: { x: 50, y: 35, w: 88, size: 4.7 }, square: { x: 33, y: 52, w: 58, size: 4 } }
+              - { kind: card, line: 1, word: { en: parents, hi: माता }, icon: users, text: { en: "Parents, Pune and Mumbai", hi: पुणे और मुंबई के माता-पिता }, x: 31, y: 69, w: 90, size: 5,
+                  tall: { x: 50, y: 42.5, w: 88, size: 4.7 }, square: { x: 33, y: 67, w: 58, size: 4 } }
+              - { kind: card, line: 1, word: { en: show me, hi: वजह }, icon: lightbulb, text: { en: "Show me the plan, and why", hi: "योजना दिखाइए, और वजह भी" }, accent: { en: and why, hi: वजह भी }, x: 31, y: 84, w: 90, size: 5,
+                  tall: { x: 50, y: 50, w: 88, size: 4.7 }, square: { x: 33, y: 82, w: 58, size: 4 } }
+            fx:
+              - { fx: arrow, line: 2, after: 0.0, from: [-4, 50], to: [77.6, 47], size: 24, arc: 6, tall: { from: [10, 95], to: [63.4, 62.6] }, square: { from: [30, 100], to: [77.4, 58.8] } }
+              - { fx: arrow, line: 2, after: 0.18, from: [10, 100], to: [79.8, 51], size: 24, arc: 6, tall: { from: [20, 96], to: [65.2, 64.6] }, square: { from: [36, 104], to: [79.4, 61] } }
+              - { fx: arrow, line: 2, after: 0.36, from: [40, 112], to: [80.4, 46], size: 24, arc: 4, tall: { from: [40, 100], to: [66.4, 63] }, square: { from: [46, 110], to: [79.6, 57.6] } }
+              - { fx: arrow, line: 2, after: 0.54, from: [-4, 78], to: [78.4, 50.4], size: 24, arc: 6, tall: { from: [0, 84], to: [63.8, 64.2] }, square: { from: [28, 96], to: [77.6, 60.8] } }
+              - { fx: burst, line: 2, after: 0.32, at: [79, 48.6], size: 34, tall: { at: [64.5, 63.6] }, square: { at: [78.6, 59.6] } }
+              - { fx: burst, line: 2, after: 0.86, at: [79, 48.6], size: 44, over: true, tall: { at: [64.5, 63.6] }, square: { at: [78.6, 59.6] } }
+              - { fx: quake, line: 2, after: 0.32, amt: 0.6 }
+              - { fx: confetti, line: 2, after: 1.0, at: [79, 60], n: 100, over: true, tall: { at: [66, 66] } }
+            shade:
+              - { side: left, amt: 0.5, reach: 78, tall: { side: top, reach: 62 } }
         say:
-          - en: "A director keeps four decisions. One, what winning looks like. Thirty bookings is a goal. More likes is not."
-            hi: "डायरेक्टर चार फ़ैसले अपने पास रखता है। पहला, जीत कैसी दिखती है। तीस बुकिंग एक लक्ष्य है। ज़्यादा लाइक्स नहीं।"
-          - en: Two, the limits. How much money, which words are never said, which rules always hold.
-            hi: दूसरा, सीमाएँ। कितना पैसा, कौन-से शब्द कभी नहीं बोले जाएँगे, कौन-से नियम हमेशा लागू रहेंगे।
-          - en: Three, what counts as proof. A number with a source, not a feeling.
-            hi: तीसरा, सबूत किसे मानेंगे। स्रोत वाला आँकड़ा, अंदाज़ा नहीं।
-          - en: And four, the final yes. Nothing reaches a customer until a person with the right to approve says so!
-            hi: और चौथा, आख़िरी हाँ। जब तक मंज़ूरी देने का हक़ रखने वाला कोई इंसान हाँ न कहे, ग्राहक तक कुछ नहीं पहुँचता!
+          - en: "Now with direction. Thirty family bookings for May, by the fifteenth of April. Sixty thousand rupees at most."
+            hi: "अब दिशा के साथ। मई के लिए तीस फ़ैमिली बुकिंग, पंद्रह अप्रैल तक। ज़्यादा से ज़्यादा साठ हज़ार रुपये।"
+          - en: "For parents in Pune and Mumbai. And show me the plan, with your reasons."
+            hi: "पुणे और मुंबई के माता-पिता के लिए। और योजना दिखाइए, वजह के साथ।"
+          - en: Same team. Same tools. And now every arrow lands!
+            hi: वही टीम। वही टूल। और अब हर तीर निशाने पर!
 
-  - id: direct
-    title: { en: "Point the team at the goal", hi: "टीम को लक्ष्य की ओर मोड़िए" }
+  - id: desk
+    title: { en: "Your desk: read before you say yes", hi: "आपकी डेस्क: हाँ कहने से पहले पढ़िए" }
     scenes:
-      - id: weak-strong
-        type: motion
-        motion:
-          template: compare
-          data:
-            title: { en: "Same AI team, two directions", hi: "वही AI टीम, दो तरह की दिशा" }
-            left:
-              label: { en: Vague, hi: धुँधली }
-              text: { en: "“Get us more bookings.”", hi: "“हमें ज़्यादा बुकिंग दिलाओ।”" }
-              note: { en: "How many? By when? For whom?", hi: "कितनी? कब तक? किसके लिए?" }
-              line: 0
-            right:
-              label: { en: Directed, hi: साफ़ दिशा }
-              text: { en: "“30 family bookings for May trips by 15 April. ₹60,000 at most. Parents in Pune and Mumbai. No discount above 10%. Show me the plan, and why.”", hi: "“मई की यात्राओं के लिए 15 अप्रैल तक 30 फ़ैमिली बुकिंग। ज़्यादा से ज़्यादा ₹60,000। पुणे और मुंबई के माता-पिता। 10% से ज़्यादा छूट नहीं। योजना दिखाइए, और वजह भी।”" }
-              accent: { en: "Show me the plan, and why.", hi: "योजना दिखाइए, और वजह भी।" }
-              line: 1
-            verdict: { text: { en: "Outcome, limit, audience, rule, proof", hi: "नतीजा, सीमा, ग्राहक, नियम, सबूत" }, line: 2 }
-            source: "Example brief"
-        say:
-          - en: "Watch what direction does. Get us more bookings. Now the AI must guess how many, by when, and for whom."
-            hi: "देखिए, दिशा क्या कर देती है। हमें ज़्यादा बुकिंग दिलाओ। अब AI को अंदाज़ा लगाना पड़ेगा कि कितनी, कब तक, और किसके लिए।"
-            speak: { hi: "देखिए, दिशा क्या कर देती है। हमें ज़्यादा बुकिंग दिलाओ। अब ए आई को अंदाज़ा लगाना पड़ेगा कि कितनी, कब तक, और किसके लिए।" }
-          - en: "The directed version names the outcome and the date, the most it may spend, who to reach, one rule, and asks for the reasons."
-            hi: "साफ़ दिशा वाला ब्रीफ़ नतीजा और तारीख़ बताता है, ज़्यादा से ज़्यादा ख़र्च, किन तक पहुँचना है, एक नियम, और वजह भी माँगता है।"
-          - en: Outcome, limit, audience, rule, proof. Five short lines, and the guessing stops.
-            hi: नतीजा, सीमा, ग्राहक, नियम, सबूत। पाँच छोटी लाइनें, और अंदाज़े ख़त्म।
       - id: home-page
         type: app
         route: /home
         caption: { en: "Home: the four decisions on one page", hi: "Home: चारों फ़ैसले एक ही पेज पर" }
         say:
-          - en: In AutoGrow X, Home is your desk. Waiting for you holds what needs your yes. Right now, two requests to publish.
-            hi: AutoGrow X में Home आपकी डेस्क है। Waiting for you में वह सब है जिसे आपकी हाँ चाहिए। अभी, पब्लिश करने की दो रिक्वेस्ट।
-            speak: { hi: "ऑटोग्रो एक्स में होम आपकी डेस्क है। वेटिंग फ़ॉर यू में वह सब है जिसे आपकी हाँ चाहिए। अभी, पब्लिश करने की दो रिक्वेस्ट।" }
-          - en: "AI status says the team is on, inside the permissions and rules you set."
-            hi: "AI status बताता है कि टीम चालू है, आपकी दी हुई अनुमतियों और नियमों के अंदर।"
-            speak: { hi: "ए आई स्टेटस बताता है कि टीम चालू है, आपकी दी हुई अनुमतियों और नियमों के अंदर।" }
+          - en: "This is your desk in AutoGrow X. It is called Home. Waiting for you is the pile that needs your yes. Right now, two requests to publish."
+            hi: "AutoGrow X में यह आपकी डेस्क है। इसका नाम है Home। Waiting for you में वह सब है जिसे आपकी हाँ चाहिए। अभी, पब्लिश करने की दो रिक्वेस्ट।"
+            speak: { hi: "ऑटोग्रो एक्स में यह आपकी डेस्क है। इसका नाम है होम। वेटिंग फ़ॉर यू में वह सब है जिसे आपकी हाँ चाहिए। अभी, पब्लिश करने की दो रिक्वेस्ट।" }
+          - en: "AI status says the team is on, and working inside your limits."
+            hi: "AI status बताता है कि टीम चालू है, और आपकी सीमाओं के अंदर काम कर रही है।"
+            speak: { hi: "ए आई स्टेटस बताता है कि टीम चालू है, और आपकी सीमाओं के अंदर काम कर रही है।" }
           - en: "Lower down sits your goal. It still needs a number to track. You will add one soon."
             hi: "नीचे आपका लक्ष्य है। इसे अभी ट्रैक करने वाला एक आँकड़ा चाहिए। वह आप जल्द जोड़ेंगे।"
-          - en: And What the AI did lately is your record. Each request, with what your controls decided.
-            hi: और What the AI did lately आपका रिकॉर्ड है। हर रिक्वेस्ट, और उस पर आपके कंट्रोल का फ़ैसला।
-            speak: { hi: "और व्हॉट द ए आई डिड लेटली आपका रिकॉर्ड है। हर रिक्वेस्ट, और उस पर आपके कंट्रोल का फ़ैसला।" }
-            say_as: { record: noun }
+          - en: And What the AI did lately is your proof. Every request, and what your controls decided.
+            hi: और What the AI did lately आपका सबूत है। हर रिक्वेस्ट, और उस पर आपके कंट्रोल का फ़ैसला।
+            speak: { hi: "और व्हॉट द ए आई डिड लेटली आपका सबूत है। हर रिक्वेस्ट, और उस पर आपके कंट्रोल का फ़ैसला।" }
         steps:
           - { do: zoom, target: { role: region, name: Waiting for you, exact: true }, scale: 1.5, line: 0 }
           - { do: ring, target: { role: region, name: Waiting for you, exact: true }, line: 0 }
@@ -207,23 +551,19 @@ chapters:
           - { do: zoom, target: { role: region, name: Goals, exact: true }, scale: 1.5, line: 2 }
           - { do: ring, target: { role: region, name: Goals, exact: true }, line: 2 }
           - { do: ring, target: { role: region, name: What the AI did lately, exact: true }, line: 3 }
-
-  - id: evaluate
-    title: { en: "Read before you say yes", hi: "हाँ कहने से पहले पढ़िए" }
-    scenes:
       - id: approvals
         type: app
         route: /approvals
         caption: { en: "Approvals: who asked, why, and the exact words", hi: "Approvals: किसने माँगा, क्यों, और ठीक कौन-से शब्द" }
         say:
-          - en: Open Approvals. Each request says who asked, and why it waits for you.
-            hi: Approvals खोलिए। हर रिक्वेस्ट बताती है कि किसने माँगा, और वह आपका इंतज़ार क्यों कर रही है।
-            speak: { hi: "अप्रूवल्स खोलिए। हर रिक्वेस्ट बताती है कि किसने माँगा, और वह आपका इंतज़ार क्यों कर रही है।" }
-          - en: "Then it shows exactly what you are approving, word for word. This post repeats your promise. One price, no hidden costs."
-            hi: "फिर वह दिखाती है कि आप ठीक किस चीज़ को मंज़ूरी दे रहे हैं, शब्द-दर-शब्द। यह पोस्ट आपका वादा दोहराती है। एक दाम, कोई छिपा ख़र्च नहीं।"
-          - en: Is that true for this trip? If it is, Approve. If not, Reject, and give a reason. The AI and the team see why.
-            hi: क्या इस ट्रिप के लिए यह सच है? अगर हाँ, तो Approve। अगर नहीं, तो Reject, और वजह लिखिए। AI और टीम, दोनों वजह देखते हैं।
-            speak: { hi: "क्या इस ट्रिप के लिए यह सच है? अगर हाँ, तो अप्रूव। अगर नहीं, तो रिजेक्ट, और वजह लिखिए। ए आई और टीम, दोनों वजह देखते हैं।" }
+          - en: Now open Approvals. Each request says who asked, and why it waits for you.
+            hi: अब Approvals खोलिए। हर रिक्वेस्ट बताती है कि किसने माँगा, और वह आपका इंतज़ार क्यों कर रही है।
+            speak: { hi: "अब अप्रूवल्स खोलिए। हर रिक्वेस्ट बताती है कि किसने माँगा, और वह आपका इंतज़ार क्यों कर रही है।" }
+          - en: "Here are the exact words that would go out. One price, no hidden costs. That is a promise. Just like the chatbot's!"
+            hi: "ये रहे ठीक वही शब्द जो बाहर जाएँगे। एक दाम, कोई छिपा ख़र्च नहीं। यह एक वादा है। बिल्कुल उस चैटबॉट जैसा!"
+          - en: "So, is it true for this trip? If yes, Approve. If not, Reject, and say why. The AI and the team see your reason."
+            hi: "तो क्या इस ट्रिप के लिए यह सच है? अगर हाँ, तो Approve। अगर नहीं, तो Reject, और वजह लिखिए। AI और टीम, दोनों वजह देखते हैं।"
+            speak: { hi: "तो क्या इस ट्रिप के लिए यह सच है? अगर हाँ, तो अप्रूव। अगर नहीं, तो रिजेक्ट, और वजह लिखिए। ए आई और टीम, दोनों वजह देखते हैं।" }
         steps:
           - { do: scroll, target: { text: "What you are approving", nth: 0 } }
           - { do: scroll, y: 240 }
@@ -232,29 +572,50 @@ chapters:
           - { do: ring, target: { css: "section[aria-label='Content to approve']", nth: 0 }, line: 1 }
           - { do: ring, target: { role: button, name: Approve, exact: true, nth: 0 }, line: 2 }
           - { do: ring, target: { text: "The AI and the team see why.", nth: 0 }, line: 2 }
-      - id: review-list
+      - id: questions
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Before any yes", hi: "किसी भी हाँ से पहले" }
-            items:
-              - { icon: target, text: { en: "It serves the goal you set", hi: "यह आपके तय लक्ष्य के काम आता है" }, tone: do, line: 0 }
-              - { icon: chart-column, text: { en: "Every number says where it came from", hi: "हर आँकड़ा बताता है कि कहाँ से आया" }, accent: { en: where it came from, hi: कहाँ से आया }, tone: do, line: 1 }
-              - { icon: shield-check, text: { en: "It stays inside your limits", hi: "यह आपकी सीमाओं के अंदर है" }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "Approving what you have not read", hi: "बिना पढ़े मंज़ूरी देना" }, tone: dont, line: 3 }
+            set: stage
+            tag: { en: "Before any yes", hi: "किसी भी हाँ से पहले" }
+            camera:
+              - { x: 40, y: 50, zoom: 1.2, narrow: { x: 50, zoom: 1.0 } }
+              - { line: 0, word: { en: Does it, hi: क्या यह }, after: -0.6, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: chatbot-worried, x: 72, y: 95, h: 62, line: 3, word: { en: That is, hi: चैटबॉट }, after: -0.2, enter: drop, acts: [{ do: shake, line: 3, word: { en: in the news, hi: ख़बरों }, amt: 1.6 }],
+                  tall: { x: 50, y: 86, h: 42 }, square: { x: 71, y: 97, h: 48 } }
+            words:
+              - { kind: card, line: 0, word: { en: Does it, hi: क्या यह }, after: -0.1, icon: target, text: { en: "Does it serve my goal?", hi: "क्या यह मेरे लक्ष्य के काम का है?" }, accent: { en: my goal, hi: मेरे लक्ष्य }, x: 71, y: 33, w: 92, size: 4.8, until: { line: 3, after: -0.1 },
+                  tall: { x: 50, y: 62, w: 88, size: 4.5 }, square: { x: 71.5, y: 30, w: 53, size: 3.8 } }
+              - { kind: card, line: 1, icon: chart-column, text: { en: "Where is each number from?", hi: "हर आँकड़ा कहाँ से आया?" }, accent: { en: each number, hi: हर आँकड़ा }, x: 71, y: 53, w: 92, size: 4.8, until: { line: 3, after: -0.1 },
+                  tall: { x: 50, y: 70, w: 88, size: 4.5 }, square: { x: 71.5, y: 51, w: 53, size: 3.8 } }
+              - { kind: card, line: 2, icon: shield-check, text: { en: "Is it inside my limits?", hi: "क्या यह मेरी सीमाओं में है?" }, accent: { en: my limits, hi: मेरी सीमाओं }, x: 71, y: 73, w: 92, size: 4.8, until: { line: 3, after: -0.1 },
+                  tall: { x: 50, y: 78, w: 88, size: 4.5 }, square: { x: 71.5, y: 72, w: 53, size: 3.8 } }
+              - { kind: stamp, line: 3, word: { en: not read, hi: पढ़ा नहीं }, text: { en: Not read, hi: पढ़ा नहीं }, x: 24, y: 46, size: 9.4, rot: -9,
+                  tall: { x: 50, y: 34, size: 9.6 }, square: { x: 22, y: 46, size: 5.6 } }
+              - { kind: line, line: 3, word: { en: That is, hi: चैटबॉट }, after: 0.45, text: { en: Read it first, hi: पहले पढ़िए }, accent: { en: Read, hi: पढ़िए }, x: 72, y: 22, size: 9.4,
+                  tall: { x: 50, y: 59, size: 9 }, square: { x: 71, y: 37, w: 54, size: 7.4 } }
+            fx:
+              - { fx: posts, line: 0, after: -0.4, n: 1, cols: 1, dur: 0.1, from: [27, 120], wall: [6, 10, 42, 80], keep: 0, choose: { line: 0, after: 0.1 }, hold: [24, 54], post: { art: set-road, with: minibus, text: { en: "May trips\nfor the family", hi: "मई की यात्राएँ\nपूरे परिवार के लिए" } }, big: 51,
+                  tall: { from: [50, 120], wall: [20, 20, 60, 30], hold: [50, 36], big: 48 }, square: { from: [22, 120], wall: [6, 20, 34, 60], hold: [22, 52], big: 36 } }
+              - { fx: burst, line: 0, word: { en: Does it, hi: क्या यह }, after: 0.1, at: [48, 33], size: 14, over: true, tall: { at: [12, 63] }, square: { at: [44, 27] } }
+              - { fx: burst, line: 1, after: 0.2, at: [48, 53], size: 14, over: true, tall: { at: [12, 71] }, square: { at: [44, 48] } }
+              - { fx: burst, line: 2, after: 0.2, at: [48, 73], size: 14, over: true, tall: { at: [12, 79] }, square: { at: [44, 69] } }
+              - { fx: quake, line: 3, word: { en: not read, hi: पढ़ा नहीं }, after: 0.18, amt: 1.0 }
+              - { fx: dust, line: 3, word: { en: That is, hi: चैटबॉट }, after: 0.22, at: [72, 95], size: 30, tall: { at: [50, 85] }, square: { at: [74, 97] } }
         say:
-          - en: Before any yes, four quick checks. Does it serve the goal you set?
-            hi: किसी भी हाँ से पहले, चार छोटी जाँच। क्या यह आपके तय लक्ष्य के काम आता है?
-          - en: "Does every number say where it came from? AutoGrow X labels each one. Measured, calculated, or an estimate."
-            hi: "क्या हर आँकड़ा बताता है कि वह कहाँ से आया? AutoGrow X हर आँकड़े पर लिखता है। मापा हुआ, गिना हुआ, या अनुमान।"
-            speak: { hi: "क्या हर आँकड़ा बताता है कि वह कहाँ से आया? ऑटोग्रो एक्स हर आँकड़े पर लिखता है। मापा हुआ, गिना हुआ, या अनुमान।" }
+          - en: Before any yes, three quick questions. Does it serve your goal?
+            hi: किसी भी हाँ से पहले, तीन छोटे सवाल। क्या यह आपके लक्ष्य के काम का है?
+          - en: "Where did each number come from? AutoGrow X labels every one. Measured, calculated, or an estimate."
+            hi: "हर आँकड़ा कहाँ से आया? AutoGrow X हर एक पर लिखता है। मापा हुआ, गिना हुआ, या अनुमान।"
+            speak: { hi: "हर आँकड़ा कहाँ से आया? ऑटोग्रो एक्स हर एक पर लिखता है। मापा हुआ, गिना हुआ, या अनुमान।" }
             say_as: { estimate: noun }
-          - en: "Does it stay inside your limits? Here, budgets are checked by fixed rules, never by an AI's opinion."
-            hi: "क्या यह आपकी सीमाओं के अंदर है? यहाँ बजट तय नियमों से जाँचे जाते हैं, AI की राय से कभी नहीं।"
-            speak: { hi: "क्या यह आपकी सीमाओं के अंदर है? यहाँ बजट तय नियमों से जाँचे जाते हैं, ए आई की राय से कभी नहीं।" }
-          - en: "And never approve what you have not read. That is how a chatbot ends up in the news."
-            hi: "और जो पढ़ा नहीं, उसे कभी मंज़ूरी मत दीजिए। चैटबॉट ऐसे ही ख़बरों में आते हैं।"
+          - en: "Is it inside your limits? Here, fixed rules check the budget. Never an AI's opinion."
+            hi: "क्या यह आपकी सीमाओं के अंदर है? यहाँ बजट को तय नियम जाँचते हैं। AI की राय कभी नहीं।"
+            speak: { hi: "क्या यह आपकी सीमाओं के अंदर है? यहाँ बजट को तय नियम जाँचते हैं। ए आई की राय कभी नहीं।" }
+          - en: "And never approve what you have not read. That is how a chatbot ends up in the news!"
+            hi: "और जो पढ़ा नहीं, उसे कभी मंज़ूरी मत दीजिए। चैटबॉट ऐसे ही ख़बरों में आते हैं!"
             say_as: { read: past }
 
   - id: apply
@@ -263,44 +624,80 @@ chapters:
       - id: road-ahead
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "One campaign, from first question to final result", hi: "एक कैंपेन, पहले सवाल से आख़िरी नतीजे तक" }
-            steps:
-              - { icon: search, title: { en: Know your customers, hi: ग्राहकों को जानिए }, note: { en: "Research, groups, searches", hi: "रिसर्च, समूह, खोज" }, line: 0 }
-              - { icon: palette, title: { en: Teach your brand, hi: ब्रांड सिखाइए }, note: { en: "Voice, words, claims", hi: "आवाज़, शब्द, दावे" }, line: 1 }
-              - { icon: notebook-pen, title: { en: Direct the work, hi: काम को दिशा दीजिए }, note: { en: "Posts, pictures, video", hi: "पोस्ट, तस्वीरें, वीडियो" }, line: 1 }
-              - { icon: megaphone, title: { en: Reach people, hi: लोगों तक पहुँचिए }, note: { en: "Email, WhatsApp, ads", hi: "ईमेल, वॉट्सऐप, विज्ञापन" }, line: 2 }
-              - { icon: trending-up, title: { en: Prove it worked, hi: साबित कीजिए }, note: { en: "Budget, results, control", hi: "बजट, नतीजे, कंट्रोल" }, best: true, line: 3 }
+            set: road
+            drift: 0.02
+            camera:
+              - { on_set: true, x: 32, y: 75, zoom: 1.5, tall: { x: 31, y: 74, zoom: 1.12 } }
+              - { on_set: true, line: 1, after: -0.2, x: 42, y: 63, zoom: 1.6, dur: 1.6, tall: { x: 35, y: 62, zoom: 1.3, dur: 2.4 }, square: { x: 36 } }
+              - { on_set: true, line: 2, after: -0.2, x: 58, y: 49, zoom: 1.8, dur: 1.8, tall: { x: 57, y: 52, zoom: 1.5, dur: 1.4 } }
+              - { on_set: true, line: 3, after: -0.2, x: 70, y: 38, zoom: 1.9, dur: 1.6, tall: { x: 68, y: 38, zoom: 1.7, dur: 1.4 } }
+              - { on_set: true, line: 4, after: -0.1, x: 50, y: 52, zoom: 1.0, dur: 1.8, tall: { x: 58, y: 50 }, square: { x: 54 } }
+            cast:
+              - { art: minibus, on_set: true, x: 40, y: 99, h: 34, enter: fade, idle: none, flip: true,
+                  acts: [{ do: move, line: 0, after: 0.5, x: 21, y: 80, h: 23, dur: 2.4, steps: 7 }, { do: flip, line: 1, after: -0.3, keep: true, turns: 1, dur: 0.3 }, { do: move, line: 1, after: 0.0, x: 43, y: 65.6, h: 15, dur: 2.6, steps: 7 }, { do: move, line: 2, after: -0.2, x: 65.5, y: 62.6, h: 11.5, dur: 1.4, steps: 5 }, { do: flip, line: 2, after: 1.3, keep: true, turns: 1, dur: 0.25 }, { do: move, line: 2, after: 1.6, x: 51.5, y: 52.2, h: 8.5, dur: 1.5, steps: 5 }, { do: flip, line: 3, after: -0.3, keep: true, turns: 1, dur: 0.25 }, { do: move, line: 3, after: 0.0, x: 75.5, y: 41.6, h: 6.5, dur: 1.6, steps: 5 }, { do: move, line: 4, after: 0.6, x: 71, y: 31.5, h: 4.4, dur: 2.0, steps: 5 }] }
+            words:
+              - { kind: line, line: 0, word: { en: know your, hi: अपने ग्राहकों }, text: { en: Know your customers, hi: ग्राहकों को जानिए }, accent: { en: Know, hi: जानिए }, x: 50, y: 20, size: 9, until: { line: 1, after: -0.1 }, tall: { x: 50, y: 24, w: 86, size: 10 }, square: { size: 8 } }
+              - { kind: line, line: 1, text: { en: Teach your brand, hi: अपना ब्रांड सिखाइए }, accent: { en: Teach, hi: सिखाइए }, x: 50, y: 20, size: 9, until: { line: 1, word: { en: Then direct, hi: फिर }, after: -0.1 }, tall: { x: 50, y: 24, w: 86, size: 10 }, square: { size: 8 } }
+              - { kind: line, line: 1, word: { en: Then direct, hi: फिर }, text: { en: Direct the work, hi: काम को दिशा दीजिए }, accent: { en: Direct, hi: दिशा दीजिए }, x: 50, y: 20, size: 9, until: { line: 2, after: -0.1 }, tall: { x: 50, y: 24, w: 86, size: 10 }, square: { size: 8 } }
+              - { kind: line, line: 2, text: { en: Reach people, hi: लोगों तक पहुँचिए }, accent: { en: Reach, hi: पहुँचिए }, x: 50, y: 20, size: 9, until: { line: 3, after: -0.1 }, tall: { x: 50, y: 24, w: 86, size: 10 }, square: { size: 8 } }
+              - { kind: line, line: 3, text: { en: Prove it worked, hi: साबित कीजिए }, accent: { en: Prove, hi: साबित }, x: 50, y: 20, size: 9, until: { line: 4, after: -0.1 }, tall: { x: 50, y: 24, w: 86, size: 10 }, square: { size: 8 } }
+              - { kind: line, line: 4, text: { en: "Four minutes at a time", hi: "एक बार में चार मिनट" }, accent: { en: Four minutes, hi: चार मिनट }, x: 50, y: 20, size: 9, tall: { x: 50, y: 24, w: 86, size: 10 }, square: { size: 8 } }
+            fx:
+              - { fx: beam, on_set: true, line: 4, after: 0.3, dur: 2.2, path: [[42, 101], [30, 91], [22, 82], [20.5, 75], [24, 69], [33, 66], [46, 65], [60, 65], [67, 61.5], [62, 57.5], [54, 54.5], [50, 51], [53, 48.2], [61, 45.8], [70, 43], [77, 40.5], [75, 38], [69.5, 35.5], [68.5, 33], [71, 31.4], [73, 30], [70, 28], [66, 27]] }
+              - { fx: confetti, on_set: true, line: 4, after: 2.2, at: [70, 30], n: 90, over: true }
+            shade:
+              - { side: top, line: 0, amt: 0.74, reach: 52, until: { line: 4 } }
+              - { side: top, line: 4, amt: 0.5, reach: 48 }
         say:
-          - en: "Here is the road ahead. First, find out who your customers are, and what they search for."
-            hi: "यह रहा आगे का रास्ता। पहले, पता लगाइए कि आपके ग्राहक कौन हैं, और वे क्या खोजते हैं।"
-          - en: "Teach the AI your brand, then direct posts, pictures and video."
-            hi: "AI को अपना ब्रांड सिखाइए, फिर पोस्ट, तस्वीरों और वीडियो को दिशा दीजिए।"
-            speak: { hi: "ए आई को अपना ब्रांड सिखाइए, फिर पोस्ट, तस्वीरों और वीडियो को दिशा दीजिए।" }
-          - en: "Reach people by email, WhatsApp and ads, inside your sixty thousand rupees."
-            hi: "ईमेल, वॉट्सऐप और विज्ञापनों से लोगों तक पहुँचिए, अपने साठ हज़ार रुपये के अंदर।"
-          - en: "Then read the results, and decide what changes. Each lesson takes about four minutes, and ends with something to do in the app."
-            hi: "फिर नतीजे पढ़िए, और तय कीजिए कि क्या बदलना है। हर पाठ क़रीब चार मिनट का है, और ऐप में करने लायक एक काम पर ख़त्म होता है।"
-            say_as: { read: present }
+          - en: "So here is the road ahead. First, know your customers."
+            hi: "तो यह रहा आगे का रास्ता। पहले, अपने ग्राहकों को जानिए।"
+          - en: "Teach the AI your brand. Then direct the posts, the pictures and the video."
+            hi: "AI को अपना ब्रांड सिखाइए। फिर पोस्ट, तस्वीरों और वीडियो को दिशा दीजिए।"
+            speak: { hi: "ए आई को अपना ब्रांड सिखाइए। फिर पोस्ट, तस्वीरों और वीडियो को दिशा दीजिए।" }
+          - en: "Reach families by email, WhatsApp and ads, inside your sixty thousand rupees."
+            hi: "ईमेल, वॉट्सऐप और विज्ञापनों से परिवारों तक पहुँचिए, अपने साठ हज़ार रुपये के अंदर।"
+          - en: And then, prove that it worked.
+            hi: और फिर, साबित कीजिए कि यह काम कर गया।
+          - en: "Each lesson takes about four minutes, and ends with something you do in the app."
+            hi: "हर पाठ क़रीब चार मिनट का है, और ऐप में करने लायक एक काम पर ख़त्म होता है।"
       - id: remember
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Remember", hi: "याद रखिए" }
-            lines:
-              - { text: { en: "The AI makes.", hi: "AI बनाता है।" }, line: 0 }
-              - { text: { en: "You decide.", hi: "फ़ैसला आपका।" }, accent: { en: decide, hi: फ़ैसला }, line: 0 }
-              - { text: { en: "Goal, limits, proof, yes.", hi: "लक्ष्य, सीमाएँ, सबूत, हाँ।" }, small: true, line: 1 }
-              - { text: { en: "Next: meet your AI team.", hi: "आगे: अपनी AI टीम से मिलिए।" }, small: true, line: 2 }
+            set: stage
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 0, word: { en: You decide, hi: फ़ैसला }, after: -0.2, x: 50, y: 58, zoom: 1.13, dur: 0.8 }
+              - { line: 1, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-copywriter, x: 14, y: 90, h: 50, enter: rise, acts: [{ do: hop, line: 0, amt: 5 }, { do: dim, line: 2, to: 1 }], tall: { x: 18, y: 70, h: 40 }, square: { x: 12, h: 38 } }
+              - { art: hero-social, x: 29, y: 94, h: 50, enter: rise, line: 0, after: -0.5, acts: [{ do: hop, line: 0, after: 0.12, amt: 5 }, { do: dim, line: 2, after: 0.1, to: 1 }], tall: { x: 38, y: 84, h: 40 }, square: { x: 29, y: 97, h: 38 } }
+              - { art: hero-data, x: 71, y: 94, h: 50, enter: rise, line: 0, after: -0.4, acts: [{ do: hop, line: 0, after: 0.24, amt: 5 }, { do: dim, line: 2, after: 0.2, to: 1 }], tall: { x: 62, y: 84, h: 40 }, square: { x: 72, y: 97, h: 38 } }
+              - { art: hero-search, x: 86, y: 90, h: 50, enter: rise, line: 0, after: -0.3, acts: [{ do: hop, line: 0, after: 0.36, amt: 5 }, { do: dim, line: 2, after: 0.3, to: 1 }], tall: { x: 82, y: 70, h: 40 }, square: { x: 88, h: 38 } }
+              - { art: director-chair, x: 50, y: 92, h: 52, line: 0, word: { en: You decide, hi: फ़ैसला }, after: -0.45, enter: drop, idle: none, acts: [{ do: glow, line: 0, word: { en: You decide, hi: फ़ैसला }, after: 0.2 }, { do: leave, line: 2, after: -0.2, to: up }], tall: { x: 50, y: 68, h: 46 }, square: { x: 50, h: 40 } }
+              - { art: hero-assistant, x: 50, y: 92, h: 54, line: 2, after: 0.35, enter: rise, acts: [{ do: dim, line: 2, after: 0.36, to: 1, dur: 0.05 }], tall: { x: 50, y: 68, h: 44 }, square: { x: 50, h: 40 } }
+            words:
+              - { kind: line, line: 0, text: { en: The AI makes., hi: AI बनाता है। }, x: 34, y: 18, size: 9, until: { line: 1, after: -0.1 }, tall: { x: 50, y: 22, size: 11 }, square: { x: 50, y: 14, size: 9 } }
+              - { kind: line, line: 0, word: { en: You decide, hi: फ़ैसला }, text: { en: You decide., hi: फ़ैसला आपका। }, accent: { en: You decide, hi: फ़ैसला आपका }, x: 69, y: 18, size: 9, until: { line: 1, after: -0.1 }, tall: { x: 50, y: 30, size: 11 }, square: { x: 50, y: 26, size: 9 } }
+              - { kind: card, line: 1, icon: target, text: { en: Goal, hi: लक्ष्य }, x: 17, y: 20, size: 5, until: { line: 2, after: -0.1 }, tall: { x: 29, y: 24 }, square: { x: 27, y: 15, size: 4.6 } }
+              - { kind: card, line: 1, word: { en: the limits, hi: सीमाएँ }, icon: shield-check, text: { en: Limits, hi: सीमाएँ }, x: 38.5, y: 20, size: 5, until: { line: 2, after: -0.1 }, tall: { x: 71, y: 24 }, square: { x: 73, y: 15, size: 4.6 } }
+              - { kind: card, line: 1, word: { en: the proof, hi: सबूत }, icon: search, text: { en: Proof, hi: सबूत }, x: 60, y: 20, size: 5, until: { line: 2, after: -0.1 }, tall: { x: 29, y: 32 }, square: { x: 27, y: 30, size: 4.6 } }
+              - { kind: card, line: 1, word: { en: the final, hi: आख़िरी }, icon: badge-check, text: { en: Final yes, hi: आख़िरी हाँ }, x: 82, y: 20, size: 5, until: { line: 2, after: -0.1 }, tall: { x: 71, y: 32 }, square: { x: 73, y: 30, size: 4.6 } }
+              - { kind: line, line: 2, text: { en: "Next: meet your AI team", hi: "आगे: अपनी AI टीम से मिलिए" }, accent: { en: your AI team, hi: अपनी AI टीम }, x: 50, y: 18, size: 9, until: { line: 2, word: { en: the one thing, hi: वह एक काम }, after: -0.1 }, tall: { x: 50, y: 24, w: 86, size: 10 }, square: { x: 50, y: 18, w: 90, size: 8 } }
+              - { kind: line, line: 2, word: { en: the one thing, hi: वह एक काम }, text: { en: "One thing they may never do", hi: "एक काम, जो वे कभी नहीं कर सकते" }, accent: { en: One thing, hi: एक काम }, x: 50, y: 18, w: 150, size: 9, tall: { x: 50, y: 24, w: 86, size: 10 }, square: { x: 50, y: 18, w: 90, size: 8 } }
+            fx:
+              - { fx: dust, line: 0, word: { en: You decide, hi: फ़ैसला }, after: -0.02, at: [50, 92], size: 26, tall: { at: [50, 68] }, square: { at: [50, 95] } }
+              - { fx: burst, line: 0, word: { en: You decide, hi: फ़ैसला }, after: 0.1, at: [50, 66], size: 40 }
+              - { fx: spot, line: 2, after: 0.5, at: [50, 62], size: 60 }
         say:
           - en: The AI makes. You decide.
             hi: AI बनाता है। फ़ैसला आपका।
             speak: { hi: "ए आई बनाता है। फ़ैसला आपका।" }
-          - en: "You can now look at any AI work and ask the director's questions. Does it serve my goal, inside my limits, with proof?"
-            hi: "अब आप AI के किसी भी काम को देखकर डायरेक्टर वाले सवाल पूछ सकते हैं। क्या यह मेरे लक्ष्य के काम का है, मेरी सीमाओं के अंदर, सबूत के साथ?"
-            speak: { hi: "अब आप ए आई के किसी भी काम को देखकर डायरेक्टर वाले सवाल पूछ सकते हैं। क्या यह मेरे लक्ष्य के काम का है, मेरी सीमाओं के अंदर, सबूत के साथ?" }
-          - en: "Next, meet your AI team, helper by helper, and the one thing none of them may do."
-            hi: "आगे, अपनी AI टीम से मिलिए, एक-एक हेल्पर से, और जानिए वह एक काम जो उनमें से कोई नहीं कर सकता।"
-            speak: { hi: "आगे, अपनी ए आई टीम से मिलिए, एक-एक हेल्पर से, और जानिए वह एक काम जो उनमें से कोई नहीं कर सकता।" }
+          - en: "The goal, the limits, the proof, and the final yes. Four decisions, and they are yours."
+            hi: "लक्ष्य, सीमाएँ, सबूत, और आख़िरी हाँ। चार फ़ैसले, और चारों आपके।"
+          - en: "Next, meet your AI team, one by one. And find out the one thing none of them may ever do."
+            hi: "आगे, अपनी AI टीम से मिलिए, एक-एक करके। और जानिए वह एक काम, जो उनमें से कोई कभी नहीं कर सकता।"
+            speak: { hi: "आगे, अपनी ए आई टीम से मिलिए, एक-एक करके। और जानिए वह एक काम, जो उनमें से कोई कभी नहीं कर सकता।" }

@@ -29,19 +29,24 @@
   const tickers = []; // functions of t for anything else (counters, charts, camera)
   // When something on screen moves fast (an entrance, a count, a chart drawing itself). The
   // recorder films every frame of these and only some of the calm ones in between, where the
-  // only movement is the slow light and push, which the film maker blends.
+  // only movement is the slow light, which the film maker blends.
   const busy = [];
   const tick = (f, from, to) => { tickers.push(f); if (from != null) busy.push([from, to]); };
 
   const lineAt = (n, fallback = 0.4) => (n == null ? fallback : (S.at[n] ?? fallback) + 0.15);
-  const el = (tag, cls, html, parent = root) => {
+  // Everything but the light stands on the page, which is moved to the middle of the frame once
+  // the scene is laid out (`balance`).
+  let page = root;
+  const el = (tag, cls, html, parent = page) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
     if (html != null) e.innerHTML = html;
     parent.appendChild(e);
     return e;
   };
-  const anim = (e, at, fx = "rise", dur = 0.7, extra = {}) => { anims.push({ el: e, at, fx, dur, ...extra }); busy.push([at, at + dur]); return e; };
+  // What moves is drawn once and moved as a picture (will-change): drawn afresh at every step,
+  // each letter would snap to its own nearest pixel, and the word would shake.
+  const anim = (e, at, fx = "rise", dur = 0.7, extra = {}) => { e.style.willChange = "transform"; anims.push({ el: e, at, fx, dur, ...extra }); busy.push([at, at + dur]); return e; };
   // Gold for the words a line leans on: `accent` is a word or phrase inside the text.
   const accent = (text, word) => {
     const t = esc(text);
@@ -60,9 +65,14 @@
 
   // ---------- backdrop: deep green, two slow glows, a fine grain; the same in every scene ----------
   function backdrop() {
-    el("div", "bg");
-    const g1 = el("div", "glow g1"), g2 = el("div", "glow g2");
+    const back = el("div", "back", null, root);
+    el("div", "bg", null, back);
+    const g1 = el("div", "glow g1", null, back), g2 = el("div", "glow g2", null, back);
     tick((t) => {
+      // A slow push in, of the light alone. The words never take part: letters that grow by a
+      // hair in every frame shake (owner, 2026-12-27: "the alphabets / letters in the text are
+      // shaking. This is a serious bug!").
+      back.style.transform = `scale(${1 + 0.05 * ease(t / Math.max(1, S.dur))})`;
       g1.style.transform = `translate(${Math.sin(t * 0.21) * 80}px, ${Math.cos(t * 0.17) * 50}px)`;
       g2.style.transform = `translate(${Math.cos(t * 0.19) * 90}px, ${Math.sin(t * 0.23) * 60}px)`;
     });
@@ -259,6 +269,11 @@
     source(d.source, at + ws.length * 0.05 + 0.6);
   };
 
+  // What a template in a file of its own needs (story.js).
+  const later = [];
+  window.M = { T, el, anim, tick, esc, accent, words, fmt, source, clamp, ease, out3, spring,
+    after: (f) => later.push(f), now: () => ({ S, W, H, SHAPE, root, page }) };
+
   // ---------- phone: what a real post, Reel, chat or search looks like ----------
   // A drawn scene, so a mock never needs a stock picture: layered light, haze and
   // silhouettes in the manner of a travel photo at golden hour.
@@ -389,8 +404,14 @@
   // ---------- fit: nothing may overlap or run off, in any language ----------
   // The body (cards, steps, items, notes) sits between the headline and the verdict or
   // source line; when its words don't fit, its parts shrink a little at a time.
-  // The band at the bottom of the tall film that social apps cover with their own buttons.
-  const SAFE_BOTTOM = { wide: 0, tall: 330, square: 0 };
+  // The part of the frame a scene may stand in: all of it, but for the bands at the top and
+  // bottom of the tall film that social apps cover with their own buttons.
+  const FRAME = { wide: [0, 1080], tall: [220, 1590], square: [0, 1080] };
+  // The least space a full scene keeps above and below; a scene with less in it has more, and
+  // always the same on both sides.
+  const LEAST = { wide: 84, tall: 14, square: 54 };
+  // Between the headline and what stands under it, and between that and its last lines.
+  const GAP = { wide: 60, tall: 60, square: 40 };
   function bottomOf(sel) {
     let b = 0;
     for (const e of root.querySelectorAll(sel)) b = Math.max(b, e.getBoundingClientRect().bottom);
@@ -458,7 +479,9 @@
   function fitKicker() {
     const k = root.querySelector(".kicker");
     if (!k || k.closest(".kinetic")) return;
-    const room = W - MARGIN[SHAPE] - k.getBoundingClientRect().left;
+    // Beside a phone it has the notes' width.
+    const notes = SHAPE !== "tall" && root.querySelector(".notes");
+    const room = notes ? notes.offsetWidth - 20 : W - MARGIN[SHAPE] - k.getBoundingClientRect().left;
     const full = parseFloat(getComputedStyle(k).fontSize);
     k.style.whiteSpace = "nowrap";
     let fs = full;
@@ -484,7 +507,7 @@
       // When the stack would reach the source line, the number gives up some of its size.
       const label = root.querySelector(".stat-label");
       const src = root.querySelector(".source");
-      const limit = (src ? src.getBoundingClientRect().top : H - SAFE_BOTTOM[SHAPE]) - 18;
+      const limit = src ? src.getBoundingClientRect().top - 18 : FRAME[SHAPE][1] - LEAST[SHAPE];
       let gap = SHAPE === "tall" ? 56 : 30;
       const stack = () => {
         label.style.top = `${stat.getBoundingClientRect().bottom + 20}px`;
@@ -495,10 +518,37 @@
     }
     stat.querySelector(".num").textContent = full;
   }
+  // A bar's value counts up beside its label: its place is as wide as the final value from the
+  // start, so the label never breaks onto a second line half way.
+  function holdValues() {
+    root.querySelectorAll(".bv").forEach((v, i) => {
+      const b = S.data.bars[i];
+      v.textContent = b.text ?? `${fmt(b.value, S.data.decimals ?? 0, S.lang)}${S.data.bar_suffix ?? ""}`;
+      v.style.minWidth = `${Math.ceil(v.getBoundingClientRect().width)}px`;
+    });
+  }
   function fit() {
+    if (root.querySelector(".story")) return fitStory();
     fillPhone();
     fitKicker();
+    holdValues();
     const title = root.querySelector(".title");
+    let [first, last] = [FRAME[SHAPE][0] + LEAST[SHAPE], FRAME[SHAPE][1] - LEAST[SHAPE]];
+    const phone = root.querySelector(".phone");
+    if (phone && SHAPE !== "tall") {
+      // The phone in the middle of the frame, and what stands beside it no higher and no lower.
+      const h = phone.offsetHeight * size(phone);
+      phone.style.top = `${Math.round((H - h) / 2)}px`;
+      [first, last] = [phone.offsetTop, phone.offsetTop + Math.round(h)];
+    }
+    const kicker = root.querySelector(".kicker");
+    const alone = root.querySelector(".kinetic, .quote"); // they centre their own words
+    if (kicker && !alone) kicker.style.top = `${first}px`;
+    // A headline with no small line over it starts where that line would.
+    if (title) title.style.top = `${kicker ? kicker.getBoundingClientRect().bottom + (SHAPE === "square" ? 14 : 22) : first}px`;
+    const src = root.querySelector(".source"), verdict = root.querySelector(".verdict");
+    if (src) src.style.bottom = `${H - last}px`;
+    if (verdict) verdict.style.bottom = `${H - (src ? src.getBoundingClientRect().top - 26 : last)}px`;
     if (title) {
       let fs = parseFloat(getComputedStyle(title).fontSize);
       const lh = () => parseFloat(getComputedStyle(title).lineHeight) || fs * 1.12;
@@ -513,7 +563,6 @@
       }
     }
     fitStat();
-    const phone = root.querySelector(".phone");
     if (phone && SHAPE === "tall") {
       // The phone stands under the headline, the notes beside it.
       phone.style.top = `${bottomOf(".kicker, .title") + 44}px`;
@@ -525,26 +574,34 @@
       if (b) shrinkWords(b, sel);
     }
     const body = root.querySelector(".compare, .flow, .checklist, .notes");
-    if (!body) return;
+    if (body) fitBody(body, last);
+    balance();
+  }
+  // An acted scene's words are put where the script says, by their middle or by an edge.
+  function fitStory() {
+    for (const e of root.querySelectorAll(".hud[data-at]")) {
+      const r = e.getBoundingClientRect(), at = e.dataset.at;
+      const dx = at.includes("left") ? 0 : at.includes("right") ? r.width : r.width / 2;
+      const dy = at.includes("top") ? 0 : at.includes("bottom") ? r.height : r.height / 2;
+      e.style.left = `${Math.round(r.left - dx)}px`;
+      e.style.top = `${Math.round(r.top - dy)}px`;
+    }
+  }
+  function fitBody(body, last) {
     const head = bottomOf(".kicker, .title");
     const foot = topOf(".verdict, .source");
-    const limit = Math.min(foot, H - SAFE_BOTTOM[SHAPE]) - 36;
-    if (head > 0) {
-      const top = Math.max(body.getBoundingClientRect().top, head + 44);
-      body.style.top = `${top}px`;
-    }
-    if (body.matches(".flow, .compare")) {
-      // Cards as tall as their words, the row centred in the room it has (a little high).
+    const limit = foot < H ? foot - Math.min(36, GAP[SHAPE]) : last;
+    if (head > 0 && !(body.matches(".notes") && SHAPE === "tall")) body.style.top = `${head + GAP[SHAPE]}px`;
+    if (!body.matches(".notes")) {
+      // Cards as tall as their words, never stretched to fill the frame; in the wide film a row
+      // of cards has a least height, for a picture and a line to breathe in.
       body.style.bottom = "auto";
       const room = limit - body.getBoundingClientRect().top;
-      const h = body.getBoundingClientRect().height;
-      // In the wide film the row of cards has a least height; stacked cards keep their own.
-      const want = SHAPE !== "wide" ? h : Math.min(room, body.matches(".compare") ? 500 : 420);
-      if (h < want) body.style.minHeight = `${want}px`;
-      const hh = Math.max(h, want);
-      if (hh <= room) body.style.top = `${body.getBoundingClientRect().top + (room - hh) * 0.4}px`;
-      else body.style.bottom = `${H - limit}px`;
-    } else if (!body.classList.contains("notes")) body.style.bottom = `${H - limit}px`;
+      const rows = Math.ceil(body.children.length / 2);
+      const least = body.matches(".compare") ? 500 : body.matches(".flow") ? 420 : rows * (rows > 2 ? 190 : 236) + (rows - 1) * 34;
+      if (SHAPE === "wide") body.style.minHeight = `${Math.min(room, least)}px`;
+      if (body.getBoundingClientRect().height > room) body.style.bottom = `${H - limit}px`;
+    }
     // Shrink what is inside each card, never the card: a zoomed card shrinks its own width too,
     // and long words wrap just the same.
     const parts = [...body.children].filter((c) => !c.classList.contains("arrow")).flatMap((c) => [...c.children]);
@@ -552,6 +609,56 @@
       z = Math.round((z - 0.04) * 100) / 100;
       for (const c of parts) c.style.zoom = `${z}`;
     }
+    // Smaller words leave room in a box that was as tall as could be: it comes up to them.
+    if (body.style.minHeight === "" && !body.matches(".notes")) body.style.bottom = "auto";
+  }
+
+  // ---------- balance: as much space above a scene as below it ----------
+  // Owner, 2026-12-27: "The videos have a lot of top margin and not enough bottom margin. Why
+  // this imbalance?" The lines under a scene come up to it, and then all of it is moved to the
+  // middle of the frame. Whole pixels only: letters stay sharp.
+  // The phone keeps a size of its own in the narrow films (`base`), put on by the clock.
+  const size = (e) => (e.matches(".phone") ? { square: 0.88, tall: 1.1 }[SHAPE] ?? 1 : 1);
+  function balance() {
+    const all = (sel) => [...root.querySelectorAll(sel)];
+    const one = (sel) => root.querySelector(sel);
+    const top = (e) => e.getBoundingClientRect().top, bottom = (e) => top(e) + e.getBoundingClientRect().height * size(e);
+    const span = (list) => [Math.min(...list.map(top)), Math.max(...list.map(bottom))];
+    // Letters start a little under the top of their line.
+    const ink = (e) => (e && e.matches(".title, .kline, .kicker, blockquote") ? parseFloat(getComputedStyle(e).fontSize) * 0.16 : 0);
+    const move = (e, by) => { e.style.top = `${Math.round(top(e) + by)}px`; e.style.bottom = "auto"; };
+    const [lo, hi] = FRAME[SHAPE];
+    const src = one(".source"), verdict = one(".verdict"), phone = one(".phone");
+    const head = all(".kicker, .title").filter((e) => !e.closest(".kinetic"));
+
+    if (phone && SHAPE !== "tall") {
+      // The phone stands in the middle already (`fit`); so do the headline and the notes beside it.
+      const [from, to] = span([phone]);
+      const beside = [...head, ...all(".note")];
+      if (!beside.length) return;
+      const [a, b] = span(beside);
+      const by = ((from + (src ? top(src) - 30 : to)) - (a + b)) / 2;
+      for (const e of [...head, one(".notes")]) if (e) move(e, Math.max(by, from - a));
+      return;
+    }
+    // What the scene is about, without its last lines.
+    const main = one(".kinetic, .quote") ? [...one(".kinetic, .quote").children] : all(".chart, .stat, .stat-label, .bars, .compare, .flow, .checklist, .phone, .notes");
+    const fixed = all(".chart, .stat, .stat-label, .bars");
+    if (fixed.length && head.length) {
+      const by = Math.max(...head.map(bottom)) + GAP[SHAPE] - span(fixed)[0];
+      if (by < 0) fixed.forEach((e) => move(e, by));
+    }
+    let end = span(main)[1];
+    for (const e of [verdict, src]) {
+      if (!e) continue;
+      move(e, end + (e === verdict ? GAP[SHAPE] * 0.8 : 34) - top(e));
+      end = bottom(e);
+    }
+    const [a, b] = span([...head, ...main, ...[verdict, src].filter(Boolean)]);
+    const starts = [...head, ...main].sort((x, y) => top(x) - top(y))[0];
+    const by = Math.round((lo + hi - (a + ink(starts) + b)) / 2);
+    page.style.top = `${by}px`;
+    page.style.bottom = `${-by}px`;
   }
 
   // ---------- the clock ----------
@@ -572,8 +679,7 @@
       }
     }
     for (const f of tickers) f(t);
-    // A slow push in, so the picture is never still.
-    root.style.transform = `scale(${1 + 0.035 * ease(t / Math.max(1, S.dur))})`;
+    for (const f of later) f(t);
   }
 
   window.build = (spec) => {
@@ -586,14 +692,17 @@
     anims.length = 0;
     tickers.length = 0;
     busy.length = 0;
+    later.length = 0;
+    window.M.ready = null;
     document.documentElement.lang = spec.lang;
     root.className = `${SHAPE} t-${spec.template}${spec.data.side === "left" ? " left" : ""}`;
     backdrop();
+    page = el("div", "page", null, root);
     if (!T[spec.template]) throw new Error(`no motion template ${spec.template}`);
     T[spec.template](spec.data);
-    fit();
-    apply(0);
-    return true;
+    const go = () => { fit(); apply(0); return true; };
+    // A story waits for its pictures: their sizes say where things stand.
+    return window.M.ready ? window.M.ready().then(go) : go();
   };
   window.render = (t) => { apply(t); return true; };
   // The busy stretches, merged and in order: [[from, to], ...] in seconds.

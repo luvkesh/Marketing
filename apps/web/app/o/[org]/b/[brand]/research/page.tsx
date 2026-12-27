@@ -128,7 +128,7 @@ export default async function Research({
             </Card>
           ) : null}
           {findings.length === LIMIT ? (
-            <p className="text-[13px] text-fg-muted">Showing the newest {LIMIT} findings.</p>
+            <p className="text-[0.8125rem] text-fg-muted">Showing the newest {LIMIT} findings.</p>
           ) : null}
           {byTopic(findings).map(([topic, items]) => (
             <section key={topic} aria-label={`Topic: ${topic}`} className="flex flex-col gap-3">
@@ -143,13 +143,13 @@ export default async function Research({
                       <RealmBadge realm={f.data_realm} />
                     </div>
                   </div>
-                  <p className="text-[12px] text-fg-muted">
+                  <p className="text-[0.75rem] text-fg-muted">
                     Recorded {day(f.created_at, timeZone)} by {recordedBy(f, me.id, team.names)}
                     {f.proposed_by_execution_id ? ", proposed by the AI researcher" : ""}
                   </p>
                   <div>
-                    <h3 className="text-[13px] font-medium">Sources</h3>
-                    <ol className="mt-1 flex list-decimal flex-col gap-1 pl-5 text-[13px]">
+                    <h3 className="text-[0.8125rem] font-medium">Sources</h3>
+                    <ol className="mt-1 flex list-decimal flex-col gap-1 pl-5 text-[0.8125rem]">
                       {f.sources.map((c) => (
                         <li key={c.source.id}>
                           <SourceTitle source={c.source} base={base} />
@@ -183,7 +183,7 @@ export default async function Research({
                       </div>
                     </Disclosure>
                   ) : (
-                    <p className="text-[13px] text-fg-muted">
+                    <p className="text-[0.8125rem] text-fg-muted">
                       Archived {f.archived_at ? day(f.archived_at, timeZone) : ""}: {f.archive_reason}
                     </p>
                   )}
@@ -204,7 +204,7 @@ export default async function Research({
               </div>
             ) : (
               <table className="mt-2 w-full text-sm">
-                <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+                <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted">
                   <tr>
                     <th className="px-4 py-2 font-medium">Source</th>
                     <th className="hidden px-4 py-2 font-medium sm:table-cell">Kind</th>
@@ -218,10 +218,10 @@ export default async function Research({
                       <td className="px-4 py-2 wrap-anywhere">
                         <SourceTitle source={s} base={base} />
                         <SnapshotLink source={s} base={base} /> <RealmBadge realm={s.data_realm} />
-                        {s.publisher ? <p className="text-[12px] text-fg-muted">{s.publisher}</p> : null}
-                        {s.excerpt ? <p className="text-[12px] text-fg-muted">{s.excerpt}</p> : null}
+                        {s.publisher ? <p className="text-[0.75rem] text-fg-muted">{s.publisher}</p> : null}
+                        {s.excerpt ? <p className="text-[0.75rem] text-fg-muted">{s.excerpt}</p> : null}
                         {/* On phones the other columns go here, so the title has room. */}
-                        <p className="text-[12px] text-fg-muted sm:hidden">
+                        <p className="text-[0.75rem] text-fg-muted sm:hidden">
                           {KIND_LABEL[s.kind] ?? s.kind} · up to grade {s.max_grade} · retrieved {day(s.retrieved_at, timeZone)}
                         </p>
                       </td>
@@ -271,7 +271,7 @@ export default async function Research({
                   </Select>
                 </Field>
                 <Disclosure label="What the grades mean" openLabel="Hide what the grades mean">
-                  <dl className="mt-2 grid grid-cols-[1.5rem_1fr] gap-x-2 gap-y-1 text-[13px] text-fg-muted">
+                  <dl className="mt-2 grid grid-cols-[1.5rem_1fr] gap-x-2 gap-y-1 text-[0.8125rem] text-fg-muted">
                     {GRADES.map((g) => (
                       <div key={g} className="contents">
                         <dt className="font-medium text-fg">{g}</dt>
@@ -284,8 +284,8 @@ export default async function Research({
                   <Input id="relevance" name="relevance" type="number" min={0} max={100} step={1} required defaultValue={50} />
                 </Field>
                 <fieldset className="flex flex-col gap-2">
-                  <legend className="mb-1 text-[13px] font-medium">Sources</legend>
-                  <p className="text-[13px] text-fg-muted">Tick each source this finding rests on. At least one.</p>
+                  <legend className="mb-1 text-[0.8125rem] font-medium">Sources</legend>
+                  <p className="text-[0.8125rem] text-fg-muted">Tick each source this finding rests on. At least one.</p>
                   <div className="flex max-h-96 flex-col divide-y divide-border overflow-y-auto">
                     {choices.map((s) => (
                       <SourceChoice key={s.id} source={s} checked={s.id === cited?.id} timeZone={timeZone} />
@@ -300,7 +300,7 @@ export default async function Research({
             <h2 id="capture-page" className="mb-1 font-medium">
               Capture a web page
             </h2>
-            <p className="mb-4 text-[13px] text-fg-muted">
+            <p className="mb-4 text-[0.8125rem] text-fg-muted">
               A public page is read once, if the site&apos;s <GlossaryTerm id="robots_txt">reading rules</GlossaryTerm> allow it, and
               kept as it was read, up to 2 MB. Evidence from it is grade C at best.
             </p>
@@ -310,7 +310,7 @@ export default async function Research({
               </Field>
             </ActionForm>
             {captures.length ? (
-              <ul aria-label="Recent captures" className="mt-4 flex flex-col divide-y divide-border text-[13px]">
+              <ul aria-label="Recent captures" className="mt-4 flex flex-col divide-y divide-border text-[0.8125rem]">
                 {captures.map((c) => {
                   const status = CAPTURE_STATUS[c.status];
                   const source = c.source_id ? sourceById.get(c.source_id) : undefined;
@@ -340,7 +340,7 @@ export default async function Research({
             <h2 id="add-reference" className="mb-1 font-medium">
               Add a reference
             </h2>
-            <p className="mb-4 text-[13px] text-fg-muted">
+            <p className="mb-4 text-[0.8125rem] text-fg-muted">
               A report, article or published figure you read. Evidence from it is grade C at best.
             </p>
             <ActionForm action={addReference.bind(null, org, brand)} submitLabel="Add reference" resetOnSuccess>
@@ -366,11 +366,11 @@ export default async function Research({
             <h2 id="cite-document" className="mb-1 font-medium">
               Cite a knowledge document
             </h2>
-            <p className="mb-4 text-[13px] text-fg-muted">
+            <p className="mb-4 text-[0.8125rem] text-fg-muted">
               One of the brand&apos;s own documents that passed its checks. Evidence from it is grade B at best.
             </p>
             {verified.length === 0 ? (
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 No verified documents yet.{" "}
                 <Link className="text-accent hover:underline" href={`${base}/knowledge`}>
                   Upload one on Knowledge
@@ -402,7 +402,7 @@ export default async function Research({
             <h2 id="cite-kpi" className="mb-1 font-medium">
               Cite one of your numbers
             </h2>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               Check a number on{" "}
               <Link className="text-accent hover:underline" href={`${base}/analytics`}>
                 Results
@@ -441,7 +441,7 @@ function SnapshotLink({ source, base }: { source: Source; base: string }) {
   return (
     <>
       {" "}
-      <a className="text-[12px] text-accent hover:underline" href={href} aria-label={`Snapshot of ${source.title}`}>
+      <a className="text-[0.75rem] text-accent hover:underline" href={href} aria-label={`Snapshot of ${source.title}`}>
         (snapshot)
       </a>
     </>
@@ -452,7 +452,7 @@ function SourceChoice({ source, checked, timeZone }: { source: Source; checked: 
   const id = source.id;
   return (
     <div className="py-2">
-      <label className="flex items-start gap-2 text-[13px]">
+      <label className="flex items-start gap-2 text-[0.8125rem]">
         <input type="checkbox" name="source" value={id} defaultChecked={checked} className="mt-0.5" />
         <span>
           {source.title}

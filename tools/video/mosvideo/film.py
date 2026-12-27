@@ -39,6 +39,8 @@ Rect = tuple[float, float, float, float]
 # that matrix and the file says so (left to itself, ffmpeg converts with BT.601 and says
 # nothing, and the app's greens come out a shade off).
 COLOUR = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
+# The encoder's own choice gives dark, soft places so few bits that they show as squares.
+DARK = "aq-mode=3"
 
 
 @dataclass(frozen=True)
@@ -1052,6 +1054,8 @@ class Film:
             preset,
             "-crf",
             str(crf),
+            "-x264-params",
+            DARK,
             "-g",
             str(FPS * 10),
             "-vf",

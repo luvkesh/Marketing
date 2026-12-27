@@ -271,12 +271,14 @@ async function film(page, job, size) {
   }
   const kept = [];
   for (let i = 0; i < n; i++) if (i === 0 || i === n - 1 || i % CALM === 0 || moving(i / fps)) kept.push(i);
+  // Fine enough that soft light on a dark place shows no squares: the film is encoded from it
+  // once more (aq-mode 3 gives dark parts their share of the bits, at the same size).
   const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-r", String(fps), "-i", "-",
-    "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", out], { stdio: ["pipe", "inherit", "inherit"] });
+    "-c:v", "libx264", "-preset", "veryfast", "-crf", "11", "-x264-params", "aq-mode=3", "-pix_fmt", "yuv420p", out], { stdio: ["pipe", "inherit", "inherit"] });
   const done = new Promise((ok, bad) => ff.on("close", (c) => (c === 0 ? ok() : bad(new Error(`ffmpeg failed for ${out}`)))));
   for (const i of kept) {
     await page.evaluate((t) => window.render(t), i / fps);
-    const jpg = await page.screenshot({ type: "jpeg", quality: 92 });
+    const jpg = await page.screenshot({ type: "jpeg", quality: 97 });
     if (!ff.stdin.write(jpg)) await new Promise((r) => ff.stdin.once("drain", r));
   }
   ff.stdin.end();

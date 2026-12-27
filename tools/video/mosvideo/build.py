@@ -31,7 +31,7 @@ import numpy as np
 
 from mosvideo import PIPELINE_VERSION, WEB, hear, motion, pace, reading, spoken
 from mosvideo.audio import acted, mix, vtt
-from mosvideo.film import COLOUR, FPS, SHAPES, Film
+from mosvideo.film import COLOUR, DARK, FPS, SHAPES, Film
 from mosvideo.plan import Plan, sync_problems
 from mosvideo.plan import plan as make_plan
 from mosvideo.script import BRAND_PREFIX, BRANDS_FILE, Script, check, load
@@ -393,7 +393,18 @@ def _smaller(master: Path, wav: Path, out: Path, crf: int) -> None:
         "-map",
         "1:a",
     ]
-    cmd += ["-vf", f"scale={w}:{h}:flags=lanczos", "-c:v", "libx264", "-preset", "slow", "-crf", str(crf)]
+    cmd += [
+        "-vf",
+        f"scale={w}:{h}:flags=lanczos",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "slow",
+        "-crf",
+        str(crf),
+        "-x264-params",
+        DARK,
+    ]
     cmd += ["-g", str(FPS * 10), "-pix_fmt", "yuv420p", "-profile:v", "high", *COLOUR]
     cmd += ["-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-movflags", "+faststart", "-shortest", str(out)]
     subprocess.run(cmd, check=True)

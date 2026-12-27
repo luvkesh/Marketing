@@ -18,6 +18,7 @@ from tests.helpers import make_client
 from tests.test_calendar import Team, team
 from tests.test_commerce_ingest import Shop, order
 from tests.test_recovery import checkout
+from tests.test_scheduled_tasks import due_since, run_due
 
 WEEK = service.Week(date(2026, 12, 7), date(2026, 12, 13))
 
@@ -145,7 +146,11 @@ async def test_a_review_is_made_once_a_week_from_facts_and_by_its_scheduled_task
     )
     assert sales["change"]["value"] == "-75.0"
     assert sales["change"]["classification"] == "calculated"
-    assert "spend:INR" not in facts  # no spend reported: no fact, not a zero
+    # No spend reported in either week: unavailable with a reason, never left out or zero.
+    spent = facts["spend:INR"]
+    assert [spent[w]["status"] for w in ("this_week", "week_before")] == ["unavailable"] * 2
+    assert spent["this_week"]["reason"] == "no spend was reported for this week"
+    assert spent["change"]["reason"] == "a week has no value"
     assert facts["open_checkouts"]["now"]["value"] == "1"
     actions = [a["key"] for a in review["actions"]]
     assert actions == ["look_into:orders:INR", "start_recovery"]
@@ -178,3 +183,34 @@ async def test_a_review_is_made_once_a_week_from_facts_and_by_its_scheduled_task
         review["id"],
     )
     assert "already made" in run["result"]
+
+
+async def test_a_late_scheduled_review_covers_the_week_before_its_own_due_day(
+    client: AsyncClient, test_db: DbHandles, t: Team
+) -> None:
+    """A run caught up late (or in a task zone that differs from the brand's) reviews the
+    week before the day it was due, not the week before today."""
+    task = await t.made(
+        "viewer",
+        "POST",
+        "/scheduled-tasks",
+        {
+            "kind": "weekly_review",
+            "params": {},
+            "cadence": "weekly",
+            "weekday": 1,
+            "time_of_day": "09:00",
+        },
+    )
+    due = await due_since(test_db, task["id"], 14)  # a Monday 7 to 14 days ago
+    (run,) = await run_due(test_db, {"org": t.org})
+    assert run.status == "succeeded", run.result
+    due_day = due.astimezone(ZoneInfo(task["timezone"])).date()  # its own due day
+    week = service.last_week(due_day)
+    (review,) = (await t.call("viewer", "GET", "/weekly-reviews")).json()
+    assert (review["week_start"], review["week_end"]) == (
+        week.start.isoformat(),
+        week.end.isoformat(),
+    )
+    zone = ZoneInfo(task["timezone"])
+    assert week != service.last_week(datetime.now(UTC).astimezone(zone).date())

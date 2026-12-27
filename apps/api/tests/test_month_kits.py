@@ -242,8 +242,7 @@ async def run_kit(test_db: DbHandles, d: Desk, kit_id: str, provider: Team) -> M
             await _agent(test_db, d, at.task_id, provider)
             async with tenant_session(ctx, maker) as session:
                 if at.next == "draft":
-                    today = datetime.now(UTC).date()
-                    at = await monthly_plan.check(session, ctx, plan, at.task_id, today)
+                    at = await monthly_plan.check(session, ctx, plan, at.task_id)
                 else:
                     at = await monthly_plan.decide(session, ctx, plan, at.task_id)
     async with tenant_session(ctx, maker) as session:

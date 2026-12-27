@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { CAPTURE_STATUS, captureReason, day } from "@/lib/research";
 import {
   CONFIDENCE_LABEL,
@@ -24,6 +25,7 @@ import { askForProposals, readWebsite } from "./actions";
 
 export default async function Website({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
+  const timeZone = await brandTimeZone(org, brand);
   const base = `/o/${org}/b/${brand}`;
   const returnTo = `${base}/research/website`;
   const path = { org_id: org, brand_id: brand };
@@ -78,7 +80,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
                 Once the website has been read, ask the AI brand profiler for proposals. They appear here and on the Brand guidelines page.
               </EmptyState>
             ) : (
-              drafts.map((d) => <DraftCard key={d.id} d={d} guidelines={`${base}/guidelines`} />)
+              drafts.map((d) => <DraftCard key={d.id} d={d} guidelines={`${base}/guidelines`} timeZone={timeZone} />)
             )}
           </section>
 
@@ -100,7 +102,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="font-medium">{r.domain}</span>
                         <Badge tone={READ_STATUS[r.status].tone}>{READ_STATUS[r.status].label}</Badge>
-                        <span className="text-fg-muted">{day(r.created_at)}</span>
+                        <span className="text-fg-muted">{day(r.created_at, timeZone)}</span>
                       </span>
                       <span>{pagesLine(r.pages)}</span>
                       {r.status === "failed" ? <span className="text-danger">{readReason(r)}</span> : null}
@@ -195,7 +197,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
                   <Select id="site_read_id" name="site_read_id" defaultValue={usable[0]!.id}>
                     {usable.map((r) => (
                       <option key={r.id} value={r.id}>
-                        {r.domain}, {day(r.created_at)} ({pagesLine(r.pages)})
+                        {r.domain}, {day(r.created_at, timeZone)} ({pagesLine(r.pages)})
                       </option>
                     ))}
                   </Select>
@@ -209,14 +211,14 @@ export default async function Website({ params }: { params: Promise<{ org: strin
   );
 }
 
-function DraftCard({ d, guidelines }: { d: ProfileDraft; guidelines: string }) {
+function DraftCard({ d, guidelines, timeZone }: { d: ProfileDraft; guidelines: string; timeZone: string }) {
   const status = DRAFT_STATUS[d.status];
   return (
-    <Card role="article" aria-label={`Proposals of ${day(d.created_at)}`} className="flex flex-col gap-3 text-[13px]">
+    <Card role="article" aria-label={`Proposals of ${day(d.created_at, timeZone)}`} className="flex flex-col gap-3 text-[13px]">
       <span className="flex flex-wrap items-center gap-2">
         <Badge tone={status.tone}>{status.label}</Badge>
         {d.confidence ? <Badge tone="neutral">{CONFIDENCE_LABEL[d.confidence]}</Badge> : null}
-        <span className="text-fg-muted">{day(d.created_at)}</span>
+        <span className="text-fg-muted">{day(d.created_at, timeZone)}</span>
       </span>
       {d.status === "failed" ? <p className="text-danger">{d.reason ?? "The AI brand profiler could not answer."}</p> : null}
       {d.summary ? <p>{d.summary}</p> : null}

@@ -3,6 +3,7 @@ sync, kept once, flagged in code; numbers per channel are computed from them (no
 unavailable, never zero); a reply goes out only as ``community.review_reply`` through the Action
 Gateway as the person who wrote it, once, verified; another organization sees nothing."""
 
+import asyncio
 from collections import Counter
 from collections.abc import AsyncIterator
 from datetime import UTC, date, datetime, time, timedelta
@@ -16,8 +17,9 @@ from sqlalchemy import exists, func, select, update
 from sqlalchemy.orm import aliased
 
 from mos.audit.models import AuditEvent
+from mos.connectors import registry
 from mos.connectors.sdk import ReviewRead
-from mos.core.db import OrgContext, tenant_session
+from mos.core.db import OrgContext, stepped_session, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.governance.models import ActionRequest
 from mos.integrations.models import IntegrationAccount
@@ -32,6 +34,7 @@ from tests.helpers import make_client
 from tests.test_calendar import Team, team
 from tests.test_publications import connect
 from tests.test_publish_engine import TOKENS
+from tests.test_sends_survive_worker_stop import worker_stops_after_send
 
 
 @pytest.fixture
@@ -315,6 +318,42 @@ async def test_a_reply_goes_out_through_the_gateway_once(
         "marketer", "POST", f"/reviews/{review['id']}/decision", {"status": "dismissed"}
     )
     assert (r.status_code, r.json()["code"]) == (409, "already_replied")
+
+
+@pytest.mark.integration
+async def test_a_reply_begun_by_a_stopped_worker_is_held_for_a_person_not_sent_again(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    """t5-02: the store took the reply, then the worker was stopped before the answer was
+    committed. A store's reviews can't be read for what a send made, so the retry holds it
+    as outcome unknown for a person to check, and sends nothing."""
+    await synced(t, "simulated_google_play", "com.example.stopped")
+    review = (await t.call("viewer", "GET", "/reviews?flag=needs_reply")).json()[0]
+    ask = {"text": "Thank you for writing to us.", "idempotency_key": f"rr-{uuid4()}"}
+    queued = await t.made("marketer", "POST", f"/reviews/{review['id']}/replies", ask)
+    ctx = OrgContext(UUID(t.org), "system", None)
+
+    async def stepped() -> replies.Attempt:
+        async with stepped_session(ctx, test_db.app_maker) as session:
+            return await replies.attempt(
+                session, ctx, s3_store, TOKENS, UUID(queued["id"]), steps=True
+            )
+
+    with (
+        worker_stops_after_send(registry.connectors()["simulated_google_play"]) as took,
+        pytest.raises(asyncio.CancelledError),
+    ):
+        await stepped()
+    assert took == ["community.review_reply"]
+    with worker_stops_after_send(registry.connectors()["simulated_google_play"]) as again:
+        held = await stepped()
+        assert (held.status, held.final) == ("unknown", True)
+        # Held: another attempt sends nothing either.
+        assert (await stepped()).final
+    assert again == []
+    shown = (await t.call("viewer", "GET", f"/review-replies/{queued['id']}")).json()
+    assert shown["status"] == "unknown"
+    assert shown["reason"].startswith("Outcome unknown: the worker stopped")
 
 
 @pytest.mark.integration

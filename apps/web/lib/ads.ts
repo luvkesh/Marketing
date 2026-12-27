@@ -551,10 +551,18 @@ export function creativeLabel(a: { channel: string; format: string; copy: Record
   return `${placement(a)}: ${short}`;
 }
 
-/** "₹4,100.00 reported, ₹2,500.00 allowed: ₹1,600.00 over" for a day of an ad account. */
+/**
+ * "₹4,100.00 reported, ₹2,500.00 allowed: ₹1,600.00 over" for a day of an ad account.
+ * The over amount adds up each campaign's own excess: a campaign under its allowance does
+ * not make up for one past it, and a campaign can be over by what a day adds to its earlier
+ * days. When the account's totals do not subtract to it, the line says what each number is.
+ */
 export function spendCheckLine(c: Pick<SpendCheck, "reported_minor" | "allowed_minor" | "over_minor" | "currency">): string {
   const money = (minor: number) => formatMinor(minor, c.currency);
-  return `${money(c.reported_minor)} reported, ${money(c.allowed_minor)} allowed: ${money(c.over_minor)} over`;
+  if (c.reported_minor - c.allowed_minor === c.over_minor) {
+    return `${money(c.reported_minor)} reported, ${money(c.allowed_minor)} allowed: ${money(c.over_minor)} over`;
+  }
+  return `${money(c.reported_minor)} reported and ${money(c.allowed_minor)} allowed for all its campaigns. ${money(c.over_minor)} over: what the campaigns below spent past what each was allowed.`;
 }
 
 /** Our campaigns' names by the platform's id for them (`platform_ref`), to name a ref. */

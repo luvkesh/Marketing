@@ -9,6 +9,7 @@ from collections.abc import AsyncIterator, Iterator
 from datetime import UTC, datetime
 from typing import Any, cast
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 import anthropic
 import httpx
@@ -17,7 +18,7 @@ import pytest
 from httpx import AsyncClient
 from pydantic import SecretStr
 from redis.asyncio import Redis
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio.client import Client
 
@@ -38,6 +39,7 @@ from mos.orchestration.worker import Dependencies, build_worker
 from mos.outbox.models import OutboxEvent
 from mos.outbox.relay import relay_batch
 from mos.research.models import ResearchSource
+from mos.tenancy.models import Brand
 from tests.conftest import DbHandles
 from tests.helpers import make_client
 from tests.test_calendar import Team, team
@@ -888,3 +890,18 @@ async def test_a_scheduled_task_makes_the_check(t: Team) -> None:
     live = await t.made("marketer", "POST", "/scheduled-tasks", {**body, "realm": "live"})
     ran = await t.made("marketer", "POST", f"/scheduled-tasks/{live['id']}/run", None)
     assert (ran["status"], ran["reason_code"]) == ("skipped", "no_assistant_reachable")
+
+
+@pytest.mark.integration
+async def test_a_check_is_dated_by_the_businesss_own_day(t: Team, test_db: DbHandles) -> None:
+    """One check a day counts the brand's local date: a zone whose date differs from the
+    UTC one now (east or west of UTC, whichever differs at this hour)."""
+    now = datetime.now(UTC)
+    zone = "Pacific/Kiritimati" if now.hour >= 10 else "Etc/GMT+12"  # UTC+14 or UTC-12
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(update(Brand).where(Brand.id == UUID(t.brand)).values(timezone=zone))
+    await t.made("marketer", "POST", "/ai-search-questions", {"text": "cheap Goa packages"})
+    check = await t.made("marketer", "POST", "/ai-search-checks", {"realm": "demo"})
+    local = datetime.now(ZoneInfo(zone)).date()
+    assert local != now.date()
+    assert check["checked_on"] == local.isoformat()

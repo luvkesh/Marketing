@@ -1,6 +1,7 @@
 import type { Schemas } from "@mos/api-client";
 
 import type { ArtName } from "./art";
+import { todayIn } from "./when";
 
 /**
  * The campaign creator (mos.planning.series): a campaign made of post series, each with a
@@ -392,4 +393,12 @@ export function wallClock(local: string, thisYear?: number): string {
   });
   const year = thisYear !== undefined && date.getUTCFullYear() !== thisYear ? ` ${date.getUTCFullYear()}` : "";
   return `${when}${year}, ${pad(h ?? 0)}:${pad(m ?? 0)}`;
+}
+
+/**
+ * A post's time as the preview lists it, with the year only when it is not this year in the
+ * business's zone (not the browser's: on 31 Dec in New York it is already 1 Jan in India).
+ */
+export function postWhen(local: string, timeZone: string, now: Date = new Date()): string {
+  return wallClock(local, Number(todayIn(timeZone, now).slice(0, 4)));
 }

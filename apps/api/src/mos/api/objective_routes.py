@@ -8,6 +8,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api import crud
 from mos.api.deps import BrandScope, Maker, brand_scope
@@ -15,6 +16,7 @@ from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.money import CurrencyCode
 from mos.core.names import VisibleName
+from mos.core.timezones import known_zone
 from mos.measurement.registry import registry
 from mos.objectives import service as svc
 from mos.objectives.models import CATEGORIES, BusinessObjective
@@ -193,12 +195,18 @@ async def list_objectives(s: Read, maker: Maker) -> list[ObjectiveOut]:
     return [_out(o, targets[o.id]) for o in objs]
 
 
+async def _today(session: AsyncSession, brand_id: UUID) -> date:
+    """Today in the business's time zone, the day the goal form counts years from."""
+    brand = await session.get(Brand, brand_id)
+    if brand is None:
+        raise not_found("brand")
+    return datetime.now(UTC).astimezone(known_zone(brand.timezone)).date()
+
+
 @router.post("/objectives", response_model=ObjectiveOut, status_code=201)
 async def create_objective(body: ObjectiveIn, s: Write, maker: Maker) -> ObjectiveOut:
-    body.check_timeframe()
     async with tenant_session(s.ctx, maker) as session:
-        if await session.get(Brand, s.brand_id) is None:
-            raise not_found("brand")
+        body.check_timeframe(await _today(session, s.brand_id))
         obj = await crud.create_row(session, s.ctx, BusinessObjective, s.brand_id, body.to_fields())
         await session.refresh(obj, ["updated_at"])
     return _out(obj, [])
@@ -208,8 +216,8 @@ async def create_objective(body: ObjectiveIn, s: Write, maker: Maker) -> Objecti
 async def put_objective(
     objective_id: UUID, body: ObjectiveIn, s: Write, maker: Maker
 ) -> ObjectiveOut:
-    body.check_timeframe()
     async with tenant_session(s.ctx, maker) as session:
+        body.check_timeframe(await _today(session, s.brand_id))
         obj = await crud.update_row(
             session,
             s.ctx,

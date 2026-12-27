@@ -269,6 +269,11 @@
     source(d.source, at + ws.length * 0.05 + 0.6);
   };
 
+  // What a template in a file of its own needs (story.js).
+  const later = [];
+  window.M = { T, el, anim, tick, esc, accent, words, fmt, source, clamp, ease, out3, spring,
+    after: (f) => later.push(f), now: () => ({ S, W, H, SHAPE, root, page }) };
+
   // ---------- phone: what a real post, Reel, chat or search looks like ----------
   // A drawn scene, so a mock never needs a stock picture: layered light, haze and
   // silhouettes in the manner of a travel photo at golden hour.
@@ -523,6 +528,7 @@
     });
   }
   function fit() {
+    if (root.querySelector(".story")) return fitStory();
     fillPhone();
     fitKicker();
     holdValues();
@@ -570,6 +576,16 @@
     const body = root.querySelector(".compare, .flow, .checklist, .notes");
     if (body) fitBody(body, last);
     balance();
+  }
+  // An acted scene's words are put where the script says, by their middle or by an edge.
+  function fitStory() {
+    for (const e of root.querySelectorAll(".hud[data-at]")) {
+      const r = e.getBoundingClientRect(), at = e.dataset.at;
+      const dx = at.includes("left") ? 0 : at.includes("right") ? r.width : r.width / 2;
+      const dy = at.includes("top") ? 0 : at.includes("bottom") ? r.height : r.height / 2;
+      e.style.left = `${Math.round(r.left - dx)}px`;
+      e.style.top = `${Math.round(r.top - dy)}px`;
+    }
   }
   function fitBody(body, last) {
     const head = bottomOf(".kicker, .title");
@@ -663,6 +679,7 @@
       }
     }
     for (const f of tickers) f(t);
+    for (const f of later) f(t);
   }
 
   window.build = (spec) => {
@@ -675,15 +692,17 @@
     anims.length = 0;
     tickers.length = 0;
     busy.length = 0;
+    later.length = 0;
+    window.M.ready = null;
     document.documentElement.lang = spec.lang;
     root.className = `${SHAPE} t-${spec.template}${spec.data.side === "left" ? " left" : ""}`;
     backdrop();
     page = el("div", "page", null, root);
     if (!T[spec.template]) throw new Error(`no motion template ${spec.template}`);
     T[spec.template](spec.data);
-    fit();
-    apply(0);
-    return true;
+    const go = () => { fit(); apply(0); return true; };
+    // A story waits for its pictures: their sizes say where things stand.
+    return window.M.ready ? window.M.ready().then(go) : go();
   };
   window.render = (t) => { apply(t); return true; };
   // The busy stretches, merged and in order: [[from, to], ...] in seconds.

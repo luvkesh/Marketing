@@ -1,0 +1,489 @@
+/* Acted scenes for the films (owner, 2026-12-27: "There are no visuals and motion graphics to
+ * support the video and the stories. There should be high quality motion graphics please").
+ *
+ * A `story` scene is a small stage: a place, the people and things in it, a camera, light, and
+ * the few words that belong on screen. The people and things are pictures cut out of their
+ * background (assets/story); they walk in, turn, hop, shake and leave, throw a shadow on the
+ * floor and mirror in it. Coins, arrows, sparks, steam and flying cards are drawn here.
+ *
+ * Everything is a function of the scene's second t, like the other templates (motion.js). The
+ * stage is one canvas; the words are HTML above it. Only the stage has a camera: words never
+ * grow, drift or shake once they have arrived.
+ *
+ * Every moment in the data has been turned into seconds by mosvideo/motion.py (`t`, `out`), so
+ * the sound track knows the same moments.
+ */
+(() => {
+  const M = window.M;
+  const { T, el, anim, tick, esc, accent, clamp, ease, out3, spring } = M;
+  const TAU = Math.PI * 2;
+  const mix = (a, b, k) => a + (b - a) * k;
+  // The same "random" numbers in every run: a film drawn twice is the same film.
+  const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+  // What each place does to those who stand in it: the colour its light puts on them (top, foot),
+  // how much its floor mirrors, and how dark its edges are.
+  const PLACES = {
+    airport: { tint: ["rgba(255,150,60,.10)", "rgba(4,24,28,.50)"], gloss: 0.16, edge: 0.55 },
+    tribunal: { tint: ["rgba(255,190,90,.10)", "rgba(10,16,10,.42)"], gloss: 0.14, edge: 0.5 },
+    "night-desk": { tint: ["rgba(255,180,90,.10)", "rgba(6,20,26,.35)"], gloss: 0, edge: 0.5 },
+    shop: { tint: ["rgba(255,200,120,.12)", "rgba(70,40,10,.18)"], gloss: 0, edge: 0.32 },
+    stage: { tint: ["rgba(255,220,150,.05)", "rgba(2,16,10,.38)"], gloss: 0.15, edge: 0.45 },
+    road: { tint: ["rgba(255,200,120,.08)", "rgba(20,30,10,.20)"], gloss: 0, edge: 0.3 },
+  };
+
+  T.story = (d) => {
+    const { S, W, H, SHAPE, root, page } = M.now();
+    const U = Math.min(W, H) / 100; // sizes are in hundredths of the frame's short side
+    const px = window.devicePixelRatio || 1;
+    // A part may stand elsewhere in a narrow film: `tall: {x: 40}` beside its own numbers.
+    const pick = (o) => ({ ...o, ...(o[SHAPE] ?? (SHAPE !== "wide" ? o.narrow : null) ?? {}) });
+    const place = PLACES[d.set] ?? { tint: null, gloss: 0, edge: 0.4 };
+    page.classList.add("story");
+
+    const cv = document.createElement("canvas");
+    cv.width = W * px; cv.height = H * px; cv.className = "world";
+    root.insertBefore(cv, page);
+    const g = cv.getContext("2d", { alpha: false });
+    g.imageSmoothingQuality = "high";
+    const busy = (a, b) => tick(() => {}, a, b);
+
+    // ---------- pictures ----------
+    const pictures = {};
+    const load = (name) => {
+      if (!pictures[name]) { const i = new Image(); i.src = S.art[name]; pictures[name] = { img: i }; }
+      return pictures[name];
+    };
+    const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+    // A picture in the light of its place, and the same picture in shadow: made once.
+    const lit = (name) => {
+      const p = load(name);
+      if (p.lit) return p;
+      const { naturalWidth: w, naturalHeight: h } = p.img;
+      const paint = (fill) => { const c = canvas(w, h), k = c.getContext("2d"); k.drawImage(p.img, 0, 0); k.globalCompositeOperation = "source-atop"; for (const f of fill) { k.fillStyle = f(k); k.fillRect(0, 0, w, h); } return c; };
+      const tint = (k) => { const s = k.createLinearGradient(0, 0, 0, h); s.addColorStop(0, place.tint[0]); s.addColorStop(0.45, "rgba(0,0,0,0)"); s.addColorStop(1, place.tint[1]); return s; };
+      p.lit = paint(place.tint ? [tint] : []);
+      p.dark = paint([() => "rgba(3,14,10,.78)"]);
+      p.w = w; p.h = h;
+      return p;
+    };
+    if (d.set) load(`set-${d.set}`);
+
+    // ---------- the camera ----------
+    const shots = (d.camera ?? []).map(pick);
+    const roams = shots.some((s) => s.on_set);
+    const quakes = (d.fx ?? []).filter((f) => f.fx === "quake" || f.quake);
+    shots.forEach((s, i) => { if (i) busy(s.t, s.t + (s.dur ?? 1.4)); });
+    function camera(t) {
+      // A shot with `on_set` looks at a point of the picture itself, so a long pan works in every shape.
+      const seen = shots.map((s) => (s.on_set ? { ...s, x: 50 + ((inSet(s.x, 0)[0] / W) * 100 - 50) / SET, y: 50 + ((inSet(0, s.y)[1] / H) * 100 - 50) / SET } : s));
+      let c = { x: 50, y: 50, zoom: 1, ...(seen[0] ?? {}) };
+      for (const s of seen.slice(1)) {
+        const k = ease((t - s.t) / (s.dur ?? 1.4));
+        if (k > 0) c = { x: mix(c.x, s.x ?? c.x, k), y: mix(c.y, s.y ?? c.y, k), zoom: mix(c.zoom, s.zoom ?? c.zoom, k) };
+      }
+      // Never quite still: a slow push in of the picture, which has no words in it.
+      c.zoom *= 1 + (d.drift ?? 0.035) * ease(t / Math.max(1, S.dur));
+      let dx = 0, dy = 0;
+      for (const q of quakes) {
+        const u = t - q.t, a = (q.quake ?? q.amt ?? 1) * 1.1 * U;
+        if (u > 0 && u < 0.6) { const f = Math.exp(-u * 8); dx += a * f * Math.sin(u * 62); dy += a * f * Math.cos(u * 71); }
+      }
+      return { x: (c.x / 100) * W, y: (c.y / 100) * H, z: c.zoom, dx, dy };
+    }
+    quakes.forEach((q) => busy(q.t, q.t + 0.6));
+    // Where a point of the stage is on screen. `depth` under 1 is further away and moves less.
+    const onto = (c, x, y, depth = 1) => {
+      const z = 1 + (c.z - 1) * depth, cx = W / 2 + (c.x - W / 2) * depth, cy = H / 2 + (c.y - H / 2) * depth;
+      // The camera never looks past the edge of the picture.
+      const b = roams ? setBox() : { x: 0, y: 0, w: W, h: H }, hw = W / 2 / z, hh = H / 2 / z;
+      const ex = clamp(cx, b.x + hw, b.x + b.w - hw), ey = clamp(cy, b.y + hh, b.y + b.h - hh);
+      return [W / 2 + (x - ex) * z + c.dx * depth, H / 2 + (y - ey) * z + c.dy * depth, z];
+    };
+
+    // Where the picture of the place lies. A thing with `on_set` counts its x, y and h in
+    // hundredths of that picture, so it stays on its desk or board in every shape of film.
+    const SET = 0.86;
+    let box = null;
+    const setBox = () => {
+      if (box) return box;
+      const { img } = load(`set-${d.set}`), at = pick({ x: 50, y: 60, ...(d.set_at ?? {}) });
+      const k = Math.max(W / img.naturalWidth, H / img.naturalHeight) * (at.zoom ?? 1.02), w = img.naturalWidth * k, h = img.naturalHeight * k;
+      return (box = { img, x: -(w - W) * (at.x / 100), y: -(h - H) * (at.y / 100), w, h });
+    };
+    const inSet = (x, y) => { const b = setBox(); return [b.x + (x / 100) * b.w, b.y + (y / 100) * b.h]; };
+    function drawSet(c) {
+      if (!d.set) { g.fillStyle = "#04140d"; g.fillRect(0, 0, W, H); return; }
+      const b = setBox(), [x, y, z] = onto(c, b.x, b.y, SET);
+      g.drawImage(b.img, x, y, b.w * z, b.h * z);
+    }
+
+    // ---------- light ----------
+    const glowSprite = (() => { const c = canvas(256, 256), k = c.getContext("2d"), s = k.createRadialGradient(128, 128, 0, 128, 128, 128); s.addColorStop(0, "rgba(255,214,128,1)"); s.addColorStop(0.35, "rgba(255,196,92,.42)"); s.addColorStop(1, "rgba(255,180,60,0)"); k.fillStyle = s; k.fillRect(0, 0, 256, 256); return c; })();
+    const shadowSprite = (() => { const c = canvas(256, 64), k = c.getContext("2d"); k.scale(1, 0.25); const s = k.createRadialGradient(128, 128, 0, 128, 128, 128); s.addColorStop(0, "rgba(0,0,0,.85)"); s.addColorStop(0.5, "rgba(0,0,0,.45)"); s.addColorStop(1, "rgba(0,0,0,0)"); k.fillStyle = s; k.fillRect(0, 0, 256, 256); return c; })();
+    const add = (sprite, x, y, w, h, a) => { if (a <= 0) return; g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = Math.min(1, a); g.drawImage(sprite, x - w / 2, y - h / 2, w, h); g.restore(); };
+
+    // ---------- the cast ----------
+    // How a thing comes in: what is added to its own place while k goes from 0 to 1.
+    const ENTER = {
+      fade: { dur: 0.7, f: (k) => ({ a: ease(k) }) },
+      rise: { dur: 0.8, f: (k) => ({ a: clamp(k * 2.5), y: (1 - spring(k)) * 26 * U }) },
+      left: { dur: 0.9, f: (k) => ({ a: clamp(k * 4), x: -(1 - out3(k)) * 60 * U, rot: (1 - out3(k)) * -4 }) },
+      right: { dur: 0.9, f: (k) => ({ a: clamp(k * 4), x: (1 - out3(k)) * 60 * U, rot: (1 - out3(k)) * 4 }) },
+      pop: { dur: 0.7, f: (k) => ({ a: clamp(k * 4), s: 0.4 + 0.6 * spring(k) }) },
+      // Falls in, lands, and gives a little.
+      drop: { dur: 0.75, f: (k) => { const land = 0.55; if (k < land) return { a: clamp(k * 6), y: -Math.pow(1 - Math.pow(k / land, 2), 1) * 90 * U, sy: 1.04, sx: 0.98 }; const u = (k - land) / (1 - land); return { a: 1, sy: 1 - 0.13 * Math.exp(-5 * u) * Math.cos(9 * u), sx: 1 + 0.09 * Math.exp(-5 * u) * Math.cos(9 * u) }; } },
+    };
+    const cast = (d.cast ?? []).map((raw, i) => {
+      const a = { idle: "breathe", ...pick(raw), i };
+      const acts = (a.acts ?? []).map(pick);
+      [a.art, ...acts.map((x) => x.art)].filter(Boolean).forEach(load);
+      const enter = ENTER[a.enter ?? "rise"] ?? ENTER.rise;
+      a.t = a.t ?? -9;
+      if (a.t > -1) busy(a.t, a.t + enter.dur);
+      acts.forEach((x) => busy(x.t, x.t + (x.dur ?? DUR[x.do] ?? 0.6)));
+      return { ...a, acts, how: enter };
+    });
+    function stateOf(a, t) {
+      if (t < a.t) return null;
+      const X = (v) => (a.on_set ? inSet(v, 0)[0] : (v / 100) * W), Y = (v) => (a.on_set ? inSet(0, v)[1] : (v / 100) * H), HI = (v) => (a.on_set ? (v / 100) * setBox().h : v * U);
+      const s = { x: X(a.x), y: Y(a.y), h: HI(a.h), rot: a.rot ?? 0, a: a.alpha ?? 1, sx: 1, sy: 1, lift: 0, art: a.art, dark: 0, glow: 0 };
+      const e = a.how.f(clamp((t - a.t) / a.how.dur));
+      s.a *= e.a ?? 1; s.x += e.x ?? 0; s.rot += e.rot ?? 0; s.sx *= (e.sx ?? 1) * (e.s ?? 1); s.sy *= (e.sy ?? 1) * (e.s ?? 1);
+      if (e.y) { if (e.y < 0) s.lift = -e.y; s.y += e.y; }
+      for (const x of a.acts) {
+        const u = t - x.t;
+        if (u <= 0) continue;
+        const dur = x.dur ?? DUR[x.do] ?? 0.6, k = clamp(u / dur), end = u >= dur;
+        switch (x.do) {
+          case "move": { const m = ease(k); if (x.x != null) s.x = mix(s.x, X(x.x), m); if (x.y != null) s.y = mix(s.y, Y(x.y), m); if (x.h != null) s.h = mix(s.h, HI(x.h), m); if (x.steps && !end) { const st = Math.abs(Math.sin(k * Math.PI * x.steps)); s.lift += st * 1.6 * U; s.y -= st * 1.6 * U; s.rot += Math.sin(k * TAU * x.steps * 0.5) * 2; } break; }
+          case "hop": if (!end) { const v = 4 * k * (1 - k); s.lift += v * (x.amt ?? 6) * U; s.y -= v * (x.amt ?? 6) * U; s.sy *= 1 + 0.06 * Math.sin(k * Math.PI) - 0.08 * (k > 0.9 ? 1 : 0); } break;
+          case "shake": if (!end) s.x += Math.sin(u * 46) * (1 - k) * (x.amt ?? 1.2) * U; break;
+          case "tilt": s.rot = mix(s.rot, x.rot, out3(k)); break;
+          case "swing": { // up, and down hard on its mark
+            const up = 0.62; s.rot += k < up ? mix(0, x.back ?? 26, ease(k / up)) : mix(x.back ?? 26, x.rot ?? -8, Math.pow((k - up) / (1 - up), 2)); if (end) s.rot += (x.rot ?? -8) * (Math.exp(-(u - dur) * 6) - 1) * 0.6; break; }
+          case "swap": { if (u > 0) s.art = x.art; const p = 1 - Math.exp(-7 * (u / dur)) * Math.cos(10 * (u / dur)); if (u < dur * 2) { s.sy *= mix(0.86, 1, p); s.sx *= mix(1.1, 1, p); } break; }
+          case "flip": s.sx *= end ? (x.keep ? -1 : 1) : Math.cos(k * Math.PI * (x.turns ?? 2)); break;
+          case "dim": s.dark = mix(s.dark, x.to ?? 1, ease(k)); break;
+          case "light": s.dark = mix(s.dark, 0, ease(k)); break;
+          case "glow": s.glow = mix(s.glow, x.to ?? 1, ease(k)); break;
+          case "strain": s.sy *= 1 - 0.05 * ease(k) + 0.012 * Math.sin(u * 40) * (end ? 0 : 1); s.sx *= 1 + 0.03 * ease(k); s.x += end ? 0 : Math.sin(u * 52) * 0.35 * U; break;
+          case "leave": { const m = Math.pow(k, 2); s.a *= 1 - ease(k); s.x += (x.to === "left" ? -1 : x.to === "right" ? 1 : 0) * m * 70 * U; if (x.to === "up") s.y -= m * 60 * U; if (x.to === "down") s.y += m * 40 * U; break; }
+        }
+      }
+      // Alive while nothing happens: a breath, or a slow float.
+      const w = t * 1.5 + a.i * 2.1;
+      if (a.idle === "breathe") { s.sy *= 1 + 0.006 * Math.sin(w); s.rot += 0.35 * Math.sin(w * 0.53 + 1); }
+      if (a.idle === "float") { const f = Math.sin(w * 0.9) * 0.7 * U; s.y += f - 0.7 * U; s.lift += 1.2 * U; s.rot += 0.8 * Math.sin(w * 0.6); }
+      return s.a > 0.002 ? s : null;
+    }
+    function drawCast(c, t, a) {
+      const s = stateOf(a, t);
+      if (!s) return;
+      const p = lit(s.art), depth = a.depth ?? (a.on_set ? SET : 1);
+      const h = s.h, w = (h * p.w) / p.h;
+      const [x, y, z] = onto(c, s.x, s.y, depth);
+      const pivot = a.pivot ?? [0.5, 1]; // where it turns: its feet
+      if (s.glow > 0) add(glowSprite, x, y - h * z * 0.5, h * z * 1.9, h * z * 1.9, s.glow * 0.75);
+      if (a.shadow !== false && !a.pivot) {
+        const [fx, fy] = onto(c, s.x, s.y + s.lift, depth);
+        const far = clamp(1 - s.lift / (34 * U), 0.15, 1);
+        g.globalAlpha = s.a * 0.62 * far;
+        const sw = w * z * (a.shadow ?? 0.92) * mix(1.25, 1, far);
+        g.drawImage(shadowSprite, fx - sw / 2, fy - sw * 0.085, sw, sw * 0.17);
+        g.globalAlpha = 1;
+        if (place.gloss && depth === 1 && a.mirror !== false) {
+          // Its image in the polished floor, fading out.
+          g.save(); g.globalAlpha = s.a * place.gloss; g.translate(fx, fy + s.lift * z); g.scale(z * s.sx, -z * s.sy); g.drawImage(p.lit, -w / 2, -h, w, h); g.restore();
+        }
+      }
+      g.save();
+      // Stands behind something in the picture (a desk): seen only above that line.
+      if (a.behind != null) { const [, by] = onto(c, ...inSet(0, a.behind), SET); g.beginPath(); g.rect(0, 0, W, by); g.clip(); }
+      g.translate(x + w * z * (pivot[0] - 0.5), y - h * z * (1 - pivot[1]));
+      g.rotate((s.rot * Math.PI) / 180);
+      g.scale(z * s.sx * (a.flip ? -1 : 1), z * s.sy);
+      const put = (img, al) => { if (al > 0.004) { g.globalAlpha = al; g.drawImage(img, -w * pivot[0], -h * pivot[1], w, h); } };
+      put(p.lit, s.a);
+      put(p.dark, s.a * s.dark);
+      g.restore();
+    }
+
+    // ---------- effects ----------
+    const fxs = (d.fx ?? []).map(pick);
+    fxs.forEach((f) => [f.post?.art, f.post?.with].filter(Boolean).forEach(load));
+    let onSet = false; // while an effect with `on_set` is drawn
+    const P = (at) => (onSet ? inSet(...at) : [(at[0] / 100) * W, (at[1] / 100) * H]);
+    const coin = (() => { // a gold coin, drawn once
+      const c = canvas(128, 128), k = c.getContext("2d");
+      const s = k.createRadialGradient(46, 40, 6, 64, 64, 62); s.addColorStop(0, "#fff3c4"); s.addColorStop(0.45, "#f6c453"); s.addColorStop(1, "#b9791a");
+      k.fillStyle = "#9a6312"; k.beginPath(); k.arc(64, 64, 62, 0, TAU); k.fill();
+      k.fillStyle = s; k.beginPath(); k.arc(64, 64, 57, 0, TAU); k.fill();
+      k.strokeStyle = "rgba(140,86,12,.55)"; k.lineWidth = 5; k.beginPath(); k.arc(64, 64, 43, 0, TAU); k.stroke();
+      k.fillStyle = "rgba(140,86,12,.62)"; k.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 12 : 27, an = -Math.PI / 2 + (i * Math.PI) / 5; k.lineTo(64 + r * Math.cos(an), 64 + r * Math.sin(an)); } k.fill();
+      return c;
+    })();
+    // Small posts, as the AI team makes them: a picture, a line, two words. No real text.
+    const posts = Array.from({ length: 8 }, (_, i) => {
+      const c = canvas(240, 300), k = c.getContext("2d");
+      const skies = [["#1c6b8c", "#ffc27a"], ["#0e5b43", "#ffe2a0"], ["#6b3b7a", "#ff9e7a"], ["#0b4f6c", "#8fe0d0"], ["#8a4b1f", "#ffd59a"], ["#1b4a8f", "#f7b0a0"], ["#2f6a46", "#f4e2a8"], ["#7a2f3f", "#ffc18a"]][i];
+      const round = (x, y, w, h, r) => { k.beginPath(); k.roundRect(x, y, w, h, r); };
+      k.fillStyle = "#fbfaf4"; round(0, 0, 240, 300, 20); k.fill(); k.save(); round(10, 10, 220, 190, 14); k.clip();
+      const s = k.createLinearGradient(0, 10, 0, 200); s.addColorStop(0, skies[0]); s.addColorStop(0.75, skies[1]); k.fillStyle = s; k.fillRect(0, 0, 240, 210);
+      k.fillStyle = "rgba(255,248,220,.95)"; k.beginPath(); k.arc(60 + ((i * 37) % 120), 92, 17, 0, TAU); k.fill();
+      if (i % 2) { k.fillStyle = "rgba(10,50,40,.75)"; k.beginPath(); k.moveTo(0, 200); k.lineTo(0, 150); k.quadraticCurveTo(60, 100, 120, 150); k.quadraticCurveTo(180, 110, 240, 160); k.lineTo(240, 210); k.fill(); }
+      else { k.fillStyle = "rgba(20,110,130,.8)"; k.fillRect(0, 140, 240, 70); k.fillStyle = "#f2d6a2"; k.beginPath(); k.moveTo(0, 210); k.lineTo(0, 176); k.quadraticCurveTo(120, 160, 240, 188); k.lineTo(240, 210); k.fill(); }
+      k.restore(); k.fillStyle = "#0b5a37"; round(18, 218, 150 + ((i * 23) % 50), 14, 7); k.fill(); k.fillStyle = "#b9c2ba"; round(18, 244, 196, 10, 5); k.fill(); round(18, 264, 120 + ((i * 31) % 60), 10, 5); k.fill();
+      return c;
+    });
+    // The post that is chosen: a real picture and a few words that can be read.
+    const thePost = (f) => {
+      if (f.made) return f.made;
+      const c = canvas(960, 1200), k = c.getContext("2d"), { img } = load(f.post.art), r = Math.max(880 / img.naturalWidth, 720 / img.naturalHeight), w = img.naturalWidth * r, h = img.naturalHeight * r;
+      k.fillStyle = "#fbfaf4"; k.beginPath(); k.roundRect(0, 0, 960, 1200, 80); k.fill();
+      k.save(); k.beginPath(); k.roundRect(40, 40, 880, 720, 56); k.clip(); k.drawImage(img, 40 - (w - 880) * ((f.post.x ?? 50) / 100), 40 - (h - 720) * ((f.post.y ?? 50) / 100), w, h); k.restore();
+      if (f.post.with) { const { img: i } = load(f.post.with), hh = 560, ww = (hh * i.naturalWidth) / i.naturalHeight; k.drawImage(i, 480 - ww / 2, 752 - hh, ww, hh); }
+      k.fillStyle = "#0b4a30"; k.font = `750 ${f.post.size ?? 92}px ${getComputedStyle(root).fontFamily}`; k.textBaseline = "top";
+      String(f.post.text).split("\n").forEach((line, i) => k.fillText(line, 64, 822 + i * (f.post.size ?? 92) * 1.24, 832));
+      k.fillStyle = "#e9a92e"; k.beginPath(); k.roundRect(64, 1090, 250, 44, 22); k.fill(); k.fillStyle = "#cfd8d1"; k.beginPath(); k.roundRect(340, 1090, 380, 44, 22); k.fill();
+      return (f.made = c);
+    };
+    const FX = {
+      // Words painted on something in the picture, as with a brush, from left to right.
+      paint: { dur: (f) => (f.dur ?? 1.4) + 0.1, f: (f, t, c) => {
+        if (!f.made) {
+          const q = canvas(2400, 420), k = q.getContext("2d"); k.font = `${f.weight ?? 780} 260px ${getComputedStyle(root).fontFamily}`; k.textAlign = "center"; k.textBaseline = "middle"; k.fillStyle = f.color ?? "#0b4a30"; k.fillText(f.text, 1200, 218, 2340); f.wide = Math.min(2340, k.measureText(f.text).width); f.made = q;
+        }
+        const k = ease((t - f.t) / (f.dur ?? 1.4)), w = (f.w / 100) * setBox().w, u = w / f.wide, [x, y, z] = onto(c, ...inSet(...f.at), SET), full = 2400 * u * z, high = 420 * u * z, seen = (1200 - f.wide / 2 + f.wide * k) / 2400;
+        g.save(); g.beginPath(); g.rect(x - full / 2, y - high / 2, full * seen, high); g.clip(); g.drawImage(f.made, x - full / 2, y - high / 2, full, high); g.restore();
+      } },
+      // A lamp that comes on.
+      lamp: { dur: () => 0.5, f: (f, t, c) => { const k = clamp((t - f.t) / 0.12) * (0.75 + 0.25 * Math.cos(Math.min(t - f.t, 0.4) * 40)) * (1 - ease((t - (f.out ?? 1e9)) / 0.4)), [x, y, z] = onto(c, ...P(f.at), onSet ? SET : 1), r = (f.size ?? 24) * U * z; add(glowSprite, x, y, r * 2, r * 2, k * (f.amt ?? 0.8)); } },
+      // Money that changes hands: coins thrown in arcs from one place to another.
+      coins: { dur: (f) => (f.dur ?? 1.6) + 0.9, f: (f, t, c) => {
+        const n = f.n ?? 16, dur = f.dur ?? 1.6, [x0, y0] = P(f.from), [x1, y1] = P(f.to);
+        for (let i = 0; i < n; i++) {
+          const k = (t - f.t - (i / n) * dur) / 0.85;
+          if (k <= 0 || k >= 1) continue;
+          const sx = x1 + (rnd(i) - 0.5) * 9 * U, sy = y1 + (rnd(i + 9) - 0.5) * 7 * U;
+          const [x, y, z] = onto(c, mix(x0, sx, k), mix(y0, sy, k) - 4 * k * (1 - k) * (f.arc ?? 26) * U * (0.8 + 0.4 * rnd(i + 5)));
+          const r = (f.size ?? 3.4) * U * z, turn = Math.cos(k * 9 + i);
+          g.save(); g.translate(x, y); g.rotate(rnd(i + 3) * 0.8 - 0.4); g.globalAlpha = clamp(k * 10) * clamp((1 - k) * 9); g.scale(Math.max(0.16, Math.abs(turn)), 1); g.drawImage(coin, -r, -r, 2 * r, 2 * r); g.restore();
+        }
+      } },
+      // Gold sparks from one point: something has landed, or been decided.
+      burst: { dur: () => 1.1, f: (f, t, c) => {
+        const u = t - f.t, [x, y, z] = onto(c, ...P(f.at)), n = f.n ?? 26, R = (f.size ?? 24) * U * z;
+        if (u < 0.5) add(glowSprite, x, y, R * 2.4 * out3(u / 0.4), R * 2.4 * out3(u / 0.4), (1 - u / 0.5) * 0.9);
+        for (let i = 0; i < n; i++) { const an = (i / n) * TAU + rnd(i) * 0.5, k = out3(u / (0.6 + 0.5 * rnd(i + 4))), rr = R * (0.55 + 0.7 * rnd(i + 7)) * k, a = 1 - k; if (a <= 0.01) continue;
+          g.save(); g.globalAlpha = a; g.translate(x + Math.cos(an) * rr, y + Math.sin(an) * rr + u * u * 20 * U); g.rotate(an); g.fillStyle = f.color ?? (i % 3 ? "#ffd98a" : "#fff6dc"); const l = (1.8 - k) * 1.1 * U * z; g.fillRect(-l, -0.18 * U * z, 2 * l, 0.36 * U * z); g.restore(); }
+      } },
+      // Dust pushed out along the floor by something heavy.
+      dust: { dur: () => 1.0, f: (f, t, c) => {
+        const u = t - f.t, [x, y, z] = onto(c, ...P(f.at)), R = (f.size ?? 30) * U * z;
+        for (let i = 0; i < 18; i++) { const an = (i / 18) * TAU, k = out3(u / 0.95), r = (1.6 + 2.6 * rnd(i)) * U * z * (0.6 + k); g.globalAlpha = 0.62 * (1 - k); const dx = x + Math.cos(an) * R * k * (0.7 + 0.5 * rnd(i + 2)), dy = y + Math.sin(an) * R * 0.22 * k - k * 1.5 * U; g.drawImage(puffSprite, dx - r * 2.1, dy - r * 1.4, r * 4.2, r * 2.8); }
+        g.globalAlpha = 1;
+      } },
+      confetti: { dur: () => 2.6, f: (f, t, c) => {
+        const u = t - f.t, [x0, y0] = P(f.at), n = f.n ?? 70, col = ["#f1b94a", "#ffd98a", "#2aa56f", "#8ef0bf", "#ff8f6b", "#fff6dc"];
+        for (let i = 0; i < n; i++) { const an = -Math.PI / 2 + (rnd(i) - 0.5) * 2.4, v = (55 + 70 * rnd(i + 3)) * U, drag = (1 - Math.exp(-2.2 * u)) / 2.2; const [x, y, z] = onto(c, x0 + Math.cos(an) * v * drag, y0 + Math.sin(an) * v * drag * 1.25 + 22 * u * u * U);
+          g.save(); g.globalAlpha = clamp((2.6 - u) / 0.7); g.translate(x, y); g.rotate(u * 5 * (rnd(i + 8) - 0.5) + i); g.scale(1, Math.cos(u * 9 + i)); g.fillStyle = col[i % col.length]; g.fillRect(-0.7 * U * z, -0.45 * U * z, 1.4 * U * z, 0.9 * U * z); g.restore(); }
+      } },
+      // Steam over a hot drink: slow and soft, so it is calm time for the filmer.
+      steam: { dur: () => 0, f: (f, t, c) => {
+        const [x, y, z] = onto(c, ...P(f.at), f.depth ?? 1), a = (f.amt ?? 1) * ease((t - f.t) / 1.2) * (1 - ease((t - (f.out ?? 1e9)) / 1.5));
+        if (a <= 0) return;
+        for (let i = 0; i < 7; i++) { const k = ((t * 0.16 + i / 7) % 1), r = (1.6 + 5.5 * k) * U * z; add(steamSprite, x + Math.sin(k * 5 + i * 1.7) * 2.2 * U * z, y - k * 21 * U * z, r * 2, r * 2.8, a * 0.62 * Math.sin(k * Math.PI)); }
+      } },
+      // A light that picks one thing out while the rest of the stage goes dark.
+      spot: { dur: () => 0.8, f: (f, t, c) => {
+        const k = ease((t - f.t) / 0.7) * (1 - ease((t - (f.out ?? 1e9)) / 0.6));
+        if (k <= 0) return;
+        const [x, y, z] = onto(c, ...P(f.at)), r = (f.size ?? 34) * U * z, s = g.createRadialGradient(x, y, r * 0.5, x, y, r * 1.7);
+        s.addColorStop(0, "rgba(1,8,6,0)"); s.addColorStop(1, `rgba(1,8,6,${0.78 * k})`); g.fillStyle = s; g.fillRect(0, 0, W, H);
+        add(glowSprite, x, y, r * 2.6, r * 2.6, 0.18 * k);
+      } },
+      // An arrow that flies to its mark and stays in it, trembling for a moment.
+      arrow: { dur: () => 0.9, f: (f, t, c) => {
+        const u = t - f.t, k = Math.pow(clamp(u / 0.32), 1.4), [x0, y0] = P(f.from), [x1, y1] = P(f.to), bow = (q) => [mix(x0, x1, q), mix(y0, y1, q) - 4 * q * (1 - q) * (f.arc ?? 8) * U];
+        const [ax, ay] = bow(k), [bx, by] = bow(Math.max(0, k - 0.02));
+        const [x, y, z] = onto(c, ax, ay), L = (f.size ?? 17) * U * z, end = k >= 1 ? Math.sin((u - 0.32) * 70) * Math.exp(-(u - 0.32) * 7) * 0.09 : 0;
+        const an = (k >= 1 ? Math.atan2(...((p, q) => [q[1] - p[1], q[0] - p[0]])(bow(0.97), bow(1))) : Math.atan2(ay - by, ax - bx || 1e-6)) + end;
+        g.save(); g.globalAlpha = 1 - ease((t - (f.out ?? 1e9)) / 0.4); g.translate(x, y); g.rotate(an); const w = 0.075 * L;
+        g.shadowColor = "rgba(0,0,0,.4)"; g.shadowBlur = 10 * px; g.shadowOffsetY = 6 * px;
+        const s = g.createLinearGradient(0, -w * 0.3, 0, w * 0.3); s.addColorStop(0, "#ffe2a0"); s.addColorStop(1, "#b9791a"); g.fillStyle = s; g.fillRect(-L, -w * 0.18, L * 0.96, w * 0.36);
+        g.shadowColor = "transparent";
+        g.fillStyle = f.feather ?? "#f7ecd0"; for (const q of [-1, 1]) { g.beginPath(); g.moveTo(-L, 0); g.lineTo(-L * 1.05, q * w * 1.0); g.lineTo(-L * 0.85, q * w * 1.0); g.lineTo(-L * 0.76, 0); g.fill(); }
+        if (k < 1) { g.fillStyle = "#f6c453"; g.beginPath(); g.moveTo(0, 0); g.lineTo(-L * 0.1, -w * 0.5); g.lineTo(-L * 0.1, w * 0.5); g.fill(); }
+        g.restore();
+      } },
+      // A flood of small posts from one place, each to its own place on a wall in the air.
+      // Behind the cast unless `over`; the chosen one always comes to the front.
+      posts: { split: true, dur: (f) => (f.dur ?? 2.6) + 1, f: (f, t, c, pass) => {
+        const n = f.n ?? 60, dur = f.dur ?? 2.6, cols = f.cols ?? (SHAPE === "tall" ? 6 : SHAPE === "square" ? 8 : 12), rows = Math.ceil(n / cols);
+        const [x0, y0] = P(f.from), [a, b, w, h] = f.wall ?? [6, 8, 88, 56], pick1 = f.keep ?? -1;
+        const out = f.out ?? 1e9, chosen = f.choose ?? 1e9;
+        const order = [...Array(n).keys()].sort((p, q) => (p === pick1) - (q === pick1));
+        for (const i of order) {
+          const k = (t - f.t - (i / n) * dur) / 0.9;
+          if (k <= 0) continue;
+          const front = f.over || (i === pick1 && t > chosen);
+          if (front !== (pass === "chosen")) continue;
+          const e = out3(k), col = i % cols, row = Math.floor(i / cols), odd = (rnd(i) - 0.5) * 0.35;
+          let x = ((a + ((col + 0.5 + odd * 0.5) / cols) * w) / 100) * W, y = ((b + ((row + 0.5) / rows) * h) / 100) * H + odd * 2 * U;
+          const cw = ((w / 100) * W) / cols, size0 = Math.min(cw * 0.8, ((h / 100) * H) / rows * 0.62);
+          let size = size0, al = clamp(k * 5), rot = odd * 0.5, turn = 1;
+          y += Math.sin(t * 0.9 + i) * 0.35 * U * clamp(k - 1);
+          x = mix(x0, x, e); y = mix(y0, y, e) - 4 * e * (1 - e) * 16 * U * (0.4 + rnd(i + 2)); size *= mix(0.3, 1, e); turn = k < 1 ? Math.cos((1 - e) * 5) : 1; rot += (1 - e) * 2 * odd * 6;
+          let gold = 0;
+          if (t > chosen) {
+            const q = ease((t - chosen) / 0.9);
+            if (i === pick1) { gold = q; const [mx, my] = P(f.hold ?? [50, 42]); x = mix(x, mx, q); y = mix(y, my, q); size = mix(size, (f.big ?? 26) * U, q); rot = mix(rot, 0, q); }
+            else { al *= 1 - 0.86 * q; y += q * q * (4 + 10 * rnd(i + 6)) * U; }
+          }
+          if (t > out && i !== pick1) al *= 1 - ease((t - out) / 0.5);
+          if (t > (f.gone ?? 1e9)) al *= 1 - ease((t - f.gone) / 0.5);
+          if (al <= 0.01) continue;
+          const [sx, sy, z] = onto(c, x, y, 0.95), pw = size * z, ph = pw * 1.25;
+          if (gold) add(glowSprite, sx, sy, pw * 3.2, pw * 3.2, gold * 0.7);
+          g.save(); g.translate(sx, sy); g.rotate(rot); g.scale(turn || 0.02, 1); g.globalAlpha = al;
+          if (size > 5 * U || gold) { g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 24 * px; g.shadowOffsetY = 12 * px; }
+          g.drawImage(i === pick1 && f.post ? thePost(f) : posts[i % posts.length], -pw / 2, -ph / 2, pw, ph); g.restore();
+          if (gold > 0.02) { g.save(); g.translate(sx, sy); g.globalAlpha = gold * al; g.strokeStyle = "#f6c453"; g.lineWidth = 0.7 * U; g.beginPath(); g.roundRect(-pw / 2 - 0.6 * U, -ph / 2 - 0.6 * U, pw + 1.2 * U, ph + 1.2 * U, 2.4 * U); g.stroke(); g.restore(); }
+        }
+      } },
+      // A path of light from one thing to another.
+      beam: { dur: (f) => (f.dur ?? 0.8) + 0.2, f: (f, t, c) => {
+        const k = ease((t - f.t) / (f.dur ?? 0.8)), al = 1 - ease((t - (f.out ?? 1e9)) / 0.5);
+        if (al <= 0) return;
+        const pts = f.path.map((p) => onto(c, ...P(p)).slice(0, 2)), line = new Path2D(); line.moveTo(...pts[0]);
+        for (let i = 1; i < pts.length; i++) { const q = pts[i], r = pts[i + 1] ?? q, m = [(q[0] + r[0]) / 2, (q[1] + r[1]) / 2]; if (i < pts.length - 1) line.quadraticCurveTo(q[0], q[1], m[0], m[1]); else line.lineTo(...q); }
+        const len = pts.reduce((n, q, i) => n + (i ? Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]) : 0), 0);
+        g.save(); g.lineCap = "round"; g.setLineDash([len * k, len * 2]);
+        for (const [w, a, col] of [[2.6, 0.22, "#ffc95e"], [0.8, 0.95, "#ffe3a0"]]) { g.lineWidth = w * U; g.globalAlpha = a * al; g.strokeStyle = col; g.stroke(line); }
+        g.restore();
+      } },
+      // A clock of so many hours that empties, or fills with parts: `steps: [{t, to}]` of the whole.
+      dial: { dur: () => 0.7, f: (f, t, c) => {
+        const k = spring((t - f.t) / 0.7) * (1 - ease((t - (f.out ?? 1e9)) / 0.4)), [x, y, z] = onto(c, ...P(f.at)), r = (f.size ?? 22) * U * z * k;
+        if (r <= 1) return;
+        let v = f.from ?? 1; for (const s of f.steps ?? []) v = mix(v, s.to, ease((t - s.t) / (s.dur ?? 1)));
+        const parts = f.parts ?? 1, col = f.color ?? "#f1b94a", a0 = -Math.PI / 2;
+        g.save(); g.globalAlpha = clamp((t - f.t) * 5); g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = 40 * px; g.shadowOffsetY = 18 * px;
+        g.fillStyle = "#0c2f22"; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.shadowColor = "transparent";
+        const rim = g.createLinearGradient(x - r, y - r, x + r, y + r); rim.addColorStop(0, "#ffe7ae"); rim.addColorStop(0.5, "#c98f2b"); rim.addColorStop(1, "#ffe0a0"); g.strokeStyle = rim; g.lineWidth = r * 0.075; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+        for (let i = 0; i < parts; i++) { const from = i / parts, to = Math.min(v, (i + 1) / parts); if (to <= from) continue; const gap = parts > 1 ? 0.018 : 0; g.strokeStyle = col; g.lineWidth = r * 0.3; g.beginPath(); g.arc(x, y, r * 0.7, a0 + (from + gap) * TAU, a0 + Math.max(from + gap, to - gap) * TAU); g.stroke(); }
+        for (let i = 0; i < 12; i++) { const an = (i / 12) * TAU; g.strokeStyle = "rgba(255,240,205,.5)"; g.lineWidth = r * 0.018; g.beginPath(); g.moveTo(x + Math.cos(an) * r * 0.46, y + Math.sin(an) * r * 0.46); g.lineTo(x + Math.cos(an) * r * 0.5, y + Math.sin(an) * r * 0.5); g.stroke(); }
+        g.restore();
+      } },
+      quake: { dur: () => 0.6, f: () => {} },
+    };
+    fxs.filter((f) => f.fx === "dial").forEach((f) => (f.steps ?? []).forEach((s) => busy(s.t, s.t + (s.dur ?? 1))));
+    const puffSprite = (() => { const c = canvas(128, 128), k = c.getContext("2d"), s = k.createRadialGradient(64, 64, 0, 64, 64, 64); s.addColorStop(0, "rgba(233,220,192,.9)"); s.addColorStop(0.45, "rgba(233,220,192,.45)"); s.addColorStop(1, "rgba(233,220,192,0)"); k.fillStyle = s; k.fillRect(0, 0, 128, 128); return c; })();
+    const steamSprite = (() => { const c = canvas(128, 128), k = c.getContext("2d"), s = k.createRadialGradient(64, 64, 0, 64, 64, 64); s.addColorStop(0, "rgba(255,248,235,.55)"); s.addColorStop(1, "rgba(255,248,235,0)"); k.fillStyle = s; k.fillRect(0, 0, 128, 128); return c; })();
+    for (const f of fxs) { if (!FX[f.fx]) throw new Error(`no story effect ${f.fx}`); const dur = FX[f.fx].dur(f); if (dur) busy(f.t, f.t + dur); if (f.fx === "posts" && f.choose) busy(f.choose, f.choose + 1); if (f.out) busy(f.out, f.out + 0.6); if (f.gone) busy(f.gone, f.gone + 0.6); }
+
+    // ---------- the picture as a whole ----------
+    const shades = (d.shade ?? []).map(pick);
+    function finish(t) {
+      const s = g.createRadialGradient(W / 2, H * 0.48, Math.min(W, H) * 0.42, W / 2, H * 0.5, Math.hypot(W, H) * 0.56);
+      s.addColorStop(0, "rgba(2,10,7,0)"); s.addColorStop(1, `rgba(2,10,7,${place.edge})`); g.fillStyle = s; g.fillRect(0, 0, W, H);
+      // Behind words, the picture steps back.
+      for (const q of shades) {
+        const k = ease((t - (q.t ?? -9)) / 0.6) * (1 - ease((t - (q.out ?? 1e9)) / 0.5)) * (q.amt ?? 0.72);
+        if (k <= 0) continue;
+        const reach = (q.reach ?? 55) / 100, [x0, y0, x1, y1] = { left: [0, 0, W * reach, 0], right: [W, 0, W * (1 - reach), 0], top: [0, 0, 0, H * reach], bottom: [0, H, 0, H * (1 - reach)], all: [0, 0, 0, 0] }[q.side];
+        if (q.side === "all") g.fillStyle = `rgba(2,12,8,${k})`;
+        else { const l = g.createLinearGradient(x0, y0, x1, y1); l.addColorStop(0, `rgba(2,12,8,${k})`); l.addColorStop(0.55, `rgba(2,12,8,${k * 0.62})`); l.addColorStop(1, "rgba(2,12,8,0)"); g.fillStyle = l; }
+        g.fillRect(0, 0, W, H);
+      }
+      // Dust in the light.
+      for (let i = 0; i < 34; i++) { const x = ((rnd(i) * 1.2 + t * 0.006 * (0.4 + rnd(i + 1))) % 1.1) * W, y = ((rnd(i + 20) - t * 0.008 * (0.3 + rnd(i + 2)) + 2) % 1) * H, r = (0.18 + 0.5 * rnd(i + 3)) * U; add(glowSprite, x, y, r * 4, r * 4, 0.16 + 0.16 * Math.sin(t * 0.7 + i)); }
+    }
+    const late = cast.filter((a) => a.front), rest = cast.filter((a) => !a.front);
+    M.draw = (t) => {
+      g.setTransform(px, 0, 0, px, 0, 0); g.globalAlpha = 1;
+      const c = camera(t);
+      drawSet(c);
+      const effects = (pass) => { for (const f of fxs) if (t >= f.t && ((FX[f.fx].split && (pass === "back" || pass === "chosen")) || (!FX[f.fx].split && (f.over ? "front" : f.under ? "back" : "mid") === pass))) { onSet = !!f.on_set; FX[f.fx].f(f, t, c, pass); onSet = false; } };
+      effects("back");
+      for (const a of rest) drawCast(c, t, a);
+      effects("mid");
+      finish(t);
+      effects("chosen");
+      for (const a of late) drawCast(c, t, a);
+      effects("front");
+      g.globalAlpha = 1;
+    };
+    tick((t) => M.draw(t));
+    M.ready = () => Promise.all(Object.values(pictures).map((p) => p.img.decode()));
+
+    // ---------- the words ----------
+    if (d.tag) words({ kind: "tag", text: d.tag, t: 0.25 });
+    for (const w of d.words ?? []) words(pick(w));
+    if (d.source) M.source(d.source, 0.8);
+
+    function words(w) {
+      const t = w.t ?? 0.3;
+      let e;
+      const box = (cls, html, at = "center") => {
+        const b = el("div", `hud ${cls}${w.style ? ` ${w.style}` : ""}`, html);
+        if (w.w) b.style.width = `${w.w * U}px`;
+        if (w.size) b.style.fontSize = `${w.size * U}px`;
+        if (w.x != null) { b.style.left = `${(w.x / 100) * W}px`; b.style.top = `${(w.y / 100) * H}px`; b.dataset.at = w.at ?? at; }
+        return b;
+      };
+      if (w.kind === "tag") e = anim(box("tag", esc(w.text)), t, "rise", 0.6);
+      else if (w.kind === "bubble") {
+        // Said by someone: the bubble pops up, waits a breath with three dots, then the words
+        // are typed. They stand where they will stay from the first letter on.
+        const chars = [...w.text], hold = w.dots ?? 0.5, dur = Math.min(w.dur ?? 1.6, chars.length * 0.045);
+        const marked = accent(w.text, w.accent);
+        e = anim(box(`bubble ${w.side ?? "left"}`, `<span class="said">${marked}</span><span class="dots3"><i></i><i></i><i></i></span>`), t, "pop", 0.5);
+        const said = e.querySelector(".said"), dots = e.querySelector(".dots3");
+        const letters = [];
+        const walk = (n) => { for (const c of [...n.childNodes]) { if (c.nodeType === 3) { const f = document.createDocumentFragment(); for (const part of c.textContent.match(/\s+|\S+/g) ?? []) { const s = document.createElement("span"); s.textContent = part; f.appendChild(s); letters.push([s, part.length]); } n.replaceChild(f, c); } else walk(c); } };
+        walk(said);
+        const total = letters.reduce((n, [, l]) => n + l, 0);
+        tick((x) => {
+          const n = clamp((x - t - hold) / dur) * total;
+          let at = 0;
+          for (const [s, l] of letters) { s.style.opacity = at < n ? "1" : "0"; at += l; }
+          dots.style.opacity = x < t + hold ? "1" : "0";
+          [...dots.children].forEach((i, k) => (i.style.opacity = `${0.35 + 0.65 * clamp(Math.sin((x - t) * 9 - k * 0.9))}`));
+        }, t, t + hold + dur + 0.05);
+      } else if (w.kind === "stamp") {
+        // Slammed on, a little crooked: big and light, then hard and small.
+        e = box(`stamp ${w.tone ?? "bad"}`, esc(w.text));
+        const rot = w.rot ?? -9;
+        e.style.willChange = "transform";
+        tick((x) => { const k = clamp((x - t) / 0.2); e.style.opacity = `${x < t ? 0 : clamp(k * 3)}`; e.style.transform = `rotate(${rot}deg) scale(${mix(2.3, 1, Math.pow(k, 2))})`; }, t, t + 0.25);
+      } else if (w.kind === "count") {
+        e = anim(box("count", `<b></b>${w.label ? `<span>${accent(w.label, w.accent)}</span>` : ""}`), t, "pop", 0.6);
+        const b = e.querySelector("b"), dur = w.dur ?? 1.4, put = (v) => (b.textContent = `${w.prefix ?? ""}${M.fmt(v, w.decimals ?? 0, S.lang)}${w.suffix ?? ""}`);
+        put(w.to); b.style.minWidth = `${Math.ceil(b.getBoundingClientRect().width)}px`;
+        tick((x) => put(mix(w.from ?? 0, w.to, out3((x - t) / dur))), t, t + dur);
+      } else if (w.kind === "card") {
+        e = anim(box("scard glass", `${w.icon ? `<img class="ico" src="${S.icons[w.icon]}" alt="">` : ""}<span><b>${accent(w.text, w.accent)}</b>${w.note ? `<small>${esc(w.note)}</small>` : ""}</span>`), t, w.fx ?? "pop", 0.6);
+      } else if (w.kind === "sign") {
+        // Painted on something in the picture (a shop's board): moves with it, so only for a still camera.
+        e = anim(box("sign", accent(w.text, w.accent)), t, "fade", 0.5);
+      } else {
+        // Big words, one after another as they are said.
+        const parts = M.words(accent(w.text, w.accent));
+        e = box(`big ${w.kind ?? "line"}`, "", w.at ?? "center");
+        parts.forEach((p, k) => anim(el("span", "w", p + " ", e), t + k * 0.06, "word", 0.45));
+      }
+      M.after((x) => { e.style.visibility = x < t ? "hidden" : "visible"; });
+      if (w.out != null) {
+        busy(w.out - 0.24, w.out + 0.05); // gone by then, so the next words never meet them
+        e.dataset.out = w.out;
+        const hide = (x) => { const k = clamp((x - w.out + 0.22) / 0.22); if (k > 0) { e.style.opacity = `${(1 - k) * (e.dataset.on ?? 1)}`; if (k >= 1) e.style.visibility = "hidden"; } };
+        M.after(hide);
+      }
+      e.dataset.t = t;
+      return e;
+    }
+  };
+  const DUR = { move: 1.1, hop: 0.5, shake: 0.5, tilt: 0.5, swing: 0.75, swap: 0.35, flip: 0.7, dim: 0.5, light: 0.5, glow: 0.6, strain: 1.6, leave: 0.6 };
+})();

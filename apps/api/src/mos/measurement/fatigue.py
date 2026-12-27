@@ -35,17 +35,16 @@ from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Any, Final, Literal
 from uuid import UUID
 
-from sqlalchemy import exists, select
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
 
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.measurement import trend_test
-from mos.measurement.models import CreativeFatigue, DataSource, MetricObservation
+from mos.measurement.models import CreativeFatigue, DataSource, MetricObservation, not_superseded
 from mos.measurement.registry import KpiDefinition, registry
 from mos.outbox import service as outbox
 
@@ -202,7 +201,6 @@ async def snapshots_of(
     session: AsyncSession, source: DataSource, entity_type: str, entity_id: str
 ) -> Snapshots:
     """The entity's present lifetime numbers per day they are as of (newest version)."""
-    newer = aliased(MetricObservation)
     rows = await session.scalars(
         select(MetricObservation)
         .where(
@@ -213,7 +211,7 @@ async def snapshots_of(
             MetricObservation.grain == "lifetime",
             MetricObservation.metric_key.in_(SNAPSHOT_METRICS),
             MetricObservation.value.is_not(None),
-            ~exists().where(newer.supersedes_id == MetricObservation.id),
+            not_superseded(),
         )
         .order_by(MetricObservation.period_end, MetricObservation.metric_key, MetricObservation.id)
     )

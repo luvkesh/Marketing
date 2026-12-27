@@ -12,7 +12,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from mos.audit.models import AuditEvent
 from mos.community import service as community
@@ -239,3 +239,64 @@ def test_the_escalation_rule(text: str, because: str | None) -> None:
     assert (match.because() if match else None) == (
         f"escalation_terms@1: {because}" if because else None
     )
+
+
+async def test_the_list_pages_in_status_order(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    """Escalated, then new, then the rest, newest first within each (ties by id), read a
+    page at a time with ``limit`` and ``offset``; a status lists only its own."""
+    pub, post = await published(t, test_db, s3_store, days=0)
+    ctx = OrgContext(UUID(t.org), "system", None)
+    now = datetime.now(UTC)
+    # Two comments share each moment, so the id decides between them.
+    drafts = [
+        CommentDraft(
+            f"p-{i}", post, f"u-{i}", "Guest", f"Lovely trip {i}", now - timedelta(minutes=i // 2)
+        )
+        for i in range(16)
+    ]
+    today = str(now.date())
+    window = {"resource": POST_METRICS, "window_start": today, "window_end": today}
+    synced = await t.made(
+        "owner", "POST", f"/integrations/{pub['integration_account_id']}/sync", window
+    )
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        account = await session.get(IntegrationAccount, UUID(pub["integration_account_id"]))
+        assert account is not None
+        await community.ingest(session, ctx, account, UUID(synced["sync_run_id"]), drafts)
+    statuses = ["escalated", "new", "handled", "dismissed"]
+    async with test_db.owner_engine.begin() as conn:
+        for i in range(16):
+            await conn.execute(
+                text(
+                    "UPDATE community_comment SET status = :s, decided_at = now()"
+                    " WHERE brand_id = :b AND platform_comment_id = :p"
+                ),
+                {"s": statuses[(i * 3) % 4], "b": UUID(t.brand), "p": f"p-{i}"},
+            )
+
+    listed = await comments(t)
+    assert len(listed) == 16
+    rank = {"escalated": 0, "new": 1}
+    # Newest first and the larger id first within a moment: sort the ties by id descending.
+    want = sorted(
+        sorted(listed, key=lambda c: c["id"], reverse=True),
+        key=lambda c: (
+            rank.get(c["status"], 2),
+            -datetime.fromisoformat(c["commented_at"]).timestamp(),
+        ),
+    )
+    assert [c["id"] for c in listed] == [c["id"] for c in want]
+    paged: list[dict[str, Any]] = []
+    for offset in range(0, 20, 5):
+        paged += await comments(t, f"?limit=5&offset={offset}")
+    assert [c["id"] for c in paged] == [c["id"] for c in listed]
+    for status in statuses:
+        mine = [c["id"] for c in listed if c["status"] == status]
+        assert [c["id"] for c in await comments(t, f"?status={status}")] == mine
+        assert [c["id"] for c in await comments(t, f"?status={status}&limit=2&offset=1")] == mine[
+            1:3
+        ]
+    for bad in ("?limit=0", "?limit=201", "?offset=-1"):
+        assert (await t.call("viewer", "GET", f"/comments{bad}")).status_code == 422

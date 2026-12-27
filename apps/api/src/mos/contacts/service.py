@@ -19,7 +19,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, and_, exists, func, or_, select
+from sqlalchemy import ColumnElement, and_, func, or_, select, tuple_
 from sqlalchemy.dialects.postgresql import distinct_on, insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -152,31 +152,58 @@ def _latest(channel: str) -> Any:
 
 
 def _suppressed(channel: str) -> ColumnElement[bool]:
-    return exists().where(
-        Suppression.organization_id == Contact.organization_id,
-        Suppression.channel == channel,
-        Suppression.address_hash == address_column(channel),
-        Suppression.lifted_at.is_(None),
+    # Not correlated, so Postgres reads the list in force once into a hash (a few
+    # thousand rows at most) instead of probing it per contact; the planner misjudged
+    # the correlated form into a nested loop over every pair. Neither column is null,
+    # so IN has no null surprises (a contact without the address is ruled out on its own).
+    return tuple_(Contact.organization_id, address_column(channel)).in_(
+        select(Suppression.organization_id, Suppression.address_hash).where(
+            Suppression.channel == channel, Suppression.lifted_at.is_(None)
+        )
     )
 
 
-def reachable_clause(channel: str) -> ColumnElement[bool]:
-    """SQL for "this contact can be reached on the channel now" (the three rules above)."""
-    return and_(
-        address_column(channel).is_not(None),
-        _latest(channel) == "opted_in",
-        ~_suppressed(channel),
+def _opted_in(channel: str, brand_id: UUID) -> ColumnElement[bool]:
+    """SQL for "the contact's newest marketing consent on the channel is an opt-in", read
+    for the whole brand at once (one sort, then a hash), which is what a count or a list
+    over the brand wants; the same rule as ``_latest(channel) == "opted_in"``."""
+    newest = (
+        select(ConsentEvent.contact_id, ConsentEvent.status)
+        .where(
+            ConsentEvent.brand_id == brand_id,
+            ConsentEvent.channel == channel,
+            ConsentEvent.purpose == PURPOSE,
+        )
+        .order_by(
+            ConsentEvent.contact_id,
+            ConsentEvent.occurred_at.desc(),
+            ConsentEvent.recorded_at.desc(),
+            ConsentEvent.id.desc(),
+        )
+        .ext(distinct_on(ConsentEvent.contact_id))
+        .subquery()
     )
+    return Contact.id.in_(select(newest.c.contact_id).where(newest.c.status == "opted_in"))
 
 
-def unreachable_clause(channel: str) -> ColumnElement[bool]:
+def reachable_clause(channel: str, brand_id: UUID | None = None) -> ColumnElement[bool]:
+    """SQL for "this contact can be reached on the channel now" (the three rules above).
+    Give ``brand_id`` when the statement reads many of the brand's contacts: consent is
+    then read once for the brand instead of once per contact."""
+    consented = _latest(channel) == "opted_in" if brand_id is None else _opted_in(channel, brand_id)
+    return and_(address_column(channel).is_not(None), consented, ~_suppressed(channel))
+
+
+def unreachable_clause(channel: str, brand_id: UUID | None = None) -> ColumnElement[bool]:
     """SQL for "this contact cannot be reached on the channel now": no address, a newest
-    consent that is not an opt-in (none counts), or a suppressed address."""
-    return or_(
-        address_column(channel).is_(None),
-        _latest(channel).is_distinct_from("opted_in"),
-        _suppressed(channel),
+    consent that is not an opt-in (none counts), or a suppressed address. ``brand_id`` as
+    for ``reachable_clause``."""
+    not_consented = (
+        _latest(channel).is_distinct_from("opted_in")
+        if brand_id is None
+        else ~_opted_in(channel, brand_id)
     )
+    return or_(address_column(channel).is_(None), not_consented, _suppressed(channel))
 
 
 def _consent_row(
@@ -623,9 +650,9 @@ def filtered(stmt: Any, brand_id: UUID, where: Filter) -> Any:
         if found is not None:
             stmt = stmt.where(found)
     if where.reachable_on is not None:
-        stmt = stmt.where(reachable_clause(where.reachable_on))
+        stmt = stmt.where(reachable_clause(where.reachable_on, brand_id))
     if where.unreachable_on is not None:
-        stmt = stmt.where(unreachable_clause(where.unreachable_on))
+        stmt = stmt.where(unreachable_clause(where.unreachable_on, brand_id))
     return stmt
 
 
@@ -668,7 +695,9 @@ async def reachable_ids(
     """Contacts a send may go to now (of one realm, when given: a send through a demo
     account goes to demo contacts only; of ``only``, when given); each batch checks them
     again."""
-    stmt = select(Contact.id).where(Contact.brand_id == brand_id, reachable_clause(channel))
+    # A short list of ids reads each one's consent; the whole brand reads it at once.
+    whole = brand_id if only is None else None
+    stmt = select(Contact.id).where(Contact.brand_id == brand_id, reachable_clause(channel, whole))
     if only is not None:
         stmt = stmt.where(Contact.id.in_(list(only)))
     if tags:
@@ -702,14 +731,11 @@ async def still_reachable(
 
 async def summary(session: AsyncSession, brand_id: UUID, realm: str = "live") -> Summary:
     """Counts of one data realm, live unless asked: sample (demo) contacts never add to
-    live counts, and are counted apart."""
+    live counts, and are counted apart. One pass over the realm's contacts."""
     mine = and_(Contact.brand_id == brand_id, Contact.data_realm == realm)
-    total = await session.scalar(select(func.count()).where(mine))
-    reachable: dict[str, int] = {}
-    for channel in CHANNELS:
-        reachable[channel] = (
-            await session.scalar(select(func.count()).where(mine, reachable_clause(channel))) or 0
-        )
+    counts = [func.count().filter(reachable_clause(c, brand_id)) for c in CHANNELS]
+    row = (await session.execute(select(func.count(), *counts).where(mine))).one()
+    reachable = {channel: int(row[i + 1]) for i, channel in enumerate(CHANNELS)}
     tag = func.unnest(Contact.tags).label("tag")
     tagged = select(tag).where(mine).subquery()
     rows = await session.execute(
@@ -718,7 +744,7 @@ async def summary(session: AsyncSession, brand_id: UUID, realm: str = "live") ->
         .order_by(func.count().desc(), tagged.c.tag)
         .limit(100)
     )
-    return Summary(total or 0, reachable, {t: n for t, n in rows})
+    return Summary(int(row[0]), reachable, {t: n for t, n in rows})
 
 
 async def suppress(

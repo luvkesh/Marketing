@@ -92,6 +92,15 @@ class CommunityComment(IdMixin, TimestampMixin, Base):
             name="suggestion_confidence_valid",
         ),
         Index("ix_community_comment_brand_time", "brand_id", "commented_at"),
+        # The list, newest first within each status (``service.listed``).
+        Index(
+            "ix_community_comment_status_time",
+            "organization_id",
+            "brand_id",
+            "status",
+            sql_text("commented_at DESC"),
+            sql_text("id DESC"),
+        ),
         # One author's messages (a WhatsApp contact's, for their timeline).
         Index("ix_community_comment_author", "brand_id", "author_ref", "commented_at"),
     )

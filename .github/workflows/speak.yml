@@ -1,16 +1,47 @@
-# TEMPORARY trial on this branch: the first passages of lesson 2 in the films' voices.
 name: Speak
+
+# Has the films' lines said in their two voices (tools/video/mosvideo/spoken.py): every passage
+# of a film that has directions (tools/video/feel) and is not in the bucket yet. Each passage is
+# paid for, so what was spoken is kept there, under _spoken/, and never asked for twice. The
+# Videos workflow does the same before it draws; this one is for hearing and checking the
+# voices first. The log holds, for every passage, where its lines are and what was heard.
 on:
-  push:
-    branches-ignore: [main]
-    paths: ["tools/video/feel/**"]
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Only these videos (ids with a space between them); empty for all with directions"
+        type: string
+        default: ""
+      languages:
+        description: "Languages, with a comma between them"
+        type: string
+        default: "en,hi"
+      limit:
+        description: "At most this many passages; 0 for all"
+        type: string
+        default: "0"
+      show:
+        description: "Also put each passage in the log, as sound in text"
+        type: boolean
+        default: false
+
 permissions:
   contents: read
+  id-token: write
+
+# One at a time: two runs would pay for the same passage.
+concurrency:
+  group: speak
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+
 jobs:
   speak:
     name: Speak what is new
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 340
+    environment: staging
     defaults:
       run:
         working-directory: tools/video
@@ -20,14 +51,37 @@ jobs:
         with:
           enable-cache: true
       - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
-      - uses: actions/cache@v4
+      - name: Voice models (Whisper listens to the English)
+        uses: actions/cache@v4
         with:
           path: tools/video/.cache/models
           key: video-models-${{ hashFiles('tools/video/get-models.sh') }}
       - run: uv sync --extra voice --frozen && ./get-models.sh
+      - name: AWS sign-in (staging deploy role)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: What is spoken already
+        run: |
+          bucket=$(aws s3api list-buckets --query "Buckets[?starts_with(Name, 'mos-staging-guide-videos-')].Name | [0]" --output text)
+          echo "BUCKET=$bucket" >> "$GITHUB_ENV"
+          aws s3 sync "s3://$bucket/_spoken/" .cache/spoken/ --only-show-errors
       - name: Speak
         env:
           GEMINI_VOICE_API_KEY: ${{ secrets.GEMINI_VOICE_API_KEY }}
-        run: |
-          uv run python -m mosvideo speak academy-meet-your-ai-team --languages en --limit 1 --show
-          uv run python -m mosvideo speak academy-director-mindset --languages hi --limit 1 --show
+          ONLY: ${{ inputs.only }}
+          LANGUAGES: ${{ inputs.languages }}
+          LIMIT: ${{ inputs.limit }}
+          SHOW: ${{ inputs.show && '--show' || '' }}
+        # $ONLY is a list of ids: it is split into words on purpose.
+        run: uv run python -m mosvideo speak $ONLY --languages "$LANGUAGES" --limit "$LIMIT" $SHOW
+      - name: AWS sign-in again (the first one lasts an hour)
+        if: always()
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Keep what was spoken
+        if: always() && env.BUCKET != ''
+        run: aws s3 sync .cache/spoken/ "s3://$BUCKET/_spoken/" --only-show-errors

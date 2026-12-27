@@ -290,7 +290,8 @@ async def test_the_ai_team_stops_working_as_a_person_who_lost_the_brand(
         made = await s.scalar(
             select(ContentProduction).where(ContentProduction.brief_id == UUID(post["brief_id"]))
         )
-    assert held is not None and held.data["code"] == "brand_access_lost"
+    assert held is not None
+    assert held.data["code"] == "brand_access_lost"
     assert made is None
     # Someone who still works on the brand carries it on in their own name.
     again = await proceed(t, post, "owner")

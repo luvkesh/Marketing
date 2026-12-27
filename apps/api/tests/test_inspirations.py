@@ -20,11 +20,11 @@ from tests.conftest import DbHandles
 from tests.helpers import make_client
 from tests.test_calendar import Team, problem, team
 from tests.test_channel_adaptations import stored_image
-from tests.test_photo_posts import narrow_to_no_brand
 from tests.test_content_briefs import brief, entry
 from tests.test_content_briefs import move as move_brief
 from tests.test_master_content import move as move_master
 from tests.test_master_content import written
+from tests.test_photo_posts import narrow_to_no_brand
 
 pytestmark = pytest.mark.integration
 
@@ -326,7 +326,8 @@ async def test_make_it_for_me_is_held_when_the_asker_lost_the_brand(
             )
         )
     assert made is None
-    assert held is not None and held.data["code"] == "brand_access_lost"
+    assert held is not None
+    assert held.data["code"] == "brand_access_lost"
 
 
 async def test_a_brief_that_fails_its_checks_says_so_instead_of_asking_for_approval(

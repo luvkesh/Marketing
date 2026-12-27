@@ -50,7 +50,8 @@ async def test_a_trend_term_arrives_as_untrusted_text(monkeypatch: pytest.Monkey
     blocks = answer.text.split("</item>")
     confirmed = [b for b in blocks if LABELS["confirmed"] in b]
     untrusted = [b for b in blocks if LABELS["untrusted"] in b]
-    assert len(confirmed) == 1 and len(untrusted) == 1
+    assert len(confirmed) == 1
+    assert len(untrusted) == 1
     assert FORGED not in confirmed[0]
     assert "300" in confirmed[0]
     assert FORGED in untrusted[0]

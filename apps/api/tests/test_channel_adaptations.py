@@ -13,7 +13,7 @@ from sqlalchemy.exc import DBAPIError
 
 from mos.core.db import OrgContext, tenant_session
 from tests.conftest import DbHandles
-from tests.helpers import auth, make_client, new_org, new_sub
+from tests.helpers import auth, make_client, new_org, new_sub, qa_team_reads
 from tests.test_calendar import Team, problem, team
 from tests.test_master_content import approved_brief, written
 from tests.test_master_content import move as move_master
@@ -110,6 +110,9 @@ async def adapt(
 async def move(
     t: Team, who: str, a: dict[str, Any], status: str, note: str | None = None
 ) -> Response:
+    if status == "approved" and t.maker is not None:
+        # The QA team reads a person's version before anyone may approve it.
+        await qa_team_reads(t.maker, UUID(t.org), UUID(a["id"]))
     body = {"status": status, "note": note}
     return await t.call(who, "POST", f"/adaptations/{a['id']}/status", body)
 

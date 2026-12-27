@@ -6,7 +6,7 @@ import { useActionState, useEffect, useRef, useState, useTransition, type ReactN
 
 import { scrollBehavior } from "@/lib/focus";
 import { MAYBE_SAVED, type FormState } from "@/lib/form";
-import { fieldsOf, ownFields } from "@/lib/form-fields";
+import { FORM_SAVED_EVENT, fieldsOf, ownFields } from "@/lib/form-fields";
 import { putBackAll, type Restorable } from "@/lib/form-put-back";
 import { twinFinder, unsavedGuard, type TwinFinder } from "@/lib/form-twins";
 import { keepTyped, onArrival, recoverFrom, somethingKept, takeTyped } from "@/lib/form-recover";
@@ -193,6 +193,8 @@ export function ActionForm({
     if (state.ok && ref.current) {
       baseline.current = snapshot(ref.current);
       dirty.current = false;
+      // Tell the page's other listeners (the setup's UnsavedGuard) that this form saved in place.
+      ref.current.dispatchEvent(new Event(FORM_SAVED_EVENT, { bubbles: true }));
     }
   }, [state, resetOnSuccess]);
   // Typed words not yet saved: leaving the page (Refresh, closing it, another address) asks first.

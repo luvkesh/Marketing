@@ -28,6 +28,8 @@ import { HERE, SERIF, SERIF_UP, SORA, b64, icon, require } from "./art.mjs";
 const { chromium } = require("@playwright/test");
 
 const SIZES = { wide: [1920, 1080], tall: [1080, 1920], square: [1080, 1080] };
+// Where a scene may stand, top and bottom (the same as FRAME in motion.js).
+const FRAME = { wide: [0, 1080], tall: [220, 1590], square: [0, 1080] };
 const CALM = Math.max(1, Number(process.env.MOSVIDEO_MOTION_CALM ?? 6));
 
 const face = (family, data, extra) => (data ? `@font-face { font-family: "${family}"; src: url(data:font/woff2;base64,${data}) format("woff2"); ${extra} }` : "");
@@ -61,7 +63,7 @@ const OVERFLOW = ([W, H]) => {
     if (fit > 1.5 || fit < 1 / 1.5) out.push(`a logo or icon (${i.className}) is the wrong shape for its place`);
   }
   for (const e of document.querySelectorAll("#stage *")) {
-    if ((!e.childElementCount && !e.textContent.trim()) || e.closest(".back")) continue;
+    if ((!e.childElementCount && !e.textContent.trim()) || e.closest(".back") || e.matches(".page, .kinetic, .quote")) continue;
     const r = e.getBoundingClientRect();
     if (r.width < 2 || r.height < 2 || getComputedStyle(e).opacity === "0") continue;
     const label = (e.textContent || "").trim().slice(0, 50);
@@ -86,6 +88,29 @@ const OVERFLOW = ([W, H]) => {
     }
   return [...new Set(out)];
 };
+
+// The space above everything that is shown and the space below it, inside the part of the frame
+// the scene may stand in (the tall film's top and bottom belong to the apps).
+const ROOM = ([lo, hi]) => {
+  let top = Infinity, bottom = -Infinity;
+  const see = (r) => { if (r.width > 2 && r.height > 2) { top = Math.min(top, r.top); bottom = Math.max(bottom, r.bottom); } };
+  for (const e of document.querySelectorAll("#stage .glass, #stage .phone, #stage .q-logo img")) see(e.getBoundingClientRect());
+  const words = document.createTreeWalker(document.querySelector("#stage .page"), NodeFilter.SHOW_TEXT);
+  for (let n = words.nextNode(); n; n = words.nextNode()) {
+    if (!n.textContent.trim() || n.parentElement.closest(".screen, .chart")) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    see(range.getBoundingClientRect());
+  }
+  return [top - lo, hi - bottom];
+};
+
+/** As much space above a scene as below it (owner, 2026-12-27: "The videos have a lot of top
+ * margin and not enough bottom margin. Why this imbalance?"). A few pixels are the letters' own. */
+async function uneven(page, frame) {
+  const [above, below] = (await page.evaluate(ROOM, frame)).map(Math.round);
+  return Math.abs(above - below) > 30 ? [`${above} px of space above and ${below} px below`] : [];
+}
 
 // Where every word stands, to compare two moments of a calm stretch.
 const PLACES = () => {
@@ -120,6 +145,11 @@ async function restless(page, calm, fps) {
   return [...out];
 }
 
+/** Everything wrong with a scene that stands at its end. */
+async function faults(page, spec, size, calm, fps) {
+  return [...(await page.evaluate(OVERFLOW, size)), ...(await uneven(page, FRAME[spec.shape ?? "wide"])), ...(await restless(page, calm, fps))];
+}
+
 async function film(page, job, size) {
   const { spec, out } = job;
   const fps = job.fps ?? 30;
@@ -141,7 +171,7 @@ async function film(page, job, size) {
   if (still) {
     await page.evaluate((t) => window.render(t), still === "end" ? spec.dur : Number(still));
     await page.screenshot({ path: `${out}.jpg`, type: "jpeg", quality: 85 });
-    const problems = [...(await page.evaluate(OVERFLOW, size)), ...(await restless(page, calm, fps))];
+    const problems = await faults(page, spec, size, calm, fps);
     writeFileSync(`${out}.json`, JSON.stringify({ frames: 0, kept: [], problems }));
     return problems;
   }
@@ -158,7 +188,7 @@ async function film(page, job, size) {
   ff.stdin.end();
   await done;
   await page.evaluate((t) => window.render(t), spec.dur + 5);
-  const problems = [...(await page.evaluate(OVERFLOW, size)), ...(await restless(page, calm, fps))];
+  const problems = await faults(page, spec, size, calm, fps);
   writeFileSync(`${out}.json`, JSON.stringify({ frames: n, kept, problems }));
   return problems;
 }

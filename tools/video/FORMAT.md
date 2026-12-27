@@ -273,10 +273,22 @@ uv run python -m mosvideo stills <id> --shapes tall,square    # before asking fo
 ```
 
 draws every motion scene's end in `work/<id>/<lang>/stills-tall` and `stills-square`, and
-refuses text that is cut off or lies on other text, as the build does. A narrow shape holds
+refuses text that is cut off or lies on other text, and a scene with more space above it than
+below it, as the build does. A narrow shape holds
 fewer words on a line: a long title or label is the usual cause, and shorter words are the
 cure. `rehearse` checks every shape the script asks for. A script with `card` scenes cannot
 ask for the narrow shapes; use motion scenes.
+
+## Space above and below
+
+Owner, 2026-12-27: "The videos have a lot of top margin and not enough bottom margin. Why this
+imbalance?" A headline used to keep room above it for a small line that was often not there,
+and cards stretched to 36 pixels from the bottom edge. Now a scene is laid out first, with
+cards as tall as their words, and then all of it is moved to the middle of the frame
+(`balance` in `motion/motion.js`; in the vertical film, the middle of what the apps leave
+free). It keeps at least 84 pixels above and below in the wide film and 54 in the square one.
+The build and `stills` refuse a scene whose two spaces differ by more than 30 pixels. A new
+template gets this without doing anything, as long as its parts are on the list in `balance`.
 
 ## Lessons of a course
 

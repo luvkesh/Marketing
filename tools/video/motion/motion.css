@@ -13,6 +13,7 @@ em { font-style: normal; color: var(--gold); background: linear-gradient(100deg,
 :lang(en) em.serif, .kinetic :lang(en) em { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; }
 
 .back { position: absolute; inset: 0; transform-origin: 60% 50%; will-change: transform; }
+.page { position: absolute; inset: 0; }
 .bg { position: absolute; inset: -60px; background:
   radial-gradient(1100px 760px at 8% 0%, #12452e 0%, transparent 65%),
   radial-gradient(900px 700px at 100% 100%, #2a2108 0%, transparent 60%),
@@ -277,9 +278,6 @@ em { padding: .14em .1em .18em .04em; margin: -.14em -.1em -.18em -.04em; -webki
 #stage.tall .notes.on-right { left: 600px; }
 #stage.tall .note { flex-direction: column; align-items: flex-start; gap: 16px; padding: 26px 28px; font-size: 36px; }
 #stage.tall .nn { width: 52px; height: 52px; font-size: 26px; }
-/* The source line sits under the notes, beside the phone. */
-#stage.tall.t-phone .source { left: 60px; right: 600px; }
-#stage.tall.t-phone.left .source { left: 600px; right: 60px; }
 
 /* ---------- square: 1080 x 1080, for feed posts ---------- */
 #stage.square .g1 { left: 520px; top: -320px; }
@@ -334,7 +332,9 @@ em { padding: .14em .1em .18em .04em; margin: -.14em -.1em -.18em -.04em; -webki
 #stage.square .q-who { font-size: 24px; }
 #stage.square .quote ~ .source { left: 96px; }
 #stage.square.t-phone .title { left: 60px; width: 500px; font-size: 44px; }
+#stage.square.t-phone .source { right: 560px; }
 #stage.square.t-phone.left .title, #stage.square.t-phone.left .kicker, #stage.square.t-phone.left .source { left: 520px; }
+#stage.square.t-phone.left .source { right: 60px; }
 #stage.square .phone { top: 64px; }
 #stage.square .phone.on-right { left: 550px; transform-origin: top right; }
 #stage.square .phone.on-left { left: 60px; transform-origin: top left; }

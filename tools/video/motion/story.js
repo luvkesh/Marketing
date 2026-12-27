@@ -32,6 +32,71 @@
     road: { tint: ["rgba(255,200,120,.08)", "rgba(20,30,10,.20)"], gloss: 0, edge: 0.3 },
   };
 
+  // Other ways for a verdict or a label to land than the crooked stamp (`style:` on a stamp), so
+  // that 48 lessons do not all end their scenes alike. Their look is here and not in motion.css:
+  // that file is in the fingerprint of every film, and only acted scenes use these.
+  const LOOK = document.createElement("style");
+  LOOK.textContent = `
+  .hud.board { display: flex; flex-wrap: wrap; justify-content: center; gap: .2em .42em; padding: .3em .36em; border-radius: .22em; font-size: 84px; line-height: 1; font-weight: 700; text-transform: uppercase; color: #ffe9b8; background: linear-gradient(180deg, #1d2421, #0a0f0d 60%, #131a17); border: 2px solid rgba(255, 233, 184, .2); box-shadow: 0 24px 60px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 255, 255, .1); }
+  .hud.board.good { color: #62f2b2; }
+  .hud.board.bad { color: #ff8672; }
+  .hud.board .word { display: inline-flex; gap: .05em; }
+  .hud.board .flap { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: .84em; height: 1.34em; padding: 0 .05em; border-radius: .1em; background: linear-gradient(180deg, #333c38 0 49%, #06090800 49% 51%, #272f2b 51%); box-shadow: 0 .03em .06em rgba(0, 0, 0, .6); }
+  .hud.board .flap::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 3px; background: rgba(4, 8, 6, .72); }
+  .hud.board .flap b { font-weight: inherit; white-space: nowrap; }
+  /* A Hindi word stands on one tile and takes less room than letters set apart: larger letters. */
+  :lang(hi) .hud.board .word { font-size: 1.36em; }
+  :lang(hi) .hud.board .flap { padding: 0 .22em; height: 1.6em; }
+  .hud.luggage { font-size: 74px; line-height: 1.12; font-weight: 800; letter-spacing: -.005em; text-align: center; text-wrap: balance; transform-origin: 50% -.9em; filter: drop-shadow(0 18px 26px rgba(0, 0, 0, .45)); color: #3b2a10; --paper: linear-gradient(165deg, #fbeecb, #e9cf97); --line: rgba(90, 62, 20, .5); }
+  .hud.luggage.good { color: #effff6; --paper: linear-gradient(165deg, #1d8a5b, #0b5a39); --line: rgba(239, 255, 246, .5); }
+  .hud.luggage.bad { color: #fff3ee; --paper: linear-gradient(165deg, #d0453a, #9c1f18); --line: rgba(255, 243, 238, .5); }
+  .hud.luggage .paper { display: block; position: relative; padding: .86em .62em .42em; background: var(--paper); clip-path: polygon(.72em 0, calc(100% - .72em) 0, 100% .72em, 100% 100%, 0 100%, 0 .72em); }
+  .hud.luggage .paper::before { content: ""; position: absolute; left: 50%; top: .26em; width: .36em; height: .36em; margin-left: -.18em; border-radius: 50%; background: #0a1a13; box-shadow: 0 0 0 .07em #d8b25a; }
+  .hud.luggage .paper::after { content: ""; position: absolute; left: .26em; right: .26em; bottom: .2em; border-bottom: 3px dashed var(--line); }
+  .hud.luggage .string { position: absolute; left: 50%; bottom: calc(100% - .5em); width: .5em; height: 1.5em; margin-left: -.25em; overflow: visible; }
+  .hud.ribbon { font-size: 78px; line-height: 1; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; color: #effff6; --satin: linear-gradient(180deg, #2fae77, #0f7a4c 45%, #0a5c39); --fold: #07412a; }
+  .hud.ribbon.bad { color: #fff3ee; --satin: linear-gradient(180deg, #e0564a, #b52a20 45%, #8f1b13); --fold: #5f0f0a; }
+  .hud.ribbon.gold { color: #2c2006; --satin: linear-gradient(180deg, #ffe9ad, #eabf5a 45%, #cf9a34); --fold: #8a6218; }
+  .hud.ribbon .satin { display: block; position: relative; z-index: 1; padding: .34em .62em .4em; background: var(--satin); box-shadow: 0 16px 34px rgba(0, 0, 0, .4), inset 0 2px 0 rgba(255, 255, 255, .28); }
+  .hud.ribbon i { position: absolute; top: .3em; width: 1.1em; height: 100%; background: var(--fold); }
+  .hud.ribbon i.l { left: -.72em; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 34% 50%); }
+  .hud.ribbon i.r { right: -.72em; clip-path: polygon(0 0, 100% 0, 66% 50%, 100% 100%, 0 100%); }
+  :lang(hi) .hud.ribbon .satin { line-height: 1.3; padding: .16em .62em .2em; }
+  :lang(hi) .hud.luggage { line-height: 1.3; }`;
+  document.head.appendChild(LOOK);
+  const GLYPHS = "ACEFHKLNPRSTXZ0234567";
+  const LANDS = {
+    // A departures board: each letter turns over twice and stops. In Hindi a whole word turns.
+    board: (w, t, box, lang) => {
+      const parts = w.text.split(/\s+/), e = anim(box(`board ${w.tone ?? "bad"}`, parts.map((p) => `<span class="word">${(lang === "hi" ? [p] : [...p]).map((c) => `<span class="flap"><b>${esc(c)}</b></span>`).join("")}</span>`).join("")), t, "rise", 0.4);
+      const flaps = [...e.querySelectorAll(".flap")].map((f) => { f.style.width = `${f.getBoundingClientRect().width}px`; f.style.boxSizing = "border-box"; return f.firstChild; });
+      const said = flaps.map((b) => b.textContent), step = Math.min(0.05, 0.8 / flaps.length);
+      tick((x) => flaps.forEach((b, i) => {
+        const k = (x - t - 0.16 - i * step) / 0.09, turn = Math.floor(k), last = turn >= 2;
+        b.textContent = last || lang === "hi" ? said[i] : GLYPHS[Math.floor(rnd(i * 7 + turn + 3) * GLYPHS.length)];
+        b.style.opacity = k < 0 || (lang === "hi" && !last) ? "0" : "1";
+        b.style.transform = k >= 3 || k < 0 ? "none" : `scaleY(${0.15 + 0.85 * clamp((k - turn) * 1.5)})`;
+      }), t, t + 0.16 + flaps.length * step + 0.3);
+      return e;
+    },
+    // A luggage tag on its string: it drops in, swings once past its place and hangs still.
+    luggage: (w, t, box) => {
+      const e = box(`luggage ${w.tone ?? "bad"}`, `<svg class="string" viewBox="0 0 10 30" preserveAspectRatio="none"><path d="M5 30 C -2 18, 12 14, 5 0" fill="none" stroke="#e3c078" stroke-width="1.6"/></svg><span class="paper">${esc(w.text)}</span>`);
+      const rot = w.rot ?? 0;
+      e.style.willChange = "transform";
+      tick((x) => { const u = Math.max(0, x - t), left = 1 - ease(u / 0.95); e.style.opacity = `${clamp(u * 9)}`; e.style.transform = u >= 0.95 ? `rotate(${rot}deg)` : `translateY(${(-0.7 * (1 - out3(u / 0.3))).toFixed(4)}em) rotate(${rot - 24 * left * Math.cos(u * 7)}deg)`; }, t, t + 1);
+      return e;
+    },
+    // A satin ribbon that unrolls from its middle.
+    ribbon: (w, t, box) => {
+      const e = box(`ribbon ${w.tone ?? "bad"}`, `<i class="l"></i><i class="r"></i><span class="satin">${esc(w.text)}</span>`);
+      if (w.rot) e.style.transform = `rotate(${w.rot}deg)`;
+      tick((x) => { const k = ease((x - t) / 0.45), side = `calc(${(50 * (1 - k)).toFixed(3)}% - ${k.toFixed(3)}em)`; e.style.opacity = x < t ? "0" : "1"; e.style.clipPath = k >= 1 ? "none" : `inset(-1em ${side})`; }, t, t + 0.5);
+      return e;
+    },
+  };
+  
+
   T.story = (d) => {
     const { S, W, H, SHAPE, root, page } = M.now();
     const U = Math.min(W, H) / 100; // sizes are in hundredths of the frame's short side
@@ -209,6 +274,24 @@
       g.restore();
     }
 
+    /** How wide and high the words themselves are: a line's box is as wide as it may get, and a
+     * crooked stamp reaches a little higher than its box. */
+    M.ink = (e) => {
+      const each = [...e.querySelectorAll(":scope > .w")], h = e.offsetHeight;
+      const w = each.length ? Math.max(...each.map((p) => p.offsetLeft + p.offsetWidth)) - Math.min(...each.map((p) => p.offsetLeft)) : e.offsetWidth;
+      const turn = Math.abs(Math.sin((Number(e.dataset.rot ?? 0) * Math.PI) / 180));
+      return [w, h + turn * w * 0.5];
+    };
+    /** Where the heads are at `t`, for the check that no words stand on one (motion.mjs). */
+    const THINGS = /^(icon-|set-|director-chair|gavel|stamp|tea|target|weight|minibus|laptop|phone|billboard|chest|scales|brake)/;
+    M.heads = (t) => cast.flatMap((a) => {
+      const s = stateOf(a, t);
+      if (!s || s.a < 0.5 || THINGS.test(s.art)) return [];
+      const p = pictures[s.art], [x, y, z] = onto(camera(t), s.x, s.y, a.depth ?? (a.on_set ? SET : 1)), h = s.h * z * s.sy, w = (h * p.w) / p.h;
+      const wide = Math.min(w * 0.8, h * (w > h * 0.75 ? 0.8 : 0.3)); // a group's heads, or one
+      return [{ who: s.art, left: x - wide / 2, right: x + wide / 2, top: y - h, bottom: y - h * 0.76 }];
+    });
+
     // ---------- effects ----------
     const fxs = (d.fx ?? []).map(pick);
     fxs.forEach((f) => [f.post?.art, f.post?.with].filter(Boolean).forEach(load));
@@ -256,9 +339,31 @@
       k.fillStyle = "#e9a92e"; k.beginPath(); k.roundRect(64, 1090, 250, 44, 22); k.fill(); k.fillStyle = "#cfd8d1"; k.beginPath(); k.roundRect(340, 1090, 380, 44, 22); k.fill();
       return (f.made = c);
     };
+    // Giant words behind the people (paint, `style: wall`): `at` is their middle in the frame, `w`
+    // how much of its width they may fill, `size` how tall their letters may be at most.
+    const wall = (f, t) => {
+      if (!f.made) {
+        const lines = f.text.split("\n"), font = (n) => `800 ${n}px ${getComputedStyle(root).fontFamily}`, m = canvas(8, 8).getContext("2d");
+        m.font = font(100);
+        const wide = Math.max(...lines.map((l) => m.measureText(l).width)), size = Math.min((((f.w ?? 88) / 100) * W * 100) / wide, (f.size ?? 34) * U), lead = size * (S.lang === "hi" ? 1.3 : 1.02);
+        const w = (wide * size) / 100 + size * 0.3, h = lead * lines.length + size * 0.3, q = canvas(Math.ceil(w * px), Math.ceil(h * px)), k = q.getContext("2d");
+        k.scale(px, px); k.font = font(size); k.textAlign = "center"; k.textBaseline = "middle"; if ("letterSpacing" in k && S.lang !== "hi") k.letterSpacing = `${-0.03 * size}px`;
+        const [a, b] = { good: ["#7ff5c3", "#1fa56d"], bad: ["#ff9a86", "#c8362a"], white: ["#ffffff", "#cfe3d8"] }[f.tone] ?? ["#fff0c4", "#e2aa3e"];
+        k.shadowColor = "rgba(0,10,6,.6)"; k.shadowBlur = size * 0.12 * px; k.shadowOffsetY = size * 0.03 * px;
+        lines.forEach((l, i) => { const y = size * 0.15 + lead * (i + 0.54), ink = k.createLinearGradient(0, y - size * 0.42, 0, y + size * 0.42); ink.addColorStop(0, a); ink.addColorStop(1, b); k.fillStyle = ink; k.fillText(l, w / 2, y); });
+        f.made = q; f.box = [w, h];
+      }
+      const [w, h] = f.box, k = out3((t - f.t) / 0.6), x = Math.round((f.at[0] / 100) * W - w / 2), y = Math.round((f.at[1] / 100) * H - h / 2);
+      const there = 1 - ease((t - (f.out ?? 1e9)) / 0.3);
+      // The place steps back a little, so the words and the people stand out without a shade.
+      g.fillStyle = `rgba(2,12,8,${(f.dim ?? 0.45) * ease((t - f.t) / 0.4) * there})`; g.fillRect(0, 0, W, H);
+      g.save(); g.globalAlpha = there; g.beginPath(); g.rect(x, y, w, h); g.clip(); g.drawImage(f.made, x, k >= 1 ? y : y + (1 - k) * h, w, h); g.restore();
+    };
     const FX = {
       // Words painted on something in the picture, as with a brush, from left to right.
+      // `style: wall`: giant words that rise behind the people and stand still in the picture.
       paint: { dur: (f) => (f.dur ?? 1.4) + 0.1, f: (f, t, c) => {
+        if (f.style === "wall") return wall(f, t);
         if (!f.made) {
           const q = canvas(2400, 420), k = q.getContext("2d"); k.font = `${f.weight ?? 780} 260px ${getComputedStyle(root).fontFamily}`; k.textAlign = "center"; k.textBaseline = "middle"; k.fillStyle = f.color ?? "#0b4a30"; k.fillText(f.text, 1200, 218, 2340); f.wide = Math.min(2340, k.measureText(f.text).width); f.made = q;
         }
@@ -413,7 +518,7 @@
       g.setTransform(px, 0, 0, px, 0, 0); g.globalAlpha = 1;
       const c = camera(t);
       drawSet(c);
-      const effects = (pass) => { for (const f of fxs) if (t >= f.t && ((FX[f.fx].split && (pass === "back" || pass === "chosen")) || (!FX[f.fx].split && (f.over ? "front" : f.under ? "back" : "mid") === pass))) { onSet = !!f.on_set; FX[f.fx].f(f, t, c, pass); onSet = false; } };
+      const effects = (pass) => { for (const f of fxs) if (t >= f.t && ((FX[f.fx].split && (pass === "back" || pass === "chosen")) || (!FX[f.fx].split && (f.over ? "front" : f.under || f.style === "wall" ? "back" : "mid") === pass))) { onSet = !!f.on_set; FX[f.fx].f(f, t, c, pass); onSet = false; } };
       effects("back");
       for (const a of rest) drawCast(c, t, a);
       effects("mid");
@@ -424,18 +529,87 @@
       g.globalAlpha = 1;
     };
     tick((t) => M.draw(t));
-    M.ready = () => Promise.all(Object.values(pictures).map((p) => p.img.decode()));
+    // With the pictures there, it is known where everybody's head is.
+    M.ready = () => Promise.all(Object.values(pictures).map((p) => p.img.decode())).then(() => { cast.forEach((a) => lit(a.art)); makeRoom(said.filter(([w]) => w.x != null && w.kind !== "sign" && !w.over)); });
 
     // ---------- the words ----------
     if (d.tag) words({ kind: "tag", text: d.tag, t: 0.25 });
-    for (const w of d.words ?? []) words(pick(w));
+    const said = (d.words ?? []).map(pick).map((w) => [w, words(w)]);
+    column(said.filter(([w]) => w.kind === "card" && w.x != null));
     if (d.source) M.source(d.source, 0.8);
+
+    /** Cards that stand one under another keep the same space between them, whatever each one
+     * holds: a card with a second line is taller, so places written for one line drift (owner,
+     * 2026-12-27: "here the spacing is inconsistent"). The column stays where it was written. */
+    function column(cards) {
+      const rows = cards.map(([w, e]) => ({ w, e, h: e.offsetHeight, y: (w.y / 100) * H })).sort((a, b) => a.y - b.y);
+      const together = (a, b) => Math.abs(a.w.x - b.w.x) < 1.5 && (a.w.t ?? 0) < (b.w.out ?? 1e9) && (b.w.t ?? 0) < (a.w.out ?? 1e9);
+      const near = (a, b) => b.y - b.h / 2 - (a.y + a.h / 2) < 0.08 * H;
+      while (rows.length) {
+        const col = [rows.shift()];
+        for (let i = 0; i < rows.length; ) { const last = col[col.length - 1]; if (together(last, rows[i]) && near(last, rows[i])) col.push(...rows.splice(i, 1)); else i++; }
+        if (col.length < 2) continue;
+        const top = col[0].y - col[0].h / 2, end = col[col.length - 1].y + col[col.length - 1].h / 2;
+        const full = col.reduce((n, c) => n + c.h, 0), gap = Math.max(2 * U, (end - top - full) / (col.length - 1));
+        let y = (top + end - full - gap * (col.length - 1)) / 2;
+        for (const c of col) { c.e.style.top = `${Math.round((y + c.h / 2) * 10) / 10}px`; y += c.h + gap; }
+      }
+    }
+
+    /** Words keep off people's faces and off each other (owner, 2026-12-27: a card stood on a
+     * character's cap). Words that stand together move together, once and for as long as they
+     * are there: to the nearest place that is free the whole time, if there is one. `over: true`
+     * leaves words where they are written. */
+    function makeRoom(all) {
+      const [lo, hi] = { tall: [226, 336] }[SHAPE] ?? [H * 0.05, H * 0.05], side = W * 0.035;
+      const spot = (e) => { const w = e.offsetWidth, h = e.offsetHeight, [ix, iy] = M.ink(e), at = e.dataset.at, x = parseFloat(e.style.left) - (at.includes("left") ? 0 : at.includes("right") ? w : w / 2), y = parseFloat(e.style.top) - (at.includes("top") ? 0 : at.includes("bottom") ? h : h / 2); return { left: x + (w - ix) / 2, right: x + (w + ix) / 2, top: y + (h - iy) / 2, bottom: y + (h + iy) / 2, over: (w - ix) / 2 }; };
+      const cross = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+      const area = (a) => (a.right - a.left) * (a.bottom - a.top);
+      const rest = all.map(([w, e]) => ({ e, box: spot(e), from: (w.t ?? 0.3) + 0.35, to: Math.min(w.out ?? 1e9, S.dur) - 0.05 }));
+      const during = (a, b) => a.from < b.to && b.from < a.to;
+      const close = (a, b) => during(a, b) && Math.min(a.box.right, b.box.right) > Math.max(a.box.left, b.box.left) && Math.max(a.box.top, b.box.top) - Math.min(a.box.bottom, b.box.bottom) < 0.07 * H;
+      const groups = [];
+      for (const w of rest) {
+        const mine = groups.filter((g) => g.some((o) => close(o, w)));
+        groups.push([w, ...mine.flat()]);
+        for (const g of mine) groups.splice(groups.indexOf(g), 1);
+      }
+      const tag = root.querySelector(".hud.tag"), label = tag && { left: tag.offsetLeft, right: tag.offsetLeft + tag.offsetWidth + U, top: tag.offsetTop, bottom: tag.offsetTop + tag.offsetHeight + U };
+      for (const g of groups) {
+        const faces = g.flatMap((w) => { const out = []; for (let t = w.from; t <= w.to; t += 0.4) out.push(...M.heads(t).map((h) => ({ w, h }))); return out; });
+        const others = rest.filter((o) => !g.includes(o)).flatMap((o) => g.filter((w) => during(w, o)).map((w) => ({ w, h: o.box })));
+        const cost = (dx, dy) => {
+          const at = (w) => ({ left: w.box.left + dx, right: w.box.right + dx, top: w.box.top + dy, bottom: w.box.bottom + dy, over: w.box.over });
+          let bad = 0;
+          for (const { w, h } of faces) bad = Math.max(bad, cross(at(w), h) / area(h) - 0.06);
+          for (const { w, h } of others) bad = Math.max(bad, (2 * cross(at(w), h)) / Math.min(area(h), area(w.box)));
+          for (const w of g) {
+            const b = at(w);
+            if (label && cross(b, label) > 0) bad = Math.max(bad, 0.3 + cross(b, label) / area(label));
+            // Never further out of the frame than it was written.
+            if ((dy < 0 && b.top < lo) || (dy > 0 && b.bottom > H - hi) || (dx < 0 && b.left - b.over < side) || (dx > 0 && b.right + b.over > W - side)) return 1e9;
+          }
+          return Math.max(0, bad);
+        };
+        const now = cost(0, 0);
+        if (now < 0.08) continue;
+        let best = [now * 4, 0, 0];
+        for (let dy = -24; dy <= 24; dy++) for (let dx = -20; dx <= 20; dx += 2) {
+          const c = cost((dx / 100) * W, (dy / 100) * H) * 4 + (Math.abs(dy) + Math.abs(dx) * 1.2) / 100;
+          if (c < best[0]) best = [c, (dx / 100) * W, (dy / 100) * H];
+        }
+        for (const w of g) {
+          w.e.style.left = `${Math.round(parseFloat(w.e.style.left) + best[1])}px`; w.e.style.top = `${Math.round((parseFloat(w.e.style.top) + best[2]) * 10) / 10}px`;
+          w.box = spot(w.e);
+        }
+      }
+    }
 
     function words(w) {
       const t = w.t ?? 0.3;
       let e;
       const box = (cls, html, at = "center") => {
-        const b = el("div", `hud ${cls}${w.style ? ` ${w.style}` : ""}`, html);
+        const b = el("div", `hud ${cls}${w.style && !LANDS[w.style] ? ` ${w.style}` : ""}`, html);
         if (w.w) b.style.width = `${w.w * U}px`;
         if (w.size) b.style.fontSize = `${w.size * U}px`;
         if (w.x != null) { b.style.left = `${(w.x / 100) * W}px`; b.style.top = `${(w.y / 100) * H}px`; b.dataset.at = w.at ?? at; }
@@ -460,10 +634,11 @@
           dots.style.opacity = x < t + hold ? "1" : "0";
           [...dots.children].forEach((i, k) => (i.style.opacity = `${0.35 + 0.65 * clamp(Math.sin((x - t) * 9 - k * 0.9))}`));
         }, t, t + hold + dur + 0.05);
-      } else if (w.kind === "stamp") {
+      } else if (w.kind === "stamp" && LANDS[w.style]) e = LANDS[w.style](w, t, box, S.lang);
+      else if (w.kind === "stamp") {
         // Slammed on, a little crooked: big and light, then hard and small.
         e = box(`stamp ${w.tone ?? "bad"}`, esc(w.text));
-        const rot = w.rot ?? -9;
+        const rot = (e.dataset.rot = w.rot ?? -9);
         e.style.willChange = "transform";
         tick((x) => { const k = clamp((x - t) / 0.2); e.style.opacity = `${x < t ? 0 : clamp(k * 3)}`; e.style.transform = `rotate(${rot}deg) scale(${mix(2.3, 1, Math.pow(k, 2))})`; }, t, t + 0.25);
       } else if (w.kind === "count") {

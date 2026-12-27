@@ -76,10 +76,10 @@ chapters:
                   tall: { x: 50, y: 55, w: 66, size: 6 }, square: { x: 27, y: 82, w: 42, size: 5.2 } }
               - { kind: card, line: 0, word: { en: theft, hi: चोरी है }, after: -0.3, icon: message-quote, text: { en: "a steal", hi: "a steal" }, note: { en: "चोरी (theft)", hi: "चोरी" }, accent: { en: a steal, hi: a steal }, x: 79, y: 76, w: 52, size: 6.4, until: { line: 1, word: { en: And your, hi: और आपकी }, after: -0.2 },
                   tall: { x: 50, y: 66, w: 66, size: 6 }, square: { x: 73, y: 82, w: 42, size: 5.2 } }
-              - { kind: stamp, tone: good, line: 1, word: { en: correct, hi: सही }, text: { en: "Every word correct", hi: "हर शब्द सही" }, x: 50, y: 52, size: 7.6, rot: -4, until: { line: 1, word: { en: And your, hi: और आपकी }, after: -0.2 },
-                  tall: { x: 50, y: 45.5, size: 5.8 }, square: { x: 50, y: 63, size: 6 } }
-              - { kind: stamp, line: 1, word: { en: crime, hi: जुर्म }, after: 0.02, text: { en: "Stolen?", hi: "चोरी का?" }, x: 52, y: 79, size: 9.6, rot: -7,
-                  tall: { x: 60, y: 75, size: 8.6 }, square: { x: 62, y: 80, size: 7.4 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: correct, hi: सही }, text: { en: "Every word correct", hi: "हर शब्द सही" }, x: 50, y: 52, size: 6.8, rot: -2, until: { line: 1, word: { en: And your, hi: और आपकी }, after: -0.2 },
+                  tall: { x: 50, y: 45.5, size: 6.2 }, square: { x: 50, y: 63, size: 5.4 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: crime, hi: जुर्म }, after: 0.02, text: { en: "Stolen?", hi: "चोरी का?" }, x: 52, y: 79, size: 8.3, rot: -3,
+                  tall: { x: 60, y: 75, size: 7.4 }, square: { x: 62, y: 80, size: 6.4 } }
               - { kind: line, line: 2, after: 0.0, text: { en: "Right words. Wrong meaning.", hi: "शब्द सही। मतलब ग़लत।" }, accent: { en: Wrong meaning, hi: मतलब ग़लत }, x: 50, y: 24, size: 10, w: 150,
                   tall: { x: 50, y: 30, w: 86, size: 11 }, square: { x: 50, y: 26, w: 88, size: 8.6 } }
             fx:
@@ -187,8 +187,8 @@ chapters:
                   tall: { x: 50, y: 75, w: 56, size: 5.4 }, square: { x: 81, y: 80, w: 31, size: 5 } }
               - { kind: bubble, line: 0, word: { en: turns into, hi: बन जाता }, after: -0.2, side: left, text: { en: "कोई छिपी हुई लागत नहीं।", hi: "कोई छिपी हुई लागत नहीं।" }, x: 78, y: 30, w: 62, size: 6.6, dur: 1.4, dots: 0.2,
                   tall: { x: 50, y: 15.5, w: 80, size: 6.2 }, square: { x: 80, y: 24, w: 36, size: 4.6 } }
-              - { kind: stamp, line: 0, word: { en: office, hi: दफ़्तरी }, text: { en: "Office Hindi", hi: "दफ़्तरी हिंदी" }, x: 64, y: 74, size: 10, rot: -6,
-                  tall: { x: 50, y: 51, size: 8.6 }, square: { x: 62, y: 76, size: 7.6 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: office, hi: दफ़्तरी }, text: { en: "Office Hindi", hi: "दफ़्तरी हिंदी" }, x: 64, y: 74, size: 8.6, rot: -2,
+                  tall: { x: 50, y: 51, size: 8.9 }, square: { x: 62, y: 76, size: 6.5 } }
             fx:
               - { fx: quake, line: 0, word: { en: office, hi: दफ़्तरी }, after: 0.16, amt: 0.8 }
         say:
@@ -371,8 +371,8 @@ chapters:
             words:
               - { kind: card, line: 0, word: { en: friendly Hindi, hi: दोस्ताना }, after: -0.2, icon: notebook-pen, text: { en: "“Friendly Hindi.”", hi: "“दोस्ताना हिंदी।”" }, x: 68, y: 34, w: 84, size: 7.4, until: { line: 1, after: -0.1 },
                   tall: { x: 50, y: 24, w: 82, size: 6.4 }, square: { x: 60, y: 24, w: 70, size: 5.8 } }
-              - { kind: stamp, line: 0, word: { en: textbook, hi: किताबी }, text: { en: "Textbook Hindi", hi: "किताबी हिंदी" }, x: 68, y: 60, size: 10, rot: -6, until: { line: 1, after: -0.1 },
-                  tall: { x: 50, y: 39, size: 8.4 }, square: { x: 62, y: 47, size: 7 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: textbook, hi: किताबी }, text: { en: "Textbook Hindi", hi: "किताबी हिंदी" }, x: 68, y: 60, size: 8.6, rot: -2, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 39, size: 8.6 }, square: { x: 62, y: 47, size: 6.0 } }
               - { kind: card, line: 1, word: { en: who reads, hi: कौन पढ़ेगा }, after: -0.1, icon: users, text: { en: "Who reads it", hi: "कौन पढ़ेगा" }, note: { en: "Families in Pune and Mumbai", hi: "पुणे और मुंबई के परिवार" }, x: 69, y: 26, w: 92, size: 5.8,
                   tall: { x: 50, y: 20.5, w: 84, size: 5 }, square: { x: 69, y: 23, w: 57, size: 4.2 } }
               - { kind: card, line: 1, word: { en: how it should, hi: कैसा सुनाई }, after: -0.1, icon: message-quote, text: { en: "How it sounds", hi: "कैसा सुनाई दे" }, note: { en: "The way they talk at home, आप not तुम", hi: "जैसे घर पर बोलते हैं, आप, तुम नहीं" }, x: 69, y: 50, w: 92, size: 5.8,
@@ -549,8 +549,8 @@ chapters:
                   tall: { x: 50, y: 74, w: 66, size: 5.8 }, square: { x: 73, y: 80, w: 43, size: 4.4 } }
               - { kind: stamp, line: 0, word: { en: refuses, hi: मना }, after: 0.05, text: { en: "Refused", hi: "नामंज़ूर" }, x: 50, y: 60, size: 11, rot: -7, until: { line: 1, after: -0.2 },
                   tall: { x: 50, y: 53, size: 9.6 }, square: { x: 50, y: 62, size: 8.6 } }
-              - { kind: stamp, tone: good, line: 1, word: { en: like home, hi: घर जैसा }, text: { en: "Sounds like home", hi: "बिल्कुल घर जैसा" }, x: 50, y: 62, size: 9.6, rot: -4,
-                  tall: { x: 50, y: 55, size: 6.8 }, square: { x: 50, y: 60, size: 7 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: like home, hi: घर जैसा }, text: { en: "Sounds like home", hi: "बिल्कुल घर जैसा" }, x: 50, y: 62, size: 8.6, rot: -2,
+                  tall: { x: 50, y: 55, size: 7.3 }, square: { x: 50, y: 60, size: 6.3 } }
             fx:
               - { fx: quake, line: 0, word: { en: refuses, hi: मना }, after: 0.2, amt: 1 }
               - { fx: confetti, line: 1, word: { en: like home, hi: घर जैसा }, after: 0.15, at: [50, 58], n: 110, over: true, tall: { at: [50, 52] } }
@@ -622,8 +622,8 @@ chapters:
                   tall: { x: 28, y: 25, w: 40 }, square: { x: 27, y: 22, w: 42 } }
               - { kind: count, line: 0, word: { en: enquiries, hi: पूछताछ }, after: -0.2, to: 134, dur: 1.4, label: { en: "clicks, Hindi link", hi: "क्लिक, हिंदी लिंक" }, accent: { en: Hindi, hi: हिंदी }, x: 72, y: 28, until: { line: 1, after: -0.1 },
                   tall: { x: 72, y: 25, w: 40 }, square: { x: 73, y: 22, w: 42 } }
-              - { kind: stamp, tone: gold, line: 1, word: { en: a hint, hi: इशारा }, text: { en: "A hint, not proof", hi: "इशारा, सबूत नहीं" }, x: 50, y: 28, size: 10, rot: -4,
-                  tall: { x: 50, y: 27, size: 7.4 }, square: { x: 50, y: 24, size: 7.4 } }
+              - { kind: stamp, style: board, tone: gold, line: 1, word: { en: a hint, hi: इशारा }, text: { en: "A hint, not proof", hi: "इशारा, सबूत नहीं" }, x: 50, y: 28, size: 7.4,
+                  tall: { x: 50, y: 27, size: 5.5 }, square: { x: 50, y: 24, size: 5.5 } }
             fx:
               - { fx: dust, on_set: true, line: 0, after: 0.3, at: [36, 96], size: 24 }
             shade:

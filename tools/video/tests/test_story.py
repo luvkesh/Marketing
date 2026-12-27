@@ -131,6 +131,20 @@ def test_each_thing_that_happens_has_its_own_sound_at_its_own_moment() -> None:
     ]
 
 
+def test_a_stamp_may_land_in_other_ways_each_with_its_own_sound() -> None:
+    def heard(**word: object) -> list[tuple[str, float]]:
+        return [(c.name, round(c.t, 2)) for c in sfx.cues({"words": [{"kind": "stamp", "t": 1.0, **word}]})]
+
+    # A departures board is heard while its letters turn, and never more than seven times.
+    assert heard(style="board", text="No") == [("flap", 1.2), ("flap", 1.3)]
+    assert len(heard(style="board", text="No proof at all")) == 7
+    assert heard(style="luggage", text="Paid") == [("clasp", 1.24)]
+    assert heard(style="ribbon", text="Paid") == [("strum", 1.1)]
+    assert heard(text="Paid") == [("stamp", 1.17)]
+    wall = {"fx": [{"fx": "paint", "style": "wall", "t": 2.0}, {"fx": "paint", "t": 5.0}]}
+    assert [(c.name, round(c.t, 2)) for c in sfx.cues(wall)] == [("thud", 2.12)]
+
+
 def test_two_sounds_at_once_leave_the_one_that_matters() -> None:
     data = {"words": [{"kind": "stamp", "t": 1.0}, {"kind": "card", "t": 1.1}, {"kind": "card", "t": 2.0}]}
     assert [c.name for c in sfx.cues(data)] == ["stamp", "tick"]

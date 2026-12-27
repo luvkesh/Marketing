@@ -98,6 +98,35 @@ def _stamp(note: float, rate: int) -> Any:
     return _ends(x + 0.35 * _noise(len(t), 1200, 3800, rate) * np.exp(-t / 0.014), rate, 0.001, 0.03)
 
 
+def _flap(note: float, rate: int) -> Any:
+    """One leaf of a departures board turning over: a dry click of card."""
+    t = _time(0.045, rate)
+    x = _noise(len(t), 1100, 3000, rate) * np.exp(-t / 0.006)
+    return _ends(x + 0.5 * np.sin(2 * np.pi * note * 1.5 * t) * np.exp(-t / 0.008), rate, 0.0008)
+
+
+def _clasp(note: float, rate: int) -> Any:
+    """A luggage tag knocks once against the case: a hollow wooden tap."""
+    t = _time(0.13, rate)
+    x = np.sin(2 * np.pi * 620 * t) * np.exp(-t / 0.016) + 0.6 * np.sin(2 * np.pi * 248 * t) * np.exp(
+        -t / 0.03
+    )
+    return _ends(x, rate, 0.001, 0.02)
+
+
+def _strum(note: float, rate: int) -> Any:
+    """A ribbon unrolls: three small plucked notes, the last one highest."""
+    out = np.zeros(int(0.46 * rate))
+    for i, f in enumerate((587.33, 739.99, 880.0)):
+        t = _time(0.3, rate)
+        x = _ends(
+            sum(np.sin(2 * np.pi * k * f * t) * np.exp(-t * k / 0.07) / k**1.6 for k in (1, 2, 3)), rate
+        )
+        at = int(0.06 * i * rate)
+        out[at : at + len(x)] += x
+    return out
+
+
 def _bell(note: float, rate: int) -> Any:
     """It is decided, it is right: a small glass bell."""
     t = _time(0.8, rate)
@@ -159,6 +188,9 @@ SOUNDS: dict[str, tuple[Callable[[float, int], Any], float, int]] = {
     "thud": (_thud, -8.0, 6),
     "knock": (_knock, -9.0, 9),
     "stamp": (_stamp, -8.0, 8),
+    "flap": (_flap, -20.0, 2),
+    "clasp": (_clasp, -16.0, 7),
+    "strum": (_strum, -15.0, 6),
     "bell": (_bell, -18.0, 4),
     "pluck": (_pluck, -13.0, 5),
     "coin": (_coin, -23.0, 2),
@@ -191,6 +223,12 @@ def _of_words(w: dict[str, Any]) -> list[Cue]:
         return [Cue(t, "pop")]
     if kind == "card":
         return [Cue(t + 0.05, "tick")]
+    if kind == "stamp" and w.get("style") == "board":
+        # Heard for as long as its letters turn, and no more than seven times.
+        n = min(7, max(2, len(str(w.get("text", "")).replace(" ", ""))))
+        return [Cue(t + 0.2 + i * 0.1, "flap", i) for i in range(n)]
+    if kind == "stamp" and w.get("style") in ("luggage", "ribbon"):
+        return [Cue(t + 0.24, "clasp") if w["style"] == "luggage" else Cue(t + 0.1, "strum")]
     if kind == "stamp":
         return [Cue(t + 0.17, "stamp")]
     if kind == "count":
@@ -212,6 +250,8 @@ def _of_effect(f: dict[str, Any]) -> list[Cue]:
         return [Cue(t, "cheer")]
     if kind == "lamp":
         return [Cue(t, "tick")]
+    if kind == "paint" and f.get("style") == "wall":
+        return [Cue(t + 0.12, "thud")]
     if kind == "posts":
         out = (
             [Cue(t + 0.3 + i / 9 * f.get("dur", 2.6), "tick", i) for i in range(9)]

@@ -157,8 +157,8 @@ chapters:
             words:
               - { kind: line, line: 0, word: { en: website visits, hi: वेबसाइट विज़िट }, after: -0.1, text: { en: "Website visits: 0", hi: "वेबसाइट विज़िट: 0" }, accent: { en: "0", hi: "0" }, x: 50, y: 38, w: 130, size: 10.6, until: { line: 0, word: { en: stop the, hi: बंद कर }, after: -0.1 },
                   tall: { x: 50, y: 34, w: 86, size: 9.6 }, square: { x: 50, y: 37, w: 90, size: 8.4 } }
-              - { kind: stamp, line: 0, word: { en: stop the, hi: बंद कर }, after: 0.0, text: { en: "Good ad: stopped", hi: "अच्छा विज्ञापन: बंद" }, x: 50, y: 40, size: 9, rot: -5,
-                  tall: { x: 50, y: 37, size: 7.2 }, square: { x: 50, y: 39, size: 7 } }
+              - { kind: stamp, style: board, line: 0, word: { en: stop the, hi: बंद कर }, after: 0.0, text: { en: "Good ad: stopped", hi: "अच्छा विज्ञापन: बंद" }, x: 50, y: 40, size: 6.7,
+                  tall: { x: 50, y: 37, size: 5.3 }, square: { x: 50, y: 39, size: 5.2 } }
             fx:
               - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, tall: { w: 29 }, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" } }
               - { fx: quake, line: 0, word: { en: stop the, hi: बंद कर }, after: 0.18, amt: 0.9 }
@@ -188,8 +188,8 @@ chapters:
             words:
               - { kind: line, line: 0, after: 0.2, text: { en: "0", hi: "0" }, x: 40, y: 44, w: 60, size: 34, until: { line: 0, word: { en: as zero, hi: कभी शून्य }, after: 0.3 },
                   tall: { x: 50, y: 34, w: 60, size: 30 }, square: { x: 40, y: 38, w: 60, size: 28 } }
-              - { kind: stamp, line: 0, word: { en: as zero, hi: कभी शून्य }, after: 0.35, text: { en: "Never a fake zero", hi: "नक़ली शून्य कभी नहीं" }, x: 42, y: 36, size: 9.4, rot: -6, until: { line: 0, word: { en: shows a dash, hi: एक डैश }, after: -0.15 },
-                  tall: { x: 50, y: 33, size: 7 }, square: { x: 48, y: 32, size: 7 } }
+              - { kind: stamp, style: ribbon, line: 0, word: { en: as zero, hi: कभी शून्य }, after: 0.35, text: { en: "Never a fake zero", hi: "नक़ली शून्य कभी नहीं" }, x: 42, y: 36, size: 8.5, rot: -2, until: { line: 0, word: { en: shows a dash, hi: एक डैश }, after: -0.15 },
+                  tall: { x: 50, y: 33, size: 7.6 }, square: { x: 48, y: 32, size: 6.3 } }
               - { kind: line, line: 0, word: { en: shows a dash, hi: एक डैश }, after: 0.0, text: { en: "—", hi: "—" }, x: 40, y: 34, w: 60, size: 30, until: { line: 1, after: -0.2 },
                   tall: { x: 50, y: 29, w: 60, size: 26 }, square: { x: 42, y: 27, w: 60, size: 24 } }
               - { kind: card, line: 0, word: { en: Unavailable, hi: Unavailable }, after: -0.1, icon: message-quote, text: { en: "Unavailable, not zero", hi: "Unavailable, not zero" }, accent: { en: Unavailable, hi: Unavailable }, x: 40, y: 58, w: 84, size: 6, until: { line: 1, after: -0.2 },
@@ -235,12 +235,12 @@ chapters:
             words:
               - { kind: line, line: 0, after: 0.0, text: { en: "Three ways to go wrong", hi: "धोखे के तीन रास्ते" }, accent: { en: Three, hi: तीन }, x: 50, y: 23, w: 150, size: 9.6, until: { line: 0, word: { en: Not connected, hi: जुड़ा ही नहीं }, after: -0.1 },
                   tall: { x: 50, y: 27, w: 86, size: 10 }, square: { x: 50, y: 22, w: 90, size: 8 } }
-              - { kind: stamp, line: 0, word: { en: Not connected, hi: जुड़ा ही नहीं }, after: 0.0, text: { en: "1. Not connected", hi: "1. जुड़ा ही नहीं" }, x: 50, y: 25, size: 9.6, rot: -4, until: { line: 1, after: -0.1 },
-                  tall: { x: 50, y: 28, size: 7 }, square: { x: 50, y: 24, size: 7.2 } }
-              - { kind: stamp, line: 1, word: { en: or stale, hi: या पुराना }, after: 0.0, text: { en: "2. Stopped arriving", hi: "2. आना बंद" }, x: 50, y: 25, size: 9.6, rot: 3, until: { line: 2, after: -0.1 },
-                  tall: { x: 50, y: 28, size: 6.2 }, square: { x: 50, y: 24, size: 6.6 } }
-              - { kind: stamp, tone: gold, line: 2, after: 0.0, text: { en: "3. Still settling", hi: "3. अभी पक रहा है" }, x: 50, y: 25, size: 9.6, rot: -3, until: { line: 2, word: { en: twenty four, hi: चौबीस }, after: -0.3 },
-                  tall: { x: 50, y: 28, size: 8 }, square: { x: 50, y: 24, size: 7.6 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: Not connected, hi: जुड़ा ही नहीं }, after: 0.0, text: { en: "1. Not connected", hi: "1. जुड़ा ही नहीं" }, x: 50, y: 25, size: 8.3, rot: -2, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 28, size: 7.2 }, square: { x: 50, y: 24, size: 6.2 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: or stale, hi: या पुराना }, after: 0.0, text: { en: "2. Stopped arriving", hi: "2. आना बंद" }, x: 50, y: 25, size: 8.3, rot: 1, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 28, size: 6.4 }, square: { x: 50, y: 24, size: 5.7 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 2, after: 0.0, text: { en: "3. Still settling", hi: "3. अभी पक रहा है" }, x: 50, y: 25, size: 8.3, rot: -1, until: { line: 2, word: { en: twenty four, hi: चौबीस }, after: -0.3 },
+                  tall: { x: 50, y: 28, size: 8.3 }, square: { x: 50, y: 24, size: 6.5 } }
               - { kind: line, line: 2, word: { en: twenty four, hi: चौबीस }, after: -0.2, text: { en: "24 to 48 hours", hi: "24 से 48 घंटे" }, accent: { en: 24 to 48, hi: 24 से 48 }, x: 50, y: 22, w: 150, size: 11, until: { line: 2, word: { en: So the newest, hi: इसलिए सबसे }, after: -0.1 },
                   tall: { x: 50, y: 27, w: 86, size: 11 }, square: { x: 50, y: 22, w: 90, size: 9 } }
               - { kind: line, line: 2, word: { en: So the newest, hi: इसलिए सबसे }, after: 0.0, text: { en: "Newest days: least finished", hi: "सबसे ताज़ा दिन, सबसे अधूरे" }, accent: { en: least finished, hi: सबसे अधूरे }, x: 50, y: 22, w: 165, size: 9,
@@ -497,8 +497,8 @@ chapters:
             words:
               - { kind: bubble, line: 0, word: { en: the warning, hi: तो चेतावनी }, after: -0.3, side: left, text: { en: "Sunrise Holidays ads has not synced within the freshness target, so this value may be out of date.", hi: "Sunrise Holidays ads has not synced within the freshness target, so this value may be out of date." }, accent: { en: may be out of date, hi: may be out of date }, x: 50, y: 34, w: 104, size: 5.8, dur: 3.0, dots: 0.05, until: { line: 1, after: -0.1 },
                   tall: { x: 50, y: 30, w: 84, size: 5.8 }, square: { x: 48, y: 28, w: 80, size: 5.2 } }
-              - { kind: stamp, line: 1, word: { en: do not decide, hi: फ़ैसला मत }, after: 0.0, text: { en: "Do not decide yet", hi: "अभी फ़ैसला नहीं" }, x: 50, y: 28, size: 10, rot: -5, until: { line: 2, after: -0.1 },
-                  tall: { x: 50, y: 30, size: 6.6 }, square: { x: 50, y: 26, size: 7.2 } }
+              - { kind: stamp, style: board, line: 1, word: { en: do not decide, hi: फ़ैसला मत }, after: 0.0, text: { en: "Do not decide yet", hi: "अभी फ़ैसला नहीं" }, x: 50, y: 28, size: 7.4, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 30, size: 4.9 }, square: { x: 50, y: 26, size: 5.3 } }
               - { kind: line, line: 2, after: 0.0, text: { en: "Bring it up to date", hi: "पहले सिंक ठीक कीजिए" }, accent: { en: up to date, hi: सिंक ठीक }, x: 50, y: 22, w: 150, size: 9.6,
                   tall: { x: 50, y: 26, w: 86, size: 9.6 }, square: { x: 50, y: 20, w: 90, size: 8 } }
               - { kind: line, line: 3, after: 0.0, text: { en: "Then ask again", hi: "फिर दोबारा पूछिए" }, accent: { en: ask again, hi: दोबारा पूछिए }, x: 50, y: 36, w: 150, size: 9.6,
@@ -551,8 +551,8 @@ chapters:
                   tall: { x: 50, y: 35, w: 86, size: 9.8 }, square: { x: 50, y: 37, w: 90, size: 8.4 } }
               - { kind: line, line: 2, after: 0.0, text: { en: "Newest days: unfinished", hi: "ताज़ा दिन: अधूरे" }, accent: { en: unfinished, hi: अधूरे }, x: 50, y: 38, w: 150, size: 9, until: { line: 2, word: { en: Then decide, hi: फिर फ़ैसला }, after: -0.2 },
                   tall: { x: 50, y: 35, w: 86, size: 9.4 }, square: { x: 50, y: 37, w: 90, size: 7.4 } }
-              - { kind: stamp, tone: good, line: 2, word: { en: Then decide, hi: फिर फ़ैसला }, after: 0.1, text: { en: "Good ad: still on", hi: "अच्छा विज्ञापन: चालू" }, x: 50, y: 40, size: 9, rot: -4,
-                  tall: { x: 50, y: 37, size: 7.2 }, square: { x: 50, y: 39, size: 7 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: Then decide, hi: फिर फ़ैसला }, after: 0.1, text: { en: "Good ad: still on", hi: "अच्छा विज्ञापन: चालू" }, x: 50, y: 40, size: 8.1,
+                  tall: { x: 50, y: 37, size: 7.7 }, square: { x: 50, y: 39, size: 6.3 } }
             fx:
               - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, tall: { w: 29 }, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" } }
               - { fx: confetti, line: 2, word: { en: Then decide, hi: फिर फ़ैसला }, after: 0.7, at: [66, 46], n: 50, over: true, tall: { at: [66, 48] } }
@@ -662,12 +662,12 @@ chapters:
                   tall: { x: 50, y: 36 }, square: { x: 50, y: 41 } }
               - { kind: line, line: 1, after: 0.1, text: { en: "Not every detail. Just this:", hi: "हर बारीकी नहीं। बस यह:" }, accent: { en: Just this, hi: बस यह }, x: 50, y: 42, w: 150, size: 8.4, until: { line: 1, word: { en: what to ask, hi: क्या पूछना }, after: -0.15 },
                   tall: { x: 50, y: 36, w: 86, size: 8.6 }, square: { x: 50, y: 42, w: 90, size: 7 } }
-              - { kind: stamp, tone: gold, line: 1, word: { en: what to ask, hi: क्या पूछना }, after: 0.0, text: { en: "Ask", hi: "पूछिए" }, x: 24, y: 42, size: 9, rot: -5, until: { line: 2, word: { en: Your business, hi: आपके कारोबार }, after: -0.4 },
-                  tall: { x: 18, y: 36, size: 5.6 }, square: { x: 19, y: 42, size: 5.6 } }
-              - { kind: stamp, tone: gold, line: 1, word: { en: what to check, hi: क्या जाँचना }, after: 0.0, text: { en: "Check", hi: "जाँचिए" }, x: 48, y: 42, size: 9, rot: 3, until: { line: 2, word: { en: Your business, hi: आपके कारोबार }, after: -0.4 },
-                  tall: { x: 47, y: 36, size: 5.6 }, square: { x: 47, y: 42, size: 5.6 } }
-              - { kind: stamp, tone: good, line: 1, word: { en: say yes, hi: हाँ कब }, after: 0.0, text: { en: "Say yes", hi: "हाँ कहिए" }, x: 76, y: 42, size: 9, rot: -3, until: { line: 2, word: { en: Your business, hi: आपके कारोबार }, after: -0.4 },
-                  tall: { x: 79, y: 36, size: 5.6 }, square: { x: 79, y: 42, size: 5.6 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: what to ask, hi: क्या पूछना }, after: 0.0, text: { en: "Ask", hi: "पूछिए" }, x: 24, y: 42, size: 7.7, rot: -2, until: { line: 2, word: { en: Your business, hi: आपके कारोबार }, after: -0.4 },
+                  tall: { x: 18, y: 36, size: 4.8 }, square: { x: 19, y: 42, size: 4.8 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: what to check, hi: क्या जाँचना }, after: 0.0, text: { en: "Check", hi: "जाँचिए" }, x: 48, y: 42, size: 7.7, rot: 1, until: { line: 2, word: { en: Your business, hi: आपके कारोबार }, after: -0.4 },
+                  tall: { x: 47, y: 36, size: 5.8 }, square: { x: 47, y: 42, size: 4.8 } }
+              - { kind: stamp, style: luggage, tone: good, line: 1, word: { en: say yes, hi: हाँ कब }, after: 0.0, text: { en: "Say yes", hi: "हाँ कहिए" }, x: 76, y: 42, size: 7.7, rot: -1, until: { line: 2, word: { en: Your business, hi: आपके कारोबार }, after: -0.4 },
+                  tall: { x: 79, y: 36, size: 4.8 }, square: { x: 79, y: 42, size: 4.8 } }
               - { kind: line, line: 2, word: { en: its own goal, hi: अपना लक्ष्य }, after: 0.1, text: { en: "You are the director now", hi: "अब डायरेक्टर आप हैं" }, accent: { en: director, hi: डायरेक्टर }, x: 50, y: 40, w: 160, size: 9.6,
                   tall: { x: 50, y: 35, w: 86, size: 9.4 }, square: { x: 50, y: 40, w: 92, size: 7.6 } }
             fx:

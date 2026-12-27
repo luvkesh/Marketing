@@ -27,6 +27,8 @@ from typing import Any
 import numpy as np
 import soundfile as sf
 
+from mosvideo import deliver, pace
+
 RATE = 24_000
 MODELS = Path(os.environ.get("MOSVIDEO_MODELS", Path(__file__).resolve().parents[1] / ".cache/models"))
 CACHE = Path(os.environ.get("MOSVIDEO_VOICE_CACHE", Path(__file__).resolve().parents[1] / ".cache/voice"))
@@ -241,18 +243,60 @@ def key(text: str, lang: str, v: Voice | None = None) -> str:
     ]
 
 
+def _line_key(text: str, v: Voice) -> str:
+    """A finished line's own key: what was said, by whom, and how it was delivered."""
+    how = hashlib.sha256((Path(deliver.__file__)).read_bytes() + Path(pace.__file__).read_bytes()).hexdigest()
+    return hashlib.sha256(f"{how}|{key(text, v.lang, v)}".encode()).hexdigest()[:20]
+
+
 def take_path(text: str, lang: str, narrator: str = "", music: str = "bright") -> Path:
-    return CACHE / lang / f"{key(text, lang, voice_for(lang, narrator, music))}.flac"
+    """Where the finished line is kept, and beside it what was heard in it."""
+    return CACHE / lang / f"line-{_line_key(text, voice_for(lang, narrator, music))}.flac"
 
 
-def speak(text: str, lang: str, narrator: str = "", music: str = "bright") -> np.ndarray:
-    """One line, 24 kHz mono float32, silence trimmed; from the cache when said before."""
-    v = voice_for(lang, narrator, music)
+def _raw(text: str, lang: str, v: Voice) -> tuple[Path, bool]:
     path = CACHE / lang / f"{key(text, lang, v)}.flac"
-    if path.exists():
+    return path, path.exists()
+
+
+def _take(text: str, lang: str, v: Voice) -> np.ndarray:
+    """What the voice says when it is given these words; from the cache when said before."""
+    path, there = _raw(text, lang, v)
+    if there:
         x, _ = sf.read(path, dtype="float32")
         return np.asarray(x, dtype=np.float32)
     x = _say(text, v)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    sf.write(path, x, RATE)
+    return x
+
+
+def raw_takes(text: str, lang: str, narrator: str = "", music: str = "bright") -> list[Path]:
+    """The takes a line was made from, as far as they are kept."""
+    v = voice_for(lang, narrator, music)
+    pieces = [deliver.bare(text), *(deliver.bare(s) for s in deliver.sentences(text))]
+    return [path for path, there in (_raw(p, lang, v) for p in dict.fromkeys(pieces)) if there]
+
+
+def _sentences(text: str, lang: str, v: Voice) -> list[np.ndarray]:
+    """A take for every sentence of the line."""
+    alone = [deliver.bare(s) for s in deliver.sentences(text)]
+    if v.engine == "polly" and len(alone) > 1:
+        # This voice takes its feeling from the sentences around, so it says the whole line.
+        if cut := deliver.cut(text, _take(deliver.bare(text), lang, v), RATE):
+            return cut
+    # Kokoro sinks through a long line, and starts afresh with every sentence of its own.
+    return [_take(s, lang, v) for s in alone]
+
+
+def speak(text: str, lang: str, narrator: str = "", music: str = "bright") -> np.ndarray:
+    """One line, 24 kHz mono float32, silence trimmed, delivered as it is meant
+    (mosvideo/deliver.py); from the cache when said before."""
+    path = take_path(text, lang, narrator, music)
+    if path.exists():
+        x, _ = sf.read(path, dtype="float32")
+        return np.asarray(x, dtype=np.float32)
+    x = deliver.line(text, _sentences(text, lang, voice_for(lang, narrator, music)), RATE)
     path.parent.mkdir(parents=True, exist_ok=True)
     sf.write(path, x, RATE)
     return x

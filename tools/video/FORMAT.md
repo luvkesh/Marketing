@@ -278,8 +278,18 @@ the set's picture instead, so a thing stays on its desk or its road in every sha
 | part | what it takes |
 | --- | --- |
 | `cast` | `art` (`assets/story/<name>.webp`, or `icon-<name>` for one of the app's own 3D objects), `enter` (fade, rise, left, right, pop, drop), `idle` (breathe, float, none), `behind`, `mirror`, `acts` (`do`: move, hop, shake, tilt, swing, swap, flip, dim, light, glow, strain, leave) |
-| `words` | `kind`: line, bubble, stamp, count (`to`), card (`icon`), sign; `text`, `accent`, `size`, `w`, `at`, `until` |
-| `fx` | coins (`style: pin` for pins), burst, dust, confetti, steam, spot, arrow, posts, beam, quake, dial, lamp, paint (words on a sign in the picture; `until` takes them off again) |
+| `words` | `kind`: line, bubble, stamp (`style`: board, luggage, ribbon), count (`to`), card (`icon`), sign; `text`, `accent`, `size`, `w`, `at`, `until` |
+| `fx` | coins (`style: pin` for pins), burst, dust, confetti, steam, spot, arrow, posts, beam, quake, dial, lamp, paint (words on a sign in the picture; `until` takes them off again; `style: wall`: giant words behind the people) |
+
+**Ways to land a point.** A stamp is one of five. `style:` on a `stamp` changes how it lands:
+`board` (a departures board whose letters turn over; good for a status, a time, a yes or no),
+`luggage` (a tag on its string that swings in; good for a label on a thing or a price) and
+`ribbon` (satin that unrolls; good for a rule or a win). `tone` works as before. The fifth is
+`{ fx: paint, style: wall, text, at: [50, 40] }`: giant words that rise behind the people while
+the place steps back (`tone`: gold, white, good, bad; `size`, the tallest its letters may be; `w`,
+the share of the frame they may fill; a line break in `text` starts a new line). Keep every letter
+that matters clear of the people. A lesson uses at most three crooked stamps, and no two scenes in
+a row land their point the same way.
 
 **Sounds** come from the scene itself (`mosvideo/sfx.py`): what lands, pops up, is stamped,
 counted or hit makes one short, soft sound at the moment it is seen, each kind its own. Nothing

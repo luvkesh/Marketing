@@ -12,6 +12,9 @@ fixture: budgets
 music: calm
 narrator: michael
 icon: coins
+title_after: told
+sources:
+  - { title: "More Than A Bug: Major System Error Causes Heavy Overspending On Meta Platforms (AdExchanger, 24 April 2023; read 27 Dec 2026)", url: "https://www.adexchanger.com/mobile/more-than-a-bug-major-system-error-causes-heavy-overspending-on-meta-platforms/" }
 
 # The demo business (fixtures/budgets.mjs): Sunrise Holidays with a simulated Meta Ads account
 # that spent over the last 30 days, sample orders, a company-wide monthly budget, a drafted ad
@@ -25,15 +28,84 @@ chapters:
   - id: intro
     title: { en: "Welcome", hi: "स्वागत" }
     scenes:
+      # A true story: late on a Sunday night, an ad system starts pouring money out, and by morning it has spent double.
+      - id: open
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            tag: { en: "A true story · April 2023", hi: "एक सच्ची कहानी · अप्रैल 2023" }
+            source: "AdExchanger, 24 April 2023"
+            camera:
+              - { x: 30, y: 60, zoom: 1.15 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: chatbot-happy, x: 22, y: 97, h: 62, enter: fade, acts: [{ do: hop, line: 0, word: { en: far too fast, hi: बहुत तेज़ी }, amt: 5 }, { do: swap, line: 1, after: -0.3, art: chatbot-worried }, { do: shake, line: 1, word: { en: more than double, hi: दोगुने से भी ज़्यादा }, amt: 1 }] }
+            words:
+              - { kind: stamp, style: board, line: 0, word: { en: two in the morning, hi: रात के दो बजे }, text: { en: "Sunday · 2 a.m.", hi: "रविवार · रात 2 बजे" }, x: 62, y: 20, size: 5.2, until: { line: 1, after: -0.15 } }
+              - { kind: count, line: 1, word: { en: more than double, hi: दोगुने से भी ज़्यादा }, from: 1, to: 2, suffix: "×+", dur: 0.8, tone: bad, label: { en: "their daily limits, by 8 a.m.", hi: "रोज़ की सीमा, सुबह 8 बजे तक" }, x: 62, y: 26 }
+              - { kind: card, line: 1, word: { en: Small brands, hi: छोटे ब्रांडों }, icon: coins, tone: bad, text: { en: "Hundreds or thousands of dollars lost", hi: "सैकड़ों या हज़ारों डॉलर गए" }, x: 62, y: 56, w: 70, size: 4.6 }
+            fx:
+              - { fx: lamp, line: 0, at: [24, 40], size: 24, amt: 0.6 }
+              - { fx: coins, line: 0, word: { en: far too fast, hi: बहुत तेज़ी }, after: 0.1, from: [24, 60], to: [86, 20], n: 18, dur: 1.4 }
+              - { fx: coins, line: 1, word: { en: more than double, hi: दोगुने से भी ज़्यादा }, after: 0.2, from: [24, 60], to: [90, 30], n: 22, dur: 1.4 }
+              - { fx: quake, line: 1, word: { en: more than double, hi: दोगुने से भी ज़्यादा }, after: 0.1, amt: 0.6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }
+        say:
+          - en: On a Sunday in April 2023, at two in the morning, Meta's ad system began spending far too fast.
+            hi: अप्रैल 2023 के एक रविवार, रात के दो बजे, मेटा का विज्ञापन सिस्टम बहुत तेज़ी से पैसा ख़र्च करने लगा।
+          - en: By eight, many campaigns had spent more than double their daily limits. Small brands lost hundreds or thousands of dollars, and some big ones hundreds of thousands.
+            hi: सुबह आठ बजे तक, कई कैंपेन अपनी रोज़ की सीमा से दोगुने से भी ज़्यादा ख़र्च कर चुके थे। छोटे ब्रांडों के सैकड़ों या हज़ारों डॉलर गए, और कुछ बड़े ब्रांडों के लाखों।
+      # In court, the platform says one sentence, the refunds come back short, and the lesson turns to the viewer.
+      - id: told
+        type: motion
+        motion:
+          template: story
+          data:
+            set: tribunal
+            tag: { en: "The day after · April 2023", hi: "अगले दिन · अप्रैल 2023" }
+            source: "AdExchanger, 24 April 2023"
+            camera:
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, enter: fade, shadow: false,
+                  acts: [{ do: tilt, line: 0, word: { en: technical issue, hi: तकनीकी गड़बड़ी }, rot: -4 }, { do: tilt, line: 1, after: 0.1, rot: 0 }, { do: hop, line: 2, word: { en: decide, hi: तय कर }, amt: 0.8, dur: 0.3 }] }
+              - { art: gavel, on_set: true, x: 59.5, y: 41, h: 8.5, line: 2, after: -0.4, enter: pop, shadow: false, idle: none, pivot: [0.95, 0.5], front: true,
+                  acts: [{ do: swing, line: 2, word: { en: decide, hi: तय कर }, after: -0.5, back: 40, rot: -6, dur: 0.6 }] }
+            words:
+              - { kind: card, line: 0, word: { en: technical issue, hi: तकनीकी गड़बड़ी }, icon: message-quote, text: { en: "“A technical issue that has been resolved caused ad delivery issues for some advertisers.”", hi: "“A technical issue that has been resolved caused ad delivery issues for some advertisers.”" }, note: { en: "Meta, as quoted by AdExchanger", hi: "मेटा, AdExchanger के मुताबिक़" }, x: 25, y: 42, w: 72, size: 4.2, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 1, after: 0.2, icon: receipt, tone: bad, text: { en: "Refunds: only part of it", hi: "रिफ़ंड: सिर्फ़ एक हिस्सा" }, x: 77, y: 40, w: 56, size: 4.6, until: { line: 2, after: -0.15 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: decide, hi: तय कर }, after: 0.15, text: { en: "Decide the most. Watch the pace.", hi: "सीमा तय कीजिए। रफ़्तार देखिए।" }, x: 50, y: 82, size: 5.6, rot: -2 }
+            fx:
+              - { fx: burst, on_set: true, line: 2, word: { en: decide, hi: तय कर }, after: 0.05, at: [51.6, 40.6], size: 30, over: true }
+        say:
+          - en: Meta said only that a technical issue had caused ad delivery issues for some advertisers, and that it was resolved.
+            hi: मेटा ने बस इतना कहा कि एक तकनीकी गड़बड़ी से कुछ विज्ञापनदाताओं के विज्ञापन चलने में दिक़्क़त हुई, और वह ठीक हो गई है।
+          - en: Emails shared by two agency heads suggested refunds would cover only part of it. By then, the money had gone.
+            hi: दो एजेंसी प्रमुखों के दिखाए ईमेल से लगा कि रिफ़ंड उसका सिर्फ़ एक हिस्सा लौटाएगा। तब तक पैसा जा चुका था।
+          - en: No app can stop a platform's own fault. But you can decide the most you will spend, and watch the pace every day.
+            hi: किसी प्लेटफ़ॉर्म की अपनी गड़बड़ी कोई ऐप नहीं रोक सकता। लेकिन आप तय कर सकते हैं कि ज़्यादा से ज़्यादा कितना ख़र्च होगा, और हर दिन उसकी रफ़्तार देख सकते हैं।
+      # On the stage, the viewer's chair: every rupee comes in and is counted.
       - id: welcome
-        type: card
-        card:
-          title: { en: "Budgets and money", hi: "बजट और पैसा" }
-          points:
-            - { en: "Limits the AI can never pass", hi: "ऐसी सीमाएँ जिन्हें AI कभी पार नहीं करता", line: 1 }
-            - { en: "Pacing you can see", hi: "खर्च की रफ़्तार, आपकी आँखों के सामने", line: 1 }
-            - { en: "Numbers you can trust", hi: "ऐसे आँकड़े जिन पर भरोसा हो", line: 1 }
-          icon: coins
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 56, zoom: 1.12 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 50, y: 96, h: 46, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: real, hi: असली }, amt: 3 }] }
+              - { art: hero-data, x: 82, y: 97, h: 60, line: 1, after: -0.2, enter: right, acts: [{ do: hop, line: 1, word: { en: every rupee, hi: हर रुपये }, amt: 5 }, { do: glow, line: 1, word: { en: earns back, hi: कितना कमाया }, to: 0.7 }] }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "Money makes it real", hi: "पैसे से बात असली होती है" }, accent: { en: real, hi: असली }, x: 50, y: 22, w: 150, size: 9, until: { line: 1, after: -0.1 } }
+              - { kind: stamp, style: board, tone: good, line: 1, word: { en: every rupee, hi: हर रुपये }, text: { en: "Every rupee in check", hi: "हर रुपये पर नज़र" }, x: 46, y: 22, size: 5.6 }
+            fx:
+              - { fx: coins, line: 1, word: { en: every rupee, hi: हर रुपये }, after: 0.1, from: [82, 60], to: [50, 70], n: 14, dur: 1.2 }
         say:
           - en: Money is where marketing gets real.
             hi: मार्केटिंग में असली बात पैसे की होती है।
@@ -173,6 +245,27 @@ chapters:
   - id: pacing
     title: { en: "Pacing", hi: "खर्च की रफ़्तार" }
     scenes:
+      # Back at the night desk: the lesson of that Sunday, in one line.
+      - id: fast
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            camera:
+              - { x: 30, y: 60, zoom: 1.12 }
+              - { line: 0, word: { en: pace, hi: रफ़्तार }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: chatbot-worried, x: 22, y: 97, h: 60, enter: fade, acts: [{ do: shake, line: 0, word: { en: Sunday, hi: रविवार }, amt: 0.6 }, { do: swap, line: 0, word: { en: pace, hi: रफ़्तार }, after: 0.2, art: chatbot-happy }] }
+            words:
+              - { kind: card, line: 0, word: { en: Sunday, hi: रविवार }, icon: alarm-clock, tone: bad, text: { en: "That Sunday in April", hi: "अप्रैल का वह रविवार" }, x: 62, y: 28, w: 54, size: 4.8, until: { line: 0, word: { en: pace, hi: रफ़्तार }, after: -0.15 } }
+              - { kind: line, line: 0, word: { en: pace, hi: रफ़्तार }, text: { en: "Pace matters more than the total", hi: "कुल से ज़्यादा रफ़्तार मायने रखती है" }, accent: { en: Pace, hi: रफ़्तार }, x: 60, y: 30, w: 100, size: 7 }
+            fx:
+              - { fx: lamp, line: 0, at: [24, 40], size: 24, amt: 0.6 }
+              - { fx: dial, line: 0, word: { en: pace, hi: रफ़्तार }, at: [62, 66], size: 22, to: 0.8 }
+        say:
+          - en: Remember that Sunday in April? That is why the pace matters more than the total.
+            hi: अप्रैल का वह रविवार याद है? इसीलिए कुल रक़म से ज़्यादा रफ़्तार मायने रखती है।
       - id: pace
         type: app
         caption: { en: "How fast it goes", hi: "कितनी तेज़ी से खर्च" }
@@ -317,16 +410,27 @@ chapters:
   - id: wrap-up
     title: { en: "In short", hi: "संक्षेप में" }
     scenes:
+      # On the stage, the viewer's chair again: three promises land, and the budget stays yours.
       - id: recap
-        type: card
-        card:
-          title: { en: "In short", hi: "संक्षेप में" }
-          points:
-            - { en: "Nothing is spent without a budget", hi: "बजट के बिना कोई खर्च नहीं", line: 0 }
-            - { en: "Money is set aside before anything runs", hi: "कुछ भी चलने से पहले पैसा अलग रखा जाता है", line: 0 }
-            - { en: "Pacing and forecasts on every budget", hi: "हर बजट पर रफ़्तार और अनुमान", line: 0 }
-            - { en: "Sales from your own orders", hi: "बिक्री आपके अपने ऑर्डर से", line: 0 }
-          icon: shield-check
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 56, zoom: 1.12 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 50, y: 96, h: 46, enter: fade, idle: none, acts: [{ do: hop, line: 1, word: { en: budget you control, hi: तय किए बजट }, amt: 4 }] }
+              - { art: icon-shield-check, x: 18, y: 92, h: 40, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: budget you control, hi: तय किए बजट }, to: 0.8 }] }
+            words:
+              - { kind: card, line: 0, after: 0.0, icon: wallet, text: { en: "No budget, no spend", hi: "बजट नहीं, ख़र्च नहीं" }, x: 70, y: 18, w: 56, size: 4.6, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: set aside, hi: अलग रखा }, icon: archive, text: { en: "Set aside first", hi: "पहले अलग रखा" }, x: 70, y: 34, w: 56, size: 4.6, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: pace, hi: रफ़्तार }, icon: hourglass, text: { en: "Pace at a glance", hi: "रफ़्तार एक नज़र में" }, x: 70, y: 50, w: 56, size: 4.6, until: { line: 1, after: -0.15 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "Marketing that runs itself", hi: "ख़ुद चलने वाली मार्केटिंग" }, x: 50, y: 28, w: 120, size: 7, until: { line: 1, word: { en: budget you control, hi: तय किए बजट }, after: -0.15 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: budget you control, hi: तय किए बजट }, after: 0.1, text: { en: "On a budget you control", hi: "आपके तय किए बजट में" }, x: 50, y: 28, size: 6, rot: -2 }
+            fx:
+              - { fx: confetti, line: 1, word: { en: budget you control, hi: तय किए बजट }, after: 0.1, at: [50, 40] }
         say:
           - en: So, nothing is spent without a budget, money is set aside before anything runs, and you can see the pace at a glance.
             hi: तो, बजट के बिना कुछ खर्च नहीं होता, कुछ भी चलने से पहले पैसा अलग रखा जाता है, और खर्च की रफ़्तार एक नज़र में दिखती है।

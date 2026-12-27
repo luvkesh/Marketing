@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import case, func, select
+from sqlalchemy import func, literal, select, union_all
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -42,6 +42,10 @@ class Ingested:
     escalated: int
     # The platform ids of the comments kept for the first time, and their rows.
     added: dict[str, UUID] = field(default_factory=dict)
+
+
+# Comments kept per INSERT statement (see ingest).
+INSERT_BATCH = 1000
 
 
 def _clip(value: str, limit: int) -> str:
@@ -96,20 +100,24 @@ async def ingest(
                 "status": "escalated" if match else "new",
             }
         )
-    statement = (
-        insert(CommunityComment)
-        .values(rows)
-        .on_conflict_do_nothing(
-            index_elements=[
-                CommunityComment.integration_account_id,
-                CommunityComment.platform_comment_id,
-            ]
+    # One statement per batch: Postgres takes at most 32,767 values in one statement, which
+    # a busy account's sync (about 1,700 comments of 19 columns) would pass.
+    added: list[Any] = []
+    for start in range(0, len(rows), INSERT_BATCH):
+        statement = (
+            insert(CommunityComment)
+            .values(rows[start : start + INSERT_BATCH])
+            .on_conflict_do_nothing(
+                index_elements=[
+                    CommunityComment.integration_account_id,
+                    CommunityComment.platform_comment_id,
+                ]
+            )
+            .returning(
+                CommunityComment.id, CommunityComment.status, CommunityComment.platform_comment_id
+            )
         )
-        .returning(
-            CommunityComment.id, CommunityComment.status, CommunityComment.platform_comment_id
-        )
-    )
-    added = list(await session.execute(statement))
+        added.extend(await session.execute(statement))
     escalated = [str(cid) for cid, status, _ in added if status == "escalated"]
     result = Ingested(
         len(added),
@@ -147,6 +155,10 @@ async def get(session: AsyncSession, brand_id: UUID, comment_id: UUID) -> Commun
     return row
 
 
+# The order of the list without a status: escalated, then new, then the rest.
+_RANK = {"escalated": 0, "new": 1}
+
+
 async def listed(
     session: AsyncSession,
     brand_id: UUID,
@@ -154,21 +166,46 @@ async def listed(
     status: str | None = None,
     publication_id: UUID | None = None,
     limit: int = 200,
+    offset: int = 0,
 ) -> list[CommunityComment]:
-    """Escalated first, then new, then the rest; newest first within each."""
-    query = select(CommunityComment).where(CommunityComment.brand_id == brand_id)
+    """Escalated first, then new, then the rest; newest first within each. ``limit`` and
+    ``offset`` page through that order."""
+    if status is not None and status not in STATUSES:
+        raise ProblemError(422, "validation_failed", f"unknown status {status!r}")
+    newest = (CommunityComment.commented_at.desc(), CommunityComment.id.desc())
+
+    def of(value: str) -> list[Any]:
+        where = [CommunityComment.brand_id == brand_id, CommunityComment.status == value]
+        if publication_id is not None:
+            where.append(CommunityComment.publication_id == publication_id)
+        return where
+
     if status is not None:
-        if status not in STATUSES:
-            raise ProblemError(422, "validation_failed", f"unknown status {status!r}")
-        query = query.where(CommunityComment.status == status)
-    if publication_id is not None:
-        query = query.where(CommunityComment.publication_id == publication_id)
-    rank = case({"escalated": 0, "new": 1}, value=CommunityComment.status, else_=2)
-    query = query.order_by(
-        rank,
-        CommunityComment.commented_at.desc(),
-        CommunityComment.id.desc(),
-    ).limit(limit)
+        query = select(CommunityComment).where(*of(status))
+        return list(await session.scalars(query.order_by(*newest).limit(limit).offset(offset)))
+    # One branch per status, each read newest first from ix_community_comment_status_time
+    # and cut at the page's end, then merged in rank order: sorting every comment of a
+    # busy brand by a CASE before the limit read them all.
+    end = offset + limit
+    branches = [
+        select(
+            CommunityComment.id,
+            literal(_RANK.get(value, 2)).label("rank"),
+            CommunityComment.commented_at,
+        )
+        .where(*of(value))
+        .order_by(*newest)
+        .limit(end)
+        for value in STATUSES
+    ]
+    merged = union_all(*branches).subquery()
+    query = (
+        select(CommunityComment)
+        .join(merged, merged.c.id == CommunityComment.id)
+        .order_by(merged.c.rank, merged.c.commented_at.desc(), merged.c.id.desc())
+        .limit(limit)
+        .offset(offset)
+    )
     return list(await session.scalars(query))
 
 

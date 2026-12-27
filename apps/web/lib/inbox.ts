@@ -1,6 +1,7 @@
 import type { Tone } from "@mos/ui";
 
 import { escalationReason } from "@/lib/community";
+import { count } from "@/lib/numbers";
 import { CHANNEL_LABEL as REVIEW_CHANNEL } from "@/lib/reviews";
 
 /**
@@ -119,12 +120,27 @@ export function summary(counts: Readonly<Record<string, number>>, filtered = fal
   // W2-5: messages nobody may answer are listed last and counted apart, not as waiting.
   const blocked = counts.blocked ?? 0;
   const apart = blocked
-    ? ` ${blocked === 1 ? "1 message" : `${blocked} messages`} cannot be answered: the customer stopped messages or is on the do-not-contact list.`
+    ? ` ${blocked === 1 ? "1 message" : `${count(blocked)} messages`} cannot be answered: the customer stopped messages or is on the do-not-contact list.`
     : "";
   if (all === 0) return `Nothing is waiting.${apart}`;
   const person = counts.needs_person ?? 0;
-  const head = `${filtered ? "In all, " : ""}${all} waiting`;
-  return `${person ? `${head}, ${person} ${person === 1 ? "needs" : "need"} a person.` : `${head}.`}${apart}`;
+  const head = `${filtered ? "In all, " : ""}${count(all)} waiting`;
+  return `${person ? `${head}, ${count(person)} ${person === 1 ? "needs" : "need"} a person.` : `${head}.`}${apart}`;
+}
+
+/**
+ * Said under a list that holds fewer than wait (speed hunt 3): "Showing the 50 most urgent
+ * of 153,823." The counts are totals; the list is the most urgent first.
+ */
+export function shownLine(
+  counts: Readonly<Record<string, number>>,
+  kind: "" | InboxKind,
+  needsPerson: boolean,
+  shown: number,
+): string {
+  const total = kindCount(counts, kind, needsPerson);
+  if (shown === 0 || total <= shown) return "";
+  return `Showing the ${count(shown)} most urgent of ${count(total)}.`;
 }
 
 /** The longest reply each kind takes here: WhatsApp 4,096 characters, Google Play 350. */

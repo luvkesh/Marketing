@@ -25,6 +25,7 @@ from mos.audit import service as audit
 from mos.commerce.models import CustomerOrder, counted
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
+from mos.core.money import CurrencyCode
 from mos.customers import rfm
 from mos.customers.models import (
     MAX_WINDOW_DAYS,
@@ -44,8 +45,8 @@ class SnapshotIn(BaseModel):
         default=None, description="The last day counted; yesterday in the brand's time zone."
     )
     window_days: int = Field(default=365, ge=MIN_WINDOW_DAYS, le=MAX_WINDOW_DAYS)
-    currency: str | None = Field(
-        default=None, pattern=r"^[A-Z]{3}$", description="The organization's default if left out."
+    currency: CurrencyCode | None = Field(
+        default=None, description="An ISO 4217 code; the organization's default if left out."
     )
     data_realm: Literal["live", "demo"] = "live"
 
@@ -77,7 +78,10 @@ async def make(
     if brand is None:
         raise not_found("brand")
     zone = brand_zone(brand)
-    as_of = body.as_of or (datetime.now(zone).date() - timedelta(days=1))
+    today = datetime.now(zone).date()
+    if body.as_of is not None and body.as_of > today:
+        raise ProblemError(422, "as_of_in_future", "the last day counted cannot be after today")
+    as_of = body.as_of or (today - timedelta(days=1))
     currency = body.currency
     if currency is None:
         org = await session.get(Organization, ctx.org_id)

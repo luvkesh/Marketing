@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { creatorStatus, fitParts, followersText } from "@/lib/creators";
+import { CREATOR_FILTERS, creatorStatus, fitParts, followersText } from "@/lib/creators";
 
 describe("creators", () => {
   it("never shows a missing count as zero", () => {
@@ -22,5 +22,11 @@ describe("creators", () => {
       "Followers in your markets: 20 of 20 (IN)",
     ]);
     expect(creatorStatus("dismissed").label).toBe("Not a fit");
+  });
+});
+
+describe("creator filters", () => {
+  it("lists creators marked not a fit on their own tab", () => {
+    expect(CREATOR_FILTERS.find((f) => f.value === "dismissed")?.label).toBe("Not a fit");
   });
 });

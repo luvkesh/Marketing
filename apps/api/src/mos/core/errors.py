@@ -21,6 +21,11 @@ OUT_OF_RANGE = frozenset({"22003", "22008"})
 # Postgres cancelled the statement: it ran past ``statement_timeout`` (mos.core.db).
 QUERY_CANCELED = "57014"
 RETRY_AFTER_TIMEOUT = "5"
+# Postgres rolled the transaction back because it ran into another one: a deadlock
+# (deadlock_detected) or a serializable read that could not stand (serialization_failure).
+# Nothing was written; the same request again is expected to go through.
+TRANSACTION_ROLLED_BACK = frozenset({"40P01", "40001"})
+RETRY_AFTER_CONFLICT = "1"
 
 
 class ProblemResponse(JSONResponse):
@@ -149,9 +154,26 @@ def install_handlers(app: FastAPI) -> None:
     async def database(request: Request, exc: Exception) -> JSONResponse:
         """A statement that ran past the API's time limit was cancelled by Postgres and its
         transaction rolled back. The caller is told to try again shortly (503) and the slow
-        statement is logged; any other database error stays a 500."""
+        statement is logged. A transaction Postgres rolled back because it collided with
+        another (a deadlock, a serialization failure) is also a 503 to retry, not a fault:
+        nothing was written. Any other database error stays a 500."""
         assert isinstance(exc, DBAPIError)  # noqa: S101
-        if getattr(exc.orig, "sqlstate", None) != QUERY_CANCELED:
+        sqlstate = getattr(exc.orig, "sqlstate", None)
+        if sqlstate in TRANSACTION_ROLLED_BACK:
+            logger.warning(
+                "transaction rolled back by a concurrent one; answered 503",
+                extra={"path": request.url.path, "sqlstate": sqlstate},
+            )
+            return ProblemResponse(
+                _body(
+                    503,
+                    "try_again",
+                    "someone else changed this at the same moment; try again",
+                ),
+                status_code=503,
+                headers={"retry-after": RETRY_AFTER_CONFLICT},
+            )
+        if sqlstate != QUERY_CANCELED:
             return await unhandled(request, exc)
         logger.error(
             "statement cancelled after the time limit",

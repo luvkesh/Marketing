@@ -4,6 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { ConfirmAction } from "@/components/confirm-action";
 import { brandTimeZone } from "@/lib/brand-time";
+import { changeSummary, countsLine, readingProblem } from "@/lib/competitors";
 import { competitorLogoPath, logoSourcesOf } from "@/lib/onboarding";
 import { can, rightsIn } from "@/lib/roles";
 import { dateTime } from "@/lib/when";
@@ -71,7 +72,7 @@ export default async function Competitors({
     if (w.kind === "ad_link") return `Saved ${dateTime(w.created_at, zone)}`;
     const snap = latest.get(w.id) ?? null;
     if (snap?.status === "reading") return "Being read";
-    if (snap?.status === "failed") return "The last reading did not work";
+    if (snap?.status === "failed") return `The last reading did not work. ${readingProblem(snap.reason)}`;
     const at = snap?.read_at ?? null;
     return at ? `Last read ${dateTime(at, zone)}` : "Not read yet";
   };
@@ -88,8 +89,8 @@ export default async function Competitors({
       const shown = snap.prices.slice(0, 3).map((p) => formatMinor(p.amount_minor, p.currency));
       parts.push(`prices ${shown.join(", ")}${snap.prices.length > 3 ? ` and ${snap.prices.length - 3} more` : ""}`);
     }
-    const counts = Object.entries(snap.counts).map(([k, v]) => `${v.toLocaleString("en-IN")} ${k.replaceAll("_", " ")}`);
-    if (counts.length) parts.push(counts.join(", "));
+    const counts = countsLine(snap.counts);
+    if (counts) parts.push(counts);
     return parts.length ? `Last reading: ${parts.join(" · ")}` : null;
   };
   const byWatch = new Map(watches.map((w) => [w.id, w]));
@@ -117,7 +118,7 @@ export default async function Competitors({
               return (
                 <Card key={c.id} data-testid="competitor-change">
                   <div className="flex flex-wrap items-baseline gap-2">
-                    <span className="min-w-0 font-medium wrap-anywhere">{c.summary}</span>
+                    <span className="min-w-0 font-medium wrap-anywhere">{changeSummary(c)}</span>
                     {c.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
                   </div>
                   <p className="mt-1 text-[0.8125rem] text-fg-muted">
@@ -151,7 +152,13 @@ export default async function Competitors({
                 const w = byWatch.get(c.watch_id);
                 return (
                   <li key={c.id} className="text-[0.8125rem]">
-                    <span className="wrap-anywhere">{c.summary}</span>
+                    <span className="wrap-anywhere">{changeSummary(c)}</span>
+                    {c.data_realm === "demo" ? (
+                      <>
+                        {" "}
+                        <Badge tone="warning">demo</Badge>
+                      </>
+                    ) : null}
                     <span className="text-fg-muted">
                       {" · "}
                       {w ? `${nameOf.get(w.competitor_id) ?? "Competitor"} · ` : null}
@@ -221,7 +228,8 @@ export default async function Competitors({
                               pendingLabel="Reading…"
                             />
                           ) : null}
-                          {canWrite ? (
+                          {/* A pasted ad is never read again: there is nothing to pause. */}
+                          {canWrite && w.kind !== "ad_link" ? (
                           <ActionForm
                             action={setWatchStatus.bind(
                               null,

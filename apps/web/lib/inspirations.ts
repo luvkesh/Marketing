@@ -123,18 +123,48 @@ export function dayAfter(day: string): string {
   return next.toISOString().slice(0, 10);
 }
 
-/** The number a post made straight from the Studio is judged by when its goal has no number
- * of its own yet, as posts from a photo are (mos.creative.photo_posts.DEFAULT_KPI). */
+/** The number a new post is judged by when its goal has no number of its own and its kind
+ * names none either (mos.creative.photo_posts.DEFAULT_KPI). */
 export const NEW_POST_KPI = "er_impressions";
 
 /**
- * The number a new post for a goal is judged by: the goal's main number (its primary target,
- * else its first), as a post from a photo is (photo_posts._goal_kpi); `NEW_POST_KPI` only for
- * a goal with no targets yet.
+ * By a goal's kind, the number its posts start on while the goal has no KPI target: a sales
+ * goal is judged by sales, a leads goal by leads, traffic by visits, awareness by reach. Ids
+ * from the versioned KPI registry only; the same table as the API's
+ * (mos.creative.photo_posts.KIND_KPI, checked in test/inspirations.test.ts).
  */
-export function goalKpi(goal: { targets?: readonly { kpi_key: string; is_primary?: boolean | null }[] } | undefined): string {
+export const KIND_KPI: Readonly<Record<string, string>> = {
+  brand_awareness: "unique_reach",
+  product_launch: "unique_reach",
+  market_expansion: "unique_reach",
+  engagement: "er_impressions",
+  website_traffic: "sessions",
+  lead_generation: "qualified_leads",
+  sales: "first_party_revenue",
+  profitability: "first_party_revenue",
+};
+
+/**
+ * The one rule for the number a new post for a goal is judged by, wherever the post is made
+ * (the Studio box, Snap a photo, the Campaign creator; r1-03): the goal's main number (its
+ * primary target, else its first), else the number of its kind (`KIND_KPI`), else
+ * `NEW_POST_KPI`. The API's photo_posts._goal_kpi follows the same rule.
+ */
+export function goalKpi(
+  goal: { category?: string | null; targets?: readonly { kpi_key: string; is_primary?: boolean | null }[] } | undefined,
+): string {
   const targets = goal?.targets ?? [];
-  return (targets.find((t) => t.is_primary) ?? targets[0])?.kpi_key ?? NEW_POST_KPI;
+  const main = (targets.find((t) => t.is_primary) ?? targets[0])?.kpi_key;
+  return main ?? (goal?.category ? KIND_KPI[goal.category] : undefined) ?? NEW_POST_KPI;
+}
+
+/**
+ * The number a picker starts on: the goal's number (`goalKpi`) when the picker offers it,
+ * else `NEW_POST_KPI`, else the first offered.
+ */
+export function startingKpi(wanted: string | undefined, offered: readonly { id: string }[]): string {
+  const has = (id: string | undefined) => (id && offered.some((k) => k.id === id) ? id : undefined);
+  return has(wanted) ?? has(NEW_POST_KPI) ?? offered[0]?.id ?? "";
 }
 
 /** Whether the box's words only repeat the inspiration the post is made from (its "Make a

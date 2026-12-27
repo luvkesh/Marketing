@@ -32,6 +32,7 @@ import { can, rightsIn } from "@/lib/roles";
 
 
 /** The brand's own orders and leads, how they arrive, and the keys its systems sign with (7.6.1). */
+
 export default async function Sales({
   params,
   searchParams,

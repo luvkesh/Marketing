@@ -10,7 +10,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import func, select, update
+from sqlalchemy import ColumnElement, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -139,26 +139,42 @@ async def clear(session: AsyncSession, ctx: OrgContext, source_key: str) -> int:
     return count
 
 
-async def mine(
-    session: AsyncSession, ctx: OrgContext, *, unread_only: bool = False, limit: int = 50
-) -> list[Alert]:
-    q = select(Alert).where(Alert.organization_id == ctx.org_id, Alert.user_id == _person(ctx))
+def _mine_where(ctx: OrgContext, unread_only: bool) -> list[ColumnElement[bool]]:
+    where: list[ColumnElement[bool]] = [
+        Alert.organization_id == ctx.org_id,
+        Alert.user_id == _person(ctx),
+    ]
     if unread_only:
-        q = q.where(Alert.read_at.is_(None))
+        where.append(Alert.read_at.is_(None))
+    return where
+
+
+async def mine(
+    session: AsyncSession,
+    ctx: OrgContext,
+    *,
+    unread_only: bool = False,
+    limit: int = 50,
+    offset: int = 0,
+) -> list[Alert]:
+    q = select(Alert).where(*_mine_where(ctx, unread_only))
     return list(
-        await session.scalars(q.order_by(Alert.created_at.desc(), Alert.id.desc()).limit(limit))
+        await session.scalars(
+            q.order_by(Alert.created_at.desc(), Alert.id.desc()).limit(limit).offset(offset)
+        )
     )
+
+
+async def mine_count(session: AsyncSession, ctx: OrgContext, *, unread_only: bool = False) -> int:
+    """How many alerts ``mine`` pages through."""
+    found = await session.scalar(
+        select(func.count()).select_from(Alert).where(*_mine_where(ctx, unread_only))
+    )
+    return int(found or 0)
 
 
 async def unread_count(session: AsyncSession, ctx: OrgContext) -> int:
-    found = await session.scalar(
-        select(func.count()).where(
-            Alert.organization_id == ctx.org_id,
-            Alert.user_id == _person(ctx),
-            Alert.read_at.is_(None),
-        )
-    )
-    return int(found or 0)
+    return await mine_count(session, ctx, unread_only=True)
 
 
 async def mark_read(session: AsyncSession, ctx: OrgContext, alert_id: UUID) -> Alert:

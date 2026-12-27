@@ -29,13 +29,12 @@ from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Any, Final, Literal
 from uuid import UUID
 
-from sqlalchemy import distinct, exists, func, select
+from sqlalchemy import distinct, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
 
 from mos.core.errors import ProblemError
 from mos.measurement.engine import InputRow, calculate
-from mos.measurement.models import DataSource, MetricObservation
+from mos.measurement.models import DataSource, MetricObservation, not_superseded
 from mos.measurement.registry import KpiDefinition, registry
 from mos.measurement.search_queries import active_terms, brand_pattern, is_branded
 from mos.measurement.values import MetricValue
@@ -201,7 +200,6 @@ def judge(
 
 
 def _conditions(source: DataSource) -> list[Any]:
-    newer = aliased(MetricObservation)
     return [
         MetricObservation.brand_id == source.brand_id,
         MetricObservation.data_source_id == source.id,
@@ -209,7 +207,7 @@ def _conditions(source: DataSource) -> list[Any]:
         MetricObservation.metric_key.in_((CLICKS, IMPRESSIONS, WEIGHTED)),
         MetricObservation.data_realm == source.data_realm,
         MetricObservation.value_status == "present",
-        ~exists().where(newer.supersedes_id == MetricObservation.id),
+        not_superseded(),
     ]
 
 

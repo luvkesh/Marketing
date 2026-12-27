@@ -12,11 +12,10 @@ from datetime import date
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import exists, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
 
-from mos.measurement.models import MetricObservation
+from mos.measurement.models import MetricObservation, not_superseded
 
 # The counts a plan may forecast.
 COUNTS = ("clicks", "conversions", "impressions")
@@ -35,7 +34,6 @@ async def by_channel(
     """``{channel: {day: value}}`` for ``first..last`` (inclusive)."""
     if metric_key not in COUNTS:
         raise LookupError(metric_key)
-    newer = aliased(MetricObservation)
     stmt = select(MetricObservation).where(
         MetricObservation.brand_id == brand_id,
         MetricObservation.metric_key == metric_key,
@@ -47,7 +45,7 @@ async def by_channel(
         MetricObservation.period_start <= last,
         MetricObservation.channel.is_not(None),
         MetricObservation.value.is_not(None),
-        ~exists().where(newer.supersedes_id == MetricObservation.id),
+        not_superseded(first, last),
     )
     if channels is not None:
         stmt = stmt.where(MetricObservation.channel.in_(channels))

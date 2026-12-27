@@ -13,12 +13,11 @@ from dataclasses import dataclass
 from datetime import date
 from uuid import UUID
 
-from sqlalchemy import exists, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
 
 from mos.measurement.engine import unavailable
-from mos.measurement.models import DataSource, MetricObservation, SyncRun
+from mos.measurement.models import DataSource, MetricObservation, SyncRun, not_superseded
 from mos.measurement.registry import KpiDefinition, registry
 from mos.measurement.service import evaluate
 from mos.measurement.values import MetricValue
@@ -113,7 +112,6 @@ async def latest_numbers(
             select(DataSource).where(DataSource.brand_id == brand_id, DataSource.id.in_(source_ids))
         )
     }
-    newer = aliased(MetricObservation)
     rows = await session.scalars(
         select(MetricObservation)
         .where(
@@ -121,7 +119,7 @@ async def latest_numbers(
             MetricObservation.data_source_id.in_(list(sources)),
             MetricObservation.entity_type == POST_ENTITY,
             MetricObservation.entity_id.in_(sorted({r for _, r in wanted})),
-            ~exists().where(newer.supersedes_id == MetricObservation.id),
+            not_superseded(),
         )
         .order_by(MetricObservation.period_end.desc(), MetricObservation.id)
     )
@@ -154,7 +152,6 @@ async def newest_snapshot(
     """The post's newest lifetime snapshot from the source (every metric read as of its
     newest day, none superseded), ordered by id; empty when none was read (experiment
     analysis, backlog 8.1.3)."""
-    newer = aliased(MetricObservation)
     rows = list(
         await session.scalars(
             select(MetricObservation)
@@ -163,7 +160,7 @@ async def newest_snapshot(
                 MetricObservation.data_source_id == source.id,
                 MetricObservation.entity_type == POST_ENTITY,
                 MetricObservation.entity_id == post_ref,
-                ~exists().where(newer.supersedes_id == MetricObservation.id),
+                not_superseded(),
             )
             .order_by(MetricObservation.period_end.desc(), MetricObservation.id)
         )
@@ -187,7 +184,6 @@ async def post_metrics(
     source = await session.get(DataSource, data_source_id)
     if source is None or source.brand_id != brand_id:
         return none_read("The account's numbers are not stored here.", kpis)
-    newer = aliased(MetricObservation)
     rows = list(
         await session.scalars(
             select(MetricObservation)
@@ -196,7 +192,7 @@ async def post_metrics(
                 MetricObservation.data_source_id == source.id,
                 MetricObservation.entity_type == entity,
                 MetricObservation.entity_id == post_ref,
-                ~exists().where(newer.supersedes_id == MetricObservation.id),
+                not_superseded(),
             )
             .order_by(MetricObservation.period_end.desc(), MetricObservation.id)
         )

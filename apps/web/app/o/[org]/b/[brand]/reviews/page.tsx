@@ -17,6 +17,8 @@ import {
   flagLabel,
   MAX_REPLY,
   maxReply,
+  REVIEWS_PAGE,
+  reviewsHref,
   shownFlags,
   reviewReplyStatus,
   reviewStatus,
@@ -39,7 +41,7 @@ export default async function Reviews({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ flag?: string }>;
+  searchParams: Promise<{ flag?: string; before_at?: string; before_id?: string }>;
 }) {
   const { org, brand } = await params;
   const search = await searchParams;
@@ -48,10 +50,12 @@ export default async function Reviews({
   const client = await api(`${base}/reviews`);
   const path = { org_id: org, brand_id: brand };
   const flag = (filter || undefined) as Flag | undefined;
+  // Older reviews: the page starts after the review these name (newest first).
+  const older = search.before_at && search.before_id ? { before_at: search.before_at, before_id: search.before_id } : {};
   const [brandRow, me, reviews, numbers, replies] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then(data),
     client.GET("/api/v1/me").then(data),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/reviews", { params: { path, query: { flag } } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/reviews", { params: { path, query: { flag, limit: REVIEWS_PAGE, ...older } } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/reviews/numbers", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/review-replies", { params: { path } }).then(data),
   ]);
@@ -108,18 +112,22 @@ export default async function Reviews({
               {f.label}
             </span>
           ) : (
-            <Link
-              key={f.value}
-              href={f.value ? `${base}/reviews?flag=${f.value}` : `${base}/reviews`}
-            >
+            <Link key={f.value} href={reviewsHref(base, f.value)}>
               {f.label}
             </Link>
           ),
         )}
       </nav>
+      {"before_at" in older ? (
+        <p className="mb-3 text-[0.8125rem] text-fg-muted">
+          Showing older reviews. <Link className="underline" href={reviewsHref(base, filter)}>Back to the newest</Link>
+        </p>
+      ) : null}
       {reviews.length === 0 ? (
         <Card>
-          {filter ? (
+          {"before_at" in older ? (
+            <EmptyState title="No older reviews">There are no reviews older than these.</EmptyState>
+          ) : filter ? (
             <EmptyState title="No reviews here">No reviews of this kind right now.</EmptyState>
           ) : (
             <EmptyState title="No reviews yet">
@@ -144,6 +152,12 @@ export default async function Reviews({
           ))}
         </ul>
       )}
+      {reviews.length === REVIEWS_PAGE ? (
+        <p className="mt-4 text-[0.8125rem]" data-testid="older-reviews">
+          <span className="text-fg-muted">Showing {REVIEWS_PAGE} reviews, newest first. </span>
+          <Link className="underline" href={reviewsHref(base, filter, reviews[reviews.length - 1])}>Show older reviews</Link>
+        </p>
+      ) : null}
     </>
   );
 }

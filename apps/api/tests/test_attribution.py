@@ -2,10 +2,13 @@
 cross-platform conversion sum (a registry rule every KPI version obeys, and the per-platform
 report with no total)."""
 
+import dataclasses
+import random
 from collections.abc import AsyncIterator
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
+from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient
@@ -13,6 +16,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from mos.commerce import attribution, utm
+from mos.core.db import OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.measurement.engine import InputRow, calculate
 from mos.measurement.registry import PLATFORM_REPORTED, registry
@@ -270,3 +274,143 @@ async def test_with_no_dates_every_sales_section_counts_the_same_days_as_revenue
     assert (
         date.fromisoformat(platforms["end"]) - date.fromisoformat(platforms["start"])
     ).days == 29
+
+
+@given(
+    st.integers(min_value=-(10**12), max_value=10**12),
+    st.integers(min_value=1, max_value=7),
+    st.integers(min_value=1, max_value=7),
+)
+def test_a_one_part_split_is_the_same_in_whole_numbers(amount: int, num: int, den: int) -> None:
+    """``split`` takes a short cut for one part (first and last touch): the same result as
+    the decimal rule."""
+    exact = Decimal(amount) * num / den
+    whole = int(exact.to_integral_value(rounding="ROUND_FLOOR"))
+    expected = whole + 1 if amount - whole > 0 else whole
+    assert attribution.split(amount, [(num, den)]) == [expected]
+
+
+@pytest.mark.integration
+async def test_all_models_read_together_credit_what_each_order_came_with(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """``reports`` (all models, one read of the window) and ``report_and_campaigns`` give
+    what each order's eligible touchpoints say, worked out here order by order, and the
+    same as one model at a time."""
+    s = await shop(client, test_db)
+    key = await s.issue()
+    rng = random.Random(3)  # noqa: S311 (test data, not a secret)
+    campaigns = [uuid4(), uuid4()]
+    # Orders over a few days either side of the window (none in the future).
+    start = datetime(2026, 11, 15, tzinfo=UTC)
+    end = datetime(2026, 12, 15, tzinfo=UTC)
+    # (currency, net, margin or None, eligible channels and campaigns, oldest first)
+    sent: list[tuple[str, int, int | None, list[tuple[str, UUID | None]]]] = []
+    orders: list[dict[str, Any]] = []
+    for i in range(40):
+        at = start + timedelta(hours=rng.randrange(-24 * 5, 24 * 35))
+        value = rng.randrange(0, 90_000)
+        refunded = rng.choice((0, 0, value // 3, value))
+        margin = rng.choice((None, rng.randrange(-5_000, 20_000)))
+        currency = rng.choice(("INR", "INR", "USD"))
+        touches: list[tuple[datetime, dict[str, str], tuple[str, UUID | None]]] = []
+        for j in range(rng.randrange(0, 4)):
+            when = at - timedelta(hours=rng.randrange(0, 24 * 40))
+            kind = rng.randrange(3)
+            if kind == 0:
+                touches.append((when, {"gclid": f"g-{i}-{j}"}, ("google_ads", None)))
+            elif kind == 1:
+                touches.append((when, {"fbclid": f"f-{i}-{j}"}, ("meta_ads", None)))
+            else:
+                c = rng.choice(campaigns)
+                url = utm.tag(
+                    "https://fares.example/goa", source="instagram", medium="social", campaign_id=c
+                )
+                touches.append((when, {"url": url}, ("instagram", c)))
+        body = order(
+            f"R-{i}",
+            ordered_at=at.isoformat(),
+            value_minor=value,
+            currency=currency,
+            touchpoints=[{"occurred_at": w.isoformat(), **t} for w, t, _ in touches],
+        )
+        if margin is not None:
+            body["margin_minor"] = margin
+        if refunded:
+            body["refunds"] = [
+                {"external_id": f"X-{i}", "amount_minor": refunded, "refunded_at": at.isoformat()}
+            ]
+        orders.append(body)
+        if start <= at < end:
+            in_lookback = sorted(
+                ((w, who) for w, _, who in touches if at - attribution.LOOKBACK <= w <= at),
+                key=lambda x: x[0],
+            )
+            kept = (
+                None
+                if margin is None
+                else margin
+                if value == 0
+                else int(
+                    (Decimal(margin) * (value - refunded) / value).to_integral_value(
+                        rounding=ROUND_HALF_EVEN
+                    )
+                )
+            )
+            sent.append((currency, value - refunded, kept, [who for _, who in in_lookback]))
+    r = await s.send(key, "orders", {"orders": orders})
+    assert r.status_code == 200, r.text
+    assert r.json()["created"] == 40, r.text
+
+    brand = UUID(s.brand)
+    async with tenant_session(OrgContext(UUID(s.org), "system", None), test_db.app_maker) as db:
+        found = await attribution.reports(db, brand, start, end)
+        for model in attribution.MODELS:
+            got = found[model]
+            alone = await attribution.report(db, brand, start, end, model)
+            assert dataclasses.asdict(got) == dataclasses.asdict(alone)
+            assert got.orders == len(sent)
+            assert got.orders_with_touchpoints == sum(1 for *_, w in sent if w)
+            channels: dict[tuple[str, str], int] = {}
+            per_campaign: dict[tuple[UUID, str], list[int]] = {}
+            loose: dict[str, int] = {}
+            for currency, net, margin, eligible in sent:
+                if not eligible:
+                    loose[currency] = loose.get(currency, 0) + net
+                    continue
+                parts = [(n, d) for _, n, d in attribution.shares(model, len(eligible))]
+                picked = [eligible[i] for i, _, _ in attribution.shares(model, len(eligible))]
+                amounts = attribution.split(net, parts)
+                margins = attribution.split(margin, parts) if margin is not None else None
+                for k, (amount, (channel, ref)) in enumerate(zip(amounts, picked, strict=True)):
+                    channels[(channel, currency)] = channels.get((channel, currency), 0) + amount
+                    if ref is not None:
+                        line = per_campaign.setdefault((ref, currency), [0, 0])
+                        line[0] += amount
+                        line[1] += margins[k] if margins is not None else 0
+            if got.status == "ok":
+                assert {(c.key, c.currency): c.credited_minor for c in got.by_channel} == channels
+                assert {c.currency: c.credited_minor for c in got.unattributed} == loose
+            else:
+                assert model == "linear"
+                assert got.reason is not None
+            report, credits = await attribution.report_and_campaigns(db, brand, start, end, model)
+            assert dataclasses.asdict(report) == dataclasses.asdict(got)
+            alone_credits = await attribution.by_campaign(db, brand, start, end, model)
+            if got.status == "ok":
+                assert credits == alone_credits
+                assert {
+                    (c.campaign_ref, c.currency): [c.credited_minor, c.margin_minor]
+                    for c in credits
+                } == per_campaign
+            else:
+                assert credits == []
+        assert found["first_touch"].status == "ok"
+        assert found["first_touch"].by_campaign
+        assert found["first_touch"].unattributed
+        # Another realm and a window with no orders: unavailable, not zero.
+        demo = await attribution.reports(db, brand, start, end, realm="demo")
+        assert {m: r.status for m, r in demo.items()} == dict.fromkeys(
+            attribution.MODELS, "unavailable"
+        )
+        assert all(r.coverage_percent is None for r in demo.values())

@@ -70,9 +70,10 @@ class InboxItemOut(BaseModel):
 class InboxOut(BaseModel):
     items: list[InboxItemOut]
     counts: dict[str, int] = Field(
-        description="Waiting items by kind and by urgency, and in all, before any filter; "
-        "'<kind>:<urgency>' keys count the items of that kind and urgency. 'blocked' counts "
-        "the WhatsApp messages nobody may answer, which the other counts leave out."
+        description="Totals of the waiting items by kind and by urgency, and in all, before any "
+        "filter (not only the items listed); '<kind>:<urgency>' keys count the items of that "
+        "kind and urgency. 'blocked' counts the listed WhatsApp messages nobody may answer, "
+        "which the other counts leave out."
     )
     more: bool = Field(description="More items wait than this list holds.")
 
@@ -85,7 +86,8 @@ async def get_inbox(
     urgency: Urgency | None = None,
     limit: Annotated[int, Query(ge=1, le=500)] = 200,
 ) -> Any:
-    """Everything that waits for the brand, most urgent first, then newest."""
+    """Everything that waits for the brand, most urgent first, then newest: each source is
+    read most urgent first, so an older urgent item is listed before newer routine ones."""
     async with tenant_session(s.ctx, maker) as session:
         found = await inbox.queue(session, s.brand_id, kind=kind, urgency=urgency, limit=limit)
     return InboxOut(

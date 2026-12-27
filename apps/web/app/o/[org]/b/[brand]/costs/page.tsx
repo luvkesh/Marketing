@@ -51,7 +51,7 @@ export default async function Costs({
   // Spend limits need budget.manage (the Super Admin's); the API enforces it either way.
   const owner = can(rightsIn(me, org), "budget.manage");
   const totals = new Map(report.totals.map((t) => [t.currency, t]));
-  const scopeName = query.scope === "brand" ? (brandName(brand) ?? "this brand") : "the organization";
+  const scopeName = query.scope === "brand" ? (brandName(brand) ?? "this brand") : "the business";
   const caption = groupCaption(query.groupBy);
 
   return (
@@ -76,7 +76,7 @@ export default async function Costs({
           {query.problem ? <InlineAlert tone="warning" title={query.problem} /> : null}
           {query.scope === "organization" && report.limited_to_brands ? (
             <InlineAlert tone="info" title="Only your brands">
-              You see the AI use of brands you can open. Use for the whole organization is not shown.
+              You see the AI use of brands you can open. Use for the whole business is not shown.
             </InlineAlert>
           ) : null}
           {report.lines.length === 0 ? (
@@ -157,7 +157,7 @@ export default async function Costs({
               <Field id="scope" label="AI use for">
                 <Select id="scope" name="scope" defaultValue={query.scope}>
                   <option value="brand">This brand</option>
-                  <option value="organization">The whole organization</option>
+                  <option value="organization">The whole business</option>
                 </Select>
               </Field>
               <Button type="submit">Show</Button>
@@ -183,7 +183,7 @@ export default async function Costs({
               })}
             </ul>
             <p className="mt-3 text-[0.8125rem] text-fg-muted">
-              The limits cover the whole organization. The AI stops once one is reached.
+              The limits cover the whole business. The AI stops once one is reached.
             </p>
           </Card>
         </div>

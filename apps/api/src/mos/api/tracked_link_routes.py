@@ -157,10 +157,23 @@ async def list_tracked_links(
     limit: Annotated[int, Query(ge=1, le=200)] = 100,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> list[TrackedLinkOut]:
-    """Newest first."""
+    """Newest first; ``/tracked-links/count`` says how many there are."""
     async with tenant_session(s.ctx, maker) as session:
         rows = await links.listed(session, s.brand_id, status=status, limit=limit, offset=offset)
         return await _many(session, _settings(request), s.brand_id, rows)
+
+
+class TrackedLinkCountOut(BaseModel):
+    count: int
+
+
+@router.get("/tracked-links/count", response_model=TrackedLinkCountOut)
+async def count_tracked_links(
+    s: Read, maker: Maker, status: Annotated[service.Status | None, Query()] = None
+) -> TrackedLinkCountOut:
+    """How many links the list pages through, with the same filter."""
+    async with tenant_session(s.ctx, maker) as session:
+        return TrackedLinkCountOut(count=await links.counted(session, s.brand_id, status=status))
 
 
 @router.get("/tracked-links/{link_id}", response_model=TrackedLinkOut)

@@ -113,6 +113,13 @@ async def connect(
     _active(site)
     if _profile(platform) is None:
         raise ProblemError(422, "not_web_vitals", f"{platform} does not read Core Web Vitals")
+    # Demo numbers never describe a live site (and live ones never a demo site): the page
+    # would show them as its real visitors, and the SEO strategist reads them as evidence.
+    realm = "demo" if integrations.connector_for(platform).profile.simulated else "live"
+    if realm != site.data_realm:
+        raise ProblemError(
+            422, "realm_mismatch", "demo accounts read demo sites, live accounts live ones"
+        )
     return await integrations.connect(
         session,
         ctx,

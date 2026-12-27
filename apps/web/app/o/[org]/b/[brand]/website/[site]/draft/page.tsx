@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { problemState } from "@/lib/form";
 import { can, rightsIn } from "@/lib/roles";
-import { FIELD_LABEL, FIELDS, type FieldName, zoneWhy } from "@/lib/sites";
+import { FIELD_LABEL, FIELDS, type FieldName, pageKindOption, zoneWhy } from "@/lib/sites";
 
 import { draftChange } from "../../actions";
 
@@ -112,7 +112,7 @@ export default async function DraftChange({
                   >
                     {kinds.map((k) => (
                       <option key={k} value={k}>
-                        {k} (at {site.cms?.paths[k] ?? "/{slug}"})
+                        {pageKindOption(k, site.cms?.paths[k])}
                       </option>
                     ))}
                   </Select>

@@ -43,8 +43,8 @@ export function EntryFields({
   idPrefix: string;
   choices: EntryChoices;
   e?: Entry;
-  /** A new entry's topic and day, when another page suggests them (festivals). */
-  start?: { topic: string; date: string };
+  /** A new entry's topic, day and time, when another page suggests them (festivals). */
+  start?: { topic: string; date: string; time?: string };
 }) {
   const id = (name: string) => `${idPrefix}-${name}`;
   const optional = (name: string, label: string, options: Option[], value: string | null | undefined, hint?: string) => (
@@ -72,7 +72,7 @@ export function EntryFields({
             <Input id={id("date")} name="date" type="date" required defaultValue={e?.planned_local.slice(0, 10) ?? start?.date} />
           </Field>
           <Field id={id("time")} label="Time" hint="The brand's time zone.">
-            <Input id={id("time")} name="time" type="time" required defaultValue={e ? e.planned_local.slice(11, 16) : "10:00"} />
+            <Input id={id("time")} name="time" type="time" required defaultValue={e ? e.planned_local.slice(11, 16) : (start?.time ?? "10:00")} />
           </Field>
         </div>
       </div>

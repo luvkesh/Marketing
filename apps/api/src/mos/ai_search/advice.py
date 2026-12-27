@@ -138,9 +138,13 @@ def advise(
     pages: list[Page],
     issues: dict[str, list[str]],
     names: dict[str, str],
+    *,
+    has_site: bool = True,
 ) -> list[Suggestion]:
     """``issues`` maps a page (``page_key``) to its open audit issues; ``names`` an
-    assistant's key to its name. Most-missed questions first."""
+    assistant's key to its name; ``has_site``: whether the business has a website on record
+    (without one, the advice does not speak of "your site", bug t2-8). Most-missed questions
+    first."""
     by_question: dict[str, list[Answer]] = {}
     for a in answers:
         by_question.setdefault(a.question_id, []).append(a)
@@ -159,15 +163,19 @@ def advise(
         if missed:
             page = closest(question, pages)
             if page is None:
+                why = (
+                    "no page of your site that we have read is about this question"
+                    if has_site
+                    else "we have no website on record for you (add it in AI search settings)"
+                )
                 add(
                     0,
                     Suggestion(
                         "make_page",
                         qid,
                         question,
-                        f"{who} did not name you, and no page of your site that we have read "
-                        "is about this question. Add a page that answers it in its first "
-                        "lines, with facts an assistant can quote.",
+                        f"{who} did not name you, and {why}. Add a page that answers it in "
+                        "its first lines, with facts an assistant can quote.",
                         missing,
                         ids,
                     ),

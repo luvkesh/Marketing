@@ -11,7 +11,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
@@ -282,34 +282,73 @@ async def _one(session: Any, s: BrandScope, opportunity: ContentOpportunity) -> 
     return _out(detail)
 
 
+OpportunityListStatus = Literal["open", "new", "accepted", "rejected", "planned", "all"]
+OpportunityRealm = Literal["live", "demo", "test"]
+
+
+def _opportunities_where(
+    brand_id: UUID, status: OpportunityListStatus, realm: OpportunityRealm | None
+) -> list[Any]:
+    where: list[Any] = [ContentOpportunity.brand_id == brand_id]
+    if status == "open":
+        where.append(ContentOpportunity.status.in_(OPEN_STATUSES))
+    elif status != "all":
+        where.append(ContentOpportunity.status == status)
+    if realm is not None:
+        where.append(ContentOpportunity.data_realm == realm)
+    return where
+
+
 @router.get("/opportunities", response_model=list[OpportunityOut])
 async def list_opportunities(
     s: Read,
     maker: Maker,
-    status: Literal["open", "new", "accepted", "rejected", "planned", "all"] = "open",
-    realm: Literal["live", "demo", "test"] | None = None,
+    status: OpportunityListStatus = "open",
+    realm: OpportunityRealm | None = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
 ) -> list[OpportunityOut]:
-    """Ranked: scored first by score, then coverage, then oldest; unscored last."""
-    query = select(ContentOpportunity).where(ContentOpportunity.brand_id == s.brand_id)
-    if status == "open":
-        query = query.where(ContentOpportunity.status.in_(OPEN_STATUSES))
-    elif status != "all":
-        query = query.where(ContentOpportunity.status == status)
-    if realm is not None:
-        query = query.where(ContentOpportunity.data_realm == realm)
-    query = query.order_by(
-        ContentOpportunity.score.desc().nulls_last(),
-        ContentOpportunity.coverage.desc(),
-        ContentOpportunity.created_at,
-        ContentOpportunity.id,
-    ).limit(limit)
+    """Ranked: scored first by score, then coverage, then oldest; unscored last. One page at a
+    time; ``/opportunities/count`` says how many there are."""
+    query = (
+        select(ContentOpportunity)
+        .where(*_opportunities_where(s.brand_id, status, realm))
+        .order_by(
+            ContentOpportunity.score.desc().nulls_last(),
+            ContentOpportunity.coverage.desc(),
+            ContentOpportunity.created_at,
+            ContentOpportunity.id,
+        )
+        .limit(limit)
+        .offset(offset)
+    )
     async with tenant_session(s.ctx, maker) as session:
         rows = list(await session.scalars(query))
         return [
             _out(d)
             for d in await svc.details(session, rows, await svc.context(session, s.brand_id))
         ]
+
+
+class OpportunityCountOut(BaseModel):
+    count: int
+
+
+@router.get("/opportunities/count", response_model=OpportunityCountOut)
+async def count_opportunities(
+    s: Read,
+    maker: Maker,
+    status: OpportunityListStatus = "open",
+    realm: OpportunityRealm | None = None,
+) -> OpportunityCountOut:
+    """How many ideas the same filters as the list cover."""
+    query = (
+        select(func.count())
+        .select_from(ContentOpportunity)
+        .where(*_opportunities_where(s.brand_id, status, realm))
+    )
+    async with tenant_session(s.ctx, maker) as session:
+        return OpportunityCountOut(count=int(await session.scalar(query) or 0))
 
 
 @router.post("/opportunities", response_model=OpportunityOut, status_code=201)

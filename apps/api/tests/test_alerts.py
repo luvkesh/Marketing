@@ -137,7 +137,7 @@ async def test_other_organizations_never_see_an_alert(
     stranger = new_sub()
     theirs = await new_org(client, stranger)
     r = await client.get(f"/api/v1/orgs/{theirs['id']}/alerts", headers=auth(stranger))
-    assert r.json() == {"unread": 0, "alerts": []}
+    assert r.json() == {"unread": 0, "total": 0, "alerts": []}
     # Another organization's alert is not found, even by id, in either organization.
     for org_id in (theirs["id"], org.org_id):
         r = await client.post(

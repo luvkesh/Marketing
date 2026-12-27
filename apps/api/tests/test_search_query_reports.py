@@ -374,3 +374,14 @@ async def test_terms_and_reports_stay_inside_their_organization(
     # And through the first organization's path, the other owner has no access at all.
     elsewhere = await client.get(f"{measurement_base(b)}/search-terms", headers=theirs)
     assert elsewhere.status_code in (403, 404)
+
+
+def test_branded_terms_match_whole_words_in_hindi_too() -> None:
+    pattern = search_queries.brand_pattern(["जयपुर", "yatra"])
+    assert pattern is not None
+    # A vowel sign (ी) continues the word: जयपुरी is another word, not the brand.
+    assert not search_queries.is_branded("जयपुरी साड़ी", pattern)
+    assert search_queries.is_branded("जयपुर होटल", pattern)
+    assert search_queries.is_branded("होटल जयपुर।", pattern)
+    assert not search_queries.is_branded("yatras", pattern)
+    assert search_queries.is_branded("Jaipur Yatra tours", pattern)

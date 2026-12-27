@@ -95,10 +95,24 @@ export function shown(value: Value | undefined): string {
   return formatMetric(value.value, value.unit, null);
 }
 
+/** An address as people typed it: /होटल, not /%E0%A4%B9…; left as it is when it does not decode. */
+export function readable(url: string): string {
+  try {
+    return decodeURI(url);
+  } catch {
+    return url;
+  }
+}
+
+/** A page of the origin by its path (decoded), or the whole address for another site. */
+export function pagePath(origin: string, url: string): string {
+  return readable(url.startsWith(origin) ? url.slice(origin.length) || "/" : url);
+}
+
 /** The address as people read it: the whole site, or the page's path. */
 export function addressLabel(origin: string, address: VitalsAddress): string {
   if (address.kind === "origin") return "Whole site";
-  return address.url.startsWith(origin) ? address.url.slice(origin.length) || "/" : address.url;
+  return pagePath(origin, address.url);
 }
 
 /** What a reading covers: "28 days to 13 Dec 2026" (field) or "Run 14 Dec 2026, 15:00" (lab). */
@@ -128,4 +142,11 @@ export function pagesFrom(text: string): string[] {
 /** A sentence's first letter in capitals (problem titles from the API start in lower case). */
 export function sentence(text: string): string {
   return text ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+}
+
+/** The address a page problem names (the API's detail ``{"url": …}``), or null. */
+export function problemUrl(detail: unknown): string | null {
+  if (!detail || typeof detail !== "object" || Array.isArray(detail)) return null;
+  const url = (detail as Record<string, unknown>).url;
+  return typeof url === "string" && url.trim() ? url.trim() : null;
 }

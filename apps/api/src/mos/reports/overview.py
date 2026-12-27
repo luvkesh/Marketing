@@ -2,7 +2,8 @@
 ``days`` full days against the ``days`` before, method ``overview@1``.
 
 Which numbers: the KPIs the brand's active objectives target come first and are always
-shown (an unavailable one says why); then ``DEFAULT_KPIS`` in order, only those with a value
+shown (an unavailable one says why); then ``DEFAULT_KPIS`` in order (sales first, from the
+daily readings of the brand's orders), only those with a value
 in either period, up to ``MAX_KPIS`` in all. Money numbers that come from the brand's own
 orders (``MONEY_KPIS``) and KPIs that need a context (an attribution model) are left to the
 Money page, which works them out from orders and spend. Common KPIs that are never added
@@ -35,6 +36,8 @@ METHOD: Final = "overview@1"
 WINDOWS: Final = (7, 30, 90)
 MAX_KPIS: Final = 8
 DEFAULT_KPIS: Final = (
+    # Sales from the brand's own orders, read from their daily readings (mos.measurement.orders).
+    "first_party_revenue",
     "impressions",
     "ctr",
     "sessions",
@@ -51,7 +54,6 @@ MONEY_KPIS: Final = frozenset(
         "ai_cost",
         "cac",
         "contribution_after_ad_spend",
-        "first_party_revenue",
         "first_party_roas",
         "mer",
     }

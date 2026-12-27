@@ -13,73 +13,28 @@ fixture: academy-paid-ads
 music: bright
 narrator: michael
 icon: flask-conical
-title_after: catch
 sources:
-  - { title: "About optimization score (Google Ads Help, read 27 Dec 2026)", url: "https://support.google.com/google-ads/answer/9061546?hl=en" }
+  - { title: "About optimization score (Google Ads Help, read 22 Dec 2026)", url: "https://support.google.com/google-ads/answer/9061546?hl=en" }
   - { title: "AutoGrow X, a campaign's page and Spend checks on the Ads page (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
 
 chapters:
   - id: challenge
     title: { en: "A perfect score that proves nothing", hi: "पूरा स्कोर, जो कुछ साबित नहीं करता" }
     scenes:
-      # The hook: a perfect number, celebrated.
-      - id: open
+      - id: hook
         type: motion
         motion:
-          template: story
+          template: kinetic
           data:
-            set: office
-            tag: { en: "Day six of your Google campaign", hi: "आपके गूगल कैंपेन का छठा दिन" }
-            camera:
-              - { x: 30, y: 58, zoom: 1.25, narrow: { x: 50, y: 60, zoom: 1.08 } }
-              - { line: 0, word: { en: Google says, hi: गूगल कहता }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.1 }
-            cast:
-              - { art: priya, x: 26, y: 97, h: 76, acts: [{ do: hop, line: 0, word: { en: good news, hi: अच्छी ख़बर }, amt: 4 }, { do: swap, line: 0, word: { en: one hundred, hi: सौ प्रतिशत }, art: priya-happy }, { do: hop, line: 0, word: { en: optimised, hi: ऑप्टिमाइज़्ड }, amt: 7 }],
-                  tall: { x: 50, y: 85, h: 58 }, square: { x: 25, y: 97, h: 52 } }
-            words:
-              - { kind: count, line: 0, word: { en: one hundred, hi: सौ प्रतिशत }, after: -0.6, to: 100, suffix: "%", dur: 1.2, label: { en: "optimization score", hi: "ऑप्टिमाइज़ेशन स्कोर" }, x: 68, y: 44,
-                  tall: { x: 50, y: 30 }, square: { x: 68, y: 40 } }
-            fx:
-              - { fx: dial, line: 0, word: { en: Google says, hi: गूगल कहता }, at: [68, 44], size: 20, from: 0, steps: [{ line: 0, word: { en: one hundred, hi: सौ प्रतिशत }, after: -0.6, to: 1, dur: 1.2 }], under: true, tall: { at: [50, 30], size: 18 }, square: { at: [68, 40], size: 16 } }
-              - { fx: confetti, line: 0, word: { en: optimised, hi: ऑप्टिमाइज़्ड }, after: 0.1, at: [50, 56], n: 120, over: true }
-              - { fx: burst, line: 0, word: { en: optimised, hi: ऑप्टिमाइज़्ड }, at: [68, 44], size: 44, over: true, tall: { at: [50, 30] }, square: { at: [68, 40] } }
-            shade:
-              - { side: right, line: 0, amt: 0.45, reach: 70, tall: { side: top, reach: 58 } }
+            kicker: { en: "Day six of your Google campaign", hi: "आपके गूगल कैंपेन का छठा दिन" }
+            lines:
+              - { text: { en: "Optimization score: 100%.", hi: "ऑप्टिमाइज़ेशन स्कोर: 100%।" }, accent: { en: "100%", hi: "100%" }, line: 0 }
+              - { text: { en: "Reached by dismissing every tip.", hi: "हर सुझाव ठुकराकर भी मिल जाता है।" }, accent: { en: "dismissing every tip", hi: "हर सुझाव ठुकराकर" }, line: 1 }
+              - { text: { en: "So is the campaign healthy?", hi: "तो क्या कैंपेन सेहतमंद है?" }, small: true, line: 2 }
         say:
           - en: Priya has good news. Google says your ad account is one hundred percent optimised.
             hi: प्रिया अच्छी ख़बर लाई है। गूगल कहता है कि आपका ऐड अकाउंट सौ प्रतिशत ऑप्टिमाइज़्ड है।
             speak: { en: "[Priya](/pɹˈiə/) has good news. Google says your ad account is one hundred percent optimised." }
-      # The catch: every tip thrown away, and the score does not move.
-      - id: catch
-        type: motion
-        motion:
-          template: story
-          data:
-            set: control-room
-            tag: { en: "Day six of your Google campaign", hi: "आपके गूगल कैंपेन का छठा दिन" }
-            camera:
-              - { x: 50, y: 50, zoom: 1.0 }
-            cast:
-              - { art: priya-worried, x: 78, y: 97, h: 70, line: 1, after: -0.4, enter: right, acts: [{ do: shake, line: 1, word: { en: Four questions, hi: चार सवाल }, amt: 0.6 }],
-                  tall: { x: 70, y: 85, h: 52 }, square: { x: 80, y: 98, h: 48 } }
-              - { art: hero-search, x: 22, y: 97, h: 66, acts: [{ do: hop, line: 0, word: { en: dismissing, hi: ठुकराकर }, amt: 5 }, { do: tilt, line: 1, word: { en: healthy, hi: सेहतमंद }, rot: 7 }, { do: tilt, line: 1, word: { en: Four questions, hi: चार सवाल }, rot: 0 }, { do: glow, line: 1, word: { en: Four questions, hi: चार सवाल }, to: 0.8 }],
-                  tall: { x: 30, y: 85, h: 50 }, square: { x: 20, y: 98, h: 46 } }
-            words:
-              - { kind: count, line: 0, after: -0.1, from: 100, to: 100, suffix: "%", dur: 0.3, label: { en: "and it stays there", hi: "और वहीं टिका है" }, x: 50, y: 26, until: { line: 1, after: -0.2 },
-                  tall: { x: 50, y: 27 }, square: { x: 50, y: 22 } }
-              - { kind: card, line: 0, word: { en: every single, hi: हर एक }, icon: bell, text: { en: "Every tip dismissed", hi: "हर सुझाव ठुकराया" }, x: 50, y: 52, w: 40, size: 5, until: { line: 1, after: -0.2 },
-                  tall: { x: 50, y: 40, w: 80, size: 4.6 }, square: { x: 50, y: 46, w: 46, size: 4.1 } }
-              - { kind: line, line: 1, text: { en: "So is it healthy?", hi: "तो क्या यह सेहतमंद है?" }, accent: { en: healthy, hi: सेहतमंद }, x: 50, y: 28, w: 86, size: 9.4,
-                  tall: { x: 50, y: 24, w: 86, size: 9.4 }, square: { x: 50, y: 24, w: 84, size: 7 } }
-              - { kind: card, line: 1, word: { en: Four questions, hi: चार सवाल }, icon: list-checks, text: { en: "Four questions can tell you", hi: "चार सवाल बता सकते हैं" }, accent: { en: Four questions, hi: चार सवाल }, x: 50, y: 50, w: 70, size: 5.4,
-                  tall: { x: 50, y: 40, w: 84, size: 4.8 }, square: { x: 50, y: 44, w: 70, size: 4.2 } }
-            fx:
-              - {fx: posts, line: 0, from: [22, 60], n: 12, dur: 1.2, wall: [36, 46, 34, 40], cols: 4, gone: {line: 0, word: {en: every single, hi: हर एक}, after: 0.1}, tall: {from: [30, 66], wall: [30.3, 14.0, 39.5, 21.2], cols: 4}, square: {from: [20, 70], wall: [6.5, 9.4, 87.0, 42], cols: 6}}
-              - { fx: quake, line: 0, word: { en: every single, hi: हर एक }, after: 0.18, amt: 0.8 }
-              - { fx: burst, line: 1, word: { en: Four questions, hi: चार सवाल }, after: 0.2, at: [50, 50], size: 40, over: true, tall: { at: [50, 40] }, square: { at: [50, 44] } }
-            shade:
-              - { side: top, line: 0, amt: 0.5, reach: 60 }
-        say:
           - en: Here is the catch. You can reach one hundred percent by dismissing every single recommendation!
             hi: पर एक पेच है। सौ प्रतिशत तक आप हर एक सुझाव ठुकराकर भी पहुँच सकते हैं!
           - en: So is your campaign healthy? A score cannot tell you. Four questions can.
@@ -87,55 +42,37 @@ chapters:
       - id: google-score
         type: motion
         motion:
-          template: story
+          template: quote
           data:
-            set: library
-            tag: { en: "Google Ads Help · About optimization score", hi: "Google Ads Help · ऑप्टिमाइज़ेशन स्कोर के बारे में" }
-            camera:
-              - { x: 30, y: 60, zoom: 1.2 }
-              - { line: 0, word: { en: help page, hi: हेल्प पेज }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.1 }
-            cast:
-              - { art: hero-researcher, x: 24, y: 97, h: 74, acts: [{ do: shake, line: 0, word: { en: rumour, hi: अफ़वाह }, amt: 0.8 }, { do: hop, line: 0, word: { en: help page, hi: हेल्प पेज }, amt: 5 }, { do: glow, line: 0, word: { en: or dismissing, hi: या ख़ारिज }, to: 0.7 }, { do: hop, line: 0, word: { en: one hundred percent, hi: सौ प्रतिशत }, amt: 6 }],
-                  tall: { x: 50, y: 85, h: 54 }, square: { x: 23, y: 98, h: 50 } }
-            words:
-              - { kind: card, line: 0, word: { en: rumour, hi: अफ़वाह }, icon: message-quote, text: { en: "Not a rumour", hi: "अफ़वाह नहीं" }, x: 66, y: 50, w: 40, size: 5, until: { line: 0, word: { en: help page, hi: हेल्प पेज }, after: 0.1 },
-                  tall: { x: 50, y: 36, w: 80, size: 4.6 }, square: { x: 66, y: 46, w: 46, size: 4.2 } }
-              - { kind: card, line: 0, word: { en: help page, hi: हेल्प पेज }, after: 0.3, icon: message-quote, text: { en: "“Your account can reach an optimization score of 100% by applying or dismissing all recommendations.”", hi: "“सभी सुझावों को लागू करके या ख़ारिज करके आपका अकाउंट 100% ऑप्टिमाइज़ेशन स्कोर तक पहुँच सकता है।”" }, accent: { en: or dismissing, hi: या ख़ारिज करके }, x: 66, y: 46, w: 84, size: 5.4,
-                  tall: { x: 50, y: 34, w: 86, size: 4.8 }, square: { x: 66, y: 44, w: 58, size: 4 } }
-            fx:
-              - { fx: dial, line: 0, word: { en: optimization score, hi: सौ प्रतिशत }, after: -1.2, at: [66, 80], size: 13, from: 0, steps: [{ line: 0, word: { en: one hundred percent, hi: सौ प्रतिशत }, to: 1, dur: 1.1 }], tall: { at: [84, 64], size: 7 }, square: { at: [82, 80], size: 9 } }
-              - { fx: spot, line: 0, at: [24, 64], size: 44, until: { line: 0, word: { en: help page, hi: हेल्प पेज } }, tall: { at: [50, 64] }, square: { at: [23, 72] } }
-              - { fx: quake, line: 0, word: { en: rumour, hi: अफ़वाह }, after: 0.18, amt: 0.6 }
-            shade:
-              - { side: right, line: 0, amt: 0.5, reach: 70, tall: { side: top, reach: 58 } }
+            brand: google_ads
+            text: { en: "“Your account can reach an optimization score of 100% by applying or dismissing all recommendations.”", hi: "“सभी सुझावों को लागू करके या ख़ारिज करके आपका अकाउंट 100% ऑप्टिमाइज़ेशन स्कोर तक पहुँच सकता है।”" }
+            accent: { en: "or dismissing", hi: "या ख़ारिज करके" }
+            who: Google Ads Help
+            role: { en: "About optimization score", hi: "ऑप्टिमाइज़ेशन स्कोर के बारे में" }
+            source: "Google Ads Help, About optimization score"
+            line: 0
         say:
           - en: That is not a rumour. It is Google's own help page. Your account can reach an optimization score of one hundred percent by applying or dismissing all recommendations.
             hi: यह कोई अफ़वाह नहीं है। यह गूगल का अपना हेल्प पेज है। सभी सुझावों को लागू करके या ख़ारिज करके आपका अकाउंट सौ प्रतिशत ऑप्टिमाइज़ेशन स्कोर तक पहुँच सकता है।
-      # Settings on one pan of the scales, bookings on the other: they do not weigh the same thing.
+      # What the score measures against what the owner needs (was one long line under the quote).
       - id: score-says
         type: motion
         motion:
-          template: story
+          template: compare
           data:
-            set: bank
-            tag: { en: "What the score can tell you", hi: "स्कोर आपको क्या बता सकता है" }
-            camera:
-              - { x: 50, y: 50, zoom: 1.0 }
-            cast:
-              - { art: scales, x: 50, y: 97, h: 50, enter: fade, idle: none, acts: [{ do: tilt, line: 1, word: { en: bookings, hi: बुकिंग }, rot: -5 }],
-                  tall: { x: 50, y: 85, h: 36 }, square: { x: 50, y: 98, h: 38 } }
-            words:
-              - { kind: card, line: 0, word: { en: an estimate, hi: अनुमान }, icon: settings, text: { en: "Set up to perform?", hi: "चलने को कितना तैयार?" }, note: { en: "Google's word: an estimate", hi: "गूगल का शब्द: अनुमान" }, x: 26, y: 34, w: 46, size: 4.8,
-                  tall: { x: 50, y: 24, w: 84, size: 4.6 }, square: { x: 27, y: 30, w: 46, size: 3.8 } }
-              - { kind: card, line: 1, word: { en: bookings, hi: बुकिंग }, icon: target, text: { en: "Bookings you paid for?", hi: "जिनके पैसे दिए, वे बुकिंग?" }, note: { en: "The score does not say", hi: "यह स्कोर नहीं बताता" }, accent: { en: bookings, hi: बुकिंग }, x: 74, y: 34, w: 46, size: 4.8,
-                  tall: { x: 50, y: 38, w: 84, size: 4.6 }, square: { x: 73, y: 30, w: 46, size: 3.8 } }
-              - { kind: stamp, line: 1, word: { en: paid for, hi: पैसे दिए }, after: 0.3, text: { en: "Settings are not bookings", hi: "सेटिंग, बुकिंग नहीं" }, x: 50, y: 58, size: 6, rot: -5,
-                  tall: { x: 50, y: 54, size: 4.4 }, square: { x: 50, y: 54, size: 4.6 } }
-            fx:
-              - { fx: quake, line: 1, word: { en: paid for, hi: पैसे दिए }, after: 0.48, amt: 0.7 }
-              - { fx: lamp, line: 0, at: [50, 70], size: 30, amt: 0.4 }
-            shade:
-              - { side: top, line: 0, amt: 0.55, reach: 60 }
+            title: { en: "What the score can tell you", hi: "स्कोर आपको क्या बता सकता है" }
+            left:
+              label: { en: "The score says", hi: "स्कोर बताता है" }
+              text: { en: "How well your account is set to perform", hi: "अकाउंट अच्छा चलने के लिए कितना तैयार है" }
+              note: { en: "Google's own word for it: an estimate", hi: "गूगल का अपना शब्द: अनुमान" }
+              line: 0
+            right:
+              label: { en: "You need to know", hi: "आपको जानना है" }
+              text: { en: "Am I getting the bookings I paid for?", hi: "जिन बुकिंग के पैसे दिए, वे मिल रही हैं?" }
+              note: { en: "The score does not say", hi: "यह स्कोर नहीं बताता" }
+              line: 1
+            verdict: { text: { en: "Settings are not bookings.", hi: "सेटिंग, बुकिंग नहीं होतीं।" }, line: 1 }
+            source: "Google Ads Help, About optimization score"
         say:
           - en: Google calls the score an estimate of how well your account is set to perform.
             hi: गूगल इस स्कोर को एक अनुमान कहता है, कि आपका अकाउंट अच्छा चलने के लिए कितना तैयार है।
@@ -149,31 +86,14 @@ chapters:
       - id: four-questions
         type: motion
         motion:
-          template: story
+          template: checklist
           data:
-            set: helpdesk
-            tag: { en: "Four questions of campaign health", hi: "कैंपेन की सेहत के चार सवाल" }
-            camera:
-              - { x: 30, y: 60, zoom: 1.2 }
-              - { line: 0, word: { en: One, hi: पहला }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
-            cast:
-              - { art: inspector, x: 22, y: 97, h: 76, acts: [{ do: hop, line: 0, word: { en: One, hi: पहला }, amt: 4 }, { do: hop, line: 1, amt: 4 }, { do: hop, line: 2, amt: 4 }, { do: shake, line: 2, word: { en: never a zero, hi: कभी शून्य }, amt: 0.7 }, { do: hop, line: 3, amt: 4 }],
-                  tall: { x: 50, y: 85, h: 52 }, square: { x: 21, y: 98, h: 50 } }
-            words:
-              - { kind: card, line: 0, word: { en: settling in, hi: जम ही }, icon: hourglass, text: { en: "Still settling in?", hi: "अभी जम रहा है?" }, x: 66, y: 20, w: 76, size: 4.6,
-                  tall: { x: 50, y: 21, w: 86, size: 4.6 }, square: { x: 66, y: 18, w: 58, size: 3.6 } }
-              - { kind: card, line: 1, after: 0.2, icon: chart-column, text: { en: "Is your yardstick on track?", hi: "पैमाना पटरी पर है?" }, x: 66, y: 36, w: 76, size: 4.6,
-                  tall: { x: 50, y: 30, w: 86, size: 4.6 }, square: { x: 66, y: 32, w: 58, size: 3.6 } }
-              - { kind: card, line: 2, after: 0.2, icon: search, text: { en: "Final days, or estimates?", hi: "पक्के दिन, या अनुमान?" }, x: 66, y: 52, w: 76, size: 4.6,
-                  tall: { x: 50, y: 39, w: 86, size: 4.6 }, square: { x: 66, y: 46, w: 58, size: 3.6 } }
-              - { kind: stamp, style: ribbon, line: 2, word: { en: never a zero, hi: कभी शून्य }, text: { en: "Missing is not zero", hi: "ग़ायब, शून्य नहीं" }, x: 66, y: 84, size: 5.0, rot: -3, until: { line: 3, after: -0.1 },
-                  tall: { x: 50, y: 58, size: 4.6 }, square: { x: 66, y: 76, size: 3.8 } }
-              - { kind: card, line: 3, after: 0.2, icon: shield-check, text: { en: "Any day past its limit?", hi: "कोई दिन सीमा के पार?" }, x: 66, y: 68, w: 76, size: 4.6,
-                  tall: { x: 50, y: 48, w: 86, size: 4.6 }, square: { x: 66, y: 60, w: 58, size: 3.6 } }
-            fx:
-              - { fx: quake, line: 2, word: { en: never a zero, hi: कभी शून्य }, after: 0.18, amt: 0.6 }
-            shade:
-              - { side: right, line: 0, amt: 0.55, reach: 72, tall: { side: top, reach: 60 } }
+            title: { en: "Four questions of campaign health", hi: "कैंपेन की सेहत के चार सवाल" }
+            items:
+              - { icon: hourglass, text: { en: "Is it still settling in after launch?", hi: "क्या यह लॉन्च के बाद अभी जम ही रहा है?" }, accent: { en: "settling in", hi: "जम ही रहा है" }, tone: do, line: 0 }
+              - { icon: chart-column, text: { en: "Is your yardstick on track?", hi: "क्या आपका पैमाना पटरी पर है?" }, tone: do, line: 1 }
+              - { icon: search, text: { en: "Which days are final, which are estimates?", hi: "कौन-से दिन पक्के हैं, कौन-से अनुमान?" }, tone: do, line: 2 }
+              - { icon: shield-check, text: { en: "Did any day spend past its limit?", hi: "क्या किसी दिन सीमा से ज़्यादा ख़र्च हुआ?" }, tone: do, line: 3 }
         say:
           - en: A healthy campaign answers four questions. One. Is it still settling in after launch?
             hi: एक सेहतमंद कैंपेन चार सवालों के जवाब देता है। पहला। क्या यह लॉन्च के बाद अभी जम ही रहा है?
@@ -184,34 +104,24 @@ chapters:
             say_as: { estimates: noun }
           - en: Four. Did any day spend more than it was allowed?
             hi: चौथा। क्या किसी दिन तय सीमा से ज़्यादा ख़र्च हुआ?
-      # Settling in: the minibus finds its feet on the road, and the price of a click falls.
       - id: first-week
         type: motion
         motion:
-          template: story
+          template: chart
           data:
-            set: hills
-            tag: { en: "Cost per click in the first week · example numbers", hi: "पहले हफ़्ते में हर क्लिक की क़ीमत · उदाहरण के आँकड़े" }
-            camera:
-              - { x: 50, y: 50, zoom: 1.0 }
-            cast:
-              - { art: minibus, x: 14, y: 96, h: 30, enter: left, idle: none, acts: [{ do: move, line: 1, x: 60, dur: 2.2, steps: 3 }],
-                  tall: { x: 18, y: 85, h: 22, acts: [{ do: move, line: 1, x: 52, dur: 2.2, steps: 3 }] }, square: { x: 14, y: 98, h: 24 } }
-              - { art: brake-lever, x: 84, y: 96, h: 36, line: 2, after: -0.3, enter: drop, idle: none, acts: [{ do: swing, line: 2, word: { en: stopped, hi: रोक देते }, rot: -20, back: 0 }],
-                  tall: { x: 80, y: 85, h: 26 }, square: { x: 86, y: 98, h: 28 } }
-            words:
-              - { kind: count, line: 0, word: { en: thirty eight, hi: अड़तीस }, after: -0.2, to: 38, prefix: "₹", dur: 0.8, label: { en: "a click on day 1", hi: "एक क्लिक, पहले दिन" }, x: 50, y: 32, until: { line: 1, after: -0.1 },
-                  tall: { x: 50, y: 26 }, square: { x: 50, y: 26 } }
-              - { kind: count, line: 1, from: 38, to: 24, prefix: "₹", dur: 2.2, label: { en: "by day 5: under your ₹25", hi: "पाँचवें दिन: ₹25 से नीचे" }, accent: { en: under your ₹25, hi: ₹25 से नीचे }, x: 50, y: 32, until: { line: 2, after: -0.1 },
-                  tall: { x: 50, y: 26 }, square: { x: 50, y: 26 } }
-              - { kind: card, line: 2, word: { en: day two, hi: दूसरे दिन }, after: 0.1, icon: hourglass, text: { en: "Day 2? Too early", hi: "दूसरा दिन? बहुत जल्दी" }, x: 50, y: 34, w: 40, size: 5,
-                  tall: { x: 50, y: 30, w: 80, size: 4.6 }, square: { x: 50, y: 30, w: 46, size: 4.1 } }
-            fx:
-              - { fx: dust, line: 1, after: 2.0, at: [60, 96], size: 20, tall: { at: [52, 85] }, square: { at: [60, 98] } }
-              - { fx: burst, line: 1, after: 2.2, at: [50, 32], size: 34, over: true, tall: { at: [50, 26] }, square: { at: [50, 26] } }
-              - { fx: quake, line: 2, word: { en: stopped, hi: रोक देते }, after: 0.4, amt: 0.8 }
-            shade:
-              - { side: top, line: 0, amt: 0.55, reach: 55 }
+            title: { en: "Cost per click in the first week (example)", hi: "पहले हफ़्ते में हर क्लिक की क़ीमत (उदाहरण)" }
+            kind: line
+            unit: { en: "₹ per click", hi: "₹ प्रति क्लिक" }
+            points:
+              - { x: { en: "Day 1", hi: "दिन 1" }, y: 38, label: { en: "₹38", hi: "₹38" } }
+              - { x: { en: "Day 2", hi: "दिन 2" }, y: 33, label: { en: "₹33", hi: "₹33" } }
+              - { x: { en: "Day 3", hi: "दिन 3" }, y: 29, label: { en: "₹29", hi: "₹29" } }
+              - { x: { en: "Day 4", hi: "दिन 4" }, y: 27, label: { en: "₹27", hi: "₹27" } }
+              - { x: { en: "Day 5", hi: "दिन 5" }, y: 24, label: { en: "₹24", hi: "₹24" } }
+              - { x: { en: "Day 6", hi: "दिन 6" }, y: 23, label: { en: "₹23", hi: "₹23" } }
+            highlight: { index: 4, text: { en: "Under your ₹25 ceiling", hi: "आपकी ₹25 की सीमा से नीचे" }, line: 1 }
+            source: "Example numbers"
+            line: 0
         say:
           - en: Here is why settling in comes first. In this example, the first clicks cost thirty eight rupees.
             hi: जमने वाला सवाल सबसे पहले क्यों आता है, यह देखिए। इस उदाहरण में, शुरुआती क्लिक अड़तीस रुपये के पड़े।
@@ -223,56 +133,28 @@ chapters:
   - id: direct
     title: { en: "Ask for a diagnosis, not a feeling", hi: "एहसास नहीं, जाँच माँगिए" }
     scenes:
-      - id: vague
+      - id: weak-strong
         type: motion
         motion:
-          template: story
+          template: compare
           data:
-            set: pub
-            tag: { en: "A vague question", hi: "गोलमोल सवाल" }
-            camera:
-              - { x: 50, y: 50, zoom: 1.0 }
-            cast:
-              - { art: hero-assistant, x: 76, y: 97, h: 70, acts: [{ do: tilt, line: 0, word: { en: Good, hi: अच्छा }, rot: 6 }, { do: tilt, line: 0, word: { en: not so good, hi: कुछ ख़ास }, rot: -6 }],
-                  tall: { x: 68, y: 85, h: 52 }, square: { x: 78, y: 98, h: 50 } }
-            words:
-              - { kind: bubble, line: 0, word: { en: How is, hi: मेरा कैंपेन }, after: -0.2, side: left, text: { en: "How is my campaign doing?", hi: "मेरा कैंपेन कैसा चल रहा है?" }, x: 34, y: 28, w: 64, size: 6.4, dur: 1.0, dots: 0.15,
-                  tall: { x: 44, y: 24, w: 74, size: 6.2 }, square: { x: 40, y: 22, w: 66, size: 5.2 } }
-              - { kind: bubble, line: 0, word: { en: Good, hi: अच्छा }, after: -0.2, side: right, text: { en: "Good… or not so good?", hi: "अच्छा… या कुछ ख़ास नहीं?" }, x: 40, y: 54, w: 56, size: 6, dur: 0.8, dots: 0.15,
-                  tall: { x: 50, y: 40, w: 70, size: 5.8 }, square: { x: 44, y: 46, w: 60, size: 4.8 } }
-              - { kind: card, line: 0, word: { en: not so good, hi: कुछ ख़ास }, after: 0.6, icon: lightbulb, text: { en: "Just a feeling", hi: "बस एक एहसास" }, x: 36, y: 76, w: 40, size: 4.8,
-                  tall: { x: 44, y: 56, w: 80, size: 4.6 }, square: { x: 40, y: 68, w: 46, size: 3.7 } }
-            fx:
-              - { fx: quake, line: 0, word: { en: not so good, hi: कुछ ख़ास }, after: 0.78, amt: 0.6 }
-            shade:
-              - { side: left, line: 0, amt: 0.5, reach: 75, tall: { side: top, reach: 60 } }
+            title: { en: "Two ways to ask about health", hi: "सेहत के बारे में पूछने के दो तरीक़े" }
+            left:
+              label: { en: "Vague", hi: "गोलमोल" }
+              text: { en: "“How is my campaign doing?”", hi: "“मेरा कैंपेन कैसा चल रहा है?”" }
+              note: { en: "You get a feeling", hi: "जवाब में बस एक एहसास" }
+              line: 0
+            right:
+              label: { en: "Directed", hi: "साफ़ दिशा" }
+              text: { en: "“What is our cost per click on Google this week, against last week? Which days are still estimates? Say what you cannot see.”", hi: "“इस हफ़्ते गूगल पर हमारी हर क्लिक की क़ीमत क्या है, पिछले हफ़्ते के मुक़ाबले? कौन-से दिन अभी अनुमान हैं? जो तुम नहीं देख सकते, वह भी बताओ।”" }
+              accent: { en: "Say what you cannot see", hi: "जो तुम नहीं देख सकते, वह भी बताओ" }
+              line: 1
+            verdict: { text: { en: "Yardstick, two periods, estimates, gaps", hi: "पैमाना, दो अवधि, अनुमान, कमियाँ" }, line: 2 }
+            source: "Example brief"
         say:
           - en: Now ask AI. How is my campaign doing, gets you a feeling. Good, or not so good.
             hi: अब AI से पूछिए। मेरा कैंपेन कैसा चल रहा है, पूछेंगे तो बस एक एहसास मिलेगा। अच्छा, या कुछ ख़ास नहीं।
             speak: { hi: "अब ए आई से पूछिए। मेरा कैंपेन कैसा चल रहा है, पूछेंगे तो बस एक एहसास मिलेगा। अच्छा, या कुछ ख़ास नहीं।" }
-      - id: directed
-        type: motion
-        motion:
-          template: story
-          data:
-            set: lab
-            tag: { en: "A director's question, an example", hi: "डायरेक्टर का सवाल, एक उदाहरण" }
-            camera:
-              - { x: 30, y: 60, zoom: 1.2 }
-              - { line: 0, word: { en: The yardstick, hi: पैमाना }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
-            cast:
-              - { art: scientist, x: 22, y: 97, h: 76, acts: [{ do: hop, line: 0, word: { en: diagnosis, hi: जाँच माँगता }, amt: 5 }, { do: move, line: 1, x: 32, dur: 0.9, steps: 3, tall: { x: 50 }, square: { x: 28 } }, { do: hop, line: 1, word: { en: admit, hi: माननी }, amt: 6 }],
-                  tall: { x: 50, y: 85, h: 52 }, square: { x: 21, y: 98, h: 50 } }
-            words:
-              - { kind: card, line: 0, word: { en: The yardstick, hi: पैमाना }, icon: list-checks, tone: good, text: { en: "Yardstick · This week vs last · Which days are estimates · What it cannot see", hi: "पैमाना · यह हफ़्ता बनाम पिछला · कौन-से दिन अनुमान · वह क्या नहीं देख सकता" }, x: 60, y: 24, w: 80, size: 4.4, until: { line: 1, after: -0.15 },
-                  tall: { x: 50, y: 22, w: 90, size: 4.4 }, square: { x: 62, y: 20, w: 60, size: 3.4 } }
-              - { kind: line, line: 1, text: { en: "Show the numbers. Admit the gaps.", hi: "आँकड़े दिखाओ। कमियाँ मानो।" }, accent: { en: Admit the gaps., hi: कमियाँ मानो। }, x: 66, y: 44, w: 70, size: 8,
-                  tall: { x: 50, y: 30, w: 86, size: 8.6 }, square: { x: 66, y: 40, w: 58, size: 6 } }
-            fx:
-              - { fx: burst, line: 1, word: { en: admit, hi: माननी }, after: 0.2, at: [66, 44], size: 40, over: true, tall: { at: [50, 30] }, square: { at: [66, 40] } }
-            shade:
-              - { side: right, line: 0, amt: 0.55, reach: 72, tall: { side: top, reach: 60 } }
-        say:
           - en: A director asks for a diagnosis. The yardstick, this week against last week, which days are still estimates, and what the AI cannot see.
             hi: डायरेक्टर जाँच माँगता है। पैमाना, यह हफ़्ता पिछले हफ़्ते के मुक़ाबले, कौन-से दिन अभी अनुमान हैं, और AI क्या नहीं देख सकता।
             speak: { hi: "डायरेक्टर जाँच माँगता है। पैमाना, यह हफ़्ता पिछले हफ़्ते के मुक़ाबले, कौन-से दिन अभी अनुमान हैं, और ए आई क्या नहीं देख सकता।" }
@@ -293,33 +175,21 @@ chapters:
       - id: answer
         type: motion
         motion:
-          template: story
+          template: phone
           data:
-            set: office
-            tag: { en: "An example answer, example numbers", hi: "जवाब का एक उदाहरण, उदाहरण के आँकड़े" }
-            camera:
-              - { x: 50, y: 50, zoom: 1.0 }
-            cast:
-              - { art: phone-big, x: 26, y: 94, h: 70, enter: rise, idle: float,
-                  tall: { x: 50, y: 84, h: 44 }, square: { x: 24, y: 96, h: 56 } }
-              - { art: hero-assistant, x: 84, y: 97, h: 56, acts: [{ do: hop, line: 0, word: { en: Cost per click, hi: हर क्लिक }, amt: 4 }, { do: hop, line: 2, word: { en: trust, hi: भरोसा }, amt: 6 }],
-                  tall: { x: 84, y: 86, h: 34 }, square: { x: 86, y: 98, h: 36 } }
-            words:
-              - { kind: count, line: 0, word: { en: Cost per click, hi: हर क्लिक }, to: 23.4, decimals: 2, prefix: "₹", dur: 1.0, label: { en: "per click so far this week", hi: "हर क्लिक, इस हफ़्ते अब तक" }, x: 58, y: 26, until: { line: 2, after: -0.2 },
-                  tall: { x: 50, y: 27 }, square: { x: 60, y: 22 } }
-              - { kind: card, line: 0, word: { en: Cost per click, hi: हर क्लिक }, after: 0.4, icon: lightbulb, text: { en: "Cost per click (what you pay, on average, for each click)", hi: "Cost per click (हर क्लिक पर औसतन आप जो देते हैं)" }, x: 58, y: 52, w: 64, size: 4.6, until: { line: 1, after: -0.2 },
-                  tall: { x: 50, y: 41, w: 86, size: 4.4 }, square: { x: 60, y: 48, w: 54, size: 3.8 } }
-              - { kind: card, line: 1, word: { en: two days, hi: दो दिन }, icon: hourglass, text: { en: "2 days still estimates", hi: "2 दिन अभी अनुमान" }, note: { en: "So it may change", hi: "इसलिए बदल सकता है" }, x: 58, y: 52, w: 64, size: 4.8, until: { line: 2, after: -0.2 },
-                  tall: { x: 50, y: 41, w: 86, size: 4.6 }, square: { x: 60, y: 48, w: 54, size: 4 } }
-              - { kind: card, line: 2, word: { en: no number, hi: कोई आँकड़ा }, icon: calendar, text: { en: "Last week: no number", hi: "पिछला हफ़्ता: कोई आँकड़ा नहीं" }, note: { en: "So no comparison yet", hi: "इसलिए अभी तुलना नहीं" }, x: 58, y: 26, w: 64, size: 4.8,
-                  tall: { x: 50, y: 27, w: 86, size: 4.6 }, square: { x: 60, y: 22, w: 54, size: 4 } }
-              - { kind: card, tone: good, line: 2, word: { en: No number is, hi: शून्य होना }, after: 0.3, icon: shield-check, text: { en: "No number ≠ zero", hi: "आँकड़ा नहीं ≠ शून्य" }, x: 58, y: 52, w: 40, size: 5,
-                  tall: { x: 50, y: 42, w: 80, size: 4.6 }, square: { x: 60, y: 48, w: 46, size: 4.1 } }
-            fx:
-              - { fx: lamp, line: 0, at: [26, 60], size: 26, amt: 0.5, tall: { at: [50, 64] }, square: { at: [24, 66] } }
-              - { fx: confetti, line: 2, word: { en: trust, hi: भरोसा }, at: [58, 50], n: 80, over: true, tall: { at: [50, 50] } }
-            shade:
-              - { side: right, line: 0, amt: 0.5, reach: 75, tall: { side: top, reach: 55 } }
+            platform: autogrowx
+            format: chat
+            side: right
+            kicker: { en: "Example", hi: "उदाहरण" }
+            title: { en: "A diagnosis that admits its gaps", hi: "ऐसी जाँच, जो अपनी कमियाँ मानती है" }
+            handle: AutoGrow X
+            messages:
+              - { from: us, text: { en: "What is our cost per click on Google this week, against last week?", hi: "इस हफ़्ते गूगल पर हमारी हर क्लिक की क़ीमत क्या है, पिछले हफ़्ते के मुक़ाबले?" }, time: "09:05", line: 0 }
+              - { from: them, text: { en: "Cost per click (what you pay, on average, each time someone clicks) is ₹23.40 so far this week. Two of these days are still the platform's estimate, so it may change. There is no number for last week, so I cannot compare yet.", hi: "Cost per click (हर क्लिक पर औसतन आप जो देते हैं) इस हफ़्ते अब तक ₹23.40 है। इनमें से दो दिन अभी प्लैटफ़ॉर्म का अनुमान हैं, इसलिए यह बदल सकता है। पिछले हफ़्ते का कोई आँकड़ा नहीं है, इसलिए अभी तुलना नहीं कर सकता।" }, time: "09:05", line: 0 }
+            callouts:
+              - { icon: search, text: { en: "Estimates, said out loud", hi: "अनुमान, साफ़ बताए गए" }, line: 1 }
+              - { icon: shield-check, text: { en: "No number is not zero", hi: "आँकड़ा नहीं, मतलब शून्य नहीं" }, accent: { en: "not zero", hi: "शून्य नहीं" }, line: 2 }
+            source: "Example chat, example numbers"
         say:
           - en: Here is an example answer, with example numbers. Cost per click so far this week, with the term explained in brackets.
             hi: यह रहा जवाब का एक उदाहरण, उदाहरण के आँकड़ों के साथ। इस हफ़्ते अब तक हर क्लिक की क़ीमत, और उस शब्द का मतलब ब्रैकेट में।
@@ -379,6 +249,7 @@ chapters:
           - { do: ring, target: { text: "still an estimate", exact: false }, line: 0 }
           - { do: click, target: { text: "Show spend by day" }, line: 1 }
           - { do: ring, target: { text: "A day stays an estimate while the platform may still correct it.", exact: false }, line: 1 }
+
   - id: apply
     title: { en: "Ten minutes a week", hi: "हफ़्ते में दस मिनट" }
     scenes:
@@ -400,35 +271,15 @@ chapters:
       - id: routine
         type: motion
         motion:
-          template: story
+          template: flow
           data:
-            set: mailroom
-            tag: { en: "Your weekly health check", hi: "आपकी हफ़्तेवार सेहत जाँच" }
-            camera:
-              - { x: 50, y: 50, zoom: 1.0 }
-            cast:
-              - { art: director-chair, x: 24, y: 97, h: 56, enter: drop, idle: none, acts: [{ do: hop, line: 1, word: { en: one decision, hi: एक फ़ैसला }, amt: 3 }],
-                  tall: { x: 30, y: 85, h: 40 }, square: { x: 22, y: 98, h: 40 } }
-              - { art: brake-lever, x: 82, y: 96, h: 34, line: 1, word: { en: or pause, hi: या रोकें }, after: -0.3, enter: drop, idle: none,
-                  tall: { x: 78, y: 85, h: 24 }, square: { x: 84, y: 98, h: 26 } }
-            words:
-              - { kind: stamp, style: board, tone: good, line: 0, word: { en: Settling in, hi: जमना }, text: { en: "Settling in", hi: "जमना" }, x: 40, y: 22, size: 5.0, until: { line: 1, after: -0.2 },
-                  tall: { x: 50, y: 21, size: 4.6 }, square: { x: 30, y: 20, size: 3.8 } }
-              - { kind: stamp, style: board, tone: good, line: 0, word: { en: yardstick, hi: पैमाना }, text: { en: "Yardstick", hi: "पैमाना" }, x: 74, y: 22, size: 5.0, until: { line: 1, after: -0.2 },
-                  tall: { x: 50, y: 29, size: 4.6 }, square: { x: 72, y: 20, size: 3.8 } }
-              - { kind: stamp, style: board, tone: good, line: 0, word: { en: estimates, hi: अनुमान }, text: { en: "Estimates", hi: "अनुमान" }, x: 40, y: 40, size: 5.0, until: { line: 1, after: -0.2 },
-                  tall: { x: 50, y: 37, size: 4.6 }, square: { x: 30, y: 34, size: 3.8 } }
-              - { kind: stamp, style: board, tone: good, line: 0, word: { en: spend checks, hi: स्पेंड चेक }, text: { en: "Spend checks", hi: "Spend checks" }, x: 74, y: 40, size: 5.0, until: { line: 1, after: -0.2 },
-                  tall: { x: 50, y: 45, size: 4.6 }, square: { x: 72, y: 34, size: 3.8 } }
-              - { kind: line, line: 1, text: { en: "One decision: keep, or pause", hi: "एक फ़ैसला: चलने दें, या रोकें" }, accent: { en: One decision, hi: एक फ़ैसला }, x: 54, y: 26, w: 80, size: 7.6,
-                  tall: { x: 50, y: 24, w: 86, size: 8 }, square: { x: 50, y: 22, w: 84, size: 6 } }
-              - { kind: card, line: 1, word: { en: healthy means, hi: सेहतमंद का }, icon: target, text: { en: "Under ₹25 a click, bookings toward 30", hi: "क्लिक ₹25 से कम, बुकिंग 30 की ओर" }, accent: { en: bookings toward 30, hi: बुकिंग 30 की ओर }, x: 54, y: 50, w: 64, size: 4.8,
-                  tall: { x: 50, y: 42, w: 86, size: 4.6 }, square: { x: 50, y: 44, w: 66, size: 4 } }
-            fx:
-              - { fx: dial, line: 0, word: { en: ten minutes, hi: दस मिनट }, after: -0.3, at: [16, 30], size: 12, from: 0, color: "#3fe39a", steps: [{ line: 0, word: { en: ten minutes, hi: दस मिनट }, to: 0.17, dur: 0.8 }], until: { line: 1, after: -0.2 }, tall: { at: [82, 64], size: 10 }, square: { at: [50, 62], size: 9 } }
-              - { fx: dust, line: 1, word: { en: or pause, hi: या रोकें }, after: 0.15, at: [82, 96], size: 20, tall: { at: [78, 85] }, square: { at: [84, 98] } }
-            shade:
-              - { side: top, line: 0, amt: 0.55, reach: 60 }
+            title: { en: "Your weekly health check", hi: "आपकी हफ़्तेवार सेहत जाँच" }
+            steps:
+              - { icon: hourglass, title: { en: "Settling in?", hi: "जम रहा है?" }, note: { en: "Then only a pause", hi: "तो सिर्फ़ रोकना" }, line: 0 }
+              - { icon: chart-column, title: { en: "Yardstick", hi: "पैमाना" }, note: { en: "Against what you expected", hi: "आपकी उम्मीद के मुक़ाबले" }, line: 0 }
+              - { icon: search, title: { en: "Final or estimate", hi: "पक्का या अनुमान" }, note: { en: "Day by day", hi: "दिन-दर-दिन" }, line: 0 }
+              - { icon: shield-check, title: { en: "Spend checks", hi: "Spend checks" }, note: { en: "No day past its limit", hi: "कोई दिन सीमा के पार नहीं" }, line: 0 }
+              - { icon: badge-check, title: { en: "One decision", hi: "एक फ़ैसला" }, note: { en: "Keep, or pause", hi: "चलने दें, या रोकें" }, best: true, line: 1 }
         say:
           - en: So once a week, spend ten minutes on four questions. Settling in, yardstick, estimates, spend checks.
             hi: तो हफ़्ते में एक बार, चार सवालों पर दस मिनट दीजिए। जमना, पैमाना, अनुमान, स्पेंड चेक।
@@ -436,32 +287,18 @@ chapters:
           - en: Then make one decision. Keep it running, or pause. For Sunrise, healthy means clicks under twenty five rupees, and bookings moving toward thirty.
             hi: फिर एक फ़ैसला कीजिए। चलने दें, या रोकें। Sunrise के लिए सेहतमंद का मतलब है, क्लिक पच्चीस रुपये से कम, और बुकिंग तीस की ओर बढ़ती हुई।
             speak: { hi: "फिर एक फ़ैसला कीजिए। चलने दें, या रोकें। सनराइज़ के लिए सेहतमंद का मतलब है, क्लिक पच्चीस रुपये से कम, और बुकिंग तीस की ओर बढ़ती हुई।" }
+      # Who decides, one line at a time (the flow before it would stand still for this line).
       - id: your-call
         type: motion
         motion:
-          template: story
+          template: checklist
           data:
-            set: office
-            tag: { en: "Who makes the call", hi: "फ़ैसला किसका" }
-            camera:
-              - { x: 50, y: 50, zoom: 1.0 }
-            cast:
-              - { art: hero-strategist, x: 76, y: 97, h: 62, acts: [{ do: dim, line: 0, word: { en: no AI, hi: कोई AI }, to: 0.5 }, { do: leave, line: 1, to: right }],
-                  tall: { x: 72, y: 85, h: 44 }, square: { x: 80, y: 98, h: 44 } }
-              - { art: director-chair, x: 26, y: 97, h: 56, line: 2, after: -0.4, enter: drop, idle: none, acts: [{ do: glow, line: 2, word: { en: You decide, hi: फ़ैसला आप }, to: 0.8 }],
-                  tall: { x: 30, y: 85, h: 40 }, square: { x: 24, y: 98, h: 40 } }
-            words:
-              - { kind: stamp, style: ribbon, line: 0, word: { en: no AI, hi: कोई AI }, after: 0.2, text: { en: "No AI makes this call", hi: "यह फ़ैसला कोई AI नहीं करता" }, x: 50, y: 30, size: 5.4, rot: -3, until: { line: 1, after: -0.1 },
-                  tall: { x: 50, y: 28, size: 4.9 }, square: { x: 50, y: 26, size: 4.1 } }
-              - { kind: card, line: 1, after: 0.1, icon: search, text: { en: "The pages give you the evidence", hi: "पेज आपको सबूत देते हैं" }, accent: { en: the evidence, hi: सबूत }, x: 58, y: 30, w: 70, size: 5.2,
-                  tall: { x: 50, y: 24, w: 86, size: 4.8 }, square: { x: 58, y: 24, w: 66, size: 4.2 } }
-              - { kind: card, line: 2, word: { en: You decide, hi: फ़ैसला आप }, icon: notebook-pen, text: { en: "You decide, and write down why", hi: "फ़ैसला आपका, और वजह लिखी हुई" }, accent: { en: You decide, hi: फ़ैसला आपका }, x: 58, y: 48, w: 70, size: 5.2,
-                  tall: { x: 50, y: 36, w: 86, size: 4.8 }, square: { x: 58, y: 42, w: 66, size: 4.2 } }
-            fx:
-              - { fx: dust, line: 2, after: 0.0, at: [26, 97], size: 22, tall: { at: [30, 85] }, square: { at: [24, 98] } }
-              - { fx: burst, line: 2, word: { en: write down, hi: वजह लिखते }, after: 0.2, at: [58, 48], size: 34, over: true, tall: { at: [50, 36] }, square: { at: [58, 42] } }
-            shade:
-              - { side: top, line: 0, amt: 0.5, reach: 60 }
+            title: { en: "Who makes the call", hi: "फ़ैसला किसका" }
+            items:
+              - { icon: bot, text: { en: "An AI makes it for you", hi: "AI आपके लिए फ़ैसला करे" }, accent: { en: "An AI", hi: "AI" }, tone: dont, line: 0 }
+              - { icon: search, text: { en: "The pages give you the evidence", hi: "पेज आपको सबूत देते हैं" }, accent: { en: "the evidence", hi: "सबूत" }, tone: do, line: 1 }
+              - { icon: notebook-pen, text: { en: "You decide, and you write down why", hi: "फ़ैसला आप करते हैं, और वजह लिखते हैं" }, accent: { en: "You decide", hi: "फ़ैसला आप करते हैं" }, tone: do, line: 2 }
+            source: "AutoGrow X today, Ads page: Decide"
         say:
           - en: Today, no AI in AutoGrow X makes this call for you.
             hi: आज AutoGrow X में कोई AI यह फ़ैसला आपके लिए नहीं करता।
@@ -470,37 +307,16 @@ chapters:
             hi: पेज आपको सबूत देते हैं।
           - en: You decide, and you write down why.
             hi: फ़ैसला आप करते हैं, और उसकी वजह लिखते हैं।
-      # The end: a reason to press play on the Meta lesson.
       - id: next
         type: motion
         motion:
-          template: story
+          template: kinetic
           data:
-            set: bazaar
-            tag: { en: "Health, not a score", hi: "स्कोर नहीं, सेहत" }
-            camera:
-              - { x: 50, y: 50, zoom: 1.0 }
-            cast:
-              - { art: target, x: 50, y: 96, h: 40, enter: drop, idle: none, acts: [{ do: dim, line: 1, word: { en: wrong people, hi: ग़लत लोग }, to: 0.4 }],
-                  tall: { x: 50, y: 85, h: 30 }, square: { x: 50, y: 98, h: 30 } }
-              - { art: customer-student, x: 18, y: 97, h: 56, line: 1, word: { en: wrong people, hi: ग़लत लोग }, after: -0.4, enter: left,
-                  tall: { x: 18, y: 86, h: 36 }, square: { x: 14, y: 98, h: 38 } }
-              - { art: grandparents, x: 82, y: 97, h: 56, line: 1, word: { en: wrong people, hi: ग़लत लोग }, after: -0.2, enter: right,
-                  tall: { x: 82, y: 86, h: 36 }, square: { x: 86, y: 98, h: 38 } }
-            words:
-              - { kind: line, line: 0, text: { en: "A score is an opinion.", hi: "स्कोर बस एक राय है।" }, x: 50, y: 26, w: 86, size: 8.6, until: { line: 0, word: { en: Health is, hi: सेहत का }, after: -0.1 },
-                  tall: { x: 50, y: 24, w: 86, size: 8.6 }, square: { x: 50, y: 22, w: 84, size: 6.6 } }
-              - { kind: line, line: 0, word: { en: Health is, hi: सेहत का }, text: { en: "Health is your goal, on track.", hi: "सेहत यानी लक्ष्य की राह पर।" }, accent: { en: on track, hi: राह पर }, x: 50, y: 26, w: 86, size: 8.6, until: { line: 1, after: -0.2 },
-                  tall: { x: 50, y: 24, w: 86, size: 8.6 }, square: { x: 50, y: 22, w: 84, size: 6.6 } }
-              - { kind: card, line: 1, after: 0.1, icon: users, text: { en: "Next: Meta's first question", hi: "आगे: मेटा का पहला सवाल" }, x: 50, y: 24, w: 66, size: 5.2,
-                  tall: { x: 50, y: 22, w: 84, size: 4.8 }, square: { x: 50, y: 20, w: 66, size: 4.2 } }
-              - { kind: stamp, line: 1, word: { en: the wrong people, hi: ग़लत लोग }, after: 0.2, text: { en: "The wrong people, fast", hi: "ग़लत लोग, फटाफट" }, x: 50, y: 48, size: 6.4, rot: -6,
-                  tall: { x: 50, y: 40, size: 5.6 }, square: { x: 50, y: 42, size: 4.8 } }
-            fx:
-              - { fx: arrow, line: 0, word: { en: on track, hi: राह पर }, from: [20, 70], to: [50, 78], tall: { from: [20, 70], to: [50, 76] }, square: { from: [16, 80], to: [50, 84] } }
-              - { fx: quake, line: 1, word: { en: very efficiently, hi: बड़ी सफ़ाई }, after: 0.18, amt: 0.8 }
-            shade:
-              - { side: top, line: 0, amt: 0.5, reach: 60 }
+            kicker: { en: "Health, not a score", hi: "स्कोर नहीं, सेहत" }
+            lines:
+              - { text: { en: "A score is an opinion about your settings.", hi: "स्कोर आपकी सेटिंग के बारे में एक राय है।" }, line: 0 }
+              - { text: { en: "Health is your goal, on track.", hi: "सेहत यानी आप लक्ष्य की राह पर हैं।" }, accent: { en: "on track", hi: "राह पर" }, line: 0 }
+              - { text: { en: "Next: the one question Meta asks first", hi: "आगे: वह एक सवाल, जो मेटा सबसे पहले पूछता है" }, small: true, line: 1 }
         say:
           - en: A score is an opinion about your settings. Health is your goal, on track.
             hi: स्कोर आपकी सेटिंग के बारे में बस एक राय है। सेहत का मतलब है, आप अपने लक्ष्य की राह पर हैं।

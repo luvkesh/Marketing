@@ -1,10 +1,5 @@
 # How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
 title: "energetic, ready to go"
-open:
-  - ["easy, a simple example", "surprised, eyebrows up"]
-  - ["calm, no trick here", "clear, reading the rule"]
-told:
-  - ["firm, the key idea", "practical, what to do"]
 intro-card:
   - ["excited, inviting", "clear"]
   - ["brisk", "the first"]
@@ -29,8 +24,6 @@ draft-money:
   - "easy"
   - ["clear, thoughtful", "exact"]
   - ["leaning in", "satisfied"]
-twice:
-  - ["recalling, a gentle nudge", "clear, the two numbers", "pointing ahead, useful"]
 campaign-page:
   - ["clear", "reassuring", "light"]
   - ["clear, nothing hidden", "safe"]

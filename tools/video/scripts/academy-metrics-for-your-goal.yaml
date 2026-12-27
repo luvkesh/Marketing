@@ -13,43 +13,24 @@ fixture: academy-goal-numbers
 music: bright
 narrator: fenrir
 icon: target
-title_after: hook
 sources:
-  - { title: "AutoGrow X, the Goals, Results and Ask pages and the names of its numbers (the app's own words, read 27 Dec 2026)", url: "https://marketing.aertrip.com/" }
+  - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
 
 chapters:
   - id: challenge
     title: { en: "900 followers, four bookings", hi: "900 फ़ॉलोअर, चार बुकिंग" }
     scenes:
-      # The hook: a Diwali party in the bazaar for 900 new followers, then the bookings come in at four.
       - id: hook
         type: motion
         motion:
-          template: story
+          template: kinetic
           data:
-            set: bazaar
-            tag: { en: "An example", hi: "एक उदाहरण" }
-            camera:
-              - { x: 40, y: 50, zoom: 1.15, narrow: { x: 46, y: 52, zoom: 1.05 } }
-              - { line: 2, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 0.8 }
-            cast:
-              - { art: hero-social, x: 28, y: 97, h: 58, acts: [{ do: hop, line: 0, after: 0.2, amt: 5 }, { do: hop, line: 1, word: { en: celebrated, hi: जश्न मनाया }, amt: 9 }, { do: shake, line: 2, word: { en: Four, hi: चार }, after: 0.3, amt: 0.8 }, { do: dim, line: 3, word: { en: wrong number, hi: ग़लत आँकड़े }, to: 0.55 }],
-                  tall: { x: 34, y: 86, h: 40 }, square: { x: 26, y: 98, h: 44 } }
-              - { art: family, x: 78, y: 97, h: 40, line: 2, word: { en: counted the bookings, hi: बुकिंग गिनीं }, enter: right, acts: [{ do: hop, line: 2, word: { en: Four, hi: चार }, amt: 3 }],
-                  tall: { x: 72, y: 86, h: 26 }, square: { x: 80, y: 98, h: 28 } }
-            words:
-              - { kind: count, line: 0, after: 0.3, to: 900, prefix: "+", dur: 1.4, label: { en: "new followers, last Diwali", hi: "नए फ़ॉलोअर, पिछली दिवाली" }, x: 58, y: 32, until: { line: 2, after: -0.15 },
-                  tall: { x: 50, y: 30 }, square: { x: 56, y: 28 } }
-              - { kind: count, line: 2, word: { en: Four, hi: चार }, to: 4, dur: 0.3, label: { en: "bookings", hi: "बुकिंग" }, x: 52, y: 32,
-                  tall: { x: 50, y: 30 }, square: { x: 52, y: 28 } }
-              - { kind: card, line: 3, word: { en: wrong number, hi: ग़लत आँकड़े }, icon: target, text: { en: "Wrong number!", hi: "ग़लत आँकड़ा!" }, x: 52, y: 56, w: 40, size: 5,
-                  tall: { x: 50, y: 50, w: 80, size: 4.6 }, square: { x: 52, y: 52, w: 46, size: 4.6 } }
-            fx:
-              - { fx: confetti, line: 1, word: { en: celebrated, hi: जश्न मनाया }, at: [50, 30], n: 60, tall: { at: [50, 30] }, square: { at: [50, 28] } }
-              - { fx: dust, line: 2, word: { en: Four, hi: चार }, after: 0.2, at: [52, 40], amt: 0.9, tall: { at: [50, 38] }, square: { at: [52, 36] } }
-              - { fx: quake, line: 3, word: { en: wrong number, hi: ग़लत आँकड़े }, after: 0.2, amt: 0.7 }
-            shade:
-              - { side: top, line: 0, amt: 0.4, reach: 55 }
+            kicker: { en: "Last Diwali · Example", hi: "पिछली दिवाली · उदाहरण" }
+            lines:
+              - { text: { en: "900 new followers.", hi: "900 नए फ़ॉलोअर।" }, line: 0 }
+              - { text: { en: "You celebrated.", hi: "आपने जश्न मनाया।" }, small: true, line: 1 }
+              - { text: { en: "4 bookings.", hi: "4 बुकिंग।" }, accent: { en: "4 bookings", hi: "4 बुकिंग" }, line: 2 }
+              - { text: { en: "You were watching the wrong number.", hi: "आपकी नज़र ग़लत आँकड़े पर थी।" }, accent: { en: wrong number, hi: ग़लत आँकड़े }, small: true, line: 3 }
         say:
           - en: Last Diwali, in this example, your campaign for Sunrise Holidays won nine hundred new followers.
             hi: मान लीजिए, पिछली दिवाली पर Sunrise Holidays के आपके कैंपेन ने नौ सौ नए फ़ॉलोअर जोड़े।
@@ -60,64 +41,36 @@ chapters:
             hi: फिर आपने बुकिंग गिनीं। चार।
           - en: The campaign did not fail quietly. You were watching the wrong number!
             hi: कैंपेन चुपचाप नहीं डूबा। आपकी नज़र ही ग़लत आँकड़े पर थी!
-      # In the vault, 67 numbers fill the walls; only four are needed.
       - id: sixty-seven
         type: motion
         motion:
-          template: story
+          template: stat
           data:
-            set: vault
-            camera:
-              - { x: 50, y: 50, zoom: 1.0 }
-            cast:
-              - { art: hero-data, x: 80, y: 97, h: 56, acts: [{ do: tilt, line: 0, word: { en: sixty seven, hi: सड़सठ }, after: 0.6, rot: -6 }, { do: tilt, line: 1, rot: 0 }, { do: hop, line: 1, word: { en: just four, hi: बस चार }, amt: 6 }],
-                  tall: { x: 70, y: 86, h: 38 }, square: { x: 82, y: 98, h: 40 } }
-            words:
-              - { kind: count, line: 0, word: { en: sixty seven, hi: सड़सठ }, to: 67, dur: 1.2, label: { en: "numbers Results can check", hi: "आँकड़े, जो Results जाँच सकता है" }, x: 40, y: 26, until: { line: 1, after: -0.15 },
-                  tall: { x: 50, y: 22 }, square: { x: 40, y: 22 } }
-              - { kind: count, line: 1, word: { en: Your goal, hi: आपके लक्ष्य }, to: 4, dur: 0.4, label: { en: "your goal needs", hi: "आपके लक्ष्य को चाहिए" }, x: 40, y: 26,
-                  tall: { x: 50, y: 22 }, square: { x: 40, y: 22 } }
-            fx:
-              - {fx: posts, line: 0, word: {en: wrong numbers, hi: ग़लत आँकड़ों}, from: [80, 60], n: 12, dur: 2.0, wall: [4, 42, 58, 46], cols: 6, gone: {line: 1, word: {en: just four, hi: बस चार}, after: -0.1}, tall: {from: [70, 66], wall: [17.3, 14.0, 65.4, 35.0], cols: 4}, square: {from: [82, 64], wall: [6.5, 13.1, 87.0, 42], cols: 6}}
-              - {fx: posts, line: 1, word: {en: just four, hi: बस चार}, from: [40, 58], n: 4, dur: 0.6, wall: [27.4, 38.0, 20.4, 46], cols: 2, tall: {from: [50, 50], wall: [17.6, 22.0, 21, 60], cols: 1}, square: {from: [40, 56], wall: [23.0, 38.0, 29.0, 42], cols: 2}}
-              - { fx: spot, line: 1, word: { en: just four, hi: बस चार }, at: [40, 56], size: 30, tall: { at: [50, 48] }, square: { at: [40, 54] } }
-            shade:
-              - { side: top, line: 0, amt: 0.4, reach: 50 }
+            kicker: { en: "AutoGrow X, Results", hi: "AutoGrow X, Results" }
+            title: { en: "Numbers you could check", hi: "जिन आँकड़ों को आप जाँच सकते हैं" }
+            value: 67
+            label: { en: "numbers, in one list", hi: "आँकड़े, एक ही सूची में" }
+            line: 0
+            bars:
+              - { label: { en: "Results can check", hi: "Results जाँच सकता है" }, value: 67, text: { en: "67", hi: "67" }, line: 0 }
+              - { label: { en: "Your goal needs", hi: "आपके लक्ष्य को चाहिए" }, value: 4, text: { en: "4", hi: "4" }, best: true, line: 1 }
+            source: "AutoGrow X, Results page, Check a number"
         say:
           - en: And there are plenty of wrong numbers to watch. The Results page in AutoGrow X can check sixty seven of them.
             hi: और ग़लत आँकड़ों की कोई कमी नहीं। AutoGrow X का Results पेज सड़सठ आँकड़े जाँच सकता है।
             speak: { hi: "और ग़लत आँकड़ों की कोई कमी नहीं। ऑटोग्रो एक्स का रिज़ल्ट्स पेज सड़सठ आँकड़े जाँच सकता है।" }
           - en: Your goal needs just four.
             hi: आपके लक्ष्य को बस चार चाहिए।
-      # On the road the minibus heads for the target: 30 family bookings by 15 April on ₹60,000.
       - id: which-four
         type: motion
         motion:
-          template: story
+          template: kinetic
           data:
-            set: road
-            tag: { en: "The course's example business", hi: "कोर्स का उदाहरण वाला बिज़नेस" }
-            camera:
-              - { x: 50, y: 50, zoom: 1.0 }
-            cast:
-              - { art: minibus, x: -12, y: 96, h: 38, idle: none, acts: [{ do: move, line: 0, word: { en: thirty family bookings, hi: तीस फ़ैमिली बुकिंग }, x: 30, dur: 1.4 }, { do: move, line: 1, word: { en: which four numbers, hi: कौन-से चार आँकड़े }, x: 48, dur: 1.0 }],
-                  tall: { x: -20, y: 84, h: 26 }, square: { x: -14, y: 97, h: 28 } }
-              - { art: target, x: 84, y: 97, h: 30, acts: [{ do: shake, line: 1, word: { en: prove it, hi: साबित करेंगे }, amt: 0.4 }],
-                  tall: { x: 76, y: 86, h: 28 }, square: { x: 84, y: 98, h: 32 } }
-            words:
-              - { kind: count, line: 0, word: { en: thirty family bookings, hi: तीस फ़ैमिली बुकिंग }, to: 30, dur: 0.9, label: { en: "family bookings for May trips", hi: "मई की यात्राओं की फ़ैमिली बुकिंग" }, x: 30, y: 28, until: { line: 1, after: -0.15 },
-                  tall: { x: 50, y: 28 }, square: { x: 50, y: 22 } }
-              - { kind: card, line: 0, word: { en: fifteenth of April, hi: पंद्रह अप्रैल तक }, icon: calendar, text: { en: "By 15 April", hi: "15 अप्रैल तक" }, x: 66, y: 20, w: 32, size: 4.6, until: { line: 1, after: -0.15 },
-                  tall: { x: 50, y: 42, w: 60, size: 4.6 }, square: { x: 30, y: 46, w: 40, size: 3.8 } }
-              - { kind: card, line: 0, word: { en: sixty thousand rupees, hi: साठ हज़ार रुपये }, icon: wallet, text: { en: "Budget ₹60,000", hi: "बजट ₹60,000" }, x: 66, y: 42, w: 32, size: 4.6, until: { line: 1, after: -0.15 },
-                  tall: { x: 50, y: 52, w: 60, size: 4.6 }, square: { x: 72, y: 46, w: 40, size: 3.8 } }
-              - { kind: line, line: 1, word: { en: which four numbers, hi: कौन-से चार आँकड़े }, text: { en: "Which four numbers prove it?", hi: "कौन-से चार आँकड़े इसे साबित करेंगे?" }, accent: { en: four numbers, hi: चार आँकड़े }, x: 50, y: 28, w: 70, size: 7,
-                  tall: { x: 50, y: 28, w: 86, size: 7 }, square: { x: 50, y: 26, w: 74, size: 5.6 } }
-            fx:
-              - { fx: dust, line: 0, word: { en: thirty family bookings, hi: तीस फ़ैमिली बुकिंग }, after: 1.2, at: [30, 86], amt: 0.7, tall: { at: [24, 80] }, square: { at: [26, 86] } }
-              - { fx: beam, line: 1, word: { en: prove it, hi: साबित करेंगे }, after: 0.1, path: [[56, 74], [70, 66], [84, 74]], dur: 0.6, tall: { path: [[44, 78], [60, 72], [76, 78]] }, square: { path: [[56, 76], [70, 68], [84, 76]] } }
-            shade:
-              - { side: top, line: 0, amt: 0.4, reach: 55 }
+            kicker: { en: "Your goal this May", hi: "इस मई का आपका लक्ष्य" }
+            lines:
+              - { text: { en: "30 family bookings.", hi: "30 फ़ैमिली बुकिंग।" }, line: 0 }
+              - { text: { en: "By 15 April, on ₹60,000.", hi: "15 अप्रैल तक, ₹60,000 में।" }, small: true, line: 0 }
+              - { text: { en: "Which four numbers prove it?", hi: "कौन-से चार आँकड़े इसे साबित करेंगे?" }, accent: { en: four numbers, hi: चार आँकड़े }, line: 1 }
         say:
           - en: Your goal this May is thirty family bookings by the fifteenth of April, on a budget of sixty thousand rupees.
             hi: इस मई का आपका लक्ष्य है, पंद्रह अप्रैल तक तीस फ़ैमिली बुकिंग, साठ हज़ार रुपये के बजट में।
@@ -127,36 +80,17 @@ chapters:
   - id: concept
     title: { en: "One proof, two signals, one guard", hi: "एक सबूत, दो संकेत, एक पहरेदार" }
     scenes:
-      # On stage: an arrow into the target is the score, enquiries fly in as early signals, a brake is the guard.
       - id: four-numbers
         type: motion
         motion:
-          template: story
+          template: flow
           data:
-            set: stage
-            camera:
-              - { x: 50, y: 50, zoom: 1.0 }
-            cast:
-              - { art: hero-strategist, x: 18, y: 97, h: 56, acts: [{ do: hop, line: 0, word: { en: one main number, hi: मुख्य आँकड़ा }, amt: 5 }, { do: move, line: 1, x: 30, dur: 0.6 }, { do: tilt, line: 2, word: { en: one guard, hi: एक पहरेदार }, rot: 6 }],
-                  tall: { x: 22, y: 86, h: 36 }, square: { x: 16, y: 98, h: 40 } }
-              - { art: target, x: 52, y: 97, h: 30, line: 0, word: { en: one main number, hi: मुख्य आँकड़ा }, after: -0.3, enter: drop, acts: [{ do: hop, line: 0, word: { en: score, hi: स्कोर }, amt: 4 }],
-                  tall: { x: 52, y: 86, h: 24 }, square: { x: 52, y: 98, h: 26 } }
-              - { art: brake-lever, x: 82, y: 97, h: 28, line: 2, word: { en: one guard, hi: एक पहरेदार }, after: -0.2, enter: drop, acts: [{ do: tilt, line: 2, word: { en: overspending, hi: ज़्यादा ख़र्च }, rot: 12 }, { do: tilt, line: 2, word: { en: cost of each enquiry, hi: हर पूछताछ का ख़र्च }, rot: 0 }],
-                  tall: { x: 80, y: 86, h: 22 }, square: { x: 84, y: 98, h: 24 } }
-            words:
-              - { kind: stamp, style: luggage, line: 0, word: { en: score, hi: स्कोर }, text: { en: "1 main number: the score", hi: "1 मुख्य आँकड़ा: स्कोर" }, tone: good, x: 52, y: 40, size: 5.0, rot: -3,
-                  tall: { x: 50, y: 50, size: 4.6 }, square: { x: 52, y: 44, size: 3.8 } }
-              - { kind: stamp, style: luggage, line: 1, word: { en: two early signals, hi: दो शुरुआती संकेत }, text: { en: "2 early signals", hi: "2 शुरुआती संकेत" }, tone: good, x: 40, y: 20, size: 5.0, rot: 3,
-                  tall: { x: 50, y: 22, size: 4.6 }, square: { x: 40, y: 18, size: 3.8 } }
-              - { kind: stamp, style: luggage, line: 2, word: { en: cost of each enquiry, hi: हर पूछताछ का ख़र्च }, text: { en: "1 guard: cost per enquiry", hi: "1 पहरेदार: पूछताछ का ख़र्च" }, x: 76, y: 58, size: 5.0, rot: 3,
-                  tall: { x: 56, y: 64, size: 4.6 }, square: { x: 62, y: 60, size: 3.8 } }
-            fx:
-              - { fx: arrow, line: 0, word: { en: score, hi: स्कोर }, after: 0.3, from: [24, 66], to: [52, 82], tall: { from: [26, 72], to: [52, 80] }, square: { from: [20, 70], to: [52, 84] } }
-              - {fx: posts, line: 1, word: {en: Enquiries worth a call, hi: काम की पूछताछ}, from: [104, 40], n: 4, dur: 1.0, wall: [62, 12, 34, 20], cols: 4, gone: {line: 2, after: -0.1}, tall: {from: [104, 40], wall: [8, 20, 84, 15], cols: 4}, square: {from: [104, 36], wall: [38, 12, 58, 21], cols: 4}}
-              - {fx: posts, line: 1, word: {en: website visits, hi: वेबसाइट विज़िट}, from: [104, 50], n: 4, dur: 1.0, wall: [62, 36, 34, 20], cols: 4, gone: {line: 2, after: -0.1}, tall: {from: [104, 50], wall: [8, 37, 84, 15], cols: 4}, square: {from: [104, 46], wall: [38, 36, 58, 21], cols: 4}}
-              - { fx: spot, line: 2, word: { en: one guard, hi: एक पहरेदार }, at: [82, 82], size: 26, tall: { at: [80, 80] }, square: { at: [84, 84] } }
-            shade:
-              - { side: top, line: 0, amt: 0.4, reach: 50 }
+            title: { en: "The four numbers a goal needs", hi: "वे चार आँकड़े जो हर लक्ष्य को चाहिए" }
+            steps:
+              - { icon: badge-check, title: { en: Main number, hi: मुख्य आँकड़ा }, note: { en: "Proves the goal", hi: "लक्ष्य साबित करता है" }, best: true, line: 0 }
+              - { icon: message-circle, title: { en: Early signal, hi: शुरुआती संकेत }, note: { en: "Enquiries worth a call", hi: "काम की पूछताछ" }, line: 1 }
+              - { icon: magnet, title: { en: Early signal, hi: शुरुआती संकेत }, note: { en: "Visits that become enquiries", hi: "विज़िट जो पूछताछ बनीं" }, line: 1 }
+              - { icon: shield-check, title: { en: Guard, hi: पहरेदार }, note: { en: "Cost of each enquiry", hi: "हर पूछताछ का ख़र्च" }, line: 2 }
         say:
           - en: Every goal needs one main number that proves it. It is the score at the end of the match.
             hi: हर लक्ष्य को एक मुख्य आँकड़ा चाहिए जो उसे साबित करे। यह मैच के आख़िर का स्कोर है।
@@ -164,35 +98,24 @@ chapters:
             hi: फिर दो शुरुआती संकेत, जो स्कोर से पहले हिलते हैं। काम की पूछताछ, और कितनी वेबसाइट विज़िट पूछताछ में बदलती हैं।
           - en: And one guard, so you do not win by overspending. The cost of each enquiry.
             hi: और एक पहरेदार, ताकि आप ज़्यादा ख़र्च करके न जीतें। हर पूछताछ का ख़र्च।
-      # In court: June's verdict comes too late; day ten's signal gives a hint; the judge gives the main number the last word.
       - id: lead-lag
         type: motion
         motion:
-          template: story
+          template: compare
           data:
-            set: tribunal
-            camera:
-              - { x: 50, y: 50, zoom: 1.0 }
-            cast:
-              - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, enter: fade, shadow: false,
-                  acts: [{ do: hop, line: 2, word: { en: last word, hi: आख़िरी बात }, amt: 0.8, dur: 0.3 }] }
-              - { art: gavel, on_set: true, x: 59.5, y: 41, h: 8.5, line: 2, word: { en: only a hint, hi: बस इशारा }, enter: pop, shadow: false, idle: none, pivot: [0.95, 0.5], front: true,
-                  acts: [{ do: swing, line: 2, word: { en: last word, hi: आख़िरी बात }, after: -0.5, back: 40, rot: -6, dur: 0.6 }] }
-              - { art: hero-data, x: 16, y: 97, h: 54, line: 1, word: { en: Early signals, hi: शुरुआती संकेत }, after: -0.3, enter: left, acts: [{ do: hop, line: 1, word: { en: day ten, hi: दसवें दिन }, amt: 5 }, { do: shake, line: 2, word: { en: still a miss, hi: चूक ही }, amt: 0.6 }],
-                  tall: { x: 22, y: 86, h: 34 }, square: { x: 14, y: 98, h: 38 } }
-            words:
-              - { kind: card, line: 0, word: { en: in June, hi: जून में }, icon: calendar, text: { en: "June: “May failed.”", hi: "जून: “मई हाथ से गया।”" }, x: 22, y: 26, w: 36, size: 4.6, until: { line: 1, after: -0.15 },
-                  tall: { x: 50, y: 18, w: 76, size: 4.4 }, square: { x: 30, y: 20, w: 44, size: 3.6 } }
-              - { kind: stamp, line: 0, word: { en: useless, hi: किसी काम का }, text: { en: "True, but too late", hi: "सच, पर बहुत देर से" }, x: 78, y: 30, size: 4.6, rot: 5, until: { line: 1, after: -0.15 },
-                  tall: { x: 50, y: 28, size: 4.4 }, square: { x: 68, y: 28, size: 3.4 } }
-              - { kind: count, line: 1, word: { en: day ten, hi: दसवें दिन }, to: 10, prefix: "Day ", dur: 0.6, label: { en: "enquiries show if it works", hi: "पूछताछ बता देती है" }, x: 73, y: 30, until: { line: 2, after: -0.15 },
-                  tall: { x: 50, y: 20 }, square: { x: 70, y: 24 } }
-              - { kind: stamp, style: ribbon, line: 2, word: { en: only a hint, hi: बस इशारा }, text: { en: "A signal is a hint", hi: "संकेत बस इशारा है" }, x: 22, y: 28, size: 5.0, rot: -3, until: { line: 2, word: { en: The main number, hi: मुख्य आँकड़ा }, after: -0.15 },
-                  tall: { x: 50, y: 22, size: 4.6 }, square: { x: 30, y: 22, size: 3.8 } }
-              - { kind: bubble, line: 2, word: { en: The main number, hi: मुख्य आँकड़ा }, side: left, text: { en: "The main number has the last word.", hi: "आख़िरी बात मुख्य आँकड़ा कहता है।" }, x: 78, y: 30, w: 40, size: 4.8, dur: 0.6, dots: 0.15,
-                  tall: { x: 50, y: 17.5, w: 84, size: 4.6 }, square: { x: 80, y: 26, w: 38, size: 3.8 } }
-            fx:
-              - { fx: burst, on_set: true, line: 2, word: { en: last word, hi: आख़िरी बात }, after: 0.05, at: [51.6, 40.6], size: 30, over: true }
+            title: { en: "Why you need both kinds", hi: "दोनों तरह के आँकड़े क्यों चाहिए" }
+            left:
+              label: { en: Only the main number, hi: सिर्फ़ मुख्य आँकड़ा }
+              text: { en: "You learn in June that May failed", hi: "जून में पता चलता है कि मई हाथ से गया" }
+              note: { en: "True, but too late", hi: "सच, पर बहुत देर से" }
+              line: 0
+            right:
+              label: { en: With early signals, hi: शुरुआती संकेतों के साथ }
+              text: { en: "By day ten, enquiries say if the plan is working", hi: "दसवें दिन तक पूछताछ बता देती है कि योजना चल रही है या नहीं" }
+              accent: { en: By day ten, hi: दसवें दिन तक }
+              note: { en: "Time to change course", hi: "रास्ता बदलने का समय बचा है" }
+              line: 1
+            verdict: { text: { en: "Signals steer. The main number decides.", hi: "संकेत रास्ता दिखाते हैं। फ़ैसला मुख्य आँकड़ा करता है।" }, line: 2 }
         say:
           - en: Watch only the main number, and you learn in June that May failed. True, but useless.
             hi: सिर्फ़ मुख्य आँकड़ा देखेंगे, तो जून में पता चलेगा कि मई हाथ से गया। सच, पर किसी काम का नहीं।
@@ -200,34 +123,18 @@ chapters:
             hi: शुरुआती संकेत ख़बर तब देते हैं जब आप कुछ कर सकते हैं। दसवें दिन तक पूछताछ बता देती है कि योजना चल रही है या नहीं।
           - en: But a signal is only a hint. Lots of enquiries and no bookings is still a miss. The main number has the last word.
             hi: पर संकेत बस इशारा है। ढेर सारी पूछताछ और एक भी बुकिंग नहीं, तो भी चूक ही है। आख़िरी बात मुख्य आँकड़ा ही कहता है।
-      # The bank's sums: ₹60,000 at ₹500 an enquiry is 120 enquiries, one in four books, 30 bookings, ₹13.5 lakh.
       - id: goal-in-numbers
         type: motion
         motion:
-          template: story
+          template: flow
           data:
-            set: bank
-            tag: { en: "Example rates and prices", hi: "उदाहरण की दरें और दाम" }
-            camera:
-              - { x: 50, y: 50, zoom: 1.0 }
-            cast:
-              - { art: chest, x: 16, y: 97, h: 32, acts: [{ do: hop, line: 0, word: { en: sixty thousand rupees, hi: साठ हज़ार रुपये }, amt: 4 }, { do: hop, line: 3, word: { en: thirteen and a half lakh, hi: साढ़े तेरह लाख }, amt: 6 }],
-                  tall: { x: 26, y: 86, h: 24 }, square: { x: 12, y: 98, h: 22 } }
-              - { art: banker, x: 82, y: 97, h: 60, acts: [{ do: tilt, line: 1, word: { en: five hundred rupees, hi: पाँच सौ रुपये }, rot: -5 }, { do: tilt, line: 2, rot: 0 }, { do: hop, line: 2, word: { en: thirty bookings, hi: तीस बुकिंग }, amt: 5 }],
-                  tall: { x: 74, y: 86, h: 40 }, square: { x: 88, y: 98, h: 36 } }
-            words:
-              - { kind: count, line: 0, word: { en: sixty thousand rupees, hi: साठ हज़ार रुपये }, to: 60000, prefix: "₹", dur: 0.9, label: { en: "budget", hi: "बजट" }, x: 28, y: 26, until: { line: 2, after: -0.15 },
-                  tall: { x: 50, y: 24 }, square: { x: 50, y: 22 } }
-              - { kind: count, line: 1, word: { en: a hundred and twenty, hi: एक सौ बीस }, to: 120, dur: 0.8, label: { en: "enquiries, at ₹500 at most", hi: "पूछताछ, ₹500 तक की एक" }, x: 68, y: 26, until: { line: 2, after: -0.15 },
-                  tall: { x: 50, y: 46 }, square: { x: 50, y: 50 } }
-              - { kind: count, line: 2, word: { en: thirty bookings, hi: तीस बुकिंग }, to: 30, dur: 0.7, label: { en: "bookings, if 1 in 4 books", hi: "बुकिंग, अगर 4 में से 1" }, x: 28, y: 56,
-                  tall: { x: 50, y: 24 }, square: { x: 50, y: 22 } }
-              - { kind: count, line: 3, word: { en: thirteen and a half lakh, hi: साढ़े तेरह लाख }, to: 13.5, decimals: 1, prefix: "₹", suffix: " lakh", dur: 0.9, label: { en: "30 × about ₹45,000", hi: "30 × क़रीब ₹45,000" }, x: 68, y: 56,
-                  tall: { x: 50, y: 46 }, square: { x: 50, y: 50 } }
-            fx:
-              - { fx: coins, line: 3, word: { en: thirteen and a half lakh, hi: साढ़े तेरह लाख }, after: 0.2, from: [68, 58], to: [20, 80], n: 18, dur: 1.2, tall: { from: [50, 48], to: [26, 80] }, square: { from: [50, 52], to: [18, 84] } }
-            shade:
-              - { side: top, line: 0, amt: 0.4, reach: 55 }
+            title: { en: "Your goal, in numbers (example)", hi: "आपका लक्ष्य, आँकड़ों में (उदाहरण)" }
+            steps:
+              - { icon: wallet, title: { en: Budget, hi: बजट }, value: "₹60,000", line: 0 }
+              - { icon: message-circle, title: { en: "Enquiries, ₹500 each", hi: "पूछताछ, ₹500 की एक" }, value: "120", line: 1 }
+              - { icon: badge-check, title: { en: "Bookings, if 1 in 4", hi: "बुकिंग, अगर 4 में 1" }, value: "30", line: 2 }
+              - { icon: banknote-arrow-up, title: { en: "Revenue, ₹45,000 each", hi: "कमाई, ₹45,000 की एक" }, value: "₹13,50,000", best: true, line: 3 }
+            source: "Example rate and price"
         say:
           - en: Now put numbers on them. The budget is sixty thousand rupees.
             hi: अब इनमें आँकड़े भरिए। बजट है साठ हज़ार रुपये।
@@ -241,38 +148,24 @@ chapters:
   - id: direct
     title: { en: "Let the AI shortlist, you decide", hi: "AI छाँटे, फ़ैसला आप करें" }
     scenes:
-      # In the lab a vague ask buries the chatbot in twenty numbers; a shaped brief leaves four.
       - id: weak-strong
         type: motion
         motion:
-          template: story
+          template: compare
           data:
-            set: lab
-            camera:
-              - { x: 50, y: 50, zoom: 1.0 }
-            cast:
-              - { art: chatbot-worried, x: 22, y: 97, h: 46, acts: [{ do: shake, line: 0, word: { en: list of twenty, hi: बीस की सूची }, after: 0.4, amt: 0.6 }, { do: swap, line: 1, word: { en: give it your goal, hi: अपना लक्ष्य बताइए }, art: chatbot-happy }, { do: move, line: 2, x: 34, dur: 0.6 }, { do: hop, line: 2, word: { en: choose, hi: चुनना है }, amt: 6 }],
-                  tall: { x: 30, y: 86, h: 30 }, square: { x: 20, y: 98, h: 32 } }
-            words:
-              - { kind: bubble, line: 0, word: { en: what should I track, hi: किन आँकड़ों पर }, side: left, text: { en: "What should I track?", hi: "किन आँकड़ों पर नज़र रखूँ?" }, x: 40, y: 34, w: 40, size: 5.4, dur: 0.5, dots: 0.15, until: { line: 0, word: { en: list of twenty, hi: बीस की सूची }, after: -0.15 },
-                  tall: { x: 50, y: 30, w: 76, size: 5.4 }, square: { x: 42, y: 30, w: 46, size: 4.4 } }
-              - { kind: stamp, style: board, line: 0, word: { en: all sounding important, hi: सब ज़रूरी }, text: { en: "20 “important” numbers", hi: "20 “ज़रूरी” आँकड़े" }, x: 64, y: 70, size: 5.0, until: { line: 1, after: -0.15 },
-                  tall: { x: 50, y: 62, size: 4.6 }, square: { x: 50, y: 68, size: 3.8 } }
-              - { kind: card, line: 1, word: { en: give it your goal, hi: अपना लक्ष्य बताइए }, icon: notebook-pen, tone: good, text: { en: "Goal: 30 bookings by 15 April. Give me 1 main number, 2 early signals, 1 cost guard. Why each? Which are unavailable?", hi: "लक्ष्य: 15 अप्रैल तक 30 बुकिंग। 1 मुख्य आँकड़ा, 2 शुरुआती संकेत, 1 ख़र्च का पहरेदार दीजिए। हर एक क्यों? कौन-से उपलब्ध नहीं?" }, accent: { en: "1 main number, 2 early signals, 1 cost guard", hi: "1 मुख्य आँकड़ा, 2 शुरुआती संकेत, 1 ख़र्च का पहरेदार" }, x: 62, y: 32, w: 62, size: 4.2, until: { line: 2, after: -0.15 },
-                  tall: { x: 50, y: 30, w: 88, size: 4 }, square: { x: 62, y: 30, w: 70, size: 3.4 } }
-              - { kind: stamp, style: luggage, line: 2, word: { en: Goal, hi: लक्ष्य }, text: { en: "Goal", hi: "लक्ष्य" }, tone: good, x: 56, y: 24, size: 5.0, rot: -3,
-                  tall: { x: 34, y: 22, size: 4.6 }, square: { x: 56, y: 20, size: 3.8 } }
-              - { kind: stamp, style: luggage, line: 2, word: { en: shape, hi: ढाँचा }, text: { en: "Shape", hi: "ढाँचा" }, tone: good, x: 80, y: 32, size: 5.0, rot: 3,
-                  tall: { x: 66, y: 30, size: 4.6 }, square: { x: 80, y: 30, size: 3.8 } }
-              - { kind: stamp, style: luggage, line: 2, word: { en: reasons, hi: वजहें }, text: { en: "Reasons", hi: "वजहें" }, tone: good, x: 58, y: 46, size: 5.0, rot: 3,
-                  tall: { x: 34, y: 40, size: 4.6 }, square: { x: 56, y: 42, size: 3.8 } }
-              - { kind: stamp, style: luggage, line: 2, word: { en: gaps, hi: कमियाँ }, text: { en: "Gaps", hi: "कमियाँ" }, tone: good, x: 82, y: 54, size: 5.0, rot: -3,
-                  tall: { x: 66, y: 48, size: 4.6 }, square: { x: 80, y: 52, size: 3.8 } }
-            fx:
-              - {fx: posts, line: 0, word: {en: list of twenty, hi: बीस की सूची}, from: [22, 66], n: 12, dur: 1.4, wall: [32, 12, 61.2, 46], cols: 6, gone: {line: 1, word: {en: give it your goal, hi: अपना लक्ष्य बताइए}, after: -0.1}, tall: {from: [30, 70], wall: [10.4, 14.0, 79.1, 42.4], cols: 4}, square: {from: [20, 70], wall: [6.5, 16.8, 87.0, 42], cols: 6}}
-              - { fx: confetti, line: 2, word: { en: choose, hi: चुनना है }, at: [34, 50], n: 30, tall: { at: [30, 64] }, square: { at: [30, 52] } }
-            shade:
-              - { side: right, line: 0, amt: 0.4, reach: 60, tall: { side: top, reach: 60 } }
+            title: { en: "Ask for a shortlist, with reasons", hi: "छोटी सूची माँगिए, वजहों के साथ" }
+            left:
+              label: { en: Vague, hi: अधूरा }
+              text: { en: "“What should I track?”", hi: "“मुझे किन आँकड़ों पर नज़र रखनी चाहिए?”" }
+              note: { en: "You get a list of twenty", hi: "बीस की सूची मिलती है" }
+              line: 0
+            right:
+              label: { en: Directed, hi: साफ़ }
+              text: { en: "“My goal: 30 family bookings for May trips by 15 April, on ₹60,000. From the numbers you can measure for this brand, pick one main number, two early signals and one cost guard. Say why, and which are unavailable today.”", hi: "“मेरा लक्ष्य: 15 अप्रैल तक मई की यात्राओं की 30 फ़ैमिली बुकिंग, ₹60,000 में। इस ब्रांड के जो आँकड़े तुम माप सकते हो, उनमें से एक मुख्य आँकड़ा, दो शुरुआती संकेत और ख़र्च का एक पहरेदार चुनो। वजह बताओ, और कौन-से आज उपलब्ध नहीं हैं।”" }
+              accent: { en: "which are unavailable today", hi: "कौन-से आज उपलब्ध नहीं हैं" }
+              line: 1
+            verdict: { text: { en: "Goal, shape of the answer, reasons, gaps", hi: "लक्ष्य, जवाब का ढाँचा, वजहें, कमियाँ" }, line: 2 }
+            source: "Example brief"
         say:
           - en: Now let the AI shortlist. Ask, what should I track, and you get a list of twenty, all sounding important.
             hi: अब छाँटने का काम AI को दीजिए। पूछेंगे, किन आँकड़ों पर नज़र रखूँ, तो बीस की सूची मिलेगी, और सब ज़रूरी लगेंगे।
@@ -285,43 +178,29 @@ chapters:
   - id: evaluate
     title: { en: "Check the AI's picks", hi: "AI की पसंद जाँचिए" }
     scenes:
-      # At home the assistant presents the shortlist; the owner's chair pushes back on good leads.
       - id: answer
         type: motion
         motion:
-          template: story
+          template: phone
           data:
-            set: home
-            tag: { en: "An example shortlist", hi: "छोटी सूची का एक उदाहरण" }
-            camera:
-              - { x: 50, y: 50, zoom: 1.0 }
-              - { line: 5, after: -0.3, x: 44, y: 48, zoom: 1.1, dur: 0.9, narrow: { x: 50, y: 50, zoom: 1.0 } }
-            cast:
-              - { art: hero-assistant, x: 80, y: 97, h: 58, acts: [{ do: hop, line: 0, after: 0.3, amt: 5 }, { do: tilt, line: 3, word: { en: unavailable today, hi: उपलब्ध नहीं }, rot: -5 }, { do: tilt, line: 4, rot: 0 }, { do: hop, line: 6, word: { en: fills no seats, hi: एक भी सीट नहीं }, amt: 5 }],
-                  tall: { x: 72, y: 86, h: 38 }, square: { x: 82, y: 98, h: 40 } }
-              - { art: director-chair, x: 16, y: 97, h: 44, line: 5, after: -0.3, enter: left, idle: none, acts: [{ do: tilt, line: 5, word: { en: push back, hi: पलटकर सवाल }, rot: -5 }],
-                  tall: { x: 24, y: 86, h: 30 }, square: { x: 14, y: 98, h: 32 } }
-            words:
-              - { kind: card, line: 1, word: { en: Revenue from your own records, hi: Revenue from your own records }, icon: target, text: { en: "Main: Revenue from your own records", hi: "मुख्य: Revenue from your own records" }, note: { en: "Money from your own orders", hi: "आपके अपने ऑर्डर का पैसा" }, x: 42, y: 24, w: 56, size: 4.6, until: { line: 4, after: -0.15 },
-                  tall: { x: 50, y: 22, w: 86, size: 4.4 }, square: { x: 42, y: 20, w: 64, size: 3.8 } }
-              - { kind: stamp, style: ribbon, line: 2, word: { en: in money, hi: पैसों में }, text: { en: "Money, not bookings", hi: "पैसा, बुकिंग नहीं" }, tone: good, x: 34, y: 50, size: 5.0, rot: -3, until: { line: 4, after: -0.15 },
-                  tall: { x: 40, y: 38, size: 4.6 }, square: { x: 34, y: 44, size: 3.8 } }
-              - { kind: stamp, style: ribbon, line: 3, word: { en: unavailable today, hi: उपलब्ध नहीं }, text: { en: "Unavailable today", hi: "आज उपलब्ध नहीं" }, x: 54, y: 64, size: 5.0, rot: 3, until: { line: 4, after: -0.15 },
-                  tall: { x: 56, y: 48, size: 4.6 }, square: { x: 52, y: 58, size: 3.8 } }
-              - { kind: card, line: 4, word: { en: Good leads, hi: Good leads }, icon: trending-up, text: { en: "Signal: Good leads", hi: "संकेत: Good leads" }, x: 42, y: 18, w: 52, size: 4.4, until: { line: 5, after: -0.15 },
-                  tall: { x: 50, y: 22, w: 84, size: 4.4 }, square: { x: 42, y: 20, w: 60, size: 3.8 } }
-              - { kind: card, line: 4, word: { en: Visits that became results, hi: Visits that became results }, icon: trending-up, text: { en: "Signal: Visits that became results", hi: "संकेत: Visits that became results" }, x: 42, y: 36, w: 52, size: 4.4, until: { line: 5, after: -0.15 },
-                  tall: { x: 50, y: 34, w: 84, size: 4.4 }, square: { x: 42, y: 34, w: 60, size: 3.8 } }
-              - { kind: card, line: 4, word: { en: Cost per lead, hi: Cost per lead }, icon: shield-check, text: { en: "Guard: Cost per lead", hi: "पहरेदार: Cost per lead" }, x: 42, y: 54, w: 52, size: 4.4, until: { line: 5, after: -0.15 },
-                  tall: { x: 50, y: 46, w: 84, size: 4.4 }, square: { x: 42, y: 48, w: 60, size: 3.8 } }
-              - { kind: bubble, line: 5, word: { en: push back, hi: पलटकर सवाल }, after: 0.3, side: left, text: { en: "Why good leads, and not all leads?", hi: "सारी लीड क्यों नहीं, सिर्फ़ Good leads क्यों?" }, x: 42, y: 30, w: 44, size: 5, dur: 0.6, dots: 0.15, until: { line: 6, word: { en: weak enquiries, hi: कमज़ोर पूछताछ }, after: -0.15 },
-                  tall: { x: 50, y: 28, w: 80, size: 5 }, square: { x: 44, y: 26, w: 52, size: 4.2 } }
-              - { kind: stamp, style: ribbon, line: 6, word: { en: fills no seats, hi: एक भी सीट नहीं }, text: { en: "Fills no seats", hi: "एक भी सीट नहीं भरती" }, x: 54, y: 30, size: 5.4, rot: -3,
-                  tall: { x: 50, y: 28, size: 4.9 }, square: { x: 52, y: 26, size: 4.3 } }
-            fx:
-              - {fx: posts, line: 6, word: {en: weak enquiries, hi: कमज़ोर पूछताछ}, from: [80, 60], n: 12, dur: 1.2, wall: [28.7, 26.0, 36.7, 62.0], cols: 4, tall: {from: [72, 66], wall: [17.3, 14.0, 65.4, 35.0], cols: 4}, square: {from: [82, 64], wall: [6.5, 13.1, 87.0, 42], cols: 6}}
-            shade:
-              - { side: left, line: 0, amt: 0.4, reach: 60, tall: { side: top, reach: 60 } }
+            platform: autogrowx
+            format: chat
+            side: left
+            kicker: { en: Example, hi: उदाहरण }
+            title: { en: "A shortlist with reasons", hi: "वजहों के साथ छोटी सूची" }
+            handle: AutoGrow X
+            messages:
+              - { from: them, text: { en: "Main number: Revenue from your own records.", hi: "मुख्य आँकड़ा: Revenue from your own records।" }, time: "11:40", line: 0 }
+              - { from: them, text: { en: "Unavailable today: no readings for these days.", hi: "आज उपलब्ध नहीं: इन दिनों की कोई रीडिंग नहीं।" }, time: "11:40", line: 3 }
+              - { from: them, text: { en: "Early signals: Good leads, and Visits that became results. Guard: Cost per lead.", hi: "शुरुआती संकेत: Good leads, और Visits that became results। पहरेदार: Cost per lead।" }, time: "11:40", line: 4 }
+              - { from: us, text: { en: "Why good leads and not all leads?", hi: "सारी लीड क्यों नहीं, सिर्फ़ Good leads क्यों?" }, time: "11:42", line: 5 }
+              - { from: them, text: { en: "A pile of weak enquiries looks like success, and fills no seats.", hi: "कमज़ोर पूछताछ का ढेर कामयाबी जैसा दिखता है, पर एक भी सीट नहीं भरता।" }, time: "11:42", line: 6 }
+            callouts:
+              - { icon: badge-check, text: { en: "The app's own number names", hi: "ऐप के अपने आँकड़ों के नाम" }, line: 0 }
+              - { icon: wallet, text: { en: "Goals counts sales in money, not bookings", hi: "Goals बिक्री पैसों में गिनता है, बुकिंग में नहीं" }, line: 2 }
+              - { icon: search, text: { en: "It says what it can't measure yet", hi: "यह बताता है कि अभी क्या नहीं माप सकता" }, accent: { en: "can't measure yet", hi: "अभी क्या नहीं माप सकता" }, line: 3 }
+              - { icon: lightbulb, text: { en: "Push back with why", hi: "क्यों पूछकर परखिए" }, line: 5 }
+            source: "Example chat, the app's own number names"
         say:
           - en: Here is an example shortlist, in the app's own names.
             hi: छोटी सूची का एक उदाहरण देखिए, ऐप के अपने नामों में।
@@ -344,34 +223,17 @@ chapters:
             say_as: { leads: to-lead }
           - en: A good answer says a pile of weak enquiries looks like success, and fills no seats.
             hi: अच्छा जवाब कहेगा कि कमज़ोर पूछताछ का ढेर कामयाबी जैसा दिखता है, पर एक भी सीट नहीं भरता।
-      # The film studio's casting call: each number auditions on four tests; the decoration is cut.
       - id: review
         type: motion
         motion:
-          template: story
+          template: checklist
           data:
-            set: film-studio
-            camera:
-              - { x: 50, y: 50, zoom: 1.0 }
-            cast:
-              - { art: inspector, x: 20, y: 97, h: 58, acts: [{ do: tilt, line: 0, word: { en: check each one, hi: हर एक को जाँचिए }, rot: 5 }, { do: tilt, line: 1, rot: -4 }, { do: tilt, line: 2, rot: 4 }, { do: shake, line: 3, word: { en: decoration, hi: सजावट }, amt: 0.6 }],
-                  tall: { x: 28, y: 86, h: 38 }, square: { x: 18, y: 98, h: 40 } }
-            words:
-              - { kind: stamp, style: luggage, line: 0, word: { en: link straight to the goal, hi: सीधे लक्ष्य से }, text: { en: "Linked to the goal?", hi: "लक्ष्य से जुड़ा?" }, tone: good, x: 62, y: 30, size: 5.4, rot: -3, until: { line: 1, after: -0.15 },
-                  tall: { x: 50, y: 26, size: 4.8 }, square: { x: 60, y: 26, size: 4.2 } }
-              - { kind: stamp, style: luggage, line: 1, word: { en: measure it today, hi: आज माप सकते }, text: { en: "Measurable today?", hi: "आज मापा जा सकता?" }, tone: good, x: 62, y: 30, size: 5.4, rot: 3, until: { line: 2, after: -0.15 },
-                  tall: { x: 50, y: 26, size: 4.8 }, square: { x: 60, y: 26, size: 4.2 } }
-              - { kind: card, line: 1, word: { en: which account, hi: कौन-सा अकाउंट }, icon: plug, text: { en: "If not: the account to connect", hi: "नहीं, तो: जोड़ने वाला अकाउंट" }, x: 62, y: 54, w: 48, size: 4.4, until: { line: 2, after: -0.15 },
-                  tall: { x: 50, y: 40, w: 80, size: 4.2 }, square: { x: 66, y: 44, w: 52, size: 3.6 } }
-              - { kind: stamp, style: luggage, line: 2, word: { en: starting point, hi: शुरुआती स्थिति }, text: { en: "Starting point, or a reason", hi: "शुरुआती स्थिति, या वजह" }, tone: good, x: 62, y: 30, size: 5.2, rot: -2, until: { line: 3, after: -0.15 },
-                  tall: { x: 50, y: 26, size: 4.6 }, square: { x: 60, y: 26, size: 3.8 } }
-              - { kind: stamp, line: 3, word: { en: decoration, hi: सजावट }, text: { en: "Decoration: cut", hi: "सजावट: बाहर" }, x: 64, y: 64, size: 6, rot: 6,
-                  tall: { x: 50, y: 58, size: 5.4 }, square: { x: 62, y: 62, size: 4.6 } }
-            fx:
-              - { fx: dust, line: 3, word: { en: decoration, hi: सजावट }, after: 0.3, at: [64, 66], amt: 0.8, tall: { at: [50, 60] }, square: { at: [62, 64] } }
-              - { fx: spot, line: 0, at: [20, 66], size: 30, tall: { at: [28, 70] }, square: { at: [18, 70] } }
-            shade:
-              - { side: top, line: 0, amt: 0.4, reach: 50 }
+            title: { en: "Before you accept the four", hi: "चारों को मानने से पहले" }
+            items:
+              - { icon: target, text: { en: "Each one links to the goal", hi: "हर एक लक्ष्य से जुड़ा है" }, tone: do, line: 0 }
+              - { icon: plug, text: { en: "You can measure it, or know what to connect", hi: "आप इसे माप सकते हैं, या जानते हैं क्या जोड़ना है" }, accent: { en: what to connect, hi: क्या जोड़ना है }, tone: do, line: 1 }
+              - { icon: history, text: { en: "A starting point, or a reason why not", hi: "शुरुआती स्थिति, या न होने की वजह" }, tone: do, line: 2 }
+              - { icon: circle-pause, text: { en: "A number you would never act on", hi: "ऐसा आँकड़ा जिस पर आप कभी कुछ नहीं करेंगे" }, tone: dont, line: 3 }
         say:
           - en: Before you accept the four, check each one. Does it link straight to the goal?
             hi: चारों को मानने से पहले, हर एक को जाँचिए। क्या वह सीधे लक्ष्य से जुड़ा है?
@@ -457,39 +319,16 @@ chapters:
           - { do: zoom, target: { css: "[data-testid=overview] li:first-child article" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "Your goal", exact: true, nth: 0 }, line: 1 }
           - { do: ring, target: { css: "[data-testid=overview] li:first-child article > span:text('No readings for these days')" }, line: 2 }
-      # Up in the hills, the weekly glance: wait for bookings, ask why, and pull the brake if the guard trips.
       - id: weekly-glance
         type: motion
         motion:
-          template: story
+          template: checklist
           data:
-            set: hills
-            camera:
-              - { x: 50, y: 50, zoom: 1.0 }
-            cast:
-              - { art: hero-data, x: 50, y: 97, h: 54, acts: [{ do: hop, line: 0, after: 0.3, amt: 4 }, { do: move, line: 1, x: 30, dur: 0.7 }, { do: move, line: 2, x: 62, dur: 0.7 }, { do: hop, line: 2, word: { en: has a job, hi: एक काम है }, amt: 7 }],
-                  tall: { x: 50, y: 86, h: 36 }, square: { x: 50, y: 98, h: 40 } }
-              - { art: chatbot-happy, x: 80, y: 97, h: 40, line: 1, word: { en: Ask the AI why, hi: AI से पूछिए }, after: -0.3, enter: right, acts: [{ do: tilt, line: 1, word: { en: what it would change, hi: क्या बदलेगा }, rot: -5 }, { do: leave, line: 2, after: -0.2 }],
-                  tall: { x: 78, y: 86, h: 26 }, square: { x: 82, y: 98, h: 28 } }
-              - { art: brake-lever, x: 84, y: 97, h: 30, line: 2, word: { en: over its limit, hi: सीमा पार }, enter: drop, acts: [{ do: tilt, line: 2, word: { en: stop and review, hi: रुककर जाँचिए }, rot: 14 }],
-                  tall: { x: 80, y: 86, h: 24 }, square: { x: 86, y: 98, h: 26 } }
-            words:
-              - { kind: card, line: 0, word: { en: Give it a week, hi: एक हफ़्ता दीजिए }, icon: hourglass, text: { en: "Give it a week", hi: "एक हफ़्ता दीजिए" }, tone: good, x: 50, y: 28, w: 40, size: 5, until: { line: 1, after: -0.15 },
-                  tall: { x: 50, y: 26, w: 80, size: 4.6 }, square: { x: 50, y: 24, w: 46, size: 4.1 } }
-              - { kind: card, line: 0, word: { en: Bookings lag, hi: देर से आती }, icon: hourglass, text: { en: "Bookings come later", hi: "बुकिंग देर से आती हैं" }, x: 76, y: 44, w: 36, size: 4.6, until: { line: 1, after: -0.15 },
-                  tall: { x: 50, y: 40, w: 80, size: 4.4 }, square: { x: 50, y: 44, w: 50, size: 3.8 } }
-              - { kind: bubble, line: 1, word: { en: Ask the AI why, hi: AI से पूछिए }, side: right, text: { en: "Why? And what would you change?", hi: "क्यों? और आप क्या बदलेंगे?" }, x: 56, y: 34, w: 40, size: 5, dur: 0.6, dots: 0.15, until: { line: 2, after: -0.15 },
-                  tall: { x: 50, y: 30, w: 76, size: 5 }, square: { x: 56, y: 30, w: 46, size: 4.2 } }
-              - { kind: card, line: 2, word: { en: stop and review, hi: रुककर जाँचिए }, icon: hourglass, text: { en: "Guard tripped: stop", hi: "पहरेदार बोला: रुकिए" }, x: 44, y: 28, w: 40, size: 4.8, until: { line: 2, word: { en: has a job, hi: एक काम है }, after: -0.15 },
-                  tall: { x: 50, y: 26, w: 80, size: 4.2 }, square: { x: 44, y: 24, w: 46, size: 3.7 } }
-              - { kind: line, line: 2, word: { en: has a job, hi: एक काम है }, text: { en: "Every number has a job.", hi: "हर आँकड़े के पास एक काम।" }, accent: { en: a job, hi: एक काम }, x: 50, y: 30, w: 70, size: 8,
-                  tall: { x: 50, y: 28, w: 86, size: 8 }, square: { x: 50, y: 26, w: 74, size: 6.4 } }
-            fx:
-              - { fx: dial, line: 0, word: { en: Give it a week, hi: एक हफ़्ता दीजिए }, at: [26, 48], size: 16, from: 0, steps: [{ line: 0, word: { en: Give it a week, hi: एक हफ़्ता दीजिए }, to: 1, dur: 1.6 }], tall: { at: [50, 56], size: 14 }, square: { at: [22, 48], size: 14 } }
-              - { fx: quake, line: 2, word: { en: over its limit, hi: सीमा पार }, after: 0.2, amt: 0.5 }
-              - { fx: confetti, line: 2, word: { en: has a job, hi: एक काम है }, after: 0.3, at: [50, 40], n: 40, tall: { at: [50, 36] }, square: { at: [50, 34] } }
-            shade:
-              - { side: top, line: 0, amt: 0.4, reach: 50 }
+            title: { en: "Your weekly glance", hi: "हर हफ़्ते एक नज़र" }
+            items:
+              - { icon: trending-up, text: { en: "Signals up, main number flat? Wait a week", hi: "संकेत ऊपर, मुख्य आँकड़ा वहीं? एक हफ़्ता रुकिए" }, tone: do, line: 0 }
+              - { icon: search, text: { en: "Signals flat for two weeks? Ask the AI why", hi: "दो हफ़्ते से संकेत वहीं? AI से पूछिए क्यों" }, tone: do, line: 1 }
+              - { icon: wallet, text: { en: "Guard over its limit? Stop and review", hi: "पहरेदार सीमा के पार? रुककर जाँचिए" }, accent: { en: Stop and review, hi: रुककर जाँचिए }, tone: do, line: 2 }
         say:
           - en: Then once a week, glance at the four. Signals up, but the main number flat? Give it a week. Bookings lag.
             hi: फिर हफ़्ते में एक बार चारों पर नज़र डालिए। संकेत ऊपर, पर मुख्य आँकड़ा वहीं? एक हफ़्ता दीजिए। बुकिंग देर से आती हैं।
@@ -498,30 +337,15 @@ chapters:
             speak: { hi: "दो हफ़्ते से संकेत वहीं के वहीं? ए आई से पूछिए क्यों, और वह क्या बदलेगा।" }
           - en: And if the guard goes over its limit, stop and review before you spend another rupee. Now every number on your screen has a job!
             hi: और अगर पहरेदार अपनी सीमा पार कर जाए, तो एक और रुपया लगाने से पहले रुककर जाँचिए। अब आपकी स्क्रीन के हर आँकड़े के पास एक काम है!
-      # Dubai: three enquiries came from there; next lesson, what to tell the AI about a new market.
       - id: next
         type: motion
         motion:
-          template: story
+          template: kinetic
           data:
-            set: dubai
-            tag: { en: "In our example", hi: "हमारे उदाहरण में" }
-            camera:
-              - { x: 50, y: 50, zoom: 1.0 }
-              - { line: 1, after: -0.3, x: 54, y: 46, zoom: 1.1, dur: 1.0, narrow: { x: 50, y: 50, zoom: 1.0 } }
-            cast:
-              - { art: hero-community, x: 24, y: 97, h: 54, acts: [{ do: hop, line: 0, word: { en: Dubai, hi: दुबई }, amt: 6 }, { do: tilt, line: 1, word: { en: new market, hi: नए बाज़ार }, rot: 5 }],
-                  tall: { x: 30, y: 86, h: 36 }, square: { x: 22, y: 98, h: 40 } }
-            words:
-              - { kind: count, line: 0, word: { en: three enquiries, hi: तीन पूछताछ }, to: 3, dur: 0.5, label: { en: "enquiries from Dubai", hi: "पूछताछ, दुबई से" }, x: 60, y: 30, until: { line: 1, after: -0.15 },
-                  tall: { x: 50, y: 24 }, square: { x: 60, y: 26 } }
-              - { kind: card, line: 1, word: { en: new market, hi: नए बाज़ार }, icon: globe, text: { en: "Next: a new market, its language, its currency", hi: "आगे: नया बाज़ार, उसकी भाषा, उसकी करेंसी" }, accent: { en: "a new market", hi: "नया बाज़ार" }, x: 58, y: 30, w: 60, size: 5,
-                  tall: { x: 50, y: 26, w: 86, size: 4.6 }, square: { x: 58, y: 26, w: 66, size: 4.2 } }
-            fx:
-              - {fx: posts, line: 0, word: {en: three enquiries, hi: तीन पूछताछ}, from: [104, 50], n: 3, dur: 0.9, wall: [56, 44, 30.6, 23], cols: 3, tall: {from: [104, 50], wall: [29, 31, 63, 15], cols: 3}, square: {from: [104, 50], wall: [50, 42, 43.5, 21], cols: 3}}
-              - { fx: lamp, line: 1, word: { en: new market, hi: नए बाज़ार }, at: [58, 30], size: 30, amt: 0.5, tall: { at: [50, 26] }, square: { at: [58, 26] } }
-            shade:
-              - { side: top, line: 0, amt: 0.4, reach: 50 }
+            kicker: { en: "Next lesson", hi: "अगला पाठ" }
+            lines:
+              - { text: { en: "Three enquiries from Dubai.", hi: "दुबई से तीन पूछताछ।" }, accent: { en: Dubai, hi: दुबई }, line: 0 }
+              - { text: { en: "New country. New currency. Same AI team.", hi: "नया देश। नई करेंसी। वही AI टीम।" }, small: true, line: 1 }
         say:
           - en: One more thing in this week's numbers. In our example, three enquiries came from Dubai.
             hi: इस हफ़्ते के आँकड़ों में एक और बात है। हमारे उदाहरण में, तीन पूछताछ दुबई से आईं।

@@ -77,7 +77,7 @@ export function SidebarNav({
           // wrong place and drifted for a moment, looking misaligned.
           <motion.span
             aria-hidden="true"
-            className="absolute inset-0 rounded-xl bg-fg/[0.07]"
+            className="mos-chosen-row absolute inset-0 rounded-xl"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.15 }}

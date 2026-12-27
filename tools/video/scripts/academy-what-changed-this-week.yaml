@@ -14,23 +14,50 @@ music: bright
 narrator: heart
 icon: trending-up
 sources:
-  - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
-  - { title: "Data freshness: data processing can take 24-48 hours, and during that time data in your reports may change (Google Analytics Help, read 22 Dec 2026)", url: "https://support.google.com/analytics/answer/11198161" }
+title_after: hook
+sources:
+  - { title: "AutoGrow X, the Results, Fix a drop, Ask and Scheduled tasks pages (the app's own words, read 27 Dec 2026)", url: "https://marketing.aertrip.com/" }
+  - { title: "Data freshness: data processing can take 24-48 hours, and during that time data in your reports may change (Google Analytics Help, read 27 Dec 2026)", url: "https://support.google.com/analytics/answer/11198161" }
 
 chapters:
   - id: challenge
     title: { en: "The Monday morning scare", hi: "सोमवार सुबह का झटका" }
     scenes:
+      # The hook: Monday 9 a.m. in the office, the report says minus 41 percent and a hand goes to the brake.
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Monday, 9 am · Example", hi: "सोमवार, सुबह 9 बजे · उदाहरण" }
-            lines:
-              - { text: { en: "Website visits: down 41%.", hi: "वेबसाइट विज़िट: 41% कम।" }, accent: { en: "down 41%", hi: "41% कम" }, line: 0 }
-              - { text: { en: "Stop the ads?", hi: "विज्ञापन रोक दें?" }, line: 1 }
-              - { text: { en: "Wait. Sunday isn't counted yet.", hi: "रुकिए। रविवार अभी गिना ही नहीं गया।" }, accent: { en: "isn't counted yet", hi: "गिना ही नहीं गया" }, small: true, line: 2 }
+            set: office
+            tag: { en: "An example", hi: "एक उदाहरण" }
+            camera:
+              - { x: 50, y: 44, zoom: 1.15, narrow: { x: 50, y: 50, zoom: 1.05 } }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-data, x: 62, y: 97, h: 60, acts: [{ do: shake, line: 0, word: { en: forty one percent, hi: इकतालीस प्रतिशत }, after: 0.3, amt: 0.8 }, { do: move, line: 2, word: { en: Wait, hi: रुकिए }, x: 74, dur: 0.5 }],
+                  tall: { x: 62, y: 86, h: 40 }, square: { x: 62, y: 98, h: 44 } }
+              - { art: director-chair, x: 18, y: 97, h: 46, idle: none, acts: [{ do: tilt, line: 1, word: { en: stop the ads, hi: विज्ञापन रोक }, rot: -5 }, { do: tilt, line: 2, word: { en: Wait, hi: रुकिए }, rot: 0 }],
+                  tall: { x: 24, y: 86, h: 30 }, square: { x: 16, y: 98, h: 32 } }
+              - { art: brake-lever, x: 38, y: 97, h: 30, line: 1, word: { en: real money, hi: असली पैसा }, enter: drop, acts: [{ do: tilt, line: 1, word: { en: stop the ads, hi: विज्ञापन रोक }, rot: 14 }, { do: tilt, line: 2, word: { en: Wait, hi: रुकिए }, rot: 0 }, { do: dim, line: 2, word: { en: Sunday is still, hi: रविवार की गिनती }, to: 0.5 }],
+                  tall: { x: 42, y: 86, h: 24 }, square: { x: 38, y: 98, h: 26 } }
+            words:
+              - { kind: card, line: 0, after: 0.2, icon: alarm-clock, text: { en: "Monday, 9 a.m.", hi: "सोमवार, सुबह 9 बजे" }, x: 30, y: 20, w: 34, size: 4.8, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 20, w: 70, size: 4.6 }, square: { x: 30, y: 18, w: 40, size: 4 } }
+              - { kind: count, line: 0, word: { en: forty one percent, hi: इकतालीस प्रतिशत }, to: 41, prefix: "−", suffix: "%", dur: 0.9, label: { en: "website visits", hi: "वेबसाइट विज़िट" }, x: 50, y: 46, until: { line: 1, word: { en: stop the ads, hi: विज्ञापन रोक }, after: -0.15 },
+                  tall: { x: 50, y: 38 }, square: { x: 50, y: 40 } }
+              - { kind: bubble, line: 1, word: { en: stop the ads, hi: विज्ञापन रोक }, side: left, text: { en: "Stop the ads?", hi: "विज्ञापन रोक दें?" }, x: 30, y: 44, w: 32, size: 6, dur: 0.5, dots: 0.15, until: { line: 2, after: -0.15 },
+                  tall: { x: 40, y: 44, w: 62, size: 6 }, square: { x: 32, y: 44, w: 40, size: 5 } }
+              - { kind: card, line: 2, word: { en: Wait, hi: रुकिए }, icon: hourglass, text: { en: "Wait!", hi: "रुकिए!" }, x: 44, y: 30, w: 40, size: 5,
+                  tall: { x: 50, y: 28, w: 80, size: 4.6 }, square: { x: 44, y: 26, w: 46, size: 4.6 } }
+              - { kind: card, line: 2, word: { en: Sunday is still, hi: रविवार की गिनती }, icon: hourglass, tone: good, text: { en: "Sunday: still being counted", hi: "रविवार: गिनती अभी चल रही है" }, accent: { en: still being counted, hi: अभी चल रही है }, x: 48, y: 52, w: 56, size: 5,
+                  tall: { x: 50, y: 48, w: 84, size: 4.6 }, square: { x: 48, y: 50, w: 62, size: 4.2 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: forty one percent, hi: इकतालीस प्रतिशत }, after: 0.6, amt: 0.7 }
+              - { fx: coins, line: 1, word: { en: real money, hi: असली पैसा }, after: 0.1, from: [18, 70], to: [104, 60], n: 14, dur: 1.4, tall: { from: [24, 74], to: [104, 66] }, square: { from: [16, 74], to: [104, 66] } }
+              - { fx: lamp, line: 2, word: { en: Sunday is still, hi: रविवार की गिनती }, at: [48, 52], size: 30, amt: 0.6, tall: { at: [50, 48] }, square: { at: [48, 50] } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 55 }
         say:
           - en: Monday, nine a.m. In this example, you open your report, and website visits are down forty one percent.
             hi: सोमवार, सुबह नौ बजे। मान लीजिए, आप अपनी रिपोर्ट खोलते हैं, और वेबसाइट विज़िट इकतालीस प्रतिशत कम दिख रही हैं।
@@ -38,56 +65,86 @@ chapters:
             hi: आपके मई के कैंपेन में असली पैसा लग रहा है। तो क्या विज्ञापन रोक दें?
           - en: Wait! Look at the days in that report. Sunday is still being counted.
             hi: रुकिए! उस रिपोर्ट के दिन देखिए। रविवार की गिनती अभी चल ही रही है।
+      # The control room's wall of days: six fill up, Sunday's barely starts, then keeps filling.
       - id: the-cliff
         type: motion
         motion:
-          template: chart
+          template: story
           data:
-            title: { en: "The same week, seen on Monday morning (example)", hi: "वही हफ़्ता, सोमवार सुबह देखने पर (उदाहरण)" }
-            kind: bar
-            unit: { en: "Website visits a day", hi: "रोज़ की वेबसाइट विज़िट" }
-            points:
-              - { x: { en: Mon, hi: सोम }, y: 212, label: { en: "212", hi: "212" } }
-              - { x: { en: Tue, hi: मंगल }, y: 198, label: { en: "198", hi: "198" } }
-              - { x: { en: Wed, hi: बुध }, y: 220, label: { en: "220", hi: "220" } }
-              - { x: { en: Thu, hi: गुरु }, y: 205, label: { en: "205", hi: "205" } }
-              - { x: { en: Fri, hi: शुक्र }, y: 231, label: { en: "231", hi: "231" } }
-              - { x: { en: Sat, hi: शनि }, y: 244, label: { en: "244", hi: "244" } }
-              - { x: { en: Sun, hi: रवि }, y: 71, label: { en: "71", hi: "71" } }
-            highlight: { index: 6, text: { en: "Still being counted", hi: "गिनती अभी जारी" }, line: 1 }
-            source: "Example numbers"
-            line: 0
+            set: control-room
+            tag: { en: "Example numbers", hi: "उदाहरण के आँकड़े" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-seo, x: 18, y: 97, h: 56, acts: [{ do: hop, line: 0, word: { en: Six ordinary days, hi: छह दिन }, amt: 4 }, { do: shake, line: 0, word: { en: off a cliff, hi: सीधा खाई }, amt: 0.8 }, { do: tilt, line: 1, word: { en: Nothing went wrong, hi: कुछ बिगड़ा नहीं }, rot: 6 }],
+                  tall: { x: 30, y: 86, h: 38 }, square: { x: 16, y: 98, h: 40 } }
+            words:
+              - { kind: line, line: 0, after: 0.2, text: { en: "Mon Tue Wed Thu Fri Sat Sun", hi: "सोम मंगल बुध गुरु शुक्र शनि रवि" }, accent: { en: Sun, hi: रवि }, x: 60, y: 22, w: 70, size: 4.6,
+                  tall: { x: 50, y: 20, w: 90, size: 4.2 }, square: { x: 60, y: 18, w: 74, size: 3.8 } }
+              - { kind: stamp, style: board, line: 0, word: { en: off a cliff, hi: सीधा खाई }, text: { en: "Sunday fell?", hi: "रविवार गिरा?" }, x: 76, y: 62, size: 5.0, until: { line: 1, word: { en: Nothing went wrong, hi: कुछ बिगड़ा नहीं }, after: -0.15 },
+                  tall: { x: 66, y: 58, size: 4.6 }, square: { x: 76, y: 60, size: 3.8 } }
+              - { kind: stamp, style: board, line: 1, word: { en: Nothing went wrong, hi: कुछ बिगड़ा नहीं }, text: { en: "Still counting", hi: "गिनती जारी" }, tone: good, x: 76, y: 62, size: 5.0,
+                  tall: { x: 66, y: 58, size: 4.6 }, square: { x: 70, y: 60, size: 3.8 } }
+            fx:
+              - {fx: posts, line: 0, word: {en: day by day, hi: एक-एक दिन}, from: [18, 66], n: 7, dur: 1.8, wall: [30, 28, 66, 23], cols: 7, tall: {from: [30, 70], wall: [50.9, 15.0, 42, 60], cols: 2}, square: {from: [16, 70], wall: [32.5, 25.0, 58.0, 42], cols: 4}}
+              - { fx: dust, line: 0, word: { en: off a cliff, hi: सीधा खाई }, at: [86, 46], amt: 0.8, tall: { at: [80, 40] }, square: { at: [86, 44] } }
+              - { fx: dial, line: 1, word: { en: isn't finished, hi: पूरी नहीं हुई }, at: [86, 36], size: 14, from: 0, steps: [{ line: 1, word: { en: isn't finished, hi: पूरी नहीं हुई }, to: 0.4, dur: 1.2 }], tall: { at: [82, 30], size: 12 }, square: { at: [86, 32], size: 12 } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 50 }
         say:
           - en: Here is that week, day by day. Six ordinary days, and then Sunday falls off a cliff.
             hi: यह रहा वही हफ़्ता, एक-एक दिन करके। छह दिन ठीक-ठाक, और फिर रविवार सीधा खाई में।
           - en: Nothing went wrong on Sunday. The counting just isn't finished.
             hi: रविवार को कुछ बिगड़ा नहीं। बस गिनती अभी पूरी नहीं हुई।
+      # In the library, Google Analytics' own words: processing takes 24 to 48 hours.
       - id: data-freshness
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "Google Analytics, in its own help pages", hi: "गूगल एनालिटिक्स, अपने हेल्प पेज में" }
-            title: { en: "Fresh numbers keep moving", hi: "ताज़ा आँकड़े बदलते रहते हैं" }
-            value: 48
-            prefix: { en: "24-", hi: "24-" }
-            suffix: { en: " hours", hi: " घंटे" }
-            label: { en: "for data processing. During that time, report data may change", hi: "डेटा प्रोसेस होने में। तब तक रिपोर्ट का डेटा बदल सकता है" }
-            accent: { en: may change, hi: बदल सकता है }
-            line: 0
-            source: "Google Analytics Help, Data freshness"
+            set: library
+            tag: { en: "Google Analytics Help · Data freshness", hi: "Google Analytics Help · Data freshness" }
+            camera:
+              - { x: 46, y: 50, zoom: 1.1, narrow: { x: 50, y: 52, zoom: 1.04 } }
+              - { line: 0, word: { en: twenty four, hi: चौबीस }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 78, y: 97, h: 58, acts: [{ do: hop, line: 0, word: { en: says so itself, hi: ख़ुद यह कहता }, amt: 5 }, { do: glow, line: 0, word: { en: forty eight hours, hi: अड़तालीस घंटे }, to: 0.7 }],
+                  tall: { x: 70, y: 86, h: 38 }, square: { x: 80, y: 98, h: 40 } }
+            words:
+              - { kind: card, line: 0, word: { en: says so itself, hi: ख़ुद यह कहता }, icon: message-quote, text: { en: "“Data processing can take 24-48 hours.”", hi: "“Data processing can take 24-48 hours.”" }, note: { en: "Google Analytics Help", hi: "Google Analytics Help: डेटा प्रोसेस होने में 24-48 घंटे लग सकते हैं" }, accent: { en: 24-48 hours, hi: 24-48 hours }, x: 40, y: 34, w: 62, size: 5,
+                  tall: { x: 50, y: 26, w: 86, size: 4.6 }, square: { x: 40, y: 26, w: 66, size: 4 } }
+              - { kind: count, line: 0, word: { en: twenty four, hi: चौबीस }, from: 24, to: 48, dur: 1.6, suffix: " h", label: { en: "before a day is settled", hi: "जब तक दिन पक्का न हो" }, x: 40, y: 66,
+                  tall: { x: 50, y: 52 }, square: { x: 40, y: 60 } }
+            fx:
+              - { fx: dial, line: 0, word: { en: twenty four, hi: चौबीस }, at: [40, 66], size: 20, from: 0.5, steps: [{ line: 0, word: { en: twenty four, hi: चौबीस }, to: 1, dur: 1.6 }], under: true, tall: { at: [50, 52], size: 18 }, square: { at: [40, 60], size: 16 } }
+              - { fx: lamp, line: 0, at: [78, 40], size: 24, amt: 0.5, tall: { at: [70, 62] }, square: { at: [80, 50] } }
+            shade:
+              - { side: left, line: 0, amt: 0.4, reach: 60, tall: { side: top, reach: 60 } }
         say:
           - en: Google Analytics says so itself. Data processing can take twenty four to forty eight hours.
             hi: गूगल एनालिटिक्स ख़ुद यह कहता है। डेटा प्रोसेस होने में चौबीस से अड़तालीस घंटे लग सकते हैं।
+      # The mailroom: late letters still arriving for Sunday, so the newest day looks small.
       - id: looks-like-a-drop
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "While the count settles", hi: "जब तक गिनती पूरी न हो" }
-            lines:
-              - { text: { en: "The numbers may still change.", hi: "आँकड़े अभी बदल सकते हैं।" }, small: true, line: 0 }
-              - { text: { en: "The newest days look like a drop.", hi: "सबसे ताज़ा दिन गिरावट जैसे दिखते हैं।" }, accent: { en: look like a drop, hi: गिरावट जैसे }, line: 1 }
+            set: mailroom
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: postman, x: 78, y: 97, h: 66, acts: [{ do: hop, line: 0, word: { en: may change, hi: बदल सकता }, amt: 5 }, { do: move, line: 1, x: 66, dur: 0.6 }],
+                  tall: { x: 70, y: 86, h: 44 }, square: { x: 80, y: 98, h: 46 } }
+            words:
+              - { kind: card, line: 0, word: { en: may change, hi: बदल सकता }, icon: mail, text: { en: "Still arriving", hi: "अभी आ रहा है" }, tone: good, x: 32, y: 84, w: 40, size: 4.8,
+                  tall: { x: 50, y: 56, w: 76, size: 4.2 }, square: { x: 32, y: 60, w: 46, size: 3.7 } }
+              - { kind: line, line: 1, word: { en: newest days, hi: सबसे ताज़ा }, text: { en: "The newest days look like a drop.", hi: "सबसे ताज़ा दिन गिरावट जैसे दिखते हैं।" }, accent: { en: look like a drop, hi: गिरावट जैसे }, x: 44, y: 28, w: 70, size: 7,
+                  tall: { x: 50, y: 26, w: 86, size: 7 }, square: { x: 46, y: 24, w: 72, size: 5.6 } }
+            fx:
+              - {fx: posts, line: 0, after: 0.1, from: [78, 60], n: 12, dur: 1.8, wall: [6, 36, 54, 40], cols: 6, tall: {from: [70, 66], wall: [4.0, 23.4, 45.4, 43.3], cols: 3}, square: {from: [80, 64], wall: [6.5, 10.3, 87.0, 42], cols: 6}}
+              - { fx: burst, line: 1, word: { en: look like a drop, hi: गिरावट जैसे }, after: 0.2, at: [44, 30], size: 26, tall: { at: [50, 28] }, square: { at: [46, 26] } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 50 }
         say:
           - en: And during that time, the data in your reports may change.
             hi: और तब तक आपकी रिपोर्ट का डेटा बदल सकता है।
@@ -97,24 +154,36 @@ chapters:
   - id: concept
     title: { en: "Compared with what?", hi: "किसके मुक़ाबले?" }
     scenes:
+      # The warehouse: four boxes against seven lose; seven against seven is fair; ten more is noise.
       - id: fair-compare
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "A fair comparison", hi: "बराबरी की तुलना" }
-            left:
-              label: { en: Unfair, hi: ग़लत }
-              text: { en: "This week so far, against all of last week", hi: "इस हफ़्ते के अब तक के दिन, पूरे पिछले हफ़्ते के सामने" }
-              note: { en: "Part of a week always loses", hi: "अधूरा हफ़्ता हमेशा हारता है" }
-              line: 0
-            right:
-              label: { en: Fair, hi: सही }
-              text: { en: "Last whole week, Monday to Sunday, against the week before", hi: "पिछला पूरा हफ़्ता, सोमवार से रविवार, उससे पहले वाले हफ़्ते के सामने" }
-              accent: { en: whole week, hi: पूरा हफ़्ता }
-              note: { en: "Same days, same length", hi: "वही दिन, उतने ही दिन" }
-              line: 1
-            verdict: { text: { en: "Then ask: is it big enough to matter?", hi: "फिर पूछिए: क्या फ़र्क़ इतना बड़ा है कि मायने रखे?" }, line: 2 }
+            set: warehouse
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-strategist, x: 86, y: 97, h: 56, acts: [{ do: tilt, line: 0, word: { en: compared with what, hi: किसके मुक़ाबले }, rot: -6 }, { do: tilt, line: 0, word: { en: always loses, hi: हमेशा हारेगा }, rot: 0 }, { do: hop, line: 1, word: { en: Same days, hi: वही दिन }, amt: 5 }, { do: move, line: 2, x: 80, dur: 0.7 }],
+                  tall: { x: 50, y: 92, h: 32 }, square: { x: 50, y: 98, h: 40 } }
+            words:
+              - { kind: card, line: 0, word: { en: compared with what, hi: किसके मुक़ाबले }, icon: search, text: { en: "Compared with what?", hi: "किसके मुक़ाबले?" }, x: 50, y: 20, w: 50, size: 5.2, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 20, w: 80, size: 4.8 }, square: { x: 50, y: 18, w: 56, size: 4.4 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: always loses, hi: हमेशा हारेगा }, text: { en: "4 days vs 7 days", hi: "4 दिन बनाम 7 दिन" }, x: 40, y: 80, size: 5.0, rot: -3, until: { line: 1, after: -0.15 },
+                  tall: { x: 30, y: 62, size: 4.6 }, square: { x: 26, y: 64, size: 3.8 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: Same days, hi: वही दिन }, text: { en: "Mon–Sun vs Mon–Sun", hi: "सोम–रवि बनाम सोम–रवि" }, tone: good, x: 50, y: 22, size: 5.0, rot: -3, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 22, size: 4.6 }, square: { x: 50, y: 20, size: 3.8 } }
+              - { kind: count, line: 2, word: { en: Ten more visits, hi: दस विज़िट }, to: 10, prefix: "+", dur: 0.6, label: { en: "visits, on a small site", hi: "विज़िट, छोटी साइट पर" }, x: 40, y: 30,
+                  tall: { x: 50, y: 24 }, square: { x: 40, y: 26 } }
+              - { kind: stamp, line: 2, word: { en: noise, hi: शोर है }, text: { en: "Noise, not news", hi: "शोर, ख़बर नहीं" }, x: 46, y: 58, size: 6, rot: 5,
+                  tall: { x: 50, y: 48, size: 5.4 }, square: { x: 44, y: 54, size: 4.8 } }
+            fx:
+              - {fx: posts, line: 0, word: {en: Part of a week, hi: अधूरा हफ़्ता}, from: [50, 66], n: 4, dur: 0.8, wall: [8, 26, 36, 23], cols: 4, gone: {line: 1, after: -0.1}, tall: {from: [50, 70], wall: [8, 16, 84, 15], cols: 4}, square: {from: [50, 70], wall: [4, 12, 52.6, 21], cols: 4}}
+              - {fx: posts, line: 0, word: {en: Part of a week, hi: अधूरा हफ़्ता}, after: 0.6, from: [50, 66], n: 7, dur: 1.0, wall: [8, 50, 63, 23], cols: 7, gone: {line: 2, after: -0.1}, tall: {from: [50, 70], wall: [8, 33, 84, 20], cols: 4}, square: {from: [50, 70], wall: [4, 36, 92, 21], cols: 7}}
+              - {fx: posts, line: 1, word: {en: Monday to Sunday, hi: सोमवार से रविवार}, from: [50, 66], n: 7, dur: 1.0, wall: [8, 26, 63, 23], cols: 7, gone: {line: 2, after: -0.1}, tall: {from: [50, 70], wall: [8, 16, 84, 15], cols: 4}, square: {from: [50, 70], wall: [4, 12, 92, 21], cols: 7}}
+              - { fx: dust, line: 2, word: { en: noise, hi: शोर है }, after: 0.2, at: [46, 58], amt: 0.6, tall: { at: [50, 48] }, square: { at: [44, 54] } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 50 }
         say:
           - en: So the first question about any change is, compared with what? Part of a week against a whole week always loses.
             hi: तो किसी भी बदलाव पर पहला सवाल है, किसके मुक़ाबले? अधूरा हफ़्ता पूरे हफ़्ते के सामने हमेशा हारेगा।
@@ -149,24 +218,40 @@ chapters:
   - id: direct
     title: { en: "Ask for the change, and the proof", hi: "बदलाव पूछिए, और सबूत भी" }
     scenes:
+      # In the pub the chatbot is left guessing by a vague question, then cheers at a brief with four parts.
       - id: weak-strong
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two ways to ask", hi: "पूछने के दो तरीक़े" }
-            left:
-              label: { en: Vague, hi: अधूरा }
-              text: { en: "“How are we doing?”", hi: "“हमारा काम कैसा चल रहा है?”" }
-              note: { en: "Which week? Which numbers?", hi: "कौन-सा हफ़्ता? कौन-से आँकड़े?" }
-              line: 0
-            right:
-              label: { en: Directed, hi: साफ़ }
-              text: { en: "“Compare last week, Monday to Sunday, with the week before: times shown, click rate, cost per click. Which may still change? What is unavailable, and why?”", hi: "“पिछले हफ़्ते, सोमवार से रविवार, की तुलना उससे पहले वाले हफ़्ते से करो: times shown, click rate, cost per click. कौन-सा आँकड़ा अभी बदल सकता है? क्या उपलब्ध नहीं है, और क्यों?”" }
-              accent: { en: "What is unavailable, and why?", hi: "क्या उपलब्ध नहीं है, और क्यों?" }
-              line: 1
-            verdict: { text: { en: "Period, comparison, numbers, proof", hi: "अवधि, तुलना, आँकड़े, सबूत" }, line: 2 }
-            source: "Example brief"
+            set: pub
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: chatbot-worried, x: 30, y: 97, h: 46, acts: [{ do: shake, line: 0, word: { en: guessing, hi: अंदाज़ा }, amt: 0.6 }, { do: swap, line: 1, word: { en: strong brief, hi: अच्छा ब्रीफ़ }, art: chatbot-happy }, { do: hop, line: 2, word: { en: Four things, hi: चार बातें }, amt: 6 }],
+                  tall: { x: 50, y: 86, h: 30 }, square: { x: 28, y: 98, h: 32 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: How are we doing, hi: कैसा चल रहा }, side: right, text: { en: "How are we doing?", hi: "हमारा काम कैसा चल रहा है?" }, x: 62, y: 30, w: 44, size: 5.6, dur: 0.5, dots: 0.15, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 24, w: 76, size: 5.6 }, square: { x: 62, y: 26, w: 50, size: 4.6 } }
+              - { kind: stamp, style: board, line: 0, word: { en: Which week, hi: कौन-सा हफ़्ता }, text: { en: "Which week?", hi: "कौन-सा हफ़्ता?" }, x: 50, y: 52, size: 5.0, until: { line: 1, after: -0.15 },
+                  tall: { x: 36, y: 44, size: 4.6 }, square: { x: 50, y: 50, size: 3.8 } }
+              - { kind: stamp, style: board, line: 0, word: { en: Which numbers, hi: कौन-से आँकड़े }, text: { en: "Which numbers?", hi: "कौन-से आँकड़े?" }, x: 64, y: 70, size: 5.0, until: { line: 1, after: -0.15 },
+                  tall: { x: 64, y: 52, size: 4.6 }, square: { x: 50, y: 66, size: 3.8 } }
+              - { kind: card, line: 1, word: { en: strong brief, hi: अच्छा ब्रीफ़ }, icon: notebook-pen, tone: good, text: { en: "Last whole week vs the week before. Visits, clicks, leads. Which may still change?", hi: "पिछला पूरा हफ़्ता, उससे पहले वाले के सामने। विज़िट, क्लिक, लीड। कौन-से अभी बदल सकते हैं?" }, accent: { en: "may still change?", hi: "अभी बदल सकते हैं?" }, x: 62, y: 34, w: 60, size: 4.6, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 30, w: 86, size: 4.4 }, square: { x: 62, y: 30, w: 66, size: 3.8 } }
+              - { kind: stamp, style: board, line: 2, word: { en: Period, hi: अवधि }, text: { en: "Period", hi: "अवधि" }, tone: good, x: 52, y: 26, size: 5.0,
+                  tall: { x: 34, y: 24, size: 4.6 }, square: { x: 52, y: 22, size: 3.8 } }
+              - { kind: stamp, style: board, line: 2, word: { en: comparison, hi: तुलना }, text: { en: "Comparison", hi: "तुलना" }, tone: good, x: 78, y: 34, size: 5.0,
+                  tall: { x: 66, y: 32, size: 4.6 }, square: { x: 78, y: 32, size: 3.8 } }
+              - { kind: stamp, style: board, line: 2, word: { en: numbers, hi: आँकड़े }, text: { en: "Numbers", hi: "आँकड़े" }, tone: good, x: 56, y: 50, size: 5.0,
+                  tall: { x: 34, y: 42, size: 4.6 }, square: { x: 54, y: 44, size: 3.8 } }
+              - { kind: stamp, style: board, line: 2, word: { en: proof, hi: सबूत }, text: { en: "Proof", hi: "सबूत" }, tone: good, x: 80, y: 58, size: 5.0,
+                  tall: { x: 66, y: 50, size: 4.6 }, square: { x: 78, y: 54, size: 3.8 } }
+            fx:
+              - { fx: burst, line: 1, word: { en: strong brief, hi: अच्छा ब्रीफ़ }, after: 0.2, at: [62, 36], size: 30, tall: { at: [50, 32] }, square: { at: [62, 32] } }
+              - { fx: confetti, line: 2, word: { en: Four things, hi: चार बातें }, at: [30, 50], n: 30, tall: { at: [50, 60] }, square: { at: [28, 50] } }
+            shade:
+              - { side: right, line: 0, amt: 0.4, reach: 60, tall: { side: top, reach: 60 } }
         say:
           - en: Now direct the AI. How are we doing, leaves it guessing. Which week? Which numbers?
             hi: अब AI को काम समझाइए। हमारा काम कैसा चल रहा है, इतना पूछने पर उसे अंदाज़ा लगाना पड़ता है। कौन-सा हफ़्ता? कौन-से आँकड़े?
@@ -201,27 +286,32 @@ chapters:
   - id: evaluate
     title: { en: "Read the answer like a director", hi: "जवाब को डायरेक्टर की तरह पढ़िए" }
     scenes:
+      # At the help desk the assistant lays out three readings: up but may change, down so ask why, missing with a reason.
       - id: answer
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: autogrowx
-            format: chat
-            side: right
-            kicker: { en: Example, hi: उदाहरण }
-            title: { en: "An answer you can check", hi: "ऐसा जवाब जिसे जाँच सकें" }
-            handle: AutoGrow X
-            messages:
-              - { from: us, text: { en: "Last week against the week before: times shown, click rate, cost per click?", hi: "पिछला हफ़्ता, उससे पहले वाले के सामने: times shown, click rate, cost per click?" }, time: "09:04", line: 0 }
-              - { from: them, text: { en: "Times shown: 52,600, up 11.5% on the week before. This number may still change.", hi: "Times shown: 52,600, पिछले हफ़्ते से 11.5% ज़्यादा। यह आँकड़ा अभी बदल सकता है।" }, time: "09:04", line: 0 }
-              - { from: them, text: { en: "Click rate: 1.55%, down 17.6%.", hi: "Click rate: 1.55%, 17.6% कम।" }, time: "09:04", line: 1 }
-              - { from: them, text: { en: "Good leads: unavailable. No readings for these days.", hi: "Good leads: उपलब्ध नहीं। इन दिनों की कोई रीडिंग नहीं।" }, time: "09:05", line: 2 }
-            callouts:
-              - { icon: hourglass, text: { en: "Still changing: don't act on it yet", hi: "अभी बदल रहा है: इस पर अभी कदम नहीं" }, line: 0 }
-              - { icon: search, text: { en: "A real fall: ask why", hi: "असली गिरावट: पूछिए क्यों" }, line: 1 }
-              - { icon: shield-check, text: { en: "Missing is said, never shown as zero", hi: "जो नहीं है, वह बताया गया, शून्य नहीं दिखाया" }, accent: { en: never shown as zero, hi: शून्य नहीं दिखाया }, line: 2 }
-            source: "Example chat, example numbers"
+            set: helpdesk
+            tag: { en: "An example answer", hi: "जवाब का एक उदाहरण" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-assistant, x: 80, y: 97, h: 58, acts: [{ do: hop, line: 0, word: { en: Times shown, hi: Times shown }, amt: 5 }, { do: tilt, line: 1, word: { en: a why, hi: क्यों }, rot: -6 }, { do: tilt, line: 2, word: { en: good leads, hi: good leads }, rot: 0 }],
+                  tall: { x: 70, y: 86, h: 38 }, square: { x: 82, y: 98, h: 40 } }
+            words:
+              - { kind: card, line: 0, word: { en: Times shown, hi: Times shown }, icon: trending-up, tone: good, text: { en: "Times shown: up", hi: "Times shown: बढ़ा" }, note: { en: "May still change", hi: "अभी बदल सकता है" }, x: 38, y: 18, w: 52, size: 4.6,
+                  tall: { x: 50, y: 22, w: 84, size: 4.4 }, square: { x: 38, y: 20, w: 58, size: 4 } }
+              - { kind: card, line: 1, word: { en: Click rate, hi: Click rate }, icon: search, text: { en: "Click rate: down", hi: "Click rate: गिरा" }, note: { en: "Ask why", hi: "पूछिए क्यों" }, x: 38, y: 41, w: 52, size: 4.6,
+                  tall: { x: 50, y: 36, w: 84, size: 4.4 }, square: { x: 38, y: 40, w: 58, size: 4 } }
+              - { kind: card, line: 2, word: { en: good leads, hi: good leads }, icon: hourglass, text: { en: "Good leads: unavailable", hi: "Good leads: उपलब्ध नहीं" }, note: { en: "With the reason", hi: "वजह के साथ" }, x: 38, y: 64, w: 52, size: 4.6,
+                  tall: { x: 50, y: 50, w: 84, size: 4.4 }, square: { x: 38, y: 60, w: 58, size: 4 } }
+              - { kind: line, line: 2, word: { en: Missing is never zero, hi: वह शून्य नहीं है }, text: { en: "Missing ≠ zero", hi: "ग़ायब ≠ शून्य" }, x: 62, y: 80, w: 70, size: 6.2,
+                  tall: { x: 50, y: 64, w: 84, size: 5.5 }, square: { x: 50, y: 78, w: 70, size: 4.4 } }
+            fx:
+              - { fx: spot, line: 1, word: { en: a why, hi: क्यों }, at: [38, 41], size: 30, tall: { at: [50, 36] }, square: { at: [38, 40] } }
+            shade:
+              - { side: left, line: 0, amt: 0.4, reach: 60, tall: { side: top, reach: 60 } }
         say:
           - en: Here is an example of a good answer. Times shown went up, and the answer warns you that this number may still change.
             hi: अच्छे जवाब का एक उदाहरण देखिए। Times shown बढ़ा, और जवाब साथ में बता देता है कि यह आँकड़ा अभी बदल सकता है।
@@ -261,17 +351,37 @@ chapters:
           - { do: zoom, target: { text: "Places to start, not a found cause" }, scale: 1.5, line: 3 }
           - { do: ring, target: { css: "div:has(> h2#fixes-heading)" }, line: 3 }
           - { do: zoom, scale: 1, line: 4 }
+      # The airport gate: the change walks through four checks, and stops short of acting on one day's dip.
       - id: before-you-act
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Four checks before you act", hi: "कदम उठाने से पहले चार जाँचें" }
-            items:
-              - { icon: history, text: { en: "Whole weeks, same length?", hi: "पूरे हफ़्ते, बराबर दिन?" }, tone: do, line: 0 }
-              - { icon: hourglass, text: { en: "Final, or may it still change?", hi: "पक्का, या अभी बदल सकता है?" }, accent: { en: still change, hi: बदल सकता है }, tone: do, line: 1 }
-              - { icon: search, text: { en: "Why: where did it fall?", hi: "क्यों: कहाँ गिरा?" }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "Acting on one day's dip", hi: "एक दिन की गिरावट पर कदम उठाना" }, tone: dont, line: 3 }
+            set: airport
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: traveller, x: 12, y: 97, h: 56, acts: [{ do: move, line: 0, word: { en: weeks whole, hi: हफ़्ते पूरे }, x: 30, dur: 0.8 }, { do: move, line: 1, word: { en: final, hi: पक्का }, x: 48, dur: 0.8 }, { do: move, line: 2, word: { en: where it fell, hi: कहाँ गिरा }, x: 50, dur: 0.8 }, { do: shake, line: 3, word: { en: one day's dip, hi: एक दिन की }, amt: 0.6 }],
+                  tall: { x: 16, y: 86, h: 36 }, square: { x: 12, y: 98, h: 40 } }
+              - { art: brake-lever, x: 84, y: 97, h: 30, line: 3, after: -0.2, enter: drop, acts: [{ do: tilt, line: 3, word: { en: one day's dip, hi: एक दिन की }, rot: -14 }],
+                  tall: { x: 80, y: 86, h: 24 }, square: { x: 86, y: 98, h: 26 } }
+            words:
+              - { kind: line, line: 0, word: { en: four checks, hi: चार बातें }, text: { en: "Four checks before you act", hi: "कदम से पहले चार जाँच" }, accent: { en: Four checks, hi: चार जाँच }, x: 50, y: 18, w: 70, size: 5.6,
+                  tall: { x: 50, y: 18, w: 86, size: 5.4 }, square: { x: 50, y: 16, w: 74, size: 4.6 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: weeks whole, hi: हफ़्ते पूरे }, text: { en: "Whole weeks, same length", hi: "पूरे हफ़्ते, बराबर दिन" }, tone: good, x: 76, y: 50, size: 5.0, rot: -3, until: { line: 1, word: { en: final, hi: पक्का }, after: -0.15 },
+                  tall: { x: 50, y: 26, size: 4.6 }, square: { x: 50, y: 28, size: 3.8 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: final, hi: पक्का }, text: { en: "Final, or still changing?", hi: "पक्का, या अभी बदलता?" }, tone: good, x: 76, y: 50, size: 5.0, rot: 3, until: { line: 2, word: { en: where it fell, hi: कहाँ गिरा }, after: -0.15 },
+                  tall: { x: 50, y: 26, size: 4.6 }, square: { x: 50, y: 41, size: 3.8 } }
+              - { kind: stamp, style: luggage, line: 2, word: { en: where it fell, hi: कहाँ गिरा }, text: { en: "Where it fell", hi: "कहाँ गिरा" }, tone: good, x: 76, y: 50, size: 5.0, rot: -3, until: { line: 3, word: { en: one day's dip, hi: एक दिन की }, after: -0.15 },
+                  tall: { x: 50, y: 26, size: 4.6 }, square: { x: 50, y: 54, size: 3.8 } }
+              - { kind: stamp, style: luggage, line: 3, word: { en: one day's dip, hi: एक दिन की }, text: { en: "Not on one day's dip", hi: "एक दिन की गिरावट पर नहीं" }, x: 76, y: 50, size: 5.0, rot: 3,
+                  tall: { x: 50, y: 26, size: 4.6 }, square: { x: 52, y: 68, size: 3.8 } }
+            fx:
+              - { fx: burst, line: 0, word: { en: weeks whole, hi: हफ़्ते पूरे }, after: 0.6, at: [30, 34], size: 20, tall: { at: [50, 28] }, square: { at: [50, 28] } }
+              - { fx: burst, line: 1, word: { en: final, hi: पक्का }, after: 0.6, at: [52, 48], size: 20, tall: { at: [50, 38] }, square: { at: [50, 41] } }
+              - { fx: burst, line: 2, word: { en: where it fell, hi: कहाँ गिरा }, after: 0.6, at: [70, 34], size: 20, tall: { at: [50, 48] }, square: { at: [50, 54] } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 50 }
         say:
           - en: So before you act on any change, run four checks. Were the weeks whole, and the same length?
             hi: तो किसी भी बदलाव पर कदम उठाने से पहले चार बातें जाँचिए। क्या हफ़्ते पूरे थे, और बराबर दिनों के?
@@ -314,17 +424,40 @@ chapters:
           - { do: ring, target: { text: "It will run every Monday at 09:00" }, line: 3 }
           - { do: ring, target: { role: button, name: Schedule it }, line: 4 }
           - { do: ring, target: { text: "a missing one says why instead of showing zero" }, line: 5 }
+      # On the beach with tea: fifteen calm minutes, three numbers, one why, one decision.
       - id: monday-loop
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Your 15-minute Monday", hi: "आपका 15 मिनट का सोमवार" }
-            steps:
-              - { icon: history, title: { en: Whole week, hi: पूरा हफ़्ता }, note: { en: "Against the one before", hi: "पिछले वाले के सामने" }, line: 0 }
-              - { icon: chart-column, title: { en: Three numbers, hi: तीन आँकड़े }, note: { en: "Final or still changing", hi: "पक्के या अभी बदलते" }, line: 1 }
-              - { icon: search, title: { en: Ask why once, hi: एक बार पूछिए क्यों }, note: { en: "On the biggest change", hi: "सबसे बड़े बदलाव पर" }, line: 2 }
-              - { icon: target, title: { en: One decision, hi: एक फ़ैसला }, note: { en: "Check it next Monday", hi: "अगले सोमवार जाँचिए" }, best: true, line: 3 }
+            set: beach
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 4, after: -0.3, x: 50, y: 46, zoom: 1.1, dur: 1.0, narrow: { x: 50, y: 50, zoom: 1.0 } }
+            cast:
+              - { art: director-chair, x: 22, y: 97, h: 48, idle: none, acts: [{ do: glow, line: 3, word: { en: one decision, hi: एक फ़ैसला }, to: 0.8 }],
+                  tall: { x: 28, y: 86, h: 32 }, square: { x: 20, y: 98, h: 34 } }
+              - { art: tea, x: 40, y: 97, h: 26, line: 0, after: 0.1, enter: drop, acts: [{ do: hop, line: 4, word: { en: scary Monday, hi: डरावना सोमवार }, amt: 3 }],
+                  tall: { x: 50, y: 86, h: 16 }, square: { x: 40, y: 98, h: 18 } }
+            words:
+              - { kind: count, line: 0, word: { en: fifteen minute, hi: पंद्रह मिनट }, to: 15, suffix: " min", dur: 0.8, label: { en: "every Monday", hi: "हर सोमवार" }, x: 62, y: 30, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 26 }, square: { x: 62, y: 26 } }
+              - { kind: card, line: 0, word: { en: One whole week, hi: एक पूरा हफ़्ता }, icon: calendar, text: { en: "Whole week vs the week before", hi: "पूरा हफ़्ता, पिछले के सामने" }, x: 62, y: 56, w: 52, size: 4.6, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 44, w: 84, size: 4.4 }, square: { x: 62, y: 52, w: 58, size: 3.8 } }
+              - { kind: count, line: 1, word: { en: three numbers, hi: तीन आँकड़े }, to: 3, dur: 0.5, label: { en: "numbers you trust", hi: "भरोसे के आँकड़े" }, x: 62, y: 30, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 26 }, square: { x: 62, y: 26 } }
+              - { kind: card, line: 2, word: { en: Ask why once, hi: एक बार पूछिए }, icon: search, text: { en: "One why, on the biggest change", hi: "सबसे बड़े बदलाव पर एक क्यों" }, x: 62, y: 30, w: 52, size: 4.6, until: { line: 3, after: -0.15 },
+                  tall: { x: 50, y: 26, w: 84, size: 4.4 }, square: { x: 62, y: 26, w: 58, size: 3.8 } }
+              - { kind: stamp, style: ribbon, line: 3, word: { en: one decision, hi: एक फ़ैसला }, text: { en: "One decision", hi: "एक फ़ैसला" }, tone: good, x: 62, y: 30, size: 5.8, rot: -3, until: { line: 4, after: -0.15 },
+                  tall: { x: 50, y: 28, size: 5.0 }, square: { x: 62, y: 26, size: 4.5 } }
+              - { kind: line, line: 4, word: { en: scary Monday, hi: डरावना सोमवार }, text: { en: "No scary Monday can rush you.", hi: "कोई डरावना सोमवार जल्दबाज़ी नहीं करवाएगा।" }, accent: { en: rush you, hi: जल्दबाज़ी }, x: 58, y: 32, w: 66, size: 7,
+                  tall: { x: 50, y: 28, w: 86, size: 7 }, square: { x: 58, y: 28, w: 70, size: 5.6 } }
+            fx:
+              - { fx: steam, line: 0, word: { en: fifteen minute, hi: पंद्रह मिनट }, at: [40, 80], tall: { at: [50, 80] }, square: { at: [40, 84] } }
+              - { fx: dial, line: 3, word: { en: next Monday, hi: अगले सोमवार }, at: [62, 58], size: 18, from: 0, steps: [{ line: 3, word: { en: next Monday, hi: अगले सोमवार }, to: 1, dur: 1.4 }], tall: { at: [50, 50], size: 16 }, square: { at: [62, 54], size: 14 } }
+              - { fx: confetti, line: 4, word: { en: scary Monday, hi: डरावना सोमवार }, after: 0.4, at: [58, 40], n: 30, tall: { at: [50, 36] }, square: { at: [58, 36] } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 50 }
         say:
           - en: So here is your fifteen minute Monday. One whole week against the one before.
             hi: तो यह रहा आपका पंद्रह मिनट का सोमवार। एक पूरा हफ़्ता, उससे पहले वाले के सामने।
@@ -337,15 +470,33 @@ chapters:
             hi: फिर एक फ़ैसला लीजिए, और अगले सोमवार देखिए कि वह आँकड़ा हिला या नहीं।
           - en: A scary Monday can never rush you again!
             hi: अब कोई डरावना सोमवार आपसे जल्दबाज़ी नहीं करवा पाएगा!
+      # The shelves hold 67 numbers; four arrows fly into the target, the rest stay on the shelf.
       - id: next
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Next lesson", hi: "अगला पाठ" }
-            lines:
-              - { text: { en: "67 numbers on one page.", hi: "एक पेज पर 67 आँकड़े।" }, line: 0 }
-              - { text: { en: "Your goal needs four.", hi: "आपके लक्ष्य को चार चाहिए।" }, accent: { en: four, hi: चार }, line: 1 }
+            set: shelves
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: target, x: 78, y: 97, h: 46, line: 1, after: -0.3, enter: right, acts: [{ do: shake, line: 1, word: { en: pick the four, hi: चार आँकड़े }, after: 1.0, amt: 0.5 }],
+                  tall: { x: 70, y: 86, h: 30 }, square: { x: 80, y: 98, h: 32 } }
+              - { art: hero-ideas, x: 22, y: 97, h: 54, acts: [{ do: tilt, line: 0, word: { en: sixty seven, hi: सड़सठ }, after: 0.4, rot: 6 }, { do: hop, line: 1, word: { en: pick the four, hi: चार आँकड़े }, amt: 5 }],
+                  tall: { x: 28, y: 86, h: 36 }, square: { x: 20, y: 98, h: 40 } }
+            words:
+              - { kind: count, line: 0, word: { en: sixty seven, hi: सड़सठ }, to: 67, dur: 1.0, label: { en: "numbers Results can check", hi: "आँकड़े, जो Results जाँच सकता है" }, x: 54, y: 30, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 24 }, square: { x: 54, y: 26 } }
+              - { kind: card, line: 1, word: { en: pick the four, hi: चार आँकड़े }, icon: target, text: { en: "Next: the 4 numbers for your goal", hi: "आगे: आपके लक्ष्य के 4 आँकड़े" }, accent: { en: "4 numbers", hi: "4 आँकड़े" }, x: 50, y: 28, w: 60, size: 5,
+                  tall: { x: 50, y: 24, w: 86, size: 4.6 }, square: { x: 50, y: 24, w: 66, size: 4.2 } }
+            fx:
+              - {fx: posts, line: 0, word: {en: sixty seven, hi: सड़सठ}, from: [22, 64], n: 12, dur: 1.6, wall: [28, 42, 46, 46], cols: 6, gone: {line: 1, word: {en: ignore the rest, hi: बाक़ी को}, after: 0.2}, tall: {from: [28, 70], wall: [15.6, 14.0, 68.8, 36.9], cols: 4}, square: {from: [20, 70], wall: [6.5, 13.1, 87.0, 42], cols: 6}}
+              - { fx: arrow, line: 1, word: { en: pick the four, hi: चार आँकड़े }, after: 0.1, from: [30, 60], to: [78, 74], tall: { from: [34, 70], to: [70, 76] }, square: { from: [28, 64], to: [80, 76] } }
+              - { fx: arrow, line: 1, word: { en: pick the four, hi: चार आँकड़े }, after: 0.4, from: [30, 56], to: [78, 74], tall: { from: [34, 66], to: [70, 76] }, square: { from: [28, 60], to: [80, 76] } }
+              - { fx: arrow, line: 1, word: { en: pick the four, hi: चार आँकड़े }, after: 0.7, from: [30, 64], to: [78, 74], tall: { from: [34, 74], to: [70, 76] }, square: { from: [28, 68], to: [80, 76] } }
+              - { fx: arrow, line: 1, word: { en: pick the four, hi: चार आँकड़े }, after: 1.0, from: [30, 52], to: [78, 74], tall: { from: [34, 62], to: [70, 76] }, square: { from: [28, 56], to: [80, 76] } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 50 }
         say:
           - en: The Results page can check sixty seven different numbers.
             hi: Results पेज सड़सठ अलग-अलग आँकड़े जाँच सकता है।

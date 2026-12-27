@@ -13,65 +13,123 @@ fixture: academy-paid-ads
 music: bright
 narrator: bella
 icon: trending-up
+title_after: hook
 sources:
-  - { title: "Ads Action Stats, the attribution window fields (Meta for Developers, Graph API reference; read 22 Dec 2026)", url: "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/" }
-  - { title: "AutoGrow X, the Money and Sales pages and a campaign's page (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+  - { title: "Ads Action Stats, the attribution window fields (Meta for Developers, Graph API reference; read 27 Dec 2026)", url: "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/" }
+  - { title: "AutoGrow X, the Money and Sales pages and a campaign's page (the app's own words, read 27 Dec 2026)", url: "https://marketing.aertrip.com/" }
 
 chapters:
   - id: challenge
     title: { en: "Sixteen claimed, eleven paid", hi: "दावा सोलह का, पैसे ग्यारह ने दिए" }
     scenes:
+      # The hook: two reports stand before the judge, each claiming bookings; the order book says less.
       - id: hook
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "One week of ads (example)", hi: "विज्ञापनों का एक हफ़्ता (उदाहरण)" }
-            title: { en: "Bookings the two ad reports claim", hi: "दोनों विज्ञापन रिपोर्टों के हिसाब से बुकिंग" }
-            value: 16
-            label: { en: "claimed. Your own order book: 11 families paid", hi: "का दावा। आपकी अपनी ऑर्डर बुक: 11 परिवारों ने पैसे दिए" }
-            accent: { en: "11 families paid", hi: "11 परिवारों ने पैसे दिए" }
-            source: "Example numbers"
-            line: 0
-            bars:
-              - { label: { en: "Meta's report", hi: "मेटा की रिपोर्ट" }, value: 9, text: { en: "9 bookings", hi: "9 बुकिंग" }, line: 0 }
-              - { label: { en: "Google's report", hi: "गूगल की रिपोर्ट" }, value: 7, text: { en: "7 bookings", hi: "7 बुकिंग" }, line: 0 }
-              - { label: { en: "Your order book", hi: "आपकी ऑर्डर बुक" }, value: 11, text: { en: "11 paid", hi: "11 ने पैसे दिए" }, best: true, line: 1 }
+            set: tribunal
+            tag: { en: "One week of ads · example numbers", hi: "विज्ञापनों का एक हफ़्ता · उदाहरण के आँकड़े" }
+            camera:
+              - { x: 50, y: 44, zoom: 1.3 }
+              - { line: 0, word: { en: nine, hi: नौ }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, enter: fade, shadow: false,
+                  acts: [{ do: hop, line: 1, word: { en: eleven, hi: ग्यारह }, amt: 0.8, dur: 0.3 }] }
+              - { art: gavel, on_set: true, x: 59.5, y: 41, h: 8.5, line: 1, word: { en: eleven, hi: ग्यारह }, after: -0.4, enter: pop, shadow: false, idle: none, pivot: [0.95, 0.5], front: true,
+                  acts: [{ do: swing, line: 1, word: { en: twice, hi: दो बार }, after: -0.5, back: 40, rot: -6, dur: 0.6 }] }
+              - { art: lawyer, x: 16, y: 97, h: 56, line: 0, word: { en: nine, hi: नौ }, after: -0.5, enter: left, acts: [{ do: hop, line: 0, word: { en: nine, hi: नौ }, amt: 4 }, { do: shake, line: 1, word: { en: twice, hi: दो बार }, after: 0.2, amt: 0.8 }],
+                  tall: { x: 22, y: 86, h: 40 }, square: { x: 16, y: 98, h: 44 } }
+              - { art: salesman, x: 84, y: 97, h: 56, line: 0, word: { en: seven, hi: सात }, after: -0.5, enter: right, acts: [{ do: hop, line: 0, word: { en: seven, hi: सात }, amt: 4 }, { do: shake, line: 1, word: { en: twice, hi: दो बार }, after: 0.2, amt: 0.8 }],
+                  tall: { x: 78, y: 86, h: 40 }, square: { x: 84, y: 98, h: 44 } }
+            words:
+              - { kind: count, line: 0, word: { en: nine, hi: नौ }, to: 9, dur: 0.6, label: { en: "Meta's report", hi: "मेटा की रिपोर्ट" }, x: 20, y: 30, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 28 }, square: { x: 24, y: 24 } }
+              - { kind: count, line: 0, word: { en: seven, hi: सात }, to: 7, dur: 0.6, label: { en: "Google's report", hi: "गूगल की रिपोर्ट" }, x: 80, y: 30, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 44 }, square: { x: 76, y: 24 } }
+              - { kind: count, line: 0, word: { en: Sixteen, hi: सोलह }, from: 9, to: 16, dur: 0.6, label: { en: "claimed in all", hi: "का कुल दावा" }, x: 50, y: 78, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 60 }, square: { x: 50, y: 80 } }
+              - { kind: count, line: 1, word: { en: eleven, hi: ग्यारह }, to: 11, dur: 0.7, tone: good, label: { en: "families paid, says your order book", hi: "परिवारों ने पैसे दिए, आपकी ऑर्डर बुक" }, accent: { en: your order book, hi: आपकी ऑर्डर बुक }, x: 50, y: 78,
+                  tall: { x: 50, y: 60 }, square: { x: 50, y: 80 } }
+              - { kind: stamp, line: 1, word: { en: twice, hi: दो बार }, after: 0.05, text: { en: "Counted twice", hi: "दो बार गिना" }, x: 76, y: 20, size: 6.4, rot: -6,
+                  tall: { x: 50, y: 76, size: 5.6 }, square: { x: 68, y: 14, size: 4.8 } }
+            fx:
+              - { fx: burst, line: 0, word: { en: Sixteen, hi: सोलह }, after: 0.3, at: [50, 78], size: 30, tall: { at: [50, 80] }, square: { at: [50, 80] } }
+              - { fx: burst, on_set: true, line: 1, word: { en: twice, hi: दो बार }, after: 0.05, at: [51.6, 40.6], size: 30, over: true }
+              - { fx: quake, line: 1, word: { en: twice, hi: दो बार }, after: 0.05, amt: 1.1 }
+            shade:
+              - { side: bottom, line: 0, amt: 0.5, reach: 50, tall: { side: all, amt: 0.3 } }
         say:
           - en: Meta's report says your ads brought nine bookings. Google's report says seven. Add them up. Sixteen.
             hi: मेटा की रिपोर्ट कहती है, आपके विज्ञापन नौ बुकिंग लाए। गूगल की रिपोर्ट कहती है, सात। जोड़िए। सोलह।
           - en: Your own order book says eleven families paid. Example numbers, and a very real problem. Somebody is counting the same family twice!
             hi: आपकी अपनी ऑर्डर बुक कहती है, ग्यारह परिवारों ने पैसे दिए। आँकड़े उदाहरण के हैं, पर समस्या बिलकुल असली है। कोई एक ही परिवार को दो बार गिन रहा है!
+      # The clue, in Meta's own words: a counting window that needs no click.
       - id: view-window
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            brand: meta
-            text: { en: "“1 day after viewing the ad”", hi: "“विज्ञापन देखने के 1 दिन बाद”" }
-            accent: { en: "viewing", hi: "देखने" }
-            who: Meta for Developers
-            role: { en: "A counting window in Meta's own ads reference", hi: "मेटा के अपने ऐड्स रेफ़रेंस में गिनती की एक अवधि" }
-            source: "Meta for Developers, Graph API reference: Ads Action Stats (1d_view)"
-            line: 0
+            set: lab
+            tag: { en: "Meta for Developers · Ads Action Stats", hi: "Meta for Developers · Ads Action Stats" }
+            camera:
+              - { x: 28, y: 60, zoom: 1.2 }
+              - { line: 0, word: { en: named, hi: नाम है }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.1 }
+            cast:
+              - { art: hero-researcher, x: 24, y: 97, h: 74, acts: [{ do: tilt, line: 0, word: { en: a clue, hi: सुराग़ }, rot: -5 }, { do: tilt, line: 0, word: { en: named, hi: नाम है }, rot: 0 }, { do: move, line: 1, x: 32, dur: 0.8, steps: 3, tall: { x: 50 }, square: { x: 28 } }, { do: hop, line: 1, after: 0.9, amt: 6 }, { do: glow, line: 1, to: 0.7 }],
+                  tall: { x: 50, y: 85, h: 56 }, square: { x: 23, y: 98, h: 52 } }
+            words:
+              - { kind: line, line: 0, after: 0.1, text: { en: "How?", hi: "कैसे?" }, x: 66, y: 44, w: 60, size: 10, until: { line: 0, word: { en: named, hi: नाम है }, after: -0.2 },
+                  tall: { x: 50, y: 30, w: 80, size: 10 }, square: { x: 66, y: 40, w: 54, size: 8 } }
+              - { kind: card, line: 0, word: { en: named, hi: नाम है }, icon: search, text: { en: "“1 day after viewing the ad”", hi: "“1 day after viewing the ad”" }, note: { en: "One of Meta's counting windows (1d_view)", hi: "मेटा की गिनती की एक अवधि: विज्ञापन देखने के 1 दिन बाद (1d_view)" }, accent: { en: viewing, hi: viewing }, x: 66, y: 38, w: 82, size: 5.6,
+                  tall: { x: 50, y: 28, w: 88, size: 5 }, square: { x: 64, y: 34, w: 60, size: 4.4 } }
+              - { kind: card, line: 1, after: 0.35, icon: smartphone, text: { en: "No click needed", hi: "क्लिक ज़रूरी नहीं" }, x: 66, y: 64, w: 40, size: 5,
+                  tall: { x: 50, y: 46, w: 80, size: 4.6 }, square: { x: 64, y: 62, w: 46, size: 4.1 } }
+            fx:
+              - { fx: lamp, line: 0, word: { en: a clue, hi: सुराग़ }, at: [26, 40], size: 24, amt: 0.6, tall: { at: [50, 56] }, square: { at: [24, 54] } }
+              - { fx: spot, line: 1, at: [66, 40], size: 34, tall: { at: [50, 30] }, square: { at: [64, 36] } }
+              - { fx: burst, line: 1, after: 0.6, at: [66, 64], size: 32, over: true, tall: { at: [50, 46] }, square: { at: [64, 62] } }
+            shade:
+              - { side: right, line: 0, amt: 0.55, reach: 72, tall: { side: top, reach: 60 } }
         say:
           - en: How? Here is a clue, in Meta's own reference for developers. One of its counting windows is named, one day after viewing the ad.
             hi: कैसे? एक सुराग़ मेटा के अपने डेवलपर रेफ़रेंस में है। उसकी गिनती की एक अवधि का नाम है, विज्ञापन देखने के एक दिन बाद।
           - en: Viewing. No click needed!
             hi: देखने के। क्लिक ज़रूरी नहीं!
-      # The double count as a story, one step per line (was one long line under the quote).
+      # One family, two claims: Meta on one side, Google on the other, one booking in the middle.
       - id: twice
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "One family, two claims (example)", hi: "एक परिवार, दो दावे (उदाहरण)" }
-            steps:
-              - { icon: "brand:meta", title: { en: "Sees your Meta ad", hi: "मेटा पर विज्ञापन देखा" }, note: { en: "Scrolls past, no click", hi: "आगे बढ़ गए, क्लिक नहीं" }, line: 0 }
-              - { icon: "brand:google_ads", title: { en: "Clicks a Google ad", hi: "गूगल का विज्ञापन क्लिक किया" }, note: { en: "That evening", hi: "उसी शाम" }, line: 1 }
-              - { icon: receipt, title: { en: "Books once", hi: "बुकिंग एक बार" }, note: { en: "One paid order", hi: "एक ही ऑर्डर" }, line: 1 }
-              - { icon: users, title: { en: "Two claims", hi: "दो दावे" }, note: { en: "Meta: 1. Google: 1", hi: "मेटा: 1। गूगल: 1" }, best: true, line: 2 }
-            source: "Example. The window: Meta for Developers, Ads Action Stats (1d_view)"
+            set: home
+            tag: { en: "One family · an example", hi: "एक परिवार · एक उदाहरण" }
+            camera:
+              - { x: 50, y: 60, zoom: 1.2 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.1 }
+            cast:
+              - { art: family, x: 50, y: 97, h: 62, acts: [{ do: tilt, line: 0, word: { en: scroll past, hi: आगे बढ़ }, rot: 4 }, { do: tilt, line: 1, rot: 0 }, { do: hop, line: 1, word: { en: they book, hi: बुकिंग कर }, amt: 6 }, { do: glow, line: 1, word: { en: they book, hi: बुकिंग कर }, to: 0.7 }],
+                  tall: { x: 50, y: 86, h: 46 }, square: { x: 50, y: 98, h: 48 } }
+            words:
+              - { kind: card, line: 0, word: { en: Meta ad, hi: मेटा पर }, icon: "brand:meta", text: { en: "Sees a Meta ad", hi: "मेटा पर विज्ञापन देखा" }, note: { en: "Scrolls past, no click", hi: "आगे बढ़ गए, क्लिक नहीं" }, x: 20, y: 30, w: 54, size: 4.6, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 22, w: 84, size: 4.4 }, square: { x: 24, y: 24, w: 44, size: 3.6 } }
+              - { kind: card, line: 1, word: { en: Google ad, hi: गूगल का }, icon: "brand:google_ads", text: { en: "Clicks a Google ad", hi: "गूगल का विज्ञापन क्लिक किया" }, note: { en: "That evening", hi: "उसी शाम" }, x: 80, y: 30, w: 54, size: 4.6, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 31, w: 84, size: 4.4 }, square: { x: 76, y: 24, w: 44, size: 3.6 } }
+              - { kind: stamp, style: luggage, tone: good, line: 1, word: { en: they book, hi: बुकिंग कर }, after: 0.1, text: { en: "Booked once", hi: "बुकिंग एक बार" }, x: 50, y: 18, size: 5.2, rot: -3, until: { line: 2, word: { en: Meta counts, hi: मेटा यह }, after: -0.15 },
+                  tall: { x: 50, y: 42, size: 4.8 }, square: { x: 50, y: 44, size: 4.0 } }
+              - { kind: stamp, style: luggage, line: 2, word: { en: Meta counts, hi: मेटा यह }, text: { en: "Meta: 1", hi: "मेटा: 1" }, x: 18, y: 56, size: 5.0,
+                  tall: { x: 27, y: 44, w: 40, size: 4.6 }, square: { x: 22, y: 50, w: 36, size: 3.8 } }
+              - { kind: stamp, style: luggage, line: 2, word: { en: Google counts, hi: गूगल भी }, text: { en: "Google: 1", hi: "गूगल: 1" }, x: 82, y: 56, size: 5.0,
+                  tall: { x: 73, y: 44, w: 40, size: 4.6 }, square: { x: 78, y: 50, w: 36, size: 3.8 } }
+              - { kind: stamp, style: luggage, line: 2, word: { en: two claims, hi: दो दावे }, after: 0.05, text: { en: "One family, two claims", hi: "एक परिवार, दो दावे" }, x: 50, y: 18, size: 5.2, rot: -3,
+                  tall: { x: 50, y: 54, size: 4.6 }, square: { x: 50, y: 35, size: 4.0 } }
+            fx:
+              - {fx: posts, line: 0, word: {en: Meta ad, hi: मेटा पर}, from: [50, 60], n: 8, dur: 1.2, wall: [60, 40, 32, 40], cols: 4, gone: {line: 0, word: {en: scroll past, hi: आगे बढ़}, after: 0.4}, tall: {from: [50, 70], wall: [11.2, 14.0, 77.5, 27.7], cols: 4}, square: {from: [50, 70], wall: [6.5, 9.4, 87.0, 42], cols: 6}}
+              - { fx: beam, line: 2, word: { en: Meta counts, hi: मेटा यह }, after: 0.1, path: [[18, 62], [34, 70], [46, 64]], dur: 0.5, tall: { path: [[30, 48], [40, 60], [46, 66]] }, square: { path: [[22, 56], [36, 66], [46, 64]] } }
+              - { fx: beam, line: 2, word: { en: Google counts, hi: गूगल भी }, after: 0.1, path: [[82, 62], [66, 70], [54, 64]], dur: 0.5, tall: { path: [[70, 48], [60, 60], [54, 66]] }, square: { path: [[78, 56], [64, 66], [54, 64]] } }
+              - { fx: quake, line: 2, word: { en: two claims, hi: दो दावे }, after: 0.1, amt: 0.8 }
+            shade:
+              - { side: top, line: 0, amt: 0.5, reach: 55 }
         say:
           - en: Picture one family. They see your Meta ad, and scroll past.
             hi: एक परिवार की सोचिए। वे मेटा पर आपका विज्ञापन देखते हैं, और आगे बढ़ जाते हैं।
@@ -79,24 +137,40 @@ chapters:
             hi: उसी शाम गूगल का एक विज्ञापन उन्हें वापस लाता है, और वे बुकिंग कर लेते हैं।
           - en: If that window is in your settings, Meta counts the booking. Google counts it too. One family, two claims.
             hi: अगर यह अवधि आपकी सेटिंग में है, तो मेटा यह बुकिंग अपने खाते में गिनता है। गूगल भी गिनता है। एक परिवार, दो दावे।
+      # Priya celebrates reach on the stage; the director's chair asks the one question.
       - id: priya
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: whatsapp
-            format: chat
-            side: right
-            kicker: { en: "Example", hi: "उदाहरण" }
-            title: { en: "Reached is not booked", hi: "पहुँचना, बुक करना नहीं है" }
-            handle: Priya
-            messages:
-              - { from: them, text: { en: "Meta update: 40,000 people reached in six days! The report says the ads are a hit.", hi: "मेटा अपडेट: छह दिन में 40,000 लोगों तक पहुँच! रिपोर्ट कहती है, विज्ञापन हिट हैं।" }, time: "09:12", line: 0 }
-              - { from: us, text: { en: "Lovely. How many of them booked?", hi: "बढ़िया। इनमें से कितनों ने बुकिंग की?" }, time: "09:14", line: 1 }
-            callouts:
-              - { icon: megaphone, text: { en: "40,000 reached: seen, not sold", hi: "40,000 तक पहुँच: देखा, ख़रीदा नहीं" }, accent: { en: "seen, not sold", hi: "देखा, ख़रीदा नहीं" }, line: 1 }
-              - { icon: alarm-clock, text: { en: "Two hours a week: keep, fix or pause?", hi: "हफ़्ते में दो घंटे: चलने दें, सुधारें या रोकें?" }, line: 2 }
-            source: "Example chat, example numbers"
+            set: stage
+            tag: { en: "An example", hi: "एक उदाहरण" }
+            camera:
+              - { x: 30, y: 60, zoom: 1.2 }
+              - { line: 0, word: { en: Forty thousand, hi: चालीस हज़ार }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.1 }
+            cast:
+              - { art: priya-happy, x: 24, y: 97, h: 76, acts: [{ do: hop, line: 0, word: { en: thrilled, hi: ख़ुश }, amt: 7 }, { do: swap, line: 1, after: 0.5, art: priya-worried }],
+                  tall: { x: 30, y: 85, h: 52 }, square: { x: 23, y: 98, h: 52 } }
+              - { art: director-chair, x: 82, y: 97, h: 48, line: 1, after: -0.3, enter: right, idle: none, acts: [{ do: hop, line: 1, after: 0.3, amt: 3 }, { do: glow, line: 2, word: { en: one decision, hi: एक फ़ैसला }, to: 0.7 }],
+                  tall: { x: 74, y: 85, h: 34 }, square: { x: 82, y: 98, h: 36 } }
+            words:
+              - { kind: count, line: 0, word: { en: Forty thousand, hi: चालीस हज़ार }, to: 40000, dur: 1.0, label: { en: "people reached in six days", hi: "लोगों तक पहुँच, छह दिन में" }, accent: { en: reached, hi: पहुँच }, x: 64, y: 40, until: { line: 1, after: 0.1 },
+                  tall: { x: 50, y: 30 }, square: { x: 64, y: 36 } }
+              - { kind: bubble, line: 1, after: 0.3, side: right, text: { en: "How many of them booked?", hi: "इनमें से कितनों ने बुकिंग की?" }, accent: { en: "booked?", hi: "बुकिंग की?" }, x: 56, y: 36, w: 66, size: 6.4, dur: 0.9, dots: 0.15, until: { line: 2, word: { en: two hours, hi: दो घंटे }, after: -0.15 },
+                  tall: { x: 50, y: 30, w: 80, size: 6.2 }, square: { x: 54, y: 32, w: 62, size: 5 } }
+              - { kind: card, line: 2, word: { en: two hours, hi: दो घंटे }, icon: alarm-clock, text: { en: "Two hours a week", hi: "हफ़्ते में दो घंटे" }, x: 56, y: 22, w: 62, size: 5,
+                  tall: { x: 50, y: 22, w: 76, size: 4.6 }, square: { x: 56, y: 20, w: 54, size: 4 } }
+              - { kind: stamp, style: board, tone: good, line: 2, word: { en: Keep, hi: चलने दें }, text: { en: "Keep", hi: "चलने दें" }, x: 38, y: 46, size: 5.0,
+                  tall: { x: 26, y: 38, size: 4.6 }, square: { x: 34, y: 42, size: 3.8 } }
+              - { kind: stamp, style: board, line: 2, word: { en: fix, hi: सुधारें }, text: { en: "Fix", hi: "सुधारें" }, x: 56, y: 52, size: 5.0,
+                  tall: { x: 50, y: 46, size: 4.6 }, square: { x: 58, y: 54, size: 3.8 } }
+              - { kind: stamp, style: board, line: 2, word: { en: pause, hi: रोकें }, text: { en: "Pause", hi: "रोकें" }, x: 74, y: 46, size: 5.0,
+                  tall: { x: 74, y: 38, size: 4.6 }, square: { x: 80, y: 42, size: 3.8 } }
+            fx:
+              - { fx: confetti, line: 0, word: { en: Forty thousand, hi: चालीस हज़ार }, after: 0.5, at: [50, 30], n: 90, over: true }
+              - { fx: spot, line: 1, word: { en: How many, hi: कितनों ने }, at: [82, 72], size: 30, until: { line: 2 }, tall: { at: [74, 70] }, square: { at: [82, 78] } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 50 }
         say:
           - en: Meanwhile, Priya is thrilled. Forty thousand people reached in six days. Also an example number.
             hi: उधर प्रिया बहुत ख़ुश है। छह दिन में चालीस हज़ार लोगों तक पहुँच। यह भी उदाहरण का आँकड़ा है।
@@ -109,16 +183,37 @@ chapters:
   - id: concept
     title: { en: "Seen, clicked, booked", hi: "देखा, क्लिक किया, बुक किया" }
     scenes:
+      # Three steps, climbed one at a time at the airport: seen, clicked, booked.
       - id: ladder
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Every ad number sits on one of three steps", hi: "विज्ञापन का हर आँकड़ा तीन में से एक सीढ़ी पर है" }
-            steps:
-              - { icon: megaphone, title: { en: "Seen", hi: "देखा गया" }, note: { en: "Reach, times shown: the ad is running", hi: "पहुँच, कितनी बार दिखा: विज्ञापन चल रहा है" }, line: 0 }
-              - { icon: target, title: { en: "Clicked", hi: "क्लिक" }, note: { en: "Cost per click: is the ad pulling?", hi: "हर क्लिक की क़ीमत: विज्ञापन खींच रहा है?" }, line: 1 }
-              - { icon: receipt, title: { en: "Booked", hi: "बुकिंग" }, note: { en: "Counted from your own orders", hi: "आपके अपने ऑर्डर से गिनी गई" }, best: true, line: 2 }
+            set: airport
+            tag: { en: "Every ad number sits on one of three steps", hi: "विज्ञापन का हर आँकड़ा तीन में से एक सीढ़ी पर" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-data, x: 14, y: 97, h: 46, acts: [{ do: move, line: 1, word: { en: clicked, hi: क्लिक }, x: 44, dur: 1.0 }, { do: move, line: 2, word: { en: booked, hi: बुकिंग }, x: 76, dur: 1.0 }, { do: hop, line: 2, word: { en: own orders, hi: अपने ऑर्डर }, amt: 6 }, { do: glow, line: 2, word: { en: own orders, hi: अपने ऑर्डर }, to: 0.8 }],
+                  tall: { x: 20, y: 86, h: 32, acts: [{ do: move, line: 1, word: { en: clicked, hi: क्लिक }, x: 50, dur: 1.0 }, { do: move, line: 2, word: { en: booked, hi: बुकिंग }, x: 80, dur: 1.0 }] },
+                  square: { x: 14, y: 98, h: 34, acts: [{ do: move, line: 1, word: { en: clicked, hi: क्लिक }, x: 46, dur: 1.0 }, { do: move, line: 2, word: { en: booked, hi: बुकिंग }, x: 78, dur: 1.0 }] } }
+            words:
+              - { kind: card, line: 0, word: { en: seen, hi: देखा गया }, icon: megaphone, text: { en: "1 · Seen", hi: "1 · देखा गया" }, note: { en: "Reach, times shown: the ad is running", hi: "पहुँच, कितनी बार दिखा: विज्ञापन चल रहा है" }, x: 20, y: 62, w: 44, size: 4.2, until: { line: 1, word: { en: clicked, hi: क्लिक }, after: 0.6 },
+                  tall: { x: 50, y: 46, w: 84, size: 4.4 }, square: { x: 18, y: 64, w: 32, size: 3.3 } }
+              - { kind: stamp, style: ribbon, line: 0, word: { en: Nothing more, hi: ज़्यादा कुछ नहीं }, text: { en: "Nothing more", hi: "इससे ज़्यादा नहीं" }, x: 22, y: 40, size: 5.0, rot: -3, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 56, size: 4.6 }, square: { x: 22, y: 44, size: 3.8 } }
+              - { kind: card, line: 1, word: { en: clicked, hi: क्लिक }, icon: target, text: { en: "2 · Clicked", hi: "2 · क्लिक" }, note: { en: "Cost per click: is the ad pulling?", hi: "हर क्लिक की क़ीमत: विज्ञापन खींच रहा है?" }, x: 50, y: 42, w: 44, size: 4.2, until: { line: 2, word: { en: booked, hi: बुकिंग }, after: 0.6 },
+                  tall: { x: 50, y: 34, w: 84, size: 4.4 }, square: { x: 50, y: 43, w: 32, size: 3.3 } }
+              - { kind: card, line: 2, word: { en: booked, hi: बुकिंग }, icon: receipt, text: { en: "3 · Booked", hi: "3 · बुकिंग" }, note: { en: "Counted from your own orders", hi: "आपके अपने ऑर्डर से गिनी गई" }, accent: { en: Booked, hi: बुकिंग }, x: 80, y: 22, w: 44, size: 4.2,
+                  tall: { x: 50, y: 22, w: 84, size: 4.4 }, square: { x: 82, y: 22, w: 32, size: 3.3 } }
+              - { kind: stamp, style: ribbon, line: 2, word: { en: Never, hi: कभी नहीं }, text: { en: "Never the platform's report", hi: "प्लैटफ़ॉर्म की रिपोर्ट से कभी नहीं" }, x: 56, y: 64, size: 5.0, rot: -3,
+                  tall: { x: 50, y: 58, size: 4.6 }, square: { x: 62, y: 64, size: 3.8 } }
+            fx:
+              - { fx: arrow, line: 1, word: { en: clicked, hi: क्लिक }, after: -0.2, from: [26, 56], to: [42, 46], tall: { from: [20, 52], to: [40, 40] }, square: { from: [24, 58], to: [42, 48] } }
+              - { fx: arrow, line: 2, word: { en: booked, hi: बुकिंग }, after: -0.2, from: [58, 38], to: [74, 28], tall: { from: [60, 40], to: [76, 28] }, square: { from: [58, 38], to: [76, 28] } }
+              - { fx: burst, line: 2, word: { en: own orders, hi: अपने ऑर्डर }, after: 0.2, at: [80, 22], size: 30, tall: { at: [50, 22] }, square: { at: [82, 22] } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 55 }
         say:
           - en: Every ad number sits on one of three steps. Step one, seen. Reach, and times shown. It proves the ad is running. Nothing more.
             hi: विज्ञापन का हर आँकड़ा तीन में से किसी एक सीढ़ी पर होता है। पहली सीढ़ी, देखा गया। पहुँच, और कितनी बार दिखा। इससे बस इतना साबित होता है कि विज्ञापन चल रहा है। इससे ज़्यादा कुछ नहीं।
@@ -126,35 +221,65 @@ chapters:
             hi: दूसरी सीढ़ी, क्लिक। हर क्लिक की क़ीमत बताती है कि विज्ञापन लोगों को खींच रहा है या नहीं। विज्ञापन की जाँच इसी से होती है।
           - en: Step three, booked. That one you count from your own orders. Never from a platform's report.
             hi: तीसरी सीढ़ी, बुकिंग। इसे आप अपने ऑर्डर से गिनते हैं। किसी प्लैटफ़ॉर्म की रिपोर्ट से कभी नहीं।
-      # Its own pictures, so the quote after it can start with its own words.
+      # The two reports pull at the same family from both sides of the night desk.
       - id: disagree
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Why the two reports disagree", hi: "दोनों रिपोर्टें अलग क्यों हैं" }
-            numbers: false
-            steps:
-              - { icon: "brand:meta", title: { en: "Meta's report", hi: "मेटा की रिपोर्ट" }, note: { en: "Counts by Meta's rules", hi: "मेटा के नियमों से गिनती" }, line: 0 }
-              - { icon: "brand:google_ads", title: { en: "Google's report", hi: "गूगल की रिपोर्ट" }, note: { en: "Counts by Google's rules", hi: "गूगल के नियमों से गिनती" }, line: 0 }
-              - { icon: users, title: { en: "The same family", hi: "वही एक परिवार" }, note: { en: "Both can claim it", hi: "दोनों दावा कर सकते हैं" }, best: true, line: 1 }
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "Why the two reports disagree", hi: "दोनों रिपोर्टें अलग क्यों हैं" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: family, x: 50, y: 98, h: 58, line: 0, word: { en: its own rules, hi: अपने नियमों }, enter: rise, acts: [{ do: shake, line: 1, word: { en: same family, hi: एक ही परिवार }, after: 0.3, amt: 0.8 }],
+                  tall: { x: 50, y: 86, h: 44 }, square: { x: 50, y: 99, h: 46 } }
+            words:
+              - { kind: card, line: 0, after: 0.2, icon: "brand:meta", text: { en: "Meta's report", hi: "मेटा की रिपोर्ट" }, note: { en: "Counts by Meta's rules", hi: "मेटा के नियमों से गिनती" }, x: 20, y: 34, w: 54, size: 4.8,
+                  tall: { x: 50, y: 24, w: 84, size: 4.6 }, square: { x: 24, y: 26, w: 44, size: 3.8 } }
+              - { kind: card, line: 0, word: { en: disagree, hi: अलग इसलिए }, icon: "brand:google_ads", text: { en: "Google's report", hi: "गूगल की रिपोर्ट" }, note: { en: "Counts by Google's rules", hi: "गूगल के नियमों से गिनती" }, x: 80, y: 34, w: 54, size: 4.8,
+                  tall: { x: 50, y: 34, w: 84, size: 4.6 }, square: { x: 76, y: 26, w: 44, size: 3.8 } }
+              - { kind: line, line: 1, word: { en: same family, hi: एक ही परिवार }, after: 0.1, text: { en: "Both claim it", hi: "दोनों का दावा" }, x: 50, y: 15, w: 60, size: 6,
+                  tall: { x: 50, y: 46, w: 84, size: 6.2 }, square: { x: 50, y: 46, w: 84, size: 5.3 } }
+            fx:
+              - { fx: beam, line: 1, word: { en: both, hi: दोनों }, path: [[20, 42], [32, 60], [44, 66]], dur: 0.5, tall: { path: [[30, 40], [40, 56], [46, 64]] }, square: { path: [[24, 34], [36, 56], [46, 62]] } }
+              - { fx: beam, line: 1, word: { en: both, hi: दोनों }, after: 0.1, path: [[80, 42], [68, 60], [56, 66]], dur: 0.5, tall: { path: [[70, 40], [60, 56], [54, 64]] }, square: { path: [[76, 34], [64, 56], [54, 62]] } }
+              - { fx: lamp, line: 0, after: -1, at: [50, 50], size: 30, amt: 0.4 }
+            shade:
+              - { side: top, line: 0, amt: 0.5, reach: 60 }
         say:
           - en: So the two reports disagree, because each platform counts by its own rules.
             hi: तो दोनों रिपोर्टें अलग इसलिए हैं, क्योंकि हर प्लैटफ़ॉर्म अपने नियमों से गिनता है।
           - en: And both can claim the same family.
             hi: और एक ही परिवार पर दोनों दावा कर सकते हैं।
+      # The vault keeps three counts in three boxes; the Sales page says so in its own words.
       - id: own-rules
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            brand: autogrowx
-            text: { en: "“Each platform's own count by its own rules; never added together or to your own sales.”", hi: "“हर प्लैटफ़ॉर्म की अपनी गिनती, उसके अपने नियमों से; न आपस में जोड़ी जाती है, न आपकी अपनी बिक्री में।”" }
-            accent: { en: "never added together", hi: "न आपस में जोड़ी जाती है" }
-            who: AutoGrow X
-            role: { en: "Sales page: What each ad platform reports", hi: "Sales पेज: What each ad platform reports" }
-            source: "AutoGrow X, Sales page (shown in English in the app)"
-            line: 0
+            set: vault
+            tag: { en: "AutoGrow X, the Sales page (shown in English in the app)", hi: "AutoGrow X, Sales पेज (ऐप में अंग्रेज़ी में)" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-data, x: 50, y: 97, h: 50, acts: [{ do: hop, line: 0, word: { en: apart, hi: अलग रखता }, amt: 5 }, { do: glow, line: 0, word: { en: Never added, hi: न आपस }, to: 0.7 }],
+                  tall: { x: 50, y: 88, h: 26 }, square: { x: 50, y: 98, h: 36 } }
+            words:
+              - { kind: stamp, style: luggage, line: 0, word: { en: apart, hi: अलग रखता }, text: { en: "Meta's count", hi: "मेटा की गिनती" }, x: 20, y: 62, size: 5.0, rot: -3,
+                  tall: { x: 50, y: 42, size: 4.6 }, square: { x: 26, y: 60, size: 3.8 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: apart, hi: अलग रखता }, after: 0.25, text: { en: "Your own sales", hi: "आपकी अपनी बिक्री" }, tone: good, x: 50, y: 76, size: 5.0, rot: 3,
+                  tall: { x: 50, y: 52, size: 4.6 }, square: { x: 50, y: 74, size: 3.8 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: apart, hi: अलग रखता }, after: 0.5, text: { en: "Google's count", hi: "गूगल की गिनती" }, x: 80, y: 62, size: 5.0, rot: 3,
+                  tall: { x: 50, y: 62, size: 4.6 }, square: { x: 74, y: 60, size: 3.8 } }
+              - { kind: card, line: 0, word: { en: Sales page, hi: Sales पेज }, icon: message-quote, text: { en: "“Each platform's own count by its own rules; never added together or to your own sales.”", hi: "“हर प्लैटफ़ॉर्म की अपनी गिनती, उसके अपने नियमों से; न आपस में जोड़ी जाती है, न आपकी अपनी बिक्री में।”" }, accent: { en: never added together, hi: न आपस में जोड़ी जाती है }, x: 50, y: 24, w: 120, size: 5,
+                  tall: { x: 50, y: 28, w: 88, size: 4.6 }, square: { x: 50, y: 24, w: 88, size: 4 } }
+            fx:
+              - { fx: spot, line: 0, word: { en: apart, hi: अलग रखता }, at: [50, 60], size: 40 }
+              - { fx: burst, line: 0, word: { en: Never added, hi: न आपस }, after: 0.2, at: [50, 54], size: 28, tall: { at: [50, 48] }, square: { at: [50, 56] } }
+            shade:
+              - { side: top, line: 0, amt: 0.5, reach: 50 }
         say:
           - en: So AutoGrow X keeps those counts apart. Its Sales page says, each platform's own count, by its own rules. Never added together, or to your own sales.
             hi: इसलिए AutoGrow X इन गिनतियों को अलग रखता है। उसका Sales पेज कहता है, हर प्लैटफ़ॉर्म की अपनी गिनती, उसके अपने नियमों से। न आपस में जोड़ी जाती है, न आपकी अपनी बिक्री में।
@@ -163,27 +288,64 @@ chapters:
   - id: direct
     title: { en: "Ask for a diagnosis, not applause", hi: "तारीफ़ नहीं, जाँच माँगिए" }
     scenes:
-      - id: weak-strong
+      # Applause in the film studio: the vague question gets the biggest number.
+      - id: applause
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two ways to ask about a running ad", hi: "चलते विज्ञापन के बारे में पूछने के दो तरीक़े" }
-            left:
-              label: { en: "Vague", hi: "गोलमोल" }
-              text: { en: "“How are our Meta ads doing?”", hi: "“हमारे मेटा विज्ञापन कैसे चल रहे हैं?”" }
-              note: { en: "You get the biggest number: reach", hi: "जवाब में सबसे बड़ा आँकड़ा मिलता है: पहुँच" }
-              line: 0
-            right:
-              label: { en: "Directed", hi: "साफ़ दिशा" }
-              text: { en: "“What is our cost per click on Meta this week, against last week? Which days are still estimates? Do not use Meta's own count of sales. Say what you cannot see.”", hi: "“इस हफ़्ते मेटा पर हमारी हर क्लिक की क़ीमत क्या है, पिछले हफ़्ते के मुक़ाबले? कौन-से दिन अभी अनुमान हैं? मेटा की अपनी बिक्री की गिनती मत लो। जो नहीं देख सकते, वह बताओ।”" }
-              accent: { en: "Say what you cannot see.", hi: "जो नहीं देख सकते, वह बताओ।" }
-              line: 1
-            verdict: { text: { en: "One yardstick, two weeks, honest gaps", hi: "एक पैमाना, दो हफ़्ते, सच्ची कमियाँ" }, line: 2 }
-            source: "Example brief"
+            set: film-studio
+            tag: { en: "A vague question", hi: "गोलमोल सवाल" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: chatbot-happy, x: 76, y: 97, h: 62, acts: [{ do: hop, line: 0, word: { en: biggest number, hi: सबसे बड़ा }, amt: 7 }, { do: glow, line: 0, word: { en: Reach, hi: पहुँच }, to: 0.7 }],
+                  tall: { x: 66, y: 86, h: 46 }, square: { x: 78, y: 98, h: 46 } }
+            words:
+              - { kind: bubble, line: 0, after: 0.1, side: left, text: { en: "How are our Meta ads doing?", hi: "हमारे मेटा विज्ञापन कैसे चल रहे हैं?" }, x: 34, y: 28, w: 66, size: 6, dur: 1.0, dots: 0.2,
+                  tall: { x: 50, y: 24, w: 80, size: 6 }, square: { x: 40, y: 24, w: 66, size: 5 } }
+              - { kind: count, line: 0, word: { en: Reach, hi: पहुँच }, to: 40000, dur: 0.9, label: { en: "reached!", hi: "तक पहुँच!" }, x: 34, y: 56,
+                  tall: { x: 50, y: 42 }, square: { x: 38, y: 52 } }
+              - { kind: card, line: 0, word: { en: Reach, hi: पहुँच }, after: 1.0, icon: party-popper, text: { en: "Applause, not a diagnosis", hi: "तारीफ़, जाँच नहीं" }, x: 38, y: 78, w: 40, size: 3.7,
+                  tall: { x: 50, y: 54, w: 80, size: 4.2 }, square: { x: 38, y: 74, w: 46, size: 3.4 } }
+            fx:
+              - { fx: confetti, line: 0, word: { en: Reach, hi: पहुँच }, after: 0.3, at: [50, 30], n: 80, over: true }
+              - { fx: spot, line: 0, word: { en: biggest number, hi: सबसे बड़ा }, at: [76, 66], size: 34 }
+            shade:
+              - { side: left, line: 0, amt: 0.5, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: Ask, how are our Meta ads doing, and you get the biggest number in the room. Reach.
             hi: पूछिए, हमारे मेटा विज्ञापन कैसे चल रहे हैं, तो आपको सबसे बड़ा आँकड़ा थमा दिया जाता है। पहुँच।
+      # The directed question, written on the shop's counter: one yardstick, two weeks, two rules.
+      - id: directed
+        type: motion
+        motion:
+          template: story
+          data:
+            set: shop
+            set_at: { y: 12 }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-strategist, x: 20, y: 97, h: 60, acts: [{ do: move, line: 0, after: 0.1, x: 32, dur: 1.0, steps: 3, tall: { x: 30 }, square: { x: 26 } }, { do: tilt, line: 0, after: 1.2, rot: -5 }, { do: tilt, line: 0, word: { en: one yardstick, hi: एक पैमाना }, after: -0.3, rot: 0 }, { do: hop, line: 0, word: { en: one yardstick, hi: एक पैमाना }, amt: 4 }, { do: hop, line: 1, word: { en: two rules, hi: दो नियम }, amt: 5 }],
+                  tall: { x: 26, y: 86, h: 42 }, square: { x: 18, y: 98, h: 44 } }
+            words:
+              - { kind: card, line: 0, word: { en: one yardstick, hi: एक पैमाना }, icon: chart-column, text: { en: "Cost per click on Meta", hi: "मेटा पर हर क्लिक की क़ीमत" }, x: 62, y: 36, w: 60, size: 4.4, until: { line: 1, word: { en: Do not use, hi: मत लो }, after: -0.15 },
+                  tall: { x: 50, y: 33, w: 76, size: 4.4 }, square: { x: 62, y: 36, w: 54, size: 3.6 } }
+              - { kind: card, line: 0, word: { en: two periods, hi: दो हफ़्ते }, icon: calendar, text: { en: "This week against last week", hi: "यह हफ़्ता, पिछले हफ़्ते के मुक़ाबले" }, x: 62, y: 52, w: 60, size: 4.4, until: { line: 1, word: { en: Do not use, hi: मत लो }, after: -0.15 },
+                  tall: { x: 50, y: 42, w: 76, size: 4.4 }, square: { x: 62, y: 50, w: 54, size: 3.6 } }
+              - { kind: card, line: 0, word: { en: still estimates, hi: अभी अनुमान }, icon: search, text: { en: "Which days are still estimates?", hi: "कौन-से दिन अभी अनुमान हैं?" }, x: 62, y: 68, w: 60, size: 4.4, until: { line: 1, word: { en: Do not use, hi: मत लो }, after: -0.15 },
+                  tall: { x: 50, y: 51, w: 76, size: 4.4 }, square: { x: 62, y: 64, w: 54, size: 3.6 } }
+              - { kind: card, line: 1, word: { en: Do not use, hi: मत लो }, icon: receipt, text: { en: "Not Meta's own count of sales", hi: "मेटा की अपनी बिक्री की गिनती नहीं" }, x: 62, y: 40, w: 62, size: 4.8,
+                  tall: { x: 50, y: 35, w: 80, size: 4.6 }, square: { x: 62, y: 40, w: 56, size: 3.8 } }
+              - { kind: card, line: 1, word: { en: cannot see, hi: नहीं देख }, icon: shield-check, text: { en: "Say what you cannot see", hi: "जो नहीं देख सकते, वह बताओ" }, accent: { en: cannot see, hi: नहीं देख सकते }, x: 62, y: 58, w: 62, size: 4.8,
+                  tall: { x: 50, y: 45, w: 80, size: 4.6 }, square: { x: 62, y: 56, w: 56, size: 3.8 } }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
+              - { fx: burst, line: 1, word: { en: cannot see, hi: नहीं देख }, after: 0.3, at: [62, 58], size: 30, over: true, tall: { at: [50, 45] }, square: { at: [62, 56] } }
+            shade:
+              - { side: all, line: 0, amt: 0.4 }
+        say:
           - en: The directed question names one yardstick, cost per click, and two periods. It asks which days are still estimates.
             hi: साफ़ सवाल एक पैमाना बताता है, हर क्लिक की क़ीमत, और दो हफ़्ते। वह पूछता है कि कौन-से दिन अभी अनुमान हैं।
             say_as: { estimates: noun }
@@ -201,26 +363,37 @@ chapters:
         steps:
           - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5 }
           - { do: type, target: { label: "Message the assistant" }, text: "What is our cost per click on Meta this week, against last week? Which days are still estimates? Do not use Meta's own count of sales. Say what you cannot see." }
+      # An example answer, at night in the bedroom: estimates named, a gap admitted.
       - id: answer
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: autogrowx
-            format: chat
-            side: left
-            kicker: { en: "Example", hi: "उदाहरण" }
-            title: { en: "An answer that names its gaps", hi: "ऐसा जवाब, जो अपनी कमियाँ बताता है" }
-            handle: AutoGrow X
-            messages:
-              - { from: us, text: { en: "Cost per click on Meta this week, against last week?", hi: "इस हफ़्ते मेटा पर हर क्लिक की क़ीमत, पिछले हफ़्ते के मुक़ाबले?" }, time: "09:20", line: 0 }
-              - { from: them, text: { en: "Cost per click (the average price of one click) on Meta is ₹12.60 so far this week. Three days are still estimates. No number for last week.", hi: "मेटा पर Cost per click (एक क्लिक की औसत क़ीमत) इस हफ़्ते अब तक ₹12.60 है। तीन दिन अभी अनुमान हैं। पिछले हफ़्ते का आँकड़ा नहीं है।" }, time: "09:20", line: 0 }
-              - { from: them, text: { en: "I cannot see how many different people an ad reached. For sales, open Money.", hi: "मैं नहीं देख सकता कि विज्ञापन कितने अलग-अलग लोगों तक पहुँचा। बिक्री के लिए Money खोलिए।" }, button: { en: "Go to Money", hi: "Go to Money" }, time: "09:20", line: 1 }
-            callouts:
-              - { icon: search, text: { en: "Estimates named", hi: "अनुमान साफ़ बताए" }, line: 0 }
-              - { icon: shield-check, text: { en: "A gap admitted, not guessed", hi: "कमी मानी, अंदाज़ा नहीं लगाया" }, accent: { en: "not guessed", hi: "अंदाज़ा नहीं लगाया" }, line: 1 }
-              - { icon: receipt, text: { en: "Sales: your own orders", hi: "बिक्री: आपके अपने ऑर्डर" }, line: 2 }
-            source: "Example chat, example numbers"
+            set: bedroom
+            tag: { en: "An example answer, example numbers", hi: "जवाब का एक उदाहरण, उदाहरण के आँकड़े" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-assistant, x: 78, y: 97, h: 66, acts: [{ do: hop, line: 0, word: { en: Cost per click, hi: हर क्लिक }, amt: 5 }, { do: tilt, line: 1, word: { en: admits, hi: मानता }, rot: -6 }, { do: tilt, line: 2, rot: 0 }, { do: hop, line: 2, word: { en: Money, hi: Money }, amt: 5 }],
+                  tall: { x: 68, y: 86, h: 48 }, square: { x: 80, y: 98, h: 48 } }
+            words:
+              - { kind: count, line: 0, word: { en: Cost per click, hi: हर क्लिक }, to: 12.6, decimals: 2, prefix: "₹", dur: 0.9, label: { en: "a click on Meta, this week so far", hi: "मेटा पर एक क्लिक, इस हफ़्ते अब तक" }, x: 36, y: 30, until: { line: 1, after: 0.05 },
+                  tall: { x: 50, y: 26 }, square: { x: 38, y: 26 } }
+              - { kind: card, line: 0, word: { en: three days, hi: तीन दिन }, icon: search, text: { en: "3 days: still estimates", hi: "3 दिन: अभी अनुमान" }, accent: { en: estimates, hi: अनुमान }, x: 36, y: 56, w: 62, size: 5, until: { line: 1, after: 0.05 },
+                  tall: { x: 50, y: 42, w: 80, size: 4.6 }, square: { x: 38, y: 52, w: 56, size: 4 } }
+              - { kind: card, line: 1, after: 0.15, icon: calendar, text: { en: "Last week: no number, so no comparison", hi: "पिछला हफ़्ता: आँकड़ा नहीं, तो तुलना नहीं" }, x: 36, y: 30, w: 66, size: 4.8, until: { line: 2, word: { en: Money, hi: Money }, after: -0.15 },
+                  tall: { x: 50, y: 26, w: 84, size: 4.6 }, square: { x: 38, y: 26, w: 60, size: 3.8 } }
+              - { kind: line, line: 1, word: { en: admits, hi: मानता }, after: 0.2, text: { en: "A gap admitted", hi: "कमी मानी" }, x: 36, y: 54, w: 70, size: 6.6, until: { line: 2, word: { en: Money, hi: Money }, after: -0.15 },
+                  tall: { x: 50, y: 40, w: 84, size: 6.2 }, square: { x: 38, y: 50, w: 84, size: 5.1 } }
+              - { kind: card, line: 1, word: { en: different people, hi: अलग-अलग लोगों }, icon: users, text: { en: "Can't see: how many different people", hi: "नहीं दिखता: कितने अलग-अलग लोग" }, x: 36, y: 76, w: 66, size: 4.4, until: { line: 2, word: { en: Money, hi: Money }, after: -0.15 },
+                  tall: { x: 50, y: 52, w: 84, size: 4.2 }, square: { x: 38, y: 72, w: 60, size: 3.6 } }
+              - { kind: card, line: 2, word: { en: Money, hi: Money }, icon: receipt, text: { en: "Sales? Go to Money", hi: "बिक्री? Money देखिए" }, note: { en: "Your own orders", hi: "आपके अपने ऑर्डर" }, x: 36, y: 40, w: 60, size: 5.6,
+                  tall: { x: 50, y: 32, w: 72, size: 5.2 }, square: { x: 40, y: 36, w: 50, size: 4.4 } }
+            fx:
+              - { fx: lamp, line: 0, after: -1, at: [78, 44], size: 26, amt: 0.5, tall: { at: [68, 56] }, square: { at: [80, 52] } }
+              - { fx: burst, line: 1, word: { en: admits, hi: मानता }, after: 0.45, at: [36, 54], size: 30, over: true, tall: { at: [50, 40] }, square: { at: [38, 50] } }
+            shade:
+              - { side: left, line: 0, amt: 0.55, reach: 80, tall: { side: top, reach: 60 } }
         say:
           - en: Here is an example answer, with example numbers. Cost per click on Meta so far this week, and three days marked as estimates.
             hi: यह रहा जवाब का एक उदाहरण, उदाहरण के आँकड़ों के साथ। इस हफ़्ते अब तक मेटा पर हर क्लिक की क़ीमत, और तीन दिन जो अभी अनुमान हैं।
@@ -234,18 +407,37 @@ chapters:
   - id: evaluate
     title: { en: "Five checks on any ad report", hi: "हर विज्ञापन रिपोर्ट की पाँच जाँचें" }
     scenes:
+      # A gate in the hills: three checks pass, two fail and the report is turned back.
       - id: checks
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Before you trust an ad report", hi: "विज्ञापन रिपोर्ट पर भरोसे से पहले" }
-            items:
-              - { icon: target, text: { en: "Judged against the yardstick set at launch", hi: "लॉन्च पर तय पैमाने से परखा गया" }, accent: { en: "set at launch", hi: "लॉन्च पर तय" }, tone: do, line: 0 }
-              - { icon: search, text: { en: "Estimates and missing numbers named", hi: "अनुमान और ग़ायब आँकड़े बताए गए" }, tone: do, line: 1 }
-              - { icon: receipt, text: { en: "Sales counted from your own orders", hi: "बिक्री आपके अपने ऑर्डर से गिनी गई" }, tone: do, line: 2 }
-              - { icon: megaphone, text: { en: "Reach offered as proof of success", hi: "पहुँच को कामयाबी का सबूत बताना" }, tone: dont, line: 3 }
-              - { icon: coins, text: { en: "Platform counts added together", hi: "प्लैटफ़ॉर्म की गिनतियाँ आपस में जोड़ना" }, tone: dont, line: 4 }
+            set: hills
+            tag: { en: "Before you trust an ad report", hi: "विज्ञापन रिपोर्ट पर भरोसे से पहले" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: inspector, x: 50, y: 97, h: 64, acts: [{ do: hop, line: 0, word: { en: set at launch, hi: लॉन्च पर }, amt: 4 }, { do: hop, line: 1, word: { en: missing, hi: ग़ायब }, amt: 4 }, { do: hop, line: 2, word: { en: own orders, hi: अपने ऑर्डर }, amt: 4 }, { do: shake, line: 3, word: { en: push back, hi: सवाल उठाइए }, amt: 1 }, { do: shake, line: 4, word: { en: stop reading, hi: पढ़ना }, amt: 1.2 }],
+                  tall: { x: 50, y: 86, h: 44 }, square: { x: 50, y: 98, h: 44 } }
+            words:
+              - { kind: stamp, style: ribbon, line: 0, word: { en: set at launch, hi: लॉन्च पर }, tone: good, text: { en: "Yardstick set at launch", hi: "लॉन्च पर तय पैमाना" }, x: 26, y: 24, size: 5.0,
+                  tall: { x: 50, y: 21, size: 4.6 }, square: { x: 50, y: 18, size: 3.8 } }
+              - { kind: stamp, style: ribbon, line: 1, word: { en: missing, hi: ग़ायब }, tone: good, text: { en: "Gaps named", hi: "अनुमान और कमियाँ बताईं" }, x: 74, y: 24, size: 5.0,
+                  tall: { x: 50, y: 29, size: 4.6 }, square: { x: 50, y: 28, size: 3.8 } }
+              - { kind: stamp, style: ribbon, line: 2, word: { en: own orders, hi: अपने ऑर्डर }, tone: good, text: { en: "Sales from own orders", hi: "अपने ऑर्डर से बिक्री" }, x: 26, y: 44, size: 5.0,
+                  tall: { x: 50, y: 37, size: 4.6 }, square: { x: 50, y: 38, size: 3.8 } }
+              - { kind: stamp, style: ribbon, line: 3, word: { en: push back, hi: सवाल उठाइए }, text: { en: "Reach as proof? Push back", hi: "पहुँच सबूत? सवाल उठाइए" }, x: 73, y: 46, size: 5.0, rot: -3,
+                  tall: { x: 50, y: 47, size: 4.6 }, square: { x: 62, y: 50, size: 3.8 } }
+              - { kind: stamp, style: ribbon, line: 4, word: { en: stop reading, hi: पढ़ना }, text: { en: "Counts added? Stop", hi: "गिनती जोड़ी? रुकिए" }, x: 24, y: 72, size: 5.4, rot: -3,
+                  tall: { x: 50, y: 56, size: 5.0 }, square: { x: 50, y: 60, size: 4.1 } }
+            fx:
+              - { fx: burst, line: 0, word: { en: set at launch, hi: लॉन्च पर }, after: 0.3, at: [20, 24], size: 16, tall: { at: [12, 21] }, square: { at: [50, 18] } }
+              - { fx: burst, line: 1, word: { en: missing, hi: ग़ायब }, after: 0.3, at: [80, 24], size: 16, tall: { at: [12, 29] }, square: { at: [50, 28] } }
+              - { fx: burst, line: 2, word: { en: own orders, hi: अपने ऑर्डर }, after: 0.3, at: [20, 44], size: 16, tall: { at: [12, 37] }, square: { at: [50, 38] } }
+              - { fx: quake, line: 4, word: { en: stop reading, hi: पढ़ना }, after: 0.1, amt: 1 }
+            shade:
+              - { side: top, line: 0, amt: 0.5, reach: 60 }
         say:
           - en: So before you trust any ad report, check five things. Is it judged against the yardstick you set at launch?
             hi: तो किसी भी विज्ञापन रिपोर्ट पर भरोसा करने से पहले, पाँच चीज़ें जाँचिए। क्या इसे उस पैमाने से परखा गया है, जो आपने लॉन्च पर तय किया था?
@@ -329,17 +521,42 @@ chapters:
           - { do: scroll, target: { text: "What each ad platform reports", exact: true }, line: 2 }
           - { do: zoom, target: { text: "What each ad platform reports", exact: true }, scale: 1.4, line: 2 }
           - { do: ring, target: { text: "never added together or to your own sales", exact: false }, line: 2 }
+      # The weekly decision on the road: the bus keeps going, a sign is fixed, or the brake comes down.
       - id: decide
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "One decision a week", hi: "हफ़्ते में एक फ़ैसला" }
-            steps:
-              - { icon: badge-check, title: { en: "Keep", hi: "चलने दें" }, note: { en: "₹15 a click or less, bookings arriving", hi: "हर क्लिक ₹15 या कम, बुकिंग आ रही हैं" }, best: true, line: 0 }
-              - { icon: paintbrush, title: { en: "Fix", hi: "सुधारें" }, note: { en: "Cheap clicks, no bookings: fix the page", hi: "सस्ते क्लिक, बुकिंग नहीं: पेज सुधारिए" }, line: 1 }
-              - { icon: circle-pause, title: { en: "Pause", hi: "रोकें" }, note: { en: "Far over ₹15 after settling in", hi: "जमने के बाद भी ₹15 से बहुत ऊपर" }, line: 2 }
-            source: "Example yardstick: ₹15 a click"
+            set: road
+            set_at: { y: 60 }
+            tag: { en: "One decision a week · example yardstick ₹15 a click", hi: "हफ़्ते में एक फ़ैसला · उदाहरण का पैमाना ₹15 प्रति क्लिक" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: minibus, x: 12, y: 96, h: 32, enter: left, idle: none, acts: [{ do: move, line: 0, word: { en: Keep it running, hi: चलने दीजिए }, x: 40, dur: 1.6, steps: 2 }, { do: move, line: 2, word: { en: Pause it, hi: उसे रोकिए }, x: 52, dur: 0.6 }],
+                  tall: { x: 18, y: 86, h: 22, acts: [{ do: move, line: 0, word: { en: Keep it running, hi: चलने दीजिए }, x: 44, dur: 1.6, steps: 2 }, { do: move, line: 2, word: { en: Pause it, hi: उसे रोकिए }, x: 52, dur: 0.6 }] },
+                  square: { x: 12, y: 98, h: 24 } }
+              - { art: brake-lever, x: 82, y: 96, h: 34, line: 2, after: -0.3, enter: drop, idle: none, acts: [{ do: swing, line: 2, word: { en: Pause it, hi: उसे रोकिए }, rot: -20, back: 0 }],
+                  tall: { x: 80, y: 86, h: 24 }, square: { x: 84, y: 98, h: 26 } }
+            words:
+              - { kind: line, line: 0, after: 0.1, text: { en: "One decision a week", hi: "हफ़्ते में एक फ़ैसला" }, accent: { en: One decision, hi: एक फ़ैसला }, x: 50, y: 30, w: 80, size: 8.6, until: { line: 0, word: { en: Cost per click, hi: हर क्लिक }, after: -0.15 },
+                  tall: { x: 50, y: 30, w: 84, size: 9 }, square: { x: 50, y: 28, w: 80, size: 7 } }
+              - { kind: card, line: 0, word: { en: Cost per click, hi: हर क्लिक }, icon: badge-check, tone: good, text: { en: "Keep", hi: "चलने दें" }, note: { en: "₹15 a click or less, bookings arriving", hi: "हर क्लिक ₹15 या कम, बुकिंग आ रही हैं" }, x: 50, y: 24, w: 74, size: 5.4, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 26, w: 84, size: 5 }, square: { x: 50, y: 22, w: 70, size: 4.4 } }
+              - { kind: card, line: 1, after: 0.1, icon: paintbrush, text: { en: "Fix", hi: "सुधारें" }, note: { en: "Cheap clicks, no bookings: fix the page", hi: "सस्ते क्लिक, बुकिंग नहीं: पेज सुधारिए" }, x: 50, y: 24, w: 74, size: 5.4, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 26, w: 84, size: 5 }, square: { x: 50, y: 22, w: 70, size: 4.4 } }
+              - { kind: sign, line: 1, word: { en: Fix the page, hi: वह पेज }, after: 0.3, text: { en: "Page fixed", hi: "पेज सुधरा" }, x: 70, y: 56, size: 6, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 50, size: 5.6 }, square: { x: 70, y: 52, size: 4.6 } }
+              - { kind: card, line: 2, after: 0.1, icon: circle-pause, text: { en: "Pause", hi: "रोकें" }, note: { en: "Far over ₹15 after settling in", hi: "जमने के बाद भी ₹15 से बहुत ऊपर" }, x: 50, y: 24, w: 74, size: 5.4,
+                  tall: { x: 50, y: 26, w: 84, size: 5 }, square: { x: 50, y: 22, w: 70, size: 4.4 } }
+              - { kind: card, line: 2, word: { en: new idea, hi: नए आइडिया }, icon: lightbulb, text: { en: "Brief a new idea", hi: "नया आइडिया" }, x: 50, y: 46, w: 40, size: 4.6,
+                  tall: { x: 50, y: 42, w: 80, size: 4.2 }, square: { x: 50, y: 44, w: 46, size: 3.6 } }
+            fx:
+              - { fx: dust, line: 0, word: { en: Keep it running, hi: चलने दीजिए }, at: [20, 92], amt: 0.6 }
+              - { fx: burst, line: 1, word: { en: Fix the page, hi: वह पेज }, after: 0.5, at: [70, 56], size: 30, tall: { at: [50, 50] }, square: { at: [70, 52] } }
+              - { fx: quake, line: 2, word: { en: Pause it, hi: उसे रोकिए }, after: 0.4, amt: 0.8 }
+            shade:
+              - { side: top, line: 0, amt: 0.5, reach: 60 }
         say:
           - en: So your weekly decision takes minutes. Cost per click at or under fifteen rupees, and bookings arriving? Keep it running.
             hi: तो आपका हर हफ़्ते का फ़ैसला मिनटों में हो जाता है। हर क्लिक की क़ीमत पंद्रह रुपये या उससे कम, और बुकिंग आ रही हैं? चलने दीजिए।
@@ -348,15 +565,34 @@ chapters:
             say_as: { leads: to-lead }
           - en: Far over fifteen rupees after settling in? Pause it, and brief a new idea. Fifteen is our example.
             hi: जम जाने के बाद भी पंद्रह रुपये से बहुत ऊपर? उसे रोकिए, और नए आइडिया का ब्रीफ़ दीजिए। पंद्रह हमारा उदाहरण है।
+      # The end: one line to keep, then the next lesson's question, as coins run off the stage.
       - id: next
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Count it yourself", hi: "ख़ुद गिनिए" }
-            lines:
-              - { text: { en: "Reach is not bookings.", hi: "पहुँच, बुकिंग नहीं है।" }, accent: { en: "not bookings", hi: "बुकिंग नहीं" }, line: 0 }
-              - { text: { en: "Next: ₹1,000 a day can spend ₹2,000 in a day. Who stops it?", hi: "आगे: ₹1,000 रोज़ का बजट एक दिन में ₹2,000 ख़र्च कर सकता है। रोकेगा कौन?" }, small: true, line: 1 }
+            set: stage
+            tag: { en: "Count it yourself", hi: "ख़ुद गिनिए" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.15 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-data, x: 22, y: 96, h: 56, acts: [{ do: hop, line: 0, word: { en: own orders, hi: अपने ऑर्डर }, amt: 6 }, { do: glow, line: 0, word: { en: own orders, hi: अपने ऑर्डर }, to: 0.8 }, { do: tilt, line: 1, word: { en: who stops, hi: कौन रोकता }, rot: 6 }],
+                  tall: { x: 30, y: 85, h: 40 }, square: { x: 22, y: 98, h: 40 } }
+            words:
+              - { kind: line, line: 0, after: 0.1, text: { en: "Reach is not bookings.", hi: "पहुँच, बुकिंग नहीं है।" }, accent: { en: not bookings, hi: बुकिंग नहीं }, x: 64, y: 40, w: 70, size: 9, until: { line: 1, word: { en: a thousand rupees, hi: हज़ार रुपये }, after: -0.15 },
+                  tall: { x: 50, y: 30, w: 84, size: 9.4 }, square: { x: 64, y: 38, w: 60, size: 7 } }
+              - { kind: count, line: 1, word: { en: a thousand rupees, hi: हज़ार रुपये }, to: 1000, prefix: "₹", dur: 0.7, label: { en: "a day, on Google", hi: "रोज़, गूगल पर" }, x: 64, y: 28, until: { line: 1, word: { en: two thousand, hi: दो हज़ार }, after: -0.15 },
+                  tall: { x: 50, y: 26 }, square: { x: 64, y: 26 } }
+              - { kind: count, line: 1, word: { en: two thousand, hi: दो हज़ार }, from: 1000, to: 2000, prefix: "₹", dur: 0.7, label: { en: "spent in a single day", hi: "एक ही दिन में ख़र्च" }, accent: { en: single day, hi: एक ही दिन }, x: 64, y: 28,
+                  tall: { x: 50, y: 26 }, square: { x: 64, y: 26 } }
+              - { kind: card, line: 1, word: { en: who stops, hi: कौन रोकता }, icon: circle-pause, text: { en: "Who stops it?", hi: "रोकेगा कौन?" }, x: 64, y: 58, w: 40, size: 5,
+                  tall: { x: 50, y: 44, w: 80, size: 4.6 }, square: { x: 64, y: 56, w: 46, size: 4.1 } }
+            fx:
+              - { fx: coins, line: 1, word: { en: two thousand, hi: दो हज़ार }, from: [64, 34], to: [104, 70], n: 20, dur: 1.4, tall: { from: [50, 32], to: [104, 60] }, square: { from: [64, 32], to: [104, 66] } }
+              - { fx: burst, line: 1, word: { en: who stops, hi: कौन रोकता }, after: 0.2, at: [64, 58], size: 32, over: true, tall: { at: [50, 44] }, square: { at: [64, 56] } }
+            shade:
+              - { side: right, line: 0, amt: 0.5, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: Reach did not fool you. You judged the ad by its yardstick, and bookings by your own orders.
             hi: पहुँच आपको बहका नहीं पाई। आपने विज्ञापन को उसके पैमाने से परखा, और बुकिंग को अपने ऑर्डर से।

@@ -44,8 +44,9 @@ async def ok(r: Any) -> dict[str, Any]:
 
 
 async def approved_post_content(t: Team, test_db: DbHandles, **brief_fields: Any) -> dict[str, Any]:
-    """An approved Instagram post for an entry planned on 5 January 2027."""
-    e = await entry(t, **{k: brief_fields.pop(k) for k in ("campaign_id",) if k in brief_fields})
+    """An approved Instagram post for a planned entry (5 January 2027 unless given)."""
+    keys = ("campaign_id", "planned_local")
+    e = await entry(t, **{k: brief_fields.pop(k) for k in keys if k in brief_fields})
     b = await ok(await move_brief(t, "approver", await ready(t, e, **brief_fields), "approved"))
     m = await written(t, b)
     await ok(await move_master(t, "marketer", m, "in_qa"))
@@ -64,6 +65,15 @@ async def test_a_post_that_went_out_becomes_a_planned_entry_with_a_draft_brief(
     client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
 ) -> None:
     t = await team(client, test_db)
+    # Dates are counted from today, so the test holds on any day: the campaign starts a
+    # month ahead, after "a week from today" (fixed January 2027 dates began to include
+    # that day late in December 2026).
+    today = datetime.now(UTC).astimezone(ZoneInfo("Asia/Kolkata")).date()
+    start = today + timedelta(days=30)
+
+    def ahead(days: int) -> str:
+        return str(start + timedelta(days=days))
+
     campaign = await t.made(
         "marketer",
         "POST",
@@ -71,18 +81,19 @@ async def test_a_post_that_went_out_becomes_a_planned_entry_with_a_draft_brief(
         {
             "name": "Monsoon",
             "campaign_type": "seasonal",
-            "start_date": "2027-01-01",
-            "end_date": "2027-01-31",
+            "start_date": ahead(0),
+            "end_date": ahead(30),
             "objective_ids": [t.objective],
             "kpi_keys": ["engaged_sessions"],
         },
     )
     lasting = await claim(t, "Flights from 2,999 rupees")
-    ending = await claim(t, "Free meals until 10 January", valid_to="2027-01-10")
+    ending = await claim(t, "Free meals until 10 January", valid_to=ahead(9))
     a = await approved_post_content(
         t,
         test_db,
         campaign_id=campaign["id"],
+        planned_local=f"{ahead(4)}T10:00:00",
         cta="Plan your trip",
         claim_ids=[lasting, ending],
         notes="Keep it light.",
@@ -97,12 +108,11 @@ async def test_a_post_that_went_out_becomes_a_planned_entry_with_a_draft_brief(
     assert (await reuse(t, "viewer", pub)).status_code == 403
     assert (await reuse(t, "approver", pub)).status_code == 403
     # From tomorrow, in the brand's time zone.
-    today = datetime.now(UTC).astimezone(ZoneInfo("Asia/Kolkata")).date()
     assert problem(await reuse(t, "marketer", pub, planned_on=str(today))) == (422, "day_not_ahead")
     far = str(today + timedelta(days=366))
     assert problem(await reuse(t, "marketer", pub, planned_on=far)) == (422, "day_not_ahead")
 
-    made = await ok(await reuse(t, "marketer", pub, planned_on="2027-01-20"))
+    made = await ok(await reuse(t, "marketer", pub, planned_on=ahead(19)))
     assert made["publication_id"] == pub["id"]
     # One of the two claims ends before the new day: it is left out and said so.
     assert made["left_out"] == ["1 claim: it is no longer approved, or expires before the new day."]
@@ -119,7 +129,7 @@ async def test_a_post_that_went_out_becomes_a_planned_entry_with_a_draft_brief(
     assert new_entry["campaign_id"] == campaign["id"]
     assert new_entry["objective_id"] == t.objective
     assert new_entry["topic"] == a["brief"]["topic"]
-    assert new_entry["planned_local"].startswith("2027-01-20T")
+    assert new_entry["planned_local"].startswith(f"{ahead(19)}T")
     assert new_entry["id"] != a["brief"]["calendar_entry_id"]
     brief = await t.made("viewer", "GET", f"/briefs/{made['brief_id']}", None)
     assert (brief["status"], brief["version"]) == ("draft", 1)
@@ -146,7 +156,7 @@ async def test_a_post_that_went_out_becomes_a_planned_entry_with_a_draft_brief(
             await session.execute(text("UPDATE post_reuse SET left_out = '[]'"))
 
     # One new post per old post while it is still planned ahead.
-    again = await reuse(t, "marketer", pub, planned_on="2027-01-22")
+    again = await reuse(t, "marketer", pub, planned_on=ahead(21))
     assert problem(again) == (409, "already_planned")
     assert again.json()["detail"]["brief_id"] == made["brief_id"]
 

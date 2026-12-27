@@ -127,6 +127,10 @@ async def _hand_over_totals(
     await review_totals.record(session, ctx, source_id, account.id, days)
 
 
+# Reviews kept per INSERT statement (see ingest).
+INSERT_BATCH = 1000
+
+
 async def ingest(
     session: AsyncSession,
     ctx: OrgContext,
@@ -190,16 +194,18 @@ async def ingest(
                 row.status = "replied"
             changed += 1
     added: list[tuple[UUID, list[str]]] = []
-    if new_rows:
+    # One statement per batch: Postgres takes at most 32,767 values in one statement, which
+    # a sync of about 1,700 new reviews (19 columns each) would pass.
+    for start in range(0, len(new_rows), INSERT_BATCH):
         statement = (
             insert(Review)
-            .values(new_rows)
+            .values(new_rows[start : start + INSERT_BATCH])
             .on_conflict_do_nothing(
                 index_elements=[Review.integration_account_id, Review.platform_review_id]
             )
             .returning(Review.id, Review.flags)
         )
-        added = [(rid, list(f)) for rid, f in await session.execute(statement)]
+        added += [(rid, list(f)) for rid, f in await session.execute(statement)]
     await session.flush()
     await _hand_over_totals(session, ctx, account, sync_run_id, touched)
     complaints = [str(rid) for rid, f in added if "complaint" in f]

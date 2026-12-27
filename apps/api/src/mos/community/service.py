@@ -44,6 +44,10 @@ class Ingested:
     added: dict[str, UUID] = field(default_factory=dict)
 
 
+# Comments kept per INSERT statement (see ingest).
+INSERT_BATCH = 1000
+
+
 def _clip(value: str, limit: int) -> str:
     return value if len(value) <= limit else value[: limit - 1] + "…"
 
@@ -96,20 +100,24 @@ async def ingest(
                 "status": "escalated" if match else "new",
             }
         )
-    statement = (
-        insert(CommunityComment)
-        .values(rows)
-        .on_conflict_do_nothing(
-            index_elements=[
-                CommunityComment.integration_account_id,
-                CommunityComment.platform_comment_id,
-            ]
+    # One statement per batch: Postgres takes at most 32,767 values in one statement, which
+    # a busy account's sync (about 1,700 comments of 19 columns) would pass.
+    added: list[Any] = []
+    for start in range(0, len(rows), INSERT_BATCH):
+        statement = (
+            insert(CommunityComment)
+            .values(rows[start : start + INSERT_BATCH])
+            .on_conflict_do_nothing(
+                index_elements=[
+                    CommunityComment.integration_account_id,
+                    CommunityComment.platform_comment_id,
+                ]
+            )
+            .returning(
+                CommunityComment.id, CommunityComment.status, CommunityComment.platform_comment_id
+            )
         )
-        .returning(
-            CommunityComment.id, CommunityComment.status, CommunityComment.platform_comment_id
-        )
-    )
-    added = list(await session.execute(statement))
+        added.extend(await session.execute(statement))
     escalated = [str(cid) for cid, status, _ in added if status == "escalated"]
     result = Ingested(
         len(added),

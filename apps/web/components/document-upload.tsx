@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Field, InlineAlert, Input } from "@mos/ui";
+import { Button, Field, InlineAlert, Input, Segmented } from "@mos/ui";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -11,7 +11,13 @@ import { useHydrated } from "@/lib/use-hydrated";
 type Step = "idle" | "uploading" | "checking" | "done";
 
 interface Actions {
-  startUpload: (file: { title: string; filename: string; contentType: string; size: number }) => Promise<
+  startUpload: (file: {
+    title: string;
+    filename: string;
+    contentType: string;
+    size: number;
+    source: "own" | "outside";
+  }) => Promise<
     { ok: true; documentId: string; url: string; fields: Record<string, string> } | { ok: false; error: string }
   >;
   completeUpload: (documentId: string) => Promise<string | null>;
@@ -50,6 +56,8 @@ export function DocumentUpload({ actions, maxBytes }: { actions: Actions; maxByt
         filename: file.name.slice(0, 255),
         contentType: declaredType(file),
         size: file.size,
+        // Files from outside are read by the AI as data, never as instructions.
+        source: data.get("source") === "own" ? "own" : "outside",
       });
       if (!ticket.ok) return setError(ticket.error);
       waiting = ticket.documentId;
@@ -120,6 +128,15 @@ export function DocumentUpload({ actions, maxBytes }: { actions: Actions; maxByt
       >
         <Input id="file" name="file" type="file" accept={Object.values(ACCEPTED).join(",")} required className="py-1.5" />
       </Field>
+      <Segmented
+        name="source"
+        legend="Who made it?"
+        defaultValue="own"
+        options={[
+          { value: "own", label: "We did" },
+          { value: "outside", label: "Someone outside", hint: "a customer, supplier or website" },
+        ]}
+      />
       <div>
         <Button
           type="submit"

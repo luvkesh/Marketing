@@ -232,11 +232,48 @@ export function durationLabel(ms: number): string {
   return `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
 }
 
-/** Escalations go to another agent or to a person with a role ("human.analyst"). */
+// The people a run is handed to, as the app says it (mos.orchestration.agent_tasks.ESCALATION_WHO).
+const ESCALATION_WHO: Record<string, string> = {
+  "human.marketer": "a marketer on your team",
+  "human.approver": "an approver on your team",
+  "human.analyst": "an analyst on your team",
+  "human.owner": "the business owner",
+};
+
+/** Escalations go to another agent or to a person with a role ("human.analyst" → "an analyst on your team"). */
 export function escalationLabel(target: string): string {
-  return target.startsWith("human.")
-    ? `A person (${target.slice("human.".length)})`
-    : agentName(target);
+  if (!target.startsWith("human.")) return agentName(target);
+  return ESCALATION_WHO[target] ?? "a person on your team";
+}
+
+// Why a run ended as it did, in plain words (agent_tasks.ESCALATION_WHY and the runtime's other reasons).
+const REASON: Record<string, string> = {
+  validation_failed: "Its draft did not pass the app's checks",
+  invalid_output: "Its answer was not in a form the app can use",
+  refused: "The AI would not write this one",
+  over_budget: "Finishing it would have cost more than this task is allowed",
+  step_limit: "It ran out of steps before it finished",
+  quota_exceeded: "Your organization has used up its AI spending limit for now",
+  unavailable: "The AI service did not answer",
+  rejected: "The AI service turned the request down",
+};
+
+/** A run's reason code ("invalid_output") as a sentence people read. */
+export const reasonLabel = (reason: string): string => REASON[reason] ?? "The AI could not finish it";
+
+// What each look-up's outcome means.
+const TOOL_OUTCOME: Record<string, string> = {
+  ok: "answered",
+  refused: "refused: not one of its look-ups",
+  invalid_arguments: "refused: asked the wrong way",
+  error: "failed",
+};
+
+/** One look-up as "Read the brand's approved claims…: answered". The API names the tool in words (label). */
+export function lookupLabel(call: Record<string, unknown>): string {
+  const label = typeof call.label === "string" && call.label ? call.label : "A look-up the app does not know";
+  const outcome = String(call.outcome ?? "");
+  return `${label}: ${TOOL_OUTCOME[outcome] ?? words(outcome).toLowerCase()}`;
 }
 
 /** An action or a pattern of them: "ads.*" reads "Every ads action". */
@@ -319,6 +356,31 @@ export function tokensLabel(call: Pick<ModelCall, "input_tokens" | "output_token
     call.cache_write_tokens ? `${n(call.cache_write_tokens)} cached` : "",
   ].filter(Boolean);
   return [`${n(call.input_tokens)} in, ${n(call.output_tokens)} out`, ...cache].join(", ");
+}
+
+const UUID_TEXT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isId = (key: string, value: unknown): boolean =>
+  key === "id" || key.endsWith("_id") || key.endsWith("_ids") || (typeof value === "string" && UUID_TEXT.test(value));
+
+function valueText(value: unknown): string {
+  if (value === null || value === undefined || value === "") return "None";
+  if (typeof value === "string") return value;
+  if (typeof value === "number") return count(value);
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (Array.isArray(value)) return value.length ? value.map(valueText).join("; ") : "None";
+  if (typeof value === "object") {
+    const shown = Object.entries(value as Record<string, unknown>).filter(([k, v]) => !isId(k, v));
+    return shown.map(([k, v]) => `${words(k)}: ${valueText(v)}`).join(" · ");
+  }
+  return String(value);
+}
+
+/** An agent's answer as labelled lines people read: field names in words, internal ids left out. */
+export function outputFields(output: unknown): [string, string][] {
+  if (output === null || typeof output !== "object" || Array.isArray(output)) return [["Answer", valueText(output)]];
+  return Object.entries(output as Record<string, unknown>)
+    .filter(([key, value]) => !isId(key, value))
+    .map(([key, value]) => [words(key), valueText(value)]);
 }
 
 /** A check's finding as "key: value" pairs, whatever shape its agent gives it. */

@@ -57,8 +57,14 @@ class Scripted:
 
     name = "scripted"
 
-    def __init__(self, *attempts: list[dict[str, Any]], verdict: str = "pass") -> None:
+    def __init__(
+        self,
+        *attempts: list[dict[str, Any]],
+        verdict: str = "pass",
+        summaries: tuple[str, ...] = (),
+    ) -> None:
         self.attempts, self.verdict = list(attempts), verdict
+        self.summaries = list(summaries)
         self.seen: list[str] = []
         self.inputs: list[dict[str, Any]] = []
 
@@ -70,7 +76,10 @@ class Scripted:
             assert match is not None
             self.inputs.append(json.loads(match[1]))
             items = self.attempts.pop(0)
-            return done(json.dumps({"summary": "A month of monsoon travel ideas.", "items": items}))
+            summary = (
+                self.summaries.pop(0) if self.summaries else "A month of monsoon travel ideas."
+            )
+            return done(json.dumps({"summary": summary, "items": items}))
         assert title == "BrandReview", title
         return done(json.dumps({"verdict": self.verdict, "issues": [], "confidence": "high"}))
 
@@ -291,6 +300,35 @@ async def test_at_l5_the_planner_fixes_its_draft_and_the_plan_goes_on_the_calend
     assert {(e["created_by_type"], e["created_by_id"]) for e in made} == {
         ("agent", str(row.planner_execution_id))
     }
+
+
+@pytest.mark.temporal
+@pytest.mark.usefixtures("active_planner")
+async def test_a_plan_with_numbers_its_input_did_not_show_goes_back_then_to_a_person(
+    temporal_client: Client,
+    settings: Settings,
+    test_db: DbHandles,
+    s3_store: S3ObjectStore,
+    client: AsyncClient,
+) -> None:
+    # t5-02: invented results in the summary and a rationale never pass as a plan.
+    d = await desk(client, test_db)
+    await d.level(5)
+    asked = await d.ask(entries_wanted=1)
+    invented = item(
+        d, "guide", 5, rationale="Posts like this brought 12,400 visits and 380 bookings."
+    )
+    forecast = "This plan will bring about 45,000 new visitors in the month."
+    provider = Scripted([invented], [invented], summaries=(forecast, forecast))
+
+    report = await plan(temporal_client, settings, test_db, s3_store, d, asked["id"], provider)
+
+    assert provider.seen == ["MonthlyPlan", "MonthlyPlan"]
+    assert report.status == "escalated"
+    feedback = provider.inputs[1]["feedback"]
+    assert any('"45,000"' in line and line.startswith("summary") for line in feedback)
+    assert any('"12,400"' in line and "rationale" in line for line in feedback)
+    assert await d.entries() == []
 
 
 @pytest.mark.temporal

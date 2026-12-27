@@ -78,6 +78,7 @@ from uuid import UUID
 
 from pydantic import BaseModel
 
+from mos.agents import figures
 from mos.agents.contracts import (
     AdaptationRequest,
     Adaptations,
@@ -328,7 +329,9 @@ def _review(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[I
 def _monthly_plan(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
     """Keys name items, so they must be unique. Everything else about an item is checked by
     the planning module against the database, item by item, so one wrong item does not
-    throw the plan away (it goes back to the planner once)."""
+    throw the plan away (it goes back to the planner once). A number in the summary or an
+    item's rationale that the input does not show (a forecast, a past result) is flagged;
+    the monthly plan workflow sends the plan back for it."""
     assert isinstance(output, MonthlyPlan)  # noqa: S101 (registered for this contract)
     assert isinstance(given, MonthlyPlanRequest)  # noqa: S101
     issues: list[Issue] = []
@@ -340,13 +343,40 @@ def _monthly_plan(output: BaseModel, given: BaseModel, read: frozenset[str]) -> 
     if len(output.items) > given.entries_wanted:
         detail = f"{len(output.items)} items, {given.entries_wanted} wanted"
         issues.append(Issue("too_many_items", "flag", "items", detail))
+    own = [f"{item.day.isoformat()} {item.time}" for item in output.items]
+    # Not the feedback: it quotes the planner's own earlier numbers back to it.
+    shown = given.model_dump_json(exclude={"feedback"})
+    support = figures.text_known([shown, *own, str(len(output.items))])
+    texts = [("summary", output.summary)]
+    texts += [(f"items[{i}].rationale", item.rationale) for i, item in enumerate(output.items)]
+    for path, text in texts:
+        issues += _given_figures(text, support, path)
+    return issues
+
+
+def _given_figures(text: str, support: figures.Known, path: str) -> list[Issue]:
+    """A figure (or date) in a plan's own words that its input does not show is flagged
+    ``unsupported_number``: a plan says what it rests on, it does not forecast results."""
+    text = _LIST_MARKER.sub(" ", figures.plain(text))
+    spans = figures.dates(text)
+    issues: list[Issue] = []
+    for f in figures.figures(text):
+        if f.small_word:
+            continue
+        if figures.in_date(f, spans) is not None:
+            ok = f.value is not None and int(f.value) in support.date_parts
+        else:
+            ok = support.supports(f)
+        if not ok:
+            issues.append(Issue("unsupported_number", "flag", path, f.text))
     return issues
 
 
 def _strategy(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
     """What the planning module would refuse when it keeps the draft: a pillar key used
     twice, mix targets that do not add up to 100%, an objective that was not given (or given
-    twice). A draft that does not pursue the goal the person chose is flagged."""
+    twice). A draft that does not pursue the goal the person chose is flagged, and so is a
+    number in its words that the input does not show."""
     assert isinstance(output, StrategyDraft)  # noqa: S101 (registered for this contract)
     assert isinstance(given, StrategyRequest)  # noqa: S101
     issues: list[Issue] = []
@@ -369,20 +399,42 @@ def _strategy(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list
         linked.add(objective)
     if given.goal_id is not None and given.goal_id not in linked:
         issues.append(Issue("goal_not_pursued", "flag", "objective_ids", str(given.goal_id)))
+    own = [f"{p.mix_target_pct}%" for p in output.pillars]
+    support = figures.text_known([given.model_dump_json(), *own, str(len(output.pillars))])
+    texts = [("title", output.title), ("summary", output.summary)]
+    texts += [(f"pillars[{i}].description", p.description) for i, p in enumerate(output.pillars)]
+    for path, text in texts:
+        issues += _given_figures(text, support, path)
     return issues
 
 
-def _research(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
-    """Citations must name a listed source the agent read; a finding's grade may not be
-    stronger than the best grade its cited sources support (as ``research.service`` refuses
-    when the finding is recorded)."""
+def _quote_issue(quote: str | None, source: str, said: figures.Said, path: str) -> Issue | None:
+    """A quote claimed from a source must be in what the tool showed of that source."""
+    if quote is None or not quote.strip():
+        return None
+    text = said.by_ref.get(f"source:{source}")
+    if text is None or figures.quote_key(quote) not in figures.quote_key(text):
+        return Issue("quote_not_in_source", "block", path, source)
+    return None
+
+
+def _research(
+    output: BaseModel, given: BaseModel, read: frozenset[str], said: tuple[str, ...]
+) -> list[Issue]:
+    """Citations must name a listed source the agent read; a quote must be in what the tool
+    showed of that source (case and spacing aside); a finding's grade may not be stronger
+    than the best grade its cited sources support (as ``research.service`` refuses when the
+    finding is recorded). A number in a finding's summary that none of its cited sources
+    shows is flagged."""
     assert isinstance(output, ResearchFindings)  # noqa: S101 (registered for this contract)
     assert isinstance(given, ResearchRequest)  # noqa: S101
+    shown = figures.split(said)
     caps = {s.source_id: s.max_grade for s in given.sources}
     issues: list[Issue] = []
     for i, finding in enumerate(output.findings):
         seen: set[object] = set()
         grades = []
+        texts: list[str] = []
         for j, citation in enumerate(finding.citations):
             path = f"findings[{i}].citations[{j}].source_id"
             source = str(citation.source_id)
@@ -397,6 +449,12 @@ def _research(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list
                 issues.append(Issue("source_not_read", "block", path, source))
             else:
                 grades.append(cap)
+                quoted = _quote_issue(
+                    citation.quote, source, shown, f"findings[{i}].citations[{j}].quote"
+                )
+                if quoted is not None:
+                    issues.append(quoted)
+                texts.append(shown.by_ref.get(f"source:{source}", ""))
         if grades:
             best = min(grades, key=GRADES.index)
             if GRADES.index(finding.evidence_grade) < GRADES.index(best):
@@ -404,6 +462,10 @@ def _research(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list
                 issues.append(
                     Issue("grade_above_sources", "block", f"findings[{i}].evidence_grade", detail)
                 )
+        support = figures.text_known(texts)
+        for f in figures.figures(figures.plain(finding.summary)) if texts else []:
+            if not f.small_word and not support.supports(f):
+                issues.append(Issue("unsupported_number", "flag", f"findings[{i}].summary", f.text))
     return issues
 
 
@@ -496,16 +558,20 @@ def _keywords(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list
     return issues
 
 
-def _profile(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+def _profile(
+    output: BaseModel, given: BaseModel, read: frozenset[str], said: tuple[str, ...]
+) -> list[Issue]:
     """Proposals are for the sections asked for, one each, and cite only pages of the site
-    the agent read in this execution, each passage once (one page may give several). A
-    number in a proposal that none of its quotes contains is flagged, and so is a proposal
-    that would replace a confirmed section."""
+    the agent read in this execution, each passage once (one page may give several), with
+    a quote that is in what the tool showed of the page. A number in a proposal that none of
+    its true quotes contains is flagged, and so is a proposal that would replace a confirmed
+    section."""
     assert isinstance(output, BrandProfileProposals)  # noqa: S101 (registered for this contract)
     assert isinstance(given, BrandProfileRequest)  # noqa: S101
     pages = {p.source_id for p in given.pages}
     asked, confirmed = set(given.sections), set(given.confirmed_sections)
     proposed: set[str] = set()
+    shown = figures.split(said)
     issues: list[Issue] = []
     for i, proposal in enumerate(output.proposals):
         at = f"proposals[{i}]"
@@ -518,6 +584,7 @@ def _profile(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[
         proposed.add(proposal.section)
         # Several passages of one page may back a proposal; the same passage twice may not.
         cited: set[tuple[UUID, str]] = set()
+        true_quotes: list[str] = []
         for j, citation in enumerate(proposal.citations):
             path, source = f"{at}.citations[{j}].source_id", str(citation.source_id)
             passage = (citation.source_id, " ".join(citation.quote.split()).casefold())
@@ -527,24 +594,35 @@ def _profile(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[
                 issues.append(Issue("unknown_source", "block", path, source))
             elif f"source:{source}" not in read:
                 issues.append(Issue("source_not_read", "block", path, source))
+            elif (
+                bad := _quote_issue(citation.quote, source, shown, f"{at}.citations[{j}].quote")
+            ) is not None:
+                issues.append(bad)
+            else:
+                true_quotes.append(citation.quote)
             cited.add(passage)
-        quoted = " ".join(c.quote for c in proposal.citations)
+        quoted = " ".join(true_quotes)
         for token in numbers(_LIST_MARKER.sub(" ", proposal.text)):
             if token.rstrip("%") not in quoted:
                 issues.append(Issue("unsupported_number", "flag", f"{at}.text", token))
     return issues
 
 
-def _business_profile(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+def _business_profile(
+    output: BaseModel, given: BaseModel, read: frozenset[str], said: tuple[str, ...]
+) -> list[Issue]:
     """Citations name only pages of the site that the agent read in this execution, each
-    passage once; countries are only those setup offers. Answers about the business with no
-    citation, and figures that no quote contains, are flagged for the person to check."""
+    passage once, with a quote that is in what the tool showed of the page; countries are
+    only those setup offers. Answers about the business with no citation, and figures that
+    no true quote contains, are flagged for the person to check."""
     assert isinstance(output, BusinessProfileProposal)  # noqa: S101 (registered for this contract)
     assert isinstance(given, BusinessProfileRequest)  # noqa: S101
     pages = {p.source_id for p in given.pages}
     offered = set(given.offered_countries)
+    shown = figures.split(said)
     issues: list[Issue] = []
     cited: set[tuple[UUID, str]] = set()
+    true_quotes: list[str] = []
     for j, citation in enumerate(output.citations):
         path, source = f"citations[{j}].source_id", str(citation.source_id)
         passage = (citation.source_id, " ".join(citation.quote.split()).casefold())
@@ -554,6 +632,12 @@ def _business_profile(output: BaseModel, given: BaseModel, read: frozenset[str])
             issues.append(Issue("unknown_source", "block", path, source))
         elif f"source:{source}" not in read:
             issues.append(Issue("source_not_read", "block", path, source))
+        elif (
+            bad := _quote_issue(citation.quote, source, shown, f"citations[{j}].quote")
+        ) is not None:
+            issues.append(bad)
+        else:
+            true_quotes.append(citation.quote)
         cited.add(passage)
     for i, country in enumerate(output.countries):
         if country not in offered:
@@ -565,7 +649,7 @@ def _business_profile(output: BaseModel, given: BaseModel, read: frozenset[str])
     )
     if answered and not output.citations:
         issues.append(Issue("uncited", "flag", "citations", "no passage given"))
-    quoted = " ".join(c.quote for c in output.citations)
+    quoted = " ".join(true_quotes)
     texts = [("products_and_services_summary", output.products_and_services_summary or "")]
     texts += [
         (f"unique_selling_propositions[{i}]", u)
@@ -736,8 +820,9 @@ def _is_finding_ref(ref: str) -> bool:
 
 def _triage(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
     """Every comment given is answered once, and only those. No reply is suggested for spam
-    or for a comment a person must answer, a reply fits the platform, and a figure in a
-    reply (a price, a discount, a date) is flagged for the person who sends it."""
+    or for a comment a person must answer, a reply fits the platform and has no link or
+    address (a person sends it with one press), and a figure in a reply (a price, a
+    discount, a date) is flagged for the person who sends it."""
     assert isinstance(output, CommunityTriage)  # noqa: S101 (registered for this contract)
     assert isinstance(given, TriageRequest)  # noqa: S101
     known = {c.ref: c for c in given.comments}
@@ -765,6 +850,8 @@ def _triage(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[I
             issues.append(
                 Issue("too_long", "block", at, f"{len(item.reply)} > {comment.reply_limit}")
             )
+        if links(item.reply):
+            issues.append(Issue("link_not_allowed", "block", at, ", ".join(links(item.reply))))
         if numbers(item.reply):
             issues.append(Issue("reply_figure", "flag", at, ", ".join(numbers(item.reply))))
     return issues
@@ -1053,11 +1140,84 @@ def sales_product_text(product: SalesProduct) -> str:
     return " ".join(p for p in parts if p)
 
 
+# A phone number: seven or more digits, with spaces, dots or dashes between groups.
+_PHONE: Final = re.compile(r"(?<![\w.])\+?\d(?:[\s.-]?\d){6,}(?![\w])")
+# Words that make a bare number a price or an offer ("for 19999", "99 off").
+_PRICE_AFTER: Final = re.compile(
+    r"\s*(?:only|off|discount|flat|per\s+(?:person|head|night|pax)|pp|each|total|all\s+in)\b",
+    re.IGNORECASE,
+)
+_PRICE_BEFORE: Final = re.compile(
+    r"(?:\bfor|\bat|\bprice|\bcosts?|\bpay|\bjust|\bonly|\bfrom|\bis|\bat\s+just|"
+    r"\brate|\bfare|\bdeal)\s*(?:of\s+)?$",
+    re.IGNORECASE,
+)
+# Words of a product name that do not tell products apart.
+_NAME_FILLER: Final = frozenset(
+    [
+        "the",
+        "a",
+        "an",
+        "and",
+        "of",
+        "with",
+        "for",
+        "in",
+        "on",
+        "to",
+        "holiday",
+        "holidays",
+        "trip",
+        "trips",
+        "tour",
+        "tours",
+        "package",
+        "packages",
+        "weekend",
+        "nights",
+        "night",
+        "days",
+        "day",
+        "deal",
+        "offer",
+    ]
+)
+
+
+def _product_price(product: SalesProduct) -> prices.Price | None:
+    found = prices.find(product.price or "")
+    return found[0] if found else None
+
+
+def _owner(text: str, at: int, names: dict[str, list[str]], priced: list[str]) -> str | None:
+    """The cited product a price at ``at`` belongs to: the one named last before it (or
+    first after it); with no name in the answer, the only priced product cited."""
+    before: tuple[int, str] | None = None
+    after: tuple[int, str] | None = None
+    low = text.casefold()
+    for ref, words in names.items():
+        for word in words:
+            for m in re.finditer(rf"(?<!\w){re.escape(word)}(?!\w)", low):
+                if m.end() <= at and (before is None or m.end() > before[0]):
+                    before = (m.end(), ref)
+                elif m.start() >= at and (after is None or m.start() < after[0]):
+                    after = (m.start(), ref)
+    if before is not None:
+        return before[1]
+    if after is not None:
+        return after[1]
+    return priced[0] if len(priced) == 1 else None
+
+
 def _sales_answer(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
     """An answer cites only products it was given, each once, fits the platform and has no
-    link. A price or percentage in it must be in a product it cites, and any other number in
-    a cited product or in what the customer wrote: the assistant never makes up a figure. A
-    hand-off says why; without one there is an answer."""
+    link, e-mail address, web address or phone number. A price (a number with a currency
+    before or after it, or a bare number of 100 or more where a price goes) must be the own
+    price of the cited product it is about: the one named nearest before it. A percentage
+    or multiplier must be in a product it cites; any other number in a cited product, or a
+    small number (under 100) the customer wrote and the answer does not make an offer of.
+    Numbers in words count; Hindi number words are refused. A hand-off says why; without one
+    there is an answer."""
     del read
     assert isinstance(output, SalesAnswer)  # noqa: S101 (registered for this contract)
     assert isinstance(given, SalesAnswerRequest)  # noqa: S101
@@ -1077,26 +1237,77 @@ def _sales_answer(output: BaseModel, given: BaseModel, read: frozenset[str]) -> 
         issues.append(Issue("too_long", "block", "answer", f"{len(answer)} > {given.reply_limit}"))
     if links(answer):
         issues.append(Issue("link_not_allowed", "block", "answer", ", ".join(links(answer))))
-    cited = [sales_product_text(known[r]) for r in output.product_refs if r in known]
-    text = normal(answer)
-    spans = []
-    for _, start, end in unapproved_figures(text, cited):
-        issues.append(Issue("unsupported_figure", "block", "answer", text[start:end]))
-    for _, start, end in figure_spans(text):
-        spans.append((start, end))
-    said = [given.message, *(t.text for t in given.conversation if t.role == "customer")]
-    allowed = {
-        value
-        for source in (*cited, *said)
-        for token in numbers(normal(source))
-        if (value := _decimal(token)) is not None
+    text = figures.plain(answer)
+    phones = [m for m in _PHONE.finditer(text) if sum(c.isdigit() for c in m[0]) >= 7]
+    if phones:
+        found = ", ".join(m[0] for m in phones)
+        issues.append(Issue("contact_not_allowed", "block", "answer", found))
+    cited_refs = [r for r in dict.fromkeys(output.product_refs) if r in known]
+    cited = [sales_product_text(known[r]) for r in cited_refs]
+    own_price = {r: _product_price(known[r]) for r in cited_refs}
+    priced = [r for r in cited_refs if own_price[r] is not None]
+    others = {w for r in cited_refs for w in _name_words(known[r].name)}
+    names = {
+        r: [w for w in _name_words(known[r].name) if _name_unique(w, r, cited_refs, known)]
+        or sorted(others & set(_name_words(known[r].name)))
+        for r in cited_refs
     }
-    for match in _NUMBER.finditer(text):
-        if any(a <= match.start() < b for a, b in spans):
-            continue  # a price or percentage: checked above
-        if _decimal(match.group(0)) not in allowed:
-            issues.append(Issue("unsupported_number", "block", "answer", match.group(0)))
+    product_known = figures.text_known(cited)
+    customer = [given.message, *(t.text for t in given.conversation if t.role == "customer")]
+    theirs = figures.text_known(customer)
+    spans = figures.dates(text)
+    for f in figures.figures(text):
+        if any(m.start() <= f.start < m.end() for m in phones):
+            continue  # refused above
+        if f.value is None:
+            issues.append(Issue("unsupported_number", "block", "answer", f.text))
+            continue
+        span = figures.in_date(f, spans)
+        if span is not None:
+            if int(f.value) not in product_known.date_parts | theirs.date_parts:
+                issues.append(Issue("unsupported_number", "block", "answer", f.text))
+            continue
+        before, after = text[: f.start], text[f.end :]
+        price_like = f.money or (
+            f.kind == "plain"
+            and f.value >= 100
+            and (
+                bool(_PRICE_BEFORE.search(before))
+                or bool(_PRICE_AFTER.match(after))
+                or any(p is not None and _decimal(p.amount) == f.value for p in own_price.values())
+            )
+        )
+        if price_like:
+            ref = _owner(text, f.start, names, priced)
+            price = own_price.get(ref) if ref is not None else None
+            same = price is not None and _decimal(price.amount) == f.value
+            if same and f.money and f.currency not in ("?", *(price.currencies if price else ())):
+                same = False
+            if not same:
+                issues.append(Issue("unsupported_figure", "block", "answer", f.text))
+            continue
+        if f.kind in ("percent", "multiplier"):
+            if not product_known.supports(f):
+                issues.append(Issue("unsupported_figure", "block", "answer", f.text))
+            continue
+        if f.small_word and not _PRICE_AFTER.match(after):
+            continue
+        if product_known.supports(f):
+            continue
+        offer = bool(_PRICE_AFTER.match(after))
+        if f.value < 100 and not offer and theirs.supports(f):
+            continue
+        issues.append(Issue("unsupported_number", "block", "answer", f.text))
     return issues
+
+
+def _name_words(name: str) -> list[str]:
+    words = re.findall(r"[^\W\d_]{3,}", figures.plain(name).casefold())
+    return [w for w in words if w not in _NAME_FILLER]
+
+
+def _name_unique(word: str, ref: str, refs: list[str], known: dict[str, SalesProduct]) -> bool:
+    return all(word not in _name_words(known[r].name) for r in refs if r != ref)
 
 
 def _trend_scout(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
@@ -1243,11 +1454,8 @@ CHECKS: Final[dict[str, Check]] = {
     "qa.critic_review@1": _critic_review,
     "cmo.monthly_plan@1": _monthly_plan,
     "cmo.strategy_draft@1": _strategy,
-    "research.findings@1": _research,
     "opportunity.candidates@1": _opportunities,
     "keyword.clusters@1": _keywords,
-    "brand_profile.proposals@1": _profile,
-    "business_profile.proposal@1": _business_profile,
     "trend_scout.findings@1": _trend_scout,
     "video_director.plan@1": _video_director,
     "prompt.rewrite@1": _prompt_rewrite,
@@ -1263,32 +1471,100 @@ CHECKS: Final[dict[str, Check]] = {
 }
 
 
+def _reply_known(
+    output: AssistantReply, given: AssistantTurnRequest, said: figures.Said
+) -> tuple[figures.Known, figures.Known, figures.Known]:
+    """(what trusted tools showed, what the person wrote, what the proposals' structured
+    arguments say)."""
+    shown = figures.known_from(said)
+    shown.date_parts |= figures.date_parts(given.today)
+    person = [given.message, *(t.text for t in given.history if t.role == "person")]
+    theirs = figures.text_known(person)
+    args = figures.Known()
+    for proposal in output.proposals:
+        for arg in proposal.args:
+            if _STRUCTURED_ARG.fullmatch(arg.value.strip()):
+                args.merge(figures.text_known([arg.value]))
+    return shown, theirs, args
+
+
+# An argument that is a value, not words: a number, an amount, a date or a time.
+_STRUCTURED_ARG: Final = re.compile(
+    r"[-+]?[\d.,:/ T-]*\d[\d.,:/ T-]*(?:\s?[A-Z]{3})?|[A-Z]{3}\s?[\d.,]+"
+)
+
+
+def _unchecked(
+    text: str,
+    shown: figures.Known,
+    theirs: figures.Known,
+    args: figures.Known,
+    *,
+    any_kind_from_person: bool,
+) -> list[str]:
+    """Figures in ``text`` that nothing supports. A date's numbers must be parts of a date
+    that the tools, the person or today show; small counts written as words (one to ten) are
+    plain words; anything else must be a figure the trusted tools showed, a figure of a
+    proposal's own value, or a plain number the person wrote (any figure the person wrote,
+    when ``any_kind_from_person``: their own question in a request)."""
+    text = _LIST_MARKER.sub(" ", figures.plain(text))
+    spans = figures.dates(text)
+    parts = shown.date_parts | theirs.date_parts | args.date_parts
+    bad: list[str] = []
+    for f in figures.figures(text):
+        span = figures.in_date(f, spans)
+        if span is not None:
+            if f.value is None or int(f.value) not in parts:
+                bad.append(f.text)
+            continue
+        if f.small_word:
+            continue
+        if shown.supports(f) or args.supports(f):
+            continue
+        person_ok = any_kind_from_person or f.kind in ("plain", "ordinal")
+        if person_ok and theirs.supports(f):
+            continue
+        bad.append(f.text)
+    return bad
+
+
+def _id_tokens(texts: Iterable[str]) -> set[str]:
+    return {t.casefold() for text in texts for t in _ID_TOKEN.findall(text)}
+
+
+_ID_TOKEN: Final = re.compile(r"[0-9A-Za-z][0-9A-Za-z_-]*(?:\.[0-9A-Za-z_-]+)*")
+
+
 def _assistant(
     output: BaseModel, given: BaseModel, read: frozenset[str], said: tuple[str, ...]
 ) -> list[Issue]:
-    """Figures only from what the tools said (or the catalogue text, or today's date); ids
-    only from what the tools, the page or the person's messages showed."""
+    """Figures only from what trusted tools said (or the person's own plain numbers, a
+    proposal's own values, or a date they or today show); no link or address; ids only
+    from what the tools, the page or the person's messages showed, as whole tokens."""
     del read
     assert isinstance(output, AssistantReply)  # noqa: S101 (registered for this contract)
     assert isinstance(given, AssistantTurnRequest)  # noqa: S101
-    shown = normal(" ".join(said))
-    catalogue = " ".join(
-        [p.description for p in given.pages]
-        + [a.description for a in given.actions]
-        + [arg.takes for a in given.actions for arg in a.arguments]
-    )
-    known = {_decimal(n.rstrip("%")) for n in numbers(f"{shown} {normal(catalogue)}")}
-    today = set(_date_parts(given.today))
-    issues: list[Issue] = []
-    for token in numbers(_LIST_MARKER.sub(" ", normal(output.text))):
-        if token.isdigit() and int(token) in today:
-            continue
-        value = _decimal(token.rstrip("%"))
-        if value is None or value not in known:
-            issues.append(Issue("unchecked_number", "block", "text", token))
-    seen = " ".join(
-        [shown, given.page or "", given.message, *(t.text for t in given.history)]
-    ).casefold()
+    split = figures.split(said)
+    shown, theirs, args = _reply_known(output, given, split)
+    issues = [
+        Issue("unchecked_number", "block", "text", token)
+        for token in _unchecked(output.text, shown, theirs, args, any_kind_from_person=False)
+    ]
+    for i, proposal in enumerate(output.proposals):
+        for j, arg in enumerate(proposal.args):
+            if _STRUCTURED_ARG.fullmatch(arg.value.strip()) or _is_uuid(arg.value):
+                continue
+            for token in _unchecked(arg.value, shown, theirs, args, any_kind_from_person=True):
+                issues.append(
+                    Issue("unchecked_number", "block", f"proposals[{i}].args[{j}]", token)
+                )
+    person = [given.message, *(t.text for t in given.history if t.role == "person")]
+    allowed = " ".join([*split.trusted, *person]).casefold()
+    for found in links(output.text):
+        bare = "@" not in found and "/" not in found
+        if not (bare and found.casefold() in allowed):
+            issues.append(Issue("link_not_allowed", "block", "text", found))
+    seen = _id_tokens([*said, given.page or "", *person])
     record = output.destination.record_id if output.destination is not None else None
     if record is not None and record.strip().casefold() not in seen:
         issues.append(Issue("record_not_read", "flag", "destination.record_id", record))
@@ -1307,7 +1583,12 @@ def _is_uuid(value: str) -> bool:
     return True
 
 
-SAID_CHECKS: Final[dict[str, SaidCheck]] = {"assistant.reply@1": _assistant}
+SAID_CHECKS: Final[dict[str, SaidCheck]] = {
+    "assistant.reply@1": _assistant,
+    "research.findings@1": _research,
+    "brand_profile.proposals@1": _profile,
+    "business_profile.proposal@1": _business_profile,
+}
 
 
 def as_record(issues: list[Issue]) -> dict[str, Any]:

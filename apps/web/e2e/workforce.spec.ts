@@ -40,7 +40,7 @@ test("workforce: the hierarchy shows each agent's runs, an agent's page its defi
   await definition.getByRole("button", { name: "Show technical details" }).click();
   await expect(definition).toContainText("d10.data_analyst@1");
   await expect(definition).toContainText("Every action");
-  await expect(definition).toContainText("Invalid answer: A person (analyst)");
+  await expect(definition).toContainText("Invalid answer: an analyst on your team");
   await page.getByRole("tab", { name: "Versions and tests" }).click();
   const version = page.getByRole("region", { name: "Versions" }).getByRole("listitem", { name: "Version 1" });
   await expect(version).toContainText("Active");
@@ -60,7 +60,7 @@ test("workforce: the hierarchy shows each agent's runs, an agent's page its defi
   await executions.getByRole("row").nth(1).getByRole("link").first().click();
   await expect(page.getByRole("heading", { name: "Data analyst run" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Outcome" })).toContainText("Succeeded");
-  await expect(page.getByRole("region", { name: "Output" })).toContainText('"summary"');
+  await expect(page.getByRole("region", { name: "Output" })).toContainText("Summary");
   await expect(page.getByRole("region", { name: "Checks" })).toContainText("The output checks found nothing.");
   const call = page.getByRole("region", { name: "AI model calls" }).getByRole("listitem", { name: "Call 1" });
   await call.getByText("Transcript").click();
@@ -68,7 +68,7 @@ test("workforce: the hierarchy shows each agent's runs, an agent's page its defi
   await expect(call.getByRole("region", { name: "Instructions sent" })).toContainText("You are the data analyst");
   await expect(call.getByRole("region", { name: "Input sent" })).toContainText('contract="data_analyst.request@1"');
   await expect(call.getByRole("region", { name: "Answer" })).toContainText("summary");
-  await page.getByRole("region", { name: "Outcome" }).getByRole("link", { name: "Task analyse" }).click();
+  await page.getByRole("region", { name: "Outcome" }).getByRole("link", { name: "The work it was part of" }).click();
   await expect(page).toHaveURL(/\/workflows\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { name: "Weekly review (version 1)" })).toBeVisible();
 });

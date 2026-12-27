@@ -406,7 +406,7 @@ async def test_a_run_whose_person_lost_access_is_skipped_and_the_task_paused(
         "permission_lost",
     )
     assert runs[trend["id"]].reason == (
-        "The person it runs as no longer has the permission it needs (knowledge.write)."
+        "The person it runs as may no longer change the knowledge library."
     )
     assert (runs[report["id"]].status, runs[report["id"]].reason_code) == (
         "skipped",
@@ -417,7 +417,7 @@ async def test_a_run_whose_person_lost_access_is_skipped_and_the_task_paused(
     ).json()
     assert (paused["status"], paused["paused_by"]) == ("paused", None)
     assert paused["paused_reason"] == (
-        "The person it runs as no longer has the permission it needs (knowledge.write). "
+        "The person it runs as may no longer change the knowledge library. "
         "Paused until someone resumes it."
     )
     by_runner = await audits(test_db, b["org"], "scheduled_task.paused")
@@ -1041,6 +1041,49 @@ async def test_a_report_someone_else_set_up_is_not_a_reader_s_to_stop(
     )
     assert (by_analyst.status_code, by_analyst.json()["status"]) == (200, "paused")
     assert (await client.delete(url(theirs, ""), headers=auth(analyst))).status_code == 204
+
+
+async def test_an_approval_digest_is_its_person_s_own(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    # Regression (t2-02): its kind's permission is approvals.decide, so any approver could
+    # pause, run or remove the owner's own daily notice.
+    b = await new_brand(client)
+    owner_id = await user_id_of(client, b["owner"])
+    approver, _ = await add_member(test_db, UUID(b["org"]), owner_id, "approver")
+    admin, _ = await add_member(test_db, UUID(b["org"]), owner_id, "admin")
+    daily = {"kind": "approval_digest", "cadence": "daily", "time_of_day": "09:00"}
+    owners = await create(client, b, b["owner"], daily)
+    mine = await create(client, b, approver, daily)
+
+    def url(task: dict[str, Any], path: str) -> str:
+        return f"{base(b)}/scheduled-tasks/{task['id']}/{path}".rstrip("/")
+
+    for method, path, body in (
+        ("POST", "pause", {"reason": "not now"}),
+        ("POST", "run", None),
+        ("DELETE", "", None),
+    ):
+        r = await client.request(method, url(owners, path), json=body, headers=auth(approver))
+        assert (r.status_code, r.json()["code"]) == (403, "not_your_task"), (path, r.text)
+        assert r.json()["title"] == (
+            "someone else set this up: only they, or a person who may change the team's "
+            "rights, can change it"
+        )
+    listed = (await client.get(f"{base(b)}/scheduled-tasks", headers=auth(approver))).json()
+    assert {t["id"]: t["can_manage"] for t in listed} == {owners["id"]: False, mine["id"]: True}
+    # Their own is theirs; an admin managing the team may stop anyone's.
+    paused = await client.post(url(mine, "pause"), json={"reason": "away"}, headers=auth(approver))
+    assert paused.status_code == 200, paused.text
+    by_admin = await client.post(url(owners, "pause"), json={"reason": "left"}, headers=auth(admin))
+    assert by_admin.status_code == 200, by_admin.text
+
+
+def test_the_words_for_rights_cover_every_kind() -> None:
+    for kind in scheduled.catalogue():
+        assert kind.permission in scheduled_service.RIGHT_WORDS
+        assert kind.others is None or kind.others in scheduled_service.OTHERS_WORDS
+        assert "." not in scheduled_service.RIGHT_WORDS[kind.permission]
 
 
 async def test_editing_a_task_that_is_due_keeps_that_run(

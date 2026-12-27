@@ -5,7 +5,7 @@ before the model is asked; organizations off the price list are untouched."""
 
 from collections.abc import AsyncIterator
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient
@@ -19,7 +19,10 @@ from mos.core.errors import ProblemError
 from mos.creative import adaptation_production, production
 from mos.model_gateway.service import Gateway
 from mos.model_gateway.types import ProviderUnavailableError
+from mos.orchestration import agent_tasks
 from mos.plans import credits, price_list
+from mos.workflow import service as workflow
+from mos.workflow.models import WorkflowInstance
 from tests.conftest import DbHandles
 from tests.helpers import admin_auth, make_client
 from tests.test_adaptation_production import ask as ask_versions
@@ -172,3 +175,56 @@ async def test_channel_versions_after_the_first_are_paid(
     again = await ask_versions(t, master, target("x", "post"))
     assert again.status_code == 202, again.text
     assert await balance(t, test_db) == 40
+
+
+async def test_one_request_is_paid_once_and_given_back_when_nothing_came_of_it(
+    client: AsyncClient, t: Team, test_db: DbHandles
+) -> None:
+    """t5-06: the price list charges a request (a monthly plan, a report), not each agent
+    run in it: a retry or a second agent in the same request costs nothing more, even with
+    too few credits for another; a request that ends with nothing to use gives it back."""
+    await put_on(client, t, "payg_v1")
+    await give(client, t, 100, "request")
+    ctx = system(t)
+
+    async def instance(key: str, ref: str) -> WorkflowInstance:
+        async with tenant_session(ctx, test_db.app_maker) as s:
+            row = await workflow.create_instance(
+                s,
+                ctx,
+                brand_id=UUID(t.brand),
+                definition_key=key,
+                definition_version=1,
+                trigger_type="event",
+                trigger_ref=ref,
+            )
+            s.expunge(row)
+            return row
+
+    plan = await instance("monthly_plan", f"monthly_plan:{uuid4()}")
+    async with tenant_session(ctx, test_db.app_maker) as s:
+        key = await agent_tasks.charge_key(s, plan)
+    assert key == f"request:{plan.id}"
+    for _ in range(2):  # the planner's draft, and its retry
+        ran = await run_analyst(t, test_db, Scripted(done(NARRATIVE)), charge_key=key)
+        assert ran.status == "succeeded"
+    assert await balance(t, test_db) == 40  # one report: 60
+    async with tenant_session(ctx, test_db.app_maker) as s:
+        found = await s.get(WorkflowInstance, plan.id)
+        assert await agent_tasks.give_back(s, ctx, found, agent_tasks.NOTHING_CAME) == 60
+        assert await agent_tasks.give_back(s, ctx, found, agent_tasks.NOTHING_CAME) == 0
+    assert await balance(t, test_db) == 100
+
+    # "Plan my month": its parts are one request, paid once, given back by the kit only.
+    kit_id = uuid4()
+    kit = await instance("month_kit", f"month_kit:{kit_id}")
+    async with tenant_session(ctx, test_db.app_maker) as s:
+        key = await agent_tasks.charge_key(s, kit)
+    assert key == f"request:month_kit:{kit_id}"
+    await run_analyst(t, test_db, Scripted(done(NARRATIVE)), charge_key=key)
+    await run_analyst(t, test_db, Scripted(done(NARRATIVE)), charge_key=key)
+    assert await balance(t, test_db) == 40
+    async with tenant_session(ctx, test_db.app_maker) as s:
+        found = await s.get(WorkflowInstance, kit.id)
+        assert await agent_tasks.give_back(s, ctx, found, agent_tasks.NOTHING_CAME) == 60
+    assert await balance(t, test_db) == 100

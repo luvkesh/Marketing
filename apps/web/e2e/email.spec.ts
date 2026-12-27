@@ -84,7 +84,7 @@ test("email: consented contacts get a campaign in batches, and an unsubscribe li
   // An approved newsletter, written by a marketer and approved by the owner.
   await planEntry(owner, "Monsoon newsletter", "Email newsletter", dayFromNow(30));
   const writer = await marketer(browser, owner, `writer-${stamp}@example.test`);
-  await approvedAdaptation(owner, writer, "Five hill stations within two hours of the city, from 2,499 rupees.");
+  await approvedAdaptation(owner, writer, "Five hill stations within two hours of the city.");
 
   await openPage(writer, "Email");
   await expect(writer.getByTestId("email-senders")).toContainText("sender checks in place (SPF, DKIM and DMARC)");

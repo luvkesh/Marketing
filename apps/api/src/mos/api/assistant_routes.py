@@ -160,10 +160,15 @@ async def list_conversations(
     s: Member,
     maker: Maker,
     limit: Annotated[int, Query(ge=1, le=assistant.MAX_LISTED)] = 20,
+    before: Annotated[
+        UUID | None,
+        Query(description="The last conversation already shown: the next page follows it."),
+    ] = None,
 ) -> list[ConversationOut]:
-    """The caller's own, latest message first."""
+    """The caller's own, latest message first, a page at a time (``before``: 404 when it is
+    not one of the caller's conversations about this brand)."""
     async with tenant_session(s.ctx, maker) as session:
-        rows = await assistant.mine(session, s.ctx, s.brand_id, limit=limit)
+        rows = await assistant.mine(session, s.ctx, s.brand_id, limit=limit, before=before)
         return [_conversation(r) for r in rows]
 
 

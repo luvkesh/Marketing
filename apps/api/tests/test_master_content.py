@@ -15,9 +15,12 @@ from mos.agents.models import AgentExecution
 from mos.audit.models import AuditEvent
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
+from mos.core.ids import uuid7
 from mos.creative import master as svc
+from mos.creative import qa, qa_team
+from mos.creative.models import QaTeamRun
 from tests.conftest import DbHandles
-from tests.helpers import auth, make_client, new_org, new_sub
+from tests.helpers import auth, make_client, new_org, new_sub, qa_team_reads, user_id_of
 from tests.test_calendar import Team, problem, team
 from tests.test_content_briefs import claim, entry, ready
 from tests.test_content_briefs import move as move_brief
@@ -72,6 +75,9 @@ async def written(
 async def move(
     t: Team, who: str, m: dict[str, Any], status: str, note: str | None = None
 ) -> Response:
+    if status == "approved" and t.maker is not None:
+        # The QA team reads a person's version before anyone may approve it.
+        await qa_team_reads(t.maker, UUID(t.org), UUID(m["id"]))
     body = {"status": status, "note": note}
     return await t.call(who, "POST", f"/master-content/{m['id']}/status", body)
 
@@ -164,6 +170,49 @@ async def test_approval_needs_a_qa_pass_and_someone_else(t: Team, test_db: DbHan
     ]
 
 
+async def test_approval_waits_for_every_qa_reviewers_verdict(t: Team, test_db: DbHandles) -> None:
+    """t5-03: a version sent to QA may not be approved while the QA team is still reading
+    it, nor when a reviewer could not read it (skipped): pending or skipped is no pass."""
+    brief = await approved_brief(t)
+    m = await written(t, brief)
+    assert (await move(t, "marketer", m, "in_qa")).status_code == 200
+    body = {"status": "approved", "note": None}
+    early = await t.call("approver", "POST", f"/master-content/{m['id']}/status", body)
+    assert problem(early) == (409, "qa_not_passed")
+    assert early.json()["title"] == qa.TEAM_READING
+    shown = (await t.call("viewer", "GET", f"/master-content/{m['id']}")).json()
+    assert (shown["status"], shown["checks_passed"]) == ("in_qa", False)
+
+    # A reviewer could not read it (escalated, invalid output): the run ends, no verdict.
+    ctx = OrgContext(UUID(t.org), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as s:
+        run = await s.scalar(select(QaTeamRun).where(QaTeamRun.version_id == UUID(m["id"])))
+        assert run is not None
+        run = await qa_team.start(s, ctx, run.id, uuid7())
+        for agent in run.reviewers:
+            await qa_team.reviewed(s, ctx, run.id, agent, None, "invalid output")
+        await qa_team.finish(s, ctx, run.id)
+    skipped = await t.call("approver", "POST", f"/master-content/{m['id']}/status", body)
+    assert problem(skipped) == (409, "qa_not_passed")
+    assert skipped.json()["title"] == qa.NOT_REVIEWED
+
+    # Asked again, the team reads it and passes it: now a person may approve it.
+    asker = await user_id_of(t.client, t.subs["marketer"])
+    async with tenant_session(ctx, test_db.app_maker) as s:
+        s.add(
+            QaTeamRun(
+                organization_id=UUID(t.org),
+                brand_id=UUID(t.brand),
+                subject_type="master_content",
+                version_id=UUID(m["id"]),
+                reviewers=list(run.reviewers),
+                trigger="asked",
+                requested_by=asker,
+            )
+        )
+    assert (await move(t, "approver", m, "approved")).status_code == 200
+
+
 async def test_only_the_briefs_usable_claims(t: Team) -> None:
     kept = await claim(t, "No hidden fees")
     extra = await claim(t, "Free date changes")
@@ -175,6 +224,8 @@ async def test_only_the_briefs_usable_claims(t: Team) -> None:
     m = await written(t, brief, claim_ids=[kept])
     assert [c["claim_text"] for c in m["claims"]] == ["No hidden fees"]
     await move(t, "marketer", m, "in_qa")
+    assert t.maker is not None
+    await qa_team_reads(t.maker, UUID(t.org), UUID(m["id"]))  # it passed the QA team
 
     retired = await t.call("approver", "POST", f"/claims/{kept}/decision", {"action": "retire"})
     assert retired.status_code == 200, retired.text

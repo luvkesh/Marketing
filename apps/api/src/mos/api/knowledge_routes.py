@@ -142,6 +142,9 @@ class UploadIn(BaseModel):
     filename: str = Field(min_length=1, max_length=255)
     content_type: str = Field(max_length=100)
     size_bytes: int = Field(gt=0)
+    # "own": the company wrote it; "outside": anyone else (a competitor's brochure, a
+    # customer's PDF). Outside files reach the AI team as untrusted content. Unsaid is outside.
+    source: docs.DocumentSource = "outside"
 
 
 class DocumentOut(BaseModel):
@@ -201,6 +204,7 @@ async def start_upload(
             filename=body.filename,
             content_type=body.content_type,
             size_bytes=body.size_bytes,
+            source=body.source,
         )
         out = DocumentOut.model_validate(doc)
     return UploadStarted(

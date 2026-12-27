@@ -14,7 +14,7 @@ from sqlalchemy.exc import DBAPIError
 from mos.agents.models import AgentExecution
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
-from mos.creative import qa
+from mos.creative import qa, qa_team
 from tests.conftest import DbHandles
 from tests.helpers import make_client
 from tests.test_calendar import Team, problem, team
@@ -65,6 +65,42 @@ async def guardian_run(
             status="succeeded",
             output=output,
             checks=[],  # the hybrid runtime's deterministic findings
+            tool_calls=[],
+            cost_nanos=0,
+            cost_limit_nanos=500_000_000,
+            currency="USD",
+            over_limit=False,
+            latency_ms=10,
+            requested_by_type="workflow",
+        )
+        s.add(run)
+        await s.flush()
+        return run.id
+
+
+async def critic_run(t: Team, test_db: DbHandles) -> UUID:
+    """A finished content critic run that passes the version."""
+    async with tenant_session(system(t), test_db.app_maker) as s:
+        run = AgentExecution(
+            organization_id=UUID(t.org),
+            brand_id=UUID(t.brand),
+            agent_id=qa_team.CRITIC,
+            agent_version=1,
+            definition_hash="0" * 64,
+            runtime_template="hybrid",
+            runtime_version=1,
+            input_contract="qa.critic_request@1",
+            output_contract=qa_team.CRITIC_CONTRACT,
+            input_hash="1" * 64,
+            status="succeeded",
+            output={
+                "verdict": "pass",
+                "score": 95,
+                "strengths": ["Clear"],
+                "issues": [],
+                "confidence": "high",
+            },
+            checks=[],
             tool_calls=[],
             cost_nanos=0,
             cost_limit_nanos=500_000_000,
@@ -186,6 +222,13 @@ async def test_a_failing_ai_review_blocks_approval_until_one_passes(
     assert (refused.value.status, refused.value.code) == (422, "not_a_review")
 
     await record(t, test_db, m, await guardian_run(t, test_db, verdict("pass")))
+    # The guardian passed it, but the content critic has not read it yet (t5-03).
+    waiting = await move_master(t, "approver", m, "approved")
+    assert problem(waiting) == (409, "qa_not_passed")
+    assert waiting.json()["title"] == qa.NOT_REVIEWED
+    async with tenant_session(system(t), test_db.app_maker) as s:
+        critic = await critic_run(t, test_db)
+        await qa_team.record(s, system(t), UUID(t.brand), "master_content", UUID(m["id"]), critic)
     r = await move_master(t, "approver", m, "approved")
     assert r.status_code == 200, r.text
 

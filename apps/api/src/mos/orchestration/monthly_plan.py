@@ -5,8 +5,10 @@
    planner version (it needs a passing evaluation first) the plan fails at once, saying so.
 2. The planner runs as an ``AgentTask`` workflow.
 3. ``check`` keeps the planner's attempt on the plan with every item checked in code. When
-   some items break the rules, the draft goes back (``revision_required``) and the planner is
-   asked once more with the reasons; when they still do, the plan is escalated to a person.
+   some items break the rules, or the summary or a rationale has a number the planner's
+   input did not show (flagged by the output check), the draft goes back
+   (``revision_required``) and the planner is asked once more with the reasons; when they
+   still do, the plan is escalated to a person.
    When every item passes, the Brand Guardian gets the plan to review.
 4. ``decide`` acts on the plan as the planner's run: the Action Gateway decides
    ``calendar.plan_month`` (mos.planning.monthly.decide). The guardian's verdict moves the
@@ -118,6 +120,11 @@ async def _end(session: AsyncSession, ctx: OrgContext, plan: MonthlyPlan) -> Mon
             await workflow.transition(session, ctx, instance, "cancelled", why)
         else:
             await workflow.transition(session, ctx, instance, "qa_review")
+        if plan.status in ("failed", "refused") or (
+            plan.status == "escalated" and not monthly.valid(plan.items)
+        ):
+            # Nothing a person can approve: the plan's credits are given back (t5-06).
+            await agent_tasks.give_back(session, ctx, instance, agent_tasks.NOTHING_CAME)
     return _done(plan)
 
 
@@ -213,13 +220,27 @@ async def prepare(
 
 
 def _review_text(plan: MonthlyPlan) -> str:
+    """Everything the plan page shows people in the planner's words, rationales included."""
     lines = [plan.summary or ""]
     for item in plan.items:
         lines.append(
             f"- {item['day']} {item['time']}, {item['channel']} {item['format']}: "
-            f"{item['topic']}. {item['brief']}"
+            f"{item['topic']}. {item['brief']} Why: {item.get('rationale') or ''}"
         )
     return "\n".join(lines)[:20_000]
+
+
+def _number_feedback(execution: AgentExecution) -> list[str]:
+    """What to tell the planner about numbers in its words that its input did not show
+    (``unsupported_number`` flags of ``mos.agents.validation``): a plan shown as passed must
+    not carry forecasts or results nobody measured."""
+    issues = (execution.validation or {}).get("issues", [])
+    return [
+        f'{i["path"]}: the number "{i["detail"]}" is not in what you were given; leave it '
+        "out or use one from the input."
+        for i in issues
+        if i.get("code") == "unsupported_number"
+    ][:30]
 
 
 async def check(
@@ -248,7 +269,7 @@ async def check(
             # The retry is the app's, not a new ask: the plan was paid for once.
             await _give_back(session, ctx, [execution.id], "a retry of the same month plan")
 
-    reasons = monthly.feedback(plan.items)
+    reasons = monthly.feedback(plan.items) + _number_feedback(execution)
     if not reasons:
         guidelines, banned = await brand_rules(session, plan.brand_id)
         review = BrandReviewRequest(

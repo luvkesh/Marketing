@@ -30,7 +30,7 @@ pytestmark = pytest.mark.integration
 
 BROADCAST = {
     "header": "Monsoon fares",
-    "text": "Five hill stations within two hours of the city, from 2,499 rupees.",
+    "text": "Five hill stations within two hours of the city, all on sale now.",
     "footer": "Reply STOP to stop these messages",
     "buttons": ["Show me fares", "Not now"],
 }
@@ -276,7 +276,7 @@ async def test_what_cannot_become_a_template_is_refused(
     )
     r = await submit(t, adaptation, account, category="AUTHENTICATION")
     assert r.status_code == 422
-    variables = await broadcast(t, test_db, text="Hello {{1}}, fares from 2,499 rupees.")
+    variables = await broadcast(t, test_db, text="Hello {{1}}, fares are on sale.")
     assert problem(await submit(t, variables, account)) == (422, "variables_not_built")
     email = await approved_adaptation(
         t,

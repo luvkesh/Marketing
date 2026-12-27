@@ -329,6 +329,32 @@ def test_monthly_plan_items_need_unique_keys() -> None:
     ]
     with pytest.raises(ValueError, match="pattern"):
         MonthlyPlan.model_validate({"summary": "Bad", "items": [{**item("goa"), "time": "25:00"}]})
+    # t5-02: results the input did not show, in the summary or a rationale, are flagged.
+    invented = MonthlyPlan.model_validate(
+        {
+            "summary": "This plan will bring about 45,000 new visitors and 1,250 bookings.",
+            "items": [
+                {
+                    **item("goa"),
+                    "rationale": "Posts like this brought 12.4k visits and twenty thousand likes.",
+                }
+            ],
+        }
+    )
+    assert [
+        (i.code, i.severity, i.path, i.detail)
+        for i in validate("cmo.monthly_plan@1", invented, request)
+    ] == [
+        ("unsupported_number", "flag", "summary", "45,000"),
+        ("unsupported_number", "flag", "summary", "1,250"),
+        ("unsupported_number", "flag", "items[0].rationale", "12.4k"),
+        ("unsupported_number", "flag", "items[0].rationale", "twenty thousand"),
+    ]
+    # The plan's own dates and counts, and the month planned, are its own.
+    own = MonthlyPlan.model_validate(
+        {"summary": "One post on 5 February 2027.", "items": [item("goa")]}
+    )
+    assert validate("cmo.monthly_plan@1", own, request) == []
 
 
 def test_a_strategy_draft_must_fit_what_planning_keeps() -> None:
@@ -384,3 +410,10 @@ def test_a_strategy_draft_must_fit_what_planning_keeps() -> None:
     ]
     with pytest.raises(ValueError, match="pattern"):
         draft([("Trips", 50), ("tips", 50)], [goal])
+    # t5-02: a forecast in the draft's words is flagged; its own mix and the period are not.
+    told = draft([("trips", 60), ("tips", 40)], [goal]).model_copy(
+        update={"summary": "Trips get 60% of posts in February 2027 and will bring 3x bookings."}
+    )
+    assert [
+        (i.code, i.path, i.detail) for i in validate("cmo.strategy_draft@1", told, request)
+    ] == [("unsupported_number", "summary", "3x")]

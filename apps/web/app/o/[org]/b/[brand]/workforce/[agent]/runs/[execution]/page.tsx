@@ -9,6 +9,9 @@ import {
   escalationLabel,
   findingText,
   issues,
+  lookupLabel,
+  outputFields,
+  reasonLabel,
   redactionLabel,
   requesterLabel,
   RUNTIME_LABEL,
@@ -62,7 +65,7 @@ export default async function AgentRun({
           <Card role="region" aria-label="Outcome" className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={statusTone(run.status)}>{statusLabel(run.status)}</Badge>
-              {run.reason ? <span className="text-sm text-fg-muted">{run.reason.replaceAll("_", " ")}</span> : null}
+              {run.reason ? <span className="text-sm text-fg-muted">{reasonLabel(run.reason)}</span> : null}
               {run.escalated_to ? <span className="text-sm">Handed over to {escalationLabel(run.escalated_to)}</span> : null}
             </div>
             <dl className="grid gap-x-4 gap-y-1 text-[0.8125rem] sm:grid-cols-[8rem_1fr]">
@@ -79,7 +82,7 @@ export default async function AgentRun({
               <dd>
                 {run.run_id ? (
                   <Link className="text-accent hover:underline" href={`${brandBase}/workflows/${run.run_id}`}>
-                    Task {run.task_key}
+                    The work it was part of
                   </Link>
                 ) : (
                   requesterLabel(run.requested_by_type, run.requested_by_ref)
@@ -94,9 +97,19 @@ export default async function AgentRun({
                 {run.reason === "validation_failed" ? (
                   <InlineAlert tone="warning" title="Blocked by its checks. Kept for the person who reviews it; it went nowhere." />
                 ) : null}
-                <pre className="max-h-96 overflow-auto rounded-md border border-border bg-surface-muted p-3 text-[0.75rem] whitespace-pre-wrap">
-                  {pretty(run.output)}
-                </pre>
+                <dl className="grid gap-x-4 gap-y-1 text-[0.8125rem] sm:grid-cols-[10rem_1fr]">
+                  {outputFields(run.output).map(([label, text], i) => (
+                    <div key={i} className="contents">
+                      <dt className="text-fg-muted">{label}</dt>
+                      <dd className="whitespace-pre-wrap">{text}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <Disclosure label="Show it as stored" openLabel="Hide it as stored">
+                  <pre className="max-h-96 overflow-auto rounded-md border border-border bg-surface-muted p-3 text-[0.75rem] whitespace-pre-wrap">
+                    {pretty(run.output)}
+                  </pre>
+                </Disclosure>
               </>
             ) : (
               <EmptyState title="No output kept">Only a valid answer, or one its checks blocked, is kept.</EmptyState>
@@ -220,8 +233,8 @@ export default async function AgentRun({
             ) : (
               <ul className="flex flex-col gap-1">
                 {run.tools.map((t, i) => (
-                  <li key={i} className="font-mono text-[0.75rem]">
-                    {String(t.tool ?? "")}: {String(t.outcome ?? "")}
+                  <li key={i}>
+                    {lookupLabel(t)}
                     {typeof t.ms === "number" ? `, ${durationLabel(t.ms)}` : ""}
                     {t.truncated === true ? ", result cut" : ""}
                   </li>

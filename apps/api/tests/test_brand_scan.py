@@ -44,7 +44,7 @@ from mos.research import brand_scan as scans
 from mos.research.fetch import FetchUnavailableError
 from mos.research.models import BrandScan, BrandScanPicture
 from tests.conftest import DbHandles
-from tests.doubles import ScriptedScanner
+from tests.doubles import EICAR, ScriptedScanner
 from tests.helpers import add_member, auth, user_id_of
 from tests.test_outbox_relay import drain
 from tests.test_research import brand
@@ -580,10 +580,20 @@ async def test_found_pictures_are_copied_for_setup_and_stay_in_their_organizatio
     web.text(HOST, "/touch.png", b"<svg xmlns='http://www.w3.org/2000/svg'/>", "image/svg+xml")
     made = await scan_of(client, test_db, s3_store, b, web)
     org = UUID(b["org"])
-    assert await scan_pictures.copy(test_db.app_maker, s3_store, web.fetcher(), org, made.id) == 1
+    assert (
+        await scan_pictures.copy(
+            test_db.app_maker, s3_store, web.fetcher(), org, made.id, scanner=ScriptedScanner()
+        )
+        == 1
+    )
     # Run again, nothing is fetched twice.
     again = web.fetcher()
-    assert await scan_pictures.copy(test_db.app_maker, s3_store, again, org, made.id) == 0
+    assert (
+        await scan_pictures.copy(
+            test_db.app_maker, s3_store, again, org, made.id, scanner=ScriptedScanner()
+        )
+        == 0
+    )
 
     async with tenant_session(OrgContext(org, "system", None), test_db.app_maker) as session:
         rows = {
@@ -623,6 +633,60 @@ async def test_found_pictures_are_copied_for_setup_and_stay_in_their_organizatio
         assert list(await session.scalars(select(BrandScanPicture.id))) == []
 
 
+async def test_found_pictures_pass_the_malware_scanner_before_they_are_kept(
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    """A picture copied from the site is malware-scanned like an upload: one the scanner flags
+    is not kept, and with the scanner down or missing nothing is kept (fail closed); those
+    pictures are shown from the site as before."""
+    b = await brand(client)
+    web = site(home())
+    web.text(HOST, "/logo.png", png((228, 0, 43)) + EICAR, "image/png")
+    web.text(HOST, "/img/beach.jpg", png((0, 82, 155)), "image/png")
+    made = await scan_of(client, test_db, s3_store, b, web)
+    org = UUID(b["org"])
+    down = ScriptedScanner()
+    down.down = True
+    copied = await scan_pictures.copy(
+        test_db.app_maker, s3_store, web.fetcher(), org, made.id, scanner=down
+    )
+    assert copied == 0
+    async with tenant_session(OrgContext(org, "system", None), test_db.app_maker) as session:
+        rows = {
+            r.url.rsplit("/", 1)[1]: r
+            for r in await session.scalars(
+                select(BrandScanPicture).where(BrandScanPicture.brand_scan_id == made.id)
+            )
+        }
+    for name in ("logo.png", "beach.jpg"):
+        assert (rows[name].status, rows[name].reason) == ("refused", "scan_unavailable")
+        assert rows[name].storage_key is None
+
+    again = await scan_of(client, test_db, s3_store, b, web)
+    copied = await scan_pictures.copy(
+        test_db.app_maker, s3_store, web.fetcher(), org, again.id, scanner=ScriptedScanner()
+    )
+    assert copied == 1
+    async with tenant_session(OrgContext(org, "system", None), test_db.app_maker) as session:
+        rows = {
+            r.url.rsplit("/", 1)[1]: r
+            for r in await session.scalars(
+                select(BrandScanPicture).where(BrandScanPicture.brand_scan_id == again.id)
+            )
+        }
+    assert (rows["logo.png"].status, rows["logo.png"].reason) == ("refused", "malware_detected")
+    assert rows["logo.png"].storage_key is None
+    assert rows["beach.jpg"].status == "stored"
+    shown = (await latest(client, b))["picture_links"]
+    assert list(shown) == [f"https://{HOST}/img/beach.jpg"]
+
+    third = await scan_of(client, test_db, s3_store, b, web)
+    copied = await scan_pictures.copy(
+        test_db.app_maker, s3_store, web.fetcher(), org, third.id, scanner=None
+    )
+    assert copied == 0
+
+
 async def test_the_top_bar_shows_the_kept_logo_else_the_scanned_one(
     client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
 ) -> None:
@@ -641,7 +705,9 @@ async def test_the_top_bar_shows_the_kept_logo_else_the_scanned_one(
     # Scanned, but not copied yet: still none.
     assert await shown() is None
     org = UUID(b["org"])
-    await scan_pictures.copy(test_db.app_maker, s3_store, web.fetcher(), org, made.id)
+    await scan_pictures.copy(
+        test_db.app_maker, s3_store, web.fetcher(), org, made.id, scanner=ScriptedScanner()
+    )
     first = await shown()
     assert first["source"] == "website"
     assert "/research/brand-scans/" in first["url"]
@@ -1052,7 +1118,11 @@ async def test_a_finished_read_is_scanned_in_the_worker(
     relay = Relay(redis, temporal_client, task_queue(settings, "orchestration"), maxlen=100)
     deps = Dependencies(maker=test_db.app_maker, store=s3_store, limiter=None)
     fetching = Dependencies(
-        maker=test_db.app_maker, store=s3_store, limiter=None, fetcher=web.fetcher()
+        maker=test_db.app_maker,
+        store=s3_store,
+        limiter=None,
+        fetcher=web.fetcher(),
+        scanner=ScriptedScanner(),
     )
     orchestration = build_worker(temporal_client, settings, "orchestration", deps)
     connectors = build_worker(temporal_client, settings, "connectors", fetching)

@@ -4,6 +4,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api.deps import CurrentPrincipal, Maker, RecentSignIn, ensure_brand_access, require
 from mos.api.schemas import (
@@ -428,6 +429,36 @@ async def accept_invitation(
     )
 
 
+async def _add_about(session: AsyncSession, items: list[AuditEventOut]) -> None:
+    """What each entry is about, as it stands now: an invitation's address, a brand's or the
+    organization's name. Entries no longer record these (an older one may, in ``data``)."""
+    ids = {
+        kind: {i.entity_id for i in items if i.entity_type == kind and i.entity_id}
+        for kind in ("invitation", "brand", "organization")
+    }
+    found: dict[UUID, dict[str, str]] = {}
+    if ids["invitation"]:
+        for iid, email in await session.execute(
+            select(Invitation.id, Invitation.email).where(Invitation.id.in_(ids["invitation"]))
+        ):
+            found[iid] = {"email": email}
+    if ids["brand"]:
+        for bid, name in await session.execute(
+            select(Brand.id, Brand.name).where(Brand.id.in_(ids["brand"]))
+        ):
+            found[bid] = {"name": name}
+    if ids["organization"]:
+        for oid, name in await session.execute(
+            select(Organization.id, Organization.name).where(
+                Organization.id.in_(ids["organization"])
+            )
+        ):
+            found[oid] = {"name": name}
+    for item in items:
+        if item.entity_id in found:
+            item.about = found[item.entity_id]
+
+
 @router.get("/orgs/{org_id}/audit", response_model=AuditPage, tags=["audit"])
 async def list_audit(
     ctx: Annotated[OrgContext, Depends(require("audit.read"))],
@@ -453,7 +484,8 @@ async def list_audit(
         rows = (
             await session.scalars(select(AuditEvent).where(*where).order_by(order).limit(limit + 1))
         ).all()
-    items = [AuditEventOut.model_validate(r) for r in rows[:limit]]
+        items = [AuditEventOut.model_validate(r) for r in rows[:limit]]
+        await _add_about(session, items)
     more = len(rows) > limit
     if newest_first:
         return AuditPage(

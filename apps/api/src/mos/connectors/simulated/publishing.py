@@ -61,7 +61,7 @@ from mos.connectors.sdk import (
     TransientError,
     Verification,
 )
-from mos.connectors.simulated.shared import shared_state
+from mos.connectors.simulated.shared import names_ref, shared_state, tenant_ref
 from mos.core.text_length import length
 
 ACTIONS = ("content.publish", "content.edit_published", "content.delete", "community.reply")
@@ -208,6 +208,7 @@ def _failure(account: Account, action: ApprovedAction) -> str | None:
 @dataclass
 class _Post:
     ref: str
+    # The account's tenant_ref (organization, brand, Account ID), never the bare Account ID.
     account_ref: str
     sent_as: str
     format: str
@@ -223,7 +224,7 @@ class _Reply:
     """The account's reply to a comment on one of its posts."""
 
     ref: str
-    account_ref: str
+    account_ref: str  # tenant_ref, as on _Post
     sent_as: str
     post_ref: str
     comment_ref: str
@@ -235,6 +236,7 @@ class _Reply:
 class _Platform:
     posts: dict[str, _Post] = field(default_factory=dict)
     replies: dict[str, _Reply] = field(default_factory=dict)
+    # By (tenant_ref, what the send is for).
     sends: Counter[tuple[str, str]] = field(default_factory=Counter)
 
 
@@ -267,7 +269,11 @@ class SimulatedPublisher:
 
     def sent(self, account_ref: str, sent_as: str) -> int:
         """How many times this publication (or action) was sent to the platform."""
-        return self._platform.sends[(account_ref, sent_as)]
+        return sum(
+            n
+            for (ref, made_for), n in self._platform.sends.items()
+            if made_for == sent_as and names_ref(ref, account_ref)
+        )
 
     def posts(self, account_ref: str, sent_as: str | None = None) -> list[str]:
         """The live posts on an account (made for one publication or action, if given),
@@ -275,7 +281,7 @@ class SimulatedPublisher:
         return [
             p.ref
             for p in self._platform.posts.values()
-            if p.account_ref == account_ref
+            if names_ref(p.account_ref, account_ref)
             and not p.deleted
             and (sent_as is None or p.sent_as == sent_as)
         ]
@@ -285,7 +291,7 @@ class SimulatedPublisher:
         return [
             r.ref
             for r in self._platform.replies.values()
-            if r.account_ref == account_ref and (sent_as is None or r.sent_as == sent_as)
+            if names_ref(r.account_ref, account_ref) and (sent_as is None or r.sent_as == sent_as)
         ]
 
     def reply_text(self, ref: str) -> str:
@@ -332,7 +338,7 @@ class SimulatedPublisher:
                 "metrics": self._post_numbers(post, as_of),
             }
             for post in self._platform.posts.values()
-            if post.account_ref == account.account_ref
+            if post.account_ref == tenant_ref(account)
             and not post.deleted
             and window.start <= post.created_at.date() <= window.end
         ]
@@ -352,7 +358,7 @@ class SimulatedPublisher:
         rows: list[dict[str, Any]] = []
         now = datetime.now(UTC)
         for post in self._platform.posts.values():
-            if post.account_ref != account.account_ref or post.deleted:
+            if post.account_ref != tenant_ref(account) or post.deleted:
                 continue
             first = max(post.created_at.date(), window.start)
             for offset in range((window.end - first).days + 1):
@@ -466,10 +472,10 @@ class SimulatedPublisher:
         if not isinstance(copy, dict) or not copy:
             raise PermanentError("nothing to publish: the copy is empty")
         media = payload.get("media") or []
-        digest = hashlib.sha256(f"{account.account_ref}|{_sent_as(action)}|{n}".encode())
+        digest = hashlib.sha256(f"{tenant_ref(account)}|{_sent_as(action)}|{n}".encode())
         post = _Post(
             ref=f"sim{self.channel}_{digest.hexdigest()[:16]}",
-            account_ref=account.account_ref,
+            account_ref=tenant_ref(account),
             sent_as=_sent_as(action),
             format=fmt,
             copy=dict(copy),
@@ -493,10 +499,10 @@ class SimulatedPublisher:
         weighted = length(text, "x_weighted") if self.channel == "x" else len(text)
         if weighted > REPLY_LIMIT[self.channel]:
             raise PermanentError(f"a reply takes at most {REPLY_LIMIT[self.channel]} characters")
-        digest = hashlib.sha256(f"{account.account_ref}|{_sent_as(action)}|{n}|r".encode())
+        digest = hashlib.sha256(f"{tenant_ref(account)}|{_sent_as(action)}|{n}|r".encode())
         reply = _Reply(
             ref=f"simr_{digest.hexdigest()[:16]}",
-            account_ref=account.account_ref,
+            account_ref=tenant_ref(account),
             sent_as=_sent_as(action),
             post_ref=post.ref,
             comment_ref=comment,
@@ -515,7 +521,7 @@ class SimulatedPublisher:
 
     def _own(self, account: Account, ref: object) -> _Post:
         post = self._platform.posts.get(str(ref))
-        if post is None or post.account_ref != account.account_ref:
+        if post is None or post.account_ref != tenant_ref(account):
             raise PermanentError("the platform has no such post on this account")
         return post
 
@@ -528,7 +534,7 @@ class SimulatedPublisher:
             raise AuthExpiredError("simulated sign-in expired")
         if simulate == "rate_limited":
             raise RateLimitedError(60)
-        key = (account.account_ref, _sent_as(action))
+        key = (tenant_ref(account), _sent_as(action))
         self._platform.sends[key] += 1
         n = self._platform.sends[key]
         if simulate == "fail":
@@ -569,7 +575,7 @@ class SimulatedPublisher:
             return Verification(False, f"execution {result.status}")
         if action.action_type == "community.reply":
             reply = self._platform.replies.get(result.platform_ref)
-            if reply is None or reply.account_ref != account.account_ref:
+            if reply is None or reply.account_ref != tenant_ref(account):
                 return Verification(False, "the platform does not return this reply")
             return Verification(
                 True, "read back from the simulated platform", self.reply_url(reply)
@@ -588,12 +594,12 @@ class SimulatedPublisher:
     ) -> ExecutionResult | None:
         self._demo_only(account)
         if action.action_type == "community.reply":
-            made = self.replies(account.account_ref, _sent_as(action))
+            made = self.replies(tenant_ref(account), _sent_as(action))
             if not made:
                 return None
             reply = self._platform.replies[made[0]]
             return ExecutionResult("succeeded", reply.ref, self._reply_answer(reply, "found"))
-        refs = self.posts(account.account_ref, _sent_as(action))
+        refs = self.posts(tenant_ref(account), _sent_as(action))
         if not refs:
             return None
         post = self._platform.posts[refs[0]]
@@ -602,7 +608,7 @@ class SimulatedPublisher:
     async def read_post(self, account: Account, platform_ref: str) -> PostRead:
         self._demo_only(account)
         post = self._platform.posts.get(platform_ref)
-        if post is None or post.account_ref != account.account_ref or post.deleted:
+        if post is None or post.account_ref != tenant_ref(account) or post.deleted:
             return PostRead(platform_ref, None, False, b'{"error":"not found"}')
         return PostRead(post.ref, self.url(post.ref), True, self._answer(post))
 

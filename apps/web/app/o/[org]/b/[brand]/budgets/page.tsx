@@ -33,7 +33,7 @@ import {
 } from "@/lib/budgets";
 import { isOpen } from "@/lib/campaigns";
 import { zoneName } from "@/lib/when";
-import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
+import { can, canOrgWide, rightsIn, roleIn, whoCan } from "@/lib/roles";
 
 import { createBudget } from "./actions";
 import { UsedMeter } from "./used-meter";
@@ -105,6 +105,8 @@ export default async function Budgets({
   );
   const rights = rightsIn(me, org);
   const canCreate = can(rights, "budget.manage");
+  // A budget for the whole organization: only someone with every brand (all_brands_required).
+  const canCoverOrg = canOrgWide(me, org, "budget.manage");
   // Who may lower a budget (governance.manage), the business's own roles included, and
   // never "your Super Admin" to the Super Admin.
   const lowerers = whoCan("governance.manage", { roles: await ownRoles(client, org), reader: roleIn(me, org) });
@@ -209,7 +211,7 @@ export default async function Budgets({
               <Field id="where" label="Covers">
                 <Select id="where" name="where" defaultValue="brand">
                   <option value="brand">This brand ({here})</option>
-                  <option value="org">The whole business</option>
+                  {canCoverOrg ? <option value="org">The whole business</option> : null}
                 </Select>
               </Field>
               <Field id="period" label="Limit applies">

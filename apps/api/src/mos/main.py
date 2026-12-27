@@ -148,6 +148,17 @@ VERSION = "0.1.0"
 QUIET_PATHS = frozenset({"/healthz", "/readyz"})
 
 
+def documentation_urls(environment: str) -> tuple[str | None, str | None, str | None]:
+    """Where FastAPI serves the route map (/openapi.json) and its pages (/docs, /redoc):
+    local and CI only. Hosted, a signed-out visitor would get every route, admin ones
+    included (security round, pub #6). The web API client is made from ``app.openapi()``
+    (``python -m mos.cli openapi``), which needs none of these routes."""
+    documented = environment not in {"staging", "production"}
+    if not documented:
+        return None, None, None
+    return "/openapi.json", "/docs", "/redoc"
+
+
 def create_app(
     settings: Settings | None = None,
     checks: dict[str, CheckFn] | None = None,
@@ -178,7 +189,14 @@ def create_app(
         settings.otel_exporter_otlp_endpoint,
         settings.otel_sample_ratio,
     )
-    app = FastAPI(title="AI Marketing & Growth OS API", version=VERSION)
+    openapi_url, docs_url, redoc_url = documentation_urls(settings.environment)
+    app = FastAPI(
+        title="AI Marketing & Growth OS API",
+        version=VERSION,
+        openapi_url=openapi_url,
+        docs_url=docs_url,
+        redoc_url=redoc_url,
+    )
     app.state.settings = settings
     app.state.verifier = verifier or product_verifier(settings)
     # Platform admin (backlog 1.7.1): its own audience and its own database role.
@@ -186,7 +204,9 @@ def create_app(
         settings, settings.admin_audience
     )
     app.state.platform_sessionmaker = platform_maker or async_sessionmaker(
-        create_async_engine(str(settings.platform_database_url), pool_pre_ping=True),
+        create_async_engine(
+            str(settings.platform_database_url), pool_pre_ping=True, hide_parameters=True
+        ),
         expire_on_commit=False,
     )
     app.state.sessionmaker = maker or get_sessionmaker()

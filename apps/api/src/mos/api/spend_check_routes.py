@@ -14,6 +14,7 @@ from mos.ads import budget_stops, spend_checks
 from mos.ads.models import MAX_BUDGET_MINOR, MAX_THRESHOLD_PERCENT, SpendCheck
 from mos.api.deps import BrandScope, Maker, brand_scope, require
 from mos.core.db import OrgContext, tenant_session
+from mos.tenancy import service as tenancy
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["ads"])
 
@@ -175,7 +176,10 @@ async def set_spend_alert_threshold(
     currency: Currency, body: ThresholdIn, ctx: Govern, maker: Maker
 ) -> CurrencyThresholdOut:
     """How far past what it was allowed an ad account's day in this currency may spend
-    before it alerts: both the amount (minor units) and the percent must be passed."""
+    before it alerts: both the amount (minor units) and the percent must be passed.
+    One threshold per currency holds every brand's ad accounts: 403 ``all_brands_required``
+    for someone limited to some brands."""
+    tenancy.whole_organization(ctx)
     async with tenant_session(ctx, maker) as session:
         r = await spend_checks.set_threshold(
             session, ctx, currency, body.amount_minor, body.percent

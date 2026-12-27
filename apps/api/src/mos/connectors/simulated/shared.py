@@ -18,6 +18,15 @@ The stored state is JSON: dataclasses of the ``mos.connectors`` modules, enums, 
 decimals, ids, bytes and the standard containers are tagged by type. Reading it back only
 fills dataclass fields and builds those types; it never calls anything else, so a changed
 or foreign value in Redis cannot run code.
+
+One twin serves every organization and brand, and the Account ID a person types for a
+practice account is free text, so two businesses can type the same one. Twins therefore
+keep what they hold under ``tenant_ref(account)`` (organization, brand and Account ID), never
+the Account ID alone: org B connecting ``demo-page`` reaches nothing org A's ``demo-page``
+holds (security round, secrets #2). Practice state stored before this, under the bare
+Account ID, belongs to no tenant and is reached by nobody. The helpers for tests
+(``sent()``, ``posts()``, ...) take a bare Account ID too, and then read every tenant's
+account of that ID (``names_ref``) or change the latest one (``chosen_ref``).
 """
 
 import asyncio
@@ -45,7 +54,7 @@ from redis import Redis as SyncRedis
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
-from mos.connectors.sdk import TransientError
+from mos.connectors.sdk import Account, TransientError
 from mos.core.config import get_settings
 
 log = logging.getLogger(__name__)
@@ -70,6 +79,41 @@ _clients: "weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, Redis]" = (
 _warned = False
 
 C = TypeVar("C", bound=type)
+
+
+def tenant_ref(account: Account) -> str:
+    """Where a twin keeps an account's state: its organization, brand and Account ID."""
+    return f"{account.organization_id}/{account.brand_id}/{account.account_ref}"
+
+
+def bare_ref(stored: str) -> str:
+    """The Account ID part of a ``tenant_ref`` (a bare ID is returned as it is)."""
+    org, _, rest = stored.partition("/")
+    brand, _, ref = rest.partition("/")
+    try:
+        UUID(org)
+        UUID(brand)
+    except ValueError:
+        return stored
+    return ref
+
+
+def names_ref(stored: str, asked: str) -> bool:
+    """For the test helpers: ``asked`` (a ``tenant_ref`` or a bare Account ID) names this
+    stored account. Never used where an ``Account`` is at hand."""
+    return stored == asked or bare_ref(stored) == asked
+
+
+def chosen_ref(stored: Iterable[str], asked: str) -> str | None:
+    """For the test helpers that change one account: ``asked`` itself when stored, else the
+    latest stored account of that bare Account ID, else None."""
+    found = None
+    for ref in stored:
+        if ref == asked:
+            return ref
+        if bare_ref(ref) == asked:
+            found = ref
+    return found
 
 
 class StateError(ValueError):

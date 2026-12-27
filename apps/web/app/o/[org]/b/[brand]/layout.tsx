@@ -21,7 +21,7 @@ import { planNeeds } from "@/lib/plan-features";
 import { SITE_NAME } from "@/lib/site";
 import { soft } from "@/lib/soft-read";
 import { navCookies, preferences } from "@/lib/preferences-server";
-import { can, canOrgWide, rightsIn } from "@/lib/roles";
+import { canOrgWide, rightsIn } from "@/lib/roles";
 import { roleLabel } from "@/lib/team";
 import { readWaitingBadge } from "@/lib/waiting";
 
@@ -188,7 +188,7 @@ export default async function BrandShell({
       ) : deletion.deletion ? (
         <div className="mb-6" role="region" aria-label="Scheduled deletion">
           <InlineAlert tone="warning" title={deletionNotice(deletion.deletion)}>
-            {can(rights, "org.export") ? (
+            {canOrgWide(me, org, "org.export") ? (
               <Link className="font-medium underline" href={`${base}/export`}>
                 Review or cancel the deletion
               </Link>

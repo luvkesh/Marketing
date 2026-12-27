@@ -593,7 +593,7 @@ async def test_refunds_made_today_wait_like_today_s_orders(
     )
     assert sum(c["credited_minor"] for c in report["by_channel"]) == 70_000, report
     sales = await s.get("/revenue?start=2026-12-05T18:30:00Z&end=2026-12-12T18:30:00Z")
-    assert sales["revenue"][0]["refunded_minor"] == 30_000
+    assert sales["by_currency"][0]["refunded_minor"] == 30_000
 
 
 @pytest.mark.integration

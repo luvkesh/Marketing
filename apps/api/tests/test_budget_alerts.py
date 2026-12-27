@@ -52,20 +52,23 @@ async def test_managers_are_told_once_as_a_budget_passes_each_threshold(
     await submit(test_db, o, ads(o, "p-1", spend(total=4_000)))
     assert await _alerts(test_db, o) == []
 
-    # 60%: the admin is told (the owner asked for the spend, so not them; never a marketer).
+    # 60%: the managers are told, the owner who asked for the spend too (news about the
+    # budget, not about their own action); never a marketer.
     await submit(test_db, o, ads(o, "p-2", spend(total=2_000)))
     told = await _alerts(test_db, o)
-    assert [(u, t) for u, t, _, _ in told] == [(admin, "Half of a budget is used")]
+    assert sorted((u, t) for u, t, _, _ in told) == sorted(
+        [(admin, "Half of a budget is used"), (o.owner_id, "Half of a budget is used")]
+    )
     assert told[0][2] == "Paid media: 60% of its limit is used or held."
     assert told[0][3] == f"budget:{b.id}:2027-01-01:50"
 
     # 65%: the same threshold is not told twice.
     await submit(test_db, o, ads(o, "p-3", spend(total=500)))
-    assert len(await _alerts(test_db, o)) == 1
+    assert len(await _alerts(test_db, o)) == 2
 
     # 105%, straight past 80: the limit is told.
     await submit(test_db, o, ads(o, "p-4", spend(total=4_000)))
-    titles = [t for _, t, _, _ in await _alerts(test_db, o)]
+    titles = [t for u, t, _, _ in await _alerts(test_db, o) if u == admin]
     assert titles == ["Half of a budget is used", "A budget has reached its limit"]
 
     # Looking again changes nothing, and another organization has none of it.
@@ -73,3 +76,14 @@ async def test_managers_are_told_once_as_a_budget_passes_each_threshold(
         assert await budget_alerts.after_use(session, o.ctx()) == 0
     other = await _org(client)
     assert await _alerts(test_db, other) == []
+
+
+async def test_a_business_with_one_manager_hears_of_its_own_budget(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """The only manager caused the spend: they are still told the budget passed 50%."""
+    o = await _org(client)
+    await budget(test_db, o, hard=False)
+    await submit(test_db, o, ads(o, "p-1", spend(total=6_000)))
+    told = await _alerts(test_db, o)
+    assert [(u, t) for u, t, _, _ in told] == [(o.owner_id, "Half of a budget is used")]

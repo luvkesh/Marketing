@@ -30,11 +30,18 @@ def _person(ctx: OrgContext) -> UUID:
 
 
 async def recipients(
-    session: AsyncSession, ctx: OrgContext, permission: str, brand_id: UUID | None
+    session: AsyncSession,
+    ctx: OrgContext,
+    permission: str,
+    brand_id: UUID | None,
+    *,
+    include_actor: bool = False,
 ) -> list[UUID]:
     """Active members of the organization whose role holds the permission and who may see
-    the brand, without whoever acted. A member with the organization's own role counts when
-    that role holds the permission (its current version)."""
+    the brand, without whoever acted (unless ``include_actor``: news about a thing, such as a
+    budget passing 80%, not about what that person just did). A member with the
+    organization's own role counts when that role holds the permission (its current
+    version)."""
     rows = await session.scalars(
         select(Membership).where(
             Membership.organization_id == ctx.org_id, Membership.status == "active"
@@ -42,7 +49,7 @@ async def recipients(
     )
     out: list[UUID] = []
     for membership in rows.all():
-        if membership.user_id == ctx.user_id:
+        if membership.user_id == ctx.user_id and not include_actor:
             continue
         brand_ids = membership.brand_ids
         if brand_id is not None and brand_ids is not None and brand_id not in brand_ids:
@@ -105,8 +112,9 @@ async def notify_permission(
     link_path: str,
     source_key: str,
     brand_id: UUID | None = None,
+    include_actor: bool = False,
 ) -> int:
-    users = await recipients(session, ctx, permission, brand_id)
+    users = await recipients(session, ctx, permission, brand_id, include_actor=include_actor)
     return await notify(
         session,
         ctx,

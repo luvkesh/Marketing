@@ -13,9 +13,8 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import exists, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
 
 from mos.connectors.sdk import FormFactor
 from mos.connectors.web_vitals import (
@@ -26,7 +25,7 @@ from mos.connectors.web_vitals import (
     lab_key,
 )
 from mos.measurement.engine import unavailable
-from mos.measurement.models import DataSource, MetricObservation
+from mos.measurement.models import DataSource, MetricObservation, not_superseded
 from mos.measurement.registry import KpiDefinition, registry
 from mos.measurement.service import evaluate
 from mos.measurement.values import MetricValue
@@ -147,7 +146,6 @@ async def site_vitals(
     field_keys = {ff: [field_key(m, ff) for m in CRUX_METRICS] for ff in FORM_FACTORS}
     lab_keys = {ff: [lab_key(m, ff) for m in LAB_AUDITS] for ff in FORM_FACTORS}
     every = sorted({k for ks in (*field_keys.values(), *lab_keys.values()) for k in ks})
-    newer = aliased(MetricObservation)
     rows = list(
         await session.scalars(
             select(MetricObservation)
@@ -156,7 +154,7 @@ async def site_vitals(
                 MetricObservation.data_source_id == source.id,
                 MetricObservation.metric_key.in_(every),
                 MetricObservation.entity_id.in_([url for url, _ in addresses]),
-                ~exists().where(newer.supersedes_id == MetricObservation.id),
+                not_superseded(),
             )
             .order_by(MetricObservation.period_end, MetricObservation.id)
         )

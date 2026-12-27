@@ -12,12 +12,11 @@ from dataclasses import dataclass
 from datetime import date
 from uuid import UUID
 
-from sqlalchemy import exists, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
 
 from mos.measurement.engine import unavailable
-from mos.measurement.models import DataSource, MetricObservation, SyncRun
+from mos.measurement.models import DataSource, MetricObservation, SyncRun, not_superseded
 from mos.measurement.registry import KpiDefinition, registry
 from mos.measurement.service import evaluate
 from mos.measurement.values import MetricValue
@@ -66,7 +65,6 @@ async def campaign_numbers(
     source = await session.get(DataSource, data_source_id)
     if source is None or source.brand_id != brand_id:
         return none_read("The provider account's numbers are not stored here.")
-    newer = aliased(MetricObservation)
     rows = list(
         await session.scalars(
             select(MetricObservation)
@@ -75,7 +73,7 @@ async def campaign_numbers(
                 MetricObservation.data_source_id == source.id,
                 MetricObservation.entity_type == CAMPAIGN_ENTITY,
                 MetricObservation.entity_id == campaign_ref,
-                ~exists().where(newer.supersedes_id == MetricObservation.id),
+                not_superseded(),
             )
             .order_by(MetricObservation.period_start, MetricObservation.metric_key)
         )

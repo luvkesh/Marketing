@@ -154,7 +154,7 @@ async function restless(page, calm, fps) {
 // inconsistent"), and no words stand on anybody's face.
 const STANDS = (t) => {
   const out = [], label = (e) => e.textContent.trim().slice(0, 30);
-  const seen = [...document.querySelectorAll("#stage .hud:not(.tag):not(.sign)")]
+  const seen = [...document.querySelectorAll("#stage .hud:not(.tag):not(.sign):not([data-over])")]
     .filter((e) => { const c = getComputedStyle(e); return c.opacity > 0.5 && c.visibility !== "hidden"; })
     .map((e) => {
       const b = e.getBoundingClientRect(), [w, h] = window.M.ink?.(e) ?? [b.width, b.height], x = (b.left + b.right) / 2, y = (b.top + b.bottom) / 2;

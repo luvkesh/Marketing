@@ -52,8 +52,15 @@ def problems(data: dict[str, Any], lines: list[Said], end: float, lang: str) -> 
             if not text or part.get("kind") in ("tag", "sign"):
                 continue
             t, gone = float(part.get("t", 0.3)), float(part.get("out", end))
-            typed = float(part.get("dots", 0.5)) + float(part.get("dur", 1.6)) if part.get("kind") == "bubble" else 0.0
-            shown, need = gone - t - typed, needs(text) - (0.0 if not typed else FIRST + 0.1 * len(text.split()))
+            typed = (
+                float(part.get("dots", 0.5)) + float(part.get("dur", 1.6))
+                if part.get("kind") == "bubble"
+                else 0.0
+            )
+            shown, need = (
+                gone - t - typed,
+                needs(text) - (0.0 if not typed else FIRST + 0.1 * len(text.split())),
+            )
             name = f'"{text[:40]}"'
             if shown < need - 0.15:
                 out.append(f"{name} is there for {gone - t:.1f} s, and takes {need + typed:.1f} s to read")

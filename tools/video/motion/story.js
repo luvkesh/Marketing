@@ -95,7 +95,6 @@
       return e;
     },
   };
-  
 
   T.story = (d) => {
     const { S, W, H, SHAPE, root, page } = M.now();
@@ -130,7 +129,17 @@
       p.lit = paint(place.tint ? [tint] : []);
       p.dark = paint([() => "rgba(3,14,10,.78)"]);
       p.w = w; p.h = h;
+      p.head = crown(p.img);
       return p;
+    };
+    /** Where the head is in a picture of somebody (or the heads of a group), in parts of it. */
+    const crown = (img) => {
+      const n = 96, k = canvas(n, n).getContext("2d", { willReadFrequently: true });
+      k.drawImage(img, 0, 0, n, n);
+      const px4 = k.getImageData(0, 0, n, n).data, solid = (x, y) => px4[(y * n + x) * 4 + 3] > 128, all = [...Array(n).keys()];
+      const top = Math.max(0, all.findIndex((y) => all.filter((x) => solid(x, y)).length > 2)), deep = Math.round((n - top) * 0.23), rows = all.slice(top, top + deep);
+      const cols = all.filter((x) => rows.filter((y) => solid(x, y)).length > deep * 0.45);
+      return cols.length ? { x0: cols[0] / n, x1: (cols[cols.length - 1] + 1) / n, y0: top / n, y1: (top + deep) / n } : { x0: 0.35, x1: 0.65, y0: 0, y1: 0.23 };
     };
     if (d.set) load(`set-${d.set}`);
 
@@ -287,9 +296,9 @@
     M.heads = (t) => cast.flatMap((a) => {
       const s = stateOf(a, t);
       if (!s || s.a < 0.5 || THINGS.test(s.art)) return [];
-      const p = pictures[s.art], [x, y, z] = onto(camera(t), s.x, s.y, a.depth ?? (a.on_set ? SET : 1)), h = s.h * z * s.sy, w = (h * p.w) / p.h;
-      const wide = Math.min(w * 0.8, h * (w > h * 0.75 ? 0.8 : 0.3)); // a group's heads, or one
-      return [{ who: s.art, left: x - wide / 2, right: x + wide / 2, top: y - h, bottom: y - h * 0.76 }];
+      const p = lit(s.art), [x, y, z] = onto(camera(t), s.x, s.y, a.depth ?? (a.on_set ? SET : 1)), h = s.h * z * s.sy, w = (h * p.w) / p.h;
+      const [l, r] = s.sx < 0 ? [1 - p.head.x1, 1 - p.head.x0] : [p.head.x0, p.head.x1];
+      return [{ who: s.art, left: x + (l - 0.5) * w, right: x + (r - 0.5) * w, top: y - h * (1 - p.head.y0), bottom: y - h * (1 - p.head.y1) }];
     });
 
     // ---------- effects ----------
@@ -535,6 +544,7 @@
     // ---------- the words ----------
     if (d.tag) words({ kind: "tag", text: d.tag, t: 0.25 });
     const said = (d.words ?? []).map(pick).map((w) => [w, words(w)]);
+    for (const [w, e] of said) if (w.over && e) e.dataset.over = "1";
     column(said.filter(([w]) => w.kind === "card" && w.x != null));
     if (d.source) M.source(d.source, 0.8);
 
@@ -542,6 +552,11 @@
      * holds: a card with a second line is taller, so places written for one line drift (owner,
      * 2026-12-27: "here the spacing is inconsistent"). The column stays where it was written. */
     function column(cards) {
+      // Cards side by side are as high as each other, so both columns keep the same places.
+      for (const [w, e] of cards) {
+        const row = cards.filter(([o]) => o !== w && o.y === w.y && o.size === w.size);
+        if (row.length) e.style.minHeight = `${Math.max(e.offsetHeight, ...row.map(([, o]) => o.offsetHeight))}px`;
+      }
       const rows = cards.map(([w, e]) => ({ w, e, h: e.offsetHeight, y: (w.y / 100) * H })).sort((a, b) => a.y - b.y);
       const together = (a, b) => Math.abs(a.w.x - b.w.x) < 1.5 && (a.w.t ?? 0) < (b.w.out ?? 1e9) && (b.w.t ?? 0) < (a.w.out ?? 1e9);
       const near = (a, b) => b.y - b.h / 2 - (a.y + a.h / 2) < 0.08 * H;
@@ -565,18 +580,21 @@
       const spot = (e) => { const w = e.offsetWidth, h = e.offsetHeight, [ix, iy] = M.ink(e), at = e.dataset.at, x = parseFloat(e.style.left) - (at.includes("left") ? 0 : at.includes("right") ? w : w / 2), y = parseFloat(e.style.top) - (at.includes("top") ? 0 : at.includes("bottom") ? h : h / 2); return { left: x + (w - ix) / 2, right: x + (w + ix) / 2, top: y + (h - iy) / 2, bottom: y + (h + iy) / 2, over: (w - ix) / 2 }; };
       const cross = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
       const area = (a) => (a.right - a.left) * (a.bottom - a.top);
-      const rest = all.map(([w, e]) => ({ e, box: spot(e), from: (w.t ?? 0.3) + 0.35, to: Math.min(w.out ?? 1e9, S.dur) - 0.05 }));
+      const rest = all.map(([w, e]) => ({ e, row: w.kind === "card" ? w.y : null, box: spot(e), from: (w.t ?? 0.3) + 0.35, to: Math.min(w.out ?? 1e9, S.dur) - 0.05 }));
       const during = (a, b) => a.from < b.to && b.from < a.to;
       const close = (a, b) => during(a, b) && Math.min(a.box.right, b.box.right) > Math.max(a.box.left, b.box.left) && Math.max(a.box.top, b.box.top) - Math.min(a.box.bottom, b.box.bottom) < 0.07 * H;
+      const pair = (a, b) => a.row != null && a.row === b.row && during(a, b); // two cards side by side
       const groups = [];
       for (const w of rest) {
-        const mine = groups.filter((g) => g.some((o) => close(o, w)));
+        const mine = groups.filter((g) => g.some((o) => close(o, w) || pair(o, w)));
         groups.push([w, ...mine.flat()]);
         for (const g of mine) groups.splice(groups.indexOf(g), 1);
       }
       const tag = root.querySelector(".hud.tag"), label = tag && { left: tag.offsetLeft, right: tag.offsetLeft + tag.offsetWidth + U, top: tag.offsetTop, bottom: tag.offsetTop + tag.offsetHeight + U };
+      // Whoever is just coming in, going out or on the way somewhere does not count.
+      const standing = (t) => { const next = M.heads(t + 0.15); return M.heads(t).filter((h) => next.some((n) => n.who === h.who && Math.abs(n.left - h.left) + Math.abs(n.top - h.top) < 0.012 * H)); };
       for (const g of groups) {
-        const faces = g.flatMap((w) => { const out = []; for (let t = w.from; t <= w.to; t += 0.4) out.push(...M.heads(t).map((h) => ({ w, h }))); return out; });
+        const faces = g.flatMap((w) => { const out = []; for (let t = w.from; t <= w.to; t += 0.4) out.push(...standing(t).map((h) => ({ w, h }))); return out; });
         const others = rest.filter((o) => !g.includes(o)).flatMap((o) => g.filter((w) => during(w, o)).map((w) => ({ w, h: o.box })));
         const cost = (dx, dy) => {
           const at = (w) => ({ left: w.box.left + dx, right: w.box.right + dx, top: w.box.top + dy, bottom: w.box.bottom + dy, over: w.box.over });

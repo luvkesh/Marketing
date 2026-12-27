@@ -287,18 +287,18 @@ chapters:
                   tall: { x: 50, y: 68, size: 10.4 }, square: { x: 50, y: 85, size: 8.1 } }
               - { kind: line, line: 1, after: 0.35, text: { en: "The same 2 hours", hi: "वही 2 घंटे" }, accent: { en: 2 hours, hi: 2 घंटे }, x: 71, y: 50, w: 66, size: 9.4, until: { line: 1, word: { en: The goal, hi: लक्ष्य }, after: -0.02 },
                   tall: { x: 50, y: 68, w: 84 }, square: { x: 74, y: 50, w: 46, size: 7.6 } }
-              - { kind: card, line: 1, word: { en: The goal, hi: लक्ष्य }, icon: target, text: { en: The goal, hi: लक्ष्य }, x: 71, y: 23, w: 62, size: 5.6, tall: { x: 50, y: 56, w: 74 }, square: { x: 75, y: 24, w: 47, size: 4.4 } }
-              - { kind: card, line: 1, word: { en: the limits, hi: सीमाएँ }, icon: shield-check, text: { en: The limits, hi: सीमाएँ }, x: 71, y: 41, w: 62, size: 5.6, tall: { x: 50, y: 63.5, w: 74 }, square: { x: 75, y: 41, w: 47, size: 4.4 } }
-              - { kind: card, line: 1, word: { en: the proof, hi: सबूत }, icon: search, text: { en: The proof, hi: सबूत }, x: 71, y: 59, w: 62, size: 5.6, tall: { x: 50, y: 71, w: 74 }, square: { x: 75, y: 58, w: 47, size: 4.4 } }
-              - { kind: card, line: 1, word: { en: the final, hi: आख़िरी }, icon: badge-check, text: { en: The final yes, hi: आख़िरी हाँ }, x: 71, y: 77, w: 62, size: 5.6, tall: { x: 50, y: 78.5, w: 74 }, square: { x: 75, y: 75, w: 47, size: 4.4 } }
+              - { kind: card, line: 1, word: { en: The goal, hi: लक्ष्य }, icon: target, text: { en: The goal, hi: लक्ष्य }, x: 71, y: 23, w: 62, size: 5.6, tall: { x: 50, y: 53, w: 74 }, square: { x: 75, y: 24, w: 47, size: 4.4 } }
+              - { kind: card, line: 1, word: { en: the limits, hi: सीमाएँ }, icon: shield-check, text: { en: The limits, hi: सीमाएँ }, x: 71, y: 41, w: 62, size: 5.6, tall: { x: 50, y: 61, w: 74 }, square: { x: 75, y: 41, w: 47, size: 4.4 } }
+              - { kind: card, line: 1, word: { en: the proof, hi: सबूत }, icon: search, text: { en: The proof, hi: सबूत }, x: 71, y: 59, w: 62, size: 5.6, tall: { x: 50, y: 69, w: 74 }, square: { x: 75, y: 58, w: 47, size: 4.4 } }
+              - { kind: card, line: 1, word: { en: the final, hi: आख़िरी }, icon: badge-check, text: { en: The final yes, hi: आख़िरी हाँ }, x: 71, y: 77, w: 62, size: 5.6, tall: { x: 50, y: 77, w: 74 }, square: { x: 75, y: 75, w: 47, size: 4.4 } }
             fx:
               - { fx: dial, line: 0, after: -0.5, at: [27, 50], size: 33, from: 1, color: "#ff7a5c", steps: [{ line: 0, word: { en: Do everything, hi: सब कुछ }, to: 0, dur: 3.2 }], until: { line: 1, after: 0.05 }, over: true,
                   tall: { at: [50, 45], size: 28 }, square: { at: [50, 51], size: 26 } }
               - { fx: posts, line: 0, word: { en: Do everything, hi: सब कुछ }, n: 48, dur: 3.4, from: [27, 50], wall: [2, 2, 96, 92], gone: { line: 1, after: -0.2 },
                   tall: { from: [50, 44], wall: [4, 14, 92, 66] }, square: { from: [50, 50] } }
               - { fx: dial, line: 1, after: 0.2, at: [29, 50], size: 35, from: 0, parts: 4, steps: [{ line: 1, word: { en: The goal, hi: लक्ष्य }, to: 0.25, dur: 0.5 }, { line: 1, word: { en: the limits, hi: सीमाएँ }, to: 0.5, dur: 0.5 }, { line: 1, word: { en: the proof, hi: सबूत }, to: 0.75, dur: 0.5 }, { line: 1, word: { en: the final, hi: आख़िरी }, to: 1, dur: 0.5 }], over: true,
-                  tall: { at: [50, 34], size: 29 }, square: { at: [27, 50], size: 23 } }
-              - { fx: burst, line: 1, word: { en: the final, hi: आख़िरी }, after: 0.45, at: [29, 50], size: 44, over: true, tall: { at: [50, 34] }, square: { at: [27, 50] } }
+                  tall: { at: [50, 31], size: 26 }, square: { at: [27, 50], size: 23 } }
+              - { fx: burst, line: 1, word: { en: the final, hi: आख़िरी }, after: 0.45, at: [29, 50], size: 44, over: true, tall: { at: [50, 31] }, square: { at: [27, 50] } }
             shade:
               - { side: all, line: 0, amt: 0.42 }
               - { side: right, line: 0, word: { en: Do everything, hi: सब कुछ }, amt: 0.7, reach: 70, tall: { side: bottom }, square: { side: top, reach: 30 } }

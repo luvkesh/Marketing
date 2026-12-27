@@ -16,6 +16,10 @@ the pipeline makes the video again. The format of a script is in [FORMAT.md](FOR
    Hindi is Amazon Polly's generative voice Kiara (needs AWS credentials with
    `polly:SynthesizeSpeech`; CI has them; without them Kokoro's Hindi voice stands in and the
    build says so). Takes are cached by their words, so a rebuild only records changed lines.
+   A script with directions (`feel/<id>.yaml`, "How the lines are said" in FORMAT.md) is told
+   by the course's two Gemini voices instead (`mosvideo/spoken.py`): `mosvideo speak` has each
+   passage said once, cuts it into its lines at their rests, listens to them, and keeps it in
+   the bucket under `_spoken/`. The key is the Actions secret `GEMINI_VOICE_API_KEY`.
    Sounds: one soft 35 ms tap per click and quiet key taps for at most 1.2 s of typing.
 4. **Plan** (`mosvideo/plan.py`): when each line is said and each step happens, per language.
 5. **Titles** (`overlays.mjs`): title card, end card, chapter marks, captions and card points,

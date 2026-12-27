@@ -298,9 +298,16 @@ is written in the script for them, and none is a whoosh (owner: "Pls ensure subt
 **Opening with the story.** `title_after: <scene id>` at the top of a script starts the film in
 the middle of its story and shows the title card after that scene of the first chapter.
 
+**Room.** Cards one under another keep one space between them, whatever each one holds, and cards
+side by side (the same `y`) are equally high. Words that would stand on somebody's face, on the
+tag or on other words move, all that stand together at once, to the nearest place that is free for
+as long as they are there. `over: true` on words leaves them where they are written.
+
 **Checks.** `stills` and the build look at the words just before each one goes, and at the end:
-text on other text, off the screen, or (tall film) where the apps put their own buttons stops the
-build. New pictures go in `assets/story/` with a line in its README; no real person's likeness.
+text on other text, on a face, unevenly spaced, off the screen, or (tall film) where the apps put
+their own buttons stops the build; `stills` keeps a picture of each fault. `rehearse` also names
+words that come more than 0.7 s after they are said, or go before they can be read
+(`mosvideo/reading.py`). New pictures go in `assets/story/` with a line in its README; no real person's likeness.
 
 ## More shapes: the 4K master and the social films
 
@@ -364,6 +371,26 @@ number is the plan's, so it stays the same when lessons are added to the course 
 next lesson is the one after it in the course file. A change to either draws the film again.
 The words of the two lines are in `mosvideo/series.py`, per language; a language without
 them gets no lines.
+
+## How the lines are said
+
+Owner, 2026-12-27: some words "should be exciting but it sounds very dull", and the course has two
+voices, a woman and a man, "taking turns by chapter". Both are Google's Gemini voices, which take
+direction. `feel/<id>.yaml` holds the direction for every line of a script:
+
+```yaml
+title: bright and inviting, with a hint of mystery
+open:                                  # a scene: one entry a line
+  - leaning in, a secret
+  - ["low and tense", "delighted"]     # or one a sentence
+again: { open: 1 }                     # the take is wrong: ask for its passage once more
+```
+
+Write how the sentence is *meant*, in a few plain words, and give a joke, a warning or a surprise
+its own. A script with such a file is told by the course's voices; one without keeps its old voice.
+`mosvideo speak <id>` has the passages spoken that are not there yet (each is paid for; the
+workflows do it, `--limit` holds it back), and `mosvideo check` says when a file and its script no
+longer agree. On a machine without the paid voices a stand-in speaks, so times there are not final.
 
 ## Writing the lines
 

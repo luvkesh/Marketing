@@ -21,11 +21,14 @@ import os
 import subprocess
 import sys
 from dataclasses import dataclass, replace
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import soundfile as sf
+
+from mosvideo import pace
 
 RATE = 24_000
 MODELS = Path(os.environ.get("MOSVIDEO_MODELS", Path(__file__).resolve().parents[1] / ".cache/models"))
@@ -256,3 +259,18 @@ def speak(text: str, lang: str, narrator: str = "", music: str = "bright") -> np
     path.parent.mkdir(parents=True, exist_ok=True)
     sf.write(path, x, RATE)
     return x
+
+
+REST = 0.55  # seconds between two sentences (owner, 2026-12-27: "not enough gaps even between 2 sentences")
+
+
+def rested(text: str, x: np.ndarray) -> np.ndarray:
+    """A take with a real rest after each sentence: these voices hurry on to the next."""
+    said = pace.parts(text, x, RATE) or []
+    out, at = [], 0
+    for (part, _, stop), (_, start, _) in pairwise(said):
+        if part.rstrip('"”’) ')[-1:] in ".!?।…" and start - stop < REST:
+            middle = int((start + stop) / 2 * RATE)
+            out += [x[at:middle], np.zeros(int((REST - (start - stop)) * RATE), np.float32)]
+            at = middle
+    return np.concatenate([*out, x[at:]])

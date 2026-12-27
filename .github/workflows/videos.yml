@@ -291,6 +291,20 @@ jobs:
           for id in $IDS; do
             aws s3 sync "s3://$BUCKET/_takes/$id/" tools/video/.cache/voice/ --only-show-errors
           done
+          aws s3 sync "s3://$BUCKET/_spoken/" tools/video/.cache/spoken/ --only-show-errors
+      - name: Speak what is new in the course's two voices
+        # Only for scripts with directions (tools/video/feel), and only passages that were never
+        # spoken (the Speak workflow does the same by hand). A film whose passage fails here is
+        # not drawn, and the last one stays.
+        if: env.BUCKET != ''
+        continue-on-error: true
+        working-directory: tools/video
+        env:
+          GEMINI_VOICE_API_KEY: ${{ secrets.GEMINI_VOICE_API_KEY }}
+        run: |
+          uv run python -m mosvideo speak $IDS || failed=1
+          aws s3 sync .cache/spoken/ "s3://$BUCKET/_spoken/" --only-show-errors
+          exit "${failed:-0}"
       - name: Speak every line first
         working-directory: tools/video
         # The sign-in above lasts one hour and the drawing takes longer: a line spoken now is

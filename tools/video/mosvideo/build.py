@@ -21,6 +21,7 @@ import shutil
 import subprocess
 import time
 import traceback
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -28,14 +29,14 @@ from typing import Any
 import cv2
 import numpy as np
 
-from mosvideo import PIPELINE_VERSION, WEB, hear, motion, pace
+from mosvideo import PIPELINE_VERSION, WEB, hear, motion, pace, reading, spoken
 from mosvideo.audio import acted, mix, vtt
 from mosvideo.film import COLOUR, FPS, SHAPES, Film
+from mosvideo.plan import Plan, sync_problems
 from mosvideo.plan import plan as make_plan
-from mosvideo.plan import sync_problems
 from mosvideo.script import BRAND_PREFIX, BRANDS_FILE, Script, check, load
 from mosvideo.series import series
-from mosvideo.voice import RATE, narrator_for, polly_ready, speak, take_path
+from mosvideo.voice import RATE, narrator_for, polly_ready, rested, speak, take_path
 
 HERE = Path(__file__).resolve().parents[1]
 MB_PER_MINUTE = 4.0
@@ -102,6 +103,9 @@ def fingerprint(script: Script, rec_dir: Path | None) -> str:
             h.update(motion.photo_path(photo).read_bytes())
     for mod in ("film.py", "plan.py", "audio.py", "music.py", "voice.py", "motion.py"):
         h.update((HERE / "mosvideo" / mod).read_bytes())
+    if spoken.directed(script.id):
+        said = [p.key for lang in script.languages for p in spoken.passages(script, lang)]
+        h.update(json.dumps([spoken.VERSION, said]).encode())
     for icon in script.icons():
         if icon.startswith(BRAND_PREFIX):
             h.update(BRANDS_FILE.read_bytes())  # a channel logo is drawn from the app's own
@@ -482,30 +486,91 @@ def _heard(script: Script, lang: str, lines: dict[str, list[Any]]) -> dict[str, 
     }
 
 
-def _said(script: Script, lang: str) -> tuple[str, np.ndarray, dict[str, list[np.ndarray]]]:
-    """Speaks the title and every line in one language (a take is kept by its words, so a
-    line is spoken once): the title as it is said, its take, and each scene's takes."""
+@dataclass(frozen=True)
+class Said:
+    """A film's voice in one language: the title as it is said, its take, each scene's takes,
+    and the takes that were heard saying something else."""
+
+    title: str
+    title_audio: np.ndarray
+    lines: dict[str, list[np.ndarray]]
+    misheard: list[str]
+
+
+def _said(script: Script, lang: str) -> Said:
+    """The title and every line, spoken. A film that has directions is told in the course's two
+    voices (mosvideo/spoken.py), whose takes are made beforehand (`mosvideo speak`): without
+    them it is not built, except on a machine that has no paid voice at all, where a stand-in
+    speaks. Every other film is spoken here, a take being kept by its words."""
     who = narrator_for(script.id, script.narrator)
-    title_said = _title_said(script, lang)
-    title_audio = speak(title_said, lang, who, script.music)
+    title = _title_said(script, lang)
+    if spoken.directed(script.id):
+        if takes := spoken.takes(script, lang):
+            return Said(title, takes.title, takes.lines, takes.wrong)
+        if polly_ready():
+            raise RuntimeError(
+                f"{script.id}/{lang}: not all of it is spoken yet (mosvideo speak {script.id})"
+            )
+        log(f"{script.id}/{lang}: a stand-in voice, because it is not spoken yet")
+    raw = speak(title, lang, who, script.music)
     lines = {
         s.id: [speak(line.spoken(lang), lang, who, script.music) for line in s.say] for s in script.scenes()
     }
-    return title_said, title_audio, lines
+    misheard = []
+    if lang == "en":
+        # Every take listened to: it must say its line (mosvideo/hear.py).
+        said = [("title", title, raw)] + [
+            (f"{s.id} line {i}", line.spoken(lang), lines[s.id][i])
+            for s in script.scenes()
+            for i, line in enumerate(s.say)
+        ]
+        misheard = [
+            f"{name}: {m}" for name, text, x in said if (m := heard_wrong(text, x, who, script.music))
+        ]
+    rest = {
+        s.id: [rested(line.spoken(lang), x) for line, x in zip(s.say, lines[s.id], strict=True)]
+        for s in script.scenes()
+    }
+    return Said(title, rested(title, raw), rest, misheard)
+
+
+def _planned(script: Script, lang: str, voice: Said, rec: dict[str, Any] | None) -> Plan:
+    """The film's plan at the times its lines are really said."""
+    durations = {k: [len(x) / RATE for x in v] for k, v in voice.lines.items()}
+    heard = _heard(script, lang, voice.lines)
+    return make_plan(script, lang, durations, len(voice.title_audio) / RATE, rec, heard)
+
+
+def _reading_problems(p: Plan, lang: str) -> list[str]:
+    """Words in the acted scenes that come after they are said, or go before they are read."""
+    seen = []
+    for sp in p.scenes:
+        if data := acted(sp, lang):
+            lines = [motion.Said(round(c.start - sp.start, 3), c.dur, c.text, c.said) for c in sp.lines]
+            seen += [
+                f"{lang}: motion {sp.scene.id}: {m}"
+                for m in reading.problems(data, lines, sp.end - sp.start, lang)
+            ]
+    return seen
 
 
 def voices(args: argparse.Namespace) -> int:
     """Speaks every line of the scripts, in every language, before any film is drawn. A job
     that draws for hours does this first: its sign-in for the Hindi voice lasts one hour, and
     a line spoken now is not asked for again. With --keep, each script's takes (and what was
-    heard in them) are also copied to <keep>/<id>/<lang>/, to store for the next run."""
+    heard in them) are also copied to <keep>/<id>/<lang>/, to store for the next run. A film
+    that cannot be spoken stops only itself, when it is built."""
     for path in _paths(args):
         script = load(path)
         who = narrator_for(script.id, script.narrator)
         for lang in _languages(script, args):
             log(f"{script.id}/{lang}: voice")
-            _said(script, lang)
-            if args.keep is None:
+            try:
+                _said(script, lang)
+            except RuntimeError as exc:
+                log(f"{script.id}/{lang}: {exc}")
+                continue
+            if args.keep is None or spoken.directed(script.id):
                 continue
             said = [_title_said(script, lang)] + [
                 line.spoken(lang) for s in script.scenes() for line in s.say
@@ -574,28 +639,16 @@ def build_one(
         lw = work / lang
         lw.mkdir(exist_ok=True)
         log(f"{what}: voice")
-        who = narrator_for(script.id, script.narrator)
-        title_said, title_audio, lines = _said(script, lang)
-        if lang == "en":
-            # Every take listened to: it must say its line (mosvideo/hear.py).
-            misheard = [
-                f"{s.id} line {i}: {m}"
-                for s in script.scenes()
-                for i, line in enumerate(s.say)
-                if (m := heard_wrong(line.spoken(lang), lines[s.id][i], who, script.music))
-            ]
-            if m := heard_wrong(title_said, title_audio, who, script.music):
-                misheard.insert(0, f"title: {m}")
-            if misheard:
-                raise RuntimeError(f"{what}: " + "; ".join(misheard))
-        durations = {k: [len(x) / RATE for x in v] for k, v in lines.items()}
-        p = make_plan(script, lang, durations, len(title_audio) / RATE, rec, _heard(script, lang, lines))
+        voice = _said(script, lang)
+        if voice.misheard:
+            raise RuntimeError(f"{what}: " + "; ".join(voice.misheard))
+        p = _planned(script, lang, voice, rec)
         log(f"{what}: {p.total:.1f} s; overlays")
         # Words in step with the pictures.
         if problems := sync_problems(p):
             raise RuntimeError(f"{what}: " + "; ".join(problems))
         seed = int(hashlib.sha256(script.id.encode()).hexdigest()[:8], 16)
-        wav = mix(p, lines, title_audio, script.music, seed, lw)
+        wav = mix(p, voice.lines, voice.title_audio, script.music, seed, lw)
         extra: dict[str, dict[str, Any]] = {}
         mp4 = out / f"{lang}.mp4"
         master: Path | None = None
@@ -743,12 +796,9 @@ def rehearse(ids: list[str], langs: list[str], web: str, skip_record: bool) -> i
             )
         rec = json.loads((rec_dir / "rec.json").read_text()) if rec_dir else None
         seen = screen_problems(rec, rec_dir) if rec is not None and rec_dir is not None else []
-        who = narrator_for(script.id, script.narrator)
         for lang in [x for x in script.languages if x in langs]:
-            title_said = script.spoken_title(lang) if lang == "en" else script.title[lang]
-            if lang == "en" and title_said[-1:] not in ".!?":
-                title_said += "."
-            if lang != "en" and not polly_ready():
+            ready = spoken.directed(script.id) and spoken.takes(script, lang) is not None
+            if lang != "en" and not polly_ready() and not ready:
                 # The stand-in voice's timings are not the real voice's either: guess them
                 # from the words, as `stills` does, and save the minutes of speaking.
                 guessed = {
@@ -758,22 +808,10 @@ def rehearse(ids: list[str], langs: list[str], web: str, skip_record: bool) -> i
                 seen += _plan_problems(script, p, lang, rec, rec_dir, work)
                 log(f"{script.id}/{lang}: about {p.total:.0f} s (timings guessed from the words)")
                 continue
-            title_audio = speak(title_said, lang, who, script.music)
-            lines = {
-                s.id: [speak(line.spoken(lang), lang, who, script.music) for line in s.say]
-                for s in script.scenes()
-            }
-            if lang == "en":
-                seen += [
-                    f"{s.id} line {i}: {m}"
-                    for s in script.scenes()
-                    for i, line in enumerate(s.say)
-                    if (m := heard_wrong(line.spoken(lang), lines[s.id][i], who, script.music))
-                ]
-                if m := heard_wrong(title_said, title_audio, who, script.music):
-                    seen.append(f"title: {m}")
-            durations = {k: [len(x) / RATE for x in v] for k, v in lines.items()}
-            p = make_plan(script, lang, durations, len(title_audio) / RATE, rec, _heard(script, lang, lines))
+            voice = _said(script, lang)
+            seen += voice.misheard
+            p = _planned(script, lang, voice, rec)
+            seen += _reading_problems(p, lang)
             seen += _plan_problems(script, p, lang, rec, rec_dir, work)
             longest = max((sp.end - sp.start, sp.scene.id) for sp in p.scenes)
             log(f"{script.id}/{lang}: {p.total:.0f} s, longest scene {longest[1]} {longest[0]:.0f} s")

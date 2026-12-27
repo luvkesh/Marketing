@@ -38,13 +38,13 @@ import soundfile as sf
 import yaml
 
 from mosvideo import gemini, hear
-from mosvideo.pace import _weight as weight
-from mosvideo.pace import rests
+from mosvideo.pace import rests, weight
 from mosvideo.script import Script
 from mosvideo.series import COURSE, PREFIX
 
 Audio = np.ndarray[Any, Any]
 
+VERSION = 1  # raise it when takes are cut or finished differently: the films are then drawn again
 HERE = Path(__file__).resolve().parents[1]
 FEEL = HERE / "feel"
 KEPT = HERE / ".cache/spoken"

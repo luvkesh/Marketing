@@ -15,8 +15,8 @@ from mosvideo.script import Scene, Script
 INTRO_MIN = 3.6
 OUTRO = 4.0
 LEAD = 0.55  # silence at the start of a scene
-# Between two lines of a scene. Longer than between two sentences (mosvideo/deliver.py), as a new
-# thought is (owner, 2026-12-27: "not enough gaps even between 2 sentences. No pauses").
+# Between two lines of a scene: longer than between two sentences, as a new thought is (owner,
+# 2026-12-27: "not enough gaps even between 2 sentences. No pauses").
 GAP = 0.9
 TAIL = 1.2  # after a scene's last line
 POINTER_MOVE = 0.75  # the pointer travels this long before a click lands

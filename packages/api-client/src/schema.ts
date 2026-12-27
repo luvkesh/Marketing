@@ -56887,6 +56887,8 @@ export interface operations {
                 flag?: ("complaint" | "urgent" | "needs_reply") | null;
                 channel?: string | null;
                 limit?: number;
+                before_at?: string | null;
+                before_id?: string | null;
             };
             header?: never;
             path: {

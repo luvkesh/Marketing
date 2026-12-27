@@ -70,3 +70,18 @@ export function shownFlags<F extends string>(flags: readonly F[], status: string
 export function maxReply(channel: string): number | undefined {
   return channel === "google_play" ? PLAY_MAX_REPLY : undefined;
 }
+
+/** How many reviews one page of /reviews shows. */
+export const REVIEWS_PAGE = 200;
+
+/** The /reviews link for a filter and, for older reviews, the review the page starts after. */
+export function reviewsHref(base: string, flag: string, before?: { reviewed_at: string; id: string }): string {
+  const q = new URLSearchParams();
+  if (flag) q.set("flag", flag);
+  if (before) {
+    q.set("before_at", before.reviewed_at);
+    q.set("before_id", before.id);
+  }
+  const s = q.toString();
+  return s ? `${base}/reviews?${s}` : `${base}/reviews`;
+}

@@ -18,7 +18,7 @@ same post, hours or photo.
 import hashlib
 import json
 from collections.abc import Mapping
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from mos.connectors.sdk import ApprovedAction, ExecutionResult, PermanentError
@@ -114,21 +114,27 @@ def _hours(p: Mapping[str, Any]) -> dict[str, Any]:
         else:
             period["openTime"] = _time(p.get("open"), "open")
             period["closeTime"] = _time(p.get("close"), "close")
+            if period["openTime"] == period["closeTime"]:
+                raise PermanentError("closing must not be at the opening time")
             if not _after(period["openTime"], period["closeTime"]):
-                raise PermanentError("closing must be after opening")
+                # Open past midnight: the period ends the next day (``endDate``).
+                after = date.fromisoformat(str(p.get("starts_on"))) + timedelta(days=1)
+                period["endDate"] = {"year": after.year, "month": after.month, "day": after.day}
         return {"updateMask": "specialHours", "specialHours": {"specialHourPeriods": [period]}}
     periods = []
     for raw in p.get("periods") or ():
         if not isinstance(raw, Mapping) or raw.get("day") not in DAYS:
             raise PermanentError("each opening period names a day of the week")
         opens, closes = _time(raw.get("open"), "open"), _time(raw.get("close"), "close")
-        if not _after(opens, closes):
-            raise PermanentError("closing must be after opening")
+        if opens == closes:
+            raise PermanentError("closing must not be at the opening time")
+        # Open past midnight: it closes on the next day (``closeDay``).
+        close_day = raw["day"] if _after(opens, closes) else DAYS[(DAYS.index(raw["day"]) + 1) % 7]
         periods.append(
             {
                 "openDay": raw["day"],
                 "openTime": opens,
-                "closeDay": raw["day"],
+                "closeDay": close_day,
                 "closeTime": closes,
             }
         )

@@ -16,7 +16,9 @@ from sqlalchemy import exists, func, select, update
 from sqlalchemy.orm import aliased
 
 from mos.audit.models import AuditEvent
+from mos.connectors import registry
 from mos.connectors.sdk import ReviewRead
+from mos.connectors.simulated import reviews as simulated_reviews
 from mos.core.db import OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.governance.models import ActionRequest
@@ -166,11 +168,14 @@ async def test_a_days_stars_follow_the_reviews_kept(t: Team, test_db: DbHandles)
     account, out = await synced(t, "simulated_app_store", "987654321", days=5)
     org, brand = UUID(t.org), UUID(t.brand)
     ctx = OrgContext(org, "system", None)
-    day, before = date(2026, 11, 20), date(2026, 11, 19)
+    day, before, after = date(2026, 11, 20), date(2026, 11, 19), date(2026, 11, 21)
 
-    def review(ref: str, stars: int, on: date, text: str = "Words") -> ReviewRead:
-        at = datetime.combine(on, time(23, 30), tzinfo=UTC)
-        return ReviewRead(ref, stars, text, "Asha", at, None, None, "en")
+    def review(
+        ref: str, stars: int, on: date, text: str = "Words", at: time = time(17, 0)
+    ) -> ReviewRead:
+        # 17:00 UTC is 22:30 the same day in Asia/Kolkata, the brand's zone.
+        when = datetime.combine(on, at, tzinfo=UTC)
+        return ReviewRead(ref, stars, text, "Asha", when, None, None, "en")
 
     async def take(*reviews: ReviewRead) -> None:
         async with tenant_session(ctx, test_db.app_maker) as session:
@@ -185,7 +190,7 @@ async def test_a_days_stars_follow_the_reviews_kept(t: Team, test_db: DbHandles)
             rows = await session.scalars(
                 select(MetricObservation).where(
                     MetricObservation.brand_id == brand,
-                    MetricObservation.period_start.in_([day, before]),
+                    MetricObservation.period_start.in_([day, before, after]),
                     ~exists().where(newer.supersedes_id == MetricObservation.id),
                 )
             )
@@ -208,6 +213,20 @@ async def test_a_days_stars_follow_the_reviews_kept(t: Team, test_db: DbHandles)
         (before, "review_count"): 1,
         (before, "rating_points"): 1,
     }
+    # t3-4: written at 20:00 UTC on the 20th, 01:30 on the 21st in India: the 21st's.
+    await take(review("d", 3, day, at=time(20, 0)))
+    assert await totals() == {
+        (day, "review_count"): 2,
+        (day, "rating_points"): 9,
+        (before, "review_count"): 1,
+        (before, "rating_points"): 1,
+        (after, "review_count"): 1,
+        (after, "rating_points"): 3,
+    }
+    # The last days are India's days too.
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        found = await reputation.numbers(session, brand, days=1, today=after)
+    assert [(n.channel, n.reviews, n.average_rating) for n in found] == [("app_store", 1, 3.0)]
 
 
 @pytest.mark.integration
@@ -346,3 +365,81 @@ async def test_another_organization_sees_no_review(
         {"text": "hi", "idempotency_key": f"rr-{uuid4()}"},
     )
     assert r.status_code == 404
+
+
+@pytest.mark.integration
+async def test_the_next_sync_keeps_a_reply_the_brand_sent(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    """t3-1: a read that shows no reply does not erase one the brand sent and the platform
+    verified; a reply really gone on the platform puts the review back to waiting."""
+    account, out = await synced(t, "simulated_app_store", "555000111", days=10)
+    waiting = (await t.call("viewer", "GET", "/reviews?flag=needs_reply")).json()
+    review = waiting[0]
+    words = "Sorry Manoj ji, we will refund. 🙏 माफ़ कीजिए"
+    ask = {"text": words, "idempotency_key": f"rr-{uuid4()}"}
+    queued = await t.made("marketer", "POST", f"/reviews/{review['id']}/replies", ask)
+    assert await send(t, test_db, s3_store, queued["id"]) == "sent"
+    today = datetime.now(UTC).date()
+    window = {"resource": "reviews", "window_start": str(today - timedelta(days=10)),
+              "window_end": str(today)}  # fmt: skip
+
+    async def resync_and_get() -> dict[str, Any]:
+        r = await t.call("owner", "POST", f"/integrations/{account}/sync", window)
+        assert r.status_code in (200, 201), r.text
+        return dict((await t.call("viewer", "GET", f"/reviews/{review['id']}")).json())
+
+    # The twin shows the reply it was sent.
+    after = await resync_and_get()
+    assert (after["status"], after["reply_text"]) == ("replied", ask["text"])
+    assert "needs_reply" not in after["flags"]
+    # A read from somewhere that does not hold it yet (another worker) keeps it too.
+    twin = registry.get("simulated_app_store")
+    assert isinstance(twin, simulated_reviews.SimulatedReviews)
+    twin._sent.clear()
+    after = await resync_and_get()
+    assert (after["status"], after["reply_text"]) == ("replied", ask["text"])
+    assert after["replied_at"]
+    assert "needs_reply" not in after["flags"]
+    still = (await t.call("viewer", "GET", "/reviews?flag=needs_reply")).json()
+    assert review["id"] not in {r["id"] for r in still}
+
+    # A reply the platform showed that is gone: the review waits for a reply again.
+    theirs = next(
+        r
+        for r in (await t.call("viewer", "GET", "/reviews")).json()
+        if r["reply_text"] and r["status"] == "replied" and r["id"] != review["id"]
+    )
+    ctx = OrgContext(UUID(t.org), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        row = await session.get(IntegrationAccount, UUID(account))
+        kept = await session.get(Review, UUID(theirs["id"]))
+        assert row is not None
+        assert kept is not None
+        read = ReviewRead(kept.platform_review_id, kept.rating, kept.text, kept.author_name,
+                          kept.reviewed_at, None, None, "en")  # fmt: skip
+        await reputation.ingest(session, ctx, row, UUID(out["sync_run_id"]), [read])
+    gone = (await t.call("viewer", "GET", f"/reviews/{theirs['id']}")).json()
+    assert (gone["status"], gone["reply_text"]) == ("new", None)
+    assert "needs_reply" in gone["flags"]
+
+
+@pytest.mark.integration
+async def test_older_reviews_come_page_by_page(t: Team) -> None:
+    """t3-3: past the first page, older reviews can still be reached."""
+    await synced(t, "simulated_app_store", "777000222", days=40)
+    everything = (await t.call("viewer", "GET", "/reviews?limit=500")).json()
+    assert len(everything) > 10
+    seen: list[str] = []
+    query = "/reviews?limit=7"
+    while True:
+        page = (await t.call("viewer", "GET", query)).json()
+        seen += [r["id"] for r in page]
+        if len(page) < 7:
+            break
+        last = page[-1]
+        at = last["reviewed_at"].replace("+", "%2B")
+        query = f"/reviews?limit=7&before_at={at}&before_id={last['id']}"
+    assert seen == [r["id"] for r in everything]
+    half = await t.call("viewer", "GET", f"/reviews?before_id={everything[0]['id']}")
+    assert half.status_code == 422

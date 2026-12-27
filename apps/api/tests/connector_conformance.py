@@ -716,7 +716,8 @@ async def check_listing(connector: Connector, account: Account) -> None:
     assert len(refs) == len(good)
     bad: list[tuple[str, dict[str, object]]] = [
         ("content.listing_post", {"kind": "offer", "summary": "No title, no days."}),
-        ("content.listing_hours", {"kind": "hours", "periods": [{**week[0], "close": "09:00"}]}),
+        # Closing before opening is the next day (t3-13); closing at the opening time is not.
+        ("content.listing_hours", {"kind": "hours", "periods": [{**week[0], "close": "10:00"}]}),
         ("content.listing_photo", {**photo, "width": 100}),
     ]
     for n, (action_type, payload) in enumerate(bad):

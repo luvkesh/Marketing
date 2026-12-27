@@ -21,8 +21,9 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 from uuid import UUID
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from sqlalchemy import select
+from sqlalchemy import select, tuple_
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -35,7 +36,8 @@ from mos.core.ids import uuid7
 from mos.integrations.models import IntegrationAccount
 from mos.measurement import reviews as review_totals
 from mos.outbox import service as outbox
-from mos.reputation.models import MAX_TEXT, Review
+from mos.reputation.models import MAX_TEXT, Review, ReviewReply
+from mos.tenancy.models import Brand
 
 RULE = "review_flags@1"
 COMPLAINT_STARS = 2
@@ -91,8 +93,22 @@ def _clip(value: str, n: int) -> str:
     return value if len(value) <= n else value[: n - 1] + "…"
 
 
-def _day(at: datetime) -> date:
-    return at.astimezone(UTC).date()
+async def _zone(session: AsyncSession, brand_id: UUID) -> ZoneInfo:
+    """The brand's own time zone: a review counts on the business's day, as Results shows
+    its full days (``listing.upkeep`` does the same)."""
+    name = await session.scalar(select(Brand.timezone).where(Brand.id == brand_id))
+    try:
+        return ZoneInfo(name or "UTC")
+    except (ZoneInfoNotFoundError, ValueError):
+        return ZoneInfo("UTC")
+
+
+def _day(at: datetime, zone: ZoneInfo) -> date:
+    return at.astimezone(zone).date()
+
+
+def _midnight(day: date, zone: ZoneInfo) -> datetime:
+    return datetime.combine(day, time.min, tzinfo=zone)
 
 
 async def _hand_over_totals(
@@ -101,6 +117,7 @@ async def _hand_over_totals(
     account: IntegrationAccount,
     sync_run_id: UUID,
     touched: set[date],
+    zone: ZoneInfo,
 ) -> None:
     """The touched days' stars and review counts, counted from every review kept (the
     platform may have returned only some of a day's). The first time, every day the account
@@ -110,12 +127,12 @@ async def _hand_over_totals(
         Review.integration_account_id == account.id
     )
     if not first_time:
-        start = datetime.combine(min(touched), time.min, tzinfo=UTC)
-        end = datetime.combine(max(touched), time.min, tzinfo=UTC) + timedelta(days=1)
+        start = _midnight(min(touched), zone)
+        end = _midnight(max(touched) + timedelta(days=1), zone)
         query = query.where(Review.reviewed_at >= start, Review.reviewed_at < end)
     kept: dict[date, list[tuple[int, UUID]]] = defaultdict(list)
     for at, rating, run_id in await session.execute(query):
-        kept[_day(at)].append((rating, run_id))
+        kept[_day(at, zone)].append((rating, run_id))
     days = {
         day: review_totals.DayTotal(
             count=len(kept[day]),
@@ -145,11 +162,26 @@ async def ingest(
             )
         )
     }
+    # The last reply the brand sent to each known review and the platform verified. A read
+    # that shows no reply does not erase it: the platform may answer from a copy that does
+    # not hold it yet (the twins never do). A reply the platform shows instead wins.
+    sent: dict[UUID, str] = {}
+    if known:
+        for review_id, text in await session.execute(
+            select(ReviewReply.review_id, ReviewReply.text)
+            .where(
+                ReviewReply.review_id.in_([r.id for r in known.values()]),
+                ReviewReply.status == "sent",
+            )
+            .order_by(ReviewReply.verified_at)
+        ):
+            sent[review_id] = text
     new_rows: list[dict[str, Any]] = []
     changed = 0
     # Days whose totals may differ now: those the platform returned reviews of, and the
     # earlier day of a review the platform moved.
-    touched = {_day(x.reviewed_at) for x in reviews}
+    zone = await _zone(session, account.brand_id)
+    touched = {_day(x.reviewed_at, zone) for x in reviews}
     for x in reviews:
         if not 1 <= x.rating <= 5:
             continue  # a platform's answer we cannot read is left out, never guessed
@@ -180,14 +212,20 @@ async def ingest(
                 }
             )
             continue
-        if (row.rating, row.text, row.reply_text) != (x.rating, text, x.reply_text):
+        reply_text, replied_at = x.reply_text, x.replied_at
+        if not reply_text and row.reply_text and sent.get(row.id) == row.reply_text:
+            reply_text, replied_at = row.reply_text, row.replied_at
+        replied = bool(reply_text)
+        if (row.rating, row.text, row.reply_text) != (x.rating, text, reply_text):
             row.rating, row.text = x.rating, text
-            row.reply_text, row.replied_at = x.reply_text, x.replied_at
-            touched.add(_day(row.reviewed_at))
+            row.reply_text, row.replied_at = reply_text, replied_at
+            touched.add(_day(row.reviewed_at, zone))
             row.reviewed_at = x.reviewed_at
             row.flags = flags(x.rating, text, replied)
             if replied and row.status == "new":
                 row.status = "replied"
+            elif not replied and row.status == "replied":
+                row.status = "new"  # the reply is gone on the platform: it waits again
             changed += 1
     added: list[tuple[UUID, list[str]]] = []
     if new_rows:
@@ -201,7 +239,7 @@ async def ingest(
         )
         added = [(rid, list(f)) for rid, f in await session.execute(statement)]
     await session.flush()
-    await _hand_over_totals(session, ctx, account, sync_run_id, touched)
+    await _hand_over_totals(session, ctx, account, sync_run_id, touched, zone)
     complaints = [str(rid) for rid, f in added if "complaint" in f]
     result = Ingested(len(added), changed, len(complaints))
     if added or changed:
@@ -236,8 +274,12 @@ async def listed(
     flag: str | None = None,
     channel: str | None = None,
     limit: int = 200,
+    before: tuple[datetime, UUID] | None = None,
 ) -> list[Review]:
+    """Newest first; ``before`` (a review's ``reviewed_at`` and ``id``) starts after it."""
     q = select(Review).where(Review.brand_id == brand_id)
+    if before is not None:
+        q = q.where(tuple_(Review.reviewed_at, Review.id) < tuple_(*before))
     if status is not None:
         q = q.where(Review.status == status)
     if flag is not None:
@@ -308,9 +350,10 @@ async def numbers(
     """Average rating, reviews and complaint share per channel over the last ``days``,
     computed from the stored reviews (``review-numbers@1``). Demo and live never mix: a
     channel's numbers are per realm."""
-    end = today or datetime.now(UTC).date()
+    zone = await _zone(session, brand_id)
+    end = today or datetime.now(zone).date()
     start = end - timedelta(days=days - 1)
-    since = datetime.combine(start, datetime.min.time(), tzinfo=UTC)
+    since = _midnight(start, zone)
     channels = {
         (c, r)
         for c, r in await session.execute(
@@ -320,7 +363,9 @@ async def numbers(
     rows = list(
         await session.execute(
             select(Review.channel, Review.data_realm, Review.rating, Review.flags).where(
-                Review.brand_id == brand_id, Review.reviewed_at >= since
+                Review.brand_id == brand_id,
+                Review.reviewed_at >= since,
+                Review.reviewed_at < _midnight(end + timedelta(days=1), zone),
             )
         )
     )

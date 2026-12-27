@@ -53,6 +53,7 @@ with workflow.unsafe.imports_passed_through():
         MonthKitActivities,
         MonthlyPlanActivities,
         OpportunitySuggestionActivities,
+        OrderReadingActivities,
         ProfileDraftActivities,
         PromptRefinementActivities,
         PublishActivities,
@@ -160,6 +161,8 @@ with workflow.unsafe.imports_passed_through():
         OpportunitySuggestionReport,
         OpportunitySuggestionRunRequest,
         OpportunitySuggestionStep,
+        OrderReadingsReport,
+        OrderReadingsRound,
         OrgDeletionCheck,
         OrgDeletionReport,
         OrgDeletionRequest,
@@ -2630,3 +2633,39 @@ class CampaignPauseWorkflow:
                 max((state.retry_after_seconds or 30.0) * request.retry_scale, 0.1)
             )
         workflow.continue_as_new(request)
+
+
+ORDER_READINGS_WORKFLOW = "OrderReadings"
+ORDER_READINGS_ROUND_TIMEOUT = timedelta(minutes=10)
+
+
+@workflow.defn(name=ORDER_READINGS_WORKFLOW)
+class OrderReadingsWorkflow:
+    """Brings Results' daily readings of each brand's orders up to date
+    (``mos.measurement.orders``). A Temporal schedule starts it every
+    ``order_readings_interval_hours``; a run still going when the next is due makes the next
+    one skip. One round per organization with recent orders; a round that fails is counted
+    and done again at the next run, which writes only what changed."""
+
+    @workflow.run
+    async def run(self) -> OrderReadingsReport:
+        due: DueOrganizations = await workflow.execute_activity_method(
+            OrderReadingActivities.due,
+            start_to_close_timeout=DB_TIMEOUT,
+            retry_policy=DB_RETRY,
+        )
+        report = OrderReadingsReport(organizations=len(due.org_ids))
+        for org_id in due.org_ids:
+            try:
+                done: OrderReadingsRound = await workflow.execute_activity_method(
+                    OrderReadingActivities.round,
+                    org_id,
+                    start_to_close_timeout=ORDER_READINGS_ROUND_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+            except ActivityError:
+                report.failed_rounds += 1
+                continue
+            report.brands += done.brands
+            report.written += done.written
+        return report

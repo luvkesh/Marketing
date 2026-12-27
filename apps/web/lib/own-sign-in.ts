@@ -7,6 +7,7 @@ import type { OwnSignInState } from "@/app/sign-in/own-actions";
 import { writeAddedSession, writeSession } from "./auth";
 import { config } from "./config";
 import { methods, secondStepOn } from "./second-step";
+import { contactEmail } from "./site-pricing";
 import { PENDING_SIGN_IN_COOKIE, type Session, seal, unseal } from "./session";
 import type { Pending, Visitor } from "./workos";
 
@@ -80,7 +81,14 @@ export async function signedIn(session: Session, email: string, returnTo: string
       returnTo,
       ...(add ? { add: true } : {}),
     });
-    return { step: "second_choose", email: who, methods: found.methods, channels: found.channels };
+    return {
+      step: "second_choose",
+      email: who,
+      methods: found.methods,
+      channels: found.channels,
+      // No channel to send a code by: the screen gives an address to write to, not a dead end.
+      ...(found.channels.length === 0 ? { contact: contactEmail() } : {}),
+    };
   }
   const go = await keep({ ...session, email: who }, returnTo, add);
   await clearPending();

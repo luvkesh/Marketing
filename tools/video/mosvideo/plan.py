@@ -45,6 +45,8 @@ class LineCue:
     start: float
     dur: float
     text: str
+    # Where each word starts in the text and when it is said (mosvideo/pace.py), once there is a take.
+    said: tuple[tuple[int, float], ...] = ()
 
 
 @dataclass
@@ -73,6 +75,7 @@ class Plan:
     scenes: list[ScenePlan]
     end_start: float
     total: float
+    intro_start: float = 0.0  # later than 0 when the film opens in the middle of its story
 
 
 def _place_events(
@@ -188,14 +191,27 @@ def card_reveals(sp: ScenePlan) -> list[float]:
 
 
 def plan(
-    script: Script, lang: str, durations: dict[str, list[float]], title_dur: float, rec: dict[str, Any] | None
+    script: Script,
+    lang: str,
+    durations: dict[str, list[float]],
+    title_dur: float,
+    rec: dict[str, Any] | None,
+    said: dict[str, list[list[tuple[int, float]]]] | None = None,
 ) -> Plan:
-    """durations: scene id -> length in seconds of each spoken line in this language."""
+    """durations: scene id -> length in seconds of each spoken line in this language.
+    said: scene id -> when each word of each line is said, where the takes were listened to."""
     recs = {s["id"]: s for s in (rec or {}).get("scenes", [])}
-    t = 0.0
-    title_line = LineCue(0.9, title_dur, script.title[lang])
-    t = max(INTRO_MIN, 0.9 + title_dur + 1.0)
-    intro_end = t
+
+    def title_card(at: float) -> tuple[LineCue, float]:
+        # A film that has already caught its viewer keeps its title short.
+        lead, rest = (0.9, 1.0) if at == 0 else (0.55, 0.6)
+        shown = max(INTRO_MIN if at == 0 else 0.0, lead + title_dur + rest)
+        return LineCue(at + lead, title_dur, script.title[lang]), at + shown
+
+    t = intro_start = 0.0
+    title_line, intro_end = title_card(0.0)
+    if script.title_after is None:
+        t = intro_end
     scenes: list[ScenePlan] = []
     for ci, chapter in enumerate(script.chapters):
         for si, scene in enumerate(chapter.scenes):
@@ -208,7 +224,8 @@ def plan(
                 for li, line in enumerate(scene.say):
                     cur += waits[li]
                     d = durations[scene.id][li]
-                    lines.append(LineCue(cur, d, line.texts()[lang]))
+                    at = said[scene.id][li] if said and scene.id in said else ()
+                    lines.append(LineCue(cur, d, line.texts()[lang], tuple(at)))
                     cur += d + GAP
                 end = cur - GAP + TAIL
                 if scene.type == "card":
@@ -229,4 +246,8 @@ def plan(
                 waits[li] += by
             scenes.append(ScenePlan(scene, ci, si == 0, start, end, lines, events, r))
             t = end
-    return Plan(lang, title_line, intro_end, scenes, t, t + OUTRO)
+            if scene.id == script.title_after:
+                intro_start = t
+                title_line, t = title_card(t)
+                intro_end = t
+    return Plan(lang, title_line, intro_end, scenes, t, t + OUTRO, intro_start)

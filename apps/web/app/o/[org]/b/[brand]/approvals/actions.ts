@@ -43,9 +43,12 @@ export async function decideApproval(
   if (result.error) {
     // Decided by someone else, expired or no longer valid: the card on screen is out of date,
     // so read the list again and say what happened above it.
+    // From the one request's page (a digest's link), back to that page, which shows who
+    // decided it (t4-7).
     if (isProblem(result.error) && CLOSED_CODES.includes(result.error.code)) {
       revalidatePath(base(org, brand));
-      redirect(`${base(org, brand)}?closed=${result.error.code}`);
+      const back = optional(form, "from") === "request" ? `${base(org, brand)}/${approval}` : base(org, brand);
+      redirect(`${back}?closed=${result.error.code}`);
     }
     return problemState(result.error);
   }
@@ -53,7 +56,7 @@ export async function decideApproval(
   // The decided request leaves the waiting list, taking its form along, so the page itself
   // confirms the decision.
   const done = { approve: "approved", reject: "rejected", withdraw: "withdrawn" }[decision];
-  redirect(`${base(org, brand)}?decided=${done}`);
+  redirect(`${base(org, brand)}?decided=${done}#decided`);
 }
 
 export async function approveTogether(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
@@ -86,7 +89,7 @@ export async function approveTogether(org: string, brand: string, _prev: FormSta
     return { error: togetherProblem(state.error ?? "That did not work.", label) };
   }
   revalidatePath(base(org, brand));
-  redirect(`${base(org, brand)}?decided=together-${ids.length}`);
+  redirect(`${base(org, brand)}?decided=together-${ids.length}#decided`);
 }
 
 /** The request a refused "approve together" names (`detail.approval_id`). */
@@ -107,7 +110,7 @@ export async function emailMeDaily(org: string, brand: string, _prev: FormState,
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
-  redirect(`${base(org, brand)}?decided=digest-on`);
+  redirect(`${base(org, brand)}?decided=digest-on#decided`);
 }
 
 /** Saves the signed-in person's own WhatsApp number for notices, with their yes. */
@@ -119,7 +122,7 @@ export async function saveMyNumber(org: string, brand: string, _prev: FormState,
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
-  redirect(`${base(org, brand)}?decided=number-saved`);
+  redirect(`${base(org, brand)}?decided=number-saved#decided`);
 }
 
 /** Removes the signed-in person's own WhatsApp number; their WhatsApp digest stops. */
@@ -130,7 +133,7 @@ export async function removeMyNumber(org: string, brand: string, _prev: FormStat
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
-  redirect(`${base(org, brand)}?decided=number-removed`);
+  redirect(`${base(org, brand)}?decided=number-removed#decided`);
 }
 
 /** Turns on the signed-in person's own daily WhatsApp message of what waits for them. */
@@ -144,5 +147,5 @@ export async function whatsappMeDaily(org: string, brand: string, _prev: FormSta
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
-  redirect(`${base(org, brand)}?decided=whatsapp-on`);
+  redirect(`${base(org, brand)}?decided=whatsapp-on#decided`);
 }

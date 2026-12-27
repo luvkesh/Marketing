@@ -122,15 +122,15 @@ function HeroPost({
           {title ?? placement(post)}
         </h3>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[13px] text-fg-muted">{placement(post)}</span>
-          {post.published_at ? <span className="text-[13px] text-fg-muted">published {dateOnly(post.published_at, zone)}</span> : null}
+          <span className="text-[0.8125rem] text-fg-muted">{placement(post)}</span>
+          {post.published_at ? <span className="text-[0.8125rem] text-fg-muted">published {dateOnly(post.published_at, zone)}</span> : null}
           {post.candidate ? <Badge tone="success">Hero candidate</Badge> : null}
           {post.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
-          <Link className="text-[13px] text-accent hover:underline" href={`${base}/studio/adaptations/${post.adaptation_id}`}>
+          <Link className="text-[0.8125rem] text-accent hover:underline" href={`${base}/studio/adaptations/${post.adaptation_id}`}>
             Open in the Studio
           </Link>
           {post.url ? (
-            <a className="text-[13px] text-accent hover:underline" href={post.url} rel="noreferrer" target="_blank">
+            <a className="text-[0.8125rem] text-accent hover:underline" href={post.url} rel="noreferrer" target="_blank">
               Open on {channelLabel(post.channel)}
             </a>
           ) : null}
@@ -146,7 +146,7 @@ function HeroPost({
             reason={post.score.reason}
             realm={post.data_realm}
           />
-          <span className="text-[13px] text-fg-muted" title="Share of the weights whose component had a value; missing parts are left out, never counted as zero">
+          <span className="text-[0.8125rem] text-fg-muted" title="Share of the weights whose component had a value; missing parts are left out, never counted as zero">
             from {post.coverage}% of what it weighs
           </span>
         </div>
@@ -158,8 +158,8 @@ function HeroPost({
           ))}
         </ul>
         <details>
-          <summary className="cursor-pointer text-[13px] text-fg-muted">How it was scored</summary>
-          <table className="mt-2 w-full text-[13px]">
+          <summary className="cursor-pointer text-[0.8125rem] text-fg-muted">How it was scored</summary>
+          <table className="mt-2 w-full text-[0.8125rem]">
             <thead>
               <tr className="text-left text-fg-muted">
                 <th className="font-normal">Part</th>
@@ -184,7 +184,7 @@ function HeroPost({
             <Link className="text-accent hover:underline" href={`${base}/studio/briefs/${post.reuse.brief_id}`}>
               Open its brief
             </Link>
-            {post.reuse.left_out.length ? <span className="block text-[13px] text-fg-muted">Left out: {post.reuse.left_out.join(" ")}</span> : null}
+            {post.reuse.left_out.length ? <span className="block text-[0.8125rem] text-fg-muted">Left out: {post.reuse.left_out.join(" ")}</span> : null}
           </p>
         ) : planner ? (
           <ActionForm

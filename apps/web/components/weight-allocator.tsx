@@ -105,7 +105,7 @@ export function WeightAllocator({
             <span className="text-right text-sm tabular-nums text-fg-muted">
               {total > 0 ? `${shareShown(raw[o.id] ?? 0, total)}%` : "-"}
             </span>
-            {o.hint ? <p className="col-span-2 text-[12px] text-fg-muted">{o.hint}</p> : null}
+            {o.hint ? <p className="col-span-2 text-[0.75rem] text-fg-muted">{o.hint}</p> : null}
             <input
               id={`range-${o.id}`}
               type="range"
@@ -125,12 +125,12 @@ export function WeightAllocator({
               max={100}
               value={raw[o.id] ?? 0}
               onChange={(e) => set(o.id, Number(e.target.value))}
-              className="h-8 w-20 rounded-md border border-border bg-surface px-2 text-right text-[16px] tabular-nums sm:pointer-fine:text-sm"
+              className="h-8 w-20 rounded-md border border-border bg-surface px-2 text-right text-[1rem] tabular-nums sm:pointer-fine:text-sm"
             />
           </li>
         ))}
       </ul>
-      <p className={cn("text-[13px]", total === 0 ? "text-danger" : "text-fg-muted")}>
+      <p className={cn("text-[0.8125rem]", total === 0 ? "text-danger" : "text-fg-muted")}>
         {total === 0
           ? `Give at least one ${noun} some importance.`
           : `Your numbers add up to ${total}; they are scaled to make 100%. What is saved is always the share of 100%.`}
@@ -157,18 +157,18 @@ export function WeightAllocator({
             {previewing ? "Previewing…" : "Preview ranking"}
           </Button>
         ) : null}
-        <span className="text-[13px] whitespace-nowrap text-fg-muted">
+        <span className="text-[0.8125rem] whitespace-nowrap text-fg-muted">
           {savedLabel ?? (savedVersion ? `Current: version ${savedVersion}` : "Not saved yet")}
         </span>
       </div>
       {previewed.error ? <InlineAlert tone="danger" title={previewed.error} /> : null}
       {previewed.rows ? (
         <section aria-label="Preview" className="flex flex-col gap-2">
-          <h3 className="text-[13px] font-medium">With these weights (nothing is saved)</h3>
+          <h3 className="text-[0.8125rem] font-medium">With these weights (nothing is saved)</h3>
           {previewed.rows.length === 0 ? (
-            <p className="text-[13px] text-fg-muted">Nothing open to rank.</p>
+            <p className="text-[0.8125rem] text-fg-muted">Nothing open to rank.</p>
           ) : (
-            <table className="w-full text-[13px]">
+            <table className="w-full text-[0.8125rem]">
               <thead className="text-left text-fg-muted">
                 <tr>
                   <th className="py-1 pr-2 font-medium">#</th>

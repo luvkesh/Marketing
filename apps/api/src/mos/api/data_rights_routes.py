@@ -27,6 +27,10 @@ class DataExportOut(BaseModel):
     id: UUID
     status: exports.ExportStatus
     requested_by_email: str
+    requested_by_name: str | None = Field(
+        default=None,
+        description="The name the person gave themselves, if any; else show the email.",
+    )
     created_at: datetime
     finished_at: datetime | None
     expires_at: datetime | None
@@ -46,11 +50,12 @@ class DownloadLink(BaseModel):
     expires_in_seconds: int
 
 
-def _out(export: DataExport, email: str, now: datetime) -> DataExportOut:
+def _out(export: DataExport, email: str, name: str | None, now: datetime) -> DataExportOut:
     return DataExportOut(
         id=export.id,
         status=exports.status_now(export, now),
         requested_by_email=email,
+        requested_by_name=name,
         created_at=export.created_at,
         finished_at=export.finished_at,
         expires_at=export.expires_at,
@@ -67,7 +72,7 @@ async def list_exports(ctx: Exporter, maker: Maker) -> list[DataExportOut]:
     now = datetime.now(UTC)
     async with tenant_session(ctx, maker) as session:
         views = await exports.list_exports(session, ctx)
-        return [_out(v.export, v.requested_by_email, now) for v in views]
+        return [_out(v.export, v.requested_by_email, v.requested_by_name, now) for v in views]
 
 
 @router.post(
@@ -84,7 +89,8 @@ async def request_export(
         # Everything the organization holds leaves the system: a recent second factor.
         sign_in.require("org.export")
         await session.refresh(export)
-        return _out(export, principal.email, datetime.now(UTC))
+        name = await exports.requester_name(session, ctx)
+        return _out(export, principal.email, name, datetime.now(UTC))
 
 
 @router.post("/orgs/{org_id}/exports/{export_id}/download", response_model=DownloadLink)
@@ -112,17 +118,22 @@ class OrgDeletionOut(BaseModel):
     id: UUID
     status: deletion.DeletionStatus
     requested_by_email: str | None
+    requested_by_name: str | None = Field(
+        default=None,
+        description="The name the person gave themselves, if any; else show the email.",
+    )
     reason: str | None
     created_at: datetime
     # When the organization's data is purged, unless an owner cancels first.
     purge_after: datetime
 
 
-def _deletion_out(row: OrgDeletion, email: str | None) -> OrgDeletionOut:
+def _deletion_out(row: OrgDeletion, who: tuple[str | None, str | None]) -> OrgDeletionOut:
     return OrgDeletionOut(
         id=row.id,
         status=deletion.status_of(row),
-        requested_by_email=email,
+        requested_by_email=who[0],
+        requested_by_name=who[1],
         reason=row.reason,
         created_at=row.created_at,
         purge_after=row.purge_after,
@@ -136,7 +147,7 @@ async def get_deletion(ctx: Member, maker: Maker) -> OrgDeletionOut | None:
         row = await deletion.current(session, ctx)
         if row is None:
             return None
-        return _deletion_out(row, await deletion.requester_email(session, row))
+        return _deletion_out(row, await deletion.requester(session, row))
 
 
 @router.post(
@@ -148,7 +159,6 @@ async def schedule_deletion(
     body: DeletionIn,
     ctx: Deleter,
     maker: Maker,
-    principal: CurrentPrincipal,
     sign_in: RecentSignIn,
 ) -> OrgDeletionOut:
     """Pauses the whole organization now and purges its data after 30 days."""
@@ -168,7 +178,7 @@ async def schedule_deletion(
         )
         sign_in.require("org.delete")
         await session.refresh(row)
-        return _deletion_out(row, principal.email)
+        return _deletion_out(row, await deletion.requester(session, row))
 
 
 @router.post("/orgs/{org_id}/deletion/cancel", response_model=OrgDeletionOut)
@@ -178,4 +188,4 @@ async def cancel_deletion(ctx: Deleter, maker: Maker) -> OrgDeletionOut:
     async with tenant_session(ctx, maker) as session:
         row = await deletion.cancel(session, ctx, datetime.now(UTC))
         await session.refresh(row)
-        return _deletion_out(row, await deletion.requester_email(session, row))
+        return _deletion_out(row, await deletion.requester(session, row))

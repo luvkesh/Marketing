@@ -1,6 +1,6 @@
 """Calls to Meta's Graph API, shared by the Meta connectors.
 
-Read-only GET calls at the pinned Graph API version (``mos.connectors.oauth.GRAPH``) with
+GET, POST and DELETE calls at the pinned Graph API version (``mos.connectors.oauth.GRAPH``) with
 the access token as the ``access_token`` parameter, as Meta's references show it, and
 Meta's error answers mapped to the connector error types by their documented codes
 (error-handling and rate-limiting guides, read 2026-12-13). Error messages carry only the
@@ -40,6 +40,8 @@ SIGN_IN_CODES = {3, 10, 102, 190}
 DEFAULT_WAIT_SECONDS = 15 * 60
 # Most result pages read when following ``after`` cursors.
 MAX_PAGES = 20
+# Meta's host for video uploads (Reels, resumable uploads).
+RUPLOAD = "https://rupload.facebook.com/"
 
 
 def _regain_seconds(response: httpx.Response) -> float:
@@ -60,6 +62,15 @@ def _regain_seconds(response: httpx.Response) -> float:
         return DEFAULT_WAIT_SECONDS
     longest = max(minutes, default=0.0)
     return longest * 60 if longest > 0 else DEFAULT_WAIT_SECONDS
+
+
+def _missing(response: httpx.Response) -> bool:
+    """Meta's answer for an object it does not have (code 100, subcode 33)."""
+    try:
+        error = response.json().get("error", {})
+        return int(error.get("code")) == 100 and int(error.get("error_subcode")) == 33
+    except (ValueError, AttributeError, TypeError):
+        return False
 
 
 def raise_for(response: httpx.Response, product: str, what: str) -> None:
@@ -106,6 +117,81 @@ class GraphApi:
         try:
             response = await self.http.get(
                 f"{GRAPH}/{path}", params=query, headers={"Accept": "application/json"}
+            )
+        except httpx.HTTPError as exc:
+            raise TransientError(f"{self.product} could not be reached") from exc
+        raise_for(response, self.product, what)
+        return response.json()
+
+    async def find(
+        self,
+        path: str,
+        token: SecretStr,
+        params: Mapping[str, str],
+        what: str,
+        prove: TokenProver | None = None,
+    ) -> Any | None:
+        """A GET for one object that answers None when Meta says it does not exist (HTTP
+        404, or code 100 with subcode 33: "does not exist, cannot be loaded due to missing
+        permissions, or does not support this operation"), as after a delete."""
+        query = {**params, "access_token": token.get_secret_value()}
+        if prove is not None:
+            query["appsecret_proof"] = prove(token).get_secret_value()
+        try:
+            response = await self.http.get(
+                f"{GRAPH}/{path}", params=query, headers={"Accept": "application/json"}
+            )
+        except httpx.HTTPError as exc:
+            raise TransientError(f"{self.product} could not be reached") from exc
+        if response.status_code == 404 or _missing(response):
+            return None
+        raise_for(response, self.product, what)
+        return response.json()
+
+    async def send(
+        self,
+        method: str,
+        path: str,
+        token: SecretStr,
+        data: Mapping[str, str],
+        what: str,
+        prove: TokenProver | None = None,
+    ) -> Any:
+        """A POST (form fields) or DELETE: the publishing calls. A call that may have reached
+        Meta and got no answer raises ``TransientError``, which the connector worker records
+        as an unknown outcome (never retried blindly)."""
+        query = {"access_token": token.get_secret_value()}
+        if prove is not None:
+            query["appsecret_proof"] = prove(token).get_secret_value()
+        try:
+            response = await self.http.request(
+                method,
+                f"{GRAPH}/{path}",
+                params=query,
+                data=dict(data) if data else None,
+                headers={"Accept": "application/json"},
+            )
+        except httpx.HTTPError as exc:
+            raise TransientError(f"{self.product} could not be reached") from exc
+        raise_for(response, self.product, what)
+        try:
+            return response.json()
+        except ValueError:
+            raise TransientError(f"{self.product} answered something unreadable ({what})") from None
+
+    async def upload_from(self, url: str, token: SecretStr, file_url: str, what: str) -> Any:
+        """Hands Meta's upload host a link to fetch a video from (``file_url`` header, with
+        ``Authorization: OAuth <token>``), as the Reels and resumable upload guides show."""
+        if not url.startswith(RUPLOAD):
+            raise PermanentError(f"Meta named an unexpected upload address ({what})")
+        try:
+            response = await self.http.post(
+                url,
+                headers={
+                    "Authorization": f"OAuth {token.get_secret_value()}",
+                    "file_url": file_url,
+                    "Accept": "application/json",
+                },
             )
         except httpx.HTTPError as exc:
             raise TransientError(f"{self.product} could not be reached") from exc

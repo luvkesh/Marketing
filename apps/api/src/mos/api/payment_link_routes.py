@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from mos.api.deps import BrandScope, Maker, RecentSignIn, brand_scope
+from mos.api.tracked_link_routes import public_limit
 from mos.connectors.razorpay import events as razorpay_events
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
@@ -29,6 +30,7 @@ from mos.paylinks.models import (
     PaymentPayee,
     PaymentProviderEvent,
 )
+from mos.recovery import service as recovery
 from mos.tenancy.models import Brand
 from mos.vault.secrets import Keyring
 
@@ -441,6 +443,7 @@ async def record_payment(
         row = await payments.record(
             session, s.ctx, keyring, s.brand_id, link_id, body, now=datetime.now(UTC)
         )
+        await recovery.orders_arrived(session, s.ctx, s.brand_id)
         return _payment_out(row)
 
 
@@ -475,6 +478,8 @@ async def undo_payment(
         row = await payments.undo(
             session, s.ctx, keyring, s.brand_id, link_id, payment_id, body, now=datetime.now(UTC)
         )
+        # An undone payment is not an order: its points and referral are taken back.
+        await recovery.orders_arrived(session, s.ctx, s.brand_id)
         return _payment_out(row)
 
 
@@ -608,6 +613,8 @@ async def razorpay_webhook(token: Token, request: Request, maker: Maker) -> Hook
         if event is None:
             raise ProblemError(422, "not_an_event", "the body is not an event")
         done = await provider.receive(session, ctx, keyring, brand_id, event_id, event, now=now)
+        if done.outcome == "counted" and not done.repeated:
+            await recovery.orders_arrived(session, ctx, brand_id)
     return HookOut(outcome=done.outcome, repeated=done.repeated)
 
 
@@ -661,9 +668,11 @@ async def count_payment_page_open(token: Token, request: Request, maker: Maker) 
     and scanners that do not run scripts are not counted). 404 for a link that is not ours
     or is archived."""
     org_id, link_id = _named(request, token)
+    # Over the request limit for this link, the open is not counted (bug t2-9).
+    count = await public_limit(request, "opened", str(link_id))
     async with tenant_session(OrgContext(org_id, "system", None), maker) as session:
         if not await service.serving(session, org_id) or not await service.opened(
-            session, org_id, link_id, now=datetime.now(UTC)
+            session, org_id, link_id, now=datetime.now(UTC), count=count
         ):
             raise not_found("payment link")
     return Response(status_code=204)

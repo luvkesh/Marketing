@@ -11,7 +11,7 @@ export function StockPreview({ src, alt }: { src: string; alt: string }) {
   const [failed, setFailed] = useState(false);
   if (failed) {
     return (
-      <p className="grid h-full place-items-center gap-1 px-4 text-center text-[13px] text-fg-muted">
+      <p className="grid h-full place-items-center gap-1 px-4 text-center text-[0.8125rem] text-fg-muted">
         <ImageOff aria-hidden="true" className="size-6" />
         Preview not available
       </p>

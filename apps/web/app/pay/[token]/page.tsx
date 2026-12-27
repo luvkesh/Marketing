@@ -1,5 +1,6 @@
 import { Card, InlineAlert, buttonVariants } from "@mos/ui";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import { CopyField } from "@/components/copy-field";
 import { formatMinor } from "@/lib/money";
@@ -35,15 +36,8 @@ function Frame({ title, children }: { title: string; children: React.ReactNode }
 export default async function PayPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const found = await readPayPage(token);
-  if (!found) {
-    return (
-      <Frame title="Pay by UPI">
-        <InlineAlert tone="danger" title="This payment link does not work">
-          Check the link or ask the business for a new one.
-        </InlineAlert>
-      </Frame>
-    );
-  }
+  // A link we do not know: the not-found card (app/pay/not-found.tsx) with a 404 status.
+  if (!found) notFound();
   if (!found.active) {
     return (
       <Frame title={found.payee_name}>
@@ -67,7 +61,7 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
       <a className={buttonVariants({ variant: "primary" })} href={found.upi_uri} data-testid="pay-button">
         Pay with a UPI app
       </a>
-      <p className="text-[13px] text-fg-muted">The button works on a phone with a UPI app. On a computer, scan the code below with your UPI app.</p>
+      <p className="text-[0.8125rem] text-fg-muted">The button works on a phone with a UPI app. On a computer, scan the code below with your UPI app.</p>
       {qr ? (
         // eslint-disable-next-line @next/next/no-img-element -- an SVG made by our own API, shown as an image so nothing in it can run
         <img
@@ -80,7 +74,7 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
         />
       ) : null}
       <CopyField label="Or pay to this UPI ID" value={found.upi_id} hint={`Add ${found.code} in the note so ${found.payee_name} can find your payment.`} />
-      <p className="text-[13px] text-fg-muted">
+      <p className="text-[0.8125rem] text-fg-muted">
         You pay {found.payee_name} directly from your own UPI app. This page takes no money and asks for no details. Check the
         name in your UPI app before you pay.
       </p>

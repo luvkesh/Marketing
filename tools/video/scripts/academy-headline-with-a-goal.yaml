@@ -165,7 +165,7 @@ chapters:
             hi: न लक्ष्य, न पाठक, न अगला क़दम। अधूरे ब्रीफ़ से अधूरी हेडलाइन ही निकलती है। AI ने अपना काम किया। ब्रीफ़ ने नहीं।
             speak: { hi: "न लक्ष्य, न पाठक, न अगला क़दम। अधूरे ब्रीफ़ से अधूरी हेडलाइन ही निकलती है। ए आई ने अपना काम किया। ब्रीफ़ ने नहीं।" }
         steps:
-          - { do: click, target: { role: link, name: "← Brief" }, line: 0 }
+          - { do: click, target: { css: "p > a:has-text('Brief')" }, line: 0 }
           - { do: zoom, target: { text: Hill stations for the summer., exact: true }, scale: 1.6, line: 0 }
           - { do: ring, target: { text: Hill stations for the summer., exact: true }, line: 0 }
           - { do: ring, target: { role: link, name: "Version 1: Your cool weekend is closer than you think" }, line: 1 }

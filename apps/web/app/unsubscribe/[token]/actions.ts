@@ -1,10 +1,12 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import type { FormState } from "@/lib/form";
 import { asLocale, DEFAULT_LOCALE, translator } from "@/lib/i18n";
-import { resubscribeByLink, unsubscribeByLink } from "@/lib/unsubscribe";
+import { config } from "@/lib/config";
+import { REJOINED_COOKIE, REJOINED_MAX_AGE, resubscribeByLink, unsubscribeByLink } from "@/lib/unsubscribe";
 
 export async function confirmUnsubscribe(
   token: string,
@@ -40,5 +42,14 @@ export async function confirmResubscribe(
   }
   if (!done) return { error: t("unsubscribe.invalid.title") };
   if (done.unsubscribed) return { error: t("unsubscribe.again.blocked", { from: done.brand || t("unsubscribe.this_sender") }) };
-  redirect(`/unsubscribe/${token}?back=1`);
+  // A one-time note for this browser, on this link's page only: not in the address, so a
+  // reload later, a bookmark or a shared link does not say "subscribed again" (t3-9).
+  (await cookies()).set(REJOINED_COOKIE, "1", {
+    path: `/unsubscribe/${token}`,
+    maxAge: REJOINED_MAX_AGE,
+    sameSite: "lax",
+    httpOnly: true,
+    secure: config().webUrl.startsWith("https://"),
+  });
+  redirect(`/unsubscribe/${token}`);
 }

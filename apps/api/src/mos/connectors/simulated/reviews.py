@@ -16,7 +16,7 @@ again. About one review in six is a complaint, one in twenty names a refund or a
 import hashlib
 import json
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta
 from functools import lru_cache
 
@@ -34,6 +34,7 @@ from mos.connectors.sdk import (
     Verification,
 )
 from mos.connectors.simulated import listing
+from mos.connectors.simulated.shared import shared_state
 
 REVIEWS = "reviews"
 REPLY = "community.review_reply"
@@ -240,9 +241,14 @@ def _text(account_ref: str, day: date, i: int, rating: int) -> str:
     return f"{stories[story].format(**places)} {endings[at % len(endings)]}".strip()
 
 
+@shared_state("_sent")
 class SimulatedReviews:
     def __init__(self, spec: ReviewPlatform) -> None:
         self.spec = spec
+        # The replies the twin was sent, by account and review: a read shows the last one,
+        # as the platform does (the App Store keeps one response, Google one reply). Shared
+        # between processes (``shared``), so the worker's sync sees the API's send.
+        self._sent: dict[tuple[str, str], tuple[str, datetime]] = {}
         self.profile = CapabilityProfile(
             platform=spec.platform,
             version="1",
@@ -301,6 +307,10 @@ class SimulatedReviews:
         while day <= window.end:
             found += self.reviews_on(account.account_ref, day)
             day += timedelta(days=1)
+        for i, r in enumerate(found):
+            ours = self._sent.get((account.account_ref, r.platform_review_id))
+            if ours is not None:
+                found[i] = replace(r, reply_text=ours[0], replied_at=ours[1])
         payload = {
             "platform": self.profile.platform,
             "account": account.account_ref,
@@ -343,6 +353,8 @@ class SimulatedReviews:
         if action.payload.get("simulate") == "unknown":
             return ExecutionResult("unknown", None, b"", "simulated timeout after send")
         ref = self._ref(account, action)
+        review = str(action.payload.get("review_ref", ""))
+        self._sent[(account.account_ref, review)] = (text, datetime.now(UTC))
         raw = json.dumps({"id": ref, "review": action.payload.get("review_ref")}).encode()
         return ExecutionResult("succeeded", ref, raw)
 

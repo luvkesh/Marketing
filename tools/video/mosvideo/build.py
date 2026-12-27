@@ -28,8 +28,8 @@ from typing import Any
 import cv2
 import numpy as np
 
-from mosvideo import PIPELINE_VERSION, WEB, hear, motion
-from mosvideo.audio import mix, vtt
+from mosvideo import PIPELINE_VERSION, WEB, hear, motion, pace
+from mosvideo.audio import acted, mix, vtt
 from mosvideo.film import COLOUR, FPS, SHAPES, Film
 from mosvideo.plan import plan as make_plan
 from mosvideo.plan import sync_problems
@@ -42,9 +42,13 @@ MB_PER_MINUTE = 4.0
 # Motion graphics (dark gradients, glows, moving type) band at the app videos' bitrate, so a
 # video with motion scenes may use twice as much (owner, 2026-12-21: premium videos only).
 MB_PER_MINUTE_MOTION = 8.0
+# In an acted scene the whole picture moves (the camera, the light, the people), and at 8 it
+# turns to blocks. 16 MB a minute is 2 Mbit/s, about half of what a 1080p film usually takes.
+MB_PER_MINUTE_STORY = 16.0
 # The crf a film is first encoded with, and the highest it may need to get under the cap.
 CRF = (26, 32)
 CRF_MOTION = (22, 26)
+CRF_STORY = (24, 28)
 # The files a script's `formats:` may ask for: the film's shape, its device pixels per layout
 # pixel, the file's name after the language, and how it is encoded. They are files to download
 # and post, not to stream, so they have no size cap; the master is encoded lightly and fast.
@@ -86,6 +90,13 @@ def fingerprint(script: Script, rec_dir: Path | None) -> str:
         "assets/autogrowx-icon.svg",
     ):
         h.update((HERE / name).read_bytes())
+    stories = [s.motion.data for s in script.scenes() if s.motion and s.motion.template == "story"]
+    if stories:
+        # Only films with acted scenes are drawn again when the stage, its sounds or its pictures change.
+        for name in ("motion/story.js", "mosvideo/sfx.py", "mosvideo/pace.py"):
+            h.update((HERE / name).read_bytes())
+        for art in sorted({a for data in stories for a in motion.arts(data)}):
+            h.update(motion.art_path(art).read_bytes())
     for scene in script.scenes():
         for photo in motion.photos(scene.motion.data) if scene.motion else []:
             h.update(motion.photo_path(photo).read_bytes())
@@ -133,6 +144,7 @@ def film_motion(p: Any, lang: str, out: Path, shape: str = "wide", px: int = 1) 
         if sp.scene.type != "motion" or sp.scene.motion is None:
             continue
         m = sp.scene.motion
+        data = acted(sp, lang) or m.data
         jobs.append(
             {
                 "out": str(out / f"{sp.scene.id}.mp4"),
@@ -141,12 +153,15 @@ def film_motion(p: Any, lang: str, out: Path, shape: str = "wide", px: int = 1) 
                 "spec": {
                     "shape": shape,
                     "template": m.template,
-                    "data": motion.localize(m.data, lang),
+                    "data": motion.localize(data, lang),
                     "at": [round(c.start - sp.start, 3) for c in sp.lines],
                     "dur": round(sp.end - sp.start + 0.1, 3),
                     "lang": lang,
                     "icons": motion.icons(m.template, m.data),
                     "photos": {n: str(motion.photo_path(n)) for n in motion.photos(m.data)},
+                    "art": {n: str(motion.art_path(n)) for n in motion.arts(m.data)}
+                    if m.template == "story"
+                    else {},
                 },
             }
         )
@@ -233,7 +248,8 @@ def _overlay_spec(script: Script, lang: str, shape: str = "wide", px: int = 1) -
             "key": "title",
             "kind": "title",
             "title": script.title[lang],
-            "summary": script.summary[lang],
+            # After its opening scenes a film goes on at once: nobody has time to read a summary.
+            "summary": "" if script.title_after else script.summary[lang],
             "icon": script.icon,
             "kicker": place.get("kicker"),
         },
@@ -326,6 +342,14 @@ def _film(
     if seen := [m for app in film.apps.values() for m in app.framing_problems()]:
         raise RuntimeError(f"{what}: " + "; ".join(seen))
     return film
+
+
+def _budget(script: Script) -> tuple[float, tuple[int, int]]:
+    """How large the app's film may get (MB a minute), and the crf to start with and to end at."""
+    drawn = {s.motion.template for s in script.scenes() if s.motion}
+    if "story" in drawn:
+        return MB_PER_MINUTE_STORY, CRF_STORY
+    return (MB_PER_MINUTE_MOTION, CRF_MOTION) if drawn else (MB_PER_MINUTE, CRF)
 
 
 def next_crf(crf: int, over: float, highest: int) -> int:
@@ -449,6 +473,15 @@ def _title_said(script: Script, lang: str) -> str:
     return said + "." if lang == "en" and said[-1:] not in ".!?" else said
 
 
+def _heard(script: Script, lang: str, lines: dict[str, list[Any]]) -> dict[str, list[pace.At]]:
+    """When each word is said in the acted scenes' takes: their pictures move on words."""
+    return {
+        s.id: [pace.said_at(line.texts()[lang], x, RATE) for line, x in zip(s.say, lines[s.id], strict=True)]
+        for s in script.scenes()
+        if s.motion and s.motion.template == "story"
+    }
+
+
 def _said(script: Script, lang: str) -> tuple[str, np.ndarray, dict[str, list[np.ndarray]]]:
     """Speaks the title and every line in one language (a take is kept by its words, so a
     line is spoken once): the title as it is said, its take, and each scene's takes."""
@@ -556,7 +589,7 @@ def build_one(
             if misheard:
                 raise RuntimeError(f"{what}: " + "; ".join(misheard))
         durations = {k: [len(x) / RATE for x in v] for k, v in lines.items()}
-        p = make_plan(script, lang, durations, len(title_audio) / RATE, rec)
+        p = make_plan(script, lang, durations, len(title_audio) / RATE, rec, _heard(script, lang, lines))
         log(f"{what}: {p.total:.1f} s; overlays")
         # Words in step with the pictures.
         if problems := sync_problems(p):
@@ -574,8 +607,7 @@ def build_one(
             extra["uhd"] = _also("uhd", film, wav, master, path, what)
         if not stands:
             film = film or _film(script, lang, lw, p, rec, rec_dir)
-            has_motion = any(sc.type == "motion" for c in script.chapters for sc in c.scenes)
-            cap, (crf, highest) = (MB_PER_MINUTE_MOTION, CRF_MOTION) if has_motion else (MB_PER_MINUTE, CRF)
+            cap, (crf, highest) = _budget(script)
             while True:
                 if master is not None:
                     log(f"{what}: the app's film from the master (crf {crf})")
@@ -741,7 +773,7 @@ def rehearse(ids: list[str], langs: list[str], web: str, skip_record: bool) -> i
                 if m := heard_wrong(title_said, title_audio, who, script.music):
                     seen.append(f"title: {m}")
             durations = {k: [len(x) / RATE for x in v] for k, v in lines.items()}
-            p = make_plan(script, lang, durations, len(title_audio) / RATE, rec)
+            p = make_plan(script, lang, durations, len(title_audio) / RATE, rec, _heard(script, lang, lines))
             seen += _plan_problems(script, p, lang, rec, rec_dir, work)
             longest = max((sp.end - sp.start, sp.scene.id) for sp in p.scenes)
             log(f"{script.id}/{lang}: {p.total:.0f} s, longest scene {longest[1]} {longest[0]:.0f} s")
@@ -753,8 +785,13 @@ def rehearse(ids: list[str], langs: list[str], web: str, skip_record: bool) -> i
 
 
 def _poster(film: Film, p: Any, path: Path) -> None:
+    # A film that opens with its story shows the story's last picture; another, its first app page.
+    before = [sp for sp in p.scenes if sp.end <= p.intro_start]
     apps = [sp for sp in p.scenes if sp.scene.type == "app"]
-    t = (apps[0].start + apps[0].end) / 2 if apps else p.intro_end / 2
+    if before:
+        t = before[0].end - 0.3
+    else:
+        t = (apps[0].start + apps[0].end) / 2 if apps else p.intro_end / 2
     film.last = None
     frame = film.still(t)  # the wide film's, at whatever size it was drawn
     cv2.imwrite(

@@ -37,7 +37,7 @@ test("assets: upload, license, filter and generate without paying twice", async 
   await expect(page.getByText("Right to use saved.")).toBeVisible();
   await expect(page.getByText("Right to use ended")).toBeVisible();
 
-  await page.getByRole("link", { name: "← All files" }).click();
+  await page.getByRole("main").getByRole("link", { name: "All files", exact: true }).click();
   await page.getByLabel("Right to use").selectOption("valid");
   await page.getByRole("button", { name: "Filter" }).click();
   await expect(page.getByText("No files match")).toBeVisible();

@@ -110,7 +110,9 @@ async def ingest(
             )
         )
     result = await community.ingest(session, ctx, account, sync_run_id, drafts)
-    for draft in drafts:
+    # Oldest first: Meta does not promise webhook order, and a STOP sent after a START in
+    # the same sync must be the one that stands (t3-5).
+    for draft in sorted(drafts, key=lambda d: d.commented_at):
         comment_id = result.added.get(draft.platform_comment_id)
         if comment_id is None:
             continue
@@ -194,6 +196,7 @@ async def _start(
         "whatsapp_start",
         f'Sent "{draft.text.strip()[:60]}" to the brand\'s WhatsApp number.',
         source_ref=f"whatsapp:{draft.platform_comment_id}"[:100],
+        occurred_at=min(draft.commented_at, datetime.now(UTC)),
     )
     if done.agreed:
         note = STARTED

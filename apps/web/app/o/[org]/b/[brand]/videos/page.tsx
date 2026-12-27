@@ -19,7 +19,7 @@ export default async function VideoMaker({ params }: { params: Promise<{ org: st
         description="Short videos with a hook in the first seconds, a steady pace and one idea, made once and cut for Shorts, Reels and posts."
         actions={
           <span className="flex flex-wrap items-center gap-3">
-            <Link className="text-[13px] text-accent hover:underline" href={`${base}/people`}>
+            <Link className="text-[0.8125rem] text-accent hover:underline" href={`${base}/people`}>
               People in your videos
             </Link>
             <Link className={buttonVariants({ variant: "primary" })} href={`${base}/new`}>
@@ -43,7 +43,7 @@ export default async function VideoMaker({ params }: { params: Promise<{ org: st
                   <Link className="font-medium text-fg hover:underline" href={`${base}/${p.id}`}>
                     {p.title}
                   </Link>
-                  <span className="text-[13px] text-fg-muted">
+                  <span className="text-[0.8125rem] text-fg-muted">
                     {p.seconds} s · {p.formats.map((f) => FORMAT_LABEL[f]).join(", ")}
                   </span>
                 </span>

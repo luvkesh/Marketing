@@ -2,6 +2,7 @@ import { Badge, Card, Disclosure, EmptyState, InlineAlert, PageHeader, Tabs, Tab
 import Link from "next/link";
 
 import { api, data } from "@/lib/api";
+import { recordMetadata } from "@/lib/record-title";
 import { formatNanos, share } from "@/lib/costs";
 import { spendLabel } from "@/lib/workflows";
 import {
@@ -40,6 +41,11 @@ const NONE_WITH: Record<string, string> = {
   failed: "No runs failed",
   blocked: "No runs were blocked",
 };
+
+/** The tab names the AI helper ("CMO planner · AI team"); its name comes from its id, no read needed. */
+export async function generateMetadata({ params }: { params: Promise<{ org: string; brand: string; agent: string }> }) {
+  return recordMetadata(agentName(decodeURIComponent((await params).agent)), "workforce");
+}
 
 export default async function Agent({
   params,
@@ -108,19 +114,19 @@ export default async function Agent({
             className="flex flex-wrap gap-x-10 gap-y-3 text-sm"
           >
             <div>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 Runs, last {detail.days} days
               </p>
               <p className="font-medium">{activityLabel(detail.activity)}</p>
             </div>
             <div>
-              <p className="text-[13px] text-fg-muted">AI cost</p>
+              <p className="text-[0.8125rem] text-fg-muted">AI cost</p>
               <p className="font-medium">
                 {spendLabel(detail.activity.cost_nanos)}
               </p>
             </div>
             <div>
-              <p className="text-[13px] text-fg-muted">Last run</p>
+              <p className="text-[0.8125rem] text-fg-muted">Last run</p>
               <p className="font-medium">
                 {detail.activity.last_run_at
                   ? when(detail.activity.last_run_at)
@@ -157,7 +163,7 @@ export default async function Agent({
               </EmptyState>
             ) : (
               <table className="w-full text-sm">
-                <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+                <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted">
                   <tr>
                     <th className="py-2 pr-3 font-medium">When</th>
                     <th className="py-2 pr-3 font-medium">Outcome</th>
@@ -173,7 +179,7 @@ export default async function Agent({
                         <Link className="text-accent hover:underline" href={`${base}/runs/${e.id}`}>
                           {when(e.created_at)}
                         </Link>
-                        <span className="block text-[12px] text-fg-muted">
+                        <span className="block text-[0.75rem] text-fg-muted">
                           version {e.agent_version}
                         </span>
                       </td>
@@ -182,26 +188,26 @@ export default async function Agent({
                           {statusLabel(e.status)}
                         </Badge>
                         {e.reason ? (
-                          <span className="block text-[13px] text-fg-muted">
+                          <span className="block text-[0.8125rem] text-fg-muted">
                             {e.reason.replaceAll("_", " ")}
                           </span>
                         ) : null}
                         {e.escalated_to ? (
-                          <span className="block text-[13px] text-fg-muted">
+                          <span className="block text-[0.8125rem] text-fg-muted">
                             to {escalationLabel(e.escalated_to)}
                           </span>
                         ) : null}
                       </td>
                       <td className="py-2 pr-3 whitespace-nowrap">
                         {formatNanos(e.cost_nanos, e.currency)}
-                        <span className="block text-[12px] text-fg-muted">
+                        <span className="block text-[0.75rem] text-fg-muted">
                           {share(e.cost_nanos, e.cost_limit_nanos)} of its limit
                           {e.over_limit ? " · over the limit" : ""}
                         </span>
                       </td>
                       <td className="py-2 pr-3 whitespace-nowrap">
                         {durationLabel(e.latency_ms)}
-                        <span className="block text-[12px] text-fg-muted">
+                        <span className="block text-[0.75rem] text-fg-muted">
                           {e.steps} step{e.steps === 1 ? "" : "s"},{" "}
                           {e.tool_calls} look-up
                           {e.tool_calls === 1 ? "" : "s"}
@@ -227,7 +233,7 @@ export default async function Agent({
                 </tbody>
               </table>
             )}
-            <p className="text-[12px] text-fg-muted">
+            <p className="text-[0.75rem] text-fg-muted">
               The latest 50, newest first, whatever their age.
             </p>
           </Card>
@@ -240,7 +246,7 @@ export default async function Agent({
               className="flex max-w-3xl flex-col gap-3"
             >
               <h2 className="font-medium">What it does</h2>
-              <dl className="grid gap-x-3 gap-y-2 text-[13px] sm:grid-cols-[9rem_1fr]">
+              <dl className="grid gap-x-3 gap-y-2 text-[0.8125rem] sm:grid-cols-[9rem_1fr]">
                 <dt className="text-fg-muted">Responsibilities</dt>
                 <dd>
                   <ul className="list-disc pl-4">
@@ -276,9 +282,9 @@ export default async function Agent({
                 </dd>
               </dl>
               <Disclosure label="Show technical details" openLabel="Hide technical details">
-                <dl className="grid gap-x-3 gap-y-2 text-[13px] sm:grid-cols-[9rem_1fr]">
+                <dl className="grid gap-x-3 gap-y-2 text-[0.8125rem] sm:grid-cols-[9rem_1fr]">
                   <dt className="text-fg-muted">Definition</dt>
-                  <dd className="font-mono text-[12px]">
+                  <dd className="font-mono text-[0.75rem]">
                     {detail.id}@{shown.version}
                   </dd>
                   <dt className="text-fg-muted">Works as</dt>
@@ -287,17 +293,17 @@ export default async function Agent({
                       shown.runtime_template}
                   </dd>
                   <dt className="text-fg-muted">Model route</dt>
-                  <dd className="font-mono text-[12px]">{shown.task_type}</dd>
+                  <dd className="font-mono text-[0.75rem]">{shown.task_type}</dd>
                   <dt className="text-fg-muted">Reads</dt>
                   <dd>
                     {list(shown.memory_scopes.map((s) => s.replaceAll("_", " ")))}
                   </dd>
                   <dt className="text-fg-muted">Read-only tools</dt>
-                  <dd className="font-mono text-[12px]">
+                  <dd className="font-mono text-[0.75rem]">
                     {list(shown.tools_allowed)}
                   </dd>
                   <dt className="text-fg-muted">Contracts</dt>
-                  <dd className="font-mono text-[12px]">
+                  <dd className="font-mono text-[0.75rem]">
                     {shown.input_contract} → {shown.output_contract}
                   </dd>
                 </dl>
@@ -314,7 +320,7 @@ export default async function Agent({
             className="flex max-w-3xl flex-col gap-3"
           >
             <h2 className="font-medium">Versions and tests</h2>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               {detail.eval_set
                 ? `Test set: ${detail.eval_set.cases} questions, ${detail.eval_set.adversarial} of them tricky on purpose. A version is used only after scoring at least 80% and no lower than the one before.`
                 : "No test set yet."}
@@ -326,7 +332,7 @@ export default async function Agent({
                   <li
                     key={v.version}
                     aria-label={`Version ${v.version}`}
-                    className="flex flex-col gap-1 rounded-md border border-border p-3 text-[13px]"
+                    className="flex flex-col gap-1 rounded-md border border-border p-3 text-[0.8125rem]"
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">Version {v.version}</span>
@@ -346,7 +352,7 @@ export default async function Agent({
             </ul>
             {detail.versions.length ? (
               <Disclosure label="Show technical details" openLabel="Hide technical details">
-                <ul className="flex flex-col gap-1 font-mono text-[11px] text-fg-muted">
+                <ul className="flex flex-col gap-1 font-mono text-[0.6875rem] text-fg-muted">
                   {detail.versions.map((v) => (
                     <li key={v.version}>
                       {detail.id}@{v.version} · fingerprint {v.fingerprint.slice(0, 12)}
@@ -367,11 +373,11 @@ export default async function Agent({
               <h2 className="font-medium">
                 Instructions (version {shown.version})
               </h2>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 What it is told on every run. Changing them makes a new
                 version, which must pass its tests first.
               </p>
-              <div className="flex max-h-[32rem] flex-col gap-2 overflow-auto rounded-md border border-border bg-surface-muted p-3 text-[13px]">
+              <div className="flex max-h-[32rem] flex-col gap-2 overflow-auto rounded-md border border-border bg-surface-muted p-3 text-[0.8125rem]">
                 {paragraphs(shown.instructions).map((p) => (
                   <p key={p}>{p}</p>
                 ))}

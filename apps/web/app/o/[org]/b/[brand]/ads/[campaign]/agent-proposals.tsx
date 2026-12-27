@@ -40,7 +40,7 @@ export function AgentProposals({
       <h2 id="ad-proposals" className="font-medium">
         Suggested by your AI media buyer
       </h2>
-      <p className="text-[13px] text-fg-muted">
+      <p className="text-[0.8125rem] text-fg-muted">
         The agent read this campaign&apos;s spend and numbers and suggests a change. Nothing happens until a person approves it;
         then it is checked like your own decision.
       </p>
@@ -59,15 +59,15 @@ export function AgentProposals({
                 ) : null}
               </div>
               <p className="text-sm">{d.rationale}</p>
-              <p className="text-[13px] text-fg-muted">Based on {refsLine(d.data_refs, d.ad_campaign_id)}</p>
-              <p className="text-[13px]">Expected: {expectedLine(d.expected_outcome, c.currency)}</p>
+              <p className="text-[0.8125rem] text-fg-muted">Based on {refsLine(d.data_refs, d.ad_campaign_id)}</p>
+              <p className="text-[0.8125rem]">Expected: {expectedLine(d.expected_outcome, c.currency)}</p>
               {notes.warnings.map((w) => (
-                <p key={w} className="text-[13px]">
+                <p key={w} className="text-[0.8125rem]">
                   <Badge tone="warning">Look closely</Badge> {warningLine(w)}
                 </p>
               ))}
               {stale ? (
-                <p className="text-[13px] text-fg-muted">The campaign changed since this was suggested, so it can no longer be approved.</p>
+                <p className="text-[0.8125rem] text-fg-muted">The campaign changed since this was suggested, so it can no longer be approved.</p>
               ) : null}
               {manager ? (
                 <div className="flex flex-wrap items-end gap-3">

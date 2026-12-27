@@ -1159,7 +1159,8 @@ async def get_change_numbers(site_id: UUID, change_id: UUID, s: Numbers, maker: 
         row = await changes.get(session, s.brand_id, change_id)
         if row.site_id != site.id:
             raise not_found("site change")
-        found = await page_numbers.numbers(session, site, row, datetime.now(UTC).date())
+        today = await page_numbers.brand_today(session, site)
+        found = await page_numbers.numbers(session, site, row, today)
     return ChangeNumbersOut(
         change_id=row.id,
         url=row.url,

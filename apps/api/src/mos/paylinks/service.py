@@ -322,13 +322,18 @@ async def public(session: AsyncSession, link_id: UUID) -> PublicLink:
     )
 
 
-async def opened(session: AsyncSession, org_id: UUID, link_id: UUID, *, now: datetime) -> bool:
-    """Counts one open of an active link's page; False for an archived or unknown link."""
+async def opened(
+    session: AsyncSession, org_id: UUID, link_id: UUID, *, now: datetime, count: bool = True
+) -> bool:
+    """Counts one open of an active link's page; False for an archived or unknown link.
+    ``count=False`` (over the public request limit) counts nothing."""
     link = await session.scalar(
         select(PaymentLink).where(PaymentLink.id == link_id, PaymentLink.status == "active")
     )
     if link is None:
         return False
+    if not count:
+        return True
     await session.execute(
         insert(PaymentLinkOpenDay)
         .values(

@@ -1,10 +1,10 @@
 import { Card, InlineAlert } from "@mos/ui";
 import type { Metadata } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import { ActionForm } from "@/components/action-form";
 import { negotiate, translator, type Locale } from "@/lib/i18n";
-import { readLink, senderName } from "@/lib/unsubscribe";
+import { pageView, readLink, REJOINED_COOKIE, senderName } from "@/lib/unsubscribe";
 
 import { confirmResubscribe, confirmUnsubscribe } from "./actions";
 
@@ -40,15 +40,8 @@ function Frame({ lang, title, children }: { lang: Locale; title: string; childre
  * mail scanners open links too: the button does. Mail clients that offer their own
  * unsubscribe button post to ./one-click instead (RFC 8058). Localized (backlog 9.4.1).
  */
-export default async function UnsubscribePage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ token: string }>;
-  searchParams: Promise<{ back?: string }>;
-}) {
+export default async function UnsubscribePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const { back } = await searchParams;
   const lang = await locale();
   const t = translator(lang);
   const found = await readLink(token);
@@ -62,23 +55,37 @@ export default async function UnsubscribePage({
     );
   }
   const values = { from: senderName(found) || t("unsubscribe.this_sender"), address: found.address };
-  if (found.unsubscribed) {
+  const view = pageView(found, (await cookies()).get(REJOINED_COOKIE)?.value === "1");
+  if (view === "test") {
+    return (
+      <Frame lang={lang} title={t("unsubscribe.test.title")}>
+        <p className="text-sm">{t("unsubscribe.test.body")}</p>
+      </Frame>
+    );
+  }
+  if (view === "done" || view === "done_final") {
     return (
       <Frame lang={lang} title={t("unsubscribe.done.title")}>
         <p className="text-sm">{t("unsubscribe.done.body", values)}</p>
-        <p className="text-sm text-fg-muted">{t("unsubscribe.again.body", values)}</p>
-        <ActionForm
-          action={confirmResubscribe.bind(null, token, lang)}
-          submitLabel={t("unsubscribe.again.submit")}
-          pendingLabel={t("unsubscribe.again.pending")}
-          variant="secondary"
-        />
+        {view === "done" ? (
+          <>
+            <p className="text-sm text-fg-muted">{t("unsubscribe.again.body", values)}</p>
+            <ActionForm
+              action={confirmResubscribe.bind(null, token, lang)}
+              submitLabel={t("unsubscribe.again.submit")}
+              pendingLabel={t("unsubscribe.again.pending")}
+              variant="secondary"
+            />
+          </>
+        ) : (
+          <p className="text-sm text-fg-muted">{t("unsubscribe.again.blocked", values)}</p>
+        )}
       </Frame>
     );
   }
   return (
     <Frame lang={lang} title={t("unsubscribe.ask.title", values)}>
-      {back ? (
+      {view === "welcome_back" ? (
         <InlineAlert tone="success" title={t("unsubscribe.again.done.title")}>
           {t("unsubscribe.again.done.body", values)}
         </InlineAlert>

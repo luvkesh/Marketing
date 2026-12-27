@@ -36,14 +36,14 @@ export default async function DataExportPage({
   const header = (
     <PageHeader
       title="Export & delete"
-      description="Download everything this organization holds in AutoGrow X, or delete the organization and its data."
+      description="Download everything this business holds in AutoGrow X, or delete the business and its data."
     />
   );
   if (!can(rights, "org.export")) {
     return (
       <>
         {header}
-        <EmptyState title="Only your Super Admin can export or delete the organization's data." />
+        <EmptyState title="Only your Super Admin can export or delete the business's data." />
       </>
     );
   }
@@ -88,7 +88,7 @@ export default async function DataExportPage({
             days.
           </p>
           <Disclosure label="What is in the file, and what is not" openLabel="Hide what is in the file">
-            <p className="mt-2 text-[13px] text-fg-muted">
+            <p className="mt-2 text-[0.8125rem] text-fg-muted">
               Inside: a <code>manifest.json</code> listing the contents, and one JSON Lines file per kind of record. Not
               included: saved platform sign-ins and other secrets, which only work inside the app; search indexes, which
               are rebuilt from your documents; and the uploaded files themselves (their records and storage names are
@@ -115,7 +115,7 @@ export default async function DataExportPage({
             </div>
           ) : (
             <table className="w-full text-sm">
-              <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+              <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted">
                 <tr>
                   <th className="px-4 py-2 font-medium">Asked</th>
                   <th className="px-4 py-2 font-medium">Status</th>
@@ -128,12 +128,12 @@ export default async function DataExportPage({
                   <tr key={e.id} aria-label={`Export of ${when(e.created_at)}`}>
                     <td className="px-4 py-2">
                       <p>{when(e.created_at)}</p>
-                      <p className="text-[13px] text-fg-muted">by {e.requested_by_email}</p>
+                      <p className="text-[0.8125rem] text-fg-muted">by {e.requested_by_name?.trim() || e.requested_by_email}</p>
                     </td>
                     <td className="px-4 py-2">
                       <Badge tone={STATUS[e.status].tone}>{STATUS[e.status].label}</Badge>
-                      {e.status === "failed" && e.error ? <p className="mt-1 text-[13px] text-danger">{e.error}</p> : null}
-                      {e.stalled ? <p className="mt-1 text-[13px] text-fg-muted">Taking longer than usual</p> : null}
+                      {e.status === "failed" && e.error ? <p className="mt-1 text-[0.8125rem] text-danger">{e.error}</p> : null}
+                      {e.stalled ? <p className="mt-1 text-[0.8125rem] text-fg-muted">Taking longer than usual</p> : null}
                     </td>
                     <td className="px-4 py-2 text-fg-muted">
                       {e.size_bytes !== null ? (
@@ -143,11 +143,11 @@ export default async function DataExportPage({
                           </p>
                           {e.sha256 ? (
                             <Disclosure label="Check the download" openLabel="Hide the check">
-                              <p className="text-[12px]">
+                              <p className="text-[0.75rem]">
                                 The file&apos;s fingerprint (SHA-256). A checksum tool shows the same on an unchanged
                                 download:
                               </p>
-                              <p className="break-all font-mono text-[12px]">{e.sha256}</p>
+                              <p className="break-all font-mono text-[0.75rem]">{e.sha256}</p>
                             </Disclosure>
                           ) : null}
                         </>
@@ -158,11 +158,11 @@ export default async function DataExportPage({
                         <>
                           <DownloadButton getLink={downloadExport.bind(null, org, brand, e.id)} />
                           {e.expires_at ? (
-                            <p className="mt-1 text-[13px] text-fg-muted">Until {when(e.expires_at)}</p>
+                            <p className="mt-1 text-[0.8125rem] text-fg-muted">Until {when(e.expires_at)}</p>
                           ) : null}
                         </>
                       ) : e.status === "expired" ? (
-                        <span className="text-[13px] text-fg-muted">The file has been deleted.</span>
+                        <span className="text-[0.8125rem] text-fg-muted">The file has been deleted.</span>
                       ) : null}
                     </td>
                   </tr>
@@ -171,19 +171,19 @@ export default async function DataExportPage({
             </table>
           )}
         </Card>
-        <Card role="region" aria-label="Delete this organization" className="flex flex-col gap-3 border-danger/40">
-          <h2 className="font-medium">Delete this organization</h2>
+        <Card role="region" aria-label="Delete this business" className="flex flex-col gap-3 border-danger/40">
+          <h2 className="font-medium">Delete this business</h2>
           {deletion ? (
             <>
               <InlineAlert tone="warning" title={deletionNotice(deletion)}>
-                Asked by {deletion.requested_by_email ?? "a former member"} on {when(deletion.created_at)}; the data
+                Asked by {deletion.requested_by_name?.trim() || deletion.requested_by_email || "a former member"} on {when(deletion.created_at)}; the data
                 goes on {when(deletion.purge_after)}.
                 {deletion.reason ? <> Reason: {deletion.reason}</> : null}
               </InlineAlert>
               {deletion.status === "scheduled" ? (
                 <ActionForm
                   action={cancelDeletion.bind(null, org, brand)}
-                  submitLabel="Keep this organization"
+                  submitLabel="Keep this business"
                   pendingLabel="Cancelling…"
                   variant="secondary"
                 >
@@ -201,16 +201,16 @@ export default async function DataExportPage({
             <>
               <p className="text-sm">
                 Every brand, its content, connections, numbers and history are deleted 30 days after you ask, and the
-                members lose access. Until then the whole organization is paused, and you can cancel the deletion here. Export
+                members lose access. Until then the whole business is paused, and you can cancel the deletion here. Export
                 first if you need a copy. The activity history is kept, as the law and our retention policy require.
               </p>
               <ActionForm
                 action={scheduleDeletion.bind(null, org, brand)}
-                submitLabel="Delete organization"
+                submitLabel="Delete business"
                 pendingLabel="Scheduling…"
                 variant="danger"
               >
-                <Field id="confirm_name" label={`Type the organization's name (${organization.name}) to confirm`}>
+                <Field id="confirm_name" label={`Type the business's name (${organization.name}) to confirm`}>
                   <Input id="confirm_name" name="confirm_name" autoComplete="off" required maxLength={200} />
                 </Field>
                 <Field id="deletion_reason" label="Reason (optional)">

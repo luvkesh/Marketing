@@ -1,21 +1,38 @@
-"""Facebook Pages insights (backlog 2.6.5): a brand's Page results, read with a Meta sign-in.
+"""Facebook Pages (backlog 2.6.5, 5.4.x): a brand's Page results, read with a Meta sign-in,
+and posts published to the Page through the Action Gateway.
 
-Read-only. ``accounts`` lists the Pages the person can work on (``/me/accounts``). ``sync``
+``accounts`` lists the Pages the person can work on (``/me/accounts``). ``sync``
 takes the Page's own access token (``/{page-id}?fields=access_token``, read with the
 person's token for this call only and never stored), asks ``/{page-id}/insights`` for daily
 views, viewers and post engagements, and stores the answer as the raw payload; every number
-is parsed from it. Official documentation and the date it was read are on the profile and
-in README.md.
+is parsed from it.
+
+Publishing (``content.publish``, ``content.edit_published``, ``content.delete``) runs only in
+the connector worker with an execution token, with the Page's own token read for the call:
+a text post (``/feed``), one photo (``/photos`` with ``url``), several photos (each
+uploaded unpublished, then one ``/feed`` post with ``attached_media``), a video
+(``/videos`` with ``file_url``) and a reel (``/video_reels`` start, Meta's upload host
+fetches the file from ``file_url``, finish with ``video_state=PUBLISHED``). Meta fetches
+every file from the short-lived link the engine gives. Stories are posted by a person.
+Official documentation and the date it was read are on the profile and in README.md.
 """
 
 import json
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import httpx
 from pydantic import SecretStr
 
 from mos.connectors.meta_api import DOCS as GRAPH_DOCS
 from mos.connectors.meta_api import MAX_PAGES, GraphApi, insights_count, insights_day
+from mos.connectors.meta_publish import (
+    UNCHECKABLE,
+    media_of,
+    recent,
+    text_of,
+    unknown,
+)
+from mos.connectors.meta_publish import result as sent
 from mos.connectors.ratelimit import BucketSpec
 from mos.connectors.sdk import (
     Account,
@@ -27,6 +44,9 @@ from mos.connectors.sdk import (
     Health,
     ObservationDraft,
     PermanentError,
+    PostRead,
+    PublishFormat,
+    Publishing,
     RateLimitedError,
     SyncResult,
     SyncWindow,
@@ -35,7 +55,35 @@ from mos.connectors.sdk import (
     Verification,
 )
 
-SCOPES = ("pages_show_list", "pages_read_engagement", "read_insights")
+# Publishing to the Page: "Create and publish: a Page access token from someone who can
+# perform the CREATE_CONTENT task, plus pages_manage_posts, pages_read_engagement, and
+# pages_show_list" (Page videos reference; the same for photos, feed posts and reels).
+PUBLISH_SCOPES = ("pages_manage_posts", "pages_read_engagement", "pages_show_list")
+SCOPES = ("pages_show_list", "pages_read_engagement", "read_insights", "pages_manage_posts")
+ACTIONS = ("content.publish", "content.edit_published", "content.delete")
+PUBLISHING = Publishing(
+    formats=(
+        PublishFormat("post", "api"),
+        PublishFormat("video", "api"),
+        PublishFormat("reel", "api"),
+        PublishFormat(
+            "story",
+            "assisted",
+            "Facebook stories are not published by API here yet; a person posts it.",
+        ),
+    ),
+    scopes=PUBLISH_SCOPES,
+    # Not used: posts go out on our own schedule through the gateway.
+    platform_scheduling=True,
+    edits=True,
+    deletes=True,
+    verified_by="reads the post (or video) back by id: it must be the Page's, with its "
+    "permalink_url",
+    fetches_media=True,
+)
+# A reel: "30 API-published posts per 24 hours" (Reels Publishing API).
+REELS_PER_DAY = 30
+FACEBOOK = "https://www.facebook.com"
 # Page metric → registry metric. Meta replaced Page "impressions" with "views" (Page
 # Insights API updates, 2025-08-15): a view is counted each time content is on screen.
 METRICS = {
@@ -51,6 +99,11 @@ DOCS = (
     "https://developers.facebook.com/docs/graph-api/reference/insights-value/",
     "https://developers.facebook.com/blog/post/2025/08/15/page-insights-api-updates/",
     "https://developers.facebook.com/docs/permissions",
+    "https://developers.facebook.com/documentation/pages-api/posts",
+    "https://developers.facebook.com/docs/graph-api/reference/page/feed/",
+    "https://developers.facebook.com/docs/graph-api/reference/page/photos/",
+    "https://developers.facebook.com/docs/graph-api/reference/page/videos/",
+    "https://developers.facebook.com/documentation/video-api/guides/reels-publishing",
     *GRAPH_DOCS,
 )
 # "Only 90 days of insights can be viewed at one time when using the since and until
@@ -66,9 +119,9 @@ class FacebookPages:
         simulated=False,
         sync_resources=("daily_page",),
         metrics=tuple(METRICS.values()),
-        actions=(),
+        actions=ACTIONS,
         docs=DOCS,
-        docs_reviewed_on=date(2026, 12, 13),
+        docs_reviewed_on=date(2026, 12, 27),
         rate_limit=BucketSpec(capacity=10, refill_per_second=0.2),
         freshness_sla_hours=48,
         sync_interval_hours=12,
@@ -76,6 +129,7 @@ class FacebookPages:
         oauth_provider="meta",
         oauth_scopes=SCOPES,
         source_kind="meta_insights",
+        publishing=PUBLISHING,
     )
 
     def __init__(self, http: httpx.AsyncClient | None = None) -> None:
@@ -163,13 +217,227 @@ class FacebookPages:
             raise PermanentError("the Page answer contained its access token; nothing was kept")
         return SyncResult(raw, "application/json", tuple(parse(raw, self.profile.channel)))
 
+    # Publishing (worker only, with an execution token).
+
     async def execute(self, account: Account, action: ApprovedAction) -> ExecutionResult:
-        raise PermanentError("Facebook Page insights are read-only here")
+        if action.action_type not in ACTIONS:
+            raise PermanentError(f"Facebook does not support {action.action_type} here")
+        page = await self._page_token(account)
+        if action.action_type == "content.delete":
+            ref = _ref(action)
+            await self._api.send("DELETE", ref, page, {}, "delete the post", account.prove)
+            return sent(ref, "deleted")
+        if action.action_type == "content.edit_published":
+            return await self._edit(account, page, action)
+        fmt = str(action.payload.get("format", ""))
+        if fmt == "post":
+            return await self._post(account, page, action)
+        if fmt == "video":
+            return await self._video(account, page, action)
+        if fmt == "reel":
+            return await self._reel(account, page, action)
+        raise PermanentError(f"Facebook {fmt or 'this format'} is posted by a person here")
+
+    async def _post(
+        self, account: Account, page: SecretStr, action: ApprovedAction
+    ) -> ExecutionResult:
+        text, files = text_of(action), media_of(action)
+        if any(f.kind != "image" for f in files):
+            raise PermanentError("a Facebook post takes photos; a video goes out as a video")
+        if not files:
+            if not text:
+                raise PermanentError("nothing to publish: the text is empty")
+            answer = await self._api.send(
+                "POST",
+                f"{account.account_ref}/feed",
+                page,
+                {"message": text},
+                "post",
+                account.prove,
+            )
+            return _made(answer.get("id"), "post")
+        if len(files) == 1:
+            data = {"url": files[0].url, **({"caption": text} if text else {})}
+            answer = await self._api.send(
+                "POST",
+                f"{account.account_ref}/photos",
+                page,
+                data,
+                "photo post",
+                account.prove,
+            )
+            return _made(answer.get("post_id"), "photo_post")
+        # "Upload each photo with published=false ... then POST /{page-id}/feed with message
+        # and attached_media[0]={"media_fbid":"<id>"}". Unpublished photos are dropped by
+        # Meta after about a day, so a refused post leaves nothing behind.
+        ids = []
+        for n, f in enumerate(files):
+            answer = await self._api.send(
+                "POST",
+                f"{account.account_ref}/photos",
+                page,
+                {"url": f.url, "published": "false"},
+                f"photo {n + 1}",
+                account.prove,
+            )
+            photo = str(answer.get("id") or "")
+            if not photo.isdigit():
+                raise PermanentError(f"Meta took photo {n + 1} without naming it")
+            ids.append(photo)
+        data = {
+            f"attached_media[{n}]": json.dumps({"media_fbid": photo}) for n, photo in enumerate(ids)
+        }
+        if text:
+            data["message"] = text
+        answer = await self._api.send(
+            "POST", f"{account.account_ref}/feed", page, data, "photos post", account.prove
+        )
+        return _made(answer.get("id"), "post")
+
+    def _one_video(self, action: ApprovedAction) -> str:
+        files = media_of(action)
+        if len(files) != 1 or files[0].kind != "video":
+            raise PermanentError("this format takes exactly one video")
+        return files[0].url
+
+    async def _video(
+        self, account: Account, page: SecretStr, action: ApprovedAction
+    ) -> ExecutionResult:
+        url, text, title = self._one_video(action), text_of(action), text_of(action, "title")
+        data = {"file_url": url, **({"description": text} if text else {})}
+        if title:
+            data["title"] = title
+        answer = await self._api.send(
+            "POST", f"{account.account_ref}/videos", page, data, "video", account.prove
+        )
+        return _made(answer.get("id"), "video")
+
+    async def _reel(
+        self, account: Account, page: SecretStr, action: ApprovedAction
+    ) -> ExecutionResult:
+        url, text = self._one_video(action), text_of(action)
+        path = f"{account.account_ref}/video_reels"
+        started = await self._api.send(
+            "POST", path, page, {"upload_phase": "start"}, "start the reel", account.prove
+        )
+        video, upload = str(started.get("video_id") or ""), str(started.get("upload_url") or "")
+        if not video.isdigit() or not upload:
+            raise PermanentError("Meta did not open an upload for the reel")
+        # Meta's upload host fetches the file from our link ("file_url" header).
+        uploaded = await self._api.upload_from(upload, page, url, "upload the reel")
+        if uploaded.get("success") is not True:
+            raise PermanentError("Meta's upload host did not take the reel")
+        data = {"upload_phase": "finish", "video_id": video, "video_state": "PUBLISHED"}
+        if text:
+            data["description"] = text
+        try:
+            finished = await self._api.send(
+                "POST", path, page, data, "publish the reel", account.prove
+            )
+        except TransientError:
+            return unknown("no answer to the reel's publish")
+        if finished.get("success") is not True:
+            return unknown("Meta did not confirm the reel's publish")
+        return sent(video, "reel")
+
+    async def _edit(
+        self, account: Account, page: SecretStr, action: ApprovedAction
+    ) -> ExecutionResult:
+        ref, text = _ref(action), text_of(action)
+        if not text:
+            raise PermanentError("nothing to change: the text is empty")
+        # A post's text is its message; a video's (or reel's) is its description.
+        field = "message" if "_" in ref else "description"
+        answer = await self._api.send("POST", ref, page, {field: text}, "edit", account.prove)
+        if answer.get("success") is not True:
+            return unknown("Meta did not confirm the change")
+        return sent(ref, "edited")
+
+    async def read_post(self, account: Account, platform_ref: str) -> PostRead:
+        page = await self._page_token(account)
+        fields = (
+            "id,permalink_url,from,message"
+            if "_" in platform_ref
+            else ("id,permalink_url,from,description,status")
+        )
+        answer = await self._api.find(
+            platform_ref, page, {"fields": fields}, "read the post", account.prove
+        )
+        if answer is None:
+            return PostRead(platform_ref, None, False, b"")
+        link = answer.get("permalink_url")
+        url = None
+        if isinstance(link, str) and link:
+            url = link if link.startswith("https://") else f"{FACEBOOK}/{link.lstrip('/')}"
+        raw = json.dumps({k: v for k, v in answer.items() if k != "paging"}).encode()
+        return PostRead(platform_ref, url, True, raw)
 
     async def verify_execution(
         self, account: Account, action: ApprovedAction, result: ExecutionResult
     ) -> Verification:
-        return Verification(False, "Facebook Page insights are read-only here")
+        if result.status != "succeeded" or result.platform_ref is None:
+            return Verification(False, f"execution {result.status}")
+        read = await self.read_post(account, result.platform_ref)
+        if action.action_type == "content.delete":
+            if read.exists:
+                return Verification(False, "the post is still on the Page")
+            return Verification(True, "Facebook no longer returns the post")
+        if not read.exists:
+            return Verification(False, "Facebook does not return this post")
+        body = json.loads(read.raw)
+        if str((body.get("from") or {}).get("id")) != account.account_ref:
+            return Verification(False, "the post belongs to another Page")
+        if (body.get("status") or {}).get("video_status") == "error":
+            return Verification(False, "Facebook could not process the video")
+        if action.action_type == "content.edit_published":
+            shown = body.get("message") if "_" in result.platform_ref else body.get("description")
+            if str(shown or "").strip() != text_of(action):
+                return Verification(False, "the post does not show the new text yet")
+            return Verification(True, "Facebook shows the new text", read.url)
+        return Verification(True, "read back from the Page", read.url)
+
+    async def find_published(
+        self, account: Account, action: ApprovedAction
+    ) -> ExecutionResult | None:
+        """The post a lost send made: one of the Page's recent posts (videos and reels on
+        its videos edge) with the same text. A post without text can't be told apart."""
+        text = text_of(action)
+        if not text:
+            return unknown(UNCHECKABLE)
+        page = await self._page_token(account)
+        video = str(action.payload.get("format", "")) in ("video", "reel")
+        edge, field = ("videos", "description") if video else ("feed", "message")
+        answer = await self._api.get(
+            f"{account.account_ref}/{edge}",
+            page,
+            {"fields": f"id,{field},created_time", "limit": "25"},
+            "look for the post",
+            account.prove,
+        )
+        now = datetime.now(UTC)
+        for entry in answer.get("data", []):
+            if str(entry.get(field) or "").strip() == text and recent(
+                entry.get("created_time"), now
+            ):
+                ref = str(entry.get("id") or "")
+                if ref:
+                    return sent(ref, "found")
+        return None
+
+
+def _ref(action: ApprovedAction) -> str:
+    ref = str(action.payload.get("platform_ref") or "")
+    if not ref.replace("_", "").isdigit():
+        raise PermanentError("no Facebook post named to change")
+    return ref
+
+
+def _made(ref: object, kind: str) -> ExecutionResult:
+    """A send's answer names the post; without an id, whether it went is not known."""
+    value = str(ref or "")
+    if not value.replace("_", "").isdigit():
+        return unknown("Meta's answer did not name the post")
+    return sent(value, kind)
 
 
 def parse(raw: bytes, channel: str) -> list[ObservationDraft]:

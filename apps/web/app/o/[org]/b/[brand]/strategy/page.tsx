@@ -108,7 +108,7 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
               <section key={`${group.start}/${group.end}`} aria-label={`Period ${label}`} className="flex flex-col gap-3">
                 <h2 className="font-medium">{label}</h2>
                 {overlapping.length > 0 ? (
-                  <p className="text-[13px] text-fg-muted">
+                  <p className="text-[0.8125rem] text-fg-muted">
                     Overlaps {overlapping.map((g) => dateRange(g.start, g.end)).join(" and ")}. On a day both approved
                     strategies cover, the one with the shorter period is used. To change this period&apos;s strategy, start its
                     next version instead of a new strategy.
@@ -166,7 +166,7 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
             <h2 id="new-strategy" className="mb-1 font-medium">
               New strategy
             </h2>
-            <p className="mb-4 text-[13px] text-fg-muted">
+            <p className="mb-4 text-[0.8125rem] text-fg-muted">
               Saved as a draft. To change an approved strategy, start its next version on it instead.
             </p>
             <ActionForm action={createStrategy.bind(null, org, brand)} submitLabel="Save draft" resetOnSuccess>
@@ -241,7 +241,7 @@ function StrategyCard({
             <span className="text-fg-muted">Version {s.version} · </span>
             {s.title}
           </h3>
-          <p className="text-[12px] text-fg-muted">
+          <p className="text-[0.75rem] text-fg-muted">
             {events.join(", ")}
             {basis ? ` · started from version ${basis.version}` : ""}
           </p>
@@ -252,11 +252,11 @@ function StrategyCard({
           <RealmBadge realm={s.data_realm} />
         </div>
       </div>
-      {s.review_note ? <p className="text-[13px]">Review note: {s.review_note}</p> : null}
+      {s.review_note ? <p className="text-[0.8125rem]">Review note: {s.review_note}</p> : null}
       <p className="max-w-prose whitespace-pre-line text-sm wrap-anywhere">{s.summary}</p>
       {s.pillars.length > 0 ? (
-        <table className="w-full text-[13px]">
-          <caption className="mb-1 text-left text-[13px] font-medium">
+        <table className="w-full text-[0.8125rem]">
+          <caption className="mb-1 text-left text-[0.8125rem] font-medium">
             <GlossaryTerm id="content_pillar">Main themes</GlossaryTerm>
           </caption>
           <thead className="text-left text-fg-muted">
@@ -283,9 +283,9 @@ function StrategyCard({
           </tbody>
         </table>
       ) : (
-        <p className="text-[13px] text-fg-muted">No main themes.</p>
+        <p className="text-[0.8125rem] text-fg-muted">No main themes.</p>
       )}
-      <p className="text-[13px]">
+      <p className="text-[0.8125rem]">
         <span className="text-fg-muted">Goals: </span>
         {s.objective_ids.map((id) => objectiveName.get(id) ?? "Unknown").join(", ") || "None"}
       </p>
@@ -300,10 +300,10 @@ function StrategyCard({
 }
 
 function Changes({ d, objectiveName }: { d: StrategyDiff; objectiveName: Map<string, string> }) {
-  if (unchanged(d)) return <p className="text-[13px] text-fg-muted">No changes yet.</p>;
+  if (unchanged(d)) return <p className="text-[0.8125rem] text-fg-muted">No changes yet.</p>;
   const name = (id: string) => objectiveName.get(id) ?? "Unknown goal";
   return (
-    <div className="flex flex-col gap-3 text-[13px]">
+    <div className="flex flex-col gap-3 text-[0.8125rem]">
       {d.title ? (
         <p>
           Title: <del className="text-danger">{d.title.before}</del> → <ins className="text-success no-underline">{d.title.after}</ins>
@@ -312,7 +312,7 @@ function Changes({ d, objectiveName }: { d: StrategyDiff; objectiveName: Map<str
       {d.summary ? (
         <div>
           <p className="mb-1 font-medium">Summary</p>
-          <div className="flex flex-col font-mono text-[12px]">
+          <div className="flex flex-col font-mono text-[0.75rem]">
             {d.summary.map((line, i) =>
               line.kind === "added" ? (
                 <ins key={i} className="whitespace-pre-wrap text-success no-underline">
@@ -442,7 +442,7 @@ function Actions({
             </Field>
           </ActionForm>
         ) : mine ? (
-          <p className="text-[13px] text-fg-muted">You wrote this version: waiting for someone else to approve it.</p>
+          <p className="text-[0.8125rem] text-fg-muted">You wrote this version: waiting for someone else to approve it.</p>
         ) : null}
         <Disclosure key={`back-${at}`} label="Send back to draft…" openLabel="Keep it in review">
           <ActionForm

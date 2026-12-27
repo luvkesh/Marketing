@@ -12,13 +12,14 @@ from sqlalchemy import select, update
 
 from mos.core.db import tenant_session
 from mos.core.storage import S3ObjectStore
-from mos.email import campaigns, proofs, sending
+from mos.email import campaigns, proofs, sending, unsubscribe
 from mos.email.models import EmailCampaign, TestSend
 from mos.governance.models import ActionRequest
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client
 from tests.test_calendar import Team, problem, team
 from tests.test_email_campaigns import (
+    EMAIL,
     MAIL,
     campaign,
     contact,
@@ -29,7 +30,7 @@ from tests.test_email_campaigns import (
     twin,
     until_done,
 )
-from tests.test_email_events import sync_events
+from tests.test_email_events import suppressions, sync_events
 from tests.test_publications import connect
 from tests.test_publish_engine import TOKENS
 
@@ -304,6 +305,34 @@ async def test_a_test_send_goes_only_to_the_person_asking(
 
     listed = (await t.call("viewer", "GET", f"/email-campaigns/{row['id']}/test-sends")).json()
     assert [x["status"] for x in listed] == ["sent"]
+
+    # The copy as it went: the preheader opens the plain-text body (t3-1), the footer names
+    # the registered company and its address from the Company profile (t3-2) and does not
+    # say the team member agreed to hear from the brand (t3-7).
+    profile = {"legal_identity": "Aurora Travel Pvt Ltd", "postal_address": "12 MG Road, Pune"}
+    r = await t.call("owner", "PUT", "/profile", profile)
+    assert r.status_code in (200, 201), r.text
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        test_row = await session.get(TestSend, UUID(asked["id"]))
+        held = await session.get(EmailCampaign, UUID(row["id"]))
+        assert test_row is not None
+        assert held is not None
+        built = await proofs._message(session, test_row, held, MAIL)
+    assert built.text.startswith(f"{EMAIL['preheader']}\n\n{EMAIL['text']}")
+    assert "From Aurora Travel Pvt Ltd, 12 MG Road, Pune.\n" in built.text
+    assert "agreed to hear" not in built.text
+    # Its unsubscribe link and the one-click POST answer, say it is a test and change
+    # nothing (Gmail's one-click got a 404 before).
+    token = unsubscribe.links(MAIL, UUID(t.org), UUID(asked["id"])).page.rsplit("/", 1)[1]
+    for method, path in (
+        ("GET", ""),
+        ("POST", ""),
+        ("POST", "/resubscribe"),
+    ):
+        r = await client.request(method, f"/api/v1/unsubscribe/{token}{path}", json={})
+        assert r.status_code == 200, (method, path, r.text)
+        assert (r.json()["test"], r.json()["unsubscribed"]) == (True, False)
+    assert await suppressions(t, test_db) == {}
     # The campaign itself is still a draft, and its recipient got nothing.
     assert (await shown(t, row))["status"] == "draft"
 

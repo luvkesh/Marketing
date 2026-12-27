@@ -31,8 +31,34 @@ export function TeamBand() {
         </p>
       </div>
 
-      {/* A left/right carousel from the design library: one 3D superhero per specialist. */}
-      <Carousel label="Your AI team" previousLabel="Previous specialist" nextLabel="Next specialist" className="mos-carousel-on-dark -mx-5 mt-10 md:mt-14">
+      {/* Wide screens see the whole team at once, nothing to press (2026-12-27 redo). Phones
+          keep the library's left/right carousel, one 3D superhero per specialist. Lazy pictures
+          in the hidden one are never fetched. */}
+      <ul className="sgs-cast mx-auto mt-14 hidden max-w-6xl md:grid" aria-label="Your AI team">
+        {TEAM.map((t) => (
+          <li key={t.role} className="sgs-cast-member">
+            <Image
+              src={`/art/heroes/${t.hero}.webp`}
+              alt=""
+              width={280}
+              height={280}
+              unoptimized
+              loading="lazy"
+              className="sgs-cast-art"
+            />
+            <p className="mos-hero-card-name">{t.role}</p>
+            <p className="mos-hero-card-job">{t.does}</p>
+          </li>
+        ))}
+        <li className="sgs-cast-member">
+          <span className="sgs-cast-art grid place-items-center">
+            <Icon3D name="badge-check" size={120} />
+          </span>
+          <p className="mos-hero-card-name">And you</p>
+          <p className="mos-hero-card-job">The boss. Nothing goes out against your rules.</p>
+        </li>
+      </ul>
+      <Carousel label="Your AI team" previousLabel="Previous specialist" nextLabel="Next specialist" className="mos-carousel-on-dark -mx-5 mt-10 md:hidden">
         {TEAM.map((t) => (
           <li key={t.role} className="mos-carousel-slide">
             <div className="mos-hero-card">
@@ -104,11 +130,11 @@ export function Chapter({
   );
 }
 
-/** A step's label, title and what the film says under it. */
-export function StoryStepHead({ step, light = false }: { step: JourneyStep; light?: boolean }) {
+/** A step's label, title and what the film says under it. `left` sets it beside an example. */
+export function StoryStepHead({ step, light = false, left = light }: { step: JourneyStep; light?: boolean; left?: boolean }) {
   return (
-    <div className={light ? "" : "mx-auto max-w-4xl text-center"}>
-      <p className={`sgm-head flex items-center gap-3 ${light ? "" : "justify-center"}`}>
+    <div className={left ? "" : "mx-auto max-w-4xl text-center"}>
+      <p className={`sgm-head flex items-center gap-3 ${left ? "" : "justify-center"}`}>
         <span className="sg-num" aria-hidden="true">
           {String(JOURNEY.indexOf(step) + 1).padStart(2, "0")}
         </span>
@@ -116,24 +142,58 @@ export function StoryStepHead({ step, light = false }: { step: JourneyStep; ligh
       </p>
       <h2
         id={`step-${step.id}-title`}
-        className={`sgm-zoom sg-title mt-4 text-4xl font-semibold md:text-6xl ${light ? "sg-title-light" : ""}`}
+        className={`sgm-zoom sg-title mt-4 font-semibold ${left ? "text-4xl md:text-5xl" : "text-4xl md:text-6xl"} ${light ? "sg-title-light" : ""}`}
       >
         {step.title}
       </h2>
-      <p className={`mt-6 text-lg leading-relaxed md:text-xl ${light ? "sg-cta-sub" : "sg-muted mx-auto max-w-2xl"}`}>
+      <p className={`mt-5 text-lg leading-relaxed ${light ? "sg-cta-sub" : "sg-muted"} ${left ? "" : "mx-auto max-w-2xl md:text-xl"}`}>
         {step.lead}
       </p>
     </div>
   );
 }
 
-/** One of the four steps, with its examples under its head. */
-export function StoryStep({ step, className = "", children }: { step: JourneyStep; className?: string; children: ReactNode }) {
+/**
+ * One of the four steps. With `head` false the step's head goes inside its explainer (beside the
+ * example) instead of above it.
+ */
+export function StoryStep({
+  step,
+  className = "",
+  head = true,
+  children,
+}: {
+  step: JourneyStep;
+  className?: string;
+  head?: boolean;
+  children: ReactNode;
+}) {
   return (
     <div id={`step-${step.id}`} className={`sg-story-step pt-16 ${className}`} data-step={step.id}>
-      <StoryStepHead step={step} />
+      {head ? <StoryStepHead step={step} /> : null}
       {children}
     </div>
+  );
+}
+
+/** The words beside an example: a small label, its line and a sentence under it. */
+export function ExplainerHead({
+  id,
+  eyebrow,
+  title,
+  lead,
+}: {
+  id: string;
+  eyebrow: string;
+  title: ReactNode;
+  lead?: string;
+}) {
+  return (
+    <header id={id} className="scroll-mt-28">
+      <p className="sgm-head sg-eyebrow">{eyebrow}</p>
+      <h3 className="sgm-zoom sg-title mt-3 text-3xl font-semibold md:text-4xl">{title}</h3>
+      {lead ? <p className="sg-muted mt-4 text-lg leading-relaxed">{lead}</p> : null}
+    </header>
   );
 }
 

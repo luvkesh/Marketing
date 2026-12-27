@@ -12,7 +12,7 @@ import { api, data } from "@/lib/api";
 import { formatDay } from "@/lib/budgets";
 import { WINDOWS, windowOf } from "@/lib/commercial";
 import { plainReason } from "@/lib/comparisons";
-import { channelLabel, channelLogoKey, dropHref, fixArt, fixBrand, fixHref } from "@/lib/drops";
+import { channelLabel, channelLogoKey, dropHref, fixArt, fixBrand, fixHref, worseWords } from "@/lib/drops";
 import { kpiName } from "@/lib/kpi-names";
 import { formatMetric, usualLine } from "@/lib/metrics";
 import { realmOf } from "@/lib/sales";
@@ -61,6 +61,7 @@ export default async function FixDrop({
     });
   const thinner = d.days_with_data < d.days_with_data_before;
   const fell = d.severity !== null;
+  const worse = worseWords(d.direction);
 
   return (
     <>
@@ -69,7 +70,7 @@ export default async function FixDrop({
         description="Where the number fell, whether the readings are complete, and what you can do about it. Every fix opens the page where you do it; nothing changes until you do."
       />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <Link className="text-[13px] font-medium text-accent hover:underline" href={results}>
+        <Link className="text-[0.8125rem] font-medium text-accent hover:underline" href={results}>
           <span aria-hidden="true">‹ </span>Back to Results
         </Link>
         <div className="flex flex-wrap items-center gap-2">
@@ -99,11 +100,11 @@ export default async function FixDrop({
               {channel ? ` · ${channelLabel(channel)}` : ""} · last {days} days
             </span>
             <FigureValue v={d.now} />
-            {d.now.status !== "ok" ? <span className="text-[13px] text-fg-muted">{plainReason(d.now.reason)}</span> : null}
+            {d.now.status !== "ok" ? <span className="text-[0.8125rem] text-fg-muted">{plainReason(d.now.reason)}</span> : null}
             <WasLine c={d} days={days} />
             <PairBars now={d.now} before={d.before} label={`Last ${days} days against the ${days} days before`} />
             <KindNote v={d.now} />
-            <span className="text-[13px] text-fg-muted">
+            <span className="text-[0.8125rem] text-fg-muted">
               {formatDay(d.first_day)} to {formatDay(d.last_day)}, against {formatDay(d.before_first_day)} to{" "}
               {formatDay(d.before_last_day)}.
             </span>
@@ -164,9 +165,9 @@ export default async function FixDrop({
               <h2 id="fixes-heading" className="text-lg font-semibold tracking-tight">
                 What you can do
               </h2>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 {d.worst_channel && !channel
-                  ? `Chosen for ${name.toLowerCase()} and for ${channelLabel(d.worst_channel)}, where it fell most.`
+                  ? `Chosen for ${name.toLowerCase()} and for ${channelLabel(d.worst_channel)}, where it ${worse.verb} most.`
                   : `Chosen for ${name.toLowerCase()}.`}{" "}
                 Places to start, not a found cause.
               </p>
@@ -197,7 +198,7 @@ export default async function FixDrop({
               </li>
             ))}
           </ul>
-          <ul className="mt-2 flex flex-col gap-1 text-[12px] text-fg-muted">
+          <ul className="mt-2 flex flex-col gap-1 text-[0.75rem] text-fg-muted">
             {d.notes.map((note) => (
               <li key={note}>{note}</li>
             ))}
@@ -208,7 +209,7 @@ export default async function FixDrop({
           {d.channels.length ? (
             <section aria-labelledby="where-heading" className="flex flex-col gap-3">
               <h2 id="where-heading" className="text-lg font-semibold tracking-tight">
-                Where it fell
+                {worse.heading}
               </h2>
               <ul className="mos-ledger" data-testid="channels">
                 {d.channels.map((m, n) => (
@@ -229,7 +230,7 @@ export default async function FixDrop({
                         {m.before.status === "ok" && m.before.value != null
                           ? `from ${formatMetric(m.before.value, m.before.unit, m.before.currency ?? null)}`
                           : "no number for the days before"}
-                        {m.channel === d.worst_channel ? " · fell most" : ""}
+                        {m.channel === d.worst_channel ? ` · ${worse.verb} most` : ""}
                       </span>
                     </span>
                     <span className="flex flex-col items-end gap-1">
@@ -243,7 +244,7 @@ export default async function FixDrop({
               </ul>
             </section>
           ) : channel ? (
-            <Link className="text-[13px] font-medium text-accent hover:underline" href={here({ channel: null })}>
+            <Link className="text-[0.8125rem] font-medium text-accent hover:underline" href={here({ channel: null })}>
               See every channel <span aria-hidden="true">›</span>
             </Link>
           ) : null}

@@ -42,11 +42,12 @@ export function outsideLink(url: string): boolean {
 }
 
 /** Named and answered counts of a tally as numbers; null when the assistant gave no answer. */
-export function counts(t: Tally): { named: number; answered: number; cited: number } | null {
+/** `cited` is null when it cannot be known (no website on record, bug t2-8): never 0. */
+export function counts(t: Tally): { named: number; answered: number; cited: number | null } | null {
   if (t.named.status !== "ok" || t.answered.status !== "ok") return null;
   const answered = Number(t.answered.value);
   if (!Number.isFinite(answered) || answered <= 0) return null;
-  return { named: Number(t.named.value), answered, cited: t.cited.status === "ok" ? Number(t.cited.value) : 0 };
+  return { named: Number(t.named.value), answered, cited: t.cited.status === "ok" ? Number(t.cited.value) : null };
 }
 
 /** The sites the sampled answers were built from, most used first: one count per answer. */

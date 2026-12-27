@@ -183,3 +183,12 @@ async def test_a_fresh_twin_changes_a_page_it_has_not_listed_yet() -> None:
     result = await fresh.execute(account, change)
     assert result.status == "succeeded"
     assert (await fresh.verify_execution(account, change, result)).verified
+
+
+def test_published_html_has_a_charset_and_a_phone_viewport() -> None:
+    """Bug t2-14: like a real theme, so ₹ and Hindi and phone layouts are what checks see."""
+    from mos.connectors.simulated.website import SimulatedSite
+
+    page = SimulatedSite.render({"title": "Goa ₹499", "body": "<p>x</p>"})
+    assert page.startswith('<!doctype html><html><head><meta charset="utf-8">')
+    assert '<meta name="viewport" content="width=device-width, initial-scale=1">' in page

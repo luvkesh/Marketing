@@ -95,6 +95,16 @@ export function dropsHeading(count: number): string {
   return count === 1 ? "One number got worse" : `${count} numbers got worse`;
 }
 
+/**
+ * How the fix screen says the number went its worse way (r3-04): a number where higher is
+ * better "fell"; a cost, where lower is better, rose, so it "got worse", as on Results.
+ */
+export function worseWords(direction: "higher_is_better" | "lower_is_better"): { verb: string; heading: string } {
+  return direction === "lower_is_better"
+    ? { verb: "got worse", heading: "Where it got worse" }
+    : { verb: "fell", heading: "Where it fell" };
+}
+
 /** The note beside one listed number: "Worse than the 7 days before" (a cost that rose says so). */
 export function dropNote(d: { severity: string; movement: string }, days: number): string {
   const how = d.severity === "big" ? "Much worse" : "Worse";

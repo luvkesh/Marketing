@@ -118,7 +118,7 @@ export default async function CalendarEntryPage({
               <Badge>Version {e.version}</Badge>
             </div>
             {e.brief ? <p className="max-w-prose whitespace-pre-line text-sm">{e.brief}</p> : null}
-            <dl className="grid gap-x-3 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
+            <dl className="grid gap-x-3 gap-y-1 text-[0.8125rem] sm:grid-cols-[9rem_1fr]">
               <dt className="text-fg-muted">Goal</dt>
               <dd>{names.objective.get(e.objective_id) ?? "Unknown"}</dd>
               <dt className="text-fg-muted">
@@ -176,7 +176,7 @@ export default async function CalendarEntryPage({
               <h2 id="entry-pages" className="font-medium">
                 On the website
               </h2>
-              <ul className="flex flex-col gap-1.5 text-[13px]" data-testid="entry-pages">
+              <ul className="flex flex-col gap-1.5 text-[0.8125rem]" data-testid="entry-pages">
                 {pages.map((pg) => {
                   const mark = pageMark(pg.status);
                   return (
@@ -202,7 +202,7 @@ export default async function CalendarEntryPage({
               <h2 id="proposals" className="font-medium">
                 Changes the AI suggests
               </h2>
-              <p className="max-w-prose text-[13px] text-fg-muted">
+              <p className="max-w-prose text-[0.8125rem] text-fg-muted">
                 The AI never changes the calendar without the app&apos;s safety checks. It may make a change itself only more
                 than 48 hours ahead and when AI permissions allow it; otherwise you accept or reject it here.
               </p>
@@ -329,7 +329,7 @@ function RevisionItem({
   const zoneBefore = String(r.before?.timezone ?? zone);
   const fields = r.change === "edited" ? r.changed_fields.filter((f) => f in LABEL) : [];
   return (
-    <li aria-label={`Version ${r.version}`} className="rounded-md border border-border p-3 text-[13px]">
+    <li aria-label={`Version ${r.version}`} className="rounded-md border border-border p-3 text-[0.8125rem]">
       <p>
         <span className="font-medium">Version {r.version}</span> · {revisionSummary(r)} · by {actorLabel(r, person)} ·{" "}
         <span className="text-fg-muted">{dateOnly(r.created_at, timeZone)}</span>
@@ -368,7 +368,7 @@ function ProposalItem({
   const current: Record<string, unknown> = { ...e };
   return (
     <li>
-      <article aria-label={`Suggestion: ${p.reason}`} className="rounded-md border border-border p-3 text-[13px]">
+      <article aria-label={`Suggestion: ${p.reason}`} className="rounded-md border border-border p-3 text-[0.8125rem]">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="font-medium">{proposalAgent(p.agent_ref)}</span>
           <Badge tone={status.tone}>{status.label}</Badge>

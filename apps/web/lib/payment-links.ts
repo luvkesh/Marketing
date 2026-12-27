@@ -127,9 +127,15 @@ export const RAZORPAY_OUTCOMES: Record<Schemas["ProviderEventOut"]["outcome"], s
  * root layout's title, share pictures, app name and keywords would advertise us in every
  * WhatsApp preview), and never the link's own name, which only the team sees.
  */
-export function payPageMetadata(found: Pick<Schemas["PublicLinkOut"], "brand"> | null): Metadata {
-  const title = found ? `Pay ${found.brand}` : "Pay by UPI";
-  const description = found ? `Pay ${found.brand} by UPI.` : "This payment link does not work.";
+export function payPageMetadata(found: Pick<Schemas["PublicLinkOut"], "brand" | "payee_name" | "active"> | null): Metadata {
+  // The page and the payer's UPI app name the payee, so the tab and the preview do too; a
+  // closed link does not invite anyone to pay.
+  const title = !found ? "Pay by UPI" : found.active ? `Pay ${found.payee_name}` : found.payee_name;
+  const description = !found
+    ? "This payment link does not work."
+    : found.active
+      ? `Pay ${found.payee_name} by UPI.`
+      : `This payment link is closed. Ask ${found.payee_name} for a new one.`;
   return {
     title: { absolute: title },
     description,

@@ -17,6 +17,7 @@ import {
   segments,
 } from "@/lib/draft-notes";
 import { addDraftNote, answerDraftNote, askAiForNotes, applyDraftNotes, settleDraftNote } from "@/app/o/[org]/b/[brand]/studio/actions";
+import { scrollBehavior } from "@/lib/focus";
 
 import { ActionForm } from "./action-form";
 import { Art } from "./art";
@@ -145,13 +146,13 @@ function NoteRow({
         <div className="flex flex-wrap items-center gap-2">
           <Badge>{noteFieldLabel(subject, note.field)}</Badge>
           <Badge tone={status.tone}>{status.label}</Badge>
-          <span className="ml-auto inline-flex items-center gap-1 text-[12px] text-fg-muted">
+          <span className="ml-auto inline-flex items-center gap-1 text-[0.75rem] text-fg-muted">
             <UserRound className="size-3.5" aria-hidden />
             {mine ? "You" : (names[note.author_user_id] ?? "A teammate")} · v{note.made_on_version}
           </span>
         </div>
         {suggestion ? (
-          <p className="flex flex-wrap items-center gap-1.5 text-[13px]">
+          <p className="flex flex-wrap items-center gap-1.5 text-[0.8125rem]">
             <del className="rounded-lg bg-surface-muted px-2 py-0.5 text-fg-muted">{note.quote}</del>
             <ArrowRight className="size-4 shrink-0 text-fg-muted" aria-label="becomes" />
             {note.replacement ? (
@@ -161,11 +162,11 @@ function NoteRow({
             )}
           </p>
         ) : note.quote ? (
-          <q className="block text-[13px] text-fg-muted">{note.quote}</q>
+          <q className="block text-[0.8125rem] text-fg-muted">{note.quote}</q>
         ) : null}
-        {note.body ? <p className="whitespace-pre-line text-[13px]">{note.body}</p> : null}
+        {note.body ? <p className="whitespace-pre-line text-[0.8125rem]">{note.body}</p> : null}
         {note.reply ? (
-          <p className="flex gap-2 whitespace-pre-line text-[13px]" data-testid="note-reply">
+          <p className="flex gap-2 whitespace-pre-line text-[0.8125rem]" data-testid="note-reply">
             <CornerDownRight className="mt-0.5 size-4 shrink-0 text-fg-muted" aria-hidden />
             {note.replied_by_type === "agent" ? (
               <Bot className="mt-0.5 size-4 shrink-0 text-accent-strong" aria-label="The AI writer answered" />
@@ -191,7 +192,7 @@ function NoteRow({
           </div>
         ) : null}
         {canWrite && live ? (
-          <details className="text-[13px]">
+          <details className="text-[0.8125rem]">
             <summary className="inline-flex cursor-pointer items-center gap-1 text-accent">
               <Reply className="size-4" aria-hidden />
               {note.reply ? "Change reply" : "Reply"}
@@ -264,7 +265,7 @@ export function DraftNotesPanel({
       requestAnimationFrame(() => {
         // Not for touch: scrolling away would leave the selection's handles off screen.
         if (!focus) return;
-        form.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        form.current?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
         document.getElementById("note-replacement")?.focus();
       });
     };
@@ -307,13 +308,13 @@ export function DraftNotesPanel({
       {current.length ? (
         <ul className="flex flex-col gap-3" data-testid="open-notes">{current.map(row)}</ul>
       ) : (
-        <p className="flex items-center gap-3 text-[13px] text-fg-muted">
+        <p className="flex items-center gap-3 text-[0.8125rem] text-fg-muted">
           {noting ? <Art name="notebook-pen" size={48} /> : null}
           <span>{noting ? "No open notes. Select words in the draft to suggest a change." : "No open notes."}</span>
         </p>
       )}
       {ai ? (
-        <p className="flex items-center gap-2 text-[13px]" data-testid="notes-ai-status" role="status">
+        <p className="flex items-center gap-2 text-[0.8125rem]" data-testid="notes-ai-status" role="status">
           <Art name="bot" size={28} small />
           <span>{ai.text}</span>
         </p>
@@ -343,7 +344,7 @@ export function DraftNotesPanel({
         </div>
       ) : null}
       {canWrite && status === "in_qa" && ready.length ? (
-        <p className="text-[13px] text-fg-muted">Take it back to draft to put the changes in.</p>
+        <p className="text-[0.8125rem] text-fg-muted">Take it back to draft to put the changes in.</p>
       ) : null}
       {noting && adding ? (
         <div ref={form} className="border-t border-border pt-4">
@@ -410,7 +411,7 @@ export function DraftNotesPanel({
         </div>
       ) : null}
       {closed.length ? (
-        <details className="text-[13px]">
+        <details className="text-[0.8125rem]">
           <summary className="cursor-pointer text-fg-muted">Earlier notes ({closed.length})</summary>
           <ul className="mt-3 flex flex-col gap-3">{closed.map(row)}</ul>
         </details>

@@ -14,11 +14,13 @@ import {
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { can, rightsIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
+import { recordMetadata } from "@/lib/record-title";
 import { brandTimeZone } from "@/lib/brand-time";
 import { lastFullMonth, monthForGoal, progress } from "@/lib/goal-progress";
 import { groupKpis } from "@/lib/kpi-groups";
@@ -40,10 +42,22 @@ import { todayIn } from "@/lib/when";
 import { removeTarget, saveObjective, saveTarget } from "../actions";
 import { KpiPicker, type PickerGroup } from "./kpi-picker";
 
+type ObjectiveParams = Promise<{ org: string; brand: string; objective: string }>;
+
+/** The tab names the goal ("Revenue growth · Goals"), read with the same request as the page. */
+export async function generateMetadata({ params }: { params: ObjectiveParams }) {
+  const { org, brand, objective } = await params;
+  const client = await api(`/o/${org}/b/${brand}/objectives/${objective}`);
+  const r = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", {
+    params: { path: { org_id: org, brand_id: brand } },
+  });
+  return recordMetadata(r.data?.find((x) => x.id === objective)?.name, "objectives");
+}
+
 export default async function ObjectiveDetail({
   params,
 }: {
-  params: Promise<{ org: string; brand: string; objective: string }>;
+  params: ObjectiveParams;
 }) {
   const { org, brand, objective } = await params;
   const base = `/o/${org}/b/${brand}/objectives`;
@@ -105,9 +119,9 @@ export default async function ObjectiveDetail({
 
   return (
     <>
-      <Link href={base} className="inline-flex items-center max-sm:min-h-11 pointer-coarse:min-h-11 text-[13px] text-fg-muted hover:text-fg">
-        ← Goals
-      </Link>
+      <BackLink href={base} className="inline-flex items-center max-sm:min-h-11 pointer-coarse:min-h-11 text-[0.8125rem] text-fg-muted hover:text-fg">
+        Goals
+      </BackLink>
       <PageHeader
         actions={
           o.status !== "active" ? (
@@ -124,7 +138,7 @@ export default async function ObjectiveDetail({
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <Card className="min-w-0">
           <h2 className="mb-1 font-medium">Targets</h2>
-          <p className="mb-4 text-[13px] text-fg-muted">
+          <p className="mb-4 text-[0.8125rem] text-fg-muted">
             The <GlossaryTerm id="kpi">numbers that show progress</GlossaryTerm>{" "}
             on this goal, where each stands now and where you want it to be.
           </p>
@@ -135,7 +149,7 @@ export default async function ObjectiveDetail({
           ) : (
             <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-left text-[13px] text-fg-muted">
+              <thead className="text-left text-[0.8125rem] text-fg-muted">
                 <tr>
                   <th className="py-1 pe-3 font-medium">Number</th>
                   <th className="py-1 pe-3 font-medium">
@@ -172,7 +186,7 @@ export default async function ObjectiveDetail({
                         >
                           Not known
                           {t.baseline_unavailable_reason ? (
-                            <span className="block text-[12px]">
+                            <span className="block text-[0.75rem]">
                               {t.baseline_unavailable_reason}
                             </span>
                           ) : null}
@@ -217,13 +231,13 @@ export default async function ObjectiveDetail({
                 Where it stands
               </h3>
               {month ? (
-              <p className="mb-3 text-[13px] text-fg-muted">
+              <p className="mb-3 text-[0.8125rem] text-fg-muted">
                 Each number for {month.label},{" "}
                 {month.last ? "the goal's last whole month" : month.before ? "the last whole month, before this goal started" : "the last whole month"},
                 from your connected accounts.
               </p>
               ) : (
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-[0.8125rem] text-fg-muted">
                   This goal starts on {dayLabel(o.timeframe_start)}. Its numbers show here from its first whole month.
                 </p>
               )}
@@ -268,12 +282,12 @@ export default async function ObjectiveDetail({
                               style={{ width: `${bar.percent}%` }}
                             />
                           </div>
-                          <p className={`text-[12px] ${bar.state === "wrong_way" ? "text-warning" : "text-fg-muted"}`}>
+                          <p className={`text-[0.75rem] ${bar.state === "wrong_way" ? "text-warning" : "text-fg-muted"}`}>
                             {bar.label}
                           </p>
                         </>
                       ) : (
-                        <p className="text-[12px] text-fg-muted">
+                        <p className="text-[0.75rem] text-fg-muted">
                           {known
                             ? "No starting point, so there is no bar: a missing starting point is never treated as zero."
                             : `Nothing was measured for ${month.label}. It fills in once the account this number comes from is connected.`}
@@ -311,7 +325,7 @@ export default async function ObjectiveDetail({
               resetOnSuccess
             >
               <KpiPicker groups={pickerGroups} />
-              <p className="-mt-2 text-[12px] text-fg-muted">
+              <p className="-mt-2 text-[0.75rem] text-fg-muted">
                 To change a target, set it again for the same number; Remove in the list takes it away.
               </p>
               <div className="grid grid-cols-2 items-start gap-3">
@@ -366,7 +380,7 @@ export default async function ObjectiveDetail({
             <h2 id="edit-goal" className="mb-1 font-medium">
               Change this goal
             </h2>
-            <p className="mb-3 text-[13px] text-fg-muted">
+            <p className="mb-3 text-[0.8125rem] text-fg-muted">
               Rename it, move its dates, pause it, or set the limits to respect.
             </p>
             <Disclosure keepMounted label="Change the goal" openLabel="Hide">
@@ -458,10 +472,10 @@ export default async function ObjectiveDetail({
                   />
                 </Field>
                 <fieldset className="flex flex-col gap-2">
-                  <legend className="mb-1 text-[13px] font-medium">
+                  <legend className="mb-1 text-[0.8125rem] font-medium">
                     Limits to respect
                   </legend>
-                  <p className="text-[12px] text-fg-muted">
+                  <p className="text-[0.75rem] text-fg-muted">
                     Such as a monthly budget or a legal rule. Clear a limit to
                     remove it.
                   </p>

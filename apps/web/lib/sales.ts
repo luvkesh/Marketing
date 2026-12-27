@@ -79,6 +79,15 @@ export const MODELS: readonly { key: AttributionModel; label: string; title: str
   },
 ];
 
+/**
+ * What a credit model means, in one sentence ("Last-touch attribution: the whole order goes
+ * to the last tagged visit before it"). Shown as text under a switcher, not only as a hover
+ * title: keyboard, touch and screen reader users never get a title.
+ */
+export function modelMeaning(model: string | undefined): string | null {
+  return MODELS.find((m) => m.key === model)?.title ?? null;
+}
+
 export const modelOf = (value: string | string[] | undefined): AttributionModel => {
   const v = Array.isArray(value) ? value[0] : value;
   return MODELS.find((m) => m.key === v)?.key ?? "last_touch";
@@ -118,4 +127,38 @@ export function orderRef(externalId: string, source: string): string {
   if (source !== "paylink") return externalId;
   const [, code, reference] = externalId.split(":");
   return code && reference ? `Link ${code}, payment ${reference}` : externalId;
+}
+
+/** Orders on one page of "Recent orders", and the most the page reads in one go (the API's limit). */
+export const ORDERS_PER_PAGE = 50;
+export const ORDERS_READ = 500;
+
+/** The page asked for in the address (`?page=2`), 1 when missing or odd. */
+export function orderPageOf(value: string | string[] | undefined): number {
+  const raw = (Array.isArray(value) ? value[0] : value) ?? "";
+  return /^\d{1,2}$/.test(raw) ? Math.min(ORDERS_READ / ORDERS_PER_PAGE, Math.max(1, Number(raw))) : 1;
+}
+
+/**
+ * One page of the orders read (newest first, at most `ORDERS_READ`), with a line that says
+ * which ones are shown out of how many, so the table never quietly stops: "Orders 51 to 100
+ * of 237, newest first.", or "of the latest 500" when there may be more than were read.
+ */
+export function ordersPage<T>(
+  rows: readonly T[],
+  page: number,
+): { shown: T[]; line: string; newer: number | null; older: number | null } {
+  const last = Math.max(1, Math.ceil(rows.length / ORDERS_PER_PAGE));
+  const at = Math.min(page, last);
+  const from = (at - 1) * ORDERS_PER_PAGE;
+  const shown = rows.slice(from, from + ORDERS_PER_PAGE);
+  const capped = rows.length >= ORDERS_READ;
+  const of = capped ? `of the latest ${count(rows.length)}` : `of ${count(rows.length)}`;
+  const line =
+    rows.length <= ORDERS_PER_PAGE
+      ? ""
+      : `Orders ${count(from + 1)} to ${count(from + shown.length)} ${of}, newest first.${
+          capped && at === last ? " Older orders are not listed here." : ""
+        }`;
+  return { shown, line, newer: at > 1 ? at - 1 : null, older: at < last ? at + 1 : null };
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { api, data } from "@/lib/api";
 import { channelLabel, formatLabel } from "@/lib/calendar";
+import { goalKpi } from "@/lib/inspirations";
 import { groupKpis } from "@/lib/kpi-groups";
 import { can, rightsIn } from "@/lib/roles";
 
@@ -53,7 +54,8 @@ export default async function CampaignCreator({
   ]);
   const canPlan = can(rightsIn(me, org), "planning.write");
   const choices: CreatorChoices = {
-    objectives: objectives.filter((o) => o.status === "active").map((o) => ({ id: o.id, label: o.name })),
+    // Each goal's posts start on the goal's own number, by the rule the Studio uses (r1-03).
+    objectives: objectives.filter((o) => o.status === "active").map((o) => ({ id: o.id, label: o.name, kpi: goalKpi(o) })),
     kpiGroups: groupKpis(kpis).map((g) => ({
       label: g.label,
       items: g.items.map((k) => ({ id: k.key, label: k.name })),

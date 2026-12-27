@@ -30,6 +30,17 @@ def test_asci_labels_are_found_upfront_only() -> None:
     assert labels.label_in("Great stay #ad") is None
     assert labels.label_in("Adventure time in Manali") is None
     assert labels.label_in("x" * 100 + " Sponsored") is None
+    # A denial, a compound or a label further in is no disclosure.
+    for text in (
+        "Not an ad, I paid for this stay myself",
+        "This is not sponsored, just love Jaipur",
+        "Ad-free review of Amber Fort",
+        "Our employee discount was nice",
+        "#Sponsored stay in Udaipur",
+    ):
+        assert labels.label_in(text) is None, text
+    assert labels.label_in("\u2728 Paid partnership with the hotel") == "Partnership"
+    assert labels.label_in("[Ad] Monsoon in Kerala") == "Ad"
 
 
 def test_engagement_and_fit_leave_out_what_is_unknown() -> None:
@@ -49,6 +60,17 @@ def test_engagement_and_fit_leave_out_what_is_unknown() -> None:
     assert parts["engagement"] == {"points": None, "reason": "no counts"}
     assert parts["country"]["points"] is None
     assert service.fit([], [], None, "no counts", None, [])[0] is None
+
+    # Topics in common are whole topics or whole words, never part of a word.
+    parts = service.fit(
+        ["car rental", "art", "tea"], ["skincare", "party", "steak"], None, "", None, []
+    )[1]
+    assert parts["topics"]["shared"] == []
+    wanted = ["jaipur", "heritage travel", "rajasthan food"]
+    parts = service.fit(wanted, ["Jaipur", "budget travel", "travel"], None, "", None, [])[1]
+    assert parts["topics"]["shared"] == ["jaipur"]
+    parts = service.fit(["travel"], ["budget travel"], None, "", None, [])[1]
+    assert parts["topics"]["shared"] == ["travel"]
 
 
 def test_outreach_draft_names_topics_or_leaves_them_out() -> None:
@@ -183,6 +205,40 @@ async def test_creators_are_found_scored_and_written_to_by_a_person(
         "creator.outreach_sent",
         "creator.read",
     } <= actions
+
+
+@pytest.mark.integration
+async def test_one_open_message_and_a_contacted_creator_stays_contacted(t: Team) -> None:
+    added = await t.made(
+        "marketer",
+        "POST",
+        "/creators",
+        {"platform": "instagram", "handle": "goa_trips", "topics": ["travel"], "realm": "demo"},
+    )
+    pick = added["id"]
+    # Before the brand lists a market, the country part is left out.
+    assert added["fit_detail"]["country"]["points"] is None
+    first = await t.made("marketer", "POST", f"/creators/{pick}/outreach", None)
+    second = await t.made("marketer", "POST", f"/creators/{pick}/outreach", None)
+    assert second["id"] == first["id"]
+    await t.made("marketer", "PATCH", f"/creator-outreach/{first['id']}", {"status": "sent"})
+    path = f"/creators/{pick}/decision"
+    assert (await t.made("marketer", "POST", path, {"status": "dismissed"}))[
+        "status"
+    ] == "dismissed"
+    back = await t.made("marketer", "POST", path, {"status": "new"})
+    assert back["status"] == "contacted"
+
+    # A market added under Products counts at once, without reading the creator again.
+    await t.made(
+        "owner", "POST", "/markets", {"country": added["audience_country"], "currency": "INR"}
+    )
+    listed = (await t.call("viewer", "GET", "/creators")).json()
+    (row,) = [c for c in listed if c["id"] == pick]
+    assert row["fit_detail"]["country"]["points"] == 20
+    one = await t.made("viewer", "GET", f"/creators/{pick}", None)
+    assert one["fit_detail"]["country"]["points"] == 20
+    assert one["fit_score"] == row["fit_score"]
 
 
 @pytest.mark.integration

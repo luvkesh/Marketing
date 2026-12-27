@@ -497,6 +497,22 @@ def test_every_message_ends_with_why_it_came_and_the_link() -> None:
         "Hello.\n\n--\nYou get this email because you agreed to hear from Aurora Travel.\n"
         "Unsubscribe: https://x.test/unsubscribe/abc\n"
     )
+    # The registered name and postal address, when the Company profile has them (t3-2).
+    sender = sending.Sender("Aurora", "Aurora Travel Pvt Ltd", "12 MG Road\nPune 411001")
+    assert sending.footer("Hi.", sender, "https://x.test/u/a").splitlines()[-2:] == [
+        "From Aurora Travel Pvt Ltd, 12 MG Road, Pune 411001.",
+        "Unsubscribe: https://x.test/u/a",
+    ]
+    assert (
+        sending.Sender("Aurora", postal_address="12 MG Road").line() == "From Aurora, 12 MG Road."
+    )
+    assert sending.Sender("Aurora").line() == ""
+    # A test copy does not say the team member agreed to hear from the brand (t3-7).
+    assert "agreed to hear" not in sending.footer("Hi.", sender, "https://x.test/u/a", test=True)
+    # Plain text has no hidden preview line: the preheader opens the body (t3-1).
+    assert sending.opening("Book now.", "Hills ahead") == "Hills ahead\n\nBook now."
+    assert sending.opening("Hills ahead. Book now.", "Hills ahead") == "Hills ahead. Book now."
+    assert sending.opening("Book now.", " ") == "Book now."
     assert unsubscribe.read(b"k", "") is None
     assert unsubscribe.read(b"k", "not base64 !") is None
     assert unsubscribe.read(b"k", "A" * 101) is None

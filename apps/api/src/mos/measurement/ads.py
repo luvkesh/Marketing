@@ -13,12 +13,11 @@ from datetime import date, timedelta
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import exists, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
 
 from mos.measurement.engine import unavailable
-from mos.measurement.models import DataSource, MetricObservation
+from mos.measurement.models import DataSource, MetricObservation, not_superseded
 from mos.measurement.registry import registry
 from mos.measurement.service import evaluate
 from mos.measurement.values import MetricValue
@@ -55,7 +54,6 @@ async def campaign_kpi(
     if source is None or source.brand_id != brand_id or days < 1:
         reason = "The ad account's numbers are not stored here."
         return CampaignValue(unavailable(kpi, reason, [], {}), 0, max(days, 0), [])
-    newer = aliased(MetricObservation)
     rows = list(
         await session.scalars(
             select(MetricObservation)
@@ -69,7 +67,7 @@ async def campaign_kpi(
                 MetricObservation.period_end <= last,
                 # An upper bound on the partition key: only the window's months are read.
                 MetricObservation.period_start <= last,
-                ~exists().where(newer.supersedes_id == MetricObservation.id),
+                not_superseded(first, last),
             )
             .order_by(MetricObservation.period_start, MetricObservation.metric_key)
         )
@@ -152,7 +150,6 @@ async def campaign_totals(
             else "The ad account's numbers are not stored here."
         )
         return {k: CampaignTotal(k, None, reason, 0, days, []) for k in metric_keys}
-    newer = aliased(MetricObservation)
     rows = list(
         await session.scalars(
             select(MetricObservation)
@@ -167,7 +164,7 @@ async def campaign_totals(
                 MetricObservation.period_end <= last,
                 # An upper bound on the partition key: only the window's months are read.
                 MetricObservation.period_start <= last,
-                ~exists().where(newer.supersedes_id == MetricObservation.id),
+                not_superseded(first, last),
             )
             .order_by(MetricObservation.period_start, MetricObservation.metric_key)
         )

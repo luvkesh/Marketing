@@ -121,13 +121,13 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                     <Badge tone={FRESHNESS_TONE[freshness]}>{FRESHNESS_LABEL[freshness]}</Badge>
                   ) : null}
                 </div>
-                <p className="text-[13px] text-fg-muted">{platformLabel(a.platform)}</p>
+                <p className="text-[0.8125rem] text-fg-muted">{platformLabel(a.platform)}</p>
                 {onIt ? (
                   <div data-testid="account-campaigns">
                     <InlineAlert tone={onIt.tone} title={onIt.text} />
                   </div>
                 ) : null}
-                <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
+                <dl className="grid gap-x-4 gap-y-1 text-[0.8125rem] sm:grid-cols-[9rem_1fr]">
                   {source ? (
                     <>
                       <dt className="text-fg-muted">Numbers</dt>
@@ -142,7 +142,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                   ) : null}
                 </dl>
                 <Disclosure>
-                  <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
+                  <dl className="grid gap-x-4 gap-y-1 text-[0.8125rem] sm:grid-cols-[9rem_1fr]">
                     <dt className="text-fg-muted">Platform</dt>
                     <dd>{platformLabel(a.platform)}</dd>
                     <dt className="text-fg-muted">Account ID</dt>
@@ -160,11 +160,11 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                   </dl>
                 </Disclosure>
                 {a.status === "connected" && signedIn ? (
-                  <p className="text-[13px] text-fg-muted">Numbers are read automatically every few hours.</p>
+                  <p className="text-[0.8125rem] text-fg-muted">Numbers are read automatically every few hours.</p>
                 ) : null}
                 {canSync && a.status === "connected" && !signedIn && resources.length > 0 && a.data_source_id ? (
                   <Disclosure label="Sync numbers" openLabel="Hide sync numbers">
-                    <p className="text-[13px] text-fg-muted">Read this account&apos;s numbers for the days you choose.</p>
+                    <p className="text-[0.8125rem] text-fg-muted">Read this account&apos;s numbers for the days you choose.</p>
                     <div className="mt-3">
                       <ActionForm action={syncAccount.bind(null, org, brand, a.id, zone)} submitLabel="Sync now" variant="secondary">
                         <div className="grid gap-3 sm:grid-cols-3">
@@ -228,12 +228,12 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
         </div>
         <div className="flex flex-col gap-6">
           {!canManage && accounts.length ? (
-            <p className="text-[13px] text-fg-muted">{whoConnects} connect and disconnect accounts.</p>
+            <p className="text-[0.8125rem] text-fg-muted">{whoConnects} connect and disconnect accounts.</p>
           ) : null}
           {canManage ? (
           <Card>
             <h2 className="mb-1 font-medium">Connect an account by its ID</h2>
-            <p className="mb-4 text-[13px] text-fg-muted">
+            <p className="mb-4 text-[0.8125rem] text-fg-muted">
               For email sending and practice accounts.{" "}
               <Term
                 term="Simulated platform"
@@ -264,7 +264,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                         <span className="font-medium">{platformLabel(c.platform)}</span>
                         {c.simulated ? <Badge tone="warning">Simulated</Badge> : null}
                       </div>
-                      <p className="text-[13px] text-fg-muted">
+                      <p className="text-[0.8125rem] text-fg-muted">
                         {readsLine(c)}
                         {c.unavailable_markets.length ? ` · not available in ${c.unavailable_markets.join(", ")}` : ""}
                       </p>

@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ActionForm } from "@/components/action-form";
+import { PageLinks } from "@/components/page-links";
+import { offsetOf, pageHref, pageNumber, pageOf } from "@/lib/paging";
 import { can, rightsIn } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { WeightAllocator } from "@/components/weight-allocator";
@@ -31,7 +33,8 @@ import { GRADE_TONE } from "@/lib/research";
 
 import { createOpportunity, editOpportunity, move, previewFactorWeights, rate, rescore, saveFactorWeights } from "./actions";
 
-const LIMIT = 100;
+/** Ideas on one page (speed hunt 3: 100 of 300 were shown, silently, each with its edit forms). */
+const IDEAS_PER_PAGE = 50;
 
 function RealmBadge({ realm }: { realm: string }) {
   if (realm === "live") return null;
@@ -64,7 +67,7 @@ function RatingSelect({
           ))}
         </Select>
       </Field>
-      {off ? <p className="text-[13px] text-fg-muted">{blocked}</p> : null}
+      {off ? <p className="text-[0.8125rem] text-fg-muted">{blocked}</p> : null}
     </div>
   );
 }
@@ -74,7 +77,7 @@ function Breakdown({ factors, scored, goalsHref }: { factors: Factor[]; scored: 
   const scaled = scored && known > 0 && known < 0.9995;
   return (
     <div className="flex flex-col gap-1.5">
-    <table className="w-full text-[13px]">
+    <table className="w-full text-[0.8125rem]">
       <caption className="sr-only">Score breakdown</caption>
       <thead className="text-left text-fg-muted">
         <tr>
@@ -118,7 +121,7 @@ function Breakdown({ factors, scored, goalsHref }: { factors: Factor[]; scored: 
       </tbody>
     </table>
     {scaled ? (
-      <p className="text-[12px] text-fg-muted">
+      <p className="text-[0.75rem] text-fg-muted">
         Only the factors with a value count. Their weights add up to {share(String(known))}, so each is scaled up to
         make 100%: it counts for its weight ÷ {share(String(known))}. Points are the value × what it counts for.
       </p>
@@ -135,16 +138,21 @@ export default async function Opportunities({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const { org, brand } = await params;
-  const current = view((await searchParams).view);
+  const query = await searchParams;
+  const current = view(query.view);
+  const page = pageNumber(query.page);
   const base = `/o/${org}/b/${brand}`;
   const path = { org_id: org, brand_id: brand };
   const client = await api(`${base}/opportunities`);
-  const [opportunities, weights, objectives, audiences, findings, me] = await Promise.all([
+  const [opportunities, total, weights, objectives, audiences, findings, me] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities", {
-        params: { path, query: { status: current, limit: LIMIT } },
+        params: { path, query: { status: current, limit: IDEAS_PER_PAGE, offset: offsetOf(page, IDEAS_PER_PAGE) } },
       })
       .then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities/count", { params: { path, query: { status: current } } })
+      .then((r) => data(r).count),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/opportunity-weights", { params: { path } }).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", { params: { path } }).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/audiences", { params: { path } }).then((r) => data(r)),
@@ -166,6 +174,11 @@ export default async function Opportunities({
   const liveAudiences = audiences.filter((a) => a.status !== "archived");
   const activeFindings = findings.filter((f) => f.status === "active");
   const stale = opportunities.filter((o) => o.score.stale).length;
+  const pages = pageOf(total, page, IDEAS_PER_PAGE, opportunities.length, "Ideas");
+  const viewQuery = { view: current === "open" ? undefined : current };
+  const pageLink = (n: number) => pageHref(`${base}/opportunities`, viewQuery, n);
+  // Only the idea being changed (?edit=<id>) carries its edit and rating forms.
+  const editing = canWrite ? opportunities.find((o) => o.id === query.edit)?.id : undefined;
 
   return (
     <>
@@ -192,7 +205,7 @@ export default async function Opportunities({
             </Link>
           </div>
           <Disclosure label="How the score works" openLabel="Hide how the score works">
-            <p className="max-w-prose text-[13px] text-fg-muted">
+            <p className="max-w-prose text-[0.8125rem] text-fg-muted">
               Each idea gets <GlossaryTerm id="opportunity_score">points out of 100</GlossaryTerm> from the factors below,
               each counted by its weight. Scored with {rulesVersion(weights.methodology)}, factor weights{" "}
               {weights.version === 0 ? "at their defaults" : `version ${weights.version}`}. A factor nobody has assessed is
@@ -211,7 +224,15 @@ export default async function Opportunities({
               <ActionForm action={rescore.bind(null, org, brand)} submitLabel="Update the scores" variant="secondary" />
             </InlineAlert>
           ) : null}
-          {opportunities.length === 0 ? (
+          {opportunities.length === 0 && page > 1 ? (
+            <Card>
+              <EmptyState title="No more ideas here">
+                <Link className="text-accent hover:underline" href={pageLink(pages.previous ?? 1)}>
+                  Back to the last page
+                </Link>
+              </EmptyState>
+            </Card>
+          ) : opportunities.length === 0 ? (
             <Card>
               <EmptyState
                 title={current === "open" ? "No open ideas" : `Nothing ${VIEW_LABEL[current].toLowerCase()}`}
@@ -227,7 +248,7 @@ export default async function Opportunities({
             <OpportunityCard
               key={o.id}
               o={o}
-              rank={current === "open" && o.score.value !== null ? i + 1 : null}
+              rank={current === "open" && o.score.value !== null ? offsetOf(page, IDEAS_PER_PAGE) + i + 1 : null}
               org={org}
               brand={brand}
               names={{ objective: objectiveName, audience: audienceName }}
@@ -240,8 +261,12 @@ export default async function Opportunities({
                 segment: liveAudiences.map((a) => ({ id: a.id, label: a.name })),
                 finding: activeFindings.map((f) => ({ id: f.id, label: `${f.summary} (grade ${f.evidence_grade})` })),
               }}
+              editing={o.id === editing}
+              editHref={`${pageHref(`${base}/opportunities`, { ...viewQuery, edit: o.id }, page)}#idea-${o.id}`}
+              closeHref={`${pageLink(page)}#idea-${o.id}`}
             />
           ))}
+          <PageLinks pages={pages} href={pageLink} label="More ideas" previousLabel="Previous ideas" nextLabel="More ideas" />
         </div>
 
         {canWrite ? (
@@ -297,7 +322,7 @@ export default async function Opportunities({
             <h2 id="factor-weights" className="mb-1 font-medium">
               What counts in the score
             </h2>
-            <p className="mb-4 text-[13px] text-fg-muted">
+            <p className="mb-4 text-[0.8125rem] text-fg-muted">
               How much each factor counts. Saving keeps the old weights as an earlier version and rescores the open ideas.
             </p>
             <Disclosure label="Change the weights" openLabel="Hide the weights">
@@ -338,11 +363,11 @@ function Choices({
 }) {
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1 text-[13px] font-medium">{legend}</legend>
-      {children.length === 0 ? <p className="text-[13px] text-fg-muted">{empty}</p> : null}
+      <legend className="mb-1 text-[0.8125rem] font-medium">{legend}</legend>
+      {children.length === 0 ? <p className="text-[0.8125rem] text-fg-muted">{empty}</p> : null}
       <div className="flex max-h-48 flex-col gap-1.5 overflow-y-auto">
         {children.map((c) => (
-          <label key={c.id} className="flex items-start gap-2 text-[13px]">
+          <label key={c.id} className="flex items-start gap-2 text-[0.8125rem]">
             <input type="checkbox" name={name} value={c.id} defaultChecked={chosen.includes(c.id)} className="mt-0.5 shrink-0" />
             <span className="min-w-0 wrap-anywhere">{c.label}</span>
           </label>
@@ -363,7 +388,13 @@ function OpportunityCard({
   findingById,
   canWrite,
   choices,
+  editing,
+  editHref,
+  closeHref,
 }: {
+  editing: boolean;
+  editHref: string;
+  closeHref: string;
   audiencesHref: string;
   goalsHref: string;
   o: Opportunity;
@@ -384,7 +415,7 @@ function OpportunityCard({
     ...linked.filter((id) => !list.some((c) => c.id === id)).map((id) => ({ id, label: label(id) })),
   ];
   return (
-    <Card role="article" aria-label={o.topic} className="flex flex-col gap-3">
+    <Card role="article" aria-label={o.topic} id={`idea-${o.id}`} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 className="font-medium">
@@ -393,7 +424,7 @@ function OpportunityCard({
           </h2>
           {o.description ? <p className="max-w-prose whitespace-pre-line text-sm">{o.description}</p> : null}
           {o.proposed_by_execution_id ? (
-            <p className="text-[12px] text-fg-muted">Suggested by the AI, accepted by a person</p>
+            <p className="text-[0.75rem] text-fg-muted">Suggested by the AI, accepted by a person</p>
           ) : null}
         </div>
         <div className="flex flex-col items-end gap-1">
@@ -401,13 +432,13 @@ function OpportunityCard({
             {score ? (
               <>
                 <span className="text-2xl font-semibold tabular-nums">{score}</span>
-                <span className="text-[13px] text-fg-muted"> points</span>
+                <span className="text-[0.8125rem] text-fg-muted"> points</span>
               </>
             ) : (
               <span className="text-sm text-fg-muted">No score</span>
             )}
           </p>
-          <p className="text-[12px] text-fg-muted">
+          <p className="text-[0.75rem] text-fg-muted">
             <GlossaryTerm id="coverage">{share(o.score.coverage)} known</GlossaryTerm>
           </p>
           <div className="flex flex-wrap justify-end gap-1.5">
@@ -417,11 +448,11 @@ function OpportunityCard({
           </div>
         </div>
       </div>
-      {!score && o.score.reason ? <p className="text-[13px] text-fg-muted">{reasonText(o.score.reason)}</p> : null}
+      {!score && o.score.reason ? <p className="text-[0.8125rem] text-fg-muted">{reasonText(o.score.reason)}</p> : null}
       <Disclosure>
         <div className="flex flex-col gap-3">
           <Breakdown factors={o.score.factors} scored={score !== null} goalsHref={goalsHref} />
-          <dl className="grid gap-x-3 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
+          <dl className="grid gap-x-3 gap-y-1 text-[0.8125rem] sm:grid-cols-[9rem_1fr]">
             <dt className="text-fg-muted">Goals</dt>
             <dd>{o.objective_ids.map((id) => names.objective.get(id) ?? "Unknown").join(", ") || "None"}</dd>
             <dt className="text-fg-muted">Customer groups</dt>
@@ -460,7 +491,7 @@ function OpportunityCard({
           </dl>
         </div>
       </Disclosure>
-      {o.status_reason ? <p className="text-[13px] text-fg-muted">Why: {o.status_reason}</p> : null}
+      {o.status_reason ? <p className="text-[0.8125rem] text-fg-muted">Why: {o.status_reason}</p> : null}
       {canWrite ? (
       <div className="flex flex-wrap items-start gap-3">
         {MOVES[o.status].map((m) =>
@@ -484,8 +515,18 @@ function OpportunityCard({
         )}
       </div>
       ) : null}
-      {canWrite && open ? (
-        <Disclosure label="Edit the idea" openLabel="Hide the edit">
+      {canWrite && open && !editing ? (
+        <Link href={editHref} className="text-sm font-medium text-accent hover:underline">
+          Edit or rate the idea
+        </Link>
+      ) : null}
+      {canWrite && open && editing ? (
+        <Link href={closeHref} className="text-sm text-accent hover:underline">
+          Close the edit
+        </Link>
+      ) : null}
+      {canWrite && open && editing ? (
+        <Disclosure label="Edit the idea" openLabel="Hide the edit" defaultOpen>
           <ActionForm action={editOpportunity.bind(null, org, brand, o.id)} submitLabel="Save the idea" variant="secondary">
             <Field id={`topic-${o.id}`} label="Topic">
               <Input id={`topic-${o.id}`} name="topic" required maxLength={200} defaultValue={o.topic} />
@@ -508,8 +549,8 @@ function OpportunityCard({
           </ActionForm>
         </Disclosure>
       ) : null}
-      {canWrite && open ? (
-        <Disclosure label="Rate it" openLabel="Hide the ratings">
+      {canWrite && open && editing ? (
+        <Disclosure label="Rate it" openLabel="Hide the ratings" defaultOpen>
           <ActionForm action={rate.bind(null, org, brand, o.id)} submitLabel="Save ratings" variant="secondary">
             {RATINGS.map((r) => (
               <RatingSelect

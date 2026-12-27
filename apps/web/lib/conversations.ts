@@ -53,11 +53,17 @@ export function threadView(value: string | undefined): "new" | "answered" | "dis
   return value === "answered" || value === "dismissed" ? value : "new";
 }
 
-/** After a read: what was new, and how many of the community's new threads are about the
- * brand's topics (only those are listed; a thread that matches none of them is not). */
+/** After a read: what was new, and how many of the community's threads about the brand's
+ * topics wait under New (all of them, not only this read's; a thread that matches none of
+ * the topics is not listed). */
 export function readLine(found: { new: number; known: number }, listed: number | null): string {
   const head = `Read: ${found.new} new thread${found.new === 1 ? "" : "s"}, ${found.known} seen before.`;
   if (listed === null) return head;
-  const about = listed === 1 ? "1 thread from this community is" : `${listed} threads from this community are`;
-  return `${head} ${about} about your topics; the others match none of them, so they are not listed.`;
+  if (listed === 0) return `${head} None from this community is about your topics yet.`;
+  const about = listed === 1 ? "1 thread from this community about your topics waits" : `${listed} threads from this community about your topics wait`;
+  return `${head} ${about} under New.`;
 }
+
+/** Approving a reply on a platform the brand has not connected: which account, and where. */
+export const notConnectedLine = (platform: string): string =>
+  `Connect your brand's ${platform} account under Connected accounts first, then approve the reply.`;

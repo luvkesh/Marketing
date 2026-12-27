@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from mosvideo import WEB
-from mosvideo.script import check
+from mosvideo.script import check, load
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -84,11 +84,20 @@ def main(argv: list[str] | None = None) -> int:
     vs.add_argument("path", type=Path)
     vs.add_argument("--out", type=Path, default=ROOT / "out/voice-samples")
     vs.add_argument("--show", action="store_true", help="also print each clip as text")
+    sp = sub.add_parser("speak", help="have the lines nobody has spoken yet said in the films' two voices")
+    sp.add_argument("ids", nargs="*")
+    sp.add_argument("--languages", default="en,hi")
+    sp.add_argument("--limit", type=int, default=0, help="at most this many passages; each is paid for")
+    sp.add_argument("--show", action="store_true", help="also print each passage as a small mp3 in text")
     args = parser.parse_args(argv)
 
     if args.command == "check":
         paths = args.paths or sorted((ROOT / "scripts").glob("*.yaml"))
         problems = [p for path in paths for p in check(path, ROOT / "fixtures")]
+        if not problems:
+            from mosvideo import spoken
+
+            problems = [p for path in paths for p in spoken.problems(load(path))]
         for p in problems:
             print(p, file=sys.stderr)
         print(f"{len(paths)} scripts, {len(problems)} problems")
@@ -108,6 +117,14 @@ def main(argv: list[str] | None = None) -> int:
         from mosvideo.sample import sample
 
         return sample(args.path, args.out, args.show)
+
+    if args.command == "speak":
+        from mosvideo import spoken
+
+        found = [ROOT / "scripts" / f"{i}.yaml" for i in args.ids] or sorted(
+            (ROOT / "scripts").glob("*.yaml")
+        )
+        return spoken.speak([load(f) for f in found], args.languages.split(","), args.limit, args.show)
 
     if args.command == "stills":
         from mosvideo.build import stills

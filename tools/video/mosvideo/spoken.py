@@ -21,6 +21,7 @@ import hashlib
 import io
 import json
 import re
+import subprocess
 import time
 import unicodedata
 import urllib.error
@@ -53,6 +54,7 @@ LISTENER = "gemini-3.8-flash"
 WOMAN, MAN = "Sulafat", "Puck"
 PASSAGE = 1000  # letters, about 75 seconds: a longer take can drift from its voice
 MEN = {"michael", "fenrir"}
+WORKERS = 4  # passages asked for at once
 TRIES = 3  # a passage that cannot be cut or says other words is asked for again
 HEARD = 0.6  # of a Hindi line's letters: below this other words were said
 SENTENCE = re.compile(r"(?<!\b[A-Z]\.[A-Z])(?<!\b[A-Z])[.!?।…]+[\"”’)]*\s+")
@@ -153,7 +155,7 @@ def _feel(given: Any, text: str, opens: bool) -> tuple[str, ...]:
         return (given,)
     if isinstance(given, list) and given:
         return tuple(str(g) for g in given)
-    marks = [s.rstrip("\"”’) ")[-1:] for s in sentences(text)]
+    marks = [s.rstrip('"”’) ')[-1:] for s in sentences(text)]
     return tuple(BY_MARK.get(m, OPENS if opens and i == 0 else PLAIN) for i, m in enumerate(marks))
 
 
@@ -191,7 +193,9 @@ def problems(script: Script) -> list[str]:
     out = []
     for name, given in feelings(script.id).items():
         if name == "again":
-            out += [f"feel/{script.id}.yaml: again: no scene {k!r}" for k in given if k not in {*have, "title"}]
+            out += [
+                f"feel/{script.id}.yaml: again: no scene {k!r}" for k in given if k not in {*have, "title"}
+            ]
         elif name != "title" and name not in have:
             out.append(f"feel/{script.id}.yaml: no scene {name!r} in the script")
         elif name != "title" and len(given) != have[name]:
@@ -252,7 +256,10 @@ def finished(x: Audio, whole: float) -> Audio:
         if b - a >= 0.35 and not LEAST <= b - a <= MOST:
             want = LEAST if b - a < LEAST else MOST
             keep = min(b - a, want) / 2
-            out += [x[at : int((a + keep) * RATE)], np.zeros(max(0, int((want - (b - a)) * RATE)), np.float32)]
+            out += [
+                x[at : int((a + keep) * RATE)],
+                np.zeros(max(0, int((want - (b - a)) * RATE)), np.float32),
+            ]
             at = int((b - keep) * RATE)
     y = np.concatenate([*out, x[at:]])
     soft = 20 * np.log10(max(1e-6, _speaks(y)) / max(1e-6, whole))
@@ -300,7 +307,9 @@ def patient(ask: Callable[[], dict[str, Any]], naps: Callable[[float], None] = t
             why = e.read().decode(errors="replace")
             if e.code == 429 and "PerDay" in why:
                 limit = re.search(r'"quotaValue":\s*"(\d+)"', why)
-                raise Spent(f"today's {limit.group(1) if limit else 'allowed'} requests are used up") from None
+                raise Spent(
+                    f"today's {limit.group(1) if limit else 'allowed'} requests are used up"
+                ) from None
             if e.code != 429 and e.code < 500:
                 raise RuntimeError(f"{e.code} {why[:400]}") from None
             told = re.search(r'"retryDelay":\s*"(\d+)', why)
@@ -333,7 +342,9 @@ def write_down(takes: list[Audio]) -> list[str]:
     for x in takes:
         f = io.BytesIO()
         sf.write(f, x, RATE, format="FLAC")
-        ask.append({"inlineData": {"mimeType": "audio/flac", "data": base64.b64encode(f.getvalue()).decode()}})
+        ask.append(
+            {"inlineData": {"mimeType": "audio/flac", "data": base64.b64encode(f.getvalue()).decode()}}
+        )
     body = {
         "contents": [{"role": "user", "parts": ask}],
         "generationConfig": {
@@ -403,7 +414,20 @@ def missing(scripts: list[Script], langs: list[str]) -> Iterator[Passage]:
                 yield from (p for p in passages(script, lang) if not (p.file.exists() and p.note.exists()))
 
 
-def speak(scripts: list[Script], langs: list[str], limit: int = 0, workers: int = 4) -> int:
+def _show(p: Passage) -> None:
+    """The take as text, for a reader who can open a run's log but not its files."""
+    mp3 = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(p.file), "-b:a", "48k", "-f", "mp3", "-"],
+        capture_output=True,
+        check=True,
+    ).stdout
+    text = base64.b64encode(mp3).decode()
+    print(f"BEGIN {p.lang}-{p.key}.mp3")
+    print("\n".join(text[i : i + 1000] for i in range(0, len(text), 1000)))
+    print(f"END {p.lang}-{p.key}.mp3", flush=True)
+
+
+def speak(scripts: list[Script], langs: list[str], limit: int = 0, show: bool = False) -> int:
     """Asks for every passage that is not there yet; stops, keeping what it has, when the day's
     allowance is used up."""
     todo = list(missing(scripts, langs))
@@ -422,7 +446,7 @@ def speak(scripts: list[Script], langs: list[str], limit: int = 0, workers: int 
         except (RuntimeError, ValueError, KeyError) as e:
             return p, None, f"{type(e).__name__}: {e}"
 
-    with ThreadPoolExecutor(workers) as pool:
+    with ThreadPoolExecutor(WORKERS) as pool:
         for p, note, why in pool.map(one, todo):
             if note is None:
                 spent = spent or (why if why.startswith("Spent") else "")
@@ -432,5 +456,9 @@ def speak(scripts: list[Script], langs: list[str], limit: int = 0, workers: int 
                 continue
             done, tokens, seconds = done + 1, tokens + note["tokens"], seconds + note["seconds"]
             print(f"SPOKEN {p.lang} {p.key} {json.dumps(note, ensure_ascii=False)}", flush=True)
-    print(f"{done} of {len(todo)} passages spoken, {seconds / 60:.1f} minutes, {tokens} audio tokens. {spent}")
+            if show:
+                _show(p)
+    print(
+        f"{done} of {len(todo)} passages spoken, {seconds / 60:.1f} minutes, {tokens} audio tokens. {spent}"
+    )
     return 1 if failed else 0

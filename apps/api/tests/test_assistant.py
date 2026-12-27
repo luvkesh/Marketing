@@ -275,15 +275,33 @@ def test_kpi_periods_are_whole_weeks_and_months() -> None:
         (date(2026, 11, 1), date(2026, 11, 30)),
         (date(2026, 10, 1), date(2026, 10, 31)),
     )
+    # A period not over yet is set against the same days of the one before, not all of it.
     assert workspace.periods("this_month", today) == (
         (date(2026, 12, 1), today),
-        (date(2026, 11, 1), date(2026, 11, 30)),
+        (date(2026, 11, 1), date(2026, 11, 17)),
     )
     assert workspace.periods("last_week", today) == (
         (date(2026, 12, 7), date(2026, 12, 13)),
         (date(2026, 11, 30), date(2026, 12, 6)),
     )
-    assert workspace.periods("this_week", today)[0] == (date(2026, 12, 14), today)
+    assert workspace.periods("this_week", today) == (
+        (date(2026, 12, 14), today),
+        (date(2026, 12, 7), date(2026, 12, 10)),
+    )
+    assert workspace.periods("this_month", date(2027, 1, 3)) == (
+        (date(2027, 1, 1), date(2027, 1, 3)),
+        (date(2026, 12, 1), date(2026, 12, 3)),
+    )
+    # A shorter month before ends at its last day.
+    assert workspace.periods("this_month", date(2027, 3, 30))[1] == (
+        date(2027, 2, 1),
+        date(2027, 2, 28),
+    )
+    asked, before = workspace.periods("this_month", today)
+    assert workspace.compared("this_month", asked, before) == (
+        "This month is not over: its first 17 days against the first 17 days of the month "
+        "before, not the whole month."
+    )
     assert workspace.periods("last_month", date(2027, 1, 3))[0] == (
         date(2026, 12, 1),
         date(2026, 12, 31),

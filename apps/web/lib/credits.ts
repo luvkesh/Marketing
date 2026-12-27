@@ -1,6 +1,6 @@
 import type { Schemas } from "@mos/api-client";
 import { count } from "@/lib/numbers";
-import { dateOnly } from "@/lib/when";
+import { dateOnly, dateTimeIn } from "@/lib/when";
 
 // `refund`: credits given back for work that failed.
 type Grant = Schemas["GrantOut"];
@@ -39,14 +39,6 @@ export function grantLabel(g: Grant): string {
   return g.refund ? "Given back for work that failed" : GRANT_LABEL[g.source];
 }
 
-/**
- * The last day credits can be used, in the brand's zone: a grant ends at `expires_at`
- * (a month's credits end at 00:00 UTC on the 1st), so the day shown is the one holding
- * the moment just before it.
- */
-export function lastUseDay(expiresAt: string, timeZone: string): string {
-  return dateOnly(new Date(new Date(expiresAt).getTime() - 1).toISOString(), timeZone);
-}
 
 
 /** "1,980 credits" / "1 credit". */
@@ -111,4 +103,26 @@ export function entryLine(e: Entry): { label: string; amount: string; added: boo
   }
   const source = (e.source ?? "adjustment") as Grant["source"];
   return { label: GRANT_LABEL[source] ?? "Credits added", amount: `+${count(e.credits)}`, added: true };
+}
+
+/** The hour and minute of a moment in a zone, "00:00" at midnight. */
+function clock(iso: string, timeZone: string): string {
+  try {
+    return new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+  } catch {
+    return new Date(iso).toISOString().slice(11, 16);
+  }
+}
+
+/**
+ * When credits stop counting, on the business's clock (t3-04). Credits count while
+ * `expires_at` is still ahead, so an end at midnight there is "Use by" the day before; any
+ * other end names the day and time: December's credits end at 00:00 UTC on 1 Jan, which is
+ * "Use before 1 Jan 2027, 5:30 am (Kolkata time)" for an Indian business.
+ */
+export function creditsEnd(expiresAt: string, timeZone: string): string {
+  if (clock(expiresAt, timeZone) === "00:00") {
+    return `Use by ${dateOnly(new Date(new Date(expiresAt).getTime() - 1).toISOString(), timeZone)}.`;
+  }
+  return `Use before ${dateTimeIn(expiresAt, timeZone)}.`;
 }

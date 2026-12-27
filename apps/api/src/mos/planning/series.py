@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from typing import Any
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -147,8 +148,18 @@ def _plural(n: int, one: str, many: str) -> str:
     return f"1 {one}" if n == 1 else f"{n} {many}"
 
 
+def _less_hours(at: datetime, hours: int, tz: ZoneInfo) -> datetime:
+    """The wall-clock time ``hours`` real hours before ``at`` (wall clock in ``tz``), so a
+    lead across a clock change is still that many hours of real time."""
+    instant = calendar.to_instant(at, tz) - timedelta(hours=hours)
+    return instant.astimezone(tz).replace(tzinfo=None)
+
+
 def _slots(
-    s: Schedule, first_day: date, now_local: datetime | None = None
+    s: Schedule,
+    first_day: date,
+    now_local: datetime | None = None,
+    tz: ZoneInfo | None = None,
 ) -> list[tuple[datetime, str | None]]:
     """Every wall-clock time the schedule asks for, at most MAX_POSTS + 1. Dates and events
     keep their past ones (named as left out). A repeating schedule skips times already past
@@ -161,9 +172,10 @@ def _slots(
         ]
         return on_days[:cap]
     if s.kind == "events":
-        lead = timedelta(hours=s.lead_hours)
+        zone = tz or ZoneInfo("UTC")
         timed: list[tuple[datetime, str | None]] = sorted(
-            ((e.starts_at - lead, e.name) for e in s.events), key=lambda x: x[0]
+            ((_less_hours(e.starts_at, s.lead_hours, zone), e.name) for e in s.events),
+            key=lambda x: x[0],
         )
         return timed[:cap]
     if s.count is None and s.end_date is None:
@@ -243,8 +255,14 @@ def _role(story: str, k: int, n: int, theme: str) -> tuple[str, str]:
     )
 
 
-def outline(part: Part, slots: Sequence[tuple[datetime, str | None]], name: str) -> list[Post]:
+def outline(
+    part: Part,
+    slots: Sequence[tuple[datetime, str | None]],
+    name: str,
+    tz: ZoneInfo | None = None,
+) -> list[Post]:
     """Each post's topic and notes, from the story and the person's own ideas."""
+    zone = tz or ZoneInfo("UTC")
     n = len(slots)
     posts: list[Post] = []
     for k, (at, event) in enumerate(slots, start=1):
@@ -254,7 +272,7 @@ def outline(part: Part, slots: Sequence[tuple[datetime, str | None]], name: str)
             topic = f"{part.theme}: before {label}"
             role = (
                 f"Goes out {_plural(part.schedule.lead_hours, 'hour', 'hours')} before "
-                f"{label} ({(at + timedelta(hours=part.schedule.lead_hours)):%d %b, %H:%M}). "
+                f"{label} ({_less_hours(at, -part.schedule.lead_hours, zone):%d %b, %H:%M}). "
                 "Build excitement for it and tie it to the brand. Use only names, logos and "
                 "pictures the brand may use: team, league and event marks belong to their owners."
             )
@@ -273,7 +291,9 @@ def outline(part: Part, slots: Sequence[tuple[datetime, str | None]], name: str)
     return posts
 
 
-def plan_part(part: Part, name: str, first_day: date, now_local: datetime) -> PartPlan:
+def plan_part(
+    part: Part, name: str, first_day: date, now_local: datetime, tz: ZoneInfo | None = None
+) -> PartPlan:
     """The posts of one series, in order, without the past ones (named in ``left_out``)."""
     if part.channel not in calendar.CHANNEL_FORMATS:
         raise ProblemError(
@@ -288,7 +308,7 @@ def plan_part(part: Part, name: str, first_day: date, now_local: datetime) -> Pa
         raise ProblemError(
             422, "events_needed", "a post before each event needs the list of events"
         )
-    slots = _slots(part.schedule, first_day, now_local)
+    slots = _slots(part.schedule, first_day, now_local, tz)
     left_out: list[str] = []
     if len(slots) > MAX_POSTS:
         slots = slots[:MAX_POSTS]
@@ -308,7 +328,7 @@ def plan_part(part: Part, name: str, first_day: date, now_local: datetime) -> Pa
         )
     if part.story == "build_up" and len(slots) < 2:
         raise ProblemError(422, "build_up_too_short", "a build-up needs a teaser and a reveal")
-    return PartPlan(part, outline(part, slots, name), left_out)
+    return PartPlan(part, outline(part, slots, name, tz), left_out)
 
 
 def plan(
@@ -316,9 +336,12 @@ def plan(
     now_local: datetime,
     after: date | None = None,
     from_day: date | None = None,
+    tz: ZoneInfo | None = None,
 ) -> list[PartPlan]:
     """Every series in order; one with no start day starts the day after the one before ends
-    (the first: the day after ``after``, else ``from_day`` when that is ahead, else today)."""
+    (the first: the day after ``after``, else ``from_day`` when that is ahead, else today).
+    Times are wall clock in ``tz`` (the brand's zone; UTC when not given), which an event's
+    lead is counted in as real hours."""
     if not parts:
         raise ProblemError(422, "series_needed", "add at least one series of posts")
     if len(parts) > MAX_PARTS:
@@ -332,7 +355,7 @@ def plan(
         first_day = part.schedule.start_date or (
             previous_end + timedelta(days=1) if previous_end else opening
         )
-        made = plan_part(part, name, first_day, now_local)
+        made = plan_part(part, name, first_day, now_local, tz)
         out.append(made)
         previous_end = made.posts[-1].planned_local.date()
     return out
@@ -364,14 +387,15 @@ async def preview(
     campaign's first day when it has none yet, and a series that would start before the
     campaign does is refused here, before anything is shown as plannable."""
     brand = await _brand(session, brand_id)
-    now_local = now.astimezone(calendar.zone(brand)).replace(tzinfo=None)
+    tz = calendar.zone(brand)
+    now_local = now.astimezone(tz).replace(tzinfo=None)
     if campaign_id is None:
-        return plan(parts, now_local)
+        return plan(parts, now_local, tz=tz)
     campaign = await session.get(Campaign, campaign_id)
     if campaign is None or campaign.brand_id != brand_id:
         raise not_found("campaign")
     after = await _last_day(session, brand_id, campaign_id)
-    plans = plan(parts, now_local, after, campaign.start_date)
+    plans = plan(parts, now_local, after, campaign.start_date, tz)
     first = plans[0].posts[0].planned_local.date()
     if first < campaign.start_date:
         raise ProblemError(

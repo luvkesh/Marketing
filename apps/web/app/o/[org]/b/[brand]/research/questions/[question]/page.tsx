@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { day, GRADE_TONE, KIND_LABEL, type Source } from "@/lib/research";
 import {
   AGENT_LABEL,
@@ -24,6 +25,7 @@ export default async function ResearchQuestion({
   params: Promise<{ org: string; brand: string; question: string }>;
 }) {
   const { org, brand, question } = await params;
+  const timeZone = await brandTimeZone(org, brand);
   const base = `/o/${org}/b/${brand}`;
   const returnTo = `${base}/research/questions/${question}`;
   const path = { org_id: org, brand_id: brand };
@@ -49,7 +51,7 @@ export default async function ResearchQuestion({
           All questions
         </Link>
       </p>
-      <PageHeader title={q.question} description={`Asked ${day(q.created_at)}. ${proposalSummary(q)}`} />
+      <PageHeader title={q.question} description={`Asked ${day(q.created_at, timeZone)}. ${proposalSummary(q)}`} />
       <div className="mb-4 flex flex-wrap gap-2">
         <Badge tone={status.tone}>{status.label}</Badge>
         <Badge>{AGENT_LABEL[q.agent_key]}</Badge>
@@ -84,7 +86,7 @@ export default async function ResearchQuestion({
                 Proposed findings
               </h2>
               {q.proposals.map((p) => (
-                <ProposalCard key={p.index} p={p} sources={byId} base={base} org={org} brand={brand} question={q.id} />
+                <ProposalCard key={p.index} p={p} sources={byId} base={base} org={org} brand={brand} question={q.id} timeZone={timeZone} />
               ))}
             </section>
           ) : null}
@@ -123,6 +125,7 @@ function ProposalCard({
   org,
   brand,
   question,
+  timeZone,
 }: {
   p: Proposal;
   sources: Map<string, Source>;
@@ -130,6 +133,7 @@ function ProposalCard({
   org: string;
   brand: string;
   question: string;
+  timeZone: string;
 }) {
   const status = PROPOSAL_STATUS[p.status];
   return (
@@ -199,7 +203,7 @@ function ProposalCard({
         </div>
       ) : (
         <p className="text-[13px] text-fg-muted">
-          {p.status === "accepted" ? "Accepted" : "Rejected"} by a person{p.decided_at ? ` on ${day(p.decided_at)}` : ""}
+          {p.status === "accepted" ? "Accepted" : "Rejected"} by a person{p.decided_at ? ` on ${day(p.decided_at, timeZone)}` : ""}
           {p.note ? `: ${p.note}` : "."}
           {p.finding_id ? (
             <>

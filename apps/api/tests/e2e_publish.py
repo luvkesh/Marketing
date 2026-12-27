@@ -46,10 +46,9 @@ async def publish(org_id: UUID, brand_id: UUID) -> dict[str, str]:
     out: dict[str, str] = {}
     for publication_id, at in due:
         for _ in range(MAX_ATTEMPTS):
-            async with tenant_session(ctx, maker) as session:
-                done = await engine.attempt(
-                    session, ctx, store, tokens, publication_id, now=at + timedelta(minutes=1)
-                )
+            done = await engine.attempt(
+                maker, ctx, store, tokens, publication_id, now=at + timedelta(minutes=1)
+            )
             if done.final:
                 break
         out[str(publication_id)] = done.status

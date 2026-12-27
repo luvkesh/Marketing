@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { ACTION_LABEL, affordable, affordLine, creditsText, entryLine, grantLabel, leftShare, priceRows, lastUseDay } from "@/lib/credits";
+import { ACTION_LABEL, affordable, affordLine, creditsText, creditsEnd, entryLine, grantLabel, leftShare, priceRows } from "@/lib/credits";
 
 /** The actions a price list charges credits for: the keys under its `actions:` line. */
 function pricedActions(yaml: string): string[] {
@@ -92,12 +92,16 @@ describe("credits on Plan and usage", () => {
     expect(100 - (leftShare([g(25, 0), g(1100, 1100), g(6500, 6160), g(150, 150, true)]) ?? 0)).toBe(3);
   });
 
-  it("dates the last day to use credits on the brand's clock (tester-c #11)", () => {
-    // A month's credits end at 00:00 UTC on 1 Jan: 05:30 in India, still 31 Dec in New York.
-    expect(lastUseDay("2027-01-01T00:00:00Z", "Asia/Kolkata")).toBe("1 Jan 2027");
-    expect(lastUseDay("2027-01-01T00:00:00Z", "America/New_York")).toBe("31 Dec 2026");
-    expect(lastUseDay("2027-01-01T00:00:00Z", "UTC")).toBe("31 Dec 2026");
-    // A trial ending at midnight in India is used by the day before.
-    expect(lastUseDay("2026-12-27T18:30:00Z", "Asia/Kolkata")).toBe("27 Dec 2026");
+});
+
+describe("when credits stop counting (t3-04)", () => {
+  it("names the last day, or the day and time, on the business's clock", () => {
+    // December's credits end at 00:00 UTC on 1 Jan: 05:30 on 1 Jan in India.
+    expect(creditsEnd("2027-01-01T00:00:00+00:00", "Asia/Kolkata")).toBe("Use before 1 Jan 2027, 5:30 am (Kolkata time).");
+    // An end at midnight there is "use by" the day before, the last day they still count.
+    expect(creditsEnd("2027-01-01T00:00:00+00:00", "UTC")).toBe("Use by 31 Dec 2026.");
+    expect(creditsEnd("2026-12-31T18:30:00+00:00", "Asia/Kolkata")).toBe("Use by 31 Dec 2026.");
+    // West of UTC they end the evening before.
+    expect(creditsEnd("2027-01-01T00:00:00+00:00", "America/New_York")).toBe("Use before 31 Dec 2026, 7:00 pm (New York time).");
   });
 });

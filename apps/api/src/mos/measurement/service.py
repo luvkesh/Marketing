@@ -690,7 +690,8 @@ def _evaluate(
         o.period_end + timedelta(days=s.settlement_days) for o, s in found if o.id in used_ids
     ]
     final_on = max(settles, default=None)
-    provisional = final_on is not None and final_on >= (today or date.today())
+    # Without a day from the caller: the UTC day, never the host's own zone (t4 suspected).
+    provisional = final_on is not None and final_on >= (today or datetime.now(UTC).date())
     if provisional:
         result.notes.append(f"provisional: the source may revise these numbers until {final_on}")
     return result, used, provisional

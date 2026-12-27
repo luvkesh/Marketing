@@ -92,7 +92,7 @@ test("studio: master content fails QA, is revised and approved, then adapted for
   await owner.goto(writer.url());
   await owner.getByRole("button", { name: "Approve channel version" }).click();
   await expect(owner.getByText("Approved for this channel.")).toBeVisible();
-  await owner.getByRole("link", { name: "← Main version" }).click();
+  await owner.getByRole("main").getByRole("link", { name: "Main version", exact: true }).click();
   const row = owner.getByTestId("adaptation").filter({ hasText: "LinkedIn post, version 1" });
   await expect(row.getByText("approved")).toBeVisible();
 });

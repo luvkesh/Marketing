@@ -6009,8 +6009,9 @@ export interface paths {
         get?: never;
         /**
          * Put Market
-         * @description Change a market. Its currency, and a language versions were written in, stay while
-         *     those versions are there (409 ``market_in_use``): add a new market instead.
+         * @description Change a market. Its country, places and currency, and a language versions were
+         *     written in, stay while those versions are there (409 ``market_in_use``): add a new
+         *     market instead.
          */
         put: operations["put_market_api_v1_orgs__org_id__brands__brand_id__markets__market_id__put"];
         post?: never;
@@ -19323,10 +19324,9 @@ export interface components {
             data_realm: "live" | "demo";
             /**
              * Default Calling Code
-             * @description For a phone number given without its country code.
-             * @default 91
+             * @description For a phone number given without its country code; the organization's country's code when not given.
              */
-            default_calling_code: string;
+            default_calling_code?: string | null;
             /** Email */
             email?: string | null;
             /** Name */
@@ -22787,9 +22787,9 @@ export interface components {
             data_realm: "live" | "demo";
             /**
              * Default Calling Code
-             * @default 91
+             * @description The organization's country's code when not given.
              */
-            default_calling_code: string;
+            default_calling_code?: string | null;
             /**
              * Notice Version
              * @description The notice every row agreed to, unless its own column says otherwise.
@@ -24142,7 +24142,8 @@ export interface components {
          * MarketIn
          * @description A market: a country, optionally a region's name, the states and cities in it ads and
          *     content are for (``places``, ``mos.core.places``; none: the whole country), the
-         *     languages its content is in (brand language codes, such as ta-IN) and its currency.
+         *     languages its content is in (at least one, brand language codes such as ta-IN) and its
+         *     currency.
          */
         MarketIn: {
             /** Country */
@@ -31056,9 +31057,9 @@ export interface components {
             csv: string;
             /**
              * Default Calling Code
-             * @default 91
+             * @description For phone numbers without a country code; the organization's country's code when not given.
              */
-            default_calling_code: string;
+            default_calling_code?: string | null;
             /**
              * Kind
              * @enum {string}
@@ -33558,9 +33559,9 @@ export interface components {
             channel: "email" | "whatsapp";
             /**
              * Default Calling Code
-             * @default 91
+             * @description The organization's country's code when not given.
              */
-            default_calling_code: string;
+            default_calling_code?: string | null;
             /**
              * Note
              * @description Why it is suppressed.
@@ -37232,9 +37233,9 @@ export interface components {
         mos__api__ingest_routes__CustomerBody: {
             /**
              * Default Calling Code
-             * @default 91
+             * @description For a phone number without its country code; the organization's country's code when not given.
              */
-            default_calling_code: string;
+            default_calling_code?: string | null;
             /** Email */
             email?: string | null;
             /**
@@ -37819,9 +37820,9 @@ export interface components {
         mos__customers__referrals__CustomerBody: {
             /**
              * Default Calling Code
-             * @default 91
+             * @description For a phone number without its country code; the organization's country's code when not given.
              */
-            default_calling_code: string;
+            default_calling_code?: string | null;
             /** Email */
             email?: string | null;
             /** Id */

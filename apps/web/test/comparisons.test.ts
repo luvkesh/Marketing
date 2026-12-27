@@ -172,6 +172,42 @@ describe("the money spreadsheet", () => {
     expect(lines).toContain("ai_use,AI cost,,,unavailable,Sample numbers count no AI use.,sample");
     expect(lines).toContain("customers,New customers,,175,measured,,sample");
     expect(lines).toContain("customers,Returning customers,,30,measured,,sample");
+    // Sample numbers have no payment-link money; the file says so instead of leaving it out.
+    expect(lines).toContain(
+      "payment_links,Received through links,,,unavailable,Sample numbers have no payment-link money: payments are real money.,sample",
+    );
+  });
+
+  it("writes the money from payment links the Money page shows, in the same days", () => {
+    const compared = { first_day: "2026-11-22", last_day: "2026-12-21", data_realm: "live", rows: [] } as unknown as Compared;
+    const campaigns = { data_realm: "live", model: "last_touch", lines: [] } as unknown as CampaignMoney;
+    const summary: MoneySummary = {
+      data_realm: "live",
+      spend: [],
+      ai_cost: [],
+      customers: { new: 0, returning: 0, orders_without_customer: 0 },
+      roas: [],
+    };
+    const links = {
+      received: v("749800"),
+      payments: 3,
+      links: [
+        { name: "Triund trek", code: "TRIUND", payments: 2, received: v("499900") },
+        { name: "Kheerganga", code: "KG", payments: 1, received: v("249900") },
+      ],
+    };
+    const lines = moneyCsv(compared, campaigns, "INR", summary, links).split("\r\n");
+    expect(lines).toContain("payment_links,Received through links (already inside Sales after refunds),INR,7498.00,measured,,real");
+    expect(lines).toContain("payment_links,Payments through links,,3,measured,,real");
+    expect(lines).toContain("payment_links,Triund trek (TRIUND),INR,4999.00,measured,,real");
+    expect(lines).toContain("payment_links,Triund trek (TRIUND) payments,,2,measured,,real");
+    expect(lines).toContain("payment_links,Kheerganga (KG),INR,2499.00,measured,,real");
+
+    // No payment in these days: unavailable with its reason, never a zero.
+    const none = { received: { ...v(null), reason: "no payment was recorded" }, payments: 0, links: [] };
+    expect(moneyCsv(compared, campaigns, "INR", summary, none).split("\r\n")).toContain(
+      "payment_links,Received through links (already inside Sales after refunds),INR,,unavailable,No payment was recorded,real",
+    );
   });
 
   it("words a number that needs how sales are credited", () => {

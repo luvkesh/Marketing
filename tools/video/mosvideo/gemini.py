@@ -6,7 +6,9 @@ cannot be told how to say a line. This is for hearing whether these voices can, 
 film changes: no film uses it yet (`mosvideo voice-sample`).
 
 Docs, read 2026-12-27: https://ai.google.dev/gemini-api/docs/generate-content/speech-generation
-(3.8: the words in `text`, the delivery in `speech_metadata.style`, pauses as <short pause>),
+(3.8: the words in `text`, the delivery in `speech_metadata.style`; its <long pause> is not
+used: heard 2026-12-27, the voice said "Long pause" aloud after four lines of eleven, and without
+the marks it rests 0.6 to 1.3 s after a line by itself),
 https://ai.google.dev/gemini-api/docs/rate-limits (limits are per project). The 3.1 and 2.5
 previews have no `speech_metadata`: they read the direction before the transcript, and tags in
 square brackets. The key is GEMINI_VOICE_API_KEY, a name of its own because the app's
@@ -41,7 +43,8 @@ REFUSED = {400, 403, 404, 429}  # another model may still answer
 
 @dataclass(frozen=True)
 class Part:
-    """Some words, how they are meant, and the pause after them ("short", "long" or none)."""
+    """Some words, how they are meant, and the pause after them ("short", "long" or none), for
+    the voices that take a mark for it."""
 
     text: str
     feel: str = ""
@@ -53,7 +56,7 @@ def request(model: str, voice: str, parts: list[Part]) -> dict[str, Any]:
     if model.startswith("gemini-3.8"):
         said: list[dict[str, Any]] = []
         for p in parts:
-            part: dict[str, Any] = {"text": p.text + (f" <{p.then} pause>" if p.then else "")}
+            part: dict[str, Any] = {"text": p.text}
             if p.feel:
                 part["speech_metadata"] = {"style": p.feel}
             said.append(part)

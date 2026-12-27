@@ -3,7 +3,7 @@
 They are Google's Gemini voices, which take direction: every line has a file of its own that
 says how it is meant (feel/<id>.yaml), and a film is spoken a passage at a time, a passage
 being the scenes of about a minute, so the voice carries its feeling from line to line. The
-passage is then cut into its lines at the long rests it was told to make, and each line is
+passage is then cut into its lines at the rests the voice makes, and each line is
 listened to: English by Whisper (mosvideo/hear.py), Hindi by a Gemini model that writes down
 what it hears.
 
@@ -105,15 +105,13 @@ class Passage:
         return self.file.with_suffix(".json")
 
     def parts(self) -> list[gemini.Part]:
-        """The passage as it is asked: a rest after every sentence, a long one after a line."""
+        """The passage as it is asked: each sentence a part of its own, with its direction."""
         out: list[gemini.Part] = []
         for said in self.lines:
             all_of_it = sentences(said.text)
             for i, one in enumerate(all_of_it):
                 feel = said.feel[i * len(said.feel) // len(all_of_it)]
-                last = i == len(all_of_it) - 1
-                out.append(gemini.Part(one, feel, "long" if last else "short"))
-        out[-1] = gemini.Part(out[-1].text, out[-1].feel)
+                out.append(gemini.Part(one, feel))
         return out
 
 

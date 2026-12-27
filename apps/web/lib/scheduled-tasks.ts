@@ -85,13 +85,26 @@ export const PERMISSION_LABEL: Record<string, string> = {
 
 /**
  * Why this person may not change a task: their role lacks the kind's permission, or (with
- * it) someone else set the task up, which also needs `reports.write` (the API's `others`).
+ * it) someone else set the task up, which also needs what the API's `others` names:
+ * `members.manage` for someone's own approval digest, else `reports.write`.
  */
-export function cantChangeText(task: Pick<Task, "permission">, rights: ReadonlySet<string>): string {
+export function cantChangeText(task: Pick<Task, "permission" | "kind">, rights: ReadonlySet<string>): string {
   if (!rights.has(task.permission)) {
-    return `Your role can\u2019t change this task: it needs permission to ${PERMISSION_LABEL[task.permission] ?? task.permission}.`;
+    return `Your role can\u2019t change this task: it needs permission to ${PERMISSION_LABEL[task.permission] ?? "do this kind of task"}.`;
   }
-  return "Someone else set this up: only they, or a person who may edit reports, can change it.";
+  if (task.kind === "approval_digest") {
+    return "This is someone\u2019s own approval digest: only they, or a person who may change the team\u2019s rights, can change it.";
+  }
+  return "Someone else set this up: only they, or a person who may make and change reports, can change it.";
+}
+
+/**
+ * Why a task is paused, as shown on Schedules. Older runner pauses named the permission key
+ * in brackets ("… the permission it needs (knowledge.write)."): the key is left out.
+ */
+export function pausedReasonText(reason: string | null | undefined): string {
+  if (!reason) return "No reason was given.";
+  return reason.replace(/\s*\([a-z_]+\.[a-z_]+\)/g, "");
 }
 
 export const TASK_STATUS: Record<Task["status"], { label: string; tone: Tone }> = {

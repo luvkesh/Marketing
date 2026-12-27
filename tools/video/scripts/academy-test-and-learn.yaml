@@ -12,6 +12,7 @@ fixture: demo-business
 music: calm
 narrator: bella
 icon: flask-conical
+title_after: twelve
 sources:
   - { title: "The Surprising Power of Online Experiments (Ron Kohavi and Stefan Thomke, Harvard Business Review, Sept-Oct 2017)", url: "https://web-docs.stern.nyu.edu/executive/The%20Surprising%20Power%20of%20Online%20Experiments.pdf" }
 
@@ -22,13 +23,28 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Bing, 2012", hi: "बिंग, 2012" }
-            lines:
-              - { text: { en: A small idea sat on a list for six months., hi: एक छोटा सा आइडिया छह महीने एक लिस्ट में पड़ा रहा। }, line: 0 }
-              - { text: { en: Then it was tested., hi: फिर उसे टेस्ट किया गया। }, line: 1 }
-              - { text: { en: "$100 million a year.", hi: "हर साल 10 करोड़ डॉलर।" }, accent: { en: "$100 million", hi: "10 करोड़ डॉलर" }, line: 2 }
+            set: night-desk
+            tag: { en: "A true story · Microsoft, 2012", hi: "एक सच्ची कहानी · माइक्रोसॉफ़्ट, 2012" }
+            source: "Kohavi and Thomke, Harvard Business Review, Sept-Oct 2017"
+            camera:
+              - { x: 40, y: 54, zoom: 1.1 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-ideas, x: 18, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: suggested, hi: सुझाव }, amt: 5 }, { do: shake, line: 0, word: { en: low priority, hi: कम ज़रूरी }, after: 0.2, amt: 1.2 }] }
+              - { art: icon-lightbulb, x: 40, y: 90, h: 28, line: 0, word: { en: suggested, hi: सुझाव }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 0, word: { en: low priority, hi: कम ज़रूरी }, after: 0.3 }, { do: glow, line: 2, after: 0.0, to: 1 }] }
+              - { art: icon-hourglass, x: 60, y: 92, h: 26, line: 0, word: { en: six months, hi: छह महीने }, after: -0.3, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 1, after: -0.2, to: down }] }
+              - { art: hero-data, x: 82, y: 97, h: 68, line: 1, after: -0.2, enter: right, flip: true, acts: [{ do: hop, line: 1, word: { en: A/B test, hi: ए बी टेस्ट }, amt: 6 }, { do: hop, line: 2, word: { en: hundred million, hi: दस करोड़ }, amt: 8 }] }
+              - { art: icon-flask-conical, x: 62, y: 90, h: 28, line: 1, word: { en: A/B test, hi: ए बी टेस्ट }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+            words:
+              - { kind: stamp, style: ink, tone: bad, line: 0, word: { en: low priority, hi: कम ज़रूरी }, after: 0.0, text: { en: "Low priority", hi: "कम ज़रूरी" }, x: 44, y: 46, size: 6.4, rot: -4, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 0, word: { en: six months, hi: छह महीने }, after: 0.0, text: { en: "6+ months untouched", hi: "6+ महीने यूँ ही पड़ा" }, x: 60, y: 26, w: 100, size: 6, until: { line: 1, after: -0.2 } }
+              - { kind: count, line: 2, word: { en: hundred million, hi: दस करोड़ }, after: -0.4, to: 100, prefix: "$", suffix: "M+", dur: 1.2, label: { en: "a year, in the US alone", hi: "हर साल, सिर्फ़ अमेरिका में" }, accent: { en: a year, hi: हर साल }, x: 48, y: 32 }
+            fx:
+              - { fx: coins, line: 2, word: { en: hundred million, hi: दस करोड़ }, after: 0.2, from: [40, 80], to: [60, 90], n: 20 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }
         say:
           - en: In 2012, someone at Microsoft suggested a small change to how Bing showed the headlines of its ads. It was rated low priority, and it sat untouched for more than six months.
             speak: { en: "In 2012, someone at [Microsoft](/mˈIkɹəsˌɔft/) suggested a small change to how Bing showed the headlines of its ads. It was rated low priority, and it sat untouched for more than six months." }
@@ -41,16 +57,25 @@ chapters:
       - id: twelve
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: The Bing headline test, hi: बिंग का हेडलाइन टेस्ट }
-            title: { en: One small change to how ads looked, hi: विज्ञापन दिखने के तरीके में एक छोटा बदलाव }
-            value: 12
-            suffix: { en: "%", hi: "%" }
-            label: { en: "more revenue, with no harm to how people used search", hi: "ज़्यादा कमाई, और लोगों के सर्च करने के अनुभव पर कोई बुरा असर नहीं" }
-            accent: { en: more revenue, hi: ज़्यादा कमाई }
-            line: 0
+            set: stage
             source: "Kohavi and Thomke, Harvard Business Review, Sept-Oct 2017"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+              - { line: 1, word: { en: did not, hi: नहीं थी }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-data, x: 20, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: twelve percent, hi: बारह प्रतिशत }, amt: 6 }, { do: shake, line: 1, word: { en: alarm, hi: चेतावनी }, after: 0.2, amt: 1.4 }, { do: hop, line: 1, word: { en: did not, hi: नहीं थी }, amt: 7 }] }
+              - { art: icon-trending-up, x: 54, y: 92, h: 30, line: 0, word: { en: twelve percent, hi: बारह प्रतिशत }, after: -0.2, enter: rise, idle: none, shadow: 1 }
+              - { art: icon-bell, x: 80, y: 90, h: 28, line: 1, word: { en: alarm, hi: चेतावनी }, after: -0.3, enter: drop, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: alarm, hi: चेतावनी }, after: 0.1, amt: 3 }] }
+            words:
+              - { kind: count, line: 0, word: { en: twelve percent, hi: बारह प्रतिशत }, after: -0.3, to: 12, prefix: "+", suffix: "%", dur: 1.0, label: { en: "revenue, and users no less happy", hi: "कमाई, और लोग उतने ही ख़ुश" }, accent: { en: revenue, hi: कमाई }, x: 60, y: 30, until: { line: 1, word: { en: alarm, hi: चेतावनी }, after: -0.2 } }
+              - { kind: stamp, style: board, tone: bad, line: 1, word: { en: alarm, hi: चेतावनी }, after: 0.0, text: { en: "Too good to be true?", hi: "इतना अच्छा, सच है?" }, x: 62, y: 30, size: 5.6, until: { line: 1, word: { en: did not, hi: नहीं थी }, after: -0.2 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: did not, hi: नहीं थी }, after: 0.0, text: { en: "Not a bug. Real.", hi: "गड़बड़ नहीं। सच।" }, x: 62, y: 30, size: 7 }
+            fx:
+              - { fx: confetti, line: 1, word: { en: did not, hi: नहीं थी }, after: 0.2, at: [62, 30], n: 80, over: true }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
           - en: The change lifted revenue by twelve percent, without hurting the numbers that showed how people liked using search.
             hi: इस बदलाव से कमाई बारह प्रतिशत बढ़ी, और उन आँकड़ों पर कोई बुरा असर नहीं पड़ा जो बताते थे कि लोगों को सर्च इस्तेमाल करना कैसा लगता है।
@@ -86,14 +111,25 @@ chapters:
       - id: surprises
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Tested at Bing and Microsoft", hi: "बिंग और माइक्रोसॉफ़्ट में टेस्ट हुआ" }
-            items:
-              - { tone: do, icon: palette, text: { en: "Slightly different shades of blue and green: over $10 million a year", hi: "नीले और हरे के थोड़े अलग रंग: हर साल 1 करोड़ डॉलर से ज़्यादा" }, accent: { en: "over $10 million a year", hi: "1 करोड़ डॉलर से ज़्यादा" }, line: 0 }
-              - { tone: do, icon: megaphone, text: { en: "Fewer but larger ads: over $50 million a year", hi: "कम पर बड़े विज्ञापन: हर साल 5 करोड़ डॉलर से ज़्यादा" }, accent: { en: "over $50 million a year", hi: "5 करोड़ डॉलर से ज़्यादा" }, line: 1 }
-              - { tone: dont, icon: users, text: { en: "Adding social media to Bing: over $25 million spent, almost nothing gained", hi: "बिंग में सोशल मीडिया जोड़ना: 2.5 करोड़ डॉलर से ज़्यादा खर्च, फ़ायदा लगभग कुछ नहीं" }, accent: { en: almost nothing gained, hi: फ़ायदा लगभग कुछ नहीं }, line: 2 }
+            set: tribunal
             source: "Kohavi and Thomke, Harvard Business Review, Sept-Oct 2017"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: judge, on_set: true, x: 22, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: ten million, hi: एक करोड़ }, amt: 4 }, { do: shake, line: 2, word: { en: almost nothing, hi: कुछ नहीं }, amt: 1.2 }] }
+              - { art: icon-palette, x: 40, y: 80, h: 26, line: 0, word: { en: darker blues, hi: गहरे रंगों }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-megaphone, x: 64, y: 80, h: 26, line: 1, word: { en: fewer ads, hi: कम विज्ञापन }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-messages-square, x: 86, y: 92, h: 36, line: 2, word: { en: social media, hi: सोशल मीडिया }, after: -0.3, enter: rise, idle: none, shadow: 1, acts: [{ do: dim, line: 2, word: { en: almost nothing, hi: कुछ नहीं }, after: 0.0 }] }
+            words:
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: ten million, hi: एक करोड़ }, after: 0.0, text: { en: "+$10M a year", hi: "+$1 करोड़ हर साल" }, x: 40, y: 46, size: 4.4, rot: -2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: fifty million, hi: पाँच करोड़ }, after: 0.0, text: { en: "+$50M a year", hi: "+$5 करोड़ हर साल" }, x: 64, y: 46, size: 4.4, rot: 2 }
+              - { kind: line, line: 0, word: { en: darker blues, hi: गहरे रंगों }, after: 0.2, text: { en: "Darker blue", hi: "गहरा नीला" }, x: 40, y: 86, w: 30, size: 4.4 }
+              - { kind: line, line: 1, word: { en: fewer ads, hi: कम विज्ञापन }, after: 0.2, text: { en: "Fewer ads", hi: "कम विज्ञापन" }, x: 64, y: 86, w: 30, size: 4.4 }
+              - { kind: stamp, style: ink, tone: bad, line: 2, word: { en: almost nothing, hi: कुछ नहीं }, after: 0.0, text: { en: "$25M, almost nothing", hi: "$2.5 करोड़, लगभग कुछ नहीं" }, x: 74, y: 30, size: 5, rot: -4 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
           - en: The winners often look too small to matter. Slightly darker blues and greens in Bing's titles added more than ten million dollars a year.
             hi: जीतने वाले बदलाव अक्सर इतने छोटे दिखते हैं कि उन पर ध्यान ही नहीं जाता। बिंग की हेडलाइन में नीले और हरे के थोड़े गहरे रंगों से हर साल एक करोड़ डॉलर से ज़्यादा जुड़े।
@@ -105,14 +141,24 @@ chapters:
       - id: twyman
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            text: { en: "Any figure that looks interesting or different is usually wrong.", hi: "कोई भी आँकड़ा जो दिलचस्प या अलग दिखे, अक्सर गलत होता है।" }
-            accent: { en: usually wrong, hi: अक्सर गलत }
-            who: "Twyman's law"
-            role: { en: "As quoted by Kohavi and Thomke", hi: "कोहावी और थॉमके के हवाले से" }
-            source: "Harvard Business Review, Sept-Oct 2017"
-            line: 0
+            set: night-desk
+            source: "Kohavi and Thomke, Harvard Business Review, Sept-Oct 2017"
+            camera:
+              - { x: 50, y: 54, zoom: 1.06 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 20, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: Twyman's law, hi: ट्वाइमन का नियम }, amt: 5 }, { do: hop, line: 1, word: { en: run it again, hi: दोबारा चलाइए }, amt: 5 }] }
+              - { art: icon-plug, x: 56, y: 90, h: 26, line: 1, word: { en: broken link, hi: टूटा लिंक }, after: -0.3, enter: drop, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: broken link, hi: टूटा लिंक }, after: 0.2, amt: 2 }] }
+              - { art: icon-users, x: 80, y: 92, h: 30, line: 1, word: { en: thirty-two million, hi: तीन करोड़ }, after: -0.3, enter: rise, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 1, word: { en: run it again, hi: दोबारा चलाइए }, after: 0.0, text: { en: "Check it. Run it again.", hi: "जाँचिए। दोबारा चलाइए।" }, x: 66, y: 50, w: 90, size: 5.6, until: { line: 1, word: { en: thirty-two million, hi: तीन करोड़ }, after: -0.3 } }
+              - { kind: count, line: 1, word: { en: thirty-two million, hi: तीन करोड़ }, after: -0.3, to: 32, suffix: { en: "M", hi: "0 लाख" }, dur: 1.0, label: { en: "users, before believing it", hi: "लोग, यकीन करने से पहले" }, x: 66, y: 48 }
+            fx:
+              - { fx: paint, style: wall, line: 0, word: { en: usually wrong, hi: अक्सर गलत }, after: -0.1, text: { en: "Usually wrong", hi: "अक्सर गलत" }, tone: bad, at: [62, 20], w: 80, size: 18 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: So experimenters keep a rule in mind, called Twyman's law. Any figure that looks interesting or different is usually wrong.
             hi: इसलिए एक्सपेरिमेंट करने वाले एक नियम हमेशा याद रखते हैं, ट्वाइमन का नियम। कोई भी आँकड़ा जो दिलचस्प या अलग दिखे, अक्सर गलत होता है।
@@ -126,19 +172,27 @@ chapters:
       - id: sample-size
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "Your page: 3 enquiries in every 100 visits", hi: "आपका पेज: हर 100 विज़िट पर 3 पूछताछ" }
-            title: { en: Visits each version needs, hi: हर वर्ज़न को कितनी विज़िट चाहिए }
-            value: 5300
-            label: { en: visits per version to see 3 rise to 4, hi: 3 से 4 देखने को हर वर्ज़न पर विज़िट }
-            accent: { en: 3 rise to 4, hi: 3 से 4 }
-            line: 0
-            bars:
-              - { label: { en: "From 3 to 6", hi: "3 से 6" }, value: 750, text: { en: "about 750", hi: "करीब 750" }, line: 1 }
-              - { label: { en: "From 3 to 4", hi: "3 से 4" }, value: 5300, text: { en: "about 5,300", hi: "करीब 5,300" }, line: 0 }
-              - { label: { en: "From 3 to 3.3", hi: "3 से 3.3" }, value: 53000, text: { en: "about 53,000", hi: "करीब 53,000" }, best: true, line: 2 }
-            source: "Illustrative example: a two-sided test at 95% confidence and 80% power"
+            set: stage
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: hero-data, x: 16, y: 97, h: 68, enter: fade, acts: [{ do: hop, line: 0, word: { en: fifty-three hundred, hi: तिरपन सौ }, amt: 4 }, { do: hop, line: 1, word: { en: seven hundred, hi: साढ़े सात }, amt: 6 }, { do: shake, line: 2, word: { en: fifty-three thousand, hi: तिरपन हज़ार }, after: 0.4, amt: 1.4 }] }
+              - { art: icon-users, x: 40, y: 88, h: 22, line: 0, word: { en: fifty-three hundred, hi: तिरपन सौ }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-users, x: 60, y: 88, h: 14, line: 1, word: { en: seven hundred, hi: साढ़े सात }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-users, x: 82, y: 90, h: 34, line: 2, word: { en: fifty-three thousand, hi: तिरपन हज़ार }, after: -0.2, enter: rise, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: three enquiries, hi: तीन पूछताछ }, after: 0.0, text: { en: "Today: 3 in 100 visits enquire", hi: "आज: 100 में 3 विज़िट से पूछताछ" }, x: 56, y: 18, w: 120, size: 5.4 }
+              - { kind: line, line: 0, word: { en: to four, hi: चार तक }, after: 0.0, text: { en: "3 → 4", hi: "3 → 4" }, tone: gold, x: 40, y: 38, w: 30, size: 6 }
+              - { kind: line, line: 0, word: { en: fifty-three hundred, hi: तिरपन सौ }, after: 0.0, text: { en: "5,300 visits", hi: "5,300 विज़िट" }, x: 40, y: 48, w: 30, size: 4.6 }
+              - { kind: line, line: 1, word: { en: to six, hi: छह कर }, after: 0.0, text: { en: "3 → 6", hi: "3 → 6" }, tone: good, x: 60, y: 38, w: 30, size: 6 }
+              - { kind: line, line: 1, word: { en: seven hundred, hi: साढ़े सात }, after: 0.0, text: { en: "750", hi: "750" }, x: 60, y: 48, w: 30, size: 4.6 }
+              - { kind: line, line: 2, word: { en: three point three, hi: तीन दशमलव तीन }, after: 0.0, text: { en: "3 → 3.3", hi: "3 → 3.3" }, tone: bad, x: 82, y: 38, w: 30, size: 6 }
+              - { kind: line, line: 2, word: { en: fifty-three thousand, hi: तिरपन हज़ार }, after: 0.0, text: { en: "53,000", hi: "53,000" }, x: 82, y: 48, w: 30, size: 4.6 }
+              - { kind: stamp, style: board, tone: bad, line: 2, word: { en: never get there, hi: कभी नहीं }, after: 0.0, text: { en: "Never reached", hi: "कभी नहीं पहुँचते" }, x: 82, y: 28, size: 4.6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
           - en: Say your page gets three enquiries for every hundred visits. These are example numbers. To trust a rise to four, each version needs about fifty-three hundred visits.
             hi: मान लीजिए आपके पेज पर हर सौ विज़िट में तीन पूछताछ आती हैं। ये उदाहरण के आँकड़े हैं। चार तक की बढ़त पर भरोसा करने के लिए, हर वर्ज़न को करीब तिरपन सौ विज़िट चाहिए।
@@ -149,21 +203,23 @@ chapters:
       - id: small-traffic
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: What to test when you are small, hi: छोटे हों तो क्या टेस्ट करें }
-            left:
-              label: { en: Button colours and single words, hi: बटन के रंग और एक-एक शब्द }
-              text: { en: Small effects that need tens of thousands of visits, hi: छोटे असर जिनके लिए दसियों हज़ार विज़िट चाहिए }
-              note: { en: "Fine for Bing, a waiting game for you", hi: "बिंग के लिए ठीक, आपके लिए लंबा इंतज़ार" }
-              line: 0
-            right:
-              label: { en: The offer and the promise, hi: ऑफ़र और वादा }
-              text: { en: "\"₹2,000 off for couples\" against \"Free airport pickup\"", hi: "“कपल्स के लिए ₹2,000 की छूट” बनाम “एयरपोर्ट से मुफ़्त पिकअप”" }
-              accent: { en: "Free airport pickup", hi: "एयरपोर्ट से मुफ़्त पिकअप" }
-              note: { en: Big differences show up with a few hundred visits, hi: बड़े फ़र्क कुछ सौ विज़िट में दिख जाते हैं }
-              line: 1
-            verdict: { text: { en: "Small traffic? Test big ideas.", hi: "ट्रैफ़िक कम है? बड़े आइडिया टेस्ट कीजिए।" }, accent: { en: Test big ideas, hi: बड़े आइडिया टेस्ट कीजिए }, line: 2 }
+            set: shop
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: hero-strategist, x: 18, y: 97, h: 70, enter: fade, acts: [{ do: shake, line: 0, word: { en: wait for months, hi: महीनों इंतज़ार }, after: 0.2, amt: 1.2 }, { do: hop, line: 2, word: { en: bold tests, hi: बड़े टेस्ट }, amt: 7 }] }
+              - { art: icon-hourglass, x: 50, y: 90, h: 26, line: 0, word: { en: wait for months, hi: महीनों इंतज़ार }, after: -0.3, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 1, after: -0.2, to: down }] }
+              - { art: icon-banknote-arrow-up, x: 48, y: 90, h: 26, line: 1, word: { en: money off, hi: छूट }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+              - { art: minibus, x: 80, y: 97, h: 26, line: 1, word: { en: airport pickup, hi: एयरपोर्ट }, after: -0.3, enter: right, idle: none, flip: true }
+            words:
+              - { kind: line, line: 0, word: { en: few hundred, hi: कुछ सौ }, after: 0.0, text: { en: "A few hundred visits a week", hi: "हफ़्ते में कुछ सौ विज़िट" }, x: 60, y: 40, w: 100, size: 5.6, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: money off, hi: छूट }, after: 0.0, text: { en: "A: money off", hi: "A: छूट" }, x: 48, y: 52, size: 5, rot: -2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: airport pickup, hi: एयरपोर्ट }, after: 0.0, text: { en: "B: free pickup", hi: "B: मुफ़्त पिकअप" }, x: 80, y: 52, size: 5, rot: 2 }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: bold tests, hi: बड़े टेस्ट }, after: 0.0, text: { en: "Small traffic, bold tests", hi: "कम ट्रैफ़िक, बड़े टेस्ट" }, x: 62, y: 38, size: 6 }
+            fx:
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "सनराइज़ हॉलिडेज़" } }
         say:
           - en: Bing can test a shade of blue, because millions of people search every day. With a few hundred visits a week, you would wait for months.
             hi: बिंग नीले रंग का एक शेड टेस्ट कर सकता है, क्योंकि हर दिन करोड़ों लोग सर्च करते हैं। हफ़्ते में कुछ सौ विज़िट के साथ, आप महीनों इंतज़ार करते रह जाएँगे।
@@ -178,14 +234,20 @@ chapters:
       - id: rules
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: A test that tells the truth, hi: वह टेस्ट जो सच बताए }
-            steps:
-              - { icon: notebook-pen, title: { en: Write it down first, hi: पहले लिख लीजिए }, note: { en: "The change you expect, and the visits you need", hi: "आप क्या बदलाव चाहते हैं, और कितनी विज़िट चाहिए" }, line: 0 }
-              - { icon: users, title: { en: Split at random, hi: रैंडम तरीके से बाँटिए }, note: { en: Same weeks for both versions, hi: दोनों वर्ज़न के लिए वही हफ़्ते }, line: 1 }
-              - { icon: hourglass, title: { en: Wait for the number, hi: तय गिनती तक रुकिए }, note: { en: "Don't stop on a good day", hi: "किसी अच्छे दिन पर मत रुकिए" }, best: true, line: 2 }
-              - { icon: shield-check, title: { en: Someone else checks, hi: कोई और जाँचे }, note: { en: The maker is not the judge, hi: बनाने वाला खुद जज नहीं }, line: 3 }
+            set: airport
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: hero-researcher, x: 18, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: write down, hi: लिख लीजिए }, amt: 4 }, { do: hop, line: 3, word: { en: someone, hi: किसी ऐसे }, amt: 5 }] }
+              - { art: icon-notebook-pen, x: 84, y: 92, h: 28, line: 0, word: { en: write down, hi: लिख लीजिए }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: leave, line: 3, after: -0.3, to: down }] }
+              - { art: director-chair, x: 84, y: 97, h: 44, line: 3, word: { en: someone, hi: किसी ऐसे }, after: -0.1, enter: rise, idle: none }
+            words:
+              - { kind: stamp, style: board, line: 0, word: { en: write down, hi: लिख लीजिए }, after: 0.0, text: { en: "1 · Write it down first", hi: "1 · पहले लिखिए" }, x: 56, y: 22, size: 5 }
+              - { kind: stamp, style: board, line: 1, word: { en: at random, hi: रैंडम }, after: 0.0, text: { en: "2 · Same weeks, at random", hi: "2 · वही हफ़्ते, रैंडम" }, x: 56, y: 36, size: 5 }
+              - { kind: stamp, style: board, line: 2, word: { en: Wait, hi: रुकिए }, after: 0.0, text: { en: "3 · Wait for the visits", hi: "3 · विज़िट पूरी होने दें" }, x: 56, y: 50, size: 5 }
+              - { kind: stamp, style: board, tone: gold, line: 3, word: { en: someone, hi: किसी ऐसे }, after: 0.0, text: { en: "4 · Someone else checks", hi: "4 · कोई और जाँचे" }, x: 56, y: 64, size: 5 }
         say:
           - en: Before you start, write down the change you expect and how many visits you need. Deciding afterwards is how people fool themselves.
             hi: शुरू करने से पहले लिख लीजिए कि आप क्या बदलाव चाहते हैं और कितनी विज़िट चाहिए। बाद में तय करना, खुद को धोखा देने का तरीका है।
@@ -216,3 +278,27 @@ chapters:
           - { do: ring, target: { role: heading, name: Page tests, exact: true }, line: 0 }
           - { do: hover, target: { text: How a page test works }, line: 1 }
           - { do: ring, target: { text: No page tests yet }, line: 2 }
+      - id: this-week
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 54, zoom: 1.06 }
+              - { line: 0, word: { en: let the test run, hi: चलने दीजिए }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 22, y: 97, h: 56, enter: fade, idle: none }
+              - { art: icon-gift, x: 50, y: 92, h: 30, line: 0, word: { en: the offer, hi: खुद ऑफ़र }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-notebook-pen, x: 66, y: 92, h: 28, line: 0, word: { en: Write down, hi: लिखिए }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-flask-conical, x: 82, y: 92, h: 30, line: 0, word: { en: let the test run, hi: चलने दीजिए }, after: -0.2, enter: rise, idle: none, shadow: 1, acts: [{ do: glow, line: 0, word: { en: let the test run, hi: चलने दीजिए }, after: 0.3, to: 0.9 }] }
+            words:
+              - { kind: line, line: 0, word: { en: bold change, hi: बड़ा बदलाव }, after: 0.0, text: { en: "One bold change", hi: "एक बड़ा बदलाव" }, accent: { en: bold, hi: बड़ा }, x: 62, y: 26, w: 100, size: 7.4 }
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: let the test run, hi: चलने दीजिए }, after: 0.0, text: { en: "Then let it run", hi: "फिर चलने दीजिए" }, x: 66, y: 46, size: 6 }
+            fx:
+              - { fx: confetti, line: 0, word: { en: let the test run, hi: चलने दीजिए }, after: 0.3, at: [62, 30], n: 60, over: true }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
+        say:
+          - en: This week, pick one bold change, like the offer itself. Write down what you expect, then let the test run.
+            hi: इस हफ़्ते एक बड़ा बदलाव चुनिए, जैसे खुद ऑफ़र। लिखिए कि आप क्या उम्मीद करते हैं, फिर टेस्ट को चलने दीजिए।

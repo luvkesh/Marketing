@@ -12,6 +12,7 @@ fixture: demo-business
 music: calm
 narrator: michael
 icon: users
+title_after: better
 sources:
   - { title: "Clay Christensen's milkshake marketing (Carmen Nobel, Harvard Business School Working Knowledge, 14 Feb 2011)", url: "https://www.library.hbs.edu/working-knowledge/clay-christensens-milkshake-marketing" }
   - { title: "The four forces (Bob Moesta and Chris Spiek's model, jobstobedone.org)", url: "https://jobstobedone.org/the-four-forces/" }
@@ -22,59 +23,123 @@ chapters:
   - id: the-milkshake
     title: { en: "The milkshake lesson", hi: "मिल्कशेक का सबक" }
     scenes:
+      - id: open
+        type: motion
+        motion:
+          template: story
+          data:
+            set: shop
+            source: "Carmen Nobel, Harvard Business School Working Knowledge, 2011"
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 0, word: { en: did nothing, hi: कोई फ़र्क }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-strategist, x: 20, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: It asked, hi: उसने अपने }, amt: 4 }, { do: shake, line: 0, word: { en: did nothing, hi: कोई फ़र्क }, after: 0.2, amt: 1.6 }] }
+              - { art: family, x: 72, y: 97, h: 62, enter: fade, flip: true, acts: [{ do: hop, line: 0, word: { en: ideal shake, hi: सबसे अच्छा }, amt: 5 }] }
+              - { art: icon-clipboard-list, x: 41, y: 92, h: 28, line: 0, word: { en: It asked, hi: उसने अपने }, after: 0.0, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 0, word: { en: did nothing, hi: कोई फ़र्क }, after: 0.3 }] }
+            words:
+              - { kind: bubble, line: 0, word: { en: target customers, hi: सबसे अच्छा }, after: -0.2, side: right, text: { en: "“Thicker! Sweeter! Cheaper!”", hi: "“गाढ़ा! मीठा! सस्ता!”" }, x: 70, y: 40, w: 56, size: 5, until: { line: 0, word: { en: did nothing, hi: कोई फ़र्क }, after: -0.2 } }
+              - { kind: stamp, style: board, tone: bad, line: 0, word: { en: did nothing, hi: कोई फ़र्क }, after: 0.0, text: { en: "Sales: no change", hi: "बिक्री: वैसी ही" }, x: 56, y: 35, size: 6.4 }
+            fx:
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Milkshakes", hi: "मिल्कशेक" } }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }
+        say:
+          - en: A fast food chain wanted to sell more milkshakes. It asked its target customers what the ideal shake would be, and that did nothing for sales.
+            hi: एक फ़ास्ट फ़ूड चेन ज़्यादा मिल्कशेक बेचना चाहती थी। उसने अपने ग्राहकों से पूछा कि सबसे अच्छा शेक कैसा हो, और इससे बिक्री में कोई फ़र्क नहीं पड़ा।
+      - id: forty-percent
+        type: motion
+        motion:
+          template: story
+          data:
+            set: shop
+            source: "Carmen Nobel, Harvard Business School Working Knowledge, 2011"
+            camera:
+              - { x: 40, y: 54, zoom: 1.1 }
+              - { line: 0, word: { en: Forty percent, hi: चालीस प्रतिशत }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 18, y: 97, h: 70, enter: left, acts: [{ do: hop, line: 0, word: { en: just watching, hi: बस देखा }, amt: 4 }, { do: hop, line: 1, word: { en: different question, hi: अलग सवाल }, amt: 5 }] }
+              - { art: icon-binoculars, x: 34, y: 84, h: 26, line: 0, word: { en: just watching, hi: बस देखा }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: leave, line: 1, after: -0.3, to: down }] }
+              - { art: traveller, x: 88, y: 97, h: 62, line: 0, word: { en: Forty percent, hi: चालीस प्रतिशत }, after: 0.2, enter: right, flip: true, acts: [{ do: move, line: 0, word: { en: to take away, hi: साथ ले जाने }, after: 0.0, x: 66, dur: 1.4 }, { do: hop, line: 1, word: { en: What job, hi: किस काम }, amt: 4 }] }
+              - { art: icon-alarm-clock, x: 52, y: 90, h: 26, line: 0, word: { en: first thing, hi: सुबह-सुबह }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: shake, line: 0, word: { en: first thing, hi: सुबह-सुबह }, after: 0.4, amt: 2 }, { do: leave, line: 1, after: -0.3, to: down }] }
+            words:
+              - { kind: count, line: 0, word: { en: Forty percent, hi: चालीस प्रतिशत }, after: -0.3, to: 40, suffix: "%", dur: 1.0, label: { en: "of the shakes, bought early, to go", hi: "शेक सुबह-सुबह, साथ ले जाने को" }, accent: { en: early, hi: सुबह-सुबह }, x: 60, y: 40, until: { line: 1, after: -0.2 } }
+              - { kind: bubble, line: 1, word: { en: What job, hi: किस काम }, after: -0.3, side: left, text: { en: "“What job did you hire this shake to do?”", hi: "“आपने इस शेक को किस काम के लिए रखा?”" }, accent: { en: What job, hi: किस काम }, x: 44, y: 40, w: 60, size: 5 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }
+        say:
+          - en: Then a researcher working with Clayton Christensen spent a whole day in one restaurant, just watching. Forty percent of the milkshakes were bought first thing in the morning, by commuters, to take away.
+            speak: { en: "Then a researcher working with Clayton [Christensen](/kɹˈɪstənsən/) spent a whole day in one restaurant, just watching. Forty percent of the milkshakes were bought first thing in the morning, by commuters, to take away." }
+            hi: फिर क्लेटन क्रिस्टेनसन के साथ काम करने वाले एक शोधकर्ता ने पूरा दिन एक रेस्टोरेंट में बैठकर बस देखा। चालीस प्रतिशत मिल्कशेक सुबह-सुबह ऑफ़िस जाने वाले लोग साथ ले जाने के लिए ख़रीद रहे थे।
+          - en: The next morning, he asked those buyers a different question. What job did you hire this milkshake to do?
+            hi: अगली सुबह उसने उन ख़रीदारों से एक अलग सवाल पूछा। आपने इस मिल्कशेक को किस काम के लिए रखा?
+      - id: the-job
+        type: motion
+        motion:
+          template: story
+          data:
+            set: road
+            tag: { en: "The commute", hi: "ऑफ़िस का रास्ता" }
+            source: "Carmen Nobel, Harvard Business School Working Knowledge, 2011"
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 0, word: { en: bagel, hi: बेगल }, after: -0.3, x: 58, y: 56, zoom: 1.1, dur: 1.0 }
+            cast:
+              - { art: minibus, on_set: true, x: 30, y: 99, h: 34, enter: fade, idle: none, flip: true, acts: [{ do: move, line: 0, after: 0.2, x: 18, y: 82, h: 22, dur: 6, steps: 12 }] }
+              - { art: icon-hourglass, x: 50, y: 90, h: 26, line: 0, word: { en: boring drive, hi: उबाऊ ड्राइव }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-alarm-clock, x: 82, y: 90, h: 26, line: 0, word: { en: by ten, hi: दस बजे }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+            words:
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: one hand free, hi: एक हाथ खाली }, after: -0.1, text: { en: "One hand free", hi: "एक हाथ खाली" }, x: 50, y: 66, size: 5, rot: -2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: by ten, hi: दस बजे }, after: 0.1, text: { en: "Full till lunch", hi: "दोपहर तक पेट भरा" }, x: 82, y: 66, size: 5, rot: 2 }
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: bagel, hi: बेगल }, after: 0.2, text: { en: "Hired for the drive", hi: "ड्राइव के लिए रखा" }, x: 66, y: 32, size: 7 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
+        say:
+          - en: Most had a long, boring drive to work, and only one hand free. They weren't hungry yet, but knew they would be by ten, so they wanted something to fill the drive and last till lunch. A bagel or a doughnut did that job worse.
+            hi: ज़्यादातर की ऑफ़िस तक लंबी, उबाऊ ड्राइव थी, और सिर्फ़ एक हाथ खाली। उन्हें अभी भूख नहीं थी, पर पता था कि दस बजे तक लगेगी, इसलिए उन्हें कुछ ऐसा चाहिए था जो ड्राइव का वक़्त भरे और दोपहर तक पेट भरा रखे। बेगल या डोनट यह काम ठीक से नहीं कर पाते थे।
+      - id: better
+        type: motion
+        motion:
+          template: story
+          data:
+            set: shop
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-ideas, x: 22, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: even better, hi: और अच्छे }, amt: 6 }] }
+              - { art: icon-sparkles, x: 60, y: 90, h: 30, line: 0, word: { en: thicker, hi: गाढ़ा }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: glow, line: 0, word: { en: fruit, hi: फल }, to: 0.8 }] }
+            words:
+              - { kind: stamp, style: board, tone: good, line: 0, word: { en: thicker, hi: गाढ़ा }, after: 0.0, text: { en: "Thicker, with fruit", hi: "गाढ़ा, फल के साथ" }, x: 62, y: 46, size: 6.4 }
+            fx:
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Morning shakes", hi: "सुबह के शेक" } }
+              - { fx: burst, line: 0, word: { en: thicker, hi: गाढ़ा }, after: 0.1, at: [60, 86], size: 30 }
+        say:
+          - en: Now the way to sell more is clear. Do that job even better, for example with a thicker morning shake that has pieces of fruit in it.
+            hi: अब ज़्यादा बेचने का रास्ता साफ़ है। वही काम और अच्छे से कीजिए, जैसे सुबह के लिए एक गाढ़ा शेक, जिसमें फल के टुकड़े हों।
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Know your customer, past the basics", hi: "ग्राहक को जानना, बुनियादी बातों से आगे" }
-            lines:
-              - { text: { en: "Age, city and income", hi: "उम्र, शहर और आमदनी" }, line: 0 }
-              - { text: { en: "never bought anything.", hi: "ने कभी कुछ नहीं ख़रीदा।" }, line: 0 }
-              - { text: { en: "A moment does.", hi: "ख़रीदता है एक पल।" }, accent: { en: "A moment", hi: "एक पल" }, line: 1 }
+            set: stage
+            camera:
+              - { x: 50, y: 54, zoom: 1.06 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: traveller, x: 50, y: 97, h: 56, enter: fade, acts: [{ do: hop, line: 0, word: { en: different days, hi: अलग-अलग दिन }, amt: 5 }, { do: hop, line: 1, word: { en: Find the moment, hi: ढूँढ लीजिए }, amt: 6 }] }
+            words:
+              - { kind: line, line: 0, word: { en: Age, hi: उम्र }, after: 0.0, text: { en: "Age", hi: "उम्र" }, x: 22, y: 40, w: 40, size: 7, until: { line: 0, word: { en: different days, hi: अलग-अलग दिन }, after: 0.2 } }
+              - { kind: line, line: 0, word: { en: city, hi: शहर }, after: 0.0, text: { en: "City", hi: "शहर" }, x: 22, y: 58, w: 40, size: 7, until: { line: 0, word: { en: different days, hi: अलग-अलग दिन }, after: 0.2 } }
+              - { kind: line, line: 0, word: { en: income, hi: आमदनी }, after: 0.0, text: { en: "Income", hi: "आमदनी" }, x: 22, y: 76, w: 40, size: 7, until: { line: 0, word: { en: different days, hi: अलग-अलग दिन }, after: 0.2 } }
+            fx:
+              - { fx: paint, style: wall, line: 1, word: { en: a moment, hi: एक पल }, after: -0.1, text: { en: "A moment", hi: "एक पल" }, tone: good, at: [50, 26], w: 90, size: 28 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
           - en: Most customer profiles describe a person. Age, city, income. But the same person buys very differently on different days.
             hi: ज़्यादातर ग्राहक प्रोफ़ाइल एक इंसान के बारे में होती हैं। उम्र, शहर, आमदनी। पर वही इंसान अलग-अलग दिन बिल्कुल अलग तरह से ख़रीदता है।
           - en: What makes someone buy is a moment in their life. Find the moment, and you know what to say.
             hi: किसी को ख़रीदने पर मजबूर करता है उसकी ज़िंदगी का एक पल। वह पल ढूँढ लीजिए, तो आपको पता होगा कि क्या कहना है।
-      - id: forty-percent
-        type: motion
-        motion:
-          template: stat
-          data:
-            kicker: { en: "A fast food chain, studied with Clayton Christensen", hi: "एक फ़ास्ट फ़ूड चेन, क्लेटन क्रिस्टेनसन के साथ" }
-            title: { en: "Who was buying the milkshakes?", hi: "मिल्कशेक कौन ख़रीद रहा था?" }
-            value: 40
-            suffix: { en: "%", hi: "%" }
-            label: { en: "of milkshakes were bought first thing in the morning, to go", hi: "मिल्कशेक सुबह-सुबह ख़रीदे गए, साथ ले जाने के लिए" }
-            accent: { en: "first thing in the morning", hi: "सुबह-सुबह" }
-            line: 1
-            source: "Carmen Nobel, Harvard Business School Working Knowledge, 2011"
-        say:
-          - en: A fast food chain wanted to sell more milkshakes. It asked its target customers what the ideal shake would be, and that did nothing for sales.
-            hi: एक फ़ास्ट फ़ूड चेन ज़्यादा मिल्कशेक बेचना चाहती थी। उसने अपने ग्राहकों से पूछा कि सबसे अच्छा शेक कैसा हो, और इससे बिक्री में कोई फ़र्क नहीं पड़ा।
-          - en: Then a researcher working with Clayton Christensen spent a whole day in one restaurant, just watching. Forty percent of the milkshakes were bought first thing in the morning, by commuters, to take away.
-            speak: { en: "Then a researcher working with Clayton [Christensen](/kɹˈɪstənsən/) spent a whole day in one restaurant, just watching. Forty percent of the milkshakes were bought first thing in the morning, by commuters, to take away." }
-            hi: फिर क्लेटन क्रिस्टेनसन के साथ काम करने वाले एक शोधकर्ता ने पूरा दिन एक रेस्टोरेंट में बैठकर बस देखा। चालीस प्रतिशत मिल्कशेक सुबह-सुबह ऑफ़िस जाने वाले लोग साथ ले जाने के लिए ख़रीद रहे थे।
-      - id: the-job
-        type: motion
-        motion:
-          template: flow
-          data:
-            title: { en: "The job the milkshake was hired for", hi: "मिल्कशेक को किस काम के लिए रखा गया" }
-            steps:
-              - { icon: clipboard-list, title: { en: "Asked opinions", hi: "राय पूछी" }, note: { en: "What would a better shake be? It did not help sales", hi: "बेहतर शेक कैसा हो? बिक्री में कोई मदद नहीं" }, line: 0 }
-              - { icon: binoculars, title: { en: "Watched instead", hi: "फिर बस देखा" }, note: { en: "Who buys, at what time, and takes it where", hi: "कौन, किस समय ख़रीदता है, और कहाँ ले जाता है" }, line: 0 }
-              - { icon: lightbulb, title: { en: "Found the job", hi: "काम मिल गया" }, note: { en: "Fill a long, boring drive, last till lunch, one hand free", hi: "लंबी, उबाऊ ड्राइव भरना, दोपहर तक पेट भरा रखना, एक हाथ खाली" }, best: true, line: 1 }
-              - { icon: sparkles, title: { en: "Do that job better", hi: "वह काम बेहतर करें" }, note: { en: "Such as a thicker morning shake, with fruit pieces", hi: "जैसे सुबह के लिए गाढ़ा शेक, फल के टुकड़ों के साथ" }, line: 2 }
-            source: "Carmen Nobel, Harvard Business School Working Knowledge, 2011"
-        say:
-          - en: The next morning, he asked those buyers a different question. What job did you hire this milkshake to do?
-            hi: अगली सुबह उसने उन ख़रीदारों से एक अलग सवाल पूछा। आपने इस मिल्कशेक को किस काम के लिए रखा?
-          - en: Most had a long, boring drive to work, and only one hand free. They weren't hungry yet, but knew they would be by ten, so they wanted something to fill the drive and last till lunch. A bagel or a doughnut did that job worse.
-            hi: ज़्यादातर की ऑफ़िस तक लंबी, उबाऊ ड्राइव थी, और सिर्फ़ एक हाथ खाली। उन्हें अभी भूख नहीं थी, पर पता था कि दस बजे तक लगेगी, इसलिए उन्हें कुछ ऐसा चाहिए था जो ड्राइव का वक़्त भरे और दोपहर तक पेट भरा रखे। बेगल या डोनट यह काम ठीक से नहीं कर पाते थे।
-          - en: Now the way to sell more is clear. Do that job even better, for example with a thicker morning shake that has pieces of fruit in it.
-            hi: अब ज़्यादा बेचने का रास्ता साफ़ है। वही काम और अच्छे से कीजिए, जैसे सुबह के लिए एक गाढ़ा शेक, जिसमें फल के टुकड़े हों।
 
   - id: jobs
     title: { en: "Write the job, not the persona", hi: "पर्सोना नहीं, काम लिखिए" }
@@ -82,22 +147,25 @@ chapters:
       - id: persona-vs-job
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "A persona, then a job", hi: "एक पर्सोना, फिर एक काम" }
-            left:
-              label: { en: "A persona", hi: "पर्सोना" }
-              text: { en: "Priya, 34, Pune, IT manager, loves travel", hi: "प्रिया, 34, पुणे, आईटी मैनेजर, घूमने की शौक़ीन" }
-              note: { en: "True, but it tells you nothing to say", hi: "सच है, पर कुछ कहने को नहीं देता" }
-              line: 0
-            right:
-              label: { en: "A job", hi: "काम" }
-              text: { en: "An April trip kids and my parents love, without me doing all the work", hi: "अप्रैल की एक ट्रिप जो बच्चों और मेरे माता-पिता को पसंद आए, और सारा काम मुझे न करना पड़े" }
-              accent: { en: "without me doing all the work", hi: "सारा काम मुझे न करना पड़े" }
-              note: { en: "A moment, a goal and a worry: three posts already", hi: "एक पल, एक लक्ष्य और एक चिंता: तीन पोस्ट तैयार" }
-              line: 1
-            verdict: { text: { en: "Your real rival is anything else that does the job", hi: "आपका असली मुकाबला हर वह चीज़ है जो यही काम करे" }, accent: { en: "anything else", hi: "हर वह चीज़" }, line: 2 }
-            source: "Illustrative example"
+            set: airport
+            camera:
+              - { x: 40, y: 54, zoom: 1.08 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: traveller, x: 18, y: 97, h: 64, enter: fade, acts: [{ do: shake, line: 0, word: { en: tells you nothing, hi: कुछ नहीं मिलता }, amt: 1.4 }, { do: leave, line: 1, after: -0.4, to: left }] }
+              - { art: family, x: 30, y: 97, h: 62, line: 1, after: 0.0, enter: left, acts: [{ do: hop, line: 1, word: { en: both love, hi: दोनों को }, amt: 5 }] }
+              - { art: icon-party-popper, x: 68, y: 90, h: 26, line: 2, word: { en: wedding, hi: शादी }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-compass, x: 86, y: 90, h: 26, line: 2, word: { en: cheaper trip, hi: सस्ती ट्रिप }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+            words:
+              - { kind: stamp, style: luggage, line: 0, word: { en: thirty-four, hi: चौंतीस }, after: 0.0, text: { en: "34 · Pune", hi: "34 · पुणे" }, x: 44, y: 46, size: 5.4, rot: -2, until: { line: 1, after: -0.3 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: loves travel, hi: शौक़ीन }, after: 0.0, text: { en: "Loves travel", hi: "घूमने की शौक़ीन" }, x: 44, y: 62, size: 5.4, rot: 2, until: { line: 1, after: -0.3 } }
+              - { kind: stamp, style: board, line: 1, word: { en: April, hi: अप्रैल }, after: -0.1, text: { en: "April · kids + parents", hi: "अप्रैल · बच्चे + माता-पिता" }, x: 70, y: 26, size: 5.2 }
+              - { kind: line, line: 1, word: { en: doing all the work, hi: सारा काम }, after: -0.2, text: { en: "…without me doing all the work", hi: "…सारा काम मुझे न करना पड़े" }, accent: { en: all the work, hi: सारा काम }, x: 70, y: 44, w: 92, size: 5.4, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: ink, tone: bad, line: 2, word: { en: real rival, hi: असली मुकाबला }, after: 0.0, text: { en: "Your real rival", hi: "असली मुकाबला" }, x: 77, y: 60, size: 6, rot: -4 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
           - en: Here is an example for a travel company. A persona says Priya, thirty-four, from Pune, loves travel. It is true, and it tells you nothing to say.
             speak: { en: "Here is an example for a travel company. A persona says [Priya](/pɹˈiə/), thirty-four, from Pune, loves travel. It is true, and it tells you nothing to say." }
@@ -109,15 +177,24 @@ chapters:
       - id: four-forces
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Four forces in every switch", hi: "हर बदलाव में चार ताक़तें" }
-            steps:
-              - { icon: flame, title: { en: "Push", hi: "धक्का" }, note: { en: "Something in their life isn't working", hi: "ज़िंदगी में कुछ ठीक नहीं चल रहा" }, line: 0 }
-              - { icon: magnet, title: { en: "Pull", hi: "खिंचाव" }, note: { en: "The better life they picture", hi: "बेहतर ज़िंदगी जिसकी वे कल्पना करते हैं" }, line: 0 }
-              - { icon: shield-check, title: { en: "Anxiety", hi: "चिंता" }, note: { en: "Will it work? What if it goes wrong?", hi: "क्या यह चलेगा? गड़बड़ हुई तो?" }, best: true, line: 1 }
-              - { icon: history, title: { en: "Habit", hi: "आदत" }, note: { en: "What they have always done", hi: "जो वे हमेशा से करते आए हैं" }, line: 2 }
+            set: stage
             source: "Bob Moesta and Chris Spiek, jobstobedone.org"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: traveller, x: 50, y: 97, h: 62, enter: fade, acts: [{ do: move, line: 0, word: { en: the pull, hi: खिंचाव }, after: 0.2, x: 58, dur: 1.2 }, { do: move, line: 1, word: { en: anxiety, hi: चिंता }, after: 0.2, x: 50, dur: 1.2 }, { do: move, line: 2, word: { en: habit, hi: आदत }, after: 0.2, x: 44, dur: 1.2 }] }
+              - { art: icon-flame, x: 22, y: 44, h: 24, line: 0, word: { en: push, hi: धक्का }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-magnet, x: 82, y: 44, h: 24, line: 0, word: { en: the pull, hi: खिंचाव }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-shield-check, x: 22, y: 80, h: 24, line: 1, word: { en: anxiety, hi: चिंता }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 2, word: { en: take away, hi: दूर कर }, to: 0.9 }] }
+              - { art: icon-history, x: 82, y: 80, h: 24, line: 2, word: { en: habit, hi: आदत }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: push, hi: धक्का }, after: 0.0, text: { en: "Push →", hi: "धक्का →" }, tone: good, x: 22, y: 50, w: 40, size: 5.2 }
+              - { kind: line, line: 0, word: { en: the pull, hi: खिंचाव }, after: 0.0, text: { en: "← Pull", hi: "← खिंचाव" }, tone: good, x: 82, y: 50, w: 40, size: 5.2 }
+              - { kind: line, line: 1, word: { en: anxiety, hi: चिंता }, after: 0.0, text: { en: "Anxiety", hi: "चिंता" }, x: 22, y: 87, w: 40, size: 5.2 }
+              - { kind: line, line: 2, word: { en: habit, hi: आदत }, after: 0.0, text: { en: "Habit", hi: "आदत" }, x: 82, y: 87, w: 40, size: 5.2 }
+              - { kind: stamp, style: ribbon, tone: gold, line: 2, word: { en: take away, hi: दूर कर }, after: 0.0, text: { en: "Take one away", hi: "एक चिंता हटाइए" }, x: 50, y: 22, size: 7 }
         say:
           - en: Bob Moesta and Chris Spiek describe four forces behind every switch. Two move people forward. The push of a situation that isn't working, and the pull of a better one.
             hi: बॉब मोएस्टा और क्रिस स्पीक हर बदलाव के पीछे चार ताक़तें बताते हैं। दो लोगों को आगे बढ़ाती हैं। ऐसे हालात का धक्का जो ठीक नहीं चल रहे, और बेहतर हालात का खिंचाव।
@@ -134,24 +211,25 @@ chapters:
       - id: interview-chat
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            side: right
-            kicker: { en: "Ask about what happened", hi: "जो हुआ उसके बारे में पूछिए" }
-            title: { en: "Five minutes with a recent customer", hi: "हाल के ग्राहक के साथ पाँच मिनट" }
-            platform: whatsapp
-            format: chat
-            handle: Sunrise Holidays
-            messages:
-              - { from: us, text: { en: "Welcome back! What was going on when you first started looking for this trip?", hi: "वापसी पर स्वागत है! जब आपने यह ट्रिप ढूँढनी शुरू की, तब क्या चल रहा था?" }, time: "11:02", line: 0 }
-              - { from: them, text: { en: "My parents' 40th anniversary was in March and we'd never taken them anywhere", hi: "मार्च में मम्मी-पापा की 40वीं सालगिरह थी, और हम उन्हें कभी कहीं नहीं ले गए थे" }, time: "11:05", line: 0 }
-              - { from: us, text: { en: "What nearly stopped you booking?", hi: "किस बात ने आपको बुक करने से लगभग रोक दिया था?" }, time: "11:06", line: 1 }
-              - { from: them, text: { en: "Papa's knees. I wasn't sure he could manage the hill walks", hi: "पापा के घुटने। पक्का नहीं था कि वे पहाड़ी रास्ते चल पाएँगे" }, time: "11:09", line: 1 }
-            callouts:
-              - { icon: flame, text: { en: "The push: a date that mattered", hi: "धक्का: एक ख़ास तारीख" }, line: 0 }
-              - { icon: search, text: { en: "Ask what nearly stopped them", hi: "पूछिए कि किस बात ने लगभग रोका" }, accent: { en: nearly stopped, hi: लगभग रोका }, line: 1 }
-              - { icon: shield-check, text: { en: "The anxiety: your next post", hi: "चिंता: आपकी अगली पोस्ट" }, accent: { en: "your next post", hi: "आपकी अगली पोस्ट" }, line: 2 }
-            source: "Illustrative example"
+            set: night-desk
+            tag: { en: "Five minutes on WhatsApp", hi: "व्हाट्सऐप पर पाँच मिनट" }
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+              - { line: 2, after: -0.3, x: 56, y: 54, zoom: 1.08, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 16, y: 97, h: 54, enter: fade, idle: none }
+              - { art: traveller, x: 86, y: 97, h: 62, flip: true, enter: right, acts: [{ do: hop, line: 0, word: { en: first started, hi: ढूँढना शुरू }, amt: 4 }, { do: shake, line: 1, word: { en: nearly stopped, hi: लगभग रोक }, after: 0.8, amt: 1.2 }] }
+              - { art: icon-smartphone, x: 50, y: 92, h: 26, line: 0, after: 0.0, enter: pop, idle: none, shadow: 1 }
+            words:
+              - { kind: bubble, line: 0, word: { en: what they think, hi: राय नहीं }, after: 0.2, side: left, text: { en: "“What was going on when you started looking?”", hi: "“ढूँढना शुरू किया, तब क्या चल रहा था?”" }, x: 36, y: 30, w: 52, size: 4.4, until: { line: 1, after: -0.2 } }
+              - { kind: bubble, line: 0, word: { en: first started, hi: ढूँढना शुरू }, after: 0.6, side: right, text: { en: "“My parents' 40th anniversary was in March.”", hi: "“मार्च में मम्मी-पापा की 40वीं सालगिरह थी।”" }, x: 62, y: 58, w: 52, size: 4.4, until: { line: 1, after: -0.2 } }
+              - { kind: bubble, line: 1, after: -0.1, side: left, text: { en: "“What nearly stopped you booking?”", hi: "“किस बात ने बुक करने से लगभग रोका?”" }, accent: { en: nearly stopped, hi: लगभग रोका }, x: 36, y: 30, w: 52, size: 4.4, until: { line: 2, after: -0.2 } }
+              - { kind: bubble, line: 1, word: { en: anxiety, hi: चिंता }, after: -0.2, side: right, text: { en: "“Papa's knees. The hill walks.”", hi: "“पापा के घुटने। पहाड़ी रास्ते।”" }, x: 62, y: 58, w: 52, size: 4.4 }
+              - { kind: stamp, style: board, tone: good, line: 2, word: { en: next post, hi: अगली पोस्ट }, after: 0.0, text: { en: "Next post: no long walks", hi: "अगली पोस्ट: लंबा पैदल नहीं" }, x: 46, y: 22, size: 5 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: Run this interview with five recent customers. Ask about what happened, not what they think. What was going on when you first started looking?
             hi: यह बातचीत हाल के पाँच ग्राहकों से कीजिए। जो हुआ उसके बारे में पूछिए, उनकी राय नहीं। जब आपने ढूँढना शुरू किया, तब क्या चल रहा था?
@@ -166,14 +244,20 @@ chapters:
       - id: thought-of
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            text: { en: "To be bought, a brand must first be thought of.", hi: "ख़रीदे जाने के लिए, ब्रांड को पहले याद आना होगा।" }
-            accent: { en: "first be thought of", hi: "पहले याद आना" }
-            who: Jenni Romaniuk and Byron Sharp
-            role: { en: "Ehrenberg-Bass Institute", hi: "एरेनबर्ग-बास इंस्टीट्यूट" }
-            source: "Quoted in Marketing Week"
-            line: 0
+            set: tribunal
+            source: "Jenni Romaniuk and Byron Sharp, quoted in Marketing Week"
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+            cast:
+              - { art: hero-researcher, x: 20, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: one line, hi: एक लाइन }, amt: 5 }] }
+              - { art: icon-lightbulb, x: 70, y: 90, h: 30, line: 0, word: { en: mental availability, hi: मेंटल अवेलेबिलिटी }, after: -0.2, enter: rise, idle: none, shadow: 1, acts: [{ do: glow, line: 0, word: { en: come to mind, hi: याद आने }, to: 0.9 }] }
+            words:
+              - { kind: line, line: 0, word: { en: To be bought, hi: ख़रीदे जाने }, after: -0.2, text: { en: "“To be bought, a brand must first be thought of.”", hi: "“ख़रीदे जाने के लिए, ब्रांड को पहले याद आना होगा।”" }, accent: { en: first be thought of, hi: पहले याद आना }, x: 62, y: 28, w: 110, size: 6.4 }
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: mental availability, hi: मेंटल अवेलेबिलिटी }, after: 0.0, text: { en: "Mental availability", hi: "मेंटल अवेलेबिलिटी" }, x: 70, y: 58, size: 5.4, rot: -2 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
           - en: Researchers at the Ehrenberg-Bass Institute put it in one line. To be bought, a brand must first be thought of. They call that mental availability, the chance you come to mind in a buying situation.
             say_as: { bass: fish }
@@ -181,16 +265,29 @@ chapters:
       - id: entry-points
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Buying moments for a travel company", hi: "एक ट्रैवल कंपनी के लिए ख़रीद के पल" }
-            items:
-              - { icon: calendar, text: { en: "When: a long weekend is coming", hi: "कब: लंबा वीकेंड आने वाला है" }, accent: { en: "When", hi: "कब" }, line: 1 }
-              - { icon: party-popper, text: { en: "Why: a parents' anniversary", hi: "क्यों: माता-पिता की सालगिरह" }, accent: { en: "Why", hi: "क्यों" }, line: 1 }
-              - { icon: users, text: { en: "With whom: the kids, right after exams", hi: "किसके साथ: बच्चे, परीक्षा ख़त्म होते ही" }, accent: { en: "With whom", hi: "किसके साथ" }, line: 2 }
-              - { icon: compass, text: { en: "Where from: escaping the May heat in Delhi", hi: "कहाँ से: दिल्ली की मई की गर्मी से बचना" }, accent: { en: "Where from", hi: "कहाँ से" }, line: 2 }
-              - { icon: coins, text: { en: "With what: the Diwali bonus has arrived", hi: "किससे: दिवाली बोनस आ गया है" }, accent: { en: "With what", hi: "किससे" }, line: 2 }
+            set: airport
             source: "Example moments; method from the LinkedIn B2B Institute and Ehrenberg-Bass"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: family, x: 11, y: 97, h: 50, enter: fade, acts: [{ do: hop, line: 2, word: { en: win, hi: ज़्यादा ग्राहक }, amt: 6 }] }
+              - { art: icon-calendar, x: 28, y: 74, h: 24, line: 1, word: { en: When, hi: कब }, after: -0.1, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-party-popper, x: 44, y: 74, h: 24, line: 1, word: { en: why, hi: क्यों }, after: -0.1, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-users, x: 60, y: 74, h: 24, line: 2, word: { en: With whom, hi: किसके साथ }, after: -0.1, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-compass, x: 76, y: 74, h: 24, line: 2, word: { en: from where, hi: कहाँ से }, after: -0.1, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-coins, x: 92, y: 74, h: 24, line: 2, word: { en: what money, hi: किस पैसे }, after: -0.1, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: category entry points, hi: कैटेगरी एंट्री }, after: -0.2, text: { en: "Buying moments", hi: "ख़रीद के पल" }, accent: { en: moments, hi: पल }, x: 58, y: 20, w: 120, size: 8.6 }
+              - { kind: line, line: 1, word: { en: When, hi: कब }, after: 0.1, text: { en: "Long weekend", hi: "लंबा वीकेंड" }, x: 28, y: 82, w: 15, size: 4.2 }
+              - { kind: line, line: 1, word: { en: why, hi: क्यों }, after: 0.1, text: { en: "Anniversary", hi: "सालगिरह" }, x: 44, y: 82, w: 15, size: 4.2 }
+              - { kind: line, line: 2, word: { en: With whom, hi: किसके साथ }, after: 0.1, text: { en: "The kids", hi: "बच्चे" }, x: 60, y: 82, w: 15, size: 4.2 }
+              - { kind: line, line: 2, word: { en: from where, hi: कहाँ से }, after: 0.1, text: { en: "Delhi heat", hi: "दिल्ली की गर्मी" }, x: 76, y: 82, w: 15, size: 4.2 }
+              - { kind: line, line: 2, word: { en: what money, hi: किस पैसे }, after: 0.1, text: { en: "Diwali bonus", hi: "दिवाली बोनस" }, x: 92, y: 82, w: 15, size: 4.2 }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: win, hi: ज़्यादा ग्राहक }, after: 0.0, text: { en: "More moments, more customers", hi: "ज़्यादा पल, ज़्यादा ग्राहक" }, x: 62, y: 42, size: 6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: The cues that bring a brand to mind are called category entry points. Not places you buy from, but the situations people are in when they need you.
             hi: जिन इशारों से कोई ब्रांड याद आता है, उन्हें कैटेगरी एंट्री पॉइंट्स कहते हैं। वे जगहें नहीं जहाँ से लोग ख़रीदते हैं, बल्कि वे हालात जिनमें लोगों को आपकी ज़रूरत पड़ती है।
@@ -202,21 +299,21 @@ chapters:
       - id: moment-search
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            side: left
-            kicker: { en: "One moment, one piece of work", hi: "एक पल, एक काम" }
-            title: { en: "Be the answer for the moment", hi: "उस पल का जवाब बनिए" }
-            platform: google
-            format: search
-            query: { en: "long weekend trip from pune with parents", hi: "पुणे से माता-पिता के साथ लंबे वीकेंड की ट्रिप" }
-            results:
-              - { url: "sunriseholidays.example › long-weekends", title: { en: "Parents coming? 3 hill stays, no long walks", hi: "माता-पिता साथ हैं? 3 पहाड़ी ठिकाने, लंबे रास्ते नहीं" }, snippet: { en: "Lifts, short drives, ground floor rooms…", hi: "लिफ़्ट, छोटी ड्राइव, ग्राउंड फ़्लोर के कमरे…" }, best: true, line: 1 }
-              - { url: "travelguide.example › maharashtra", title: { en: "Best places in Maharashtra", hi: "महाराष्ट्र की सबसे अच्छी जगहें" }, snippet: { en: "A complete guide…", hi: "पूरी गाइड…" } }
-            callouts:
-              - { icon: search, text: { en: "People search in moments, not in package names", hi: "लोग पलों में खोजते हैं, पैकेज के नामों में नहीं" }, line: 0 }
-              - { icon: shield-check, text: { en: "The interview's anxiety, answered in the title", hi: "बातचीत वाली चिंता का जवाब, शीर्षक में ही" }, accent: { en: "answered in the title", hi: "शीर्षक में ही" }, line: 2 }
-            source: "Illustrative example"
+            set: night-desk
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+              - { line: 2, after: -0.3, x: 58, y: 48, zoom: 1.1, dur: 1.0 }
+            cast:
+              - { art: hero-search, x: 18, y: 97, h: 70, enter: fade, acts: [{ do: shake, line: 0, word: { en: Nobody types, hi: कोई सनराइज़ }, after: 0.4, amt: 1.4 }, { do: hop, line: 1, word: { en: long weekend, hi: लंबे वीकेंड }, amt: 5 }] }
+            words:
+              - { kind: card, line: 0, word: { en: Nobody types, hi: कोई सनराइज़ }, after: 0.0, icon: search, text: { en: "Sunrise deluxe hill package", hi: "सनराइज़ डीलक्स हिल पैकेज" }, x: 64, y: 30, w: 96, size: 5, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: ink, tone: bad, line: 0, word: { en: Nobody types, hi: कोई सनराइज़ }, after: 0.6, text: { en: "Nobody types this", hi: "कोई नहीं लिखता" }, x: 64, y: 50, size: 6, rot: -4, until: { line: 1, after: -0.2 } }
+              - { kind: card, line: 1, word: { en: long weekend, hi: लंबे वीकेंड }, after: -0.2, icon: search, text: { en: "long weekend trip from pune with parents", hi: "पुणे से माता-पिता के साथ लंबे वीकेंड की ट्रिप" }, x: 64, y: 30, w: 96, size: 4.6 }
+              - { kind: card, line: 2, word: { en: the title, hi: शीर्षक }, after: -0.2, icon: house, text: { en: "Parents coming? 3 hill stays, no long walks", hi: "माता-पिता साथ हैं? 3 पहाड़ी ठिकाने, लंबे रास्ते नहीं" }, accent: { en: no long walks, hi: लंबे रास्ते नहीं }, note: { en: "sunriseholidays.example", hi: "sunriseholidays.example" }, x: 64, y: 54, w: 96, size: 4.6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: People search in moments, not in package names. Nobody types Sunrise deluxe hill package.
             hi: लोग पलों में खोजते हैं, पैकेज के नामों में नहीं। कोई सनराइज़ डीलक्स हिल पैकेज टाइप नहीं करता।
@@ -231,15 +328,23 @@ chapters:
       - id: mistakes
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "What good customer research avoids", hi: "अच्छी ग्राहक रिसर्च किन बातों से बचती है" }
-            items:
-              - { tone: dont, icon: clipboard-list, text: { en: "Asking what people would like, instead of what they did", hi: "यह पूछना कि लोग क्या चाहेंगे, बजाय इसके कि उन्होंने क्या किया" }, line: 0 }
-              - { tone: dont, icon: users, text: { en: "Describing a person and skipping the moment", hi: "इंसान का ब्यौरा देना और पल को छोड़ देना" }, line: 1 }
-              - { tone: dont, icon: magnet, text: { en: "Adding more pull, and never removing the anxiety", hi: "बस खिंचाव बढ़ाते जाना, चिंता कभी दूर न करना" }, accent: { en: "never removing the anxiety", hi: "चिंता कभी दूर न करना" }, line: 2 }
-              - { tone: do, icon: target, text: { en: "Speaking to the situation they are in", hi: "उस हालात से बात करना जिसमें वे हैं" }, line: 3 }
+            set: tribunal
             source: "Harvard Business School Working Knowledge, Feb 2011; jobstobedone.org; LinkedIn B2B Institute"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: judge, on_set: true, x: 26, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: Three mistakes, hi: तीन गलतियों }, amt: 4 }] }
+              - { art: icon-clipboard-list, x: 62, y: 92, h: 26, line: 0, word: { en: would like, hi: क्या चाहिए }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 0, word: { en: nothing changed, hi: कुछ नहीं बदला }, after: 0.4, to: down }] }
+              - { art: icon-users, x: 62, y: 92, h: 26, line: 1, after: 0.0, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 1, word: { en: makes them buy, hi: मजबूर करता }, after: 0.4, to: down }] }
+              - { art: icon-magnet, x: 62, y: 92, h: 26, line: 2, after: 0.0, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 2, word: { en: cheapest win, hi: सबसे सस्ती }, after: 0.0, to: down }] }
+              - { art: target, x: 82, y: 95, h: 34, line: 3, after: 0.0, enter: rise, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: would like, hi: क्या चाहिए }, after: 0.0, text: { en: "Asking what they'd like", hi: "राय पूछना" }, tone: bad, x: 66, y: 36, w: 60, size: 5.6, until: { line: 1, after: -0.1 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "Skipping the moment", hi: "पल छोड़ देना" }, tone: bad, x: 66, y: 36, w: 60, size: 5.6, until: { line: 2, after: -0.1 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "Only adding pull", hi: "बस खिंचाव" }, tone: bad, x: 66, y: 36, w: 60, size: 5.6, until: { line: 3, after: -0.1 } }
+              - { kind: stamp, style: board, tone: good, line: 3, word: { en: the situation, hi: हालात से }, after: 0.0, text: { en: "Speak to the moment", hi: "उस पल से बात करें" }, x: 70, y: 50, size: 5.2 }
         say:
           - en: Three mistakes to avoid. Asking people what they would like. The milkshake chain did exactly that, and nothing changed.
             hi: तीन गलतियों से बचिए। लोगों से पूछना कि उन्हें क्या चाहिए। मिल्कशेक वाली चेन ने ठीक यही किया, और कुछ नहीं बदला।
@@ -268,3 +373,27 @@ chapters:
           - { do: ring, target: { role: heading, name: Customer groups, exact: true }, line: 0 }
           - { do: ring, target: { text: No customer groups yet }, line: 0 }
           - { do: zoom, target: { role: heading, name: New customer group }, scale: 1.4, line: 1 }
+      - id: this-week
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 54, zoom: 1.06 }
+              - { line: 0, word: { en: next post, hi: अगली पोस्ट }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 24, y: 97, h: 56, enter: fade, idle: none }
+              - { art: icon-smartphone, x: 52, y: 92, h: 30, line: 0, word: { en: five recent, hi: पाँच ग्राहकों }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: nearly stopped, hi: लगभग रोका }, amt: 5 }] }
+              - { art: icon-shield-check, x: 76, y: 92, h: 30, line: 0, word: { en: that worry, hi: उसी चिंता }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 0, word: { en: next post, hi: अगली पोस्ट }, to: 0.9 }] }
+            words:
+              - { kind: line, line: 0, word: { en: five recent, hi: पाँच ग्राहकों }, after: 0.0, text: { en: "5 customers", hi: "5 ग्राहक" }, x: 52, y: 52, w: 40, size: 6, until: { line: 0, word: { en: next post, hi: अगली पोस्ट }, after: -0.2 } }
+              - { kind: line, line: 0, word: { en: nearly stopped, hi: लगभग रोका }, after: 0.0, text: { en: "What nearly stopped you?", hi: "किस बात ने लगभग रोका?" }, accent: { en: nearly stopped, hi: लगभग रोका }, x: 62, y: 28, w: 110, size: 6.4 }
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: next post, hi: अगली पोस्ट }, after: 0.0, text: { en: "Answer it next post", hi: "अगली पोस्ट में जवाब" }, x: 76, y: 52, size: 5.6 }
+            fx:
+              - { fx: confetti, line: 0, word: { en: next post, hi: अगली पोस्ट }, after: 0.2, at: [60, 30], n: 60, over: true }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
+        say:
+          - en: This week, message five recent customers. Ask what was going on, and what nearly stopped them. Then answer that worry in your next post.
+            hi: इस हफ़्ते हाल के पाँच ग्राहकों को मैसेज कीजिए। पूछिए कि तब क्या चल रहा था, और किस बात ने उन्हें लगभग रोका। फिर अपनी अगली पोस्ट में उसी चिंता का जवाब दीजिए।

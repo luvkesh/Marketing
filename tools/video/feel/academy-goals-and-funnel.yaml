@@ -1,5 +1,11 @@
 # How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
 title: "intriguing, a surprising number"
+open:
+  - ["storyteller, a surprise", "astonished, it worked anyway"]
+  - ["decisive, a bold bet", "confident, landing it"]
+airbnb:
+  - "impressed, slowing on the number"
+  - ["the payoff, delighted", "nodding"]
 hook:
   - ["leaning in", "surprised, a quiet truth"]
   - ["clear, setting out the idea", "brisk, then patient and warm"]
@@ -15,13 +21,10 @@ sixty-forty:
   - ["respectful", "clear, weighing it out"]
   - ["fair, not a law", "picking out the contrast"]
   - ["patient, a mentor's advice", "wry, a warning"]
-airbnb:
-  - ["storyteller, a bold bet", "decisive"]
-  - "impressed, slowing on the number"
-  - ["the payoff, delighted", "nodding"]
 funnel-numbers:
   - ["brisk, down to work", "helpful"]
   - ["clear", "interested, then the number"]
+five-enquiries:
   - "clear"
   - ["doing the sum, a little sobering", "practical, firm"]
 sharp-goal:

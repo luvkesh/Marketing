@@ -104,19 +104,19 @@ export default async function Inbox({
       <p className="mb-3 text-[0.9375rem] font-medium" data-testid="inbox-summary">
         {summary(counts, Boolean(kind) || needsPerson)}
       </p>
-      <nav aria-label="Filter the inbox" className="mb-4 flex flex-wrap items-center gap-2 text-[0.8125rem]">
+      <nav aria-label="Filter the inbox" className="mos-chips mb-4 items-center">
         {KIND_FILTERS.map((f) => {
           // Each chip counts within the other filter, so its number matches the list it opens.
           const n = kindCount(counts, f.value, needsPerson);
           const label = n ? `${f.label} (${n})` : f.label;
           return f.value === kind ? (
-            <span key={f.value} aria-current="page" className="rounded-full border border-accent px-3 py-1 font-medium">
+            <span key={f.value} aria-current="page" className="mos-chip">
               {label}
             </span>
           ) : (
             <Link
               key={f.value}
-              className="rounded-full border border-border px-3 py-1 hover:bg-surface-muted"
+              className="mos-chip"
               href={inboxHref(base, f.value, needsPerson)}
             >
               {label}
@@ -124,11 +124,7 @@ export default async function Inbox({
           );
         })}
         <Link
-          className={
-            needsPerson
-              ? "rounded-full border border-danger px-3 py-1 font-medium text-danger"
-              : "rounded-full border border-border px-3 py-1 hover:bg-surface-muted"
-          }
+          className="mos-chip"
           aria-current={needsPerson ? "page" : undefined}
           href={inboxHref(base, kind, !needsPerson)}
         >

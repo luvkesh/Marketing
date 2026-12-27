@@ -76,9 +76,12 @@
   --mos-track-edge: rgb(0 0 0 / 0.1);
   /* The chosen pill of a link switcher (mos-segmented). */
   --mos-pill-fill: var(--mos-liquid-fill);
-  /* The edge of the chosen tab, Segmented option and mos-segmented link: the muted text colour,
-     3:1 or more against the track in both themes (it follows the theme's own muted colour). */
-  --mos-chosen-edge: var(--mos-text-muted);
+  --mos-pill-edge: var(--mos-liquid-edge);
+  /* A chosen row in a list (setup steps, the menu, a lesson's chapters): a soft emerald tint
+     and ring, so the chosen one stands out from its neighbours and from hover (owner,
+     2026-12-25: "the selected first tab/option does not appear highlighted"). */
+  --mos-chosen-tint: color-mix(in srgb, #0a7d56 12%, var(--mos-surface-raised));
+  --mos-chosen-ring: color-mix(in srgb, #0a7d56 45%, transparent);
   --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.35);
   /* The light caught in a glass card's corners (mos-liquid, mos-glass). */
   --mos-liquid-glow: rgb(255 255 255 / 0.35);
@@ -153,7 +156,9 @@
   --mos-liquid-edge: rgb(0 0 0 / 0.5);
   --mos-track-edge: rgb(255 255 255 / 0.12);
   --mos-pill-fill: rgb(255 255 255 / 0.14);
-  --mos-chosen-edge: var(--mos-text-muted);
+  --mos-pill-edge: rgb(255 255 255 / 0.18);
+  --mos-chosen-tint: color-mix(in srgb, #2fb985 20%, var(--mos-surface-raised));
+  --mos-chosen-ring: color-mix(in srgb, #2fb985 55%, transparent);
   --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(255 255 255 / 0.02);
   --mos-liquid-glow: rgb(255 255 255 / 0.015);
   --mos-liquid-glow-soft: rgb(255 255 255 / 0);
@@ -211,7 +216,9 @@
     --mos-liquid-edge: rgb(0 0 0 / 0.5);
     --mos-track-edge: rgb(255 255 255 / 0.12);
     --mos-pill-fill: rgb(255 255 255 / 0.14);
-    --mos-chosen-edge: var(--mos-text-muted);
+    --mos-pill-edge: rgb(255 255 255 / 0.18);
+    --mos-chosen-tint: color-mix(in srgb, #2fb985 20%, var(--mos-surface-raised));
+    --mos-chosen-ring: color-mix(in srgb, #2fb985 55%, transparent);
     --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(255 255 255 / 0.02);
     --mos-liquid-glow: rgb(255 255 255 / 0.015);
     --mos-liquid-glow-soft: rgb(255 255 255 / 0);
@@ -581,21 +588,16 @@ em.mos-premium {
     align-items: center;
   }
 }
-/*
- * The chosen one of a pill switcher: the chosen tab (Tabs), Segmented option and mos-segmented
- * link. A white pill on the glass track was about 1.05:1 and the words only changed colour, so
- * the chosen pill also has an edge in --mos-chosen-edge (3:1 or more against the track), the
- * same in all three. Unlayered, so it wins over a part's own shadow utility.
- */
-[data-slot="tabs-trigger"][data-state="active"],
-[data-slot="segmented-option"]:has(:checked),
+/* The chosen view of a link switcher has the same emerald pill as a chosen toggle (below):
+   a white pill on the white glass track was too faint to see which one was chosen (owner,
+   2026-12-25). The track scrolls sideways, so it clips: the shadow fits inside its 4px padding. */
 .mos-segmented > [aria-current="page"] {
-  /* The track scrolls sideways, so it clips: the pill's shadow fits inside its 4px padding. */
-  box-shadow: var(--mos-liquid-shine), inset 0 0 0 1.5px var(--mos-chosen-edge), 0 1px 3px rgb(0 0 0 / 0.12);
-}
-.mos-segmented > [aria-current="page"] {
-  color: var(--mos-text);
-  background: var(--mos-pill-fill);
+  color: #fff;
+  background: linear-gradient(180deg, #1a7f52 0%, #146c45 100%);
+  box-shadow:
+    inset 0 0 0 1.5px #e8b54a,
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 1px 3px rgb(7 112 77 / 0.3);
 }
 
 /* A strong chosen state for toggle pills and tabs inside a mos-segmented track
@@ -1479,4 +1481,33 @@ form[aria-busy="true"] [data-slot="button"] {
   font-size: 0.9375rem;
   line-height: 1.45;
   color: rgb(255 255 255 / 0.72);
+}
+
+/* The same emerald pill as a chosen mos-segmented item, for every other one-of-a-few
+   switcher: Tabs, the Segmented radio choice, the theme picker and the AI search tabs. Hints
+   inside it turn white. Outside any layer on purpose, so it wins over the muted text
+   utility these parts carry when not chosen. */
+[data-slot="tabs-trigger"][data-state="active"],
+[data-slot="segmented-option"]:has(:checked),
+.mos-pick[aria-checked="true"],
+.ais-tab[aria-current="page"] {
+  color: #fff;
+  background: linear-gradient(180deg, #1a7f52 0%, #146c45 100%);
+  box-shadow:
+    inset 0 0 0 1.5px #e8b54a,
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 1px 3px rgb(7 112 77 / 0.3);
+}
+[data-slot="segmented-option"]:has(:checked) [id$="-hint"] {
+  color: rgb(255 255 255 / 0.85);
+}
+/* A chosen row in a list: emerald tint and ring (setup steps, the side menu, chapters). */
+.mos-chosen-row {
+  background: var(--mos-chosen-tint);
+  box-shadow: inset 0 0 0 1.5px var(--mos-chosen-ring);
+}
+/* A tile that opens its form below (the Google listing's change tiles) and is open now. */
+.tile-link[aria-current="true"] {
+  background: var(--mos-chosen-tint);
+  box-shadow: inset 0 0 0 2px var(--mos-chosen-ring), var(--mos-lift);
 }

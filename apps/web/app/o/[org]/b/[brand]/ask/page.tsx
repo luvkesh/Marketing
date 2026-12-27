@@ -78,7 +78,7 @@ export default async function AskPage({
                       aria-current={current ? "page" : undefined}
                       className={cn(
                         "block rounded-md px-3 py-2 text-sm transition-colors duration-150 ease-soft",
-                        current ? "bg-accent-soft text-fg" : "hover:bg-surface-muted",
+                        current ? "mos-chosen-row text-fg" : "hover:bg-surface-muted",
                       )}
                     >
                       <span className="block truncate font-medium">{item.title}</span>

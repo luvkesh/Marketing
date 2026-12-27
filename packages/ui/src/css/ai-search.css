@@ -300,11 +300,7 @@ a.ais-source:hover {
 .ais-tab:hover {
   color: var(--mos-text);
 }
-.ais-tab[aria-current="page"] {
-  color: var(--mos-text);
-  background: var(--mos-surface-raised);
-  box-shadow: var(--mos-shadow-xs);
-}
+/* The chosen tab's emerald pill is in styles.css, shared with every switcher. */
 .ais-tab-count {
   min-width: 1.25rem;
   padding: 0 0.375rem;

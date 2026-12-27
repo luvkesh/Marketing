@@ -37,8 +37,7 @@ export function TabsTrigger({
       className={cn(
         "inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium text-fg-muted",
         "transition-[color,background-color,box-shadow] duration-150 ease-soft hover:text-fg",
-        // The chosen tab's edge (3:1 against the track) is in styles.css, shared with Segmented.
-        "data-[state=active]:bg-surface-raised data-[state=active]:text-fg",
+        // The chosen tab's emerald pill is in styles.css ([data-slot="tabs-trigger"][data-state="active"]).
         "disabled:pointer-events-none disabled:opacity-50",
         className,
       )}

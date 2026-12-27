@@ -77,6 +77,7 @@ from mos.orchestration.activities import (
     MonthKitActivities,
     MonthlyPlanActivities,
     OpportunitySuggestionActivities,
+    OrderReadingActivities,
     ProfileDraftActivities,
     PromptRefinementActivities,
     PublishActivities,
@@ -142,6 +143,7 @@ from mos.orchestration.workflows import (
     MonthKitWorkflow,
     MonthlyPlanWorkflow,
     OpportunitySuggestionWorkflow,
+    OrderReadingsWorkflow,
     OrgDeletionWorkflow,
     ProfileDraftWorkflow,
     PromptRefinementWorkflow,
@@ -263,6 +265,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         spend_checks = SpendCheckActivities(deps.maker)
         scheduled = ScheduledTaskActivities(deps.maker)
         recovery = RecoveryActivities(deps.maker)
+        order_readings = OrderReadingActivities(deps.maker, deps.store)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -317,6 +320,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             CampaignPauseWorkflow,
             ScheduledTasksWorkflow,
             RecoveryWorkflow,
+            OrderReadingsWorkflow,
             VideoGenerationWorkflow,
             VideoMakerWorkflow,
             ApprovalDigestWorkflow,
@@ -424,6 +428,8 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             scheduled.run,
             scheduled.fail,
             recovery.due,
+            order_readings.due,
+            order_readings.round,
         ]
     if pool == "agents":
         agent_activities: list[Any] = []

@@ -53,6 +53,8 @@ SOURCE_KINDS = (
     "search_console",
     "meta_insights",
     "email_provider",
+    # The brand's own orders, read daily for Results (mos.measurement.orders).
+    "first_party_orders",
 )
 SOURCE_STATUSES = ("active", "paused", "error", "revoked")
 RUN_STATUSES = ("running", "succeeded", "failed")
@@ -79,6 +81,15 @@ class DataSource(IdMixin, TimestampMixin, Base):
         # Simulated data is demo data by definition (CLAUDE.md constraint 8).
         CheckConstraint("kind <> 'simulated' OR data_realm = 'demo'", name="simulated_is_demo"),
         CheckConstraint("settlement_days BETWEEN 0 AND 90", name="settlement_range"),
+        # One orders source per brand and realm (migration 0425).
+        Index(
+            "uq_data_source_orders_per_brand",
+            "organization_id",
+            "brand_id",
+            "data_realm",
+            unique=True,
+            postgresql_where=text("kind = 'first_party_orders'"),
+        ),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)

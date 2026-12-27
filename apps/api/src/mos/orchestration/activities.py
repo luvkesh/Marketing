@@ -7,10 +7,11 @@ from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Final
+from typing import Final, Literal
 from uuid import UUID
 
 from redis.asyncio import Redis
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
@@ -21,6 +22,8 @@ from mos.ads import launch as ad_launch
 from mos.ads import outcomes as ad_outcomes
 from mos.ads import pausing as ad_pausing
 from mos.audit import service as audit
+from mos.commerce import api as commerce
+from mos.commerce.models import CustomerOrder
 from mos.community import replies
 from mos.community import sales_assistant as whatsapp_inbox
 from mos.community import service as community
@@ -34,6 +37,7 @@ from mos.connectors.search_console import QUERY_PAGES as SEARCH_QUERY_PAGES
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.storage import ObjectStore
+from mos.core.timezones import known_zone
 from mos.data_rights import deletion, exports
 from mos.data_rights.models import OrgDeletion
 from mos.email import events as email_events
@@ -48,6 +52,7 @@ from mos.integrations.credentials import CredentialAccess
 from mos.integrations.service import TokenConfig
 from mos.leads import crm as crm_syncs
 from mos.listing import service as listing_updates
+from mos.measurement import orders as order_readings
 from mos.measurement import service as measurement
 from mos.optimization import outcomes as optimization_outcomes
 from mos.orchestration import (
@@ -113,6 +118,7 @@ from mos.orchestration.types import (
     MonthlyPlanStep,
     OpportunitySuggestionRunRequest,
     OpportunitySuggestionStep,
+    OrderReadingsRound,
     OrgDeletionCheck,
     OrgDeletionReport,
     OrgDeletionRequest,
@@ -164,6 +170,7 @@ from mos.research import query_pages, refreshes, scan_pictures, trends
 from mos.research import site as sites
 from mos.research.fetch import FetchUnavailableError, PageFetcher
 from mos.scheduled_tasks import api as scheduled_tasks
+from mos.tenancy.models import Brand
 from mos.website import audit as site_audits
 from mos.website import publishing as site_publishing
 from mos.whatsapp import broadcasting as whatsapp_broadcasting
@@ -2294,3 +2301,61 @@ class RecoveryActivities:
             sent=done.sent,
             paused=len(done.paused),
         )
+
+
+# The days each round brings up to date: the Money page's longest window and today.
+ORDER_READING_DAYS: Final = 90
+MAX_ORDER_READING_ORGS: Final = 5000
+
+
+@dataclass
+class OrderReadingActivities:
+    """Brings Results' daily readings of each brand's orders up to date
+    (``mos.measurement.orders``): database work and the raw file, orchestration pool.
+    ``due`` lists the organizations with orders in the last 91 days (migration 0425);
+    ``round`` reads each of their brands' last 90 days and today, per realm, and records
+    what changed. Running it again with no new order writes nothing."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+
+    @activity.defn(name="order_readings_due")
+    async def due(self) -> DueOrganizations:
+        async with self.maker() as session, session.begin():
+            found = await session.scalars(
+                text("SELECT mos_order_reading_orgs(:limit)"), {"limit": MAX_ORDER_READING_ORGS}
+            )
+            return DueOrganizations(org_ids=list(found))
+
+    @activity.defn(name="order_readings_round")
+    async def round(self, org_id: UUID) -> OrderReadingsRound:
+        ctx = _system(org_id)
+        now = datetime.now(UTC)
+        report = OrderReadingsRound()
+        async with tenant_session(ctx, self.maker) as session:
+            since = now - timedelta(days=ORDER_READING_DAYS + 1)
+            pairs = (
+                await session.execute(
+                    select(CustomerOrder.brand_id, CustomerOrder.data_realm, Brand.timezone)
+                    .join(Brand, Brand.id == CustomerOrder.brand_id)
+                    .where(
+                        CustomerOrder.ordered_at >= since,
+                        CustomerOrder.data_realm.in_(("live", "demo")),
+                    )
+                    .distinct()
+                )
+            ).all()
+            for brand_id, realm, zone_name in sorted(pairs, key=lambda p: (str(p[0]), p[1])):
+                zone = known_zone(zone_name or "UTC")
+                last = now.astimezone(zone).date()
+                first = last - timedelta(days=ORDER_READING_DAYS)
+                kind: Literal["live", "demo"] = "demo" if realm == "demo" else "live"
+                days = await commerce.order_days(
+                    session, brand_id, first, last, zone.key, realm=kind
+                )
+                done = await order_readings.record(
+                    session, ctx, self.store, brand_id, kind, first, last, days
+                )
+                report.brands += 1
+                report.written += done.written
+        return report

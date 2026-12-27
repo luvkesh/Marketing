@@ -12,20 +12,89 @@ fixture: ads-ready
 narrator: fenrir
 music: calm
 icon: megaphone
+title_after: told
+sources:
+  - { title: "Why daily costs might exceed your average daily budget (Google Ads Help, read 27 Dec 2026)", url: "https://support.google.com/google-ads/answer/2375423?hl=en" }
 
 chapters:
   - id: intro
     title: { en: Before you start, hi: शुरू करने से पहले }
     scenes:
+      # On the road, a daily budget sets off at fifteen hundred and, on a busy day, comes back at three thousand, by the platform's own rule.
+      - id: open
+        type: motion
+        motion:
+          template: story
+          data:
+            set: road
+            tag: { en: "Google Ads Help · example numbers", hi: "Google Ads Help · उदाहरण के आँकड़े" }
+            source: "Google Ads Help, Why daily costs might exceed your average daily budget"
+            camera:
+              - { x: 30, y: 60, zoom: 1.15 }
+              - { line: 0, word: { en: busy day, hi: व्यस्त दिन }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: minibus, x: 18, y: 96, h: 34, enter: left, idle: none, acts: [{ do: move, line: 0, word: { en: busy day, hi: व्यस्त दिन }, x: 34, dur: 1.0 }] }
+              - { art: hero-search, x: 84, y: 97, h: 60, line: 0, word: { en: busy day, hi: व्यस्त दिन }, after: -0.2, enter: right, acts: [{ do: hop, line: 0, word: { en: three thousand, hi: तीन हज़ार }, amt: 6 }, { do: tilt, line: 1, word: { en: help page, hi: हेल्प पेज }, rot: -5 }] }
+            words:
+              - { kind: count, line: 0, word: { en: fifteen hundred, hi: पंद्रह सौ }, to: 1500, prefix: "₹", dur: 0.8, label: { en: "a day, as you set it", hi: "रोज़, आपकी तय की हुई" }, x: 54, y: 26, until: { line: 0, word: { en: busy day, hi: व्यस्त दिन }, after: -0.15 } }
+              - { kind: count, line: 0, word: { en: busy day, hi: व्यस्त दिन }, from: 1500, to: 3000, prefix: "₹", dur: 0.8, tone: bad, label: { en: "on a busy day", hi: "किसी व्यस्त दिन" }, x: 54, y: 26, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 1, word: { en: help page, hi: हेल्प पेज }, icon: message-quote, text: { en: "“On a given day, your campaign might spend up to twice your average daily budget…”", hi: "“On a given day, your campaign might spend up to twice your average daily budget…”" }, note: { en: "Google Ads Help", hi: "गूगल ऐड्स हेल्प" }, accent: { en: up to twice, hi: up to twice }, x: 54, y: 32, w: 80, size: 4.4 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: in a month, hi: महीने में }, text: { en: "A month: at most 30.4 × the average", hi: "महीना: औसत का ज़्यादा से ज़्यादा 30.4 गुना" }, x: 54, y: 62, size: 4.8, rot: -2 }
+            fx:
+              - { fx: dust, line: 0, word: { en: busy day, hi: व्यस्त दिन }, after: 0.3, at: [28, 92] }
+              - { fx: coins, line: 0, word: { en: three thousand, hi: तीन हज़ार }, after: 0.1, from: [34, 70], to: [80, 40], n: 16, dur: 1.2 }
+        say:
+          - en: Say you give your ads fifteen hundred rupees a day. On a busy day, Google may spend three thousand.
+            hi: मान लीजिए आप अपने विज्ञापनों को रोज़ पंद्रह सौ रुपये देते हैं। किसी व्यस्त दिन गूगल तीन हज़ार ख़र्च कर सकता है।
+          - en: That is in its own rules. Google's help page says a campaign might spend up to twice its average daily budget on a given day, and no more than thirty point four times it in a month.
+            hi: यह उसके अपने नियमों में है। गूगल का हेल्प पेज कहता है कि किसी दिन कैंपेन अपने औसत रोज़ के बजट का दोगुना तक ख़र्च कर सकता है, और महीने में उसके तीस दशमलव चार गुना से ज़्यादा नहीं।
+      # In court, the judge rules on what a daily budget really is.
+      - id: told
+        type: motion
+        motion:
+          template: story
+          data:
+            set: tribunal
+            tag: { en: "What it means for you", hi: "आपके लिए इसका मतलब" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 0, word: { en: the most, hi: ज़्यादा से ज़्यादा }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, enter: fade, shadow: false,
+                  acts: [{ do: hop, line: 0, word: { en: not a lock, hi: ताला नहीं }, amt: 0.8, dur: 0.3 }] }
+              - { art: gavel, on_set: true, x: 59.5, y: 41, h: 8.5, line: 0, after: -0.4, enter: pop, shadow: false, idle: none, pivot: [0.95, 0.5], front: true,
+                  acts: [{ do: swing, line: 0, word: { en: not a lock, hi: ताला नहीं }, after: -0.5, back: 40, rot: -6, dur: 0.6 }] }
+            words:
+              - { kind: stamp, style: board, line: 0, word: { en: an average, hi: एक औसत }, text: { en: "An average, not a lock", hi: "औसत है, ताला नहीं" }, x: 50, y: 82, size: 4.8 }
+              - { kind: card, line: 0, word: { en: the most, hi: ज़्यादा से ज़्यादा }, icon: archive, tone: good, text: { en: "The most it can cost, set aside first", hi: "ज़्यादा से ज़्यादा लागत, पहले अलग रखी" }, x: 50, y: 64, w: 56, size: 4.6 }
+            fx:
+              - { fx: burst, on_set: true, line: 0, word: { en: not a lock, hi: ताला नहीं }, after: 0.05, at: [51.6, 40.6], size: 30, over: true }
+        say:
+          - en: So a daily budget is an average, not a lock. What you need is the most a campaign can cost, set aside before it starts.
+            hi: यानी रोज़ का बजट एक औसत है, ताला नहीं। आपको चाहिए वह ज़्यादा से ज़्यादा रक़म जो कैंपेन पर लग सकती है, शुरू होने से पहले अलग रखी हुई।
+      # On the stage, the viewer's chair, and the three things an ad needs arrive one by one.
       - id: intro-card
-        type: card
-        card:
-          title: { en: Three things an ad needs, hi: विज्ञापन को तीन चीज़ें चाहिए }
-          points:
-            - { en: A post you approved, hi: एक पोस्ट जिसे आपने मंज़ूर किया, line: 1 }
-            - { en: A connected ad account, hi: एक जुड़ा हुआ विज्ञापन खाता, line: 2 }
-            - { en: A budget it must stay inside, hi: एक बजट जिसके भीतर इसे रहना है, line: 3 }
-          icon: megaphone
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 56, zoom: 1.12 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 50, y: 96, h: 44, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: first ad campaign, hi: पहला विज्ञापन }, amt: 3 }] }
+              - { art: hero-social, x: 18, y: 97, h: 56, line: 1, word: { en: a post you approved, hi: मंज़ूर किया }, after: -0.3, enter: left, acts: [{ do: hop, line: 1, word: { en: a post you approved, hi: मंज़ूर किया }, after: 0.2, amt: 5 }] }
+              - { art: icon-plug, x: 82, y: 92, h: 34, line: 2, after: 0.0, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 3, word: { en: connect the ad account, hi: विज्ञापन खाता जोड़ते }, amt: 6 }] }
+              - { art: icon-wallet, x: 66, y: 92, h: 30, line: 3, word: { en: a budget, hi: एक बजट }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 3, word: { en: fifty thousand, hi: पचास हज़ार }, to: 0.8 }] }
+            words:
+              - { kind: line, line: 0, word: { en: first ad campaign, hi: पहला विज्ञापन }, after: -0.2, text: { en: "Your first ad campaign", hi: "आपका पहला विज्ञापन अभियान" }, accent: { en: first, hi: पहला }, x: 50, y: 22, w: 150, size: 9, until: { line: 1, after: -0.1 } }
+              - { kind: card, line: 1, word: { en: a post you approved, hi: मंज़ूर किया }, icon: badge-check, text: { en: "1 · An approved post", hi: "1 · मंज़ूर पोस्ट" }, x: 22, y: 26, w: 46, size: 4.8 }
+              - { kind: card, line: 2, after: 0.0, icon: plug, text: { en: "2 · An ad account", hi: "2 · विज्ञापन खाता" }, x: 50, y: 26, w: 46, size: 4.8 }
+              - { kind: card, line: 3, word: { en: a budget, hi: एक बजट }, icon: wallet, text: { en: "3 · A budget: ₹50,000", hi: "3 · बजट: ₹50,000" }, x: 78, y: 26, w: 46, size: 4.8 }
+            fx:
+              - { fx: dust, line: 2, after: 0.15, at: [82, 93] }
+              - { fx: dust, line: 3, word: { en: a budget, hi: एक बजट }, after: 0.1, at: [66, 93] }
         say:
           - en: Ready to reach more people? In this video, you'll set up your first ad campaign.
             hi: और ज़्यादा लोगों तक पहुँचने के लिए तैयार हैं? इस वीडियो में, आप अपना पहला विज्ञापन अभियान सेट करेंगे।
@@ -130,6 +199,27 @@ chapters:
   - id: check
     title: { en: Check and launch, hi: जाँचें और लॉन्च करें }
     scenes:
+      # At the airport, the busy-day rule comes back just before the campaign's page.
+      - id: twice
+        type: motion
+        motion:
+          template: story
+          data:
+            set: airport
+            tag: { en: "Google Ads Help · example numbers", hi: "Google Ads Help · उदाहरण के आँकड़े" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-search, x: 16, y: 97, h: 58, acts: [{ do: tilt, line: 0, after: 0.1, rot: -5 }, { do: tilt, line: 0, word: { en: busy day, hi: व्यस्त दिन }, rot: 0 }, { do: hop, line: 0, word: { en: next screen, hi: अगली स्क्रीन }, amt: 6 }] }
+            words:
+              - { kind: card, line: 0, after: 0.1, icon: calendar, text: { en: "₹1,500 a day", hi: "रोज़ ₹1,500" }, x: 58, y: 26, w: 48, size: 5, until: { line: 0, word: { en: next screen, hi: अगली स्क्रीन }, after: -0.15 } }
+              - { kind: stamp, line: 0, word: { en: busy day, hi: व्यस्त दिन }, after: 0.1, text: { en: "Busy day: ₹3,000", hi: "व्यस्त दिन: ₹3,000" }, x: 58, y: 50, size: 5.4, rot: -5, until: { line: 0, word: { en: next screen, hi: अगली स्क्रीन }, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: next screen, hi: अगली स्क्रीन }, icon: shield-check, tone: good, text: { en: "Next: the most it can cost", hi: "आगे: ज़्यादा से ज़्यादा लागत" }, x: 58, y: 30, w: 60, size: 5 }
+            fx:
+              - { fx: quake, line: 0, word: { en: busy day, hi: व्यस्त दिन }, after: 0.3, amt: 0.5 }
+        say:
+          - en: Remember Google's rule? Fifteen hundred a day can mean three thousand on a busy day. That is why the next screen shows the most a campaign can cost, by the platform's own rules.
+            hi: गूगल का नियम याद है? रोज़ के पंद्रह सौ, किसी व्यस्त दिन तीन हज़ार हो सकते हैं। इसीलिए अगली स्क्रीन दिखाती है कि प्लेटफ़ॉर्म के अपने नियमों से कैंपेन पर ज़्यादा से ज़्यादा कितना लग सकता है।
       - id: campaign-page
         type: app
         caption: { en: "The draft, with the most it can cost", hi: "ड्राफ़्ट, उसकी अधिकतम लागत के साथ" }
@@ -175,15 +265,28 @@ chapters:
           - { do: scroll, target: { role: region, name: Spend } }
           - { do: ring, target: { role: region, name: Spend }, line: 0 }
           - { do: ring, target: { role: region, name: Decisions }, line: 1 }
+      # On the stage, the viewer's chair again: the campaign is made, the money is put aside, every change says why.
       - id: wrap-card
-        type: card
-        card:
-          title: { en: Your ads stay inside your limits, hi: आपके विज्ञापन आपकी सीमाओं के भीतर रहते हैं }
-          points:
-            - { en: Made only from approved posts, hi: सिर्फ़ मंज़ूर पोस्ट से बने }
-            - { en: The most it can cost is set aside first, hi: अधिकतम लागत पहले अलग रखी जाती है }
-            - { en: Every change says why, hi: हर बदलाव बताता है कि क्यों }
-          icon: wallet
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 56, zoom: 1.12 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 50, y: 96, h: 44, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: first campaign, hi: पहला अभियान }, amt: 4 }] }
+              - { art: icon-megaphone, x: 18, y: 92, h: 38, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 0, word: { en: first campaign, hi: पहला अभियान }, to: 0.8 }] }
+              - { art: icon-wallet, x: 82, y: 92, h: 32, line: 1, after: 0.0, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: never spend past, hi: कभी उससे ज़्यादा }, amt: 5 }] }
+            words:
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: first campaign, hi: पहला अभियान }, after: 0.1, text: { en: "Your first campaign!", hi: "आपका पहला अभियान!" }, x: 50, y: 24, size: 6.4, rot: -2, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 1, after: 0.1, icon: archive, tone: good, text: { en: "The most it can cost: set aside first", hi: "ज़्यादा से ज़्यादा लागत: पहले अलग" }, x: 50, y: 24, w: 70, size: 5, until: { line: 2, after: -0.15 } }
+              - { kind: card, line: 2, after: 0.0, icon: history, text: { en: "Every change says why", hi: "हर बदलाव बताता है क्यों" }, x: 50, y: 24, w: 56, size: 5 }
+              - { kind: card, line: 2, word: { en: budgeting next, hi: बजट वाला वीडियो }, icon: clapperboard, text: { en: "Next: Budgets and money", hi: "आगे: बजट और पैसा" }, x: 50, y: 44, w: 50, size: 4.6 }
+            fx:
+              - { fx: confetti, line: 0, word: { en: first campaign, hi: पहला अभियान }, after: 0.15, at: [50, 30] }
+              - { fx: dust, line: 1, after: 0.15, at: [82, 93] }
         say:
           - en: That's your first campaign! It's made only from a post you approved.
             hi: यह रहा आपका पहला अभियान! यह सिर्फ़ आपकी मंज़ूर की हुई पोस्ट से बना है।

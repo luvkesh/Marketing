@@ -1,5 +1,12 @@
 # How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
 title: "bright and confident"
+open:
+  - "low, a night going wrong"
+  - ["grave, the size of it", "heavier, counting the damage"]
+told:
+  - "flat, a short statement"
+  - ["dry, not much comfort", "quiet, it was gone"]
+  - ["honest, plain", "firm and warm, what you can do"]
 welcome:
   - "serious, with a smile coming"
   - "inviting, building to excitement"
@@ -27,6 +34,8 @@ launch:
 held:
   - ["calm, safe in a drawer", "clear"]
   - "relieved, it comes back"
+fast:
+  - ["recalling, a gentle nudge", "firm, the point"]
 pace:
   - "easy, a glance"
   - ["clear, step by step", "leaning in, useful"]

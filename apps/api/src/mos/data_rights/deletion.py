@@ -51,11 +51,14 @@ def status_of(deletion: OrgDeletion) -> DeletionStatus:
     return cast(DeletionStatus, deletion.status)
 
 
-async def requester_email(session: AsyncSession, deletion: OrgDeletion) -> str | None:
-    email: str | None = await session.scalar(
-        select(AppUser.email).where(AppUser.id == deletion.requested_by)
-    )
-    return email
+async def requester(session: AsyncSession, deletion: OrgDeletion) -> tuple[str | None, str | None]:
+    """The email and the name (Preferences, "Your name") of the person who asked, if still known."""
+    row = (
+        await session.execute(
+            select(AppUser.email, AppUser.name).where(AppUser.id == deletion.requested_by)
+        )
+    ).first()
+    return (row[0], row[1]) if row else (None, None)
 
 
 def _same_name(typed: str, name: str) -> bool:

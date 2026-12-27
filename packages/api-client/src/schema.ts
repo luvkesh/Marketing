@@ -20419,6 +20419,11 @@ export interface components {
             id: string;
             /** Requested By Email */
             requested_by_email: string;
+            /**
+             * Requested By Name
+             * @description The name the person gave themselves, if any; else show the email.
+             */
+            requested_by_name?: string | null;
             /** Sha256 */
             sha256: string | null;
             /** Size Bytes */
@@ -25915,6 +25920,11 @@ export interface components {
             reason: string | null;
             /** Requested By Email */
             requested_by_email: string | null;
+            /**
+             * Requested By Name
+             * @description The name the person gave themselves, if any; else show the email.
+             */
+            requested_by_name?: string | null;
             /**
              * Status
              * @enum {string}

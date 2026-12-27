@@ -40,8 +40,8 @@ chapters:
             words:
               - { kind: bubble, line: 0, after: 0.4, side: right, text: { en: "goa family package may", hi: "goa family package may" }, x: 36, y: 34, w: 74, size: 6.4, dur: 3.2, dots: 0.2,
                   tall: { x: 50, y: 26, w: 80, size: 6.2 }, square: { x: 42, y: 26, w: 70, size: 5.4 } }
-              - { kind: stamp, tone: good, line: 1, word: { en: ready to book, hi: बुक करने }, after: 0.05, text: { en: "Ready to book", hi: "बुक करने को तैयार" }, x: 36, y: 62, size: 7, rot: -6,
-                  tall: { x: 50, y: 40, size: 7.4 }, square: { x: 40, y: 56, size: 5.6 } }
+              - { kind: stamp, style: luggage, tone: good, line: 1, word: { en: ready to book, hi: बुक करने }, after: 0.05, text: { en: "Ready to book", hi: "बुक करने को तैयार" }, x: 36, y: 62, size: 6.0, rot: -3,
+                  tall: { x: 50, y: 40, size: 6.4 }, square: { x: 40, y: 56, size: 4.8 } }
             fx:
               - { fx: steam, line: 0, after: -3, at: [97, 60], amt: 0.4 }
               - { fx: lamp, line: 0, word: { en: picks up, hi: फ़ोन उठाकर }, at: [72, 52], size: 20, amt: 0.6, tall: { at: [62, 62] }, square: { at: [74, 64] } }
@@ -71,14 +71,14 @@ chapters:
               - { art: family, x: 78, y: 97, h: 60, line: 0, word: { en: Another, hi: एक और }, after: -0.3, enter: right, acts: [{ do: dim, line: 0, word: { en: has not, hi: सोचा भी }, to: 0.45 }, { do: light, line: 1, word: { en: or the family, hi: या उस }, dur: 0.5 }, { do: hop, line: 1, word: { en: or the family, hi: या उस }, amt: 4 }],
                   tall: { x: 72, y: 84, h: 44 }, square: { x: 80, y: 98, h: 44 } }
             words:
-              - { kind: card, line: 0, word: { en: Another, hi: एक और }, icon: clapperboard, text: { en: "Watching videos", hi: "वीडियो देख रहे हैं" }, note: { en: "A holiday? Not yet", hi: "छुट्टी? अभी नहीं" }, accent: { en: videos, hi: वीडियो }, x: 74, y: 38, w: 64, size: 5, until: { line: 1, after: -0.2 },
+              - { kind: card, line: 0, word: { en: Another, hi: एक और }, icon: clapperboard, text: { en: "Watching videos", hi: "वीडियो देख रहे हैं" }, note: { en: "A holiday? Not yet", hi: "छुट्टी? अभी नहीं" }, accent: { en: videos, hi: वीडियो }, x: 66, y: 18, w: 64, size: 5, until: { line: 1, after: -0.2 },
                   tall: { x: 50, y: 33, w: 80, size: 4.6 }, square: { x: 72, y: 36, w: 52, size: 4 } }
-              - { kind: line, line: 1, after: 0.0, text: { en: "Which one do you pay to reach?", hi: "आप किस तक पहुँचने के पैसे देंगे?" }, accent: { en: Which one, hi: किस तक }, x: 50, y: 40, w: 92, size: 9,
+              - { kind: line, line: 1, after: 0.0, text: { en: "Which one do you pay to reach?", hi: "आप किस तक पहुँचने के पैसे देंगे?" }, accent: { en: Which one, hi: किस तक }, x: 50, y: 20, w: 92, size: 9, until: { line: 2, after: -0.2 },
                   tall: { x: 50, y: 34, w: 86, size: 9.4 }, square: { x: 50, y: 38, w: 88, size: 7.2 } }
-              - { kind: card, line: 2, after: 0.05, icon: target, text: { en: "One sentence picks the campaign", hi: "एक वाक्य कैंपेन चुन देता है" }, accent: { en: One sentence, hi: एक वाक्य }, x: 50, y: 60, w: 80, size: 5.4,
+              - { kind: card, line: 2, after: 0.05, icon: target, text: { en: "One sentence picks the campaign", hi: "एक वाक्य कैंपेन चुन देता है" }, accent: { en: One sentence, hi: एक वाक्य }, x: 50, y: 22, w: 80, size: 5.4,
                   tall: { x: 50, y: 49, w: 84, size: 4.8 }, square: { x: 50, y: 58, w: 70, size: 4.2 } }
             fx:
-              - { fx: posts, line: 0, word: { en: watching videos, hi: वीडियो देख }, from: [78, 60], n: 12, dur: 1.4, wall: [58, 52, 36, 20], cols: 6, gone: { line: 1, after: -0.3 }, tall: { from: [72, 66], wall: [52, 54, 44, 16], cols: 6 }, square: { from: [80, 70], wall: [58, 52, 38, 18], cols: 6 } }
+              - { fx: posts, line: 0, word: { en: watching videos, hi: वीडियो देख }, from: [78, 60], n: 12, dur: 1.4, wall: [62, 30, 34, 11], cols: 6, gone: { line: 1, after: -0.3 }, tall: { from: [72, 66], wall: [52, 47, 44, 8], cols: 6 }, square: { from: [80, 70], wall: [58, 51, 38, 10], cols: 6 } }
               - { fx: spot, line: 1, word: { en: Which one, hi: किस तक }, at: [20, 66], size: 30, until: { line: 1, word: { en: or the family, hi: या उस } }, tall: { at: [26, 68] }, square: { at: [18, 76] } }
               - { fx: burst, line: 2, word: { en: one sentence, hi: एक वाक्य }, after: 0.2, at: [50, 60], size: 40, over: true, tall: { at: [50, 49] }, square: { at: [50, 58] } }
             shade:
@@ -176,14 +176,14 @@ chapters:
             words:
               - { kind: line, line: 0, word: { en: two hours, hi: दो घंटे }, text: { en: "2 hours a week", hi: "हफ़्ते में 2 घंटे" }, accent: { en: 2 hours, hi: 2 घंटे }, x: 66, y: 30, size: 9.6, until: { line: 2, after: -0.2 },
                   tall: { x: 50, y: 24, size: 10 }, square: { x: 66, y: 26, size: 7.4 } }
-              - { kind: stamp, line: 1, word: { en: every setting, hi: हर सेटिंग }, text: { en: "Every setting? No", hi: "हर सेटिंग? नहीं" }, x: 66, y: 56, size: 6.4, rot: -7, until: { line: 2, after: -0.2 },
-                  tall: { x: 50, y: 42, size: 6 }, square: { x: 66, y: 50, size: 4.6 } }
+              - { kind: stamp, style: board, line: 1, word: { en: every setting, hi: हर सेटिंग }, text: { en: "Every setting? No", hi: "हर सेटिंग? नहीं" }, x: 66, y: 56, size: 5.0, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 42, size: 4.6 }, square: { x: 66, y: 50, size: 3.8 } }
               - { kind: card, line: 2, word: { en: your goal, hi: अपना लक्ष्य }, icon: target, text: { en: "Your goal, said clearly", hi: "आपका लक्ष्य, साफ़ शब्दों में" }, note: { en: "Clear enough to judge the AI's choice", hi: "इतना साफ़ कि AI की पसंद परख सकें" }, accent: { en: Your goal, hi: आपका लक्ष्य }, x: 36, y: 34, w: 80, size: 5.6,
                   tall: { x: 50, y: 30, w: 86, size: 5 }, square: { x: 40, y: 30, w: 68, size: 4.4 } }
             fx:
               - { fx: steam, line: 0, after: -3, at: [78, 76], amt: 0.5, tall: { at: [76, 70] }, square: { at: [80, 82] } }
               - { fx: dial, line: 0, after: -0.2, at: [30, 52], size: 22, from: 0, color: "#3fe39a", steps: [{ line: 0, word: { en: two hours, hi: दो घंटे }, to: 0.17, dur: 0.8 }], until: { line: 2, after: -0.2 }, tall: { at: [32, 62], size: 18 }, square: { at: [30, 56], size: 18 } }
-              - { fx: posts, line: 1, after: -0.1, from: [30, 52], n: 18, dur: 1.0, wall: [44, 62, 46, 22], cols: 9, gone: { line: 1, word: { en: every setting, hi: हर सेटिंग }, after: 0.25 }, tall: { from: [32, 62], wall: [50, 50, 44, 18], cols: 6 }, square: { from: [30, 56], wall: [46, 64, 46, 20], cols: 9 } }
+              - {fx: posts, line: 1, after: -0.1, from: [30, 52], n: 8, dur: 1.0, wall: [46, 40, 44, 40], cols: 4, gone: {line: 1, word: {en: every setting, hi: हर सेटिंग}, after: 0.25}, tall: {from: [32, 62], wall: [8, 40, 84, 30], cols: 4}, square: {from: [30, 56], wall: [40, 44, 56, 40], cols: 4}}
               - { fx: quake, line: 1, word: { en: every setting, hi: हर सेटिंग }, after: 0.18, amt: 0.8 }
               - { fx: burst, line: 2, word: { en: judge, hi: परख }, after: 0.1, at: [60, 80], size: 34, tall: { at: [50, 70] }, square: { at: [62, 84] } }
             shade:
@@ -256,7 +256,7 @@ chapters:
               - { kind: stamp, line: 1, word: { en: A travel agency, hi: ट्रैवल एजेंसी }, text: { en: "A travel agency? Skip", hi: "ट्रैवल एजेंसी? छोड़िए" }, x: 50, y: 52, size: 6, rot: -6,
                   tall: { x: 50, y: 42, size: 5.4 }, square: { x: 50, y: 48, size: 4.6 } }
             fx:
-              - { fx: posts, line: 0, word: { en: Picture ads, hi: तस्वीर वाले }, from: [24, 60], n: 10, dur: 1.2, wall: [44, 54, 46, 20], cols: 5, gone: { line: 1, after: -0.2 }, tall: { from: [30, 66], wall: [50, 50, 44, 16], cols: 5 }, square: { from: [22, 70], wall: [44, 56, 46, 18], cols: 5 } }
+              - {fx: posts, line: 0, word: {en: Picture ads, hi: तस्वीर वाले}, from: [24, 60], n: 10, dur: 1.2, wall: [33.7, 28.2, 35.4, 59.8], cols: 4, gone: {line: 1, after: -0.2}, tall: {from: [30, 66], wall: [24.3, 14.0, 51.4, 27.5], cols: 4}, square: {from: [22, 70], wall: [6.5, 11.3, 87.0, 42], cols: 6}}
               - { fx: quake, line: 1, word: { en: skip, hi: छोड़ }, after: 0.18, amt: 0.8 }
             shade:
               - { side: top, line: 0, amt: 0.5, reach: 55 }
@@ -283,10 +283,10 @@ chapters:
               - { art: hero-assistant, x: 76, y: 97, h: 60, acts: [{ do: tilt, line: 0, word: { en: no goal, hi: न लक्ष्य }, rot: 8 }, { do: shake, line: 1, word: { en: no way, hi: कोई तरीक़ा }, amt: 1 }],
                   tall: { x: 68, y: 84, h: 48 }, square: { x: 78, y: 98, h: 46 } }
             words:
-              - { kind: bubble, line: 0, side: left, text: { en: "Run some Google ads for us.", hi: "हमारे लिए कुछ गूगल विज्ञापन चला दो।" }, x: 34, y: 38, w: 70, size: 6.6, dur: 1.0, dots: 0.2,
-                  tall: { x: 50, y: 33, w: 80, size: 6.4 }, square: { x: 40, y: 36, w: 70, size: 5.4 } }
-              - { kind: stamp, line: 0, word: { en: no yardstick, hi: न पैमाना }, text: { en: "No goal. No yardstick", hi: "न लक्ष्य। न पैमाना" }, x: 34, y: 60, size: 6, rot: -6,
-                  tall: { x: 50, y: 45, size: 5.4 }, square: { x: 40, y: 56, size: 4.6 } }
+              - { kind: bubble, line: 0, side: left, text: { en: "Run some Google ads for us.", hi: "हमारे लिए कुछ गूगल विज्ञापन चला दो।" }, x: 34, y: 43, w: 70, size: 6.6, dur: 1.0, dots: 0.2,
+                  tall: { x: 50, y: 36, w: 80, size: 6.4 }, square: { x: 40, y: 40, w: 70, size: 5.4 } }
+              - { kind: stamp, style: board, line: 0, word: { en: no yardstick, hi: न पैमाना }, text: { en: "No goal. No yardstick", hi: "न लक्ष्य। न पैमाना" }, x: 34, y: 64, until: { line: 1, word: { en: clicks, hi: क्लिक }, after: -0.15 }, size: 5.0,
+                  tall: { x: 50, y: 52, size: 4.6 }, square: { x: 40, y: 56, size: 3.8 } }
               - { kind: count, line: 1, word: { en: clicks, hi: क्लिक }, to: 412, dur: 1.2, label: { en: "clicks. Did they matter?", hi: "क्लिक। काम के थे?" }, accent: { en: "Did they matter?", hi: "काम के थे?" }, x: 34, y: 78, until: { line: 1, word: { en: no way, hi: कोई तरीक़ा }, after: 1.4 },
                   tall: { x: 50, y: 56 }, square: { x: 40, y: 76 } }
             fx:
@@ -372,7 +372,7 @@ chapters:
               - { art: hero-assistant, x: 78, y: 98, h: 76, front: true, shadow: false, acts: [{ do: hop, line: 0, word: { en: Search, hi: सर्च }, amt: 5 }, { do: tilt, line: 1, word: { en: cost per click, hi: कॉस्ट पर क्लिक }, rot: -5 }, { do: tilt, line: 2, rot: 0 }, { do: hop, line: 2, word: { en: yourself, hi: ख़ुद }, amt: 5 }],
                   tall: { x: 70, y: 85, h: 56 }, square: { x: 80, y: 99, h: 54 } }
             words:
-              - { kind: bubble, line: 0, word: { en: Search, hi: सर्च }, after: -0.3, side: right, text: { en: "Search fits: your ads beside Google's results reach parents already looking for a May family holiday.", hi: "Search सही है: गूगल के नतीजों के पास आपके विज्ञापन उन माता-पिता तक पहुँचते हैं जो पहले से मई की फ़ैमिली छुट्टी खोज रहे हैं।" }, accent: { en: "Search fits:", hi: "Search सही है:" }, x: 36, y: 34, w: 80, size: 5.2, dur: 2.2, dots: 0.2, until: { line: 1, word: { en: cost per click, hi: कॉस्ट पर क्लिक }, after: -0.15 },
+              - { kind: bubble, line: 0, word: { en: Search, hi: सर्च }, after: -0.3, side: right, text: { en: "Search fits: it reaches parents already looking for May holidays.", hi: "Search सही है: यह उन माता-पिता तक पहुँचता है जो पहले से मई की छुट्टी खोज रहे हैं।" }, accent: { en: "Search fits:", hi: "Search सही है:" }, x: 36, y: 34, w: 80, size: 5.2, dur: 2.2, dots: 0.2, until: { line: 1, word: { en: cost per click, hi: कॉस्ट पर क्लिक }, after: -0.15 },
                   tall: { x: 50, y: 28, w: 84, size: 4.8 }, square: { x: 40, y: 30, w: 70, size: 4.2 } }
               - { kind: card, line: 1, word: { en: cost per click, hi: कॉस्ट पर क्लिक }, icon: chart-column, text: { en: "Cost per click", hi: "Cost per click" }, note: { en: "What you pay, on average, for each click", hi: "हर क्लिक पर औसतन आप जो देते हैं" }, accent: { en: Cost per click, hi: Cost per click }, x: 36, y: 30, w: 76, size: 5.4, until: { line: 2, after: -0.2 },
                   tall: { x: 50, y: 26, w: 84, size: 4.8 }, square: { x: 40, y: 26, w: 70, size: 4.2 } }
@@ -380,8 +380,8 @@ chapters:
                   tall: { x: 50, y: 38, w: 84, size: 4.6 }, square: { x: 40, y: 46, w: 70, size: 4 } }
               - { kind: card, line: 2, word: { en: Ads, hi: Ads }, icon: megaphone, text: { en: "Go to Ads", hi: "Go to Ads" }, x: 36, y: 34, w: 58, size: 5.6,
                   tall: { x: 50, y: 28, w: 60, size: 5.2 }, square: { x: 40, y: 30, w: 44, size: 4.4 } }
-              - { kind: stamp, tone: good, line: 2, word: { en: yourself, hi: ख़ुद }, text: { en: "You draft it", hi: "ड्राफ़्ट आप बनाते हैं" }, x: 36, y: 56, size: 6, rot: -6,
-                  tall: { x: 50, y: 42, size: 6 }, square: { x: 40, y: 50, size: 4.8 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: yourself, hi: ख़ुद }, text: { en: "You draft it", hi: "ड्राफ़्ट आप बनाते हैं" }, x: 36, y: 56, size: 5.4, rot: -3,
+                  tall: { x: 50, y: 42, size: 5.4 }, square: { x: 40, y: 50, size: 4.3 } }
             fx:
               - { fx: lamp, line: 0, after: -1, at: [80, 40], size: 26, amt: 0.5, tall: { at: [70, 50] }, square: { at: [80, 50] } }
               - { fx: burst, line: 2, word: { en: yourself, hi: ख़ुद }, after: 0.25, at: [36, 56], size: 34, over: true, tall: { at: [50, 42] }, square: { at: [40, 50] } }
@@ -462,8 +462,8 @@ chapters:
             words:
               - { kind: bubble, line: 0, side: right, text: { en: "30 bookings, guaranteed!", hi: "30 बुकिंग, पक्की!" }, accent: { en: guaranteed!, hi: पक्की! }, x: 40, y: 30, w: 60, size: 7, dur: 0.9, dots: 0.15, until: { line: 0, word: { en: stop, hi: रुकिए }, after: -0.05 },
                   tall: { x: 50, y: 26, w: 72, size: 7 }, square: { x: 42, y: 24, w: 60, size: 5.6 } }
-              - { kind: stamp, line: 0, word: { en: stop, hi: रुकिए }, after: 0.05, text: { en: "Stop", hi: "रुकिए" }, x: 40, y: 36, size: 13, rot: -8,
-                  tall: { x: 50, y: 30, size: 13 }, square: { x: 42, y: 30, size: 10 } }
+              - { kind: stamp, style: board, line: 0, word: { en: stop, hi: रुकिए }, after: 0.05, text: { en: "Stop", hi: "रुकिए" }, x: 40, y: 36, size: 9.6,
+                  tall: { x: 50, y: 30, size: 9.6 }, square: { x: 42, y: 30, size: 7.4 } }
               - { kind: line, line: 0, word: { en: Nobody, hi: इसका वादा }, text: { en: "Nobody can promise an auction.", hi: "नीलामी का वादा कोई नहीं कर सकता।" }, accent: { en: Nobody, hi: कोई नहीं }, x: 40, y: 60, w: 70, size: 6.6,
                   tall: { x: 50, y: 46, w: 84, size: 6.8 }, square: { x: 42, y: 56, w: 70, size: 5.2 } }
             fx:
@@ -483,9 +483,12 @@ chapters:
         route: /ads
         caption: { en: "Ads: a practice search campaign, badged Demo data", hi: "Ads: अभ्यास का सर्च कैंपेन, Demo data के बैज के साथ" }
         say:
-          - en: Now open Ads. One honest note first. Signing in to a real Google Ads account is not switched on in AutoGrow X today.
-            hi: अब Ads खोलिए। पहले एक सच्ची बात। AutoGrow X में आज असली Google Ads अकाउंट से साइन इन चालू नहीं है।
-            speak: { hi: "अब ऐड्स खोलिए। पहले एक सच्ची बात। ऑटोग्रो एक्स में आज असली गूगल ऐड्स अकाउंट से साइन इन चालू नहीं है।" }
+          - en: Now open Ads.
+            hi: अब Ads खोलिए।
+            speak: { hi: "अब ऐड्स खोलिए।" }
+          - en: One honest note first. Signing in to a real Google Ads account is not switched on in AutoGrow X today.
+            hi: पहले एक सच्ची बात। AutoGrow X में आज असली Google Ads अकाउंट से साइन इन चालू नहीं है।
+            speak: { hi: "पहले एक सच्ची बात। ऑटोग्रो एक्स में आज असली गूगल ऐड्स अकाउंट से साइन इन चालू नहीं है।" }
           - en: So this is a practice account, badged Demo data.
             hi: इसलिए यह अभ्यास का अकाउंट है, जिस पर Demo data का बैज है।
             speak: { hi: "इसलिए यह अभ्यास का अकाउंट है, जिस पर डेमो डेटा का बैज है।" }
@@ -493,19 +496,23 @@ chapters:
             hi: यह रहा वही तरीक़ा, अभ्यास में चलता हुआ। एक सर्च कैंपेन, कुल पंद्रह हज़ार रुपये, जिसे कॉस्ट पर क्लिक से परखा जाता है।
         steps:
           - { do: zoom, target: { role: link, name: "May family holidays: search" }, scale: 2.2, line: 0 }
+          - { do: ring, target: { role: link, name: "May family holidays: search" }, line: 1 }
           # The campaign's own page: its badge, budget and yardstick sit close together in one card.
-          - { do: click, target: { role: link, name: "May family holidays: search" }, line: 1 }
-          - { do: zoom, target: { text: "Demo data: simulated ad platform", exact: true }, scale: 2.2, line: 1 }
-          - { do: ring, target: { text: "Demo data: simulated ad platform", exact: true }, line: 1 }
-          - { do: ring, target: { text: "Judged by", exact: true }, line: 2 }
+          - { do: click, target: { role: link, name: "May family holidays: search" }, line: 2 }
+          - { do: zoom, target: { text: "Demo data: simulated ad platform", exact: true }, scale: 2.2, line: 2 }
+          - { do: ring, target: { text: "Demo data: simulated ad platform", exact: true }, line: 2 }
+          - { do: ring, target: { text: "Judged by", exact: true }, line: 3 }
       - id: draft-form
         type: app
         route: /ads
         caption: { en: "Draft a campaign: Google's types in plain words", hi: "Draft a campaign: गूगल के टाइप, सीधे शब्दों में" }
         say:
-          - en: To draft one yourself, go down to Draft a campaign, and choose the Google account. The campaign types now appear in plain words. Show up in Google searches is Search.
-            hi: ख़ुद ड्राफ़्ट बनाने के लिए, नीचे Draft a campaign पर जाइए, और गूगल वाला अकाउंट चुनिए। अब कैंपेन टाइप सीधे शब्दों में दिखते हैं। Show up in Google searches ही सर्च है।
-            speak: { hi: "ख़ुद ड्राफ़्ट बनाने के लिए, नीचे ड्राफ़्ट अ कैंपेन पर जाइए, और गूगल वाला अकाउंट चुनिए। अब कैंपेन टाइप सीधे शब्दों में दिखते हैं। शो अप इन गूगल सर्चेज़ ही सर्च है।" }
+          - en: To draft one yourself, go down to Draft a campaign, and choose the Google account.
+            hi: ख़ुद ड्राफ़्ट बनाने के लिए, नीचे Draft a campaign पर जाइए, और गूगल वाला अकाउंट चुनिए।
+            speak: { hi: "ख़ुद ड्राफ़्ट बनाने के लिए, नीचे ड्राफ़्ट अ कैंपेन पर जाइए, और गूगल वाला अकाउंट चुनिए।" }
+          - en: The campaign types now appear in plain words. Show up in Google searches is Search.
+            hi: अब कैंपेन टाइप सीधे शब्दों में दिखते हैं। Show up in Google searches ही सर्च है।
+            speak: { hi: "अब कैंपेन टाइप सीधे शब्दों में दिखते हैं। शो अप इन गूगल सर्चेज़ ही सर्च है।" }
           - en: Read the line under it. This app makes the campaign and who it reaches. You write its ads on Google.
             hi: उसके नीचे की लाइन पढ़िए। यह ऐप कैंपेन बनाता है, और तय करता है कि वह किन तक पहुँचे। उसके विज्ञापन आप गूगल पर लिखते हैं।
             say_as: { read: present }
@@ -517,9 +524,9 @@ chapters:
           - { do: scroll, target: { label: "The idea behind it" }, line: 0 }
           - { do: select, target: { role: combobox, name: "Ad account", exact: true }, option: "Simulated Google Ads: Sunrise Holidays search", line: 0 }
           - { do: zoom, target: { text: "This app makes the campaign and who it reaches; you write its ads on the platform." }, scale: 2.0, line: 0 }
-          - { do: ring, target: { label: "What the ads should achieve" }, line: 0 }
-          - { do: ring, target: { text: "This app makes the campaign and who it reaches; you write its ads on the platform." }, line: 1 }
-          - { do: ring, target: { label: "Number that judges it" }, line: 2 }
+          - { do: ring, target: { label: "What the ads should achieve" }, line: 1 }
+          - { do: ring, target: { text: "This app makes the campaign and who it reaches; you write its ads on the platform." }, line: 2 }
+          - { do: ring, target: { label: "Number that judges it" }, line: 3 }
       # The whole approach is a road: the minibus drives from the goal to the bookings.
       - id: measure
         type: motion
@@ -536,11 +543,11 @@ chapters:
                   tall: { x: 14, y: 84, h: 22, acts: [{ do: move, line: 0, word: { en: one campaign type, hi: एक कैंपेन }, x: 38, dur: 0.9 }, { do: move, line: 0, word: { en: one yardstick, hi: एक पैमाना }, x: 62, dur: 0.9 }, { do: move, line: 2, word: { en: bookings, hi: बुकिंग }, x: 84, dur: 1.0 }] },
                   square: { x: 12, y: 97, h: 24 } }
             words:
-              - { kind: card, line: 0, word: { en: One goal, hi: एक लक्ष्य }, icon: target, text: { en: "One goal", hi: "एक लक्ष्य" }, note: { en: "30 bookings by 15 April", hi: "15 अप्रैल तक 30 बुकिंग" }, x: 16, y: 30, w: 38, size: 4.2,
+              - { kind: card, line: 0, word: { en: One goal, hi: एक लक्ष्य }, icon: target, text: { en: "One goal", hi: "एक लक्ष्य" }, note: { en: "30 bookings by 15 April", hi: "15 अप्रैल तक 30 बुकिंग" }, x: 16, y: 30, w: 38, size: 4.2, until: { line: 1, word: { en: twenty five, hi: पच्चीस }, after: 0.3 },
                   tall: { x: 50, y: 20, w: 80, size: 4.2 }, square: { x: 26, y: 22, w: 46, size: 3.6 } }
-              - { kind: card, line: 0, word: { en: one campaign type, hi: एक कैंपेन }, icon: search, text: { en: "One type", hi: "एक टाइप" }, note: { en: "Search", hi: "Search" }, x: 39, y: 30, w: 38, size: 4.2,
+              - { kind: card, line: 0, word: { en: one campaign type, hi: एक कैंपेन }, icon: search, text: { en: "One type", hi: "एक टाइप" }, note: { en: "Search", hi: "Search" }, x: 39, y: 30, w: 38, size: 4.2, until: { line: 1, word: { en: twenty five, hi: पच्चीस }, after: 0.3 },
                   tall: { x: 50, y: 29, w: 80, size: 4.2 }, square: { x: 74, y: 22, w: 46, size: 3.6 } }
-              - { kind: card, line: 1, word: { en: twenty five, hi: पच्चीस }, after: -0.3, icon: chart-column, text: { en: "One yardstick", hi: "एक पैमाना" }, note: { en: "Cost per click, at most ₹25 (example)", hi: "Cost per click, अधिकतम ₹25 (उदाहरण)" }, x: 62, y: 30, w: 38, size: 4.2,
+              - { kind: card, line: 1, word: { en: twenty five, hi: पच्चीस }, after: -0.3, icon: chart-column, text: { en: "One yardstick", hi: "एक पैमाना" }, note: { en: "Cost per click, at most ₹25 (example)", hi: "Cost per click, अधिकतम ₹25 (उदाहरण)" }, x: 62, y: 30, w: 38, size: 4.2, until: { line: 2, word: { en: bookings, hi: बुकिंग }, after: 0.6 },
                   tall: { x: 50, y: 38, w: 80, size: 4.2 }, square: { x: 26, y: 38, w: 46, size: 3.6 } }
               - { kind: card, line: 2, word: { en: bookings, hi: बुकिंग }, icon: trending-up, text: { en: "Then bookings", hi: "फिर बुकिंग" }, note: { en: "From your own orders", hi: "आपके अपने ऑर्डर से" }, accent: { en: bookings, hi: बुकिंग }, x: 85, y: 30, w: 38, size: 4.2,
                   tall: { x: 50, y: 47, w: 80, size: 4.2 }, square: { x: 74, y: 38, w: 46, size: 3.6 } }

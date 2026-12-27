@@ -144,7 +144,6 @@ chapters:
             hi: योजना, रिसर्च, लिखना, जाँचना। इतना सब करेगा कौन?
           - en: They will!
             hi: ये करेंगे!
-            speak: { en: "*They* will!", hi: "*ये* करेंगे!" }
       - id: team-page
         type: app
         route: /workforce

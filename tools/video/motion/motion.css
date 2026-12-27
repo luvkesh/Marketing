@@ -202,8 +202,9 @@ em { padding: .14em .1em .18em .04em; margin: -.14em -.1em -.18em -.04em; -webki
 :lang(hi) .kicker, :lang(hi) .side-label { letter-spacing: 0; }
 /* No lone word on a last line. */
 .title, .kline, .verdict, .side-text, .step-t, .stat-label { text-wrap: balance; }
-.item-t span, .note span, .side-note, .step-note, .callout, .q-who, .kicker { text-wrap: pretty; }
-.quote blockquote { text-wrap: balance; } /* no last word alone on its line */
+.item-t span, .note span, .side-note, .step-note, .callout, .quote blockquote { text-wrap: balance; }
+.reel-text, .slide-text { text-wrap: balance; }
+.q-who, .kicker, .msg, .ai-answer, .cap, .reel-cap { text-wrap: pretty; }
 /* An odd last item takes the whole row, so no slot is left empty. */
 .checklist > .item:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 20px); }
 .step { justify-content: flex-start; }

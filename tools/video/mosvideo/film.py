@@ -143,13 +143,15 @@ def _view(path: str, rect: Rect, dsf: float, size: tuple[int, int]) -> np.ndarra
     m = np.array([[k / dsf, 0, -rx * k], [0, k / dsf, -ry * k]], np.float32)
     m[:, 2] += k / dsf / 2 - 0.5  # a pixel's middle goes to a pixel's middle
     # A rectangle taller than the window (a wide target in a narrow film) leaves bands above
-    # and below, in the page's own colour.
+    # and below, in the page's own colour. One past the window's side (`middle`) goes on with the
+    # page's own background.
+    past = ry >= 0 and ry * k + h * fine <= VH * k + 1
     view = cv2.warpAffine(
         img,
         m,
         (w * fine, h * fine),
         flags=cv2.INTER_LINEAR,
-        borderMode=cv2.BORDER_CONSTANT,
+        borderMode=cv2.BORDER_REPLICATE if past else cv2.BORDER_CONSTANT,
         borderValue=PAGE,
     )
     return cv2.resize(view, size, interpolation=cv2.INTER_AREA) if fine > 1 else view
@@ -313,10 +315,14 @@ class AppScene:
     def margin(self) -> float:
         return 28.0 if self.narrow else 48.0
 
-    def _zoom_rect(self, box: list[float], scale: float, context: list[float] | None = None) -> Rect:
+    def _zoom_rect(
+        self, box: list[float], scale: float, context: list[float] | None = None, middle: bool = False
+    ) -> Rect:
         """The camera's view of box at `scale`, or as near as still shows all of it. With a
         `context` (the card box sits in), the view takes in as much of the card as it holds
-        without losing box; without one, box is in the middle."""
+        without losing box; without one, box is in the middle. A box at the window's side is
+        only there with `middle`: a form in the right-hand column, beside a page that is empty
+        so far down, else stands at the edge of a blank picture."""
         # Never zoom so far that the target itself is cut: its whole box, with a margin, stays on
         # screen (owner, 2026-12-21, of a zoomed form: "The screen is not displaying the content").
         # A narrow film may step back from its column, as far as the window's whole width, for
@@ -336,7 +342,8 @@ class AppScene:
             return min(max(0.0, at), limit - view) if view <= limit else (limit - view) / 2
 
         cx, cy, cw, ch = context or box
-        return (place(box[0], box[2], w, VW, cx, cw), place(box[1], box[3], h, VH, cy, ch), w, h)
+        x = box[0] + box[2] / 2 - w / 2 if middle else place(box[0], box[2], w, VW, cx, cw)
+        return (x, place(box[1], box[3], h, VH, cy, ch), w, h)
 
     def _shots(self, box: list[float], context: list[float] | None) -> tuple[Rect, Rect | None]:
         """Where a narrow film's camera stands for a subject; and for one too large to read
@@ -376,7 +383,9 @@ class AppScene:
         scroll or another page brings the whole window back first, since the zoom was framed on
         the page as it was. The owner, 2026-12-21: zooms cut the main labels, and "the user
         cannot fully see what's being spoken about"."""
-        zoomed: tuple[list[float], float] | None = None  # the frame zoomed on, and the scale
+        # The frame zoomed on, the scale, and whether it stands in the middle.
+        zoomed: tuple[list[float], float, bool] | None = None
+        form: Rect | None = None  # the last view of a form in the middle, on this page
         for cue in self.sp.events:
             ev, t = cue.ev, cue.t
             frame = ev.get("frame") or ev.get("box")
@@ -390,17 +399,27 @@ class AppScene:
                     self._move_camera(t, FULL)
                     zoomed = None
                 else:
-                    self._move_camera(t, self._zoom_rect(frame, scale))
-                    zoomed = (frame, scale)
+                    middle = bool(ev.get("middle"))
+                    rect = self._zoom_rect(frame, scale, middle=middle)
+                    if middle:
+                        # Down the same form, the camera does not sway from field to button.
+                        if form and form[2] == rect[2]:
+                            rect = (min(max(form[0], frame[0] + frame[2] - rect[2]), frame[0]), *rect[1:])
+                        form = rect
+                    self._move_camera(t, rect)
+                    zoomed = (frame, scale, middle)
             elif zoomed and frame and not _inside(frame, self.cameras[-1][1]):
                 both = _union(zoomed[0], frame)
-                self._move_camera(t - POINTER_MOVE - CAMERA_MOVE, self._zoom_rect(both, zoomed[1]))
-                zoomed = (both, zoomed[1])
+                rect = self._zoom_rect(both, zoomed[1], middle=zoomed[2])
+                self._move_camera(t - POINTER_MOVE - CAMERA_MOVE, rect)
+                zoomed = (both, *zoomed[1:])
             if ev.get("navigated") and zoomed:
                 # Another page: it shows whole from its first picture.
                 shown = cue.t + (typing_time(ev.get("text", "")) if ev["do"] == "type" else 0.12)
                 self._move_camera(shown, FULL, cut=True)
                 zoomed = None
+            if ev.get("navigated"):
+                form = None
 
     def _aim(self, start: int) -> tuple[list[float], list[float] | None, float] | None:
         """What a narrow film's camera frames next: the subject of the first step from `start`

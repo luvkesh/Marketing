@@ -99,7 +99,7 @@ film shows the pointer moving to the target, the click ripple and the typing.
 | `press` | `key` | a key such as `Enter` or `Escape` |
 | `wait` | `ms` or `target` | wait (not shown as time in the film) |
 | `ring` | `target` | draw a soft ring around something for a moment |
-| `zoom` | `target`, `scale` (default 1.6) | move the camera close to something; `{ do: zoom, scale: 1 }` goes back to the whole window |
+| `zoom` | `target`, `scale` (default 1.6) | move the camera close to something; `{ do: zoom, scale: 1 }` goes back to the whole window. `middle: true` for a form in a side column whose neighbour is empty: it stands in the middle, and the page's background goes on past the window's edge |
 | `upload` | `target`, `file` | choose a file (path under `tools/video/fixtures/`, e.g. `assets/beach.jpg`) for a file field or the button that opens one |
 | `py` | `script`, `args` | run (not photographed; in `setup` or mid-scene) a `tests/e2e_<name>.py` helper in `apps/api` with uv, as the e2e specs do (for example a scripted AI team that fills a month plan); `{base}`, `{org}`, `{brand}` and `{id}` (the last part of the current page's address) in an arg are filled in; it runs as `python -m tests.e2e_<name>` |
 

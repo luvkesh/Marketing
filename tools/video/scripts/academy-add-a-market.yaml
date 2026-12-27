@@ -247,9 +247,9 @@ chapters:
           - { do: ring, target: { text: "from ₹40,000 for a family of four" }, line: 1 }
           - { do: zoom, target: { label: Statement, exact: true }, scale: 1.5, line: 2 }
           - { do: type, target: { label: Statement, exact: true }, text: "Kerala family holiday, 5 days: from AED 1,799 for a family of four.", line: 2 }
-          - { do: zoom, target: { label: Evidence, exact: true }, scale: 2.4, line: 3 }
+          - { do: zoom, target: { label: Evidence, exact: true }, scale: 2.2, middle: true, line: 3 }
           - { do: type, target: { label: Evidence, exact: true }, text: "document: Sunrise Holidays Dubai price list — Kerala, May trips", line: 3 }
-          - { do: zoom, target: { role: button, name: Save draft }, scale: 2.4, line: 4 }
+          - { do: zoom, target: { role: button, name: Save draft }, scale: 2.2, middle: true, line: 4 }
           - { do: ring, target: { role: button, name: Save draft }, line: 4 }
 
   - id: evaluate

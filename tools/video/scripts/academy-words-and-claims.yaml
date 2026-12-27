@@ -35,9 +35,9 @@ chapters:
               - { text: { en: "Ads stopped. Penalty: ₹10 lakh.", hi: "विज्ञापन बंद। जुर्माना: ₹10 लाख।" }, accent: { en: "₹10 lakh", hi: "₹10 लाख" }, line: 2 }
               - { text: { en: "What your AI writes, you have promised.", hi: "AI ने जो लिखा, वह वादा आपका है।" }, accent: { en: you have promised, hi: वादा आपका है }, line: 3 }
         say:
-          - en: World's number one sensitivity toothpaste. Sensodyne's ads said exactly that.
+          - en: World's number one sensitivity toothpaste. That was the claim in Sensodyne's ads.
             hi: World's No.1 sensitivity toothpaste। यानी, सेंसिटिविटी का दुनिया का नंबर वन टूथपेस्ट। Sensodyne के विज्ञापन यही कहते थे।
-            speak: { en: "World's number one sensitivity toothpaste. [Sensodyne](/sˈɛnsədˌIn/)'s ads said exactly that.", hi: "वर्ल्ड्स नंबर वन सेंसिटिविटी टूथपेस्ट। यानी, सेंसिटिविटी का दुनिया का नंबर वन टूथपेस्ट। सेंसोडाइन के विज्ञापन यही कहते थे।" }
+            speak: { en: "World's number one sensitivity toothpaste. That was the claim in [Sensodyne](/sˈɛnsədˌIn/)'s ads.", hi: "वर्ल्ड्स नंबर वन सेंसिटिविटी टूथपेस्ट। यानी, सेंसिटिविटी का दुनिया का नंबर वन टूथपेस्ट। सेंसोडाइन के विज्ञापन यही कहते थे।" }
           - en: Then India's consumer protection authority asked one question. Where is the proof?
             hi: फिर भारत की कंज़्यूमर प्रोटेक्शन अथॉरिटी ने एक ही सवाल पूछा। सबूत कहाँ है?
           - en: In twenty twenty-two, the order came. Stop the ads within seven days, and pay a penalty of ten lakh rupees. The company's surveys had asked only dentists in India.

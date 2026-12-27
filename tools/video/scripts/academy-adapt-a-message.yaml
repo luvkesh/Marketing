@@ -438,7 +438,7 @@ chapters:
           - en: Or write it yourself, under Write a version.
             hi: या Write a version में ख़ुद लिखिए।
             speak: { hi: "या राइट अ वर्ज़न में ख़ुद लिखिए।" }
-          - en: Either way, it waits for a review.
+          - en: Either way, someone reviews it first.
             hi: दोनों ही सूरतों में, वह पहले रिव्यू के लिए रुकता है।
         steps:
           - { do: zoom, target: { label: AI draft for }, scale: 2.6, line: 0 }

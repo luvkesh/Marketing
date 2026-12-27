@@ -101,13 +101,8 @@ async def by_campaign(
     spent = await budget_spend.by_platform_campaign(
         session, brand_id, win.first, win.last, realm=realm
     )
-    report = await commerce.attribution_report(
+    report, credits = await commerce.attribution_report_and_campaign_credit(
         session, brand_id, win.start, win.end, model, realm=realm
-    )
-    credits = (
-        await commerce.campaign_credit(session, brand_id, win.start, win.end, model, realm=realm)
-        if report.status == "ok"
-        else []
     )
 
     # (campaign or None, currency) -> [confirmed, estimated], channels

@@ -36,6 +36,7 @@ from mos.connectors.search_console import QUERIES as SEARCH_QUERIES
 from mos.connectors.search_console import QUERY_PAGES as SEARCH_QUERY_PAGES
 from mos.core.db import OrgContext, stepped_session, tenant_session
 from mos.core.errors import ProblemError, not_found
+from mos.core.malware import Scanner
 from mos.core.storage import ObjectStore
 from mos.core.timezones import known_zone
 from mos.data_rights import deletion, exports
@@ -1392,6 +1393,8 @@ class BrandScanActivities:
     maker: async_sessionmaker[AsyncSession]
     store: ObjectStore
     fetcher: PageFetcher | None = None
+    # Every found picture is scanned before it is kept; none (no scanner) keeps none.
+    scanner: Scanner | None = None
 
     @activity.defn(name="research_brand_scan")
     async def run(self, request: BrandScanRequest) -> BrandScanReport:
@@ -1403,7 +1406,12 @@ class BrandScanActivities:
                 # Our own copies of the pictures it found, for setup to show.
                 if made is not None and made.status == "scanned" and self.fetcher is not None:
                     await scan_pictures.copy(
-                        self.maker, self.store, self.fetcher, request.org_id, made.id
+                        self.maker,
+                        self.store,
+                        self.fetcher,
+                        request.org_id,
+                        made.id,
+                        scanner=self.scanner,
                     )
             except ProblemError as problem:
                 raise as_application_error(problem) from None

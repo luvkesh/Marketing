@@ -33,7 +33,9 @@ class ReadinessReport(BaseModel):
 
 def postgres_check(settings: Settings) -> CheckFn:
     async def check() -> None:
-        engine = create_async_engine(str(settings.database_url), pool_pre_ping=False)
+        engine = create_async_engine(
+            str(settings.database_url), pool_pre_ping=False, hide_parameters=True
+        )
         try:
             async with engine.connect() as conn:
                 await conn.execute(text("SELECT 1"))

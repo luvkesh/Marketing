@@ -80,17 +80,42 @@ def configure_tracing(
     _configured = True
 
 
+# Public addresses whose path carries a bearer token (unsubscribe, pay pages, tracked
+# links, link pages, short addresses, payment webhooks): anyone holding the path can act
+# with it, so traces keep only its shape.
+TOKEN_PATH_PREFIXES: tuple[str, ...] = ("/api/v1/unsubscribe/", "/api/v1/pay/")
+_PLAIN_SEGMENT = re.compile(r"^[a-z][a-z-]*$")
+
+
+def traced_path(path: str) -> str:
+    """The path as traces keep it: under ``TOKEN_PATH_PREFIXES`` every segment that is not
+    a plain lowercase word (``go``, ``qr``, ``resubscribe``) becomes ``{token}``."""
+    for prefix in TOKEN_PATH_PREFIXES:
+        if path.startswith(prefix):
+            rest = path[len(prefix) :].split("/")
+            kept = [s if _PLAIN_SEGMENT.match(s) or not s else "{token}" for s in rest]
+            return prefix + "/".join(kept)
+    return path
+
+
 def drop_query_string(span: Span, scope: dict[str, Any]) -> None:
-    """Server request hook: keep the path, never the query (search terms, filters)."""
-    if not span.is_recording() or not scope.get("query_string"):
+    """Server request hook: keep the path, never the query (search terms, filters), and
+    never a token carried in a public address's path (``traced_path``)."""
+    if not span.is_recording():
+        return
+    raw = str(scope.get("path", ""))
+    path = traced_path(raw)
+    if not scope.get("query_string") and path == raw:
         return
     attributes = getattr(span, "attributes", None) or {}
-    path = str(scope.get("path", ""))
     for key in ("http.target", "url.path"):
         if key in attributes:
             span.set_attribute(key, path)
     if "http.url" in attributes:
-        span.set_attribute("http.url", str(attributes["http.url"]).split("?", 1)[0])
+        url = str(attributes["http.url"]).split("?", 1)[0]
+        if path != raw and url.endswith(raw):
+            url = url[: -len(raw)] + path
+        span.set_attribute("http.url", url)
     if "url.query" in attributes:
         span.set_attribute("url.query", "REDACTED")
 
@@ -209,6 +234,21 @@ def configure_logging(fmt: str, level: str) -> None:
         logger.handlers = []
         logger.propagate = True
     logging.getLogger("uvicorn.access").disabled = True
+    quiet_http_clients()
+
+
+# HTTP client libraries log each request's whole URL at INFO, and some platform calls carry
+# a token in it (Meta's access_token query, Telegram's bot path, Discord's webhook path).
+HTTP_CLIENT_LOGGERS = ("httpx", "httpcore", "urllib3", "botocore", "hpack")
+
+
+def quiet_http_clients() -> None:
+    """HTTP client libraries log at WARNING at most, whatever the root level, so no request
+    URL (and no token in one) reaches the logs."""
+    for name in HTTP_CLIENT_LOGGERS:
+        logger = logging.getLogger(name)
+        if logger.level == logging.NOTSET or logger.level < logging.WARNING:
+            logger.setLevel(logging.WARNING)
 
 
 # --- request context ----------------------------------------------------------------------

@@ -1,6 +1,7 @@
 """Users and memberships."""
 
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy import func, select, text
@@ -13,7 +14,7 @@ from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.iam import roles as custom_roles
 from mos.iam.auth import Claims
-from mos.iam.models import AppUser, CustomRole, Membership
+from mos.iam.models import AppUser, CustomRole, Invitation, Membership
 from mos.iam.permissions import CUSTOM, ROLES, permissions_for
 
 
@@ -109,6 +110,86 @@ async def member_permissions(session: AsyncSession, membership: Membership) -> f
             session, membership.organization_id, membership.custom_role_id
         )
     return permissions_for(membership.role)
+
+
+def invitation_exceeds(
+    invitation: Invitation,
+    *,
+    role: str,
+    permissions: frozenset[str],
+    brand_ids: frozenset[UUID] | None,
+) -> bool:
+    """Whether an invitation gives more than someone with this role, these permissions and
+    these brands may give: the same rules as when it was made (``create_invitation``). Only
+    owners invite owners, nobody grants permissions they lack, and a member limited to some
+    brands invites to those at most, never to every brand."""
+    if invitation.role == "owner" and role != "owner":
+        return True
+    if not permissions_for(invitation.role) <= permissions:
+        return True
+    return brand_ids is not None and (
+        invitation.brand_ids is None or not set(invitation.brand_ids) <= brand_ids
+    )
+
+
+async def revoke_invitations_of_role_holders(
+    session: AsyncSession, ctx: OrgContext, role_id: UUID, *, now: datetime
+) -> list[UUID]:
+    """After an own role is narrowed: every active holder's open invitations that now give
+    more than the role holds are withdrawn (``revoke_invitations_beyond``)."""
+    holders = await session.scalars(
+        select(Membership)
+        .where(
+            Membership.organization_id == ctx.org_id,
+            Membership.custom_role_id == role_id,
+            Membership.status == "active",
+        )
+        .order_by(Membership.id)
+    )
+    revoked: list[UUID] = []
+    for holder in list(holders):
+        revoked += await revoke_invitations_beyond(session, ctx, holder, now=now)
+    return revoked
+
+
+async def revoke_invitations_beyond(
+    session: AsyncSession, ctx: OrgContext, membership: Membership, *, now: datetime
+) -> list[UUID]:
+    """Withdraws the open invitations ``membership``'s person made that they could no longer
+    make: all of them once they are no longer an active member, otherwise those that give
+    more than their role and brands now hold. A removed or narrowed member's link would
+    otherwise bring them, or someone they chose, back with what they lost."""
+    rows = await session.scalars(
+        select(Invitation)
+        .where(
+            Invitation.organization_id == membership.organization_id,
+            Invitation.invited_by == membership.user_id,
+            Invitation.status == "pending",
+        )
+        .order_by(Invitation.id)
+        .with_for_update()
+    )
+    active = membership.status == "active"
+    perms = await member_permissions(session, membership) if active else frozenset[str]()
+    brands = frozenset(membership.brand_ids) if membership.brand_ids is not None else None
+    revoked: list[UUID] = []
+    for invitation in rows:
+        if active and not invitation_exceeds(
+            invitation, role=membership.role, permissions=perms, brand_ids=brands
+        ):
+            continue
+        invitation.status, invitation.revoked_at = "revoked", now
+        await session.flush()
+        await audit.record(
+            session,
+            ctx,
+            "invitation.revoked",
+            "invitation",
+            invitation.id,
+            {"reason": "inviter_removed" if not active else "inviter_narrowed"},
+        )
+        revoked.append(invitation.id)
+    return revoked
 
 
 async def someone_else_holds(
@@ -318,4 +399,6 @@ async def update_membership(
             },
         },
     )
+    # What they invited others into may now be more than they hold (or they are gone).
+    await revoke_invitations_beyond(session, ctx, membership, now=datetime.now(UTC))
     return membership

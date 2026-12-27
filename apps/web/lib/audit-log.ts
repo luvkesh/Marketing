@@ -183,7 +183,13 @@ export function auditPerson(
 }
 
 type Member = { id: string; user_id: string; name: string | null; email: string };
-type Event = { action: string; entity_type: string; entity_id: string | null; data: Record<string, unknown> };
+type Event = {
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  data: Record<string, unknown>;
+  about?: Record<string, string> | null;
+};
 
 const FIELD_LABELS: Record<string, string> = {
   name: "Name",
@@ -232,7 +238,9 @@ export function auditChange(
   brandName: (id: string) => string | undefined = () => undefined,
   roleName: (id: string) => string | undefined = () => undefined,
 ): string {
-  const d = e.data;
+  // Newer entries keep no address or name of their own; the API adds what they are about
+  // as it stands now (`about`). Older entries still carry them in `data`.
+  const d = { ...(e.about ?? {}), ...e.data };
   const role = roleIn(roleName);
   const brands = brandsIn(brandName);
   const member = members.find((m) => m.id === e.entity_id);
@@ -270,7 +278,7 @@ export function auditChange(
       return `${str(d.email) ?? "Someone"} invited as ${role(d.role)}, ${brands(d.brand_ids ?? null)}`;
     case "invitation.revoked": {
       const made = page.find((x) => x.action === "invitation.created" && x.entity_id === e.entity_id);
-      const email = made ? str(made.data.email) : null;
+      const email = made ? str(made.data.email) ?? str(made.about?.email) : str(e.about?.email);
       if (d.replaced === true) return `${email ? `Invitation for ${email}` : "An invitation"} replaced by a newer one`;
       return email ? `Invitation for ${email} withdrawn` : "An invitation withdrawn";
     }

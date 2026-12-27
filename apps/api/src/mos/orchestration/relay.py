@@ -1190,7 +1190,9 @@ async def run(settings: Settings, stop: asyncio.Event | None = None) -> None:
         loop = asyncio.get_running_loop()
         for sig in (signal.SIGTERM, signal.SIGINT):
             loop.add_signal_handler(sig, stop.set)
-    engine = create_async_engine(str(settings.relay_database_url), pool_pre_ping=True)
+    engine = create_async_engine(
+        str(settings.relay_database_url), pool_pre_ping=True, hide_parameters=True
+    )
     maker = async_sessionmaker(engine, expire_on_commit=False)
     redis = Redis.from_url(str(settings.redis_url))
     relay = Relay(

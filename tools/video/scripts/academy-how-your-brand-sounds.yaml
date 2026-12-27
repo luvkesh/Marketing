@@ -14,56 +14,134 @@ fixture: demo-business
 music: bright
 narrator: bella
 icon: message-quote
+title_after: same-ai
 sources:
   - { title: "AutoGrow X Brand guidelines page and the brand card its AI team reads (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
   - { title: "Central Consumer Protection Authority passes order against advertisements of Sensodyne products (Press Information Bureau, 22 March 2022: the claims \"Recommended by dentists worldwide\" and \"World's No.1 sensitivity toothpaste\" to be discontinued within seven days, penalty of ₹10,00,000; the two market surveys were conducted only with dentists in India; read 22 Dec 2026)", url: "https://pib.gov.in/PressReleasePage.aspx?PRID=1808129" }
 
 chapters:
   - id: challenge
-    title: { en: "Why every AI post sounds the same", hi: "AI की हर पोस्ट एक जैसी क्यों लगती है" }
+    title: { en: "Forty agencies, one voice", hi: "चालीस एजेंसियाँ, एक आवाज़" }
     scenes:
-      - id: hook
+      - id: open
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Which travel agency wrote this?", hi: "यह किस ट्रैवल एजेंसी ने लिखा?" }
-            left:
-              label: { en: Any agency, hi: कोई भी एजेंसी }
-              text: { en: "“Discover the magic of Kerala! Book your dream getaway today.”", hi: "“केरल का जादू महसूस कीजिए! अपनी ड्रीम ट्रिप आज ही बुक करें।”" }
-              note: { en: "All of them could have", hi: "कोई भी लिख सकती थी" }
-              line: 0
-            right:
-              label: { en: Only Sunrise Holidays, hi: सिर्फ़ Sunrise Holidays }
-              text: { en: "“Munnar at 6 am. Mist on the tea hills, and the kids asking for one more chai stop.”", hi: "“सुबह छह बजे का मुन्नार। चाय के बाग़ानों पर धुंध, और बच्चों की ज़िद, एक चाय स्टॉप और।”" }
-              accent: { en: "one more chai stop", hi: "एक चाय स्टॉप और" }
-              note: { en: "Only one sounds like this", hi: "ऐसी आवाज़ बस एक की है" }
-              line: 1
-            verdict: { text: { en: "Same AI. Different direction.", hi: "AI वही। दिशा अलग।" }, line: 2 }
-            source: "Example posts"
+            set: road
+            tag: { en: "Example posts", hi: "उदाहरण पोस्ट" }
+            camera:
+              - { x: 56, y: 44, zoom: 1.16, narrow: { x: 50, y: 50, zoom: 1.0 } }
+              - { line: 0, word: { en: forty, hi: चालीस }, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
+              - { line: 3, word: { en: Six, hi: मुन्नार }, x: 46, y: 48, zoom: 1.06, dur: 1.2, narrow: { x: 50, y: 50, zoom: 1.0 } }
+            cast:
+              - { art: hero-copywriter, x: 86, y: 98, h: 66, front: true, shadow: false,
+                  acts: [{ do: tilt, line: 1, rot: -4 }, { do: shake, line: 2, word: { en: All of them, hi: सबने }, amt: 1.0 }, { do: tilt, line: 3, rot: 0 }, { do: hop, line: 3, word: { en: chai, hi: चाय }, amt: 5 }, { do: glow, line: 4, to: 0.6 }],
+                  tall: { x: 84, y: 88, h: 50 }, square: { x: 84, y: 99, h: 48 } }
+            words:
+              - { kind: line, line: 0, text: { en: "40 agencies. 40 posts about Kerala.", hi: "40 एजेंसियाँ। केरल पर 40 पोस्ट।" }, accent: { en: "40 posts", hi: "40 पोस्ट" }, x: 38, y: 86, w: 120, size: 6.4, until: { line: 1, after: -0.15 },
+                  tall: { x: 40, y: 62, w: 72, size: 6.2 }, square: { x: 40, y: 82, w: 72, size: 5.2 } }
+              - { kind: bubble, line: 1, after: -0.3, side: right, text: { en: "Discover the magic of Kerala! Book your dream getaway today.", hi: "केरल का जादू महसूस कीजिए! अपनी ड्रीम ट्रिप आज ही बुक करें।" }, x: 38, y: 84, w: 110, size: 5.4, dur: 2.4, until: { line: 3, after: -0.2 },
+                  tall: { x: 42, y: 62, w: 74, size: 5 }, square: { x: 40, y: 80, w: 70, size: 4.4 } }
+              - { kind: stamp, line: 2, word: { en: All of them, hi: सबने }, text: { en: "All of them", hi: "सबने" }, x: 40, y: 38, size: 9, rot: -7, until: { line: 3, after: -0.2 },
+                  tall: { x: 50, y: 32, size: 7.4 }, square: { x: 42, y: 32, size: 7 } }
+              - { kind: line, line: 4, text: { en: "Only one sounds like that.", hi: "ऐसी आवाज़ बस एक की।" }, accent: { en: Only one, hi: बस एक }, x: 36, y: 87, w: 110, size: 6.4,
+                  tall: { x: 40, y: 64, w: 72, size: 6.2 }, square: { x: 40, y: 85, w: 72, size: 5.2 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: forty, hi: चालीस }, after: -0.3, n: 40, dur: 2.4, from: [84, 60], wall: [2, 6, 70, 62], cols: 10, keep: 23,
+                  choose: { line: 3, word: { en: Six, hi: मुन्नार }, after: -0.3 }, hold: [36, 42], big: 30,
+                  post: { art: set-road, with: tea, text: { en: "Munnar, 6 am.\nOne more chai stop.", hi: "मुन्नार, सुबह 6 बजे।\nएक चाय स्टॉप और।" } },
+                  tall: { n: 30, cols: 6, wall: [4, 13, 92, 36], keep: 15, hold: [50, 33], big: 44 }, square: { n: 32, cols: 8, wall: [3, 4, 72, 58], keep: 19, hold: [40, 38], big: 34 } }
+              - { fx: quake, line: 2, word: { en: All of them, hi: सबने }, after: 0.18, amt: 0.8 }
+              - { fx: burst, line: 3, word: { en: Six, hi: मुन्नार }, after: 0.5, at: [36, 42], size: 40, tall: { at: [50, 33] }, square: { at: [40, 38] } }
+            shade:
+              - { side: all, line: 0, amt: 0.42 }
         say:
-          - en: Discover the magic of Kerala. Which travel agency wrote that? All of them. And that is the problem.
-            hi: केरल का जादू महसूस कीजिए। यह किस ट्रैवल एजेंसी ने लिखा? सबने। और यही दिक़्क़त है।
-          - en: Now this. Munnar at six in the morning. Mist on the tea hills, and the kids asking for one more chai stop. Only one agency sounds like that.
-            hi: अब यह सुनिए। सुबह छह बजे का मुन्नार। चाय के बाग़ानों पर धुंध, और बच्चों की ज़िद, एक चाय स्टॉप और। ऐसी आवाज़ बस एक एजेंसी की है।
-          - en: The same AI wrote both. The only difference is the direction it was given.
-            hi: दोनों एक ही AI ने लिखी हैं। फ़र्क़ बस उस दिशा का है जो उसे दी गई।
-            speak: { hi: "दोनों एक ही ए आई ने लिखी हैं। फ़र्क़ बस उस दिशा का है जो उसे दी गई।" }
+          - en: Picture forty travel agencies, all posting about Kerala.
+            hi: सोचिए, चालीस ट्रैवल एजेंसियाँ, और सब केरल पर पोस्ट कर रही हैं।
+          - en: Discover the magic of Kerala! Book your dream getaway today.
+            hi: केरल का जादू महसूस कीजिए! अपनी ड्रीम ट्रिप आज ही बुक करें।
+          - en: Which agency wrote that? All of them. And that is the problem.
+            hi: यह किस एजेंसी ने लिखा? सबने। और यही दिक़्क़त है।
+          - en: Now this one. Six in the morning, up in the hills. Fog over the tea gardens, and the kids asking for one more chai stop.
+            hi: अब यह वाली। सुबह छह बजे का मुन्नार। चाय के बाग़ानों पर धुंध, और बच्चों की ज़िद, एक चाय स्टॉप और।
+            speak: { en: "Now this one. Six in the morning, up in the hills. Fog over the tea gardens, and the kids asking for one more [chai](/tʃˈaɪ/) stop." }
+          - en: Only one agency sounds like that.
+            hi: ऐसी आवाज़ बस एक एजेंसी की है।
+      - id: same-ai
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 56, zoom: 1.14, narrow: { x: 50, y: 50, zoom: 1.0 } }
+              - { line: 1, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: hero-copywriter, x: 50, y: 95, h: 62, acts: [{ do: hop, line: 0, word: { en: same, hi: एक ही }, amt: 6 }, { do: tilt, line: 1, word: { en: friendly, hi: दोस्ताना }, rot: -6 }, { do: tilt, line: 1, word: { en: choices, hi: चुनाव }, rot: 6 }, { do: tilt, line: 2, rot: 0 }, { do: glow, line: 2, word: { en: your job, hi: आपका काम }, to: 0.8 }],
+                  tall: { x: 50, y: 86, h: 66 }, square: { x: 50, y: 98, h: 50 } }
+            words:
+              - { kind: line, line: 0, text: { en: "Same AI.", hi: "AI वही।" }, accent: { en: Same, hi: वही }, x: 50, y: 16, size: 9, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 22, size: 11 }, square: { x: 50, y: 15, size: 8.6 } }
+              - { kind: card, line: 1, word: { en: friendly, hi: दोस्ताना }, after: -0.3, icon: circle-pause, text: { en: "“Be friendly and fun”", hi: "“दोस्ताना और मज़ेदार लिखो”" }, note: { en: "Sounds like anyone", hi: "किसी जैसा भी" }, x: 20, y: 44, w: 60, size: 5.8, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 24, w: 80, size: 4.6 }, square: { x: 24, y: 30, w: 44, size: 3.9 } }
+              - { kind: card, line: 1, word: { en: choices, hi: चुनाव }, after: -0.2, icon: compass, text: { en: "Clear choices", hi: "साफ़ चुनाव" }, accent: { en: choices, hi: चुनाव }, note: { en: "Sounds like Sunrise", hi: "Sunrise जैसा" }, x: 80, y: 44, w: 60, size: 5.8, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 33, w: 80, size: 4.6 }, square: { x: 76, y: 30, w: 44, size: 3.9 } }
+              - { kind: line, line: 2, text: { en: "Different direction.", hi: "दिशा अलग।" }, accent: { en: direction, hi: दिशा }, x: 50, y: 16, size: 9,
+                  tall: { x: 50, y: 22, size: 11 }, square: { x: 50, y: 15, size: 8.6 } }
+            fx:
+              - { fx: spot, line: 0, at: [50, 64], size: 46, tall: { at: [50, 70], size: 50 }, square: { at: [50, 72] } }
+              - { fx: burst, line: 0, word: { en: same, hi: एक ही }, after: 0.3, at: [50, 30], size: 30, tall: { at: [50, 56] }, square: { at: [50, 52] } }
+              - { fx: confetti, line: 2, word: { en: your job, hi: आपका काम }, at: [50, 50], n: 80, over: true }
+        say:
+          - en: The same AI wrote both posts.
+            hi: दोनों पोस्ट एक ही AI ने लिखीं।
+            speak: { hi: "दोनों पोस्ट एक ही ए आई ने लिखीं।" }
+          - en: One was told, be friendly and fun. The other was given clear choices.
+            hi: एक से कहा गया, दोस्ताना और मज़ेदार लिखो। दूसरे को साफ़ चुनाव दिए गए।
+          - en: The only difference is the direction. And giving direction is your job!
+            hi: फ़र्क़ बस दिशा का है। और दिशा देना आपका काम है!
       - id: sunrise
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Sunrise Holidays, the May campaign", hi: "Sunrise Holidays, मई का कैंपेन" }
-            steps:
-              - { icon: notebook-pen, title: { en: "Posts, emails, replies", hi: "पोस्ट, ईमेल, जवाब" }, note: { en: "All written by the AI team", hi: "सब AI टीम लिखती है" }, line: 0 }
-              - { icon: message-quote, title: { en: "One voice", hi: "एक ही आवाज़" }, note: { en: "“No hidden costs”", hi: "“कोई छिपा ख़र्च नहीं”" }, best: true, line: 1 }
-              - { icon: hourglass, title: { en: "Two hours a week", hi: "हफ़्ते में दो घंटे" }, note: { en: "No time to rewrite", hi: "दोबारा लिखने का समय नहीं" }, line: 2 }
-            source: "Example business"
+            set: shop
+            set_at: { y: 12 }
+            camera:
+              - { x: 50, y: 24, zoom: 1.3, narrow: { x: 50, y: 40, zoom: 1.1 } }
+              - { line: 0, word: { en: May, hi: मई }, x: 50, y: 50, zoom: 1.0, dur: 1.6 }
+            drift: 0
+            cast:
+              - { art: family, x: 16, y: 97, h: 56, line: 0, word: { en: May, hi: मई }, enter: left, acts: [{ do: hop, line: 1, word: { en: no hidden, hi: कोई छिपा }, amt: 6 }],
+                  tall: { x: 26, y: 86, h: 60 }, square: { x: 18, y: 98, h: 46 } }
+              - { art: minibus, x: 86, y: 95, h: 36, line: 0, word: { en: May, hi: मई }, after: 0.2, enter: right, idle: none, acts: [{ do: hop, line: 1, word: { en: no hidden, hi: कोई छिपा }, after: 0.15, amt: 2 }],
+                  tall: { x: 76, y: 86, h: 32 }, square: { x: 84, y: 97, h: 30 } }
+              - { art: icon-megaphone, x: 36, y: 70, h: 18, line: 0, word: { en: post, hi: पोस्ट }, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.3, to: up }],
+                  tall: { x: 28, y: 52, h: 16 }, square: { x: 34, y: 68, h: 16 } }
+              - { art: icon-mail, x: 52, y: 70, h: 18, line: 0, word: { en: email, hi: ईमेल }, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.3, to: up }],
+                  tall: { x: 50, y: 52, h: 16 }, square: { x: 52, y: 68, h: 16 } }
+              - { art: icon-message-circle, x: 68, y: 70, h: 18, line: 0, word: { en: reply, hi: जवाब }, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.3, to: up }],
+                  tall: { x: 72, y: 52, h: 16 }, square: { x: 70, y: 68, h: 16 } }
+            words:
+              - { kind: line, line: 0, word: { en: every, hi: हर पोस्ट }, after: -0.2, text: { en: "Written by the AI team", hi: "लिखती है AI टीम" }, accent: { en: AI team, hi: AI टीम }, x: 52, y: 36, size: 7, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 36, size: 7.4 }, square: { x: 52, y: 40, size: 6 } }
+              - { kind: stamp, tone: gold, line: 1, word: { en: no hidden, hi: कोई छिपा }, text: { en: "One voice: no hidden costs", hi: "एक आवाज़: कोई छिपा ख़र्च नहीं" }, x: 52, y: 52, size: 6.6, rot: -5, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 44, size: 4.6, rot: -3 }, square: { x: 52, y: 50, size: 4, rot: -3 } }
+              - { kind: card, line: 2, word: { en: two hours, hi: दो घंटे }, after: -0.2, icon: hourglass, text: { en: "2 hours a week", hi: "हफ़्ते में 2 घंटे" }, accent: { en: "2 hours", hi: "2 घंटे" }, note: { en: "No time to rewrite", hi: "दोबारा लिखने का समय नहीं" }, x: 52, y: 42, w: 56, size: 5,
+                  tall: { x: 50, y: 38, w: 78, size: 5 }, square: { x: 52, y: 40, w: 50, size: 4.2 } }
+              - { kind: line, line: 2, word: { en: before, hi: पहले ही }, after: -0.2, text: { en: "Voice first. Then the writing.", hi: "पहले आवाज़। फिर लिखना।" }, accent: { en: Voice first., hi: पहले आवाज़। }, x: 52, y: 64, w: 100, size: 6,
+                  tall: { x: 50, y: 52, w: 86, size: 6.2 }, square: { x: 52, y: 62, w: 62, size: 5 } }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
+              - { fx: burst, line: 1, word: { en: no hidden, hi: कोई छिपा }, after: 0.18, at: [52, 52], size: 40, over: true, tall: { at: [50, 44] }, square: { at: [52, 50] } }
+              - { fx: quake, line: 1, word: { en: no hidden, hi: कोई छिपा }, after: 0.18, amt: 0.7 }
+            shade:
+              - { side: all, line: 0, word: { en: every, hi: हर पोस्ट }, amt: 0.5 }
         say:
-          - en: You have your topics. Now, who is speaking? For the May campaign, Sunrise Holidays' AI team writes every post, email and reply.
-            hi: विषय आपके पास हैं। अब सवाल है, बोल कौन रहा है? मई के कैंपेन में Sunrise Holidays की हर पोस्ट, हर ईमेल और हर जवाब AI टीम लिखती है।
-            speak: { hi: "विषय आपके पास हैं। अब सवाल है, बोल कौन रहा है? मई के कैंपेन में सनराइज़ हॉलिडेज़ की हर पोस्ट, हर ईमेल और हर जवाब ए आई टीम लिखती है।" }
+          - en: Now, Sunrise Holidays. For the May campaign, its AI team writes every post, email and reply.
+            hi: अब, Sunrise Holidays। मई के कैंपेन में इसकी हर पोस्ट, हर ईमेल और हर जवाब AI टीम लिखती है।
+            speak: { hi: "अब, सनराइज़ हॉलिडेज़। मई के कैंपेन में इसकी हर पोस्ट, हर ईमेल और हर जवाब ए आई टीम लिखती है।" }
           - en: They must all sound like one brand. The one that promises, no hidden costs.
             hi: इन सबकी आवाज़ एक ही ब्रांड की होनी चाहिए। वह ब्रांड, जिसका वादा है, कोई छिपा ख़र्च नहीं।
           - en: And with two hours a week, the owner cannot rewrite them. So the voice has to be right before the writing starts.
@@ -72,46 +150,194 @@ chapters:
   - id: concept
     title: { en: "Adjectives are not a voice", hi: "विशेषण, आवाज़ नहीं होते" }
     scenes:
-      - id: parts
+      - id: compliments
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "An AI needs choices, not compliments", hi: "AI को तारीफ़ नहीं, चुनाव चाहिए" }
-            items:
-              - { icon: circle-pause, text: { en: "“Friendly, fun, premium”", hi: "“दोस्ताना, मज़ेदार, प्रीमियम”" }, tone: dont, line: 0 }
-              - { icon: compass, text: { en: "Where you sit: luxury to budget", hi: "आप कहाँ खड़े हैं: लग्ज़री से बजट तक" }, accent: { en: Where you sit, hi: आप कहाँ खड़े हैं }, tone: do, line: 1 }
-              - { icon: users, text: { en: "A personality: up to five traits", hi: "पर्सनैलिटी: ज़्यादा से ज़्यादा पाँच गुण" }, accent: { en: A personality, hi: पर्सनैलिटी }, tone: do, line: 2 }
-              - { icon: message-quote, text: { en: "Your own words, and one real example", hi: "आपके अपने शब्द, और एक असली उदाहरण" }, accent: { en: one real example, hi: एक असली उदाहरण }, tone: do, line: 3 }
+            set: night-desk
+            set_at: { y: 78 }
+            camera:
+              - { x: 66, y: 54, zoom: 1.14, narrow: { x: 50, y: 56, zoom: 1.04 } }
+              - { line: 1, x: 50, y: 50, zoom: 1.0, dur: 1.1 }
+            cast:
+              - { art: hero-copywriter, x: 80, y: 98, h: 80, front: true, shadow: false,
+                  acts: [{ do: hop, line: 0, word: { en: friendly, hi: दोस्ताना }, amt: 3 }, { do: hop, line: 0, word: { en: fun, hi: मज़ेदार }, amt: 3 }, { do: hop, line: 0, word: { en: premium, hi: प्रीमियम }, amt: 3 }, { do: tilt, line: 1, rot: -5 }, { do: shake, line: 1, word: { en: Again, hi: फिर से }, amt: 1 }, { do: tilt, line: 2, word: { en: choices, hi: चुनाव }, rot: 0 }],
+                  tall: { x: 66, y: 86, h: 60 }, square: { x: 80, y: 99, h: 58 } }
+              - { art: tea, x: 14, y: 92, h: 22, idle: none, front: true, shadow: 0.9,
+                  tall: { x: 18, y: 84, h: 18 }, square: { x: 10, y: 95, h: 18 } }
+            words:
+              - { kind: stamp, tone: gold, line: 0, word: { en: friendly, hi: दोस्ताना }, text: { en: Friendly, hi: दोस्ताना }, x: 22, y: 26, size: 7.4, rot: -8, until: { line: 2, word: { en: choices, hi: चुनाव }, after: -0.3 },
+                  tall: { x: 30, y: 20, size: 7 }, square: { x: 22, y: 20, size: 6 } }
+              - { kind: stamp, tone: gold, line: 0, word: { en: fun, hi: मज़ेदार }, text: { en: Fun, hi: मज़ेदार }, x: 44, y: 40, size: 7.4, rot: 6, until: { line: 2, word: { en: choices, hi: चुनाव }, after: -0.3 },
+                  tall: { x: 68, y: 30, size: 7 }, square: { x: 52, y: 32, size: 6 } }
+              - { kind: stamp, tone: gold, line: 0, word: { en: premium, hi: प्रीमियम }, text: { en: Premium, hi: प्रीमियम }, x: 26, y: 54, size: 7.4, rot: -4, until: { line: 2, word: { en: choices, hi: चुनाव }, after: -0.3 },
+                  tall: { x: 32, y: 40, size: 7 }, square: { x: 26, y: 44, size: 6 } }
+              - { kind: bubble, line: 1, word: { en: discover, hi: केरल }, after: -0.4, side: right, text: { en: "Discover the magic of Kerala!", hi: "केरल का जादू महसूस कीजिए!" }, x: 42, y: 76, w: 70, size: 5.4, dur: 1.4, until: { line: 2, word: { en: choices, hi: चुनाव }, after: -0.3 },
+                  tall: { x: 44, y: 50, w: 74, size: 5 }, square: { x: 38, y: 68, w: 62, size: 4.4 } }
+              - { kind: stamp, line: 1, word: { en: Again, hi: फिर से }, text: { en: Again, hi: फिर से }, x: 54, y: 62, size: 8, rot: 8, until: { line: 2, word: { en: choices, hi: चुनाव }, after: -0.3 },
+                  tall: { x: 70, y: 51, size: 7.4 }, square: { x: 60, y: 56, size: 6.4 } }
+              - { kind: line, line: 2, word: { en: choices, hi: चुनाव }, after: -0.1, text: { en: "Choices, not compliments.", hi: "तारीफ़ नहीं, चुनाव।" }, accent: { en: Choices, hi: चुनाव }, x: 36, y: 44, w: 80, size: 9.4,
+                  tall: { x: 50, y: 30, w: 88, size: 10 }, square: { x: 38, y: 36, w: 66, size: 7.6 } }
+            fx:
+              - { fx: steam, line: 0, after: -3, at: [12, 76], tall: { at: [18, 72] }, square: { at: [10, 82] } }
+              - { fx: quake, line: 1, word: { en: Again, hi: फिर से }, after: 0.18, amt: 0.7 }
+              - { fx: burst, line: 2, word: { en: choices, hi: चुनाव }, after: 0.3, at: [36, 44], size: 40, over: true, tall: { at: [50, 30] }, square: { at: [38, 36] } }
+            shade:
+              - { side: left, amt: 0.5, reach: 70, tall: { side: top, reach: 60 } }
         say:
-          - en: An AI needs choices, not compliments. Friendly and fun? Every brand says that.
-            hi: AI को तारीफ़ नहीं, चुनाव चाहिए। दोस्ताना और मज़ेदार? यह तो हर ब्रांड कहता है।
-            speak: { hi: "ए आई को तारीफ़ नहीं, चुनाव चाहिए। दोस्ताना और मज़ेदार? यह तो हर ब्रांड कहता है।" }
-          - en: Choice one. Where you sit, from ultra luxury to budget friendly. That decides how you talk about price.
-            hi: पहला चुनाव। आप कहाँ खड़े हैं, अल्ट्रा लग्ज़री से लेकर बजट फ़्रेंडली तक। इसी से तय होता है कि आप दाम की बात कैसे करेंगे।
-          - en: Choice two. A personality. A few traits, like warm, family and local. Fewer traits, clearer voice.
-            hi: दूसरा चुनाव। पर्सनैलिटी। कुछ गुण, जैसे अपनापन, परिवार और लोकल। गुण जितने कम, आवाज़ उतनी साफ़।
-          - en: Choice three. One line in your own words, and one real post you love. One example teaches more than ten adjectives.
-            hi: तीसरा चुनाव। अपने शब्दों में एक लाइन, और एक असली पोस्ट जो आपको पसंद है। एक उदाहरण दस विशेषणों से ज़्यादा सिखाता है।
+          - en: So most of us tell our AI, be friendly, fun and premium.
+            hi: तो हम में से ज़्यादातर अपने AI से कहते हैं, दोस्ताना, मज़ेदार और प्रीमियम लिखो।
+            speak: { hi: "तो हम में से ज़्यादातर अपने ए आई से कहते हैं, दोस्ताना, मज़ेदार और प्रीमियम लिखो।" }
+          - en: And back it comes. Discover the magic of Kerala. Again!
+            hi: और जवाब आता है। केरल का जादू महसूस कीजिए। फिर से!
+          - en: Friendly and fun? Every brand says that. An AI needs choices, not compliments.
+            hi: दोस्ताना और मज़ेदार? यह तो हर ब्रांड कहता है। AI को तारीफ़ नहीं, चुनाव चाहिए।
+            speak: { hi: "दोस्ताना और मज़ेदार? यह तो हर ब्रांड कहता है। ए आई को तारीफ़ नहीं, चुनाव चाहिए।" }
+      - id: where-you-sit
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            tag: { en: "Choice 1 of 3", hi: "चुनाव 1, तीन में से" }
+            camera:
+              - { x: 40, y: 56, zoom: 1.1, narrow: { x: 50, y: 50, zoom: 1.0 } }
+              - { line: 1, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: hero-brand, x: 24, y: 96, h: 74, acts: [{ do: hop, line: 0, word: { en: Where, hi: कहाँ }, amt: 4 }, { do: hop, line: 2, word: { en: Mid-market, hi: मिड }, amt: 7 }, { do: glow, line: 2, word: { en: Mid-market, hi: मिड }, to: 0.7 }],
+                  tall: { x: 50, y: 86, h: 65 }, square: { x: 24, y: 98, h: 58 } }
+            words:
+              - { kind: card, line: 0, word: { en: ultra, hi: अल्ट्रा }, icon: star, text: { en: Ultra luxury, hi: अल्ट्रा लग्ज़री }, x: 68, y: 26, w: 60, size: 6,
+                  tall: { x: 50, y: 20, w: 74, size: 4.8 }, square: { x: 68, y: 22, w: 52, size: 4.2 } }
+              - { kind: card, line: 2, word: { en: Mid-market, hi: मिड }, after: -0.3, icon: users, text: { en: Mid-market, hi: मिड-मार्केट }, accent: { en: Mid-market, hi: मिड-मार्केट }, x: 68, y: 48, w: 60, size: 6,
+                  tall: { x: 50, y: 29, w: 74, size: 4.8 }, square: { x: 68, y: 46, w: 52, size: 4.2 } }
+              - { kind: card, line: 0, word: { en: budget, hi: बजट }, icon: wallet, text: { en: Budget friendly, hi: बजट फ़्रेंडली }, x: 68, y: 70, w: 60, size: 6,
+                  tall: { x: 50, y: 38, w: 74, size: 4.8 }, square: { x: 68, y: 70, w: 52, size: 4.2 } }
+              - { kind: stamp, tone: gold, line: 1, after: 0.1, text: { en: "How you talk about price", hi: "दाम की बात कैसे होगी" }, x: 68, y: 88, size: 5, rot: -3, until: { line: 2, word: { en: Mid-market, hi: मिड }, after: -0.3 },
+                  tall: { x: 50, y: 47, size: 4, rot: -2 }, square: { x: 62, y: 88, size: 3.6 } }
+              - { kind: stamp, tone: good, line: 2, word: { en: Sunrise, hi: Sunrise }, after: 0.6, text: { en: "Sunrise", hi: "Sunrise" }, x: 84, y: 40, size: 6, rot: 8,
+                  tall: { x: 76, y: 25, size: 6 }, square: { x: 78, y: 36, size: 4 } }
+            fx:
+              - { fx: arrow, line: 0, word: { en: budget, hi: बजट }, after: 0.3, from: [40, 30], to: [40, 72], size: 16, arc: 0, tall: { from: [14, 18], to: [14, 40] }, square: { from: [42, 24], to: [42, 72] } }
+              - { fx: spot, line: 2, word: { en: Mid-market, hi: मिड }, at: [68, 48], size: 30, tall: { at: [50, 29], size: 34 }, square: { at: [68, 46] } }
+              - { fx: burst, line: 2, word: { en: Sunrise, hi: Sunrise }, after: 0.75, at: [84, 40], size: 26, over: true, tall: { at: [76, 25] }, square: { at: [78, 36] } }
+        say:
+          - en: Choice one. Where you sit, from ultra luxury to budget friendly.
+            hi: पहला चुनाव। आप कहाँ खड़े हैं, अल्ट्रा लग्ज़री से लेकर बजट फ़्रेंडली तक।
+          - en: That decides how you talk about price.
+            hi: इसी से तय होता है कि आप दाम की बात कैसे करेंगे।
+          - en: Sunrise is right in the middle. Mid-market.
+            hi: Sunrise ठीक बीच में है। मिड-मार्केट।
+            speak: { hi: "सनराइज़ ठीक बीच में है। मिड-मार्केट।" }
+      - id: personality
+        type: motion
+        motion:
+          template: story
+          data:
+            set: shop
+            set_at: { y: 12 }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            drift: 0
+            cast:
+              - { art: family, x: 82, y: 97, h: 58, acts: [{ do: hop, line: 1, word: { en: family, hi: परिवार }, amt: 6 }, { do: hop, line: 2, word: { en: clearer, hi: उतनी साफ़ }, amt: 4 }],
+                  tall: { x: 50, y: 87, h: 60 }, square: { x: 82, y: 98, h: 48 } }
+            words:
+              - { kind: stamp, tone: gold, line: 0, word: { en: personality, hi: पर्सनैलिटी }, after: 0.0, text: { en: Bold, hi: बोल्ड }, x: 16, y: 40, size: 5.6, rot: -6, until: { line: 1, word: { en: warm, hi: अपनापन }, after: -0.35 },
+                  tall: { x: 24, y: 36, size: 5.6 }, square: { x: 16, y: 36, size: 4.6 } }
+              - { kind: stamp, tone: gold, line: 0, word: { en: personality, hi: पर्सनैलिटी }, after: 0.25, text: { en: Quirky, hi: अनोखा }, x: 64, y: 38, size: 5.6, rot: 5, until: { line: 1, word: { en: warm, hi: अपनापन }, after: -0.35 },
+                  tall: { x: 76, y: 36, size: 5.6 }, square: { x: 64, y: 36, size: 4.6 } }
+              - { kind: stamp, tone: gold, line: 0, word: { en: personality, hi: पर्सनैलिटी }, after: 0.5, text: { en: Luxe, hi: शाही }, x: 40, y: 66, size: 5.6, rot: -3, until: { line: 1, word: { en: warm, hi: अपनापन }, after: -0.35 },
+                  tall: { x: 50, y: 46, size: 5.6 }, square: { x: 40, y: 66, size: 4.6 } }
+              - { kind: stamp, tone: good, line: 1, word: { en: warm, hi: अपनापन }, text: { en: Warm, hi: अपनापन }, x: 22, y: 50, size: 7.4, rot: -7,
+                  tall: { x: 26, y: 58, size: 7.4 }, square: { x: 22, y: 48, size: 5.4 } }
+              - { kind: stamp, tone: good, line: 1, word: { en: family, hi: परिवार }, text: { en: Family, hi: परिवार }, x: 44, y: 42, size: 7.4, rot: 4,
+                  tall: { x: 72, y: 62, size: 7.4 }, square: { x: 50, y: 34, size: 5.4 } }
+              - { kind: stamp, tone: good, line: 1, word: { en: local, hi: लोकल }, text: { en: Local, hi: लोकल }, x: 68, y: 60, size: 7.4, rot: -4,
+                  tall: { x: 44, y: 74, size: 7.4 }, square: { x: 74, y: 52, size: 5.4 } }
+              - { kind: line, line: 2, word: { en: clearer, hi: उतनी साफ़ }, after: -0.1, text: { en: "Fewer traits, clearer voice.", hi: "गुण कम, आवाज़ साफ़।" }, accent: { en: clearer voice, hi: आवाज़ साफ़ }, x: 42, y: 80, w: 110, size: 7,
+                  tall: { x: 50, y: 78, w: 88, size: 6 }, square: { x: 40, y: 80, w: 70, size: 5.6 } }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
+              - { fx: dust, line: 2, word: { en: Fewer, hi: जितने कम }, after: 0.3, at: [40, 60], size: 30, tall: { at: [50, 40] } }
+              - { fx: confetti, line: 2, word: { en: clearer, hi: उतनी साफ़ }, at: [42, 50], n: 70, over: true }
+            shade:
+              - { side: all, line: 0, amt: 0.4 }
+        say:
+          - en: Choice two. A personality. Not every nice word you know.
+            hi: दूसरा चुनाव। पर्सनैलिटी। हर अच्छा शब्द नहीं, जो आपको आता हो।
+          - en: A few traits, like warm, family and local.
+            hi: बस कुछ गुण, जैसे अपनापन, परिवार और लोकल।
+          - en: Fewer traits, clearer voice.
+            hi: गुण जितने कम, आवाज़ उतनी साफ़।
+      - id: own-words
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "Choice 3 of 3", hi: "चुनाव 3, तीन में से" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-copywriter, x: 16, y: 98, h: 70, front: true, shadow: false, acts: [{ do: tilt, line: 1, word: { en: ten, hi: दस }, rot: -6 }, { do: tilt, line: 1, word: { en: One example, hi: एक उदाहरण }, rot: 0 }, { do: hop, line: 1, word: { en: One example, hi: एक उदाहरण }, after: 0.3, amt: 7 }],
+                  tall: { x: 24, y: 86, h: 60 }, square: { x: 15, y: 99, h: 52 } }
+            words:
+              - { kind: card, line: 0, word: { en: own words, hi: अपने शब्दों }, icon: notebook-pen, text: { en: "One line in your own words", hi: "अपने शब्दों में एक लाइन" }, accent: { en: your own words, hi: अपने शब्दों }, x: 62, y: 22, w: 74, size: 5,
+                  tall: { x: 50, y: 20, w: 84, size: 4.8 }, square: { x: 62, y: 18, w: 66, size: 4 } }
+              - { kind: count, line: 1, word: { en: ten, hi: दस }, after: -0.2, to: 10, dur: 0.8, label: { en: adjectives, hi: विशेषण }, x: 44, y: 56, until: { line: 1, word: { en: One example, hi: एक उदाहरण }, after: -0.1 },
+                  tall: { x: 50, y: 40 }, square: { x: 44, y: 52 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: real post, hi: असली पोस्ट }, after: -0.2, n: 1, dur: 0.4, from: [50, 110], wall: [48, 38, 30, 40], cols: 1, keep: 0,
+                  choose: { line: 1, word: { en: One example, hi: एक उदाहरण }, after: 0.1 }, hold: [68, 56], big: 44,
+                  post: { art: set-road, with: family, text: { en: "Two kids, two stops.\nOne honest price.", hi: "दो बच्चे, दो स्टॉप।\nएक सच्चा दाम।" } },
+                  tall: { wall: [62, 30, 30, 20], hold: [62, 54], big: 44 }, square: { wall: [54, 30, 30, 34], hold: [68, 58], big: 36 } }
+              - { fx: burst, line: 1, word: { en: One example, hi: एक उदाहरण }, after: 0.7, at: [66, 56], size: 40, tall: { at: [62, 54] }, square: { at: [68, 58] } }
+              - { fx: steam, line: 0, after: -3, at: [97, 60], amt: 0.4 }
+            shade:
+              - { side: left, amt: 0.4, reach: 70, tall: { side: top, reach: 60 } }
+        say:
+          - en: Choice three. One line in your own words, and one real post you love.
+            hi: तीसरा चुनाव। अपने शब्दों में एक लाइन, और एक असली पोस्ट, जो आपको पसंद है।
+          - en: Why the post? Because ten adjectives teach less than one example.
+            hi: पोस्ट क्यों? क्योंकि दस विशेषण भी उतना नहीं सिखाते, जितना एक उदाहरण।
       - id: example-post
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            side: right
-            kicker: { en: "Example post", hi: "उदाहरण पोस्ट" }
-            title: { en: "A post Sunrise is proud of", hi: "एक पोस्ट, जिस पर Sunrise को नाज़ है" }
-            platform: instagram
-            format: post
-            image: hills
-            handle: sunriseholidays
-            likes: "312"
-            caption: { en: "Two kids, a late start, two stops, clean washrooms. The price you see is the price you pay.", hi: "दो बच्चे, आराम से निकलना, दो स्टॉप, साफ़ वॉशरूम। जो दाम दिखता है, वही देना होता है।" }
-            callouts:
-              - { icon: message-quote, text: { en: "Short, honest sentences. No hype", hi: "छोटे, सच्चे वाक्य। कोई हाइप नहीं" }, line: 0 }
-              - { icon: users, text: { en: "What parents really worry about", hi: "माता-पिता की असली चिंताएँ" }, accent: { en: really worry about, hi: असली चिंताएँ }, line: 1 }
-              - { icon: shield-check, text: { en: "The promise: no hidden costs", hi: "वादा: कोई छिपा ख़र्च नहीं" }, accent: { en: no hidden costs, hi: कोई छिपा ख़र्च नहीं }, line: 2 }
-            source: "Example post"
+            set: road
+            tag: { en: "Example post", hi: "उदाहरण पोस्ट" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: late start, hi: आराम से }, x: 54, y: 52, zoom: 1.08, dur: 1.4, narrow: { x: 50, y: 50, zoom: 1.02 } }
+              - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: minibus, x: 96, y: 86, h: 26, idle: none, acts: [{ do: move, line: 1, word: { en: stops, hi: स्टॉप }, x: 84, dur: 1.4, steps: 2 }, { do: hop, line: 2, word: { en: price, hi: दाम }, amt: 2 }],
+                  tall: { x: 86, y: 92, h: 14, acts: [{ do: move, line: 1, word: { en: stops, hi: स्टॉप }, x: 78, dur: 1.4, steps: 2 }] }, square: { x: 92, y: 92, h: 18, acts: [{ do: move, line: 1, word: { en: stops, hi: स्टॉप }, x: 84, dur: 1.4, steps: 2 }] } }
+              - { art: family, x: 18, y: 97, h: 58, enter: left, acts: [{ do: tilt, line: 0, word: { en: No hype, hi: कोई हाइप }, rot: 5 }, { do: hop, line: 1, word: { en: late start, hi: आराम से }, amt: 4 }, { do: hop, line: 1, word: { en: washrooms, hi: वॉशरूम }, amt: 6 }, { do: hop, line: 2, word: { en: price you pay, hi: वही देना }, amt: 7 }],
+                  tall: { x: 26, y: 94, h: 40 }, square: { x: 18, y: 99, h: 46 } }
+            words:
+              - { kind: stamp, tone: good, line: 0, word: { en: No hype, hi: कोई हाइप }, after: -0.1, text: { en: "No hype", hi: "कोई हाइप नहीं" }, x: 84, y: 22, size: 4.2, rot: 6,
+                  tall: { x: 72, y: 62, size: 4.6 }, square: { x: 25, y: 20, size: 3.3 } }
+              - { kind: stamp, tone: good, line: 1, word: { en: worry about, hi: चिंता }, after: -0.1, text: { en: "Real worries", hi: "असली चिंताएँ" }, x: 84, y: 42, size: 4.2, rot: -5,
+                  tall: { x: 72, y: 70, size: 4.6 }, square: { x: 25, y: 32, size: 3.3 } }
+              - { kind: stamp, tone: gold, line: 2, word: { en: promise, hi: वादा }, after: -0.1, text: { en: "No hidden costs", hi: "कोई छिपा ख़र्च नहीं" }, x: 84, y: 62, size: 4.2, rot: 4,
+                  tall: { x: 72, y: 78, size: 4.6 }, square: { x: 25, y: 44, size: 3.3 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: a post, hi: पोस्ट }, after: -0.3, n: 1, dur: 0.4, from: [56, 110], wall: [44, 38, 24, 40], cols: 1, keep: 0,
+                  choose: { line: 0, word: { en: proud, hi: नाज़ }, after: -0.1 }, hold: [52, 46], big: 50,
+                  post: { art: set-road, with: family, text: { en: "Two kids, two stops,\nclean washrooms. No hidden costs.", hi: "दो बच्चे, दो स्टॉप,\nसाफ़ वॉशरूम। कोई छिपा ख़र्च नहीं।" } },
+                  tall: { wall: [36, 30, 28, 20], hold: [50, 32], big: 64 }, square: { wall: [50, 30, 30, 34], hold: [60, 42], big: 48 } }
+              - { fx: arrow, line: 0, word: { en: No hype, hi: कोई हाइप }, after: 0.1, from: [77, 24], to: [68, 30], size: 16, arc: 4, tall: { from: [62, 60], to: [56, 52] }, square: { from: [30, 22], to: [42, 26] } }
+              - { fx: arrow, line: 1, word: { en: worry about, hi: चिंता }, after: 0.1, from: [77, 44], to: [68, 46], size: 16, arc: -4, tall: { from: [62, 68], to: [54, 54] }, square: { from: [30, 34], to: [42, 40] } }
+              - { fx: arrow, line: 2, word: { en: promise, hi: वादा }, after: 0.1, from: [77, 64], to: [68, 60], size: 16, arc: 4, tall: { from: [62, 76], to: [52, 56] }, square: { from: [30, 46], to: [42, 54] } }
+              - { fx: dust, line: 1, word: { en: stops, hi: स्टॉप }, after: 0.4, at: [88, 86], size: 18, tall: { at: [80, 92] } }
+              - { fx: confetti, line: 2, word: { en: all of that, hi: सारी बातें }, at: [52, 46], n: 70, over: true }
+            shade:
+              - { side: all, amt: 0.45 }
         say:
           - en: Here is a post Sunrise is proud of. Short, honest sentences. No hype.
             hi: यह वह पोस्ट है जिस पर Sunrise को नाज़ है। छोटे, सच्चे वाक्य। कोई हाइप नहीं।
@@ -173,40 +399,115 @@ chapters:
           - { do: zoom, target: { text: "Brand style of Sunrise Holidays", exact: false }, scale: 1.5, line: 1 }
           - { do: ring, target: { text: "Brand style of Sunrise Holidays", exact: false }, line: 2 }
 
+
   - id: evaluate
     title: { en: "Does it sound like us?", hi: "क्या यह हमारी आवाज़ है?" }
     scenes:
-      - id: test
+      - id: counter
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "The ten second voice test", hi: "दस सेकंड का आवाज़ टेस्ट" }
-            steps:
-              - { icon: megaphone, title: { en: Read it aloud, hi: ज़ोर से पढ़िए }, note: { en: "Would you say it at the counter?", hi: "क्या काउंटर पर ऐसा कहेंगे?" }, line: 0 }
-              - { icon: search, title: { en: Cover the name, hi: नाम ढक दीजिए }, note: { en: "Is it still clearly you?", hi: "क्या अब भी साफ़ आप ही हैं?" }, line: 1 }
-              - { icon: notebook-pen, title: { en: Fix the guideline, hi: गाइडलाइन सुधारिए }, note: { en: "Not just the post", hi: "सिर्फ़ पोस्ट नहीं" }, best: true, line: 2 }
+            set: shop
+            set_at: { y: 12 }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            drift: 0
+            cast:
+              - { art: hero-copywriter, x: 18, y: 97, h: 62, enter: left, acts: [{ do: hop, line: 0, word: { en: aloud, hi: ज़ोर से }, amt: 4 }, { do: tilt, line: 2, word: { en: anyone, hi: कोई भी }, rot: -6 }],
+                  tall: { x: 24, y: 87, h: 57 }, square: { x: 16, y: 98, h: 50 } }
+              - { art: traveller, x: 82, y: 97, h: 64, line: 1, after: -0.3, enter: right, acts: [{ do: tilt, line: 1, word: { en: counter, hi: काउंटर }, rot: 4 }, { do: tilt, line: 2, rot: 0 }],
+                  tall: { x: 76, y: 87, h: 60 }, square: { x: 84, y: 98, h: 52 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: aloud, hi: ज़ोर से }, after: -0.2, side: left, text: { en: "Munnar in May. Two stops, clean washrooms, one price.", hi: "मई में मुन्नार। दो स्टॉप, साफ़ वॉशरूम, एक ही दाम।" }, x: 50, y: 42, w: 100, size: 5.2, dur: 2.2,
+                  tall: { x: 50, y: 36, w: 82, size: 5 }, square: { x: 50, y: 34, w: 72, size: 4.4 } }
+              - { kind: card, line: 1, word: { en: counter, hi: काउंटर }, icon: megaphone, text: { en: "Would you say it at the counter?", hi: "क्या काउंटर पर ऐसा कहेंगे?" }, accent: { en: at the counter, hi: काउंटर पर }, x: 50, y: 65, w: 90, size: 4.6,
+                  tall: { x: 50, y: 50, w: 80, size: 4.6 }, square: { x: 50, y: 56, w: 70, size: 4 } }
+              - { kind: card, line: 2, word: { en: Cover, hi: ढक }, icon: search, text: { en: "Cover the name. Still clearly Sunrise?", hi: "नाम ढकिए। क्या अब भी साफ़ Sunrise?" }, accent: { en: "Still clearly Sunrise?", hi: "क्या अब भी साफ़ Sunrise?" }, x: 50, y: 81, w: 90, size: 4.6,
+                  tall: { x: 50, y: 60, w: 80, size: 4.6 }, square: { x: 50, y: 74, w: 70, size: 4 } }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
+              - { fx: dust, line: 1, after: 0.4, at: [82, 97], size: 20, tall: { at: [76, 87] }, square: { at: [84, 98] } }
+            shade:
+              - { side: all, line: 0, amt: 0.4 }
         say:
-          - en: Now judge the result. Take one draft from your AI team and read it aloud. Would you say this to a customer at the counter?
-            hi: अब नतीजा परखिए। अपनी AI टीम का एक ड्राफ़्ट लीजिए और ज़ोर से पढ़िए। क्या काउंटर पर खड़े ग्राहक से आप ऐसा कहेंगे?
-            speak: { hi: "अब नतीजा परखिए। अपनी ए आई टीम का एक ड्राफ़्ट लीजिए और ज़ोर से पढ़िए। क्या काउंटर पर खड़े ग्राहक से आप ऐसा कहेंगे?" }
+          - en: Now judge the result. Take one draft from your AI team and read it aloud.
+            hi: अब नतीजा परखिए। अपनी AI टीम का एक ड्राफ़्ट लीजिए और ज़ोर से पढ़िए।
+            speak: { hi: "अब नतीजा परखिए। अपनी ए आई टीम का एक ड्राफ़्ट लीजिए और ज़ोर से पढ़िए।" }
             say_as: { read: present }
+          - en: Would you say this to a customer at the counter?
+            hi: क्या काउंटर पर खड़े ग्राहक से आप ऐसा कहेंगे?
           - en: Cover the brand name. Is it still clearly Sunrise, or could it be anyone?
             hi: ब्रांड का नाम ढक दीजिए। क्या यह अब भी साफ़ Sunrise है, या कोई भी हो सकता है?
             speak: { hi: "ब्रांड का नाम ढक दीजिए। क्या यह अब भी साफ़ सनराइज़ है, या कोई भी हो सकता है?" }
-          - en: And if it is off, do not just fix the post. Fix the guideline, so every post after it is right too.
-            hi: और अगर बात नहीं बनी, तो सिर्फ़ पोस्ट मत सुधारिए। गाइडलाइन सुधारिए, ताकि आगे की हर पोस्ट सही आए।
-      - id: suggestions
+      - id: fix-guideline
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Brand guidelines", hi: "Brand guidelines" }
-            lines:
-              - { text: { en: "Your AI can suggest a section.", hi: "आपका AI भी हिस्सा सुझा सकता है।" }, accent: { en: suggest, hi: सुझा }, line: 0 }
-              - { text: { en: "“AI suggestion (not confirmed yet)”", hi: "“AI suggestion (not confirmed yet)”" }, accent: { en: "not confirmed yet", hi: "not confirmed yet" }, line: 1 }
-              - { text: { en: "Accept it only if it sounds like you.", hi: "तभी मानिए, जब वह आप जैसा लगे।" }, accent: { en: sounds like you, hi: आप जैसा }, line: 2 }
-              - { text: { en: "Not confirmed, not followed.", hi: "पक्का नहीं, तो लागू नहीं।" }, accent: { en: not followed, hi: लागू नहीं }, line: 3 }
+            set: road
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-scroll-text, x: 50, y: 52, h: 38, line: 1, word: { en: Fix the guideline, hi: गाइडलाइन सुधारिए }, after: -0.2, enter: drop, idle: float, acts: [{ do: glow, line: 1, word: { en: every post, hi: हर पोस्ट }, to: 0.9 }],
+                  tall: { x: 50, y: 40, h: 18 }, square: { x: 50, y: 50, h: 26 } }
+            words:
+              - { kind: stamp, tone: good, line: 0, word: { en: fix the post, hi: पोस्ट मत }, after: 0.2, text: { en: "Fixed", hi: "सुधारी" }, x: 30, y: 66, size: 5.4, rot: -6, until: { line: 1, after: -0.3 },
+                  tall: { x: 30, y: 46, size: 5 }, square: { x: 28, y: 64, size: 4.2 } }
+              - { kind: stamp, line: 0, word: { en: wrong again, hi: फिर ग़लत }, after: -0.1, text: { en: "Wrong again", hi: "फिर ग़लत" }, x: 70, y: 66, size: 4.4, rot: 6, until: { line: 1, after: -0.3 },
+                  tall: { x: 70, y: 46, size: 5 }, square: { x: 72, y: 64, size: 4.2 } }
+              - { kind: stamp, tone: gold, line: 1, word: { en: Fix the guideline, hi: गाइडलाइन सुधारिए }, after: 0.3, text: { en: "Guideline fixed", hi: "गाइडलाइन सुधरी" }, x: 50, y: 18, size: 5.6, rot: -4,
+                  tall: { x: 50, y: 16, size: 5.4 }, square: { x: 50, y: 16, size: 4.4 } }
+              - { kind: stamp, tone: good, line: 1, word: { en: right too, hi: सही आए }, after: -0.1, text: { en: "All right", hi: "सब सही" }, x: 82, y: 54, size: 5, rot: 6,
+                  tall: { x: 72, y: 50, size: 5 }, square: { x: 82, y: 50, size: 4 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: "off", hi: बात नहीं }, after: -0.3, n: 1, dur: 0.4, from: [30, 110], wall: [22, 30, 16, 30], cols: 1, keep: 0,
+                  choose: { line: 0, word: { en: "off", hi: बात नहीं }, after: 0.0 }, hold: [30, 40], big: 34, gone: { line: 1, after: -0.3 },
+                  post: { art: set-road, text: { en: "Discover the magic of Kerala!", hi: "केरल का जादू खोजिए!" } },
+                  tall: { wall: [16, 20, 28, 16], hold: [30, 30], big: 40 }, square: { wall: [16, 24, 24, 24], hold: [28, 40], big: 32 } }
+              - { fx: posts, line: 0, word: { en: next one, hi: अगली }, after: -0.3, n: 1, dur: 0.4, from: [70, 110], wall: [62, 30, 16, 30], cols: 1, keep: 0,
+                  choose: { line: 0, word: { en: next one, hi: अगली }, after: -0.15 }, hold: [70, 40], big: 34, gone: { line: 1, after: -0.3 },
+                  post: { art: set-airport, text: { en: "Book your dream getaway today!", hi: "आज ही सपनों की छुट्टी बुक करें!" } },
+                  tall: { wall: [56, 20, 28, 16], hold: [70, 30], big: 40 }, square: { wall: [60, 24, 24, 24], hold: [72, 40], big: 32 } }
+              - { fx: quake, line: 0, word: { en: wrong again, hi: फिर ग़लत }, after: 0.1, amt: 0.5 }
+              - { fx: posts, line: 1, word: { en: every post, hi: हर पोस्ट }, after: -0.2, n: 6, dur: 1.4, from: [50, 52], wall: [4, 64, 92, 26], cols: 6,
+                  tall: { n: 6, cols: 3, wall: [6, 56, 88, 30], from: [50, 40] }, square: { n: 6, cols: 6, wall: [3, 62, 94, 22], from: [50, 50] } }
+              - { fx: confetti, line: 1, word: { en: right too, hi: सही आए }, at: [50, 70], n: 60, over: true }
+            shade:
+              - { side: all, amt: 0.45 }
+        say:
+          - en: And if it is off, do not just fix the post. The next one will be wrong again.
+            hi: और अगर बात नहीं बनी, तो सिर्फ़ पोस्ट मत सुधारिए। अगली पोस्ट फिर ग़लत आएगी।
+          - en: Fix the guideline, so every post after it is right too.
+            hi: गाइडलाइन सुधारिए, ताकि आगे की हर पोस्ट सही आए।
+      - id: suggestion
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            tag: { en: "Brand guidelines", hi: "Brand guidelines" }
+            camera:
+              - { x: 50, y: 60, zoom: 1.28, narrow: { x: 50, y: 56, zoom: 1.1 } }
+              - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
+            cast:
+              - { art: hero-researcher, x: 20, y: 96, h: 66, enter: left, acts: [{ do: hop, line: 0, word: { en: website, hi: वेबसाइट }, amt: 5 }, { do: dim, line: 3, to: 0.5 }],
+                  tall: { x: 22, y: 92, h: 40 }, square: { x: 18, y: 98, h: 50 } }
+              - { art: icon-scroll-text, x: 52, y: 90, h: 44, line: 0, word: { en: suggest, hi: सुझा }, enter: pop, idle: float, acts: [{ do: tilt, line: 1, rot: -5 }],
+                  tall: { x: 56, y: 80, h: 28 }, square: { x: 52, y: 92, h: 40 } }
+              - { art: director-chair, x: 84, y: 95, h: 56, line: 3, word: { en: a person, hi: इंसान }, after: -0.3, enter: drop, idle: none, acts: [{ do: glow, line: 3, word: { en: follow, hi: नहीं चलता }, to: 0.8 }],
+                  tall: { x: 80, y: 92, h: 32 }, square: { x: 84, y: 97, h: 44 } }
+            words:
+              - { kind: stamp, tone: gold, line: 1, word: { en: AI suggestion, hi: AI suggestion }, text: { en: "Not confirmed yet", hi: "अभी पक्का नहीं" }, x: 52, y: 68, size: 6, rot: -6,
+                  tall: { x: 56, y: 64, size: 5.6 }, square: { x: 52, y: 70, size: 4.6 } }
+              - { kind: card, line: 2, word: { en: reason, hi: वजह }, icon: search, text: { en: "Read its reason", hi: "उसकी वजह पढ़िए" }, note: { en: "Accept only if it sounds like you", hi: "तभी मानिए, जब आप जैसा लगे" }, accent: { en: reason, hi: वजह }, x: 56, y: 24, w: 70, size: 4.8, until: { line: 3, after: -0.1 },
+                  tall: { x: 50, y: 24, w: 80, size: 4.6 }, square: { x: 56, y: 22, w: 60, size: 4 } }
+              - { kind: line, line: 3, word: { en: does not follow, hi: नहीं चलता }, after: -0.3, text: { en: "Not confirmed, not followed.", hi: "पक्का नहीं, तो लागू नहीं।" }, accent: { en: not followed, hi: लागू नहीं }, x: 52, y: 26, w: 100, size: 7.4,
+                  tall: { x: 50, y: 28, w: 86, size: 7.6 }, square: { x: 52, y: 26, w: 70, size: 5.8 } }
+            fx:
+              - { fx: burst, line: 0, word: { en: suggest, hi: सुझा }, after: 0.2, at: [52, 70], size: 30, tall: { at: [56, 66] }, square: { at: [52, 72] } }
+              - { fx: spot, line: 3, word: { en: a person, hi: इंसान }, at: [84, 70], size: 36, tall: { at: [80, 76] }, square: { at: [84, 74] } }
+              - { fx: dust, line: 3, word: { en: a person, hi: इंसान }, after: 0.25, at: [84, 95], size: 24, tall: { at: [80, 92] }, square: { at: [84, 97] } }
         say:
           - en: Your AI team can also suggest a section, from reading your website.
             hi: आपकी AI टीम आपकी वेबसाइट पढ़कर कोई हिस्सा ख़ुद भी सुझा सकती है।
@@ -242,51 +543,86 @@ chapters:
           - { do: zoom, target: { label: Tone of voice guideline }, scale: 1.4, line: 1 }
           - { do: type, target: { label: Tone of voice guideline }, text: "Short, honest sentences. Name what parents worry about. Always the full price. No hype. Example: Two kids, a late start, two stops, clean washrooms. The price you see is the price you pay.", line: 1 }
           - { do: hover, target: { role: button, name: Confirm section }, line: 2 }
-      - id: next-steps
+      - id: count
         type: motion
         motion:
-          template: chart
+          template: story
           data:
-            title: { en: "Drafts you still rewrite, out of ten (example)", hi: "दस में से कितने ड्राफ़्ट दोबारा लिखने पड़े (उदाहरण)" }
-            kind: bar
-            points:
-              - { x: { en: Week 1, hi: हफ़्ता 1 }, y: 6, label: { en: "6", hi: "6" } }
-              - { x: { en: Week 2, hi: हफ़्ता 2 }, y: 3, label: { en: "3", hi: "3" } }
-              - { x: { en: Week 3, hi: हफ़्ता 3 }, y: 1, label: { en: "1", hi: "1" } }
-            highlight: { index: 2, text: { en: "The voice is working", hi: "आवाज़ काम कर रही है" }, line: 1 }
-            source: "Example numbers"
-            line: 0
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "Example numbers", hi: "उदाहरण के आँकड़े" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-data, x: 13, y: 98, h: 66, front: true, shadow: false, acts: [{ do: hop, line: 0, word: { en: six, hi: छह }, amt: 3 }, { do: hop, line: 0, word: { en: three, hi: तीन }, amt: 3 }, { do: hop, line: 0, word: { en: then one, hi: फिर एक }, amt: 5 }, { do: hop, line: 1, word: { en: working, hi: काम कर }, amt: 8 }],
+                  tall: { x: 22, y: 87, h: 52 }, square: { x: 12, y: 99, h: 48 } }
+            words:
+              - { kind: line, line: 0, text: { en: "Drafts you still rewrite, out of 10", hi: "10 में से, दोबारा लिखे गए ड्राफ़्ट" }, x: 60, y: 20, w: 110, size: 5.6, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 20, w: 86, size: 5.6 }, square: { x: 58, y: 16, w: 74, size: 4.6 } }
+              - { kind: count, line: 0, word: { en: six, hi: छह }, after: -0.2, to: 6, dur: 0.6, label: { en: Week 1, hi: हफ़्ता 1 }, x: 36, y: 50, until: { line: 2, after: -0.4 },
+                  tall: { x: 24, y: 38 }, square: { x: 34, y: 46 } }
+              - { kind: count, line: 0, word: { en: three, hi: तीन }, after: -0.2, to: 3, dur: 0.6, label: { en: Week 2, hi: हफ़्ता 2 }, x: 60, y: 50, until: { line: 2, after: -0.4 },
+                  tall: { x: 50, y: 38 }, square: { x: 58, y: 46 } }
+              - { kind: count, line: 0, word: { en: then one, hi: फिर एक }, after: 0.1, to: 1, dur: 0.6, label: { en: Week 3, hi: हफ़्ता 3 }, accent: { en: Week 3, hi: हफ़्ता 3 }, x: 84, y: 50, until: { line: 2, after: -0.4 },
+                  tall: { x: 76, y: 38 }, square: { x: 82, y: 46 } }
+              - { kind: stamp, tone: good, line: 1, after: 0.2, text: { en: "The voice is working", hi: "आवाज़ काम कर रही है" }, x: 60, y: 76, size: 6.4, rot: -5, until: { line: 2, after: -0.4 },
+                  tall: { x: 50, y: 62, size: 6.4 }, square: { x: 58, y: 70, size: 5 } }
+              - { kind: line, line: 2, word: { en: style, hi: स्टाइल }, after: -0.2, text: { en: "Fill in your brand's style.", hi: "अपने ब्रांड का स्टाइल भरिए।" }, accent: { en: "brand's style", hi: ब्रांड का स्टाइल }, x: 60, y: 22, w: 110, size: 5.6, until: { line: 3, after: -0.2 },
+                  tall: { x: 50, y: 22, w: 86, size: 5.6 }, square: { x: 58, y: 18, w: 74, size: 4.6 } }
+              - { kind: stamp, tone: good, line: 3, word: { en: Tone of voice, hi: टोन ऑफ़ वॉइस }, after: 0.3, text: { en: "Tone of voice: confirmed", hi: "टोन ऑफ़ वॉइस: पक्का" }, x: 60, y: 78, size: 5, rot: -4,
+                  tall: { x: 50, y: 66, size: 5 }, square: { x: 58, y: 80, size: 4 } }
+            fx:
+              - { fx: dial, line: 2, after: -0.3, at: [60, 54], size: 30, from: 0.6, color: "#3ddc97", steps: [{ line: 2, word: { en: down, hi: घटाने }, to: 0.1, dur: 1.4 }], until: { line: 3, after: -0.2 }, over: true,
+                  tall: { at: [50, 46], size: 30 }, square: { at: [58, 50], size: 26 } }
+              - { fx: posts, line: 3, word: { en: Tone of voice, hi: टोन ऑफ़ वॉइस }, after: -0.4, n: 1, dur: 0.4, from: [60, 110], wall: [52, 40, 20, 30], cols: 1, keep: 0,
+                  choose: { line: 3, word: { en: real example, hi: असली पोस्ट }, after: -0.3 }, hold: [60, 44], big: 38,
+                  post: { art: set-road, with: family, text: { en: "Two kids, two stops.\nOne honest price.", hi: "दो बच्चे, दो स्टॉप।\nएक सच्चा दाम।" } },
+                  tall: { wall: [40, 30, 20, 16], hold: [50, 38], big: 56 }, square: { wall: [48, 34, 24, 26], hold: [58, 46], big: 38 } }
+              - { fx: dust, line: 0, word: { en: then one, hi: फिर एक }, after: 0.4, at: [84, 52], size: 18, tall: { at: [76, 40] }, square: { at: [82, 48] } }
+              - { fx: confetti, line: 1, word: { en: working, hi: काम कर }, at: [60, 60], n: 80, over: true }
+              - { fx: steam, line: 0, after: -3, at: [97, 60], amt: 0.4 }
+            shade:
+              - { side: all, line: 0, amt: 0.5 }
         say:
           - en: So, this week, start one simple count. How many drafts do you still have to rewrite? For example, six in ten, then three, then one.
             hi: तो इस हफ़्ते से एक सीधी-सी गिनती शुरू कीजिए। कितने ड्राफ़्ट आपको अब भी दोबारा लिखने पड़ते हैं? उदाहरण के लिए, दस में छह, फिर तीन, फिर एक।
           - en: When it keeps falling, the voice is working.
             hi: जब यह घटता जाए, तो समझिए आवाज़ काम कर रही है।
-      - id: push-down
-        type: motion
-        motion:
-          template: flow
-          data:
-            title: { en: "To push that number down", hi: "इस आँकड़े को घटाने के लिए" }
-            steps:
-              - { icon: sparkles, title: { en: "Fill in your brand's style", hi: "अपने ब्रांड का स्टाइल भरें" }, note: { en: "A few taps", hi: "बस कुछ टैप" }, line: 0 }
-              - { icon: message-quote, title: { en: "Confirm Tone of voice", hi: "Tone of voice पक्का करें" }, note: { en: "With one real example", hi: "एक असली उदाहरण के साथ" }, best: true, line: 1 }
-            source: "Example plan"
-        say:
           - en: To push that number down, fill in your brand's style.
             hi: इस आँकड़े को घटाने के लिए, अपने ब्रांड का स्टाइल भरिए।
           - en: And confirm Tone of voice, with one real example of a post you love.
-            hi: और Tone of voice को अपनी पसंद की एक असली पोस्ट के उदाहरण के साथ पक्का कीजिए।
-            speak: { hi: "और टोन ऑफ़ वॉइस को अपनी पसंद की एक असली पोस्ट के उदाहरण के साथ पक्का कीजिए।" }
+            hi: और टोन ऑफ़ वॉइस को अपनी पसंद की एक असली पोस्ट के उदाहरण के साथ पक्का कीजिए।
       - id: teaser
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Remember", hi: "याद रखिए" }
-            lines:
-              - { text: { en: "Choices, not compliments.", hi: "तारीफ़ नहीं, चुनाव।" }, accent: { en: Choices, hi: चुनाव }, line: 0 }
-              - { text: { en: "“World's No. 1”? The ads had to stop.", hi: "“दुनिया का No. 1”? विज्ञापन रोकने पड़े।" }, accent: { en: had to stop, hi: रोकने पड़े }, line: 1 }
-              - { text: { en: "Next: the one sentence your AI must never write.", hi: "आगे: वह एक वाक्य, जो AI कभी न लिखे।" }, small: true, line: 2 }
+            set: tribunal
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, x: 56, y: 46, zoom: 1.08, dur: 1.4, narrow: { x: 50, y: 50, zoom: 1.0 } }
+              - { line: 2, after: 0.4, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, line: 1, word: { en: stop the ads, hi: रोकने }, after: -0.7, enter: fade, shadow: false, acts: [{ do: hop, line: 1, word: { en: stop the ads, hi: रोकने }, after: 0.0, amt: 1.2, dur: 0.3 }, { do: leave, line: 2, after: -0.3, dur: 0.4 }] }
+              - { art: hero-copywriter, x: 16, y: 98, h: 64, acts: [{ do: hop, line: 0, word: { en: Choices, hi: चुनाव }, amt: 5 }, { do: shake, line: 1, word: { en: stop the ads, hi: रोकने }, amt: 1 }, { do: tilt, line: 2, word: { en: never, hi: कभी }, rot: -6 }],
+                  tall: { x: 24, y: 87, h: 55 }, square: { x: 15, y: 99, h: 48 } }
+            words:
+              - { kind: line, line: 0, text: { en: "Choices, not compliments.", hi: "तारीफ़ नहीं, चुनाव।" }, accent: { en: Choices, hi: चुनाव }, x: 58, y: 40, w: 110, size: 9, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 30, w: 88, size: 10 }, square: { x: 58, y: 36, w: 70, size: 7.4 } }
+              - { kind: stamp, tone: gold, line: 1, word: { en: number one, hi: नंबर वन }, after: -0.2, text: { en: "“World's No. 1”", hi: "“दुनिया का No. 1”" }, x: 78, y: 22, size: 6.4, rot: -6, until: { line: 2, after: 0.4 },
+                  tall: { x: 50, y: 20, size: 7.4 }, square: { x: 58, y: 24, size: 6.4 } }
+              - { kind: stamp, line: 1, word: { en: stop the ads, hi: रोकने }, after: -0.1, text: { en: "Ads stopped", hi: "विज्ञापन बंद" }, x: 80, y: 44, size: 7, rot: 7, until: { line: 2, after: 0.4 },
+                  tall: { x: 56, y: 33, size: 9 }, square: { x: 64, y: 46, size: 7 } }
+              - { kind: count, line: 1, word: { en: ten lakh, hi: दस लाख }, after: -0.2, to: 10, prefix: "₹", suffix: { en: " lakh", hi: " लाख" }, dur: 0.9, label: { en: penalty, hi: जुर्माना }, x: 72, y: 70, until: { line: 2, after: 0.4 },
+                  tall: { x: 50, y: 48 }, square: { x: 58, y: 70 } }
+              - { kind: line, line: 2, after: 0.5, text: { en: "Next: the one sentence your AI must never write.", hi: "आगे: वह एक वाक्य, जो AI कभी न लिखे।" }, accent: { en: never, hi: कभी }, x: 58, y: 44, w: 110, size: 7,
+                  tall: { x: 50, y: 32, w: 88, size: 7.4 }, square: { x: 58, y: 40, w: 70, size: 5.6 } }
+            fx:
+              - { fx: quake, line: 1, word: { en: stop the ads, hi: रोकने }, after: 0.12, amt: 1.0 }
+              - { fx: burst, line: 1, word: { en: stop the ads, hi: रोकने }, after: 0.15, at: [80, 44], size: 36, over: true, color: "#ff8a70", tall: { at: [56, 33] }, square: { at: [64, 46] } }
+              - { fx: coins, line: 1, word: { en: ten lakh, hi: दस लाख }, after: 0.2, from: [40, 60], to: [80, 60], n: 18, dur: 1.2, arc: 12, tall: { from: [24, 58], to: [76, 58] } }
+            shade:
+              - { side: right, amt: 0.6, reach: 75, tall: { side: top, amt: 0.6, reach: 62 }, square: { side: right, reach: 85 } }
         say:
           - en: Choices, not compliments. And one real example beats ten nice adjectives.
             hi: तारीफ़ नहीं, चुनाव। और एक असली उदाहरण, दस अच्छे विशेषणों पर भारी पड़ता है।

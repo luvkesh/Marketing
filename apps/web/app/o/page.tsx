@@ -119,7 +119,7 @@ export default async function Organizations({
         ) : null}
         {notice === "suspended" ? (
           <div className="mb-6">
-            <InlineAlert tone="warning" title="That organization is suspended">
+            <InlineAlert tone="warning" title="That business is suspended">
               <p>
                 The platform operator has suspended it, so nobody can open it and nothing it set up is published,
                 sent or spent. Its data is kept. Contact support to have it resumed.

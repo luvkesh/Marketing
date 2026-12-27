@@ -56,7 +56,7 @@ test("platform admin: only operators get in, and a suspended organization is clo
   // The owner is shut out and told why; the organization is listed but cannot be opened.
   await owner.goto(home);
   await owner.waitForURL("**/o?notice=suspended");
-  await expect(owner.getByText("That organization is suspended")).toBeVisible();
+  await expect(owner.getByText("That business is suspended")).toBeVisible();
   await expect(owner.getByRole("link", { name })).toHaveCount(0);
   await expect(owner.getByText(name, { exact: true })).toBeVisible();
 

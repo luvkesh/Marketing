@@ -36,14 +36,14 @@ export default async function DataExportPage({
   const header = (
     <PageHeader
       title="Export & delete"
-      description="Download everything this organization holds in AutoGrow X, or delete the organization and its data."
+      description="Download everything this business holds in AutoGrow X, or delete the business and its data."
     />
   );
   if (!can(rights, "org.export")) {
     return (
       <>
         {header}
-        <EmptyState title="Only your Super Admin can export or delete the organization's data." />
+        <EmptyState title="Only your Super Admin can export or delete the business's data." />
       </>
     );
   }
@@ -163,8 +163,8 @@ export default async function DataExportPage({
             </table>
           )}
         </Card>
-        <Card role="region" aria-label="Delete this organization" className="flex flex-col gap-3 border-danger/40">
-          <h2 className="font-medium">Delete this organization</h2>
+        <Card role="region" aria-label="Delete this business" className="flex flex-col gap-3 border-danger/40">
+          <h2 className="font-medium">Delete this business</h2>
           {deletion ? (
             <>
               <InlineAlert tone="warning" title={deletionNotice(deletion)}>
@@ -175,7 +175,7 @@ export default async function DataExportPage({
               {deletion.status === "scheduled" ? (
                 <ActionForm
                   action={cancelDeletion.bind(null, org, brand)}
-                  submitLabel="Keep this organization"
+                  submitLabel="Keep this business"
                   pendingLabel="Cancelling…"
                   variant="secondary"
                 >
@@ -193,16 +193,16 @@ export default async function DataExportPage({
             <>
               <p className="text-sm">
                 Every brand, its content, connections, numbers and history are deleted 30 days after you ask, and the
-                members lose access. Until then the whole organization is paused, and you can cancel the deletion here. Export
+                members lose access. Until then the whole business is paused, and you can cancel the deletion here. Export
                 first if you need a copy. The activity history is kept, as the law and our retention policy require.
               </p>
               <ActionForm
                 action={scheduleDeletion.bind(null, org, brand)}
-                submitLabel="Delete organization"
+                submitLabel="Delete business"
                 pendingLabel="Scheduling…"
                 variant="danger"
               >
-                <Field id="confirm_name" label={`Type the organization's name (${organization.name}) to confirm`}>
+                <Field id="confirm_name" label={`Type the business's name (${organization.name}) to confirm`}>
                   <Input id="confirm_name" name="confirm_name" autoComplete="off" required maxLength={200} />
                 </Field>
                 <Field id="deletion_reason" label="Reason (optional)">

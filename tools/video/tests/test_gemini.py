@@ -126,3 +126,9 @@ def test_a_sample_without_its_key_is_skipped(
     path = Path(__file__).parents[1] / "voice-samples/lesson-2-elevenlabs.yaml"
     assert sample.sample(path, tmp_path / "out") == 0
     assert "skipped" in capsys.readouterr().out
+
+
+def test_the_music_may_be_a_sample_shorter_than_the_voice(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("mosvideo.music.generate", lambda s, mood, seed: np.ones((round(s * RATE) - 1, 2)))
+    x = np.sin(np.arange(RATE) / 8).astype(np.float32)
+    assert len(sample.over_music(x, "bright", 7)) == int(0.6 * RATE) + RATE + int(1.2 * RATE) - 1

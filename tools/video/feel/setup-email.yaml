@@ -1,36 +1,45 @@
 # How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
-title: "bright, a good old friend"
-intro-card:
-  - ["warm, enthusiastic", "inviting"]
-  - ["brisk", "the first"]
-  - "the second, respectful"
-  - ["the third", "pleased", "let's go"]
+title: "warm, a fresh start"
+open:
+  - ["storyteller, a date", "matter of fact, a huge send", "innocent, a polite question"]
+  - "grave, they had said no"
+fine:
+  - "serious, the fine lands"
+  - ["firm, the rule", "quiet, the point"]
+three-things:
+  - ["bright, good news", "warm, inviting"]
+  - ["clear, counting", "clear"]
+  - "clear"
+  - ["clear", "easy", "brisk, let's go"]
 provider-connect:
-  - ["clear", "exact"]
-  - ["reassuring", "honest"]
-  - ["easy", "light"]
-  - "done"
+  - ["clear", "clear and helpful"]
+  - ["clear", "reassuring, only practice"]
+  - ["clear", "easy"]
+  - "pleased, done"
 contacts-page:
-  - ["brisk", "clear"]
-  - ["light", "clear"]
-  - ["asking", "pleased, all in one go"]
+  - ["clear", "clear"]
+  - ["clear", "clear and helpful"]
+  - ["curious", "helpful, a small lift"]
 add-contact:
-  - ["light", "clear"]
-  - ["careful", "helpful"]
-  - ["serious", "protective, firm"]
+  - ["clear", "clear"]
+  - ["careful", "helpful, an example"]
+  - ["firm, this matters", "reassuring, nobody missed"]
+on-file:
+  - ["wry, it was all there", "grave, nobody looked"]
+  - ["warm, relief", "reassuring, by itself"]
 write:
-  - ["bright", "pleased, it is ready"]
-  - ["easy", "relieved, already done"]
-  - ["asking", "clear"]
-  - ["playful, a little contest", "curious"]
+  - ["clear", "pleased, ready to send"]
+  - ["clear", "easy"]
+  - ["curious", "clear and helpful"]
+  - ["clear", "interested, a fair test"]
 test-send:
-  - ["clear", "reassuring"]
-  - ["friendly", "a first look, pleased"]
+  - ["clear", "reassuring, nothing sent"]
+  - ["wise, test first", "clear and helpful"]
 schedule:
   - "clear"
-  - "easy, take your pick"
-  - ["respectful", "fair"]
-wrap-card:
+  - "clear, easy choice"
+  - ["reassuring", "firm, always there"]
+ready:
   - ["delighted, done", "pleased"]
-  - "respectful"
-  - ["proud", "looking ahead, confident"]
+  - "warm"
+  - ["proud, ready", "clear and helpful"]

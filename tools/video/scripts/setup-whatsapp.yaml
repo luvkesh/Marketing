@@ -12,20 +12,86 @@ fixture: whatsapp-ready
 narrator: aoede
 music: calm
 icon: "brand:whatsapp"
+title_after: watchers
+sources:
+  - { title: "WhatsApp banned 9.7 million Indian accounts in February, 1.4 million before any user complaint (Business Today, 1 April 2025, on WhatsApp's monthly report under the IT Rules 2021; read 27 Dec 2026)", url: "https://www.businesstoday.in/technology/news/story/whatsapp-banned-97-million-indian-accounts-in-february-heres-why-470175-2025-04-01" }
+  - { title: "Template quality rating: negative feedback from users can pause or disable a template (Meta for Developers; read 27 Dec 2026)", url: "https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/template-quality" }
 
 chapters:
   - id: intro
     title: { en: How WhatsApp works here, hi: यहाँ WhatsApp कैसे काम करता है }
     scenes:
-      - id: intro-card
-        type: card
-        card:
-          title: { en: "WhatsApp, the right way", hi: "WhatsApp, सही तरीके से" }
-          points:
-            - { en: Connect your WhatsApp Business account, hi: अपना WhatsApp Business खाता जोड़ें }
-            - { en: Meta approves each message first, hi: हर संदेश को पहले Meta मंज़ूरी देता है }
-            - { en: Only people who agreed get it, hi: यह सिर्फ़ उन्हें मिलता है जिन्होंने सहमति दी }
-          icon: "brand:whatsapp"
+      - id: open
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            tag: { en: "A true story · February 2025", hi: "एक सच्ची कहानी · फ़रवरी 2025" }
+            source: "WhatsApp monthly report, via Business Today, 1 April 2025"
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, after: -0.2, x: 60, y: 52, zoom: 1.08, dur: 1.0 }
+            cast:
+              - { art: chatbot-worried, x: 22, y: 97, h: 74, enter: fade, acts: [{ do: shake, line: 0, word: { en: bans, hi: बैन }, amt: 1.6 }, { do: hop, line: 1, word: { en: complained, hi: शिकायत }, amt: 4 }] }
+              - { art: icon-smartphone, x: 70, y: 92, h: 34, enter: fade, idle: none, shadow: 1, acts: [{ do: shake, line: 0, word: { en: bans, hi: बैन }, amt: 2.4 }, { do: dim, line: 0, word: { en: bans, hi: बैन }, after: 0.5 }] }
+            words:
+              - { kind: line, line: 0, word: { en: single month, hi: एक महीने }, after: -0.2, text: { en: "One month. One country.", hi: "एक महीना। एक देश।" }, accent: { en: One country, hi: एक देश }, x: 66, y: 26, w: 90, size: 8.2, until: { line: 0, word: { en: ninety seven lakh, hi: सत्तानबे लाख }, after: -0.3 } }
+              - { kind: count, line: 0, word: { en: ninety seven lakh, hi: सत्तानबे लाख }, after: -0.2, to: 97, suffix: { en: " lakh", hi: " लाख" }, dur: 1.0, label: { en: "accounts banned in one month", hi: "खाते, एक महीने में बैन" }, accent: { en: banned, hi: बैन }, x: 66, y: 30, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: board, line: 1, word: { en: before anyone, hi: शिकायत }, after: -0.1, text: { en: "Before any report", hi: "शिकायत से पहले" }, x: 66, y: 26, size: 7 }
+              - { kind: line, line: 1, word: { en: fourteen lakh, hi: चौदह लाख }, after: -0.2, text: { en: "14 lakh of them", hi: "इनमें से 14 लाख" }, accent: { en: 14 lakh, hi: 14 लाख }, x: 66, y: 50, w: 90, size: 8.6 }
+            fx:
+              - { fx: quake, line: 0, word: { en: bans, hi: बैन }, after: 0.1, amt: 1 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.45, reach: 70 }
+        say:
+          - en: February 2025. In a single month, WhatsApp bans more than ninety seven lakh accounts in India.
+            hi: फ़रवरी 2025। सिर्फ़ एक महीने में, WhatsApp भारत में सत्तानबे लाख से ज़्यादा खाते बैन करता है।
+            speak: { hi: "फ़रवरी 2025। सिर्फ़ एक महीने में, व्हाट्सऐप भारत में सत्तानबे लाख से ज़्यादा खाते बैन करता है।" }
+          - en: More than fourteen lakh of them go before anyone has even complained.
+            hi: इनमें से चौदह लाख से ज़्यादा तो किसी की शिकायत से पहले ही चले जाते हैं।
+      - id: watchers
+        type: motion
+        motion:
+          template: story
+          data:
+            set: tribunal
+            source: "Business Today, 1 April 2025; Meta, Template quality rating"
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+            cast:
+              - { art: judge, x: 76, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 0, word: { en: spam, hi: स्पैम }, amt: 4 }, { do: hop, line: 1, word: { en: pause, hi: रोक }, amt: 4 }] }
+              - { art: icon-message-circle, x: 40, y: 92, h: 30, line: 1, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: block, hi: ब्लॉक }, amt: 2.2 }, { do: dim, line: 1, word: { en: pause, hi: रोक }, after: 0.3 }] }
+            words:
+              - { kind: line, line: 0, word: { en: spam, hi: स्पैम }, after: -0.2, text: { en: "Spam and bulk messages", hi: "स्पैम और थोक संदेश" }, accent: { en: Spam, hi: स्पैम }, x: 34, y: 26, w: 90, size: 8.4, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: luggage, tone: bad, line: 1, word: { en: pause, hi: रोक }, after: 0.0, text: { en: "Paused", hi: "रोका गया" }, x: 34, y: 30, size: 8, rot: -3 }
+        say:
+          - en: Spam, and bulk messages that nobody asked for, are among the reasons.
+            hi: स्पैम, और ऐसे थोक संदेश जो किसी ने माँगे नहीं, इसकी वजहों में से हैं।
+          - en: A business message has a watcher of its own. When people block or report it, Meta can pause it.
+            hi: बिज़नेस के संदेश पर अलग से नज़र रहती है। जब लोग उसे ब्लॉक या रिपोर्ट करते हैं, तो Meta उस पर रोक लगा सकता है।
+            speak: { hi: "बिज़नेस के संदेश पर अलग से नज़र रहती है। जब लोग उसे ब्लॉक या रिपोर्ट करते हैं, तो मेटा उस पर रोक लगा सकता है।" }
+      - id: right-way
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 54, zoom: 1.08 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 12, y: 96, h: 48, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: set up WhatsApp, hi: सेट करेंगे }, amt: 5 }] }
+              - { art: icon-smartphone, x: 34, y: 92, h: 36, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: live on WhatsApp, hi: पर ही रहते }, amt: 6 }] }
+              - { art: icon-badge-check, x: 58, y: 92, h: 34, line: 1, word: { en: approved, hi: मंज़ूर }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: templates, hi: टेम्पलेट कहता }, amt: 5 }] }
+              - { art: icon-users, x: 82, y: 92, h: 34, line: 2, word: { en: agreed, hi: सहमति }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "WhatsApp, the right way", hi: "WhatsApp, सही तरीके से" }, accent: { en: the right way, hi: सही तरीके से }, x: 50, y: 22, w: 150, size: 9.6, until: { line: 1, after: -0.2 } }
+              - { kind: card, line: 0, word: { en: offers and news, hi: ऑफ़र और ख़बरें }, after: 0.0, icon: smartphone, text: { en: "Your account", hi: "आपका खाता" }, x: 34, y: 42, w: 40, size: 4.8 }
+              - { kind: card, line: 1, word: { en: approved, hi: मंज़ूर }, after: 0.0, icon: badge-check, text: { en: "Meta approves first", hi: "पहले Meta की मंज़ूरी" }, x: 58, y: 42, w: 40, size: 4.8 }
+              - { kind: card, line: 2, word: { en: agreed, hi: सहमति }, after: 0.0, icon: users, text: { en: "People who agreed", hi: "सहमति वाले लोग" }, x: 82, y: 42, w: 40, size: 4.8 }
+            fx:
+              - { fx: dust, line: 1, word: { en: approved, hi: मंज़ूर }, after: 0.3, at: [58, 93] }
         say:
           - en: Your customers live on WhatsApp! In this video, you'll set up WhatsApp, so you can send them offers and news.
             hi: आपके ग्राहक WhatsApp पर ही रहते हैं! इस वीडियो में, आप WhatsApp सेट करेंगे, ताकि आप उन्हें ऑफ़र और ख़बरें भेज सकें।
@@ -128,6 +194,33 @@ chapters:
           - { do: zoom, scale: 1 }
           - { do: ring, target: { text: Not checked with WhatsApp yet }, line: 3 }
 
+  - id: guard
+    title: { en: Every reader checks, hi: हर पढ़ने वाला जाँचता है }
+    scenes:
+      - id: every-reader
+        type: motion
+        motion:
+          template: story
+          data:
+            set: shop
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-community, x: 24, y: 97, h: 72, enter: fade, acts: [{ do: hop, line: 0, word: { en: a check too, hi: जाँच }, amt: 5 }, { do: hop, line: 1, word: { en: said yes, hi: हाँ कहा }, amt: 6 }] }
+            words:
+              - { kind: line, line: 0, word: { en: Meta checks, hi: Meta एक बार }, after: -0.2, text: { en: "Meta checks it once", hi: "Meta एक बार जाँचता है" }, accent: { en: once, hi: एक बार }, x: 68, y: 38, w: 88, size: 8.6, until: { line: 0, word: { en: a check too, hi: जाँच }, after: -0.2 } }
+              - { kind: line, line: 0, word: { en: a check too, hi: जाँच }, after: -0.2, text: { en: "Every reader checks it again", hi: "हर पढ़ने वाला फिर जाँचता है" }, accent: { en: Every reader, hi: हर पढ़ने वाला }, x: 68, y: 38, w: 88, size: 8.6, until: { line: 1, word: { en: said yes, hi: हाँ कहा }, after: -0.2 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: said yes, hi: हाँ कहा }, after: 0.0, text: { en: "Only people who said yes", hi: "सिर्फ़ हाँ कहने वाले" }, x: 70, y: 60, size: 6.0, rot: -2 }
+            fx:
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" } }
+              - { fx: burst, line: 1, word: { en: said yes, hi: हाँ कहा }, after: 0.05, at: [68, 44], size: 34 }
+        say:
+          - en: Meta checks a template once, before it goes out. After that, every person who reads it is a check too.
+            hi: Meta एक बार टेम्पलेट जाँचता है, उसके भेजे जाने से पहले। उसके बाद, उसे पढ़ने वाला हर व्यक्ति भी एक जाँच है।
+            speak: { en: "Meta checks a template once, before it goes out. After that, every person who reads it is a check too.", hi: "मेटा एक बार टेम्पलेट जाँचता है, उसके भेजे जाने से पहले। उसके बाद, उसे पढ़ने वाला हर व्यक्ति भी एक जाँच है।" }
+          - en: So send it only to people who said yes. Then nobody has a reason to block you.
+            hi: इसलिए इसे सिर्फ़ उन्हें भेजिए जिन्होंने हाँ कहा। तब किसी के पास आपको ब्लॉक करने की वजह नहीं होगी।
+
   - id: broadcast
     title: { en: Broadcast it, hi: इसे ब्रॉडकास्ट करें }
     scenes:
@@ -149,15 +242,25 @@ chapters:
           - { do: zoom, target: { text: "sent to contacts who agreed to WhatsApp" }, scale: 1.6, line: 1 }
           - { do: ring, target: { text: "sent to contacts who agreed to WhatsApp" }, line: 1 }
           - { do: ring, target: { text: "The most it can cost is held in your budgets first" }, line: 2 }
-      - id: wrap-card
-        type: card
-        card:
-          title: { en: WhatsApp is ready, hi: WhatsApp तैयार है }
-          points:
-            - { en: Account connected, hi: खाता जुड़ गया }
-            - { en: Template sent for Meta's review, hi: टेम्पलेट Meta की समीक्षा के लिए भेजा गया }
-            - { en: Broadcast once it's approved, hi: मंज़ूरी मिलते ही ब्रॉडकास्ट करें }
-          icon: badge-check
+      - id: ready
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 54, zoom: 1.08 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: icon-smartphone, x: 26, y: 92, h: 38, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: connected, hi: जुड़ गया }, amt: 6 }] }
+              - { art: icon-hourglass, x: 50, y: 92, h: 36, line: 1, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: review, hi: समीक्षा }, amt: 5 }] }
+              - { art: icon-megaphone, x: 74, y: 92, h: 38, line: 2, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 2, word: { en: said yes, hi: हाँ कहा }, amt: 6 }] }
+            words:
+              - { kind: line, line: 0, word: { en: connected, hi: जुड़ गया }, after: -0.3, text: { en: "Account connected", hi: "खाता जुड़ गया" }, accent: { en: connected, hi: जुड़ गया }, x: 50, y: 22, w: 150, size: 9.4, until: { line: 1, after: -0.1 } }
+              - { kind: line, line: 1, word: { en: review, hi: समीक्षा }, after: -0.3, text: { en: "With Meta for review", hi: "Meta की समीक्षा में" }, accent: { en: for review, hi: समीक्षा }, x: 50, y: 22, w: 150, size: 9.4, until: { line: 2, word: { en: said yes, hi: हाँ कहा }, after: -0.2 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 2, word: { en: said yes, hi: हाँ कहा }, after: 0.0, text: { en: "Ready for everyone who said yes", hi: "हाँ कहने वाले सबके लिए तैयार" }, x: 50, y: 24, size: 7.4, rot: -2 }
+            fx:
+              - { fx: confetti, line: 2, word: { en: said yes, hi: हाँ कहा }, after: 0.1, at: [50, 30] }
         say:
           - en: That's it! Your WhatsApp account is connected.
             hi: बस इतना ही! आपका WhatsApp खाता जुड़ गया है।

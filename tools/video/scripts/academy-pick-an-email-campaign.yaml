@@ -80,8 +80,8 @@ chapters:
                   tall: { x: 50, y: 60 }, square: { x: 74, y: 50 } }
               - { kind: card, line: 2, word: { en: made-up, hi: गढ़ा }, icon: lightbulb, text: { en: "A made-up example", hi: "एक गढ़ा हुआ उदाहरण" }, note: { en: "and a very common mistake", hi: "और बहुत आम ग़लती" }, x: 50, y: 40, w: 76, size: 5.4, until: { line: 2, word: { en: wrong kind, hi: ग़लत तरह }, after: -0.15 },
                   tall: { x: 50, y: 40, w: 80, size: 4.8 }, square: { x: 50, y: 34, w: 62, size: 4.4 } }
-              - { kind: stamp, line: 2, word: { en: wrong kind, hi: ग़लत तरह }, text: { en: "Wrong kind of email", hi: "ग़लत तरह का ईमेल" }, x: 50, y: 40, size: 8.6, rot: -6,
-                  tall: { x: 50, y: 42, size: 6.4 }, square: { x: 50, y: 34, size: 6.6 } }
+              - { kind: line, line: 2, word: { en: wrong kind, hi: ग़लत तरह }, text: { en: "Wrong kind of email", hi: "ग़लत तरह का ईमेल" }, accent: { en: "Wrong kind of email", hi: "ग़लत तरह का ईमेल" }, x: 50, y: 40, size: 8.5, w: 84,
+                  tall: { x: 50, y: 42, size: 6.2 , w: 84}, square: { x: 50, y: 34, size: 6.2 , w: 84} }
             fx:
               - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 32 } }
               - { fx: posts, line: 0, word: { en: Five, hi: पाँच }, after: -0.2, n: 5, cols: 5, dur: 1.0, from: [50, 80], wall: [14, 47, 72, 24], gone: { line: 1, after: -0.1 },
@@ -192,7 +192,7 @@ chapters:
             words:
               - { kind: line, line: 0, text: { en: "Two kinds of email", hi: "दो तरह के ईमेल" }, accent: { en: Two kinds, hi: दो तरह }, x: 50, y: 40, size: 11, until: { line: 1, after: -0.2 },
                   tall: { x: 50, y: 38, size: 11 }, square: { x: 50, y: 38, size: 8.6 } }
-              - { kind: card, line: 1, word: { en: Its job, hi: उसका काम }, icon: notebook-pen, text: { en: "Newsletter: stay remembered", hi: "न्यूज़लेटर: ताकि आप याद रहें" }, accent: { en: stay remembered, hi: याद रहें }, x: 50, y: 66, w: 80, size: 5.6,
+              - { kind: card, line: 1, word: { en: Its job, hi: उसका काम }, icon: notebook-pen, text: { en: "Newsletter: stay remembered", hi: "न्यूज़लेटर: ताकि आप याद रहें" }, accent: { en: stay remembered, hi: याद रहें }, x: 50, y: 54, w: 80, size: 5.6,
                   tall: { x: 50, y: 60, w: 84, size: 5 }, square: { x: 50, y: 64, w: 66, size: 4.6 } }
             fx:
               - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 32 } }
@@ -221,8 +221,8 @@ chapters:
               - { art: traveller, x: 16, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: one button, hi: एक बटन }, after: 0.2, amt: 4 }, { do: hop, line: 1, word: { en: Bookings by, hi: एक तारीख़ }, amt: 5 }, { do: glow, line: 1, word: { en: Bookings by, hi: एक तारीख़ }, to: 0.6 }],
                   tall: { x: 78, y: 86, h: 42 }, square: { x: 15, y: 98, h: 44 } }
             words:
-              - { kind: stamp, tone: good, line: 0, word: { en: one action, hi: एक क़दम }, text: { en: "One offer. One button.", hi: "एक ऑफ़र। एक बटन।" }, x: 72, y: 80, size: 6.4, rot: -5, until: { line: 1, after: -0.6 },
-                  tall: { x: 50, y: 62, size: 5.2 }, square: { x: 60, y: 82, size: 4.6 } }
+              - { kind: line, line: 0, word: { en: one action, hi: एक क़दम }, text: { en: "One offer. One button.", hi: "एक ऑफ़र। एक बटन।" }, accent: { en: "One offer. One button.", hi: "एक ऑफ़र। एक बटन।" }, x: 72, y: 80, size: 6.1, w: 50, until: { line: 1, after: -0.5 },
+                  tall: { x: 50, y: 62, size: 5.0 , w: 84}, square: { x: 60, y: 82, size: 4.4 , w: 74} }
               - { kind: line, line: 1, after: -0.45, text: { en: "Pick by the goal, not the mood.", hi: "मूड से नहीं, लक्ष्य से चुनिए।" }, accent: { en: the goal, hi: लक्ष्य से }, x: 64, y: 80, w: 70, size: 6.6, until: { line: 1, word: { en: Bookings by, hi: एक तारीख़ }, after: -0.15 },
                   tall: { x: 50, y: 62, w: 84, size: 6.4 }, square: { x: 62, y: 82, w: 70, size: 5.2 } }
               - { kind: card, line: 1, word: { en: Bookings by, hi: एक तारीख़ }, icon: calendar, text: { en: "Bookings by a date?", hi: "एक तारीख़ तक बुकिंग?" }, note: { en: "A campaign email", hi: "तो कैंपेन ईमेल" }, accent: { en: by a date, hi: एक तारीख़ }, x: 64, y: 80, w: 70, size: 5.4,
@@ -255,14 +255,14 @@ chapters:
               - { art: icon-lightbulb, x: 62, y: 70, h: 36, line: 1, word: { en: one action, hi: एक क़दम }, enter: drop, acts: [{ do: glow, line: 1, word: { en: a quote, hi: कोटेशन }, to: 0.7 }], tall: { x: 28, y: 66, h: 24 }, square: { x: 62, y: 68, h: 26 } }
               - { art: icon-chart-column, x: 86, y: 70, h: 36, line: 2, word: { en: one number, hi: एक आँकड़ा }, enter: drop, acts: [{ do: hop, line: 2, word: { en: qualified, hi: "यहाँ," }, amt: 5 }], tall: { x: 72, y: 66, h: 24 }, square: { x: 86, y: 68, h: 26 } }
             words:
-              - { kind: card, line: 0, word: { en: The goal, hi: लक्ष्य }, after: 0.2, text: { en: "30 bookings", hi: "30 बुकिंग" }, x: 14, y: 82, w: 24, size: 4.4,
-                  tall: { x: 28, y: 52, w: 44, size: 4.6 }, square: { x: 14, y: 80, w: 23, size: 3.8 } }
-              - { kind: card, line: 0, word: { en: the kind, hi: क़िस्म }, after: 0.2, text: { en: "Campaign email", hi: "कैंपेन ईमेल" }, x: 38, y: 82, w: 24, size: 4.4,
-                  tall: { x: 72, y: 52, w: 44, size: 4.6 }, square: { x: 38, y: 80, w: 23, size: 3.8 } }
-              - { kind: card, line: 1, word: { en: one action, hi: एक क़दम }, after: 0.2, text: { en: "Ask for a quote", hi: "कोटेशन माँगिए" }, x: 62, y: 82, w: 24, size: 4.4,
-                  tall: { x: 28, y: 72, w: 44, size: 4.6 }, square: { x: 62, y: 80, w: 23, size: 3.8 } }
-              - { kind: card, line: 2, word: { en: one number, hi: एक आँकड़ा }, after: 0.2, text: { en: "Qualified leads", hi: "Qualified leads" }, accent: { en: Qualified leads, hi: Qualified leads }, x: 86, y: 82, w: 24, size: 4.4,
-                  tall: { x: 72, y: 72, w: 44, size: 4.6 }, square: { x: 86, y: 80, w: 23, size: 3.8 } }
+              - { kind: stamp, style: board, tone: good, line: 0, word: { en: The goal, hi: लक्ष्य }, after: 0.2, text: { en: "30 bookings", hi: "30 बुकिंग" }, x: 50, y: 30, size: 5.5, until: { line: 0, word: { en: the kind, hi: क़िस्म }, after: 0.0 },
+                  tall: { x: 50, y: 28, size: 4.6 }, square: { x: 50, y: 26, size: 4.1 } }
+              - { kind: stamp, style: board, tone: good, line: 0, word: { en: the kind, hi: क़िस्म }, after: 0.2, text: { en: "Campaign email", hi: "कैंपेन ईमेल" }, x: 50, y: 30, size: 5.5, until: { line: 1, word: { en: one action, hi: एक क़दम }, after: 0.0 },
+                  tall: { x: 50, y: 28, size: 4.6 }, square: { x: 50, y: 26, size: 4.1 } }
+              - { kind: stamp, style: board, tone: good, line: 1, word: { en: one action, hi: एक क़दम }, after: 0.2, text: { en: "Ask for a quote", hi: "कोटेशन माँगिए" }, x: 50, y: 30, size: 5.5, until: { line: 2, word: { en: one number, hi: एक आँकड़ा }, after: 0.0 },
+                  tall: { x: 50, y: 28, size: 4.6 }, square: { x: 50, y: 26, size: 4.1 } }
+              - { kind: stamp, style: board, tone: good, line: 2, word: { en: one number, hi: एक आँकड़ा }, after: 0.2, text: { en: "Qualified leads", hi: "Qualified leads" }, accent: { en: Qualified leads, hi: Qualified leads }, x: 50, y: 30, size: 5.5, until: { line: 2, word: { en: If you, hi: अगर आप }, after: -0.3 },
+                  tall: { x: 50, y: 28, size: 4.6 }, square: { x: 50, y: 26, size: 4.1 } }
               - { kind: line, line: 2, word: { en: If you, hi: अगर आप }, text: { en: "No number? No email yet.", hi: "आँकड़ा नहीं? तो ईमेल भी नहीं।" }, accent: { en: No email yet, hi: ईमेल भी नहीं }, x: 50, y: 28, size: 8,
                   tall: { x: 50, y: 26, w: 84, size: 7.4 }, square: { x: 50, y: 26, size: 6.4 } }
             fx:
@@ -299,7 +299,7 @@ chapters:
               - { art: hero-copywriter, x: 78, y: 98, h: 80, front: true, shadow: false, acts: [{ do: tilt, line: 0, word: { en: by chance, hi: तुक्के }, rot: -6 }, { do: hop, line: 0, word: { en: pretty one, hi: सुंदर }, amt: 4 }],
                   tall: { x: 62, y: 86, h: 60 }, square: { x: 78, y: 99, h: 56 } }
             words:
-              - { kind: bubble, line: 0, after: -0.2, side: right, text: { en: "Write us a summer email.", hi: "हमारे लिए गर्मियों का एक ईमेल लिखो।" }, x: 34, y: 30, w: 70, size: 6.4, dur: 1.4, dots: 0.25,
+              - { kind: bubble, line: 0, after: -0.2, side: right, text: { en: "Write us a summer email.", hi: "हमारे लिए गर्मियों का एक ईमेल लिखो।" }, x: 46, y: 20, w: 70, size: 6.4, dur: 1.4, dots: 0.25,
                   tall: { x: 50, y: 22, w: 80, size: 6 }, square: { x: 40, y: 22, w: 70, size: 5 } }
               - { kind: stamp, line: 0, word: { en: pretty one, hi: सुंदर }, after: 0.3, text: { en: "Picked by chance", hi: "तुक्के से चुना" }, x: 34, y: 76, size: 7.4, rot: -7,
                   tall: { x: 50, y: 64, size: 5.6 }, square: { x: 36, y: 76, size: 5.8 } }
@@ -335,10 +335,10 @@ chapters:
                   tall: { x: 50, y: 33, w: 84, size: 4.2 }, square: { x: 36, y: 36, w: 66, size: 3.5 } }
               - { kind: card, line: 0, word: { en: choose a kind, hi: क़िस्म चुने }, icon: mail, text: { en: "Choose a kind, and say why", hi: "क़िस्म चुनो, और वजह बताओ" }, accent: { en: say why, hi: वजह बताओ }, x: 34, y: 54, w: 92, size: 4.4,
                   tall: { x: 50, y: 44, w: 84, size: 4.2 }, square: { x: 36, y: 52, w: 66, size: 3.5 } }
-              - { kind: card, line: 0, word: { en: the action, hi: क़दम }, icon: chart-column, text: { en: "The action, and the number", hi: "क़दम, और आँकड़ा" }, x: 34, y: 70, w: 92, size: 4.4,
+              - { kind: card, line: 0, word: { en: the action, hi: क़दम }, after: -0.1, icon: chart-column, text: { en: "The action, and the number", hi: "क़दम, और आँकड़ा" }, x: 34, y: 70, w: 92, size: 4.4,
                   tall: { x: 50, y: 55, w: 84, size: 4.2 }, square: { x: 36, y: 68, w: 66, size: 3.5 } }
-              - { kind: stamp, tone: good, line: 1, after: 0.1, text: { en: "You can judge it", hi: "अब परख सकते हैं" }, x: 34, y: 88, size: 7, rot: -4,
-                  tall: { x: 50, y: 68, size: 5.4 }, square: { x: 36, y: 86, size: 5.4 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "You can judge it", hi: "अब परख सकते हैं" }, accent: { en: "You can judge it", hi: "अब परख सकते हैं" }, x: 34, y: 88, size: 6.9, w: 62,
+                  tall: { x: 50, y: 68, size: 5.4 , w: 84}, square: { x: 36, y: 86, size: 5.4 , w: 66} }
             fx:
               - { fx: burst, line: 1, after: 0.25, at: [34, 88], size: 30, over: true, tall: { at: [50, 68] }, square: { at: [36, 86] } }
               - { fx: steam, line: 0, after: -3, at: [97, 60], amt: 0.4 }
@@ -397,8 +397,10 @@ chapters:
             words:
               - { kind: bubble, line: 0, after: 0.1, side: left, text: { en: "For 30 family bookings by 15 April, newsletter or campaign email?", hi: "15 अप्रैल तक 30 फ़ैमिली बुकिंग के लिए, न्यूज़लेटर या कैंपेन ईमेल?" }, x: 34, y: 30, w: 62, size: 4.4, dur: 1.4, dots: 0.2,
                   tall: { x: 50, y: 25, w: 82, size: 4.2 }, square: { x: 40, y: 24, w: 70, size: 3.6 } }
-              - { kind: bubble, line: 1, after: -0.1, side: right, text: { en: "A campaign email. You want one action by a set date, and that is its job. Ask readers for a quote, and judge it by qualified leads.", hi: "कैंपेन ईमेल। आपको एक तय तारीख़ तक एक क़दम चाहिए, और यही इसका काम है। पाठकों से कोटेशन माँगने को कहिए, और इसे Qualified leads से परखिए।" }, accent: { en: one action by a set date, hi: तय तारीख़ तक एक क़दम }, x: 56, y: 66, w: 74, size: 4.2, dur: 2.6, dots: 0.3,
-                  tall: { x: 50, y: 50, w: 84, size: 4.2 }, square: { x: 52, y: 64, w: 80, size: 3.6 } }
+              - { kind: bubble, line: 1, after: -0.1, side: right, text: { en: "A campaign email. One action by a set date is its job.", hi: "कैंपेन ईमेल। तय तारीख़ तक एक क़दम, यही इसका काम है।" }, accent: { en: One action by a set date, hi: तय तारीख़ तक एक क़दम }, x: 56, y: 66, w: 74, size: 4.6, dur: 1.4, dots: 0.2, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 50, w: 84, size: 4.4 }, square: { x: 52, y: 64, w: 80, size: 3.8 } }
+              - { kind: bubble, line: 2, after: -0.1, side: right, text: { en: "Ask readers for a quote. Judge it by qualified leads.", hi: "पाठकों से कोटेशन माँगने को कहिए। इसे Qualified leads से परखिए।" }, accent: { en: qualified leads, hi: Qualified leads }, x: 56, y: 66, w: 74, size: 4.6, dur: 1.2, dots: 0.2,
+                  tall: { x: 50, y: 50, w: 84, size: 4.4 }, square: { x: 52, y: 64, w: 80, size: 3.8 } }
             fx:
               - { fx: burst, line: 2, word: { en: really find, hi: सच में }, after: 0.2, at: [14, 80], size: 24, tall: { at: [22, 76] }, square: { at: [14, 84] } }
             shade:
@@ -433,14 +435,14 @@ chapters:
               - { art: icon-mail, x: 30, y: 92, h: 26, line: 3, after: -0.2, enter: left, front: true, acts: [{ do: shake, line: 3, word: { en: agreed, hi: हाँ }, after: 0.12, amt: 1.2 }],
                   tall: { x: 50, y: 80, h: 22, acts: [{ do: shake, line: 3, word: { en: agreed, hi: हाँ }, after: 0.12, amt: 1.2 }] }, square: { x: 28, y: 95, h: 22 } }
             words:
-              - { kind: stamp, line: 0, word: { en: two goals, hi: दो लक्ष्यों }, after: 0.05, text: { en: "Two goals", hi: "दो लक्ष्य" }, x: 30, y: 62, size: 7, rot: -6, until: { line: 1, after: -0.45 },
-                  tall: { x: 50, y: 62, size: 6.2 }, square: { x: 40, y: 64, size: 4.8 } }
-              - { kind: stamp, line: 1, word: { en: opens, hi: ओपन }, after: 0.05, text: { en: "Judged by opens", hi: "ओपन से परखा" }, x: 30, y: 62, size: 7, rot: 5, until: { line: 2, after: -0.45 },
-                  tall: { x: 50, y: 62, size: 6.2 }, square: { x: 40, y: 64, size: 4.8 } }
-              - { kind: stamp, line: 2, word: { en: more than, hi: आगे जाए }, after: 0.05, text: { en: "More than 10% off", hi: "10% से ज़्यादा छूट" }, x: 30, y: 62, size: 7, rot: -4, until: { line: 3, after: -0.45 },
-                  tall: { x: 50, y: 62, size: 6.2 }, square: { x: 40, y: 64, size: 4.8 } }
-              - { kind: stamp, line: 3, word: { en: agreed, hi: हाँ }, after: 0.05, text: { en: "Never said yes", hi: "हाँ कहा ही नहीं" }, x: 30, y: 62, size: 7, rot: 6,
-                  tall: { x: 50, y: 62, size: 6.2 }, square: { x: 40, y: 64, size: 4.8 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: two goals, hi: दो लक्ष्यों }, after: 0.05, text: { en: "Two goals", hi: "दो लक्ष्य" }, x: 30, y: 62, size: 6.0, rot: -3, until: { line: 1, after: -0.45 },
+                  tall: { x: 50, y: 62, size: 5.3 }, square: { x: 40, y: 64, size: 4.1 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: opens, hi: ओपन }, after: 0.05, text: { en: "Judged by opens", hi: "ओपन से परखा" }, x: 30, y: 62, size: 6.0, rot: 3, until: { line: 2, after: -0.45 },
+                  tall: { x: 50, y: 62, size: 5.3 }, square: { x: 40, y: 64, size: 4.1 } }
+              - { kind: stamp, style: luggage, line: 2, word: { en: more than, hi: आगे जाए }, after: 0.05, text: { en: "More than 10% off", hi: "10% से ज़्यादा छूट" }, x: 30, y: 62, size: 6.0, rot: -3, until: { line: 3, after: -0.45 },
+                  tall: { x: 50, y: 62, size: 5.3 }, square: { x: 40, y: 64, size: 4.1 } }
+              - { kind: stamp, style: luggage, line: 3, word: { en: agreed, hi: हाँ }, after: 0.05, text: { en: "Never said yes", hi: "हाँ कहा ही नहीं" }, x: 30, y: 62, size: 6.0, rot: 3,
+                  tall: { x: 50, y: 62, size: 5.3 }, square: { x: 40, y: 64, size: 4.1 } }
             fx:
               - { fx: quake, line: 0, word: { en: two goals, hi: दो लक्ष्यों }, after: 0.08, amt: 0.9 }
               - { fx: burst, on_set: true, line: 0, word: { en: two goals, hi: दो लक्ष्यों }, after: 0.05, at: [51.6, 40.6], size: 26, over: true }
@@ -550,7 +552,7 @@ chapters:
               - { line: 1, after: -0.3, x: 50, y: 54, zoom: 1.08, dur: 1.0 }
             cast:
               - { art: icon-target, x: 20, y: 90, h: 24, line: 0, word: { en: Goal first, hi: पहले लक्ष्य }, enter: drop, acts: [{ do: leave, line: 1, after: -0.4, to: left }], tall: { x: 24, y: 80, h: 16 }, square: { x: 20, y: 94, h: 18 } }
-              - { art: icon-mail, x: 50, y: 90, h: 24, line: 0, word: { en: kind of email, hi: की क़िस्म }, enter: drop, acts: [{ do: shake, line: 1, word: { en: only three, hi: सिर्फ़ तीन }, after: 0.2 }], tall: { x: 50, y: 80, h: 16 }, square: { x: 50, y: 94, h: 18 } }
+              - { art: icon-mail, x: 50, y: 96, h: 22, line: 0, word: { en: kind of email, hi: की क़िस्म }, enter: drop, acts: [{ do: shake, line: 1, word: { en: only three, hi: सिर्फ़ तीन }, after: 0.2 }], tall: { x: 50, y: 80, h: 16 }, square: { x: 50, y: 94, h: 18 } }
               - { art: icon-notebook-pen, x: 80, y: 90, h: 24, line: 0, word: { en: the words, hi: फिर शब्द }, enter: drop, acts: [{ do: leave, line: 1, after: -0.4, to: right }], tall: { x: 76, y: 80, h: 16 }, square: { x: 80, y: 94, h: 18 } }
             words:
               - { kind: line, line: 0, text: { en: "Goal first. Then the kind. Then the words.", hi: "पहले लक्ष्य। फिर क़िस्म। फिर शब्द।" }, accent: { en: Goal first, hi: पहले लक्ष्य }, x: 50, y: 36, w: 120, size: 8.4, until: { line: 1, after: -0.3 },
@@ -559,8 +561,8 @@ chapters:
                   tall: { x: 50, y: 26 }, square: { x: 29, y: 36 } }
               - { kind: count, line: 1, word: { en: only three, hi: सिर्फ़ तीन }, after: -0.2, to: 380, dur: 1.0, label: { en: "yeses", hi: "हाँ" }, accent: { en: yeses, hi: हाँ }, x: 70, y: 40,
                   tall: { x: 50, y: 44 }, square: { x: 72, y: 36 } }
-              - { kind: stamp, line: 1, word: { en: Who are, hi: किसे }, text: { en: "Who may you email?", hi: "ईमेल किसे भेजें?" }, x: 50, y: 64, size: 7.6, rot: -5,
-                  tall: { x: 50, y: 62, size: 5.8 }, square: { x: 50, y: 62, size: 5.6 } }
+              - { kind: stamp, style: board, line: 1, word: { en: Who are, hi: किसे }, text: { en: "Who may you email?", hi: "ईमेल किसे भेजें?" }, x: 50, y: 62, size: 5.6,
+                  tall: { x: 50, y: 62, size: 4.3 }, square: { x: 50, y: 62, size: 4.1 } }
             fx:
               - { fx: burst, line: 0, word: { en: the words, hi: फिर शब्द }, after: 0.3, at: [50, 36], size: 34, over: true, tall: { at: [50, 26] }, square: { at: [50, 30] } }
               - { fx: quake, line: 1, word: { en: Who are, hi: किसे }, after: 0.05, amt: 0.8 }

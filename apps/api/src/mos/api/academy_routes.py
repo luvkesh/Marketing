@@ -193,7 +193,11 @@ async def _summary(videos: GuideVideos, v: dict[str, Any]) -> VideoSummary:
         languages=list(v.get("languages", [])),
         seconds=v.get("seconds", {}),
         built_at=v.get("built_at"),
-        poster_url=await videos.link(f"{v['path']}/poster.jpg", "image/jpeg"),
+        # Null when the poster is not in the bucket: the page then shows the chapter's art
+        # instead of a broken image.
+        poster_url=await videos.link(f"{v['path']}/poster.jpg", "image/jpeg")
+        if v.get("has_poster", True)
+        else None,
     )
 
 
@@ -202,7 +206,8 @@ def _explainers(manifest: Manifest) -> dict[str, dict[str, Any]]:
 
 
 def _filmed(manifest: Manifest) -> frozenset[str]:
-    """The ids of the lessons whose video has been made."""
+    """The ids of the lessons whose video has been made (in a manifest from
+    ``GuideVideos.usable``: its film is really in the bucket)."""
     return frozenset(
         lesson.id
         for m in course.modules()
@@ -267,7 +272,7 @@ async def get_academy(s: Read, maker: Maker, videos: Videos) -> Any:
     """Every course with its chapters and lessons in order, each lesson with its place in
     the course and its video when it has been made; per course, how much this person has
     finished and the lesson to continue with; and the explainer videos."""
-    manifest = await videos.manifest()
+    manifest = await videos.usable(await videos.manifest())
     async with tenant_session(s.ctx, maker) as session:
         done = await progress.finished(session, s.ctx)
     filmed = _filmed(manifest)
@@ -346,10 +351,14 @@ async def get_lesson(
     if found is None:
         raise not_found("academy lesson")
     c, place = found
-    manifest = await videos.manifest()
+    manifest = await videos.usable(await videos.manifest())
+    filmed = _filmed(manifest)
+    # A lesson with nothing to open yet (no video, no workbook) has no page: the Academy shows
+    # it as "coming soon", and it cannot be finished.
+    if not course.can_open(place.lesson, filmed):
+        raise not_found("academy lesson")
     async with tenant_session(s.ctx, maker) as session:
         done = await progress.finished(session, s.ctx)
-    filmed = _filmed(manifest)
     before, after = course.neighbours(c, place, filmed)
     book = place.lesson.workbook.said(lang) if place.lesson.workbook else None
     v = manifest.videos.get(place.lesson.video_id)
@@ -388,7 +397,7 @@ async def get_video(video_id: str, s: Read, videos: Videos) -> Any:
     """One video with a short-lived link per language to the film, its subtitles and its
     chapter marks. 404 until the video has been made."""
     _ = s
-    v = (await videos.manifest()).videos.get(video_id)
+    v = (await videos.usable(await videos.manifest())).videos.get(video_id)
     if v is None:
         raise not_found("video")
     return await _video(videos, v)
@@ -398,7 +407,8 @@ async def get_video(video_id: str, s: Read, videos: Videos) -> Any:
 async def mark_finished(item: str, s: Read, maker: Maker, videos: Videos) -> Any:
     """Marks a lesson (its id) or an explainer (``video:<id>``) as finished for this
     person. Doing it again changes nothing."""
-    progress.check_item(item, set(_explainers(await videos.manifest())))
+    manifest = await videos.usable(await videos.manifest())
+    progress.check_item(item, set(_explainers(manifest)), _filmed(manifest))
     async with tenant_session(s.ctx, maker) as session:
         at = await progress.mark(session, s.ctx, item)
     return FinishedOut(item=item, finished_at=at)
@@ -406,6 +416,7 @@ async def mark_finished(item: str, s: Read, maker: Maker, videos: Videos) -> Any
 
 @router.delete("/finished/{item}", status_code=204)
 async def unmark_finished(item: str, s: Read, maker: Maker, videos: Videos) -> Response:
+    # Unmarking takes any lesson of the course, so a mark made before can always be undone.
     progress.check_item(item, set(_explainers(await videos.manifest())))
     async with tenant_session(s.ctx, maker) as session:
         await progress.unmark(session, s.ctx, item)

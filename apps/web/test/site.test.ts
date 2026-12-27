@@ -10,6 +10,7 @@ import {
   PRIVATE_PATHS,
   SITE_DESCRIPTION,
   SITE_NAME,
+  SITE_OPEN_GRAPH,
   SITE_TITLE,
   TOUR,
   VIDEO_TOUR,
@@ -57,8 +58,21 @@ describe("landing page search data", () => {
     expect(rules?.disallow).toEqual(PRIVATE_PATHS);
     expect(PRIVATE_PATHS).toEqual(expect.arrayContaining(["/o/", "/admin/", "/auth/"]));
     expect(r.sitemap).toBe("https://marketing.example.com/sitemap.xml");
-    expect(sitemap().map((e) => e.url)).toEqual(["https://marketing.example.com/"]);
+    // The Host line holds a host name, and the sitemap lists the page as its canonical link
+    // does (Next writes the root without a slash) (t1-13).
+    expect(r.host).toBe("marketing.example.com");
+    expect(sitemap().map((e) => e.url)).toEqual(["https://marketing.example.com"]);
     delete process.env.MOS_WEB_URL;
+  });
+
+  it("lets each page's own title and description go into its link preview (t1-12)", async () => {
+    const root = (await import("@/app/layout")).generateMetadata();
+    expect(root.openGraph).toEqual(SITE_OPEN_GRAPH);
+    expect(root.openGraph).not.toHaveProperty("url");
+    expect(root.openGraph).not.toHaveProperty("title");
+    expect(root.twitter).not.toHaveProperty("title");
+    const landing = (await import("@/app/page")).generateMetadata();
+    expect(landing.openGraph).toMatchObject({ url: "/", siteName: SITE_NAME });
   });
 
   it("has an audio tour that covers every feature in short, honest steps", () => {

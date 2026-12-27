@@ -8,7 +8,7 @@ import { modelOf, realmOf } from "@/lib/sales";
 
 /**
  * The Money page as a CSV file: every figure against the period before, per campaign, then
- * sales per ad channel, the spend split, AI use and customers.
+ * sales per ad channel, the spend split, AI use, customers and money from payment links.
  */
 export async function GET(request: Request, { params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
@@ -34,8 +34,16 @@ export async function GET(request: Request, { params }: { params: Promise<{ org:
     const status = !compared.data ? compared.response.status : !campaigns.data ? campaigns.response.status : summary.response.status;
     return new NextResponse("Not available", { status });
   }
+  // Payments recorded against payment links are real money, so sample numbers have none (as on the page).
+  const links =
+    data_realm === "demo"
+      ? null
+      : await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links-summary", {
+          params: { path, query: { first_day: summary.data.first_day, last_day: summary.data.last_day } },
+        });
+  if (links && !links.data) return new NextResponse("Not available", { status: links.response.status });
   const name = `money-${compared.data.first_day}-to-${compared.data.last_day}${data_realm === "demo" ? "-demo" : ""}.csv`;
-  return new NextResponse(moneyCsv(compared.data, campaigns.data, currency, summary.data), {
+  return new NextResponse(moneyCsv(compared.data, campaigns.data, currency, summary.data, links?.data), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="${name}"`,

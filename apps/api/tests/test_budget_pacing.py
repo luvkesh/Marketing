@@ -176,3 +176,50 @@ def test_money_held_with_no_spend_reported_is_not_a_daily_rate() -> None:
         **JAN, limit_minor=100_000, used_minor=60_000, today=date(2027, 1, 10), spent_minor=90_000
     )
     assert same == pace(**JAN, limit_minor=100_000, used_minor=60_000, today=date(2027, 1, 10))
+
+
+def test_the_rate_is_read_over_the_days_spend_is_reported_for() -> None:
+    # tester-c #7: spend read up to 23 Dec, today the 24th. 3,923,796 over 23 days, not 24.
+    dec: Window = {"start": date(2026, 12, 1), "end": date(2027, 1, 1)}
+    p = pace(
+        **dec,
+        limit_minor=6_000_000,
+        used_minor=3_923_796,
+        spent_minor=3_923_796,
+        spent_through=date(2026, 12, 23),
+        today=date(2026, 12, 24),
+    )
+    assert p.days_elapsed == 24
+    assert p.daily_rate_minor == 170_599
+    assert p.projected_used_minor == 3_923_796 * 31 // 23
+    # Without the last day read, the old reading: today counted as a day with no spend.
+    old = pace(**dec, limit_minor=6_000_000, used_minor=3_923_796, today=date(2026, 12, 24))
+    assert old.daily_rate_minor == 163_491
+
+
+def test_the_day_it_runs_out_counts_on_from_the_last_day_read() -> None:
+    # 60,000 by 9 Jan (read up to then), today the 10th: 6,667 a day, 40,000 left lasts
+    # 6 days from the 9th, so the 15th, not the 17th.
+    p = pace(
+        **JAN,
+        limit_minor=100_000,
+        used_minor=60_000,
+        spent_minor=60_000,
+        spent_through=date(2027, 1, 9),
+        today=date(2027, 1, 10),
+    )
+    assert (p.status, p.daily_rate_minor, p.runs_out_on) == (
+        "runs_out_early",
+        6_666,
+        date(2027, 1, 15),
+    )
+    # Read long ago at that rate: the day is never one already gone.
+    stale = pace(
+        **JAN,
+        limit_minor=100_000,
+        used_minor=60_000,
+        spent_minor=60_000,
+        spent_through=date(2027, 1, 3),
+        today=date(2027, 1, 10),
+    )
+    assert stale.runs_out_on == date(2027, 1, 10)

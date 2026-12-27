@@ -160,7 +160,6 @@
     .sg-member,
     .sg-step,
     .sgs-proof,
-    .sgs-chip,
     .sgs-hub-mark,
     .sg-pain {
       transition:
@@ -180,7 +179,6 @@
         0 0 0 1px rgb(30 40 90 / 0.08),
         0 26px 50px -30px rgb(20 24 60 / 0.55);
     }
-    .sgs-chip:hover,
     .sgs-hub-mark:hover {
       scale: 1.08;
     }
@@ -355,73 +353,6 @@
       }
       .sgm-pin .sg-pain-text {
         font-size: 15px;
-      }
-    }
-
-    /* ----- Pinned: "Your customers are everywhere." -----
-       The channels arrive one by one, then what each of them wants lights up, then the
-       cost of keeping up lands. */
-    .sgm-pin2 {
-      height: 280vh;
-      view-timeline: --sgm-every block;
-      padding-top: 0;
-    }
-    .sgm-pin2-stage {
-      position: sticky;
-      top: 0;
-      min-height: 100vh;
-      min-height: 100svh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding-top: 64px;
-    }
-    /* A long title: it starts only a little larger, so while it waits it still fits the
-       window (at 1.35 its first and last letters were outside it). */
-    .sgm-p2-title {
-      animation: sgm-slam linear both;
-      animation-timeline: --sgm-every;
-      animation-range: contain 1% contain 12%;
-    }
-    .sgm-p2-chip {
-      animation: sgm-chip-in linear both;
-      animation-timeline: --sgm-every;
-      animation-range: contain calc(6% + var(--i) * 4%) contain calc(16% + var(--i) * 4%);
-    }
-    .sgm-p2-chip:nth-child(odd) {
-      --sgm-turn: -8deg;
-    }
-    .sgm-p2-lead {
-      animation: sgm-say linear both;
-      animation-timeline: --sgm-every;
-      animation-range: contain 46% contain 52%;
-    }
-    .sgm-p2-demand {
-      animation: sgm-say linear both;
-      animation-timeline: --sgm-every;
-      animation-range: contain calc(52% + var(--i) * 5%) contain calc(57% + var(--i) * 5%);
-    }
-    .sgm-p2-end {
-      animation: sgm-pin-end linear both;
-      animation-timeline: --sgm-every;
-      animation-range: contain 82% contain 94%;
-    }
-    @media (max-width: 639px) {
-      .sgm-pin2 .sgs-chip {
-        gap: 8px;
-        padding: 8px 14px 8px 10px;
-        font-size: 15px;
-      }
-      .sgm-pin2 .sgs-chip svg,
-      .sgm-pin2 .sgs-chip img {
-        width: 26px;
-        height: 26px;
-      }
-      .sgm-pin2 .sgs-cloud {
-        margin-top: 28px;
-      }
-      .sgm-pin2 .sgs-demands {
-        margin-top: 28px;
       }
     }
     }
@@ -609,7 +540,7 @@
   }
 }
 @keyframes sgm-slam {
-  /* Only a little larger to start: the one title that uses it is long (see .sgm-p2-title). */
+  /* Only a little larger to start: the one title that uses it is long. */
   from {
     opacity: 0.1;
     transform: scale(1.06);

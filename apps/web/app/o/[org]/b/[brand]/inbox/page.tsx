@@ -94,29 +94,29 @@ export default async function Inbox({
         description={`Comments, WhatsApp messages, reviews and community threads that wait for you, in one place, most urgent first. Times are in ${zoneLabel(zone)}.`}
       />
       <Disclosure label="How the inbox is sorted" openLabel="Hide how the inbox is sorted" className="mb-4">
-        <p className="max-w-2xl text-[13px] text-fg-muted">
+        <p className="max-w-2xl text-[0.8125rem] text-fg-muted">
           Needs a person comes first: a comment that names a legal, press, safety or refund topic, one a teammate sent to a
           person, or a review that names one. Then complaints, then questions, then the rest, newest first. A reply you
           send here goes out as you, once your rules allow it, just as from Reviews or Comments & messages. Something you
           set aside leaves the inbox; bring it back from its own page.
         </p>
       </Disclosure>
-      <p className="mb-3 text-[15px] font-medium" data-testid="inbox-summary">
+      <p className="mb-3 text-[0.9375rem] font-medium" data-testid="inbox-summary">
         {summary(counts, Boolean(kind) || needsPerson)}
       </p>
-      <nav aria-label="Filter the inbox" className="mb-4 flex flex-wrap items-center gap-2 text-[13px]">
+      <nav aria-label="Filter the inbox" className="mos-chips mb-4 items-center">
         {KIND_FILTERS.map((f) => {
           // Each chip counts within the other filter, so its number matches the list it opens.
           const n = kindCount(counts, f.value, needsPerson);
           const label = n ? `${f.label} (${n})` : f.label;
           return f.value === kind ? (
-            <span key={f.value} aria-current="page" className="rounded-full border border-accent px-3 py-1 font-medium">
+            <span key={f.value} aria-current="page" className="mos-chip">
               {label}
             </span>
           ) : (
             <Link
               key={f.value}
-              className="rounded-full border border-border px-3 py-1 hover:bg-surface-muted"
+              className="mos-chip"
               href={inboxHref(base, f.value, needsPerson)}
             >
               {label}
@@ -124,11 +124,7 @@ export default async function Inbox({
           );
         })}
         <Link
-          className={
-            needsPerson
-              ? "rounded-full border border-danger px-3 py-1 font-medium text-danger"
-              : "rounded-full border border-border px-3 py-1 hover:bg-surface-muted"
-          }
+          className="mos-chip"
           aria-current={needsPerson ? "page" : undefined}
           href={inboxHref(base, kind, !needsPerson)}
         >
@@ -162,7 +158,7 @@ export default async function Inbox({
         </ul>
       )}
       {inbox.more ? (
-        <p className="mt-3 text-[13px] text-fg-muted">
+        <p className="mt-3 text-[0.8125rem] text-fg-muted">
           More are waiting than this page shows: answer or set some aside, or open each kind&apos;s own page.
         </p>
       ) : null}
@@ -206,7 +202,7 @@ function InboxItem({
   return (
     <li>
       <Card className="flex flex-col gap-2" data-testid="inbox-item" data-kind={i.kind}>
-        <div className="flex flex-wrap items-center gap-2 text-[13px]">
+        <div className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
           <ChannelLogo channel={logoKey(i.channel)} size={18} />
           <span className="font-medium">{channelName(i.channel)}</span>
           <span className="text-fg-muted">
@@ -217,13 +213,13 @@ function InboxItem({
           {i.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
         {i.rating ? (
-          <span aria-label={`${i.rating} of 5 stars`} className="text-[13px] text-warning">
+          <span aria-label={`${i.rating} of 5 stars`} className="text-[0.8125rem] text-warning">
             {stars(i.rating)}
           </span>
         ) : null}
         {i.title ? <p className="font-medium">{i.title}</p> : null}
         {body ? <LongText text={body} /> : null}
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-fg-muted">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem] text-fg-muted">
           {why ? <span>Why a person: {why}</span> : null}
           {blocked !== null ? (
             <span>{blocked}</span>

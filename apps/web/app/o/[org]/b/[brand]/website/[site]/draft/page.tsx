@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { problemState } from "@/lib/form";
 import { can, rightsIn } from "@/lib/roles";
-import { FIELD_LABEL, FIELDS, type FieldName, zoneWhy } from "@/lib/sites";
+import { FIELD_LABEL, FIELDS, type FieldName, pageKindOption, zoneWhy } from "@/lib/sites";
 
 import { draftChange } from "../../actions";
 
@@ -78,7 +78,7 @@ export default async function DraftChange({
         title={title}
         description="A draft changes nothing on your site. It is checked, approved by someone who did not write it, and only then published."
       />
-      <p className="mb-4 text-[13px]">
+      <p className="mb-4 text-[0.8125rem]">
         <Link className="text-accent hover:underline" href={back}>
           Back to {site.name}
         </Link>
@@ -97,7 +97,7 @@ export default async function DraftChange({
             {page?.data ? (
               <>
                 <input type="hidden" name="page_ref" value={page.data.ref} />
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-[0.8125rem] text-fg-muted">
                   As your website editor has it now (version {page.data.version}). If someone edits the page there in the
                   meantime, publishing is refused, so nothing is overwritten.
                 </p>
@@ -112,7 +112,7 @@ export default async function DraftChange({
                   >
                     {kinds.map((k) => (
                       <option key={k} value={k}>
-                        {k} (at {site.cms?.paths[k] ?? "/{slug}"})
+                        {pageKindOption(k, site.cms?.paths[k])}
                       </option>
                     ))}
                   </Select>
@@ -134,7 +134,7 @@ export default async function DraftChange({
               </div>
             )}
             {earlier ? (
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 Starts from the draft you sent for review. Fix what its checks found, then save and send it again.
               </p>
             ) : null}

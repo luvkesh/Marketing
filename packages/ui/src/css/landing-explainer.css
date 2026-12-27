@@ -1,0 +1,323 @@
+/*
+ * Landing page explainers (2026-12-27 redo): an example that plays by itself beside the
+ * sentences that say what it shows (apps/web/components/landing-explainer.tsx), plus the parts
+ * of the rebuilt story: the Monday list, the whole AI team at once, the hero's three facts and
+ * the open FAQ. Colours come from the landing tokens (--sg-*), so light and dark both work.
+ * All movement sits inside prefers-reduced-motion: no-preference.
+ */
+
+/* ---------- Explainer: words beside a self-playing example ---------- */
+.sgx {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+.sgx-words {
+  min-width: 0;
+}
+.sgx-demo {
+  min-width: 0;
+}
+@media (min-width: 64rem) {
+  .sgx {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 3.5rem;
+  }
+  .sgx-flip {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .sgx-flip .sgx-words {
+    order: 2;
+  }
+}
+/* On phones the example comes before its sentences' list, so the lit sentence sits right
+   under what it describes. */
+@media (max-width: 63.99rem) {
+  .sgx {
+    grid-template-areas: "head" "demo" "play" "beats";
+  }
+  .sgx-words {
+    display: contents;
+  }
+  .sgx-head {
+    grid-area: head;
+  }
+  .sgx-demo {
+    grid-area: demo;
+  }
+  .sgx-beats {
+    grid-area: beats;
+  }
+  .sgx-play {
+    grid-area: play;
+  }
+}
+
+.sgx-beats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 1.75rem;
+  counter-reset: none;
+}
+@media (max-width: 63.99rem) {
+  .sgx-beats {
+    margin-top: 0;
+  }
+  .sgx-play {
+    margin-top: -1rem;
+  }
+}
+.sgx-beat {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.75rem 1fr;
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.875rem;
+  color: var(--sg-muted);
+  font-size: 1rem;
+  line-height: 1.5;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+.sgx-beat-n {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  background: var(--sg-soft-2);
+  color: var(--sg-fg);
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+}
+.sgx-beat[aria-current="step"] {
+  background: var(--sg-surface);
+  color: var(--sg-fg);
+  box-shadow: var(--sg-glass-lift);
+}
+.sgx-beat[aria-current="step"] .sgx-beat-n {
+  background: var(--sg-gradient);
+  color: #ffffff;
+}
+.sgx-beat[data-past] .sgx-beat-n {
+  background: var(--sg-good-soft);
+  color: var(--sg-good);
+}
+/* A thin bar under the lit sentence fills over the time it stays. */
+.sgx-beat[aria-current="step"]::after {
+  content: "";
+  position: absolute;
+  left: 3.375rem;
+  right: 0.875rem;
+  bottom: 0.4rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--sg-gradient);
+  transform-origin: left;
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sgx-beat[aria-current="step"]::after {
+    animation: sgx-fill var(--ms, 3s) linear both;
+  }
+  @keyframes sgx-fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+
+.sgx-play {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 1rem;
+  padding-left: 0.875rem;
+  font-size: 0.8125rem;
+  color: var(--sg-dim);
+}
+.sgx-play-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--sg-fg);
+  background: var(--sg-surface);
+  box-shadow: var(--sg-glass-lift);
+  cursor: pointer;
+}
+.sgx-play-btn:hover {
+  background: var(--sg-soft);
+}
+.sgx-play-btn:focus-visible {
+  outline: 2px solid var(--sg-violet);
+  outline-offset: 2px;
+}
+
+/* On the dark control band. */
+.sgx-dark .sgx-beat {
+  color: rgb(255 255 255 / 0.74);
+}
+.sgx-dark .sgx-beat-n {
+  background: rgb(255 255 255 / 0.12);
+  color: #ffffff;
+}
+.sgx-dark .sgx-beat[aria-current="step"] {
+  background: rgb(255 255 255 / 0.1);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+}
+.sgx-dark .sgx-beat[data-past] .sgx-beat-n {
+  background: rgb(129 201 149 / 0.22);
+  color: #a8e0b9;
+}
+.sgx-dark .sgx-play {
+  color: rgb(255 255 255 / 0.7);
+}
+.sgx-dark .sgx-play-btn {
+  color: #ffffff;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+.sgx-dark .sgx-play-btn:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+
+/* ---------- The problem, as one Monday ---------- */
+.sgs-problem {
+  display: grid;
+  gap: 3rem;
+  align-items: center;
+}
+@media (min-width: 64rem) {
+  .sgs-problem {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4rem;
+  }
+}
+.sgs-monday {
+  border-radius: 1.5rem;
+  background: var(--sg-surface);
+  box-shadow: var(--sg-glass-lift);
+  padding: 0.5rem 1.25rem 1.25rem;
+}
+.sgs-monday-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--sg-line);
+}
+.sgs-monday-list {
+  display: flex;
+  flex-direction: column;
+}
+.sgs-monday-row {
+  display: grid;
+  grid-template-columns: 3.25rem 2rem 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--sg-line);
+}
+.sgs-monday-time {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--sg-dim);
+}
+.sgs-monday-task {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--sg-muted);
+}
+.sgs-monday-task b {
+  font-size: 0.8125rem;
+  color: var(--sg-fg);
+}
+.sgs-monday-end {
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--sg-stop);
+}
+
+/* ---------- The whole AI team at once, on wide screens ---------- */
+.sgs-cast {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.5rem 1.5rem;
+  text-align: center;
+}
+@media (min-width: 80rem) {
+  .sgs-cast {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.sgs-cast-member .mos-hero-card-name {
+  margin-top: 0.5rem;
+  font-size: 1.0625rem;
+}
+.sgs-cast-member .mos-hero-card-job {
+  font-size: 0.875rem;
+}
+.sgs-cast-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sgs-cast-art {
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .sgs-cast-member:hover .sgs-cast-art {
+    transform: translateY(-0.375rem) scale(1.04);
+  }
+}
+
+/* ---------- The hero's three facts ---------- */
+.sg-promises {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--sg-muted);
+}
+.sg-promises li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ---------- Questions, every answer open ---------- */
+.sg-faq {
+  display: grid;
+  gap: 2rem 3rem;
+}
+@media (min-width: 48rem) {
+  .sg-faq {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.sg-faq-item {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--sg-line);
+}

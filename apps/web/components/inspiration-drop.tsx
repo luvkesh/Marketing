@@ -193,13 +193,14 @@ export function InspirationDrop({ actions, maxBytes }: { actions: Actions; maxBy
             <span>A competitor&apos;s post, an ad you liked, a meme going round. Or tap to choose one.</span>
           </>
         )}
-        {/* The title replaces the browser's own "No file chosen" tip. */}
+        {/* The title replaces the browser's own "No file chosen" tip. The name starts with the
+            words on the box, so a voice user can say what they see (WCAG 2.5.3). */}
         <input
           ref={input}
           type="file"
           accept={IMAGE_TYPES.join(",")}
-          aria-label="Choose a picture"
-          title="Choose a picture"
+          aria-label={file ? "Choose another picture" : "Drop a picture here, or choose one"}
+          title={file ? "Choose another picture" : "Drop a picture here, or choose one"}
           onChange={(e) => pick(e.currentTarget.files?.[0])}
         />
       </div>

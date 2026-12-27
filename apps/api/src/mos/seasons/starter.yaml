@@ -3,7 +3,12 @@
 #
 # india_holidays_2027: the Government of India's gazetted holidays for 2027, DoPT O.M.
 # F. No. 12/2/2023-JCA of 16 July 2026 (read 2026-12-17).
-# india_travel_seasons_2027: common Indian holiday travel seasons, broad ranges to adjust.
+# india_restricted_holidays_2027: widely marketed restricted holidays from Annexure II of the
+# same O.M. (Central Government offices in Delhi/New Delhi; read 2026-12-24 from the
+# staffnews.in copy). Lohri is not on that list, so it is not here.
+# india_travel_seasons_2027: common Indian holiday travel seasons, broad ranges to adjust,
+# from the year-end season of 2026-27 (the one under way in December 2026) on.
+# A list whose dates have all passed is not offered; add next year's list as data.
 lists:
   india_holidays_2027:
     label: "Indian public holidays 2027"
@@ -25,9 +30,27 @@ lists:
       - {key: diwali_2027, name: "Diwali", kind: festival, starts: 2027-10-29, lead_days: 60}
       - {key: guru_nanak_2027, name: "Guru Nanak's Birthday", kind: festival, starts: 2027-11-14, lead_days: 21}
       - {key: christmas_2027, name: "Christmas", kind: festival, starts: 2027-12-25, lead_days: 45}
-  india_travel_seasons_2027:
-    label: "Indian holiday travel seasons 2027"
+  india_restricted_holidays_2027:
+    label: "Indian restricted holidays 2027"
     events:
+      - {key: new_years_day_2027, name: "New Year's Day", kind: holiday, starts: 2027-01-01, lead_days: 14}
+      - {key: makar_sankranti_2027, name: "Makar Sankranti", kind: festival, starts: 2027-01-14, lead_days: 21, note: "Also Magha Bihu."}
+      - {key: pongal_2027, name: "Pongal", kind: festival, starts: 2027-01-15, lead_days: 21}
+      - {key: guru_gobind_singh_2027, name: "Guru Gobind Singh's Birthday", kind: festival, starts: 2027-01-15, lead_days: 14}
+      - {key: basant_panchami_2027, name: "Basant Panchami", kind: festival, starts: 2027-02-11, lead_days: 14}
+      - {key: maha_shivratri_2027, name: "Maha Shivratri", kind: festival, starts: 2027-03-06, lead_days: 21}
+      - {key: gudi_padwa_ugadi_2027, name: "Gudi Padwa and Ugadi", kind: festival, starts: 2027-04-07, lead_days: 21, note: "Also Chaitra Sukladi, Cheti Chand and the first Navratra."}
+      - {key: vaisakhi_2027, name: "Vaisakhi", kind: festival, starts: 2027-04-14, lead_days: 21, note: "Also Vishu and the Tamil New Year."}
+      - {key: rath_yatra_2027, name: "Rath Yatra", kind: festival, starts: 2027-07-05, lead_days: 30}
+      - {key: raksha_bandhan_2027, name: "Raksha Bandhan", kind: festival, starts: 2027-08-17, lead_days: 30}
+      - {key: ganesh_chaturthi_2027, name: "Ganesh Chaturthi", kind: festival, starts: 2027-09-04, lead_days: 30}
+      - {key: onam_2027, name: "Onam", kind: festival, starts: 2027-09-12, lead_days: 30}
+      - {key: karwa_chauth_2027, name: "Karwa Chauth", kind: festival, starts: 2027-10-18, lead_days: 21}
+      - {key: chhath_puja_2027, name: "Chhath Puja", kind: festival, starts: 2027-11-04, lead_days: 21}
+  india_travel_seasons_2027:
+    label: "Indian holiday travel seasons 2026-27"
+    events:
+      - {key: year_end_holidays_2026, name: "Christmas and New Year holidays", kind: travel_season, starts: 2026-12-20, ends: 2027-01-02, lead_days: 60}
       - {key: summer_holidays_2027, name: "Summer holidays", kind: travel_season, starts: 2027-04-15, ends: 2027-06-30, lead_days: 60, note: "School holidays; dates differ by state."}
       - {key: monsoon_getaways_2027, name: "Monsoon getaways", kind: travel_season, starts: 2027-07-01, ends: 2027-09-15, lead_days: 45}
       - {key: festive_season_2027, name: "Puja and Diwali holidays", kind: travel_season, starts: 2027-10-01, ends: 2027-11-15, lead_days: 60}

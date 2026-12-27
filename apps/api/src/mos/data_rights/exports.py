@@ -148,19 +148,27 @@ async def request_export(session: AsyncSession, ctx: OrgContext) -> DataExport:
 class ExportView:
     export: DataExport
     requested_by_email: str
+    # The name the person gave themselves (Preferences, "Your name"), if any.
+    requested_by_name: str | None = None
+
+
+async def requester_name(session: AsyncSession, ctx: OrgContext) -> str | None:
+    """The name the signed-in person gave themselves (Preferences, "Your name"), if any."""
+    name: str | None = await session.scalar(select(AppUser.name).where(AppUser.id == ctx.user_id))
+    return name
 
 
 async def list_exports(session: AsyncSession, ctx: OrgContext, limit: int = 20) -> list[ExportView]:
     rows = (
         await session.execute(
-            select(DataExport, AppUser.email)
+            select(DataExport, AppUser.email, AppUser.name)
             .join(AppUser, AppUser.id == DataExport.requested_by)
             .where(DataExport.organization_id == ctx.org_id)
             .order_by(DataExport.created_at.desc(), DataExport.id.desc())
             .limit(limit)
         )
     ).all()
-    return [ExportView(export, email) for export, email in rows]
+    return [ExportView(export, email, name) for export, email, name in rows]
 
 
 async def download_url(

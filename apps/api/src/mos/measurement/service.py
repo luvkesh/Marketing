@@ -378,9 +378,13 @@ async def ingest_connector_sync(
         raise ProblemError(409, "source_inactive", f"data source is {source.status}")
     digest = hashlib.sha256(result.raw).hexdigest()
     idempotency_key = f"{resource}:{window.start}:{window.end}:{digest[:32]}"
+    # One sync of a source at a time, whatever its window: two overlapping syncs (a manual
+    # "Sync now" during the automatic first sync) would otherwise both read the same current
+    # rows before either commits, and both store each reading as a new current row. The
+    # second waits here and then reads what the first stored.
     await session.execute(
         text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
-        {"k": f"sync_run:{source.id}:{idempotency_key}"},
+        {"k": f"sync_run:{source.id}"},
     )
     existing = await session.scalar(
         select(SyncRun).where(
@@ -559,6 +563,23 @@ async def _current_observations(
     return [(o, s) for o, s in (await session.execute(query)).all()]
 
 
+# KPI inputs read from readings stored under another metric key. ``ad_spend`` is what the
+# ad accounts reported spending: the ad connectors store it as ``spend`` (the same numbers as
+# the budget ledger's spend_record), and an upload may name it ``ad_spend``. Both for one
+# channel and day are the same spend twice, so they are ambiguous, never added.
+READ_AS: dict[str, tuple[str, ...]] = {"ad_spend": ("ad_spend", "spend")}
+
+
+def stored_keys(kpi: KpiDefinition) -> list[str]:
+    """The metric keys a KPI's inputs are read from."""
+    return sorted({key for name in kpi.inputs for key in READ_AS.get(name, (name,))})
+
+
+def _input_of(kpi: KpiDefinition) -> dict[str, str]:
+    """Stored metric key to the KPI input it fills."""
+    return {key: name for name in kpi.inputs for key in READ_AS.get(name, (name,))}
+
+
 def _rows(
     kpi: KpiDefinition, found: list[tuple[MetricObservation, DataSource]]
 ) -> tuple[list[InputRow], list[UUID], str | None]:
@@ -568,19 +589,21 @@ def _rows(
     groups: dict[tuple[Any, ...], dict[str, tuple[MetricObservation, DataSource]]] = defaultdict(
         dict
     )
+    input_of = _input_of(kpi)
     for obs, source in found:
         key = (obs.channel, obs.entity_type, obs.entity_id, obs.period_start, obs.period_end)
-        if (seen := groups[key].get(obs.metric_key)) is not None:
+        name = input_of.get(obs.metric_key, obs.metric_key)
+        if (seen := groups[key].get(name)) is not None:
             names = sorted({seen[1].name, source.name})
             return (
                 [],
                 [],
                 (
-                    f"{obs.metric_key} is reported twice for one channel and period "
+                    f"{name} is reported twice for one channel and period "
                     f"({' and '.join(names)}); choose one data source"
                 ),
             )
-        groups[key][obs.metric_key] = (obs, source)
+        groups[key][name] = (obs, source)
     rows: list[InputRow] = []
     used: list[UUID] = []
     money = {name for name, unit in kpi.inputs.items() if unit == "currency"}
@@ -675,7 +698,13 @@ def _evaluate(
         and order_readings.CREDITED in kpi.inputs
     ):
         ambiguity = SHARED_ON_MONEY
-    if not rows and not ambiguity and set(kpi.inputs) & FROM_ORDERS:
+    from_orders = set(kpi.inputs) & FROM_ORDERS
+    if (
+        not ambiguity
+        and from_orders
+        and all(r.values.get(n) is None for r in rows for n in from_orders)
+    ):
+        # Even when the other inputs were read (ad spend for first_party_roas, say).
         ambiguity = NOT_STORED_FROM_ORDERS
     result = (
         unavailable(kpi, ambiguity, rows, context or {})
@@ -712,7 +741,7 @@ async def calculate_kpi(
     found = await _current_observations(
         session,
         brand_id,
-        list(kpi.inputs),
+        stored_keys(kpi),
         period_start,
         period_end,
         realm,
@@ -812,7 +841,7 @@ async def kpi_series(
         raise ProblemError(422, "too_many_points", str(exc)) from exc
     start, end = spans[0][0], spans[-1][1]
     found = await _current_observations(
-        session, brand_id, list(kpi.inputs), start, end, realm, channel, data_source_id
+        session, brand_id, stored_keys(kpi), start, end, realm, channel, data_source_id
     )
     by_bucket: dict[tuple[date, date], list[tuple[MetricObservation, DataSource]]] = defaultdict(
         list
@@ -881,7 +910,7 @@ async def kpi_total(
     found = await _current_observations(
         session,
         brand_id,
-        list(kpi.inputs),
+        stored_keys(kpi),
         period_start,
         period_end,
         realm,

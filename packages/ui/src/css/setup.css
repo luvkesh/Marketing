@@ -25,7 +25,7 @@
   padding: 0.55rem 0.5rem;
   border-radius: 14px;
   color: var(--mos-text-muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   text-decoration: none;
   transition:
     background-color 150ms ease,
@@ -35,11 +35,13 @@
   color: var(--mos-text);
   background: color-mix(in srgb, var(--mos-surface-raised) 70%, transparent);
 }
+/* The step being filled in: emerald tint and ring (as styles.css .mos-chosen-row), so it does
+   not look like a plain white row on the white card (owner, 2026-12-25). */
 .mos-rail-step[aria-current="step"] {
   color: var(--mos-text);
   font-weight: 600;
-  background: color-mix(in srgb, var(--mos-surface-raised) 85%, transparent);
-  box-shadow: var(--mos-shadow-xs);
+  background: var(--mos-chosen-tint);
+  box-shadow: inset 0 0 0 1.5px var(--mos-chosen-ring);
 }
 /* The line that joins one dot to the next. */
 .mos-rail li:not(:last-child) .mos-rail-step::after {
@@ -80,7 +82,7 @@
   border-radius: 999px;
   border: 1.5px solid var(--mos-border);
   background: var(--mos-surface-raised);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--mos-text-muted);
 }
@@ -158,7 +160,7 @@
   height: 1.6rem;
   padding-inline: 0.6rem 0.7rem;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--mos-text);
   background:
@@ -264,7 +266,7 @@
   }
 }
 [data-round] > .mos-picture .text-\[15px\] {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .mos-picture[data-glow="gold"] {
   --glow: rgb(255 196 61 / 0.5);
@@ -402,7 +404,7 @@
   border: 1.5px solid color-mix(in srgb, var(--mos-border) 85%, transparent);
   background: var(--mos-surface-raised);
   color: var(--mos-text);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.2;
   /* A long word or a pasted address wraps inside the chip instead of widening the page. */
   max-width: 100%;
@@ -421,7 +423,8 @@
   transform: scale(0.97);
 }
 .mos-chip:has(:checked),
-.mos-chip[data-on] {
+.mos-chip[data-on],
+.mos-chip[aria-current="page"] {
   border-color: #0a7d56;
   background: color-mix(in srgb, #30d1a0 14%, var(--mos-surface-raised));
   font-weight: 500;
@@ -432,7 +435,7 @@
   outline-offset: 2px;
 }
 .mos-chip-emoji {
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1;
 }
 /* A tick box inside a chip, for a yes/no chip ("This is our own website"): an empty box until the
@@ -523,7 +526,7 @@
   border-radius: 12px;
   background: var(--mos-surface-raised);
   box-shadow: var(--mos-shadow-sm);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--mos-text);
   white-space: nowrap;
@@ -638,7 +641,7 @@ html:not(:has(.sg-sky)):has(.mos-step-bar.mos-bar:not([data-flat])) {
   border: 0;
   background: transparent;
   outline: none;
-  font-size: 17px;
+  font-size: 1.0625rem;
   color: var(--mos-text);
 }
 
@@ -736,7 +739,7 @@ html:not(:has(.sg-sky)):has(.mos-step-bar.mos-bar:not([data-flat])) {
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--mos-text-muted);
   animation: mos-rise 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -849,7 +852,7 @@ html:not(:has(.sg-sky)):has(.mos-step-bar.mos-bar:not([data-flat])) {
   border: 1px dashed color-mix(in srgb, var(--color-fg-muted) 45%, transparent);
   background: color-mix(in srgb, var(--color-fg-muted) 8%, transparent);
   color: var(--color-fg-muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.2;
   text-align: center;
 }

@@ -38,10 +38,12 @@ export function rememberBrand(value: string | null | undefined, org: string, bra
 export function openingBrand<T extends { id: string; status: string }>(
   brands: readonly T[],
   remembered: string | undefined,
-  org?: string,
+  // Required: the cookie holds one pair per business, so it is read only for a given
+  // business (a call without it once missed every remembered brand, r4-05).
+  org: string,
 ): T | undefined {
   const usable = (b: T) => b.status === "active";
-  const brandKey = org ? pairs(remembered).find(([o]) => o === key(org))?.[1] : undefined;
+  const brandKey = pairs(remembered).find(([o]) => o === key(org))?.[1];
   const last = brandKey
     ? brands.find((b) => key(b.id) === brandKey && usable(b))
     : remembered

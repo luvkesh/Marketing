@@ -282,3 +282,56 @@ async def test_page_tests_stay_in_their_organization(
     # Another organization's site cannot hold a test.
     elsewhere = design(site, about) | {"site_id": site["id"]}
     assert (await other.call("owner", "POST", "/page-tests", elsewhere)).status_code == 404
+
+
+@pytest.mark.integration
+async def test_a_protected_page_is_never_tested(t: Team) -> None:
+    site, _, _ = await setup(t)
+    cart = await page_at(t, site, "/cart")
+    refused = await t.call("marketer", "POST", "/page-tests", design(site, cart, name="Cart"))
+    assert problem(refused) == (409, "protected_zone")
+
+
+@pytest.mark.integration
+async def test_a_variant_never_takes_the_address_of_another_open_draft(t: Team) -> None:
+    site, _, about = await setup(t)
+    first = await t.made("marketer", "POST", "/page-tests", design(site, about, name="Headline"))
+    second = await t.made("marketer", "POST", "/page-tests", design(site, about, name="Photo"))
+    b = {"name": "B", "slug": "about-b", "fields": {"title": "Plan your trip with us"}}
+    await t.made("marketer", "POST", f"/page-tests/{first['id']}/variants", b)
+    # Another test's version at the same address is refused, naming the test that holds it,
+    # and the first test's draft stays a draft.
+    taken = await t.call("marketer", "POST", f"/page-tests/{second['id']}/variants", b)
+    assert problem(taken) == (409, "path_in_use")
+    assert "Headline" in taken.text
+    first_variants = f"/page-tests/{first['id']}/variants"
+    same = await t.call("marketer", "POST", first_variants, b | {"name": "C"})
+    assert problem(same) == (409, "path_in_use")
+    assert "of this test" in same.text
+    kept = await t.made("viewer", "GET", f"/page-tests/{first['id']}", None)
+    assert [v["change_status"] for v in kept["variants"]] == ["draft"]
+    # A free address is taken.
+    other = await t.made(
+        "marketer", "POST", f"/page-tests/{second['id']}/variants", b | {"slug": "about-photo-b"}
+    )
+    assert other["variants"][0]["change_status"] == "draft"
+
+    # A version whose page draft was replaced on the Website page cannot go live: the start
+    # says to add it again, and adding it again drafts its page afresh in its place.
+    replaced = await t.call(
+        "marketer",
+        "POST",
+        f"/sites/{site['id']}/changes",
+        {"page_kind": "page", "slug": "about-b", "fields": {"title": "A person's own page"}},
+    )
+    assert replaced.status_code == 201, replaced.text
+    now = await t.made("viewer", "GET", f"/page-tests/{first['id']}", None)
+    assert now["variants"][0]["change_status"] == "superseded"
+    start = await t.call("marketer", "POST", f"/page-tests/{first['id']}/start")
+    assert problem(start) == (409, "variant_not_live")
+    assert "add version B again" in start.text
+    again = await t.made(
+        "marketer", "POST", f"/page-tests/{first['id']}/variants", b | {"slug": "about-b2"}
+    )
+    assert [(v["name"], v["change_status"]) for v in again["variants"]] == [("B", "draft")]
+    assert again["variants"][0]["path"].endswith("about-b2")

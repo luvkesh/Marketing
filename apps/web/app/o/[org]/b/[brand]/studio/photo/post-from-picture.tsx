@@ -3,11 +3,14 @@
 import { Button, Field, InlineAlert, Select } from "@mos/ui";
 import Link from "next/link";
 import { PenLine } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useActionState, useState } from "react";
 
 import { ChannelLogo } from "@/components/channel-logo";
 import { PromptBox } from "@/components/prompt-box";
 import { ownFields } from "@/lib/form-fields";
+import { recoverFrom } from "@/lib/form-recover";
+import { isSignInAgain, redirectTarget } from "@/lib/form-resume";
 import { POST_PLACES } from "@/lib/photo-shoot";
 import { pressedEarly } from "@/lib/pressed-early";
 import { NOT_REACHED, staleMessage } from "@/lib/recovery";
@@ -55,6 +58,9 @@ export function PostFromPicture({
   // The form opens only from a button, so the page is ready by then; it still names an action
   // so that no press can turn into a plain GET with the words in the address.
   const [early, earlyAction] = useActionState(pressedEarly, null);
+  const pathname = usePathname();
+  const search = useSearchParams().toString();
+  const here = search ? `${pathname}?${search}` : pathname;
 
   if (done?.ok) {
     return (
@@ -106,20 +112,25 @@ export function PostFromPicture({
           objectiveId: String(data.get("goal") ?? ""),
         })
           .then(setDone)
-          .catch((error: unknown) => {
+          .catch(async (error: unknown) => {
+            // The sign-in ended: sign in again with the whole page, as ActionForm does (r6-03);
+            // inside this page the sign-in screen cannot work. The picture was made on this
+            // page only; it is in the media library when the person comes back, but this
+            // form is not, so nothing is kept for it.
+            const said = isSignInAgain(redirectTarget(error)) ? await recoverFrom(error, { entryOf: () => null, here }) : null;
             // A page left open across an app update reloads into the new one; anything else is said.
-            setDone({ ok: false, error: staleMessage(error) ?? NOT_REACHED });
+            setDone({ ok: false, error: said ?? staleMessage(error) ?? NOT_REACHED });
           })
           .finally(() => setBusy(false));
       }}
     >
       <fieldset>
-        <legend className="mb-1.5 text-[13px] font-medium">Where does it go?</legend>
+        <legend className="mb-1.5 text-[0.8125rem] font-medium">Where does it go?</legend>
         <div className="grid grid-cols-2 gap-2">
           {POST_PLACES.map((p, i) => (
             <label
               key={p.key}
-              className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface px-2.5 py-2 text-[13px] shadow-sm transition hover:shadow-md has-[:checked]:border-accent has-[:checked]:bg-accent/5 has-[:checked]:ring-2 has-[:checked]:ring-accent/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent"
+              className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface px-2.5 py-2 text-[0.8125rem] shadow-sm transition hover:shadow-md has-[:checked]:border-accent has-[:checked]:bg-accent/5 has-[:checked]:ring-2 has-[:checked]:ring-accent/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent"
             >
               <input type="radio" name="place" value={p.key} defaultChecked={i === 0} className="sr-only" />
               <ChannelLogo channel={p.key.split("/")[0] ?? ""} size={20} />

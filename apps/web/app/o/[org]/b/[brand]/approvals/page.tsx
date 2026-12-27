@@ -50,7 +50,7 @@ import { actionName, departmentName } from "@/lib/names";
 import { DEFAULT_TIME, myDigest } from "@/lib/scheduled-tasks";
 import { handPostsWaiting, planningWaiting, STUDIO_WAITING_LIMIT, studioWaiting, studioWaitingLine } from "@/lib/studio-review";
 import { changesInReview } from "@/lib/site-reviews";
-import { changeKindLabel } from "@/lib/sites";
+import { changeKindLabel, reviewsWaiting } from "@/lib/sites";
 import { dateTime } from "@/lib/when";
 import { pauseState } from "@/lib/pauses";
 import { can, rightsIn, roleIn } from "@/lib/roles";
@@ -167,7 +167,10 @@ export default async function Approvals({
   const statements = waitingStatements(claims ?? []);
   // Website changes in review are decided on their own page; they are listed here so the
   // person who may approve them finds them where approvals are.
+  // Only those this person may decide are listed as waiting, as Home and the top bar count
+  // them: a change whose checks failed waits for its writer to edit it, not for a yes.
   const inReview = status === "pending" ? ((await changesInReview(client, org, brand)) ?? []) : [];
+  const reviews = reviewsWaiting(inReview, rights, me.id);
   const now = new Date();
   // Ticking is offered once two or more waiting requests may be approved together.
   const mine = (a: (typeof approvals)[number]) => ownRequest(a.action_request, me.id);
@@ -202,7 +205,7 @@ export default async function Approvals({
             : `What your AI team wants to do next. Nothing here goes ahead without a yes: ${whoMayDecide("approvals.decide", who).replace(/^Your/, "your")} decide. If it changes after the yes, it must ask again, and each request expires after 48 hours.`
         }
       />
-      <nav aria-label="Approval status" className="mos-segmented mos-segmented-wrap mb-6">
+      <nav aria-label="Approval status" className="mos-segmented mb-6">
         {APPROVAL_STATUSES.map((s) => (
           <Link
             key={s}
@@ -214,13 +217,18 @@ export default async function Approvals({
         ))}
       </nav>
       <div className="flex max-w-4xl flex-col gap-3">
-        {decided ? <InlineAlert tone="success" title={decided} /> : null}
+        {decided ? (
+          // The redirect after a decision lands here (#decided), so a phone shows it at the top.
+          <div id="decided">
+            <InlineAlert tone="success" title={decided} />
+          </div>
+        ) : null}
         {closed ? <InlineAlert tone="warning" title={closed} /> : null}
         {drafts.length ? (
           <Card role="region" aria-label="Waiting for you in the Studio and in planning" className="flex flex-col gap-3">
             <div>
               <h2 className="font-medium">Waiting for you in the Studio and in planning</h2>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 Briefs, content, strategies and month plans sent for your yes, and posts to put up by hand. Open one to decide it on its own page.
               </p>
             </div>
@@ -239,7 +247,7 @@ export default async function Approvals({
           <Card role="region" aria-label="Statements waiting for your yes" className="flex flex-col gap-3">
             <div>
               <h2 className="font-medium">Statements waiting for your yes</h2>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 Claims your team wants to make about the brand. Open one on Approved statements to read its evidence and approve
                 or reject it.
               </p>
@@ -255,17 +263,50 @@ export default async function Approvals({
             </ul>
           </Card>
         ) : null}
-        {inReview.length > 0 ? (
+        {reviews.forYou.length > 0 || reviews.yours > 0 ? (
           <Card role="region" aria-label="Website changes to review" className="flex flex-col gap-2" data-testid="site-reviews">
             <h2 className="font-medium">Website changes waiting for review</h2>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               Each is approved or rejected on its own page, where you see the page before and after.{" "}
               {can(rights, "content.approve")
                 ? "Someone other than its writer decides."
                 : `${whoMayDecide("content.approve", who)} decide them.`}
             </p>
-            <ul className="flex flex-col gap-1 text-[13px]">
-              {inReview.map((r) => (
+            {reviews.forYou.length > 0 ? (
+              <ul className="flex flex-col gap-1 text-[0.8125rem]">
+                {reviews.forYou.map((r) => (
+                  <li key={r.change.id} className="flex flex-wrap items-baseline gap-2">
+                    <Link
+                      className="font-medium text-accent hover:underline"
+                      href={`/o/${org}/b/${brand}/website/${r.site.id}/changes/${r.change.id}`}
+                    >
+                      {changeKindLabel(r.change)} of {r.change.path}
+                    </Link>
+                    <span className="text-fg-muted">
+                      {r.site.name}
+                      {r.change.submitted_at ? ` · sent for review ${when(r.change.submitted_at)}` : ""}
+                    </span>
+                    {r.change.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {reviews.yours > 0 ? (
+              <p className="text-[0.8125rem] text-fg-muted">
+                {reviews.forYou.length > 0 ? "And " : ""}
+                {reviews.yours} of yours {reviews.yours === 1 ? "waits" : "wait"} for someone else.
+              </p>
+            ) : null}
+          </Card>
+        ) : null}
+        {reviews.toFix.length > 0 ? (
+          <Card role="region" aria-label="Your website changes to fix" className="flex flex-col gap-2" data-testid="site-fixes">
+            <h2 className="font-medium">Your website changes that failed their checks</h2>
+            <p className="text-[0.8125rem] text-fg-muted">
+              A change whose checks failed cannot be approved. Edit it and check again: then it waits for a reviewer.
+            </p>
+            <ul className="flex flex-col gap-1 text-[0.8125rem]">
+              {reviews.toFix.map((r) => (
                 <li key={r.change.id} className="flex flex-wrap items-baseline gap-2">
                   <Link
                     className="font-medium text-accent hover:underline"
@@ -273,11 +314,13 @@ export default async function Approvals({
                   >
                     {changeKindLabel(r.change)} of {r.change.path}
                   </Link>
-                  <span className="text-fg-muted">
-                    {r.site.name}
-                    {r.change.submitted_at ? ` · sent for review ${when(r.change.submitted_at)}` : ""}
-                    {r.change.created_by === me.id ? " · yours" : ""}
-                  </span>
+                  <span className="text-fg-muted">{r.site.name}</span>
+                  <Link
+                    className="text-accent hover:underline"
+                    href={`/o/${org}/b/${brand}/website/${r.site.id}/draft?from=${encodeURIComponent(r.change.id)}`}
+                  >
+                    Edit and check again
+                  </Link>
                   {r.change.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                 </li>
               ))}
@@ -290,7 +333,7 @@ export default async function Approvals({
               icon={Inbox}
               title={
                 status === "pending"
-                  ? drafts.length || statements.length || inReview.length > 0
+                  ? drafts.length || statements.length || reviews.forYou.length > 0
                     ? "No other requests are waiting for approval"
                     : "Nothing is waiting for approval"
                   : `Nothing under “${STATUS_LABEL[status]}”`
@@ -311,7 +354,7 @@ export default async function Approvals({
           >
             <div>
               <h2 className="font-medium">Approve several at once</h2>
-              <p className="text-[13px] text-fg-muted max-sm:sr-only">
+              <p className="text-[0.8125rem] text-fg-muted max-sm:sr-only">
                 Tick the requests you have read, then approve them together, up to {TOGETHER_MAX} at a time. Anything
                 that involves money, or that one of your rules holds back, is still approved on its own.
               </p>
@@ -358,16 +401,16 @@ export default async function Approvals({
                 <h2 className="font-medium">{label}</h2>
                 <Badge tone={statusBadge(a).tone}>{statusBadge(a).label}</Badge>
                 {a.status === "pending" ? (
-                  <span className="text-[13px] text-fg-muted">{timeLeft(a.expires_at, now)}</span>
+                  <span className="text-[0.8125rem] text-fg-muted">{timeLeft(a.expires_at, now)}</span>
                 ) : null}
                 {isDemoRequest(request) ? <Badge tone="warning">Demo data</Badge> : null}
                 {opens ? (
-                  <Link className="text-[13px] text-accent hover:underline" href={opens.href}>
+                  <Link className="text-[0.8125rem] text-accent hover:underline" href={opens.href}>
                     {opens.label}
                   </Link>
                 ) : null}
               </div>
-              <dl className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_minmax(0,1fr)]">
+              <dl className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1 text-[0.8125rem] sm:grid-cols-[10rem_minmax(0,1fr)]">
                 <dt className="text-fg-muted">Asked by</dt>
                 <dd>{askedBy(request, me.id, members)}</dd>
                 {request.estimated_cost_minor !== null && request.currency ? (
@@ -426,23 +469,23 @@ export default async function Approvals({
               ) : null}
               {/* A heading and spacing, not a second box inside the card (owner rule). */}
               <section aria-label="Content to approve" className="border-t border-border/60 pt-4">
-                <h3 className="mb-2 text-[13px] font-medium text-fg-muted">
+                <h3 className="mb-2 text-[0.8125rem] font-medium text-fg-muted">
                   {a.status === "pending" && (!canDecide || (mine(a) && !a.you_may_self_approve))
                     ? "What it asks to do"
                     : contentHeading(a.status)}
                 </h3>
-                {content.length === 0 ? <p className="text-[13px] text-fg-muted">There is no text to read: it points only at records.</p> : null}
+                {content.length === 0 ? <p className="text-[0.8125rem] text-fg-muted">There is no text to read: it points only at records.</p> : null}
                 <dl className="flex flex-col gap-2 text-sm">
                   {content.map(([k, v], i) => (
                     <div key={`${k}-${i}`}>
-                      <dt className="text-[12px] font-medium text-fg-muted">{k}</dt>
+                      <dt className="text-[0.75rem] font-medium text-fg-muted">{k}</dt>
                       <dd className="whitespace-pre-wrap break-words">{v}</dd>
                     </div>
                   ))}
                 </dl>
               </section>
               <Disclosure>
-                <dl className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_minmax(0,1fr)]">
+                <dl className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1 text-[0.8125rem] sm:grid-cols-[10rem_minmax(0,1fr)]">
                   <dt className="text-fg-muted">Department</dt>
                   <dd>{departmentName(request.department)}</dd>
                   {request.channel ? (
@@ -483,11 +526,11 @@ export default async function Approvals({
                 </div>
               ) : a.status === "pending" && mine(a) ? (
                 <div className="flex flex-col gap-3">
-                  <p className="text-[13px] text-fg-muted">{OWN_REQUEST_NOTE}</p>
+                  <p className="text-[0.8125rem] text-fg-muted">{OWN_REQUEST_NOTE}</p>
                   <WithdrawForm action={decideApproval.bind(null, org, brand, a.id, "withdraw")} id={`withdraw-${a.id}`} />
                 </div>
               ) : a.status === "pending" && !canDecide ? (
-                <p className="text-[13px] text-fg-muted">{whoMayDecide(a.required_permission, who)} decide this.</p>
+                <p className="text-[0.8125rem] text-fg-muted">{whoMayDecide(a.required_permission, who)} decide this.</p>
               ) : null}
               {together && a.status === "pending" && a.low_risk && !mine(a) ? (
                 <label className="flex min-h-11 items-center gap-2 text-sm sm:min-h-0">
@@ -536,7 +579,7 @@ export default async function Approvals({
               <Art name="mail" size={48} className="size-12 shrink-0" />
               <div className="min-w-0">
                 <h2 className="font-medium">Get this list by email</h2>
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-[0.8125rem] text-fg-muted">
                   {digest
                     ? `You get an email at ${digest.time_of_day.slice(0, 5)} on each day that something waits for your yes${digest.status === "paused" ? " (paused now)" : ""}. It goes to ${me.email}, and each link opens the request after you sign in.`
                     : `One email on each day that something waits for your yes, sent to ${me.email}. Each link opens the request on your phone after you sign in. Nothing is sent on days when nothing waits.`}
@@ -566,7 +609,7 @@ export default async function Approvals({
               <ChannelLogo channel="whatsapp" className="size-12 shrink-0" />
               <div className="min-w-0">
                 <h2 className="font-medium">Get this list on WhatsApp</h2>
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-[0.8125rem] text-fg-muted">
                   {whatsappDigest && myNumber
                     ? `You get a WhatsApp message at ${whatsappDigest.time_of_day.slice(0, 5)} on each day that something waits for your yes${whatsappDigest.status === "paused" ? " (paused now)" : ""}. It goes to ${myNumber}, and its button opens this list after you sign in.`
                     : myNumber

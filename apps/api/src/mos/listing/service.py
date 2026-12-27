@@ -187,9 +187,16 @@ def _minutes(clock: str) -> int:
     return int(clock[:2]) * 60 + int(clock[3:])
 
 
-def _span(open_at: str, close_at: str, what: str) -> None:
-    if open_at == "24:00" or _minutes(close_at) <= _minutes(open_at):
-        raise _bad(f"{what}: closing must be after opening, on the same day")
+def _span(open_at: str, close_at: str, what: str) -> tuple[int, int]:
+    """Minutes from the day's midnight to opening and to closing. A closing time before the
+    opening time is on the next day (open 18:00, close 01:00), as Google's ``closeDay`` and
+    a special period's ``endDate`` allow."""
+    opens, closes = _minutes(open_at), _minutes(close_at)
+    if open_at == "24:00":
+        raise _bad(f"{what}: opening is at 23:59 at the latest")
+    if closes == opens:
+        raise _bad(f"{what}: closing must not be at the opening time")
+    return opens, closes if closes > opens else closes + 24 * 60
 
 
 def checked(change: Change, today: date) -> tuple[dict[str, Any], date | None, date | None]:
@@ -206,14 +213,19 @@ def checked(change: Change, today: date) -> tuple[dict[str, Any], date | None, d
         case UpdateIn():
             return change.model_dump(mode="json", exclude={"kind"}), None, None
         case HoursIn():
-            by_day: dict[str, list[tuple[int, int]]] = {}
+            # Each period as minutes from Monday 00:00; one past midnight runs into the next
+            # day, and Sunday's into Monday.
+            week = 7 * 24 * 60
+            spans: list[tuple[int, int, str]] = []
             for p in change.periods:
-                _span(p.open, p.close, p.day.title())
-                by_day.setdefault(p.day, []).append((_minutes(p.open), _minutes(p.close)))
-            for day, spans in by_day.items():
-                spans.sort()
-                if any(a[1] > b[0] for a, b in pairwise(spans)):
-                    raise _bad(f"{day.title()}: two opening periods overlap")
+                opens, closes = _span(p.open, p.close, p.day.title())
+                base = DAYS.index(p.day) * 24 * 60
+                spans.append((base + opens, base + closes, p.day))
+            spans.sort()
+            looped = [(a + week, b + week, d) for a, b, d in spans[:1]]
+            for a, b in pairwise([*spans, *looped]):
+                if a[1] > b[0]:
+                    raise _bad(f"{b[2].title()}: two opening periods overlap")
             ordered = sorted(change.periods, key=lambda p: (DAYS.index(p.day), _minutes(p.open)))
             return {"periods": [p.model_dump() for p in ordered]}, None, None
         case SpecialHoursIn():

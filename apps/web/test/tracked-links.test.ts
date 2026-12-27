@@ -70,6 +70,18 @@ describe("tracked links", () => {
     expect(notAClick("GET", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36")).toBe(false);
     // Instagram's and WhatsApp's in-app browsers are people.
     expect(notAClick("GET", "Mozilla/5.0 (iPhone) AppleWebKit Instagram 360.0")).toBe(false);
-    expect(notAClick("GET", null)).toBe(false);
+  });
+
+  it("does not count crawlers, scripts or a request with no browser user agent (t2-8)", () => {
+    expect(notAClick("GET", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")).toBe(true);
+    expect(notAClick("GET", "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)")).toBe(true);
+    expect(notAClick("GET", "python-requests/2.31.0")).toBe(true);
+    expect(notAClick("GET", "curl/8.5.0")).toBe(true);
+    expect(notAClick("GET", "Wget/1.21")).toBe(true);
+    expect(notAClick("GET", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 HeadlessChrome/131.0 Safari/537.36")).toBe(true);
+    expect(notAClick("GET", "")).toBe(true);
+    expect(notAClick("GET", null)).toBe(true);
+    // A phone whose maker's name ends in "bot" is still a person.
+    expect(notAClick("GET", "Mozilla/5.0 (Linux; Android 13; Cubot X30) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36")).toBe(false);
   });
 });

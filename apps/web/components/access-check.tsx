@@ -9,6 +9,7 @@ import { DocumentTitle } from "@/components/document-title";
 /** What lib/auth.ts `accessHelp` found (repeated here: that module is server-only). */
 export type AccessHelpView =
   | { kind: "switch"; href: string; email: string }
+  | { kind: "not_member"; email: string; href: string }
   | { kind: "brand_lost"; org: string }
   | null;
 
@@ -25,6 +26,10 @@ export interface AccessLabels {
   lostTitle: string;
   lostBody: string;
   openBusiness: string;
+  /** No account here is in the business (with `{email}`); without them the plain text shows. */
+  otherTitle?: string;
+  otherBody?: string;
+  otherOpen?: string;
 }
 
 /**
@@ -64,12 +69,25 @@ export function AccessCheck({
     if (help?.kind === "switch") window.location.replace(help.href);
   }, [help]);
   if (!help) return <>{children}</>;
-  const title = help.kind === "switch" ? fill(labels.switchTitle, { email: help.email }) : labels.lostTitle;
-  const body = help.kind === "switch" ? fill(labels.switchBody, { email: help.email }) : labels.lostBody;
+  if (help.kind === "not_member" && !(labels.otherTitle && labels.otherBody && labels.otherOpen)) return <>{children}</>;
+  const title =
+    help.kind === "switch"
+      ? fill(labels.switchTitle, { email: help.email })
+      : help.kind === "not_member"
+        ? fill(labels.otherTitle ?? "", { email: help.email })
+        : labels.lostTitle;
+  const body =
+    help.kind === "switch"
+      ? fill(labels.switchBody, { email: help.email })
+      : help.kind === "not_member"
+        ? fill(labels.otherBody ?? "", { email: help.email })
+        : labels.lostBody;
   // Full page loads: the frame around this page belongs to the account or brand left behind.
   const link =
     help.kind === "switch" ? (
       <a href={help.href}>{fill(labels.switchOpen, { email: help.email })}</a>
+    ) : help.kind === "not_member" ? (
+      <a href={help.href}>{fill(labels.otherOpen ?? "", { email: help.email })}</a>
     ) : (
       <a href={`/o/${encodeURIComponent(help.org)}`}>{labels.openBusiness}</a>
     );

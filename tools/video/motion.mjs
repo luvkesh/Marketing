@@ -16,7 +16,7 @@
  *
  * Not every frame is filmed. While something moves fast (window.busy() in motion.js: an
  * entrance, a count, a chart drawing itself) each frame is; in the calm stretches between,
- * where only the slow light and push move, one frame in CALM is, and the film maker blends
+ * where only the slow light moves, one frame in CALM is, and the film maker blends
  * the ones between (mosvideo/film.py). `kept` lists the film frames that are in the clip,
  * in order. A 4K frame costs about four times a 1080p one, and most of a scene is calm.
  */
@@ -28,6 +28,8 @@ import { HERE, SERIF, SERIF_UP, SORA, b64, icon, require } from "./art.mjs";
 const { chromium } = require("@playwright/test");
 
 const SIZES = { wide: [1920, 1080], tall: [1080, 1920], square: [1080, 1080] };
+// Where a scene may stand, top and bottom (the same as FRAME in motion.js).
+const FRAME = { wide: [0, 1080], tall: [220, 1590], square: [0, 1080] };
 const CALM = Math.max(1, Number(process.env.MOSVIDEO_MOTION_CALM ?? 6));
 
 const face = (family, data, extra) => (data ? `@font-face { font-family: "${family}"; src: url(data:font/woff2;base64,${data}) format("woff2"); ${extra} }` : "");
@@ -36,16 +38,16 @@ ${face("Sora Variable", SORA, "font-weight: 100 800;")}
 ${face("Instrument Serif", SERIF_UP, "font-style: normal;")}
 ${face("Instrument Serif", SERIF, "font-style: italic;")}
 ${readFileSync(path.join(HERE, "motion/motion.css"), "utf8")}
-</style><body><div id="stage"></div><script>${readFileSync(path.join(HERE, "motion/motion.js"), "utf8")}</script></body></html>`;
+</style><body><div id="stage"></div><script>${readFileSync(path.join(HERE, "motion/motion.js"), "utf8")}</script><script>${readFileSync(path.join(HERE, "motion/story.js"), "utf8")}</script></body></html>`;
 
 // Text that does not fit: an element whose content is wider or taller than its box, or that
 // leaves the frame. Checked at the scene's last frame, when everything is in.
 const OVERFLOW = ([W, H]) => {
   const out = [];
   const stage = document.getElementById("stage");
-  // Words first, with the slow push where the scene ends: the push makes the picture a few
-  // percent larger, so a word that ends at the frame's edge is cut by the time it is read.
-  const shown = (e) => { for (; e && e !== stage; e = e.parentElement) if (getComputedStyle(e).opacity === "0") return false; return true; };
+  const hidden = (e) => { const c = getComputedStyle(e); return c.opacity === "0" || c.visibility === "hidden"; };
+  // Words first: one that ends at the frame's edge is cut.
+  const shown = (e) => { for (; e && e !== stage; e = e.parentElement) if (hidden(e)) return false; return true; };
   const words = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);
   for (let n = words.nextNode(); n; n = words.nextNode()) {
     const e = n.parentElement;
@@ -56,16 +58,15 @@ const OVERFLOW = ([W, H]) => {
     if (r.width < 2 || r.height < 2) continue;
     if (r.right > W + 1 || r.bottom > H + 1 || r.left < -1 || r.top < -1) out.push(`"${n.textContent.trim().slice(0, 50)}" is cut by the edge of the frame`);
   }
-  stage.style.transform = "none"; // the slow push is not a layout
   // A logo or icon keeps its proportions, so a wide one in a square place is drawn as a thin line.
   for (const i of stage.querySelectorAll("img:not(.ph)")) {
     const fit = (i.naturalWidth / i.naturalHeight) * (i.clientHeight / i.clientWidth);
     if (fit > 1.5 || fit < 1 / 1.5) out.push(`a logo or icon (${i.className}) is the wrong shape for its place`);
   }
   for (const e of document.querySelectorAll("#stage *")) {
-    if (!e.childElementCount && !e.textContent.trim()) continue;
+    if ((!e.childElementCount && !e.textContent.trim()) || e.closest(".back") || e.matches(".page, .kinetic, .quote")) continue;
     const r = e.getBoundingClientRect();
-    if (r.width < 2 || r.height < 2 || getComputedStyle(e).opacity === "0") continue;
+    if (r.width < 2 || r.height < 2 || hidden(e)) continue;
     const label = (e.textContent || "").trim().slice(0, 50);
     if (e.closest(".screen") === null && (r.right > W + 1 || r.bottom > H + 1 || r.left < -1 || r.top < -1)) out.push(`"${label}" runs off the screen`);
     if (["DIV", "SPAN", "BLOCKQUOTE", "H1", "B", "P", "SMALL"].includes(e.tagName) && !e.classList.contains("track") && !e.classList.contains("w") && !e.closest(".track")) {
@@ -77,8 +78,8 @@ const OVERFLOW = ([W, H]) => {
     }
   }
   // Two text boxes on top of each other (not inside each other) are a slip as well.
-  const boxes = [...document.querySelectorAll("#stage .glass, #stage .title, #stage .kicker, #stage .source, #stage .stat, #stage .stat-label, #stage .bars, #stage .verdict, #stage .phone, #stage .callout")]
-    .filter((e) => getComputedStyle(e).opacity !== "0").map((e) => [e, e.getBoundingClientRect()]);
+  const boxes = [...document.querySelectorAll("#stage .glass, #stage .title, #stage .kicker, #stage .source, #stage .stat, #stage .stat-label, #stage .bars, #stage .verdict, #stage .phone, #stage .callout, #stage .hud:not(.stamp)")]
+    .filter((e) => !hidden(e)).map((e) => [e, e.getBoundingClientRect()]);
   for (let i = 0; i < boxes.length; i++)
     for (let j = i + 1; j < boxes.length; j++) {
       const [a, ra] = boxes[i], [b, rb] = boxes[j];
@@ -89,30 +90,110 @@ const OVERFLOW = ([W, H]) => {
   return [...new Set(out)];
 };
 
+// The space above everything that is shown and the space below it, inside the part of the frame
+// the scene may stand in (the tall film's top and bottom belong to the apps).
+const ROOM = ([lo, hi]) => {
+  let top = Infinity, bottom = -Infinity;
+  const see = (r) => { if (r.width > 2 && r.height > 2) { top = Math.min(top, r.top); bottom = Math.max(bottom, r.bottom); } };
+  for (const e of document.querySelectorAll("#stage .glass, #stage .phone, #stage .q-logo img")) see(e.getBoundingClientRect());
+  const words = document.createTreeWalker(document.querySelector("#stage .page"), NodeFilter.SHOW_TEXT);
+  for (let n = words.nextNode(); n; n = words.nextNode()) {
+    if (!n.textContent.trim() || n.parentElement.closest(".screen, .chart")) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    see(range.getBoundingClientRect());
+  }
+  return [top - lo, hi - bottom];
+};
+
+/** As much space above a scene as below it (owner, 2026-12-27: "The videos have a lot of top
+ * margin and not enough bottom margin. Why this imbalance?"). A few pixels are the letters' own. */
+async function uneven(page, frame) {
+  const [above, below] = (await page.evaluate(ROOM, frame)).map(Math.round);
+  return Math.abs(above - below) > 30 ? [`${above} px of space above and ${below} px below`] : [];
+}
+
+// Where every word stands, to compare two moments of a calm stretch.
+const PLACES = () => {
+  const out = [];
+  const words = document.createTreeWalker(document.getElementById("stage"), NodeFilter.SHOW_TEXT);
+  for (let n = words.nextNode(); n; n = words.nextNode()) {
+    if (!n.textContent.trim()) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    const r = range.getBoundingClientRect();
+    out.push([n.textContent.trim().slice(0, 40), r.left, r.top, r.width]);
+  }
+  return out;
+};
+
+/** Words that have arrived stand still. One that goes on moving by a hair is drawn afresh in
+ * every frame, each letter on its own nearest pixel, and the letters shake (owner, 2026-12-27:
+ * "in all the videos, the alphabets / letters in the text are shaking. This is a serious bug!"). */
+async function restless(page, calm, fps) {
+  const out = new Set();
+  // The middle and both ends of the calm time are enough: what creeps, creeps throughout.
+  for (const i of new Set([calm[0], calm[calm.length >> 1], calm[calm.length - 1]])) {
+    if (i == null) continue;
+    await page.evaluate((t) => window.render(t), i / fps);
+    const before = await page.evaluate(PLACES);
+    await page.evaluate((t) => window.render(t), (i + CALM) / fps);
+    const after = await page.evaluate(PLACES);
+    before.forEach(([words, ...at], k) => {
+      if (after[k]?.[0] === words && at.some((v, j) => Math.abs(v - after[k][j + 1]) > 0.005)) out.add(`"${words}" moves while it is read`);
+    });
+  }
+  return [...out];
+}
+
+/** In an acted scene words come and go, so what does not fit is looked for just before each
+ * goes, and at the end. Its pictures fill the frame, so there is no space above or below to
+ * compare; but in the tall film its words, too, keep to the part the apps leave free. */
+async function acted(page, spec, size) {
+  const goes = await page.evaluate(() => [...document.querySelectorAll("#stage .hud[data-out]")].map((e) => Number(e.dataset.out) - 0.3));
+  const [lo, hi] = FRAME[spec.shape ?? "wide"], out = new Set();
+  for (const t of [...new Set([...goes, spec.dur])]) {
+    await page.evaluate((x) => window.render(x), t);
+    for (const p of await page.evaluate(OVERFLOW, size)) out.add(p);
+    const low = await page.evaluate(([a, b]) => [...document.querySelectorAll("#stage .hud")].filter((e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return c.opacity !== "0" && c.visibility !== "hidden" && (r.top < a - 1 || r.bottom > b + 1); }).map((e) => e.textContent.trim().slice(0, 50)), [lo, hi]);
+    for (const w of low) out.add(`"${w}" stands where the apps put their own buttons`);
+  }
+  return [...out];
+}
+
+/** Everything wrong with a scene that stands at its end. */
+async function faults(page, spec, size, calm, fps) {
+  const layout = spec.template === "story" ? await acted(page, spec, size) : [...(await page.evaluate(OVERFLOW, size)), ...(await uneven(page, FRAME[spec.shape ?? "wide"]))];
+  return [...layout, ...(await restless(page, calm, fps))];
+}
+
 async function film(page, job, size) {
   const { spec, out } = job;
   const fps = job.fps ?? 30;
   const icons = Object.fromEntries((spec.icons ?? []).map((n) => [n, icon(n)]));
   const photos = Object.fromEntries(Object.entries(spec.photos ?? {}).map(([n, f]) => [n, `data:image/jpeg;base64,${b64(f)}`]));
+  const kind = (f) => ({ ".webp": "webp", ".png": "png" })[path.extname(f)] ?? "jpeg";
+  const art = Object.fromEntries(Object.entries(spec.art ?? {}).map(([n, f]) => [n, `data:image/${kind(f)};base64,${b64(f)}`]));
   await page.setContent(PAGE);
   // Fonts load only once text asks for them, so load them first: the layout fit measures text.
   await page.evaluate(() => Promise.all(["700 78px 'Sora Variable'", "400 60px 'Sora Variable'", "italic 400 80px 'Instrument Serif'",
     "400 80px 'Instrument Serif'"].map((f) => document.fonts.load(f))).then(() => document.fonts.ready));
-  await page.evaluate((s) => window.build(s), { ...spec, icons, photos });
+  await page.evaluate((s) => window.build(s), { ...spec, icons, photos, art });
   await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => null))));
   // MOSVIDEO_MOTION_STILL=end (or seconds): one still per scene as <out>.jpg, for a quick look.
-  const still = process.env.MOSVIDEO_MOTION_STILL;
-  if (still) {
-    await page.evaluate((t) => window.render(t), still === "end" ? spec.dur : Number(still));
-    await page.screenshot({ path: `${out}.jpg`, type: "jpeg", quality: 85 });
-    const problems = await page.evaluate(OVERFLOW, size);
-    writeFileSync(`${out}.json`, JSON.stringify({ frames: 0, kept: [], problems }));
-    return problems;
-  }
   const n = Math.max(1, Math.ceil(spec.dur * fps));
   const busy = await page.evaluate(() => window.busy());
   // A frame on either side of a busy stretch is filmed too, so a blend never reaches into it.
   const moving = (t) => busy.some(([a, b]) => t >= a - 1.5 / fps && t <= b + 1.5 / fps);
+  const calm = Array.from({ length: Math.max(0, n - CALM) }, (_, i) => i).filter((i) => !busy.some(([a, b]) => (i + CALM) / fps >= a && i / fps <= b));
+  const still = process.env.MOSVIDEO_MOTION_STILL;
+  if (still) {
+    await page.evaluate((t) => window.render(t), still === "end" ? spec.dur : Number(still));
+    await page.screenshot({ path: `${out}.jpg`, type: "jpeg", quality: 85 });
+    const problems = await faults(page, spec, size, calm, fps);
+    writeFileSync(`${out}.json`, JSON.stringify({ frames: 0, kept: [], problems }));
+    return problems;
+  }
   const kept = [];
   for (let i = 0; i < n; i++) if (i === 0 || i === n - 1 || i % CALM === 0 || moving(i / fps)) kept.push(i);
   const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-r", String(fps), "-i", "-",
@@ -126,7 +207,7 @@ async function film(page, job, size) {
   ff.stdin.end();
   await done;
   await page.evaluate((t) => window.render(t), spec.dur + 5);
-  const problems = await page.evaluate(OVERFLOW, size);
+  const problems = await faults(page, spec, size, calm, fps);
   writeFileSync(`${out}.json`, JSON.stringify({ frames: n, kept, problems }));
   return problems;
 }

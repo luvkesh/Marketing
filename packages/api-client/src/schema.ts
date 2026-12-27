@@ -8864,7 +8864,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Reviews */
+        /**
+         * List Reviews
+         * @description Newest first. For the next page, pass the last review's ``reviewed_at`` and ``id`` as
+         *     ``before_at`` and ``before_id``.
+         */
         get: operations["list_reviews_api_v1_orgs__org_id__brands__brand_id__reviews_get"];
         put?: never;
         post?: never;
@@ -9180,7 +9184,10 @@ export interface paths {
         /** List Events */
         get: operations["list_events_api_v1_orgs__org_id__brands__brand_id__season_events_get"];
         put?: never;
-        /** Add Event */
+        /**
+         * Add Event
+         * @description 409 ``already_listed`` for the same name on the same first day.
+         */
         post: operations["add_event_api_v1_orgs__org_id__brands__brand_id__season_events_post"];
         delete?: never;
         options?: never;
@@ -9215,7 +9222,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Starter Lists */
+        /**
+         * Starter Lists
+         * @description The starter lists with a date still to come (one whose dates have all passed is not
+         *     offered, bug t2-10), each with how many of its dates the brand has not got or removed.
+         */
         get: operations["starter_lists_api_v1_orgs__org_id__brands__brand_id__season_events_starter_lists_get"];
         put?: never;
         post?: never;
@@ -9278,9 +9289,31 @@ export interface paths {
         put?: never;
         /**
          * Remove Event
-         * @description Removes it from the list; a removed starter date is not added again.
+         * @description Removes it from the list; a removed starter date is not added again by its list, but
+         *     can be restored.
          */
         post: operations["remove_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/{event_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Event
+         * @description Puts a removed date back on the list. 409 ``already_listed`` when the same name on the
+         *     same day is on the list again.
+         */
+        post: operations["restore_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__restore_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11418,8 +11451,9 @@ export interface paths {
         /**
          * Get Credits
          * @description The organization's credits: the balance, each grant with what is left of it, the
-         *     price of each action and the latest entries. For a metered organization the month's plan
-         *     credits are granted on the first read or spend of the month.
+         *     price of each action and the latest entries (one per charge, grant or refund). For a
+         *     metered organization the month's plan credits are granted on the first read or spend of
+         *     the month.
          */
         get: operations["get_credits_api_v1_orgs__org_id__credits_get"];
         put?: never;
@@ -13959,7 +13993,7 @@ export interface components {
             id: string;
             /**
              * Method
-             * @default ai_search@1
+             * @default ai_search@2
              */
             method: string;
             /** Names */
@@ -14020,7 +14054,7 @@ export interface components {
             id: string;
             /**
              * Method
-             * @default ai_search@1
+             * @default ai_search@2
              */
             method: string;
             /** Names */
@@ -17574,6 +17608,11 @@ export interface components {
         };
         /** CampaignSpendOut */
         CampaignSpendOut: {
+            /**
+             * Ad Campaign Id
+             * @description A waiting launch: the ad campaign drafted here; None for a brand you cannot see.
+             */
+            ad_campaign_id?: string | null;
             /** Brand Id */
             brand_id: string | null;
             /**
@@ -17606,6 +17645,12 @@ export interface components {
              * @description What its reservations count in this window: held and committed, the earlier ones counted only before the day a budget change replaces them from.
              */
             reserved_minor: number;
+            /**
+             * Waiting Launch
+             * @description Held for a launch the platform has not made yet (waiting for approval or for the platform): no campaign_ref yet.
+             * @default false
+             */
+            waiting_launch: boolean;
         };
         /** Candidate */
         Candidate: {
@@ -18946,6 +18991,8 @@ export interface components {
             marketing_budget_summary?: string | null;
             /** Marketing History */
             marketing_history?: string | null;
+            /** Postal Address */
+            postal_address?: string | null;
             /** Products And Services Summary */
             products_and_services_summary?: string | null;
             /**
@@ -19293,6 +19340,11 @@ export interface components {
         };
         /** ContactFilter */
         ContactFilter: {
+            /**
+             * Data Realm
+             * @description Only live or only sample (demo) contacts, as the summary counts them; none: both.
+             */
+            data_realm?: ("live" | "demo") | null;
             /**
              * Q
              * @description Part of a name or an email address, or four or more digits of a phone number; case ignored.
@@ -19778,20 +19830,32 @@ export interface components {
         };
         /** CreditEntryOut */
         CreditEntryOut: {
-            /** Action */
+            /**
+             * Action
+             * @description What the spend paid for, or what a refund gives back for.
+             */
             action: string | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
-            /** Credits */
+            /**
+             * Credits
+             * @description A spend is the whole charge, however many grants paid it; a refund is all it gave back for one charge.
+             */
             credits: number;
             /**
              * Kind
              * @enum {string}
              */
             kind: "grant" | "spend";
+            /**
+             * Refund
+             * @description Credits given back for work that failed, not a new grant.
+             * @default false
+             */
+            refund: boolean;
             /** Source */
             source: string | null;
         };
@@ -20420,6 +20484,11 @@ export interface components {
             id: string;
             /** Requested By Email */
             requested_by_email: string;
+            /**
+             * Requested By Name
+             * @description The name the person gave themselves, if any; else show the email.
+             */
+            requested_by_name?: string | null;
             /** Sha256 */
             sha256: string | null;
             /** Size Bytes */
@@ -20516,6 +20585,13 @@ export interface components {
         DemoSummaryOut: {
             /** Reachable */
             reachable: {
+                [key: string]: number;
+            };
+            /**
+             * Tags
+             * @description The 100 most used tags and their sample contacts.
+             */
+            tags?: {
                 [key: string]: number;
             };
             /** Total */
@@ -22400,8 +22476,17 @@ export interface components {
              * @description None: these credits do not end.
              */
             expires_at: string | null;
-            /** Left */
+            /**
+             * Left
+             * @description What is left of it, with what refunds gave back to it (a refund is not a grant of its own here).
+             */
             left: number;
+            /**
+             * Refund
+             * @description Credits given back for failed work whose own grant is not listed.
+             * @default false
+             */
+            refund: boolean;
             /**
              * Source
              * @enum {string}
@@ -25916,6 +26001,11 @@ export interface components {
             reason: string | null;
             /** Requested By Email */
             requested_by_email: string | null;
+            /**
+             * Requested By Name
+             * @description The name the person gave themselves, if any; else show the email.
+             */
+            requested_by_name?: string | null;
             /**
              * Status
              * @enum {string}
@@ -30164,6 +30254,11 @@ export interface components {
             /** Committed At */
             committed_at: string | null;
             /**
+             * Counted Minor
+             * @description Replaced: what it still counts in its window, as the ledger weighs it.
+             */
+            counted_minor?: number | null;
+            /**
              * Created At
              * Format: date-time
              */
@@ -30186,6 +30281,17 @@ export interface components {
             release_reason: string | null;
             /** Released At */
             released_at: string | null;
+            /**
+             * Replaced Applied
+             * @description Whether the platform said the change replacing it ran; until then the reservation may still count in full.
+             * @default false
+             */
+            replaced_applied: boolean;
+            /**
+             * Replaced From
+             * @description A later budget change of the same campaign replaces this reservation from this day: it counts only its days before it (counted_minor).
+             */
+            replaced_from?: string | null;
             /**
              * Replaces From
              * @description A budget change: from this day the campaign's earlier reservations stop counting.
@@ -32866,7 +32972,7 @@ export interface components {
             as_of?: string | null;
             /**
              * Currency
-             * @description The organization's default if left out.
+             * @description An ISO 4217 code; the organization's default if left out.
              */
             currency?: string | null;
             /**
@@ -33137,8 +33243,14 @@ export interface components {
             /** Label */
             label: string;
             /**
+             * Removed
+             * @description Dates of the list the brand removed; restore them from the removed dates.
+             * @default 0
+             */
+            removed: number;
+            /**
              * To Add
-             * @description Dates of the list the brand does not have yet (a removed one counts as had).
+             * @description Dates of the list the brand never had (a removed one is not added again).
              */
             to_add: number;
         };
@@ -34882,11 +34994,23 @@ export interface components {
             /** Brand */
             brand: string;
             /**
+             * Can Rejoin
+             * @description Unsubscribed by their own choice only, so 'Subscribe me again' can work (not a bounce, a spam complaint or a person's do-not-contact entry).
+             * @default false
+             */
+            can_rejoin: boolean;
+            /**
              * Organization
              * @description The organization: unsubscribing stops email from all its brands.
              * @default
              */
             organization: string;
+            /**
+             * Test
+             * @description The link of a test copy a team member sent themselves: it changes nothing.
+             * @default false
+             */
+            test: boolean;
             /** Unsubscribed */
             unsubscribed: boolean;
         };
@@ -37695,7 +37819,7 @@ export interface components {
             publish_by: string;
             /**
              * Rule
-             * @default season-plan@2
+             * @default season-plan@3
              */
             rule: string;
         };
@@ -45893,6 +46017,8 @@ export interface operations {
                 unreachable_on?: ("email" | "whatsapp") | null;
                 /** @description Part of a name or an email address, or four or more digits of a phone number; case ignored. */
                 q?: string | null;
+                /** @description Only live or only sample (demo) contacts; none: both. */
+                data_realm?: ("live" | "demo") | null;
             };
             header?: never;
             path: {
@@ -45967,6 +46093,8 @@ export interface operations {
                 unreachable_on?: ("email" | "whatsapp") | null;
                 /** @description Part of a name or an email address, or four or more digits of a phone number; case ignored. */
                 q?: string | null;
+                /** @description Only live or only sample (demo) contacts; none: both. */
+                data_realm?: ("live" | "demo") | null;
             };
             header?: never;
             path: {
@@ -46005,6 +46133,8 @@ export interface operations {
                 unreachable_on?: ("email" | "whatsapp") | null;
                 /** @description Part of a name or an email address, or four or more digits of a phone number; case ignored. */
                 q?: string | null;
+                /** @description Only live or only sample (demo) contacts; none: both. */
+                data_realm?: ("live" | "demo") | null;
             };
             header?: never;
             path: {
@@ -56867,6 +56997,8 @@ export interface operations {
                 flag?: ("complaint" | "urgent" | "needs_reply") | null;
                 channel?: string | null;
                 limit?: number;
+                before_at?: string | null;
+                before_id?: string | null;
             };
             header?: never;
             path: {
@@ -57770,6 +57902,39 @@ export interface operations {
         };
     };
     remove_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__restore_post: {
         parameters: {
             query?: never;
             header?: never;

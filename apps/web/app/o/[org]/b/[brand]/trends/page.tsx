@@ -3,10 +3,13 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { datesText } from "@/lib/festivals";
-import { RELEVANCE, TREND_KIND, count, stageOf } from "@/lib/trend-pages";
+import { can, rightsIn } from "@/lib/roles";
+import { DISMISS_REASONS, RELEVANCE, count, isStale, stageOf, trendKind } from "@/lib/trend-pages";
+import { todayIn } from "@/lib/when";
 
-import { goOn, makeOpportunity, makePage } from "./actions";
+import { dismissTrend, goOn, makeOpportunity, makePage } from "./actions";
 
 /**
  * Trends (backlog 6.9.5): the brand's rising searches with what they rest on, the pages
@@ -22,7 +25,8 @@ export default async function Trends({
   const client = await api(`${brandBase}/trends`);
   const path = { org_id: org, brand_id: brand };
   // One round of reads at once: none depends on another.
-  const [trends, pages, opportunities, sites, objectives] = await Promise.all([
+  const [me, trends, pages, opportunities, sites, objectives, timeZone] = await Promise.all([
+    client.GET("/api/v1/me").then(data),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/trends", { params: { path, query: { limit: 100 } } })
       .then((r) => data(r)),
@@ -34,7 +38,17 @@ export default async function Trends({
       .then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites", { params: { path } }).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", { params: { path } }).then((r) => data(r)),
+    brandTimeZone(org, brand),
   ]);
+  // Needs analytics.read: without it the hint about search terms is left out, not guessed.
+  const terms = trends.length
+    ? await client
+        .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/search-terms", { params: { path } })
+        .then((r) => r.data ?? null)
+        .catch(() => null)
+    : null;
+  const today = todayIn(timeZone);
+  const canDismiss = can(rightsIn(me, org), "knowledge.write");
   const byTrend = new Map(
     opportunities
       .filter((o) => o.kind === "trend")
@@ -49,7 +63,7 @@ export default async function Trends({
         title="Trends"
         description="Searches rising on your site, the pages made from them, and how each is doing, from your own Search Console data. A page goes live only after its checks and approvals."
       />
-      <p className="mb-4 text-[13px]">
+      <p className="mb-4 text-[0.8125rem]">
         <Link
           className="text-accent hover:underline"
           href={`${brandBase}/studio`}
@@ -69,7 +83,7 @@ export default async function Trends({
             </div>
           ) : (
             <table className="w-full text-sm">
-              <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+              <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted">
                 <tr>
                   <th className="px-4 py-2 font-medium">Search</th>
                   <th className="px-4 py-2 font-medium">Where it is</th>
@@ -92,7 +106,7 @@ export default async function Trends({
                         ) : null}
                         {p.brief_id ? (
                           <Link
-                            className="block text-[12px] text-accent hover:underline"
+                            className="block text-[0.75rem] text-accent hover:underline"
                             href={`${brandBase}/studio/briefs/${p.brief_id}`}
                           >
                             Brief
@@ -102,7 +116,7 @@ export default async function Trends({
                       <td className="px-4 py-2">
                         <Badge tone={stage.tone}>{stage.label}</Badge>
                       </td>
-                      <td className="px-4 py-2 text-[13px]">
+                      <td className="px-4 py-2 text-[0.8125rem]">
                         {p.next_step ? (
                           <ActionForm
                             action={goOn.bind(
@@ -120,7 +134,7 @@ export default async function Trends({
                           <span data-testid="waiting">{p.waiting}</span>
                         )}
                       </td>
-                      <td className="px-4 py-2 text-[13px]">
+                      <td className="px-4 py-2 text-[0.8125rem]">
                         {p.site_change_id && p.path ? (
                           <Link
                             className="text-accent hover:underline"
@@ -162,13 +176,25 @@ export default async function Trends({
           </Card>
         ) : (
           <div className="flex flex-col gap-3">
+            {terms !== null && terms.length === 0 ? (
+              <p className="text-[0.8125rem] text-fg-muted" data-testid="no-search-terms">
+                Your brand has no search terms yet, so searches for your own name can show up here as trends.{" "}
+                <Link className="text-accent hover:underline" href={`${brandBase}/research/search-queries`}>
+                  Add your search terms
+                </Link>
+              </p>
+            ) : null}
             {trends.map((t) => {
               const opportunity = byTrend.get(t.id);
+              const window = datesText(t.current_start, t.current_end);
+              const stale = isStale(t.current_end, today);
               return (
                 <Card key={t.id} data-testid="trend">
                   <div className="flex flex-wrap items-baseline gap-2">
                     <h3 className="font-medium">{t.term}</h3>
-                    <Badge tone="info">{TREND_KIND[t.kind] ?? t.kind}</Badge>
+                    <Badge tone="info">{trendKind(t.kind, window, stale)}</Badge>
+                    {stale ? <Badge tone="warning">Old: no newer Search Console data</Badge> : null}
+                    {t.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
                     {t.status === "dismissed" ? (
                       <Badge tone="neutral">dismissed</Badge>
                     ) : null}
@@ -176,8 +202,17 @@ export default async function Trends({
                       <Badge tone="warning">numbers may still change</Badge>
                     ) : null}
                   </div>
-                  <p className="mt-1 text-[13px]">{t.evidence}</p>
-                  <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-[13px] sm:grid-cols-4">
+                  <p className="mt-1 text-[0.8125rem]">{t.evidence}</p>
+                  {stale && t.status === "new" ? (
+                    <p className="mt-1 text-[0.8125rem] text-fg-muted" data-testid="trend-stale">
+                      These numbers are from {window}. Search Console has sent nothing newer, so check the
+                      sync before you act on it.
+                    </p>
+                  ) : null}
+                  {t.status === "dismissed" && t.status_reason ? (
+                    <p className="mt-1 text-[0.8125rem] text-fg-muted">Dismissed: {t.status_reason}</p>
+                  ) : null}
+                  <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-[0.8125rem] sm:grid-cols-4">
                     <div>
                       <dt className="text-fg-muted">
                         Impressions, {datesText(t.current_start, t.current_end)}
@@ -201,8 +236,8 @@ export default async function Trends({
                       </dd>
                     </div>
                   </dl>
-                  <div className="mt-3 text-[13px]">
-                    {t.status === "new" ? (
+                  <div className="mt-3 flex flex-col gap-3 text-[0.8125rem]">
+                    {t.status === "new" && !stale ? (
                       <ActionForm
                         action={makeOpportunity.bind(null, org, brand, t.id)}
                         submitLabel="Make it an idea"
@@ -279,6 +314,26 @@ export default async function Trends({
                       )
                     ) : opportunity && paged.has(opportunity.id) ? (
                       <p className="text-fg-muted">It has a page: see above.</p>
+                    ) : null}
+                    {t.status === "new" && canDismiss ? (
+                      <ActionForm
+                        action={dismissTrend.bind(null, org, brand, t.id)}
+                        submitLabel="Dismiss"
+                        submitAriaLabel={`Dismiss ${t.term}`}
+                        variant="secondary"
+                        pendingLabel="Dismissing…"
+                        className="flex flex-wrap items-end gap-3"
+                      >
+                        <Field id={`dismiss-${t.id}`} label="Why it does not matter">
+                          <Select id={`dismiss-${t.id}`} name="reason" defaultValue={stale ? "Too old to act on" : DISMISS_REASONS[0]}>
+                            {DISMISS_REASONS.map((r) => (
+                              <option key={r} value={r}>
+                                {r}
+                              </option>
+                            ))}
+                          </Select>
+                        </Field>
+                      </ActionForm>
                     ) : null}
                   </div>
                 </Card>

@@ -8,7 +8,7 @@ from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient
@@ -199,6 +199,15 @@ async def test_a_sites_vitals_field_and_lab_apart(t: Team, test_db: DbHandles) -
     assert refused.status_code == 403
     wrong = await t.call("owner", "POST", path, {"platform": "simulated_email"})
     assert problem(wrong) == (422, "not_web_vitals")
+    # A live site (an address, no simulated CMS) never gets the simulated account's numbers.
+    real = await t.made(
+        "owner", "POST", "/sites", {"name": "Real", "base_url": f"https://r{uuid4().hex[:8]}.in"}
+    )
+    assert real["data_realm"] == "live"
+    mixed = await t.call(
+        "owner", "POST", f"/sites/{real['id']}/vitals", {"platform": "simulated_web_vitals"}
+    )
+    assert problem(mixed) == (422, "realm_mismatch")
     made = await t.call("owner", "POST", path, {"platform": "simulated_web_vitals"})
     assert made.status_code == 201, made.text
     vitals = made.json()

@@ -7,7 +7,7 @@ import type { components } from "@mos/api-client";
 import { api } from "@/lib/api";
 import { type FormState, problemState, text } from "@/lib/form";
 import { ALREADY_SENT, STALE_PAGE, keyFor, replayed, sentProblem } from "@/lib/idempotency";
-import { offerLinkProblem, weekPeriods } from "@/lib/listing";
+import { buttonLinkProblem, offerLinkProblem, weekPeriods } from "@/lib/listing";
 
 type Body = components["schemas"]["ListingUpdateIn"];
 type Change = Body["change"];
@@ -18,6 +18,7 @@ const LABELS = {
   coupon_code: "Coupon code",
   starts_on: "First day",
   ends_on: "Last day",
+  url: "Button link",
 };
 
 const QUEUED = "Queued: it goes to Google as you once your controls allow it, and shows Live once Google confirms it.";
@@ -77,6 +78,8 @@ export async function postUpdate(
   const action = text(form, "button");
   const url = text(form, "button_url");
   if (action && action !== "CALL" && !url) return { error: "Add the link the button opens." };
+  const linkProblem = action && action !== "CALL" ? buttonLinkProblem(url) : null;
+  if (linkProblem) return { error: linkProblem };
   type Button = NonNullable<Extract<Change, { kind: "update" }>["button"]>;
   const button: Button | null = action
     ? { action: action as Button["action"], url: action === "CALL" ? null : url }

@@ -188,6 +188,27 @@ export function findingField(field: string): string {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
+const PAGE_KINDS: Readonly<Record<string, string>> = {
+  page: "Page",
+  post: "Blog post",
+  product: "Product",
+  collection: "Collection",
+  category: "Category",
+};
+
+/** A page's kind in plain words ("Blog post"), never the website editor's code ("post"). */
+export function pageKindLabel(kind: string): string {
+  const known = PAGE_KINDS[kind];
+  if (known) return known;
+  const words = kind.replace(/[_-]+/g, " ").trim();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : "Page";
+}
+
+/** A kind as a choice for a new page: "Blog post, at /blog/…". */
+export function pageKindOption(kind: string, template: string | undefined): string {
+  return `${pageKindLabel(kind)}, at ${(template ?? "/{slug}").replace("{slug}", "…")}`;
+}
+
 export function changeKindLabel(change: Pick<SiteChange, "kind">): string {
   return change.kind === "new" ? "New page" : change.kind === "rollback" ? "Rollback" : "Update";
 }
@@ -297,11 +318,11 @@ export function changeStatusText(change: Pick<SiteChange, "status" | "reason" | 
     case "awaiting_approval":
       return "A policy rule asked for an approval before it goes out.";
     case "unknown":
-      return change.reason ?? "The CMS did not answer; the next attempt asks it first.";
+      return change.reason ?? "The website editor did not answer; the next attempt asks it first.";
     case "published":
       return change.kind === "rollback"
-        ? "Published: the CMS and the public address show the page as it was."
-        : "Published: the CMS and the public address show it.";
+        ? "Published: the website editor and the live page show the page as it was."
+        : "Published: the website editor and the live page show it.";
     case "failed":
       return change.reason ?? "It did not go out.";
     case "rolled_back":

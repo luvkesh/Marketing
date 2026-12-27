@@ -14,6 +14,7 @@ import {
 
 import { ChannelTile } from "@/components/channel-logo";
 import { channelColour, type Entry, ENTRY_STATUS, onDay, placement, timeOf } from "@/lib/calendar";
+import { scrollBehavior } from "@/lib/focus";
 import { STATUS_ICON } from "@/lib/calendar-icons";
 import { isOverdue, TIME_PASSED, TIME_PASSED_WORDS } from "@/lib/calendar-past";
 import type { FormState } from "@/lib/form";
@@ -414,7 +415,7 @@ export function useMoves(entries: Entry[], reschedule: Reschedule | null) {
   });
 
   const line = (
-    <p role="status" className={`min-h-5 text-[13px] ${result.error ? "text-danger" : "text-fg-muted"}`}>
+    <p role="status" className={`min-h-5 text-[0.8125rem] ${result.error ? "text-danger" : "text-fg-muted"}`}>
       {pending
         ? "Moving…"
         : result.error
@@ -444,7 +445,7 @@ export function planOn(day: string) {
   if (!field) return;
   field.value = day;
   const topic = document.getElementById("new-topic");
-  (topic ?? field).scrollIntoView({ block: "center", behavior: "smooth" });
+  (topic ?? field).scrollIntoView({ block: "center", behavior: scrollBehavior() });
   topic?.focus({ preventScroll: true });
 }
 

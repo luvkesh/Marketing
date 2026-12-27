@@ -13,7 +13,7 @@ from httpx import AsyncClient
 from sqlalchemy import select
 
 from mos.connectors.sdk import Account, EmailEvent, SyncWindow
-from mos.contacts.models import ConsentEvent, Contact, Suppression
+from mos.contacts.models import CONSENT_METHODS, ConsentEvent, Contact, Suppression
 from mos.core.db import tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.email import events, sending, unsubscribe
@@ -229,6 +229,8 @@ async def test_the_unsubscribe_link_opts_the_person_out_once_and_later_batches_s
         "organization": r.json()["organization"],
         "address": f"{local[0]}***@{domain}",
         "unsubscribed": False,
+        "can_rejoin": False,
+        "test": False,
     }
     assert r.json()["brand"]
     # The suppression is the organization's, so the page names the organization too.
@@ -304,11 +306,12 @@ async def test_the_person_can_subscribe_again_from_the_same_page(
     assert await until_done(t, test_db, s3_store, row) == "sent"
     (message,) = (await recipients(t, row)).values()
     token = page(t, message["id"])
-    assert (await client.post(f"/api/v1/unsubscribe/{token}", json={})).json()["unsubscribed"]
+    out = (await client.post(f"/api/v1/unsubscribe/{token}", json={})).json()
+    assert (out["unsubscribed"], out["can_rejoin"], out["test"]) == (True, True, False)
 
     back = await client.post(f"/api/v1/unsubscribe/{token}/resubscribe")
     assert back.status_code == 200, back.text
-    assert back.json()["unsubscribed"] is False
+    assert (back.json()["unsubscribed"], back.json()["can_rejoin"]) == (False, False)
     again = await client.post(f"/api/v1/unsubscribe/{token}/resubscribe")
     assert again.json()["unsubscribed"] is False
     assert await suppressions(t, test_db) == {}
@@ -326,6 +329,25 @@ async def test_the_person_can_subscribe_again_from_the_same_page(
         ("opted_out", "unsubscribe", None),
         ("opted_in", "resubscribe", first_notice),
     ]
+    # The evidence names the campaign, not its id; the timeline says it in words (r2-02).
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        evidence = list(
+            await session.scalars(
+                select(ConsentEvent.evidence)
+                .where(ConsentEvent.contact_id == UUID(message["contact_id"]))
+                .order_by(ConsentEvent.recorded_at, ConsentEvent.id)
+            )
+        )
+    assert evidence[1:] == [
+        f"unsubscribe page of the email campaign “{row['name']}”",
+        f"subscribed again on the unsubscribe page of the email campaign “{row['name']}”",
+    ]
+    assert all(str(row["id"]) not in e for e in evidence)
+    path = f"/contacts/{message['contact_id']}/timeline"
+    found = (await t.made("marketer", "GET", path, None))["items"]
+    details = [i["detail"] for i in found if i["kind"] == "consent"]
+    assert f"{timeline.METHOD_WORDS['resubscribe']} · {row['name']}" in details
+    assert "resubscribe" not in details
     later = await campaign(t, await email_adaptation(t, test_db), account)
     pre = (await t.call("marketer", "GET", f"/email-campaigns/{later['id']}/preflight")).json()
     assert pre["audience"] == 1
@@ -349,9 +371,13 @@ async def test_a_bounce_is_not_undone_by_subscribing_again(
     )
     assert r.status_code == 201, r.text
     token = page(t, message["id"])
+    # The page does not offer "Subscribe me again" when it cannot work (t3-8).
+    shown_now = (await client.get(f"/api/v1/unsubscribe/{token}")).json()
+    assert (shown_now["unsubscribed"], shown_now["can_rejoin"]) == (True, False)
     back = await client.post(f"/api/v1/unsubscribe/{token}/resubscribe")
     assert back.status_code == 200, back.text
     assert back.json()["unsubscribed"] is True
+    assert back.json()["can_rejoin"] is False
     assert list((await suppressions(t, test_db)).values()) == ["manual"]
 
 
@@ -411,6 +437,11 @@ async def test_the_twin_reports_each_message_s_events_by_day_without_addresses(
     ).email_events == ()
     with pytest.raises(Exception, match="unknown resource"):
         await twin().sync(account, "daily_metrics", SyncWindow(today, today))
+
+
+def test_every_consent_method_has_words_on_the_timeline() -> None:
+    """r2-02: a method without words showed its code ("resubscribe", "whatsapp_start")."""
+    assert set(CONSENT_METHODS) <= set(timeline.METHOD_WORDS)
 
 
 def test_the_page_shows_only_a_hint_of_the_address() -> None:

@@ -6,7 +6,7 @@ import logging
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
 from typing import Final, Literal
 from uuid import UUID
 
@@ -1588,6 +1588,8 @@ class PublishActivities:
     store: ObjectStore
     limiter: RateLimiter | None
     tokens: TokenConfig | None
+    # Opens the account's sign-in for a platform reached with one (Meta, a pasted token).
+    credentials: CredentialAccess | None = None
 
     @activity.defn(name="publish_attempt")
     async def attempt(self, org_id: UUID, publication_id: UUID) -> PublicationState:
@@ -1597,7 +1599,13 @@ class PublishActivities:
         # Two transactions: the attempt is committed as under way before the platform is
         # called, so a worker stopped mid-send never makes the retry post it again (t1-01).
         found = await publishing.attempt(
-            self.maker, ctx, self.store, self.tokens, publication_id, self.limiter
+            self.maker,
+            ctx,
+            self.store,
+            self.tokens,
+            publication_id,
+            self.limiter,
+            credentials=self.credentials,
         )
         return _state(found)
 
@@ -1801,6 +1809,7 @@ class ChangeActivities:
     store: ObjectStore
     limiter: RateLimiter | None
     tokens: TokenConfig | None
+    credentials: CredentialAccess | None = None
 
     @activity.defn(name="publication_change_attempt")
     async def attempt(self, org_id: UUID, change_id: UUID) -> ChangeState:
@@ -1809,7 +1818,14 @@ class ChangeActivities:
         ctx = _system(org_id)
         async with stepped_session(ctx, self.maker) as session:
             found = await post_changes.attempt(
-                session, ctx, self.store, self.tokens, change_id, self.limiter, steps=True
+                session,
+                ctx,
+                self.store,
+                self.tokens,
+                change_id,
+                self.limiter,
+                self.credentials,
+                steps=True,
             )
         return _change_state(found)
 
@@ -2389,8 +2405,15 @@ class OrderReadingActivities:
                 last = now.astimezone(zone).date()
                 first = last - timedelta(days=ORDER_READING_DAYS)
                 kind: Literal["live", "demo"] = "demo" if realm == "demo" else "live"
+                # Refunds made before today count, as on Money (today's are not in yet).
                 days = await commerce.order_days(
-                    session, brand_id, first, last, zone.key, realm=kind
+                    session,
+                    brand_id,
+                    first,
+                    last,
+                    zone.key,
+                    realm=kind,
+                    refunds_before=datetime.combine(last, time(), zone),
                 )
                 done = await order_readings.record(
                     session, ctx, self.store, brand_id, kind, first, last, days

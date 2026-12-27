@@ -39,7 +39,7 @@ export function KindNote({ v }: { v: Value }) {
       </Term>,
     );
   }
-  return notes.length ? <span className="text-[12px] text-fg-muted">{notes.map((n, i) => [i ? " · " : "", n])}</span> : null;
+  return notes.length ? <span className="text-[0.75rem] text-fg-muted">{notes.map((n, i) => [i ? " · " : "", n])}</span> : null;
 }
 
 /** Now against before as two bars, when both are numbers that can be drawn as lengths. */

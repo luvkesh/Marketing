@@ -38,10 +38,10 @@ test("pauses: a pause stops agents at once and lifting it needs a second factor"
   // The gateway refuses an agent's post straight away.
   expect(agentPublishes(page, "Launch day!")).toBe("deny");
 
-  const organization = page.getByRole("region", { name: "Pause the organization" });
+  const organization = page.getByRole("region", { name: "Pause the business" });
   await organization.getByLabel("Reason").fill("Incident review");
   await organization.getByLabel("Also pause the ad campaigns").check();
-  await organization.getByRole("button", { name: "Pause organization" }).click();
+  await organization.getByRole("button", { name: "Pause business" }).click();
   await expect(page.getByRole("link", { name: "Pause status: Paused: whole organization" })).toBeVisible();
   await expect(active.getByRole("listitem", { name: "Whole organization" })).toContainText(
     "Also paused on the ad platforms",

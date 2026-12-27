@@ -2,9 +2,11 @@ import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHea
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { ConfirmAction } from "@/components/confirm-action";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
+import { siteAddress } from "@/lib/site-address";
 import { problemState } from "@/lib/form";
 import { platformLabel } from "@/lib/integrations";
 import { cannotRead } from "@/lib/page-numbers";
@@ -15,12 +17,13 @@ import {
   CHANGE_STATUS,
   type SiteChange,
   changeKindLabel,
+  pageKindLabel,
   zoneLines,
   zoneWhy,
 } from "@/lib/sites";
 import { can, rightsIn } from "@/lib/roles";
 
-import { addZone, removeZone } from "../actions";
+import { addZone, archiveSite, removeZone } from "../actions";
 import { SiteAudit } from "./audit";
 import { PageAccounts } from "./page-accounts";
 import { Vitals } from "./vitals";
@@ -60,7 +63,8 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path: { org_id: org, brand_id: brand } } }).then(data),
   ]);
   const vitalsPlatforms = connectors
-    .filter((c) => c.web_vitals && c.connectable)
+    // Only services of the site's realm: a simulated one would show demo numbers as a real site's visitors.
+    .filter((c) => c.web_vitals && c.connectable && c.simulated === (site.data_realm === "demo"))
     .map((c) => ({ platform: c.platform, label: platformLabel(c.platform) }));
   const pages =
     site.mode === "cms"
@@ -84,11 +88,11 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
         title={site.name}
         description={
           site.mode === "cms"
-            ? `${site.base_url}, changed through ${site.cms?.name ?? "its website editor"}. ${site.cms?.verified_by ? `A change counts as done once the app ${site.cms.verified_by}.` : ""}`
-            : `${site.base_url}. This site has no website editor account connected: a person changes its pages.`
+            ? `${siteAddress(site.base_url)}, changed through ${site.cms?.name ?? "its website editor"}. ${site.cms?.verified_by ? `A change counts as done once the app ${site.cms.verified_by}.` : ""}`
+            : `${siteAddress(site.base_url)}. This site has no website editor account connected: a person changes its pages.`
         }
       />
-      <p className="mb-4 text-[13px]">
+      <p className="mb-4 text-[0.8125rem]">
         <Link className="text-accent hover:underline" href={base}>
           All sites
         </Link>
@@ -105,7 +109,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-medium">Pages</h2>
             {canWrite ? (
-              <Link className="text-[13px] text-accent hover:underline" href={`${base}/${siteId}/draft`}>
+              <Link className="text-[0.8125rem] text-accent hover:underline" href={`${base}/${siteId}/draft`}>
                 Draft a new page
               </Link>
             ) : null}
@@ -117,11 +121,11 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
               {pages.data.map((p) => {
                 const change = open.get(p.path);
                 return (
-                  <li key={p.ref} className="flex flex-col gap-1 py-2 text-[13px]" data-testid="site-page">
+                  <li key={p.ref} className="flex flex-col gap-1 py-2 text-[0.8125rem]" data-testid="site-page">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{p.path}</span>
                       <span>{p.title}</span>
-                      <span className="text-fg-muted">{p.kind}</span>
+                      <span className="text-fg-muted">{pageKindLabel(p.kind)}</span>
                       {p.status === "draft" ? <Badge tone="neutral">Draft in your website editor</Badge> : null}
                       {change ? (
                         <Link href={`${base}/${siteId}/changes/${change.id}`}>
@@ -144,7 +148,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
                         Change this page
                       </Link>
                     ) : !writable.has(p.kind) ? (
-                      <span className="text-fg-muted">This app does not edit {p.kind} pages in this website editor.</span>
+                      <span className="text-fg-muted">This app does not edit pages of this kind ({pageKindLabel(p.kind).toLowerCase()}) in this website editor.</span>
                     ) : null}
                   </li>
                 );
@@ -173,11 +177,11 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
             <h2 id="seo" className="font-medium">
               <GlossaryTerm id="seo">Search suggestions</GlossaryTerm>
             </h2>
-            <Link className="text-[13px] text-accent hover:underline" href={`${base}/${siteId}/seo`}>
+            <Link className="text-[0.8125rem] text-accent hover:underline" href={`${base}/${siteId}/seo`}>
               See search suggestions
             </Link>
           </div>
-          <p className="text-[13px] text-fg-muted" data-testid="seo-latest">
+          <p className="text-[0.8125rem] text-fg-muted" data-testid="seo-latest">
             {seo[0]
               ? `Latest: asked ${day(seo[0].created_at, timeZone)}, ${SEO_STATUS[seo[0].status].label.toLowerCase()}. ${proposalSummary(seo[0])}`
               : "The SEO strategist suggests page titles and descriptions for Google from the health check, Google search data and page speed; a person accepts each one into a change."}
@@ -209,11 +213,15 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
       <Card className="mb-4 flex flex-col gap-3">
         <h2 className="font-medium">Changes</h2>
         {changes.length === 0 ? (
-          <EmptyState title="No changes yet">A change is drafted from a page above.</EmptyState>
+          <EmptyState title="No changes yet">
+            {site.mode === "cms"
+              ? "A change is drafted from a page above."
+              : "This site has no website editor account connected, so a person changes its pages on the site itself."}
+          </EmptyState>
         ) : (
           <ul className="flex flex-col divide-y divide-border" data-testid="changes">
             {changes.map((c) => (
-              <li key={c.id} className="flex flex-wrap items-center gap-2 py-2 text-[13px]" data-testid="site-change">
+              <li key={c.id} className="flex flex-wrap items-center gap-2 py-2 text-[0.8125rem]" data-testid="site-change">
                 <Badge tone={CHANGE_STATUS[c.status].tone}>{CHANGE_STATUS[c.status].label}</Badge>
                 <Link className="text-accent hover:underline" href={`${base}/${siteId}/changes/${c.id}`}>
                   {changeKindLabel(c)} of {c.path}
@@ -227,11 +235,11 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
 
       <Card className="flex flex-col gap-3" data-testid="zones">
         <h2 className="font-medium">Protected areas</h2>
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           Pages here are never changed by this app, for the AI or for a person.
         </p>
         <Disclosure label="How protected areas work" openLabel="Hide how protected areas work">
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             Checkout, cart, account and legal pages are always protected, and so are the areas your website editor marks.
             Those cannot be removed. You can add areas by path, and remove the ones you added, after confirming it&apos;s
             you.
@@ -259,13 +267,13 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
           const fixed = lines.filter((l) => l.zone?.source !== "brand");
           return (
             <>
-              {own.length > 0 ? <ul className="flex flex-col gap-1 text-[13px]">{own.map(zoneRow)}</ul> : null}
+              {own.length > 0 ? <ul className="flex flex-col gap-1 text-[0.8125rem]">{own.map(zoneRow)}</ul> : null}
               {fixed.length > 0 ? (
                 <Disclosure
                   label={`Show the ${fixed.length} ${fixed.length === 1 ? "area" : "areas"} that are always protected`}
                   openLabel="Hide the areas that are always protected"
                 >
-                  <ul className="flex flex-col gap-1 text-[13px]">{fixed.map(zoneRow)}</ul>
+                  <ul className="flex flex-col gap-1 text-[0.8125rem]">{fixed.map(zoneRow)}</ul>
                 </Disclosure>
               ) : null}
             </>
@@ -286,12 +294,33 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
                 <Input id="reason" name="reason" required maxLength={300} />
               </Field>
             </div>
-            <p id="pattern-example" className="text-[12px] text-fg-muted">
+            <p id="pattern-example" className="text-[0.75rem] text-fg-muted">
               For example /offers/** (everything under /offers) or **/careers.
             </p>
           </ActionForm>
         ) : null}
       </Card>
+
+      {canGovern && site.status === "active" ? (
+        <Card role="region" aria-labelledby="site-archive" className="mb-4 flex flex-col gap-2">
+          <h2 id="site-archive" className="font-medium">
+            Archive this site
+          </h2>
+          <p className="text-[0.8125rem] text-fg-muted">
+            For a site added by mistake or no longer used. It stays listed as archived with its history, nothing is changed on
+            the site itself, and its address can then be added again.
+          </p>
+          <div>
+            <ConfirmAction
+              action={archiveSite.bind(null, org, brand, siteId)}
+              label="Archive this site"
+              question="The site stops taking changes, health checks and page speed reads from this app. This cannot be undone here."
+              confirmLabel="Yes, archive it"
+              pendingLabel="Archiving…"
+            />
+          </div>
+        </Card>
+      ) : null}
     </>
   );
 }

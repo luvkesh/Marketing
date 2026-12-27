@@ -1,0 +1,140 @@
+/**
+ * What a form does when its save could not go through for a reason the person can get past
+ * without losing what they typed (rough-conditions hunt, 2026-12-22):
+ *
+ * - the sign-in ended: keep what was typed with the web server, sign in again with the whole
+ *   page (the sign-in screen cannot be shown inside this one), and come back to put it back;
+ * - a new version of the app went live: keep what was typed, reload into the new version and
+ *   put it back.
+ *
+ * ActionForm and the forms that call their server action by hand (the Studio box, the photo
+ * shoot, a post from a picture) share it, so the two cannot drift apart again (r6-03).
+ */
+import { unstable_isUnrecognizedActionError } from "next/navigation";
+import { useEffect, useRef } from "react";
+
+import {
+  NOT_KEPT,
+  RESUME_FLAG,
+  RESUME_PATH,
+  isNavigationError,
+  isOldPageError,
+  isSignInAgain,
+  parseEntry,
+  redirectTarget,
+  signInHere,
+  type ResumeEntry,
+  type ResumeReason,
+} from "./form-resume";
+
+/** Said while the page reloads into the new version, with what was typed kept. */
+export const UPDATED_RELOADING_KEPT = "The app was just updated. Reloading the page…";
+/** Said while the page goes to sign in again, with what was typed kept. */
+export const SIGN_IN_AGAIN = "Your sign-in ended. Taking you to sign in again…";
+
+/**
+ * A kept form is put back only into a form that showed as the page arrived (a sign-in, a
+ * confirmation or an update reload brings the whole page back), not into one opened later
+ * from a button, such as a form in a closed sheet (r6-01).
+ */
+export const ARRIVAL_MS = 20_000;
+
+/** Whether the page arrived just now (ms since the document started loading). */
+export function onArrival(sinceLoad: number = typeof performance === "undefined" ? 0 : performance.now()): boolean {
+  return sinceLoad <= ARRIVAL_MS;
+}
+
+/** Has the web server keep what was typed (sealed cookies, never the browser's storage); true when kept. */
+export async function keepTyped(entry: ResumeEntry | null): Promise<boolean> {
+  if (!entry) return false;
+  try {
+    const r = await fetch(RESUME_PATH, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ keep: entry }),
+    });
+    return r.ok && ((await r.json()) as { kept?: boolean }).kept === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Whether the web server says (by its readable flag) that a form is waiting to come back. */
+export function somethingKept(): boolean {
+  return typeof document !== "undefined" && document.cookie.split("; ").some((c) => c === `${RESUME_FLAG}=1`);
+}
+
+/** Takes back (once) what the web server kept for this form on this page. */
+export async function takeTyped(path: string, identity: string): Promise<ResumeEntry | null> {
+  try {
+    const r = await fetch(RESUME_PATH, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ take: { path, identity } }),
+    });
+    if (!r.ok) return null;
+    const { entry } = (await r.json()) as { entry: unknown };
+    return parseEntry(entry);
+  } catch {
+    return null;
+  }
+}
+
+export interface Recovery {
+  /** What was typed, as it is now (read at once: the page may change). */
+  entryOf: (reason: ResumeReason) => ResumeEntry | null;
+  /** The page with the form, query included: signing in again comes back here. */
+  here: string;
+  /** Called just before the page is left on purpose (no "Leave the page?" question then). */
+  leaving?: () => void;
+  /** How to leave; the browser's own by default (tests pass their own). */
+  go?: { reload: () => void; assign: (to: string) => void };
+}
+
+/**
+ * After a server action called from the page threw: the message to show when it was an ended
+ * sign-in or an app update (the page is then left, with what was typed kept), or null for any
+ * other failure, which the caller words itself. Next.js's other navigations are thrown on.
+ */
+export async function recoverFrom(error: unknown, { entryOf, here, leaving, go }: Recovery): Promise<string | null> {
+  const browser = go ?? { reload: () => window.location.reload(), assign: (to: string) => window.location.assign(to) };
+  if (unstable_isUnrecognizedActionError(error) || isOldPageError(error)) {
+    // Too long to keep: the page stays, and says how not to lose it.
+    if (!(await keepTyped(entryOf("update")))) return NOT_KEPT.update;
+    leaving?.();
+    browser.reload();
+    return UPDATED_RELOADING_KEPT;
+  }
+  const target = redirectTarget(error);
+  if (isSignInAgain(target)) {
+    // Next has started its own move to the sign-in route inside this page, which cannot show
+    // it: the whole page goes there instead, coming back to this very page.
+    await keepTyped(entryOf("sign_in"));
+    leaving?.();
+    browser.assign(signInHere(target, here));
+    return SIGN_IN_AGAIN;
+  }
+  if (isNavigationError(error)) throw error;
+  return null;
+}
+
+/**
+ * Asks before the page is closed or reloaded while `unsaved()` says something typed is not
+ * saved yet, unless `leaving` says the page is being left on purpose.
+ */
+export function useLeaveWarning(unsaved: () => boolean, leaving?: { current: boolean }): void {
+  const check = useRef(unsaved);
+  useEffect(() => {
+    check.current = unsaved;
+  });
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (leaving?.current || !check.current()) return;
+      event.preventDefault();
+      // Older browsers need a value; they show their own words, not this.
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [leaving]);
+}

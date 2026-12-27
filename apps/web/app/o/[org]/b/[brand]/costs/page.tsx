@@ -51,7 +51,7 @@ export default async function Costs({
   // Spend limits need budget.manage (the Super Admin's); the API enforces it either way.
   const owner = can(rightsIn(me, org), "budget.manage");
   const totals = new Map(report.totals.map((t) => [t.currency, t]));
-  const scopeName = query.scope === "brand" ? (brandName(brand) ?? "this brand") : "the organization";
+  const scopeName = query.scope === "brand" ? (brandName(brand) ?? "this brand") : "the business";
   const caption = groupCaption(query.groupBy);
 
   return (
@@ -76,7 +76,7 @@ export default async function Costs({
           {query.problem ? <InlineAlert tone="warning" title={query.problem} /> : null}
           {query.scope === "organization" && report.limited_to_brands ? (
             <InlineAlert tone="info" title="Only your brands">
-              You see the AI use of brands you can open. Use for the whole organization is not shown.
+              You see the AI use of brands you can open. Use for the whole business is not shown.
             </InlineAlert>
           ) : null}
           {report.lines.length === 0 ? (
@@ -90,11 +90,11 @@ export default async function Costs({
               <h2 className="px-4 pt-4 font-medium">
                 {caption}, {scopeName}
               </h2>
-              <p className="px-4 pb-3 text-[13px] text-fg-muted">
+              <p className="px-4 pb-3 text-[0.8125rem] text-fg-muted">
                 {dayLabel(query.start)} to {dayLabel(query.end)} · Calculated from each call&apos;s price
               </p>
               <table className="w-full text-sm">
-                <thead className="border-y border-border text-left text-[13px] text-fg-muted">
+                <thead className="border-y border-border text-left text-[0.8125rem] text-fg-muted">
                   <tr>
                     <th className="px-4 py-2 font-medium">{GROUP_LABEL[query.groupBy]}</th>
                     <th className="px-4 py-2 text-right font-medium">Cost</th>
@@ -128,7 +128,7 @@ export default async function Costs({
               </table>
             </Card>
           )}
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             Only AI model calls are counted here. A call is one request from an agent or feature; attempts include
             retries and fallbacks to the backup provider, and each attempt is billed.
           </p>
@@ -157,7 +157,7 @@ export default async function Costs({
               <Field id="scope" label="AI use for">
                 <Select id="scope" name="scope" defaultValue={query.scope}>
                   <option value="brand">This brand</option>
-                  <option value="organization">The whole organization</option>
+                  <option value="organization">The whole business</option>
                 </Select>
               </Field>
               <Button type="submit">Show</Button>
@@ -182,8 +182,8 @@ export default async function Costs({
                 );
               })}
             </ul>
-            <p className="mt-3 text-[13px] text-fg-muted">
-              The limits cover the whole organization. The AI stops once one is reached.
+            <p className="mt-3 text-[0.8125rem] text-fg-muted">
+              The limits cover the whole business. The AI stops once one is reached.
             </p>
           </Card>
         </div>
@@ -192,7 +192,7 @@ export default async function Costs({
             {quotas.map((q) => (
               <Card key={q.period} role="region" aria-label={`Change the ${LIMIT_NAME[q.period]} limit`}>
                 <h2 className="mb-1 font-medium">Change the {LIMIT_NAME[q.period]} limit</h2>
-                <p className="mb-3 text-[13px] text-fg-muted">
+                <p className="mb-3 text-[0.8125rem] text-fg-muted">
                   Lowering applies at once. Raising asks you to confirm it&apos;s you with your second factor.
                 </p>
                 <ActionForm action={setLimit.bind(null, org, brand, q.period)} submitLabel="Save limit" resumeKey={q.period}>

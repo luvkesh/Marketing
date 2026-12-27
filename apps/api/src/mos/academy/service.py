@@ -7,7 +7,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from mos.academy.course import lesson_ids
+from mos.academy.course import can_open, find, lesson_ids
 from mos.academy.models import AcademyProgress
 from mos.audit import service as audit
 from mos.core.db import OrgContext
@@ -16,10 +16,17 @@ from mos.core.errors import not_found
 VIDEO_ITEM = re.compile(r"^video:[a-z0-9]+(-[a-z0-9]+)*$")
 
 
-def check_item(item: str, explainers: set[str]) -> None:
-    """A lesson of the course, or an explainer video in the manifest."""
+def check_item(
+    item: str, explainers: set[str], filmed: frozenset[str] | set[str] | None = None
+) -> None:
+    """A lesson of the course, or an explainer video in the manifest. With ``filmed`` (the
+    lessons whose video is there) the lesson must also have something to open: progress
+    counts only lessons that can be taken."""
     if item in lesson_ids():
-        return
+        found = find(item)
+        if filmed is None or (found is not None and can_open(found[1].lesson, filmed)):
+            return
+        raise not_found("academy lesson or video")
     if VIDEO_ITEM.match(item) and item.removeprefix("video:") in explainers:
         return
     raise not_found("academy lesson or video")

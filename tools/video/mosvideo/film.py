@@ -134,12 +134,25 @@ def _view(path: str, rect: Rect, dsf: float, size: tuple[int, int]) -> np.ndarra
         return cv2.resize(img, size, interpolation=cv2.INTER_AREA)
     rx, ry, rw, _ = rect
     k = w / rw
+    # A warp reads four pixels of the recording for each of the film's. When the recording is much
+    # finer than the film (three pixels per CSS pixel), it would skip the rest, and thin strokes
+    # would come and go as the camera moves: the letters shake. So the view is drawn at twice
+    # the size and made smaller by the mean of its pixels.
+    fine = 2 if k / dsf < 0.75 else 1
+    k *= fine
     m = np.array([[k / dsf, 0, -rx * k], [0, k / dsf, -ry * k]], np.float32)
+    m[:, 2] += k / dsf / 2 - 0.5  # a pixel's middle goes to a pixel's middle
     # A rectangle taller than the window (a wide target in a narrow film) leaves bands above
     # and below, in the page's own colour.
-    return cv2.warpAffine(
-        img, m, size, flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=PAGE
+    view = cv2.warpAffine(
+        img,
+        m,
+        (w * fine, h * fine),
+        flags=cv2.INTER_LINEAR,
+        borderMode=cv2.BORDER_CONSTANT,
+        borderValue=PAGE,
     )
+    return cv2.resize(view, size, interpolation=cv2.INTER_AREA) if fine > 1 else view
 
 
 def _union(a: list[float], b: list[float]) -> list[float]:
@@ -556,10 +569,11 @@ class AppScene:
             cur = lerp(prev, rect, k) if k < 1 else rect
         return cur
 
-    def _to_view(self, p: tuple[float, float], rect: Rect) -> tuple[int, int]:
-        """A point of the window, in the picture's film pixels."""
+    def _to_view(self, p: tuple[float, float], rect: Rect) -> tuple[float, float]:
+        """A point of the window, in the picture's film pixels. Parts of a pixel count: a ring
+        or pointer on whole pixels would tremble against the page while the camera moves."""
         k = self.size[0] / rect[2]
-        return int((p[0] - rect[0]) * k), int((p[1] - rect[1]) * k)
+        return (p[0] - rect[0]) * k, (p[1] - rect[1]) * k
 
     def picture(self, t: float, rect: Rect) -> np.ndarray:
         idx = 0
@@ -599,8 +613,8 @@ class AppScene:
                 x2, y2 = self._to_view((box[0] + box[2] + RING_GAP, box[1] + box[3] + RING_GAP), rect)
                 th = max(4 * px, int(2.4 * k))
                 # Only the ring's own patch of the picture is blended, not the whole frame.
-                x0, y0 = max(0, x - th), max(0, y - th)
-                x1, y1 = min(frame.shape[1], x2 + th), min(frame.shape[0], y2 + th)
+                x0, y0 = max(0, int(x) - th), max(0, int(y) - th)
+                x1, y1 = min(frame.shape[1], int(x2) + th + 1), min(frame.shape[0], int(y2) + th + 1)
                 if x0 < x1 and y0 < y1:
                     patch = frame[y0:y1, x0:x1]
                     overlay = patch.copy()
@@ -610,7 +624,8 @@ class AppScene:
         for tr, p in self.ripples:
             if tr <= t < tr + 0.55:
                 q = (t - tr) / 0.55
-                cx, cy = self._to_view(p, rect)
+                fx, fy = self._to_view(p, rect)
+                cx, cy = round(fx), round(fy)
                 big = int((10 + 40 * ease(q)) * px)
                 x0, y0 = max(0, cx - big - 6 * px), max(0, cy - big - 6 * px)
                 x1 = min(frame.shape[1], cx + big + 6 * px)
@@ -626,26 +641,42 @@ class AppScene:
         if self.has_pointer:
             x, y = self._to_view(self.pointer(t), rect)
             press = any(tr - 0.05 <= t < tr + 0.12 for tr, _ in self.ripples)
-            _over(frame, _pointer_sprite((40 if press else 44) * px), x - 4 * px, y - 2 * px)
+            left, top = x - 4 * px, y - 2 * px
+            sprite = _moved(_pointer_sprite((40 if press else 44) * px), left % 1, top % 1)
+            _over(frame, sprite, math.floor(left), math.floor(top))
         return frame
 
 
+def _moved(rgba: np.ndarray, dx: float, dy: float) -> np.ndarray:
+    """A sprite moved by part of a pixel, with one row and column of room for it."""
+    h, w = rgba.shape[:2]
+    m = np.array([[1, 0, dx], [0, 1, dy]], np.float32)
+    return cv2.warpAffine(rgba, m, (w + 1, h + 1), flags=cv2.INTER_LINEAR)
+
+
+# OpenCV draws at parts of a pixel when its points are whole numbers of 1/16 of one.
+_PART = 4
+
+
 def _rounded(
-    img: np.ndarray, box: tuple[int, int, int, int], r: int, color: tuple[int, int, int], th: int
+    img: np.ndarray, box: tuple[float, float, float, float], r: int, color: tuple[int, int, int], th: int
 ) -> None:
-    x1, y1, x2, y2 = box
-    r = max(2, min(r, (x2 - x1) // 2, (y2 - y1) // 2))
-    cv2.line(img, (x1 + r, y1), (x2 - r, y1), color, th, cv2.LINE_AA)
-    cv2.line(img, (x1 + r, y2), (x2 - r, y2), color, th, cv2.LINE_AA)
-    cv2.line(img, (x1, y1 + r), (x1, y2 - r), color, th, cv2.LINE_AA)
-    cv2.line(img, (x2, y1 + r), (x2, y2 - r), color, th, cv2.LINE_AA)
+    r = int(max(2, min(r, (box[2] - box[0]) // 2, (box[3] - box[1]) // 2))) << _PART
+    x1, y1, x2, y2 = (round(v * (1 << _PART)) for v in box)
+    for a, b in (
+        ((x1 + r, y1), (x2 - r, y1)),
+        ((x1 + r, y2), (x2 - r, y2)),
+        ((x1, y1 + r), (x1, y2 - r)),
+        ((x2, y1 + r), (x2, y2 - r)),
+    ):
+        cv2.line(img, a, b, color, th, cv2.LINE_AA, _PART)
     for cx, cy, a0 in (
         (x1 + r, y1 + r, 180),
         (x2 - r, y1 + r, 270),
         (x2 - r, y2 - r, 0),
         (x1 + r, y2 - r, 90),
     ):
-        cv2.ellipse(img, (cx, cy), (r, r), a0, 0, 90, color, th, cv2.LINE_AA)
+        cv2.ellipse(img, (cx, cy), (r, r), a0, 0, 90, color, th, cv2.LINE_AA, _PART)
 
 
 @lru_cache(maxsize=4)
@@ -805,8 +836,8 @@ class Film:
 
     def frame(self, t: float) -> np.ndarray:
         plan = self.plan
-        if t < plan.intro_end:
-            return self._card("title", 0.0, t, [])
+        if plan.intro_start <= t < plan.intro_end:
+            return self._cross(self._card("title", plan.intro_start, t, []), t - plan.intro_start)
         if t >= plan.end_start:
             k = ease((t - plan.end_start) / 0.6)
             end = self._card("end", plan.end_start, t, [])
@@ -836,11 +867,13 @@ class Film:
             a = ease((t - sp.start - 0.3) / 0.4) * (1 - ease((t - sp.start - CHAPTER_SHOWN + 0.5) / 0.5))
             # Where the caption will sit: the caption waits until the chapter pill has gone.
             self._pill(frame, f"chapter-{sp.chapter}", a)
-        # Cross-fade from wherever the film was when this scene began.
-        start_frame = self._from
-        if t - sp.start < CROSS and start_frame is not None:
-            k = ease((t - sp.start) / CROSS)
-            frame = cv2.addWeighted(start_frame, 1 - k, frame, k, 0)
+        return self._cross(frame, t - sp.start)
+
+    def _cross(self, frame: np.ndarray, since: float) -> np.ndarray:
+        """Cross-fades from wherever the film was when this scene, or the title, began."""
+        if since < CROSS and self._from is not None:
+            k = ease(since / CROSS)
+            return cv2.addWeighted(self._from, 1 - k, frame, k, 0)
         return frame
 
     def render(self, out: Path, audio: Path, crf: int, preset: str = "slow") -> None:
@@ -891,7 +924,7 @@ class Film:
         ]
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         assert proc.stdin is not None
-        bounds = [s.start for s in self.plan.scenes] + [self.plan.end_start]
+        bounds = [s.start for s in self.plan.scenes] + [self.plan.end_start, self.plan.intro_start]
         self._from = None
         self.last = None
         for i in range(n):

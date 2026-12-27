@@ -192,12 +192,14 @@ async def list_orders(
     end: End = None,
     data_realm: Realm = "live",
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
+    offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
 ) -> Any:
-    """Orders in the window, newest first."""
+    """Orders in the window, newest first; ``offset`` skips that many to page through them
+    (``/orders/count`` says how many there are)."""
     window = _window(start, end)
     async with tenant_session(scope.ctx, maker) as session:
         rows = await commerce.orders(
-            session, scope.brand_id, *window, realm=data_realm, limit=limit
+            session, scope.brand_id, *window, realm=data_realm, limit=limit, offset=offset
         )
     return [
         {
@@ -215,6 +217,25 @@ async def list_orders(
         }
         for r in rows
     ]
+
+
+class OrderCountOut(BaseModel):
+    count: int
+
+
+@router.get("/orders/count", response_model=OrderCountOut)
+async def count_orders(
+    scope: Read,
+    maker: Maker,
+    start: Start = None,
+    end: End = None,
+    data_realm: Realm = "live",
+) -> Any:
+    """How many orders ``/orders`` lists for the same window and realm."""
+    window = _window(start, end)
+    async with tenant_session(scope.ctx, maker) as session:
+        found = await commerce.order_count(session, scope.brand_id, *window, realm=data_realm)
+    return {"count": found}
 
 
 @router.get("/conversions", response_model=list[ConversionOut])

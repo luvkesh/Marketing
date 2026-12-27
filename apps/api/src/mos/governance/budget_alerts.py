@@ -78,5 +78,8 @@ async def after_use(
             # Only the highest threshold reached is told: a jump from 40% to 85% says 80%.
             source_key=f"budget:{b.id}:{u.window.start.isoformat()}:{p.threshold}",
             brand_id=b.brand_id,
+            # A threshold is news about the budget: the manager whose own spend or sync
+            # crossed it is told too, or a business with one manager never hears of it.
+            include_actor=True,
         )
     return made

@@ -18,7 +18,8 @@ import {
   keyState,
   marginLine,
   modelOf,
-  ORDERS_READ,
+  ORDERS_PER_PAGE,
+  orderOffset,
   orderPageOf,
   ordersPage,
   realmOf,
@@ -59,17 +60,23 @@ export default async function Sales({
   const loadRevenue = client
     .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/revenue", { params: { path, query: { data_realm: realm } } })
     .then((r) => data(r, base));
-  const [rights, revenue, orders, keys, credit, platforms] = await Promise.all([
+  const [rights, revenue, { rows: orders, total: orderTotal }, keys, credit, platforms] = await Promise.all([
     loadRights,
     loadRevenue,
-    // From the totals' first day up to now: every order they count, and today's too.
-    loadRevenue.then((rev) =>
-      client
+    // From the totals' first day up to now: every order they count, and today's too, one
+    // page at a time with how many there are.
+    loadRevenue.then(async (rev) => {
+      const window = { data_realm: realm, start: rev.start };
+      const total = await client
+        .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/orders/count", { params: { path, query: window } })
+        .then((r) => data(r, base).count);
+      const rows = await client
         .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/orders", {
-          params: { path, query: { data_realm: realm, limit: ORDERS_READ, start: rev.start } },
+          params: { path, query: { ...window, limit: ORDERS_PER_PAGE, offset: orderOffset(page, total) } },
         })
-        .then((r) => data(r, base)),
-    ),
+        .then((r) => data(r, base));
+      return { rows, total };
+    }),
     loadRights.then((r) =>
       can(r, "data.manage")
         ? client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ingestion-keys", { params: { path } }).then((r) => data(r, base))
@@ -86,7 +93,7 @@ export default async function Sales({
   ]);
   const canImport = can(rights, "data.manage");
   const here = (m: string) => `${base}?${new URLSearchParams({ ...(demo ? { data: "demo" } : {}), model: m }).toString()}`;
-  const recent = ordersPage(orders, page);
+  const recent = ordersPage(orders, page, orderTotal);
   const pageHref = (p: number) =>
     `${base}?${new URLSearchParams({ ...(demo ? { data: "demo" } : {}), ...(query.model ? { model } : {}), ...(p > 1 ? { page: String(p) } : {}) }).toString()}#recent-orders`;
   return (

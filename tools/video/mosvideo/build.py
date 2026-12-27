@@ -513,10 +513,14 @@ def _said(script: Script, lang: str) -> Said:
             )
         log(f"{script.id}/{lang}: a stand-in voice, because it is not spoken yet")
     misheard: list[str] = []
+    unsure: list[str] = []
 
     def say(name: str, text: str) -> np.ndarray:
         if lang != "en":
-            return told(text, lang, who, script.music)
+            x = told(text, lang, who, script.music)
+            if said_as(text) != text and pace.parts(text, x, RATE) is None:
+                unsure.append(name)
+            return x
         # Every English take is listened to: it must say its line (mosvideo/hear.py).
         wrong = []
         for slower in SLOWER:
@@ -537,6 +541,8 @@ def _said(script: Script, lang: str) -> Said:
         s.id: [say(f"{s.id} line {i}", line.spoken(lang)) for i, line in enumerate(s.say)]
         for s in script.scenes()
     }
+    if unsure:
+        log(f"{script.id}/{lang}: no sure rest between the sentences of {', '.join(unsure)}")
     return Said(title, first, lines, misheard)
 
 

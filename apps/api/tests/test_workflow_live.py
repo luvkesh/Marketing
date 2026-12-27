@@ -225,7 +225,12 @@ async def reading_the_stream(redis: Redis) -> None:
     async with asyncio.timeout(20):
         while True:
             clients = await redis.client_list()
-            if any(str(c.get("cmd", "")).lower() == "xread" for c in clients):
+            # `cmd` is the last command a connection sent, so an idle one left by an earlier
+            # test still says xread: the "b" flag tells who is waiting in it now.
+            if any(
+                str(c.get("cmd", "")).lower() == "xread" and "b" in str(c.get("flags", ""))
+                for c in clients
+            ):
                 return
             await asyncio.sleep(0.05)
 

@@ -12,23 +12,132 @@ fixture: demo-business
 narrator: aoede
 music: calm
 icon: shield-check
+title_after: senate
+sources:
+  - { title: "Hackers Only Needed a Single Password to Disrupt Colonial Pipeline, CEO Testifies (Insurance Journal / Reuters, 9 June 2021; read 27 Dec 2026)", url: "https://www.insurancejournal.com/news/national/2021/06/09/617870.htm" }
+  - { title: "Meyer et al., How effective is multifactor authentication at deterring cyberattacks? (Microsoft, 1 May 2023: risk down 98.56% where the password had leaked, 99.22% overall; read 27 Dec 2026)", url: "https://arxiv.org/abs/2305.00945" }
 
 chapters:
   - id: intro
     title: { en: Why two steps, hi: दो चरण क्यों }
     scenes:
-      - id: intro-card
-        type: card
-        card:
-          title: { en: "A password, and a code", hi: "एक पासवर्ड, और एक कोड" }
-          points:
-            - { en: A stolen password alone can't get in, hi: सिर्फ़ चुराया हुआ पासवर्ड अंदर नहीं आ सकता }
-            - { en: "Codes by app, text or WhatsApp", hi: "कोड ऐप, टेक्स्ट या WhatsApp से" }
-            - { en: Set up more than one, hi: एक से ज़्यादा तरीके सेट करें }
-          icon: shield-check
+      - id: open
+        type: motion
+        motion:
+          template: story
+          data:
+            set: road
+            tag: { en: "A true story · May 2021", hi: "एक सच्ची कहानी · मई 2021" }
+            source: "Reuters, 9 June 2021"
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 0, word: { en: shuts down, hi: कई दिन }, after: -0.2, x: 40, y: 58, zoom: 1.12, dur: 0.8 }
+            cast:
+              - { art: minibus, on_set: true, x: 40, y: 99, h: 34, enter: fade, idle: none, flip: true, acts: [{ do: move, line: 0, after: 0.2, x: 21, y: 80, h: 21, dur: 3.4, steps: 9 }, { do: shake, line: 0, word: { en: shuts down, hi: कई दिन }, amt: 2.2 }, { do: dim, line: 0, word: { en: shuts down, hi: कई दिन }, after: 0.5 }] }
+              - { art: icon-key, x: 72, y: 86, h: 46, line: 0, word: { en: one password, hi: एक पासवर्ड }, after: -0.1, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 0, word: { en: one password, hi: एक पासवर्ड }, after: 0.3, to: 0.8 }] }
+            words:
+              - { kind: line, line: 0, after: -0.3, text: { en: "One stolen password", hi: "चोरी का एक पासवर्ड" }, accent: { en: One, hi: एक }, x: 50, y: 20, w: 150, size: 10 }
+              - { kind: stamp, style: board, line: 0, word: { en: shuts down, hi: कई दिन }, after: 0.0, text: { en: "No fuel", hi: "ईंधन बंद" }, x: 27, y: 44, size: 7.6 }
+            fx:
+              - { fx: dust, line: 0, word: { en: one password, hi: एक पासवर्ड }, after: 0.32, at: [72, 87] }
+              - { fx: quake, line: 0, word: { en: shuts down, hi: कई दिन }, after: 0.1, amt: 1 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.5, reach: 60 }
         say:
-          - en: Every sign-in asks for your password, and then a six-digit code. So even if someone steals your password, they can't get in.
-            hi: हर साइन-इन आपका पासवर्ड माँगता है, और फिर छह अंकों का एक कोड। इसलिए अगर कोई आपका पासवर्ड चुरा भी ले, तब भी वह अंदर नहीं आ सकता।
+          - en: Hackers steal one password. And a pipeline that carries fuel to America's East Coast shuts down for days.
+            hi: हैकर एक पासवर्ड चुराते हैं। और अमेरिका के पूर्वी तट तक ईंधन पहुँचाने वाली पाइपलाइन कई दिन बंद रहती है।
+      - id: senate
+        type: motion
+        motion:
+          template: story
+          data:
+            set: tribunal
+            tag: { en: "In the U.S. Senate · June 2021", hi: "अमेरिकी सीनेट में · जून 2021" }
+            source: "Reuters, 9 June 2021"
+            camera:
+              - { x: 40, y: 52, zoom: 1.1 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: airline-boss, x: 22, y: 97, h: 74, enter: fade, flip: true, acts: [{ do: hop, line: 0, word: { en: complicated, hi: मुश्किल }, amt: 4 }, { do: shake, line: 1, word: { en: second step, hi: दूसरा चरण }, amt: 1.4 }] }
+              - { art: icon-key, x: 60, y: 92, h: 36, line: 1, after: 0.1, enter: pop, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: password was, hi: बस पासवर्ड }, amt: 4 }] }
+              - { art: icon-smartphone, x: 81, y: 92, h: 40, line: 1, word: { en: second step, hi: दूसरा चरण }, after: -0.4, enter: fade, idle: none, shadow: 1, acts: [{ do: dim, line: 1, word: { en: second step, hi: दूसरा चरण }, after: 0.0 }] }
+            words:
+              - { kind: bubble, line: 0, word: { en: complicated, hi: मुश्किल }, after: -0.5, side: left, text: { en: "It was a complicated password.", hi: "पासवर्ड मुश्किल था।" }, accent: { en: complicated, hi: मुश्किल }, x: 64, y: 34, w: 74, size: 7.4, until: { line: 1, after: -0.1 } }
+              - { kind: line, line: 1, word: { en: password was, hi: बस पासवर्ड }, after: -0.2, text: { en: "One lock. No second step.", hi: "एक ताला। दूसरा चरण नहीं।" }, accent: { en: No second step, hi: दूसरा चरण नहीं }, x: 69, y: 27, w: 96, size: 9 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }
+        say:
+          - en: Was it a weak one? No. The company's boss told the Senate it was a complicated password.
+            hi: क्या पासवर्ड कमज़ोर था? नहीं। कंपनी के प्रमुख ने सीनेट को बताया कि पासवर्ड मुश्किल था।
+          - en: But the password was all it took. Nothing asked for a second step.
+            hi: लेकिन अंदर आने के लिए बस पासवर्ड काफ़ी था। किसी ने दूसरा चरण नहीं माँगा।
+      - id: two-keys
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 54, zoom: 1.08 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: icon-key, x: 27, y: 92, h: 42, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: your password, hi: आपका पासवर्ड }, amt: 6 }, { do: shake, line: 1, word: { en: steals, hi: चुरा }, amt: 2 }, { do: dim, line: 1, word: { en: outside, hi: बाहर }, after: 0.1 }] }
+              - { art: icon-smartphone, x: 73, y: 92, h: 46, line: 0, word: { en: six-digit, hi: छह अंकों }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: outside, hi: बाहर }, to: 0.8 }] }
+              - { art: icon-shield-check, x: 50, y: 92, h: 50, line: 1, after: 0.0, enter: rise, idle: none, front: true, shadow: 1, acts: [{ do: hop, line: 1, word: { en: outside, hi: बाहर }, amt: 6 }] }
+            words:
+              - { kind: card, line: 0, word: { en: your password, hi: आपका पासवर्ड }, after: 0.0, icon: key, text: { en: "Your password", hi: "आपका पासवर्ड" }, x: 27, y: 24, w: 74, size: 6 }
+              - { kind: card, line: 0, word: { en: six-digit, hi: छह अंकों }, after: 0.0, icon: smartphone, text: { en: "A 6-digit code", hi: "6 अंकों का कोड" }, x: 73, y: 24, w: 74, size: 6 }
+            fx:
+              - { fx: dust, line: 0, word: { en: six-digit, hi: छह अंकों }, after: 0.12, at: [73, 93] }
+        say:
+          - en: Your account here works differently. Every sign-in asks for your password, and then for a six-digit code.
+            hi: यहाँ आपका खाता अलग तरह से काम करता है। हर साइन-इन पहले आपका पासवर्ड माँगता है, और फिर छह अंकों का एक कोड।
+          - en: So if somebody steals the password, they are still standing outside.
+            hi: इसलिए कोई पासवर्ड चुरा भी ले, तब भी वह बाहर ही खड़ा रहता है।
+      - id: study
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            tag: { en: "A Microsoft study, 2023", hi: "माइक्रोसॉफ़्ट की स्टडी, 2023" }
+            source: "Meyer et al., 2023, arXiv 2305.00945"
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+            cast:
+              - { art: hero-data, x: 24, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 0, word: { en: ninety eight, hi: अट्ठानबे }, amt: 6 }] }
+              - { art: icon-key, x: 69, y: 92, h: 34, line: 0, word: { en: business accounts, hi: बिज़नेस खातों }, after: 0.0, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 0, word: { en: already leaked, hi: लीक हो चुके }, amt: 2 }, { do: dim, line: 0, word: { en: second step, hi: दूसरे चरण } }] }
+            words:
+              - { kind: count, line: 0, word: { en: ninety eight, hi: अट्ठानबे }, after: -0.3, to: 98, suffix: "%+", dur: 1.1, label: { en: "less risk of a break-in", hi: "कम ख़तरा, किसी के घुसने का" }, accent: { en: less risk, hi: कम ख़तरा }, x: 69, y: 33 }
+              - { kind: line, line: 0, word: { en: already leaked, hi: लीक हो चुके }, after: -0.3, text: { en: "Password already leaked", hi: "पासवर्ड पहले ही लीक" }, accent: { en: already leaked, hi: पहले ही लीक }, x: 69, y: 33, w: 96, size: 8.6, until: { line: 0, word: { en: ninety eight, hi: अट्ठानबे }, after: -0.4 } }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.5, reach: 70 }
+        say:
+          - en: Microsoft studied business accounts whose passwords had already leaked. The second step cut the risk of a break-in by more than ninety eight percent!
+            hi: माइक्रोसॉफ़्ट ने ऐसे बिज़नेस खातों को देखा जिनके पासवर्ड लीक हो चुके थे। दूसरे चरण ने किसी के घुसने का ख़तरा अट्ठानबे प्रतिशत से भी ज़्यादा घटा दिया!
+            speak: { en: "[Microsoft](/mˈIkɹəsˌɔft/) studied business accounts whose passwords had already leaked. The second step cut the risk of a break-in by more than ninety eight percent!" }
+      - id: three-ways
+        type: motion
+        motion:
+          template: story
+          data:
+            set: shop
+            camera:
+              - { x: 50, y: 54, zoom: 1.06 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-assistant, x: 22, y: 97, h: 72, enter: fade, acts: [{ do: hop, line: 0, amt: 4 }, { do: hop, line: 1, word: { en: more than one, hi: एक से ज़्यादा }, amt: 6 }] }
+            words:
+              - { kind: card, line: 0, word: { en: an app, hi: किसी ऐप }, after: 0.0, icon: smartphone, text: { en: "An app on your phone", hi: "फ़ोन का एक ऐप" }, x: 68, y: 27, w: 92, size: 6 }
+              - { kind: card, line: 0, word: { en: a text message, hi: टेक्स्ट मैसेज }, after: 0.0, icon: mail, text: { en: "A text message", hi: "टेक्स्ट मैसेज" }, x: 68, y: 44, w: 92, size: 6 }
+              - { kind: card, line: 0, word: { en: WhatsApp, hi: WhatsApp }, after: 0.0, icon: message-circle, text: { en: "WhatsApp", hi: "WhatsApp" }, x: 68, y: 61, w: 92, size: 6 }
+              - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: more than one, hi: एक से ज़्यादा }, after: 0.0, text: { en: "Set up two", hi: "दो सेट कीजिए" }, x: 68, y: 82, size: 7.2, rot: -2 }
+            fx:
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Your code comes from", hi: "आपका कोड आता है" } }
+              - { fx: burst, line: 1, word: { en: more than one, hi: एक से ज़्यादा }, after: 0.05, at: [68, 82], size: 36 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 70 }
+        say:
           - en: The code comes from an app on your phone, a text message, or WhatsApp.
             hi: कोड आपके फ़ोन के किसी ऐप से, टेक्स्ट मैसेज से, या WhatsApp से आता है।
             speak: { hi: "कोड आपके फ़ोन के किसी ऐप से, टेक्स्ट मैसेज से, या व्हाट्सऐप से आता है।" }
@@ -127,15 +236,29 @@ chapters:
   - id: wrap
     title: { en: You're protected, hi: आप सुरक्षित हैं }
     scenes:
-      - id: wrap-card
-        type: card
-        card:
-          title: { en: Your account is protected, hi: आपका खाता सुरक्षित है }
-          points:
-            - { en: Every sign-in asks for a code, hi: हर साइन-इन कोड माँगता है }
-            - { en: Text and WhatsApp codes are on, hi: टेक्स्ट और WhatsApp कोड चालू हैं }
-            - { en: Support can reset a lost phone, hi: सहायता खोया फ़ोन रीसेट कर सकती है }
-          icon: badge-check
+      - id: protected
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 56, zoom: 1.12 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+              - { line: 2, word: { en: Your account, hi: आपका खाता }, after: -0.2, x: 50, y: 58, zoom: 1.1, dur: 1.2 }
+            cast:
+              - { art: icon-shield-check, x: 50, y: 94, h: 58, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, amt: 6 }, { do: glow, line: 2, word: { en: Your account, hi: आपका खाता }, to: 0.8 }] }
+              - { art: icon-mail, x: 20, y: 94, h: 34, line: 1, word: { en: Text, hi: टेक्स्ट }, after: 0.0, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 2, after: -0.3, to: left }] }
+              - { art: icon-message-circle, x: 80, y: 94, h: 36, line: 1, word: { en: WhatsApp codes, hi: "WhatsApp, दोनों" }, after: 0.0, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 2, after: -0.3, to: right }] }
+              - { art: hero-community, x: 22, y: 97, h: 62, line: 2, after: 0.1, enter: left, acts: [{ do: hop, line: 2, word: { en: reset it, hi: रीसेट कर }, amt: 6 }] }
+              - { art: hero-assistant, x: 79, y: 97, h: 62, line: 2, word: { en: reset it, hi: रीसेट कर }, after: 0.2, enter: right, acts: [{ do: hop, line: 2, word: { en: Your account, hi: आपका खाता }, amt: 5 }] }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "Password, then code", hi: "पासवर्ड, फिर कोड" }, accent: { en: then code, hi: फिर कोड }, x: 50, y: 22, w: 150, size: 9.6, until: { line: 1, after: -0.1 } }
+              - { kind: line, line: 1, after: 0.0, text: { en: "More than one way in", hi: "अंदर आने के एक से ज़्यादा तरीके" }, accent: { en: More than one, hi: एक से ज़्यादा }, x: 50, y: 22, w: 160, size: 9.6, until: { line: 2, after: -0.1 } }
+              - { kind: line, line: 2, after: 0.0, text: { en: "Lost phone? Support resets it", hi: "फ़ोन खो गया? सहायता रीसेट करती है" }, accent: { en: Support resets it, hi: सहायता रीसेट करती है }, x: 50, y: 22, w: 165, size: 8.6, until: { line: 2, word: { en: Your account, hi: आपका खाता }, after: -0.2 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: Your account, hi: आपका खाता }, after: 0.0, text: { en: "Your account stays yours", hi: "आपका खाता आपका ही रहेगा" }, x: 50, y: 22, size: 8, rot: -2 }
+            fx:
+              - { fx: confetti, line: 2, word: { en: Your account, hi: आपका खाता }, after: 0.1, at: [50, 30] }
         say:
           - en: That's it! Every sign-in now asks for a code.
             hi: बस इतना ही! अब हर साइन-इन एक कोड माँगता है।

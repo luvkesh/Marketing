@@ -179,7 +179,7 @@ test("approvals: a person saves their WhatsApp number and turns on the daily mes
   await card.getByLabel("Your WhatsApp number").fill("98765 43210");
   await card.getByRole("checkbox").check();
   await card.getByRole("button", { name: "Save my number" }).click();
-  await expect(card.getByText("Write the phone number with its country code, such as +91 98765 43210.")).toBeVisible();
+  await expect(card.getByText("Write the phone number with its country code, starting with +.")).toBeVisible();
   await card.getByLabel("Your WhatsApp number").fill("+91 98765 43210");
   await card.getByRole("button", { name: "Save my number" }).click();
   await expect(page.getByText("Your WhatsApp number is saved. Choose a time to turn the daily message on.")).toBeVisible();

@@ -312,7 +312,7 @@ describe("A lesson's class", () => {
     );
     expect(html).toContain('lang="hi"');
     expect(html).toContain("चुनौती");
-    expect(html).toContain("AI को यह ब्रीफ़ दीजिए");
+    expect(html).toContain("AI को यह ब्रीफ़ दें");
     expect(html).toContain("बारह सीटें बाक़ी हैं।");
     expect(html).toContain("होम आपके मेन्यू में नहीं है।");
     expect(html).not.toContain("href=");

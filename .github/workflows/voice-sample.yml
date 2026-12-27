@@ -1,0 +1,47 @@
+# A few lines of a film in a voice that takes direction (Google, ElevenLabs), to be heard before
+# any film changes (tools/video/mosvideo/sample.py). It publishes nothing. Started by hand, or by a push to a
+# branch that changes a sample: directions are tried out before they are merged. A fork's push
+# runs in the fork, where the keys are not. A push speaks the sample being worked on now.
+name: Voice sample
+
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["tools/video/voice-samples/**"]
+  workflow_dispatch:
+    inputs:
+      sample:
+        description: "Which lines: a file of tools/video/voice-samples, without .yaml"
+        type: string
+        default: "lesson-2"
+
+permissions:
+  contents: read
+
+jobs:
+  speak:
+    name: Speak the sample
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tools/video
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Speak it
+        env:
+          GEMINI_VOICE_API_KEY: ${{ secrets.GEMINI_VOICE_API_KEY }}
+          ELEVENLABS_VOICE_API_KEY: ${{ secrets.ELEVENLABS_VOICE_API_KEY }}
+          SAMPLE: ${{ inputs.sample || 'lesson-2-elevenlabs' }}
+        run: uv run python -m mosvideo voice-sample "voice-samples/$SAMPLE.yaml" --show
+      - uses: actions/upload-artifact@v7
+        with:
+          name: voice-sample
+          path: tools/video/out/voice-samples/*.mp3
+          if-no-files-found: ignore
+          retention-days: 14

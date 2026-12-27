@@ -7,7 +7,7 @@ import type { Tone } from "@mos/ui";
 
 import { channelName } from "./inbox";
 import { departmentName } from "./names";
-import { DEFAULT_LOCALE, translator } from "@/lib/i18n";
+import { DEFAULT_LOCALE, type Locale, translator } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/i18n/en";
 
 export type Pause = components["schemas"]["PauseOut"];
@@ -74,10 +74,18 @@ export function forBrand(pauses: readonly Pause[], brandId: string): Pause[] {
   return pauses.filter((p) => p.brand_id === null || p.brand_id === brandId);
 }
 
-/** The status on every page: whether the AI can act in this brand. */
-export function pauseStatus(view: Pauses | null, brandId: string): { tone: Tone; label: string } {
+/**
+ * The status on every page: whether the AI can act in this brand, in words. English by
+ * default, for a sentence of an English page ("Paused: this brand. Your AI helpers…"); a
+ * status shown on its own, beside the top bar's, takes the person's language.
+ */
+export function pauseStatus(
+  view: Pauses | null,
+  brandId: string,
+  locale: Locale = DEFAULT_LOCALE,
+): { tone: Tone; label: string } {
   const { tone, key, n } = pauseState(view, brandId);
-  return { tone, label: translator(DEFAULT_LOCALE)(key, { n }) };
+  return { tone, label: translator(locale)(key, { n }) };
 }
 
 /** The same status as a message key, for the top bar in the person's language. */

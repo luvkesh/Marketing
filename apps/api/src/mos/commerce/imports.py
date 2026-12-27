@@ -186,7 +186,7 @@ def _in_columns(detail: str) -> str:
     return detail
 
 
-def _customer(cells: dict[str, str], calling_code: str) -> customers.CustomerIn | None:
+def _customer(cells: dict[str, str], calling_code: str | None) -> customers.CustomerIn | None:
     found = customers.CustomerIn(
         cells.get("customer_id") or None,
         cells.get("email") or None,
@@ -206,7 +206,10 @@ def _currency(cells: dict[str, str]) -> str:
 
 
 def _parse_orders(
-    rows: list[tuple[int, dict[str, str]]], zone: ZoneInfo, calling_code: str, result: ImportResult
+    rows: list[tuple[int, dict[str, str]]],
+    zone: ZoneInfo,
+    calling_code: str | None,
+    result: ImportResult,
 ) -> list[tuple[list[int], ingest.OrderIn]]:
     grouped: dict[str, tuple[list[int], ingest.OrderIn, list[ingest.RefundIn]]] = {}
     for line, cells in rows:
@@ -264,7 +267,10 @@ def _parse_orders(
 
 
 def _parse_conversions(
-    rows: list[tuple[int, dict[str, str]]], zone: ZoneInfo, calling_code: str, result: ImportResult
+    rows: list[tuple[int, dict[str, str]]],
+    zone: ZoneInfo,
+    calling_code: str | None,
+    result: ImportResult,
 ) -> list[tuple[list[int], ingest.ConversionIn]]:
     out: list[tuple[list[int], ingest.ConversionIn]] = []
     for line, cells in rows:
@@ -312,7 +318,7 @@ async def run(
     text: str,
     *,
     time_zone: str,
-    default_calling_code: str,
+    default_calling_code: str | None,
     now: datetime,
 ) -> ImportResult:
     if ctx.user_id is None:

@@ -80,6 +80,10 @@ def main(argv: list[str] | None = None) -> int:
     pb.add_argument("parts", nargs="*", type=Path)
     pb.add_argument("--bucket", required=True)
     pb.add_argument("--out", type=Path, default=None, help="also keep the published manifest here")
+    vs = sub.add_parser("voice-sample", help="some lines in a voice that takes direction, to be heard")
+    vs.add_argument("path", type=Path)
+    vs.add_argument("--out", type=Path, default=ROOT / "out/voice-samples")
+    vs.add_argument("--show", action="store_true", help="also print each clip as text")
     args = parser.parse_args(argv)
 
     if args.command == "check":
@@ -99,6 +103,11 @@ def main(argv: list[str] | None = None) -> int:
         from mosvideo.publish import publish
 
         return publish(args.bucket, args.parts, args.out)
+
+    if args.command == "voice-sample":
+        from mosvideo.sample import sample
+
+        return sample(args.path, args.out, args.show)
 
     if args.command == "stills":
         from mosvideo.build import stills

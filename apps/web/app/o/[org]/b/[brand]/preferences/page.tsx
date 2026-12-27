@@ -9,7 +9,7 @@ import { ThemePicker } from "@/components/theme-picker";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { callingCode, countryChoices, countryName } from "@/lib/countries";
-import { formatDay, LOCALES, translator } from "@/lib/i18n";
+import { currencyNames, formatDay, LOCALES, translator } from "@/lib/i18n";
 import { count } from "@/lib/numbers";
 import { PENDING_CODE_COOKIE, currencyName } from "@/lib/preferences";
 import { preferences } from "@/lib/preferences-server";
@@ -290,7 +290,25 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
               variant="secondary"
             >
               <Field id="currency" label={t("prefs.currency.field")}>
-                <CurrencyPicker id="currency" name="currency" defaultValue={currency} className="max-w-sm" title={t("prefs.currency.field")} />
+                <CurrencyPicker
+                  id="currency"
+                  name="currency"
+                  defaultValue={currency}
+                  className="max-w-sm"
+                  title={t("prefs.currency.field")}
+                  names={currencyNames(locale)}
+                  labels={{
+                    hint: t("prefs.currency.picker.hint"),
+                    search: t("prefs.currency.picker.search"),
+                    searchPlaceholder: t("prefs.currency.picker.placeholder"),
+                    list: t("prefs.currency.picker.list"),
+                    close: t("prefs.currency.picker.close"),
+                    foundOne: t("prefs.currency.picker.found_one"),
+                    // The picker fills in the number and what was typed.
+                    foundMany: t("prefs.currency.picker.found_many", { n: "{n}" }),
+                    none: t("prefs.currency.picker.none", { q: "{q}" }),
+                  }}
+                />
               </Field>
             </ActionForm>
           ) : (

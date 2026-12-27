@@ -155,6 +155,85 @@ def test_prices_are_found_by_their_currency_marker() -> None:
     assert prices.find("the 220 BIG 10 hours 5") == []
 
 
+def test_local_rupee_and_dirham_forms_are_prices() -> None:
+    def found(text: str, currency: str | None = None) -> list[tuple[str, list[str]]]:
+        return [(p.amount, sorted(p.currencies)) for p in prices.find(text, currency)]
+
+    for text in ["ரூ.499", "रु 499", "रू 499", "499 rupees", "Rupees 499", "499/-", "₨ 499"]:
+        assert found(text) == [("499", ["INR"])], text
+    assert found("220 درهم") == [("220", ["AED"])]
+    assert found("220 د.إ") == [("220", ["AED"])]
+    # Native digits are read as the number.
+    assert found("₹४९९ में") == [("499", ["INR"])]
+    assert found("٢٢٠ درهم") == [("220", ["AED"])]
+    # "Rs" is the market's rupee where it is one (Nepal, Pakistan, Sri Lanka), INR otherwise.
+    assert found("Rs 799", "NPR") == [("799", ["NPR"])]
+    assert found("रू 799", "NPR") == [("799", ["NPR"])]
+    assert found("Rs 799", "AED") == [("799", ["INR"])]
+    assert found("₹799", "NPR") == [("799", ["INR"])]
+    # A rupee abbreviation inside a word is no price.
+    assert found("गुरु 5 बार, Hrs 5") == []
+
+
+def test_capital_words_that_are_also_currency_codes_are_not_prices() -> None:
+    assert prices.find("SALE FOR ALL 3 DAYS") == []
+    assert prices.find("GET 20 ALL items, TOP 10, 100 CUP, 50 USDT") == []
+    assert [p.text for p in prices.find("TRY 2 hours booking. ₹499 only.")] == ["₹499"]
+    assert [p.text for p in prices.find("TRY 2 hours. AED 499")] == ["AED 499"]
+
+
+def test_amounts_are_read_in_the_currency_s_own_decimals() -> None:
+    assert prices.amount_minor("1,234.56", "EUR") == 123_456
+    assert prices.amount_minor("1.234,56", "EUR") == 123_456
+    assert prices.amount_minor("12,50", "EUR") == 1_250
+    assert prices.amount_minor("1,50,000", "INR") == 15_000_000
+    assert prices.amount_minor("12.345", "KWD") == 12_345
+    assert prices.amount_minor("15,000", "JPY") == 15_000
+    assert prices.amount_minor("1.5", "JPY") is None
+    assert prices.amount_minor("१,२९९", "INR") == 129_900
+
+
+def test_figures_are_kept_in_any_script_s_digits_and_grouping() -> None:
+    limits = formats.limits("instagram", "post")
+    original = {"text": "Book in 2 hours, from 1,299 or 1,50,000 points"}
+    for text in [
+        "२ घंटे में बुक करें, 1299 या 150,000 पॉइंट्स",
+        "٢ گھنٹے میں بک کریں، ١٬٢٩٩ یا 1,50,000 پوائنٹس",  # noqa: RUF001 (Arabic-Indic digits)
+        "2 மணி நேரத்தில், ௧,௨௯௯ அல்லது 150000 புள்ளிகள்",
+    ]:
+        ok = check(original, {"text": text}, limits, [])
+        assert ok["checks"]["figures_kept@1"] == [], text
+    changed = check(original, {"text": "३ घंटे में, 1299 या 150,000"}, limits, [])
+    assert changed["checks"]["figures_kept@1"] == ["2: missing"]
+
+
+def test_a_rupee_price_with_no_sign_is_seen_in_a_dirham_market() -> None:
+    limits = formats.limits("instagram", "post")
+    for price in ["499/-", "499 rupees"]:
+        text = f"Flights from {price} only"
+        got = check({"text": text}, {"text": text}, limits, [], "AED")
+        assert got["checks"]["prices_set@1"] == [f"{price}: not in AED"], got
+    nepal = check({"text": "From ₹499"}, {"text": "From Rs 799"}, limits, [], "NPR")
+    assert nepal["passed"] is True, nepal
+    tamil = check({"text": "From ₹499"}, {"text": "ரூ.499 முதல்"}, limits, [], "INR")
+    assert tamil["passed"] is True, tamil
+
+
+def test_a_version_s_text_has_a_size_limit() -> None:
+    from pydantic import ValidationError
+
+    from mos.languages.service import MAX_TEXT, TranslationIn
+
+    TranslationIn.model_validate({"language": "ta-IN", "copy": {"text": "அ" * MAX_TEXT}})
+    for copy in [
+        {"text": "அ" * (MAX_TEXT + 1)},
+        {"posts": ["அ" * (MAX_TEXT + 1)]},
+        {f"f{i}": "x" for i in range(61)},
+    ]:
+        with pytest.raises(ValidationError):
+            TranslationIn.model_validate({"language": "ta-IN", "copy": copy})
+
+
 DUBAI_ORIGINAL = {"text": "Skyways to Dubai from ₹24,999, 3 nights"}
 
 
@@ -196,7 +275,9 @@ async def test_markets_take_states_cities_and_brand_languages(t: Team) -> None:
     for body in bad:
         assert (await t.call("owner", "POST", "/markets", body)).status_code == 422, body
     # A market from before keeps working with no places: the whole country.
-    gulf = await t.made("owner", "POST", "/markets", {"country": "AE", "currency": "AED"})
+    gulf = await t.made(
+        "owner", "POST", "/markets", {"country": "AE", "currency": "AED", "languages": ["en-IN"]}
+    )
     assert gulf["places"] == []
 
 
@@ -209,7 +290,13 @@ async def test_a_market_version_is_kept_apart_and_its_market_keeps_its_currency(
     # has a bare figure; finding prices is tested above.
     a = await approved_adaptation(t, test_db, copy=ORIGINAL)
     path = f"/adaptations/{a['id']}/translations"
-    dubai = {"country": "AE", "region": "Dubai", "places": ["AE-DU"], "currency": "AED"}
+    dubai = {
+        "country": "AE",
+        "region": "Dubai",
+        "places": ["AE-DU"],
+        "currency": "AED",
+        "languages": ["hi-IN"],
+    }
     gulf = await t.made("owner", "POST", "/markets", dubai)
     body = {
         "language": "en-IN",
@@ -257,3 +344,73 @@ async def test_a_market_version_is_kept_apart_and_its_market_keeps_its_currency(
     exited = dubai | {"status": "exited"}
     assert (await t.call("owner", "PUT", f"/markets/{gulf['id']}", exited)).status_code == 200
     assert problem(await t.call("marketer", "POST", path, body)) == (409, "market_exited")
+
+
+@pytest.mark.integration
+async def test_markets_are_real_places_and_languages_and_never_the_same_twice(
+    t: Team,
+) -> None:
+    base = {"country": "IN", "currency": "INR", "languages": ["mr-IN"]}
+    for bad in [
+        base | {"country": "ZZ"},
+        base | {"languages": ["zz-ZZ", "klingon"]},
+        base | {"languages": []},
+        {"country": "IN", "currency": "INR"},
+    ]:
+        assert (await t.call("owner", "POST", "/markets", bad)).status_code == 422, bad
+    maha = await t.made("owner", "POST", "/markets", base | {"region": "Tamil Nadu "})
+    assert maha["region"] == "Tamil Nadu"
+    for clash in [
+        base | {"region": "tamil nadu"},
+        base | {"region": "  TAMIL   NADU"},
+    ]:
+        assert problem(await t.call("owner", "POST", "/markets", clash)) == (
+            409,
+            "market_exists",
+        )
+    pune = await t.made(
+        "owner", "POST", "/markets", base | {"region": "Pune", "places": ["IN-MH/Pune"]}
+    )
+    twin = base | {"region": "Pune2", "places": ["in-mh/pune"]}
+    assert problem(await t.call("owner", "POST", "/markets", twin)) == (409, "market_exists")
+    # A market inside another is its own (Maharashtra and Pune): only the same one twice is
+    # refused, and a market can be saved again as it is.
+    await t.made("owner", "POST", "/markets", base | {"region": "Maha", "places": ["IN-MH"]})
+    again = base | {"region": "Pune", "places": ["IN-MH/Pune"]}
+    assert (await t.call("owner", "PUT", f"/markets/{pune['id']}", again)).status_code == 200
+    renamed = again | {"region": "tamil nadu"}
+    assert problem(await t.call("owner", "PUT", f"/markets/{pune['id']}", renamed)) == (
+        409,
+        "market_exists",
+    )
+
+
+@pytest.mark.integration
+async def test_a_market_with_versions_keeps_its_country_and_places(
+    t: Team, test_db: DbHandles
+) -> None:
+    await set_languages(t)
+    a = await approved_adaptation(t, test_db, copy=ORIGINAL)
+    tn = {
+        "country": "IN",
+        "region": "Tamil Nadu",
+        "places": ["IN-TN"],
+        "currency": "INR",
+        "languages": ["ta-IN"],
+    }
+    market = await t.made("owner", "POST", "/markets", tn)
+    body = {"language": "ta-IN", "market_id": market["id"], "copy": {"text": "Skyways 2,999"}}
+    await t.made("marketer", "POST", f"/adaptations/{a['id']}/translations", body)
+    at = f"/markets/{market['id']}"
+    for moved in [
+        tn | {"country": "AE", "places": []},
+        tn | {"places": ["IN-KL", "IN-TN"]},
+        tn | {"places": []},
+    ]:
+        assert problem(await t.call("owner", "PUT", at, moved)) == (409, "market_in_use"), moved
+    # Its name, status and other languages may still change.
+    renamed = tn | {"region": "TN", "languages": ["ta-IN", "en-IN"], "status": "paused"}
+    assert (await t.call("owner", "PUT", at, renamed)).status_code == 200
+    huge = body | {"copy": {"text": "அ" * 200_000}}
+    r = await t.call("marketer", "POST", f"/adaptations/{a['id']}/translations", huge)
+    assert r.status_code == 422

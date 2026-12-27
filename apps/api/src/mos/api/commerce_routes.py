@@ -21,6 +21,7 @@ from mos.audit import service as audit
 from mos.commerce import api as commerce
 from mos.commerce import attribution, commercial, demo, imports, keys
 from mos.commerce import comparison as money_comparison
+from mos.commerce.customers import org_calling_code
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.measurement.values import MetricValue
@@ -291,7 +292,12 @@ class SalesImportIn(BaseModel):
         max_length=64,
         description="For times without a zone; the brand's time zone when not given.",
     )
-    default_calling_code: str = Field(default="91", pattern=r"^[1-9][0-9]{0,2}$")
+    default_calling_code: str | None = Field(
+        default=None,
+        pattern=r"^[1-9][0-9]{0,2}$",
+        description="For phone numbers without a country code; the organization's "
+        "country's code when not given.",
+    )
 
 
 class SalesRowProblemOut(BaseModel):
@@ -342,7 +348,8 @@ async def import_orders(body: SalesImportIn, scope: Manage, request: Request, ma
             body.kind,
             body.csv,
             time_zone=zone,
-            default_calling_code=body.default_calling_code,
+            default_calling_code=body.default_calling_code
+            or await org_calling_code(session, scope.ctx.org_id),
             now=datetime.now(UTC),
         )
         if body.kind == "orders":

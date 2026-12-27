@@ -12,7 +12,6 @@ import { api, data } from "@/lib/api";
 import { asLocale, translator } from "@/lib/i18n";
 import { localizeNav } from "@/lib/i18n/nav";
 import { NAV, NAV_GROUPS, visibleNav } from "@/lib/nav";
-import { recordMetadata } from "@/lib/record-title";
 import { rightsIn } from "@/lib/roles";
 import { preferences } from "@/lib/preferences-server";
 

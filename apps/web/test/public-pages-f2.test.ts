@@ -9,10 +9,10 @@ describe("public pages (round three, f2)", () => {
     expect(wrapped).not.toContain("whitespace-nowrap");
     expect(wrapped).not.toContain("h-10");
     expect(wrapped).not.toContain("shrink-0");
-    // Other buttons are unchanged.
+    // Other buttons keep their usual height (they too wrap a label too long for the card).
     const plain = buttonVariants({ variant: "secondary" }).split(" ");
-    expect(plain).toContain("whitespace-nowrap");
-    expect(plain).toContain("h-10");
+    expect(plain).toContain("min-h-10");
+    expect(plain).not.toContain("h-auto");
   });
 });
 

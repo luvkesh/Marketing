@@ -21,6 +21,14 @@ function sectionInView(): number {
   return at;
 }
 
+/** The line under the part's name: what the tour is doing now. */
+export function tourStatus(s: { paused: boolean; finished: boolean; failed: boolean; last: boolean }): string {
+  if (s.paused) return "Paused";
+  if (s.failed) return s.last ? "Read the words. That's the tour." : "Read the words, then scroll on";
+  if (s.finished) return s.last ? "That's the tour. Thanks for listening!" : "Scroll on for the next part";
+  return "Playing";
+}
+
 /**
  * The landing page's audio tour (lib/site.ts TOUR). Nothing loads or plays until the visitor
  * presses "Listen to the tour". After that the page never moves by itself: each part's
@@ -40,6 +48,10 @@ export function LandingTour() {
   const [failed, setFailed] = useState(false);
   const [host, setHost] = useState<Element | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement | null>(null);
+  // The player's height, so the page gets as much room at its end and the player never covers
+  // the footer.
+  const [room, setRoom] = useState(0);
   // One element for the whole tour: a browser lets it play once the visitor has pressed play on it.
   const audio = useRef<HTMLAudioElement | null>(null);
   // The part whose recording the element holds now, so a part is never started twice in a row.
@@ -88,12 +100,15 @@ export function LandingTour() {
   }, []);
 
   const close = useCallback(() => {
+    // Focus goes back to the opener only when it was in the player (which is going away), and
+    // without scrolling: the visitor stays where they were reading.
+    const inside = Boolean(panel.current?.contains(document.activeElement));
     stop();
     setOpen(false);
     setPaused(false);
     setFinished(false);
     setFailed(false);
-    opener.current?.focus();
+    if (inside) opener.current?.focus({ preventScroll: true });
   }, [stop]);
 
   // Follow the visitor's scrolling: a new part of the page plays its part of the tour.
@@ -130,7 +145,10 @@ export function LandingTour() {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+      // An Escape that a dialog (the sign-in pop-up) has already used closes only that dialog.
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (e.target instanceof Element && e.target.closest("[role=dialog],[role=alertdialog]")) return;
+      close();
     };
     const onHide = () => {
       audio.current?.pause();
@@ -145,6 +163,16 @@ export function LandingTour() {
   }, [open, close]);
 
   useEffect(() => stop, [stop]);
+
+  useEffect(() => {
+    const el = panel.current;
+    if (!open || !el || typeof ResizeObserver === "undefined") return;
+    const measure = () => setRoom(el.offsetHeight);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [open, host]);
 
   const begin = (from: Element) => {
     setHost(from.closest(".sg") ?? document.body);
@@ -168,6 +196,12 @@ export function LandingTour() {
       setPaused(true);
       audio.current?.pause();
     }
+  };
+
+  // When the sound failed, the main button tries it again instead of pausing a silent tour.
+  const retry = () => {
+    setPaused(false);
+    start(index);
   };
 
   const toggleMute = () => {
@@ -199,7 +233,10 @@ export function LandingTour() {
       </button>
 
       {open && step && host ? createPortal(
-        <section aria-label="Audio tour" className="sg-tour">
+        <>
+        {/* Room at the page's end as tall as the player, so the footer can scroll out from under it. */}
+        <div aria-hidden="true" data-tour-room="" style={{ height: room ? `calc(${room}px + 2rem)` : undefined }} />
+        <section ref={panel} aria-label="Audio tour" className="sg-tour">
           <div className="sg-tour-bar" aria-hidden="true">
             <span style={{ width: `${((index + 1) / TOUR.length) * 100}%` }} />
           </div>
@@ -215,17 +252,23 @@ export function LandingTour() {
                 {step.label} · {index + 1} of {TOUR.length}
               </p>
               <p className="sg-dim truncate text-xs" aria-live="polite">
-                {paused ? "Paused" : finished ? (last ? "That's the tour. Thanks for listening!" : "Scroll on for the next part") : "Playing"}
+                {tourStatus({ paused, finished, failed, last })}
               </p>
             </div>
-            <button
-              type="button"
-              className="sg-tour-btn sg-tour-btn-main"
-              aria-label={paused ? "Resume the tour" : "Pause the tour"}
-              onClick={togglePause}
-            >
-              {paused ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
-            </button>
+            {failed && !paused ? (
+              <button type="button" className="sg-tour-btn sg-tour-btn-main" aria-label="Try the sound again" onClick={retry}>
+                <Play className="size-4" aria-hidden="true" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="sg-tour-btn sg-tour-btn-main"
+                aria-label={paused ? "Resume the tour" : "Pause the tour"}
+                onClick={togglePause}
+              >
+                {paused ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
+              </button>
+            )}
             <button
               type="button"
               className="sg-tour-btn"
@@ -251,7 +294,8 @@ export function LandingTour() {
               <X className="size-4" aria-hidden="true" />
             </button>
           </div>
-        </section>,
+        </section>
+        </>,
         host,
       ) : null}
     </>

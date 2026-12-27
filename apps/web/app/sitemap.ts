@@ -6,5 +6,6 @@ export const dynamic = "force-dynamic";
 
 /** Only the public landing page; everything else needs a sign-in. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: `${siteUrl()}/`, changeFrequency: "weekly", priority: 1 }];
+  // The same address as the page's canonical link, which Next writes without the slash.
+  return [{ url: siteUrl(), changeFrequency: "weekly", priority: 1 }];
 }

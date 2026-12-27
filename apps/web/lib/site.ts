@@ -8,6 +8,13 @@ export const SITE_NAME = "AutoGrow X";
 export const SITE_TITLE =
   "AutoGrow X: AI marketing that runs itself";
 
+/**
+ * The Open Graph fields every page shares. No title, description or url: Next fills og:title
+ * and og:description from each page's own, so a shared /css-lib link does not preview as the
+ * home page (t1-12). The landing page adds its url.
+ */
+export const SITE_OPEN_GRAPH = { type: "website", siteName: SITE_NAME, locale: "en_IN" } as const;
+
 export const SITE_DESCRIPTION =
   "Set a goal and a budget. AutoGrow X plans, creates, publishes, advertises and improves " +
   "your marketing day and night, on its own, inside the limits you set.";

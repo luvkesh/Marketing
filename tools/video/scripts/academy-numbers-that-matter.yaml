@@ -12,6 +12,7 @@ fixture: demo-business
 music: calm
 narrator: heart
 icon: chart-column
+title_after: yahoo
 sources:
   - { title: "The Surprising Power of Online Experiments (Ron Kohavi and Stefan Thomke, Harvard Business Review, Sept-Oct 2017)", url: "https://web-docs.stern.nyu.edu/executive/The%20Surprising%20Power%20of%20Online%20Experiments.pdf" }
   - { title: "Meta ads attribution setting: a complete guide, default 7-day click and 1-day view (Jon Loomer, updated 1 Mar 2025)", url: "https://www.jonloomer.com/meta-ads-attribution-setting-a-complete-guide/" }
@@ -23,13 +24,24 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Same ads, two answers", hi: "वही विज्ञापन, दो जवाब" }
-            lines:
-              - { text: { en: "Up to 1,198% more searches.", hi: "1,198% तक ज़्यादा सर्च।" }, accent: { en: "1,198%", hi: "1,198%" }, line: 0 }
-              - { text: { en: "Or 5.4%.", hi: "या 5.4%।" }, accent: { en: "5.4%", hi: "5.4%" }, line: 1 }
-              - { text: { en: Only one of them was true., hi: इनमें से सिर्फ़ एक सच था। }, small: true, line: 2 }
+            set: night-desk
+            tag: { en: "A true story · Yahoo", hi: "एक सच्ची कहानी · याहू" }
+            source: "Kohavi and Thomke, Harvard Business Review, Sept-Oct 2017"
+            camera:
+              - { x: 44, y: 54, zoom: 1.1 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-data, x: 20, y: 97, h: 66, enter: fade, acts: [{ do: hop, line: 0, word: { en: eleven hundred, hi: ग्यारह सौ }, amt: 8 }, { do: shake, line: 1, word: { en: five point four, hi: पाँच दशमलव }, after: 0.3, amt: 1.4 }] }
+              - { art: icon-megaphone, x: 76, y: 90, h: 28, enter: fade, idle: none, shadow: 1 }
+              - { art: icon-flask-conical, x: 76, y: 90, h: 28, line: 1, word: { en: controlled experiment, hi: कंट्रोल्ड एक्सपेरिमेंट }, after: -0.2, enter: drop, idle: none, shadow: 1, front: true }
+            words:
+              - { kind: count, line: 0, word: { en: eleven hundred, hi: ग्यारह सौ }, after: -0.4, to: 1198, prefix: "+", suffix: "%", dur: 1.4, label: { en: "brand searches, it seemed", hi: "ब्रांड सर्च, ऐसा लगा" }, accent: { en: it seemed, hi: ऐसा लगा }, x: 58, y: 30, until: { line: 1, word: { en: five point four, hi: पाँच दशमलव }, after: -0.3 } }
+              - { kind: count, line: 1, word: { en: five point four, hi: पाँच दशमलव }, after: -0.3, to: 5.4, decimals: 1, prefix: "+", suffix: "%", dur: 0.8, label: { en: "the real rise", hi: "असली बढ़त" }, accent: { en: real, hi: असली }, x: 58, y: 30 }
+              - { kind: stamp, style: board, tone: gold, line: 2, word: { en: two answers, hi: दो जवाब }, after: 0.0, text: { en: "Two answers, one true", hi: "दो जवाब, एक सच" }, x: 58, y: 58, size: 5.6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }
         say:
           - en: Yahoo once checked whether display ads for a brand made people search for that brand. Looking at the data, searches seemed to jump by up to eleven hundred and ninety-eight percent.
             hi: याहू ने एक बार जाँचा कि किसी ब्रांड के डिस्प्ले विज्ञापन लोगों को उस ब्रांड को सर्च करने पर मजबूर करते हैं या नहीं। डेटा देखकर लगा कि सर्च ग्यारह सौ अट्ठानबे प्रतिशत तक बढ़ गई।
@@ -40,20 +52,25 @@ chapters:
       - id: yahoo
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: Yahoo display ads, hi: याहू के डिस्प्ले विज्ञापन }
-            title: { en: What the ads really did, hi: विज्ञापनों ने असल में क्या किया }
-            value: 5.4
-            decimals: 1
-            suffix: { en: "%", hi: "%" }
-            label: { en: more searches in the controlled experiment, hi: कंट्रोल्ड एक्सपेरिमेंट में ज़्यादा सर्च }
-            accent: { en: controlled experiment, hi: कंट्रोल्ड एक्सपेरिमेंट }
-            line: 0
-            bars:
-              - { label: { en: Before and after view, hi: पहले और बाद की तुलना }, value: 1198, text: { en: "871-1,198%", hi: "871-1,198%" }, line: 1 }
-              - { label: { en: Controlled experiment, hi: कंट्रोल्ड एक्सपेरिमेंट }, value: 5.4, text: { en: "5.4%", hi: "5.4%" }, best: true, line: 2 }
+            set: stage
             source: "Kohavi and Thomke, Harvard Business Review, Sept-Oct 2017"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: icon-calendar, x: 22, y: 88, h: 24, line: 0, word: { en: same weeks, hi: उन्हीं हफ़्तों }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 2, after: -0.3, to: left }] }
+              - { art: icon-party-popper, x: 38, y: 88, h: 24, line: 0, word: { en: same weeks, hi: उन्हीं हफ़्तों }, after: 0.0, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 2, after: -0.3, to: left }] }
+              - { art: icon-megaphone, x: 54, y: 88, h: 24, line: 0, word: { en: same weeks, hi: उन्हीं हफ़्तों }, after: 0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 2, after: -0.3, to: left }] }
+              - { art: family, x: 30, y: 97, h: 54, line: 2, word: { en: some people, hi: कुछ लोगों }, after: -0.2, enter: left, acts: [{ do: hop, line: 2, word: { en: true effect, hi: असली असर }, amt: 5 }] }
+              - { art: traveller, x: 76, y: 97, h: 56, flip: true, line: 2, word: { en: not to others, hi: कुछ को नहीं }, after: -0.2, enter: right }
+            words:
+              - { kind: line, line: 0, word: { en: other things, hi: और भी }, after: 0.0, text: { en: "Other things changed too", hi: "और भी बहुत कुछ बदला" }, x: 40, y: 30, w: 100, size: 6.4, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: luggage, tone: bad, line: 1, word: { en: before and after, hi: श्रेय }, after: 0.0, text: { en: "Before and after: 871 to 1,198%", hi: "पहले और बाद: 871 से 1,198%" }, x: 44, y: 34, size: 5, rot: -2, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: picked, hi: रैंडम }, after: 0.0, text: { en: "Picked at random", hi: "रैंडम तरीके से" }, x: 54, y: 19, w: 80, size: 6 }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: true effect, hi: असली असर }, after: 0.0, text: { en: "The gap = the true effect", hi: "फ़र्क = असली असर" }, x: 54, y: 31, size: 5.6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
           - en: Why was the first answer so wrong? Because other things changed in the same weeks.
             hi: पहला जवाब इतना गलत क्यों था? क्योंकि उन्हीं हफ़्तों में और भी बहुत कुछ बदला था।
@@ -64,14 +81,21 @@ chapters:
       - id: causality
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            text: { en: "Clearly, observational studies cannot establish causality.", hi: "साफ़ है, सिर्फ़ देखकर किए गए अध्ययन कारण साबित नहीं कर सकते।" }
-            accent: { en: cannot establish causality, hi: कारण साबित नहीं कर सकते }
-            who: Ron Kohavi and Stefan Thomke
-            role: { en: "Harvard Business Review, on the Yahoo study", hi: "हार्वर्ड बिज़नेस रिव्यू, याहू के अध्ययन पर" }
-            source: "Harvard Business Review, Sept-Oct 2017"
-            line: 0
+            set: tribunal
+            source: "Kohavi and Thomke, Harvard Business Review, Sept-Oct 2017"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: judge, on_set: true, x: 22, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: plainly, hi: साफ़ लिखा }, amt: 4 }, { do: shake, line: 1, word: { en: proves nothing, hi: कुछ साबित }, amt: 1.2 }] }
+              - { art: icon-party-popper, x: 66, y: 90, h: 28, line: 1, word: { en: Diwali, hi: दिवाली }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 1, word: { en: proves nothing, hi: कुछ साबित }, after: 0.2 }] }
+            words:
+              - { kind: line, line: 0, word: { en: Watching the numbers, hi: आँकड़ों को }, after: -0.2, text: { en: "“Watching numbers move can't tell you why.”", hi: "“आँकड़े बदलते देखकर कारण पता नहीं चलता।”" }, accent: { en: why, hi: कारण }, x: 64, y: 28, w: 100, size: 5.6, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: So did everyone's, hi: सबकी बढ़ी }, after: 0.0, text: { en: "Everyone's sales went up", hi: "सबकी बिक्री बढ़ी" }, x: 64, y: 28, w: 100, size: 6 }
+              - { kind: stamp, style: ink, tone: bad, line: 1, word: { en: proves nothing, hi: कुछ साबित }, after: 0.0, text: { en: "Proves nothing", hi: "कुछ साबित नहीं" }, x: 66, y: 48, size: 6.4, rot: -4 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
           - en: Ron Kohavi, who ran experiments at Microsoft, wrote it plainly with Stefan Thomke of Harvard. Watching the numbers move cannot tell you what caused them.
             speak: { en: "Ron [Kohavi](/kOhˈɑvi/), who ran experiments at [Microsoft](/mˈIkɹəsˌɔft/), wrote it plainly with [Stefan](/stˈɛfən/) [Thomke](/tˈɑmki/) of [Harvard](/hˈɑɹvəɹd/). Watching the numbers move cannot tell you what caused them." }
@@ -85,21 +109,23 @@ chapters:
       - id: vanity
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Which number changes what you do?", hi: "कौन सा आँकड़ा आपका अगला कदम बदलता है?" }
-            left:
-              label: { en: Vanity numbers, hi: दिखावे के आँकड़े }
-              text: { en: "Total followers, total likes, total views", hi: "कुल फ़ॉलोअर्स, कुल लाइक्स, कुल व्यूज़" }
-              note: { en: "They mostly go up. They never tell you what to fix.", hi: "ये ज़्यादातर बढ़ते ही हैं। ये कभी नहीं बताते कि क्या सुधारना है।" }
-              line: 0
-            right:
-              label: { en: Decision numbers, hi: फ़ैसले के आँकड़े }
-              text: { en: "Enquiries per 100 visits, cost per booking", hi: "हर 100 विज़िट पर पूछताछ, हर बुकिंग की लागत" }
-              accent: { en: per 100 visits, hi: हर 100 विज़िट पर }
-              note: { en: A rate can fall. That is why it is useful., hi: दर गिर भी सकती है। इसीलिए वह काम की है। }
-              line: 1
-            verdict: { text: { en: "Test: if this number moved, would I do anything differently?", hi: "जाँच: अगर यह आँकड़ा बदले, तो क्या मैं कुछ अलग करूँगा?" }, accent: { en: do anything differently, hi: कुछ अलग करूँगा }, line: 2 }
+            set: stage
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: icon-users, x: 20, y: 86, h: 26, line: 0, word: { en: Followers, hi: फ़ॉलोअर्स }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 1, after: -0.2 }] }
+              - { art: icon-star, x: 36, y: 86, h: 26, line: 0, word: { en: likes, hi: लाइक्स }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 1, after: -0.2 }] }
+              - { art: icon-images, x: 52, y: 86, h: 26, line: 0, word: { en: views, hi: व्यूज़ }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 1, after: -0.2 }] }
+              - { art: icon-trending-up, x: 80, y: 88, h: 32, line: 1, word: { en: a rate, hi: एक दर }, after: -0.2, enter: rise, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: can fall, hi: गिर भी }, amt: 1.6 }] }
+            words:
+              - { kind: stamp, style: luggage, tone: bad, line: 0, word: { en: only grows, hi: बस बढ़ती }, after: 0.0, text: { en: "Vanity: only grows", hi: "दिखावा: बस बढ़ता" }, x: 36, y: 56, size: 5, rot: -2 }
+              - { kind: stamp, style: luggage, tone: good, line: 1, word: { en: every hundred visits, hi: हर सौ विज़िट }, after: 0.0, text: { en: "Enquiries per 100 visits", hi: "हर 100 विज़िट पर पूछताछ" }, x: 80, y: 56, size: 4.8, rot: 2 }
+            fx:
+              - { fx: paint, style: wall, line: 2, word: { en: do anything differently, hi: कुछ अलग }, after: -0.1, text: { en: "Would you act on it?", hi: "क्या आप कुछ बदलेंगे?" }, tone: gold, at: [50, 22], w: 96, size: 14 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
           - en: A vanity number is a total that only grows. Followers, likes, views. It feels good and it never tells you what to fix.
             hi: दिखावे का आँकड़ा वह कुल गिनती है जो बस बढ़ती है। फ़ॉलोअर्स, लाइक्स, व्यूज़। अच्छा लगता है, पर यह कभी नहीं बताता कि क्या सुधारना है।
@@ -110,15 +136,26 @@ chapters:
       - id: leak
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Find the leaking step", hi: "वह कदम खोजिए जहाँ से लोग निकल रहे हैं" }
-            steps:
-              - { icon: users, title: { en: Saw the ad, hi: विज्ञापन देखा }, value: "40,000", line: 0 }
-              - { icon: target, title: { en: Visited the page, hi: पेज पर आए }, note: { en: 2 in 100, hi: 100 में 2 }, value: "800", line: 0 }
-              - { icon: message-circle, title: { en: Enquired, hi: पूछताछ की }, note: { en: 5 in 100, hi: 100 में 5 }, value: "40", best: true, line: 1 }
-              - { icon: receipt, title: { en: Booked, hi: बुक किया }, note: { en: 15 in 100, hi: 100 में 15 }, value: "6", line: 2 }
-            source: "Illustrative example"
+            set: road
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: the leak, hi: वह छेद }, after: -0.3, x: 56, y: 54, zoom: 1.1, dur: 1.0 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: minibus, on_set: true, x: 30, y: 99, h: 34, enter: fade, idle: none, flip: true, acts: [{ do: move, line: 0, after: 0.4, x: 18, y: 82, h: 22, dur: 5, steps: 10 }] }
+              - { art: icon-house, x: 60, y: 90, h: 28, line: 0, word: { en: visit the page, hi: पेज पर }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: the leak, hi: वह छेद }, amt: 2.4 }] }
+              - { art: icon-receipt, x: 82, y: 90, h: 26, line: 2, word: { en: Six people, hi: छह लोग }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: forty thousand, hi: चालीस हज़ार }, after: 0.0, text: { en: "40,000 saw it", hi: "40,000 ने देखा" }, x: 50, y: 16, w: 60, size: 5.4 }
+              - { kind: line, line: 0, word: { en: eight hundred, hi: आठ सौ }, after: 0.0, text: { en: "800 visited", hi: "800 आए" }, x: 50, y: 25, w: 60, size: 5.4 }
+              - { kind: line, line: 1, word: { en: Only forty, hi: सिर्फ़ चालीस }, after: 0.0, text: { en: "40 enquired", hi: "40 ने पूछा" }, tone: bad, x: 50, y: 34, w: 60, size: 5.4 }
+              - { kind: stamp, style: ink, tone: bad, line: 1, word: { en: the leak, hi: वह छेद }, after: 0.0, text: { en: "Leak: the page", hi: "छेद: पेज में" }, x: 72, y: 58, size: 5.6, rot: -4, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: Six people, hi: छह लोग }, after: 0.0, text: { en: "6 booked", hi: "6 ने बुक किया" }, x: 50, y: 43, w: 60, size: 5.4 }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: Fix the page, hi: पहले पेज }, after: 0.0, text: { en: "Fix the page first", hi: "पहले पेज सुधारिए" }, x: 70, y: 60, size: 6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: Say a Goa offer is seen forty thousand times, and eight hundred people visit the page. These are example numbers.
             hi: मान लीजिए गोवा का एक ऑफ़र चालीस हज़ार बार देखा गया, और आठ सौ लोग पेज पर आए। ये उदाहरण के आँकड़े हैं।
@@ -129,14 +166,18 @@ chapters:
       - id: reading-rules
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: Four habits of people who read numbers well, hi: आँकड़े अच्छे से पढ़ने वालों की चार आदतें }
-            items:
-              - { tone: do, icon: chart-column, text: { en: "Read rates between steps, not totals", hi: "कुल गिनती नहीं, कदमों के बीच की दर पढ़िए" }, accent: { en: rates between steps, hi: कदमों के बीच की दर }, line: 0 }
-              - { tone: do, icon: calendar, text: { en: "Compare Diwali with last Diwali, not with last week", hi: "दिवाली की तुलना पिछली दिवाली से, पिछले हफ़्ते से नहीं" }, line: 1 }
-              - { tone: dont, icon: hourglass, text: { en: Judging a trip ad before late bookers arrive, hi: देर से बुक करने वालों के आने से पहले ट्रिप के विज्ञापन को परखना }, line: 2 }
-              - { tone: do, icon: shield-check, text: { en: "A missing number is unknown, not zero", hi: "जो आँकड़ा नहीं मिला, वह अनजाना है, शून्य नहीं" }, accent: { en: "unknown, not zero", hi: "अनजाना है, शून्य नहीं" }, line: 3 }
+            set: airport
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: hero-researcher, x: 18, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: two steps, hi: दो कदमों }, amt: 4 }, { do: hop, line: 3, word: { en: unknown, hi: अनजाना }, amt: 5 }] }
+            words:
+              - { kind: stamp, style: board, line: 0, word: { en: two steps, hi: दो कदमों }, after: 0.0, text: { en: "1 · The rate between steps", hi: "1 · कदमों के बीच की दर" }, x: 58, y: 22, size: 4.8 }
+              - { kind: stamp, style: board, line: 1, word: { en: same season, hi: उसी मौसम }, after: 0.0, text: { en: "2 · Same season last year", hi: "2 · पिछले साल का वही मौसम" }, x: 58, y: 36, size: 4.8 }
+              - { kind: stamp, style: board, line: 2, word: { en: They wait, hi: इंतज़ार करते }, after: 0.0, text: { en: "3 · Wait a few weeks", hi: "3 · कुछ हफ़्ते रुकिए" }, x: 58, y: 50, size: 4.8 }
+              - { kind: stamp, style: board, tone: gold, line: 3, word: { en: unknown, hi: अनजाना }, after: 0.0, text: { en: "4 · Missing means unknown", hi: "4 · न मिला, यानी अनजाना" }, x: 58, y: 64, size: 4.8 }
         say:
           - en: People who read numbers well look at the rate between two steps, because that is where a problem shows up.
             say_as: { read: present }
@@ -154,22 +195,24 @@ chapters:
       - id: double-count
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two reports, one booking", hi: "दो रिपोर्ट, एक बुकिंग" }
-            left:
-              label: { en: Adding up the reports, hi: रिपोर्ट जोड़कर }
-              text: { en: "Meta: 30 bookings. Google: 25. So 55?", hi: "मेटा: 30 बुकिंग। गूगल: 25। यानी 55?" }
-              note: { en: Each platform counts by its own rules, hi: हर प्लेटफ़ॉर्म अपने नियमों से गिनता है }
-              line: 0
-            right:
-              label: { en: Your own booking records, hi: आपके अपने बुकिंग रिकॉर्ड }
-              text: { en: "40 bookings. Many were counted by both.", hi: "40 बुकिंग। कई को दोनों ने गिना।" }
-              accent: { en: counted by both, hi: दोनों ने गिना }
-              note: { en: "Meta's default: up to 7 days after a click, 1 day after a view", hi: "मेटा का डिफ़ॉल्ट: क्लिक के 7 दिन, व्यू के 1 दिन बाद तक" }
-              line: 1
-            verdict: { text: { en: "Count each sale once, in your own records", hi: "हर बिक्री एक बार गिनिए, अपने रिकॉर्ड में" }, accent: { en: once, hi: एक बार }, line: 2 }
-            source: "Illustrative example. Meta's default attribution setting, via Jon Loomer, March 2025"
+            set: tribunal
+            source: "Jon Loomer, Meta ads attribution setting, 2025"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: judge, on_set: true, x: 22, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: fifty-five, hi: पचपन }, amt: 4 }, { do: hop, line: 2, word: { en: count each sale once, hi: एक बार गिनिए }, amt: 5 }] }
+              - { art: icon-receipt, x: 90, y: 92, h: 26, line: 1, word: { en: forty, hi: चालीस }, after: -0.3, enter: rise, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: thirty bookings, hi: तीस बुकिंग }, after: 0.0, text: { en: "Meta: 30", hi: "मेटा: 30" }, x: 52, y: 26, w: 36, size: 6 }
+              - { kind: line, line: 0, word: { en: twenty-five, hi: पच्चीस }, after: 0.0, text: { en: "Google: 25", hi: "गूगल: 25" }, x: 72, y: 26, w: 36, size: 6 }
+              - { kind: stamp, style: luggage, tone: bad, line: 0, word: { en: fifty-five, hi: पचपन }, after: 0.0, text: { en: "55 in total?", hi: "कुल 55?" }, x: 62, y: 42, size: 5.4, rot: -3, until: { line: 1, after: -0.2 } }
+              - { kind: count, line: 1, word: { en: forty, hi: चालीस }, after: -0.3, to: 40, dur: 0.6, label: { en: "in your own records", hi: "आपके अपने रिकॉर्ड में" }, accent: { en: own records, hi: अपने रिकॉर्ड }, x: 62, y: 50 }
+              - { kind: line, line: 1, word: { en: seven days, hi: सात दिन }, after: 0.0, text: { en: "Meta: 7 days after a click, 1 after a view", hi: "मेटा: क्लिक के 7 दिन, देखने के 1 दिन बाद तक" }, x: 60, y: 74, w: 110, size: 4.4, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: count each sale once, hi: एक बार गिनिए }, after: 0.0, text: { en: "Count each sale once", hi: "हर बिक्री एक बार" }, x: 60, y: 74, size: 5 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
           - en: Ad platforms have traps of their own. Say Meta's report shows thirty bookings, and Google's shows twenty-five. These are example numbers. So fifty-five in total?
             hi: विज्ञापन प्लेटफ़ॉर्म के अपने जाल होते हैं। मान लीजिए मेटा की रिपोर्ट तीस बुकिंग दिखाती है, और गूगल की पच्चीस। ये उदाहरण के आँकड़े हैं। तो कुल पचपन?
@@ -182,19 +225,21 @@ chapters:
       - id: speed
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "Bing, measured by experiment", hi: "बिंग, एक्सपेरिमेंट से मापा गया" }
-            title: { en: The number nobody puts on a dashboard, hi: वह आँकड़ा जो कोई डैशबोर्ड पर नहीं रखता }
-            value: 0.6
-            decimals: 1
-            suffix: { en: "%", hi: "%" }
-            label: { en: more revenue for every 100 milliseconds faster, hi: "ज़्यादा कमाई, पेज के हर 100 मिलीसेकंड तेज़ होने पर" }
-            accent: { en: 100 milliseconds faster, hi: 100 मिलीसेकंड तेज़ }
-            line: 0
-            bars:
-              - { label: { en: "A 100 ms speed-up, per year", hi: "100 मिलीसेकंड तेज़, हर साल" }, value: 18, text: { en: "$18 million", hi: "1.8 करोड़ डॉलर" }, best: true, line: 1 }
+            set: road
             source: "Kohavi and Thomke, Harvard Business Review, Sept-Oct 2017"
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: minibus, on_set: true, x: 30, y: 99, h: 34, enter: fade, idle: none, flip: true, acts: [{ do: move, line: 0, word: { en: faster, hi: तेज़ }, after: 0.0, x: 16, y: 80, h: 20, dur: 1.4, steps: 6 }] }
+              - { art: icon-smartphone, x: 80, y: 90, h: 28, line: 1, word: { en: slow phone, hi: धीमे फ़ोन }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+            words:
+              - { kind: count, line: 0, word: { en: zero point six, hi: शून्य दशमलव }, after: -0.3, to: 0.6, decimals: 1, prefix: "+", suffix: "%", dur: 0.8, label: { en: "revenue for every 0.1 s faster", hi: "कमाई, हर 0.1 सेकंड तेज़ी पर" }, x: 60, y: 30, until: { line: 1, after: -0.2 } }
+              - { kind: count, line: 1, word: { en: eighteen million, hi: एक करोड़ अस्सी }, after: -0.4, to: 18, prefix: "$", suffix: "M", dur: 1.0, label: { en: "a year, for a tenth of a second", hi: "हर साल, एक सेकंड के दसवें हिस्से पर" }, accent: { en: a tenth of a second, hi: दसवें हिस्से }, x: 58, y: 30 }
+              - { kind: line, line: 1, word: { en: slow phone, hi: धीमे फ़ोन }, after: 0.0, text: { en: "Your buyers notice too", hi: "आपके खरीदार भी" }, accent: { en: Your buyers, hi: आपके खरीदार }, x: 62, y: 58, w: 90, size: 6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: Some numbers that matter never make it onto a dashboard. At Bing, every hundred milliseconds faster raised revenue by zero point six percent.
             hi: कुछ ज़रूरी आँकड़े कभी डैशबोर्ड तक पहुँचते ही नहीं। बिंग में पेज के हर सौ मिलीसेकंड तेज़ होने पर कमाई शून्य दशमलव छह प्रतिशत बढ़ती थी।
@@ -207,12 +252,24 @@ chapters:
       - id: compared-with-what
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: Ask this of every number, hi: हर आँकड़े से यह पूछिए }
-            lines:
-              - { text: { en: "Compared with what?", hi: "किसके मुक़ाबले?" }, accent: { en: with what, hi: किसके }, line: 0 }
-              - { text: { en: "What would have happened anyway?", hi: "वैसे भी क्या हो जाता?" }, accent: { en: anyway, hi: वैसे भी }, line: 1 }
+            set: stage
+            camera:
+              - { x: 50, y: 54, zoom: 1.06 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 22, y: 97, h: 56, enter: fade, idle: none }
+              - { art: icon-calendar, x: 50, y: 90, h: 24, line: 0, word: { en: same season, hi: यही मौसम }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-house, x: 66, y: 90, h: 24, line: 0, word: { en: the page before, hi: वाला पेज }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-users, x: 82, y: 90, h: 26, line: 0, word: { en: never saw, hi: कभी देखा }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+            words:
+              - { kind: stamp, style: ribbon, tone: gold, line: 0, word: { en: compared with what, hi: किसके मुक़ाबले }, after: 0.0, text: { en: "1 · Compared with what?", hi: "1 · किसके मुक़ाबले?" }, x: 64, y: 26, size: 6 }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: happened anyway, hi: वैसे भी }, after: 0.0, text: { en: "2 · What would have happened anyway?", hi: "2 · वैसे भी क्या होता?" }, x: 62, y: 46, size: 5.2 }
+            fx:
+              - { fx: confetti, line: 1, word: { en: next lesson, hi: अगला पाठ }, after: 0.2, at: [62, 30], n: 60, over: true }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
           - en: So ask two questions of every number you see. First, compared with what? The same season last year, the page before you changed it, people who never saw the ad?
             hi: इसलिए हर आँकड़े से दो सवाल पूछिए। पहला, किसके मुक़ाबले? पिछले साल का यही मौसम, बदलाव से पहले वाला पेज, या वे लोग जिन्होंने विज्ञापन कभी देखा ही नहीं?

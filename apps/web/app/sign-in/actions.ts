@@ -34,7 +34,7 @@ export async function signInWithCompany(_prev: CompanySignInState, form: FormDat
     };
   }
   if (found.kind === "not_offered") return { email, error: "Company sign-in isn't switched on here yet. Continue with email." };
-  if (found.kind === "busy") return { email, error: "Too many tries for this company just now. Wait a minute and try again." };
+  if (found.kind === "busy") return { email, error: "Too many tries just now. Wait a minute and try again." };
   const params = new URLSearchParams({ organization: found.organization, returnTo });
   return { go: `/auth/login?${params.toString()}` };
 }

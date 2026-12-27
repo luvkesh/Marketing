@@ -24,6 +24,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from mos.core.config import Settings, get_settings
+from mos.core.observability import quiet_http_clients
 from mos.core.storage import S3ObjectStore
 
 _BOOTSTRAP_ROLE = """
@@ -362,6 +363,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> None:
+    # Workers, the relay and one-off commands: no request URL (or token in one) in the logs.
+    quiet_http_clients()
     args = build_parser().parse_args()
 
     if args.command == "plans-sync":

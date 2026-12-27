@@ -1,5 +1,6 @@
 """Custom roles (backlog 9.1.2): ``/orgs/{org}/roles``."""
 
+from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -17,6 +18,7 @@ from mos.api.schemas import (
 )
 from mos.core.db import OrgContext, tenant_session
 from mos.iam import roles
+from mos.iam import service as iam_service
 from mos.iam.models import CustomRole, CustomRoleVersion
 from mos.iam.permissions import (
     OWN_ROLE_BASE,
@@ -140,6 +142,11 @@ async def update_role(
         # Widening by a privileged permission reaches every member holding the role.
         if privileged(change.added):
             sign_in.require(STEP_UP_ACTION)
+        # Holders' open invitations that now give more than the role holds are withdrawn.
+        if change.removed:
+            await iam_service.revoke_invitations_of_role_holders(
+                session, ctx, change.role.id, now=datetime.now(UTC)
+            )
         holders = (await roles.holders_brands(session, ctx)).get(change.role.id, [])
         return _out(change.role, ctx, holders)
 

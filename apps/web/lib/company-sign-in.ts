@@ -3,6 +3,7 @@ import "server-only";
 import { createPublicApiClient } from "@mos/api-client";
 
 import { config } from "./config";
+import { visitor } from "./own-sign-in";
 
 /**
  * Company sign-in (single sign-on, backlog 9.1.1): the login provider's organization a work
@@ -23,9 +24,13 @@ export function isOrganizationId(value: string | null | undefined): value is str
 }
 
 export async function findCompanySignIn(email: string): Promise<CompanySignIn> {
+  // The API budgets lookups per visitor; every call comes from this server, so it passes on
+  // the visitor's address (the one the load balancer added) for the API to count by.
+  const { ipAddress } = await visitor();
   const result = await createPublicApiClient(config().apiUrl).POST("/api/v1/sign-in/company", {
     body: { email },
     cache: "no-store",
+    ...(ipAddress ? { headers: { "X-Forwarded-For": ipAddress } } : {}),
   });
   if (result.data && isOrganizationId(result.data.organization_id)) {
     return { kind: "found", organization: result.data.organization_id };

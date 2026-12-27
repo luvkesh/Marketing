@@ -295,7 +295,13 @@ resource "aws_ecs_task_definition" "api" {
     portMappings = [{ name = "api", containerPort = 8000, protocol = "tcp" }]
     # The own sign-in screens (sign_in_mode = "own"): the API also accepts WorkOS session
     # tokens for this client. Only this container has the WorkOS key it needs.
-    environment = concat(local.api_environment, local.own_sign_in ? [
+    # FORWARDED_ALLOW_IPS: uvicorn (--proxy-headers) takes the client address from
+    # X-Forwarded-For. Only the web tier reaches this container (security group api_from_web),
+    # and the web server sets that header itself to the visitor's address where the API counts
+    # by visitor (company sign-in lookups).
+    environment = concat(local.api_environment, [
+      { name = "FORWARDED_ALLOW_IPS", value = "*" },
+      ], local.own_sign_in ? [
       { name = "MOS_AUTH_SESSION_CLIENT_ID", value = var.oidc_client_id },
     ] : [])
     secrets = concat(local.app_secrets, [

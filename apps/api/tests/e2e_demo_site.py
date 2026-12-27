@@ -30,6 +30,7 @@ from sqlalchemy import select
 import mos.registry  # noqa: F401 (every model, so foreign keys resolve)
 from mos.core.config import get_settings
 from mos.core.db import OrgContext, get_sessionmaker, tenant_session
+from mos.core.malware import DisabledScanner
 from mos.core.storage import S3ObjectStore
 from mos.iam.models import Membership
 from mos.research import brand_scan, capture
@@ -234,7 +235,9 @@ async def run(org_id: UUID, brand_id: UUID, domain: str, stage: str) -> str:
         except ImportError:
             pass
         else:
-            await scan_pictures.copy(maker, store, fetcher, org_id, made.id)
+            await scan_pictures.copy(
+                maker, store, fetcher, org_id, made.id, scanner=DisabledScanner()
+            )
         out.append(f"{made.status} changed {sorted(made.changes or {})}")
     return " ".join(out)
 

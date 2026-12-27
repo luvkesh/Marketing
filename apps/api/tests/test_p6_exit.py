@@ -141,8 +141,9 @@ async def finished(temporal_client: Client, t: Team, change_id: str) -> ChangeRe
     return report
 
 
-async def public_title(platform: str, ref: str, path: str) -> str:
-    account = Account(uuid4(), uuid4(), ref, "demo")
+async def public_title(t: Team, platform: str, ref: str, path: str) -> str:
+    # The team's own practice account: the twin keeps each organization's and brand's apart.
+    account = Account(UUID(t.org), UUID(t.brand), ref, "demo")
     page = await cms(platform).fetch_public(account, path)
     assert page.status_code == 200
     return page.body
@@ -224,7 +225,7 @@ async def test_p6_exit_site_changes_are_published_verified_and_rolled_back_and_z
     await zone(t, shopify, other["simulated_shopify"])
     # The CMS itself refuses a write to a protected page, whatever it is given.
     cart = await page_at(t, wordpress, "/cart")
-    account = Account(uuid4(), uuid4(), refs["simulated_wordpress"], "demo")
+    account = Account(UUID(t.org), UUID(t.brand), refs["simulated_wordpress"], "demo")
     write = approved_action(
         "website.content_update",
         f"site-{uuid4()}",
@@ -253,7 +254,7 @@ async def test_p6_exit_site_changes_are_published_verified_and_rolled_back_and_z
                 assert live["status"] == "published"
                 assert live["verified_at"] is not None
                 assert live["qa"]["stage"] == "pre_publish"
-                body = await public_title(platform, refs[platform], about[platform])
+                body = await public_title(t, platform, refs[platform], about[platform])
                 assert NEW_TITLE in body
                 r = await act(t, sites[platform], "marketer", change, "rollback", publish_key())
                 assert r.status_code == 202, r.text
@@ -268,7 +269,7 @@ async def test_p6_exit_site_changes_are_published_verified_and_rolled_back_and_z
     for platform, change in changes.items():
         site, ref = sites[platform], refs[platform]
         assert (await shown(t, site, change["id"]))["status"] == "rolled_back"
-        body = await public_title(platform, ref, about[platform])
+        body = await public_title(t, platform, ref, about[platform])
         assert NEW_TITLE not in body
         assert "About us" in body
         assert cms(platform).sent(ref, change["id"]) == 1

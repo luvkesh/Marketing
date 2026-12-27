@@ -71,7 +71,7 @@ chapters:
               - { kind: line, line: 1, word: { en: asleep, hi: सो रहे }, after: 0.0, text: { en: "Zzz…", hi: "ज़्ज़्ज़…" }, x: 20, y: 52, size: 9, until: { line: 1, word: { en: By morning, hi: सुबह तक }, after: 0.4 },
                   tall: { x: 27, y: 53, size: 9 }, square: { x: 22, y: 50, size: 7.6 } }
               - { kind: stamp, line: 1, word: { en: booked, hi: बुक कर }, after: 0.05, text: { en: "Booked elsewhere", hi: "कहीं और बुक" }, x: 54, y: 30, size: 10, rot: -6, until: { line: 2, word: { en: one of your, hi: आपकी तीस }, after: -0.2 },
-                  tall: { x: 50, y: 30, size: 7.6 }, square: { x: 50, y: 28, size: 7.4 } }
+                  tall: { x: 50, y: 30, size: 7.1 }, square: { x: 50, y: 28, size: 7.4 } }
               - { kind: line, line: 2, word: { en: one of your, hi: आपकी तीस }, after: -0.1, text: { en: "1 of your 30 bookings, gone", hi: "आपकी 30 में से 1 बुकिंग, गई" }, accent: { en: gone, hi: गई }, x: 54, y: 30, w: 110, size: 9.6,
                   tall: { x: 50, y: 30, w: 84, size: 9.6 }, square: { x: 50, y: 27, w: 86, size: 7.8 } }
             fx:
@@ -111,7 +111,7 @@ chapters:
               - { kind: bubble, line: 2, word: { en: promises, hi: पूरा पैसा }, after: -0.3, side: right, text: { en: "Full refund, today!", hi: "पूरा पैसा, आज ही!" }, accent: { en: Full refund, hi: पूरा पैसा }, x: 52, y: 28, w: 70, size: 8, dur: 0.9, dots: 0.1, until: { line: 3, after: -0.1 },
                   tall: { x: 50, y: 24, w: 78, size: 8 }, square: { x: 52, y: 21, w: 70, size: 6.8 } }
               - { kind: stamp, line: 2, word: { en: Nobody, hi: किसी ने }, after: 0.05, text: { en: "Nobody approved it", hi: "मंज़ूरी किसी की नहीं" }, x: 48, y: 58, size: 8.4, rot: -6, until: { line: 3, after: -0.1 },
-                  tall: { x: 50, y: 38, size: 7 }, square: { x: 48, y: 42, size: 6.6 } }
+                  tall: { x: 50, y: 38, size: 6.5 }, square: { x: 48, y: 42, size: 6.6 } }
               - { kind: line, line: 3, word: { en: Asleep, hi: सोए रहे }, after: -0.1, text: { en: "Asleep: no booking", hi: "सोए रहे: बुकिंग गई" }, accent: { en: Asleep, hi: सोए रहे }, x: 44, y: 28, w: 100, size: 8,
                   tall: { x: 50, y: 23, w: 90, size: 9 }, square: { x: 50, y: 18, w: 90, size: 7.8 } }
               - { kind: line, line: 3, word: { en: Reckless, hi: लापरवाह }, after: -0.1, text: { en: "Reckless: no money", hi: "लापरवाह हुए: पैसा गया" }, accent: { en: Reckless, hi: लापरवाह हुए }, x: 44, y: 44, w: 100, size: 8,
@@ -306,7 +306,7 @@ chapters:
               - { kind: bubble, line: 3, word: { en: the answer, hi: जवाब }, after: -0.2, side: right, text: { en: "Suggest only, for all work.", hi: "सारे काम के लिए Suggest only।" }, accent: { en: Suggest only, hi: Suggest only }, x: 52, y: 32, w: 84, size: 7.6, dur: 1.2, dots: 0.2, until: { line: 4, after: -0.1 },
                   tall: { x: 52, y: 28, w: 78, size: 7 }, square: { x: 54, y: 26, w: 76, size: 6.2 } }
               - { kind: stamp, tone: gold, line: 4, word: { en: yours alone, hi: सिर्फ़ आप }, after: -0.1, text: { en: "Only you change it", hi: "बदलना आपके हाथ" }, x: 50, y: 38, size: 9.6, rot: -4,
-                  tall: { x: 50, y: 32, size: 7.4 }, square: { x: 50, y: 32, size: 7.2 } }
+                  tall: { x: 50, y: 32, size: 6.7 }, square: { x: 50, y: 32, size: 6.7 } }
             fx:
               - { fx: quake, line: 0, word: { en: Ask where, hi: पूछिए कि अभी }, after: 0.18, amt: 0.7 }
               - { fx: burst, line: 4, word: { en: yours alone, hi: सिर्फ़ आप }, after: 0.1, at: [17, 70], size: 44, tall: { at: [24, 74] }, square: { at: [20, 80] } }
@@ -467,11 +467,11 @@ chapters:
               - { kind: line, line: 0, word: { en: After weeks, hi: उसके हफ़्तों }, after: -0.1, text: { en: "Weeks of drafts, read by you", hi: "हफ़्तों के ड्राफ़्ट, आपके पढ़े हुए" }, accent: { en: read by you, hi: आपके पढ़े हुए }, x: 50, y: 24, w: 150, size: 8.6, until: { line: 1, after: -0.1 },
                   tall: { x: 50, y: 27, w: 86, size: 9.4 }, square: { x: 50, y: 24, w: 88, size: 7.6 } }
               - { kind: stamp, tone: good, line: 1, word: { en: unchanged, hi: बिना बदले }, after: 0.0, text: { en: "Sent unchanged", hi: "बिना बदले भेजा" }, x: 50, y: 28, size: 9.6, rot: -5, until: { line: 2, after: -0.1 },
-                  tall: { x: 50, y: 30, size: 8.2 }, square: { x: 50, y: 27, size: 7.4 } }
+                  tall: { x: 50, y: 30, size: 7.9 }, square: { x: 50, y: 27, size: 7.4 } }
               - { kind: line, line: 2, word: { en: up to date, hi: ताज़ा }, after: -0.2, text: { en: "Prices up to date", hi: "दाम बिल्कुल ताज़ा" }, accent: { en: up to date, hi: ताज़ा }, x: 50, y: 26, w: 150, size: 9.6, until: { line: 3, after: -0.1 },
                   tall: { x: 50, y: 28, w: 86, size: 10 }, square: { x: 50, y: 25, w: 88, size: 8 } }
               - { kind: stamp, line: 3, word: { en: busy, hi: बिज़ी }, after: 0.05, text: { en: "Never because you are busy", hi: "बिज़ी हैं, इसलिए कभी नहीं" }, x: 50, y: 28, size: 7.6, rot: -4,
-                  tall: { x: 50, y: 30, size: 4.9 }, square: { x: 50, y: 27, size: 5.2 } }
+                  tall: { x: 50, y: 30, size: 4.9 }, square: { x: 50, y: 27, size: 4.8 } }
             fx:
               - { fx: burst, line: 2, word: { en: up to date, hi: ताज़ा }, after: 0.1, at: [67, 76], size: 50, tall: { at: [68, 74] }, square: { at: [67, 84] } }
               - { fx: quake, line: 3, word: { en: busy, hi: बिज़ी }, after: 0.2, amt: 0.9 }

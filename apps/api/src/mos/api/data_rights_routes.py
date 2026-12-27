@@ -13,6 +13,7 @@ from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import not_found
 from mos.data_rights import deletion, exports
 from mos.data_rights.models import DataExport, OrgDeletion
+from mos.tenancy import service as tenancy
 from mos.tenancy.models import Organization
 
 router = APIRouter(prefix="/api/v1", tags=["data rights"])
@@ -81,6 +82,8 @@ async def request_export(
     ctx: Exporter, maker: Maker, principal: CurrentPrincipal, sign_in: RecentSignIn
 ) -> DataExportOut:
     """Queues an export of everything the organization holds; the worker builds it."""
+    # Every brand's data leaves the system: not for someone limited to some brands.
+    tenancy.whole_organization(ctx)
     async with tenant_session(ctx, maker) as session:
         export = await exports.request_export(session, ctx)
         # Everything the organization holds leaves the system: a recent second factor.
@@ -95,6 +98,7 @@ async def download_export(
     export_id: UUID, ctx: Exporter, maker: Maker, store: Store, response: Response
 ) -> DownloadLink:
     """A short-lived link to the file; each one is audited. POST, because it is recorded."""
+    tenancy.whole_organization(ctx)
     response.headers["Cache-Control"] = "no-store"
     async with tenant_session(ctx, maker) as session:
         url = await exports.download_url(session, ctx, store, export_id, datetime.now(UTC))
@@ -158,6 +162,8 @@ async def schedule_deletion(
     sign_in: RecentSignIn,
 ) -> OrgDeletionOut:
     """Pauses the whole organization now and purges its data after 30 days."""
+    # Every brand is paused and purged: not for someone limited to some brands.
+    tenancy.whole_organization(ctx)
     async with tenant_session(ctx, maker) as session:
         org = await session.get(Organization, ctx.org_id)
         if org is None:
@@ -178,6 +184,7 @@ async def schedule_deletion(
 @router.post("/orgs/{org_id}/deletion/cancel", response_model=OrgDeletionOut)
 async def cancel_deletion(ctx: Deleter, maker: Maker) -> OrgDeletionOut:
     """Keeps the organization. Its pause stays until someone releases it."""
+    tenancy.whole_organization(ctx)
     async with tenant_session(ctx, maker) as session:
         row = await deletion.cancel(session, ctx, datetime.now(UTC))
         await session.refresh(row)

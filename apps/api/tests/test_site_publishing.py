@@ -114,13 +114,17 @@ async def events(t: Team, test_db: DbHandles, entity: str) -> list[str]:
         return list(rows)
 
 
-async def public(ref: str, path: str) -> tuple[int, str]:
-    page = await wordpress().fetch_public(demo(ref), path)
+async def public(t: Team, ref: str, path: str) -> tuple[int, str]:
+    page = await wordpress().fetch_public(demo(ref, t), path)
     return page.status_code, page.body
 
 
-def demo(ref: str) -> Account:
-    return Account(uuid4(), uuid4(), ref, "demo")
+def demo(ref: str, t: Team | None = None) -> Account:
+    """The team's practice account (the twin keeps each organization's and brand's apart);
+    without a team, one of a new organization."""
+    if t is None:
+        return Account(uuid4(), uuid4(), ref, "demo")
+    return Account(UUID(t.org), UUID(t.brand), ref, "demo")
 
 
 async def test_an_update_is_published_once_verified_and_can_be_rolled_back(
@@ -173,7 +177,7 @@ async def test_an_update_is_published_once_verified_and_can_be_rolled_back(
     assert (done["attempts"], done["reason"]) == (1, None)
     # The checks ran again before it went out.
     assert done["qa"]["stage"] == "pre_publish"
-    status, body = await public(ref, "/about")
+    status, body = await public(t, ref, "/about")
     assert status == 200
     assert "About our team" in body
     # One gateway request, as the person who asked, naming the version it was drafted on.
@@ -211,7 +215,7 @@ async def test_an_update_is_published_once_verified_and_can_be_rolled_back(
     assert rollback["before"]["fields"]["title"] == "About our team"
     assert await send(t, test_db, s3_store, rollback["id"]) == "published"
     assert (await shown(t, site, change["id"]))["status"] == "rolled_back"
-    status, body = await public(ref, "/about")
+    status, body = await public(t, ref, "/about")
     assert "About us" in body
     assert "About our team" not in body
     # A rollback is not rolled back, and a rolled back change is not either.
@@ -253,7 +257,7 @@ async def test_a_new_page_is_made_once_when_the_answer_is_lost_and_taken_down_on
     done = await shown(t, site, change["id"])
     assert done["url"] == f"{site['base_url']}/blog/monsoon-offers"
     assert len(await requests_for(t, test_db, change["id"])) == 2
-    assert (await public(ref, "/blog/monsoon-offers"))[0] == 200
+    assert (await public(t, ref, "/blog/monsoon-offers"))[0] == 200
 
     # Rolled back, a new page leaves the site and stays in the CMS as a draft.
     r = await act(t, site, "marketer", change, "rollback", ask())
@@ -264,8 +268,8 @@ async def test_a_new_page_is_made_once_when_the_answer_is_lost_and_taken_down_on
     assert await send(t, test_db, s3_store, rollback["id"]) == "published"
     (asked, *_) = await requests_for(t, test_db, rollback["id"])
     assert asked.payload["unpublish"] is True
-    assert (await public(ref, "/blog/monsoon-offers"))[0] == 404
-    page = await wordpress().read_page(demo(ref), done["published_ref"])
+    assert (await public(t, ref, "/blog/monsoon-offers"))[0] == 404
+    page = await wordpress().read_page(demo(ref, t), done["published_ref"])
     assert page is not None
     assert page.status == "draft"
     assert (await shown(t, site, change["id"]))["status"] == "rolled_back"
@@ -294,7 +298,7 @@ async def test_a_change_that_does_not_verify_fails_and_is_rolled_back_at_once(
     assert (rollback["rollback_of_id"], rollback["status"]) == (change["id"], "queued")
     assert rollback["requested_by"] == failed["requested_by"]
     assert await send(t, test_db, s3_store, rollback["id"]) == "published"
-    page = await wordpress().read_page(demo(ref), goa["ref"])
+    page = await wordpress().read_page(demo(ref, t), goa["ref"])
     assert page is not None
     assert page.fields["title"] == "Flights to Goa"
     rolled = await shown(t, site, change["id"])
@@ -321,7 +325,7 @@ async def test_stale_pages_zones_links_rules_and_pauses_stop_it(
     assert await send(t, test_db, s3_store, change["id"]) == "failed"
     reason = (await shown(t, site, change["id"]))["reason"]
     assert "changed on the site since it was read" in reason
-    page = await wordpress().read_page(demo(ref), about["ref"])
+    page = await wordpress().read_page(demo(ref, t), about["ref"])
     assert page is not None
     assert page.fields["title"] == "Edited in WordPress"
 

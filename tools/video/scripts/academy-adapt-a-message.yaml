@@ -372,7 +372,7 @@ chapters:
               - { kind: card, line: 0, word: { en: friendly Hindi, hi: दोस्ताना }, after: -0.2, icon: notebook-pen, text: { en: "“Friendly Hindi.”", hi: "“दोस्ताना हिंदी।”" }, x: 68, y: 34, w: 84, size: 7.4, until: { line: 1, after: -0.1 },
                   tall: { x: 50, y: 24, w: 82, size: 6.4 }, square: { x: 60, y: 24, w: 70, size: 5.8 } }
               - { kind: stamp, line: 0, word: { en: textbook, hi: किताबी }, text: { en: "Textbook Hindi", hi: "किताबी हिंदी" }, x: 68, y: 60, size: 10, rot: -6, until: { line: 1, after: -0.1 },
-                  tall: { x: 50, y: 39, size: 9 }, square: { x: 62, y: 47, size: 7 } }
+                  tall: { x: 50, y: 39, size: 8.4 }, square: { x: 62, y: 47, size: 7 } }
               - { kind: card, line: 1, word: { en: who reads, hi: कौन पढ़ेगा }, after: -0.1, icon: users, text: { en: "Who reads it", hi: "कौन पढ़ेगा" }, note: { en: "Families in Pune and Mumbai", hi: "पुणे और मुंबई के परिवार" }, x: 69, y: 26, w: 92, size: 5.8,
                   tall: { x: 50, y: 20.5, w: 84, size: 5 }, square: { x: 69, y: 23, w: 57, size: 4.2 } }
               - { kind: card, line: 1, word: { en: how it should, hi: कैसा सुनाई }, after: -0.1, icon: message-quote, text: { en: "How it sounds", hi: "कैसा सुनाई दे" }, note: { en: "The way they talk at home, आप not तुम", hi: "जैसे घर पर बोलते हैं, आप, तुम नहीं" }, x: 69, y: 50, w: 92, size: 5.8,
@@ -623,7 +623,7 @@ chapters:
               - { kind: count, line: 0, word: { en: enquiries, hi: पूछताछ }, after: -0.2, to: 134, dur: 1.4, label: { en: "clicks, Hindi link", hi: "क्लिक, हिंदी लिंक" }, accent: { en: Hindi, hi: हिंदी }, x: 72, y: 28, until: { line: 1, after: -0.1 },
                   tall: { x: 72, y: 25, w: 40 }, square: { x: 73, y: 22, w: 42 } }
               - { kind: stamp, tone: gold, line: 1, word: { en: a hint, hi: इशारा }, text: { en: "A hint, not proof", hi: "इशारा, सबूत नहीं" }, x: 50, y: 28, size: 10, rot: -4,
-                  tall: { x: 50, y: 27, size: 8 }, square: { x: 50, y: 24, size: 8 } }
+                  tall: { x: 50, y: 27, size: 7.4 }, square: { x: 50, y: 24, size: 7.4 } }
             fx:
               - { fx: dust, on_set: true, line: 0, after: 0.3, at: [36, 96], size: 24 }
             shade:

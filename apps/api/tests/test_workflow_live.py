@@ -1,6 +1,7 @@
 """Live updates for the workflows pages (backlog 2.2.6): server-sent events read from the
 organization's event stream, filtered to the brand (and run), resumable with Last-Event-ID."""
 
+import asyncio
 import json
 from collections.abc import AsyncIterator
 from typing import Any
@@ -9,7 +10,7 @@ from uuid import UUID, uuid4
 import pytest
 from httpx import AsyncClient
 from redis.asyncio import Redis
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from mos.api import sse
 from mos.api.workflow_routes import live_update
@@ -217,6 +218,36 @@ async def test_live_updates_stay_inside_the_brand_and_organization(
     )
     assert theirs.status_code == 404
     assert (await client.get(f"{runs_url(org)}/events")).status_code == 401
+
+
+@pytest.mark.integration
+async def test_a_member_removed_while_listening_gets_nothing_more(
+    test_db: DbHandles, org: Org, redis: Redis
+) -> None:
+    """Security round (web #2): access is read again while the stream is open, so a
+    member removed mid-stream gets no event published after the removal."""
+    settings = Settings(environment="ci", events_stream_seconds=4, events_heartbeat_seconds=1)
+    async for short in make_client(test_db, settings=settings):
+        sub, membership_id = await add_member(test_db, org.org_id, org.owner_id, "viewer")
+        listening = asyncio.create_task(short.get(f"{runs_url(org)}/events", headers=auth(sub)))
+        await asyncio.sleep(1.0)
+        async with test_db.owner_engine.begin() as conn:
+            await conn.execute(
+                text("UPDATE membership SET status = 'revoked' WHERE id = :m"),
+                {"m": membership_id},
+            )
+        await redis.xadd(
+            stream.stream_key(org.org_id),
+            {
+                "event": json.dumps(
+                    event("workflow.state_changed", to="paused")
+                    | {"brandId": str(org.brand_id), "entity": "workflow_instance"}
+                )
+            },
+        )
+        response = await listening
+        assert response.status_code == 200
+        assert changes(response.text) == []
 
 
 @pytest.mark.integration

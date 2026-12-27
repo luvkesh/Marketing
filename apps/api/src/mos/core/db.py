@@ -144,7 +144,9 @@ def limit_statement_time(engine: AsyncEngine, seconds: float) -> AsyncEngine:
 
 @lru_cache
 def get_engine() -> AsyncEngine:
-    return create_async_engine(str(get_settings().database_url), pool_pre_ping=True)
+    return create_async_engine(
+        str(get_settings().database_url), pool_pre_ping=True, hide_parameters=True
+    )
 
 
 @lru_cache

@@ -75,7 +75,7 @@ chapters:
             words:
               - { kind: count, line: 0, word: { en: sixty seven, hi: सड़सठ }, to: 67, dur: 1.2, label: { en: "numbers Results can check", hi: "आँकड़े, जो Results जाँच सकता है" }, x: 40, y: 26, until: { line: 1, after: -0.15 },
                   tall: { x: 50, y: 22 }, square: { x: 40, y: 22 } }
-              - { kind: count, line: 1, word: { en: just four, hi: बस चार }, to: 4, dur: 0.4, label: { en: "your goal needs", hi: "आपके लक्ष्य को चाहिए" }, x: 40, y: 26,
+              - { kind: count, line: 1, word: { en: Your goal, hi: आपके लक्ष्य }, to: 4, dur: 0.4, label: { en: "your goal needs", hi: "आपके लक्ष्य को चाहिए" }, x: 40, y: 26,
                   tall: { x: 50, y: 22 }, square: { x: 40, y: 22 } }
             fx:
               - {fx: posts, line: 0, word: {en: wrong numbers, hi: ग़लत आँकड़ों}, from: [80, 60], n: 12, dur: 2.0, wall: [4, 42, 58, 46], cols: 6, gone: {line: 1, word: {en: just four, hi: बस चार}, after: -0.1}, tall: {from: [70, 66], wall: [17.3, 14.0, 65.4, 35.0], cols: 4}, square: {from: [82, 64], wall: [6.5, 13.1, 87.0, 42], cols: 6}}
@@ -187,9 +187,9 @@ chapters:
                   tall: { x: 50, y: 28, size: 4.4 }, square: { x: 68, y: 28, size: 3.4 } }
               - { kind: count, line: 1, word: { en: day ten, hi: दसवें दिन }, to: 10, prefix: "Day ", dur: 0.6, label: { en: "enquiries show if it works", hi: "पूछताछ बता देती है" }, x: 73, y: 30, until: { line: 2, after: -0.15 },
                   tall: { x: 50, y: 20 }, square: { x: 70, y: 24 } }
-              - { kind: stamp, style: ribbon, line: 2, word: { en: only a hint, hi: बस इशारा }, text: { en: "A signal is a hint", hi: "संकेत बस इशारा है" }, x: 22, y: 28, size: 5.0, rot: -3, until: { line: 2, word: { en: last word, hi: आख़िरी बात }, after: -0.15 },
+              - { kind: stamp, style: ribbon, line: 2, word: { en: only a hint, hi: बस इशारा }, text: { en: "A signal is a hint", hi: "संकेत बस इशारा है" }, x: 22, y: 28, size: 5.0, rot: -3, until: { line: 2, word: { en: The main number, hi: मुख्य आँकड़ा }, after: -0.15 },
                   tall: { x: 50, y: 22, size: 4.6 }, square: { x: 30, y: 22, size: 3.8 } }
-              - { kind: bubble, line: 2, word: { en: last word, hi: आख़िरी बात }, side: left, text: { en: "The main number has the last word.", hi: "आख़िरी बात मुख्य आँकड़ा कहता है।" }, x: 78, y: 30, w: 40, size: 4.8, dur: 0.6, dots: 0.15,
+              - { kind: bubble, line: 2, word: { en: The main number, hi: मुख्य आँकड़ा }, side: left, text: { en: "The main number has the last word.", hi: "आख़िरी बात मुख्य आँकड़ा कहता है।" }, x: 78, y: 30, w: 40, size: 4.8, dur: 0.6, dots: 0.15,
                   tall: { x: 50, y: 17.5, w: 84, size: 4.6 }, square: { x: 80, y: 26, w: 38, size: 3.8 } }
             fx:
               - { fx: burst, on_set: true, line: 2, word: { en: last word, hi: आख़िरी बात }, after: 0.05, at: [51.6, 40.6], size: 30, over: true }

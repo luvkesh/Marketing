@@ -264,14 +264,8 @@ chapters:
               - { art: scientist, x: 22, y: 97, h: 76, acts: [{ do: hop, line: 0, word: { en: diagnosis, hi: जाँच माँगता }, amt: 5 }, { do: move, line: 1, x: 32, dur: 0.9, steps: 3, tall: { x: 50 }, square: { x: 28 } }, { do: hop, line: 1, word: { en: admit, hi: माननी }, amt: 6 }],
                   tall: { x: 50, y: 85, h: 52 }, square: { x: 21, y: 98, h: 50 } }
             words:
-              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: The yardstick, hi: पैमाना }, text: { en: "The yardstick", hi: "पैमाना" }, x: 58, y: 22, size: 5.0, rot: -3, until: { line: 0, word: { en: this week, hi: यह हफ़्ता }, after: -0.15 },
-                  tall: { x: 50, y: 21, size: 4.6 }, square: { x: 62, y: 18, size: 3.8 } }
-              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: this week, hi: यह हफ़्ता }, text: { en: "This week against last", hi: "यह हफ़्ता, पिछले के मुक़ाबले" }, x: 58, y: 22, size: 5.0, rot: 3, until: { line: 0, word: { en: which days, hi: कौन-से दिन }, after: -0.15 },
-                  tall: { x: 50, y: 21, size: 4.6 }, square: { x: 62, y: 18, size: 3.8 } }
-              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: which days, hi: कौन-से दिन }, text: { en: "Which days are estimates", hi: "कौन-से दिन अनुमान हैं" }, x: 58, y: 22, size: 5.0, rot: -3, until: { line: 0, word: { en: cannot see, hi: नहीं देख }, after: -0.15 },
-                  tall: { x: 50, y: 21, size: 4.6 }, square: { x: 62, y: 18, size: 3.8 } }
-              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: cannot see, hi: नहीं देख }, text: { en: "What it cannot see", hi: "वह क्या नहीं देख सकता" }, accent: { en: cannot see, hi: नहीं देख }, x: 58, y: 22, size: 5.0, rot: 3, until: { line: 1, after: -0.2 },
-                  tall: { x: 50, y: 21, size: 4.6 }, square: { x: 62, y: 18, size: 3.8 } }
+              - { kind: card, line: 0, word: { en: The yardstick, hi: पैमाना }, icon: list-checks, tone: good, text: { en: "Yardstick · This week vs last · Which days are estimates · What it cannot see", hi: "पैमाना · यह हफ़्ता बनाम पिछला · कौन-से दिन अनुमान · वह क्या नहीं देख सकता" }, x: 60, y: 24, w: 80, size: 4.4, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 22, w: 90, size: 4.4 }, square: { x: 62, y: 20, w: 60, size: 3.4 } }
               - { kind: line, line: 1, text: { en: "Show the numbers. Admit the gaps.", hi: "आँकड़े दिखाओ। कमियाँ मानो।" }, accent: { en: Admit the gaps., hi: कमियाँ मानो। }, x: 66, y: 44, w: 70, size: 8,
                   tall: { x: 50, y: 30, w: 86, size: 8.6 }, square: { x: 66, y: 40, w: 58, size: 6 } }
             fx:
@@ -313,7 +307,7 @@ chapters:
             words:
               - { kind: count, line: 0, word: { en: Cost per click, hi: हर क्लिक }, to: 23.4, decimals: 2, prefix: "₹", dur: 1.0, label: { en: "per click so far this week", hi: "हर क्लिक, इस हफ़्ते अब तक" }, x: 58, y: 26, until: { line: 2, after: -0.2 },
                   tall: { x: 50, y: 27 }, square: { x: 60, y: 22 } }
-              - { kind: card, line: 0, word: { en: in brackets, hi: ब्रैकेट }, icon: lightbulb, text: { en: "Cost per click (what you pay, on average, for each click)", hi: "Cost per click (हर क्लिक पर औसतन आप जो देते हैं)" }, x: 58, y: 52, w: 64, size: 4.6, until: { line: 1, after: -0.2 },
+              - { kind: card, line: 0, word: { en: Cost per click, hi: हर क्लिक }, after: 0.4, icon: lightbulb, text: { en: "Cost per click (what you pay, on average, for each click)", hi: "Cost per click (हर क्लिक पर औसतन आप जो देते हैं)" }, x: 58, y: 52, w: 64, size: 4.6, until: { line: 1, after: -0.2 },
                   tall: { x: 50, y: 41, w: 86, size: 4.4 }, square: { x: 60, y: 48, w: 54, size: 3.8 } }
               - { kind: card, line: 1, word: { en: two days, hi: दो दिन }, icon: hourglass, text: { en: "2 days still estimates", hi: "2 दिन अभी अनुमान" }, note: { en: "So it may change", hi: "इसलिए बदल सकता है" }, x: 58, y: 52, w: 64, size: 4.8, until: { line: 2, after: -0.2 },
                   tall: { x: 50, y: 41, w: 86, size: 4.6 }, square: { x: 60, y: 48, w: 54, size: 4 } }
@@ -500,7 +494,7 @@ chapters:
                   tall: { x: 50, y: 24, w: 86, size: 8.6 }, square: { x: 50, y: 22, w: 84, size: 6.6 } }
               - { kind: card, line: 1, after: 0.1, icon: users, text: { en: "Next: Meta's first question", hi: "आगे: मेटा का पहला सवाल" }, x: 50, y: 24, w: 66, size: 5.2,
                   tall: { x: 50, y: 22, w: 84, size: 4.8 }, square: { x: 50, y: 20, w: 66, size: 4.2 } }
-              - { kind: stamp, line: 1, word: { en: very efficiently, hi: बड़ी सफ़ाई }, text: { en: "The wrong people, fast", hi: "ग़लत लोग, फटाफट" }, x: 50, y: 48, size: 6.4, rot: -6,
+              - { kind: stamp, line: 1, word: { en: the wrong people, hi: ग़लत लोग }, after: 0.2, text: { en: "The wrong people, fast", hi: "ग़लत लोग, फटाफट" }, x: 50, y: 48, size: 6.4, rot: -6,
                   tall: { x: 50, y: 40, size: 5.6 }, square: { x: 50, y: 42, size: 4.8 } }
             fx:
               - { fx: arrow, line: 0, word: { en: on track, hi: राह पर }, from: [20, 70], to: [50, 78], tall: { from: [20, 70], to: [50, 76] }, square: { from: [16, 80], to: [50, 84] } }

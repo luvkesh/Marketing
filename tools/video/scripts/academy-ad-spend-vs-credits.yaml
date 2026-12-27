@@ -87,7 +87,7 @@ chapters:
             words:
               - { kind: count, line: 0, word: { en: one number, hi: एक ही आँकड़ा }, to: 14419, prefix: "₹", dur: 1.0, label: { en: "marketing cost, one number", hi: "मार्केटिंग का ख़र्च, एक ही आँकड़ा" }, note: { en: "example", hi: "उदाहरण" }, x: 44, y: 30, until: { line: 2, after: -0.15 },
                   tall: { x: 50, y: 26 }, square: { x: 46, y: 26 } }
-              - { kind: card, line: 0, word: { en: added together, hi: जुड़े हुए }, icon: receipt, text: { en: "Ads + AutoGrow X plan, added", hi: "विज्ञापन + AutoGrow X प्लान, जोड़कर" }, x: 44, y: 56, w: 52, size: 4.6, until: { line: 1, word: { en: looks tidy, hi: साफ़-सुथरा }, after: -0.15 },
+              - { kind: card, line: 0, word: { en: Inside it, hi: उसके अंदर }, icon: receipt, text: { en: "Ads + AutoGrow X plan, added", hi: "विज्ञापन + AutoGrow X प्लान, जोड़कर" }, x: 44, y: 56, w: 52, size: 4.6, until: { line: 1, word: { en: looks tidy, hi: साफ़-सुथरा }, after: -0.15 },
                   tall: { x: 50, y: 44, w: 80, size: 4.4 }, square: { x: 46, y: 50, w: 56, size: 3.8 } }
               - { kind: stamp, style: luggage, line: 1, word: { en: looks tidy, hi: साफ़-सुथरा }, text: { en: "Looks tidy", hi: "साफ़-सुथरा" }, tone: good, x: 42, y: 58, size: 5.6, rot: -3, until: { line: 1, word: { en: Google and Meta, hi: गूगल और मेटा }, after: -0.15 },
                   tall: { x: 40, y: 48, size: 4.8 }, square: { x: 36, y: 58, size: 4 } }
@@ -203,7 +203,7 @@ chapters:
                   tall: { x: 50, y: 24 }, square: { x: 40, y: 22 } }
               - { kind: count, line: 0, word: { en: twenty credits, hi: बीस क्रेडिट }, to: 20, dur: 0.6, label: { en: "a picture", hi: "एक तस्वीर" }, x: 55, y: 32,
                   tall: { x: 50, y: 40 }, square: { x: 76, y: 22 } }
-              - { kind: count, line: 0, word: { en: ten, hi: दस }, to: 10, dur: 0.5, label: { en: "a question to the assistant", hi: "असिस्टेंट से एक सवाल" }, x: 80, y: 32,
+              - { kind: count, line: 0, word: { en: A question, hi: सवाल }, to: 10, dur: 0.5, label: { en: "a question to the assistant", hi: "असिस्टेंट से एक सवाल" }, x: 80, y: 32,
                   tall: { x: 50, y: 56 }, square: { x: 58, y: 50 } }
             fx:
               - { fx: coins, line: 0, word: { en: sixty credits, hi: साठ क्रेडिट }, after: 0.1, from: [24, 66], to: [34, 34], n: 10, dur: 0.8, tall: { from: [50, 74], to: [50, 26] }, square: { from: [22, 70], to: [40, 24] } }

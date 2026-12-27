@@ -44,7 +44,7 @@ chapters:
             words:
               - { kind: card, line: 0, after: 0.2, icon: alarm-clock, text: { en: "Monday, 9 a.m.", hi: "सोमवार, सुबह 9 बजे" }, x: 30, y: 20, w: 34, size: 4.8, until: { line: 1, after: -0.15 },
                   tall: { x: 50, y: 20, w: 70, size: 4.6 }, square: { x: 30, y: 18, w: 40, size: 4 } }
-              - { kind: count, line: 0, word: { en: forty one percent, hi: इकतालीस प्रतिशत }, to: 41, prefix: "−", suffix: "%", dur: 0.9, label: { en: "website visits", hi: "वेबसाइट विज़िट" }, x: 50, y: 46, until: { line: 1, word: { en: stop the ads, hi: विज्ञापन रोक }, after: -0.15 },
+              - { kind: count, line: 0, word: { en: website visits, hi: वेबसाइट }, to: 41, prefix: "−", suffix: "%", dur: 0.9, label: { en: "website visits", hi: "वेबसाइट विज़िट" }, x: 50, y: 46, until: { line: 1, word: { en: stop the ads, hi: विज्ञापन रोक }, after: -0.15 },
                   tall: { x: 50, y: 38 }, square: { x: 50, y: 40 } }
               - { kind: bubble, line: 1, word: { en: stop the ads, hi: विज्ञापन रोक }, side: left, text: { en: "Stop the ads?", hi: "विज्ञापन रोक दें?" }, x: 30, y: 44, w: 32, size: 6, dur: 0.5, dots: 0.15, until: { line: 2, after: -0.15 },
                   tall: { x: 40, y: 44, w: 62, size: 6 }, square: { x: 32, y: 44, w: 40, size: 5 } }

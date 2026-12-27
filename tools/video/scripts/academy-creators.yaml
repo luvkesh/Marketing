@@ -42,7 +42,7 @@ chapters:
               - { kind: stamp, style: board, tone: good, line: 0, word: { en: free weekend, hi: मुफ़्त वीकेंड }, text: { en: "Free weekend in Coorg", hi: "कूर्ग में मुफ़्त वीकेंड" }, x: 54, y: 26, size: 5, until: { line: 0, word: { en: No fee, hi: कोई फ़ीस नहीं }, after: -0.15 } }
               - { kind: card, line: 0, word: { en: No fee, hi: कोई फ़ीस नहीं }, icon: gift, text: { en: "No fee. No contract.", hi: "कोई फ़ीस नहीं। कोई कॉन्ट्रैक्ट नहीं।" }, x: 54, y: 26, w: 54, size: 4.8, until: { line: 1, after: -0.15 } }
               - { kind: stamp, line: 1, word: { en: is an ad, hi: एक विज्ञापन है }, after: 0.1, text: { en: "That post is an ad", hi: "वह पोस्ट विज्ञापन है" }, x: 54, y: 30, size: 6, rot: -5 }
-              - { kind: line, line: 1, word: { en: say so, hi: बताना होगा }, text: { en: "And it has to say so", hi: "और उसे यह बताना होगा" }, x: 54, y: 52, w: 60, size: 4.8 }
+              - { kind: line, line: 1, word: { en: has to say, hi: उसे यह }, text: { en: "And it has to say so", hi: "और उसे यह बताना होगा" }, x: 54, y: 52, w: 60, size: 4.8 }
             fx:
               - { fx: dust, line: 0, word: { en: Coorg, hi: कूर्ग }, after: 0.3, at: [24, 92] }
               - { fx: quake, line: 1, word: { en: is an ad, hi: एक विज्ञापन है }, after: 0.3, amt: 0.6 }
@@ -98,12 +98,12 @@ chapters:
             cast:
               - { art: hero-social, x: 18, y: 97, h: 62, acts: [{ do: hop, line: 0, word: { en: notice, hi: नज़र पड़े }, amt: 4 }, { do: shake, line: 0, word: { en: hashtags, hi: हैशटैग }, amt: 0.6 }, { do: hop, line: 1, word: { en: sets the time, hi: समय भी तय }, amt: 4 }, { do: move, line: 2, x: 26, dur: 0.8, steps: 3 }, { do: tilt, line: 3, word: { en: does not replace, hi: जगह नहीं लेता }, rot: -6 }] }
             words:
-              - { kind: card, line: 0, word: { en: Advertisement, hi: विज्ञापन }, icon: megaphone, tone: good, text: { en: "Advertisement · Ad · Sponsored · Collaboration · Free gift", hi: "विज्ञापन · ऐड · स्पॉन्सर्ड · कोलैबोरेशन · फ़्री गिफ़्ट" }, x: 60, y: 26, w: 66, size: 4.6, until: { line: 0, word: { en: hashtags, hi: हैशटैग }, after: -0.15 } }
-              - { kind: card, line: 0, word: { en: hashtags, hi: हैशटैग }, icon: archive, tone: bad, text: { en: "Not hidden in hashtags or behind “more”", hi: "हैशटैग या “मोर” के पीछे छिपा नहीं" }, x: 60, y: 26, w: 66, size: 4.6, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: Advertisement, hi: विज्ञापन }, icon: megaphone, tone: good, text: { en: "Advertisement · Ad · Sponsored · Collaboration · Free gift", hi: "विज्ञापन · ऐड · स्पॉन्सर्ड · कोलैबोरेशन · फ़्री गिफ़्ट" }, x: 60, y: 26, w: 66, size: 4.6, until: { line: 0, word: { en: not hidden, hi: हैशटैग }, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: not hidden, hi: हैशटैग }, icon: archive, tone: bad, text: { en: "Not hidden in hashtags or behind “more”", hi: "हैशटैग या “मोर” के पीछे छिपा नहीं" }, x: 60, y: 26, w: 66, size: 4.6, until: { line: 1, after: -0.15 } }
               - { kind: stamp, style: board, line: 1, word: { en: fifteen seconds, hi: पंद्रह सेकंड }, text: { en: "Up to 15 s: 3 s or more", hi: "15 सेकंड तक: कम से कम 3 सेकंड" }, x: 60, y: 18, size: 4.8, until: { line: 1, word: { en: two minutes, hi: दो मिनट }, after: -0.15 } }
               - { kind: stamp, style: board, line: 1, word: { en: two minutes, hi: दो मिनट }, text: { en: "Under 2 min: a third", hi: "2 मिनट से कम: एक तिहाई" }, x: 60, y: 18, size: 4.8, until: { line: 2, after: -0.15 } }
               - { kind: stamp, style: board, tone: good, line: 2, after: 0.1, text: { en: "2 min+: the whole brand part", hi: "2 मिनट+: ब्रांड वाला पूरा हिस्सा" }, x: 60, y: 18, size: 4.8, until: { line: 3, after: -0.15 } }
-              - { kind: card, line: 3, word: { en: in addition, hi: के अलावा }, icon: badge-check, text: { en: "Paid partnership tag: as well, not instead", hi: "पेड पार्टनरशिप टैग: साथ में, बदले में नहीं" }, x: 60, y: 30, w: 66, size: 4.6 }
+              - { kind: card, line: 3, word: { en: paid partnership, hi: पेड पार्टनरशिप }, icon: badge-check, text: { en: "Paid partnership tag: as well, not instead", hi: "पेड पार्टनरशिप टैग: साथ में, बदले में नहीं" }, x: 60, y: 30, w: 66, size: 4.6 }
             fx:
               - { fx: dust, line: 2, after: 0.3, at: [26, 94] }
         say:
@@ -196,7 +196,7 @@ chapters:
               - { kind: stamp, style: luggage, tone: gold, line: 2, word: { en: past brand posts, hi: पुरानी ब्रांड पोस्ट }, text: { en: "3 · Past ads labelled?", hi: "3 · पुराने विज्ञापनों पर लेबल?" }, x: 62, y: 40, size: 5.2, rot: -2, until: { line: 3, after: -0.15 } }
               - { kind: stamp, style: luggage, tone: gold, line: 3, after: 0.1, text: { en: "4 · Would they pick it unpaid?", hi: "4 · बिना पैसे भी चुनते?" }, x: 62, y: 40, size: 5.2, rot: 2 }
               - { kind: bubble, line: 1, word: { en: how much, hi: कितने का }, side: right, text: { en: "How much for 4 of us? Which dates?", hi: "4 लोगों का कितना? कौन सी तारीख़ें?" }, x: 66, y: 72, w: 40, size: 4.4, dur: 0.6, until: { line: 2, after: -0.15 } }
-              - { kind: card, line: 2, word: { en: advertiser responsible, hi: ज़िम्मेदार }, icon: shield-check, tone: bad, text: { en: "ASCI holds the advertiser responsible too", hi: "ASCI विज्ञापन देने वाले को भी ज़िम्मेदार मानता है" }, x: 62, y: 74, w: 66, size: 4.4, until: { line: 3, after: -0.15 } }
+              - { kind: card, line: 2, word: { en: ASCI holds, hi: ASCI विज्ञापन }, icon: shield-check, tone: bad, text: { en: "ASCI holds the advertiser responsible too", hi: "ASCI विज्ञापन देने वाले को भी ज़िम्मेदार मानता है" }, x: 62, y: 74, w: 66, size: 4.4, until: { line: 3, after: -0.15 } }
             fx:
               - { fx: lamp, line: 0, at: [24, 40], size: 24, amt: 0.6 }
         say:
@@ -227,7 +227,7 @@ chapters:
             cast:
               - { art: hero-copywriter, x: 18, y: 97, h: 62, acts: [{ do: hop, line: 0, word: { en: one page, hi: एक पेज }, amt: 4 }, { do: move, line: 1, x: 24, dur: 0.8, steps: 3 }, { do: shake, line: 1, word: { en: cannot prove, hi: साबित न }, amt: 0.6 }, { do: hop, line: 3, word: { en: usage rights, hi: इस्तेमाल के हक़ }, amt: 6 }, { do: glow, line: 3, word: { en: usage rights, hi: इस्तेमाल के हक़ }, to: 0.7 }] }
             words:
-              - { kind: card, line: 0, word: { en: feel or do, hi: महसूस करें }, icon: target, text: { en: "One thing viewers feel or do", hi: "दर्शक एक बात महसूस करें या करें" }, x: 60, y: 22, w: 60, size: 4.6, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: one thing, hi: एक बात }, icon: target, text: { en: "One thing viewers feel or do", hi: "दर्शक एक बात महसूस करें या करें" }, x: 60, y: 22, w: 60, size: 4.6, until: { line: 1, after: -0.15 } }
               - { kind: card, line: 1, word: { en: price and dates, hi: कीमत और तारीख़ें }, icon: receipt, text: { en: "Facts right: price, dates, what's included", hi: "सही तथ्य: कीमत, तारीख़ें, क्या शामिल है" }, x: 60, y: 20, w: 76, size: 4.4, until: { line: 2, after: -0.15 } }
               - { kind: card, line: 1, word: { en: cannot prove, hi: साबित न }, icon: shield-check, tone: bad, text: { en: "No “best”, no “cheapest”", hi: "न “सबसे अच्छा”, न “सबसे सस्ता”" }, x: 60, y: 44, w: 60, size: 4.4, until: { line: 2, after: -0.15 } }
               - { kind: card, line: 2, after: 0.1, icon: badge-check, text: { en: "The label: its words, how long it stays", hi: "लेबल: उसके शब्द, कितनी देर" }, x: 60, y: 22, w: 66, size: 4.6, until: { line: 3, after: -0.15 } }
@@ -261,7 +261,7 @@ chapters:
               - { art: hero-brand, x: 16, y: 97, h: 60, acts: [{ do: hop, line: 0, after: 0.1, amt: 4 }, { do: tilt, line: 0, word: { en: how long, hi: कितने समय }, rot: -6 }, { do: tilt, line: 1, after: 0.1, rot: 0 }, { do: hop, line: 2, word: { en: up front, hi: पहले ही }, amt: 5 }] }
               - { art: hero-social, x: 84, y: 97, h: 58, enter: right, acts: [{ do: hop, line: 0, word: { en: thumbs up, hi: अंगूठा }, amt: 5 }, { do: glow, line: 1, word: { en: face or voice, hi: चेहरे या आवाज़ }, to: 0.7 }] }
             words:
-              - { kind: bubble, line: 0, after: -0.1, side: left, text: { en: "Can we use your Reel?", hi: "क्या हम आपकी रील इस्तेमाल कर लें?" }, x: 32, y: 32, w: 30, size: 4.8, dur: 0.6, until: { line: 0, word: { en: thumbs up, hi: अंगूठा }, after: 0.1 } }
+              - { kind: bubble, line: 0, after: -0.1, side: left, text: { en: "Can we use your Reel?", hi: "क्या हम आपकी रील इस्तेमाल कर लें?" }, x: 32, y: 32, w: 30, size: 4.8, dur: 0.6, until: { line: 0, word: { en: how long, hi: कितने समय }, after: -0.15 } }
               - { kind: bubble, line: 0, word: { en: thumbs up, hi: अंगूठा }, side: right, text: { en: "Sure!", hi: "बिल्कुल!" }, x: 70, y: 36, w: 20, size: 5.4, dur: 0.4, until: { line: 0, word: { en: how long, hi: कितने समय }, after: -0.15 } }
               - { kind: card, line: 0, word: { en: how long, hi: कितने समय }, icon: message-circle, tone: bad, text: { en: "Where? How long? Cut it?", hi: "कहाँ? कितने समय? काट सकते हैं?" }, x: 50, y: 28, w: 54, size: 4.8, until: { line: 1, after: -0.15 } }
               - { kind: card, line: 1, word: { en: six months, hi: छह महीने }, icon: calendar, tone: good, text: { en: "6-month repost", hi: "6 महीने रीपोस्ट" }, x: 50, y: 18, w: 60, size: 4.4, until: { line: 2, after: -0.15 } }
@@ -330,7 +330,7 @@ chapters:
               - { kind: card, line: 1, word: { en: honest label, hi: सच्चा लेबल }, icon: badge-check, tone: good, text: { en: "An honest label", hi: "सच्चा लेबल" }, x: 52, y: 26, w: 36, size: 4.6 }
               - { kind: card, line: 1, word: { en: rights in writing, hi: लिखे हुए हक़ }, icon: key, tone: good, text: { en: "Rights in writing", hi: "लिखे हुए हक़" }, x: 74, y: 26, w: 36, size: 4.6 }
             fx:
-              - { fx: beam, line: 0, word: { en: trust the creator, hi: क्रिएटर पर भरोसा }, after: 0.2, path: [[80, 56], [64, 46], [48, 56]], out: { line: 1, after: -0.2 } }
+              - { fx: beam, line: 0, word: { en: trust the creator, hi: क्रिएटर पर भरोसा }, after: 0.2, path: [[80, 56], [64, 46], [48, 56]], until: { line: 1, after: -0.2 } }
         say:
           - en: A creator's followers trust the creator, not you. You are borrowing that trust for one post.
             hi: क्रिएटर के फ़ॉलोअर्स क्रिएटर पर भरोसा करते हैं, आप पर नहीं। एक पोस्ट के लिए आप वह भरोसा उधार ले रहे हैं।

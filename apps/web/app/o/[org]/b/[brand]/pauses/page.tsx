@@ -83,7 +83,7 @@ export default async function PauseSwitches({
       />
       <div className="flex max-w-4xl flex-col gap-4">
         {view.global_pause ? (
-          <InlineAlert tone="danger" title="The platform operator has paused every organization.">
+          <InlineAlert tone="danger" title="The platform operator has paused every business.">
             Nothing new starts until they resume it. This is not one of your settings.
           </InlineAlert>
         ) : null}
@@ -126,7 +126,7 @@ export default async function PauseSwitches({
                     </dl>
                     {heldByDeletion ? (
                       <p className="text-[0.8125rem] text-fg-muted">
-                        This organization is set to be deleted, so this pause ends only when the deletion is cancelled.
+                        This business is set to be deleted, so this pause ends only when the deletion is cancelled.
                         Your Super Admin can cancel it on Export &amp; delete.
                       </p>
                     ) : canPause && !mayLift(p, mine) ? (
@@ -166,15 +166,15 @@ export default async function PauseSwitches({
                   </ActionForm>
                 )}
               </Card>
-              <Card role="region" aria-label="Pause the organization" className="flex flex-col gap-3">
-                <h2 className="font-medium">Pause the whole organization</h2>
+              <Card role="region" aria-label="Pause the business" className="flex flex-col gap-3">
+                <h2 className="font-medium">Pause the whole business</h2>
                 <p className="text-[0.8125rem] text-fg-muted">Every brand, department and channel stops at once.</p>
                 {orgPaused ? (
                   <p className="text-[0.8125rem] font-medium">
                     {mine === null ? "Already paused. Lift it under Active pauses." : "Already paused."}
                   </p>
                 ) : (
-                  <ActionForm action={activatePause.bind(null, org, brand, "org")} submitLabel="Pause organization" variant="danger">
+                  <ActionForm action={activatePause.bind(null, org, brand, "org")} submitLabel="Pause business" variant="danger">
                     {reasonField("org-reason")}
                   </ActionForm>
                 )}

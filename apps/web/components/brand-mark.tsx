@@ -80,11 +80,15 @@ export function WelcomeFrame({ aside, children }: { aside?: React.ReactNode; chi
   return (
     <div className="flex min-h-screen flex-col">
       <header className="mos-bar sticky top-0 z-10 border-b border-border/60">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-5">
           {/* Back to the home page: these screens are otherwise a dead end without Back. */}
-          <Link href="/" aria-label={`${SITE_NAME} home`} className="rounded-md">
-            <BrandMark id="welcome-mark" />
-          </Link>
+          {/* The wordmark shrinks to the room left beside the bar's buttons, so a 320px phone
+              does not pan sideways (r5-02). */}
+          <div className="flex min-w-0 flex-1">
+            <Link href="/" aria-label={`${SITE_NAME} home`} className="min-w-0 rounded-md">
+              <BrandLogo id="welcome-mark" className="mos-logo max-w-full" />
+            </Link>
+          </div>
           {aside}
         </div>
       </header>

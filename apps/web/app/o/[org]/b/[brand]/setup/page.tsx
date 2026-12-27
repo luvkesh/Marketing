@@ -2,6 +2,7 @@ import {
   AiBadge,
   Badge,
   Button,
+  buttonVariants,
   ChipChoice,
   ChipInput,
   Field,
@@ -129,12 +130,11 @@ function ContinueBar({ base, step, hint, href }: { base: string; step: StepKey; 
   return (
     <StepBar start={<BackLink base={base} step={step} />}>
       <HintBubble>{hint}</HintBubble>
-      <Button asChild>
-        <Link href={href ?? `${base}?step=${nextStep(step)}`}>
-          Continue
-          <ArrowRight aria-hidden="true" />
-        </Link>
-      </Button>
+      {/* Continue asks too when something typed here was not added yet (as Back and Skip do). */}
+      <LeaveLink href={href ?? `${base}?step=${nextStep(step)}`} className={buttonVariants()}>
+        Continue
+        <ArrowRight aria-hidden="true" />
+      </LeaveLink>
     </StepBar>
   );
 }

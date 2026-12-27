@@ -4,6 +4,7 @@ import { PATH_HEADER, URL_HEADER } from "@/lib/page-title";
 import { ACCOUNT_SLOTS, ACTING_COOKIE, KEEP_SIGNED_OUT_SECONDS, accountCookie } from "@/lib/accounts";
 import { actingDecision } from "@/lib/acting-proxy";
 import { brokenAddressRewrite } from "@/lib/broken-address";
+import { signedOutCookie } from "@/lib/session";
 import { refreshSessionCookie } from "@/lib/session-refresh";
 
 /**
@@ -68,15 +69,27 @@ async function pageResponse(request: NextRequest): Promise<NextResponse> {
   // Set here, so whatever a client sends under this name is replaced.
   // Sign-ins on the own screens: new tokens just before the old ones end, for every account
   // signed in here, for this request's pages and for the browser (lib/session-refresh.ts).
+  // A sign-in WorkOS ended (signed out elsewhere, ran out) is kept as signed out, the way
+  // signing out of one account keeps it (lib/auth.ts removeAccount): still listed, with
+  // "Sign in again", rather than gone (r4-06). Only an unreadable cookie is deleted.
   const refreshed = await Promise.all(
     ACCOUNT_SLOTS.map(async (slot) => {
       const name = accountCookie(slot);
-      return { name, result: await refreshSessionCookie(request.cookies.get(name)?.value, name) };
+      const value = request.cookies.get(name)?.value;
+      const result = await refreshSessionCookie(value, name);
+      const kept =
+        result.kind === "ended"
+          ? await signedOutCookie(value, name, process.env.MOS_SESSION_SECRET ?? "", KEEP_SIGNED_OUT_SECONDS)
+          : null;
+      return { name, result, kept };
     }),
   );
-  for (const { name, result } of refreshed) {
+  for (const { name, result, kept } of refreshed) {
     if (result.kind === "refreshed") request.cookies.set(name, result.value);
-    if (result.kind === "ended") request.cookies.delete(name);
+    if (result.kind === "ended") {
+      if (kept) request.cookies.set(name, kept.value);
+      else request.cookies.delete(name);
+    }
   }
   // Which signed-in account acts in the business of this address (lib/acting-proxy.ts): a
   // link naming one is remembered and the address cleaned of it; a business no cookie knows
@@ -101,7 +114,7 @@ async function pageResponse(request: NextRequest): Promise<NextResponse> {
       maxAge: KEEP_SIGNED_OUT_SECONDS,
     });
   }
-  for (const { name, result } of refreshed) {
+  for (const { name, result, kept } of refreshed) {
     if (result.kind === "refreshed") {
       response.cookies.set(name, result.value, {
         httpOnly: true,
@@ -111,7 +124,17 @@ async function pageResponse(request: NextRequest): Promise<NextResponse> {
         expires: new Date(result.until * 1000),
       });
     }
-    if (result.kind === "ended") response.cookies.delete(name);
+    if (result.kind === "ended") {
+      if (kept) {
+        response.cookies.set(name, kept.value, {
+          httpOnly: true,
+          secure: (process.env.MOS_WEB_URL ?? "").startsWith("https://"),
+          sameSite: "lax",
+          path: "/",
+          expires: new Date(kept.until * 1000),
+        });
+      } else response.cookies.delete(name);
+    }
   }
   return response;
 }

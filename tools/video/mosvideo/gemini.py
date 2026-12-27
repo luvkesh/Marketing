@@ -93,25 +93,31 @@ def heard(answer: dict[str, Any]) -> tuple[np.ndarray[Any, Any], int]:
     return np.frombuffer(data[: len(data) // 2 * 2], "<i2").astype(np.float32) / 32768, rate
 
 
+def post(model: str, body: dict[str, Any]) -> dict[str, Any]:
+    """One question to a model, and its answer; an HTTPError when it is refused."""
+    key = os.environ.get(KEY, "")
+    if not key:
+        raise RuntimeError(f"no {KEY}: add it to the repository's Actions secrets")
+    # A fixed https address: only the model's name, one of this package's own, differs.
+    ask = urllib.request.Request(  # nosemgrep
+        f"{HOST}/{model}:generateContent",
+        data=json.dumps(body).encode(),
+        headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(ask, timeout=300) as answer:  # nosemgrep
+        out: dict[str, Any] = json.load(answer)
+    return out
+
+
 def say(
     parts: list[Part], voice: str, models: tuple[str, ...] = MODELS
 ) -> tuple[np.ndarray[Any, Any], int, str]:
     """One take of all the parts, its rate, and the model that spoke it."""
-    key = os.environ.get(KEY, "")
-    if not key:
-        raise RuntimeError(f"no {KEY}: add it to the repository's Actions secrets")
     refusals = []
     for model in models:
-        # A fixed https address: only the model's name, one of MODELS, differs.
-        ask = urllib.request.Request(  # nosemgrep
-            f"{HOST}/{model}:generateContent",
-            data=json.dumps(request(model, voice, parts)).encode(),
-            headers={"x-goog-api-key": key, "Content-Type": "application/json"},
-        )
         for wait in (20, 40, None):
             try:
-                with urllib.request.urlopen(ask, timeout=300) as answer:  # nosemgrep
-                    x, rate = heard(json.load(answer))
+                x, rate = heard(post(model, request(model, voice, parts)))
                 return x, rate, model
             except urllib.error.HTTPError as e:
                 why = e.read().decode(errors="replace")[:400]

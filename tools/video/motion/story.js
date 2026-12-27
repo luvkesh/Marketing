@@ -263,7 +263,7 @@
           const q = canvas(2400, 420), k = q.getContext("2d"); k.font = `${f.weight ?? 780} 260px ${getComputedStyle(root).fontFamily}`; k.textAlign = "center"; k.textBaseline = "middle"; k.fillStyle = f.color ?? "#0b4a30"; k.fillText(f.text, 1200, 218, 2340); f.wide = Math.min(2340, k.measureText(f.text).width); f.made = q;
         }
         const k = ease((t - f.t) / (f.dur ?? 1.4)), w = (f.w / 100) * setBox().w, u = w / f.wide, [x, y, z] = onto(c, ...inSet(...f.at), SET), full = 2400 * u * z, high = 420 * u * z, seen = (1200 - f.wide / 2 + f.wide * k) / 2400;
-        g.save(); g.beginPath(); g.rect(x - full / 2, y - high / 2, full * seen, high); g.clip(); g.drawImage(f.made, x - full / 2, y - high / 2, full, high); g.restore();
+        g.save(); g.globalAlpha = 1 - ease((t - (f.out ?? 1e9)) / 0.4); g.beginPath(); g.rect(x - full / 2, y - high / 2, full * seen, high); g.clip(); g.drawImage(f.made, x - full / 2, y - high / 2, full, high); g.restore();
       } },
       // A lamp that comes on.
       lamp: { dur: () => 0.5, f: (f, t, c) => { const k = clamp((t - f.t) / 0.12) * (0.75 + 0.25 * Math.cos(Math.min(t - f.t, 0.4) * 40)) * (1 - ease((t - (f.out ?? 1e9)) / 0.4)), [x, y, z] = onto(c, ...P(f.at), onSet ? SET : 1), r = (f.size ?? 24) * U * z; add(glowSprite, x, y, r * 2, r * 2, k * (f.amt ?? 0.8)); } },

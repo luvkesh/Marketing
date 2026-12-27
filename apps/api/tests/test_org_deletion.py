@@ -71,11 +71,16 @@ async def test_an_owner_schedules_the_deletion_and_the_organization_pauses(
     body = made.json()
     assert (body["status"], body["reason"]) == ("scheduled", "Closing down")
     assert body["requested_by_email"] == f"{owner}@example.test"
+    assert body["requested_by_name"] is None
     purge_after = datetime.fromisoformat(body["purge_after"])
     assert before + timedelta(days=30) <= purge_after <= datetime.now(UTC) + timedelta(days=30)
 
     # Every member sees it, and the whole organization is paused.
     assert (await scheduled(client, org_id, viewer))["id"] == body["id"]
+    # Named by the name the owner gave themselves, once they have one (r1-02).
+    named = await client.patch("/api/v1/me", json={"name": "Ravi Owner"}, headers=auth(owner))
+    assert named.status_code == 200, named.text
+    assert (await scheduled(client, org_id, viewer))["requested_by_name"] == "Ravi Owner"
     pauses = await org_pauses(client, org_id, viewer)
     assert [p["reason"] for p in pauses] == [deletion.PAUSE_REASON]
 

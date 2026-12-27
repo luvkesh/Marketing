@@ -3,22 +3,22 @@ import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select }
 import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
+import { ConfirmAction } from "@/components/confirm-action";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
-import { todayIn } from "@/lib/when";
-import { behindLabel, datesText, dayText, EVENT_KINDS, kindLabel } from "@/lib/festivals";
+import { behindLabel, datesText, dayText, EVENT_KINDS, firstPostSlot, kindLabel } from "@/lib/festivals";
 import { can, rightsIn } from "@/lib/roles";
 
 import { planEntry } from "../calendar/actions";
 import { loadChoices } from "../calendar/choices";
 import { EntryFields } from "../calendar/entry-fields";
-import { addEvent, addStarter, changeEvent, removeEvent } from "./actions";
+import { addEvent, addStarter, changeEvent, removeEvent, restoreEvent } from "./actions";
 
 type SeasonEvent = components["schemas"]["SeasonEventOut"];
 
 
 /** Festivals and seasons (growth backlog EG.6): the dates the brand plans around, and for
- * the next 120 days when to plan, brief and publish (rule season-plan@2), with a way to add
+ * the next 120 days when to plan, brief and publish (rule season-plan@3), with a way to add
  * a post for one to the calendar. */
 export default async function Festivals({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
@@ -26,16 +26,18 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
   const here = `${base}/festivals`;
   const client = await api(here);
   const path = { org_id: org, brand_id: brand };
-  const [me, upcoming, events, starters, { choices }, timeZone] = await Promise.all([
+  const [me, upcoming, everything, starters, { choices }, timeZone] = await Promise.all([
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/upcoming", { params: { path } }).then(data),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/season-events", { params: { path } }).then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/season-events", { params: { path, query: { include_removed: true } } })
+      .then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/starter-lists", { params: { path } }).then(data),
     loadChoices(client, org, brand, here),
     brandTimeZone(org, brand),
   ]);
-  // A post for a date that is late cannot go out on a day already past: today at the earliest.
-  const today = todayIn(timeZone);
+  const events = everything.filter((e) => e.status === "active");
+  const removed = everything.filter((e) => e.status === "removed");
   const rights = rightsIn(me, org);
   const canWrite = can(rights, "planning.write");
   return (
@@ -47,8 +49,9 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
       <Disclosure label="How the dates are worked out" openLabel="Hide how the dates are worked out" className="mb-4">
         <p className="max-w-2xl text-[0.8125rem] text-fg-muted">
           Each date says how many days ahead to plan. Planning starts that many days before, the brief should be ready half
-          way, and the first post should go out a week before (the day before when you plan less than two weeks ahead). A post
-          counts as planned for a date when its topic or brief names it. The
+          way (and by the first post), and the first post should go out a week before (the day before when you plan less than
+          two weeks ahead). A post counts for a date when its topic or brief names it and its time has not passed (or it is
+          ready). The
           starter lists are a beginning: festivals that follow the moon can move by a day and regional festivals differ by
           state, so change any date that differs for you.
         </p>
@@ -56,11 +59,14 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
       {canWrite && starters.length ? (
         <Card className="mb-4 flex flex-col gap-2">
           <h2 className="font-medium">Start with a list</h2>
-          <div className="flex min-w-0 flex-wrap gap-3">
+          {/* One list per line: in a wrapping row a button that narrowed to "Saving…" moved the next
+              one under the pointer, so a double press added both lists (bug t2-2). */}
+          <div className="flex min-w-0 flex-col items-start gap-3">
             {starters.map((s) =>
               s.to_add === 0 ? (
-                <p key={s.key} className="flex items-center gap-2 text-[0.8125rem] text-fg-muted">
+                <p key={s.key} className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-fg-muted">
                   <Badge tone="success">Added</Badge> {s.label} ({s.events})
+                  {s.removed ? <span>{s.removed === 1 ? "1 date removed: restore it below." : `${s.removed} dates removed: restore them below.`}</span> : null}
                 </p>
               ) : (
                 <ActionForm
@@ -68,6 +74,7 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
                   action={addStarter.bind(null, org, brand, s.key)}
                   submitLabel={s.to_add === s.events ? `Add ${s.label} (${s.events})` : `Add the ${s.to_add} missing ${s.label}`}
                   variant="secondary"
+                  pendingLabel="Adding the dates…"
                   wrapLabel
                 />
               ),
@@ -84,6 +91,7 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
         <ul className="mb-6 flex flex-col gap-3" data-testid="upcoming-events">
           {upcoming.map(({ event, plan }) => {
             const where = behindLabel(plan.behind, plan.planned_entries);
+            const slot = firstPostSlot(plan.publish_by, timeZone);
             return (
               <li key={event.id}>
                 <Card className="flex flex-col gap-2">
@@ -100,7 +108,7 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
                   {canWrite ? (
                     <Disclosure label="Add a post for it to the calendar" openLabel="Hide the post form">
                       <ActionForm action={planEntry.bind(null, org, brand)} submitLabel="Add to calendar" resetOnSuccess className="flex flex-col gap-4 pt-2">
-                        <EntryFields idPrefix={`fest-${event.id}`} choices={choices} start={{ topic: event.name, date: plan.publish_by < today ? today : plan.publish_by }} />
+                        <EntryFields idPrefix={`fest-${event.id}`} choices={choices} start={{ topic: event.name, ...slot }} />
                         <input type="hidden" name="status" value="idea" />
                         <input
                           type="hidden"
@@ -141,7 +149,15 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
                       <ActionForm action={changeEvent.bind(null, org, brand, e.id)} submitLabel="Save" className="flex flex-col gap-3">
                         <EventFields id={`ev-${e.id}`} e={e} />
                       </ActionForm>
-                      <ActionForm action={removeEvent.bind(null, org, brand, e.id)} submitLabel="Remove this date" variant="danger" />
+                      <div>
+                        <ConfirmAction
+                          action={removeEvent.bind(null, org, brand, e.id)}
+                          label="Remove this date"
+                          question={`Remove ${e.name}? It leaves the list and Coming up. You can restore it from Removed dates.`}
+                          confirmLabel="Yes, remove it"
+                          pendingLabel="Removing…"
+                        />
+                      </div>
                     </div>
                   </Disclosure>
                 ) : null}
@@ -150,6 +166,34 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
           </ul>
         </Card>
       )}
+      {removed.length ? (
+        <Disclosure label={`Removed dates (${removed.length})`} openLabel="Hide removed dates" className="mb-4">
+          <Card className="mt-2">
+            <ul className="flex flex-col divide-y divide-border" data-testid="removed-season-events">
+              {removed.map((e) => (
+                <li key={e.id} className="flex flex-wrap items-center gap-3 py-2">
+                  <span className="font-medium">{e.name}</span>
+                  <span className="text-[0.8125rem] text-fg-muted">
+                    {kindLabel(e.kind)}, {datesText(e.starts_on, e.ends_on)}
+                  </span>
+                  {e.source === "starter" ? <Badge tone="neutral">Starter date</Badge> : null}
+                  {canWrite ? (
+                    <ActionForm
+                      action={restoreEvent.bind(null, org, brand, e.id)}
+                      submitLabel="Restore"
+                      submitAriaLabel={`Restore ${e.name}`}
+                      pendingLabel="Restoring…"
+                      variant="secondary"
+                      size="sm"
+                      resumeKey={e.id}
+                    />
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </Disclosure>
+      ) : null}
       {canWrite ? (
         <Card className="flex flex-col gap-3">
           <h2 className="font-medium">Add a date</h2>

@@ -13,6 +13,7 @@ export const CREATOR_FILTERS: readonly { value: string; label: string }[] = [
   { value: "new", label: "New" },
   { value: "shortlisted", label: "Shortlisted" },
   { value: "contacted", label: "Contacted" },
+  { value: "dismissed", label: "Not a fit" },
 ];
 
 export function creatorStatus(status: string): { label: string; tone: Tone } {

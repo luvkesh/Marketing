@@ -194,7 +194,7 @@ export default async function Budgets({
             <h2 className="font-medium">Make a budget</h2>
             <p className="text-[0.8125rem] text-fg-muted">
               Anything that costs money counts against every budget that covers
-              it: the organization&apos;s, the brand&apos;s, a channel&apos;s
+              it: the business&apos;s, the brand&apos;s, a channel&apos;s
               and a campaign&apos;s. You confirm it&apos;s you before it is
               saved.
             </p>
@@ -209,7 +209,7 @@ export default async function Budgets({
               <Field id="where" label="Covers">
                 <Select id="where" name="where" defaultValue="brand">
                   <option value="brand">This brand ({here})</option>
-                  <option value="org">The whole organization</option>
+                  <option value="org">The whole business</option>
                 </Select>
               </Field>
               <Field id="period" label="Limit applies">

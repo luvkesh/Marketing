@@ -117,13 +117,6 @@ export function currentReviews<T extends Review>(reviews: readonly T[]): { check
   return { checks, ai, team, older: reviews.filter((r) => r !== checks && !team.includes(r)) };
 }
 
-/** What the content critic's score means, in plain words. */
-export function scoreWords(score: number): string {
-  if (score >= 90) return "Ready to publish";
-  if (score >= 75) return "Good, needs polish";
-  return "Needs work";
-}
-
 /** What a content critic's issue is about, in plain words. */
 export const LENS_LABEL: Record<string, string> = {
   clarity: "Clear to read",

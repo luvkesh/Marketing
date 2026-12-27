@@ -24,12 +24,14 @@ from mos.orchestration.queues import task_queue
 from mos.orchestration.types import (
     AUDIT_RETENTION_SCHEDULE_ID,
     AUDIT_VERIFY_SCHEDULE_ID,
+    ORDER_READINGS_SCHEDULE_ID,
     RECOVERY_SCHEDULE_ID,
     SCHEDULED_TASKS_SCHEDULE_ID,
 )
 from mos.orchestration.workflows import (
     AUDIT_RETENTION_WORKFLOW,
     AUDIT_VERIFY_WORKFLOW,
+    ORDER_READINGS_WORKFLOW,
     RECOVERY_WORKFLOW,
     SCHEDULED_TASKS_WORKFLOW,
 )
@@ -110,6 +112,25 @@ def recovery_schedule(settings: Settings) -> Schedule:
     )
 
 
+def order_readings_schedule(settings: Settings) -> Schedule:
+    return Schedule(
+        action=ScheduleActionStartWorkflow(
+            ORDER_READINGS_WORKFLOW,
+            id=schedule_id(settings, ORDER_READINGS_SCHEDULE_ID),
+            task_queue=task_queue(settings, "orchestration"),
+        ),
+        spec=ScheduleSpec(
+            intervals=[
+                ScheduleIntervalSpec(every=timedelta(hours=settings.order_readings_interval_hours))
+            ]
+        ),
+        policy=SchedulePolicy(overlap=ScheduleOverlapPolicy.SKIP),
+        state=ScheduleState(
+            note="Daily readings of the brands' own orders for Results (mos.measurement.orders)"
+        ),
+    )
+
+
 async def ensure_schedules(client: Client, settings: Settings) -> list[str]:
     """Creates each schedule, or replaces an existing one's definition. Returns their ids.
     A schedule an operator paused stays paused, with their note (t2-06): only its spec,
@@ -119,6 +140,7 @@ async def ensure_schedules(client: Client, settings: Settings) -> list[str]:
         schedule_id(settings, AUDIT_RETENTION_SCHEDULE_ID): audit_retention_schedule(settings),
         schedule_id(settings, SCHEDULED_TASKS_SCHEDULE_ID): scheduled_tasks_schedule(settings),
         schedule_id(settings, RECOVERY_SCHEDULE_ID): recovery_schedule(settings),
+        schedule_id(settings, ORDER_READINGS_SCHEDULE_ID): order_readings_schedule(settings),
     }
     for sid, schedule in wanted.items():
         try:

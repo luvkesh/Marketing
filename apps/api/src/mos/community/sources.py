@@ -86,8 +86,11 @@ def _terms(terms: list[str], profile: DiscoveryProfile) -> list[str]:
     return cleaned
 
 
-def _place(place: str | None, profile: DiscoveryProfile) -> str | None:
+def _place(place: str | None, profile: DiscoveryProfile, platform: str) -> str | None:
     value = (place or "").strip() or None
+    if value is not None and platform == "reddit":
+        # How people write a subreddit: "r/travel" or "/r/travel" is the subreddit "travel".
+        value = re.sub(r"^/?r/", "", value, flags=re.IGNORECASE) or None
     spec = profile.place
     if spec is None:
         if value is not None:
@@ -98,7 +101,10 @@ def _place(place: str | None, profile: DiscoveryProfile) -> str | None:
             raise ProblemError(422, "validation_failed", f"{spec.label} is required")
         return None
     if not re.fullmatch(spec.pattern, value):
-        raise ProblemError(422, "validation_failed", f"{value!r} is not a valid {spec.label}")
+        example = f', for example "{spec.example}"' if spec.example else ""
+        raise ProblemError(
+            422, "validation_failed", f"{value!r} is not a valid {spec.label.lower()}{example}"
+        )
     return value
 
 
@@ -145,6 +151,9 @@ async def add(
     rules: Rules,
 ) -> CommunitySource:
     user = _person(ctx)
+    cleaned_name = " ".join(name.split())[:120]
+    if not cleaned_name:
+        raise ProblemError(422, "validation_failed", "give the community a name")
     if platform not in SOURCE_PLATFORMS:
         raise ProblemError(422, "validation_failed", f"unknown platform {platform!r}")
     reader = reader_for(platform, realm)
@@ -157,7 +166,7 @@ async def add(
             + (f": needs {missing}" if missing else ": not available yet"),
         )
     profile = reader.profile
-    cleaned_place = _place(place, profile)
+    cleaned_place = _place(place, profile, platform)
     cleaned_terms = _terms(terms, profile)
     if cleaned_place is None and not cleaned_terms:
         raise ProblemError(422, "validation_failed", "name a place or at least one search term")
@@ -167,7 +176,7 @@ async def add(
         id=uuid7(),
         organization_id=ctx.org_id,
         brand_id=brand_id,
-        name=" ".join(name.split())[:120],
+        name=cleaned_name,
         platform=platform,
         reader=profile.key,
         place=cleaned_place,

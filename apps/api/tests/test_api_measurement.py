@@ -175,11 +175,17 @@ async def test_missing_is_never_zero(client: AsyncClient, brand: tuple[str, str,
 
     nothing = await calc(client, base, owner, kpi="sessions")
     assert nothing["reason"] == "no data for this scope and period"
-    # A number worked out from the brand's own orders says where it is (t5-2).
-    for key in ("first_party_attributed_revenue", "first_party_revenue", "cac"):
-        orders = await calc(client, base, owner, kpi=key)
-        assert orders["status"] == "unavailable"
-        assert orders["reason"] == service.NOT_STORED_FROM_ORDERS
+    # A number worked out from the brand's own orders and not read daily says where it is
+    # (t5-2); sales are read daily from the orders, so none here is no data.
+    orders = await calc(client, base, owner, kpi="cac")
+    assert orders["status"] == "unavailable"
+    assert orders["reason"] == service.NOT_STORED_FROM_ORDERS
+    for key in ("first_party_attributed_revenue", "first_party_revenue"):
+        sales = await calc(client, base, owner, kpi=key)
+        assert (sales["status"], sales["reason"]) == (
+            "unavailable",
+            "no data for this scope and period",
+        )
 
 
 @pytest.mark.parametrize(

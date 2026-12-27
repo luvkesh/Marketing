@@ -28,6 +28,8 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
   // Anyone who reads results can make a report; the search terms are for data managers.
   const canManage = can(rightsIn(me, org), "data.manage");
   const consoles = sources.filter((s) => s.connector === "search_console");
+  // The simulated Search Console brings page numbers only, never the searches people typed.
+  const simulatedOnly = consoles.length === 0 && sources.some((s) => s.connector === "simulated_search_console");
   // A report reads one realm: offer only the realms a Google search account brings.
   const realms = ["live", "demo"].filter((r) => consoles.some((s) => (s.data_realm === "live" ? "live" : "demo") === r));
   const period = defaultPeriod(new Date());
@@ -50,7 +52,9 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
           </h2>
           {reports.length === 0 ? (
             <EmptyState title="No reports yet">
-              {consoles.length === 0
+              {simulatedOnly
+                ? "Your simulated Search Console brings page numbers only, not the searches people typed. Connect Google Search Console under Connected accounts for search queries."
+                : consoles.length === 0
                 ? "Connect Google Search Console under Connected accounts. Its searches arrive with each sync."
                 : "Make a report for a period to see the brand's search queries."}
             </EmptyState>
@@ -95,8 +99,10 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
               Make a report
             </h2>
             {consoles.length === 0 ? (
-              <EmptyState title="Connect Google Search Console first">
-                A report reads the searches Google Search Console sends.{" "}
+              <EmptyState title={simulatedOnly ? "Search queries need Google Search Console" : "Connect Google Search Console first"}>
+                {simulatedOnly
+                  ? "The simulated Search Console you connected brings page numbers only, not search queries. "
+                  : "A report reads the searches Google Search Console sends. "}
                 <Link href={`${base}/integrations`} className="text-accent hover:underline">
                   Connected accounts
                 </Link>

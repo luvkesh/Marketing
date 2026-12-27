@@ -95,7 +95,8 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
                 auto: t("theme.auto"),
                 light: t("theme.light"),
                 dark: t("theme.dark"),
-                autoHint: t("theme.auto.hint"),
+                // No hint under the switch: it showed only for System, so the card changed
+                // height with each choice (r4 left item). The card's line says what System does.
               }}
             />
           </div>

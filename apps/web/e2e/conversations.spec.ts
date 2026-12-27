@@ -76,5 +76,5 @@ test("conversations: watch a community, find threads, a draft is checked, approv
   await expect(reply.getByRole("link", { name: "Open the reply" })).toBeVisible();
   await expect(reply.getByRole("button", { name: "Post now" })).toHaveCount(0);
   // Its numbers come from measurement: none read yet, so unavailable with a reason, never 0.
-  await expect(reply.getByText(/^Score: not available: /)).toBeVisible();
+  await expect(reply.getByText(/^No numbers for this reply: /)).toBeVisible();
 });

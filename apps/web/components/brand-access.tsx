@@ -54,6 +54,8 @@ export function BrandAccess({
       <Segmented
         name="brands"
         legend={legend}
+        // Two long labels: both show on a phone, each on its own line (r5-08).
+        wrap
         value={scope}
         onValueChange={(value) => setScope(value === "all" ? "all" : "some")}
         options={[

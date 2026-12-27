@@ -39,10 +39,10 @@ test("costs: an agent's model calls are attributed to its department, agent and 
   await expect(page.getByRole("region", { name: "Costs by AI team member" }).getByRole("row", { name: /^Data analyst \(version 1\)/ })).toBeVisible();
 
   await page.getByLabel("Group by").selectOption({ label: "Brand" });
-  await page.getByLabel("AI use for").selectOption({ label: "The whole organization" });
+  await page.getByLabel("AI use for").selectOption({ label: "The whole business" });
   await page.getByRole("button", { name: "Show" }).click();
   const byBrand = page.getByRole("region", { name: "Costs by brand" });
-  await expect(byBrand.getByText("Costs by brand, the organization")).toBeVisible();
+  await expect(byBrand.getByText("Costs by brand, the business")).toBeVisible();
   await expect(byBrand.getByRole("row", { name: /^Main/ })).toBeVisible();
 
   // A period that ends before it starts falls back to this month and says so.

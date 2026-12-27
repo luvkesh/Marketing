@@ -9,6 +9,8 @@ import {
   listingStatus,
   tileState,
   updateLine,
+  buttonLinkProblem,
+  hoursSpan,
   offerLinkProblem,
   weekLines,
   weekPeriods,
@@ -170,6 +172,16 @@ describe("an offer's link", () => {
     expect(offerLinkProblem("https://hillstays.example/offer")).toBeNull();
     expect(offerLinkProblem("http://not-https.example")).toBe("The link to use the offer must start with https://.");
     expect(offerLinkProblem("hillstays.example")).not.toBeNull();
+    // t3-12: an update's button link says what is wrong, in the form's words.
+    expect(buttonLinkProblem("")).toBeNull();
+    expect(buttonLinkProblem("https://pinkcity.example/book")).toBeNull();
+    expect(buttonLinkProblem("http://pinkcity.example/book")).toBe(
+      "The button link must start with https://, such as https://example.com/book.",
+    );
+    // t3-13: hours past midnight end the next day.
+    expect(hoursSpan("18:00", "01:00")).toBe("18:00 to 01:00 the next day");
+    expect(hoursSpan("10:00", "24:00")).toBe("10:00 to 24:00");
+    expect(hoursSpan("10:00", "19:00")).toBe("10:00 to 19:00");
   });
 });
 

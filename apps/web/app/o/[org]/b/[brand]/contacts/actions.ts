@@ -123,6 +123,7 @@ export async function liftSuppression(
   org: string,
   brand: string,
   suppression: string,
+  channel: "email" | "whatsapp",
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
@@ -133,9 +134,9 @@ export async function liftSuppression(
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand));
-  return {
-    ok: "Taken off the list. Marketing still waits until they agree again: record their yes on their contact page.",
-  };
+  // The lifted entry leaves the list, taking its form along, so the page says it above the
+  // list (LIFTED_LINE): consent is unchanged, and this is the one place that says so.
+  redirect(`${root(org, brand)}?lifted=${channel}#suppressions`);
 }
 
 /** Records a consent event: an opt-in with how we know, or an opt-out (which also suppresses). */

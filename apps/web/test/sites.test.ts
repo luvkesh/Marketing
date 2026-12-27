@@ -13,6 +13,8 @@ import {
   diffFields,
   findingField,
   newPageMissing,
+  pageKindLabel,
+  pageKindOption,
   patternWords,
   previewDocument,
   siteAddressProblem,
@@ -238,5 +240,29 @@ describe("who a change in review waits for", () => {
     expect(reviewsWaiting([row("m", "failed")], ROLE_PERMISSIONS.owner!, "me")).toEqual({ forYou: [], yours: 0, toFix: [] });
     const writer = reviewsWaiting([row("me", "failed"), row("me")], ROLE_PERMISSIONS.marketer!, "me");
     expect([writer.yours, writer.toFix.length]).toEqual([1, 1]);
+  });
+});
+
+describe("website words, round three", () => {
+  it("names page kinds in plain words, never the editor's code", () => {
+    expect(pageKindLabel("post")).toBe("Blog post");
+    expect(pageKindLabel("page")).toBe("Page");
+    expect(pageKindLabel("landing_page")).toBe("Landing page");
+    expect(pageKindOption("post", "/blog/{slug}")).toBe("Blog post, at /blog/…");
+    expect(pageKindOption("page", undefined)).toBe("Page, at /…");
+  });
+
+  it("gives the API's own reason for a protected area it refuses", () => {
+    const whole = { status: 422, code: "invalid_zone", title: "that pattern protects the whole site; name the pages" };
+    const chars = { status: 422, code: "invalid_zone", title: "use letters, digits, - . _ ~ and * in a pattern" };
+    expect(problemState(whole).error).toMatch(/whole site/i);
+    expect(problemState(chars).error).toMatch(/letters, digits/i);
+    expect(problemState(whole).error).not.toMatch(/Start the path with/);
+  });
+
+  it("says a published change shows in the website editor", () => {
+    const text = changeStatusText({ status: "published", kind: "update", reason: null } as never);
+    expect(text).toContain("website editor");
+    expect(text).not.toContain("CMS");
   });
 });

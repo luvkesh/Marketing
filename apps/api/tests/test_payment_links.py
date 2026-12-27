@@ -21,6 +21,7 @@ from tests.conftest import DbHandles
 from tests.helpers import add_member, auth, make_client, user_id_of
 from tests.test_calendar import Team, team
 from tests.test_campaigns import YEAR
+from tests.test_commerce_ingest import Shop
 
 
 @pytest.fixture
@@ -609,3 +610,42 @@ async def test_another_organization_records_nothing_on_a_link(
         await a.call("analyst", "POST", f"/payment-links/{mine['id']}/payments", paid())
     ).status_code == 201
     assert (await a.made("viewer", "GET", "/payment-links-summary", None))["payments"] == 1
+
+
+async def test_a_paid_link_finishes_the_booking_and_earns_points_and_undone_takes_them_back(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    t = await analyst_team(client, test_db)
+    shop = Shop(client, t.org, t.brand, t.subs["owner"], t.subs["marketer"])
+    started = (NOW - timedelta(hours=3)).isoformat()
+    co = {
+        "external_id": "CO-PAY",
+        "started_at": started,
+        "currency": "INR",
+        "value_minor": 49_900,
+        "customer": {"email": "payer@example.in"},
+    }
+    r = await shop.send(await shop.issue(), "checkouts", {"checkouts": [co]})
+    assert r.status_code == 200, r.text
+    terms = {
+        "name": "Points",
+        "starts_on": (NOW - timedelta(days=30)).date().isoformat(),
+        "currency": "INR",
+        "unit_minor": 10_000,
+        "points_per_unit": 1,
+    }
+    await t.made("owner", "PUT", "/loyalty-programme", terms)
+    await t.made("owner", "POST", "/loyalty-programme/status", {"status": "active"})
+
+    made = await t.made("marketer", "POST", "/payment-links", link())
+    path = f"/payment-links/{made['id']}/payments"
+    payment = await t.made(
+        "analyst", "POST", path, paid("812345678901", customer_email="payer@example.in")
+    )
+    [checkout] = (await t.call("viewer", "GET", "/checkouts")).json()
+    assert checkout["status"] == "recovered"
+    balances = (await t.call("viewer", "GET", "/loyalty-programme/balances")).json()
+    assert [b["points"] for b in balances] == [4]
+
+    await t.made("analyst", "POST", f"{path}/{payment['id']}/undo", {"reason": "wrong link"})
+    assert (await t.call("viewer", "GET", "/loyalty-programme/balances")).json() == []

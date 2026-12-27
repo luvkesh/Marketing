@@ -17,20 +17,21 @@ export type StoryChannel = {
   icon?: string;
 };
 
-/** Where a business's customers are (owner's words, 2026-12-20), with official logos. */
-export const EVERYWHERE: StoryChannel[] = [
-  { name: "Instagram", logo: "instagram" },
-  { name: "Facebook", logo: "facebook" },
-  { name: "YouTube", logo: "youtube" },
-  { name: "LinkedIn", logo: "linkedin" },
-  { name: "Google", logo: "google" },
-  { name: "WhatsApp", logo: "whatsapp" },
-  { name: "Your website", icon: "globe" },
-  { name: "And more", icon: "sparkles" },
-];
+export type MondayTask = { time: string; channel: StoryChannel; task: string };
 
-/** "Every channel demands different content, different timing, ..." (owner, 2026-12-20). */
-export const DEMANDS = ["different content", "different timing", "different conversations", "different attention"];
+/**
+ * The problem as one ordinary day (2026-12-27 redo): what a business owner's Monday asks of
+ * them, channel by channel, which also says "your customers are everywhere". Made up and
+ * labelled as an example; no counts or results.
+ */
+export const MONDAY: MondayTask[] = [
+  { time: "08:30", channel: { name: "Instagram", logo: "instagram" }, task: "Today's post isn't written yet." },
+  { time: "09:15", channel: { name: "Facebook", logo: "facebook" }, task: "Comments from last night, still unanswered." },
+  { time: "11:00", channel: { name: "Google", logo: "google" }, task: "The ads are spending faster than planned." },
+  { time: "13:30", channel: { name: "WhatsApp", logo: "whatsapp" }, task: "Customers asking about prices and dates." },
+  { time: "16:00", channel: { name: "Your website", icon: "globe" }, task: "The offer page still shows last month's deal." },
+  { time: "18:45", channel: { name: "YouTube", logo: "youtube" }, task: "A video idea, parked for the third week running." },
+];
 
 export type Proof = {
   /** The figure or quote, as the source gives it. */
@@ -147,24 +148,24 @@ export const JOURNEY: JourneyStep[] = [
     id: "setup",
     label: "Step one",
     title: "Set it up, once.",
-    lead: "Give it your website and your Instagram page. Your AI team reads your site and fills in the answers. You just check them, pick your goals and connect your accounts.",
+    lead: "About three minutes. You give it two addresses, and your AI team does the reading.",
   },
   {
     id: "control",
     label: "Step two",
     title: "Decide how much it does on its own.",
-    lead: "Start with suggestions only. Let it prepare the work and ask you first. Or let routine work run by itself, inside your rules and budgets.",
+    lead: "Every kind of work has its own switch. Start careful, and hand over more as you come to trust it, always inside your rules and budgets.",
   },
   {
     id: "daily",
     label: "Step three",
     title: "Your daily check-in.",
-    lead: "Your AI team plans, writes and checks the work. You open Home and see what's waiting. Read the post exactly as it will go out, and approve it with one click.",
+    lead: "Your AI team plans, writes and checks the work before you look. Your part takes a minute.",
   },
   {
     id: "weekly",
     label: "Every week",
     title: "Look at the numbers.",
-    lead: "See what's growing, and what isn't. Every number comes straight from your own accounts, and shows how it was worked out.",
+    lead: "See what's growing and what isn't, straight from your own accounts. Every number shows how it was worked out.",
   },
 ];

@@ -15,6 +15,7 @@ import {
   ownPage,
   progressLabel,
   replyLimit,
+  shownLine,
   splitLong,
   summary,
   urgencyLabel,
@@ -66,6 +67,7 @@ describe("one inbox", () => {
     expect(summary({ all: 4, needs_person: 1 })).toBe("4 waiting, 1 needs a person.");
     expect(summary({ all: 4, needs_person: 2 })).toBe("4 waiting, 2 need a person.");
     expect(summary({ all: 4, needs_person: 2 }, true)).toBe("In all, 4 waiting, 2 need a person.");
+    expect(summary({ all: 153823, needs_person: 30643 })).toBe("1,53,823 waiting, 30,643 need a person.");
     // W2-5: messages nobody may answer are counted apart.
     expect(summary({ all: 4, needs_person: 2, blocked: 3 })).toBe(
       "4 waiting, 2 need a person. 3 messages cannot be answered: the customer stopped messages or is on the do-not-contact list.",
@@ -85,6 +87,14 @@ describe("one inbox", () => {
     expect(needsPersonCount(counts, "")).toBe(4);
     expect(needsPersonCount(counts, "review")).toBe(0);
     expect(needsPersonCount(counts, "thread")).toBe(0);
+  });
+
+  it("says when the list holds only the most urgent of those waiting", () => {
+    const counts = { all: 153823, needs_person: 30643, comment: 153522, "comment:needs_person": 30620 };
+    expect(shownLine(counts, "", false, 50)).toBe("Showing the 50 most urgent of 1,53,823.");
+    expect(shownLine(counts, "comment", true, 50)).toBe("Showing the 50 most urgent of 30,620.");
+    expect(shownLine({ all: 12 }, "", false, 12)).toBe("");
+    expect(shownLine({ all: 0 }, "", false, 0)).toBe("");
   });
 
   it("says when the last reply was not sent", () => {

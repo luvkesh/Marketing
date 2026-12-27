@@ -14,7 +14,7 @@ import asyncio
 import hashlib
 import json
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 from sqlalchemy import select, update
@@ -40,9 +40,13 @@ async def _seed(org_id: UUID, brand_id: UUID) -> dict[str, object]:
     maker = get_sessionmaker()
     store = S3ObjectStore.from_settings(settings)
     ctx = OrgContext(org_id=org_id, actor_type="system", actor_id=None)
-    days = weeks()
-    raw = answers(days)
     now = datetime.now(UTC)
+    # The two weeks end three days ago, as a fresh Search Console sync does: a trend from
+    # long ago is shown as old and not offered as an idea (bug t2-5).
+    sample = weeks()
+    shift = now.date() - timedelta(days=3) - max(sample)
+    days = {day + shift: rows for day, rows in sample.items()}
+    raw = answers(days)
     async with tenant_session(ctx, maker) as session:
         source = await measurement.create_connector_source(
             session,

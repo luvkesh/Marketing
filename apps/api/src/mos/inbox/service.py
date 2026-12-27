@@ -12,6 +12,10 @@ its status only, as Comments & messages counts it, or a review that names a lega
 safety or refund topic), ``complaint``, ``question``, then
 ``other``. Within one urgency the newest comes first. A WhatsApp message whose customer may
 not be messaged comes last and is counted apart (``blocked``), not as waiting.
+
+Each source is read most urgent first in SQL, so an older urgent item is never crowded out
+by newer routine ones, and the counts are SQL totals of everything waiting, not of the rows
+read (speed hunt 3: a busy brand has 150,000 comments waiting).
 """
 
 from collections.abc import Iterable
@@ -20,7 +24,7 @@ from datetime import datetime
 from typing import Final, Literal
 from uuid import UUID
 
-from sqlalchemy import Select, select
+from sqlalchemy import ColumnElement, Select, and_, case, exists, func, not_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.community import replies as comment_replies
@@ -41,7 +45,8 @@ Urgency = Literal["needs_person", "complaint", "question", "other"]
 Progress = Literal["none", "draft", "approval", "replying", "failed", "answered"]
 KINDS: Final = ("comment", "message", "review", "thread")
 URGENCIES: Final = ("needs_person", "complaint", "question", "other")
-# How many waiting rows each source gives at most; ``more`` says when one had more.
+# How many waiting rows each source gives at most, most urgent first; ``more`` says when
+# one had more.
 PER_SOURCE: Final = 300
 _RANK: Final = {u: i for i, u in enumerate(URGENCIES)}
 # A comment reply still on its way (not sent, not failed); one waiting for a person's yes
@@ -114,16 +119,98 @@ def _thread_urgency(t: CommunityThread) -> Urgency:
     return "question" if t.intent == "asking" else "other"
 
 
-async def _comments(session: AsyncSession, brand_id: UUID) -> tuple[list[Item], bool]:
+# The same urgencies in SQL, as the index in ``URGENCIES``: the rows are read most urgent
+# first and counted by urgency in the database.
+def _comment_rank() -> ColumnElement[int]:
+    return case(
+        (CommunityComment.status == "escalated", 0),
+        (CommunityComment.category == "complaint", 1),
+        (
+            or_(CommunityComment.category == "question", CommunityComment.text.contains("?")),
+            2,
+        ),
+        else_=3,
+    )
+
+
+def _review_rank() -> ColumnElement[int]:
+    return case(
+        (Review.flags.contains(["urgent"]), 0),
+        (Review.flags.contains(["complaint"]), 1),
+        (Review.text.contains("?"), 2),
+        else_=3,
+    )
+
+
+def _thread_rank() -> ColumnElement[int]:
+    return case((CommunityThread.intent == "asking", 2), else_=3)
+
+
+def _comment_kind() -> ColumnElement[str]:
+    return case((CommunityComment.channel == whatsapp.CHANNEL, "message"), else_="comment")
+
+
+def _comments_waiting(brand_id: UUID) -> list[ColumnElement[bool]]:
+    return [
+        CommunityComment.brand_id == brand_id,
+        CommunityComment.status.in_(("new", "escalated")),
+    ]
+
+
+def _reviews_waiting(brand_id: UUID) -> list[ColumnElement[bool]]:
+    return [
+        Review.brand_id == brand_id,
+        Review.status == "new",
+        or_(
+            Review.flags.contains(["urgent"]),
+            and_(Review.reply_text.is_(None), func.cardinality(Review.flags) > 0),
+        ),
+    ]
+
+
+def _threads_waiting(brand_id: UUID) -> list[ColumnElement[bool]]:
+    posted = exists().where(
+        CommunityExternalReply.thread_id == CommunityThread.id,
+        CommunityExternalReply.brand_id == brand_id,
+        CommunityExternalReply.status == "posted",
+    )
+    return [
+        CommunityThread.brand_id == brand_id,
+        CommunityThread.status == "new",
+        CommunityThread.relevance >= 1,
+        not_(posted),
+    ]
+
+
+@dataclass(frozen=True)
+class _Narrow:
+    """The list's filters, applied in SQL so a narrowed list is read from every waiting row."""
+
+    kind: str | None = None
+    urgency: str | None = None
+
+    def wants(self, kind: str) -> bool:
+        return self.kind is None or self.kind == kind
+
+    def rank(self) -> int | None:
+        return None if self.urgency is None else _RANK[self.urgency]
+
+
+async def _comments(
+    session: AsyncSession, brand_id: UUID, narrow: _Narrow
+) -> tuple[list[Item], bool]:
+    if not (narrow.wants("comment") or narrow.wants("message")):
+        return [], False
+    query = select(CommunityComment).where(*_comments_waiting(brand_id))
+    if narrow.kind is not None:
+        query = query.where(_comment_kind() == narrow.kind)
+    if (rank := narrow.rank()) is not None:
+        query = query.where(_comment_rank() == rank)
     rows = list(
         await session.scalars(
-            select(CommunityComment)
-            .where(
-                CommunityComment.brand_id == brand_id,
-                CommunityComment.status.in_(("new", "escalated")),
-            )
-            .order_by(CommunityComment.commented_at.desc(), CommunityComment.id.desc())
-            .limit(PER_SOURCE + 1)
+            query.order_by(
+                _comment_rank(), CommunityComment.commented_at.desc(), CommunityComment.id.desc()
+            ).limit(PER_SOURCE + 1)
         )
     )
     more = len(rows) > PER_SOURCE
@@ -195,19 +282,23 @@ def _comment_progress(
     return "none"
 
 
-async def _reviews(session: AsyncSession, brand_id: UUID) -> tuple[list[Item], bool]:
+async def _reviews(
+    session: AsyncSession, brand_id: UUID, narrow: _Narrow
+) -> tuple[list[Item], bool]:
+    if not narrow.wants("review"):
+        return [], False
+    query = select(Review).where(*_reviews_waiting(brand_id))
+    if (rank := narrow.rank()) is not None:
+        query = query.where(_review_rank() == rank)
     rows = list(
         await session.scalars(
-            select(Review)
-            .where(Review.brand_id == brand_id, Review.status == "new")
-            .order_by(Review.reviewed_at.desc(), Review.id.desc())
-            .limit(PER_SOURCE + 1)
+            query.order_by(_review_rank(), Review.reviewed_at.desc(), Review.id.desc()).limit(
+                PER_SOURCE + 1
+            )
         )
     )
     more = len(rows) > PER_SOURCE
-    rows = [
-        r for r in rows[:PER_SOURCE] if "urgent" in r.flags or (r.reply_text is None and r.flags)
-    ]
+    rows = rows[:PER_SOURCE]
     replying: dict[UUID, str] = {}
     for review_id, status in await session.execute(
         select(ReviewReply.review_id, ReviewReply.status).where(
@@ -244,17 +335,19 @@ async def _reviews(session: AsyncSession, brand_id: UUID) -> tuple[list[Item], b
     return items, more
 
 
-async def _threads(session: AsyncSession, brand_id: UUID) -> tuple[list[Item], bool]:
+async def _threads(
+    session: AsyncSession, brand_id: UUID, narrow: _Narrow
+) -> tuple[list[Item], bool]:
+    if not narrow.wants("thread"):
+        return [], False
+    query = select(CommunityThread).where(*_threads_waiting(brand_id))
+    if (rank := narrow.rank()) is not None:
+        query = query.where(_thread_rank() == rank)
     rows = list(
         await session.scalars(
-            select(CommunityThread)
-            .where(
-                CommunityThread.brand_id == brand_id,
-                CommunityThread.status == "new",
-                CommunityThread.relevance >= 1,
-            )
-            .order_by(CommunityThread.posted_at.desc(), CommunityThread.id.desc())
-            .limit(PER_SOURCE + 1)
+            query.order_by(
+                _thread_rank(), CommunityThread.posted_at.desc(), CommunityThread.id.desc()
+            ).limit(PER_SOURCE + 1)
         )
     )
     more = len(rows) > PER_SOURCE
@@ -306,21 +399,44 @@ async def _ids(session: AsyncSession, query: Select[UUID]) -> set[UUID]:
     return set(await session.scalars(query))
 
 
-def _counts(items: Iterable[Item]) -> dict[str, int]:
+async def _counts(session: AsyncSession, brand_id: UUID, read: Iterable[Item]) -> dict[str, int]:
     """In all, by kind and by urgency, and by each ``<kind>:<urgency>`` pair, so a page can
-    count one filter's choices within the other filter. A WhatsApp message nobody may answer
-    (the customer stopped messages, or the number is on the do-not-contact list) is counted
-    apart, as ``blocked`` (W2-5): it is listed, last, but it does not wait for a reply."""
+    count one filter's choices within the other filter: totals from the database, over every
+    waiting row. A WhatsApp message nobody may answer (the customer stopped messages, or the
+    number is on the do-not-contact list) is counted apart, as ``blocked`` (W2-5): it is
+    listed, last, but it does not wait for a reply. Whether one is blocked is known only for
+    the rows read, so ``blocked`` counts those and the others stay in the totals."""
     counts = dict.fromkeys(("all", "blocked", *KINDS, *URGENCIES), 0)
     counts.update({f"{k}:{u}": 0 for k in KINDS for u in URGENCIES})
-    for i in items:
+
+    def add(kind: str, rank: int, n: int) -> None:
+        urgency = URGENCIES[rank]
+        counts["all"] += n
+        counts[kind] += n
+        counts[urgency] += n
+        counts[f"{kind}:{urgency}"] += n
+
+    comment_rank, comment_kind = _comment_rank(), _comment_kind()
+    for kind, rank, n in await session.execute(
+        select(comment_kind, comment_rank, func.count())
+        .where(*_comments_waiting(brand_id))
+        .group_by(comment_kind, comment_rank)
+    ):
+        add(kind, rank, n)
+    review_rank = _review_rank()
+    for rank, n in await session.execute(
+        select(review_rank, func.count()).where(*_reviews_waiting(brand_id)).group_by(review_rank)
+    ):
+        add("review", rank, n)
+    thread_rank = _thread_rank()
+    for rank, n in await session.execute(
+        select(thread_rank, func.count()).where(*_threads_waiting(brand_id)).group_by(thread_rank)
+    ):
+        add("thread", rank, n)
+    for i in read:
         if i.reply_blocked is not None:
             counts["blocked"] += 1
-            continue
-        counts["all"] += 1
-        counts[i.kind] += 1
-        counts[i.urgency] += 1
-        counts[f"{i.kind}:{i.urgency}"] += 1
+            add(i.kind, _RANK[i.urgency], -1)
     return counts
 
 
@@ -339,12 +455,13 @@ async def queue(
         raise ProblemError(422, "validation_failed", f"unknown kind {kind!r}")
     if urgency is not None and urgency not in URGENCIES:
         raise ProblemError(422, "validation_failed", f"unknown urgency {urgency!r}")
-    comments, more_comments = await _comments(session, brand_id)
-    reviews, more_reviews = await _reviews(session, brand_id)
-    threads, more_threads = await _threads(session, brand_id)
-    everything = [*comments, *reviews, *threads]
+    narrow = _Narrow(kind, urgency)
+    comments, more_comments = await _comments(session, brand_id, narrow)
+    reviews, more_reviews = await _reviews(session, brand_id, narrow)
+    threads, more_threads = await _threads(session, brand_id, narrow)
+    shown = [*comments, *reviews, *threads]
     # Messages nobody may answer come last (W2-5).
-    everything.sort(
+    shown.sort(
         key=lambda i: (
             i.reply_blocked is not None,
             _RANK[i.urgency],
@@ -352,13 +469,8 @@ async def queue(
             str(i.id),
         )
     )
-    shown = [
-        i
-        for i in everything
-        if (kind is None or i.kind == kind) and (urgency is None or i.urgency == urgency)
-    ]
     return Inbox(
         items=shown[:limit],
-        counts=_counts(everything),
+        counts=await _counts(session, brand_id, shown),
         more=more_comments or more_reviews or more_threads or len(shown) > limit,
     )

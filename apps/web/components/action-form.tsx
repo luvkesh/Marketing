@@ -1,26 +1,22 @@
 "use client";
 
 import { Button, InlineAlert, StepBar } from "@mos/ui";
-import { unstable_isUnrecognizedActionError, usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 
 import { scrollBehavior } from "@/lib/focus";
 import { MAYBE_SAVED, type FormState } from "@/lib/form";
 import { fieldsOf, ownFields } from "@/lib/form-fields";
 import { putBackAll, type Restorable } from "@/lib/form-put-back";
+import { twinFinder, unsavedGuard, type TwinFinder } from "@/lib/form-twins";
+import { keepTyped, onArrival, recoverFrom, somethingKept, takeTyped } from "@/lib/form-recover";
 import {
   NOT_KEPT,
   RESTORE_EVENT,
-  RESUME_FLAG,
   brokenSaveMessage,
   formIdentity,
-  isNavigationError,
-  isOldPageError,
-  isSignInAgain,
   pickedFields,
-  redirectTarget,
   restoredNote,
-  signInHere,
   typedFields,
   type ResumeEntry,
   type ResumeReason,
@@ -159,19 +155,7 @@ export function ActionForm({
    * put back after the page is left and opened again. True only when it was kept: a form too
    * long to keep stays on the page instead of leaving.
    */
-  const send = async (entry: ResumeEntry | null): Promise<boolean> => {
-    if (!entry) return false;
-    try {
-      const r = await fetch("/form-resume", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ keep: entry }),
-      });
-      return r.ok && ((await r.json()) as { kept?: boolean }).kept === true;
-    } catch {
-      return false;
-    }
-  };
+  const send = keepTyped;
   const leave = (go: () => void) => {
     leaving.current = true;
     go();
@@ -184,23 +168,11 @@ export function ActionForm({
     try {
       return await action(prev, data);
     } catch (error) {
-      // A new version of the app went live while this page was open: its save is gone from
-      // the server. Reload into the new version and put back what was typed.
-      if (unstable_isUnrecognizedActionError(error) || isOldPageError(error)) {
-        if (!(await send(entryOf("update")))) return { error: NOT_KEPT.update };
-        leave(() => window.location.reload());
-        return { error: "The app was just updated. Reloading the page…" };
-      }
-      // The sign-in ended: sign in again with the whole page (the sign-in route cannot be
-      // shown inside this one) and come back to what was typed.
-      const target = redirectTarget(error);
-      if (isSignInAgain(target)) {
-        await send(entryOf("sign_in"));
-        // Back to this very page, where the form takes back what was typed.
-        leave(() => window.location.assign(signInHere(target, here)));
-        return { error: "Your sign-in ended. Taking you to sign in again…" };
-      }
-      if (isNavigationError(error)) throw error;
+      // A new version of the app went live while this page was open (its save is gone from
+      // the server), or the sign-in ended: keep what was typed, reload or sign in again with
+      // the whole page, and put it back here (lib/form-recover.ts, shared with the Studio box).
+      const said = await recoverFrom(error, { entryOf, here, leaving: () => (leaving.current = true) });
+      if (said !== null) return { error: said };
       // The connection dropped, or the answer broke on the way: the form and what was typed
       // stay, and nobody can tell whether it was saved.
       return { error: MAYBE_SAVED[brokenSaveMessage(error, navigator.onLine)] };
@@ -224,16 +196,8 @@ export function ActionForm({
     }
   }, [state, resetOnSuccess]);
   // Typed words not yet saved: leaving the page (Refresh, closing it, another address) asks first.
-  useEffect(() => {
-    const warn = (event: BeforeUnloadEvent) => {
-      if (!dirty.current || leaving.current) return;
-      event.preventDefault();
-      // Older browsers need a value; they show their own words, not this.
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, []);
+  // One listener for the whole page, however many forms it has (`unsavedGuard`).
+  useEffect(() => guardUnsaved()(() => dirty.current && !leaving.current), []);
   const changed = () => {
     const form = ref.current;
     if (form && baseline.current !== null) dirty.current = snapshot(form) !== baseline.current;
@@ -256,7 +220,7 @@ export function ActionForm({
   const goStepUp = () => {
     const form = ref.current;
     const to = stepUpNow.current;
-    if (!ready.current || !to || confirmed.current || !form || twinsOf(form, mark).length) return;
+    if (!ready.current || !to || confirmed.current || !form || twins().twinCount(form) > 0) return;
     confirmed.current = true;
     void send(entryOf("step_up")).then((kept) => {
       if (kept) leave(() => window.location.assign(to));
@@ -276,34 +240,32 @@ export function ActionForm({
     const form = ref.current;
     if (!form) return;
     serverHidden.current = hiddenOf(form);
-    form.dataset.identity = identityOf(form);
+    twins().remember(form, identityOf(form));
     baseline.current = snapshot(form);
-    if (twinsOf(form, mark).length) {
+    if (twins().twinCount(form) > 0) {
       // Another form here looks the same: never guess which one to save again.
       setAlike(true);
       ready.current = true;
       return;
     }
-    // Only the flag is readable here; the fields come back from the web server, once.
-    if (!document.cookie.split("; ").some((c) => c === `${RESUME_FLAG}=1`)) {
+    // Only the flag is readable here; the fields come back from the web server, once. Only a
+    // form that showed as the page arrived takes them: one opened later from a button (a form
+    // in a closed sheet) is not the form the person was using, so it starts empty (r6-01).
+    if (!somethingKept() || !onArrival()) {
       ready.current = true;
       goStepUp();
       return;
     }
-    void fetch("/form-resume", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ take: { path: pathname, identity: identityOf(form) } }),
-    })
-      .then((r) => (r.ok ? (r.json() as Promise<{ entry: ResumeEntry | null }>) : { entry: null }))
-      .catch(() => ({ entry: null }))
-      .then(async ({ entry }) => {
+    void takeTyped(pathname, identityOf(form))
+      .then(async (entry) => {
         // A press before the page was ready that saved: the form starts empty, as it should.
         const early = entry?.reason === "early";
         const refused = Boolean(postedNow.current.error || postedNow.current.stepUp);
         if (!entry || !form.isConnected || (early && !refused)) return;
+        // Typed into while the kept form was on its way: what is typed now wins (r6-01).
+        if (snapshot(form) !== baseline.current) return;
         // Changing a field can show more (BrandAccess's brand tiles): wait for them, then fill them too.
-        await putBackAll(() => form.elements as unknown as Iterable<Restorable>, entry.fields);
+        await putBackAll(() => form.elements as unknown as Iterable<Restorable>, entry.fields, undefined, () => snapshot(form));
         if (!form.isConnected) return;
         const unpicked = restorePicks(form, entry.picked ?? []);
         dirty.current = snapshot(form) !== baseline.current;
@@ -457,11 +419,24 @@ export function ActionForm({
   );
 }
 
-/** Other forms on the page with the same button and hidden fields as `form`, as the server rendered them. */
-function twinsOf(form: HTMLFormElement, mark: string): HTMLFormElement[] {
-  const identityOf = (f: HTMLFormElement) => f.dataset.identity ?? formIdentity(f.dataset.actionForm ?? "", hiddenOf(f));
-  const identity = form.dataset.identity ?? formIdentity(mark, hiddenOf(form));
-  return [...document.querySelectorAll<HTMLFormElement>("form[data-action-form]")].filter((f) => f !== form && identityOf(f) === identity);
+let pageTwins: TwinFinder<HTMLFormElement> | null = null;
+/**
+ * Other forms on the page with the same button and hidden fields, as the server rendered them:
+ * each form's identity is worked out once, and the forms are counted once for all the forms that
+ * show together, not once per form (t4: 600 forms froze a slow phone for seconds).
+ */
+function twins(): TwinFinder<HTMLFormElement> {
+  pageTwins ??= twinFinder(
+    () => document.querySelectorAll<HTMLFormElement>("form[data-action-form]"),
+    (f) => formIdentity(f.dataset.actionForm ?? "", hiddenOf(f)),
+  );
+  return pageTwins;
+}
+
+let pageGuard: ReturnType<typeof unsavedGuard> | null = null;
+function guardUnsaved(): ReturnType<typeof unsavedGuard> {
+  pageGuard ??= unsavedGuard(window);
+  return pageGuard;
 }
 
 /** The form's own fields as they are now, to tell whether something typed is not saved yet. */

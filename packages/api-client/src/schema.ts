@@ -577,7 +577,8 @@ export interface paths {
         };
         /**
          * My Alerts
-         * @description Your alerts in this organization, newest first, and how many are unread.
+         * @description Your alerts in this organization, newest first, one page at a time, with how many
+         *     there are and how many are unread.
          */
         get: operations["my_alerts_api_v1_orgs__org_id__alerts_get"];
         put?: never;
@@ -1686,7 +1687,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Approvals */
+        /**
+         * List Approvals
+         * @description Newest first, one page at a time; ``/approvals/count`` says how many there are.
+         */
         get: operations["list_approvals_api_v1_orgs__org_id__brands__brand_id__approvals_get"];
         put?: never;
         post?: never;
@@ -1712,6 +1716,26 @@ export interface paths {
          *     whole call and is named in ``detail.approval_id``.
          */
         post: operations["approve_together_api_v1_orgs__org_id__brands__brand_id__approvals_approve_together_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/approvals/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count Approvals
+         * @description How many requests the list pages through, with the same filter.
+         */
+        get: operations["count_approvals_api_v1_orgs__org_id__brands__brand_id__approvals_count_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2599,7 +2623,7 @@ export interface paths {
         };
         /**
          * List Briefs
-         * @description Newest first.
+         * @description Newest first, one page at a time; ``/briefs/count`` says how many there are.
          */
         get: operations["list_briefs_api_v1_orgs__org_id__brands__brand_id__briefs_get"];
         put?: never;
@@ -2609,6 +2633,26 @@ export interface paths {
          *     another version is being written or reviewed.
          */
         post: operations["draft_brief_api_v1_orgs__org_id__brands__brand_id__briefs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count Briefs
+         * @description How many briefs the same filters as the list cover.
+         */
+        get: operations["count_briefs_api_v1_orgs__org_id__brands__brand_id__briefs_count_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3241,7 +3285,8 @@ export interface paths {
         };
         /**
          * List Comments
-         * @description Escalated first, then new, then the rest; newest first within each (at most 200).
+         * @description Escalated first, then new, then the rest; newest first within each. A page of at
+         *     most 200 (``limit``), from ``offset``.
          */
         get: operations["list_comments_api_v1_orgs__org_id__brands__brand_id__comments_get"];
         put?: never;
@@ -4084,7 +4129,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Creators */
+        /**
+         * List Creators
+         * @description Best fit first, one page at a time; ``/creators/count`` says how many there are.
+         */
         get: operations["list_creators_api_v1_orgs__org_id__brands__brand_id__creators_get"];
         put?: never;
         /**
@@ -4093,6 +4141,26 @@ export interface paths {
          *     live brand without the access; 409 ``creator_exists``.
          */
         post: operations["add_creator_api_v1_orgs__org_id__brands__brand_id__creators_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/creators/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count Creators
+         * @description How many creators the same filter as the list covers.
+         */
+        get: operations["count_creators_api_v1_orgs__org_id__brands__brand_id__creators_count_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5192,7 +5260,8 @@ export interface paths {
         };
         /**
          * Get Inbox
-         * @description Everything that waits for the brand, most urgent first, then newest.
+         * @description Everything that waits for the brand, most urgent first, then newest: each source is
+         *     read most urgent first, so an older urgent item is listed before newer routine ones.
          */
         get: operations["get_inbox_api_v1_orgs__org_id__brands__brand_id__inbox_get"];
         put?: never;
@@ -6660,12 +6729,33 @@ export interface paths {
         };
         /**
          * List Opportunities
-         * @description Ranked: scored first by score, then coverage, then oldest; unscored last.
+         * @description Ranked: scored first by score, then coverage, then oldest; unscored last. One page at a
+         *     time; ``/opportunities/count`` says how many there are.
          */
         get: operations["list_opportunities_api_v1_orgs__org_id__brands__brand_id__opportunities_get"];
         put?: never;
         /** Create Opportunity */
         post: operations["create_opportunity_api_v1_orgs__org_id__brands__brand_id__opportunities_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count Opportunities
+         * @description How many ideas the same filters as the list cover.
+         */
+        get: operations["count_opportunities_api_v1_orgs__org_id__brands__brand_id__opportunities_count_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7603,11 +7693,35 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Products */
+        /**
+         * List Products
+         * @description By product code; one page at a time (``limit``, ``offset``), and ``/products/count``
+         *     says how many the same filters cover.
+         */
         get: operations["list_products_api_v1_orgs__org_id__brands__brand_id__products_get"];
         put?: never;
         /** Create Product */
         post: operations["create_product_api_v1_orgs__org_id__brands__brand_id__products_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/products/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count Products
+         * @description How many products the same filters as the list cover.
+         */
+        get: operations["count_products_api_v1_orgs__org_id__brands__brand_id__products_count_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8864,8 +8978,33 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Reviews */
+        /**
+         * List Reviews
+         * @description Newest first, one page at a time: by ``offset`` (``/reviews/count`` says how many
+         *     there are), or after the last review's ``reviewed_at`` and ``id`` given as
+         *     ``before_at`` and ``before_id``.
+         */
         get: operations["list_reviews_api_v1_orgs__org_id__brands__brand_id__reviews_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/reviews/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count Reviews
+         * @description How many reviews the same filters as the list cover.
+         */
+        get: operations["count_reviews_api_v1_orgs__org_id__brands__brand_id__reviews_count_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9180,7 +9319,10 @@ export interface paths {
         /** List Events */
         get: operations["list_events_api_v1_orgs__org_id__brands__brand_id__season_events_get"];
         put?: never;
-        /** Add Event */
+        /**
+         * Add Event
+         * @description 409 ``already_listed`` for the same name on the same first day.
+         */
         post: operations["add_event_api_v1_orgs__org_id__brands__brand_id__season_events_post"];
         delete?: never;
         options?: never;
@@ -9215,7 +9357,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Starter Lists */
+        /**
+         * Starter Lists
+         * @description The starter lists with a date still to come (one whose dates have all passed is not
+         *     offered, bug t2-10), each with how many of its dates the brand has not got or removed.
+         */
         get: operations["starter_lists_api_v1_orgs__org_id__brands__brand_id__season_events_starter_lists_get"];
         put?: never;
         post?: never;
@@ -9278,9 +9424,31 @@ export interface paths {
         put?: never;
         /**
          * Remove Event
-         * @description Removes it from the list; a removed starter date is not added again.
+         * @description Removes it from the list; a removed starter date is not added again by its list, but
+         *     can be restored.
          */
         post: operations["remove_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/{event_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Event
+         * @description Puts a removed date back on the list. 409 ``already_listed`` when the same name on the
+         *     same day is on the list again.
+         */
+        post: operations["restore_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__restore_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10221,7 +10389,7 @@ export interface paths {
         };
         /**
          * List Tracked Links
-         * @description Newest first.
+         * @description Newest first; ``/tracked-links/count`` says how many there are.
          */
         get: operations["list_tracked_links_api_v1_orgs__org_id__brands__brand_id__tracked_links_get"];
         put?: never;
@@ -10231,6 +10399,26 @@ export interface paths {
          *     ``bio_full``.
          */
         post: operations["create_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count Tracked Links
+         * @description How many links the list pages through, with the same filter.
+         */
+        get: operations["count_tracked_links_api_v1_orgs__org_id__brands__brand_id__tracked_links_count_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -13960,7 +14148,7 @@ export interface components {
             id: string;
             /**
              * Method
-             * @default ai_search@1
+             * @default ai_search@2
              */
             method: string;
             /** Names */
@@ -14021,7 +14209,7 @@ export interface components {
             id: string;
             /**
              * Method
-             * @default ai_search@1
+             * @default ai_search@2
              */
             method: string;
             /** Names */
@@ -14275,6 +14463,11 @@ export interface components {
         AlertsOut: {
             /** Alerts */
             alerts: components["schemas"]["mos__api__alert_routes__AlertOut"][];
+            /**
+             * Total
+             * @description How many alerts the list pages through (same filter).
+             */
+            total: number;
             /** Unread */
             unread: number;
         };
@@ -14400,6 +14593,11 @@ export interface components {
              * @enum {string}
              */
             subject_type: "master_content" | "channel_adaptation";
+        };
+        /** ApprovalCountOut */
+        ApprovalCountOut: {
+            /** Count */
+            count: number;
         };
         /** ApprovalOut */
         ApprovalOut: {
@@ -16104,6 +16302,11 @@ export interface components {
             /** Valid To */
             valid_to: string | null;
         };
+        /** BriefCountOut */
+        BriefCountOut: {
+            /** Count */
+            count: number;
+        };
         /**
          * BriefIn
          * @description Fields left out come from ``based_on_id`` or else from the calendar entry.
@@ -17575,6 +17778,11 @@ export interface components {
         };
         /** CampaignSpendOut */
         CampaignSpendOut: {
+            /**
+             * Ad Campaign Id
+             * @description A waiting launch: the ad campaign drafted here; None for a brand you cannot see.
+             */
+            ad_campaign_id?: string | null;
             /** Brand Id */
             brand_id: string | null;
             /**
@@ -17607,6 +17815,12 @@ export interface components {
              * @description What its reservations count in this window: held and committed, the earlier ones counted only before the day a budget change replaces them from.
              */
             reserved_minor: number;
+            /**
+             * Waiting Launch
+             * @description Held for a launch the platform has not made yet (waiting for approval or for the platform): no campaign_ref yet.
+             * @default false
+             */
+            waiting_launch: boolean;
         };
         /** Candidate */
         Candidate: {
@@ -19724,6 +19938,11 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** CreatorCountOut */
+        CreatorCountOut: {
+            /** Count */
+            count: number;
+        };
         /** CreatorOut */
         CreatorOut: {
             /** Audience Country */
@@ -20440,6 +20659,11 @@ export interface components {
             id: string;
             /** Requested By Email */
             requested_by_email: string;
+            /**
+             * Requested By Name
+             * @description The name the person gave themselves, if any; else show the email.
+             */
+            requested_by_name?: string | null;
             /** Sha256 */
             sha256: string | null;
             /** Size Bytes */
@@ -22930,7 +23154,7 @@ export interface components {
         InboxOut: {
             /**
              * Counts
-             * @description Waiting items by kind and by urgency, and in all, before any filter; '<kind>:<urgency>' keys count the items of that kind and urgency. 'blocked' counts the WhatsApp messages nobody may answer, which the other counts leave out.
+             * @description Totals of the waiting items by kind and by urgency, and in all, before any filter (not only the items listed); '<kind>:<urgency>' keys count the items of that kind and urgency. 'blocked' counts the listed WhatsApp messages nobody may answer, which the other counts leave out.
              */
             counts: {
                 [key: string]: number;
@@ -25435,6 +25659,11 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** OpportunityCountOut */
+        OpportunityCountOut: {
+            /** Count */
+            count: number;
+        };
         /** OpportunityIn */
         OpportunityIn: {
             /**
@@ -25952,6 +26181,11 @@ export interface components {
             reason: string | null;
             /** Requested By Email */
             requested_by_email: string | null;
+            /**
+             * Requested By Name
+             * @description The name the person gave themselves, if any; else show the email.
+             */
+            requested_by_name?: string | null;
             /**
              * Status
              * @enum {string}
@@ -27801,6 +28035,11 @@ export interface components {
              * @description For the channel post: the brand's stored, licensed pictures or videos.
              */
             asset_version_ids?: string[];
+        };
+        /** ProductCountOut */
+        ProductCountOut: {
+            /** Count */
+            count: number;
         };
         /** ProductIn */
         ProductIn: {
@@ -30200,6 +30439,11 @@ export interface components {
             /** Committed At */
             committed_at: string | null;
             /**
+             * Counted Minor
+             * @description Replaced: what it still counts in its window, as the ledger weighs it.
+             */
+            counted_minor?: number | null;
+            /**
              * Created At
              * Format: date-time
              */
@@ -30222,6 +30466,17 @@ export interface components {
             release_reason: string | null;
             /** Released At */
             released_at: string | null;
+            /**
+             * Replaced Applied
+             * @description Whether the platform said the change replacing it ran; until then the reservation may still count in full.
+             * @default false
+             */
+            replaced_applied: boolean;
+            /**
+             * Replaced From
+             * @description A later budget change of the same campaign replaces this reservation from this day: it counts only its days before it (counted_minor).
+             */
+            replaced_from?: string | null;
             /**
              * Replaces From
              * @description A budget change: from this day the campaign's earlier reservations stop counting.
@@ -30555,6 +30810,11 @@ export interface components {
             title: string;
             /** Why */
             why: string;
+        };
+        /** ReviewCountOut */
+        ReviewCountOut: {
+            /** Count */
+            count: number;
         };
         /** ReviewOut */
         ReviewOut: {
@@ -32902,7 +33162,7 @@ export interface components {
             as_of?: string | null;
             /**
              * Currency
-             * @description The organization's default if left out.
+             * @description An ISO 4217 code; the organization's default if left out.
              */
             currency?: string | null;
             /**
@@ -33173,8 +33433,14 @@ export interface components {
             /** Label */
             label: string;
             /**
+             * Removed
+             * @description Dates of the list the brand removed; restore them from the removed dates.
+             * @default 0
+             */
+            removed: number;
+            /**
              * To Add
-             * @description Dates of the list the brand does not have yet (a removed one counts as had).
+             * @description Dates of the list the brand never had (a removed one is not added again).
              */
             to_add: number;
         };
@@ -34291,6 +34557,11 @@ export interface components {
             seconds: number;
             /** Video Url */
             video_url: string;
+        };
+        /** TrackedLinkCountOut */
+        TrackedLinkCountOut: {
+            /** Count */
+            count: number;
         };
         /** TrackedLinkOut */
         TrackedLinkOut: {
@@ -37743,7 +38014,7 @@ export interface components {
             publish_by: string;
             /**
              * Rule
-             * @default season-plan@2
+             * @default season-plan@3
              */
             rule: string;
         };
@@ -38930,6 +39201,7 @@ export interface operations {
             query?: {
                 unread_only?: boolean;
                 limit?: number;
+                offset?: number;
             };
             header?: never;
             path: {
@@ -41351,6 +41623,7 @@ export interface operations {
             query?: {
                 status?: ("pending" | "approved" | "rejected" | "expired" | "void") | null;
                 limit?: number;
+                offset?: number;
             };
             header?: never;
             path: {
@@ -41404,6 +41677,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApprovalOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_approvals_api_v1_orgs__org_id__brands__brand_id__approvals_count_get: {
+        parameters: {
+            query?: {
+                status?: ("pending" | "approved" | "rejected" | "expired" | "void") | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalCountOut"];
                 };
             };
             /** @description Validation Error */
@@ -43171,6 +43478,7 @@ export interface operations {
                 calendar_entry_id?: string | null;
                 status?: ("draft" | "in_review" | "approved" | "rejected" | "superseded") | null;
                 limit?: number;
+                offset?: number;
             };
             header?: never;
             path: {
@@ -43224,6 +43532,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BriefOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_briefs_api_v1_orgs__org_id__brands__brand_id__briefs_count_get: {
+        parameters: {
+            query?: {
+                calendar_entry_id?: string | null;
+                status?: ("draft" | "in_review" | "approved" | "rejected" | "superseded") | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefCountOut"];
                 };
             };
             /** @description Validation Error */
@@ -44687,6 +45030,8 @@ export interface operations {
             query?: {
                 status?: ("new" | "escalated" | "handled" | "dismissed") | null;
                 publication_id?: string | null;
+                limit?: number;
+                offset?: number;
             };
             header?: never;
             path: {
@@ -46591,6 +46936,8 @@ export interface operations {
         parameters: {
             query?: {
                 status?: ("new" | "shortlisted" | "contacted" | "dismissed") | null;
+                limit?: number;
+                offset?: number;
             };
             header?: never;
             path: {
@@ -46644,6 +46991,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CreatorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_creators_api_v1_orgs__org_id__brands__brand_id__creators_count_get: {
+        parameters: {
+            query?: {
+                status?: ("new" | "shortlisted" | "contacted" | "dismissed") | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatorCountOut"];
                 };
             };
             /** @description Validation Error */
@@ -52131,6 +52512,7 @@ export interface operations {
                 status?: "open" | "new" | "accepted" | "rejected" | "planned" | "all";
                 realm?: ("live" | "demo" | "test") | null;
                 limit?: number;
+                offset?: number;
             };
             header?: never;
             path: {
@@ -52184,6 +52566,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OpportunityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_opportunities_api_v1_orgs__org_id__brands__brand_id__opportunities_count_get: {
+        parameters: {
+            query?: {
+                status?: "open" | "new" | "accepted" | "rejected" | "planned" | "all";
+                realm?: ("live" | "demo" | "test") | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityCountOut"];
                 };
             };
             /** @description Validation Error */
@@ -54121,7 +54538,13 @@ export interface operations {
     };
     list_products_api_v1_orgs__org_id__brands__brand_id__products_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Only products whose name or code (SKU) has this text. */
+                q?: string | null;
+                status?: ("active" | "archived") | null;
+                limit?: number;
+                offset?: number;
+            };
             header?: never;
             path: {
                 org_id: string;
@@ -54174,6 +54597,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_products_api_v1_orgs__org_id__brands__brand_id__products_count_get: {
+        parameters: {
+            query?: {
+                /** @description Only products whose name or code (SKU) has this text. */
+                q?: string | null;
+                status?: ("active" | "archived") | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductCountOut"];
                 };
             };
             /** @description Validation Error */
@@ -56921,6 +57380,9 @@ export interface operations {
                 flag?: ("complaint" | "urgent" | "needs_reply") | null;
                 channel?: string | null;
                 limit?: number;
+                offset?: number;
+                before_at?: string | null;
+                before_id?: string | null;
             };
             header?: never;
             path: {
@@ -56938,6 +57400,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_reviews_api_v1_orgs__org_id__brands__brand_id__reviews_count_get: {
+        parameters: {
+            query?: {
+                status?: ("new" | "replied" | "dismissed") | null;
+                flag?: ("complaint" | "urgent" | "needs_reply") | null;
+                channel?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewCountOut"];
                 };
             };
             /** @description Validation Error */
@@ -57824,6 +58322,39 @@ export interface operations {
         };
     };
     remove_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__restore_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -59790,6 +60321,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrackedLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_tracked_links_api_v1_orgs__org_id__brands__brand_id__tracked_links_count_get: {
+        parameters: {
+            query?: {
+                status?: ("active" | "archived") | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackedLinkCountOut"];
                 };
             };
             /** @description Validation Error */

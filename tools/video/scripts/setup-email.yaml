@@ -12,20 +12,88 @@ fixture: email-ready
 narrator: aoede
 music: calm
 icon: mail
+title_after: fine
+sources:
+  - { title: "ICO warns UK firms to respect customers' data wishes as it fines Flybe and Honda (ICO press release, 27 March 2017, reprinted by Wired-Gov; read 27 Dec 2026)", url: "https://www.wired-gov.net/wg/news.nsf/print/ICO+warns+UK+firms+to+respect+customers+data+wishes+as+it+fines+Flybe+and+Honda+27032017142000" }
 
 chapters:
   - id: intro
-    title: { en: What you need, hi: आपको क्या चाहिए }
+    title: { en: An email that cost a fine, hi: एक ईमेल जिस पर जुर्माना लगा }
     scenes:
-      - id: intro-card
-        type: card
-        card:
-          title: { en: Email that people want, hi: ऐसा ईमेल जो लोग चाहते हैं }
-          points:
-            - { en: An email provider to send from, hi: भेजने के लिए एक ईमेल प्रदाता, line: 1 }
-            - { en: Contacts who agreed to hear from you, hi: वे संपर्क जिन्होंने आपसे सुनने की सहमति दी, line: 2 }
-            - { en: An email you approved, hi: एक ईमेल जिसे आपने मंज़ूर किया, line: 3 }
-          icon: mail
+      - id: open
+        type: motion
+        motion:
+          template: story
+          data:
+            set: airport
+            tag: { en: "A true story · August 2016", hi: "एक सच्ची कहानी · अगस्त 2016" }
+            source: "ICO, 27 March 2017"
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 0, word: { en: three point three million, hi: तैंतीस लाख }, after: -0.2, x: 60, y: 52, zoom: 1.1, dur: 1.0 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: airline-boss, x: 22, y: 97, h: 74, enter: fade, flip: true, acts: [{ do: hop, line: 0, word: { en: emails, hi: ईमेल }, amt: 5 }, { do: shake, line: 1, word: { en: said no, hi: मना }, amt: 1.6 }] }
+              - { art: icon-mail, x: 70, y: 93, h: 30, line: 0, word: { en: three point three million, hi: तैंतीस लाख }, after: -0.1, enter: drop, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: said no, hi: मना }, amt: 2.2 }] }
+            words:
+              - { kind: line, line: 0, word: { en: three point three million, hi: तैंतीस लाख }, after: -0.2, text: { en: "3.3 million emails", hi: "33 लाख ईमेल" }, accent: { en: 3.3 million, hi: 33 लाख }, x: 64, y: 22, w: 96, size: 9.4, until: { line: 0, word: { en: are your details, hi: क्या आपकी }, after: -0.2 } }
+              - { kind: stamp, style: board, line: 0, word: { en: are your details, hi: क्या आपकी }, after: 0.0, text: { en: "Details correct?", hi: "जानकारी सही है?" }, x: 64, y: 24, size: 7.4 }
+              - { kind: line, line: 1, word: { en: said no, hi: मना }, after: -0.2, text: { en: "All of them had said no", hi: "सबने मना किया था" }, accent: { en: said no, hi: मना किया }, x: 64, y: 46, w: 92, size: 8.4 }
+            fx:
+              - { fx: dust, line: 0, word: { en: three point three million, hi: तैंतीस लाख }, after: 0.3, at: [70, 94] }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }
+        say:
+          - en: August 2016. A British airline sends three point three million emails. The subject line asks, are your details correct?
+            hi: अगस्त 2016। एक ब्रिटिश एयरलाइन तैंतीस लाख ईमेल भेजती है। विषय पूछता है, क्या आपकी जानकारी सही है?
+            say_as: { subject: noun }
+          - en: Every one of those people had already said no to its marketing emails.
+            hi: इन सभी लोगों ने उसके मार्केटिंग ईमेल के लिए पहले ही मना किया था।
+      - id: fine
+        type: motion
+        motion:
+          template: story
+          data:
+            set: tribunal
+            tag: { en: "The UK's data regulator · March 2017", hi: "ब्रिटेन का डेटा नियामक · मार्च 2017" }
+            source: "ICO, 27 March 2017"
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+            cast:
+              - { art: judge, x: 76, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 0, word: { en: fined, hi: जुर्माना }, amt: 4 }, { do: hop, line: 1, word: { en: still, hi: भी }, amt: 4 }] }
+              - { art: gavel, x: 52, y: 92, h: 26, line: 0, word: { en: fined, hi: जुर्माना }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: count, line: 0, word: { en: seventy thousand, hi: सत्तर हज़ार }, after: -0.2, to: 70000, prefix: "£", dur: 1.0, label: { en: "fine for Flybe", hi: "फ़्लाईबी पर जुर्माना" }, x: 30, y: 36, until: { line: 1, after: -0.2 } }
+              - { kind: bubble, line: 1, after: 0.0, side: right, text: { en: "Asking for a yes is marketing too.", hi: "हाँ माँगना भी मार्केटिंग है।" }, accent: { en: marketing too, hi: मार्केटिंग }, x: 34, y: 34, w: 60, size: 6.6 }
+            fx:
+              - { fx: quake, line: 0, word: { en: fined, hi: जुर्माना }, after: 0.1, amt: 1 }
+        say:
+          - en: In March 2017, the UK's data regulator fined the airline, Flybe, seventy thousand pounds.
+            hi: मार्च 2017 में, ब्रिटेन के डेटा नियामक ने उस एयरलाइन, फ़्लाईबी, पर सत्तर हज़ार पाउंड का जुर्माना लगाया।
+            speak: { en: "In March 2017, the UK's data regulator fined the airline, Fly bee, seventy thousand pounds.", hi: "मार्च 2017 में, ब्रिटेन के डेटा नियामक ने उस एयरलाइन, फ़्लाई बी, पर सत्तर हज़ार पाउंड का जुर्माना लगाया।" }
+          - en: An email that asks for a yes is still a marketing email. And these people had said no.
+            hi: जो ईमेल हाँ माँगता है, वह भी मार्केटिंग ईमेल ही है। और इन लोगों ने मना किया था।
+      - id: three-things
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 54, zoom: 1.08 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 12, y: 96, h: 48, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: your first, hi: अपना पहला }, amt: 5 }] }
+              - { art: icon-plug, x: 34, y: 92, h: 34, line: 1, word: { en: email provider, hi: ईमेल प्रदाता }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-users, x: 58, y: 92, h: 34, line: 2, word: { en: agreed, hi: सहमति }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-badge-check, x: 82, y: 92, h: 34, line: 3, word: { en: approved, hi: मंज़ूर }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 3, word: { en: start with, hi: शुरू }, amt: 5 }] }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "Email that people want", hi: "ऐसा ईमेल जो लोग चाहते हैं" }, accent: { en: people want, hi: लोग चाहते }, x: 50, y: 22, w: 150, size: 9.6, until: { line: 1, after: -0.2 } }
+              - { kind: card, line: 1, word: { en: email provider, hi: ईमेल प्रदाता }, after: 0.0, icon: plug, text: { en: "A provider", hi: "एक प्रदाता" }, x: 34, y: 42, w: 40, size: 4.8 }
+              - { kind: card, line: 2, word: { en: agreed, hi: सहमति }, after: 0.0, icon: users, text: { en: "People who agreed", hi: "सहमति वाले लोग" }, x: 58, y: 42, w: 40, size: 4.8 }
+              - { kind: card, line: 3, word: { en: approved, hi: मंज़ूर }, after: 0.0, icon: badge-check, text: { en: "Approved email", hi: "मंज़ूर ईमेल" }, x: 82, y: 42, w: 40, size: 4.8 }
+            fx:
+              - { fx: dust, line: 1, word: { en: email provider, hi: ईमेल प्रदाता }, after: 0.3, at: [34, 93] }
         say:
           - en: Email is still one of the best ways to bring customers back! In this video, you'll set up your first email campaign.
             hi: ग्राहकों को वापस लाने के लिए ईमेल आज भी सबसे अच्छे तरीकों में से एक है! इस वीडियो में, आप अपना पहला ईमेल अभियान सेट करेंगे।
@@ -106,6 +174,32 @@ chapters:
           - { do: click, target: { label: "Sample contact, for trying the simulated email provider" }, line: 2 }
           - { do: click, target: { role: button, name: Add contact }, line: 2 }
 
+      - id: on-file
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+            cast:
+              - { art: hero-data, x: 24, y: 97, h: 74, enter: fade, acts: [{ do: shake, line: 0, word: { en: Nobody checked, hi: किसी ने }, amt: 1.4 }, { do: hop, line: 1, word: { en: every batch, hi: हर बैच }, amt: 6 }] }
+              - { art: icon-archive, x: 70, y: 90, h: 36, enter: fade, idle: none, shadow: 1, acts: [{ do: dim, line: 0, word: { en: Nobody checked, hi: किसी ने }, after: 0.2 }, { do: glow, line: 1, word: { en: every batch, hi: हर बैच }, to: 0.8 }] }
+            words:
+              - { kind: line, line: 0, after: -0.1, text: { en: "The no was on file", hi: "मना करना दर्ज था" }, accent: { en: on file, hi: दर्ज }, x: 66, y: 24, w: 92, size: 8.8, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: every batch, hi: हर बैच }, after: 0.0, text: { en: "Checked on every batch", hi: "हर बैच पर जाँच" }, x: 66, y: 30, size: 7.2, rot: -2 }
+            fx:
+              - { fx: burst, line: 1, word: { en: every batch, hi: हर बैच }, after: 0.05, at: [66, 30], size: 34 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.45, reach: 70 }
+        say:
+          - en: Flybe's own records showed who had said no. Nobody checked them before the send.
+            hi: फ़्लाईबी के अपने रिकॉर्ड में दर्ज था कि किसने मना किया था। भेजने से पहले किसी ने उन्हें नहीं जाँचा।
+            speak: { en: "Fly bee's own records showed who had said no. Nobody checked them before the send.", hi: "फ़्लाई बी के अपने रिकॉर्ड में दर्ज था कि किसने मना किया था। भेजने से पहले किसी ने उन्हें नहीं जाँचा।" }
+            say_as: { records: noun }
+          - en: Here, nobody has to remember. The check runs on every batch, by itself.
+            hi: यहाँ किसी को याद नहीं रखना पड़ता। यह जाँच हर बैच पर अपने आप चलती है।
+
   - id: campaign
     title: { en: Write the campaign, hi: अभियान लिखें }
     scenes:
@@ -130,7 +224,7 @@ chapters:
           - { do: click, target: { text: Sender and who gets it }, line: 2 }
           - { do: ring, target: { label: Only contacts tagged (optional) }, line: 2 }
           - { do: click, target: { text: Test two subject lines }, line: 3 }
-          - { do: type, target: { label: Second subject line (optional) }, text: "Rain, hills and fares from 2,499", line: 3 }
+          - { do: type, target: { label: Second subject line (optional) }, text: "Rain, hills and five easy escapes", line: 3 }
           - { do: zoom, scale: 1 }
       - id: test-send
         type: app
@@ -161,15 +255,25 @@ chapters:
           - { do: ring, target: { text: contacts agree to email now }, line: 0 }
           - { do: ring, target: { label: "Send at (optional)" }, line: 1 }
           - { do: ring, target: { text: "Anyone who unsubscribes or joins the do-not-email list" }, line: 2 }
-      - id: wrap-card
-        type: card
-        card:
-          title: { en: Email is ready, hi: ईमेल तैयार है }
-          points:
-            - { en: Provider connected, hi: प्रदाता जुड़ गया }
-            - { en: Contacts with their agreement on record, hi: "संपर्क, उनकी सहमति के रिकॉर्ड के साथ" }
-            - { en: "Campaign written, tested and ready", hi: "अभियान लिखा, जाँचा और तैयार" }
-          icon: badge-check
+      - id: ready
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 54, zoom: 1.08 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: icon-plug, x: 26, y: 92, h: 36, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: connected, hi: जुड़ गया }, amt: 6 }] }
+              - { art: icon-users, x: 50, y: 92, h: 38, line: 1, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: on record, hi: रिकॉर्ड }, amt: 5 }] }
+              - { art: icon-mail, x: 74, y: 92, h: 38, line: 2, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 2, word: { en: in batches, hi: बैचों }, amt: 6 }] }
+            words:
+              - { kind: line, line: 0, word: { en: connected, hi: जुड़ गया }, after: -0.3, text: { en: "Provider connected", hi: "प्रदाता जुड़ गया" }, accent: { en: connected, hi: जुड़ गया }, x: 50, y: 22, w: 150, size: 9.4, until: { line: 1, after: -0.1 } }
+              - { kind: line, line: 1, word: { en: on record, hi: रिकॉर्ड }, after: -0.3, text: { en: "Every yes on record", hi: "हर हाँ रिकॉर्ड में" }, accent: { en: on record, hi: रिकॉर्ड में }, x: 50, y: 22, w: 150, size: 9.4, until: { line: 2, after: -0.1 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 2, word: { en: tested and ready, hi: जाँचा और तैयार }, after: 0.0, text: { en: "Tested and ready", hi: "जाँचा और तैयार" }, x: 50, y: 24, size: 8.4, rot: -2 }
+            fx:
+              - { fx: confetti, line: 2, word: { en: tested and ready, hi: जाँचा और तैयार }, after: 0.1, at: [50, 30] }
         say:
           - en: That's it! Your provider is connected.
             hi: बस इतना ही! आपका प्रदाता जुड़ गया है।

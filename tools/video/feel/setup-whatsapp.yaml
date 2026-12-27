@@ -1,32 +1,41 @@
 # How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
-title: "friendly and bright"
-intro-card:
-  - ["enthusiastic", "inviting"]
-  - ["leaning in", "clear, firm", "plain"]
-  - "respectful"
+title: "warm, the right way"
+open:
+  - ["storyteller, a date", "astonished, a huge number"]
+  - "grave, before any complaint"
+watchers:
+  - "plain, the reasons"
+  - ["serious, someone is watching", "a warning"]
+right-way:
+  - ["bright, they are all here", "warm, inviting"]
+  - ["leaning in, one rule", "clear", "simple, a new word"]
+  - "firm, only who agreed"
 no-account:
   - "clear"
-  - "light, no problem"
-practice-account:
-  - ["clear", "reassuring"]
   - "easy"
-  - "light, done"
-  - "honest, clear"
+practice-account:
+  - ["clear", "reassuring, practise first"]
+  - "clear"
+  - "clear"
+  - "reassuring, only practice"
 template-form:
-  - "pleased, there it is"
-  - ["clear", "proud"]
-  - ["easy", "clear"]
-  - ["clear", "festive", "calm, practical", "leaning in, it matters"]
+  - "clear"
+  - ["clear", "easy"]
+  - ["helpful, a small lift", "clear"]
+  - ["clear", "clear", "clear", "matter of fact"]
 template-submit:
-  - "a little moment, press it"
-  - ["pleased", "patient", "firm"]
-  - "curious, a first look"
-  - "relaxed, no need to check"
+  - "clear"
+  - ["pleased", "patient, it waits", "firm, only approved"]
+  - "helpful, look"
+  - "reassuring, by itself"
+every-reader:
+  - ["clear, a first check", "leaning in, the real check"]
+  - ["firm, the rule", "warm, no reason"]
 broadcasts-page:
-  - "bright, good news"
-  - "respectful"
-  - "safe, reassuring"
-wrap-card:
+  - "clear"
+  - "firm, only who agreed"
+  - "reassuring, never more"
+ready:
   - ["delighted, done", "pleased"]
-  - "calm, waiting"
-  - "looking ahead, excited"
+  - "patient"
+  - "proud, ready"

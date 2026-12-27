@@ -13,6 +13,7 @@ fixture: demo-business
 music: bright
 narrator: fenrir
 icon: library
+title_after: hook
 sources:
   - { title: "7 content marketing lessons from Coke: the 70/20/10 model of Content 2020 (Smart Insights, 16 Nov 2012)", url: "https://www.smartinsights.com/content-management/content-marketing-strategy/coke-case-study-content-marketing/" }
   - { title: "Instagram adds retention insights for Reels, skip rate replaces view rate (Social Media Today, 24 Aug 2025)", url: "https://www.socialmediatoday.com/news/instagram-adds-retention-insights-reels/758464/" }
@@ -24,12 +25,29 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Content pillars, past the basics", hi: "कंटेंट पिलर्स, बुनियादी बातों से आगे" }
-            lines:
-              - { text: { en: "Coca-Cola planned 10% of its content to be risky.", hi: "कोका-कोला ने अपने 10% कंटेंट को जोखिम भरा रखने की योजना बनाई।" }, accent: { en: "10%", hi: "10%" }, line: 0 }
-              - { text: { en: "On purpose.", hi: "जानबूझकर।" }, accent: { en: "On purpose.", hi: "जानबूझकर।" }, line: 1 }
+            set: stage
+            tag: { en: "A true story · Coca-Cola's Content 2020", hi: "एक सच्ची कहानी · कोका-कोला का कंटेंट 2020" }
+            source: "Smart Insights, 16 November 2012"
+            camera:
+              - { x: 50, y: 50, zoom: 1.12 }
+              - { line: 0, word: { en: Coca-Cola, hi: कोका-कोला }, x: 56, y: 50, zoom: 1.06, dur: 1.2 }
+              - { line: 1, word: { en: ten percent, hi: दस प्रतिशत }, x: 70, y: 52, zoom: 1.12, dur: 1.2 }
+              - { line: 1, word: { en: On purpose, hi: जानबूझकर }, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-strategist, x: 40, y: 99, h: 56, acts: [{ do: hop, line: 0, word: { en: investment portfolio, hi: निवेश }, amt: 4 }, { do: move, line: 1, word: { en: ten percent, hi: दस प्रतिशत }, after: -0.3, x: 54, dur: 0.6 }, { do: hop, line: 1, word: { en: safe bets, hi: पक्के दांव }, amt: 6 }] }
+              - { art: icon-list-checks, x: 18, y: 86, h: 26, enter: pop, idle: float, acts: [{ do: dim, line: 0, word: { en: Coca-Cola, hi: कोका-कोला }, after: 0.0, to: 0.3 }, { do: leave, line: 1, after: -0.4, to: left }] }
+              - { art: icon-flask-conical, x: 80, y: 88, h: 28, line: 1, word: { en: brand new, hi: बिल्कुल नए }, after: -0.3, enter: drop, idle: float, acts: [{ do: glow, line: 1, word: { en: On purpose, hi: जानबूझकर }, after: 0.0 }] }
+            words:
+              - { kind: line, line: 0, word: { en: list of topics, hi: विषयों की एक लिस्ट }, after: -0.1, text: { en: "A list of topics", hi: "विषयों की लिस्ट" }, x: 18, y: 50, w: 40, size: 5, until: { line: 1, after: -0.4 } }
+              - { kind: line, line: 0, word: { en: investment portfolio, hi: निवेश }, after: -0.1, text: { en: "An investment portfolio", hi: "निवेश का पोर्टफ़ोलियो" }, accent: { en: portfolio, hi: पोर्टफ़ोलियो }, x: 62, y: 20, w: 110, size: 7, until: { line: 1, word: { en: ten percent, hi: दस प्रतिशत }, after: -0.4 } }
+              - { kind: stamp, style: board, tone: gold, line: 1, word: { en: ten percent, hi: दस प्रतिशत }, after: -0.2, text: { en: "10%: brand new", hi: "10%: बिल्कुल नया" }, x: 66, y: 22, size: 5.6 }
+            fx:
+              - { fx: coins, line: 0, word: { en: investment portfolio, hi: निवेश }, after: 0.1, from: [40, 60], to: [62, 40], n: 10 }
+              - { fx: spot, line: 1, word: { en: brand new, hi: बिल्कुल नए }, at: [80, 70] }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: Most businesses treat content pillars as a list of topics. Coca-Cola treated its content like an investment portfolio.
             say_as: { content: noun }
@@ -40,21 +58,27 @@ chapters:
       - id: list-vs-system
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two ways to plan the same feed", hi: "एक ही फ़ीड की योजना के दो तरीके" }
-            left:
-              label: { en: "A list of topics", hi: "विषयों की लिस्ट" }
-              text: { en: "Destinations, tips, offers, our team", hi: "जगहें, टिप्स, ऑफ़र, हमारी टीम" }
-              note: { en: "Says what to talk about, not what each post must do", hi: "बताती है किस बारे में बोलना है, यह नहीं कि हर पोस्ट को क्या करना है" }
-              line: 0
-            right:
-              label: { en: "A pillar system", hi: "पिलर का तरीका" }
-              text: { en: "Each pillar has a job, a format and a share of the month", hi: "हर पिलर का एक काम, एक फ़ॉर्मैट और महीने में एक हिस्सा" }
-              accent: { en: "a job, a format and a share", hi: "एक काम, एक फ़ॉर्मैट और महीने में एक हिस्सा" }
-              note: { en: "Every post knows why it exists", hi: "हर पोस्ट जानती है कि वह क्यों है" }
-              line: 1
-            verdict: { text: { en: "A topic is a label. A pillar is a plan.", hi: "विषय एक नाम है। पिलर एक योजना है।" }, line: 2 }
+            set: night-desk
+            camera:
+              - { x: 48, y: 50, zoom: 1.08 }
+              - { line: 1, x: 50, y: 50, zoom: 1.06, dur: 1.2 }
+              - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-copywriter, x: 12, y: 99, h: 56, acts: [{ do: shake, line: 0, word: { en: single post, hi: किसी भी पोस्ट }, amt: 3 }, { do: hop, line: 1, word: { en: three things, hi: तीन चीज़ें }, amt: 5 }, { do: hop, line: 2, word: { en: plan, hi: योजना }, amt: 6 }] }
+              - { art: icon-target, x: 40, y: 81, h: 24, line: 1, word: { en: A job, hi: एक काम }, after: -0.3, enter: drop, idle: float }
+              - { art: icon-clapperboard, x: 60, y: 81, h: 24, line: 1, word: { en: a format, hi: एक फ़ॉर्मैट }, after: -0.3, enter: drop, idle: float }
+              - { art: icon-calendar, x: 80, y: 81, h: 24, line: 1, word: { en: a share, hi: एक हिस्सा }, after: -0.3, enter: drop, idle: float }
+            words:
+              - { kind: line, line: 0, word: { en: list of topics, hi: विषयों की लिस्ट }, after: -0.1, text: { en: "Destinations · tips · offers · our team", hi: "जगहें · टिप्स · ऑफ़र · हमारी टीम" }, x: 56, y: 30, w: 120, size: 5.6, until: { line: 1, after: -0.3 } }
+              - { kind: line, line: 0, word: { en: what it is for, hi: किसलिए }, after: -0.1, text: { en: "…but what is each post for?", hi: "…पर हर पोस्ट किसलिए?" }, x: 56, y: 48, w: 110, size: 6, until: { line: 1, after: -0.3 } }
+              - { kind: line, line: 1, word: { en: A job, hi: एक काम }, after: 0.0, text: { en: "A job", hi: "एक काम" }, x: 40, y: 91, w: 30, size: 5 }
+              - { kind: line, line: 1, word: { en: a format, hi: एक फ़ॉर्मैट }, after: 0.0, text: { en: "A format", hi: "एक फ़ॉर्मैट" }, x: 60, y: 91, w: 30, size: 5 }
+              - { kind: line, line: 1, word: { en: a share, hi: एक हिस्सा }, after: 0.0, text: { en: "A share", hi: "एक हिस्सा" }, x: 80, y: 91, w: 30, size: 5 }
+              - { kind: line, line: 2, word: { en: A topic, hi: विषय एक }, after: -0.1, text: { en: "A topic is a label.\nA pillar is a plan.", hi: "विषय एक नाम है।\nपिलर एक योजना है।" }, accent: { en: A pillar is a plan., hi: पिलर एक योजना है। }, x: 58, y: 34, w: 120, size: 7.4 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: A list of topics tells you what to talk about. It doesn't tell a single post what it is for.
             hi: विषयों की लिस्ट बताती है कि किस बारे में बात करनी है। यह किसी भी पोस्ट को नहीं बताती कि वह किसलिए है।
@@ -64,28 +88,31 @@ chapters:
             hi: विषय एक नाम है। पिलर एक योजना है।
 
   - id: from-demand
-    title: { en: "Build pillars from real questions", hi: "असली सवालों से पिलर बनाइए" }
+    title: { en: "Pillars come from questions", hi: "पिलर सवालों से निकलते हैं" }
     scenes:
       - id: questions
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            side: left
-            kicker: { en: "Your best research is in your chats", hi: "आपकी सबसे अच्छी रिसर्च आपकी चैट में है" }
-            title: { en: "Questions buyers ask, again and again", hi: "ख़रीदार जो सवाल बार-बार पूछते हैं" }
-            platform: whatsapp
-            format: chat
-            handle: Sunrise Holidays
-            messages:
-              - { from: them, text: { en: "Do we need a visa for Bali?", hi: "क्या बाली के लिए वीज़ा चाहिए?" }, time: "10:02", line: 0 }
-              - { from: them, text: { en: "Is Kerala okay in the monsoon?", hi: "क्या मानसून में केरल ठीक रहेगा?" }, time: "11:47", line: 0 }
-              - { from: them, text: { en: "Can we pay in two parts?", hi: "क्या हम दो हिस्सों में पैसे दे सकते हैं?" }, time: "13:15", line: 1 }
-              - { from: them, text: { en: "Which hill station is best with kids?", hi: "बच्चों के साथ कौन सा हिल स्टेशन सबसे अच्छा है?" }, time: "16:30", line: 1 }
-            callouts:
-              - { text: { en: "A question asked twice is a post", hi: "दो बार पूछा गया सवाल एक पोस्ट है" }, line: 0 }
-              - { text: { en: "Group them: paperwork, when to go, how to pay, who it suits", hi: "इन्हें समूह में बाँटिए: काग़ज़ात, कब जाएँ, कैसे भुगतान करें, किसके लिए सही" }, line: 1 }
-              - { text: { en: "The groups are your pillars, in your buyers' words", hi: "ये समूह ही आपके पिलर हैं, आपके ख़रीदारों के शब्दों में" }, accent: { en: "in your buyers' words", hi: "आपके ख़रीदारों के शब्दों में" }, line: 2 }
+            set: shop
+            tag: { en: "Example chats", hi: "उदाहरण चैट" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 1, x: 52, y: 50, zoom: 1.04, dur: 1.2 }
+              - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: icon-smartphone, x: 50, y: 92, h: 30, enter: rise, idle: none, acts: [{ do: shake, line: 0, word: { en: every week, hi: हर हफ़्ते }, amt: 1.6 }, { do: leave, line: 1, after: -0.3, to: down }] }
+              - { art: family, x: 84, y: 99, h: 48, line: 0, word: { en: Open your chats, hi: चैट खोलिए }, after: -0.4, enter: right, acts: [{ do: hop, line: 2, word: { en: your buyers, hi: ख़रीदार }, amt: 5 }] }
+              - { art: traveller, x: 12, y: 99, h: 54, line: 0, word: { en: same questions, hi: वही सवाल }, after: -0.5, enter: left, acts: [{ do: hop, line: 2, word: { en: your pillars, hi: आपके पिलर }, amt: 5 }] }
+            words:
+              - { kind: bubble, side: left, line: 0, word: { en: Open your chats, hi: चैट खोलिए }, after: 0.0, text: { en: "Do we need a visa for Bali?", hi: "क्या बाली के लिए वीज़ा चाहिए?" }, x: 34, y: 38, w: 60, size: 5, until: { line: 1, after: -0.3 } }
+              - { kind: bubble, side: right, line: 0, word: { en: same questions, hi: वही सवाल }, after: 0.0, text: { en: "Is Kerala okay in the monsoon?", hi: "क्या मानसून में केरल ठीक रहेगा?" }, x: 64, y: 58, w: 60, size: 5, until: { line: 1, after: -0.3 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: Paperwork, hi: काग़ज़ात }, after: -0.1, text: { en: "Paperwork", hi: "काग़ज़ात" }, x: 26, y: 40, size: 5, rot: -2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: when to go, hi: कब जाएँ }, after: -0.1, text: { en: "When to go", hi: "कब जाएँ" }, x: 44, y: 54, size: 5, rot: 2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: how to pay, hi: कैसे भुगतान }, after: -0.1, text: { en: "How to pay", hi: "कैसे भुगतान करें" }, x: 58, y: 40, size: 5, rot: -2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: who a trip suits, hi: किसके लिए }, after: -0.1, text: { en: "Who it suits", hi: "किसके लिए सही" }, x: 80, y: 20, size: 5, rot: 2 }
+              - { kind: line, line: 2, word: { en: your pillars, hi: आपके पिलर }, after: -0.1, text: { en: "Your pillars, in your buyers' words", hi: "आपके पिलर, ख़रीदारों के शब्दों में" }, accent: { en: your buyers' words, hi: ख़रीदारों के शब्दों में }, x: 44, y: 74, w: 96, size: 5.4 }
         say:
           - en: Don't invent pillars in a meeting. Open your chats. The same questions arrive every week.
             hi: पिलर किसी मीटिंग में मत गढ़िए। अपनी चैट खोलिए। हर हफ़्ते वही सवाल आते हैं।
@@ -97,14 +124,33 @@ chapters:
       - id: question-to-pillar
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "From questions to pillars", hi: "सवालों से पिलर तक" }
-            steps:
-              - { icon: messages-square, title: { en: "Collect 50 real questions", hi: "50 असली सवाल जमा कीजिए" }, note: { en: "Chats, calls, reviews, comments", hi: "चैट, कॉल, रिव्यू, कमेंट" }, line: 0 }
-              - { icon: library, title: { en: "Group into 3 to 5", hi: "3 से 5 समूह बनाइए" }, note: { en: "More than five, and none get done well", hi: "पाँच से ज़्यादा, तो कोई भी ठीक से नहीं होता" }, line: 1 }
-              - { icon: target, title: { en: "Give each a job", hi: "हर एक को एक काम दीजिए" }, note: { en: "Inspire, help, prove or sell", hi: "प्रेरित करना, मदद करना, साबित करना या बेचना" }, best: true, line: 2 }
-              - { icon: clapperboard, title: { en: "Give each a format", hi: "हर एक को एक फ़ॉर्मैट दीजिए" }, note: { en: "The one that suits the job", hi: "जो उस काम के लिए सही हो" }, line: 3 }
+            set: tribunal
+            camera:
+              - { x: 50, y: 46, zoom: 1.1 }
+              - { line: 2, x: 50, y: 52, zoom: 1.06, dur: 1.2 }
+              - { line: 3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 10, y: 99, h: 52, acts: [{ do: hop, line: 0, word: { en: fifty, hi: पचास }, amt: 4 }, { do: shake, line: 1, word: { en: more than five, hi: पाँच से ज़्यादा }, amt: 3 }, { do: hop, line: 3, word: { en: Reel, hi: रील }, amt: 5 }] }
+              - { art: icon-sparkles, x: 30, y: 82, h: 22, line: 2, word: { en: inspire, hi: प्रेरित }, after: -0.3, enter: pop, idle: float }
+              - { art: icon-lightbulb, x: 46, y: 82, h: 22, line: 2, word: { en: help, hi: मदद }, after: -0.3, enter: pop, idle: float }
+              - { art: icon-badge-check, x: 62, y: 82, h: 22, line: 2, word: { en: prove, hi: साबित }, after: -0.3, enter: pop, idle: float }
+              - { art: icon-shopping-bag, x: 78, y: 82, h: 22, line: 2, word: { en: sell, hi: बेचना }, after: -0.3, enter: pop, idle: float }
+            words:
+              - { kind: count, line: 0, word: { en: fifty, hi: पचास }, after: -0.2, to: 50, dur: 0.8, label: { en: real questions, hi: असली सवाल }, x: 50, y: 22, until: { line: 1, after: -0.3 } }
+              - { kind: count, line: 1, word: { en: three to five, hi: तीन से पाँच }, after: -0.2, to: 5, dur: 0.5, prefix: "3 – ", label: { en: "pillars at most", hi: "पिलर, इससे ज़्यादा नहीं" }, x: 50, y: 22, until: { line: 2, after: -0.3 } }
+              - { kind: line, line: 2, word: { en: inspire, hi: प्रेरित }, after: 0.0, text: { en: "Inspire", hi: "प्रेरित" }, x: 30, y: 91, w: 26, size: 4.6 }
+              - { kind: line, line: 2, word: { en: help, hi: मदद }, after: 0.0, text: { en: "Help", hi: "मदद" }, x: 46, y: 91, w: 26, size: 4.6 }
+              - { kind: line, line: 2, word: { en: prove, hi: साबित }, after: 0.0, text: { en: "Prove", hi: "साबित" }, x: 62, y: 91, w: 26, size: 4.6 }
+              - { kind: line, line: 2, word: { en: sell, hi: बेचना }, after: 0.0, text: { en: "Sell", hi: "बेचना" }, x: 78, y: 91, w: 26, size: 4.6 }
+              - { kind: line, line: 2, word: { en: one job, hi: एक काम }, after: -0.1, text: { en: "One job each", hi: "हर एक का एक काम" }, x: 54, y: 22, w: 80, size: 6.4, until: { line: 3, after: -0.3 } }
+              - { kind: line, line: 3, word: { en: step by step, hi: कदम दर कदम }, after: -0.2, text: { en: "Step by step → carousel", hi: "कदम दर कदम → कैरोसेल" }, x: 54, y: 20, w: 100, size: 5.6 }
+              - { kind: line, line: 3, word: { en: Reel, hi: रील }, after: -0.1, text: { en: "A place to feel → Reel", hi: "महसूस करने वाली जगह → रील" }, x: 54, y: 34, w: 100, size: 5.6 }
+            fx:
+              - { fx: posts, line: 0, word: { en: chats, hi: चैट }, after: -0.2, n: 12, dur: 1.6, from: [10, 60], wall: [26, 36, 60, 34], cols: 6, gone: { line: 1, after: 0.4 } }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: Here's the method. Collect fifty real questions from chats, calls, reviews and comments.
             hi: तरीका यह है। चैट, कॉल, रिव्यू और कमेंट से पचास असली सवाल जमा कीजिए।
@@ -116,7 +162,7 @@ chapters:
             hi: और उसे वह फ़ॉर्मैट दीजिए जो उस काम के लिए सही हो। कदम दर कदम जवाब एक कैरोसेल है। ऐसी जगह जिसे लोग महसूस करें, वह एक रील है।
 
   - id: the-split
-    title: { en: "Split safe bets from experiments", hi: "पक्के दांव और प्रयोग अलग कीजिए" }
+    title: { en: "The 70-20-10 split", hi: "70-20-10 का बँटवारा" }
     scenes:
       - id: seventy-twenty-ten
         type: motion
@@ -146,15 +192,27 @@ chapters:
       - id: example-month
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Example: 10 posts a month for a travel company", hi: "उदाहरण: एक ट्रैवल कंपनी के लिए महीने में 10 पोस्ट" }
-            items:
-              - { icon: star, text: { en: "7 proven: the weekend escape guides people already save", hi: "7 आज़माई हुई: वीकेंड गाइड जिन्हें लोग पहले से सेव करते हैं" }, accent: { en: "7 proven", hi: "7 आज़माई हुई" }, line: 0 }
-              - { icon: sparkles, text: { en: "2 bolder: the same guide as a Reel, or for families", hi: "2 थोड़ा जोखिम वाली: वही गाइड रील में, या परिवारों के लिए" }, accent: { en: "2 bolder", hi: "2 थोड़ा जोखिम वाली" }, line: 1 }
-              - { icon: flask-conical, text: { en: "1 new: a trip nobody is selling yet", hi: "1 नई: ऐसी ट्रिप जिसे अभी कोई नहीं बेच रहा" }, accent: { en: "1 new", hi: "1 नई" }, line: 2 }
-              - { tone: dont, icon: megaphone, text: { en: "Ten offers: nothing to learn, nothing to share", hi: "दस ऑफ़र: न कुछ सीखने को, न कुछ भेजने को" }, line: 3 }
-            source: "Example numbers"
+            set: road
+            tag: { en: "Example numbers", hi: "उदाहरण के नंबर" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 2, x: 70, y: 50, zoom: 1.12, dur: 1.2 }
+              - { line: 3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: minibus, x: 14, y: 96, h: 28, enter: left, acts: [{ do: hop, line: 0, word: { en: Seven, hi: सात }, amt: 3 }] }
+              - { art: icon-flask-conical, x: 82, y: 90, h: 26, line: 2, word: { en: real experiment, hi: असली प्रयोग }, after: -0.3, enter: drop, idle: float, acts: [{ do: glow, line: 2, word: { en: found a pillar, hi: नया पिलर }, after: -0.1 }] }
+              - { art: icon-megaphone, x: 50, y: 90, h: 26, line: 3, word: { en: ten offers, hi: दस ऑफ़र }, after: -0.3, enter: drop, idle: none, acts: [{ do: shake, line: 3, word: { en: Nobody learns, hi: कोई कुछ नहीं }, amt: 3 }] }
+            words:
+              - { kind: count, line: 0, word: { en: ten times, hi: दस बार }, after: -0.2, to: 10, dur: 0.6, label: { en: posts a month, hi: पोस्ट हर महीने }, x: 50, y: 20, until: { line: 0, word: { en: Seven, hi: सात }, after: -0.3 } }
+              - { kind: count, line: 0, word: { en: Seven, hi: सात }, after: -0.2, to: 7, dur: 0.5, label: { en: proven, hi: आज़माई हुई }, x: 30, y: 22, until: { line: 3, after: -0.3 } }
+              - { kind: count, line: 1, word: { en: Two, hi: दो }, after: -0.2, to: 2, dur: 0.4, label: { en: bolder, hi: थोड़ा जोखिम }, x: 54, y: 22, until: { line: 3, after: -0.3 } }
+              - { kind: count, line: 2, word: { en: One is, hi: एक असली }, after: -0.2, to: 1, dur: 0.3, label: { en: brand new, hi: बिल्कुल नई }, x: 78, y: 22, until: { line: 3, after: -0.3 } }
+              - { kind: stamp, line: 3, word: { en: ten offers, hi: दस ऑफ़र }, after: -0.1, text: { en: "10 offers? No.", hi: "10 ऑफ़र? नहीं।" }, x: 50, y: 40, size: 6, rot: -6 }
+            fx:
+              - { fx: posts, line: 0, word: { en: Seven, hi: सात }, after: -0.1, n: 7, dur: 1.2, from: [14, 80], wall: [12, 40, 38, 26], cols: 4, gone: { line: 3, after: -0.3 } }
+              - { fx: posts, line: 1, word: { en: Two, hi: दो }, after: -0.1, n: 2, dur: 0.6, from: [14, 80], wall: [48, 40, 12, 26], cols: 1, gone: { line: 3, after: -0.3 } }
         say:
           - en: Say you post ten times a month. Seven are proven, like the weekend escape guides your buyers already save.
             hi: मान लीजिए आप महीने में दस बार पोस्ट करते हैं। सात आज़माई हुई हों, जैसे वीकेंड गाइड जिन्हें आपके ख़रीदार पहले से सेव करते हैं।
@@ -166,29 +224,30 @@ chapters:
             hi: जो काम नहीं करता, वह है दस ऑफ़र। उनसे कोई कुछ नहीं सीखता, और कोई उन्हें दोस्त को नहीं भेजता।
 
   - id: recognisable
-    title: { en: "Make a pillar recognisable", hi: "पिलर को पहचानने लायक बनाइए" }
+    title: { en: "Make a pillar a series", hi: "पिलर को सीरीज़ बनाइए" }
     scenes:
       - id: series
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            side: right
-            kicker: { en: "A pillar as a series", hi: "एक सीरीज़ के रूप में पिलर" }
-            title: { en: "Known before it's read", hi: "पढ़ने से पहले पहचानी गई" }
-            platform: instagram
-            format: carousel
-            handle: sunrise.holidays
-            likes: "3,410"
-            caption: { en: "Paperwork in 60 seconds, part 4. Save it before you book.", hi: "60 सेकंड में काग़ज़ात, भाग 4। बुक करने से पहले सेव कीजिए।" }
-            slides:
-              - { image: beach, text: { en: "Paperwork in 60 seconds · Part 4", hi: "60 सेकंड में काग़ज़ात · भाग 4" }, accent: { en: "Part 4", hi: "भाग 4" }, line: 0 }
-              - { image: city, text: { en: "What to carry, in one list", hi: "क्या साथ ले जाएँ, एक लिस्ट में" }, line: 1 }
-              - { image: hills, text: { en: "Part 5 next Friday", hi: "भाग 5 अगले शुक्रवार" }, accent: { en: "next Friday", hi: "अगले शुक्रवार" }, line: 2 }
-            callouts:
-              - { text: { en: "Same name and look every time", hi: "हर बार वही नाम और वही रूप" }, line: 0 }
-              - { text: { en: "One question answered per part", hi: "हर भाग में एक सवाल का जवाब" }, line: 1 }
-              - { text: { en: "A fixed day turns a pillar into a habit", hi: "तय दिन पिलर को आदत बना देता है" }, accent: { en: "a habit", hi: "आदत" }, line: 2 }
+            set: airport
+            tag: { en: "Example series", hi: "उदाहरण सीरीज़" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 1, x: 46, y: 50, zoom: 1.14, dur: 1.2 }
+              - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: traveller, x: 82, y: 99, h: 56, acts: [{ do: hop, line: 0, word: { en: on sight, hi: देखते ही }, amt: 5 }, { do: hop, line: 2, word: { en: habit, hi: आदत }, amt: 5 }] }
+            words:
+              - { kind: count, line: 1, word: { en: fifty parts, hi: पचास भाग }, after: -0.2, to: 50, dur: 0.8, label: { en: "questions, 50 parts", hi: "सवाल, 50 भाग" }, x: 80, y: 24, until: { line: 2, after: -0.3 } }
+              - { kind: stamp, style: board, tone: gold, line: 2, word: { en: fixed day, hi: तय दिन }, after: -0.2, text: { en: "Part 5: Friday", hi: "भाग 5: शुक्रवार" }, x: 74, y: 18, size: 5.4 }
+            fx:
+              - { fx: posts, line: 0, word: { en: name, hi: नाम }, after: -0.3, n: 1, dur: 0.4, from: [40, 110], wall: [34, 40, 12, 22], cols: 1, keep: 0,
+                  choose: { line: 0, word: { en: Paperwork in sixty seconds, hi: साठ सेकंड में }, after: -0.3 }, hold: [40, 50], big: 52,
+                  post: { art: set-airport, with: traveller, text: { en: "Paperwork in 60 seconds · Part 4", hi: "60 सेकंड में काग़ज़ात · भाग 4" } } }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: A pillar works best when people know it on sight. Give it a name and a look that never change, like Paperwork in sixty seconds.
             hi: पिलर सबसे अच्छा तब काम करता है जब लोग उसे देखते ही पहचान लें। उसे ऐसा नाम और रूप दीजिए जो कभी न बदले, जैसे साठ सेकंड में काग़ज़ात।
@@ -198,27 +257,31 @@ chapters:
             hi: और आख़िर में बताइए कि अगला भाग कब आएगा। तय दिन पिलर को आदत बना देता है, आपके लिए भी और उनके लिए भी।
 
   - id: judge
-    title: { en: "Judge pillars by rates, not totals", hi: "पिलर को कुल गिनती से नहीं, दर से परखिए" }
+    title: { en: "Judge by rates, not totals", hi: "कुल नहीं, दर से परखिए" }
     scenes:
       - id: rates
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Which pillar is really winning?", hi: "असल में कौन सा पिलर जीत रहा है?" }
-            left:
-              label: { en: "By totals", hi: "कुल गिनती से" }
-              text: { en: "Paperwork: 2,400 likes this month", hi: "काग़ज़ात: इस महीने 2,400 लाइक्स" }
-              note: { en: "But it had 12 posts", hi: "लेकिन इसकी 12 पोस्ट थीं" }
-              line: 0
-            right:
-              label: { en: "Per post, per reach", hi: "हर पोस्ट, हर पहुँच पर" }
-              text: { en: "Monsoon trips: 3 posts, twice the saves per reach", hi: "मानसून ट्रिप: 3 पोस्ट, हर पहुँच पर दोगुने सेव" }
-              accent: { en: "twice the saves per reach", hi: "हर पहुँच पर दोगुने सेव" }
-              note: { en: "The small pillar earns more from each person", hi: "छोटा पिलर हर व्यक्ति से ज़्यादा कमाता है" }
-              line: 1
-            verdict: { text: { en: "Divide by posts and reach before you decide", hi: "फ़ैसले से पहले पोस्ट और पहुँच से भाग दीजिए" }, line: 2 }
-            source: "Example numbers"
+            set: night-desk
+            tag: { en: "Example numbers", hi: "उदाहरण के नंबर" }
+            camera:
+              - { x: 30, y: 50, zoom: 1.14 }
+              - { line: 1, x: 70, y: 50, zoom: 1.14, dur: 1.2 }
+              - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-data, x: 50, y: 99, h: 50, acts: [{ do: hop, line: 0, word: { en: most likes, hi: सबसे ज़्यादा लाइक्स }, amt: 4 }, { do: hop, line: 1, word: { en: twice the saves, hi: दोगुने सेव }, amt: 6 }] }
+            words:
+              - { kind: line, line: 0, word: { en: paperwork pillar, hi: काग़ज़ात वाले }, after: -0.1, text: { en: "Paperwork", hi: "काग़ज़ात" }, x: 24, y: 18, w: 60, size: 6, until: { line: 2, after: -0.3 } }
+              - { kind: count, line: 0, word: { en: most likes, hi: सबसे ज़्यादा लाइक्स }, after: -0.2, to: 2400, dur: 1.0, label: { en: likes, hi: लाइक्स }, x: 24, y: 36 }
+              - { kind: count, line: 0, word: { en: twelve posts, hi: बारह पोस्ट }, after: -0.2, to: 12, dur: 0.6, label: { en: posts, hi: पोस्ट }, x: 24, y: 62 }
+              - { kind: line, line: 1, word: { en: Monsoon trips, hi: मानसून ट्रिप }, after: -0.1, text: { en: "Monsoon trips", hi: "मानसून ट्रिप" }, x: 76, y: 18, w: 60, size: 6, until: { line: 2, after: -0.3 } }
+              - { kind: count, line: 1, word: { en: three posts, hi: तीन पोस्ट }, after: -0.2, to: 3, dur: 0.4, label: { en: posts, hi: पोस्ट }, x: 76, y: 62 }
+              - { kind: line, line: 1, word: { en: twice the saves, hi: दोगुने सेव }, after: -0.2, text: { en: "2× saves per person", hi: "हर व्यक्ति पर 2× सेव" }, accent: { en: 2×, hi: 2× }, x: 76, y: 40, w: 50, size: 6 }
+              - { kind: line, line: 2, word: { en: Rates show, hi: दर दिखाती }, after: -0.1, text: { en: "Rates, not totals", hi: "कुल नहीं, दर" }, accent: { en: Rates, hi: दर }, x: 50, y: 18, w: 70, size: 6.6 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: Here's an example with made-up numbers. The paperwork pillar has the most likes this month. But it also had twelve posts.
             hi: बनाए हुए नंबरों के साथ एक उदाहरण। इस महीने काग़ज़ात वाले पिलर को सबसे ज़्यादा लाइक्स मिले। लेकिन उसकी बारह पोस्ट भी थीं।
@@ -229,15 +292,27 @@ chapters:
       - id: keep-fix-retire
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Keep, fix or retire", hi: "रखिए, ठीक कीजिए या हटाइए" }
-            items:
-              - { icon: trending-up, text: { en: "Keep: high saves and sends for its reach", hi: "रखिए: पहुँच के हिसाब से ज़्यादा सेव और सेंड" }, accent: { en: "Keep", hi: "रखिए" }, line: 0 }
-              - { icon: clapperboard, text: { en: "Fix: a high skip rate? Fix the opening, not the pillar", hi: "ठीक कीजिए: स्किप रेट ज़्यादा? पिलर नहीं, शुरुआत सुधारिए" }, accent: { en: "the opening", hi: "शुरुआत" }, line: 1 }
-              - { tone: dont, icon: archive, text: { en: "Retire: low on every rate after a fair run", hi: "हटाइए: ठीक-ठाक समय के बाद भी हर दर में कमज़ोर" }, accent: { en: "Retire", hi: "हटाइए" }, line: 2 }
-              - { icon: flask-conical, text: { en: "Then promote your best experiment into its place", hi: "फिर अपने सबसे अच्छे प्रयोग को उसकी जगह दीजिए" }, line: 3 }
-            source: "Skip rate: Instagram, reported by Social Media Today, August 2025"
+            set: tribunal
+            camera:
+              - { x: 30, y: 52, zoom: 1.12 }
+              - { line: 1, x: 50, y: 52, zoom: 1.12, dur: 1.2 }
+              - { line: 2, x: 70, y: 52, zoom: 1.12, dur: 1.2 }
+              - { line: 3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: judge, x: 50, y: 58, h: 38, on_set: true, acts: [{ do: hop, line: 0, word: { en: Keep, hi: रखिए }, amt: 3 }, { do: hop, line: 2, word: { en: Retire, hi: हटाइए }, amt: 3 }] }
+              - { art: icon-star, x: 24, y: 90, h: 24, line: 0, word: { en: Keep, hi: रखिए }, after: -0.3, enter: drop, idle: float }
+              - { art: icon-clapperboard, x: 50, y: 90, h: 24, line: 1, word: { en: skip rate, hi: स्किप रेट }, after: -0.3, enter: drop, idle: none, acts: [{ do: shake, line: 1, word: { en: fix the opening, hi: शुरुआत ठीक }, amt: 3 }] }
+              - { art: icon-archive, x: 76, y: 90, h: 24, line: 2, word: { en: Retire, hi: हटाइए }, after: -0.3, enter: drop, idle: none, acts: [{ do: leave, line: 3, word: { en: in its place, hi: उसकी जगह }, after: -0.4, to: right }] }
+              - { art: icon-flask-conical, x: 76, y: 90, h: 24, line: 3, word: { en: in its place, hi: उसकी जगह }, after: 0.1, enter: drop, idle: float, acts: [{ do: glow, line: 3, word: { en: system working, hi: सिस्टम }, after: 0.0 }] }
+            words:
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: save and send, hi: सेव करते }, after: -0.1, text: { en: "Keep", hi: "रखिए" }, x: 24, y: 64, size: 5.4, rot: -2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: fix the opening, hi: शुरुआत ठीक }, after: -0.1, text: { en: "Fix the opening", hi: "शुरुआत ठीक कीजिए" }, x: 50, y: 64, size: 4.4, rot: 2 }
+              - { kind: stamp, line: 2, word: { en: every rate, hi: हर दर }, after: -0.1, text: { en: "Retire", hi: "हटाइए" }, x: 76, y: 64, size: 5.4, rot: -6, until: { line: 3, word: { en: in its place, hi: उसकी जगह }, after: -0.4 } }
+              - { kind: line, line: 3, word: { en: experiment, hi: प्रयोग }, after: -0.1, text: { en: "Your best 10% moves in", hi: "आपका सबसे अच्छा 10% आता है" }, x: 76, y: 64, w: 50, size: 4.6 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: Then decide, pillar by pillar. Keep the ones people save and send, for the reach they get.
             hi: फिर एक-एक पिलर पर फ़ैसला कीजिए। वे पिलर रखिए जिन्हें, उनकी पहुँच के हिसाब से, लोग ज़्यादा सेव करते हैं और आगे भेजते हैं।
@@ -270,3 +345,24 @@ chapters:
           - { do: type, target: { label: Theme 1 share of posts in % }, text: "70", line: 1 }
           - { do: zoom, scale: 1, line: 2 }
           - { do: ring, target: { role: heading, name: New strategy }, line: 2 }
+      - id: remember
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 50, zoom: 1.12 }
+              - { line: 0, word: { en: That is a month, hi: यही है }, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
+            cast:
+              - { art: hero-strategist, x: 24, y: 99, h: 42, acts: [{ do: hop, line: 0, word: { en: Seventy proven, hi: सत्तर }, amt: 4 }] }
+              - { art: hero-copywriter, x: 50, y: 99, h: 42, line: 0, word: { en: twenty bolder, hi: बीस }, after: -0.4, enter: rise, acts: [{ do: hop, line: 0, word: { en: twenty bolder, hi: बीस }, after: 0.2, amt: 4 }] }
+              - { art: hero-ideas, x: 76, y: 99, h: 42, line: 0, word: { en: ten brand new, hi: दस बिल्कुल }, after: -0.4, enter: rise, acts: [{ do: hop, line: 0, word: { en: ten brand new, hi: दस बिल्कुल }, after: 0.2, amt: 6 }] }
+            fx:
+              - { fx: paint, style: wall, line: 0, word: { en: That is a month, hi: यही है }, after: -0.2, text: { en: "70 · 20 · 10", hi: "70 · 20 · 10" }, tone: gold, at: [50, 30], w: 80, size: 20 }
+            shade:
+              - { side: all, amt: 0.2 }
+        say:
+          - en: Seventy proven, twenty bolder, ten brand new. That is a month with a plan.
+            hi: सत्तर आज़माए हुए, बीस ज़्यादा हिम्मती, दस बिल्कुल नए। यही है योजना वाला महीना।
+            speak: { hi: "सत्तर आज़माए हुए, बीस ज़्यादा हिम्मती, दस बिल्कुल नए। यही है योजना वाला महीना।" }

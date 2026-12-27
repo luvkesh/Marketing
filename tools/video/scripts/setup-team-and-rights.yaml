@@ -12,21 +12,91 @@ fixture: team-member
 narrator: fenrir
 music: calm
 icon: users
+title_after: shut-down
+sources:
+  - { title: "HMV staff tweet live as jobs go (RTÉ News, 31 Jan 2013: the tweets word for word, 62,561 followers, deleted about 20 minutes after the first; read 27 Dec 2026)", url: "https://www.rte.ie/news/2013/0131/365516-hmv-twitter" }
 
 chapters:
   - id: intro
     title: { en: Why it matters, hi: यह क्यों ज़रूरी है }
     scenes:
-      - id: intro-card
-        type: card
-        card:
-          title: { en: "Your team, your rules", hi: "आपकी टीम, आपके नियम" }
-          points:
-            - { en: "Run it alone, or as a team", hi: "अकेले चलाएँ, या टीम के साथ" }
-            - { en: "Invite people with a link", hi: "लिंक से लोगों को बुलाएँ" }
-            - { en: "Give each person only the rights they need", hi: "हर व्यक्ति को बस ज़रूरी अधिकार दें" }
-            - { en: "Choose the brands they work on", hi: "चुनें कि वे किन ब्रांड पर काम करें" }
-          icon: users
+      - id: open
+        type: motion
+        motion:
+          template: story
+          data:
+            set: shop
+            tag: { en: "A true story · January 2013", hi: "एक सच्ची कहानी · जनवरी 2013" }
+            source: "RTÉ News, 31 January 2013"
+            camera:
+              - { x: 50, y: 54, zoom: 1.1 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 0.8 }
+            cast:
+              - { art: icon-shopping-bag, x: 28, y: 93, h: 46, enter: fade, idle: none, shadow: 1, acts: [{ do: dim, line: 0, word: { en: letting people, hi: लोगों को }, after: 0.0 }, { do: leave, line: 1, after: -0.4, to: left }] }
+              - { art: icon-smartphone, x: 24, y: 95, h: 70, line: 1, after: -0.1, enter: rise, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: We're tweeting, hi: हम HR }, after: -0.1, amt: 1.6 }, { do: shake, line: 1, word: { en: Exciting, hi: कमाल }, after: 0.0, amt: 2.0 }] }
+            words:
+              - { kind: line, line: 0, word: { en: HMV, hi: HMV }, after: 0.0, text: { en: "HMV", hi: "HMV" }, x: 68, y: 36, w: 90, size: 16, until: { line: 1, after: -0.1 } }
+              - { kind: line, line: 0, word: { en: letting people, hi: लोगों को }, after: 0.0, text: { en: "is letting people go", hi: "लोगों को निकाल रही है" }, accent: { en: letting people go, hi: निकाल रही है }, x: 68, y: 53, w: 110, size: 7, until: { line: 1, after: -0.1 } }
+              - { kind: bubble, line: 1, word: { en: We're tweeting, hi: हम HR }, after: -0.1, side: left, text: { en: "We're tweeting live from HR where we're all being fired! Exciting!!", hi: "हम HR से लाइव ट्वीट कर रहे हैं, जहाँ हम सबको निकाला जा रहा है! कमाल!!" }, accent: { en: "Exciting!!", hi: "कमाल!!" }, x: 67, y: 40, w: 98, size: 7, dur: 3.0 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.62, reach: 80 }
+        say:
+          - en: January, twenty thirteen. HMV, a British music chain, is letting people go.
+            hi: जनवरी, दो हज़ार तेरह। ब्रिटेन की म्यूज़िक स्टोर चेन HMV लोगों को नौकरी से निकाल रही है।
+            speak: { hi: "जनवरी, दो हज़ार तेरह। ब्रिटेन की म्यूज़िक स्टोर चेन एच एम वी लोगों को नौकरी से निकाल रही है।" }
+          - en: And its own Twitter account tells the story, live. We're tweeting live from HR, where we're all being fired! Exciting!
+            hi: और उसका अपना ट्विटर अकाउंट यह कहानी लाइव सुनाने लगता है। हम HR से लाइव ट्वीट कर रहे हैं, जहाँ हम सबको निकाला जा रहा है! कमाल!
+            speak: { hi: "और उसका अपना ट्विटर अकाउंट यह कहानी लाइव सुनाने लगता है। हम एचआर से लाइव ट्वीट कर रहे हैं, जहाँ हम सबको निकाला जा रहा है! कमाल!" }
+            say_as: { live: on-air }
+      - id: shut-down
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            tag: { en: "A true story · January 2013", hi: "एक सच्ची कहानी · जनवरी 2013" }
+            source: "RTÉ News, 31 January 2013"
+            camera:
+              - { x: 50, y: 52, zoom: 1.08 }
+              - { line: 1, after: -0.2, x: 54, y: 52, zoom: 1.0, dur: 0.8 }
+            cast:
+              - { art: airline-boss, x: 76, y: 98, h: 74, line: 1, after: -0.2, enter: right, acts: [{ do: hop, line: 1, word: { en: how do I, hi: ट्विटर बंद }, amt: 4 }, { do: shake, line: 1, word: { en: how do I, hi: ट्विटर बंद }, after: 0.4, amt: 1.6 }] }
+              - { art: icon-smartphone, x: 21, y: 95, h: 64, enter: fade, idle: none, shadow: 1, acts: [{ do: shake, line: 0, word: { en: followers, hi: फ़ॉलोअर }, amt: 1.6 }] }
+              - { art: icon-key, x: 50, y: 93, h: 38, line: 2, word: { en: the keys, hi: चाबी }, after: -0.1, enter: drop, idle: none, front: true, shadow: 1, acts: [{ do: glow, line: 2, word: { en: the keys, hi: चाबी }, after: 0.4, to: 0.8 }] }
+            words:
+              - { kind: count, line: 0, word: { en: sixty thousand, hi: साठ हज़ार }, after: -0.2, to: 62561, dur: 1.2, label: { en: "followers, reading along", hi: "फ़ॉलोअर, सब पढ़ रहे हैं" }, accent: { en: reading along, hi: सब पढ़ रहे हैं }, x: 64, y: 40, until: { line: 1, after: -0.1 } }
+              - { kind: bubble, line: 1, word: { en: how do I, hi: ट्विटर बंद }, after: -0.1, side: right, text: { en: "How do I shut down Twitter?", hi: "ट्विटर बंद कैसे करूँ?" }, accent: { en: shut down, hi: बंद }, x: 46, y: 25, w: 84, size: 7.6, dur: 1.2, until: { line: 2, after: -0.1 } }
+              - { kind: line, line: 2, word: { en: who holds, hi: चाबी }, after: -0.1, text: { en: "Who holds the keys?", hi: "चाबी किसके पास है?" }, accent: { en: the keys, hi: चाबी }, x: 42, y: 20, w: 120, size: 9.4 }
+            fx:
+              - { fx: dust, line: 2, word: { en: the keys, hi: चाबी }, after: 0.22, at: [50, 94] }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.5, reach: 64 }
+        say:
+          - en: More than sixty thousand followers are reading along.
+            hi: साठ हज़ार से ज़्यादा फ़ॉलोअर यह सब पढ़ रहे हैं।
+          - en: And the marketing director is overheard asking, how do I shut down Twitter?
+            hi: और मार्केटिंग डायरेक्टर पूछते सुनाई देते हैं, ट्विटर बंद कैसे करूँ?
+          - en: That's a bad moment to find out who holds the keys.
+            hi: यह पता करने का सबसे बुरा समय है, कि चाबी किसके पास है।
+      - id: together
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 56, zoom: 1.12 }
+              - { line: 0, word: { en: several people, hi: कई लोगों }, after: -0.3, x: 50, y: 52, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: director-chair, x: 50, y: 97, h: 58, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: one person, hi: एक व्यक्ति }, amt: 5 }, { do: move, line: 1, after: -0.2, x: 20, y: 97, h: 62, dur: 0.8, steps: 0 }] }
+              - { art: director-chair, x: 19, y: 95, h: 44, line: 0, word: { en: several people, hi: कई लोगों }, after: -0.2, enter: left, idle: none, acts: [{ do: hop, line: 0, word: { en: several people, hi: कई लोगों }, after: 0.5, amt: 4 }, { do: leave, line: 1, after: -0.3, to: left }] }
+              - { art: director-chair, x: 81, y: 95, h: 44, flip: true, line: 0, word: { en: several people, hi: कई लोगों }, after: 0.1, enter: right, idle: none, acts: [{ do: hop, line: 0, word: { en: several people, hi: कई लोगों }, after: 0.8, amt: 4 }, { do: leave, line: 1, after: -0.3, to: right }] }
+            words:
+              - { kind: line, line: 0, word: { en: one person, hi: एक व्यक्ति }, after: -0.1, text: { en: "One person is enough", hi: "एक व्यक्ति काफ़ी है" }, accent: { en: One, hi: एक }, x: 50, y: 21, w: 160, size: 9.2, until: { line: 0, word: { en: But often, hi: पर अक्सर }, after: -0.1 } }
+              - { kind: line, line: 0, word: { en: several people, hi: कई लोगों }, after: -0.1, text: { en: "A team goes further", hi: "टीम और आगे जाती है" }, accent: { en: A team, hi: टीम }, x: 50, y: 21, w: 160, size: 9.2, until: { line: 1, after: -0.1 } }
+              - { kind: card, line: 1, word: { en: invite link, hi: आमंत्रण लिंक }, after: -0.6, icon: mail, text: { en: "Invite with a link", hi: "लिंक से बुलाएँ" }, x: 67, y: 25, w: 100, size: 6 }
+              - { kind: card, line: 2, word: { en: the rights, hi: अधिकार }, after: -0.2, icon: key, text: { en: "Only the rights needed", hi: "बस ज़रूरी अधिकार" }, x: 67, y: 44, w: 100, size: 6 }
+              - { kind: card, line: 3, word: { en: which brands, hi: किन ब्रांड }, after: -0.2, icon: shopping-bag, text: { en: "Only their brands", hi: "बस उनके ब्रांड" }, x: 67, y: 63, w: 100, size: 6 }
         say:
           - en: Just one person is enough to set up and run AutoGrow X. But often, a business needs several people to run its digital marketing.
             hi: AutoGrow X को सेट करने और चलाने के लिए बस एक व्यक्ति काफ़ी है। पर अक्सर, किसी व्यवसाय की डिजिटल मार्केटिंग चलाने के लिए कई लोगों की ज़रूरत होती है।
@@ -114,6 +184,31 @@ chapters:
   - id: roles
     title: { en: Roles and rights, hi: भूमिकाएँ और अधिकार }
     scenes:
+      - id: key-cards
+        type: motion
+        motion:
+          template: story
+          data:
+            set: airport
+            tag: { en: "Think of an airport", hi: "एक एयरपोर्ट सोचिए" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.08 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: traveller, x: 26, y: 98, h: 62, enter: fade, acts: [{ do: hop, line: 0, word: { en: one gate, hi: एक गेट }, amt: 4 }, { do: dim, line: 1, after: 0.0 }] }
+              - { art: airline-boss, x: 74, y: 98, h: 64, line: 0, word: { en: The manager, hi: मैनेजर }, after: -0.3, enter: right, acts: [{ do: hop, line: 0, word: { en: every door, hi: हर दरवाज़ा }, amt: 4 }, { do: dim, line: 1, after: 0.0 }] }
+              - { art: icon-contact, x: 50, y: 90, h: 46, line: 1, word: { en: that card, hi: वही कार्ड }, after: -0.2, enter: drop, idle: none, front: true, shadow: 1, acts: [{ do: glow, line: 1, word: { en: that card, hi: वही कार्ड }, after: 0.3, to: 0.9 }] }
+            words:
+              - { kind: stamp, style: board, tone: gold, line: 0, word: { en: one gate, hi: एक गेट }, after: -0.1, text: { en: "1 gate", hi: "1 गेट" }, x: 28, y: 19, size: 6.4, until: { line: 1, after: -0.1 } }
+              - { kind: stamp, style: board, tone: gold, line: 0, word: { en: every door, hi: हर दरवाज़ा }, after: -0.1, text: { en: "Every door", hi: "हर दरवाज़ा" }, x: 74, y: 19, size: 6.4, until: { line: 1, after: -0.1 } }
+              - { kind: line, line: 1, word: { en: A role, hi: भूमिका }, after: 0.0, text: { en: "A role is a key card", hi: "भूमिका यानी चाबी वाला कार्ड" }, accent: { en: A role, hi: भूमिका }, x: 50, y: 22, w: 165, size: 9.4 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }
+        say:
+          - en: Think of an airport. Your boarding pass opens one gate. The manager's card opens every door.
+            hi: एक एयरपोर्ट के बारे में सोचिए। आपका बोर्डिंग पास खोलता है बस एक गेट। मैनेजर का कार्ड खोलता है हर दरवाज़ा।
+          - en: A role is just that card. It opens some doors, and not others.
+            hi: भूमिका वही कार्ड है। वह कुछ दरवाज़े खोलती है, और कुछ नहीं।
       - id: roles-table
         type: app
         caption: { en: What each role can do, hi: हर भूमिका क्या कर सकती है }
@@ -199,15 +294,35 @@ chapters:
   - id: wrap-up
     title: { en: Good to know, hi: जानने लायक बातें }
     scenes:
-      - id: wrap-card
-        type: card
-        card:
-          title: { en: Good to know, hi: जानने लायक बातें }
-          points:
-            - { en: "Someone else gives the final yes", hi: "अंतिम मंज़ूरी कोई और देता है" }
-            - { en: Every change is kept in the activity history, hi: हर बदलाव गतिविधि इतिहास में रहता है }
-            - { en: A role in use can't be retired, hi: इस्तेमाल में चल रही भूमिका हटाई नहीं जा सकती }
-          icon: shield-check
+      - id: good-to-know
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 54, zoom: 1.08 }
+              - { line: 2, word: { en: That's it, hi: बस इतना }, after: -0.3, x: 50, y: 52, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: icon-notebook-pen, x: 33, y: 93, h: 46, line: 0, word: { en: a post, hi: लिखता है }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: leave, line: 1, after: -0.4, to: left }] }
+              - { art: stamp, x: 67, y: 93, h: 46, line: 0, word: { en: Someone else, hi: कोई और }, after: -0.1, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: checks it, hi: उसे जाँचता }, amt: 5 }, { do: dim, line: 0, word: { en: Only when, hi: सिर्फ़ तब }, after: 0.0 }, { do: leave, line: 1, after: -0.4, to: right }] }
+              - { art: icon-history, x: 27, y: 92, h: 52, line: 1, after: 0.0, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 2, after: -0.4, to: left }] }
+              - { art: icon-contact, x: 27, y: 90, h: 48, line: 2, after: 0.0, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 2, word: { en: That's it, hi: बस इतना }, after: -0.4, to: down }] }
+              - { art: director-chair, x: 50, y: 97, h: 58, line: 2, word: { en: That's it, hi: बस इतना }, after: 0.0, enter: rise, idle: none }
+              - { art: director-chair, x: 19, y: 95, h: 44, line: 2, word: { en: That's it, hi: बस इतना }, after: 0.2, enter: left, idle: none }
+              - { art: director-chair, x: 81, y: 95, h: 44, flip: true, line: 2, word: { en: That's it, hi: बस इतना }, after: 0.3, enter: right, idle: none }
+            words:
+              - { kind: line, line: 0, word: { en: Whoever, hi: जो पोस्ट }, after: -0.1, text: { en: "Someone else says yes", hi: "हाँ कोई और कहता है" }, accent: { en: Someone else, hi: कोई और }, x: 50, y: 21, w: 165, size: 9, until: { line: 0, word: { en: Only when, hi: सिर्फ़ तब }, after: -0.1 } }
+              - { kind: line, line: 0, word: { en: Only when, hi: सिर्फ़ तब }, after: 0.0, text: { en: "Nobody else can?", hi: "कोई और नहीं है?" }, x: 50, y: 17, w: 165, size: 8, until: { line: 1, after: -0.1 } }
+              - { kind: stamp, style: ink, tone: gold, line: 0, word: { en: self-approved, hi: खुद मंज़ूर” }, after: -0.1, text: { en: "Self-approved", hi: "खुद मंज़ूर" }, x: 50, y: 35, size: 7.6, rot: -4, until: { line: 1, after: -0.1 } }
+              - { kind: line, line: 1, word: { en: activity history, hi: गतिविधि इतिहास }, after: -0.1, text: { en: "Activity history", hi: "गतिविधि इतिहास" }, x: 68, y: 40, w: 110, size: 9, until: { line: 2, after: -0.1 } }
+              - { kind: line, line: 1, word: { en: who changed, hi: किसने क्या }, after: -0.1, text: { en: "Who changed what", hi: "किसने क्या बदला" }, accent: { en: Who, hi: किसने }, x: 68, y: 55, w: 110, size: 7, until: { line: 2, after: -0.1 } }
+              - { kind: line, line: 2, after: 0.2, text: { en: "A role in use stays", hi: "इस्तेमाल में भूमिका बनी रहती है" }, accent: { en: stays, hi: बनी रहती है }, x: 68, y: 44, w: 104, size: 9, until: { line: 2, word: { en: That's it, hi: बस इतना }, after: -0.2 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: Your team, hi: आपकी टीम }, after: 0.0, text: { en: "Your team is set up", hi: "आपकी टीम तैयार है" }, x: 50, y: 20, size: 8.4, rot: -2 }
+            fx:
+              - { fx: confetti, line: 2, word: { en: Your team, hi: आपकी टीम }, after: 0.1, at: [50, 30], n: 90, over: true }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.5, reach: 62 }
         say:
           - en: Two more things are worth knowing. Whoever writes a post doesn't give it the final yes. Someone else checks it. Only when nobody else can approve may you approve your own, and it's marked as self-approved.
             hi: दो और बातें जानने लायक हैं। जो पोस्ट लिखता है, वह उसे अंतिम मंज़ूरी नहीं देता। कोई और उसे जाँचता है। सिर्फ़ तब, जब कोई और मंज़ूरी नहीं दे सकता, आप अपनी पोस्ट खुद मंज़ूर कर सकते हैं, और उस पर “खुद मंज़ूर” लिखा जाता है।

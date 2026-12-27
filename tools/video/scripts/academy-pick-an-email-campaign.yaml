@@ -552,7 +552,7 @@ chapters:
               - { line: 1, after: -0.3, x: 50, y: 54, zoom: 1.08, dur: 1.0 }
             cast:
               - { art: icon-target, x: 20, y: 90, h: 24, line: 0, word: { en: Goal first, hi: पहले लक्ष्य }, enter: drop, acts: [{ do: leave, line: 1, after: -0.4, to: left }], tall: { x: 24, y: 80, h: 16 }, square: { x: 20, y: 94, h: 18 } }
-              - { art: icon-mail, x: 50, y: 90, h: 24, line: 0, word: { en: kind of email, hi: की क़िस्म }, enter: drop, acts: [{ do: shake, line: 1, word: { en: only three, hi: सिर्फ़ तीन }, after: 0.2 }], tall: { x: 50, y: 80, h: 16 }, square: { x: 50, y: 94, h: 18 } }
+              - { art: icon-mail, x: 50, y: 96, h: 22, line: 0, word: { en: kind of email, hi: की क़िस्म }, enter: drop, acts: [{ do: shake, line: 1, word: { en: only three, hi: सिर्फ़ तीन }, after: 0.2 }], tall: { x: 50, y: 80, h: 16 }, square: { x: 50, y: 94, h: 18 } }
               - { art: icon-notebook-pen, x: 80, y: 90, h: 24, line: 0, word: { en: the words, hi: फिर शब्द }, enter: drop, acts: [{ do: leave, line: 1, after: -0.4, to: right }], tall: { x: 76, y: 80, h: 16 }, square: { x: 80, y: 94, h: 18 } }
             words:
               - { kind: line, line: 0, text: { en: "Goal first. Then the kind. Then the words.", hi: "पहले लक्ष्य। फिर क़िस्म। फिर शब्द।" }, accent: { en: Goal first, hi: पहले लक्ष्य }, x: 50, y: 36, w: 120, size: 8.4, until: { line: 1, after: -0.3 },
@@ -561,7 +561,7 @@ chapters:
                   tall: { x: 50, y: 26 }, square: { x: 29, y: 36 } }
               - { kind: count, line: 1, word: { en: only three, hi: सिर्फ़ तीन }, after: -0.2, to: 380, dur: 1.0, label: { en: "yeses", hi: "हाँ" }, accent: { en: yeses, hi: हाँ }, x: 70, y: 40,
                   tall: { x: 50, y: 44 }, square: { x: 72, y: 36 } }
-              - { kind: stamp, style: board, line: 1, word: { en: Who are, hi: किसे }, text: { en: "Who may you email?", hi: "ईमेल किसे भेजें?" }, x: 50, y: 58, size: 5.6,
+              - { kind: stamp, style: board, line: 1, word: { en: Who are, hi: किसे }, text: { en: "Who may you email?", hi: "ईमेल किसे भेजें?" }, x: 50, y: 62, size: 5.6,
                   tall: { x: 50, y: 62, size: 4.3 }, square: { x: 50, y: 62, size: 4.1 } }
             fx:
               - { fx: burst, line: 0, word: { en: the words, hi: फिर शब्द }, after: 0.3, at: [50, 36], size: 34, over: true, tall: { at: [50, 26] }, square: { at: [50, 30] } }

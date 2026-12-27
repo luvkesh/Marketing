@@ -138,6 +138,12 @@ def voice_of(script: Script) -> str:
     return WOMAN if (lesson if lesson is not None else script.narrator not in MEN) else MAN
 
 
+def directed(script_id: str) -> bool:
+    """Whether a film is told in these voices: one that has directions. The others wait, since
+    their words may still be rewritten and every passage is paid for."""
+    return (FEEL / f"{script_id}.yaml").exists()
+
+
 def feelings(script_id: str) -> dict[str, Any]:
     path = FEEL / f"{script_id}.yaml"
     return dict(yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.exists() else {}
@@ -276,19 +282,29 @@ def pieces(x: Audio, cuts: list[tuple[float, float]]) -> list[Audio]:
     return [x[max(0, int((a - 0.03) * RATE)) : int((b + 0.1) * RATE)] for a, b in cuts]
 
 
-def lines(script: Script, lang: str) -> tuple[Audio, dict[str, list[Audio]]] | None:
-    """The film's title and lines in its voice, ready for the film; None when a passage has not
-    been spoken yet."""
+@dataclass(frozen=True)
+class Takes:
+    """A film's title and lines in its voice, ready for the film, and what was misheard."""
+
+    title: Audio
+    lines: dict[str, list[Audio]]
+    wrong: list[str]
+
+
+def takes(script: Script, lang: str) -> Takes | None:
+    """The film as it was spoken; None when a passage of it has not been yet."""
     found: dict[str, list[Audio]] = {}
+    bad: list[str] = []
     for p in passages(script, lang):
         if not (p.file.exists() and p.note.exists()):
             return None
         x, _ = sf.read(p.file, dtype="float32")
         whole = _speaks(x)
-        cuts = json.loads(p.note.read_text(encoding="utf-8"))["cuts"]
-        for said, piece in zip(p.lines, pieces(np.asarray(x, np.float32), cuts), strict=True):
+        note = json.loads(p.note.read_text(encoding="utf-8"))
+        bad += wrong(p, note["heard"])
+        for said, piece in zip(p.lines, pieces(np.asarray(x, np.float32), note["cuts"]), strict=True):
             found.setdefault(said.scene, []).append(finished(piece, whole))
-    return found.pop("title")[0], found
+    return Takes(found.pop("title")[0], found, bad)
 
 
 # --- asking and listening ----------------------------------------------------------------------
@@ -330,16 +346,16 @@ def alike(said: str, heard: str) -> float:
     return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() if a else 1.0
 
 
-def write_down(takes: list[Audio]) -> list[str]:
+def write_down(recorded: list[Audio]) -> list[str]:
     """What a Gemini model hears in each of some Hindi takes."""
     ask: list[dict[str, Any]] = [
         {
-            "text": f"Here are {len(takes)} short recordings in Hindi. Write down exactly what is said in each, "
+            "text": f"Here are {len(recorded)} short recordings in Hindi. Write down exactly what is said in each, "
             "word for word, in Devanagari: English words and names too, numbers in words. Leave nothing out and "
-            f"add nothing. Answer with a list of {len(takes)} texts, in order."
+            f"add nothing. Answer with a list of {len(recorded)} texts, in order."
         }
     ]
-    for x in takes:
+    for x in recorded:
         f = io.BytesIO()
         sf.write(f, x, RATE, format="FLAC")
         ask.append(
@@ -356,7 +372,7 @@ def write_down(takes: list[Audio]) -> list[str]:
     answer = patient(lambda: gemini.post(LISTENER, body))
     text = "".join(p.get("text", "") for p in answer["candidates"][0]["content"]["parts"])
     out = [str(t) for t in json.loads(text)]
-    return [*out, *[""] * len(takes)][: len(takes)]
+    return [*out, *[""] * len(recorded)][: len(recorded)]
 
 
 def wrong(p: Passage, heard: list[str]) -> list[str]:
@@ -382,8 +398,8 @@ def ask(p: Passage) -> dict[str, Any]:
         cuts = cut([s.text for s in p.lines], x, RATE)
         if cuts is None:
             continue
-        takes = pieces(x, cuts)
-        heard = [hear.transcribe(t, RATE) for t in takes] if p.lang == "en" else write_down(takes)
+        cutout = pieces(x, cuts)
+        heard = [hear.transcribe(t, RATE) for t in cutout] if p.lang == "en" else write_down(cutout)
         bad = wrong(p, heard)
         note = {
             "film": p.film,

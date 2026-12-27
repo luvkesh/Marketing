@@ -7051,9 +7051,30 @@ export interface paths {
         };
         /**
          * List Orders
-         * @description Orders in the window, newest first.
+         * @description Orders in the window, newest first; ``offset`` skips that many to page through them
+         *     (``/orders/count`` says how many there are).
          */
         get: operations["list_orders_api_v1_orgs__org_id__brands__brand_id__orders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/orders/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count Orders
+         * @description How many orders ``/orders`` lists for the same window and realm.
+         */
+        get: operations["count_orders_api_v1_orgs__org_id__brands__brand_id__orders_count_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -11068,7 +11089,8 @@ export interface paths {
         put?: never;
         /**
          * Make Review
-         * @description Last whole week's review: 201 when made now, 200 when it was already there.
+         * @description Last whole week's review: 201 when made now, 200 when it was already there (made
+         *     again first when late data changed its numbers).
          */
         post: operations["make_review_api_v1_orgs__org_id__brands__brand_id__weekly_reviews_post"];
         delete?: never;
@@ -26110,6 +26132,11 @@ export interface components {
              */
             value_minor: number;
         };
+        /** OrderCountOut */
+        OrderCountOut: {
+            /** Count */
+            count: number;
+        };
         /** OrderOut */
         OrderOut: {
             /** Currency */
@@ -36427,6 +36454,12 @@ export interface components {
             method: string;
             /** Timezone */
             timezone: string;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description When it was last made again because late data changed its numbers (equal to created_at when never).
+             */
+            updated_at: string;
             /**
              * Week End
              * Format: date
@@ -53270,6 +53303,7 @@ export interface operations {
                 end?: string | null;
                 data_realm?: "live" | "demo";
                 limit?: number;
+                offset?: number;
             };
             header?: never;
             path: {
@@ -53287,6 +53321,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_orders_api_v1_orgs__org_id__brands__brand_id__orders_count_get: {
+        parameters: {
+            query?: {
+                /** @description Inclusive; 30 days before end by default. */
+                start?: string | null;
+                /** @description Exclusive; now by default. */
+                end?: string | null;
+                data_realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCountOut"];
                 };
             };
             /** @description Validation Error */

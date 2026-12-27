@@ -35,6 +35,7 @@ async def review(test_db: DbHandles, o: Org, realm: str = "live") -> dict[str, A
     ctx = o.ctx()
     async with tenant_session(ctx, test_db.app_maker) as session:
         row, _ = await service.make(session, ctx, o.brand_id, realm=realm, now=NOW)
+        assert row is not None
         return {f["key"]: f for f in row.facts}
 
 
@@ -71,3 +72,47 @@ async def test_no_spend_and_no_orders_in_either_week_are_unavailable(
         assert facts[key][field]["reason"]
         assert facts[key]["change"]["status"] == "unavailable"
     assert facts["orders:INR"]["value_this_week"]["status"] == "unavailable"
+
+
+async def test_late_spend_makes_the_week_s_review_again_in_place(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    """A review made before the platform reported a day is made again, in place and
+    audited, when it is asked for again; with nothing new it is kept as it was."""
+    from sqlalchemy import select
+
+    from mos.audit.models import AuditEvent
+
+    meta = await connect(client, org)
+    await spend(test_db, org, meta, ("m1", date(2026, 12, 8), 100_000))
+    ctx = org.ctx()
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        first, made = await service.make(session, ctx, org.brand_id, now=NOW)
+        assert first is not None
+        first_id = first.id
+        assert made == "made"
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        same, kept = await service.make(session, ctx, org.brand_id, now=NOW)
+        assert (same is not None and same.id, kept) == (first_id, "kept")
+    # The platform reports 9 Dec late.
+    await spend(test_db, org, meta, ("m1", date(2026, 12, 9), 50_000))
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        again, remade = await service.make(session, ctx, org.brand_id, now=NOW)
+        assert again is not None
+        assert (again.id, remade) == (first_id, "remade")
+        spent = {f["key"]: f for f in again.facts}["spend:INR"]
+        assert spent["this_week"]["value"] == "1500.00"
+        events = (
+            await session.scalars(
+                select(AuditEvent)
+                .where(AuditEvent.action == service.REMADE)
+                .order_by(AuditEvent.seq)
+            )
+        ).all()
+        assert [e.data["changed"] for e in events] == [["spend:INR"]]
+    # A week with no review is never made by a refresh.
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        none, outcome = await service.make(
+            session, ctx, org.brand_id, today=date(2026, 12, 9), create=False
+        )
+        assert (none, outcome) == (None, "kept")

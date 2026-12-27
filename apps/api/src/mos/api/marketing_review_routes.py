@@ -1,6 +1,7 @@
 """The weekly marketing review (backlog H.5.1, H.5.2, ``mos.marketing_review``): last week's
 facts against the week before and the top three things to do. Reading and making one need
-``analytics.read`` (as a results report does); a week's review is made once."""
+``analytics.read`` (as a results report does); a week has one review, made again in place
+when late data changed its numbers."""
 
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
@@ -39,6 +40,10 @@ class WeeklyReviewOut(BaseModel):
     data_realm: str
     created_by: UUID | None
     created_at: datetime
+    updated_at: datetime = Field(
+        description="When it was last made again because late data changed its numbers "
+        "(equal to created_at when never)."
+    )
 
 
 class MakeIn(BaseModel):
@@ -58,16 +63,19 @@ def review_out(row: MarketingReview) -> WeeklyReviewOut:
         data_realm=row.data_realm,
         created_by=row.created_by,
         created_at=row.created_at,
+        updated_at=row.updated_at,
     )
 
 
 @router.post("/weekly-reviews", response_model=WeeklyReviewOut)
 async def make_review(body: MakeIn, s: Read, maker: Maker, response: Response) -> Any:
-    """Last whole week's review: 201 when made now, 200 when it was already there."""
+    """Last whole week's review: 201 when made now, 200 when it was already there (made
+    again first when late data changed its numbers)."""
     async with tenant_session(s.ctx, maker) as session:
-        row, created = await service.make(session, s.ctx, s.brand_id, realm=body.realm)
+        row, outcome = await service.make(session, s.ctx, s.brand_id, realm=body.realm)
+        assert row is not None  # noqa: S101 - create is on
         out = review_out(row)
-    response.status_code = 201 if created else 200
+    response.status_code = 201 if outcome == "made" else 200
     return out
 
 

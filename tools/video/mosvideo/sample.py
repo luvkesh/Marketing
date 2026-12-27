@@ -47,7 +47,8 @@ def over_music(x: np.ndarray[Any, Any], mood: str, seed: int) -> np.ndarray[Any,
     bed = bed * _db(VOICE_RMS_DB + MUSIC_UNDER_DB) / (float(np.sqrt(np.mean(bed**2))) or 1.0)
     k = int(0.3 * RATE)
     duck = np.convolve(speaking, np.ones(k) / k, "same")
-    return np.asarray(bed * (1 - duck * (1 - _db(DUCK_DB)))[:, None] + voice[: len(bed), None], np.float32)
+    n = len(bed)  # the music can be a sample shorter
+    return np.asarray(bed * (1 - duck[:n] * (1 - _db(DUCK_DB)))[:, None] + voice[:n, None], np.float32)
 
 
 def sample(path: Path, out: Path, show: bool = False) -> int:

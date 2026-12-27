@@ -233,6 +233,14 @@ async def request(
         raise ProblemError(
             409, "idempotency_conflict", "this key is being used for another reply"
         ) from None
+    if comment.channel == whatsapp.CHANNEL:
+        from mos.community import sales_assistant  # here: it imports this module
+
+        # A person answers the message: the assistant's answer that has not gone never goes,
+        # so the customer does not get two (t4-07).
+        await sales_assistant.stop_waiting_replies(
+            session, ctx, brand_id, sales_assistant.PERSON_FIRST, comment_id=comment.id
+        )
     await _event(
         session,
         ctx,
@@ -323,6 +331,21 @@ async def routine(session: AsyncSession, row: CommunityReply, comment: Community
     channel in the last 24 hours that were sent or may still be. The answer itself was
     checked before the reply was made (``sales_assistant.decide`` and the output checks)."""
     if row.requested_by_agent is None or comment.status != "new":
+        return False
+    # Not routine while the customer has written again or a message of theirs waits for a
+    # person (one that may ask to stop, an escalated one).
+    later_or_waiting = await session.scalar(
+        select(CommunityComment.id)
+        .where(
+            CommunityComment.integration_account_id == comment.integration_account_id,
+            CommunityComment.author_ref == comment.author_ref,
+            CommunityComment.id != comment.id,
+            (CommunityComment.commented_at > comment.commented_at)
+            | (CommunityComment.status == "escalated"),
+        )
+        .limit(1)
+    )
+    if later_or_waiting is not None:
         return False
     since = datetime.now(UTC) - timedelta(hours=24)
     others = await session.scalar(
@@ -450,6 +473,14 @@ async def _set(
     await _event(session, ctx, row, f"community.reply.{status}", external_id=row.external_id)
 
 
+async def cancel(session: AsyncSession, ctx: OrgContext, row: CommunityReply, reason: str) -> None:
+    """An agent's reply that has not gone yet will not go (``mos.community.sales_assistant``
+    decides why); a waiting approval of it can no longer send anything."""
+    if row.status in REPLY_FINAL or row.status == "unknown":
+        return
+    await _set(session, ctx, row, "failed", reason)
+
+
 async def _approval(session: AsyncSession, asked: ActionRequest) -> tuple[str, Approval | None]:
     """ready (with the approval, if one was needed), waiting, or the approval's status."""
     if asked.decision == "allow":
@@ -471,6 +502,8 @@ async def _gateway_request(
 ) -> ActionRequest | ProblemError:
     """The newest request while it has not been executed, otherwise a new one asked as the
     person who wrote the reply, with their permissions as they are now."""
+    agent = row.requested_by_agent
+    key = attempt_key(row, row.attempts + 1)
     if row.action_request_id is not None:
         current = await session.get(ActionRequest, row.action_request_id)
         used = await session.scalar(
@@ -479,8 +512,16 @@ async def _gateway_request(
             )
         )
         if current is not None and used is None:
-            return current
-    agent = row.requested_by_agent
+            if agent is None or current.autonomy_level is None:
+                return current
+            # An agent's request decided at a higher level than the brand has now is asked
+            # again (AUTONOMY_POLICY.md: a lower level stops it like any request).
+            now_level = await gateway.resolve_autonomy(
+                session, row.brand_id, DEPARTMENT, row.channel, action_for(row.channel)
+            )
+            if now_level >= current.autonomy_level:
+                return current
+            key = f"{key}:l{now_level}"
     asker = OrgContext(row.organization_id, "system", None)
     if agent is None:
         try:
@@ -496,7 +537,7 @@ async def _gateway_request(
             brand_id=row.brand_id,
             action_type=action_for(row.channel),
             department=DEPARTMENT,
-            idempotency_key=attempt_key(row, row.attempts + 1),
+            idempotency_key=key,
             payload={
                 "reply_id": str(row.id),
                 "post_ref": comment.post_ref,
@@ -590,6 +631,18 @@ async def attempt(
     account = await session.get(IntegrationAccount, row.integration_account_id)
     assert comment is not None  # noqa: S101 (composite FK)
     assert account is not None  # noqa: S101 (composite FK)
+
+    # The sales assistant's answer is checked again right before it is asked of the gateway
+    # or sent, and while it waits for an approval: a person who answered first, a newer
+    # message, a turned-off assistant, a changed product or a lower level stop it. Not after
+    # an unknown outcome: the last attempt may have sent it, and the worker reads first.
+    if row.requested_by_agent is not None and row.status != "unknown":
+        from mos.community import sales_assistant  # here: it imports this module
+
+        stale = await sales_assistant.recheck(session, ctx, row)
+        if stale is not None:
+            await _set(session, ctx, row, "failed", stale)
+            return _final(row)
 
     if row.status == "awaiting_approval" and row.action_request_id is not None:
         asked = await session.get(ActionRequest, row.action_request_id)

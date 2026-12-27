@@ -31,7 +31,7 @@ currency, and the ratios are only given when sales and spend are in one currency
 live never mix: one realm per summary.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, time, timedelta
 from typing import Final, Literal
 from uuid import UUID
@@ -46,6 +46,7 @@ from mos.commerce import attribution
 from mos.commerce.models import CustomerOrder, counted
 from mos.core.money import exponent
 from mos.core.timezones import known_zone
+from mos.measurement import uploaded_spend
 from mos.measurement.engine import InputRow, calculate, unavailable
 from mos.measurement.registry import KpiDefinition, registry
 from mos.measurement.values import MetricValue
@@ -257,18 +258,57 @@ def spend_coverage(days: int, with_spend: int) -> str | None:
     )
 
 
-async def _spend_days(session: AsyncSession, brand_id: UUID, win: Window, realm: str) -> int:
-    """Days of the window with any ad spend recorded, on any ad account of the brand."""
+async def _ledger_days(
+    session: AsyncSession, brand_id: UUID, win: Window, realm: str
+) -> set[tuple[str, date]]:
+    """(channel, day) pairs of the window with ad spend recorded by an ad account."""
     s = SpendRecord
-    found = await session.scalar(
-        select(func.count(func.distinct(s.day))).where(
+    rows = await session.execute(
+        select(s.channel, s.day)
+        .where(
             s.brand_id == brand_id,
             s.data_realm == realm,
             s.day >= win.first,
             s.day <= win.last,
         )
+        .distinct()
     )
-    return int(found or 0)
+    return {(channel, day) for channel, day in rows}
+
+
+def _with_uploads(
+    spent: list[budget_spend.ChannelSpend],
+    uploads: list[uploaded_spend.UploadedDay],
+    ledger: set[tuple[str, date]],
+) -> list[budget_spend.ChannelSpend]:
+    """The ad accounts' spend with the uploaded days added, per channel and currency. A day an
+    ad account reported for the same channel keeps the account's number (never both)."""
+    extra: dict[tuple[str, str], list[uploaded_spend.UploadedDay]] = {}
+    for u in uploads:
+        if (u.channel, u.day) not in ledger:
+            extra.setdefault((u.channel, u.currency), []).append(u)
+    out = []
+    for s in spent:
+        more = extra.pop((s.channel, s.currency), [])
+        out.append(
+            replace(
+                s,
+                confirmed_minor=s.confirmed_minor + sum(u.amount_minor for u in more),
+                days=s.days + len({u.day for u in more}),
+            )
+        )
+    for (channel, currency), more in extra.items():
+        out.append(
+            budget_spend.ChannelSpend(
+                channel,
+                currency,
+                sum(u.amount_minor for u in more),
+                0,
+                len({u.day for u in more}),
+                0,
+            )
+        )
+    return sorted(out, key=lambda s: (s.currency, s.channel))
 
 
 def _minor(nanos: int, currency: str) -> int:
@@ -310,8 +350,15 @@ async def summary(
     # The module's public reads (imported here: mos.commerce.api offers this summary too).
     from mos.commerce import api as commerce
 
-    spent = await budget_spend.by_channel(session, brand_id, win.first, win.last, realm=realm)
-    partly = spend_coverage(win.days, await _spend_days(session, brand_id, win, realm))
+    ledger = await _ledger_days(session, brand_id, win, realm)
+    uploads = await uploaded_spend.by_day(session, brand_id, win.first, win.last, realm=realm)
+    spent = _with_uploads(
+        await budget_spend.by_channel(session, brand_id, win.first, win.last, realm=realm),
+        uploads,
+        ledger,
+    )
+    spend_days = {day for _, day in ledger} | uploaded_spend.days_of(uploads)
+    partly = spend_coverage(win.days, len(spend_days))
     sales = await commerce.revenue(
         session, brand_id, win.start, win.end, realm=realm, refunds_before=win.refunds_before
     )
@@ -335,6 +382,10 @@ async def summary(
             for s in mine
         ]
         value = calculate(_kpi("ad_spend"), rows, _context(win, "as reported by the ad platforms"))
+        if any(u.currency == currency for u in uploads):
+            value.notes.append(
+                "Includes ad spend uploaded by hand for days no connected ad account reported."
+            )
         estimated = sum(s.estimated_minor for s in mine)
         if estimated:
             open_days = max(s.estimated_days for s in mine)

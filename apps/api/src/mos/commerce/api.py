@@ -15,7 +15,7 @@ one (missing is never zero).
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -128,21 +128,37 @@ async def orders(
     *,
     realm: Realm = "live",
     limit: int = MAX_ROWS,
+    offset: int = 0,
 ) -> list[OrderView]:
-    """Orders in the window, newest first (at most ``limit``)."""
+    """Orders in the window, newest first (at most ``limit``, after skipping ``offset``)."""
     rows = await session.scalars(
         select(CustomerOrder)
-        .where(
-            CustomerOrder.brand_id == brand_id,
-            CustomerOrder.data_realm == realm,
-            CustomerOrder.ordered_at >= start,
-            CustomerOrder.ordered_at < end,
-            counted(),
-        )
+        .where(*_listed(brand_id, start, end, realm))
         .order_by(CustomerOrder.ordered_at.desc(), CustomerOrder.id.desc())
+        .offset(offset)
         .limit(min(limit, MAX_ROWS))
     )
     return [_order(r) for r in rows]
+
+
+def _listed(brand_id: UUID, start: datetime, end: datetime, realm: str) -> list[Any]:
+    return [
+        CustomerOrder.brand_id == brand_id,
+        CustomerOrder.data_realm == realm,
+        CustomerOrder.ordered_at >= start,
+        CustomerOrder.ordered_at < end,
+        counted(),
+    ]
+
+
+async def order_count(
+    session: AsyncSession, brand_id: UUID, start: datetime, end: datetime, *, realm: Realm = "live"
+) -> int:
+    """How many orders ``orders`` lists for the window, for paging through them all."""
+    found = await session.scalar(
+        select(func.count()).select_from(CustomerOrder).where(*_listed(brand_id, start, end, realm))
+    )
+    return int(found or 0)
 
 
 async def orders_by_id(session: AsyncSession, ids: Sequence[UUID]) -> list[OrderView]:

@@ -1592,8 +1592,8 @@ export default function CssLibrary() {
             ControlDemo from components/landing-demos.tsx; Explainer from components/landing-explainer.tsx (an example that
             plays its beats by itself, words in lib/site-explainers.ts). The landing colours (--sg-*) come with the sg wrapper.
           </p>
-          <p className="mt-3 text-[13px] font-medium">landing-explainer.css: self-playing examples and the rebuilt story</p>
-          <code className="block font-mono text-[12px] text-fg-muted">
+          <p className="mt-3 text-[0.8125rem] font-medium">landing-explainer.css: self-playing examples and the rebuilt story</p>
+          <code className="block font-mono text-[0.75rem] text-fg-muted">
             sgx · sgx-flip · sgx-dark · sgx-words · sgx-head · sgx-demo · sgx-beats · sgx-beat · sgx-beat-n · sgx-beat-say ·
             sgx-play · sgx-play-btn · sgx-play-note · sgs-problem · sgs-problem-words · sgs-monday · sgs-monday-head ·
             sgs-monday-list · sgs-monday-row · sgs-monday-time · sgs-monday-task · sgs-monday-end · sgs-cast · sgs-cast-member ·

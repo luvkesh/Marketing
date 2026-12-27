@@ -403,7 +403,7 @@ export default async function Landing({
               {FAQS.map((f) => (
                 <div key={f.question} className="sg-faq-item">
                   <dt className="text-lg font-semibold">{f.question}</dt>
-                  <dd className="sg-muted mt-2 text-[15px] leading-relaxed">{f.answer}</dd>
+                  <dd className="sg-muted mt-2 text-[0.9375rem] leading-relaxed">{f.answer}</dd>
                 </div>
               ))}
             </dl>

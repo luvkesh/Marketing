@@ -3,7 +3,7 @@ and calls the owning module's service, exactly as an API request would."""
 
 import asyncio
 import logging
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -31,7 +31,7 @@ from mos.connectors.sdk import SyncWindow
 from mos.connectors.search_console import PAGES as SEARCH_PAGES
 from mos.connectors.search_console import QUERIES as SEARCH_QUERIES
 from mos.connectors.search_console import QUERY_PAGES as SEARCH_QUERY_PAGES
-from mos.core.db import OrgContext, tenant_session
+from mos.core.db import OrgContext, stepped_session, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.storage import ObjectStore
 from mos.data_rights import deletion, exports
@@ -1644,9 +1644,9 @@ class ReplyActivities:
                 target,
                 f"reply {reply_id}",
             )
-        async with tenant_session(ctx, self.maker) as session:
+        async with stepped_session(ctx, self.maker) as session:
             found = await replies.attempt(
-                session, ctx, self.store, self.tokens, reply_id, self.limiter
+                session, ctx, self.store, self.tokens, reply_id, self.limiter, steps=True
             )
         return _reply_state(found)
 
@@ -1722,9 +1722,9 @@ class ReviewReplyActivities:
         if self.tokens is None:
             raise ApplicationError("execution tokens are not configured", type="publish_setup")
         ctx = _system(org_id)
-        async with tenant_session(ctx, self.maker) as session:
+        async with stepped_session(ctx, self.maker) as session:
             found = await review_replies.attempt(
-                session, ctx, self.store, self.tokens, reply_id, self.limiter
+                session, ctx, self.store, self.tokens, reply_id, self.limiter, steps=True
             )
         return _review_reply_state(found)
 
@@ -1761,9 +1761,9 @@ class ListingUpdateActivities:
         if self.tokens is None:
             raise ApplicationError("execution tokens are not configured", type="publish_setup")
         ctx = _system(org_id)
-        async with tenant_session(ctx, self.maker) as session:
+        async with stepped_session(ctx, self.maker) as session:
             found = await listing_updates.attempt(
-                session, ctx, self.store, self.tokens, update_id, self.limiter
+                session, ctx, self.store, self.tokens, update_id, self.limiter, steps=True
             )
         return _listing_update_state(found)
 
@@ -1800,9 +1800,9 @@ class ChangeActivities:
         if self.tokens is None:
             raise ApplicationError("execution tokens are not configured", type="publish_setup")
         ctx = _system(org_id)
-        async with tenant_session(ctx, self.maker) as session:
+        async with stepped_session(ctx, self.maker) as session:
             found = await post_changes.attempt(
-                session, ctx, self.store, self.tokens, change_id, self.limiter
+                session, ctx, self.store, self.tokens, change_id, self.limiter, steps=True
             )
         return _change_state(found)
 
@@ -1970,9 +1970,9 @@ class WhatsAppTemplateActivities:
         if self.tokens is None:
             raise ApplicationError("execution tokens are not configured", type="publish_setup")
         ctx = _system(org_id)
-        async with tenant_session(ctx, self.maker) as session:
+        async with stepped_session(ctx, self.maker) as session:
             found = await whatsapp_templates.attempt(
-                session, ctx, self.store, self.tokens, template_id, self.limiter
+                session, ctx, self.store, self.tokens, template_id, self.limiter, steps=True
             )
         return _template_state(found)
 
@@ -2075,9 +2075,16 @@ class AdCampaignActivities:
         if self.tokens is None:
             raise ApplicationError("execution tokens are not configured", type="publish_setup")
         ctx = _system(org_id)
-        async with tenant_session(ctx, self.maker) as session:
+        async with stepped_session(ctx, self.maker) as session:
             found = await ad_launch.attempt(
-                session, ctx, self.store, self.tokens, campaign_id, self.limiter, self.credentials
+                session,
+                ctx,
+                self.store,
+                self.tokens,
+                campaign_id,
+                self.limiter,
+                self.credentials,
+                steps=True,
             )
         return _launch_state(found)
 
@@ -2293,3 +2300,36 @@ class RecoveryActivities:
             sent=done.sent,
             paused=len(done.paused),
         )
+
+
+# What each workflow kind records on its item when it stops trying after a long outage.
+_GAVE_UP: dict[str, Callable[[AsyncSession, OrgContext, UUID], Awaitable[object]]] = {
+    "reply": replies.gave_up,
+    "review_reply": review_replies.gave_up,
+    "listing_update": listing_updates.gave_up,
+    "publication_change": post_changes.gave_up,
+    "whatsapp_template": whatsapp_templates.gave_up,
+    "ad_campaign": ad_launch.gave_up,
+    "email_campaign": email_sending.gave_up,
+    "whatsapp_broadcast": whatsapp_broadcasting.gave_up,
+}
+
+
+@dataclass
+class GaveUpActivities:
+    """A workflow with an outside action that stopped trying after a long outage records
+    that on its item (t5-01), with a plain reason, so nothing is left "in progress" for
+    good: what may have gone is held as unknown, the rest failed (orchestration pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="gave_up")
+    async def record(self, kind: str, org_id: UUID, item_id: UUID) -> None:
+        mark = _GAVE_UP.get(kind)
+        if mark is None:
+            raise ApplicationError(
+                f"no item kind {kind!r}", type="gave_up_kind", non_retryable=True
+            )
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            await mark(session, ctx, item_id)

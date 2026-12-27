@@ -29,7 +29,7 @@ from mos.community.models import (
     WRITERS,
 )
 from mos.core.config import get_settings
-from mos.core.db import tenant_session
+from mos.core.db import stepped_session, tenant_session
 from mos.measurement.values import MetricValue
 from mos.research.fetch import PageFetcher
 
@@ -459,9 +459,9 @@ async def post_external_reply(
 ) -> Any:
     """Post an approved reply now through the Action Gateway (where the platform's API
     allows it), or say why it waits."""
-    async with tenant_session(s.ctx, maker) as session:
+    async with stepped_session(s.ctx, maker) as session:
         row = await external.get(session, s.brand_id, reply_id)
-        await external.attempt(session, s.ctx, store, tokens, row.id)
+        await external.attempt(session, s.ctx, store, tokens, row.id, steps=True)
         return await external.get(session, s.brand_id, reply_id)
 
 

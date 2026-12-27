@@ -20,6 +20,7 @@ import {
   wallClock,
   WEEKDAYS,
 } from "@/lib/post-series";
+import { startingKpi } from "@/lib/inspirations";
 import { callAction } from "@/lib/recovery";
 
 import { addFollowUp, createSeries, type MadeState, previewFollowUp, previewSeries } from "./actions";
@@ -30,7 +31,8 @@ interface Option {
 }
 
 export interface CreatorChoices {
-  objectives: Option[];
+  /** Active goals, each with the number its posts start on (lib/inspirations.ts goalKpi). */
+  objectives: (Option & { kpi: string })[];
   kpiGroups: { label: string; items: Option[] }[];
   channels: (Option & { formats: Option[] })[];
 }
@@ -51,9 +53,15 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
   const [type, setType] = useState<CampaignType>(first.campaignType);
   const [description, setDescription] = useState("");
   const [goal, setGoal] = useState(choices.objectives[0]?.id ?? "");
-  // Posts are judged by engagement by default (the engagement rate on reach), when the registry has it.
+  // Posts start on the chosen goal's number (its main target, else its kind's), as posts made
+  // in the Studio do; the person can pick another.
   const all = choices.kpiGroups.flatMap((g) => g.items);
-  const [kpi, setKpi] = useState((all.find((k) => k.id === "er_reach") ?? all[0])?.id ?? "");
+  const kpiFor = (id: string) => startingKpi(choices.objectives.find((o) => o.id === id)?.kpi, all);
+  const [kpi, setKpi] = useState(() => kpiFor(choices.objectives[0]?.id ?? ""));
+  const chooseGoal = (id: string) => {
+    setGoal(id);
+    setKpi(kpiFor(id));
+  };
   const [parts, setParts] = useState<PartDraft[]>(
     followUp
       ? [
@@ -271,7 +279,7 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field id="series-goal" label="Goal">
-                  <Select id="series-goal" value={goal} onChange={(e) => setGoal(e.target.value)}>
+                  <Select id="series-goal" value={goal} onChange={(e) => chooseGoal(e.target.value)}>
                     {choices.objectives.map((o) => (
                       <option key={o.id} value={o.id}>
                         {o.label}

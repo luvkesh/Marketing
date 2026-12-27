@@ -82,7 +82,7 @@ export default async function ChangePage({
     <>
       {IN_FLIGHT.has(change.status) ? <PollRefresh seconds={5} /> : null}
       <PageHeader title={`${changeKindLabel(change)} of ${change.path}`} description={site.name} />
-      <p className="mb-4 text[0.8125rem]">
+      <p className="mb-4 text-[0.8125rem]">
         <Link className="text-accent hover:underline" href={back}>
           Back to {site.name}
         </Link>
@@ -91,22 +91,22 @@ export default async function ChangePage({
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={status.tone}>{status.label}</Badge>
           {change.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
-          <span className="text[0.8125rem] text-fg-muted">Drafted {inZone(change.created_at, zone)}</span>
+          <span className="text-[0.8125rem] text-fg-muted">Drafted {inZone(change.created_at, zone)}</span>
         </div>
-        <p className="text[0.8125rem]">{changeStatusText(change)}</p>
+        <p className="text-[0.8125rem]">{changeStatusText(change)}</p>
         <Timeline change={change} zone={zone} />
         {change.url && change.status === "published" ? (
-          <a className="text[0.8125rem] font-medium text-accent hover:underline" href={change.url} target="_blank" rel="noreferrer">
+          <a className="text-[0.8125rem] font-medium text-accent hover:underline" href={change.url} target="_blank" rel="noreferrer">
             Open the published page
           </a>
         ) : null}
         {change.rollback_of_id ? (
-          <Link className="text[0.8125rem] text-accent hover:underline" href={`${back}/changes/${change.rollback_of_id}`}>
+          <Link className="text-[0.8125rem] text-accent hover:underline" href={`${back}/changes/${change.rollback_of_id}`}>
             The change it rolls back
           </Link>
         ) : null}
         {rollbacks.map((r) => (
-          <Link key={r.id} className="text[0.8125rem] text-accent hover:underline" href={`${back}/changes/${r.id}`}>
+          <Link key={r.id} className="text-[0.8125rem] text-accent hover:underline" href={`${back}/changes/${r.id}`}>
             {`Its rollback: ${CHANGE_STATUS[r.status].label}`}
           </Link>
         ))}
@@ -116,7 +116,7 @@ export default async function ChangePage({
         <Card className="mb-4 flex flex-col gap-3" data-testid="change-actions">
           {can.submit ? <ActionForm action={step("submit")} submitLabel="Send for review" /> : null}
           {can.redraft ? (
-            <p className="text[0.8125rem]">
+            <p className="text-[0.8125rem]">
               <Link
                 className="font-medium text-accent hover:underline"
                 href={`${back}/draft?from=${encodeURIComponent(change.id)}`}
@@ -146,7 +146,7 @@ export default async function ChangePage({
               </ActionForm>
             </div>
           ) : ownReview && !can.redraft ? (
-            <p className="text[0.8125rem] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               {waitsFor ? waitsFor.text : "You wrote it, so someone else on your team approves or rejects it."}
               {waitsFor?.invite ? (
                 <>
@@ -160,14 +160,14 @@ export default async function ChangePage({
           ) : null}
           {can.publish ? (
             <ActionForm action={step("publish")} submitLabel="Publish">
-              <p className="text[0.8125rem] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 It goes out as you: a pause or one of your rules can stop it, or hold it for an approval.
               </p>
             </ActionForm>
           ) : null}
           {can.rollBack ? (
             <div className="flex flex-col gap-2">
-              <p className="text[0.8125rem] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 {change.kind === "new"
                   ? "Takes the page off the site; your website editor keeps it as a draft."
                   : "Puts the page back as it was before this change."}{" "}
@@ -194,11 +194,11 @@ export default async function ChangePage({
       <Card className="mb-4 flex flex-col gap-3" data-testid="diff">
         <h2 className="font-medium">{change.kind === "new" ? "The new page" : "As it was, and as changed"}</h2>
         {takenDown ? (
-          <p className="text[0.8125rem]">Takes the page off the site; your website editor keeps it as a draft.</p>
+          <p className="text-[0.8125rem]">Takes the page off the site; your website editor keeps it as a draft.</p>
         ) : diff.length === 0 ? (
-          <p className="text[0.8125rem] text-fg-muted">No field differs from the page as it was.</p>
+          <p className="text-[0.8125rem] text-fg-muted">No field differs from the page as it was.</p>
         ) : (
-          <dl className="flex flex-col gap-3 text[0.8125rem]">
+          <dl className="flex flex-col gap-3 text-[0.8125rem]">
             {diff.map((d) => (
               <div key={d.field} className="flex flex-col gap-1" data-testid="diff-field">
                 <dt className="font-medium">{FIELD_LABEL[d.field]}</dt>
@@ -221,7 +221,7 @@ export default async function ChangePage({
       {takenDown ? null : (
         <Card className="mb-4 flex flex-col gap-2">
           <h2 className="font-medium">Preview</h2>
-          <p className="text[0.8125rem] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             The page&apos;s text as it would read, without the site&apos;s theme. Shown in a sandbox: nothing in it runs,
             and images from other sites are not loaded.
           </p>
@@ -251,7 +251,7 @@ function Timeline({ change, zone }: { change: SiteChange; zone: string }) {
   if (change.verified_at) rows.push(`Verified ${inZone(change.verified_at, zone)}`);
   if (!rows.length) return null;
   return (
-    <ul className="flex flex-col gap-1 text[0.8125rem] text-fg-muted">
+    <ul className="flex flex-col gap-1 text-[0.8125rem] text-fg-muted">
       {rows.map((r) => (
         <li key={r}>{r}</li>
       ))}
@@ -275,14 +275,14 @@ function Checks({ qa, zone }: { qa: NonNullable<SiteChange["qa"]>; zone: string 
         <h2 className="font-medium">Checks</h2>
         <Badge tone={overall.tone}>{overall.label}</Badge>
       </div>
-      <p className="text[0.75rem] text-fg-muted">
+      <p className="text-[0.75rem] text-fg-muted">
         {qa.stage === "pre_publish" ? "Run again before publishing" : "Run when sent for review"}, {inZone(qa.at, zone)}
       </p>
       {qa.outcome === "failed" ? (
         <InlineAlert tone="danger" title="A check failed, so it cannot be approved or published. Edit it and check again." />
       ) : null}
       <Disclosure label="Show each check" openLabel="Hide each check" defaultOpen={overall.open}>
-      <ul className="flex flex-col gap-2 text[0.8125rem]">
+      <ul className="flex flex-col gap-2 text-[0.8125rem]">
         {qa.checks.map((c) => (
           <li key={c.check} className="flex flex-col gap-1" data-testid="check">
             <div className="flex items-center justify-between gap-2">

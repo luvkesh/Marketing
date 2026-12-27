@@ -153,7 +153,7 @@ export default async function Conversations({
         description={`Where people talk about what you sell, beyond your own accounts: Reddit, Discord, Stack Exchange, Hacker News and the web. Every reply says it comes from your brand, follows that community's rules, and is approved by someone other than its writer. Where a platform does not let apps post, you post it yourself and paste the link. Times are in ${zoneLabel(zone)}.`}
       />
       <section aria-labelledby="sources" className="mb-6 flex flex-col gap-3">
-        <h2 id="sources" className="text[0.9375rem] font-semibold">
+        <h2 id="sources" className="text-[0.9375rem] font-semibold">
           Communities you watch
         </h2>
         {sources.length === 0 ? (
@@ -195,7 +195,7 @@ export default async function Conversations({
           </Card>
         ) : null}
         {missing.length ? (
-          <ul className="flex flex-col gap-1 text[0.8125rem] text-fg-muted" aria-label="Not connected yet">
+          <ul className="flex flex-col gap-1 text-[0.8125rem] text-fg-muted" aria-label="Not connected yet">
             {missing.map((p) => (
               <li key={p.platform}>
                 {notYetLine(PLATFORM[p.platform] ?? p.platform)}
@@ -206,7 +206,7 @@ export default async function Conversations({
       </section>
       <section aria-labelledby="threads" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 id="threads" className="text[0.9375rem] font-semibold">
+          <h2 id="threads" className="text-[0.9375rem] font-semibold">
             Threads found
           </h2>
           <nav aria-label="Which threads" className="mos-segmented">
@@ -282,7 +282,7 @@ function placeHint(offered: Platform[]): string {
 function RulesFields({ s, idBase }: { s?: Source; idBase: string }) {
   return (
     <>
-      <fieldset className="flex flex-wrap gap-4 text[0.8125rem]">
+      <fieldset className="flex flex-wrap gap-4 text-[0.8125rem]">
         <legend className="mb-1 font-medium">Its rules, as written there</legend>
         <label className="flex min-h-11 items-center gap-2 sm:min-h-0">
           <input type="checkbox" name="links_allowed" className="shrink-0" defaultChecked={s?.links_allowed ?? false} /> Links allowed
@@ -312,10 +312,10 @@ function ClaimPicker({ claims, chosen = [] }: { claims: Claim[]; chosen?: readon
   if (claims.length === 0) return null;
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1 text[0.8125rem] font-medium">Approved statements used</legend>
-      <p className="text[0.8125rem] text-fg-muted">Tick the ones that hold any price, percentage or other figure in the reply.</p>
+      <legend className="mb-1 text-[0.8125rem] font-medium">Approved statements used</legend>
+      <p className="text-[0.8125rem] text-fg-muted">Tick the ones that hold any price, percentage or other figure in the reply.</p>
       {claims.map((c) => (
-        <label key={c.id} className="flex items-start gap-2 text[0.8125rem]">
+        <label key={c.id} className="flex items-start gap-2 text-[0.8125rem]">
           <input type="checkbox" name="claim_ids" value={c.id} defaultChecked={chosen.includes(c.id)} />
           <span>{c.claim_text}</span>
         </label>
@@ -334,7 +334,7 @@ function SourceItem({ s, org, brand, canManage }: { s: Source; org: string; bran
   return (
     <li>
       <Card className="flex flex-col gap-2" data-testid="source">
-        <div className="flex flex-wrap items-center gap-2 text[0.8125rem]">
+        <div className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
           <span className="font-medium">{s.name}</span>
           <span className="text-fg-muted">
             {PLATFORM[s.platform] ?? s.platform}
@@ -344,7 +344,7 @@ function SourceItem({ s, org, brand, canManage }: { s: Source; org: string; bran
           {s.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
           {s.status === "paused" ? <Badge tone="neutral">Paused</Badge> : null}
         </div>
-        <div className="flex flex-wrap gap-2 text[0.8125rem]">
+        <div className="flex flex-wrap gap-2 text-[0.8125rem]">
           <Badge tone={s.links_allowed ? "neutral" : "warning"}>{s.links_allowed ? "Links allowed" : "No links"}</Badge>
           <Badge tone={s.replies_welcome ? "success" : "warning"}>
             {s.replies_welcome ? "Brand replies welcome" : "Brand replies not welcome"}
@@ -354,7 +354,7 @@ function SourceItem({ s, org, brand, canManage }: { s: Source; org: string; bran
           </Badge>
           <Badge tone="neutral">At most {s.daily_reply_cap} a day</Badge>
         </div>
-        {s.rules_note ? <p className="text[0.8125rem] text-fg-muted">Rules: {s.rules_note}</p> : null}
+        {s.rules_note ? <p className="text-[0.8125rem] text-fg-muted">Rules: {s.rules_note}</p> : null}
         {canManage ? (
           <div className="flex flex-wrap items-start gap-2">
             {s.status === "active" ? (
@@ -416,7 +416,7 @@ function ThreadItem({
   return (
     <li id={`thread-${t.id}`} className="scroll-mt-24 rounded-2xl target:ring-2 target:ring-accent data-[hashed=true]:ring-2 data-[hashed=true]:ring-accent">
       <Card className="flex flex-col gap-2" data-testid="thread">
-        <div className="flex flex-wrap items-center gap-2 text[0.8125rem]">
+        <div className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
           <Badge tone="accent">Score {t.relevance} of 100</Badge>
           <Badge tone={t.intent === "asking" ? "success" : "neutral"}>{INTENT[t.intent] ?? t.intent}</Badge>
           <span className="text-fg-muted">
@@ -426,8 +426,8 @@ function ThreadItem({
           {t.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
         {t.title ? <p className="font-medium">{t.title}</p> : null}
-        {bodyAfterTitle(t.title, t.text) ? <p className="whitespace-pre-wrap wrap-anywhere text[0.8125rem]">{t.text}</p> : null}
-        <div className="flex flex-wrap gap-x-4 text[0.8125rem] text-fg-muted">
+        {bodyAfterTitle(t.title, t.text) ? <p className="whitespace-pre-wrap wrap-anywhere text-[0.8125rem]">{t.text}</p> : null}
+        <div className="flex flex-wrap gap-x-4 text-[0.8125rem] text-fg-muted">
           <span>Why: {matchLine(t.matched)}</span>
           <a className="text-accent hover:underline" href={t.url} target="_blank" rel="noreferrer">
             Open the thread
@@ -506,7 +506,7 @@ function DraftItem({
   othersApprove: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-1 border-l-2 border-border pl-3 text[0.8125rem]" data-testid="draft">
+    <div className="flex flex-col gap-1 border-l-2 border-border pl-3 text-[0.8125rem]" data-testid="draft">
       <span className="flex flex-wrap items-center gap-2">
         <Badge tone={d.qa_passed ? "success" : "danger"}>{d.qa_passed ? "Checks passed" : "Checks failed"}</Badge>
         <span className="text-fg-muted">Draft by {d.written_by === "agent" ? "the community writer (AI)" : "a person"}</span>
@@ -582,7 +582,7 @@ function ReplyItem({
 }) {
   const status = REPLY_STATUS[r.status] ?? { label: r.status, tone: "neutral" as Tone };
   return (
-    <div className="flex flex-col gap-1 border-l-2 border-accent pl-3 text[0.8125rem]" data-testid="external-reply">
+    <div className="flex flex-col gap-1 border-l-2 border-accent pl-3 text-[0.8125rem]" data-testid="external-reply">
       <span className="flex flex-wrap items-center gap-2">
         <Badge tone={status.tone}>{status.label}</Badge>
         <span className="text-fg-muted">{inZone(r.posted_at ?? r.created_at, zone)}</span>

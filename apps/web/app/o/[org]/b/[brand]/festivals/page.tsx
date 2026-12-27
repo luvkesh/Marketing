@@ -47,7 +47,7 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
         description="Festivals, holidays, seasons and sales worth planning around, and when to start so nothing is rushed."
       />
       <Disclosure label="How the dates are worked out" openLabel="Hide how the dates are worked out" className="mb-4">
-        <p className="max-w-2xl text[0.8125rem] text-fg-muted">
+        <p className="max-w-2xl text-[0.8125rem] text-fg-muted">
           Each date says how many days ahead to plan. Planning starts that many days before, the brief should be ready half
           way (and by the first post), and the first post should go out a week before (the day before when you plan less than
           two weeks ahead). A post counts for a date when its topic or brief names it and its time has not passed (or it is
@@ -64,7 +64,7 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
           <div className="flex min-w-0 flex-col items-start gap-3">
             {starters.map((s) =>
               s.to_add === 0 ? (
-                <p key={s.key} className="flex flex-wrap items-center gap-2 text[0.8125rem] text-fg-muted">
+                <p key={s.key} className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-fg-muted">
                   <Badge tone="success">Added</Badge> {s.label} ({s.events})
                   {s.removed ? <span>{s.removed === 1 ? "1 date removed: restore it below." : `${s.removed} dates removed: restore them below.`}</span> : null}
                 </p>
@@ -97,12 +97,12 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
                 <Card className="flex flex-col gap-2">
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="font-medium">{event.name}</span>
-                    <span className="text[0.8125rem] text-fg-muted">
+                    <span className="text-[0.8125rem] text-fg-muted">
                       {kindLabel(event.kind)}, {datesText(event.starts_on, event.ends_on)}
                     </span>
                     <Badge tone={where.tone}>{where.label}</Badge>
                   </div>
-                  <p className="text[0.8125rem]">
+                  <p className="text-[0.8125rem]">
                     Start planning {dayText(plan.plan_from)}, brief by {dayText(plan.brief_by)}, first post by {dayText(plan.publish_by)}.
                   </p>
                   {canWrite ? (
@@ -136,13 +136,13 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
               <li key={e.id} className="flex flex-col gap-1 py-2">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="font-medium">{e.name}</span>
-                  <span className="text[0.8125rem] text-fg-muted">
+                  <span className="text-[0.8125rem] text-fg-muted">
                     {kindLabel(e.kind)}, {datesText(e.starts_on, e.ends_on)}, plan {e.lead_days} days ahead
                     {e.regions.length ? `, in ${e.regions.join(", ")}` : ""}
                   </span>
                   {e.source === "starter" ? <Badge tone="neutral">Starter date</Badge> : null}
                 </div>
-                {e.note ? <p className="text[0.8125rem] text-fg-muted">{e.note}</p> : null}
+                {e.note ? <p className="text-[0.8125rem] text-fg-muted">{e.note}</p> : null}
                 {canWrite ? (
                   <Disclosure label="Change or remove" openLabel="Hide">
                     <div className="flex flex-col gap-3 pt-2">
@@ -173,7 +173,7 @@ export default async function Festivals({ params }: { params: Promise<{ org: str
               {removed.map((e) => (
                 <li key={e.id} className="flex flex-wrap items-center gap-3 py-2">
                   <span className="font-medium">{e.name}</span>
-                  <span className="text[0.8125rem] text-fg-muted">
+                  <span className="text-[0.8125rem] text-fg-muted">
                     {kindLabel(e.kind)}, {datesText(e.starts_on, e.ends_on)}
                   </span>
                   {e.source === "starter" ? <Badge tone="neutral">Starter date</Badge> : null}

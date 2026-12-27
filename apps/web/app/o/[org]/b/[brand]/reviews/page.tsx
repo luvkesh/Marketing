@@ -119,7 +119,7 @@ export default async function Reviews({
         )}
       </nav>
       {"before_at" in older ? (
-        <p className="mb-3 text[0.8125rem] text-fg-muted">
+        <p className="mb-3 text-[0.8125rem] text-fg-muted">
           Showing older reviews. <Link className="underline" href={reviewsHref(base, filter)}>Back to the newest</Link>
         </p>
       ) : null}
@@ -153,7 +153,7 @@ export default async function Reviews({
         </ul>
       )}
       {reviews.length === REVIEWS_PAGE ? (
-        <p className="mt-4 text[0.8125rem]" data-testid="older-reviews">
+        <p className="mt-4 text-[0.8125rem]" data-testid="older-reviews">
           <span className="text-fg-muted">Showing {REVIEWS_PAGE} reviews, newest first. </span>
           <Link className="underline" href={reviewsHref(base, filter, reviews[reviews.length - 1])}>Show older reviews</Link>
         </p>

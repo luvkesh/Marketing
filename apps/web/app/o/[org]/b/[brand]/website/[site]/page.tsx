@@ -306,7 +306,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
           <h2 id="site-archive" className="font-medium">
             Archive this site
           </h2>
-          <p className="text[0.8125rem] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             For a site added by mistake or no longer used. It stays listed as archived with its history, nothing is changed on
             the site itself, and its address can then be added again.
           </p>

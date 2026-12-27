@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { hydrated, onboard, openPage } from "./helpers";
-import { dayFromNow, marketer, planEntry } from "./studio-helpers";
+import { dayFromNow, marketer, planEntry, sendForChecks } from "./studio-helpers";
 
 test("studio: master content fails QA, is revised and approved, then adapted for LinkedIn", async ({ browser }) => {
   test.setTimeout(120_000);
@@ -35,7 +35,7 @@ test("studio: master content fails QA, is revised and approved, then adapted for
   await writer.getByRole("button", { name: "Save version" }).click();
   await writer.waitForURL(/\/studio\/content\//);
   await expect(writer.getByRole("heading", { name: "Escape to the hills" })).toBeVisible();
-  await writer.getByRole("button", { name: "Send for checks" }).click();
+  await sendForChecks(writer);
   const qa = writer.getByTestId("qa-panel");
   await expect(qa.getByText("Figure not in the claims this content names")).toBeVisible();
   await expect(qa.getByText("Figures come from approved claims")).toBeVisible();
@@ -54,7 +54,7 @@ test("studio: master content fails QA, is revised and approved, then adapted for
   await writer.getByRole("button", { name: "Save version" }).click();
   await writer.waitForURL(/\/studio\/content\//);
   await expect(writer.getByText("Main version 2")).toBeVisible();
-  await writer.getByRole("button", { name: "Send for checks" }).click();
+  await sendForChecks(writer);
   await expect(qa.getByTestId("qa-check").first()).toBeVisible();
   await expect(qa.getByText("failed")).toHaveCount(0);
 
@@ -86,7 +86,7 @@ test("studio: master content fails QA, is revised and approved, then adapted for
   await expect(preview).toContainText("Roughly how it will read on LinkedIn.");
   await expect(preview).toContainText("hill stations are a short flight away");
   await expect(preview.getByText("#monsoon")).toBeVisible();
-  await writer.getByRole("button", { name: "Send for checks" }).click();
+  await sendForChecks(writer);
   await expect(writer.getByTestId("qa-panel").getByText("Within the format's limits")).toBeVisible();
 
   await owner.goto(writer.url());

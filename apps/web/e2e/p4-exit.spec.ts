@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { onboard, openPage } from "./helpers";
-import { dayFromNow, marketer, planEntry } from "./studio-helpers";
+import { dayFromNow, marketer, planEntry, sendForChecks } from "./studio-helpers";
 
 /**
  * P4 exit demo (backlog 4.6.1): an approved brief becomes master content and three channel
@@ -19,7 +19,7 @@ async function adaptation(writer: Page, masterUrl: string, placement: string, te
   await expect(writer.getByTestId("count-media")).toContainText("1 chosen.");
   await writer.getByRole("button", { name: "Save channel version" }).click();
   await writer.waitForURL(/\/studio\/adaptations\//);
-  await writer.getByRole("button", { name: "Send for checks" }).click();
+  await sendForChecks(writer);
   await expect(writer.getByTestId("qa-check").first()).toBeVisible();
   return writer.url();
 }
@@ -74,7 +74,7 @@ test("P4 exit: brief to master content to three adaptations with assets, through
   await writer.getByRole("button", { name: "Save version" }).click();
   await writer.waitForURL(/\/studio\/content\//);
   const masterUrl = writer.url();
-  await writer.getByRole("button", { name: "Send for checks" }).click();
+  await sendForChecks(writer);
   await expect(writer.getByTestId("qa-check").first()).toBeVisible();
   await owner.goto(masterUrl);
   await owner.getByRole("button", { name: "Approve content" }).click();
@@ -91,7 +91,7 @@ test("P4 exit: brief to master content to three adaptations with assets, through
   await writer.getByRole("button", { name: "Save channel version" }).click();
   await writer.waitForURL((url) => url.pathname.includes("/studio/adaptations/") && !first.endsWith(url.pathname));
   await expect(writer.getByRole("heading", { name: "Instagram post, version 2" })).toBeVisible();
-  await writer.getByRole("button", { name: "Send for checks" }).click();
+  await sendForChecks(writer);
   await expect(qa.getByTestId("qa-check").first()).toBeVisible();
   await expect(qa.getByText("failed")).toHaveCount(0);
   const instagram = writer.url();

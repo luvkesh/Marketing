@@ -27,6 +27,8 @@ async function addReference(page: Page, title: string) {
   const reference = page.getByRole("region", { name: "Add a reference" });
   await reference.getByLabel("Title").fill(title);
   await reference.getByLabel("Publisher").fill("Example Research");
+  // The scripted researcher quotes this; a quote that is not in the source is refused.
+  await reference.getByLabel("Quote (optional)").fill("Domestic air travel grew 11% year on year.");
   await reference.getByRole("button", { name: "Add reference" }).click();
   await expect(reference.getByText(`Source "${title}" added.`)).toBeVisible();
 }

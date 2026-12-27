@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 import { onboard, openPage } from "./helpers";
-import { marketer } from "./studio-helpers";
+import { marketer, sendForChecks } from "./studio-helpers";
 
 const API = path.join(__dirname, "..", "..", "api");
 
@@ -89,7 +89,7 @@ test("trends: a rising search becomes a live, verified page on the WordPress twi
   await writer.getByLabel("Text", { exact: true }).fill("Flying to Kedarnath by helicopter takes minutes from the valley.");
   await writer.getByRole("button", { name: "Save version" }).click();
   await writer.waitForURL(/\/studio\/content\//);
-  await writer.getByRole("button", { name: "Send for checks" }).click();
+  await sendForChecks(writer);
   await expect(writer.getByTestId("qa-panel").getByTestId("qa-check").first()).toBeVisible();
   const contentUrl = writer.url();
   await owner.goto(contentUrl);
@@ -110,7 +110,7 @@ test("trends: a rising search becomes a live, verified page on the WordPress twi
     );
   await writer.getByRole("button", { name: "Save channel version" }).click();
   await writer.waitForURL(/\/studio\/adaptations\//);
-  await writer.getByRole("button", { name: "Send for checks" }).click();
+  await sendForChecks(writer);
   await expect(writer.getByTestId("qa-panel").getByText("Within the format's limits")).toBeVisible();
   await owner.goto(writer.url());
   await owner.getByRole("button", { name: "Approve channel version" }).click();

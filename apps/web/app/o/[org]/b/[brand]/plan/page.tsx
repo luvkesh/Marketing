@@ -5,7 +5,8 @@ import { Badge, Button, Card, InlineAlert, PageHeader } from "@mos/ui";
 import { Art } from "@/components/art";
 import { api, data, ownRoles } from "@/lib/api";
 import type { ArtName } from "@/lib/art";
-import { affordLine, creditsText, entryLine, GRANT_LABEL, leftShare, priceRows } from "@/lib/credits";
+import { brandTimeZone } from "@/lib/brand-time";
+import { affordLine, creditsText, entryLine, grantLabel, leftShare, priceRows, lastUseDay } from "@/lib/credits";
 import { LIMIT_HINT, LIMIT_LABEL, usageText, usedShare } from "@/lib/plan";
 import { headerButton } from "@/lib/plan-choices";
 import { can, canOrgWide, rightsIn, roleIn, whoCan } from "@/lib/roles";
@@ -14,8 +15,11 @@ import { UsedMeter } from "../budgets/used-meter";
 import { PlanChoices } from "./plan-choices";
 import { count } from "@/lib/numbers";
 import { aiCurrencyNote, unmeteredText } from "@/lib/plan";
+import { dateOnly } from "@/lib/when";
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "UTC" });
+// The plan's month is a UTC month, so its dates are UTC days; credits are dated on the
+// brand's own clock.
+const utcDay = (iso: string) => dateOnly(iso, "UTC");
 
 /** A big rounded tile with a 3D picture, as on Home. */
 function Tile({ label, art, children }: { label: string; art: ArtName; children: ReactNode }) {
@@ -54,6 +58,8 @@ export default async function PlanPage({
     .GET("/api/v1/orgs/{org_id}/plan/choices", { params: { path: { org_id: org } } })
     .then((r) => r.data ?? null)
     .catch(() => null);
+  const zone = await brandTimeZone(org, brand);
+  const day = (iso: string) => dateOnly(iso, zone);
   const me = await client
     .GET("/api/v1/me")
     .then((r) => r.data ?? null)
@@ -119,13 +125,13 @@ export default async function PlanPage({
                     {credits.grants.map((g, i) => (
                       <li key={i} className="flex flex-col">
                         <span className="flex items-baseline justify-between gap-2">
-                          <span className="font-medium">{GRANT_LABEL[g.source]}</span>
+                          <span className="font-medium">{grantLabel(g)}</span>
                           <span className="whitespace-nowrap tabular-nums">
                             {count(g.left)} of {count(g.credits)}
                           </span>
                         </span>
                         <span className="text-[13px] text-fg-muted">
-                          {g.expires_at ? `Use by ${day(g.expires_at)}.` : "No end date."}
+                          {g.expires_at ? `Use by ${lastUseDay(g.expires_at, zone)}.` : "No end date."}
                         </span>
                       </li>
                     ))}
@@ -203,7 +209,7 @@ export default async function PlanPage({
           </ul>
         </Card>
         <p className="text-[13px] text-fg-muted">
-          Monthly limits start again on {day(plan.month_resets_at)}{" "}
+          Monthly limits start again on {utcDay(plan.month_resets_at)}{" "}
           (UTC). Counts are measured from what the app has recorded.
         </p>
         {choices ? (

@@ -4,7 +4,9 @@ between them, every number from the versioned KPI registry and computed when rea
 - **Ad spend** (``ad_spend@1``): what the brand's ad accounts reported per day
   (``mos.budget.spend``), confirmed once a platform stops restating a day, an estimate until
   then (the value is provisional while any day is an estimate). Money actually charged, so
-  it adds across platforms within one currency.
+  it adds across platforms within one currency. When the accounts sent spend for only some
+  of the window's days, the spend and every figure divided by it say how many
+  (``spend_coverage``): the other days are not known to be zero.
 - **Sales** (``first_party_revenue@1``): the brand's own orders placed in the window, net of
   the refunds received (``mos.commerce.api.revenue``).
 - **MER** (``mer@1``): sales over marketing cost, ad spend only here (``COST_SCOPE``).
@@ -39,6 +41,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.budget import spend as budget_spend
+from mos.budget.models import SpendRecord
 from mos.commerce import attribution
 from mos.commerce.models import CustomerOrder, counted
 from mos.core.money import exponent
@@ -84,6 +87,8 @@ class Window:
     first: date
     last: date
     time_zone: str
+    # Today in the brand's zone when the window was made: refunds made before it count.
+    today: date | None = None
 
     @property
     def start(self) -> datetime:
@@ -94,16 +99,27 @@ class Window:
         return datetime.combine(self.last + timedelta(days=1), time(), ZoneInfo(self.time_zone))
 
     @property
+    def refunds_before(self) -> datetime:
+        """Refunds made before the start of today count (today's are not in yet), also
+        when they refund an order of an older window."""
+        day = self.today if self.today is not None else self.last + timedelta(days=1)
+        return datetime.combine(day, time(), ZoneInfo(self.time_zone))
+
+    @property
     def label(self) -> str:
         return f"{self.first.isoformat()}..{self.last.isoformat()} ({self.time_zone})"
 
 
 def window(days: int, time_zone: str, now: datetime, last_day: date | None = None) -> Window:
-    """The ``days`` full days ending ``last_day`` (yesterday in the brand's zone by default)."""
+    """The ``days`` full days ending ``last_day`` (yesterday in the brand's zone by default).
+    Full days only: a last day of today or later becomes yesterday, as today is not over."""
     if days not in WINDOWS:
         raise ValueError(f"days is one of {', '.join(str(d) for d in WINDOWS)}")
-    last = last_day or now.astimezone(known_zone(time_zone)).date() - timedelta(days=1)
-    return Window(days, last - timedelta(days=days - 1), last, time_zone)
+    yesterday = now.astimezone(known_zone(time_zone)).date() - timedelta(days=1)
+    last = min(last_day, yesterday) if last_day is not None else yesterday
+    return Window(
+        days, last - timedelta(days=days - 1), last, time_zone, yesterday + timedelta(days=1)
+    )
 
 
 @dataclass(frozen=True)
@@ -230,6 +246,31 @@ async def _customers(session: AsyncSession, brand_id: UUID, win: Window, realm: 
     return Customers(new, len(firsts) - new, int(without or 0))
 
 
+def spend_coverage(days: int, with_spend: int) -> str | None:
+    """Said on spend and every figure divided by it when the ad accounts sent spend for only
+    some of the days: the other days are not known to be zero (missing is not zero)."""
+    if with_spend <= 0 or with_spend >= days:
+        return None
+    return (
+        f"Ad spend covers {with_spend} of {days} days only: the other days have no ad spend "
+        "readings, so this may count too little spend."
+    )
+
+
+async def _spend_days(session: AsyncSession, brand_id: UUID, win: Window, realm: str) -> int:
+    """Days of the window with any ad spend recorded, on any ad account of the brand."""
+    s = SpendRecord
+    found = await session.scalar(
+        select(func.count(func.distinct(s.day))).where(
+            s.brand_id == brand_id,
+            s.data_realm == realm,
+            s.day >= win.first,
+            s.day <= win.last,
+        )
+    )
+    return int(found or 0)
+
+
 def _minor(nanos: int, currency: str) -> int:
     per_minor: int = pow(10, NANOS - exponent(currency))
     return (nanos + per_minor // 2) // per_minor
@@ -270,11 +311,16 @@ async def summary(
     from mos.commerce import api as commerce
 
     spent = await budget_spend.by_channel(session, brand_id, win.first, win.last, realm=realm)
-    sales = await commerce.revenue(session, brand_id, win.start, win.end, realm=realm)
+    partly = spend_coverage(win.days, await _spend_days(session, brand_id, win, realm))
+    sales = await commerce.revenue(
+        session, brand_id, win.start, win.end, realm=realm, refunds_before=win.refunds_before
+    )
     customers = await _customers(session, brand_id, win, realm)
     ai_lines = await _ai_cost(session, brand_id, win, realm)
     reports = {
-        m: await commerce.attribution_report(session, brand_id, win.start, win.end, m, realm=realm)
+        m: await commerce.attribution_report(
+            session, brand_id, win.start, win.end, m, realm=realm, refunds_before=win.refunds_before
+        )
         for m in attribution.MODELS
     }
 
@@ -292,6 +338,8 @@ async def summary(
             value.notes.append(
                 f"Up to {open_days} of the days are still the platforms' estimate and may change."
             )
+        if partly is not None:
+            value.notes.append(partly)
         spend_lines.append(
             SpendLine(
                 currency,
@@ -350,6 +398,8 @@ async def summary(
     def ratio(key: str, values: dict[str, int | None], context: dict[str, str]) -> MetricValue:
         value = calculate(_kpi(key), [InputRow(values, currency=one_currency)], context)
         value.notes.append(COST_SCOPE_NOTE)
+        if partly is not None and value.status == "ok":
+            value.notes.append(partly)
         return _finish(value, win, realm, provisional)
 
     if why is not None:
@@ -411,6 +461,8 @@ async def summary(
     else:
         ai_minor = ai_same.cost_minor if ai_same is not None else 0
         cac = per_customer(spend_minor + ai_minor, one_currency, cac_context)
+        if partly is not None and spend_lines and cac.status == "ok":
+            cac.notes.append(partly)
         if with_ai:
             cac.notes.append("Counts ad spend and AI cost, both in this currency.")
         elif ai_other:
@@ -448,10 +500,18 @@ async def summary(
             cost,
         )
     elif line.margin_minor is None:
+        links = next((r.paylinks_without_margin for r in sales if r.currency == line.currency), 0)
         contribution = _none(
             "contribution_after_ad_spend",
             f"A margin is not given for every order ({line.orders_with_margin} of "
-            f"{line.orders} have one).",
+            f"{line.orders} have one)."
+            + (
+                f" {links} of the orders without one "
+                f"{'is a payment' if links == 1 else 'are payments'} through a payment link, "
+                "which never carries a margin."
+                if links
+                else ""
+            ),
             win,
             realm,
             cost,
@@ -500,6 +560,8 @@ async def summary(
 
         def one(channels: list[str], context: dict[str, str] = context) -> MetricValue:
             value = calculate(_kpi("first_party_roas"), roas_rows(channels), context)
+            if partly is not None and value.status == "ok":
+                value.notes.append(partly)
             if value.status != "ok" and sum(paid[c] for c in channels) == 0:
                 value.reason = (
                     "The ads spent nothing on these days, so there is nothing to divide by."

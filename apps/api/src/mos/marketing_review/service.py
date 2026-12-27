@@ -8,7 +8,9 @@ each a ``MetricValue``:
   before is not zero (else unavailable with the reason: missing is not zero);
 - ad spend per currency from the spend ledger, and first-party orders and their value after
   refunds per currency; a week with no row is unavailable, not zero, because nothing says
-  the brand had none rather than that nothing was sent;
+  the brand had none rather than that nothing was sent (when neither week has a row, both
+  are unavailable in the brand's currency, never left out); spend with days the platform
+  still estimates is provisional;
 - the best and the weakest post published in the last two weeks, by impressions;
 - the approvals waiting, open booking checkouts and new ideas, counted now.
 
@@ -39,6 +41,7 @@ from mos.customers.groups import brand_zone
 from mos.governance.models import Approval
 from mos.integrations.models import IntegrationAccount
 from mos.marketing_review.models import MarketingReview
+from mos.measurement import comparison
 from mos.measurement import posts as post_numbers
 from mos.measurement import service as measurement
 from mos.measurement.registry import registry
@@ -49,7 +52,7 @@ from mos.opportunities.models import ContentOpportunity
 from mos.plans import features
 from mos.publishing.models import Publication
 from mos.recovery.models import RecoveryRule
-from mos.tenancy.models import Brand
+from mos.tenancy.models import Brand, Organization
 
 METHOD: Final = "review@1"
 DEFAULT_KPIS: Final = ("impressions", "er_impressions", "engaged_sessions")
@@ -93,6 +96,8 @@ def _mv(
     currency: str | None = None,
     reason: str | None = None,
     context: dict[str, str] | None = None,
+    provisional: bool = False,
+    notes: list[str] | None = None,
 ) -> dict[str, Any]:
     if value is None:
         out = MetricValue(
@@ -117,22 +122,31 @@ def _mv(
             unit=unit,
             currency=currency,
             classification=classification,
+            notes=notes or [],
             context=context or {},
             period=(week.start, week.end),
             data_realm=realm,
+            provisional=provisional,
         )
     return out.model_dump(mode="json")
 
 
 def change_pct(now: dict[str, Any], before: dict[str, Any]) -> tuple[Decimal | None, str | None]:
-    """The change in percent, one decimal, or why there is none."""
+    """The change in percent, one decimal, or why there is none. A KPI's change is worked
+    out from its values before rounding (``comparison.unrounded``)."""
     if now["status"] != "ok" or before["status"] != "ok":
         return None, "a week has no value"
-    old, new = Decimal(before["value"]), Decimal(now["value"])
+    old, new = _exact(before), _exact(now)
     if old == 0:
         return None, "the week before was zero"
     pct = ((new - old) * 100 / old).quantize(Decimal("0.1"), ROUND_HALF_EVEN)
     return pct, None
+
+
+def _exact(value: dict[str, Any]) -> Decimal:
+    if "kpi" not in value:  # a bare value, not a whole envelope
+        return Decimal(value["value"])
+    return comparison.unrounded(MetricValue.model_validate(value))
 
 
 # --- facts --------------------------------------------------------------------------------------
@@ -193,14 +207,23 @@ async def _kpi_facts(
     return out
 
 
+ESTIMATE_NOTE: Final = "Some days are still the platform's estimate, so this may still change."
+
+
 async def _money_facts(
-    session: AsyncSession, brand_id: UUID, week: Week, zone: ZoneInfo, realm: str
+    session: AsyncSession, brand_id: UUID, week: Week, zone: ZoneInfo, realm: str, currency: str
 ) -> list[dict[str, Any]]:
+    """``currency`` is the organization's: the one shown, unavailable, when neither week
+    has rows."""
     out = []
-    spend: dict[str, dict[str, int]] = {}
+    spend: dict[str, dict[str, tuple[int, int]]] = {}
     for label, w in (("this_week", week), ("week_before", week.before)):
         rows = await session.execute(
-            select(SpendRecord.currency, func.sum(SpendRecord.amount_minor))
+            select(
+                SpendRecord.currency,
+                func.sum(SpendRecord.amount_minor),
+                func.count().filter(SpendRecord.kind != "confirmed"),
+            )
             .where(
                 SpendRecord.brand_id == brand_id,
                 SpendRecord.data_realm == realm,
@@ -209,27 +232,30 @@ async def _money_facts(
             )
             .group_by(SpendRecord.currency)
         )
-        for currency, amount in rows:
-            spend.setdefault(str(currency), {})[label] = int(amount)
-    for currency in sorted(spend):
+        for cur, amount, estimated in rows:
+            spend.setdefault(str(cur), {})[label] = (int(amount), int(estimated))
+    for cur in sorted(spend) or [currency]:
         parts = {}
         for label, w in (("this_week", week), ("week_before", week.before)):
-            minor = spend[currency].get(label)
+            found = spend.get(cur, {}).get(label)
             parts[label] = _mv(
                 "ad_spend",
-                None if minor is None else Decimal(minor).scaleb(-exponent(currency)),
+                None if found is None else Decimal(found[0]).scaleb(-exponent(cur)),
                 "currency",
                 w,
                 realm,
-                currency=currency,
+                currency=cur,
                 reason="no spend was reported for this week",
+                provisional=found is not None and found[1] > 0,
+                notes=[ESTIMATE_NOTE] if found is not None and found[1] > 0 else None,
             )
         pct, why = change_pct(parts["this_week"], parts["week_before"])
+        provisional = any(p["provisional"] for p in parts.values())
         out.append(
             {
-                "key": f"spend:{currency}",
+                "key": f"spend:{cur}",
                 "kind": "spend",
-                "label": f"Ad spend ({currency})",
+                "label": f"Ad spend ({cur})",
                 **parts,
                 "change": _mv(
                     "ad_spend_change",
@@ -239,6 +265,8 @@ async def _money_facts(
                     realm,
                     classification="calculated",
                     reason=why,
+                    provisional=provisional,
+                    notes=[ESTIMATE_NOTE] if provisional and pct is not None else None,
                 ),
             }
         )
@@ -260,30 +288,30 @@ async def _money_facts(
             )
             .group_by(CustomerOrder.currency)
         )
-        for currency, n, value in order_rows:
-            orders.setdefault(str(currency), {})[label] = (int(n), int(value))
-    for currency in sorted(orders):
+        for cur, n, value in order_rows:
+            orders.setdefault(str(cur), {})[label] = (int(n), int(value))
+    for cur in sorted(orders) or [currency]:
         counts, values = {}, {}
         for label, w in (("this_week", week), ("week_before", week.before)):
-            found = orders[currency].get(label)
+            sold = orders.get(cur, {}).get(label)
             why = "no order was received for this week"
             counts[label] = _mv(
-                "orders", None if found is None else found[0], "count", w, realm, reason=why
+                "orders", None if sold is None else sold[0], "count", w, realm, reason=why
             )
             values[label] = _mv(
                 "order_value",
-                None if found is None else Decimal(found[1]).scaleb(-exponent(currency)),
+                None if sold is None else Decimal(sold[1]).scaleb(-exponent(cur)),
                 "currency",
                 w,
                 realm,
-                currency=currency,
+                currency=cur,
                 reason=why,
             )
         pct, why_pct = change_pct(values["this_week"], values["week_before"])
         fact: dict[str, Any] = {
-            "key": f"orders:{currency}",
+            "key": f"orders:{cur}",
             "kind": "orders",
-            "label": f"Orders ({currency})",
+            "label": f"Orders ({cur})",
             "higher_is_better": True,
             **counts,
             "value_this_week": values["this_week"],
@@ -574,9 +602,11 @@ async def make(
     )
     if existing is not None:
         return existing, False
+    org = await session.get(Organization, ctx.org_id)
+    currency = org.default_currency if org is not None else "INR"
     facts = [
         *await _kpi_facts(session, ctx, brand_id, week, realm),
-        *await _money_facts(session, brand_id, week, zone, realm),
+        *await _money_facts(session, brand_id, week, zone, realm, currency),
         *await _post_facts(session, brand_id, week, zone, realm, today),
         *await _now_facts(session, brand_id, week, realm, moment),
     ]

@@ -15,8 +15,11 @@
    was refused, ``cancelled`` with the reason.
 
 A planner that cannot run, or gives no usable answer, fails the plan with the reason, so a
-person can ask again. Every step is idempotent: Temporal may run an activity again after it
-committed.
+person can ask again. Credits (mos.plans.credits): a plan is paid once, for the planner's
+first draft; the retry's charge is given back at once, and a plan that fails, or is
+escalated with no item that keeps to the rules, gives back everything it was charged.
+
+Every step is idempotent: Temporal may run an activity again after it committed.
 """
 
 from datetime import date
@@ -39,6 +42,7 @@ from mos.orchestration.types import MonthlyPlanRunRequest, MonthlyPlanStep
 from mos.orchestration.weekly_review import claims_valid_on
 from mos.planning import monthly
 from mos.planning.models import OPEN_PLAN, MonthlyPlan
+from mos.plans import credits
 from mos.workflow import service as workflow
 from mos.workflow.models import Task, WorkflowInstance
 
@@ -118,10 +122,37 @@ async def _end(session: AsyncSession, ctx: OrgContext, plan: MonthlyPlan) -> Mon
     return _done(plan)
 
 
+async def _give_back(s: AsyncSession, ctx: OrgContext, runs: list[UUID], why: str) -> None:
+    """Refunds what the planner's runs were charged (``agent:<run>``, mos.agents.runtime),
+    once each: a run that was not charged gives back nothing."""
+    for run in runs:
+        await credits.refund(s, ctx, key=f"agent:{run}", by="monthly plan", reason=why)
+
+
+async def _planner_runs(session: AsyncSession, plan: MonthlyPlan) -> list[UUID]:
+    """The planner's succeeded runs for the plan: one per draft task."""
+    if plan.workflow_instance_id is None:
+        return []
+    drafts = [
+        t.id
+        for t in (await _tasks(session, plan.workflow_instance_id)).values()
+        if t.key.startswith("draft-")
+    ]
+    if not drafts:
+        return []
+    rows = await session.scalars(
+        select(AgentExecution.id).where(
+            AgentExecution.task_id.in_(drafts), AgentExecution.status == "succeeded"
+        )
+    )
+    return list(rows)
+
+
 async def _fail(
     session: AsyncSession, ctx: OrgContext, plan: MonthlyPlan, reason: str
 ) -> MonthlyPlanStep:
     plan = await monthly.mark_failed(session, ctx, plan.id, reason)
+    await _give_back(session, ctx, await _planner_runs(session, plan), "the month plan failed")
     return await _end(session, ctx, plan)
 
 
@@ -214,6 +245,9 @@ async def check(
     if plan.planner_execution_id != execution.id:
         output = PlanOutput.model_validate(execution.output)
         plan = await monthly.record_draft(session, ctx, plan.id, execution.id, output)
+        if plan.attempts > 1:
+            # The retry is the app's, not a new ask: the plan was paid for once.
+            await _give_back(session, ctx, [execution.id], "a retry of the same month plan")
 
     reasons = monthly.feedback(plan.items)
     if not reasons:
@@ -243,6 +277,10 @@ async def check(
     if plan.attempts < monthly.MAX_ATTEMPTS:
         return await _draft(session, ctx, instance, plan, reasons)
     plan = await monthly.escalate(session, ctx, plan.id)
+    if not monthly.valid(plan.items):
+        # Nothing in it can be approved: the plan did not work, so it costs nothing.
+        why = "the month plan did not work"
+        await _give_back(session, ctx, await _planner_runs(session, plan), why)
     return await _end(session, ctx, plan)
 
 

@@ -11417,8 +11417,9 @@ export interface paths {
         /**
          * Get Credits
          * @description The organization's credits: the balance, each grant with what is left of it, the
-         *     price of each action and the latest entries. For a metered organization the month's plan
-         *     credits are granted on the first read or spend of the month.
+         *     price of each action and the latest entries (one per charge, grant or refund). For a
+         *     metered organization the month's plan credits are granted on the first read or spend of
+         *     the month.
          */
         get: operations["get_credits_api_v1_orgs__org_id__credits_get"];
         put?: never;
@@ -19293,6 +19294,11 @@ export interface components {
         /** ContactFilter */
         ContactFilter: {
             /**
+             * Data Realm
+             * @description Only live or only sample (demo) contacts, as the summary counts them; none: both.
+             */
+            data_realm?: ("live" | "demo") | null;
+            /**
              * Q
              * @description Part of a name or an email address, or four or more digits of a phone number; case ignored.
              */
@@ -19777,20 +19783,32 @@ export interface components {
         };
         /** CreditEntryOut */
         CreditEntryOut: {
-            /** Action */
+            /**
+             * Action
+             * @description What the spend paid for, or what a refund gives back for.
+             */
             action: string | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
-            /** Credits */
+            /**
+             * Credits
+             * @description A spend is the whole charge, however many grants paid it; a refund is all it gave back for one charge.
+             */
             credits: number;
             /**
              * Kind
              * @enum {string}
              */
             kind: "grant" | "spend";
+            /**
+             * Refund
+             * @description Credits given back for work that failed, not a new grant.
+             * @default false
+             */
+            refund: boolean;
             /** Source */
             source: string | null;
         };
@@ -20515,6 +20533,13 @@ export interface components {
         DemoSummaryOut: {
             /** Reachable */
             reachable: {
+                [key: string]: number;
+            };
+            /**
+             * Tags
+             * @description The 100 most used tags and their sample contacts.
+             */
+            tags?: {
                 [key: string]: number;
             };
             /** Total */
@@ -22399,8 +22424,17 @@ export interface components {
              * @description None: these credits do not end.
              */
             expires_at: string | null;
-            /** Left */
+            /**
+             * Left
+             * @description What is left of it, with what refunds gave back to it (a refund is not a grant of its own here).
+             */
             left: number;
+            /**
+             * Refund
+             * @description Credits given back for failed work whose own grant is not listed.
+             * @default false
+             */
+            refund: boolean;
             /**
              * Source
              * @enum {string}
@@ -45886,6 +45920,8 @@ export interface operations {
                 unreachable_on?: ("email" | "whatsapp") | null;
                 /** @description Part of a name or an email address, or four or more digits of a phone number; case ignored. */
                 q?: string | null;
+                /** @description Only live or only sample (demo) contacts; none: both. */
+                data_realm?: ("live" | "demo") | null;
             };
             header?: never;
             path: {
@@ -45960,6 +45996,8 @@ export interface operations {
                 unreachable_on?: ("email" | "whatsapp") | null;
                 /** @description Part of a name or an email address, or four or more digits of a phone number; case ignored. */
                 q?: string | null;
+                /** @description Only live or only sample (demo) contacts; none: both. */
+                data_realm?: ("live" | "demo") | null;
             };
             header?: never;
             path: {
@@ -45998,6 +46036,8 @@ export interface operations {
                 unreachable_on?: ("email" | "whatsapp") | null;
                 /** @description Part of a name or an email address, or four or more digits of a phone number; case ignored. */
                 q?: string | null;
+                /** @description Only live or only sample (demo) contacts; none: both. */
+                data_realm?: ("live" | "demo") | null;
             };
             header?: never;
             path: {

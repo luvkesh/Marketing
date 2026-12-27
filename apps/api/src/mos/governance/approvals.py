@@ -479,7 +479,9 @@ async def _close(
     await session.flush()
     if status in ("rejected", "expired"):
         # What a spend held while it waited is free again (backlog 7.1.2).
-        await ledger.release(session, row.action_request_id, status, row.decided_at)
+        # The asker turning their own request down is a withdrawal, said so on the hold.
+        reason = "withdrawn" if own and status == "rejected" else status
+        await ledger.release(session, row.action_request_id, reason, row.decided_at)
     data: dict[str, str | bool] = {
         "action_request_id": str(row.action_request_id),
         "status": status,

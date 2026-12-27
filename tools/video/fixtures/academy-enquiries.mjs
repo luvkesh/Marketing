@@ -37,6 +37,29 @@ const LINKS = [
 const PHONE =
   "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
 
+/** Opens a link until its page says it was opened `times` times. One open that got no answer
+ * (a kept connection the server had just closed) used to be passed over, and the film then
+ * waited for "23 clicks" on a page that said 22: the page's own number is what counts. */
+async function openLink(ctx, listPage, name, times) {
+  const { page } = ctx;
+  const address = page.getByLabel(`Address to share for ${name}`);
+  let seen = 0;
+  for (let round = 0; round < 3 && seen < times; round++) {
+    // The address names the site the app is set up to share links on (MOS_PAYMENT_PAGE_URL),
+    // which need not be this stack: open the same path here, never on another host.
+    const here = new URL(new URL(await address.inputValue()).pathname, ctx.web).toString();
+    for (let i = seen; i < times; i++) {
+      await page.request
+        .get(here, { maxRedirects: 0, headers: { "user-agent": PHONE } })
+        .catch((e) => console.warn(`${name}: an open got no answer (${String(e.message).split("\n")[0]})`));
+    }
+    await page.goto(listPage);
+    const row = page.getByRole("listitem").filter({ has: address });
+    seen = Number(await row.getByTestId("tracked-link-clicks").innerText());
+  }
+  if (seen !== times) throw new Error(`${name}: ${seen} opens counted, ${times} wanted`);
+}
+
 async function addContact(page, base, [name, email, phone, tags, method, evidence]) {
   await page.goto(`${base}/contacts`);
   await page.waitForLoadState("networkidle");
@@ -97,13 +120,7 @@ export async function fixture(ctx) {
     await form.getByRole("button", { name: "Make link" }).click();
     await page.getByLabel(`Address to share for ${name}`).waitFor();
   }
-  for (const [name, , , opened] of LINKS) {
-    // The address names the site the app is set up to share links on (MOS_PAYMENT_PAGE_URL),
-    // which need not be this stack: open the same path here, never on another host.
-    const address = await page.getByLabel(`Address to share for ${name}`).inputValue();
-    const here = new URL(new URL(address).pathname, ctx.web).toString();
-    for (let i = 0; i < opened; i++) await page.request.get(here, { maxRedirects: 0, headers: { "user-agent": PHONE } }).catch(() => {});
-  }
+  for (const [name, , , opened] of LINKS) await openLink(ctx, `${base}/tracked-links`, name, opened);
 
   await page.goto(`${base}/home`);
   return made;

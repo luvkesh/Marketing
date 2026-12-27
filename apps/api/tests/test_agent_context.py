@@ -101,7 +101,7 @@ async def seed(test_db: DbHandles, org: Org, brand_id: UUID | None = None) -> di
         approved = await claim(session, ctx, brand, "No hidden fees", markets=["IN"])
         await claim(session, ctx, brand, "Cheapest fares", approve=False)
         await claim(session, ctx, brand, "Monsoon sale", valid_to=date(2026, 9, 30))
-        await claim(session, ctx, brand, "New year sale", valid_from=date(2026, 12, 25))
+        await claim(session, ctx, brand, "New year sale", valid_from=date(2099, 12, 25))
         segments = (("Families", "confirmed"), ("Pilgrims", "ai_proposed"), ("Old", "archived"))
         for name, status in segments:
             session.add(

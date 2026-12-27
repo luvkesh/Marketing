@@ -5,6 +5,7 @@ import {
   Disclosure,
   EmptyState,
   Field,
+  InlineAlert,
   Input,
   PageHeader,
   Select,
@@ -27,6 +28,7 @@ import {
   CONTACTS_PER_PAGE,
   everyoneLabel,
   filterOf,
+  liftedLine,
   formatPhone,
   listHref,
   MAX_NAME,
@@ -63,11 +65,15 @@ export default async function Contacts({
     q?: string | string[];
     reach?: string | string[];
     page?: string | string[];
+    lifted?: string | string[];
     data?: string | string[];
   }>;
 }) {
   const { org, brand } = await params;
-  const filter = filterOf(await searchParams);
+  const search = await searchParams;
+  const filter = filterOf(search);
+  // After "Take off the list" (the lifted row and its form are gone): the answer goes here.
+  const lifted = liftedLine(search.lifted);
   const { q, tag, page } = filter;
   const sample = filter.sample === true;
   const base = `/o/${org}/b/${brand}`;
@@ -430,6 +436,7 @@ export default async function Contacts({
               : "Empty"}
           </span>
         </div>
+        {lifted ? <InlineAlert tone="success" title={lifted} /> : null}
         {suppressions.length ? (
           <ul className="divide-y divide-border text-sm" data-testid="suppressions">
             {suppressions.map((s) => {
@@ -450,7 +457,7 @@ export default async function Contacts({
                       <Disclosure label="Take off the list" openLabel="Keep on the list">
                         <div className="pt-3">
                           <ActionForm
-                            action={liftSuppression.bind(null, org, brand, s.id)}
+                            action={liftSuppression.bind(null, org, brand, s.id, s.channel)}
                             submitLabel="Take off the list"
                             variant="secondary"
                             className="flex flex-wrap items-end gap-3"

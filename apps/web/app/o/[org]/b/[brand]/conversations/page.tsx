@@ -1,15 +1,17 @@
 import { randomUUID } from "node:crypto";
 
-import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea, type Tone } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea, type Tone } from "@mos/ui";
 
 import { HashHighlight } from "@/components/hash-highlight";
 import type { components } from "@mos/api-client";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
 import { engagementLine, matchLine, notYetLine, threadView } from "@/lib/conversations";
 import { bodyAfterTitle } from "@/lib/inbox";
+import { dayLabel } from "@/lib/periods";
 import { inZone } from "@/lib/publishing";
 import { zoneLabel } from "@/lib/when";
 import { can, rightsIn } from "@/lib/roles";
@@ -17,11 +19,15 @@ import { can, rightsIn } from "@/lib/roles";
 import {
   addSource,
   approveDraft,
+  changeSource,
+  discardDraft,
   dismissThread,
+  editDraft,
   postReply,
   readSource,
   recordPosted,
   restoreThread,
+  setSourceStatus,
   writeDraft,
 } from "./actions";
 
@@ -29,11 +35,16 @@ type Source = components["schemas"]["CommunitySourceOut"];
 type Thread = components["schemas"]["CommunityThreadOut"];
 type Draft = components["schemas"]["CommunityDraftOut"];
 type Reply = components["schemas"]["CommunityExternalReplyOut"];
+type Platform = components["schemas"]["CommunityPlatformOut"];
+type Claim = { id: string; claim_text: string };
 // Structural, so the API's answer (whose MetricValue period is a pair) fits as it is.
 type Numbers = {
   as_of: string | null;
   source: { name: string } | null;
-  values: Pick<components["schemas"]["MetricValue"], "kpi" | "status" | "value" | "classification" | "reason">[];
+  values: Pick<
+    components["schemas"]["MetricValue"],
+    "kpi" | "status" | "value" | "unit" | "currency" | "classification" | "reason" | "provisional" | "data_realm"
+  >[];
 };
 
 /** Approving a thread draft posts it as the person who approves (a public post in another
@@ -62,7 +73,9 @@ const CHECK: Record<string, string> = {
   "prohibited_terms@1": "A word the brand avoids",
   "ai_allowed@1": "No AI-written replies here",
 };
-const NUMBER: Record<string, string> = { reply_score: "Score", reply_answers: "Answers" };
+// A reply's score is its votes on the platform (up less down on Reddit), not the thread's
+// relevance score shown above it.
+const NUMBER: Record<string, string> = { reply_score: "Votes", reply_answers: "Answers to it" };
 const REPLY_STATUS: Record<string, { label: string; tone: Tone }> = {
   queued: { label: "Approved, not posted yet", tone: "info" },
   awaiting_approval: { label: "Waiting for an approval", tone: "warning" },
@@ -90,7 +103,7 @@ export default async function Conversations({
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/conversations`);
   const path = { org_id: org, brand_id: brand };
-  const [brandRow, me, platforms, sources, threads, drafts, replies] = await Promise.all([
+  const [brandRow, me, platforms, sources, threads, drafts, replies, claimRows, accounts] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then(data),
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/community-platforms", { params: { path } }).then(data),
@@ -102,7 +115,13 @@ export default async function Conversations({
       .then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/community-drafts", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/external-replies", { params: { path } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/claims", { params: { path } }).then((r) => r.data ?? []),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path } }).then((r) => r.data ?? []),
   ]);
+  // A figure in a reply must come from an approved statement the draft names.
+  const claims: Claim[] = claimRows.filter((c) => c.status === "approved");
+  const connected = new Set(accounts.filter((a) => a.status === "connected").map((a) => `${a.channel}:${a.data_realm}`));
+  const posting = new Map(platforms.map((p) => [`${p.platform}:${p.realm}`, p.posting]));
   const posted = replies.filter((r) => r.status === "posted");
   const answered = new Set(posted.map((r) => r.thread_id));
   const shown = aside ? threads : threads.filter((t) => answered.has(t.id) === (view === "answered"));
@@ -153,7 +172,7 @@ export default async function Conversations({
             <ActionForm action={addSource.bind(null, org, brand)} submitLabel="Watch this community" resetOnSuccess>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field id="source-name" label="Name">
-                  <Input id="source-name" name="name" maxLength={120} required />
+                  <Input id="source-name" name="name" maxLength={120} required pattern=".*\S.*" title="Give the community a name." />
                 </Field>
                 <Field id="source-platform" label="Where" hint="Only platforms the product can read are offered.">
                   <Select id="source-platform" name="platform" required>
@@ -164,33 +183,14 @@ export default async function Conversations({
                     ))}
                   </Select>
                 </Field>
-                <Field id="source-place" label="Place" hint="A subreddit, a Discord server and channel id, or a site and tag.">
+                <Field id="source-place" label="Place" hint={placeHint(offered)}>
                   <Input id="source-place" name="place" maxLength={200} />
                 </Field>
                 <Field id="source-terms" label="Search terms" hint="Separated by commas.">
                   <Input id="source-terms" name="terms" maxLength={1000} />
                 </Field>
               </div>
-              <fieldset className="flex flex-wrap gap-4 text-[0.8125rem]">
-                <legend className="mb-1 font-medium">Its rules, as written there</legend>
-                <label className="flex min-h-11 items-center gap-2 sm:min-h-0">
-                  <input type="checkbox" name="links_allowed" className="shrink-0" /> Links allowed
-                </label>
-                <label className="flex min-h-11 items-center gap-2 sm:min-h-0">
-                  <input type="checkbox" name="replies_welcome" className="shrink-0" /> Brand replies welcome
-                </label>
-                <label className="flex min-h-11 items-center gap-2 sm:min-h-0">
-                  <input type="checkbox" name="ai_replies_allowed" className="shrink-0" /> AI-written replies allowed
-                </label>
-              </fieldset>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field id="source-cap" label="Most replies a day">
-                  <Input id="source-cap" name="daily_reply_cap" type="number" min={1} max={20} defaultValue={3} />
-                </Field>
-                <Field id="source-note" label="Rules note (optional)">
-                  <Input id="source-note" name="note" maxLength={2000} />
-                </Field>
-              </div>
+              <RulesFields idBase="source" />
             </ActionForm>
           </Card>
         ) : null}
@@ -238,6 +238,12 @@ export default async function Conversations({
                 key={t.id}
                 t={t}
                 source={sourceName.get(t.source_id)}
+                claims={claims}
+                notConnected={(() => {
+                  const src = sourceName.get(t.source_id);
+                  if (!src || posting.get(`${src.platform}:${src.data_realm}`) !== "api") return false;
+                  return !connected.has(`${src.platform}:${src.data_realm}`);
+                })()}
                 drafts={draftsOf.get(t.id) ?? []}
                 replies={repliesOf.get(t.id) ?? []}
                 numbers={numbers}
@@ -258,6 +264,65 @@ export default async function Conversations({
 
 /** A data source is named "<account> (<platform key>)"; people read only the account. */
 const accountName = (name: string) => name.replace(/\s*\([a-z0-9_]+\)$/, "") || name;
+
+/** What to type in Place for each platform offered, from the platform's own example. */
+function placeHint(offered: Platform[]): string {
+  const seen = new Set<string>();
+  const parts: string[] = [];
+  for (const p of offered) {
+    if (seen.has(p.platform)) continue;
+    seen.add(p.platform);
+    const name = PLATFORM[p.platform] ?? p.platform;
+    if (!p.place) parts.push(`${name}: leave it empty`);
+    else parts.push(`${name}: ${p.place.label.toLowerCase()}${p.place.example ? `, for example ${p.place.example}` : ""}`);
+  }
+  return parts.length ? `${parts.join(". ")}.` : "Where in the community to read.";
+}
+
+function RulesFields({ s, idBase }: { s?: Source; idBase: string }) {
+  return (
+    <>
+      <fieldset className="flex flex-wrap gap-4 text-[0.8125rem]">
+        <legend className="mb-1 font-medium">Its rules, as written there</legend>
+        <label className="flex min-h-11 items-center gap-2 sm:min-h-0">
+          <input type="checkbox" name="links_allowed" className="shrink-0" defaultChecked={s?.links_allowed ?? false} /> Links allowed
+        </label>
+        <label className="flex min-h-11 items-center gap-2 sm:min-h-0">
+          <input type="checkbox" name="replies_welcome" className="shrink-0" defaultChecked={s?.replies_welcome ?? false} /> Brand replies
+          welcome
+        </label>
+        <label className="flex min-h-11 items-center gap-2 sm:min-h-0">
+          <input type="checkbox" name="ai_replies_allowed" className="shrink-0" defaultChecked={s?.ai_replies_allowed ?? false} /> AI-written
+          replies allowed
+        </label>
+      </fieldset>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field id={`${idBase}-cap`} label="Most replies a day" hint="The brand posts no more than this there in a day, whoever approves.">
+          <Input id={`${idBase}-cap`} name="daily_reply_cap" type="number" min={1} max={20} defaultValue={s?.daily_reply_cap ?? 3} />
+        </Field>
+        <Field id={`${idBase}-note`} label="Rules note (optional)">
+          <Input id={`${idBase}-note`} name="note" maxLength={2000} defaultValue={s?.rules_note ?? ""} />
+        </Field>
+      </div>
+    </>
+  );
+}
+
+function ClaimPicker({ claims, chosen = [] }: { claims: Claim[]; chosen?: readonly string[] }) {
+  if (claims.length === 0) return null;
+  return (
+    <fieldset className="flex flex-col gap-1.5">
+      <legend className="mb-1 text-[0.8125rem] font-medium">Approved statements used</legend>
+      <p className="text-[0.8125rem] text-fg-muted">Tick the ones that hold any price, percentage or other figure in the reply.</p>
+      {claims.map((c) => (
+        <label key={c.id} className="flex items-start gap-2 text-[0.8125rem]">
+          <input type="checkbox" name="claim_ids" value={c.id} defaultChecked={chosen.includes(c.id)} />
+          <span>{c.claim_text}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
 
 function group<T>(rows: T[], key: (row: T) => string): Map<string, T[]> {
   const out = new Map<string, T[]>();
@@ -290,8 +355,27 @@ function SourceItem({ s, org, brand, canManage }: { s: Source; org: string; bran
           <Badge tone="neutral">At most {s.daily_reply_cap} a day</Badge>
         </div>
         {s.rules_note ? <p className="text-[0.8125rem] text-fg-muted">Rules: {s.rules_note}</p> : null}
-        {canManage && s.status === "active" ? (
-          <ActionForm action={readSource.bind(null, org, brand, s.id)} submitLabel="Read now" variant="secondary" />
+        {canManage ? (
+          <div className="flex flex-wrap items-start gap-2">
+            {s.status === "active" ? (
+              <ActionForm action={readSource.bind(null, org, brand, s.id)} submitLabel="Read now" variant="secondary" />
+            ) : null}
+            <ActionForm
+              action={setSourceStatus.bind(null, org, brand, s.id, s.status === "active" ? "paused" : "active")}
+              submitLabel={s.status === "active" ? "Pause" : "Resume"}
+              variant="secondary"
+            />
+          </div>
+        ) : null}
+        {canManage ? (
+          <Disclosure label="Change rules" openLabel="Hide rules">
+            <ActionForm action={changeSource.bind(null, org, brand, s.id)} submitLabel="Save rules">
+              <Field id={`terms-${s.id}`} label="Search terms" hint="Separated by commas.">
+                <Input id={`terms-${s.id}`} name="terms" maxLength={1000} defaultValue={s.terms.join(", ")} />
+              </Field>
+              <RulesFields s={s} idBase={`rules-${s.id}`} />
+            </ActionForm>
+          </Disclosure>
         ) : null}
       </Card>
     </li>
@@ -301,6 +385,8 @@ function SourceItem({ s, org, brand, canManage }: { s: Source; org: string; bran
 function ThreadItem({
   t,
   source,
+  claims,
+  notConnected,
   drafts,
   replies,
   numbers,
@@ -313,6 +399,8 @@ function ThreadItem({
 }: {
   t: Thread;
   source: Source | undefined;
+  claims: Claim[];
+  notConnected: boolean;
   drafts: Draft[];
   replies: Reply[];
   numbers: Map<string, Numbers>;
@@ -358,6 +446,11 @@ function ThreadItem({
               org={org}
               brand={brand}
               team={`${base}/team`}
+              accounts={`${base}/integrations`}
+              platform={PLATFORM[t.platform] ?? t.platform}
+              claims={claims}
+              notConnected={notConnected}
+              canEdit={canManage && !open}
               mine={!open && (d.created_by === me || d.edited_by === me)}
               canApprove={canManage && !open && d.created_by !== me && d.edited_by !== me}
               othersApprove={!canManage && !open}
@@ -375,6 +468,7 @@ function ThreadItem({
               >
                 <Textarea id={`draft-${t.id}`} name="text" rows={3} required />
               </Field>
+              <ClaimPicker claims={claims} />
             </ActionForm>
             <ActionForm action={dismissThread.bind(null, org, brand, t.id)} submitLabel="Dismiss" variant="secondary" />
           </div>
@@ -389,6 +483,11 @@ function DraftItem({
   org,
   brand,
   team,
+  accounts,
+  platform,
+  claims,
+  notConnected,
+  canEdit,
   mine,
   canApprove,
   othersApprove,
@@ -397,6 +496,11 @@ function DraftItem({
   org: string;
   brand: string;
   team: string;
+  accounts: string;
+  platform: string;
+  claims: Claim[];
+  notConnected: boolean;
+  canEdit: boolean;
   mine: boolean;
   canApprove: boolean;
   othersApprove: boolean;
@@ -417,8 +521,32 @@ function DraftItem({
           ))}
         </ul>
       ) : null}
+      {canApprove && d.qa_passed && notConnected ? (
+        <span className="text-fg-muted" data-testid="not-connected">
+          Replies here go out through your brand&apos;s {platform} account, which is not connected yet.{" "}
+          <Link className="text-accent hover:underline" href={accounts}>
+            Connect it under Connected accounts
+          </Link>{" "}
+          before you approve.
+        </span>
+      ) : null}
       {canApprove && d.qa_passed ? (
-        <ActionForm action={approveDraft.bind(null, org, brand, d.id, randomUUID())} submitLabel="Approve" />
+        <ActionForm action={approveDraft.bind(null, org, brand, d.id, randomUUID())} submitLabel="Approve">
+          <input type="hidden" name="platform" value={platform} />
+        </ActionForm>
+      ) : null}
+      {canEdit ? (
+        <div className="flex flex-wrap items-start gap-2">
+          <Disclosure label="Edit" openLabel="Hide edit">
+            <ActionForm action={editDraft.bind(null, org, brand, d.id)} submitLabel="Save changes">
+              <Field id={`edit-${d.id}`} label="Reply" hint="The checks run again when you save. Whoever edits it does not approve it.">
+                <Textarea id={`edit-${d.id}`} name="text" rows={3} required defaultValue={d.text} />
+              </Field>
+              <ClaimPicker claims={claims} chosen={d.claim_ids} />
+            </ActionForm>
+          </Disclosure>
+          <ActionForm action={discardDraft.bind(null, org, brand, d.id)} submitLabel="Discard" variant="secondary" />
+        </div>
       ) : null}
       {mine && d.qa_passed ? (
         <span className="text-fg-muted" data-testid="own-draft">
@@ -467,20 +595,7 @@ function ReplyItem({
       </span>
       <span className="whitespace-pre-wrap wrap-anywhere">{r.text}</span>
       {r.reason ? <span className="text-fg-muted">{r.reason}</span> : null}
-      {numbers ? (
-        <ul className="flex flex-wrap gap-x-4 text-fg-muted" aria-label="What became of it">
-          {numbers.values.map((v) => (
-            <li key={v.kpi}>
-              {NUMBER[v.kpi] ?? v.kpi}:{" "}
-              {v.status === "ok" ? `${v.value ?? ""} (${v.classification})` : `not available: ${v.reason ?? "no data"}`}
-            </li>
-          ))}
-          <li>
-            {numbers.source ? `From ${accountName(numbers.source.name)}` : "No data source yet"}
-            {numbers.as_of ? `, as of ${numbers.as_of}` : ""}
-          </li>
-        </ul>
-      ) : null}
+      {numbers ? <ReplyNumbers numbers={numbers} /> : null}
       {canManage && r.mode === "api" && (r.status === "queued" || r.status === "awaiting_approval" || r.status === "unknown") ? (
         <ActionForm action={postReply.bind(null, org, brand, r.id)} submitLabel="Post now" />
       ) : null}
@@ -492,5 +607,42 @@ function ReplyItem({
         </ActionForm>
       ) : null}
     </div>
+  );
+}
+
+/** What became of a posted reply: each number in its envelope, or one plain reason when
+ * none could be read (said once, not once per number). */
+function ReplyNumbers({ numbers }: { numbers: Numbers }) {
+  const read = numbers.values.filter((v) => v.status === "ok" && v.value !== null);
+  if (read.length === 0) {
+    const reasons = [...new Set(numbers.values.map((v) => v.reason).filter(Boolean))];
+    return (
+      <p className="text-fg-muted" aria-label="What became of it">
+        No numbers for this reply{reasons.length ? `: ${reasons.join(" ")}` : "."}
+      </p>
+    );
+  }
+  return (
+    <ul className="flex flex-wrap items-baseline gap-x-4 text-fg-muted" aria-label="What became of it">
+      {numbers.values.map((v) => (
+        <li key={v.kpi} className="inline-flex items-baseline gap-1">
+          {NUMBER[v.kpi] ?? v.kpi}:{" "}
+          <MetricValue
+            value={v.value ?? null}
+            status={v.status}
+            unit={v.unit}
+            currency={v.currency ?? null}
+            classification={v.classification}
+            reason={v.reason}
+            provisional={v.provisional ?? false}
+            realm={v.data_realm}
+          />
+        </li>
+      ))}
+      <li>
+        {numbers.source ? `From ${accountName(numbers.source.name)}` : "No data source yet"}
+        {numbers.as_of ? `, as of ${dayLabel(numbers.as_of)}` : ""}
+      </li>
+    </ul>
   );
 }

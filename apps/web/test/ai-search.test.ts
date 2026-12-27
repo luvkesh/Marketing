@@ -23,6 +23,8 @@ describe("AI search page words", () => {
     expect(heard(tally(null, null, 0))).toBe("Not asked");
     expect(counts(tally(null, null))).toBeNull();
     expect(counts(tally(0, 2))).toEqual({ named: 0, answered: 2, cited: 0 });
+    // Bug t2-8: no website on record, so "cited" is unknown, not 0.
+    expect(counts({ ...tally(1, 2), cited: none })).toEqual({ named: 1, answered: 2, cited: null });
   });
 
   it("links only to web addresses", () => {

@@ -6,7 +6,7 @@ Orders count through the organization's customer reference key (``order_key``): 
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import case, exists, or_, select
@@ -18,7 +18,16 @@ from mos.community.models import CommunityComment
 from mos.community.whatsapp import CHANNEL, CONTACT, STOPPED, STOPPED_NO_NUMBER
 from mos.contacts import service as contacts
 from mos.contacts.models import ConsentEvent, Contact, Suppression
-from mos.leads.scoring import WINDOW, Fact, FactKind, Score, score
+from mos.leads.scoring import (
+    HALF_LIFE_DAYS,
+    MAX_SCORE,
+    POINTS,
+    WINDOW,
+    Fact,
+    FactKind,
+    Score,
+    score,
+)
 from mos.whatsapp.models import BroadcastMessage
 
 MAX_LISTED = 200
@@ -136,18 +145,95 @@ async def _facts(
         if read_at is not None:
             add(contact_id, "broadcast_read", read_at)
 
-    if order_key is not None:
-        people = select(Contact).where(Contact.brand_id == brand_id)
-        if ids is not None:
-            people = people.where(Contact.id.in_(ids))
-        people_rows = list(await session.scalars(people.order_by(Contact.id)))
+    if order_key is not None and ids is not None:
+        people_rows = list(
+            await session.scalars(
+                select(Contact)
+                .where(Contact.brand_id == brand_id, Contact.id.in_(ids))
+                .order_by(Contact.id)
+            )
+        )
         orders = await contact_orders(session, brand_id, order_key, people_rows, since=since)
         for contact_id, rows in orders.items():
             for order in rows:
                 # An order refunded in full is not a purchase.
                 if order.refunded_minor < order.value_minor:
                     add(contact_id, "purchase", order.ordered_at)
+    elif order_key is not None:
+        for contact_id, at in await _window_purchases(session, brand_id, order_key, since):
+            add(contact_id, "purchase", at)
     return out
+
+
+async def _window_purchases(
+    session: AsyncSession, brand_id: UUID, order_key: bytes, since: datetime
+) -> list[tuple[UUID, datetime]]:
+    """Every contact's purchases since ``since``, for the whole brand: the same match as
+    ``contact_orders`` (customer reference and data realm; when two contacts share an
+    address the one with the greater id owns it), but one query over the window's orders
+    and only the columns needed, not one ``IN`` list per thousand references."""
+    owner: dict[tuple[str, str], UUID] = {}
+    people = (
+        select(Contact.id, Contact.email, Contact.phone, Contact.data_realm)
+        .where(Contact.brand_id == brand_id)
+        .order_by(Contact.id)
+    )
+    for contact_id, email, phone, realm in await session.execute(people):
+        for ref in contact_references(order_key, email, phone):
+            owner[(ref, realm)] = contact_id
+    if not owner:
+        return []
+    orders = select(
+        CustomerOrder.customer_ref, CustomerOrder.data_realm, CustomerOrder.ordered_at
+    ).where(
+        CustomerOrder.brand_id == brand_id,
+        CustomerOrder.customer_ref.is_not(None),
+        CustomerOrder.ordered_at >= since,
+        # An order refunded in full is not a purchase.
+        CustomerOrder.refunded_minor < CustomerOrder.value_minor,
+        counted(),
+    )
+    out: list[tuple[UUID, datetime]] = []
+    for order_ref, order_realm, at in await session.execute(orders):
+        found = owner.get((order_ref or "", order_realm))
+        if found is not None:
+            out.append((found, at))
+    return out
+
+
+def _rough(facts: Sequence[Fact], now: datetime) -> float | None:
+    """``score`` in floats and without rounding each fact's points, to pre-rank cheaply.
+    None when ``score`` counts nothing. Within ``_ROUGH_ERROR`` of the exact sum."""
+    by_kind: dict[FactKind, list[datetime]] = {}
+    for fact in facts:
+        if now - WINDOW <= fact.at <= now + timedelta(minutes=5):
+            by_kind.setdefault(fact.kind, []).append(fact.at)
+    if not by_kind:
+        return None
+    half_life = float(HALF_LIFE_DAYS)
+    total = 0.0
+    for kind, (points, limit) in POINTS.items():
+        for at in sorted(by_kind.get(kind, []), reverse=True)[:limit]:
+            age_days = max((now - at).total_seconds(), 0) / 86_400
+            total += points * 2 ** (-(age_days / half_life))
+    return min(total, float(MAX_SCORE))
+
+
+# Each counted fact's points are rounded to 0.01 (at most 0.005 off), and at most this many
+# facts count, so the rough sum is within this of the exact one (plus float noise).
+_ROUGH_ERROR = 0.005 * sum(limit for _, limit in POINTS.values()) + 1e-6
+# A contact whose rough score is this far below the n-th one rounds to a lower whole score
+# than every contact at or above the n-th (2 x the error, plus 1 for the rounding to whole).
+_ROUGH_MARGIN = 2 * _ROUGH_ERROR + 1
+
+
+def _shortlist(rough: dict[UUID, float], n: int) -> list[UUID]:
+    """The contacts that can be in the top ``n`` by exact score: all whose rough score is
+    within ``_ROUGH_MARGIN`` of the n-th highest."""
+    if len(rough) <= n:
+        return list(rough)
+    cut = sorted(rough.values(), reverse=True)[n - 1] - _ROUGH_MARGIN
+    return [contact_id for contact_id, value in rough.items() if value >= cut]
 
 
 async def ranked(
@@ -160,15 +246,34 @@ async def ranked(
 ) -> list[Lead]:
     """The brand's scored contacts, highest first; contacts with no score are left out."""
     facts = await _facts(session, brand_id, now - WINDOW, None, order_key)
-    if not facts:
-        return []
-    rows = await session.scalars(
-        select(Contact).where(Contact.brand_id == brand_id, Contact.id.in_(list(facts)))
-    )
-    leads = [Lead(c, score(facts[c.id], now)) for c in rows]
+    shown = min(limit, MAX_LISTED)
+    # Score cheaply first, then exactly only the contacts that can be shown, and load only
+    # those (the result is the same as scoring and loading every contact).
+    rough = {
+        contact_id: value
+        for contact_id, fs in facts.items()
+        if (value := _rough(fs, now)) is not None
+    }
+    leads: list[Lead] = []
+    while rough and shown > 0:
+        candidates = _shortlist(rough, shown)
+        rows = {
+            c.id: c
+            for c in await session.scalars(
+                select(Contact).where(Contact.brand_id == brand_id, Contact.id.in_(candidates))
+            )
+        }
+        missing = [contact_id for contact_id in candidates if contact_id not in rows]
+        if missing:
+            # A fact naming a contact that is not (or no longer) the brand's: it is not listed.
+            for contact_id in missing:
+                del rough[contact_id]
+            continue
+        leads = [Lead(rows[c], score(facts[c], now)) for c in candidates]
+        break
     leads = [lead for lead in leads if lead.score.value is not None]
     leads.sort(key=lambda lead: (-(lead.score.value or 0), str(lead.contact.id)))
-    leads = leads[: min(limit, MAX_LISTED)]
+    leads = leads[:shown]
     reach = await contacts.states(session, [lead.contact for lead in leads])
     return [Lead(lead.contact, lead.score, reach[lead.contact.id]) for lead in leads]
 

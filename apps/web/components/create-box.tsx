@@ -5,7 +5,7 @@ import { Button, Disclosure, Field, InlineAlert, Input, OptionTiles, Segmented, 
 import { Film, Link2, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 
 import { IN_PROGRESS } from "@/lib/assets";
@@ -36,7 +36,10 @@ import {
 } from "@/lib/create-box";
 import { announce } from "@/lib/focus";
 import type { FormState } from "@/lib/form";
-import { fieldsOf } from "@/lib/form-fields";
+import { fieldsOf, ownFields } from "@/lib/form-fields";
+import { putBackAll, type Restorable } from "@/lib/form-put-back";
+import { onArrival, recoverFrom, somethingKept, takeTyped, useLeaveWarning } from "@/lib/form-recover";
+import { formIdentity, restoredNote, type ResumeEntry, type ResumeReason } from "@/lib/form-resume";
 import { useHydrated } from "@/lib/use-hydrated";
 
 import { PromptBox } from "./prompt-box";
@@ -80,6 +83,9 @@ interface Added {
   kind: FileKind;
   preview: string;
 }
+
+/** Fields the box holds in its own state; the rest are kept and put back as the form holds them. */
+const OWN_STATE = new Set(["make", "make_choice", "words", "links", "link_draft", "model", "model_choice", "seconds", "ours"]);
 
 /** The tag files put in the creation box carry in the media library. */
 const STUDIO_TAG = "studio";
@@ -158,6 +164,81 @@ export function CreateBox({
   const { list, first } = modelsFor(models, make);
   const [model, setModel] = useState<string | undefined>(first);
   const input = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  // Said once what was typed is back after signing in again or an app update.
+  const [restored, setRestored] = useState<string | null>(null);
+  const pathname = usePathname();
+  const search = useSearchParams().toString();
+  // After signing in again the person comes back to this exact page, query included.
+  const here = search ? `${pathname}?${search}` : pathname;
+  // The box is told apart from other forms by the inspiration it covers, if any.
+  const identity = formIdentity("create-box", inspirationId ? [["inspiration_ids", inspirationId]] : []);
+  // The page is being left on purpose (sign in again, reload): no "Leave the page?" question.
+  const leaving = useRef(false);
+  // Typed words, links or files not yet sent: Refresh or closing the page asks first (r6-02).
+  useLeaveWarning(() => (words.trim() !== "" && words !== initialWords) || links.length > 0 || files.length > 0 || draftLink.trim() !== "", leaving);
+
+  /** What the box holds now, for the web server to keep while the page is left. */
+  function entryOf(reason: ResumeReason): ResumeEntry | null {
+    const form = formRef.current;
+    if (!form) return null;
+    // The other fields (where, when, goal, shape, length) as the form holds them.
+    const rest: [string, string][] = [];
+    for (const [name, value] of ownFields(new FormData(form)).entries()) {
+      if (typeof value !== "string" || OWN_STATE.has(name)) continue;
+      rest.push([name, value]);
+    }
+    return {
+      reason,
+      path: pathname,
+      identity,
+      fields: [
+        ["make", make],
+        ["words", words],
+        ...links.map((l): [string, string] => ["links", l]),
+        ...(model ? [["model", model] as [string, string]] : []),
+        ...rest,
+      ],
+      ...(files.length > 0 ? { files: true } : {}),
+      at: Date.now(),
+    };
+  }
+
+  // Back on the page after signing in again or an app update: put back what was typed, once,
+  // and only into a box nobody has typed in since (r6-03, r6-01).
+  useEffect(() => {
+    if (!somethingKept() || !onArrival()) return;
+    let live = true;
+    void takeTyped(pathname, identity).then((entry) => {
+      const form = formRef.current;
+      if (!live || !entry || !form || entry.reason === "early") return;
+      const value = (name: string) => entry.fields.find(([n]) => n === name)?.[1];
+      const kind = value("make");
+      setWords((now) => {
+        if (now !== (early.words ?? initialWords)) return now;
+        return value("words") ?? now;
+      });
+      if (kind && makes.some((m) => m.value === kind)) {
+        setMake(kind as Make);
+        setModel(value("model") ?? modelsFor(models, kind as Make).first);
+      }
+      const keptLinks = entry.fields.filter(([n]) => n === "links").map(([, v]) => v);
+      if (keptLinks.length) setLinks((now) => (now.length ? now : keptLinks.slice(0, MAX_LINKS)));
+      const seconds = Number(value("seconds"));
+      if (seconds === 5 || seconds === 9) setSeconds(seconds);
+      // The other fields show once the kind is drawn.
+      const rest = entry.fields.filter(([n]) => !OWN_STATE.has(n));
+      window.setTimeout(() => {
+        if (live && form.isConnected) void putBackAll(() => form.elements as unknown as Iterable<Restorable>, rest);
+      }, 0);
+      setRestored(restoredNote(entry.reason, { files: entry.files === true }));
+    });
+    return () => {
+      live = false;
+    };
+    // Once, when the box first shows.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Previews are freed once a file is taken out or the box goes.
   const previews = useRef(new Set<string>());
@@ -295,6 +376,7 @@ export function CreateBox({
     setError(null);
     setDone(null);
     setMade(undefined);
+    setRestored(null);
     try {
       const sent: Sent[] = [];
       for (const [i, f] of files.entries()) {
@@ -322,9 +404,15 @@ export function CreateBox({
       for (const f of files) URL.revokeObjectURL(f.preview);
       setFiles([]);
       router.refresh();
-    } catch {
-      // The server could not be reached (a dropped connection, a restart): said, words kept.
-      setError(SEND_FAILED);
+    } catch (error) {
+      // The sign-in ended or the app was updated: the words are kept, the page signs in again
+      // or reloads, and they come back here (lib/form-recover.ts, as in ActionForm). Anything
+      // else: the server could not be reached (a dropped connection, a restart), words kept.
+      try {
+        setError((await recoverFrom(error, { entryOf, here, leaving: () => (leaving.current = true) })) ?? SEND_FAILED);
+      } catch {
+        setError(SEND_FAILED);
+      }
     } finally {
       setBusy(null);
     }
@@ -350,6 +438,7 @@ export function CreateBox({
 
   return (
     <form
+      ref={formRef}
       className="flex flex-col gap-4"
       data-testid="create-box"
       action={earlyAction}
@@ -647,6 +736,7 @@ export function CreateBox({
         </label>
       ) : null}
 
+      {restored && !error && !done ? <InlineAlert tone="info" title={restored} /> : null}
       {problem ? <InlineAlert tone="warning" title={problem} /> : null}
       {error ? <InlineAlert tone="danger" title={error} /> : null}
       {done ? (

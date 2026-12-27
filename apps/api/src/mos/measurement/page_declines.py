@@ -26,13 +26,12 @@ from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Any, Final
 from uuid import UUID
 
-from sqlalchemy import exists, func, select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
 
 from mos.connectors.pages import PAGE_ENTITY
 from mos.core.errors import ProblemError
-from mos.measurement.models import DataSource, MetricObservation
+from mos.measurement.models import DataSource, MetricObservation, not_superseded
 from mos.measurement.pages import kpis_for, page_windows
 from mos.measurement.values import MetricValue
 
@@ -169,14 +168,13 @@ def judge(url: str, before: list[MetricValue], after: list[MetricValue]) -> Decl
 
 
 def _conditions(brand_id: UUID, realm: str, data_source_id: UUID | None) -> list[Any]:
-    newer = aliased(MetricObservation)
     conditions = [
         MetricObservation.brand_id == brand_id,
         MetricObservation.entity_type == PAGE_ENTITY,
         MetricObservation.metric_key == CLICKS,
         MetricObservation.data_realm == realm,
         MetricObservation.grain == "day",
-        ~exists().where(newer.supersedes_id == MetricObservation.id),
+        not_superseded(),
     ]
     if data_source_id is not None:
         conditions.append(MetricObservation.data_source_id == data_source_id)

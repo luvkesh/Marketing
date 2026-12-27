@@ -17,7 +17,8 @@ each: ``planned`` when its contact can be reached on that channel now, else ``sk
 with the reason (``no_contact``, ``no_address``, ``no_consent``, ``opted_out``,
 ``suppressed``). A step is planned only once the step before went (or was skipped). A
 checkout older than the rule's follow-up hours is ``expired`` and its follow-ups not sent
-yet are cancelled (``expired``).
+yet are cancelled (``expired``). A rule whose steps add up to more than its follow-up hours
+is refused, since its last step could never be sent.
 """
 
 from dataclasses import dataclass
@@ -37,6 +38,7 @@ from mos.contacts.models import Contact
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.creative.models import ChannelAdaptation
+from mos.customers import hooks as customer_hooks
 from mos.customers.groups import brand_zone
 from mos.email import campaigns
 from mos.email.models import FORMATS as EMAIL_FORMATS
@@ -83,6 +85,17 @@ class RuleIn(BaseModel):
     quiet_start: time = time(21, 0)
     quiet_end: time = time(9, 0)
     follow_up_hours: int = Field(default=72, ge=1, le=336)
+
+    @model_validator(mode="after")
+    def _within_follow_up(self) -> "RuleIn":
+        total = sum(s.delay_minutes for s in self.steps)
+        if total > self.follow_up_hours * 60:
+            raise ValueError(
+                f"the last step comes {total // 60} h {total % 60} min after the booking"
+                f" starts, after the {self.follow_up_hours} h follow-up time ends, so it"
+                " would never be sent"
+            )
+        return self
 
 
 # --- quiet hours (pure) -----------------------------------------------------------------------
@@ -281,6 +294,14 @@ async def after_orders(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -
     return recovered
 
 
+async def orders_arrived(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -> None:
+    """The steps after any orders arrive, from every source (the signed API, a CSV file, a
+    payment link, a payment undone): referrals and loyalty points, then checkouts the
+    orders finished. Each is idempotent, so running it again changes nothing."""
+    await customer_hooks.after_orders(session, ctx, brand_id)
+    await after_orders(session, ctx, brand_id)
+
+
 @dataclass(frozen=True)
 class Planned:
     planned: int
@@ -299,6 +320,8 @@ async def plan(
     if brand is None:
         raise not_found("brand")
     zone = brand_zone(brand)
+    # A backstop: an order from any source finishes its checkout before anything is planned.
+    await after_orders(session, ctx, brand_id)
     cutoff = now - timedelta(hours=rule.follow_up_hours)
     lapsed = list(
         (

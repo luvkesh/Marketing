@@ -139,7 +139,7 @@ describe("design library", () => {
       .filter((p) => /\btext-\[\d+(?:\.\d+)?px\]/.test(readFileSync(p, "utf8")));
     const css = [join(lib, "styles.css"), ...files(join(lib, "css"), (p) => p.endsWith(".css") && !/\/landing[^/]*\.css$/.test(p))]
       .filter((p) => /(?:font-size|line-height):\s*\d+(?:\.\d+)?px/.test(readFileSync(p, "utf8")));
-    expect([...code, ...css].map((p) => relative(web, p)), "write text-[0.8125rem] (13px = 0.8125rem), not text-[13px]").toEqual([]);
+    expect([...code, ...css].map((p) => relative(web, p)), "write text-[0.8125rem] (13px = 0.8125rem), not text-[0.8125rem]").toEqual([]);
   });
 
   it("the raw colour lists hold only files that still need them", () => {

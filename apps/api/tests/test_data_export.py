@@ -101,6 +101,8 @@ async def test_an_owner_exports_everything_the_organization_holds(
     export_id = asked.json()["id"]
     assert asked.json()["status"] == "queued"
     assert asked.json()["requested_by_email"] == f"{owner}@example.test"
+    # No name given yet: the page shows the email (r1-02).
+    assert asked.json()["requested_by_name"] is None
     # Not ready yet.
     early = await download(client, org_id, owner, export_id)
     assert (early.status_code, early.json()["code"]) == (409, "export_not_ready")
@@ -108,6 +110,12 @@ async def test_an_owner_exports_everything_the_organization_holds(
     assert await build(test_db, s3_store, org_id, export_id) == "ready"
     listed = (await client.get(f"/api/v1/orgs/{org_id}/exports", headers=auth(owner))).json()
     assert [e["id"] for e in listed] == [export_id]
+    assert listed[0]["requested_by_name"] is None
+    # Once the person names themselves (Preferences, "Your name"), the list says that name.
+    named = await client.patch("/api/v1/me", json={"name": "Ravi Owner"}, headers=auth(owner))
+    assert named.status_code == 200, named.text
+    listed = (await client.get(f"/api/v1/orgs/{org_id}/exports", headers=auth(owner))).json()
+    assert listed[0]["requested_by_name"] == "Ravi Owner"
     ready = listed[0]
     assert ready["status"] == "ready"
     assert ready["size_bytes"] > 0

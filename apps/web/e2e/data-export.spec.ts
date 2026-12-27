@@ -64,20 +64,20 @@ test("deletion: an owner schedules it after a second factor, everyone is told, a
 }) => {
   const page = await onboard(browser, `delete-${Date.now()}@example.test`, "Sunset Co", "Main");
   await openPage(page, "Export & delete");
-  const card = page.getByRole("region", { name: "Delete this organization" });
+  const card = page.getByRole("region", { name: "Delete this business" });
   const banner = page.getByRole("region", { name: "Scheduled deletion" });
   await expect(page.getByLabel("Pause status: AI is on")).toBeVisible();
 
   // The name must match.
-  await card.getByLabel(/Type the organization's name/).fill("Sunset Company");
-  await card.getByRole("button", { name: "Delete organization" }).click();
+  await card.getByLabel(/Type the business's name/).fill("Sunset Company");
+  await card.getByRole("button", { name: "Delete business" }).click();
   await expect(card.getByText("Type the organization's name exactly as shown to confirm.")).toBeVisible();
 
   // Then a recent second factor: the button goes straight there, nothing happens before it,
   // and on the way back the deletion is asked for again by itself with what was typed.
-  await card.getByLabel(/Type the organization's name/).fill("Sunset Co");
+  await card.getByLabel(/Type the business's name/).fill("Sunset Co");
   await card.getByLabel("Reason (optional)").fill("Closing the pilot");
-  await card.getByRole("button", { name: "Delete organization" }).click();
+  await card.getByRole("button", { name: "Delete business" }).click();
   await expect(page.getByLabel("Authentication code")).toBeVisible();
   await expect(banner).toHaveCount(0);
   await page.getByLabel("Authentication code").fill("123456");
@@ -93,10 +93,10 @@ test("deletion: an owner schedules it after a second factor, everyone is told, a
   await expect(banner.getByText("This organization will be deleted in 30 days.", { exact: false })).toBeVisible();
   await banner.getByRole("link", { name: "Review or cancel the deletion" }).click();
 
-  await card.getByRole("button", { name: "Keep this organization" }).click();
+  await card.getByRole("button", { name: "Keep this business" }).click();
   await expect(page.getByText("Deletion cancelled. The organization stays paused until someone releases the pause.")).toBeVisible();
   await expect(banner).toHaveCount(0);
-  await expect(card.getByRole("button", { name: "Delete organization" })).toBeVisible();
+  await expect(card.getByRole("button", { name: "Delete business" })).toBeVisible();
   // Work does not restart by itself.
   await expect(page.getByLabel("Pause status: Paused: whole organization")).toBeVisible();
 });

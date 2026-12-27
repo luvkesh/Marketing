@@ -34,11 +34,15 @@ async def test_ad_spend_is_read_from_the_platforms_spend(
     one = await calc(client, base, owner, kpi="ad_spend", channel="google_ads")
     assert one["value"] == "250.00"
 
-    # The order side is not stored here: they say where it is, not "missing input".
-    for key in ("first_party_roas", "contribution_after_ad_spend"):
-        built = await calc(client, base, owner, kpi=key)
-        assert built["status"] == "unavailable"
-        assert built["reason"] == service.NOT_STORED_FROM_ORDERS
+    # Order margins are not stored here: it says where they are, not "missing input".
+    built = await calc(client, base, owner, kpi="contribution_after_ad_spend")
+    assert built["status"] == "unavailable"
+    assert built["reason"] == service.NOT_STORED_FROM_ORDERS
+    # Credited sales are read from the daily order readings (mos.measurement.orders), which
+    # need a model and a window first: still unavailable, now for that reason.
+    built = await calc(client, base, owner, kpi="first_party_roas")
+    assert built["status"] == "unavailable"
+    assert "required context missing" in built["reason"]
 
 
 async def test_ad_spend_uploaded_beside_the_platforms_spend_is_not_added_twice(

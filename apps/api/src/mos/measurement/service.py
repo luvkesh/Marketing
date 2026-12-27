@@ -12,9 +12,8 @@ from decimal import Decimal
 from typing import Any, Literal
 from uuid import UUID
 
-from sqlalchemy import exists, select, text
+from sqlalchemy import or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
 
 from mos.audit import service as audit
 from mos.connectors.sdk import ObservationDraft, SyncResult, SyncWindow
@@ -22,9 +21,16 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.core.storage import ObjectStore
+from mos.measurement import orders as order_readings
 from mos.measurement.engine import InputRow, calculate, unavailable
 from mos.measurement.freshness import SourceFreshness, assess
-from mos.measurement.models import DataSource, MetricCalculation, MetricObservation, SyncRun
+from mos.measurement.models import (
+    DataSource,
+    MetricCalculation,
+    MetricObservation,
+    SyncRun,
+    not_superseded,
+)
 from mos.measurement.registry import KpiDefinition, registry
 from mos.measurement.series import Granularity, TooManyPointsError, bucket_of, buckets
 from mos.measurement.values import MetricValue
@@ -302,7 +308,6 @@ async def _check_supersedes(
         return
     if len(set(ids)) != len(ids):
         raise ProblemError(422, "observations_invalid", "an observation is corrected twice")
-    newer = aliased(MetricObservation)
     current = {
         r.id: r
         for r in (
@@ -315,7 +320,7 @@ async def _check_supersedes(
                     MetricObservation.period_end,
                 ).where(
                     MetricObservation.id.in_(ids),
-                    ~exists().where(newer.supersedes_id == MetricObservation.id),
+                    not_superseded(),
                 )
             )
         ).all()
@@ -436,7 +441,6 @@ async def ingest_connector_sync(
             502, "connector_output_invalid", "rows outside the window or reported twice"
         )
 
-    newer = aliased(MetricObservation)
     current = {
         _obs_key(o): o
         for o in await session.scalars(
@@ -449,7 +453,7 @@ async def ingest_connector_sync(
                 MetricObservation.period_end <= window.end,
                 # An upper bound on the partition key: only the window's months are read.
                 MetricObservation.period_start <= window.end,
-                ~exists().where(newer.supersedes_id == MetricObservation.id),
+                not_superseded(window.start, window.end),
             )
         )
     }
@@ -533,7 +537,6 @@ async def _current_observations(
     channel: str | None,
     data_source_id: UUID | None,
 ) -> list[tuple[MetricObservation, DataSource]]:
-    newer = aliased(MetricObservation)
     query = (
         select(MetricObservation, DataSource)
         .join(DataSource, DataSource.id == MetricObservation.data_source_id)
@@ -545,7 +548,13 @@ async def _current_observations(
             MetricObservation.period_end <= period_end,
             # An upper bound on the partition key: only the window's months are read.
             MetricObservation.period_start <= period_end,
-            ~exists().where(newer.supersedes_id == MetricObservation.id),
+            not_superseded(period_start, period_end),
+            # A day of orders whose orders were all undone is withdrawn: it had no orders,
+            # which is no reading (mos.measurement.orders), not a missing one.
+            or_(
+                DataSource.kind != order_readings.KIND,
+                MetricObservation.value_status == "present",
+            ),
         )
         .order_by(MetricObservation.period_start, MetricObservation.id)
     )
@@ -644,18 +653,21 @@ def evaluate(
 
 
 # Inputs worked out from the brand's own orders by ``mos.commerce.commercial`` and
-# ``mos.ads.money`` when the Sales and Money pages are read. Nothing stores them as
-# observations yet (only this module may, CLAUDE.md rule 5), so a calculation here finds
+# ``mos.ads.money`` when the Sales and Money pages are read, and not stored as observations
+# (sales and credited sales are: ``mos.measurement.orders``), so a calculation here finds
 # none: it says so and where the number is, rather than "no readings" (t5-2).
 FROM_ORDERS = frozenset(
     {
-        "first_party_revenue",
-        "first_party_attributed_revenue",
         "new_customers",
         "acquisition_costs",
         "order_margin",
         "total_revenue",
     }
+)
+SHARED_ON_MONEY = (
+    "sales shared equally are worked out over the whole period on the Sales and Money pages "
+    "(only when enough orders came with a visit), not day by day: choose first or last visit "
+    "here"
 )
 NOT_STORED_FROM_ORDERS = (
     "worked out from your own orders on the Sales and Money pages. Results keeps no "
@@ -671,7 +683,23 @@ def _evaluate(
 ) -> tuple[MetricValue, list[UUID], bool]:
     """The KPI over these observations: the value, the observation ids it used, and
     whether a source may still revise them (its settlement window has not passed)."""
+    model = (context or {}).get("attribution_model")
+    if "attribution_model" in kpi.requires_context and model:
+        # Credited sales are stored once per attribution model: only the chosen model's count.
+        found = [
+            (o, s)
+            for o, s in found
+            if (o.dimensions or {}).get("attribution_model") in (None, model)
+        ]
     rows, used, ambiguity = _rows(kpi, found)
+    if (
+        not rows
+        and not ambiguity
+        and model is not None
+        and model not in order_readings.STORED_MODELS
+        and order_readings.CREDITED in kpi.inputs
+    ):
+        ambiguity = SHARED_ON_MONEY
     from_orders = set(kpi.inputs) & FROM_ORDERS
     if (
         not ambiguity

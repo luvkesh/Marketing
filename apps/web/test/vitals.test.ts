@@ -5,6 +5,8 @@ import {
   type VitalsReading,
   addressLabel,
   metricOf,
+  pagePath,
+  problemUrl,
   pagesFrom,
   rating,
   readingReason,
@@ -82,5 +84,18 @@ describe("Core Web Vitals", () => {
     expect(pagesFrom(" /flights\n\n/hotels\r\n/flights \n")).toEqual(["/flights", "/hotels"]);
     expect(pagesFrom("")).toEqual([]);
     expect(sentence("that page is not on https://x")).toBe("That page is not on https://x");
+  });
+
+  it("shows Hindi and emoji page addresses as typed", () => {
+    const origin = "https://example.in";
+    expect(pagePath(origin, `${origin}/%E0%A4%B9%E0%A5%8B%E0%A4%9F%E0%A4%B2`)).toBe("/होटल");
+    expect(pagePath(origin, `${origin}/%E0%A4`)).toBe("/%E0%A4");
+    expect(pagePath(origin, origin)).toBe("/");
+  });
+
+  it("names the address a page problem is about", () => {
+    expect(problemUrl({ url: "https://other.example/x" })).toBe("https://other.example/x");
+    expect(problemUrl(null)).toBeNull();
+    expect(problemUrl(["x"])).toBeNull();
   });
 });

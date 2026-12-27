@@ -83,6 +83,16 @@ class Contact(IdMixin, TimestampMixin, Base):
             postgresql_where=text("phone_hash IS NOT NULL"),
         ),
         Index("ix_contact_tags", "tags", postgresql_using="gin"),
+        # Counts of one realm (the summary's live and sample numbers).
+        Index("ix_contact_realm", "organization_id", "brand_id", "data_realm"),
+        # The list and the export, newest first.
+        Index(
+            "ix_contact_newest",
+            "organization_id",
+            "brand_id",
+            text("created_at DESC"),
+            text("id DESC"),
+        ),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
@@ -121,13 +131,17 @@ class ConsentEvent(IdMixin, Base):
             name="opt_in_has_evidence",
         ),
         CheckConstraint("occurred_at <= recorded_at + interval '5 minutes'", name="not_future"),
+        # The newest event per contact, channel and purpose, in the order that picks it,
+        # with the status kept in the index.
         Index(
-            "ix_consent_event_current",
+            "ix_consent_event_latest",
             "contact_id",
             "channel",
             "purpose",
             text("occurred_at DESC"),
             text("recorded_at DESC"),
+            text("id DESC"),
+            postgresql_include=["status"],
         ),
     )
 

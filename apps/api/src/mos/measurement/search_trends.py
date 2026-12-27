@@ -30,12 +30,11 @@ from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
 from typing import Any, Final, Literal
 from uuid import UUID
 
-from sqlalchemy import and_, distinct, exists, func, select
+from sqlalchemy import and_, distinct, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
 
 from mos.core.errors import ProblemError
-from mos.measurement.models import DataSource, MetricObservation
+from mos.measurement.models import DataSource, MetricObservation, not_superseded
 from mos.measurement.search_queries import (
     CLICKS,
     IMPRESSIONS,
@@ -119,14 +118,13 @@ def position_of(weighted: Decimal, impressions: Decimal) -> str | None:
 
 
 def _conditions(brand_id: UUID, realm: str, data_source_id: UUID | None) -> list[Any]:
-    newer = aliased(MetricObservation)
     conditions = [
         MetricObservation.brand_id == brand_id,
         MetricObservation.entity_type == QUERY_ENTITY,
         MetricObservation.metric_key.in_((CLICKS, IMPRESSIONS, WEIGHTED)),
         MetricObservation.data_realm == realm,
         MetricObservation.value_status == "present",
-        ~exists().where(newer.supersedes_id == MetricObservation.id),
+        not_superseded(),
     ]
     if data_source_id is not None:
         conditions.append(MetricObservation.data_source_id == data_source_id)

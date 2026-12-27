@@ -13,13 +13,12 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from uuid import UUID
 
-from sqlalchemy import exists, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
 
 from mos.connectors.pages import PAGE_ENTITY
 from mos.measurement.engine import unavailable
-from mos.measurement.models import DataSource, MetricObservation
+from mos.measurement.models import DataSource, MetricObservation, not_superseded
 from mos.measurement.registry import KpiDefinition, registry
 from mos.measurement.service import evaluate
 from mos.measurement.values import MetricValue
@@ -70,7 +69,6 @@ async def page_windows(
     if source is None or source.brand_id != brand_id or not windows:
         return [[] for _ in windows]
     inputs = sorted({name for k in kpis for name in k.inputs})
-    newer = aliased(MetricObservation)
     rows = list(
         await session.scalars(
             select(MetricObservation)
@@ -85,7 +83,7 @@ async def page_windows(
                 MetricObservation.period_end <= max(e for _, e in windows),
                 # An upper bound on the partition key: only the window's months are read.
                 MetricObservation.period_start <= max(e for _, e in windows),
-                ~exists().where(newer.supersedes_id == MetricObservation.id),
+                not_superseded(min(s for s, _ in windows), max(e for _, e in windows)),
             )
             .order_by(MetricObservation.period_start, MetricObservation.id)
         )

@@ -55,11 +55,15 @@ INSTAGRAM_FIRST = (
 )
 
 LIVE_READ_GAP = timedelta(hours=24)
+# After a reading that did not work (the site refused it, timed out...), the page may be
+# asked for again this soon: the once-a-day limit counts readings that worked.
+FAILED_READ_GAP = timedelta(minutes=15)
 USERNAME = r"[A-Za-z0-9._]{1,30}"
 AD_LIBRARIES = {
     "www.facebook.com": "/ads/library",
     "facebook.com": "/ads/library",
-    "adstransparency.google.com": "/",
+    # An advertiser's ads, or one ad (/advertiser/AR…/creative/CR…), not the search page.
+    "adstransparency.google.com": "/advertiser",
 }
 MAX_TEXT = 200_000
 
@@ -113,7 +117,8 @@ def _target(kind: str, value: str, competitor: Competitor) -> str:
     url = _url(value)
     parts = urlsplit(url)
     prefix = AD_LIBRARIES.get((parts.hostname or "").lower())
-    if prefix is None or not parts.path.startswith(prefix):
+    path = parts.path.rstrip("/") or "/"
+    if prefix is None or not (path == prefix or path.startswith(prefix + "/")):
         raise ProblemError(
             422,
             "not_ad_library",
@@ -468,8 +473,25 @@ async def check(
     )
     if pending is not None:
         raise ProblemError(409, "reading", "the page is still being read; check again soon")
-    if watch.last_read_at and datetime.now(UTC) - watch.last_read_at < LIVE_READ_GAP:
+    now = datetime.now(UTC)
+    if watch.last_read_at and now - watch.last_read_at < LIVE_READ_GAP:
         raise ProblemError(409, "read_recently", "a live page is read at most once a day")
+    newest = await session.scalar(
+        select(CompetitorSnapshot)
+        .where(CompetitorSnapshot.watch_id == watch.id)
+        .order_by(CompetitorSnapshot.created_at.desc(), CompetitorSnapshot.id.desc())
+        .limit(1)
+    )
+    if newest is not None and newest.status == "failed":
+        wait = newest.updated_at + FAILED_READ_GAP - now
+        if wait > timedelta(0):
+            minutes = max(1, -(-int(wait.total_seconds()) // 60))
+            raise ProblemError(
+                409,
+                "read_failed_recently",
+                "the last reading did not work; you can try again in "
+                + (f"{minutes} minutes" if minutes > 1 else "a minute"),
+            )
     capture = await captures.request(session, ctx, brand_id, watch.target)
     row = CompetitorSnapshot(
         id=uuid7(),
@@ -481,7 +503,7 @@ async def check(
         data_realm=watch.data_realm,
     )
     session.add(row)
-    watch.last_read_at = datetime.now(UTC)
+    # ``last_read_at`` moves when the reading works (``_read``), not when it is asked for.
     await session.flush()
     return row, settled
 

@@ -11,7 +11,7 @@ import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { RefreshWebsite } from "@/components/website-scan";
 import { readWebsite } from "@/app/o/[org]/b/[brand]/setup/actions";
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import { kpiName } from "@/lib/kpi-names";
 import type { ArtName } from "@/lib/art";
 import { requestExcerpt } from "@/lib/approvals";
@@ -25,7 +25,7 @@ import { targetValue } from "@/lib/objectives";
 import { domainOf, setupProgress } from "@/lib/onboarding";
 import { pauseStatus } from "@/lib/pauses";
 import { dayLabel } from "@/lib/periods";
-import { can, rightsIn } from "@/lib/roles";
+import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
 import { soft } from "@/lib/soft-read";
 import { changeLines, readFailure, scanState } from "@/lib/website-scan";
 import { requesterLabel } from "@/lib/workforce";
@@ -58,14 +58,14 @@ function Tile({
     <Card
       role="region"
       aria-label={region}
-      className="flex flex-col gap-3 transition-[box-shadow,translate] duration-200 ease-soft hover:-translate-y-0.5 hover:shadow-md"
+      className="flex min-w-0 flex-col gap-3 transition-[box-shadow,translate] duration-200 ease-soft hover:-translate-y-0.5 hover:shadow-md"
     >
       {/* A heading, so heading navigation (H) stops at each of the three top cards. */}
       <h2 className="flex items-center gap-2.5 text-[0.8125rem] font-medium text-fg-muted">
         <Art name={art} size={48} eager className="size-12 drop-shadow-md" />
         {label}
       </h2>
-      <div className="flex-1">{children}</div>
+      <div className="min-w-0 flex-1">{children}</div>
       <div className="text-sm">{footer}</div>
     </Card>
   );
@@ -195,6 +195,10 @@ export default async function BrandHome({
   // Changing the business's details, pausing and having the website read are offered only
   // to those who may (the API refuses the others).
   const maySetUp = can(rights, "company.write");
+  // Goals are added only by those who may; the others are told who does (r4-03).
+  const maySetGoals = can(rights, "objectives.write");
+  const goalSetters =
+    maySetGoals || !me ? null : whoCan("objectives.write", { roles: await ownRoles(client, org), reader: roleIn(me, org) });
   const mayPause = can(rights, "governance.manage");
   const mayReadSite = can(rights, "brand.site_read");
   const lastRead = siteReads[0] ?? null;
@@ -293,11 +297,18 @@ export default async function BrandHome({
     <>
       <PageHeader
         title="Home"
-        description={setup ? setupSummary(setup, (recent?.length ?? 0) > 0) : "Here's what needs you today, and how your marketing is doing."}
+        description={
+          setup
+            ? setup.left > 0 && !maySetUp
+              ? // Someone who can't do the setup steps is not told to do them (r4-03).
+                `Your team is still setting up: ${setup.left} of ${setup.total} setup steps left. Here's what needs you today.`
+              : setupSummary(setup, (recent?.length ?? 0) > 0)
+            : "Here's what needs you today, and how your marketing is doing."
+        }
       />
       <div className="flex flex-col gap-6">
         {pauses?.global_pause ? (
-          <InlineAlert tone="danger" title="The platform operator has paused every organization.">
+          <InlineAlert tone="danger" title="The platform operator has paused every business.">
             Nothing new starts until they resume it.
           </InlineAlert>
         ) : null}
@@ -325,7 +336,7 @@ export default async function BrandHome({
           </Card>
         ) : null}
 
-        <FadeIn className="grid gap-4 md:grid-cols-3">
+        <FadeIn className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
           <Tile
             region={tile?.label ?? "Waiting for you"}
             label={tile?.label ?? "Waiting for you"}
@@ -646,11 +657,17 @@ export default async function BrandHome({
                   <p className="text-sm text-fg-muted">Your goals couldn&apos;t be loaded just now.</p>
                 ) : goals.length === 0 ? (
                   <EmptyState art={<Art name="target" size={96} className="size-24 drop-shadow-lg" />} title="No goals yet">
-                    Tell your AI team what winning looks like, such as more bookings or lower ad costs. It plans
-                    everything around that.{" "}
-                    <Link className="font-medium text-accent underline" href={`${base}/objectives`}>
-                      Add a goal
-                    </Link>
+                    {maySetGoals ? (
+                      <>
+                        Tell your AI team what winning looks like, such as more bookings or lower ad costs. It plans
+                        everything around that.{" "}
+                        <Link className="font-medium text-accent underline" href={`${base}/objectives`}>
+                          Add a goal
+                        </Link>
+                      </>
+                    ) : (
+                      <>{goalSetters ?? "People whose role allows it"} add them. Your AI team plans everything around them.</>
+                    )}
                   </EmptyState>
                 ) : (
                   <ul className="flex flex-col divide-y divide-border">

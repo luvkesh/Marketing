@@ -16,14 +16,14 @@ export interface KpiWords {
 /**
  * Numbers worked out from the brand's own orders and ad spend on the Money page, never from
  * readings, so Results cannot check them (the API's `reports.overview.MONEY_KPIS`; a test
- * compares the two lists).
+ * compares the two lists). Sales are not among them: Results reads them from the daily
+ * readings of the orders.
  */
 export const MONEY_PAGE_KPIS: ReadonlySet<string> = new Set([
   "ad_spend",
   "ai_cost",
   "cac",
   "contribution_after_ad_spend",
-  "first_party_revenue",
   "first_party_roas",
   "mer",
 ]);

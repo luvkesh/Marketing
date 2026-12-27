@@ -8,6 +8,7 @@ from collections.abc import AsyncIterator
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
 
 import pytest
 from httpx import AsyncClient
@@ -39,6 +40,8 @@ from tests.test_publications import connect
 from tests.test_publish_engine import TOKENS
 from tests.test_site_changes import act, page_at
 from tests.test_site_publishing import approved, ask, send, site_at
+
+IST = ZoneInfo("Asia/Kolkata")
 
 BACKFILL = "integration.backfill_requested"
 
@@ -92,10 +95,10 @@ async def backfills(t: Team, test_db: DbHandles) -> list[OutboxEvent]:
         return list(rows)
 
 
-async def went_live(test_db: DbHandles, change_id: str, day: date) -> None:
+async def went_live(test_db: DbHandles, change_id: str, day: date, hour_utc: int = 9) -> None:
     """Moves a published change back in time. A published change never changes otherwise
     (its trigger refuses it), so the test skips triggers for this one statement."""
-    when = datetime.combine(day, datetime.min.time(), UTC) + timedelta(hours=9)
+    when = datetime.combine(day, datetime.min.time(), UTC) + timedelta(hours=hour_utc)
     async with test_db.owner_engine.begin() as conn:
         await conn.execute(text("SET LOCAL session_replication_role = replica"))
         await conn.execute(
@@ -180,7 +183,8 @@ async def test_a_changes_page_before_and_after_it_went_live(
     url = change["url"]
     assert (await account(t, search["id"]))["tracked_urls"] == [url]
     assert (await account(t, traffic["id"]))["tracked_urls"] == [url]
-    today = datetime.now(UTC).date()
+    # The brand's day (the team's brand is in India): analytics days are the brand's days.
+    today = datetime.now(IST).date()
     asked = await backfills(t, test_db)
     assert [(e.entity_id, e.data["resource"]) for e in asked] == [
         (UUID(search["id"]), "page_search"),
@@ -229,6 +233,14 @@ async def test_a_changes_page_before_and_after_it_went_live(
                 assert got["status"] == "ok", (kpi, side, got["reason"])
                 assert got["data_realm"] == "demo"
                 assert value[f"{side}_days_read"] == 28
+    # Live at 02:30 IST (21:00 UTC the day before): it went live on the brand's day, and the
+    # windows are around that day.
+    await went_live(test_db, change["id"], day - timedelta(days=1), hour_utc=21)
+    late = await t.made("viewer", "GET", numbers, None)
+    assert late["went_live_on"] == day.isoformat()
+    assert late["before"]["end"] == (day - timedelta(days=1)).isoformat()
+    assert late["after"]["start"] == (day + timedelta(days=1)).isoformat()
+    await went_live(test_db, change["id"], day)
     search_numbers = by_kpi(full, search["id"])
     assert search_numbers["page_clicks"]["before"]["classification"] == "measured"
     assert search_numbers["page_ctr"]["after"]["classification"] == "calculated"

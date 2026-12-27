@@ -80,3 +80,23 @@ export async function goOn(
   revalidatePath(root(org, brand));
   return { ok: "Done." };
 }
+
+/** Drops a trend from the list, with the reason (an audited research decision). */
+export async function dismissTrend(
+  org: string,
+  brand: string,
+  trend: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const reason = text(form, "reason");
+  if (!reason) return { error: "Choose why it does not matter." };
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/trends/{trend_id}/dismiss", {
+    params: { path: { ...path(org, brand), trend_id: trend } },
+    body: { reason },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand));
+  return { ok: "Dismissed." };
+}

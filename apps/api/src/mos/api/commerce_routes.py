@@ -268,7 +268,7 @@ async def first_party_revenue(
             window = _window(start, end)
             # Refunds made today are not in yet, as on the Money page.
             zone = await _time_zone(session, scope.brand_id)
-            before = commercial.window(1, zone, datetime.now(UTC)).refunds_before
+            before = commercial.window(7, zone, datetime.now(UTC)).refunds_before
         rows = await commerce.revenue(
             session, scope.brand_id, *window, realm=data_realm, refunds_before=before
         )
@@ -480,7 +480,7 @@ async def attribution_report(
         else:
             window = _window(start, end)
         # Refunds made today are not in yet, as on the Money page and in /revenue.
-        before = commercial.window(1, zone, datetime.now(UTC)).refunds_before
+        before = commercial.window(7, zone, datetime.now(UTC)).refunds_before
         found = await commerce.attribution_report(
             session, scope.brand_id, *window, model, realm=data_realm, refunds_before=before
         )

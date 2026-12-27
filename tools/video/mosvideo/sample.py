@@ -1,11 +1,13 @@
 """python -m mosvideo voice-sample <file>: some lines of a film in a voice that takes direction.
 
 Makes one clip a language and voice, over the film's music, to be heard before any film
-changes. The file (voice-samples/*.yaml) holds the words, how each is meant, and the voices."""
+changes. The file (voice-samples/*.yaml) holds the words, how each is meant, and the voices;
+or it names the file whose words it takes (`words`), and who speaks them (`by`)."""
 
 from __future__ import annotations
 
 import base64
+import os
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -14,7 +16,7 @@ import numpy as np
 import soundfile as sf
 import yaml
 
-from mosvideo import gemini, music
+from mosvideo import eleven, gemini, music
 from mosvideo.audio import DUCK_DB, MUSIC_UNDER_DB, VOICE_RMS_DB, _db, _loudnorm
 from mosvideo.pace import rests
 
@@ -50,11 +52,18 @@ def over_music(x: np.ndarray[Any, Any], mood: str, seed: int) -> np.ndarray[Any,
 
 def sample(path: Path, out: Path, show: bool = False) -> int:
     data = yaml.safe_load(path.read_text())
+    if "words" in data:
+        data["parts"] = yaml.safe_load(path.with_name(f"{data['words']}.yaml").read_text())["parts"]
+    tagged = data.get("by") == "elevenlabs"
+    if tagged and not os.environ.get(eleven.KEY):
+        print(f"{path.stem}: skipped, there is no {eleven.KEY}")
+        return 0
     out.mkdir(parents=True, exist_ok=True)
     for voice in data["voices"]:
         for lang in ("en", "hi"):
-            parts = [gemini.Part(p[lang], p.get("feel", ""), p.get("then", "")) for p in data["parts"]]
-            x, rate, model = gemini.say(parts, voice)
+            how = "tag" if tagged else "feel"
+            parts = [gemini.Part(p[lang], p.get(how, ""), p.get("then", "")) for p in data["parts"]]
+            x, rate, model = eleven.say(parts, voice, lang) if tagged else gemini.say(parts, voice)
             if rate != RATE:
                 n = int(len(x) * RATE / rate)
                 x = np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x).astype(np.float32)

@@ -14,7 +14,7 @@ import pytest
 import soundfile as sf
 import yaml
 
-from mosvideo import gemini, sample
+from mosvideo import eleven, gemini, sample
 from mosvideo.pace import rests
 
 PARTS = [gemini.Part("Who will do it?", "curious", "long"), gemini.Part("They will!", "thrilled")]
@@ -85,4 +85,44 @@ def test_short_rests_between_sentences_are_opened() -> None:
 def test_the_samples_have_words_in_both_languages() -> None:
     for path in sorted((Path(__file__).parents[1] / "voice-samples").glob("*.yaml")):
         data = yaml.safe_load(path.read_text())
-        assert data["voices"] and all(p["en"] and p["hi"] and p["feel"] for p in data["parts"]), path.name
+        assert data["voices"], path.name
+        if data.get("by") == "elevenlabs":
+            assert set(data["voices"]) <= set(eleven.VOICES), path.name
+        words = yaml.safe_load(path.with_name(f"{data.get('words', path.stem)}.yaml").read_text())
+        assert all(p["en"] and p["hi"] and p["feel"] and p["tag"] for p in words["parts"]), path.name
+
+
+def test_elevenlabs_takes_tags_and_an_account_without_the_new_voice_gets_the_older(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert eleven.words(PARTS) == "[curious] Who will do it? [long pause]\n[thrilled] They will!"
+    asked: list[str] = []
+    refuse = {"code": 403}
+
+    def answer(ask: Any, timeout: int) -> io.BytesIO:
+        asked.append(ask.full_url)
+        assert ask.get_header("Xi-api-key") == "secret-key" and "secret-key" not in ask.full_url
+        if len(asked) == 1:
+            raise urllib.error.HTTPError(ask.full_url, refuse["code"], "no", {}, io.BytesIO(b"no"))  # type: ignore[arg-type]
+        sound = io.BytesIO()
+        sf.write(sound, np.zeros(4410, np.float32), 44_100, format="MP3")
+        return io.BytesIO(sound.getvalue())
+
+    monkeypatch.setenv(eleven.KEY, "secret-key")
+    monkeypatch.setattr("urllib.request.urlopen", answer)
+    _, rate, model = eleven.say(PARTS, "Jade", "hi")
+    assert (rate, model) == (44_100, "eleven_v4")
+    assert [u.split("/")[-1].split("?")[0] for u in asked] == list(eleven.VOICES["Jade"])
+    asked.clear()
+    refuse["code"] = 401  # a wrong key, or no credits left: asking again would not help
+    with pytest.raises(RuntimeError, match="401"):
+        eleven.say(PARTS, "Jade", "hi")
+
+
+def test_a_sample_without_its_key_is_skipped(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.delenv(eleven.KEY, raising=False)
+    path = Path(__file__).parents[1] / "voice-samples/lesson-2-elevenlabs.yaml"
+    assert sample.sample(path, tmp_path / "out") == 0
+    assert "skipped" in capsys.readouterr().out

@@ -1,0 +1,7 @@
+# The same words as lesson-2.yaml, in two ElevenLabs voices: Jade, an upbeat woman, and
+# Lawrence, a bright man. `tag` there is the direction they are given. Free plan: for hearing
+# only, never for a film.
+words: lesson-2
+by: elevenlabs
+music: bright
+voices: [Jade, Lawrence]

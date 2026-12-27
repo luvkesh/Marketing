@@ -220,6 +220,16 @@ async def test_live_updates_stay_inside_the_brand_and_organization(
     assert (await client.get(f"{runs_url(org)}/events")).status_code == 401
 
 
+async def reading_the_stream(redis: Redis) -> None:
+    """Waits (up to 20 s) until some connection is blocked reading an events stream."""
+    async with asyncio.timeout(20):
+        while True:
+            clients = await redis.client_list()
+            if any(str(c.get("cmd", "")).lower() == "xread" for c in clients):
+                return
+            await asyncio.sleep(0.05)
+
+
 @pytest.mark.integration
 async def test_a_member_removed_while_listening_gets_nothing_more(
     test_db: DbHandles, org: Org, redis: Redis
@@ -230,7 +240,9 @@ async def test_a_member_removed_while_listening_gets_nothing_more(
     async for short in make_client(test_db, settings=settings):
         sub, membership_id = await add_member(test_db, org.org_id, org.owner_id, "viewer")
         listening = asyncio.create_task(short.get(f"{runs_url(org)}/events", headers=auth(sub)))
-        await asyncio.sleep(1.0)
+        # Revoke only once the stream is open (its reader waits in XREAD): a fixed sleep lost
+        # the race on a busy CI runner and the request was refused before it began (404).
+        await reading_the_stream(redis)
         async with test_db.owner_engine.begin() as conn:
             await conn.execute(
                 text("UPDATE membership SET status = 'revoked' WHERE id = :m"),

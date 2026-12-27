@@ -399,6 +399,25 @@ async def test_analytics_twin() -> None:
     assert {s for *_, s in series(list(sampled.observations), "landing_sessions")} == {"missing"}
 
 
+async def test_analytics_twin_ends_days_in_the_property_zone() -> None:
+    """A practice property counts days in the business's zone: at 19:00 UTC it is already the
+    next day in India, so the UTC date is a finished (processed) day there."""
+    late = datetime(2026, 12, 27, 19, tzinfo=UTC)
+    twin = SimulatedAnalytics(clock=lambda: late)
+    window = SyncWindow(date(2026, 12, 27), date(2026, 12, 28))
+    page = "https://shop.example/flights"
+    india = replace(demo("demo-property", page), time_zone="Asia/Kolkata")
+    sessions = series(
+        list((await twin.sync(india, "page_traffic", window)).observations), "landing_sessions"
+    )
+    assert [s for *_, s in sessions] == ["present", "missing"]
+    utc = replace(demo("demo-property", page), time_zone="UTC")
+    sessions = series(
+        list((await twin.sync(utc, "page_traffic", window)).observations), "landing_sessions"
+    )
+    assert [s for *_, s in sessions] == ["missing", "missing"]
+
+
 # --- over the API ------------------------------------------------------------------------------
 
 

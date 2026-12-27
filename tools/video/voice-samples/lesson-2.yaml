@@ -1,18 +1,19 @@
 # Lesson 2, "Meet your AI team", from "Now, Sunrise Holidays" to the pin factory: the part the
 # owner heard on 27 December 2026. `feel` is the direction; the words are the film's own.
+# `tag` is the same in a word or two, for voices that take tags (lesson-2-elevenlabs.yaml).
 # Puck is a lively man's voice, Sulafat a warm woman's.
 music: bright
 voices: [Puck, Sulafat]
 parts:
-  - { en: "Now, Sunrise Holidays, your travel agency in Pune.", hi: "अब, सनराइज़ हॉलिडेज़, पुणे की आपकी ट्रैवल एजेंसी।", feel: "warm and lively, setting the scene for a friend", then: short }
-  - { en: "The whole company is two people.", hi: "पूरी कंपनी में बस दो लोग।", feel: "amused, letting it sink in", then: short }
-  - { en: "You, and Priya, your marketer.", hi: "आप, और आपकी मार्केटर प्रिया।", feel: "friendly, smiling", then: long }
-  - { en: "Planning, research, writing, checking.", hi: "योजना, रिसर्च, लिखना, जाँचना।", feel: "piling it up, each word a little more overwhelmed", then: short }
-  - { en: "Who is going to do it all?", hi: "इतना सब करेगा कौन?", feel: "exasperated and curious, building suspense", then: long }
-  - { en: "They will!", hi: "ये करेंगे!", feel: "thrilled, bursting with excitement, a triumphant reveal", then: long }
-  - { en: "Here they are.", hi: "ये रहे वे।", feel: "proud and delighted, showing off the team", then: short }
-  - { en: "Open AI team, under AI controls.", hi: "ए आई कंट्रोल्स में ए आई टीम खोलिए।", feel: "clear and helpful", then: short }
-  - { en: "Your marketing department, switched on.", hi: "आपका मार्केटिंग विभाग, चालू।", feel: "impressed, with a satisfied smile", then: long }
-  - { en: "Why so many helpers?", hi: "इतने सारे हेल्पर क्यों?", feel: "genuinely curious", then: short }
-  - { en: "Why not one clever robot?", hi: "एक ही होशियार रोबोट क्यों नहीं?", feel: "playful, a little cheeky", then: short }
-  - { en: "The answer is two hundred and fifty years old.", hi: "जवाब ढाई सौ साल पुराना है।", feel: "lowering the voice, intriguing, as if sharing a secret" }
+  - { en: "Now, Sunrise Holidays, your travel agency in Pune.", hi: "अब, सनराइज़ हॉलिडेज़, पुणे की आपकी ट्रैवल एजेंसी।", feel: "warm and lively, setting the scene for a friend", tag: "warm", then: short }
+  - { en: "The whole company is two people.", hi: "पूरी कंपनी में बस दो लोग।", feel: "amused, letting it sink in", tag: "amused", then: short }
+  - { en: "You, and Priya, your marketer.", hi: "आप, और आपकी मार्केटर प्रिया।", feel: "friendly, smiling", tag: "smiling", then: long }
+  - { en: "Planning, research, writing, checking.", hi: "योजना, रिसर्च, लिखना, जाँचना।", feel: "piling it up, each word a little more overwhelmed", tag: "overwhelmed", then: short }
+  - { en: "Who is going to do it all?", hi: "इतना सब करेगा कौन?", feel: "exasperated and curious, building suspense", tag: "curious", then: long }
+  - { en: "They will!", hi: "ये करेंगे!", feel: "thrilled, bursting with excitement, a triumphant reveal", tag: "excited, triumphant", then: long }
+  - { en: "Here they are.", hi: "ये रहे वे।", feel: "proud and delighted, showing off the team", tag: "proud", then: short }
+  - { en: "Open AI team, under AI controls.", hi: "ए आई कंट्रोल्स में ए आई टीम खोलिए।", feel: "clear and helpful", tag: "helpful", then: short }
+  - { en: "Your marketing department, switched on.", hi: "आपका मार्केटिंग विभाग, चालू।", feel: "impressed, with a satisfied smile", tag: "impressed", then: long }
+  - { en: "Why so many helpers?", hi: "इतने सारे हेल्पर क्यों?", feel: "genuinely curious", tag: "curious", then: short }
+  - { en: "Why not one clever robot?", hi: "एक ही होशियार रोबोट क्यों नहीं?", feel: "playful, a little cheeky", tag: "playful", then: short }
+  - { en: "The answer is two hundred and fifty years old.", hi: "जवाब ढाई सौ साल पुराना है।", feel: "lowering the voice, intriguing, as if sharing a secret", tag: "whispering, mysterious" }

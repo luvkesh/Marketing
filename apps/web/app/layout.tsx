@@ -5,10 +5,13 @@ import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
 
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import type { ReactNode } from "react";
 
 import { ServiceWorker } from "@/components/service-worker";
 import { EARLY_PRESS_SCRIPT } from "@/lib/early-press";
+import { documentLang } from "@/lib/i18n";
+import { PATH_HEADER } from "@/lib/page-title";
 import { themeAttribute, themeColors } from "@/lib/preferences";
 import { preferences } from "@/lib/preferences-server";
 import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_OPEN_GRAPH, SITE_TITLE, siteUrl } from "@/lib/site";
@@ -48,8 +51,10 @@ const EARLY_PRESS = <script dangerouslySetInnerHTML={{ __html: EARLY_PRESS_SCRIP
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // The person's theme and language are rendered on the server, so the first paint is right.
   const { theme, locale } = await preferences();
+  // Only a brand's pages have words in the person's language; English pages say they are English.
+  const lang = documentLang((await headers()).get(PATH_HEADER) ?? "", locale);
   return (
-    <html lang={locale} data-theme={themeAttribute(theme)}>
+    <html lang={lang} data-theme={themeAttribute(theme)}>
       <body className="min-h-screen font-sans antialiased">
         {/* Before anything else: presses made before the page is ready (lib/early-press.ts). */}
         {EARLY_PRESS}

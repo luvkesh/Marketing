@@ -49,8 +49,14 @@ test("whatsapp inbox: messages come in, STOP opts out, a reply goes inside the 2
   await expect(stop.getByLabel("Reply")).toHaveCount(0);
 
   // The reply goes through the gateway as this person, to the contact's number.
+  // The limit counts characters as the API does (an emoji is one), and the browser never
+  // cuts the text: past 4096 the form is held back with a plain message (B07).
+  await question.getByLabel("Reply").fill("x".repeat(4097));
+  expect(await question.getByLabel("Reply").evaluate((el) => (el as HTMLTextAreaElement).validationMessage)).toBe(
+    "Keep this to 4096 characters. It has 4097 now.",
+  );
   await question.getByLabel("Reply").fill("Yes: from 2,499 rupees on Saturday.");
-  await expect(question.getByLabel("Reply")).toHaveAttribute("maxlength", "4096");
+  expect(await question.getByLabel("Reply").evaluate((el) => (el as HTMLTextAreaElement).validity.valid)).toBe(true);
   await question.getByRole("button", { name: "Send reply" }).click();
   await expect(question.getByText(/^Queued: it goes out as you once your rules allow it/)).toBeVisible();
   await expect(question.getByTestId("reply").getByText("Sending", { exact: true })).toBeVisible();

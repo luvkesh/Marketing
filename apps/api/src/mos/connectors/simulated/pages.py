@@ -224,13 +224,20 @@ class SimulatedSearchConsole(_Twin):
         )
 
 
-def _report(dims: list[str], metrics: list[str], rows: list[dict[str, Any]]) -> dict[str, Any]:
+def _report(
+    dims: list[str], metrics: list[str], rows: list[dict[str, Any]], account: Account
+) -> dict[str, Any]:
+    """A GA4 report; its metadata names the property's currency and zone, the business's
+    own for a practice property."""
     return {
         "dimensionHeaders": [{"name": d} for d in dims],
         "metricHeaders": [{"name": m, "type": "TYPE_INTEGER"} for m in metrics],
         "rows": rows,
         "rowCount": len(rows),
-        "metadata": {"currencyCode": "INR", "timeZone": "Asia/Kolkata"},
+        "metadata": {
+            "currencyCode": account.currency,
+            "timeZone": account.time_zone or "Asia/Kolkata",
+        },
     }
 
 
@@ -294,7 +301,7 @@ class SimulatedAnalytics(_Twin):
                         )
                     )
             pages_report = _report(
-                ["date", "hostName", "landingPage"], ["sessions", "keyEvents"], page_rows
+                ["date", "hostName", "landingPage"], ["sessions", "keyEvents"], page_rows, account
             )
             if flag == "sampled":
                 pages_report["metadata"]["samplingMetadatas"] = [
@@ -303,7 +310,7 @@ class SimulatedAnalytics(_Twin):
             if flag == "thresholded":
                 pages_report["metadata"]["subjectToThresholding"] = True
             payload["reports"] = {
-                "days": _report(["date"], ["sessions"], day_rows),
+                "days": _report(["date"], ["sessions"], day_rows, account),
                 "pages": pages_report,
             }
         raw = _canonical(payload)

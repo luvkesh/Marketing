@@ -85,7 +85,7 @@ export function ListView({
               </span>
             </p>
             <p className="min-w-0">
-              <Link href={href(e.id)} className="font-medium text-accent wrap-anywhere hover:underline">
+              <Link href={href(e.id)} dir="auto" className="font-medium text-accent wrap-anywhere hover:underline">
                 {e.topic}
               </Link>{" "}
               <DemoBadge realm={e.data_realm} />
@@ -128,7 +128,7 @@ export function ListView({
                 </td>
                 {/* A long topic wraps (even a word with no spaces) and leaves room for the columns after it. */}
                 <th scope="row" className="max-w-[22rem] py-1.5 pr-3 text-left font-normal [overflow-wrap:anywhere]">
-                  <Link href={href(e.id)} className="text-accent hover:underline">
+                  <Link href={href(e.id)} dir="auto" className="text-accent hover:underline">
                     {e.topic}
                   </Link>{" "}
                   <DemoBadge realm={e.data_realm} />
@@ -198,7 +198,7 @@ export function Board({
             </h3>
             {list.map((e) => (
               <Card key={e.id} role="article" aria-label={e.topic} className="flex min-w-0 flex-col gap-1.5 p-3">
-                <Link href={href(e.id)} className="text-[0.8125rem] font-medium text-accent hover:underline">
+                <Link href={href(e.id)} dir="auto" className="text-[0.8125rem] font-medium text-accent hover:underline">
                   {e.topic}
                 </Link>
                 <p className="flex items-center gap-1.5 text-[0.75rem] text-fg-muted">
@@ -286,7 +286,7 @@ export function Timeline({
         {shown.map(({ c, place }) => (
           <li key={c.id} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
             <div className={`min-w-0 text-[0.8125rem] wrap-anywhere sm:w-[40%] sm:shrink-0 ${indent(c.depth)}`}>
-              <span className="font-medium">{c.name}</span>{" "}
+              <span dir="auto" className="font-medium">{c.name}</span>{" "}
               <span className="text-fg-muted">
                 · {dateRange(c.start_date, c.end_date)} · {CAMPAIGN_STATUS[c.status].label} · {counts.get(c.id) ?? 0}{" "}
                 {(counts.get(c.id) ?? 0) === 1 ? "entry" : "entries"} this quarter

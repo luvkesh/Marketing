@@ -1025,7 +1025,9 @@ async def _contact_of(
         return None
     for value in (customer.email, customer.phone):
         if value and value.strip():
-            found = await contacts.find(session, ctx, brand_id, value)
+            found = await contacts.find(
+                session, ctx, brand_id, value, customer.default_calling_code
+            )
             if found is not None:
                 return found.id
     return None

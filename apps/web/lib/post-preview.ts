@@ -45,10 +45,13 @@ export function emailOpening(preheader: string, text: string): string {
   return `${first}\n\n${text.trimStart()}`;
 }
 
-/** Text split so hashtags, mentions and links can be coloured as platforms do. */
+/**
+ * Text split so hashtags, mentions and links can be coloured as platforms do. Combining
+ * marks (\p{M}) belong to the tag, so #दिवाली is one tag and no aksara is split.
+ */
 export function highlight(text: string): { text: string; marked: boolean }[] {
   return text
-    .split(/((?:#|@)[\p{L}\p{N}_]+|https?:\/\/\S+)/u)
+    .split(/((?:#|@)[\p{L}\p{N}_][\p{L}\p{M}\p{N}_]*|https?:\/\/\S+)/u)
     .filter((part) => part !== "")
-    .map((part) => ({ text: part, marked: /^(?:[#@][\p{L}\p{N}_]+|https?:\/\/\S+)$/u.test(part) }));
+    .map((part) => ({ text: part, marked: /^(?:[#@][\p{L}\p{N}_][\p{L}\p{M}\p{N}_]*|https?:\/\/\S+)$/u.test(part) }));
 }

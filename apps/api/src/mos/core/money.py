@@ -6,17 +6,32 @@ from typing import Annotated
 
 from pydantic import AfterValidator, Field
 
-# ISO 4217 minor-unit exponents that differ from 2. Extend as markets are added.
+# ISO 4217 minor-unit exponents that differ from 2 (the ISO 4217 list, amendment of 2026),
+# for every currency the product accepts. Mirrored in the web's lib/money.ts.
 _EXPONENTS = {
-    "JPY": 0,
-    "KRW": 0,
-    "VND": 0,
+    "BIF": 0,
     "CLP": 0,
+    "DJF": 0,
+    "GNF": 0,
     "ISK": 0,
+    "JPY": 0,
+    "KMF": 0,
+    "KRW": 0,
+    "PYG": 0,
+    "RWF": 0,
+    "UGX": 0,
+    "VND": 0,
+    "VUV": 0,
+    "XAF": 0,
+    "XOF": 0,
+    "XPF": 0,
     "BHD": 3,
-    "KWD": 3,
-    "OMR": 3,
+    "IQD": 3,
     "JOD": 3,
+    "KWD": 3,
+    "LYD": 3,
+    "OMR": 3,
+    "TND": 3,
 }
 
 
@@ -203,14 +218,22 @@ _GROUPED = re.compile(
 )
 
 
+# "1.000" or "2.500": a point and exactly three digits. In much of Europe that is a thousand
+# (or two thousand five hundred); elsewhere it is one (or two and a half).
+_THOUSANDS_OR_DECIMAL = re.compile(r"^[+-]?[1-9]\d{0,2}\.\d{3}$")
+DECIMAL_HINT = "use a point for cents, for example 1234.56"
+
+
 def to_minor(amount: str | Decimal, currency: str) -> int:
-    """Parse a decimal amount ("1299.50") into minor units. Rejects excess precision."""
+    """Parse a decimal amount ("1299.50") into minor units. Rejects excess precision, and an
+    amount such as "1.000" that reads as a thousand in some countries and as one in others,
+    unless the currency has three decimals."""
     text = str(amount).strip()
     if "," in text:
         # Commas only as digit grouping, Indian (1,00,000) or Western (100,000): "1,0"
         # or "1,2,3" is a typo, not ten or a hundred and twenty-three.
         if not _GROUPED.match(text):
-            raise ValueError(f"not a number: {amount!r}")
+            raise ValueError(f"not a number: {amount!r} (commas only group digits; {DECIMAL_HINT})")
         text = text.replace(",", "")
     try:
         value = Decimal(text)
@@ -219,8 +242,17 @@ def to_minor(amount: str | Decimal, currency: str) -> int:
     if not value.is_finite():
         raise ValueError(f"not a finite number: {amount!r}")
     scaled = value.scaleb(exponent(currency))
+    two_ways = (
+        isinstance(amount, str) and exponent(currency) < 3 and _THOUSANDS_OR_DECIMAL.match(text)
+    )
     if scaled != scaled.to_integral_value():
-        raise ValueError(f"{amount!r} has more decimals than {currency} allows")
+        hint = f" ({DECIMAL_HINT})" if two_ways else ""
+        raise ValueError(f"{amount!r} has more decimals than {currency} allows{hint}")
+    if two_ways:
+        raise ValueError(
+            f"{amount!r} could be read two ways: write thousands without a point "
+            f"({text.replace('.', '')}), and {DECIMAL_HINT}"
+        )
     return int(scaled.to_integral_value(rounding=ROUND_HALF_EVEN))
 
 

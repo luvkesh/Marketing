@@ -473,6 +473,30 @@ export default function CssLibrary() {
                   The track is the same glass as the pill switcher.
                 </TabsContent>
               </Tabs>
+              <div>
+                <p className="mb-2 text-[13px] font-medium">
+                  Chosen everywhere: the same emerald pill on Tabs, Segmented and mos-pick (a radio button with aria-checked); a chosen
+                  row in a list is mos-chosen-row; a chip link with aria-current=&quot;page&quot; is chosen too.
+                </p>
+                <div role="radiogroup" aria-label="Example pick" className="mb-3 inline-flex gap-1 rounded-lg border border-border bg-surface-muted p-1">
+                  <button type="button" role="radio" aria-checked="true" className="mos-pick rounded-md px-3 py-1.5 text-sm font-medium">
+                    Light
+                  </button>
+                  <button type="button" role="radio" aria-checked="false" className="mos-pick rounded-md px-3 py-1.5 text-sm text-fg-muted">
+                    Dark
+                  </button>
+                </div>
+                <ul className="flex max-w-xs flex-col gap-1 text-sm">
+                  <li className="mos-chosen-row rounded-xl px-3 py-2 font-medium">The chosen row</li>
+                  <li className="rounded-xl px-3 py-2 text-fg-muted">Another row</li>
+                </ul>
+                <nav aria-label="Example chip links" className="mos-chips mt-3">
+                  <span className="mos-chip" aria-current="page">
+                    All
+                  </span>
+                  <span className="mos-chip">Photos</span>
+                </nav>
+              </div>
               <Code>{`<nav className="mos-segmented">\n  <Link href="?s=a" aria-current="page">A</Link>\n  <Link href="?s=b">B</Link>\n</nav>\n<button aria-pressed="true">Monthly</button>   /* inside mos-segmented */\n<input type="range" className="mos-range" style={{ "--at": 0.4 }} />`}</Code>
             </Card>
           </div>

@@ -16,7 +16,7 @@
  *
  * Not every frame is filmed. While something moves fast (window.busy() in motion.js: an
  * entrance, a count, a chart drawing itself) each frame is; in the calm stretches between,
- * where only the slow light and push move, one frame in CALM is, and the film maker blends
+ * where only the slow light moves, one frame in CALM is, and the film maker blends
  * the ones between (mosvideo/film.py). `kept` lists the film frames that are in the clip,
  * in order. A 4K frame costs about four times a 1080p one, and most of a scene is calm.
  */
@@ -43,8 +43,7 @@ ${readFileSync(path.join(HERE, "motion/motion.css"), "utf8")}
 const OVERFLOW = ([W, H]) => {
   const out = [];
   const stage = document.getElementById("stage");
-  // Words first, with the slow push where the scene ends: the push makes the picture a few
-  // percent larger, so a word that ends at the frame's edge is cut by the time it is read.
+  // Words first: one that ends at the frame's edge is cut.
   const shown = (e) => { for (; e && e !== stage; e = e.parentElement) if (getComputedStyle(e).opacity === "0") return false; return true; };
   const words = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);
   for (let n = words.nextNode(); n; n = words.nextNode()) {
@@ -56,14 +55,13 @@ const OVERFLOW = ([W, H]) => {
     if (r.width < 2 || r.height < 2) continue;
     if (r.right > W + 1 || r.bottom > H + 1 || r.left < -1 || r.top < -1) out.push(`"${n.textContent.trim().slice(0, 50)}" is cut by the edge of the frame`);
   }
-  stage.style.transform = "none"; // the slow push is not a layout
   // A logo or icon keeps its proportions, so a wide one in a square place is drawn as a thin line.
   for (const i of stage.querySelectorAll("img:not(.ph)")) {
     const fit = (i.naturalWidth / i.naturalHeight) * (i.clientHeight / i.clientWidth);
     if (fit > 1.5 || fit < 1 / 1.5) out.push(`a logo or icon (${i.className}) is the wrong shape for its place`);
   }
   for (const e of document.querySelectorAll("#stage *")) {
-    if (!e.childElementCount && !e.textContent.trim()) continue;
+    if ((!e.childElementCount && !e.textContent.trim()) || e.closest(".back")) continue;
     const r = e.getBoundingClientRect();
     if (r.width < 2 || r.height < 2 || getComputedStyle(e).opacity === "0") continue;
     const label = (e.textContent || "").trim().slice(0, 50);
@@ -89,6 +87,39 @@ const OVERFLOW = ([W, H]) => {
   return [...new Set(out)];
 };
 
+// Where every word stands, to compare two moments of a calm stretch.
+const PLACES = () => {
+  const out = [];
+  const words = document.createTreeWalker(document.getElementById("stage"), NodeFilter.SHOW_TEXT);
+  for (let n = words.nextNode(); n; n = words.nextNode()) {
+    if (!n.textContent.trim()) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    const r = range.getBoundingClientRect();
+    out.push([n.textContent.trim().slice(0, 40), r.left, r.top, r.width]);
+  }
+  return out;
+};
+
+/** Words that have arrived stand still. One that goes on moving by a hair is drawn afresh in
+ * every frame, each letter on its own nearest pixel, and the letters shake (owner, 2026-12-27:
+ * "in all the videos, the alphabets / letters in the text are shaking. This is a serious bug!"). */
+async function restless(page, calm, fps) {
+  const out = new Set();
+  // The middle and both ends of the calm time are enough: what creeps, creeps throughout.
+  for (const i of new Set([calm[0], calm[calm.length >> 1], calm[calm.length - 1]])) {
+    if (i == null) continue;
+    await page.evaluate((t) => window.render(t), i / fps);
+    const before = await page.evaluate(PLACES);
+    await page.evaluate((t) => window.render(t), (i + CALM) / fps);
+    const after = await page.evaluate(PLACES);
+    before.forEach(([words, ...at], k) => {
+      if (after[k]?.[0] === words && at.some((v, j) => Math.abs(v - after[k][j + 1]) > 0.005)) out.add(`"${words}" moves while it is read`);
+    });
+  }
+  return [...out];
+}
+
 async function film(page, job, size) {
   const { spec, out } = job;
   const fps = job.fps ?? 30;
@@ -101,18 +132,19 @@ async function film(page, job, size) {
   await page.evaluate((s) => window.build(s), { ...spec, icons, photos });
   await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => null))));
   // MOSVIDEO_MOTION_STILL=end (or seconds): one still per scene as <out>.jpg, for a quick look.
-  const still = process.env.MOSVIDEO_MOTION_STILL;
-  if (still) {
-    await page.evaluate((t) => window.render(t), still === "end" ? spec.dur : Number(still));
-    await page.screenshot({ path: `${out}.jpg`, type: "jpeg", quality: 85 });
-    const problems = await page.evaluate(OVERFLOW, size);
-    writeFileSync(`${out}.json`, JSON.stringify({ frames: 0, kept: [], problems }));
-    return problems;
-  }
   const n = Math.max(1, Math.ceil(spec.dur * fps));
   const busy = await page.evaluate(() => window.busy());
   // A frame on either side of a busy stretch is filmed too, so a blend never reaches into it.
   const moving = (t) => busy.some(([a, b]) => t >= a - 1.5 / fps && t <= b + 1.5 / fps);
+  const calm = Array.from({ length: Math.max(0, n - CALM) }, (_, i) => i).filter((i) => !busy.some(([a, b]) => (i + CALM) / fps >= a && i / fps <= b));
+  const still = process.env.MOSVIDEO_MOTION_STILL;
+  if (still) {
+    await page.evaluate((t) => window.render(t), still === "end" ? spec.dur : Number(still));
+    await page.screenshot({ path: `${out}.jpg`, type: "jpeg", quality: 85 });
+    const problems = [...(await page.evaluate(OVERFLOW, size)), ...(await restless(page, calm, fps))];
+    writeFileSync(`${out}.json`, JSON.stringify({ frames: 0, kept: [], problems }));
+    return problems;
+  }
   const kept = [];
   for (let i = 0; i < n; i++) if (i === 0 || i === n - 1 || i % CALM === 0 || moving(i / fps)) kept.push(i);
   const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-r", String(fps), "-i", "-",
@@ -126,7 +158,7 @@ async function film(page, job, size) {
   ff.stdin.end();
   await done;
   await page.evaluate((t) => window.render(t), spec.dur + 5);
-  const problems = await page.evaluate(OVERFLOW, size);
+  const problems = [...(await page.evaluate(OVERFLOW, size)), ...(await restless(page, calm, fps))];
   writeFileSync(`${out}.json`, JSON.stringify({ frames: n, kept, problems }));
   return problems;
 }

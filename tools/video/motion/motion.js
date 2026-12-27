@@ -29,7 +29,7 @@
   const tickers = []; // functions of t for anything else (counters, charts, camera)
   // When something on screen moves fast (an entrance, a count, a chart drawing itself). The
   // recorder films every frame of these and only some of the calm ones in between, where the
-  // only movement is the slow light and push, which the film maker blends.
+  // only movement is the slow light, which the film maker blends.
   const busy = [];
   const tick = (f, from, to) => { tickers.push(f); if (from != null) busy.push([from, to]); };
 
@@ -41,7 +41,9 @@
     parent.appendChild(e);
     return e;
   };
-  const anim = (e, at, fx = "rise", dur = 0.7, extra = {}) => { anims.push({ el: e, at, fx, dur, ...extra }); busy.push([at, at + dur]); return e; };
+  // What moves is drawn once and moved as a picture (will-change): drawn afresh at every step,
+  // each letter would snap to its own nearest pixel, and the word would shake.
+  const anim = (e, at, fx = "rise", dur = 0.7, extra = {}) => { e.style.willChange = "transform"; anims.push({ el: e, at, fx, dur, ...extra }); busy.push([at, at + dur]); return e; };
   // Gold for the words a line leans on: `accent` is a word or phrase inside the text.
   const accent = (text, word) => {
     const t = esc(text);
@@ -60,9 +62,14 @@
 
   // ---------- backdrop: deep green, two slow glows, a fine grain; the same in every scene ----------
   function backdrop() {
-    el("div", "bg");
-    const g1 = el("div", "glow g1"), g2 = el("div", "glow g2");
+    const back = el("div", "back");
+    el("div", "bg", null, back);
+    const g1 = el("div", "glow g1", null, back), g2 = el("div", "glow g2", null, back);
     tick((t) => {
+      // A slow push in, of the light alone. The words never take part: letters that grow by a
+      // hair in every frame shake (owner, 2026-12-27: "the alphabets / letters in the text are
+      // shaking. This is a serious bug!").
+      back.style.transform = `scale(${1 + 0.05 * ease(t / Math.max(1, S.dur))})`;
       g1.style.transform = `translate(${Math.sin(t * 0.21) * 80}px, ${Math.cos(t * 0.17) * 50}px)`;
       g2.style.transform = `translate(${Math.cos(t * 0.19) * 90}px, ${Math.sin(t * 0.23) * 60}px)`;
     });
@@ -572,8 +579,6 @@
       }
     }
     for (const f of tickers) f(t);
-    // A slow push in, so the picture is never still.
-    root.style.transform = `scale(${1 + 0.035 * ease(t / Math.max(1, S.dur))})`;
   }
 
   window.build = (spec) => {

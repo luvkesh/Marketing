@@ -8,10 +8,11 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg0); }
 body { font-family: "Sora Variable", "Noto Sans Devanagari", "Noto Sans", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
-#stage { position: absolute; inset: 0; overflow: hidden; transform-origin: 60% 50%; }
+#stage { position: absolute; inset: 0; overflow: hidden; }
 em { font-style: normal; color: var(--gold); background: linear-gradient(100deg, var(--gold2), var(--gold) 60%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 :lang(en) em.serif, .kinetic :lang(en) em { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; }
 
+.back { position: absolute; inset: 0; transform-origin: 60% 50%; will-change: transform; }
 .bg { position: absolute; inset: -60px; background:
   radial-gradient(1100px 760px at 8% 0%, #12452e 0%, transparent 65%),
   radial-gradient(900px 700px at 100% 100%, #2a2108 0%, transparent 60%),

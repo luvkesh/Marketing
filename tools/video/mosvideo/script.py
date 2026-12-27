@@ -242,6 +242,9 @@ class Script(Strict):
     title_say_as: dict[str, str] = Field(default_factory=dict)
     # What the voice reads for the title, when it must differ (like a line's `speak`).
     title_speak: dict[str, str] = Field(default_factory=dict)
+    # A film may open in the middle of its story: the title card comes after this scene of the
+    # first chapter (a motion scene), and not at the start.
+    title_after: str | None = None
     chapters: list[Chapter] = Field(min_length=1)
     # What the lesson was written from: [{title, url}] (official docs, studies, the platform).
     sources: list[dict[str, str]] = Field(default_factory=list)
@@ -278,6 +281,9 @@ class Script(Strict):
                 seen.add(scene.id)
         if self.chapters[0].scenes[0].type == "app" and self.chapters[0].scenes[0].route is None:
             raise ValueError("the first app scene needs a route")
+        first = {s.id: s.type for s in self.chapters[0].scenes}
+        if self.title_after is not None and first.get(self.title_after) != "motion":
+            raise ValueError("title_after names a motion scene of the first chapter")
         if len(set(self.formats)) != len(self.formats):
             raise ValueError("formats names a format twice")
         if len(self.shapes()) > 1 and any(s.type == "card" for c in self.chapters for s in c.scenes):
@@ -379,7 +385,8 @@ def check(path: Path, fixtures: Path | None = None) -> list[str]:
                         )
     for scene in script.scenes():
         if scene.motion:
-            for m in motion.problems(scene.motion.template, scene.motion.data, len(scene.say)):
+            said = [line.texts() for line in scene.say]
+            for m in motion.problems(scene.motion.template, scene.motion.data, len(said), said):
                 problems.append(f"{path.name}: motion {scene.id}: {m}")
     # An Academy lesson teaches from sources (owner, 2026-12-21: no generic content): every
     # number it shows says where it is from, and the lesson lists what it was written from.

@@ -1,0 +1,96 @@
+"""When each word of a line is said, heard from the take itself.
+
+An acted scene moves on a word ("the arrow lands on *goal*"). Counting letters put that up to
+two seconds early or late, because a voice rests between sentences and reads some words slowly.
+The rests can be heard, so the line's sentences are laid on the stretches of speech between
+them, and only inside a sentence do letters decide.
+"""
+
+from __future__ import annotations
+
+import re
+from itertools import pairwise
+from typing import Any
+
+import numpy as np
+
+HOP = 0.01  # seconds
+QUIET = 0.03  # of the take's loudest moment
+REST = 0.09  # a silence shorter than this is part of a word (the closed lips of a "p")
+# A rest is where the text has one of these; a comma or a dash may have one.
+STOPS = re.compile(r"[.!?।:;…]+[\"”’)]*\s+")
+
+At = list[tuple[int, float]]  # where a word starts in the text, and when it is said
+
+
+def rests(x: np.ndarray[Any, Any], rate: int) -> list[tuple[float, float]]:
+    """The silences inside a take: when each starts and ends."""
+    hop = int(HOP * rate)
+    n = len(x) // hop
+    if not n:
+        return []
+    loud = np.sqrt((x[: n * hop].reshape(n, hop).astype(np.float64) ** 2).mean(axis=1))
+    quiet = np.concatenate([[False], loud < QUIET * loud.max(), [False]])
+    edges = np.flatnonzero(np.diff(quiet.astype(int)))
+    found = [(a * HOP, b * HOP) for a, b in zip(edges[::2], edges[1::2], strict=True)]
+    return [(a, b) for a, b in found if b - a >= REST and a > 0.05 and b < (n - 5) * HOP]
+
+
+def _weight(text: str) -> float:
+    """About how long a piece of text takes to say, in letters."""
+    out = 0.0
+    for word in re.findall(r"\S+", text):
+        bare = re.sub(r"[^\w₹$%]", "", word)
+        spelled = len(bare) > 1 and bare.isupper() and bare.isascii() and bare.isalpha()
+        # A figure is longer said than written, and so are capitals that are spelled out.
+        out += sum(3.0 if c.isdigit() or c in "₹$%" else 2.5 if spelled else 1.0 for c in bare) + 0.8
+        out += 1.5 if word[-1] in ",–" else 0.0
+    return out
+
+
+def said_at(text: str, x: np.ndarray[Any, Any], rate: int) -> At:
+    """When each word of `text` starts in its take `x`."""
+    total = len(x) / rate
+    cuts = [0, *(m.end() for m in STOPS.finditer(text)), len(text)]
+    parts = [(a, b) for a, b in pairwise(cuts) if text[a:b].strip()]
+    gaps = rests(x, rate)
+
+    def voiced(a: float, b: float) -> float:
+        return b - a - sum(max(0.0, min(b, h) - max(a, g)) for g, h in gaps)
+
+    weights = [_weight(text[a:b]) for a, b in parts]
+    pace = voiced(0.0, total) / max(1.0, sum(weights))
+    # Which rest stands after each sentence but the last: the choice whose sentences are all said
+    # at about the same pace, longer rests first. best[j]: the cheapest way to put the sentences
+    # so far with the last of them ending at rest j.
+    ends = [(0.0, 0.0), *gaps, (total, total)]
+    last = len(ends) - 1
+    best: dict[int, tuple[float, list[int]]] = {0: (0.0, [])}
+    for i, w in enumerate(weights):
+        final = i == len(weights) - 1
+        now: dict[int, tuple[float, list[int]]] = {}
+        for j in [last] if final else range(1, last):
+            for k, (cost, path) in best.items():
+                if k >= j:
+                    continue
+                off = voiced(ends[k][1], ends[j][0]) - pace * w
+                here = cost + off * off / (pace * w + 0.15) - 1.2 * min(0.6, ends[j][1] - ends[j][0])
+                if j not in now or here < now[j][0]:
+                    now[j] = (here, [*path, j])
+        if not now:  # fewer rests than sentences: letters decide for the whole line
+            parts, weights, best = [(0, len(text))], [_weight(text)], {last: (0.0, [last])}
+            break
+        best = now
+    path = [0, *min(best.values())[1]]
+    out: At = []
+    for (a, b), w, (j, k) in zip(parts, weights, pairwise(path), strict=True):
+        start, stop = ends[j][1], ends[k][0]
+        speech = voiced(start, stop)
+        for m in re.finditer(r"\S+", text[a:b]):
+            want = speech * (_weight(text[a : a + m.start()]) / max(1.0, w))
+            t = start + want
+            for g, h in gaps:  # a rest inside the sentence is not speech
+                if start < g < t + 1e-6 and h <= stop + 1e-6:
+                    t += h - g
+            out.append((a + m.start(), round(float(min(t, total)), 3)))
+    return out

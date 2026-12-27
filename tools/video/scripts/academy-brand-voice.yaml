@@ -155,11 +155,11 @@ chapters:
             set: night-desk
             source: "Mailchimp Content Style Guide"
             camera:
-              - { x: 40, y: 50, zoom: 1.1 }
-              - { line: 1, x: 60, y: 50, zoom: 1.1, dur: 1.4 }
+              - { x: 48, y: 50, zoom: 1.08 }
+              - { line: 1, x: 52, y: 50, zoom: 1.06, dur: 1.4 }
               - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
             cast:
-              - { art: hero-copywriter, x: 8, y: 99, h: 54, acts: [{ do: hop, line: 0, word: { en: four traits, hi: चार खूबियाँ }, amt: 4 }, { do: hop, line: 2, word: { en: winking, hi: इशारों }, amt: 5 }] }
+              - { art: hero-copywriter, x: 12, y: 99, h: 54, acts: [{ do: hop, line: 0, word: { en: four traits, hi: चार खूबियाँ }, amt: 4 }, { do: hop, line: 2, word: { en: winking, hi: इशारों }, amt: 5 }] }
               - { art: icon-message-circle, x: 28, y: 72, h: 24, line: 0, word: { en: Plain spoken, hi: सीधी बात }, after: -0.3, enter: pop, idle: float }
               - { art: icon-handshake, x: 46, y: 72, h: 24, line: 0, word: { en: genuine, hi: सच्ची }, after: -0.3, enter: pop, idle: float }
               - { art: icon-scroll-text, x: 64, y: 72, h: 24, line: 1, word: { en: translator, hi: अनुवादक }, after: -0.3, enter: pop, idle: float }
@@ -188,11 +188,11 @@ chapters:
             set: stage
             source: "Kate Moran, Nielsen Norman Group, 2016"
             camera:
-              - { x: 30, y: 50, zoom: 1.12 }
-              - { line: 1, x: 50, y: 50, zoom: 1.08, dur: 1.4 }
+              - { x: 48, y: 50, zoom: 1.06 }
+              - { line: 1, x: 50, y: 50, zoom: 1.04, dur: 1.4 }
               - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
             cast:
-              - { art: hero-researcher, x: 8, y: 99, h: 52, acts: [{ do: hop, line: 0, word: { en: four dials, hi: चार डायल }, amt: 4 }, { do: hop, line: 2, word: { en: normal day, hi: आम दिन }, amt: 5 }] }
+              - { art: hero-researcher, x: 10, y: 99, h: 52, acts: [{ do: hop, line: 0, word: { en: four dials, hi: चार डायल }, amt: 4 }, { do: hop, line: 2, word: { en: normal day, hi: आम दिन }, amt: 5 }] }
             words:
               - { kind: count, line: 0, word: { en: thirty-seven, hi: सैंतीस }, after: -0.2, to: 37, dur: 0.8, label: { en: tone words, hi: लहजे के शब्द }, x: 50, y: 22, until: { line: 0, word: { en: four dials, hi: चार डायल }, after: 0.4 } }
               - { kind: line, line: 0, word: { en: four dials, hi: चार डायल }, after: 0.3, text: { en: "Four dials", hi: "चार डायल" }, x: 54, y: 18, w: 60, size: 7, until: { line: 2, word: { en: Your voice, hi: आपकी आवाज़ }, after: -0.3 } }

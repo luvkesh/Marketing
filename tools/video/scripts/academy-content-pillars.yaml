@@ -62,11 +62,11 @@ chapters:
           data:
             set: night-desk
             camera:
-              - { x: 36, y: 50, zoom: 1.1 }
-              - { line: 1, x: 60, y: 50, zoom: 1.1, dur: 1.2 }
+              - { x: 48, y: 50, zoom: 1.08 }
+              - { line: 1, x: 50, y: 50, zoom: 1.06, dur: 1.2 }
               - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
-              - { art: hero-copywriter, x: 10, y: 99, h: 56, acts: [{ do: shake, line: 0, word: { en: single post, hi: किसी भी पोस्ट }, amt: 3 }, { do: hop, line: 1, word: { en: three things, hi: तीन चीज़ें }, amt: 5 }, { do: hop, line: 2, word: { en: plan, hi: योजना }, amt: 6 }] }
+              - { art: hero-copywriter, x: 12, y: 99, h: 56, acts: [{ do: shake, line: 0, word: { en: single post, hi: किसी भी पोस्ट }, amt: 3 }, { do: hop, line: 1, word: { en: three things, hi: तीन चीज़ें }, amt: 5 }, { do: hop, line: 2, word: { en: plan, hi: योजना }, amt: 6 }] }
               - { art: icon-target, x: 40, y: 81, h: 24, line: 1, word: { en: A job, hi: एक काम }, after: -0.3, enter: drop, idle: float }
               - { art: icon-clapperboard, x: 60, y: 81, h: 24, line: 1, word: { en: a format, hi: एक फ़ॉर्मैट }, after: -0.3, enter: drop, idle: float }
               - { art: icon-calendar, x: 80, y: 81, h: 24, line: 1, word: { en: a share, hi: एक हिस्सा }, after: -0.3, enter: drop, idle: float }
@@ -98,12 +98,12 @@ chapters:
             set: shop
             tag: { en: "Example chats", hi: "उदाहरण चैट" }
             camera:
-              - { x: 40, y: 50, zoom: 1.1 }
-              - { line: 1, x: 56, y: 50, zoom: 1.06, dur: 1.2 }
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 1, x: 52, y: 50, zoom: 1.04, dur: 1.2 }
               - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
               - { art: icon-smartphone, x: 50, y: 92, h: 30, enter: rise, idle: none, acts: [{ do: shake, line: 0, word: { en: every week, hi: हर हफ़्ते }, amt: 1.6 }, { do: leave, line: 1, after: -0.3, to: down }] }
-              - { art: family, x: 86, y: 99, h: 48, line: 0, word: { en: Open your chats, hi: चैट खोलिए }, after: -0.4, enter: right, acts: [{ do: hop, line: 2, word: { en: your buyers, hi: ख़रीदार }, amt: 5 }] }
+              - { art: family, x: 84, y: 99, h: 48, line: 0, word: { en: Open your chats, hi: चैट खोलिए }, after: -0.4, enter: right, acts: [{ do: hop, line: 2, word: { en: your buyers, hi: ख़रीदार }, amt: 5 }] }
               - { art: traveller, x: 12, y: 99, h: 54, line: 0, word: { en: same questions, hi: वही सवाल }, after: -0.5, enter: left, acts: [{ do: hop, line: 2, word: { en: your pillars, hi: आपके पिलर }, amt: 5 }] }
             words:
               - { kind: bubble, side: left, line: 0, word: { en: Open your chats, hi: चैट खोलिए }, after: 0.0, text: { en: "Do we need a visa for Bali?", hi: "क्या बाली के लिए वीज़ा चाहिए?" }, x: 34, y: 38, w: 60, size: 5, until: { line: 1, after: -0.3 } }
@@ -111,8 +111,8 @@ chapters:
               - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: Paperwork, hi: काग़ज़ात }, after: -0.1, text: { en: "Paperwork", hi: "काग़ज़ात" }, x: 26, y: 40, size: 5, rot: -2 }
               - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: when to go, hi: कब जाएँ }, after: -0.1, text: { en: "When to go", hi: "कब जाएँ" }, x: 44, y: 54, size: 5, rot: 2 }
               - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: how to pay, hi: कैसे भुगतान }, after: -0.1, text: { en: "How to pay", hi: "कैसे भुगतान करें" }, x: 58, y: 40, size: 5, rot: -2 }
-              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: who a trip suits, hi: किसके लिए }, after: -0.1, text: { en: "Who it suits", hi: "किसके लिए सही" }, x: 72, y: 54, size: 5, rot: 2 }
-              - { kind: line, line: 2, word: { en: your pillars, hi: आपके पिलर }, after: -0.1, text: { en: "Your pillars, in your buyers' words", hi: "आपके पिलर, ख़रीदारों के शब्दों में" }, accent: { en: your buyers' words, hi: ख़रीदारों के शब्दों में }, x: 50, y: 74, w: 120, size: 5.6 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: who a trip suits, hi: किसके लिए }, after: -0.1, text: { en: "Who it suits", hi: "किसके लिए सही" }, x: 80, y: 20, size: 5, rot: 2 }
+              - { kind: line, line: 2, word: { en: your pillars, hi: आपके पिलर }, after: -0.1, text: { en: "Your pillars, in your buyers' words", hi: "आपके पिलर, ख़रीदारों के शब्दों में" }, accent: { en: your buyers' words, hi: ख़रीदारों के शब्दों में }, x: 44, y: 74, w: 96, size: 5.4 }
         say:
           - en: Don't invent pillars in a meeting. Open your chats. The same questions arrive every week.
             hi: पिलर किसी मीटिंग में मत गढ़िए। अपनी चैट खोलिए। हर हफ़्ते वही सवाल आते हैं।

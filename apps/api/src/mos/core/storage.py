@@ -8,9 +8,11 @@ so calls run in a worker thread.
 import asyncio
 import base64
 import hashlib
+import unicodedata
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any, Protocol
+from urllib.parse import quote
 
 import boto3
 from botocore.config import Config
@@ -20,6 +22,66 @@ if TYPE_CHECKING:
     from mypy_boto3_s3 import S3Client
 
     from mos.core.config import Settings
+
+
+_NAME_PUNCTUATION = frozenset("._- ()[]+,&'!#@~")
+# Joiners and variation selectors: they hold Indic letters and emoji sequences together.
+_NAME_JOINERS = frozenset("\u200c\u200d\ufe0e\ufe0f")
+_MAX_NAME_CHARS = 150
+
+
+def _keeps(char: str) -> bool:
+    if char in _NAME_PUNCTUATION or char in _NAME_JOINERS:
+        return True
+    category = unicodedata.category(char)
+    if category[0] in "LMN":
+        return True
+    # Emoji and other pictographs (So), and skin-tone modifiers (Sk).
+    if category in {"So", "Sk"}:
+        return True
+    # Emoji tag characters (subdivision flags such as Scotland).
+    return 0xE0020 <= ord(char) <= 0xE007F
+
+
+def _extends(char: str) -> bool:
+    """True for a character that belongs to the one before it (a mark, joiner or modifier)."""
+    if char in _NAME_JOINERS or unicodedata.category(char)[0] == "M":
+        return True
+    code = ord(char)
+    return 0x1F3FB <= code <= 0x1F3FF or 0xE0020 <= code <= 0xE007F
+
+
+def safe_download_name(filename: str) -> str:
+    """The name a browser saves a download as.
+
+    Letters, vowel signs and other marks, numbers, joiners and emoji are kept; path separators,
+    control characters and anything else is dropped. A long name is cut so that no letter is
+    parted from its vowel signs and no emoji sequence is split.
+    """
+    text = unicodedata.normalize("NFC", filename)
+    kept = "".join(c for c in text if _keeps(c)).strip()
+    if len(kept) > _MAX_NAME_CHARS:
+        end = _MAX_NAME_CHARS
+        # Step back while the cut would part a character from the marks, joiners or
+        # modifiers that belong to it.
+        while end > 0 and (_extends(kept[end]) or kept[end - 1] in _NAME_JOINERS):
+            end -= 1
+        kept = kept[:end]
+    return kept.strip() or "file"
+
+
+def content_disposition(filename: str) -> str:
+    """An attachment header with an ASCII fallback and the full UTF-8 name (RFC 6266/5987)."""
+    name = safe_download_name(filename)
+    ascii_name = "".join(c for c in name if c.isascii() and c not in {'"', "\\"}).strip()
+    if not ascii_name.strip("._- ") or ascii_name.startswith("."):
+        _stem, dot, ext = name.rpartition(".")
+        ascii_ext = "".join(c for c in ext if c.isascii() and c.isalnum()) if dot else ""
+        ascii_name = f"file.{ascii_ext}" if ascii_ext else "file"
+    header = f'attachment; filename="{ascii_name}"'
+    if name != ascii_name:
+        header += f"; filename*=UTF-8''{quote(name, safe='')}"
+    return header
 
 
 @dataclass(frozen=True)
@@ -101,7 +163,7 @@ class S3ObjectStore:
     async def presign_download(
         self, key: str, filename: str, content_type: str, expires_seconds: int
     ) -> str:
-        safe_name = "".join(c for c in filename if c.isalnum() or c in "._- ")[:150] or "file"
+        disposition = content_disposition(filename)
 
         def call() -> str:
             return self._client.generate_presigned_url(
@@ -109,7 +171,7 @@ class S3ObjectStore:
                 Params={
                     "Bucket": self._bucket,
                     "Key": key,
-                    "ResponseContentDisposition": f'attachment; filename="{safe_name}"',
+                    "ResponseContentDisposition": disposition,
                     "ResponseContentType": content_type,
                 },
                 ExpiresIn=expires_seconds,

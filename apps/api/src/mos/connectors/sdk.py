@@ -365,6 +365,9 @@ class Account:
     # tracked pages, backlog 6.3.1; a page numbers resource's pages, 6.3.2), as full HTTPS
     # URLs.
     tracked_urls: tuple[str, ...] = ()
+    # The IANA zone a simulated (practice) account counts its days in: the brand's own.
+    # A real platform reports its account's zone itself: None.
+    time_zone: str | None = None
     access_token: SecretStr | None = field(default=None, repr=False, compare=False)
     prove: TokenProver | None = field(default=None, repr=False, compare=False)
 

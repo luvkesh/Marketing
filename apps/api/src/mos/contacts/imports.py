@@ -118,7 +118,7 @@ def _parse(
     *,
     notice_version: str | None,
     extra_tags: Sequence[str],
-    calling_code: str,
+    calling_code: str | None,
     now: datetime,
     zone: tzinfo = UTC,
 ) -> _Row:
@@ -133,7 +133,7 @@ def _parse(
     phone = addresses.phone(cell("phone"), calling_code) if cell("phone") else None
     if email is None and phone is None:
         raise addresses.AddressError("the row has no email address or phone number")
-    name = " ".join(cell("name").split())[: service.MAX_NAME] or None
+    name = service.nfc(" ".join(cell("name").split()))[: service.MAX_NAME] or None
     try:
         tags = service.tags_of(
             # Commas too: the app's tag boxes say "comma separated", and a sheet typed
@@ -236,7 +236,7 @@ async def run(
     *,
     notice_version: str | None = None,
     tags: Sequence[str] = (),
-    default_calling_code: str = "91",
+    default_calling_code: str | None = "91",
     realm: str = "live",
     time_zone: str = "UTC",
 ) -> ImportResult:
@@ -245,7 +245,9 @@ async def run(
     user = service.person(ctx)
     zone = known_zone(time_zone)
     extra_tags = service.tags_of(tags)
-    if not addresses.CALLING_CODE.fullmatch(default_calling_code):
+    if default_calling_code is not None and not addresses.CALLING_CODE.fullmatch(
+        default_calling_code
+    ):
         raise ProblemError(422, "validation_failed", "a calling code has 1 to 3 digits")
     raw_rows, ignored = _read(text)
     now = datetime.now(UTC)

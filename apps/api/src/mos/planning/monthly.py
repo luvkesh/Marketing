@@ -458,7 +458,10 @@ async def _issues_of(
             _issue("outside_month", f"{day_label(item.day)} is not in {month_label(plan.month)}.")
         )
     fields = _fields(item)
-    if calendar.to_instant(fields.planned_local, calendar.zone(brand)) <= now:
+    skipped = calendar.skipped_time(fields.planned_local, calendar.zone(brand))
+    if skipped is not None:
+        found.append(_issue("time_does_not_exist", skipped))
+    elif calendar.to_instant(fields.planned_local, calendar.zone(brand)) <= now:
         when = f"{day_label(item.day)} at {item.time}"
         found.append(_issue("in_the_past", f"{when} has already passed."))
     try:

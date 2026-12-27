@@ -141,7 +141,7 @@ chapters:
             camera:
               - { x: 50, y: 52, zoom: 1.04 }
             cast:
-              - { art: hero-seo, x: 17, y: 97, h: 72, enter: fade, acts: [{ do: hop, line: 0, word: { en: really yours, hi: सच में आपका }, amt: 4 }, { do: hop, line: 1, word: { en: good news, hi: अच्छी बात }, amt: 6 }, { do: hop, line: 3, word: { en: two days, hi: दो दिन }, amt: 4 }] }
+              - { art: hero-seo, x: 21, y: 97, h: 72, enter: fade, acts: [{ do: hop, line: 0, word: { en: really yours, hi: सच में आपका }, amt: 4 }, { do: hop, line: 1, word: { en: good news, hi: अच्छी बात }, amt: 6 }, { do: hop, line: 3, word: { en: two days, hi: दो दिन }, amt: 4 }] }
             words:
               - { kind: card, line: 0, word: { en: SPF, hi: SPF }, after: -0.1, icon: key, text: { en: "SPF and DKIM", hi: "SPF और DKIM" }, x: 66, y: 24, w: 92, size: 5.4 }
               - { kind: card, line: 1, word: { en: DMARC, hi: DMARC }, after: -0.1, icon: shield-check, text: { en: "A DMARC record", hi: "एक DMARC रिकॉर्ड" }, x: 66, y: 40, w: 92, size: 5.4 }
@@ -176,6 +176,7 @@ chapters:
             camera:
               - { x: 50, y: 52, zoom: 1.06 }
             cast:
+              - { art: icon-mail, x: 42, y: 94, h: 24, enter: fade, idle: none, shadow: 1, acts: [{ do: shake, line: 2, word: { en: Go over, hi: ऊपर गए }, amt: 2 }] }
               - { art: judge, x: 76, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 1, word: { en: never, hi: कभी मत }, amt: 4 }, { do: shake, line: 2, word: { en: Go over, hi: ऊपर गए }, amt: 1.2 }] }
             words:
               - { kind: line, line: 0, word: { en: spam rate, hi: स्पैम रेट }, after: -0.2, text: { en: "Your spam rate", hi: "आपका स्पैम रेट" }, accent: { en: spam rate, hi: स्पैम रेट }, x: 34, y: 24, w: 90, size: 9.4, until: { line: 1, after: -0.2 } }

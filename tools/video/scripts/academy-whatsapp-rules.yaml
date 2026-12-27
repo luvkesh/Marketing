@@ -59,12 +59,12 @@ chapters:
               - { x: 50, y: 52, zoom: 1.04 }
             cast:
               - { art: hero-data, x: 22, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 0, word: { en: cost nothing, hi: कोई पैसा नहीं }, amt: 5 }, { do: hop, line: 1, word: { en: country code, hi: कंट्री कोड }, amt: 4 }] }
-              - { art: icon-globe, x: 84, y: 92, h: 30, line: 1, word: { en: country code, hi: कंट्री कोड }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-globe, x: 83, y: 90, h: 24, line: 1, word: { en: country code, hi: कंट्री कोड }, after: -0.3, enter: drop, idle: none, shadow: 1 }
             words:
               - { kind: line, line: 0, after: 0.0, text: { en: "Since 1 July 2025", hi: "1 जुलाई 2025 से" }, accent: { en: 1 July 2025, hi: 1 जुलाई 2025 }, x: 66, y: 34, w: 80, size: 8, until: { line: 0, word: { en: each message delivered, hi: डिलीवर हुए }, after: -0.3 } }
               - { kind: card, line: 0, word: { en: each message delivered, hi: डिलीवर हुए }, after: -0.1, icon: coins, text: { en: "Yours: a meter running", hi: "आपका: मीटर चालू" }, x: 66, y: 26, w: 88, size: 5.8 }
               - { kind: card, line: 0, word: { en: cost nothing, hi: कोई पैसा नहीं }, after: -0.1, icon: message-circle, text: { en: "Theirs to you: free", hi: "उनका आपको: मुफ़्त" }, accent: { en: free, hi: मुफ़्त }, x: 66, y: 42, w: 88, size: 5.8 }
-              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: why you are writing, hi: क्यों लिख }, after: 0.0, text: { en: "Why, and to where", hi: "क्यों, और कहाँ" }, x: 66, y: 62, size: 7, rot: -3 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: why you are writing, hi: क्यों लिख }, after: 0.0, text: { en: "Why, and to where", hi: "क्यों, और कहाँ" }, x: 60, y: 62, size: 7, rot: -3 }
             shade:
               - { side: right, line: 0, after: -2, amt: 0.45, reach: 70 }
         say:
@@ -216,6 +216,7 @@ chapters:
             camera:
               - { x: 50, y: 52, zoom: 1.06 }
             cast:
+              - { art: icon-message-circle, x: 42, y: 94, h: 24, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: Green, hi: हरी }, amt: 5 }, { do: dim, line: 1, word: { en: Red means, hi: लाल का }, after: 0.1 }] }
               - { art: judge, x: 78, y: 97, h: 72, enter: fade, acts: [{ do: hop, line: 0, word: { en: Green, hi: हरी }, amt: 4 }, { do: shake, line: 1, word: { en: in danger, hi: ख़तरे }, amt: 1.2 }] }
             words:
               - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: Green, hi: हरी }, after: 0.0, text: { en: "Green", hi: "हरी" }, x: 34, y: 32, size: 8.4, rot: -3, until: { line: 1, word: { en: Red means, hi: लाल का }, after: -0.2 } }

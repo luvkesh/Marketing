@@ -163,7 +163,7 @@ chapters:
           - { do: scroll, target: { role: region, name: Two-step sign-in }, line: 1 }
           - { do: zoom, target: { role: region, name: Two-step sign-in }, scale: 1.15, middle: true, line: 1 }
           - { do: ring, target: { role: region, name: Two-step sign-in }, line: 1 }
-          - { do: zoom, target: { role: button, name: Sign out and set it up }, scale: 1.9, middle: true, line: 2 }
+          - { do: zoom, target: { css: "[aria-label='Two-step sign-in'] li:has(button:has-text('Sign out and set it up'))" }, scale: 1.7, middle: true, line: 2 }
           - { do: hover, target: { role: button, name: Sign out and set it up }, line: 2 }
 
   - id: text

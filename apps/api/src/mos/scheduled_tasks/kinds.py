@@ -27,7 +27,7 @@ composed in the sync route rather than one service function.
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Any, Final, Literal
 from uuid import UUID
 
@@ -335,22 +335,46 @@ async def _research_question(rc: RunContext) -> Outcome:
 
 
 async def _weekly_review(rc: RunContext) -> Outcome:
-    row, created = await marketing_review.make(
+    row, outcome = await marketing_review.make(
         rc.session, rc.ctx, rc.task.brand_id, realm=rc.task.data_realm, today=rc.today
+    )
+    assert row is not None  # noqa: S101 - create is on
+    # The week before may have had late numbers since its review (estimates settled, orders
+    # imported later): it is made again when they changed it, never made new.
+    earlier, again = await marketing_review.make(
+        rc.session,
+        rc.ctx,
+        rc.task.brand_id,
+        realm=rc.task.data_realm,
+        today=rc.today - timedelta(days=7),
+        create=False,
     )
     week = _days(row.week_start, row.week_end)
     actions = [str(a["title"]) for a in row.actions]
-    if not created:
+    if outcome == "kept":
         result = f"The weekly review for {week} was already made."
+    elif outcome == "remade":
+        result = f"Made the weekly review for {week} again: late numbers changed it."
     elif actions:
         result = f"Made the weekly review for {week}. Top actions: {'; '.join(actions)}."
     else:
         result = f"Made the weekly review for {week}. Nothing needs doing first."
+    if earlier is not None and again == "remade":
+        result += (
+            f" The review for {_days(earlier.week_start, earlier.week_end)} was made again:"
+            " late numbers changed it."
+        )
     return Outcome(
         result[:500],
         "marketing_review",
         row.id,
-        {"created": created, "facts": len(row.facts), "actions": [a["key"] for a in row.actions]},
+        {
+            "created": outcome == "made",
+            "remade": outcome == "remade",
+            "earlier_remade": again == "remade",
+            "facts": len(row.facts),
+            "actions": [a["key"] for a in row.actions],
+        },
     )
 
 

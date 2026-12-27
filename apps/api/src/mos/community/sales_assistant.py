@@ -48,7 +48,12 @@ from mos.community.assistant_models import (
     SalesAssistantAnswer,
     SalesAssistantSetting,
 )
-from mos.community.escalation import escalation
+from mos.community.escalation import (
+    STOP_TOPIC,
+    answer_commits,
+    customer_needs_person,
+    escalation,
+)
 from mos.community.models import CommunityComment, CommunityReply
 from mos.connectors.sdk import InboundMessage
 from mos.core.db import OrgContext
@@ -77,7 +82,10 @@ MAX_DESCRIPTION: Final = 1_000
 MAX_DAILY: Final = 500
 # Intents a person handles whatever the answer says.
 PERSON_INTENTS: Final = frozenset({"order_or_booking", "complaint", "other"})
-_WORD: Final = re.compile(r"[^\W\d_]{3,}")
+# Letters with their combining marks: Devanagari vowel signs are not ``\w`` in Python, and
+# without them "शिमला" would fall apart into pieces shorter than a word.
+_WORD: Final = re.compile(r"(?:[^\W\d_]|[\u0900-\u0963\u0970-\u097f])+")
+_MIN_WORD: Final = 3
 
 
 def active_agent() -> AgentDefinition | None:
@@ -174,6 +182,8 @@ async def set_enabled(
         row.changed_by = ctx.user_id
         row.changed_at = now
     await session.flush()
+    if before and not enabled:
+        await stop_waiting_replies(session, ctx, brand_id, NOT_SENT_OFF)
     if before != enabled:
         await audit.record(
             session,
@@ -230,6 +240,11 @@ async def consider(
     )
     newest: dict[tuple[UUID, str], CommunityComment] = {}
     for comment in comments:
+        # A customer who asks for a person, is abusive or wants to cancel or stop gets a
+        # person, whatever a model would make of it (escalation.CUSTOMER_RULE).
+        asked = customer_needs_person(comment.text)
+        if asked is not None:
+            await _to_person(session, ctx, comment, asked.because())
         newest[(comment.integration_account_id, comment.author_ref)] = comment
     if not newest:
         return []
@@ -283,6 +298,32 @@ async def consider(
     return made
 
 
+async def _to_person(
+    session: AsyncSession, ctx: OrgContext, comment: CommunityComment, because: str
+) -> None:
+    """The message goes to a person by rule (like ``escalation_terms@1``); nothing is sent."""
+    if comment.status != "new":
+        return
+    comment.status = "escalated"
+    comment.category = "escalate"
+    comment.categorized_by = "rule"
+    comment.escalated_because = because[:300]
+    await session.flush()
+    data = {"before": {"status": "new"}, "status": "escalated", "because": because[:300]}
+    await audit.record(
+        session, ctx, "community.comment.decided", "community_comment", comment.id, data
+    )
+    await outbox.emit(
+        session,
+        ctx,
+        "community.comment.decided",
+        "community_comment",
+        comment.id,
+        data,
+        brand_id=comment.brand_id,
+    )
+
+
 async def _person_needed(session: AsyncSession, comment: CommunityComment) -> bool:
     """A person is already needed in this chat: an escalated message of the same customer is
     still open. The assistant stays out until a person has dealt with it."""
@@ -302,7 +343,7 @@ async def _person_needed(session: AsyncSession, comment: CommunityComment) -> bo
 
 
 def _words(text: str) -> set[str]:
-    return {w.lower() for w in _WORD.findall(text)}
+    return {w.lower() for w in _WORD.findall(text) if len(w) >= _MIN_WORD}
 
 
 def _clip(value: str | None, limit: int) -> str | None:
@@ -367,6 +408,17 @@ async def _conversation(session: AsyncSession, comment: CommunityComment) -> lis
     return [turn for _, _, turn in turns[-MAX_TURNS:]]
 
 
+def _product(p: Product) -> SalesProduct:
+    return SalesProduct(
+        ref=p.sku,
+        name=p.name,
+        category=_clip(p.category, 200),
+        description=_clip(p.description, MAX_DESCRIPTION),
+        price=price_text(p),
+        availability=p.availability,
+    )
+
+
 async def agent_input(session: AsyncSession, row: SalesAssistantAnswer) -> SalesAnswerRequest:
     comment = await session.get(CommunityComment, row.comment_id)
     brand = await session.get(Brand, row.brand_id)
@@ -386,17 +438,7 @@ async def agent_input(session: AsyncSession, row: SalesAssistantAnswer) -> Sales
         language=brand.default_language,
         message=comment.text,
         conversation=conversation,
-        products=[
-            SalesProduct(
-                ref=p.sku,
-                name=p.name,
-                category=_clip(p.category, 200),
-                description=_clip(p.description, MAX_DESCRIPTION),
-                price=price_text(p),
-                availability=p.availability,
-            )
-            for p in chosen(products, said)
-        ],
+        products=[_product(p) for p in chosen(products, said)],
         reply_limit=replies.reply_limit(whatsapp.CHANNEL),
     )
 
@@ -407,17 +449,82 @@ async def agent_input(session: AsyncSession, row: SalesAssistantAnswer) -> Sales
 @dataclass(frozen=True)
 class Decision:
     """``send`` is the routine rule for the answer (AUTONOMY_POLICY.md §3, whatsapp.reply);
-    otherwise ``code`` and ``reason`` say why a person answers."""
+    otherwise ``code`` and ``reason`` say why a person answers, in plain words. ``rule`` is
+    the word rule that matched, with the words, for the audit log (never shown as is)."""
 
     send: bool
     code: str | None = None
     reason: str | None = None
+    rule: str | None = None
 
 
-def decide(output: SalesAnswer) -> Decision:
+# An answer that cites no product may only be a short pleasantry ("Hi! How can I help?",
+# "You're welcome."): it may not state anything about a product, whatever intent the model
+# gave it (t4-06: "greeting" must not turn the product rule off).
+MAX_PLEASANTRY_WORDS: Final = 25
+_CLAIM: Final = re.compile(
+    r"(?<![\w\u0900-\u097f])("
+    r"in stock|stock|available|availability|sold out|includes?|included|including|price|"
+    r"prices|priced|cost|costs|rupees?|rs\.?|inr|package|packages|seats?|rooms?|nights?|"
+    r"उपलब्ध|कीमत|दाम|रुपये|रुपए"
+    r")(?![\w\u0900-\u097f])|[₹$€£\d]",
+    re.IGNORECASE,
+)
+# Words in product names that say nothing about which product it is.
+_GENERIC: Final = frozenset(
+    {
+        "and",
+        "the",
+        "for",
+        "with",
+        "holiday",
+        "holidays",
+        "trip",
+        "trips",
+        "tour",
+        "tours",
+        "package",
+        "weekend",
+        "night",
+        "nights",
+        "day",
+        "days",
+        "beach",
+        "stay",
+        "break",
+        "city",
+        "special",
+        "plan",
+        "pack",
+        "offer",
+    }
+)
+
+
+def _named(answer: str, names: Sequence[str]) -> bool:
+    """Whether the answer names a catalog product by a word of its name or its ref."""
+    said = _words(answer)
+    lowered = answer.lower()
+    return any(name.lower() in lowered or (_words(name) - _GENERIC) & said for name in names)
+
+
+def decide(
+    output: SalesAnswer,
+    *,
+    message: str = "",
+    products: Sequence[SalesProduct] = (),
+) -> Decision:
     """Whether the assistant's answer may be asked of the gateway, or a person answers.
-    Deterministic: the model's own confidence and intent can only send it to a person."""
+    Deterministic: the model's own confidence and intent can only send it to a person.
+    ``message`` is the customer's message and ``products`` the catalog it was given: a
+    customer who asks for a person, is abusive or wants to cancel or stop gets a person
+    (``escalation.CUSTOMER_RULE``), and so does an answer that promises a discount, a free
+    thing, a booking, a guarantee or a date (``escalation.ANSWER_RULE``), or that cites no
+    product but says something about one."""
     answer = (output.answer or "").strip()
+    asked = customer_needs_person(message) if message else None
+    if asked is not None:
+        return Decision(False, "intent", _CUSTOMER_REASONS[asked.topic], asked.because())
     if output.handoff or not answer:
         why = (output.handoff_reason or "").strip() or "The assistant asked for a person."
         return Decision(False, "assistant_asked", why)
@@ -431,10 +538,44 @@ def decide(output: SalesAnswer) -> Decision:
         )
     match = escalation(answer)
     if match is not None:
-        return Decision(False, "always_human", f"Its answer was held: {match.because()}.")
-    if output.intent == "product_question" and not output.product_refs:
-        return Decision(False, "no_product", "Its answer names no product of the catalog.")
+        return Decision(
+            False,
+            "always_human",
+            f"Its answer mentions {match.topic}, which a person handles.",
+            match.because(),
+        )
+    cited = [p for p in products if p.ref in set(output.product_refs)]
+    stated = " ".join(f"{p.name} {p.category or ''} {p.description or ''}" for p in cited)
+    promise = answer_commits(answer, stated)
+    if promise is not None:
+        return Decision(
+            False,
+            "always_human",
+            f"Its answer promises {promise.topic}, which only a person may offer.",
+            promise.because(),
+        )
+    if not output.product_refs:
+        if output.intent == "product_question":
+            return Decision(False, "no_product", "Its answer names no product of the catalog.")
+        names = [n for p in products for n in (p.name, p.ref)]
+        if (
+            len(answer.split()) > MAX_PLEASANTRY_WORDS
+            or _CLAIM.search(answer)
+            or _named(answer, names)
+        ):
+            return Decision(
+                False,
+                "no_product",
+                "Its answer says something about a product but cites none of the catalog.",
+            )
     return Decision(True)
+
+
+_CUSTOMER_REASONS: Final = {
+    "a request for a person": "The customer asked to talk to a person.",
+    "abuse or anger": "The customer sounds upset or abusive: a person answers.",
+    STOP_TOPIC: "The customer may want to cancel or stop messages: a person answers.",
+}
 
 
 # --- the workflow's steps ----------------------------------------------------------------------
@@ -446,6 +587,21 @@ DRAFT_ONLY: Final = (
 HANDLED_FIRST: Final = "A person dealt with the message first."
 WROTE_AGAIN: Final = "The customer wrote again: the newer message is answered instead."
 TURNED_OFF: Final = "The assistant was turned off before it answered."
+# Before its answer goes (``recheck``): what changed since it was written.
+NOT_SENT_OFF: Final = "The assistant was turned off before its answer went, so it was not sent."
+PERSON_FIRST: Final = "A person answered the message first, so the assistant's answer was not sent."
+WAITING_FOR_PERSON: Final = (
+    "The customer is waiting for a person in this chat, so the assistant's answer was not sent."
+)
+PRODUCT_CHANGED: Final = (
+    "A product its answer quotes was changed or taken out of the catalog before it went, "
+    "so it was not sent: a person answers."
+)
+LOWERED: Final = (
+    "Your AI controls for WhatsApp replies were set to drafts before it went, so it was not "
+    "sent: send it yourself if it is still right."
+)
+QUOTED: Final = "quoted"
 
 
 async def _locked(session: AsyncSession, answer_id: UUID) -> SalesAssistantAnswer:
@@ -484,6 +640,7 @@ async def _finish(
         "reply_id": str(row.reply_id) if row.reply_id else None,
         "product_refs": list(row.product_refs),
         "checks": list(row.checks.get("issues", [])),
+        "rule": row.checks.get("rule"),
     }
     event = f"sales_assistant.{status}"
     await audit.record(session, ctx, event, "sales_assistant_answer", row.id, data)
@@ -512,6 +669,124 @@ async def unwanted(session: AsyncSession, row: SalesAssistantAnswer) -> str | No
         .limit(1)
     )
     return WROTE_AGAIN if newer is not None else None
+
+
+async def _quoted_changed(session: AsyncSession, row: SalesAssistantAnswer) -> bool:
+    """A product the answer cites is no longer active, or its price is not the one the
+    answer was written from."""
+    if not row.product_refs:
+        return False
+    found = {
+        p.sku: p
+        for p in await session.scalars(
+            select(Product).where(
+                Product.brand_id == row.brand_id, Product.sku.in_(list(row.product_refs))
+            )
+        )
+    }
+    quoted = row.checks.get(QUOTED)
+    for ref in row.product_refs:
+        product = found.get(ref)
+        if product is None or product.status != "active":
+            return True
+        if isinstance(quoted, dict) and ref in quoted and quoted[ref] != price_text(product):
+            return True
+    return False
+
+
+async def recheck(session: AsyncSession, ctx: OrgContext, reply: CommunityReply) -> str | None:
+    """Right before the assistant's reply is asked of the gateway or sent (and while it
+    waits for an approval): why it must not go now, if so. What was decided when it was
+    written may no longer hold: a person answered first or the customer wrote again (the
+    newer message is answered instead), the chat now waits for a person, the assistant was
+    turned off, a product it quotes changed or left the catalog (a person answers), or the
+    brand's level for WhatsApp replies is now drafts only (it becomes a draft). The answer's
+    own record says so; the caller fails the reply with the reason. None when it may go."""
+    row = await session.scalar(
+        select(SalesAssistantAnswer)
+        .where(SalesAssistantAnswer.reply_id == reply.id)
+        .with_for_update()
+    )
+    if row is None:
+        return None
+    now = datetime.now(UTC)
+    comment = await session.get(CommunityComment, reply.comment_id)
+    assert comment is not None  # noqa: S101 (composite FK)
+    other = await session.scalar(
+        select(CommunityReply.id)
+        .where(
+            CommunityReply.comment_id == comment.id,
+            CommunityReply.id != reply.id,
+            CommunityReply.status != "failed",
+        )
+        .limit(1)
+    )
+    if comment.status != "new" or other is not None:
+        await _finish(session, ctx, row, "skipped", PERSON_FIRST, now)
+        return PERSON_FIRST
+    newer = await session.scalar(
+        select(CommunityComment.id)
+        .where(
+            CommunityComment.integration_account_id == comment.integration_account_id,
+            CommunityComment.author_ref == comment.author_ref,
+            CommunityComment.commented_at > comment.commented_at,
+        )
+        .limit(1)
+    )
+    if newer is not None:
+        await _finish(session, ctx, row, "skipped", WROTE_AGAIN, now)
+        return WROTE_AGAIN
+    if await _person_needed(session, comment):
+        await _finish(session, ctx, row, "skipped", WAITING_FOR_PERSON, now)
+        return WAITING_FOR_PERSON
+    setting = await _setting(session, row.brand_id)
+    if setting is None or not setting.enabled:
+        await _finish(session, ctx, row, "skipped", NOT_SENT_OFF, now)
+        return NOT_SENT_OFF
+    if await _quoted_changed(session, row):
+        await _hand_off(session, ctx, row, "invalid_answer", PRODUCT_CHANGED, now)
+        return PRODUCT_CHANGED
+    level = await governance.resolve_autonomy(
+        session, row.brand_id, DEPARTMENT, whatsapp.CHANNEL, ACTION
+    )
+    if level < ASK_FROM_LEVEL:
+        await _finish(session, ctx, row, "drafted", LOWERED, now)
+        return LOWERED
+    return None
+
+
+async def stop_waiting_replies(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    reason: str,
+    *,
+    comment_id: UUID | None = None,
+) -> int:
+    """Fails the assistant's replies that have not gone yet (queued or waiting for an
+    approval) for the brand, or for one message: the assistant was turned off, or a person
+    is answering the message themselves. Their answers are skipped with the reason."""
+    query = select(CommunityReply).where(
+        CommunityReply.brand_id == brand_id,
+        CommunityReply.requested_by_agent.is_not(None),
+        CommunityReply.status.in_(("queued", "awaiting_approval")),
+    )
+    if comment_id is not None:
+        query = query.where(CommunityReply.comment_id == comment_id)
+    rows = list(
+        await session.scalars(query.with_for_update().execution_options(populate_existing=True))
+    )
+    now = datetime.now(UTC)
+    for reply in rows:
+        await replies.cancel(session, ctx, reply, reason)
+        answer = await session.scalar(
+            select(SalesAssistantAnswer)
+            .where(SalesAssistantAnswer.reply_id == reply.id)
+            .with_for_update()
+        )
+        if answer is not None and answer.status == "replied":
+            await _finish(session, ctx, answer, "skipped", reason, now)
+    return len(rows)
 
 
 async def start(
@@ -611,25 +886,36 @@ async def record_answer(
     why = await unwanted(session, row)
     if why is not None:
         return await _finish(session, ctx, row, "skipped", why, now)
-    decision = decide(output)
+    comment = await session.get(CommunityComment, row.comment_id)
+    assert comment is not None  # noqa: S101 (composite FK)
+    catalog = list(await session.scalars(select(Product).where(Product.brand_id == row.brand_id)))
+    decision = decide(output, message=comment.text, products=[_product(p) for p in catalog])
+    if decision.rule is not None:
+        row.checks = {**row.checks, "rule": decision.rule}
     if not decision.send:
         return await _hand_off(
             session, ctx, row, decision.code or "assistant_asked", decision.reason or "", now
         )
+    # What it quoted, so a product archived or repriced before the answer goes stops it.
+    by_ref = {p.sku: p for p in catalog}
+    row.checks = {
+        **row.checks,
+        QUOTED: {ref: price_text(by_ref[ref]) for ref in row.product_refs if ref in by_ref},
+    }
     assert row.answer is not None  # noqa: S101 (decide sends only an answer)
     level = await governance.resolve_autonomy(
         session, row.brand_id, DEPARTMENT, whatsapp.CHANNEL, ACTION
     )
     if level < ASK_FROM_LEVEL:
         return await _finish(session, ctx, row, "drafted", DRAFT_ONLY, now)
-    comment = await session.get(CommunityComment, row.comment_id, with_for_update=True)
-    assert comment is not None  # noqa: S101 (composite FK)
+    locked = await session.get(CommunityComment, row.comment_id, with_for_update=True)
+    assert locked is not None  # noqa: S101 (composite FK)
     try:
         async with session.begin_nested():
             asked = await replies.request_as_agent(
                 session,
                 ctx,
-                comment,
+                locked,
                 text=row.answer,
                 agent_ref=agent_ref,
                 starter=row.started_by,

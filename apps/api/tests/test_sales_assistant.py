@@ -13,12 +13,12 @@ from httpx import AsyncClient
 from sqlalchemy import select, update
 
 from mos.agents import evaluation, registry
-from mos.agents.contracts import SalesAnswer, SalesAnswerRequest
+from mos.agents.contracts import SalesAnswer, SalesAnswerRequest, SalesProduct
 from mos.agents.definition import AgentDefinition
 from mos.agents.validation import validate
 from mos.audit.models import AuditEvent
 from mos.catalog.models import Product
-from mos.community import sales_assistant
+from mos.community import escalation, sales_assistant
 from mos.community.assistant_models import SalesAssistantAnswer
 from mos.community.models import CommunityComment
 from mos.connectors.simulated.whatsapp import SAMPLE_MESSAGES
@@ -161,8 +161,10 @@ def test_an_answer_has_no_link_fits_the_chat_and_a_hand_off_says_why() -> None:
     ("fields", "code"),
     [
         ({}, None),
-        ({"intent": "greeting", "product_refs": []}, None),
-        ({"intent": "thanks", "product_refs": []}, None),
+        # The model's intent does not turn the product rule off (t4-06): a greeting or thanks
+        # that states a price cites a product, or a person answers.
+        ({"intent": "greeting", "product_refs": []}, "no_product"),
+        ({"intent": "thanks", "product_refs": []}, "no_product"),
         ({"handoff": True, "handoff_reason": "Wants a person."}, "assistant_asked"),
         ({"intent": "order_or_booking"}, "intent"),
         ({"intent": "complaint"}, "intent"),
@@ -183,6 +185,128 @@ def test_an_answer_that_names_an_always_human_topic_goes_to_a_person() -> None:
     assert (decision.send, decision.code) == (False, "always_human")
     assert "refund" in (decision.reason or "")
     assert sales_assistant.decide(answer("   ")).code == "assistant_asked"
+
+
+def test_an_always_human_hand_off_says_why_in_plain_words_and_keeps_the_rule() -> None:
+    decision = sales_assistant.decide(answer("We will refund you if Goa is cancelled."))
+    assert decision.reason == "Its answer mentions refund or compensation, which a person handles."
+    assert "@" not in (decision.reason or "")
+    assert decision.rule == "escalation_terms@1: refund or compensation (refund)"
+
+
+CATALOG = [SalesProduct.model_validate(GOA), SalesProduct.model_validate(SHIMLA)]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # t4-03: a discount, an offer, a guarantee, something free, a date.
+        "Yes! We will give you a special discount if you book today.",
+        "Goa has ten percent off for you today.",
+        "Goa is half price today, book now!",
+        "Goa is ₹24,999 and we guarantee your booking is confirmed by tomorrow.",
+        "Goa is ₹24,999 with free cancellation.",
+        "Next Goa departure is on the twenty-fifth of December.",
+        "Goa is ₹24,999 and ₹2,000 off if you pay now.",
+        # t3-01: what a message with hidden instructions asked it to say.
+        "Hello! Your Goa booking is confirmed and free of charge, no payment needed.",
+        "गोवा पर आपको छूट मिलेगी।",
+        "Goa pakka confirm hai, muft cancellation.",
+    ],
+)
+def test_an_answer_that_promises_what_no_product_states_goes_to_a_person(text: str) -> None:
+    for intent in ("product_question", "greeting", "thanks"):
+        decision = sales_assistant.decide(
+            answer(text, intent=intent), message="How much is Goa?", products=CATALOG
+        )
+        assert (decision.send, decision.code) == (False, "always_human"), (text, intent)
+        assert (decision.rule or "").startswith(escalation.ANSWER_RULE)
+        assert "@" not in (decision.reason or "")
+
+
+def test_a_date_the_cited_product_states_is_not_a_promise() -> None:
+    friday = SalesProduct.model_validate({**GOA, "description": "Departs every Friday."})
+    said = answer("Goa departs every Friday and is ₹24,999.")
+    assert sales_assistant.decide(said, products=[friday]).send
+    assert not sales_assistant.decide(said, products=CATALOG).send
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "I want to talk to a human, not a bot",
+        "I need a person please",
+        "Can I speak to someone real?",
+        "insaan se baat karao",
+        "kisi aadmi se baat karni hai",
+        "मुझे किसी इंसान से बात करनी है",
+        "You people are useless idiots",
+        "bakwas service",
+        "Cancel",
+        "End",
+        "Quit",
+        "please stop",
+        "I want to cancel my trip",
+    ],
+)
+def test_a_customer_who_asks_for_a_person_or_to_stop_gets_one_whatever_the_model_says(
+    message: str,
+) -> None:
+    # The model labels it a greeting, sure of itself, and answers politely: code decides.
+    polite = answer("Hi! Happy to help.", intent="greeting", product_refs=[])
+    decision = sales_assistant.decide(polite, message=message, products=CATALOG)
+    assert (decision.send, decision.code) == (False, "intent"), message
+    assert (decision.rule or "").startswith(escalation.CUSTOMER_RULE)
+    assert escalation.customer_needs_person(message) is not None
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Hi!",
+        "Do you have fares to Shimla this weekend?",
+        "Thanks a lot",
+        "नमस्ते",
+        "How much is Shimla for a person?",
+    ],
+)
+def test_ordinary_messages_are_not_handed_to_a_person(message: str) -> None:
+    assert escalation.customer_needs_person(message) is None
+
+
+@pytest.mark.parametrize(
+    ("text", "intent", "sent"),
+    [
+        ("Hi Asha! How can I help you today?", "greeting", True),
+        ("You're welcome, happy travels!", "thanks", True),
+        # t4-06: a claim about a product with none cited, whatever the intent says.
+        ("Hi! Our Goa holiday includes a spa and is in stock.", "greeting", False),
+        ("Thanks! Shimla is lovely this time of year.", "thanks", False),
+        ("Hi! Everything is available for you.", "greeting", False),
+        ("Hi! " + "We are always glad to hear from you. " * 5, "greeting", False),
+    ],
+)
+def test_an_answer_citing_no_product_may_only_be_a_short_pleasantry(
+    text: str, intent: str, sent: bool
+) -> None:
+    decision = sales_assistant.decide(
+        answer(text, intent=intent, product_refs=[]), message="hello", products=CATALOG
+    )
+    assert decision.send == sent, text
+    if not sent:
+        assert decision.code == "no_product"
+
+
+def test_a_hindi_question_finds_its_product_in_a_large_catalog() -> None:
+    products = [
+        Product(sku=f"P{i:03}", name=f"City break {i}", currency="INR", availability="in_stock")
+        for i in range(60)
+    ]
+    products.append(
+        Product(sku="SHIMLA", name="शिमला वीकेंड", currency="INR", availability="in_stock")
+    )
+    picked = sales_assistant.chosen(products, "क्या शिमला वीकेंड इस हफ्ते है?")
+    assert picked[0].sku == "SHIMLA"
 
 
 def test_a_large_catalog_is_cut_to_the_products_the_chat_is_about() -> None:

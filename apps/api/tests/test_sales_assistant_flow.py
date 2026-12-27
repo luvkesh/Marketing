@@ -22,12 +22,14 @@ from temporalio.client import Client
 from mos.agents import registry
 from mos.audit.models import AuditEvent
 from mos.community import replies, sales_assistant
+from mos.community.models import CommunityComment, CommunityReply
 from mos.connectors.simulated.whatsapp import SAMPLE_MESSAGES
 from mos.core.config import Settings, get_settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.ids import uuid7
 from mos.core.storage import S3ObjectStore
 from mos.governance.models import ActionRequest, Approval
+from mos.integrations.models import IntegrationAccount
 from mos.knowledge.embeddings import LocalHashingEmbedder
 from mos.model_gateway.service import Gateway
 from mos.model_gateway.types import Completion, ModelRequest, Route
@@ -57,7 +59,7 @@ from tests.test_publish_engine import TOKENS
 from tests.test_reply_workflow import settings, temporal_client  # noqa: F401 (fixtures)
 from tests.test_sales_assistant import answers, assistants, product, turn
 from tests.test_trend_flow import owner_ctx
-from tests.test_whatsapp_inbox import inbox_of, read, send, twin
+from tests.test_whatsapp_inbox import body, inbox_of, read, send, twin
 
 INPUT = re.compile(r'<input contract="sales.answer_request@1">\n(.*)\n</input>', re.S)
 ASHA = SAMPLE_MESSAGES[0][0]
@@ -513,3 +515,191 @@ async def test_the_relay_starts_the_assistant_and_its_reply_is_sent(
         await redis.delete(stream_key(UUID(t.org)))
         await redis.aclose()
     assert [(m.to, m.text) for m in twin().sent(ref)] == [(ASHA, ANSWER)]
+
+
+# --- checked again right before it goes (t4-07 .. t4-10) ------------------------------------
+
+
+async def waiting_for_approval(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> tuple[dict[str, Any], Approval]:
+    """At L3: the assistant's answer to Asha waits for an approval."""
+    asked = await answer_of(t, QUESTION)
+    assert await run(t, test_db, asked["id"], Assistant()) == "replied"
+    (reply,) = (await t.call("viewer", "GET", "/replies")).json()
+    assert await send(t, test_db, s3_store, reply["id"]) == "awaiting_approval"
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        approval = await session.scalar(
+            select(Approval).where(Approval.action_request_id.isnot(None))
+        )
+    assert approval is not None
+    return reply, approval
+
+
+async def approve(t: Team, approval: Approval) -> None:
+    decided = await t.call(
+        "approver", "POST", f"/approvals/{approval.id}/decision", {"decision": "approve"}
+    )
+    assert decided.status_code in (200, 409), decided.text
+
+
+async def reply_of(t: Team, reply_id: str) -> dict[str, Any]:
+    (row,) = [r for r in (await t.call("viewer", "GET", "/replies")).json() if r["id"] == reply_id]
+    return dict(row)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("level_now", [3, 4])
+async def test_a_person_who_answers_first_cancels_the_assistants_answer(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, level_now: int
+) -> None:
+    _, ref = await opened(t)
+    await level(t, test_db, level_now)
+    asked = await answer_of(t, QUESTION)
+    assert await run(t, test_db, asked["id"], Assistant()) == "replied"
+    (reply,) = (await t.call("viewer", "GET", "/replies")).json()
+    if level_now == 3:
+        assert await send(t, test_db, s3_store, reply["id"]) == "awaiting_approval"
+    comment = (await inbox_of(t))[QUESTION]
+    mine = await t.call(
+        "marketer", "POST", f"/comments/{comment['id']}/replies", body("A person here: 8,999.")
+    )
+    assert mine.status_code == 201, mine.text
+    # The person's reply cancels the assistant's at once: it never goes, approved or not.
+    assert (await reply_of(t, reply["id"]))["status"] == "failed"
+    assert await send(t, test_db, s3_store, mine.json()["id"]) == "sent"
+    if level_now == 3:
+        async with tenant_session(system(t), test_db.app_maker) as session:
+            approval = await session.scalar(
+                select(Approval).where(Approval.action_request_id.isnot(None))
+            )
+        assert approval is not None
+        await approve(t, approval)
+    assert await send(t, test_db, s3_store, reply["id"]) == "failed"
+    assert [m.text for m in twin().sent(ref)] == ["A person here: 8,999."]
+    row = await answer_of(t, QUESTION)
+    assert (row["status"], row["reason"]) == ("skipped", sales_assistant.PERSON_FIRST)
+    assert (await reply_of(t, reply["id"]))["reason"] == sales_assistant.PERSON_FIRST
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    "newer",
+    [
+        "Actually forget Shimla, what about Manali?",
+        "Please stop messaging me",
+        "Cancel",
+        "I want to talk to a human",
+    ],
+)
+async def test_a_newer_message_stops_the_waiting_answer_at_l4_and_after_approval(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, newer: str
+) -> None:
+    account, ref = await opened(t)
+    await level(t, test_db, 4)
+    asked = await answer_of(t, QUESTION)
+    assert await run(t, test_db, asked["id"], Assistant()) == "replied"
+    (reply,) = (await t.call("viewer", "GET", "/replies")).json()
+    # What the Reply workflow does: read the account, then attempt.
+    twin().receive(ref, ASHA, "Asha", newer)
+    await read(t, account)
+    assert await send(t, test_db, s3_store, reply["id"]) == "failed"
+    assert twin().sent(ref) == []
+    assert (await reply_of(t, reply["id"]))["reason"] == sales_assistant.WROTE_AGAIN
+    assert (await answer_of(t, QUESTION))["status"] == "skipped"
+    if newer != "Actually forget Shimla, what about Manali?":
+        # Stop, cancel and a request for a person go to a person, never to the assistant.
+        escalated = (await inbox_of(t))[newer]
+        assert escalated["status"] == "escalated"
+        assert escalated["id"] not in {a["comment_id"] for a in await answers(t)}
+
+
+@pytest.mark.integration
+async def test_at_l3_an_approved_answer_the_customer_overtook_is_not_sent(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    account, ref = await opened(t)
+    await level(t, test_db, 3)
+    reply, approval = await waiting_for_approval(t, test_db, s3_store)
+    await writes(t, account, ref, "Actually forget Shimla, what about Manali?")
+    await approve(t, approval)
+    assert await send(t, test_db, s3_store, reply["id"]) == "failed"
+    assert twin().sent(ref) == []
+
+
+@pytest.mark.integration
+async def test_turning_the_assistant_off_stops_an_answer_waiting_for_approval(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    _, ref = await opened(t)
+    await level(t, test_db, 3)
+    reply, approval = await waiting_for_approval(t, test_db, s3_store)
+    await turn(t, False)
+    assert (await reply_of(t, reply["id"]))["status"] == "failed"
+    await approve(t, approval)
+    assert await send(t, test_db, s3_store, reply["id"]) == "failed"
+    assert twin().sent(ref) == []
+    row = await answer_of(t, QUESTION)
+    assert (row["status"], row["reason"]) == ("skipped", sales_assistant.NOT_SENT_OFF)
+    # The message waits in the inbox for a person.
+    assert (await inbox_of(t))[QUESTION]["status"] == "new"
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("change", [{"price_minor": 1_299_900}, {"status": "archived"}])
+async def test_a_product_changed_before_the_answer_went_hands_it_to_a_person(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, change: dict[str, Any]
+) -> None:
+    _, ref = await opened(t)
+    await level(t, test_db, 3)
+    reply, approval = await waiting_for_approval(t, test_db, s3_store)
+    (shimla,) = (await t.call("owner", "GET", "/products")).json()
+    changed = await t.call("owner", "PATCH", f"/products/{shimla['id']}", change)
+    assert changed.status_code == 200, changed.text
+    await approve(t, approval)
+    assert await send(t, test_db, s3_store, reply["id"]) == "failed"
+    assert twin().sent(ref) == []
+    row = await answer_of(t, QUESTION)
+    assert (row["status"], row["handoff_code"], row["reason"]) == (
+        "handed_off",
+        "invalid_answer",
+        sales_assistant.PRODUCT_CHANGED,
+    )
+    assert (await inbox_of(t))[QUESTION]["status"] == "escalated"
+
+
+@pytest.mark.integration
+async def test_a_lower_level_stops_a_waiting_answer_or_asks_again(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    account, ref = await opened(t)
+    await level(t, test_db, 3)
+    reply, approval = await waiting_for_approval(t, test_db, s3_store)
+    # Drafts only: it is not sent, and it becomes a draft for a person to send.
+    await level(t, test_db, 1)
+    await approve(t, approval)
+    assert await send(t, test_db, s3_store, reply["id"]) == "failed"
+    assert twin().sent(ref) == []
+    row = await answer_of(t, QUESTION)
+    assert (row["status"], row["reason"]) == ("drafted", sales_assistant.LOWERED)
+
+    # Queued at L4, then the level is L3: the request is asked again and waits for a person.
+    await level(t, test_db, 4)
+    await writes(t, account, ref, "And Shimla next weekend?")
+    second = await answer_of(t, "And Shimla next weekend?")
+    assert await run(t, test_db, second["id"], Assistant()) == "replied"
+    later = (await answer_of(t, "And Shimla next weekend?"))["reply_id"]
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        queued = await session.get(CommunityReply, UUID(later))
+        comment = await session.get(CommunityComment, UUID(second["comment_id"]))
+        connected = await session.get(IntegrationAccount, UUID(account["id"]))
+        assert queued is not None
+        assert comment is not None
+        assert connected is not None
+        # Decided at L4 (allowed), not carried out yet.
+        decided = await replies._gateway_request(session, queued, comment, connected)
+        assert isinstance(decided, ActionRequest)
+        assert (decided.decision, decided.autonomy_level) == ("allow", 4)
+    await level(t, test_db, 3)
+    assert await send(t, test_db, s3_store, later) == "awaiting_approval"
+    assert twin().sent(ref) == []

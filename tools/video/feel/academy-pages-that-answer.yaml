@@ -1,38 +1,44 @@
 # How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
-title: "curious, something has changed"
+title: "curious, a new way of reading"
+open:
+  - ["stern, a real story", "disapproving, empty promises"]
+  - "impressed, a big number"
 hook:
-  - "interested, a hidden step"
-  - ["impressed, all at once", "serious, it matters"]
+  - "intrigued, a surprise"
+  - ["quick, many things at once", "leaning in, this matters"]
 definition:
-  - ["naming it, interested", "reading it out clearly"]
-  - ["amused, picturing weeds", "clear"]
+  - ["clear, naming it", "careful, quoting"]
+  - ["light, an everyday example", "amused, it goes further"]
 fan-out-example:
-  - ["inviting", "a caring question, a little worried"]
-  - "one after another, curious"
-  - ["satisfied, all in one place", "flat"]
+  - ["warm, bringing it home", "a worried parent asking"]
+  - "listing, unhurried"
+  - ["pleased, the good page", "flat, the weaker page"]
 skip:
-  - ["wry, so much advice", "flat, no"]
-  - ["dismissive, relieved", "reassuring"]
-  - ["turning, here is the hard part", "warm, sincere"]
+  - ["sceptical, all that advice", "relieved, firm"]
+  - ["easy, more you can skip", "reassuring"]
+  - ["honest, a small smile", "clear, the real job"]
 city-pages:
-  - ["disapproving, an old trick", "stern"]
-  - ["encouraging, honest work", "vivid, you were there"]
+  - ["wry, an old trick", "stern"]
+  - ["encouraging", "warm, real details"]
 chat:
-  - ["leaning in, a surprise", "delighted"]
-  - ["fond, listening to them", "three real worries, one by one"]
-  - ["pleased, it fits", "practical"]
+  - ["leaning in, a tip", "bright, a surprise"]
+  - ["understanding", "listing, the customer's worries"]
+  - ["connecting the dots", "practical"]
 answer-first:
-  - ["energetic", "bored, a hollow welcome"]
-  - ["direct", "quick and useful, all of it"]
-  - ["crisp", "clear, no doubt"]
+  - ["brisk", "gently teasing"]
+  - ["confident", "clear, listing"]
+  - ["firm, a rule", "satisfied"]
 overview:
-  - ["serious", "exact, careful"]
-  - ["clear", "explaining"]
-  - ["hopeful, proud of the work", "honest, level"]
+  - ["serious, rules", "clear and careful"]
+  - ["explaining", "plain"]
+  - ["encouraging", "honest, no promises"]
 measure:
-  - ["bright, good news", "clear"]
+  - ["pleased, something new", "clear"]
   - "practical"
-  - "like a detective, watching"
+  - "curious, what to look for"
 website-page:
   - ["clear and helpful, here it is in the app", "easy"]
   - ["reassuring", "firm, safe"]
+this-week:
+  - "warm, turning to you"
+  - "bright, a plan for the week"

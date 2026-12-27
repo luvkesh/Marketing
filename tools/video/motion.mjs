@@ -175,6 +175,41 @@ const STANDS = (t) => {
   return out;
 };
 
+// Words that lie on a picture, or a card that hides part of one: how much of the smaller of the
+// two is under the other. Not a fault by itself (a word may belong on a box), so it is only
+// listed, for somebody to look at (MOSVIDEO_LAID, with stills).
+const LAID = (t) => {
+  const out = [], seen = (window.__solid ??= new Map());
+  const solid = (img) => {
+    if (!seen.has(img)) {
+      const c = Object.assign(document.createElement("canvas"), { width: 96, height: 96 }), k = c.getContext("2d");
+      k.drawImage(img, 0, 0, 96, 96);
+      const d = k.getImageData(0, 0, 96, 96).data, on = new Uint8Array(96 * 96);
+      let n = 0;
+      for (let i = 0; i < on.length; i++) n += on[i] = d[i * 4 + 3] > 128 ? 1 : 0;
+      seen.set(img, [on, n / on.length]);
+    }
+    return seen.get(img);
+  };
+  const words = [...document.querySelectorAll("#stage .hud")].filter((e) => { const c = getComputedStyle(e); return c.opacity > 0.5 && c.visibility !== "hidden"; });
+  for (const e of words) {
+    const b = e.getBoundingClientRect(), [w, h] = window.M.ink?.(e) ?? [b.width, b.height], x = (b.left + b.right) / 2, y = (b.top + b.bottom) / 2;
+    const r = { left: x - w / 2, top: y - h / 2 };
+    for (const p of window.M.pictures?.(t) ?? []) {
+      const [on, share] = solid(p.image);
+      let hit = 0;
+      for (let i = 0; i < 40; i++) for (let j = 0; j < 16; j++) {
+        const px = r.left + ((i + 0.5) / 40) * w, py = r.top + ((j + 0.5) / 16) * h, u = (px - p.left) / p.w, v = (py - p.top) / p.h;
+        if (u < 0 || u >= 1 || v < 0 || v >= 1 || py > p.floor) continue;
+        hit += on[((v * 96) | 0) * 96 + (((p.flip ? 1 - u : u) * 95.99) | 0)];
+      }
+      const over = (hit / 640) * w * h, part = over / Math.min(w * h, share * p.w * p.h);
+      if (part > 0.04) out.push({ words: e.textContent.trim().slice(0, 40), kind: e.className.replace("hud ", "").split(" ")[0], who: p.who, part: Math.round(part * 100), t });
+    }
+  }
+  return out;
+};
+
 /** In an acted scene words come and go, so what does not fit is looked for just before each
  * goes, and at the end. Its pictures fill the frame, so there is no space above or below to
  * compare; but in the tall film its words, too, keep to the part the apps leave free. */
@@ -224,7 +259,14 @@ async function film(page, job, size) {
     await page.evaluate((t) => window.render(t), still === "end" ? spec.dur : Number(still));
     await page.screenshot({ path: `${out}.jpg`, type: "jpeg", quality: 85 });
     const problems = await faults(page, spec, size, calm, fps, out.replace(/\.mp4$/, ""));
-    writeFileSync(`${out}.json`, JSON.stringify({ frames: 0, kept: [], problems }));
+    const laid = [];
+    if (process.env.MOSVIDEO_LAID && spec.template === "story") {
+      for (let t = 0.5; t < spec.dur; t += 0.5) {
+        await page.evaluate((x) => window.render(x), t);
+        laid.push(...(await page.evaluate(LAID, t)));
+      }
+    }
+    writeFileSync(`${out}.json`, JSON.stringify({ frames: 0, kept: [], problems, laid }));
     return problems;
   }
   const kept = [];

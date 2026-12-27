@@ -10,6 +10,7 @@
  */
 import { PRIYA, day, fixture as mayTeam } from "./academy-may-team.mjs";
 import { connectSite, plan } from "./academy-landing-goal.mjs";
+import { sendForChecks } from "./lib/studio.mjs";
 
 export const TOPIC = "Landing page: Munnar with the kids (written by hand)";
 export const NEXT_TOPIC = "Landing page: Munnar with the kids";
@@ -61,8 +62,7 @@ export async function fixture(ctx) {
   await priya.getByLabel("Text", { exact: true }).fill(`${MESSAGE} ${NEXT_STEP} for the day-by-day plan.`);
   await priya.getByRole("button", { name: "Save version" }).click();
   await priya.waitForURL(/\/studio\/content\//);
-  await priya.getByRole("button", { name: "Send for checks" }).click();
-  await priya.getByTestId("qa-panel").getByTestId("qa-check").first().waitFor();
+  await sendForChecks(priya);
   const main = priya.url();
   await page.goto(main);
   await page.getByRole("button", { name: "Approve content" }).click();
@@ -84,7 +84,7 @@ export async function fixture(ctx) {
   await priya.getByLabel("Description", { exact: true }).fill(DESCRIPTION);
   await priya.getByRole("button", { name: "Save channel version" }).click();
   await priya.waitForURL(/\/studio\/adaptations\//);
-  await priya.getByRole("button", { name: "Send for checks" }).click();
+  await sendForChecks(priya);
   await priya.getByTestId("qa-panel").getByText("Within the format's limits").waitFor();
   const landing = priya.url();
   await page.goto(landing);

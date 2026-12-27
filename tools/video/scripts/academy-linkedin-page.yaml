@@ -12,6 +12,7 @@ fixture: demo-business
 music: bright
 narrator: bella
 icon: "brand:linkedin"
+title_after: hook
 sources:
   - { title: "Understanding feed dwell time (LinkedIn Engineering blog, Feed AI team: Dangi, Jia, Somaiya, Xuan, 2020)", url: "https://engineering.linkedin.com/blog/2020/understanding-feed-dwell-time" }
   - { title: "How LinkedIn is improving the Feed to show more relevant, authentic professional content (LinkedIn, 12 Mar 2026)", url: "https://news.linkedin.com/2026/ImprovingTheFeed" }
@@ -28,12 +29,22 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "LinkedIn, past the basics", hi: "लिंक्डइन, बुनियादी बातों से आगे" }
-            lines:
-              - { text: { en: Nobody has to like your post., hi: किसी को आपकी पोस्ट लाइक करने की ज़रूरत नहीं। }, line: 0 }
-              - { text: { en: They have to stop scrolling., hi: उन्हें बस स्क्रॉल करना रोकना है। }, accent: { en: stop scrolling, hi: स्क्रॉल करना रोकना }, line: 1 }
+            set: stage
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-social, x: 20, y: 97, h: 64, enter: fade, acts: [{ do: hop, line: 0, word: { en: count likes, hi: लाइक्स गिनते }, amt: 4 }, { do: tilt, line: 0, word: { en: rare, hi: कम ही मिलते }, rot: -5 }, { do: tilt, line: 1, rot: 0 }, { do: hop, line: 1, word: { en: The time they stop, hi: वह समय जितना }, amt: 6 }] }
+              - { art: icon-star, x: 56, y: 92, h: 20, line: 0, word: { en: count likes, hi: लाइक्स गिनते }, after: -0.3, enter: pop, idle: float, shadow: 1, acts: [{ do: dim, line: 0, word: { en: rare, hi: कम ही मिलते }, to: 0.35 }, { do: leave, line: 1, after: -0.2 }] }
+              - { art: icon-hourglass, x: 66, y: 92, h: 28, line: 1, word: { en: The time they stop, hi: वह समय जितना }, after: -0.3, enter: rise, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: your post, hi: आपकी पोस्ट }, to: 0.8 }] }
+            words:
+              - { kind: line, line: 0, word: { en: count likes, hi: लाइक्स गिनते }, after: -0.3, text: { en: "Counting likes?", hi: "लाइक गिन रहे हैं?" }, x: 64, y: 28, w: 110, size: 8.4, until: { line: 0, word: { en: rare, hi: कम ही मिलते }, after: -0.4 } }
+              - { kind: line, line: 0, word: { en: rare, hi: कम ही मिलते }, after: -0.3, text: { en: "Likes are rare", hi: "लाइक कम ही मिलते हैं" }, accent: { en: rare, hi: कम ही }, x: 64, y: 28, w: 110, size: 8.4, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "The feed has a stopwatch", hi: "फ़ीड के पास स्टॉपवॉच है" }, accent: { en: stopwatch, hi: स्टॉपवॉच }, x: 64, y: 28, w: 110, size: 8.4 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 50 }
         say:
           - en: Most Pages count likes. But LinkedIn's own engineers say likes and clicks are rare, especially from people who mostly scroll.
             hi: ज़्यादातर पेज लाइक्स गिनते हैं। लेकिन लिंक्डइन के अपने इंजीनियर कहते हैं कि लाइक और क्लिक कम ही मिलते हैं, ख़ासकर उन लोगों से जो ज़्यादातर बस स्क्रॉल करते हैं।
@@ -42,14 +53,23 @@ chapters:
       - id: dwell
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: How the feed times a post, hi: फ़ीड किसी पोस्ट का समय कैसे मापता है }
-            steps:
-              - { icon: smartphone, title: { en: Half of it on screen, hi: आधी पोस्ट स्क्रीन पर }, note: { en: The clock starts, hi: घड़ी चल पड़ती है }, line: 0 }
-              - { icon: hourglass, title: { en: Too quick, hi: बहुत जल्दी आगे }, note: { en: Counted as a skip, hi: स्किप गिना जाता है }, line: 1 }
-              - { icon: chart-column, title: { en: Likely skips rank lower, hi: जिसे स्किप करेंगे वह नीचे }, note: { en: The score drops with the chance of a skip, hi: "स्किप की संभावना जितनी, स्कोर उतना कम" }, line: 2, best: true }
-            source: "LinkedIn Engineering, Understanding feed dwell time"
+            set: airport
+            tag: { en: "LinkedIn Engineering", hi: "लिंक्डइन इंजीनियरिंग" }
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-data, x: 20, y: 97, h: 66, enter: fade, acts: [{ do: hop, line: 0, word: { en: half of it, hi: आधा हिस्सा }, amt: 4 }, { do: shake, line: 1, word: { en: treated as skipped, hi: स्किप माना }, amt: 1.4 }, { do: tilt, line: 2, word: { en: loses reach, hi: पहुँच घटती }, rot: -4 }] }
+              - { art: icon-smartphone, x: 58, y: 92, h: 28, line: 0, word: { en: half of it, hi: आधा हिस्सा }, after: -0.3, enter: rise, idle: none, shadow: 1, acts: [{ do: dim, line: 2, word: { en: loses reach, hi: पहुँच घटती }, to: 0.45 }] }
+              - { art: icon-alarm-clock, x: 78, y: 92, h: 26, line: 0, word: { en: time is measured, hi: समय मापा जाता }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: faster, hi: पहले ही }, amt: 1.6 }] }
+            words:
+              - { kind: line, line: 0, word: { en: half of it, hi: आधा हिस्सा }, after: -0.3, text: { en: "Half on screen: the clock starts", hi: "आधी स्क्रीन पर: घड़ी शुरू" }, x: 62, y: 24, w: 110, size: 7, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, line: 1, word: { en: treated as skipped, hi: स्किप माना }, after: -0.1, text: { en: "Skipped", hi: "स्किप" }, x: 62, y: 36, size: 10, rot: -5, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: lowers its score, hi: स्कोर घटा }, after: -0.3, text: { en: "Likely skipped, lower score", hi: "स्किप होने की संभावना, कम स्कोर" }, accent: { en: lower score, hi: कम स्कोर }, x: 62, y: 24, w: 110, size: 7 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: LinkedIn's feed team wrote that a post counts as seen once at least half of it is on the screen. From then on, the time is measured.
             hi: लिंक्डइन की फ़ीड टीम ने लिखा है कि पोस्ट तब देखी हुई मानी जाती है जब उसका कम से कम आधा हिस्सा स्क्रीन पर हो। तभी से समय मापा जाता है।
@@ -60,15 +80,21 @@ chapters:
       - id: time-well-spent
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            brand: linkedin
-            text: { en: "Time well spent is better than more time spent.", hi: "ज़्यादा समय बिताने से बेहतर है, अच्छा समय बिताना।" }
-            accent: { en: Time well spent, hi: अच्छा समय बिताना }
-            who: LinkedIn Feed AI team
-            role: { en: "On why they do not simply chase time on the feed", hi: "इस पर कि वे फ़ीड पर बस ज़्यादा समय के पीछे क्यों नहीं भागते" }
-            source: "LinkedIn Engineering, Understanding feed dwell time"
-            line: 0
+            set: night-desk
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-strategist, x: 20, y: 97, h: 66, enter: fade, acts: [{ do: hop, line: 0, word: { en: In their words, hi: उनके शब्दों में }, amt: 4 }, { do: hop, line: 1, word: { en: worth their time, hi: समय के लायक }, amt: 6 }] }
+              - { art: icon-scroll-text, x: 64, y: 92, h: 26, line: 1, word: { en: padding, hi: खींचकर लंबा }, after: -0.3, enter: drop, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: does not help, hi: फ़ायदा नहीं }, amt: 2 }, { do: leave, line: 1, word: { en: A first line, hi: पहली लाइन }, after: -0.2 }] }
+            words:
+              - { kind: line, line: 0, word: { en: In their words, hi: उनके शब्दों में }, after: -0.1, text: { en: "“Time well spent is better than more time spent”", hi: "“ज़्यादा समय से बेहतर, अच्छा समय”" }, x: 62, y: 30, w: 110, size: 6.8, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: A first line, hi: पहली लाइन }, after: -0.3, text: { en: "A first line that stops the right person", hi: "पहली लाइन, जो सही व्यक्ति को रोके" }, x: 62, y: 26, w: 110, size: 6.8 }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: worth their time, hi: समय के लायक }, after: -0.2, text: { en: "Worth their time", hi: "समय के लायक" }, x: 62, y: 44, size: 6.6, rot: -2 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.45, reach: 72 }
         say:
           - en: But they are clear that more time is not the goal. In their words, time well spent is better than more time spent.
             hi: लेकिन वे साफ़ कहते हैं कि ज़्यादा समय लक्ष्य नहीं है। उनके शब्दों में, ज़्यादा समय बिताने से बेहतर है, अच्छा समय बिताना।
@@ -81,17 +107,23 @@ chapters:
       - id: outside-network
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "LinkedIn, June 2023", hi: "लिंक्डइन, जून 2023" }
-            title: { en: Knowledge and advice reach strangers, hi: जानकारी और सलाह अजनबियों तक पहुँचती है }
-            value: 40
-            prefix: { en: "~", hi: "~" }
-            suffix: { en: "%", hi: "%" }
-            label: { en: more people seeing knowledge and advice posts from outside their own network, hi: ज़्यादा लोग अपने नेटवर्क के बाहर की जानकारी और सलाह वाली पोस्ट देख रहे हैं }
-            accent: { en: from outside their own network, hi: अपने नेटवर्क के बाहर }
-            source: "LinkedIn's Alice Xiong and Dan Roth to Entrepreneur, June 2023"
-            line: 1
+            set: tribunal
+            tag: { en: "LinkedIn, 2023", hi: "लिंक्डइन, 2023" }
+            source: "Entrepreneur, 26 June 2023"
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 26, y: 70, h: 56, enter: fade, acts: [{ do: tilt, line: 0, word: { en: knowledge and advice, hi: जानकारी और सलाह }, rot: 4 }, { do: tilt, line: 1, rot: 0 }, { do: hop, line: 2, word: { en: Teach something, hi: कुछ सिखाइए }, amt: 4 }] }
+              - { art: icon-lightbulb, x: 58, y: 92, h: 26, line: 0, word: { en: knowledge and advice, hi: जानकारी और सलाह }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: glow, line: 2, word: { en: Teach something, hi: कुछ सिखाइए }, to: 0.9 }] }
+              - { art: icon-users, x: 94, y: 92, h: 24, line: 1, word: { en: outside their own network, hi: नेटवर्क के बाहर }, after: -0.4, enter: right, idle: none, shadow: 1, acts: [{ do: move, line: 1, word: { en: outside their own network, hi: नेटवर्क के बाहर }, x: 78, dur: 0.8 }] }
+            words:
+              - { kind: line, line: 0, after: 0.6, text: { en: "Posts grounded in knowledge and advice", hi: "जानकारी और सलाह वाली पोस्ट" }, accent: { en: knowledge and advice, hi: जानकारी और सलाह }, x: 66, y: 26, w: 90, size: 8.4, until: { line: 1, after: -0.2 } }
+              - { kind: count, line: 1, word: { en: forty percent, hi: चालीस प्रतिशत }, after: -0.4, to: 40, prefix: "+", suffix: "%", dur: 1.0, label: { en: "seen from outside their network", hi: "नेटवर्क के बाहर से देखने वाले" }, x: 62, y: 30, size: 12, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: Teach something, hi: कुछ सिखाइए }, after: -0.3, text: { en: "Teach something", hi: "कुछ सिखाइए" }, accent: { en: Teach, hi: सिखाइए }, x: 62, y: 28, w: 110, size: 10 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 72 }
         say:
           - en: In 2023, Alice Xiong, a director of product management at LinkedIn, said people find posts most valuable when they are grounded in knowledge and advice.
             speak: { en: "In 2023, Alice [Xiong](/ʃˈʊŋ/), a director of product management at LinkedIn, said people find posts most valuable when they are grounded in knowledge and advice." }
@@ -103,22 +135,23 @@ chapters:
       - id: bait-rewrite
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: Put the value in the post, hi: काम की बात पोस्ट में ही रखिए }
-            left:
-              label: { en: Bait, hi: चारा }
-              text: { en: "Agree? Comment YES and we'll DM you our offsite checklist!", hi: "सहमत हैं? YES कमेंट कीजिए, हम ऑफ़साइट चेकलिस्ट DM करेंगे!" }
-              note: { en: "A “comment to agree” prompt: LinkedIn now curbs these", hi: "“सहमत हैं तो कमेंट करें” वाला संदेश: लिंक्डइन अब इसे रोकता है" }
-              line: 0
-            right:
-              label: { en: Knowledge, hi: जानकारी }
-              text: { en: "Offsite in Coorg? 5 things HR teams forget, all in this post.", hi: "कूर्ग में ऑफ़साइट? 5 बातें जो HR भूलता है, सब इसी पोस्ट में।" }
-              accent: { en: all in this post, hi: सब इसी पोस्ट में }
-              note: { en: People stop and stay to read it, hi: लोग रुकते हैं और पढ़ने के लिए ठहरते हैं }
-              line: 1
-            verdict: { text: { en: "The feed judges the value shared in the post itself", hi: "फ़ीड पोस्ट में ही दी गई काम की बात को परखता है" }, line: 2 }
-            source: "LinkedIn, March 2026; Laura Lorenzetti, LinkedIn News, to Buffer, December 2025"
+            set: shop
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-copywriter, x: 20, y: 97, h: 64, enter: fade, acts: [{ do: hop, line: 0, word: { en: Comment yes, hi: यस कमेंट }, amt: 4 }, { do: shake, line: 1, word: { en: as bait, hi: चारा मानता }, amt: 1.4 }, { do: hop, line: 1, word: { en: gives the checklist away, hi: चेकलिस्ट वहीं }, amt: 6 }] }
+              - { art: icon-list-checks, x: 64, y: 92, h: 28, line: 1, word: { en: gives the checklist away, hi: चेकलिस्ट वहीं }, after: -0.3, enter: rise, idle: none, shadow: 1, acts: [{ do: glow, line: 2, word: { en: shared in the post, hi: पोस्ट में ही }, to: 0.8 }] }
+            words:
+              - { kind: bubble, line: 0, word: { en: Many Pages write this, hi: कई पेज यह लिखते }, after: 0.2, side: left, text: { en: "Agree? Comment YES and we'll send the checklist!", hi: "सहमत? YES कमेंट कीजिए, चेकलिस्ट भेजेंगे!" }, x: 62, y: 36, w: 70, size: 6, until: { line: 1, word: { en: gives the checklist away, hi: चेकलिस्ट वहीं }, after: -0.4 } }
+              - { kind: stamp, style: board, line: 1, word: { en: as bait, hi: चारा मानता }, after: -0.2, text: { en: "Bait", hi: "चारा" }, x: 62, y: 58, size: 7, until: { line: 1, word: { en: gives the checklist away, hi: चेकलिस्ट वहीं }, after: -0.4 } }
+              - { kind: line, line: 1, word: { en: gives the checklist away, hi: चेकलिस्ट वहीं }, after: -0.3, text: { en: "The checklist, right in the post", hi: "चेकलिस्ट, पोस्ट में ही" }, accent: { en: in the post, hi: पोस्ट में ही }, x: 64, y: 36, w: 100, size: 7.4, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: put it, hi: ने कहा }, after: -0.1, text: { en: "“The value and content that's being shared in the post”", hi: "“जो काम की बात पोस्ट में ही दी गई है”" }, x: 64, y: 36, w: 100, size: 6.4 }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2.5, dur: 0.1, at: [49.8, 19.7], w: 22, text: { en: "Agree?", hi: "सहमत?" } }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 70 }
         say:
           - en: Many Pages write this. Agree? Comment yes, and we will send you the checklist.
             hi: कई पेज यह लिखते हैं। सहमत हैं? यस कमेंट कीजिए, हम आपको चेकलिस्ट भेज देंगे।
@@ -131,16 +164,27 @@ chapters:
       - id: shows-less
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "What LinkedIn shows less of, since March 2026", hi: "मार्च 2026 से लिंक्डइन क्या कम दिखाता है" }
-            items:
-              - { tone: dont, icon: users, text: { en: "Engagement pods: groups that like each other's posts", hi: "एंगेजमेंट पॉड: एक-दूसरे की पोस्ट लाइक करने वाले ग्रुप" }, line: 0 }
-              - { tone: dont, icon: bot, text: { en: Tools that write comments automatically, hi: ऐसे टूल जो अपने आप कमेंट लिखते हैं }, line: 0 }
-              - { tone: dont, icon: message-circle, text: { en: "“Comment to agree” prompts", hi: "“सहमत हैं तो कमेंट करें” जैसे संदेश" }, line: 1 }
-              - { tone: dont, icon: clapperboard, text: { en: "A video that doesn't match the post's text", hi: "ऐसा वीडियो जो पोस्ट के टेक्स्ट से मेल न खाए" }, accent: { en: "doesn't match", hi: मेल न खाए }, line: 2 }
-              - { tone: dont, icon: archive, text: { en: Recycled posts made for clicks, hi: क्लिक के लिए दोहराई गई पुरानी पोस्ट }, line: 3 }
-            source: "LinkedIn, Improving the Feed, 12 March 2026"
+            set: road
+            tag: { en: "LinkedIn, March 2026", hi: "लिंक्डइन, मार्च 2026" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-community, x: 20, y: 97, h: 64, enter: fade, acts: [{ do: hop, line: 0, word: { en: ineffective, hi: बेअसर }, amt: 5 }, { do: tilt, line: 2, word: { en: easy to miss, hi: आसानी से छूट }, rot: -5 }, { do: tilt, line: 3, rot: 0 }] }
+              - { art: icon-bot, x: 58, y: 92, h: 24, line: 0, word: { en: comment automation, hi: अपने आप कमेंट }, after: -0.3, enter: pop, idle: float, shadow: 1, acts: [{ do: leave, line: 0, word: { en: ineffective, hi: बेअसर }, after: 0.1, to: right }] }
+              - { art: icon-message-circle, x: 58, y: 92, h: 24, line: 1, word: { en: comment if they agree, hi: सहमत हैं तो कमेंट }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 1, word: { en: comment if they agree, hi: सहमत हैं तो कमेंट }, after: 0.4, to: 0.4 }] }
+              - { art: icon-clapperboard, x: 74, y: 92, h: 24, line: 2, word: { en: A video pasted, hi: लगाया गया वीडियो }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 2, word: { en: nothing to do with, hi: कोई लेना-देना नहीं }, amt: 1.6 }] }
+              - { art: icon-history, x: 90, y: 92, h: 24, line: 3, word: { en: recycled posts, hi: दोहराई गई }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: engagement pods, hi: एंगेजमेंट पॉड }, after: -0.3, text: { en: "Pods and comment bots: made useless", hi: "पॉड और कमेंट बॉट: बेअसर" }, x: 62, y: 26, w: 110, size: 7, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: engagement bait, hi: चारे वाली पोस्ट }, after: -0.3, text: { en: "“Comment if you agree”: shown less", hi: "“सहमत हैं तो कमेंट करें”: कम दिखेगा" }, x: 62, y: 26, w: 110, size: 7, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: A video pasted, hi: लगाया गया वीडियो }, after: -0.3, text: { en: "A video that doesn't match", hi: "बेमेल वीडियो" }, x: 62, y: 26, w: 110, size: 7.4, until: { line: 3, after: -0.2 } }
+              - { kind: line, line: 3, word: { en: popularity contest, hi: लोकप्रियता की होड़ }, after: -0.3, text: { en: "Not a popularity contest", hi: "लोकप्रियता की होड़ नहीं" }, accent: { en: Not, hi: नहीं }, x: 62, y: 26, w: 110, size: 8 }
+            fx:
+              - { fx: dust, line: 0, word: { en: ineffective, hi: बेअसर }, after: 0.2, at: [58, 92] }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: In March 2026, LinkedIn said it is working to make engagement pods and comment automation ineffective.
             hi: मार्च 2026 में लिंक्डइन ने कहा कि वह एंगेजमेंट पॉड और अपने आप कमेंट करने वाले टूल को बेअसर करने पर काम कर रहा है।
@@ -157,23 +201,22 @@ chapters:
       - id: carousel
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            side: left
-            platform: linkedin
-            format: carousel
-            handle: Sunrise Holidays
-            likes: "1,284"
-            caption: { en: "Planning a team offsite? Five things HR teams forget. Swipe through.", hi: "टीम ऑफ़साइट की प्लानिंग? पाँच बातें जो HR टीमें भूल जाती हैं। स्वाइप कीजिए।" }
-            slides:
-              - { image: hills, text: { en: "Team offsite in Coorg: 5 things HR forgets", hi: "कूर्ग में टीम ऑफ़साइट: 5 बातें जो HR भूल जाता है" }, line: 0 }
-              - { image: hills, text: { en: "1. Book the bus for the return too, not just the way out", hi: "1. बस सिर्फ़ जाने की नहीं, लौटने की भी बुक कीजिए" }, line: 1 }
-              - { image: hills, text: { en: "5. One rain plan for every outdoor slot", hi: "5. हर आउटडोर प्लान के लिए बारिश का एक विकल्प" }, accent: { en: rain plan, hi: बारिश का एक विकल्प }, line: 2 }
-            callouts:
-              - { text: { en: Slide one names the reader and the payoff, hi: पहली स्लाइड पाठक और फ़ायदा दोनों बताती है }, line: 0 }
-              - { text: { en: Every swipe is more time on your post, hi: हर स्वाइप आपकी पोस्ट पर और समय है }, line: 1 }
-              - { text: { en: "The feed now reads what a post is really about", hi: "फ़ीड अब समझता है कि पोस्ट असल में किस बारे में है" }, accent: { en: really about, hi: असल में किस बारे में }, line: 2 }
-            source: "LinkedIn and Search Engine Land, March 2026"
+            set: stage
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-ideas, x: 20, y: 97, h: 64, enter: fade, acts: [{ do: hop, line: 0, word: { en: a few slides, hi: कुछ स्लाइड }, amt: 4 }, { do: hop, line: 2, word: { en: "reader's problem", hi: पढ़ने वाले की समस्या }, amt: 6 }] }
+              - { art: icon-images, x: 60, y: 92, h: 28, line: 0, word: { en: a few slides, hi: कुछ स्लाइड }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: Each swipe, hi: हर स्वाइप }, amt: 5 }, { do: hop, line: 1, word: { en: a little longer, hi: थोड़ा और }, amt: 5 }] }
+              - { art: icon-hourglass, x: 80, y: 92, h: 26, line: 1, word: { en: exactly the time, hi: ठीक यही समय }, after: -0.3, enter: rise, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: measuring, hi: माप रहा }, to: 0.8 }] }
+            words:
+              - { kind: line, line: 0, word: { en: Slide one, hi: पहली स्लाइड }, after: -0.3, text: { en: "Slide 1: who it's for, what they get", hi: "स्लाइड 1: किसके लिए, क्या मिलेगा" }, x: 62, y: 24, w: 110, size: 7, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: Each swipe, hi: हर स्वाइप }, after: -0.3, text: { en: "Every swipe is more time", hi: "हर स्वाइप, थोड़ा और समय" }, accent: { en: more time, hi: और समय }, x: 62, y: 24, w: 110, size: 7.6, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "Their problem, not your package", hi: "उनकी समस्या, आपका पैकेज नहीं" }, accent: { en: Their problem, hi: उनकी समस्या }, x: 62, y: 24, w: 110, size: 7.6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 50 }
         say:
           - en: A carousel turns one useful idea into a few slides. Slide one names who it is for, and what they get.
             hi: कैरोसेल एक काम के आइडिया को कुछ स्लाइड में बदल देता है। पहली स्लाइड बताती है कि यह किसके लिए है, और उन्हें क्या मिलेगा।
@@ -185,18 +228,22 @@ chapters:
       - id: format-chart
         type: motion
         motion:
-          template: chart
+          template: story
           data:
-            title: { en: "Engagement by format, a text post = 1", hi: "फ़ॉर्मैट के हिसाब से एंगेजमेंट, टेक्स्ट पोस्ट = 1" }
-            kind: bar
-            points:
-              - { x: { en: Carousel, hi: कैरोसेल }, y: 6, label: { en: about 6x, hi: करीब 6 गुना } }
-              - { x: { en: Video, hi: वीडियो }, y: 2, label: { en: about 2x, hi: करीब 2 गुना } }
-              - { x: { en: Image, hi: फ़ोटो }, y: 2, label: { en: about 2x, hi: करीब 2 गुना } }
-              - { x: { en: Text only, hi: सिर्फ़ टेक्स्ट }, y: 1, label: { en: 1x, hi: 1 गुना } }
-            highlight: { index: 1, text: { en: "Carousels get nearly 3x this", hi: "कैरोसेल को इससे करीब 3 गुना" }, line: 1 }
-            source: "Buffer, over 1 million LinkedIn posts, Dec 2025; video: LinkedIn to Digiday, Jan 2025"
-            line: 0
+            set: airport
+            tag: { en: "Buffer, 2025 · 1M+ posts", hi: "बफ़र, 2025 · 10 लाख+ पोस्ट" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 20, y: 97, h: 64, enter: fade, acts: [{ do: hop, line: 0, word: { en: six times, hi: छह गुना }, amt: 6 }, { do: hop, line: 1, word: { en: three times, hi: तीन गुना }, amt: 4 }, { do: tilt, line: 2, word: { en: match the words, hi: मेल खाए }, rot: -4 }] }
+              - { art: icon-clapperboard, x: 80, y: 92, h: 26, line: 2, word: { en: Video is still worth testing, hi: वीडियो फिर भी }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+            words:
+              - { kind: count, line: 0, word: { en: six times, hi: छह गुना }, after: -0.4, to: 6, suffix: "×", dur: 0.8, label: { en: "carousels vs text alone", hi: "कैरोसेल, सिर्फ़ टेक्स्ट के मुकाबले" }, x: 62, y: 22, size: 10, until: { line: 2, word: { en: thirty-six percent, hi: छत्तीस प्रतिशत }, after: -0.5 } }
+              - { kind: count, line: 1, word: { en: three times, hi: तीन गुना }, after: -0.4, to: 3, suffix: "×", dur: 0.6, label: { en: "vs video and images", hi: "वीडियो और फ़ोटो के मुकाबले" }, x: 62, y: 46, size: 10, until: { line: 2, word: { en: thirty-six percent, hi: छत्तीस प्रतिशत }, after: -0.5 } }
+              - { kind: count, line: 2, word: { en: thirty-six percent, hi: छत्तीस प्रतिशत }, after: -0.4, to: 36, prefix: "+", suffix: "%", dur: 0.9, label: { en: "video viewing in a year", hi: "एक साल में वीडियो देखना" }, x: 62, y: 28, size: 11 }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: match the words, hi: मेल खाए }, after: -0.2, text: { en: "Match the words", hi: "शब्दों से मेल" }, x: 62, y: 52, size: 6.6, rot: 2 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: Buffer looked at more than a million LinkedIn posts in 2025. Carousels earned nearly six times the engagement of text alone.
             hi: बफ़र ने 2025 में दस लाख से ज़्यादा लिंक्डइन पोस्ट देखीं। कैरोसेल को सिर्फ़ टेक्स्ट वाली पोस्ट से करीब छह गुना एंगेजमेंट मिला।
@@ -211,19 +258,23 @@ chapters:
       - id: ninety-five
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "LinkedIn's B2B Institute", hi: "लिंक्डइन का B2B इंस्टीट्यूट" }
-            title: { en: The 95:5 rule, hi: 95:5 का नियम }
-            value: 95
-            suffix: { en: "%", hi: "%" }
-            label: { en: of business buyers are not in the market at any one time, hi: बिज़नेस ख़रीदार किसी भी समय ख़रीदने के मूड में नहीं होते }
-            accent: { en: not in the market, hi: ख़रीदने के मूड में नहीं }
-            bars:
-              - { label: { en: Buying this year, hi: इस साल ख़रीद रहे }, value: 20, text: { en: about 20%, hi: करीब 20% }, line: 2 }
-              - { label: { en: Buying this quarter, hi: इस तिमाही ख़रीद रहे }, value: 5, text: { en: about 5%, hi: करीब 5% }, best: true, line: 2 }
-            source: "John Dawes, Ehrenberg-Bass Institute, for LinkedIn's B2B Institute"
-            line: 0
+            set: night-desk
+            tag: { en: "Ehrenberg-Bass, for the B2B Institute", hi: "एहरनबर्ग-बास, B2B इंस्टीट्यूट के लिए" }
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: airline-boss, x: 20, y: 97, h: 64, enter: fade, acts: [{ do: tilt, line: 0, word: { en: not in the market, hi: बाज़ार में नहीं }, rot: -4 }, { do: tilt, line: 1, rot: 0 }, { do: hop, line: 2, word: { en: one in twenty, hi: बीस में से एक }, amt: 4 }] }
+              - { art: icon-calendar, x: 82, y: 92, h: 24, line: 1, word: { en: every five years, hi: हर पाँच साल }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+            words:
+              - { kind: count, line: 0, word: { en: ninety-five percent, hi: पंचानवे प्रतिशत }, after: -0.4, to: 95, suffix: "%", dur: 1.0, label: { en: "of business buyers: not in the market", hi: "बिज़नेस ख़रीदार: बाज़ार में नहीं" }, x: 62, y: 30, size: 12, until: { line: 1, word: { en: every five years, hi: हर पाँच साल }, after: -0.5 } }
+              - { kind: count, line: 1, word: { en: every five years, hi: हर पाँच साल }, after: -0.4, to: 5, dur: 0.6, label: { en: "years between switches", hi: "साल में एक बार बदलाव" }, x: 62, y: 30, size: 12, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: one in five, hi: पाँच में से एक }, after: -0.3, text: { en: "A year: 1 in 5", hi: "एक साल: 5 में 1" }, x: 62, y: 24, w: 110, size: 8 }
+              - { kind: line, line: 2, word: { en: one in twenty, hi: बीस में से एक }, after: -0.3, text: { en: "A quarter: 1 in 20", hi: "एक तिमाही: 20 में 1" }, accent: { en: 1 in 20, hi: 20 में 1 }, x: 62, y: 40, w: 110, size: 8 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.45, reach: 72 }
         say:
           - en: LinkedIn runs its own think tank, the B2B Institute. Research for it by the Ehrenberg-Bass Institute found that up to ninety-five percent of business buyers are not in the market at any one time.
             say_as: { bass: fish }
@@ -236,15 +287,22 @@ chapters:
       - id: worked-example
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Say 1,000 companies could book offsites with you", hi: "मान लीजिए 1,000 कंपनियाँ आपसे ऑफ़साइट बुक कर सकती हैं" }
-            steps:
-              - { icon: building, title: { en: "1,000 could buy", hi: "1,000 ख़रीद सकती हैं" }, note: { en: Your whole market, hi: आपका पूरा बाज़ार }, line: 0 }
-              - { icon: calendar, title: { en: About 200 this year, hi: इस साल करीब 200 }, note: { en: The rest stay with who they have, hi: बाकी अपने पुराने साथी के साथ रहती हैं }, line: 0 }
-              - { icon: target, title: { en: About 50 this quarter, hi: इस तिमाही करीब 50 }, note: { en: What a sales push can reach, hi: जहाँ तक सेल्स की कोशिश पहुँच सकती है }, line: 1 }
-              - { icon: lightbulb, title: { en: The other 950 must remember you, hi: बाक़ी 950 को आप याद रहें }, note: { en: The job of your Page, hi: आपके पेज का काम }, line: 2, best: true }
-            source: "Illustrative example, using the 95:5 rule"
+            set: road
+            tag: { en: "Example numbers", hi: "उदाहरण के नंबर" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: minibus, x: 6, y: 94, h: 22, enter: left, acts: [{ do: move, line: 0, word: { en: team offsite, hi: टीम ऑफ़साइट }, x: 22, dur: 1.0 }, { do: move, line: 2, word: { en: remember your name, hi: नाम याद }, x: 40, dur: 1.2 }] }
+            words:
+              - { kind: count, line: 0, word: { en: a thousand companies, hi: एक हज़ार कंपनियाँ }, after: -0.4, to: 1000, dur: 1.0, label: { en: "companies could book", hi: "कंपनियाँ बुक कर सकती हैं" }, x: 62, y: 30, size: 11, until: { line: 0, word: { en: two hundred, hi: दो सौ }, after: -0.4 } }
+              - { kind: count, line: 0, word: { en: two hundred, hi: दो सौ }, after: -0.4, to: 200, dur: 0.8, label: { en: "choose this year", hi: "इस साल चुनेंगी" }, x: 62, y: 30, size: 11, until: { line: 1, word: { en: maybe fifty, hi: शायद पचास }, after: -0.4 } }
+              - { kind: count, line: 1, word: { en: maybe fifty, hi: शायद पचास }, after: -0.4, to: 50, dur: 0.6, label: { en: "this quarter: all an offer reaches", hi: "इस तिमाही: ऑफ़र की पहुँच" }, x: 62, y: 30, size: 11, until: { line: 2, after: -0.2 } }
+              - { kind: count, line: 2, word: { en: nine hundred and fifty, hi: नौ सौ पचास }, after: -0.4, to: 950, dur: 1.0, label: { en: "not buying yet", hi: "अभी नहीं ख़रीद रहीं" }, x: 62, y: 30, size: 11 }
+              - { kind: stamp, style: luggage, line: 2, word: { en: remember your name, hi: नाम याद }, after: -0.2, text: { en: "Remember us", hi: "हमें याद रखिए" }, x: 62, y: 56, size: 6.6, rot: 3 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: Here it is with example numbers. Say a thousand companies in Bengaluru and Pune could book a team offsite with you, and about two hundred will pick a partner this year.
             hi: उदाहरण के नंबरों से समझिए। मान लीजिए बेंगलुरु और पुणे की एक हज़ार कंपनियाँ आपसे टीम ऑफ़साइट बुक कर सकती हैं, और इनमें से करीब दो सौ इस साल कोई साथी चुनेंगी।
@@ -255,15 +313,24 @@ chapters:
       - id: be-remembered
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: A Page built for the 95%, hi: उन 95% के लिए बना पेज }
-            items:
-              - { tone: do, icon: palette, text: { en: "The same look, colours and sign-off on every post", hi: "हर पोस्ट पर वही लुक, रंग और अंदाज़" }, line: 0 }
-              - { tone: do, icon: notebook-pen, text: { en: "A named weekly series: “Offsite Fridays”", hi: "एक नाम वाली साप्ताहिक सीरीज़: “ऑफ़साइट फ़्राइडे”" }, accent: { en: named weekly series, hi: नाम वाली साप्ताहिक सीरीज़ }, line: 1 }
-              - { tone: dont, icon: megaphone, text: { en: "Only offers, aimed at the 5% buying now", hi: "सिर्फ़ ऑफ़र, अभी ख़रीद रहे 5% के लिए" }, line: 2 }
-              - { tone: do, icon: chart-column, text: { en: "Judge it over years, not by this week's leads", hi: "इसे सालों में परखिए, इस हफ़्ते की लीड्स से नहीं" }, line: 3 }
-            source: "Ehrenberg-Bass Institute for LinkedIn's B2B Institute, via Marketing Week"
+            set: shop
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-brand, x: 20, y: 97, h: 64, enter: fade, acts: [{ do: hop, line: 0, word: { en: instantly yours, hi: पहली नज़र में }, amt: 4 }, { do: hop, line: 1, word: { en: Offsite Fridays, hi: ऑफ़साइट फ़्राइडे }, amt: 6 }, { do: tilt, line: 3, word: { en: over years, hi: सालों में }, rot: -4 }] }
+              - { art: icon-palette, x: 62, y: 92, h: 24, line: 0, word: { en: same look, hi: वही लुक }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-calendar, x: 80, y: 92, h: 24, line: 3, word: { en: over years, hi: सालों में }, after: -0.3, enter: rise, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: instantly yours, hi: पहली नज़र में }, after: -0.3, text: { en: "Instantly yours", hi: "पहली नज़र में आपका" }, accent: { en: yours, hi: आपका }, x: 64, y: 38, w: 100, size: 8.4, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: small share, hi: छोटा सा हिस्सा }, after: -0.3, text: { en: "Offers: a small share", hi: "ऑफ़र: छोटा सा हिस्सा" }, x: 64, y: 38, w: 100, size: 8, until: { line: 3, after: -0.2 } }
+              - { kind: line, line: 3, word: { en: over years, hi: सालों में }, after: -0.3, text: { en: "Judge it over years", hi: "सालों में परखिए" }, accent: { en: years, hi: सालों }, x: 64, y: 38, w: 100, size: 8.4 }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2.5, dur: 0.1, at: [49.8, 19.7], w: 30, text: { en: "Be remembered", hi: "याद रहिए" } }
+              - { fx: paint, style: wall, line: 1, word: { en: series name, hi: सीरीज़ का नाम }, after: -0.3, text: { en: "Offsite Fridays", hi: "ऑफ़साइट फ़्राइडे" }, tone: gold, at: [60, 40], w: 60, size: 22, until: { line: 2, word: { en: small share, hi: छोटा सा हिस्सा }, after: -0.5 } }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 70 }
         say:
           - en: Advertising works mostly by building memories of a brand. So make every post instantly yours, with the same look, colours and sign-off.
             hi: विज्ञापन ज़्यादातर किसी ब्रैंड की यादें बनाकर काम करता है। इसलिए हर पोस्ट को पहली नज़र में अपना बनाइए, वही लुक, वही रंग, वही अंदाज़।

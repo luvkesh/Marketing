@@ -1,13 +1,17 @@
 # How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
 title: "curious, cutting through the noise"
+open:
+  - ["proud, a real story", "frustrated, waiting"]
+  - ["smart, a simple fix", "impressed, so much faster"]
+  - "delighted, the reward"
 hook:
   - "wry, tired of padding"
   - ["asking the question", "short and flat, a clear no"]
 eeat:
-  - "clear, four words, each one weighed"
+  - ["clear, a name", "four words, each one weighed"]
 trust-quote:
-  - "leaning in, a secret in plain sight"
-  - ["slow, a line to remember", "fair, careful"]
+  - ["leaning in, a secret in plain sight", "slow, a line to remember"]
+  - ["firm", "fair, careful"]
 who-how-why:
   - ["brisk, a detective's first question", "clear"]
   - ["asking", "honest"]
@@ -17,11 +21,8 @@ inp:
   - ["news, brisk", "clear, a new measure"]
   - ["explaining, tap tap tap", "pleased"]
   - ["flat, bad", "fair, a warning"]
-redbus:
-  - ["proud, a real story", "frustrated, waiting"]
-  - ["smart, a simple fix", "impressed, the number falls"]
-  - "delighted, the reward"
 economic-times:
+  - ["curious, what is it worth", "impressed, the number falls"]
   - ["storyteller, that is slow", "impressed"]
   - ["pleased, two wins", "clear"]
 switched-off:
@@ -40,3 +41,6 @@ mass-produced:
 website-page:
   - "clear and helpful, here it is in the app, reassuring"
   - ["encouraging", "alert"]
+this-week:
+  - "warm, turning to you"
+  - "bright, a plan for the week"

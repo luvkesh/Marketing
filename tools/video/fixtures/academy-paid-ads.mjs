@@ -22,7 +22,7 @@
 import { fileURLToPath } from "node:url";
 
 import { fixture as demoBusiness } from "./demo-business.mjs";
-import { dayFromNow, marketer, picture, planEntry, saveBudget } from "./lib/studio.mjs";
+import { dayFromNow, marketer, picture, planEntry, saveBudget, sendForChecks } from "./lib/studio.mjs";
 
 export const GOAL = "30 family bookings for May trips";
 export const CAMPAIGN = "May family holidays";
@@ -107,8 +107,7 @@ async function approvedPost(owner, writer, base, { message, idea, headline, text
   await writer.getByLabel("Text", { exact: true }).fill(text);
   await writer.getByRole("button", { name: "Save version" }).click();
   await writer.waitForURL(/\/studio\/content\//);
-  await writer.getByRole("button", { name: "Send for checks" }).click();
-  await writer.getByTestId("qa-panel").getByTestId("qa-check").first().waitFor();
+  await sendForChecks(writer);
   await owner.goto(writer.url());
   await owner.getByRole("button", { name: "Approve content" }).click();
   await owner.getByText("Approved. Channel versions can be made now.").waitFor();
@@ -126,7 +125,7 @@ async function approvedPost(owner, writer, base, { message, idea, headline, text
   for (const title of media) await writer.getByLabel(`Use ${title}`).check();
   await writer.getByRole("button", { name: "Save channel version" }).click();
   await writer.waitForURL(/\/studio\/adaptations\//);
-  await writer.getByRole("button", { name: "Send for checks" }).click();
+  await sendForChecks(writer);
   await writer.getByTestId("qa-panel").getByText("Within the format's limits").waitFor();
   await owner.goto(writer.url());
   await owner.getByRole("button", { name: "Approve channel version" }).click();

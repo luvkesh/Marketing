@@ -303,6 +303,14 @@
       const [l, r] = s.sx < 0 ? [1 - p.head.x1, 1 - p.head.x0] : [p.head.x0, p.head.x1];
       return [{ who: s.art, left: x + (l - 0.5) * w, right: x + (r - 0.5) * w, top: y - h * (1 - p.head.y0), bottom: y - h * (1 - p.head.y1) }];
     });
+    /** Every picture on the stage at `t`, for the look at words that lie on one (motion.mjs). */
+    M.pictures = (t) => cast.flatMap((a) => {
+      const s = stateOf(a, t);
+      if (!s || s.a < 0.5 || s.dark > 0.8 || /^set-/.test(s.art)) return [];
+      const c = camera(t), p = lit(s.art), [x, y, z] = onto(c, s.x, s.y, a.depth ?? (a.on_set ? SET : 1)), h = s.h * z * Math.abs(s.sy), w = (h * p.w) / p.h;
+      const floor = a.behind != null ? onto(c, ...inSet(0, a.behind), SET)[1] : H;
+      return [{ who: s.art, image: p.lit, left: x - w / 2, top: y - h, w, h, flip: s.sx < 0 !== !!a.flip, floor }];
+    });
 
     // ---------- effects ----------
     const fxs = (d.fx ?? []).map(pick);

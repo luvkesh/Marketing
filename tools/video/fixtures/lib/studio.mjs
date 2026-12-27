@@ -5,6 +5,8 @@
  * the owner approves.
  */
 
+import { runPy } from "../../python.mjs";
+
 /** A day `days` from now, as the calendar form takes it. */
 export function dayFromNow(days) {
   return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
@@ -64,6 +66,19 @@ export async function marketer(browser, owner, email) {
 }
 
 /**
+ * Sends the version on screen for checks. Approving it waits until the QA team has read it
+ * (mos.creative.qa.not_passed_reason), and the recorder runs no worker, so
+ * tests/e2e_qa_team_reads.py reads it as the QA team's workflow would.
+ */
+export async function sendForChecks(page) {
+  await page.getByRole("button", { name: "Send for checks" }).click();
+  await page.getByTestId("qa-panel").getByTestId("qa-check").first().waitFor();
+  const [, , org, , brand] = brandPath(page).split("/");
+  const out = runPy("tests/e2e_qa_team_reads.py", [org, brand]);
+  if (!/^read \d+$/.test(out.split("\n").at(-1))) throw new Error(`the QA team did not read it:\n${out}`);
+}
+
+/**
  * Brief, main version and channel version of the latest calendar entry, each approved by
  * the owner. Returns the channel version's address.
  */
@@ -90,8 +105,7 @@ export async function approvedAdaptation(owner, writer, { idea, headline, messag
   await writer.getByLabel("Text", { exact: true }).fill(text);
   await writer.getByRole("button", { name: "Save version" }).click();
   await writer.waitForURL(/\/studio\/content\//);
-  await writer.getByRole("button", { name: "Send for checks" }).click();
-  await writer.getByTestId("qa-panel").getByTestId("qa-check").first().waitFor();
+  await sendForChecks(writer);
   await owner.goto(writer.url());
   await owner.getByRole("button", { name: "Approve content" }).click();
   await owner.getByText("Approved. Channel versions can be made now.").waitFor();
@@ -109,7 +123,7 @@ export async function approvedAdaptation(owner, writer, { idea, headline, messag
   for (const title of media) await writer.getByLabel(`Use ${title}`).check();
   await writer.getByRole("button", { name: "Save channel version" }).click();
   await writer.waitForURL(/\/studio\/adaptations\//);
-  await writer.getByRole("button", { name: "Send for checks" }).click();
+  await sendForChecks(writer);
   await writer.getByTestId("qa-panel").getByText("Within the format's limits").waitFor();
   const url = writer.url();
   await owner.goto(url);

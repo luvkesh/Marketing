@@ -12,6 +12,7 @@
  * screens (FORMAT.md, "Fixtures"). Nothing is sent.
  */
 import { fixture as enquiries } from "./academy-enquiries.mjs";
+import { sendForChecks } from "./lib/studio.mjs";
 
 export const WRITER_EMAIL = "priya@sunriseholidays.example";
 export const GOAL = "30 family bookings for May trips";
@@ -91,8 +92,7 @@ export async function fixture(ctx) {
   await writer.getByLabel("Text", { exact: true }).fill(TEXT);
   await writer.getByRole("button", { name: "Save version" }).click();
   await writer.waitForURL(/\/studio\/content\//);
-  await writer.getByRole("button", { name: "Send for checks" }).click();
-  await writer.getByTestId("qa-panel").getByTestId("qa-check").first().waitFor();
+  await sendForChecks(writer);
   await owner.goto(writer.url());
   await owner.getByRole("button", { name: "Approve content" }).click();
   await owner.getByText("Approved. Channel versions can be made now.").waitFor();
@@ -109,7 +109,7 @@ export async function fixture(ctx) {
   }
   await writer.getByRole("button", { name: "Save channel version" }).click();
   await writer.waitForURL(/\/studio\/adaptations\//);
-  await writer.getByRole("button", { name: "Send for checks" }).click();
+  await sendForChecks(writer);
   await writer.getByTestId("qa-panel").getByText("Within the format's limits").waitFor();
   await owner.goto(writer.url());
   await owner.getByRole("button", { name: "Approve channel version" }).click();

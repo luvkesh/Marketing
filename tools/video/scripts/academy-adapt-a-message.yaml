@@ -176,16 +176,16 @@ chapters:
               - { line: 0, word: { en: So no hidden, hi: तो no }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
             cast:
               - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, enter: fade, shadow: false, acts: [{ do: hop, line: 0, word: { en: turns into, hi: बन जाता }, after: 0.2, amt: 2 }, { do: tilt, line: 0, word: { en: Stiff, hi: अकड़ी }, rot: -4 }] }
-              - { art: family, x: 16, y: 98, h: 50, line: 0, word: { en: turns into, hi: बन जाता }, after: -0.3, enter: left, front: true, acts: [{ do: tilt, line: 0, word: { en: Stiff, hi: अकड़ी }, rot: 6 }],
+              - { art: family, x: 16, y: 98, h: 50, line: 0, word: { en: turns into, hi: बन जाता }, after: 0.15, enter: left, front: true, acts: [{ do: tilt, line: 0, word: { en: Stiff, hi: अकड़ी }, rot: 6 }],
                   tall: { x: 50, y: 86, h: 36 }, square: { x: 18, y: 98, h: 36 } }
             words:
-              - { kind: card, line: 0, word: { en: swaps, hi: हर शब्द }, after: -0.2, text: { en: "hidden", hi: "hidden" }, note: { en: "छिपी हुई", hi: "छिपी हुई" }, x: 20, y: 76, w: 40, size: 6.6, until: { line: 0, word: { en: turns into, hi: बन जाता }, after: -0.15 },
+              - { kind: card, line: 0, word: { en: swaps, hi: हर शब्द }, after: -0.2, text: { en: "hidden", hi: "hidden" }, note: { en: "छिपी हुई", hi: "छिपी हुई" }, x: 20, y: 76, w: 40, size: 6.6, until: { line: 0, word: { en: turns into, hi: बन जाता }, after: 0.25 },
                   tall: { x: 50, y: 46.5, w: 56, size: 5 }, square: { x: 19, y: 80, w: 31, size: 5 } }
-              - { kind: card, line: 0, word: { en: for another, hi: दूसरा }, after: -0.2, text: { en: "costs", hi: "costs" }, note: { en: "लागत", hi: "लागत" }, x: 50, y: 76, w: 40, size: 6.6, until: { line: 0, word: { en: turns into, hi: बन जाता }, after: -0.15 },
+              - { kind: card, line: 0, word: { en: for another, hi: दूसरा }, after: -0.2, text: { en: "costs", hi: "costs" }, note: { en: "लागत", hi: "लागत" }, x: 50, y: 76, w: 40, size: 6.6, until: { line: 0, word: { en: turns into, hi: बन जाता }, after: 0.25 },
                   tall: { x: 50, y: 54, w: 56, size: 5 }, square: { x: 50, y: 80, w: 31, size: 5 } }
-              - { kind: card, line: 0, word: { en: So no hidden, hi: तो no }, after: 0.0, text: { en: "no", hi: "no" }, note: { en: "नहीं", hi: "नहीं" }, x: 80, y: 76, w: 40, size: 6.6, until: { line: 0, word: { en: turns into, hi: बन जाता }, after: -0.15 },
+              - { kind: card, line: 0, word: { en: So no hidden, hi: तो no }, after: -0.2, text: { en: "no", hi: "no" }, note: { en: "नहीं", hi: "नहीं" }, x: 80, y: 76, w: 40, size: 6.6, until: { line: 0, word: { en: turns into, hi: बन जाता }, after: 0.25 },
                   tall: { x: 50, y: 61.5, w: 56, size: 5 }, square: { x: 81, y: 80, w: 31, size: 5 } }
-              - { kind: bubble, line: 0, word: { en: turns into, hi: बन जाता }, after: -0.2, side: left, text: { en: "कोई छिपी हुई लागत नहीं।", hi: "कोई छिपी हुई लागत नहीं।" }, x: 78, y: 30, w: 62, size: 6.6, dur: 1.4, dots: 0.2,
+              - { kind: bubble, line: 0, word: { en: turns into, hi: बन जाता }, after: 0.35, side: left, text: { en: "कोई छिपी हुई लागत नहीं।", hi: "कोई छिपी हुई लागत नहीं।" }, x: 78, y: 30, w: 62, size: 6.6, dur: 1.4, dots: 0.2,
                   tall: { x: 50, y: 15.5, w: 80, size: 6.2 }, square: { x: 80, y: 24, w: 36, size: 4.6 } }
               - { kind: stamp, style: luggage, line: 0, word: { en: office, hi: दफ़्तरी }, text: { en: "Office Hindi", hi: "दफ़्तरी हिंदी" }, x: 64, y: 74, size: 8.6, rot: -2,
                   tall: { x: 50, y: 51, size: 8.9 }, square: { x: 62, y: 76, size: 6.5 } }

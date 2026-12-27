@@ -204,6 +204,9 @@ class Reserved:
     committed_minor: int = 0
     # Of ``counted_minor``, what is for days of the window after ``today``.
     ahead_minor: int = 0
+    # What each reservation counts (in the order weighed, oldest first): an earlier one a
+    # budget change replaces counts only its days before the change (r3-03).
+    parts: tuple[int, ...] = ()
 
 
 def _ahead(r: Entry, cut: date | None, window: periods.Window, today: date | None) -> bool:
@@ -225,6 +228,12 @@ def _part(r: Entry, cut: date | None, window: periods.Window, time_zone: str) ->
     return 0 if kept is None else min(r.amount, kept.most_in(window, time_zone))
 
 
+def kept(r: Entry, cut: date, window: periods.Window, time_zone: str) -> int:
+    """What ``r`` counts in the window once a budget change from ``cut`` has run (a change
+    still in doubt itself is never cut)."""
+    return _part(r, cut, window, time_zone)
+
+
 def _weigh(
     rows: Sequence[Entry],
     ran: Collection[int],
@@ -238,6 +247,7 @@ def _weigh(
     ``ran`` ran and the others did not; with ``every``, those others count and cut
     nothing. With ``today``, also how much of it is for days still to come."""
     held = committed = ahead = 0
+    parts = [0] * len(rows)
     cut: date | None = None
     for i in reversed(range(len(rows))):
         r = rows[i]
@@ -245,6 +255,7 @@ def _weigh(
         if not runs and not every:
             continue
         amount = _part(r, cut, window, time_zone)
+        parts[i] = amount
         if r.status == "held":
             held += amount
         else:
@@ -253,7 +264,7 @@ def _weigh(
             ahead += amount
         if runs and r.replaces_from is not None:
             cut = r.replaces_from if cut is None else min(cut, r.replaces_from)
-    return Reserved(held + committed, held, committed, ahead)
+    return Reserved(held + committed, held, committed, ahead, tuple(parts))
 
 
 def weigh(
@@ -338,7 +349,8 @@ async def reserved(
                 held = sum(r.amount for r in rows if r.status == "held")
                 committed = sum(r.amount for r in rows if r.status != "held")
                 ahead = sum(r.amount for r in rows if _ahead(r, None, w, today))
-                out[w.start][ref] = Reserved(held + committed, held, committed, ahead)
+                parts = tuple(r.amount for r in rows)
+                out[w.start][ref] = Reserved(held + committed, held, committed, ahead, parts)
             else:
                 out[w.start][ref] = weigh(rows, w, b.time_zone, today)
     return out

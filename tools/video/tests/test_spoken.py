@@ -152,16 +152,21 @@ def test_a_film_is_spoken_kept_and_read_back(monkeypatch: pytest.MonkeyPatch, tm
     monkeypatch.setattr(gemini, "post", post)
     monkeypatch.setattr(spoken.hear, "transcribe", lambda x, rate: "")
     monkeypatch.setattr(spoken, "wrong", lambda p, heard: [])
-    assert spoken.lines(LESSON, "en") is None
+    assert spoken.takes(LESSON, "en") is None
     assert spoken.speak([LESSON], ["en"]) == 0
     assert len(asked) == len(spoken.passages(LESSON, "en"))
     assert spoken.speak([LESSON], ["en"]) == 0 and len(asked) == len(spoken.passages(LESSON, "en"))
-    got = spoken.lines(LESSON, "en")
+    got = spoken.takes(LESSON, "en")
     assert got is not None
-    assert {k: len(v) for k, v in got[1].items()} == {s.id: len(s.say) for s in LESSON.scenes()}
+    assert {k: len(v) for k, v in got.lines.items()} == {s.id: len(s.say) for s in LESSON.scenes()}
     for scene in LESSON.scenes():
-        for line, x in zip(scene.say, got[1][scene.id], strict=True):
+        for line, x in zip(scene.say, got.lines[scene.id], strict=True):
             speech = len(x) / RATE - sum(b - a for a, b in spoken.rests(x, RATE))
             assert speech == pytest.approx(spoken.weight(line.texts()["en"]) / 15, rel=0.25)
     note = json.loads(next(tmp_path.rglob("*.json")).read_text())
     assert note["takes"] == 1 and note["tokens"] == 10
+
+
+def test_only_a_film_with_directions_is_spoken() -> None:
+    assert spoken.directed(LESSON.id)
+    assert not spoken.directed("no-such-film")

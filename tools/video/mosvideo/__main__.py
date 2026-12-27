@@ -121,12 +121,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "speak":
         from mosvideo import spoken
 
-        # A script without directions of its own waits: its words may still be rewritten.
-        found = [
-            ROOT / "scripts" / f"{i}.yaml"
-            for i in args.ids or sorted(f.stem for f in (ROOT / "feel").glob("*.yaml"))
-        ]
-        return spoken.speak([load(f) for f in found], args.languages.split(","), args.limit, args.show)
+        found = args.ids or sorted(f.stem for f in spoken.FEEL.glob("*.yaml"))
+        scripts = [load(ROOT / "scripts" / f"{i}.yaml") for i in found if spoken.directed(i)]
+        return spoken.speak(scripts, args.languages.split(","), args.limit, args.show)
 
     if args.command == "stills":
         from mosvideo.build import stills

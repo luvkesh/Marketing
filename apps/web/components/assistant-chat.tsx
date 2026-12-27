@@ -16,9 +16,11 @@ import {
   failureSentence,
   finishedSince,
   isWaiting,
+  leftOutNotices,
   MAX_TEXT,
   type Message,
   needsStepUp,
+  permissionText,
   pollDelay,
   POLL,
   prefillLines,
@@ -27,6 +29,7 @@ import {
   proposalState,
   questionOf,
   resultLink,
+  sourceLabels,
   STALLED_TEXT,
   STATE_LABEL,
   STATE_TONE,
@@ -266,13 +269,17 @@ export function AssistantChat({
     }
   };
 
-  const refresh = async () => {
-    if (!id) return;
+  const refresh = async (): Promise<ConversationDetail | null> => {
+    if (!id) return null;
     try {
       const response = await fetch(`${base}/ask/conversations/${id}`, { cache: "no-store" });
-      if (response.ok) take((await response.json()) as ConversationDetail);
+      if (!response.ok) return null;
+      const next = (await response.json()) as ConversationDetail;
+      take(next);
+      return next;
     } catch {
       // Left as shown; the next action reads it again.
+      return null;
     }
   };
 
@@ -295,7 +302,18 @@ export function AssistantChat({
         setSaid(done?.status === "failed" ? `Not done. ${failureSentence(done)}` : (done?.result_text ?? "Done."));
       } else {
         setCardErrors((errors) => ({ ...errors, [key]: result.error }));
-        if (result.code === "proposal_used") await refresh();
+        if (result.code === "proposal_used") {
+          // Answered in another window: once the card shows how it ended, that says it all.
+          const next = await refresh();
+          const after = next?.messages.find((m) => m.id === message.id)?.proposals.find((p) => p.index === proposal.index);
+          if (after && after.status !== "proposed") {
+            setCardErrors((errors) => {
+              const rest = { ...errors };
+              delete rest[key];
+              return rest;
+            });
+          }
+        }
       }
     } catch (error) {
       const text = staleMessage(error, false) ?? "That did not reach the app. Check your connection and try again.";
@@ -327,7 +345,13 @@ export function AssistantChat({
         className="border-l-2 border-accent/60 py-1 pl-3.5"
       >
         <p className="text-[12px] font-medium text-fg-muted">
-          {state === "confirmed" ? "Done" : state === "failed" ? "Not done" : "For you to confirm"}
+          {state === "confirmed"
+            ? "Done"
+            : state === "failed"
+              ? "Not done"
+              : state === "expired"
+                ? "Expired"
+                : "For you to confirm"}
         </p>
         <p className="mt-1 text-sm text-pretty">{proposal.summary}</p>
         {state === "waiting" && !notNow.has(key) ? (
@@ -431,6 +455,7 @@ export function AssistantChat({
     const stepUp = message.destination ? needsStepUp(message.destination) : false;
     const suggested = prefillLines(message.destination?.prefill ?? null);
     const question = status === "failed" && isLast ? questionOf(messages, message) : null;
+    const leftOut = leftOutNotices(message);
     const details = message.source_refs.length > 0 || message.dropped.length > 0 || message.proposals.length > 0;
     return (
       <div className="flex items-start gap-2.5">
@@ -443,6 +468,13 @@ export function AssistantChat({
               </div>
             ) : null}
             <p className="whitespace-pre-wrap text-pretty break-words">{message.text}</p>
+            {leftOut.length ? (
+              <ul aria-label="Not done" className="mt-2 space-y-1 border-t border-border pt-2 text-[13px] text-fg">
+                {leftOut.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            ) : null}
           </div>
           {destination && !stepUp ? follow(destination, `Go to ${destination.label}`) : null}
           {destination && stepUp ? (
@@ -479,15 +511,15 @@ export function AssistantChat({
               <div className="space-y-2 text-[13px] text-fg-muted">
                 {message.proposals.map((p) => (
                   <p key={p.index}>
-                    Confirming “{p.summary}” needs the permission <code className="font-mono text-[12px]">{p.permission}</code>.
+                    Confirming “{p.summary}” needs {permissionText(p.permission)}.
                   </p>
                 ))}
                 {message.source_refs.length ? (
                   <div>
                     <p>What the answer is based on:</p>
-                    <ul className="mt-1 list-disc pl-5 font-mono text-[12px]">
-                      {message.source_refs.map((ref) => (
-                        <li key={ref}>{ref}</li>
+                    <ul className="mt-1 list-disc pl-5">
+                      {sourceLabels(message.source_refs).map((label) => (
+                        <li key={label}>{label}</li>
                       ))}
                     </ul>
                   </div>

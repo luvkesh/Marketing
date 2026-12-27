@@ -11,6 +11,7 @@ import { rightsIn } from "@/lib/roles";
 import {
   cantChangeText,
   KIND_LABEL,
+  pausedReasonText,
   KIND_KEYS,
   MAX_ACTIVE,
   PERMISSION_LABEL,
@@ -195,7 +196,7 @@ function TaskCard({
       {t.status === "paused" ? (
         <InlineAlert tone="warning" title="Paused, so it does not run on its schedule">
           {t.paused_by === null ? "The app paused it: " : ""}
-          {t.paused_reason ?? "No reason was given."}
+          {pausedReasonText(t.paused_reason)}
         </InlineAlert>
       ) : null}
 

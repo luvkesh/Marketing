@@ -9,7 +9,7 @@ read-only tools bound to them, and records the outcome on the reply:
 - a valid reply is answered, with only the page and the proposals that pass the catalogues
   for this person (``mos.assistant.api.answer``);
 - a reply with a number no tool showed is held: the person sees our sentence, never the
-  model's text (``hold``);
+  model's text, with the page and the requests that pass the same checks (``hold``);
 - anything else fails with a plain reason: the assistant is not switched on (no active
   version, it needs a passing evaluation first), the person left the organization or lost
   the brand, the spend quota is used up, the model stayed unavailable, or no usable answer.
@@ -122,8 +122,18 @@ async def run(
         return _step(row)
     unchecked = [i for i in execution.issues if i.code == assistant.HELD_NUMBER]
     if execution.status == "escalated" and execution.reason == "validation_failed" and unchecked:
+        output = execution.output
         row = await assistant.hold(
-            session, ctx, turn, execution_id=execution.id, numbers=len(unchecked), now=now
+            session,
+            ctx,
+            turn,
+            execution_id=execution.id,
+            numbers=len(unchecked),
+            now=now,
+            reply=output if isinstance(output, AssistantReply) else None,
+            permissions=person.permissions,
+            read=frozenset(ref for entry in execution.tool_log for ref in entry.get("refs", ())),
+            flags=assistant.flagged(execution.issues),
         )
         return _step(row)
     if execution.retryable and not final_attempt:

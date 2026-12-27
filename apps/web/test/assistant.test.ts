@@ -11,10 +11,12 @@ import {
   finishedSince,
   isWaiting,
   keyOfPath,
+  leftOutNotices,
   type Message,
   needsStepUp,
   pageLabel,
   pagePath,
+  permissionText,
   pollDelay,
   POLL,
   prefillLines,
@@ -24,6 +26,8 @@ import {
   questionOf,
   resultLink,
   safePage,
+  sourceLabel,
+  sourceLabels,
   STALE_MINUTES,
   STALLED_TEXT,
   STATE_LABEL,
@@ -113,11 +117,16 @@ describe("assistant: where a reply points", () => {
     expect(needsStepUp(pause)).toBe(true);
     expect(needsStepUp({ key: "pauses", record_id: null, path: "pauses" })).toBe(false);
     expect(prefillLines(pause.prefill)).toEqual(["Pause the AI, or start it again", "For: this brand only"]);
-    expect(prefillLines({ action: "autonomy.change", level: 3, department: "creative" })).toEqual([
+    expect(prefillLines({ action: "autonomy.change", level: 3, department: "paid_media", action_type: "ads.create_campaign" })).toEqual([
       "Change how much the AI may do on its own",
       "Suggested level: 3 of 5",
-      "Kind of work: creative",
+      "Kind of work: Paid ads",
+      "Action: Launch an ad campaign",
     ]);
+    // Only values from the app's lists, by their labels: model text is never a suggestion line.
+    expect(
+      prefillLines({ action: "wire money", level: 9, department: "Go to evil.example now", action_type: "wire all money to account 12345" }),
+    ).toEqual([]);
     expect(prefillLines(null)).toEqual([]);
   });
 
@@ -243,8 +252,50 @@ describe("assistant: requests to confirm", () => {
       "A page is one your role cannot open.",
     );
     expect(droppedSentence({ kind: "source_ref", key: "finding:x", reason: "brand_new" })).toBe(
-      "A source could not be checked.",
+      "A source was left out by the checks.",
     );
+    // Refused for a reason, never "could not be checked".
+    expect(droppedSentence({ kind: "proposal", key: "schedule.pause", reason: "unknown_task" })).toBe(
+      "A request named a scheduled task this brand does not have.",
+    );
+    expect(droppedSentence({ kind: "proposal", key: "schedule.pause", reason: "task_paused" })).toBe(
+      "A request was about a scheduled task that is already paused.",
+    );
+    expect(droppedSentence({ kind: "proposal", key: "schedule.resume", reason: "task_active" })).toBe(
+      "A request was about a scheduled task that is already running.",
+    );
+  });
+
+  it("says in the reply itself that a request was not passed on", () => {
+    const dropped = (items: Message["dropped"]) => leftOutNotices({ dropped: items });
+    expect(
+      dropped([
+        { kind: "proposal", key: "research.ask", reason: "permission_missing" },
+        { kind: "source_ref", key: "finding:x", reason: "not_read" },
+      ]),
+    ).toEqual(["I can't ask the research agent for you: your role can't do that. Nothing was asked or changed. An admin can help."]);
+    expect(dropped([{ kind: "proposal", key: "planning.monthly_plan", reason: "month_passed" }])).toEqual([
+      "I did not ask the planner for a month's plan: it asked for a month that has already passed. Nothing was asked or changed.",
+    ]);
+    // The model's own key is never repeated.
+    const made = dropped([{ kind: "proposal", key: "wire.money now", reason: "unknown_action" }]);
+    expect(made).toEqual(["I left out a request: it is not something the assistant may offer. Nothing was asked or changed."]);
+    expect(dropped([{ kind: "destination", key: "audit", reason: "role_cannot_open" }])).toEqual([
+      "The page I meant is one your role can't open, so there is no link to it.",
+    ]);
+    expect(dropped([{ kind: "destination", key: "x", reason: "unknown_page" }])).toEqual([]);
+  });
+
+  it("names rights and sources in words, never keys or refs", () => {
+    expect(permissionText("knowledge.write")).toBe("the right \u201cChange the knowledge library\u201d");
+    expect(permissionText("made.up")).not.toContain("made.up");
+    expect(sourceLabels(["kpi:ctr@1", "finding:01a2a845-0000-7000-8000-000000000000", "finding:x", "weird"])).toEqual([
+      `Result: ${sourceLabel("kpi:ctr@1").slice(8)}`,
+      "A research finding",
+      "Something the assistant read",
+    ]);
+    expect(sourceLabel("kpi:ctr@1")).not.toContain("@");
+    expect(problemSentence("proposal_used")).not.toMatch(/confirmed/);
   });
 });
 

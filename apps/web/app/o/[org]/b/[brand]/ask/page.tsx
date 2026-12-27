@@ -8,6 +8,8 @@ import { brandTimeZone } from "@/lib/brand-time";
 import { dateOnly } from "@/lib/when";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Conversations listed at a time (the API's most, mos.assistant.api.MAX_LISTED). */
+const PAGE_SIZE = 50;
 
 /**
  * Ask: the person's own conversations with the assistant about this brand (nobody else sees
@@ -18,21 +20,27 @@ export default async function AskPage({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ c?: string | string[] }>;
+  searchParams: Promise<{ c?: string | string[]; before?: string | string[] }>;
 }) {
   const { org, brand } = await params;
   const zone = await brandTimeZone(org, brand);
-  const { c } = await searchParams;
+  const { c, before: from } = await searchParams;
   const base = `/o/${org}/b/${brand}`;
   const here = `${base}/ask`;
   const client = await api(here);
   const chosen = typeof c === "string" && UUID.test(c) ? c : null;
+  // Older conversations: the list goes on after the last one of the page before.
+  const before = typeof from === "string" && UUID.test(from) ? from : null;
+  const kept = (params: Record<string, string | null>) => {
+    const query = new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => e[1] !== null));
+    return query.size ? `${here}?${query}` : here;
+  };
   const scope = { org_id: org, brand_id: brand };
   const [organization, conversations, conversation] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r, here)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations", {
-        params: { path: scope, query: { limit: 50 } },
+        params: { path: scope, query: before ? { limit: PAGE_SIZE, before } : { limit: PAGE_SIZE } },
       })
       .then((r) => data(r, here)),
     chosen
@@ -74,7 +82,7 @@ export default async function AskPage({
                 return (
                   <li key={item.id}>
                     <Link
-                      href={`${here}?c=${item.id}`}
+                      href={kept({ c: item.id, before })}
                       aria-current={current ? "page" : undefined}
                       className={cn(
                         "block rounded-md px-3 py-2 text-sm transition-colors duration-150 ease-soft",
@@ -91,8 +99,22 @@ export default async function AskPage({
               })}
             </ul>
           ) : (
-            <p className="text-sm text-fg-muted">No conversations yet. Your first question starts one.</p>
+            <p className="text-sm text-fg-muted">
+              {before ? "No older conversations." : "No conversations yet. Your first question starts one."}
+            </p>
           )}
+          <div className="mt-2 flex flex-col items-start gap-1">
+            {conversations.length === PAGE_SIZE ? (
+              <Button asChild variant="link" size="sm">
+                <Link href={kept({ c: chosen, before: conversations.at(-1)?.id ?? null })}>Show older conversations</Link>
+              </Button>
+            ) : null}
+            {before ? (
+              <Button asChild variant="link" size="sm">
+                <Link href={kept({ c: chosen, before: null })}>Back to the latest</Link>
+              </Button>
+            ) : null}
+          </div>
         </nav>
         {/* Sized to what is left under the page header (about 20rem with the top bar), so the
             message box is on screen without scrolling the page. Below lg, where the header

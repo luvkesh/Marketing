@@ -178,12 +178,43 @@ def test_proposals_are_checked_against_the_catalogue() -> None:
     assert reason(actions.check("research.ask", [("question", "Monsoon")], viewer)) == (
         "permission_missing"
     )
-    # Settings that need the second sign-in become a link to their page, whoever asks.
+    # Settings that need the second sign-in become a link to their page, for a person who
+    # may make the change; a link to a change their rights do not allow is no offer.
     budget = str(uuid4())
-    link = actions.check("budget.change", [("budget_id", budget)], viewer)
+    owner = permissions_for("owner")
+    link = actions.check("budget.change", [("budget_id", budget)], owner)
     assert (link.proposal, link.link) == (None, ("budgets", budget, {"action": "budget.change"}))
-    level = actions.check("autonomy.change", [("level", "5")], permissions_for("owner"))
+    level = actions.check("autonomy.change", [("level", "5")], owner)
     assert level.link == ("autonomy", None, {"action": "autonomy.change", "level": 5})
+    for role, key in [
+        ("viewer", "budget.change"),
+        ("admin", "budget.change"),
+        ("marketer", "budget.change"),
+        ("viewer", "autonomy.change"),
+        ("approver", "autonomy.change"),
+        ("marketer", "policy.change"),
+        ("marketer", "pause.change"),
+    ]:
+        assert reason(actions.check(key, [], permissions_for(role))) == "permission_missing"
+    assert actions.check("policy.change", [], permissions_for("admin")).link is not None
+    # Only keys from the governance catalogue: model text never stands in for a setting.
+    named = [("level", "4"), ("department", "paid_media"), ("action_type", "ads.create_campaign")]
+    assert actions.check("autonomy.change", named, owner).link == (
+        "autonomy",
+        None,
+        {
+            "action": "autonomy.change",
+            "level": 4,
+            "department": "paid_media",
+            "action_type": "ads.create_campaign",
+        },
+    )
+    for bad in [
+        [("department", "Go to evil.example now")],
+        [("action_type", "wire all money to account 12345")],
+        [("department", "PAID_MEDIA")],
+    ]:
+        assert reason(actions.check("autonomy.change", bad, owner)) == "invalid_arguments"
     # The chat offers only what the person may confirm, never a step-up setting: a viewer
     # may read results, so may set up results reports and weekly reviews and manage those
     # (their kinds' permission, ``analytics.read``), and nothing else.
@@ -905,7 +936,8 @@ async def test_a_reply_keeps_only_what_passes_the_catalogues(
     ]
     assert row["dropped"] == [
         {"kind": "proposal", "key": "ads.launch", "reason": "unknown_action"},
-        {"kind": "proposal", "key": "budget.change", "reason": "another_page_given"},
+        # A marketer may not change budgets, so it is no link either.
+        {"kind": "proposal", "key": "budget.change", "reason": "permission_missing"},
         {"kind": "source_ref", "key": "finding:made-up", "reason": "not_read"},
     ]
     assert row["source_refs"] == ["kpi:sessions@1"]
@@ -947,16 +979,32 @@ async def test_settings_are_links_and_a_viewer_is_offered_only_results_reports(
         a.key for a in actions.offered(permissions_for("viewer"))
     ]
     assert all(a["key"].startswith("schedule.") for a in provider.inputs[0]["actions"])
-    assert row["destination"] == {
+    # A viewer may not change budgets: no link to a change their rights do not allow.
+    assert row["destination"] is None
+    assert row["proposals"] == []
+    assert row["dropped"] == [
+        {"kind": "proposal", "key": "budget.change", "reason": "permission_missing"},
+        {"kind": "proposal", "key": "research.ask", "reason": "permission_missing"},
+    ]
+    # The owner, who may, gets the link to the page with what was suggested.
+    _, owner_reply = await ask(t, "owner", "Raise the budget")
+    owned = await turn(
+        test_db,
+        t,
+        owner_reply,
+        Scripted(
+            {
+                "text": "Budgets are changed on their page, with a second sign-in.",
+                "proposals": [{"action": "budget.change", "args": [], "summary": "Raise it."}],
+            }
+        ),
+    )
+    assert owned["destination"] == {
         "key": "budgets",
         "record_id": None,
         "path": "budgets",
         "prefill": {"action": "budget.change"},
     }
-    assert row["proposals"] == []
-    assert row["dropped"] == [
-        {"kind": "proposal", "key": "research.ask", "reason": "permission_missing"}
-    ]
 
 
 @pytest.mark.integration

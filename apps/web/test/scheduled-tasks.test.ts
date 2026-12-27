@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   cadenceSentence,
   cantChangeText,
+  pausedReasonText,
   calendarDay,
   CHOICE,
   chosenKpis,
@@ -38,13 +39,30 @@ const weekly = { kind: "results_report", cadence: "weekly", weekday: "1", time_o
 describe("why a task can't be changed", () => {
   it("names the missing permission, or that someone else set it up", () => {
     const viewer = new Set(["analytics.read", "knowledge.read"]);
-    expect(cantChangeText({ permission: "knowledge.write" }, viewer)).toBe(
+    expect(cantChangeText({ permission: "knowledge.write", kind: "trend_check" }, viewer)).toBe(
       "Your role can\u2019t change this task: it needs permission to change research and knowledge.",
     );
     // A viewer may see results: what they lack for someone else's results summary is report editing.
-    expect(cantChangeText({ permission: "analytics.read" }, viewer)).toBe(
-      "Someone else set this up: only they, or a person who may edit reports, can change it.",
+    expect(cantChangeText({ permission: "analytics.read", kind: "results_report" }, viewer)).toBe(
+      "Someone else set this up: only they, or a person who may make and change reports, can change it.",
     );
+    // Someone's own approval digest is theirs (or a team manager's), not every approver's.
+    const approver = new Set(["approvals.decide"]);
+    expect(cantChangeText({ permission: "approvals.decide", kind: "approval_digest" }, approver)).toBe(
+      "This is someone\u2019s own approval digest: only they, or a person who may change the team\u2019s rights, can change it.",
+    );
+    // Never a permission key.
+    expect(cantChangeText({ permission: "reports.write", kind: "results_report" }, viewer)).not.toContain("reports.write");
+  });
+});
+
+describe("pausedReasonText", () => {
+  it("never shows a permission key", () => {
+    expect(
+      pausedReasonText("The person it runs as no longer has the permission it needs (knowledge.write). Paused until someone resumes it."),
+    ).toBe("The person it runs as no longer has the permission it needs. Paused until someone resumes it.");
+    expect(pausedReasonText(null)).toBe("No reason was given.");
+    expect(pausedReasonText("Paused from the chat.")).toBe("Paused from the chat.");
   });
 });
 

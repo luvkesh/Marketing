@@ -33,11 +33,11 @@ chapters:
               - { x: 50, y: 56, zoom: 1.12, narrow: { x: 50, y: 50, zoom: 1.0 } }
               - { line: 0, word: { en: walk past, hi: आपके दरवाज़े }, after: -0.6, x: 50, y: 50, zoom: 1.0, dur: 1.6 }
             cast:
-              - { art: family, x: 16, y: 97, h: 44, enter: fade, acts: [{ do: move, line: 0, after: 0.2, x: 50, dur: 2.2, steps: 7 }, { do: hop, line: 0, word: { en: family, hi: फ़ैमिली }, amt: 4 }, { do: move, line: 0, word: { en: your door, hi: दरवाज़े से }, after: 0.3, x: 82, dur: 1.4, steps: 5 }],
+              - { art: family, x: 16, y: 97, h: 40, enter: fade, acts: [{ do: move, line: 0, after: 0.2, x: 50, dur: 2.2, steps: 7 }, { do: hop, line: 0, word: { en: family, hi: फ़ैमिली }, amt: 2 }, { do: move, line: 0, word: { en: your door, hi: दरवाज़े से }, after: 0.3, x: 82, dur: 1.4, steps: 5 }],
                   tall: { x: 24, y: 84, h: 44, acts: [{ do: move, line: 0, after: 0.2, x: 50, dur: 2.0, steps: 5 }, { do: hop, line: 0, word: { en: family, hi: फ़ैमिली }, amt: 4 }, { do: move, line: 0, word: { en: your door, hi: दरवाज़े से }, after: 0.3, x: 78, dur: 1.2, steps: 4 }] },
                   square: { x: 20, y: 98, h: 42 } }
             words:
-              - { kind: stamp, style: board, line: 0, word: { en: ten forty, hi: दस चालीस }, after: 0.0, tone: gold, text: { en: "10:40 pm", hi: "रात 10:40" }, x: 50, y: 37, size: 7.4, until: { line: 0, word: { en: walk past, hi: आपके दरवाज़े }, after: -0.2 },
+              - { kind: stamp, style: board, line: 0, word: { en: ten forty, hi: दस चालीस }, after: 0.0, tone: gold, text: { en: "10:40 pm", hi: "रात 10:40" }, x: 50, y: 35, size: 7.4, until: { line: 0, word: { en: walk past, hi: आपके दरवाज़े }, after: -0.2 },
                   tall: { x: 50, y: 40, size: 8.1 }, square: { x: 50, y: 42, size: 6.7 } }
               - { kind: stamp, style: board, line: 0, word: { en: walk past, hi: आपके दरवाज़े }, after: 0.05, text: { en: "Closed", hi: "बंद है" }, x: 50, y: 37, size: 8.1,
                   tall: { x: 50, y: 41, size: 9.6 }, square: { x: 50, y: 44, size: 8.1 } }
@@ -581,7 +581,7 @@ chapters:
               - { art: icon-circle-pause, x: 50, y: 95, h: 54, line: 2, word: { en: one button, hi: एक बटन }, after: -0.3, enter: drop, idle: none, shadow: 1.1, acts: [{ do: glow, line: 2, word: { en: one button, hi: एक बटन }, after: 0.3, to: 0.9 }, { do: hop, line: 2, word: { en: pause really, hi: असल में }, amt: 4 }],
                   tall: { x: 50, y: 84, h: 48 }, square: { x: 50, y: 97, h: 46 } }
             words:
-              - { kind: count, line: 0, word: { en: forty five, hi: पैंतालीस }, after: -0.3, to: 45, dur: 1.0, label: { en: "minutes, out of control", hi: "मिनट, बेक़ाबू" }, accent: { en: out of control, hi: बेक़ाबू }, x: 50, y: 25, until: { line: 1, after: -0.1 },
+              - { kind: count, line: 0, word: { en: forty five, hi: पैंतालीस }, after: -0.3, to: 45, dur: 1.0, label: { en: "minutes, out of control", hi: "मिनट, बेक़ाबू" }, accent: { en: out of control, hi: बेक़ाबू }, x: 50, y: 25, until: { line: 1, after: -0.4 },
                   tall: { x: 50, y: 29 }, square: { x: 50, y: 24 } }
               - { kind: count, line: 1, word: { en: four hundred, hi: छियालीस }, after: -0.4, prefix: "$", to: 460, dur: 1.4, label: { en: "million, gone", hi: "मिलियन, यानी 46 करोड़ डॉलर, साफ़" }, accent: { en: gone, hi: साफ़ }, x: 50, y: 25, until: { line: 2, after: -0.1 },
                   tall: { x: 50, y: 29 }, square: { x: 50, y: 24 } }

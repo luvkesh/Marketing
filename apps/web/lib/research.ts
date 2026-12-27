@@ -123,7 +123,7 @@ export function recordedBy(
  * "17 Dec 2026" on the brand's clock: pass the brand's zone (lib/brand-time.ts). Pages that
  * do not pass one yet still read India time.
  */
-export function day(iso: string, timeZone = "Asia/Kolkata"): string {
+export function day(iso: string, timeZone: string): string {
   return new Date(iso).toLocaleDateString("en-IN", {
     timeZone,
     day: "numeric",

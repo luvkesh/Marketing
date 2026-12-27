@@ -1,3 +1,4 @@
+import { brandTimeZone } from "@/lib/brand-time";
 import { Badge, Card, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
@@ -31,6 +32,7 @@ export default async function SeoRequest({
   params: Promise<{ org: string; brand: string; site: string; suggestion: string }>;
 }) {
   const { org, brand, site: siteId, suggestion } = await params;
+  const zone = await brandTimeZone(org, brand);
   const siteHref = `/o/${org}/b/${brand}/website/${siteId}`;
   const returnTo = `${siteHref}/seo/${suggestion}`;
   const path = { org_id: org, brand_id: brand, site_id: siteId };
@@ -57,7 +59,7 @@ export default async function SeoRequest({
           All search suggestions
         </Link>
       </p>
-      <PageHeader title={`Search suggestions for ${site.name}`} description={`Asked ${day(s.created_at)}. ${proposalSummary(s)}`} />
+      <PageHeader title={`Search suggestions for ${site.name}`} description={`Asked ${day(s.created_at, zone)}. ${proposalSummary(s)}`} />
       <div className="mb-4 flex flex-wrap gap-2">
         <Badge tone={status.tone}>{status.label}</Badge>
         {s.confidence ? <Badge>{CONFIDENCE_LABEL[s.confidence]}</Badge> : null}
@@ -86,6 +88,7 @@ export default async function SeoRequest({
                   action={(accept) => decideSeo.bind(null, org, brand, siteId, s.id, index, accept)}
                   canDecide={canDecide}
                   changeHref={p.change_id ? `${siteHref}/changes/${p.change_id}` : null}
+                  zone={zone}
                 />
               ))}
             </section>
@@ -156,6 +159,7 @@ function ProposalCard({
   action,
   canDecide,
   changeHref,
+  zone,
 }: {
   p: SeoProposal;
   index: number;
@@ -163,6 +167,7 @@ function ProposalCard({
   action: (accept: boolean) => (state: FormState, form: FormData) => Promise<FormState>;
   canDecide: boolean;
   changeHref: string | null;
+  zone: string;
 }) {
   const status = PROPOSAL_STATUS[p.status];
   return (
@@ -235,7 +240,7 @@ function ProposalCard({
         )
       ) : (
         <p className="text-[13px] text-fg-muted">
-          {p.status === "accepted" ? "Drafted as a change" : "Rejected"} by a person{p.decided_at ? ` on ${day(p.decided_at)}` : ""}
+          {p.status === "accepted" ? "Drafted as a change" : "Rejected"} by a person{p.decided_at ? ` on ${day(p.decided_at, zone)}` : ""}
           {p.note ? `: ${p.note}` : "."}
           {changeHref ? (
             <>

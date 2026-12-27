@@ -159,6 +159,6 @@ describe("research", () => {
   });
 
   it("shows days in India's time zone", () => {
-    expect(day("2026-12-14T20:30:00Z")).toBe("15 Dec 2026");
+    expect(day("2026-12-14T20:30:00Z", "Asia/Kolkata")).toBe("15 Dec 2026");
   });
 });

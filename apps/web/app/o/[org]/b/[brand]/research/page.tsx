@@ -84,7 +84,8 @@ export default async function Research({
   const strongest = bestAllowed(sources);
   const verified = documents.filter((d) => VERIFIED.includes(d.status));
   const topics = [...new Set(findings.map((f) => f.topic))].sort();
-  const today = todayIn(await brandTimeZone(org, brand));
+  const zone = await brandTimeZone(org, brand);
+  const today = todayIn(zone);
 
   return (
     <>
@@ -143,7 +144,7 @@ export default async function Research({
                     </div>
                   </div>
                   <p className="text-[12px] text-fg-muted">
-                    Recorded {day(f.created_at)} by {recordedBy(f, me.id, team.names)}
+                    Recorded {day(f.created_at, zone)} by {recordedBy(f, me.id, team.names)}
                     {f.proposed_by_execution_id ? ", proposed by the AI researcher" : ""}
                   </p>
                   <div>
@@ -156,7 +157,7 @@ export default async function Research({
                           <span className="text-fg-muted">
                             {" "}
                             · {KIND_LABEL[c.source.kind] ?? c.source.kind}
-                            {c.source.publisher ? ` · ${c.source.publisher}` : ""} · retrieved {day(c.source.retrieved_at)}
+                            {c.source.publisher ? ` · ${c.source.publisher}` : ""} · retrieved {day(c.source.retrieved_at, zone)}
                             {c.locator ? ` · ${c.locator}` : ""}
                           </span>{" "}
                           <RealmBadge realm={c.source.data_realm} />
@@ -183,7 +184,7 @@ export default async function Research({
                     </Disclosure>
                   ) : (
                     <p className="text-[13px] text-fg-muted">
-                      Archived {f.archived_at ? day(f.archived_at) : ""}: {f.archive_reason}
+                      Archived {f.archived_at ? day(f.archived_at, zone) : ""}: {f.archive_reason}
                     </p>
                   )}
                 </Card>
@@ -221,12 +222,12 @@ export default async function Research({
                         {s.excerpt ? <p className="text-[12px] text-fg-muted">{s.excerpt}</p> : null}
                         {/* On phones the other columns go here, so the title has room. */}
                         <p className="text-[12px] text-fg-muted sm:hidden">
-                          {KIND_LABEL[s.kind] ?? s.kind} · up to grade {s.max_grade} · retrieved {day(s.retrieved_at)}
+                          {KIND_LABEL[s.kind] ?? s.kind} · up to grade {s.max_grade} · retrieved {day(s.retrieved_at, zone)}
                         </p>
                       </td>
                       <td className="hidden px-4 py-2 text-fg-muted sm:table-cell">{KIND_LABEL[s.kind] ?? s.kind}</td>
                       <td className="hidden px-4 py-2 sm:table-cell">up to grade {s.max_grade}</td>
-                      <td className="hidden px-4 py-2 whitespace-nowrap text-fg-muted sm:table-cell">{day(s.retrieved_at)}</td>
+                      <td className="hidden px-4 py-2 whitespace-nowrap text-fg-muted sm:table-cell">{day(s.retrieved_at, zone)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -287,7 +288,7 @@ export default async function Research({
                   <p className="text-[13px] text-fg-muted">Tick each source this finding rests on. At least one.</p>
                   <div className="flex max-h-96 flex-col divide-y divide-border overflow-y-auto">
                     {choices.map((s) => (
-                      <SourceChoice key={s.id} source={s} checked={s.id === cited?.id} />
+                      <SourceChoice key={s.id} source={s} checked={s.id === cited?.id} zone={zone} />
                     ))}
                   </div>
                 </fieldset>
@@ -321,10 +322,10 @@ export default async function Research({
                       </div>
                       {c.status === "captured" ? (
                         <p className="text-fg-muted">
-                          {source ? `Saved as "${source.title}"` : "Saved as a source"} · {day(c.finished_at ?? c.created_at)}
+                          {source ? `Saved as "${source.title}"` : "Saved as a source"} · {day(c.finished_at ?? c.created_at, zone)}
                         </p>
                       ) : c.status === "requested" ? (
-                        <p className="text-fg-muted">Asked {day(c.created_at)}</p>
+                        <p className="text-fg-muted">Asked {day(c.created_at, zone)}</p>
                       ) : (
                         <p className="text-fg-muted">{captureReason(c.reason, c.detail)}</p>
                       )}
@@ -447,7 +448,7 @@ function SnapshotLink({ source, base }: { source: Source; base: string }) {
   );
 }
 
-function SourceChoice({ source, checked }: { source: Source; checked: boolean }) {
+function SourceChoice({ source, checked, zone }: { source: Source; checked: boolean; zone: string }) {
   const id = source.id;
   return (
     <div className="py-2">
@@ -457,7 +458,7 @@ function SourceChoice({ source, checked }: { source: Source; checked: boolean })
           {source.title}
           <span className="text-fg-muted">
             {" "}
-            · {KIND_LABEL[source.kind] ?? source.kind} · up to grade {source.max_grade} · retrieved {day(source.retrieved_at)}
+            · {KIND_LABEL[source.kind] ?? source.kind} · up to grade {source.max_grade} · retrieved {day(source.retrieved_at, zone)}
           </span>{" "}
           <RealmBadge realm={source.data_realm} />
         </span>

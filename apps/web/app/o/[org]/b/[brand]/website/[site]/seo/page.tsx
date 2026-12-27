@@ -1,3 +1,4 @@
+import { brandTimeZone } from "@/lib/brand-time";
 import { Badge, Card, EmptyState, InlineAlert, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
@@ -17,6 +18,7 @@ import { askSeo } from "../../actions";
  */
 export default async function SeoProposals({ params }: { params: Promise<{ org: string; brand: string; site: string }> }) {
   const { org, brand, site: siteId } = await params;
+  const zone = await brandTimeZone(org, brand);
   const base = `/o/${org}/b/${brand}`;
   const siteHref = `${base}/website/${siteId}`;
   const returnTo = `${siteHref}/seo`;
@@ -65,7 +67,7 @@ export default async function SeoProposals({ params }: { params: Promise<{ org: 
                   <Card className="flex flex-col gap-1" data-testid="seo-request">
                     <div className="flex flex-wrap items-center gap-2">
                       <Link href={`${returnTo}/${s.id}`} className="font-medium text-accent hover:underline">
-                        Asked {day(s.created_at)}
+                        Asked {day(s.created_at, zone)}
                       </Link>
                       <Badge tone={SEO_STATUS[s.status].tone}>{SEO_STATUS[s.status].label}</Badge>
                       {s.data_realm !== "live" ? <Badge tone="warning">{s.data_realm === "demo" ? "Demo data" : "Test data"}</Badge> : null}

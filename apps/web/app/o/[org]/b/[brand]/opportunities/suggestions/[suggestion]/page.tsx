@@ -1,3 +1,4 @@
+import { brandTimeZone } from "@/lib/brand-time";
 import { Badge, Card, Disclosure, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
@@ -25,6 +26,7 @@ export default async function OpportunitySuggestion({
   params: Promise<{ org: string; brand: string; suggestion: string }>;
 }) {
   const { org, brand, suggestion } = await params;
+  const zone = await brandTimeZone(org, brand);
   const base = `/o/${org}/b/${brand}`;
   const returnTo = `${base}/opportunities/suggestions/${suggestion}`;
   const path = { org_id: org, brand_id: brand };
@@ -59,7 +61,7 @@ export default async function OpportunitySuggestion({
           All suggestions
         </Link>
       </p>
-      <PageHeader title={title} description={`Asked ${day(s.created_at)}. ${candidateSummary(s)}`} />
+      <PageHeader title={title} description={`Asked ${day(s.created_at, zone)}. ${candidateSummary(s)}`} />
       <div className="mb-4 flex flex-wrap gap-2">
         <Badge tone={status.tone}>{status.label}</Badge>
         {s.confidence ? <Badge>{CONFIDENCE_LABEL[s.confidence]}</Badge> : null}
@@ -93,7 +95,7 @@ export default async function OpportunitySuggestion({
                 Suggested ideas
               </h2>
               {s.candidates.map((c) => (
-                <CandidateCard key={c.index} c={c} names={names} base={base} org={org} brand={brand} suggestion={s.id} />
+                <CandidateCard key={c.index} c={c} names={names} base={base} org={org} brand={brand} suggestion={s.id} zone={zone} />
               ))}
             </section>
           ) : null}
@@ -127,6 +129,7 @@ function CandidateCard({
   org,
   brand,
   suggestion,
+  zone,
 }: {
   c: Candidate;
   names: Names;
@@ -134,6 +137,7 @@ function CandidateCard({
   org: string;
   brand: string;
   suggestion: string;
+  zone: string;
 }) {
   const status = CANDIDATE_STATUS[c.status];
   const listed = (ids: string[], map: Map<string, string>) => ids.map((id) => map.get(id) ?? "Unknown").join(", ") || "None";
@@ -210,7 +214,7 @@ function CandidateCard({
         </div>
       ) : (
         <p className="text-[13px] text-fg-muted">
-          {c.status === "accepted" ? "Accepted" : "Rejected"} by a person{c.decided_at ? ` on ${day(c.decided_at)}` : ""}
+          {c.status === "accepted" ? "Accepted" : "Rejected"} by a person{c.decided_at ? ` on ${day(c.decided_at, zone)}` : ""}
           {c.note ? `: ${c.note}` : "."}
           {c.opportunity_id ? (
             <>

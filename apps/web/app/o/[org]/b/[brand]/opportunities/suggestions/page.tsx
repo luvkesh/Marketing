@@ -1,3 +1,4 @@
+import { brandTimeZone } from "@/lib/brand-time";
 import { Badge, Card, EmptyState, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
 import { Sparkles } from "lucide-react";
 import Link from "next/link";
@@ -20,6 +21,7 @@ import { askForSuggestions } from "./actions";
 
 export default async function OpportunitySuggestions({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
+  const zone = await brandTimeZone(org, brand);
   const base = `/o/${org}/b/${brand}`;
   const returnTo = `${base}/opportunities/suggestions`;
   const path = { org_id: org, brand_id: brand };
@@ -60,7 +62,7 @@ export default async function OpportunitySuggestions({ params }: { params: Promi
               Ask with the form. Each request and the ideas it brings appear here, newest first.
             </EmptyState>
           ) : (
-            asked.map((s) => <SuggestionCard key={s.id} s={s} href={`${returnTo}/${s.id}`} />)
+            asked.map((s) => <SuggestionCard key={s.id} s={s} href={`${returnTo}/${s.id}`} zone={zone} />)
           )}
         </section>
 
@@ -100,7 +102,7 @@ export default async function OpportunitySuggestions({ params }: { params: Promi
   );
 }
 
-function SuggestionCard({ s, href }: { s: Suggestion; href: string }) {
+function SuggestionCard({ s, href, zone }: { s: Suggestion; href: string; zone: string }) {
   const status = SUGGESTION_STATUS[s.status];
   const title = suggestionTitle(s);
   return (
@@ -114,7 +116,7 @@ function SuggestionCard({ s, href }: { s: Suggestion; href: string }) {
         {s.data_realm !== "live" ? <Badge tone="warning">{s.data_realm === "demo" ? "Demo data" : "Test data"}</Badge> : null}
       </div>
       <p className="mt-1 text-fg-muted">
-        Asked {day(s.created_at)} · {s.finding_ids.length} finding{s.finding_ids.length === 1 ? "" : "s"}
+        Asked {day(s.created_at, zone)} · {s.finding_ids.length} finding{s.finding_ids.length === 1 ? "" : "s"}
         {s.status === "answered" ? ` · ${candidateSummary(s)}` : ""}
       </p>
       {s.reason ? <p className="mt-1 text-fg-muted">{s.reason}</p> : null}

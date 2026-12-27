@@ -177,7 +177,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
           </div>
           <p className="text-[13px] text-fg-muted" data-testid="seo-latest">
             {seo[0]
-              ? `Latest: asked ${day(seo[0].created_at)}, ${SEO_STATUS[seo[0].status].label.toLowerCase()}. ${proposalSummary(seo[0])}`
+              ? `Latest: asked ${day(seo[0].created_at, zone)}, ${SEO_STATUS[seo[0].status].label.toLowerCase()}. ${proposalSummary(seo[0])}`
               : "The SEO strategist suggests page titles and descriptions for Google from the health check, Google search data and page speed; a person accepts each one into a change."}
           </p>
         </Card>

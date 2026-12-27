@@ -1,6 +1,7 @@
 import { Button, Card, Disclosure, Field, InlineAlert, PageHeader, Select } from "@mos/ui";
 import Link from "next/link";
 
+import { BackLink } from "@/components/back-link";
 import { AdaptationEditor, type AssetChoice } from "@/components/adaptation-editor";
 import { api, data } from "@/lib/api";
 import { DEFAULT_MODE, editable, fieldsOf, formatSummary, placementKey, startingCopy } from "@/lib/adaptation";
@@ -62,9 +63,9 @@ export default async function AdaptPage({
   const limits = formats.find((f) => placementKey(f) === chosen);
   const back = (
     <p className="mb-4 text-[0.8125rem]">
-      <Link className="text-accent hover:underline" href={`${base}/content/${master.id}`}>
-        ← Main version
-      </Link>
+      <BackLink className="text-accent hover:underline" href={`${base}/content/${master.id}`}>
+        Main version
+      </BackLink>
     </p>
   );
 

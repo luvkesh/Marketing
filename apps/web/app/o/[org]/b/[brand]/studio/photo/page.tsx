@@ -1,6 +1,7 @@
 import { Card, InlineAlert, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
+import { BackLink } from "@/components/back-link";
 import { api, data } from "@/lib/api";
 import { usablePhotos } from "@/lib/photo-shoot";
 
@@ -39,9 +40,9 @@ export default async function SnapAPhoto({ params }: { params: Promise<{ org: st
         title="Snap a photo"
         description="Take a photo of your product. Get studio pictures ready to post."
         actions={
-          <Link className="text-[0.8125rem] text-accent hover:underline" href={`${base}/studio`}>
-            ← Studio
-          </Link>
+          <BackLink className="text-[0.8125rem] text-accent hover:underline" href={`${base}/studio`}>
+            Studio
+          </BackLink>
         }
       />
       {looks.available && looks.currency && looks.cutout_cost_nanos != null ? (

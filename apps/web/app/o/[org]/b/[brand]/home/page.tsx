@@ -60,10 +60,11 @@ function Tile({
       aria-label={region}
       className="flex flex-col gap-3 transition-[box-shadow,translate] duration-200 ease-soft hover:-translate-y-0.5 hover:shadow-md"
     >
-      <p className="flex items-center gap-2.5 text-[0.8125rem] font-medium text-fg-muted">
+      {/* A heading, so heading navigation (H) stops at each of the three top cards. */}
+      <h2 className="flex items-center gap-2.5 text-[0.8125rem] font-medium text-fg-muted">
         <Art name={art} size={48} eager className="size-12 drop-shadow-md" />
         {label}
-      </p>
+      </h2>
       <div className="flex-1">{children}</div>
       <div className="text-sm">{footer}</div>
     </Card>
@@ -682,7 +683,7 @@ export default async function BrandHome({
                           <div className="text-right text-sm">
                             {!target ? (
                               <Link className="text-[0.8125rem] font-medium text-accent underline" href={`${base}/objectives/${goal.id}`}>
-                                Add a target
+                                Add a target<span className="sr-only"> for {goal.name}</span>
                               </Link>
                             ) : point ? (
                               <>

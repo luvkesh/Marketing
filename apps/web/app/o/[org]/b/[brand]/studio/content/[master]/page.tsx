@@ -1,6 +1,7 @@
 import { Badge, Button, Card, Field, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
+import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { SelfApproveTick } from "@/components/self-approve-form";
 import { SELF_APPROVED_NOTE } from "@/lib/approvals";
@@ -110,9 +111,9 @@ export default async function MasterContentPage({
         actions={<Badge tone={badge.tone}>{badge.label}</Badge>}
       />
       <p className="mb-4 text-[0.8125rem]">
-        <Link className="text-accent hover:underline" href={`${base}/briefs/${master.brief_id}`}>
-          ← Brief
-        </Link>
+        <BackLink className="text-accent hover:underline" href={`${base}/briefs/${master.brief_id}`}>
+          Brief
+        </BackLink>
       </p>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-6">

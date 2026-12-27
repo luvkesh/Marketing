@@ -171,6 +171,8 @@ export default async function AcademyPage({
             <div className="flex flex-wrap items-center gap-3">
               <h2 id="results" className="text-lg font-semibold">
                 {found.length === 1 ? "1 lesson" : `${found.length} lessons`}
+                {filter.tags.length > 0 &&
+                  ` about ${filter.tags.map((t) => tagLabel.get(t) ?? t).join(", ")}`}
               </h2>
               <Link
                 href={`${base}/academy`}
@@ -274,7 +276,7 @@ function TagChip({
       href={href}
       className="mos-chip"
       data-on={on ? "" : undefined}
-      aria-pressed={on}
+      aria-current={on ? "true" : undefined}
     >
       {children}
     </Link>

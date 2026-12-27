@@ -17,8 +17,10 @@ import {
 } from "@mos/ui";
 import Link from "next/link";
 
+import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { api, data, ownRoles } from "@/lib/api";
+import { recordMetadata } from "@/lib/record-title";
 import { brandTimeZone } from "@/lib/brand-time";
 import {
   CHANNEL_LABEL,
@@ -44,6 +46,17 @@ import { recordConsent, updateContact } from "../actions";
  * One contact: whether each channel can reach them, their timeline (what the brand sent
  * them and what they did, orders included), and every consent event, newest first.
  */
+/** The tab names the contact, as the page's heading does; someone who may not read contacts sees "Contacts". */
+export async function generateMetadata({ params }: { params: Promise<{ org: string; brand: string; contact: string }> }) {
+  const { org, brand, contact } = await params;
+  const client = await api(`/o/${org}/b/${brand}/contacts/${contact}`);
+  const r = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/{contact_id}", {
+    params: { path: { org_id: org, brand_id: brand, contact_id: contact } },
+  });
+  const found = r.data;
+  return recordMetadata(found ? found.name || found.email || (found.phone ? formatPhone(found.phone) : null) : null, "contacts");
+}
+
 export default async function ContactPage({ params }: { params: Promise<{ org: string; brand: string; contact: string }> }) {
   const { org, brand, contact } = await params;
   const base = `/o/${org}/b/${brand}`;
@@ -82,9 +95,9 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
 
   return (
     <>
-      <Link className="mb-3 inline-block text-sm text-accent hover:underline" href={`${base}/contacts`}>
-        ← All contacts
-      </Link>
+      <BackLink className="mb-3 inline-block text-sm text-accent hover:underline" href={`${base}/contacts`}>
+        All contacts
+      </BackLink>
       <PageHeader
         title={name}
         description={reachLine || undefined}

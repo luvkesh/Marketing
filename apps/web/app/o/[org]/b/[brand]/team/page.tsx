@@ -204,7 +204,7 @@ export default async function Team({
                             className={buttonVariants({ variant: "secondary", size: "sm" })}
                             aria-current={editing?.id === m.id ? "true" : undefined}
                           >
-                            Change rights
+                            Change rights<span className="sr-only"> for {m.name ?? m.email}</span>
                           </Link>
                         ) : roleRetired(m, roleList) ? (
                           // Their role was retired while they were away: they come back with another.

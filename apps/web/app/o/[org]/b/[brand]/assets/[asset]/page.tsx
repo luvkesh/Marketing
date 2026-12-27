@@ -2,6 +2,7 @@ import { Badge, Card, Disclosure, PageHeader } from "@mos/ui";
 import Image from "next/image";
 import Link from "next/link";
 
+import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { AssetUpload } from "@/components/asset-upload";
 import { GlossaryTerm } from "@/components/glossary-term";
@@ -113,9 +114,9 @@ export default async function AssetDetail({
         description={`${KIND_LABEL[asset.kind] ?? asset.kind} · added ${dateOnly(asset.created_at, timeZone)}${asset.tags.length ? ` · #${asset.tags.join(" #")}` : ""}`}
       />
       <p className="mb-4 text-[0.8125rem]">
-        <Link className="text-accent hover:underline" href={base}>
-          ← All files
-        </Link>
+        <BackLink className="text-accent hover:underline" href={base}>
+          All files
+        </BackLink>
       </p>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-6">

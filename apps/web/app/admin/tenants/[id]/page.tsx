@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { ChannelLogo } from "@/components/channel-logo";
@@ -95,9 +96,9 @@ export default async function TenantPage({
       style={pageArtStyle(t.status === "suspended" ? "circle-pause" : "shopping-bag")}
     >
       <p className="mb-3 text-sm">
-        <Link href="/admin" className="text-accent hover:underline">
-          ← All businesses
-        </Link>
+        <BackLink href="/admin" className="text-accent hover:underline">
+          All businesses
+        </BackLink>
       </p>
       <PageHeader
         title={tenantName(t.name)}

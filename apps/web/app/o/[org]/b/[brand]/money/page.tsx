@@ -10,7 +10,7 @@ import { plainReason } from "@/lib/comparisons";
 import { formatMinor } from "@/lib/money";
 import { moneyValue } from "@/lib/payment-links";
 import { defaultCurrency } from "@/lib/preferences-server";
-import { MODELS, modelOf, realmOf, sourceLabel } from "@/lib/sales";
+import { modelMeaning, modelOf, realmOf, sourceLabel } from "@/lib/sales";
 import { count, countOf } from "@/lib/numbers";
 
 /** A number with its model and window right under it, never one without the other. */
@@ -233,13 +233,9 @@ export default async function Money({
               {found.roas.map((r) => (
                 <tr key={r.model} data-testid={`roas-${r.model}`} className="max-sm:block max-sm:py-2">
                   <td className="px-3 py-2 align-top max-sm:block max-sm:px-0 max-sm:py-1">
-                    <span title={MODELS.find((m) => m.key === r.model)?.title} className="max-sm:font-medium">
-                      {modelName(r.model)}
-                    </span>
-                    {/* No hover on a phone: the explanation is shown as text there. */}
-                    <span className="block text-[0.8125rem] text-fg-muted sm:hidden">
-                      {MODELS.find((m) => m.key === r.model)?.title}
-                    </span>
+                    <span className="max-sm:font-medium">{modelName(r.model)}</span>
+                    {/* What the model means, as text on every screen: a hover title reaches no keyboard, touch or screen reader user. */}
+                    <span className="block text-[0.8125rem] text-fg-muted">{modelMeaning(r.model)}</span>
                   </td>
                   <td className="px-3 py-2 align-top max-sm:block max-sm:px-0 max-sm:py-1">
                     <Figure label="All ad channels" value={r.value} testId={`roas-${r.model}-all`} />

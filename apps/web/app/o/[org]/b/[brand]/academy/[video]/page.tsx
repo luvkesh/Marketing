@@ -11,6 +11,7 @@ import { lessonHref, lessonIdOf, lessonOfTotal, pickLanguage, said, share } from
 import { api, data } from "@/lib/api";
 import { localizeNav } from "@/lib/i18n/nav";
 import { NAV, NAV_GROUPS, visibleNav } from "@/lib/nav";
+import { recordMetadata } from "@/lib/record-title";
 import { rightsIn } from "@/lib/roles";
 import { preferences } from "@/lib/preferences-server";
 
@@ -26,11 +27,29 @@ type Search = Promise<{
 
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
-export async function generateMetadata({ params }: { params: Params }) {
-  const { video } = await params;
-  return {
-    title: `Academy · ${video.replace(/^academy-/, "").replaceAll("-", " ")}`,
-  };
+/**
+ * The tab names the lesson or video by its title ("You are the marketing director now ·
+ * Academy"), not its address. A title that cannot be read leaves "Academy".
+ */
+export async function generateMetadata({ params, searchParams }: { params: Params; searchParams: Search }) {
+  const { org, brand, video: videoId } = await params;
+  if (!VIDEO_ID.test(videoId)) return recordMetadata(null, "academy");
+  const base = `/o/${org}/b/${brand}`;
+  const client = await api(`${base}/academy/${videoId}`);
+  const path = { org_id: org, brand_id: brand };
+  const { locale } = await preferences();
+  const lang = (one((await searchParams).lang) ?? locale).slice(0, 16);
+  const lessonId = lessonIdOf(videoId);
+  if (lessonId) {
+    const r = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/academy/lessons/{lesson_id}", {
+      params: { path: { ...path, lesson_id: lessonId }, query: { lang } },
+    });
+    return recordMetadata(r.data?.lesson.title, "academy");
+  }
+  const r = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/academy/videos/{video_id}", {
+    params: { path: { ...path, video_id: videoId } },
+  });
+  return recordMetadata(r.data ? said(r.data.summary.title, lang.slice(0, 2)) : null, "academy");
 }
 
 /**

@@ -101,7 +101,11 @@ export default async function AiSearch({
       />
       {latest?.status === "running" ? <PollRefresh seconds={5} /> : null}
 
-      <section aria-label="Latest check" className="mb-6">
+      <section aria-labelledby="latest-check" className="mb-6">
+        {/* The assistants' names below are h3: this is their h2, for heading navigation. */}
+        <h2 id="latest-check" className="sr-only">
+          Latest check
+        </h2>
         <div className="ais-hero">
           <div className="ais-score">
             {latest === null ? (

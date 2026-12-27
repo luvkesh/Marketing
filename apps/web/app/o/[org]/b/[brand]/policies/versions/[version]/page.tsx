@@ -1,7 +1,7 @@
 import { Badge, Card, EmptyState, InlineAlert, PageHeader } from "@mos/ui";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { compareWithCurrent, conditionLabel, EFFECTS, MODES, restoreSummary, RULE_CHANGE, scopeLabel } from "@/lib/policies";
@@ -46,9 +46,9 @@ export default async function PolicyVersion({ params }: { params: Promise<{ org:
         description={`Saved ${when(shown.created_at)} by ${person(shown.created_by)}${shown.note ? `: ${shown.note}` : "."}`}
       />
       <p className="mb-4 text-sm">
-        <Link className="font-medium underline" href={base}>
-          ← All rules
-        </Link>
+        <BackLink className="font-medium underline" href={base}>
+          All rules
+        </BackLink>
       </p>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
         <Card role="region" aria-label={`Rules in version ${shown.version}`} className="flex flex-col gap-3">

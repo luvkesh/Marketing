@@ -2,6 +2,7 @@ import { Badge, Card, Disclosure, EmptyState, InlineAlert, PageHeader, Tabs, Tab
 import Link from "next/link";
 
 import { api, data } from "@/lib/api";
+import { recordMetadata } from "@/lib/record-title";
 import { formatNanos, share } from "@/lib/costs";
 import { spendLabel } from "@/lib/workflows";
 import {
@@ -40,6 +41,11 @@ const NONE_WITH: Record<string, string> = {
   failed: "No runs failed",
   blocked: "No runs were blocked",
 };
+
+/** The tab names the AI helper ("CMO planner · AI team"); its name comes from its id, no read needed. */
+export async function generateMetadata({ params }: { params: Promise<{ org: string; brand: string; agent: string }> }) {
+  return recordMetadata(agentName(decodeURIComponent((await params).agent)), "workforce");
+}
 
 export default async function Agent({
   params,

@@ -1,6 +1,7 @@
 import { Badge, Button, Card, Disclosure, Field, Input, PageHeader, Textarea } from "@mos/ui";
 import Link from "next/link";
 
+import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { PromptBox } from "@/components/prompt-box";
 import { SelfApproveTick } from "@/components/self-approve-form";
@@ -14,6 +15,7 @@ import { BackToDraft, WaitingForApprover } from "@/components/version-decision";
 import { decisionNoteLabel, decisionNoteText } from "@/lib/qa-words";
 import { teamOf } from "@/lib/team-names";
 import { api, data } from "@/lib/api";
+import { recordMetadata } from "@/lib/record-title";
 import { brandTimeZone } from "@/lib/brand-time";
 import { placement, when } from "@/lib/calendar";
 import { isOpen } from "@/lib/campaigns";
@@ -32,6 +34,16 @@ import { dateTime } from "@/lib/when";
 import { askCopywriter, editBrief, moveBrief, newBriefVersion } from "../../actions";
 
 const WORKING = new Set(["requested", "writing", "reviewing"]);
+
+/** The tab names the brief by its topic ("Monsoon getaways · Studio"). */
+export async function generateMetadata({ params }: { params: Promise<{ org: string; brand: string; brief: string }> }) {
+  const { org, brand, brief } = await params;
+  const client = await api(`/o/${org}/b/${brand}/studio/briefs/${brief}`);
+  const r = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/{brief_id}", {
+    params: { path: { org_id: org, brand_id: brand, brief_id: brief } },
+  });
+  return recordMetadata(r.data?.topic, "studio");
+}
 
 export default async function BriefPage({ params }: { params: Promise<{ org: string; brand: string; brief: string }> }) {
   const { org, brand, brief: briefId } = await params;
@@ -140,9 +152,9 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
         }
       />
       <p className="mb-4 flex flex-wrap gap-4 text-[0.8125rem]">
-        <Link className="text-accent hover:underline" href={base}>
-          ← Studio
-        </Link>
+        <BackLink className="text-accent hover:underline" href={base}>
+          Studio
+        </BackLink>
         <Link className="text-accent hover:underline" href={entryHref} data-testid="brief-entry-link">
           Its calendar entry
         </Link>

@@ -79,6 +79,15 @@ export const MODELS: readonly { key: AttributionModel; label: string; title: str
   },
 ];
 
+/**
+ * What a credit model means, in one sentence ("Last-touch attribution: the whole order goes
+ * to the last tagged visit before it"). Shown as text under a switcher, not only as a hover
+ * title: keyboard, touch and screen reader users never get a title.
+ */
+export function modelMeaning(model: string | undefined): string | null {
+  return MODELS.find((m) => m.key === model)?.title ?? null;
+}
+
 export const modelOf = (value: string | string[] | undefined): AttributionModel => {
   const v = Array.isArray(value) ? value[0] : value;
   return MODELS.find((m) => m.key === v)?.key ?? "last_touch";

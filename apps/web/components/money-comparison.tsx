@@ -16,7 +16,7 @@ import {
   type CompareRow,
 } from "@/lib/comparisons";
 import { formatMetric } from "@/lib/metrics";
-import { MODELS } from "@/lib/sales";
+import { MODELS, modelMeaning } from "@/lib/sales";
 
 const HUE: Record<CompareRow["kind"], string> = {
   sales: "3",
@@ -171,20 +171,28 @@ export function MoneyByCampaign({
             to {found.lookback_days} days before each order). {found.notes.join(" ")}
           </p>
         </div>
-        <nav aria-label="How sales are credited" className="mos-segmented">
-          {MODELS.map((m) =>
-            m.key === found.model ? (
-              <span key={m.key} aria-current="page" title={m.title}>
-                {m.label}
-              </span>
-            ) : (
-              // The fragment keeps the reader at this switcher instead of the top of the page.
-              <Link key={m.key} href={`${modelHref(m.key)}#money-campaigns`} title={m.title}>
-                {m.label}
-              </Link>
-            ),
-          )}
-        </nav>
+        <div className="flex max-w-sm flex-col gap-1">
+          <nav aria-label="How sales are credited" className="mos-segmented">
+            {MODELS.map((m) =>
+              m.key === found.model ? (
+                <span key={m.key} aria-current="page" title={m.title}>
+                  {m.label}
+                </span>
+              ) : (
+                // The fragment keeps the reader at this switcher instead of the top of the page.
+                <Link key={m.key} href={`${modelHref(m.key)}#money-campaigns`} title={m.title}>
+                  {m.label}
+                </Link>
+              ),
+            )}
+          </nav>
+          {/* The chosen model's meaning as text, not only a hover title. */}
+          {modelMeaning(found.model) ? (
+            <p className="text-[0.8125rem] text-fg-muted" data-testid="money-model-meaning">
+              {modelMeaning(found.model)}
+            </p>
+          ) : null}
+        </div>
       </div>
       {found.lines.length === 0 ? (
         <p className="mos-figure text-sm text-fg-muted" data-testid="money-campaigns-empty">

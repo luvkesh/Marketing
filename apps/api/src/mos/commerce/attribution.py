@@ -101,6 +101,64 @@ def split(amount: int, parts: Sequence[tuple[int, int]]) -> list[int]:
     return whole
 
 
+def rows(
+    ctx: OrgContext,
+    brand_id: UUID,
+    order_id: UUID,
+    ordered_at: datetime,
+    touchpoints: Sequence[TouchpointIn],
+) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
+    """A new order's touchpoint rows (oldest first) and each model's share rows, as column
+    values: ``record`` stores one order's, ``mos.commerce.ingest`` a whole batch's at once
+    (touchpoints first, then the shares that name them)."""
+    ordered = sorted(touchpoints, key=lambda t: t.occurred_at)
+    points: list[dict[str, object]] = []
+    for position, t in enumerate(ordered):
+        points.append(
+            {
+                "id": uuid7(),
+                "organization_id": ctx.org_id,
+                "brand_id": brand_id,
+                "order_id": order_id,
+                "position": position,
+                "occurred_at": t.occurred_at,
+                "utm_source": t.touch.source,
+                "utm_medium": t.touch.medium,
+                "utm_campaign": t.touch.campaign,
+                "utm_content": t.touch.content,
+                "utm_term": t.touch.term,
+                "click_id_kind": t.touch.click_id_kind,
+                "click_id": t.touch.click_id,
+                "channel": t.touch.channel,
+                "campaign_ref": t.touch.campaign_ref,
+                "content_ref": t.touch.content_ref,
+            }
+        )
+    eligible = [
+        p
+        for p, t in zip(points, ordered, strict=True)
+        if ordered_at - LOOKBACK <= t.occurred_at <= ordered_at
+    ]
+    records: list[dict[str, object]] = []
+    for model in MODELS:
+        for index, num, den in shares(model, len(eligible)):
+            records.append(
+                {
+                    "id": uuid7(),
+                    "organization_id": ctx.org_id,
+                    "brand_id": brand_id,
+                    "order_id": order_id,
+                    "touchpoint_id": eligible[index]["id"],
+                    "model": model,
+                    "share_num": num,
+                    "share_den": den,
+                    "method": METHOD,
+                    "lookback_days": LOOKBACK.days,
+                }
+            )
+    return points, records
+
+
 async def record(
     session: AsyncSession,
     ctx: OrgContext,
@@ -109,49 +167,13 @@ async def record(
 ) -> int:
     """Store a new order's touchpoints (oldest first) and each model's shares. Returns how
     many touchpoints were eligible."""
-    ordered = sorted(touchpoints, key=lambda t: t.occurred_at)
-    rows: list[OrderTouchpoint] = []
-    for position, t in enumerate(ordered):
-        row = OrderTouchpoint(
-            id=uuid7(),
-            organization_id=ctx.org_id,
-            brand_id=order.brand_id,
-            order_id=order.id,
-            position=position,
-            occurred_at=t.occurred_at,
-            utm_source=t.touch.source,
-            utm_medium=t.touch.medium,
-            utm_campaign=t.touch.campaign,
-            utm_content=t.touch.content,
-            utm_term=t.touch.term,
-            click_id_kind=t.touch.click_id_kind,
-            click_id=t.touch.click_id,
-            channel=t.touch.channel,
-            campaign_ref=t.touch.campaign_ref,
-            content_ref=t.touch.content_ref,
-        )
-        session.add(row)
-        rows.append(row)
+    points, records = rows(ctx, order.brand_id, order.id, order.ordered_at, touchpoints)
+    session.add_all([OrderTouchpoint(**p) for p in points])
     # No ORM relationship orders the inserts: touchpoints go first.
     await session.flush()
-    eligible = [r for r in rows if order.ordered_at - LOOKBACK <= r.occurred_at <= order.ordered_at]
-    for model in MODELS:
-        for index, num, den in shares(model, len(eligible)):
-            session.add(
-                AttributionRecord(
-                    organization_id=ctx.org_id,
-                    brand_id=order.brand_id,
-                    order_id=order.id,
-                    touchpoint_id=eligible[index].id,
-                    model=model,
-                    share_num=num,
-                    share_den=den,
-                    method=METHOD,
-                    lookback_days=LOOKBACK.days,
-                )
-            )
+    session.add_all([AttributionRecord(**r) for r in records])
     await session.flush()
-    return len(eligible)
+    return len({r["touchpoint_id"] for r in records})
 
 
 # --- settings ------------------------------------------------------------------------------

@@ -58,7 +58,7 @@ LONG = "EAAlong-lived-user-token"
 PERSON = "10223344556677"
 PAGE_TOKEN = "EAApage-token"  # noqa: S105 - a test value
 PAGE = "101010"
-SCOPES = ("pages_show_list", "pages_read_engagement", "read_insights")
+SCOPES = ("pages_show_list", "pages_read_engagement", "read_insights", "pages_manage_posts")
 WINDOW = SyncWindow(date(2026, 11, 1), date(2026, 11, 3))
 GRAPH = "https://graph.facebook.com/v26.0"
 
@@ -258,7 +258,12 @@ async def test_a_meta_code_becomes_a_long_lived_token_with_the_granted_permissio
     assert grant.refresh_token is None
     assert grant.expires_at == now + timedelta(seconds=5183944)
     # Declined permissions are not counted as granted.
-    assert grant.scopes == ("pages_read_engagement", "pages_show_list", "public_profile")
+    assert grant.scopes == (
+        "pages_manage_posts",
+        "pages_read_engagement",
+        "pages_show_list",
+        "public_profile",
+    )
 
     assert grant.subject == PERSON
     exchange, extend, permissions, me = meta.requests
@@ -319,7 +324,7 @@ def test_profile_conforms() -> None:
     check_profile(fb)
     assert (fb.profile.oauth_provider, fb.profile.oauth_scopes) == ("meta", SCOPES)
     assert (fb.profile.source_kind, fb.profile.channel) == ("meta_insights", "facebook")
-    assert fb.profile.actions == ()
+    assert fb.profile.actions == ("content.publish", "content.edit_published", "content.delete")
 
 
 async def test_lists_every_page_following_cursors() -> None:

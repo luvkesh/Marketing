@@ -108,3 +108,12 @@ Without the bucket's settings the files are kept as workflow artifacts instead.
 The build machine cannot play sound: the words are checked by the voice model's own
 pronunciation step, not by ear. Send a new video for listening before it goes in front of
 customers.
+
+## Hearing another voice first
+
+`mosvideo voice-sample voice-samples/lesson-2.yaml` speaks a few lines of a film in one of
+Google's Gemini voices, which take direction (`feel: "thrilled, a triumphant reveal"`), over
+the film's own music, in English and Hindi. No film uses these voices: the clips are for the
+owner to hear before any is drawn again. In the cloud it is the workflow **Voice sample**,
+started by hand. It needs `GEMINI_VOICE_API_KEY` in the repository's Actions secrets, and says
+so when it is missing. One clip is one request, because the free tier allows few a day.

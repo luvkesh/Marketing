@@ -1,0 +1,40 @@
+# A few lines of a film in one of Google's Gemini voices, to be heard before any film changes
+# (tools/video/mosvideo/sample.py). Started by hand; it publishes nothing.
+name: Voice sample
+
+on:
+  workflow_dispatch:
+    inputs:
+      sample:
+        description: "Which lines: a file of tools/video/voice-samples, without .yaml"
+        type: string
+        default: "lesson-2"
+
+permissions:
+  contents: read
+
+jobs:
+  speak:
+    name: Speak the sample
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tools/video
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Speak it
+        env:
+          GEMINI_VOICE_API_KEY: ${{ secrets.GEMINI_VOICE_API_KEY }}
+          SAMPLE: ${{ inputs.sample }}
+        run: uv run python -m mosvideo voice-sample "voice-samples/$SAMPLE.yaml" --show
+      - uses: actions/upload-artifact@v7
+        with:
+          name: voice-sample
+          path: tools/video/out/voice-samples/*.mp3
+          retention-days: 14

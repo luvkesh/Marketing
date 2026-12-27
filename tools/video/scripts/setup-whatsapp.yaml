@@ -204,13 +204,13 @@ chapters:
           data:
             set: shop
             camera:
-              - { x: 50, y: 52, zoom: 1.06 }
+              - { x: 50, y: 50, zoom: 1.0 }
             cast:
               - { art: hero-community, x: 24, y: 97, h: 72, enter: fade, acts: [{ do: hop, line: 0, word: { en: a check too, hi: जाँच }, amt: 5 }, { do: hop, line: 1, word: { en: said yes, hi: हाँ कहा }, amt: 6 }] }
             words:
               - { kind: line, line: 0, word: { en: Meta checks, hi: Meta एक बार }, after: -0.2, text: { en: "Meta checks it once", hi: "Meta एक बार जाँचता है" }, accent: { en: once, hi: एक बार }, x: 68, y: 38, w: 88, size: 8.6, until: { line: 0, word: { en: a check too, hi: जाँच }, after: -0.2 } }
               - { kind: line, line: 0, word: { en: a check too, hi: जाँच }, after: -0.2, text: { en: "Every reader checks it again", hi: "हर पढ़ने वाला फिर जाँचता है" }, accent: { en: Every reader, hi: हर पढ़ने वाला }, x: 68, y: 38, w: 88, size: 8.6, until: { line: 1, word: { en: said yes, hi: हाँ कहा }, after: -0.2 } }
-              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: said yes, hi: हाँ कहा }, after: 0.0, text: { en: "Only people who said yes", hi: "सिर्फ़ हाँ कहने वाले" }, x: 68, y: 44, size: 6.8, rot: -2 }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: said yes, hi: हाँ कहा }, after: 0.0, text: { en: "Only people who said yes", hi: "सिर्फ़ हाँ कहने वाले" }, x: 70, y: 60, size: 6.0, rot: -2 }
             fx:
               - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" } }
               - { fx: burst, line: 1, word: { en: said yes, hi: हाँ कहा }, after: 0.05, at: [68, 44], size: 34 }

@@ -83,7 +83,7 @@ chapters:
               - { x: 50, y: 54, zoom: 1.08 }
               - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
-              - { art: director-chair, x: 12, y: 96, h: 48, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: your first, hi: अपना पहला }, amt: 5 }] }
+              - { art: director-chair, x: 7, y: 96, h: 40, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: your first, hi: अपना पहला }, amt: 5 }] }
               - { art: icon-plug, x: 34, y: 92, h: 34, line: 1, word: { en: email provider, hi: ईमेल प्रदाता }, after: -0.2, enter: drop, idle: none, shadow: 1 }
               - { art: icon-users, x: 58, y: 92, h: 34, line: 2, word: { en: agreed, hi: सहमति }, after: -0.2, enter: drop, idle: none, shadow: 1 }
               - { art: icon-badge-check, x: 82, y: 92, h: 34, line: 3, word: { en: approved, hi: मंज़ूर }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 3, word: { en: start with, hi: शुरू }, amt: 5 }] }

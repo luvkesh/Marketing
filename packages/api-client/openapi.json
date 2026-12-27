@@ -33616,6 +33616,19 @@
         "title": "OrderBody",
         "type": "object"
       },
+      "OrderCountOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "title": "OrderCountOut",
+        "type": "object"
+      },
       "OrderOut": {
         "properties": {
           "currency": {
@@ -59176,6 +59189,12 @@
             "title": "Timezone",
             "type": "string"
           },
+          "updated_at": {
+            "description": "When it was last made again because late data changed its numbers (equal to created_at when never).",
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
           "week_end": {
             "format": "date",
             "title": "Week End",
@@ -59197,7 +59216,8 @@
           "actions",
           "data_realm",
           "created_by",
-          "created_at"
+          "created_at",
+          "updated_at"
         ],
         "title": "WeeklyReviewOut",
         "type": "object"
@@ -96348,7 +96368,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/orders": {
       "get": {
-        "description": "Orders in the window, newest first.",
+        "description": "Orders in the window, newest first; ``offset`` skips that many to page through them\n(``/orders/count`` says how many there are).",
         "operationId": "list_orders_api_v1_orgs__org_id__brands__brand_id__orders_get",
         "parameters": [
           {
@@ -96434,6 +96454,18 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
           }
         ],
         "responses": {
@@ -96468,6 +96500,117 @@
           }
         ],
         "summary": "List Orders",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/orders/count": {
+      "get": {
+        "description": "How many orders ``/orders`` lists for the same window and realm.",
+        "operationId": "count_orders_api_v1_orgs__org_id__brands__brand_id__orders_count_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Inclusive; 30 days before end by default.",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive; 30 days before end by default.",
+              "title": "Start"
+            }
+          },
+          {
+            "description": "Exclusive; now by default.",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive; now by default.",
+              "title": "End"
+            }
+          },
+          {
+            "in": "query",
+            "name": "data_realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Data Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderCountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count Orders",
         "tags": [
           "commerce"
         ]
@@ -114955,7 +115098,7 @@
         ]
       },
       "post": {
-        "description": "Last whole week's review: 201 when made now, 200 when it was already there.",
+        "description": "Last whole week's review: 201 when made now, 200 when it was already there (made\nagain first when late data changed its numbers).",
         "operationId": "make_review_api_v1_orgs__org_id__brands__brand_id__weekly_reviews_post",
         "parameters": [
           {

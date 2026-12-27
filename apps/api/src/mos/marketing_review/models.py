@@ -2,7 +2,8 @@
 
 ``marketing_review``: one per brand, week (Monday to Sunday in the brand's time zone) and
 realm. ``facts`` are the numbers it found (each a ``MetricValue``), ``actions`` the top three
-things to do, each naming the facts it rests on. Insert only: a week's review is made once.
+things to do, each naming the facts it rests on. One per week: when late data changes its
+numbers it is made again in place (audited ``marketing_review.remade``, ``updated_at``).
 """
 
 from datetime import date

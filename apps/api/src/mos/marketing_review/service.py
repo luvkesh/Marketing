@@ -24,7 +24,7 @@ how much is at stake. An action whose fact is missing is never listed.
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import ROUND_HALF_EVEN, Decimal
-from typing import Any, Final
+from typing import Any, Final, Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
@@ -60,6 +60,10 @@ DEFAULT_KPIS: Final = ("impressions", "er_impressions", "engaged_sessions")
 DROP_PCT: Final = Decimal(-25)
 MAX_POSTS: Final = 50
 MADE: Final = "marketing_review.made"
+REMADE: Final = "marketing_review.remade"
+# What ``make`` did: made the review now, made it again because its numbers changed (late
+# data), or kept it as it was.
+Outcome = Literal["made", "remade", "kept"]
 # Booking follow-ups have no page of their own yet (backlog H.3.4); orders are in Sales.
 RECOVERY_PAGE: Final = "sales"
 
@@ -575,6 +579,20 @@ async def _best_idea(session: AsyncSession, brand_id: UUID, realm: str) -> tuple
 # --- the review ---------------------------------------------------------------------------------
 
 
+def _numbers(facts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The week's own numbers of a review, to tell whether late data changed them: without
+    the "right now" counts (always moving) and the calculation ids (new on every run)."""
+
+    def bare(v: Any) -> Any:
+        if isinstance(v, dict):
+            return {k: bare(x) for k, x in v.items() if k != "calculation_id"}
+        if isinstance(v, list):
+            return [bare(x) for x in v]
+        return v
+
+    return [bare(f) for f in facts if f.get("kind") != "count"]
+
+
 async def make(
     session: AsyncSession,
     ctx: OrgContext,
@@ -583,10 +601,13 @@ async def make(
     realm: str = "live",
     now: datetime | None = None,
     today: date | None = None,
-) -> tuple[MarketingReview, bool]:
-    """Last week's review: made once per brand, week and realm (``created`` False when it
-    was already there). ``today`` is the day it is made for (a scheduled run's own due
-    day); by default the brand's local date now."""
+    create: bool = True,
+) -> tuple[MarketingReview | None, Outcome]:
+    """Last week's review, one per brand, week and realm. When it is already there its
+    numbers are worked out again: if late data changed them (a platform settled its
+    estimate, orders imported later) it is made again in place and audited, else kept.
+    ``today`` is the day it is made for (a scheduled run's own due day); by default the
+    brand's local date now. With ``create`` False a missing review is not made (None)."""
     await features.require(session, ctx.org_id, "insights")
     moment = now or datetime.now(UTC)
     brand = await session.get(Brand, brand_id)
@@ -596,14 +617,16 @@ async def make(
     today = today or moment.astimezone(zone).date()
     week = last_week(today)
     existing = await session.scalar(
-        select(MarketingReview).where(
+        select(MarketingReview)
+        .where(
             MarketingReview.brand_id == brand_id,
             MarketingReview.week_start == week.start,
             MarketingReview.data_realm == realm,
         )
+        .with_for_update()
     )
-    if existing is not None:
-        return existing, False
+    if existing is None and not create:
+        return None, "kept"
     org = await session.get(Organization, ctx.org_id)
     currency = org.default_currency if org is not None else "INR"
     facts = [
@@ -613,6 +636,31 @@ async def make(
         *await _now_facts(session, brand_id, week, realm, moment),
     ]
     actions = top_three(candidates(facts, await _best_idea(session, brand_id, realm)))
+    if existing is not None:
+        if _numbers(existing.facts) == _numbers(facts):
+            return existing, "kept"
+        before = {f["key"]: f for f in _numbers(existing.facts)}
+        changed = sorted(f["key"] for f in _numbers(facts) if before.get(f["key"]) != f)
+        existing.facts = facts
+        existing.actions = [a.as_json() for a in actions]
+        existing.method = METHOD
+        await session.flush()
+        await audit.record(
+            session,
+            ctx,
+            REMADE,
+            "marketing_review",
+            existing.id,
+            {
+                "brand_id": str(brand_id),
+                "week": [week.start.isoformat(), week.end.isoformat()],
+                "changed": changed,
+                "actions": [a.key for a in actions],
+                "realm": realm,
+            },
+        )
+        await session.refresh(existing)
+        return existing, "remade"
     row = MarketingReview(
         organization_id=ctx.org_id,
         brand_id=brand_id,
@@ -642,7 +690,7 @@ async def make(
         },
     )
     await session.refresh(row)
-    return row, True
+    return row, "made"
 
 
 async def get(session: AsyncSession, brand_id: UUID, review_id: UUID) -> MarketingReview:

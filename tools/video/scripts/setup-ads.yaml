@@ -34,12 +34,12 @@ chapters:
               - { line: 0, word: { en: busy day, hi: व्यस्त दिन }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
               - { art: minibus, x: 18, y: 96, h: 34, enter: left, idle: none, acts: [{ do: move, line: 0, word: { en: busy day, hi: व्यस्त दिन }, x: 34, dur: 1.0 }] }
-              - { art: hero-search, x: 84, y: 97, h: 60, line: 0, word: { en: busy day, hi: व्यस्त दिन }, after: -0.2, enter: right, acts: [{ do: hop, line: 0, word: { en: three thousand, hi: तीन हज़ार }, amt: 6 }, { do: tilt, line: 1, word: { en: help page, hi: हेल्प पेज }, rot: -5 }] }
+              - { art: hero-search, x: 88, y: 97, h: 60, line: 0, word: { en: busy day, hi: व्यस्त दिन }, after: -0.2, enter: right, acts: [{ do: hop, line: 0, word: { en: three thousand, hi: तीन हज़ार }, amt: 6 }, { do: tilt, line: 1, word: { en: help page, hi: हेल्प पेज }, rot: -5 }] }
             words:
               - { kind: count, line: 0, word: { en: fifteen hundred, hi: पंद्रह सौ }, to: 1500, prefix: "₹", dur: 0.8, label: { en: "a day, as you set it", hi: "रोज़, आपकी तय की हुई" }, x: 54, y: 26, until: { line: 0, word: { en: busy day, hi: व्यस्त दिन }, after: -0.15 } }
               - { kind: count, line: 0, word: { en: busy day, hi: व्यस्त दिन }, from: 1500, to: 3000, prefix: "₹", dur: 0.8, tone: bad, label: { en: "on a busy day", hi: "किसी व्यस्त दिन" }, x: 54, y: 26, until: { line: 1, after: -0.15 } }
               - { kind: card, line: 1, word: { en: help page, hi: हेल्प पेज }, icon: message-quote, text: { en: "“On a given day, your campaign might spend up to twice your average daily budget…”", hi: "“On a given day, your campaign might spend up to twice your average daily budget…”" }, note: { en: "Google Ads Help", hi: "गूगल ऐड्स हेल्प" }, accent: { en: up to twice, hi: up to twice }, x: 54, y: 32, w: 80, size: 4.4 }
-              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: in a month, hi: महीने में }, text: { en: "A month: at most 30.4 × the average", hi: "महीना: औसत का ज़्यादा से ज़्यादा 30.4 गुना" }, x: 54, y: 62, size: 4.8, rot: -2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: in a month, hi: महीने में }, text: { en: "A month: at most 30.4 × the average", hi: "महीना: औसत का ज़्यादा से ज़्यादा 30.4 गुना" }, x: 54, y: 62, size: 4.0, rot: -2 }
             fx:
               - { fx: dust, line: 0, word: { en: busy day, hi: व्यस्त दिन }, after: 0.3, at: [28, 92] }
               - { fx: coins, line: 0, word: { en: three thousand, hi: तीन हज़ार }, after: 0.1, from: [34, 70], to: [80, 40], n: 16, dur: 1.2 }

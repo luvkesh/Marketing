@@ -34,7 +34,7 @@ chapters:
             tag: { en: "An example", hi: "एक उदाहरण" }
             camera:
               - { x: 30, y: 60, zoom: 1.15 }
-              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+              - { line: 0, word: { en: no contract, hi: कोई कॉन्ट्रैक्ट नहीं }, after: -0.8, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
               - { art: minibus, x: 18, y: 96, h: 34, enter: left, idle: none, acts: [{ do: move, line: 0, word: { en: Coorg, hi: कूर्ग }, x: 30, dur: 1.2 }] }
               - { art: hero-social, x: 82, y: 97, h: 60, line: 0, word: { en: no contract, hi: कोई कॉन्ट्रैक्ट नहीं }, after: -0.3, enter: right, acts: [{ do: hop, line: 0, word: { en: nice stay, hi: अच्छा स्टे }, amt: 5 }, { do: shake, line: 1, word: { en: is an ad, hi: एक विज्ञापन है }, amt: 0.7 }] }
@@ -266,10 +266,10 @@ chapters:
             words:
               - { kind: bubble, line: 0, after: -0.1, side: left, text: { en: "Can we use your Reel?", hi: "क्या हम आपकी रील इस्तेमाल कर लें?" }, x: 32, y: 46, w: 30, size: 4.8, dur: 0.6, until: { line: 0, word: { en: how long, hi: कितने समय }, after: -0.15 } }
               - { kind: bubble, line: 0, word: { en: thumbs up, hi: अंगूठा }, side: right, text: { en: "Sure!", hi: "बिल्कुल!" }, x: 70, y: 50, w: 20, size: 5.4, dur: 0.4, until: { line: 0, word: { en: how long, hi: कितने समय }, after: -0.15 } }
-              - { kind: card, line: 0, word: { en: how long, hi: कितने समय }, icon: message-circle, tone: bad, text: { en: "Where? How long? Cut it?", hi: "कहाँ? कितने समय? काट सकते हैं?" }, x: 50, y: 42, w: 54, size: 4.8, until: { line: 1, after: -0.15 } }
-              - { kind: card, line: 1, word: { en: six months, hi: छह महीने }, icon: calendar, tone: good, text: { en: "6-month repost", hi: "6 महीने रीपोस्ट" }, x: 50, y: 32, w: 60, size: 4.4, until: { line: 2, after: -0.15 } }
-              - { kind: card, line: 1, word: { en: thirty days, hi: तीस दिन }, icon: megaphone, tone: good, text: { en: "30-day ad, up to ₹50,000", hi: "30 दिन विज्ञापन, ₹50,000 तक" }, x: 50, y: 52, w: 60, size: 4.4, until: { line: 2, after: -0.15 } }
-              - { kind: card, line: 1, word: { en: face or voice, hi: चेहरे या आवाज़ }, icon: shield-check, tone: good, text: { en: "No face or voice edits", hi: "चेहरे या आवाज़ में एडिट नहीं" }, x: 50, y: 72, w: 60, size: 4.4, until: { line: 2, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: how long, hi: कितने समय }, icon: message-circle, tone: bad, text: { en: "Where? How long? Cut it?", hi: "कहाँ? कितने समय? काट सकते हैं?" }, x: 50, y: 45, w: 54, size: 4.8, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 1, word: { en: six months, hi: छह महीने }, icon: calendar, tone: good, text: { en: "6-month repost", hi: "6 महीने रीपोस्ट" }, x: 50, y: 35, w: 60, size: 4.4, until: { line: 2, after: -0.15 } }
+              - { kind: card, line: 1, word: { en: thirty days, hi: तीस दिन }, icon: megaphone, tone: good, text: { en: "30-day ad, up to ₹50,000", hi: "30 दिन विज्ञापन, ₹50,000 तक" }, x: 50, y: 55, w: 60, size: 4.4, until: { line: 2, after: -0.15 } }
+              - { kind: card, line: 1, word: { en: face or voice, hi: चेहरे या आवाज़ }, icon: shield-check, tone: good, text: { en: "No face or voice edits", hi: "चेहरे या आवाज़ में एडिट नहीं" }, x: 50, y: 75, w: 60, size: 4.4, until: { line: 2, after: -0.15 } }
               - { kind: stamp, style: board, line: 2, word: { en: worth more, hi: ज़्यादा कीमती }, text: { en: "Ad use? Price it", hi: "विज्ञापन? कीमत तय" }, x: 50, y: 38, size: 5.2 }
             fx:
               - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
@@ -296,10 +296,10 @@ chapters:
               - { x: 50, y: 56, zoom: 1.1 }
               - { line: 0, word: { en: together, hi: दोनों के साथ }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
-              - { art: hero-social, x: 30, y: 97, h: 60, acts: [{ do: hop, line: 0, word: { en: together, hi: दोनों के साथ }, amt: 5 }, { do: hop, line: 1, word: { en: ad code, hi: ऐड कोड }, amt: 5 }, { do: glow, line: 1, word: { en: in control, hi: नियंत्रण }, to: 0.7 }] }
-              - { art: hero-brand, x: 70, y: 97, h: 60, line: 0, word: { en: partnership ad, hi: पार्टनरशिप ऐड }, after: -0.2, enter: right, acts: [{ do: hop, line: 0, word: { en: together, hi: दोनों के साथ }, after: 0.15, amt: 5 }, { do: hop, line: 2, word: { en: your ad account, hi: ऐड अकाउंट }, amt: 5 }] }
+              - { art: hero-social, x: 25, y: 97, h: 52, acts: [{ do: hop, line: 0, word: { en: together, hi: दोनों के साथ }, amt: 5 }, { do: hop, line: 1, word: { en: ad code, hi: ऐड कोड }, amt: 5 }, { do: glow, line: 1, word: { en: in control, hi: नियंत्रण }, to: 0.7 }] }
+              - { art: hero-brand, x: 75, y: 97, h: 52, line: 0, word: { en: partnership ad, hi: पार्टनरशिप ऐड }, after: -0.2, enter: right, acts: [{ do: hop, line: 0, word: { en: together, hi: दोनों के साथ }, after: 0.15, amt: 5 }, { do: hop, line: 2, word: { en: your ad account, hi: ऐड अकाउंट }, amt: 5 }] }
             words:
-              - { kind: card, line: 0, word: { en: partnership ad, hi: पार्टनरशिप ऐड }, icon: users, text: { en: "creator.example with sunrise.holidays", hi: "creator.example with sunrise.holidays" }, note: { en: "a partnership ad, both handles", hi: "पार्टनरशिप ऐड, दोनों हैंडल" }, x: 50, y: 32, w: 66, size: 4.6, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: partnership ad, hi: पार्टनरशिप ऐड }, icon: users, text: { en: "creator.example with sunrise.holidays", hi: "creator.example with sunrise.holidays" }, note: { en: "a partnership ad, both handles", hi: "पार्टनरशिप ऐड, दोनों हैंडल" }, x: 50, y: 22, w: 84, size: 4.6, until: { line: 1, after: -0.15 } }
               - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: ad code, hi: ऐड कोड }, text: { en: "One post: an ad code", hi: "एक पोस्ट: ऐड कोड" }, x: 50, y: 28, size: 5.2, rot: -2, until: { line: 1, word: { en: permission, hi: परमिशन }, after: -0.15 } }
               - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: permission, hi: परमिशन }, text: { en: "Long term: account permission", hi: "लंबे समय: अकाउंट परमिशन" }, x: 50, y: 28, size: 5.2, rot: 2, until: { line: 2, after: -0.15 } }
               - { kind: card, line: 2, word: { en: your ad account, hi: ऐड अकाउंट }, icon: chart-column, tone: good, text: { en: "Results stay in your ad account", hi: "नतीजे आपके ऐड अकाउंट में" }, note: { en: "what it brought in, not just likes", hi: "असल में क्या मिला, सिर्फ़ लाइक नहीं" }, x: 50, y: 30, w: 60, size: 4.6 }

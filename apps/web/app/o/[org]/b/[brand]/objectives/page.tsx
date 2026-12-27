@@ -4,10 +4,10 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { keptWords, withWords } from "@/lib/kept-words";
-import { can, rightsIn } from "@/lib/roles";
+import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { WeightAllocator } from "@/components/weight-allocator";
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import { CATEGORIES, CONSTRAINT_KINDS, defaultTimeframe, goalDateBounds, goalEnded, human } from "@/lib/objectives";
 import { dateRange } from "@/lib/periods";
@@ -42,6 +42,8 @@ export default async function Objectives({
     client.GET("/api/v1/me").then((r) => data(r)),
   ]);
   const canWrite = can(rightsIn(me, org), "objectives.write");
+  // Someone who can't add goals is told who does, not pointed at a form they don't get (r4-03).
+  const setters = canWrite ? null : whoCan("objectives.write", { roles: await ownRoles(client, org), reader: roleIn(me, org) });
   const active = objectives.filter((o) => o.status === "active");
   const savedRaw = new Map(weights.items.map((i) => [i.objective_id, i.raw_weight]));
   const timeframe = defaultTimeframe(todayIn(timeZone));
@@ -73,7 +75,9 @@ export default async function Objectives({
             <h2 className="mb-4 font-medium">Your goals</h2>
             {objectives.length === 0 ? (
               <EmptyState title="No goals yet" icon={Target}>
-                Add your first goal with the form, such as more bookings this year. Everything else is planned around it.
+                {canWrite
+                  ? "Add your first goal with the form, such as more bookings this year. Everything else is planned around it."
+                  : `${setters} add them. Everything else is planned around them.`}
               </EmptyState>
             ) : (
               <ul className="flex flex-col divide-y divide-border">

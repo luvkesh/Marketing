@@ -22,7 +22,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -234,6 +234,22 @@ async def ingest(
     return result
 
 
+def _listed_where(
+    brand_id: UUID, status: str | None, flag: str | None, channel: str | None
+) -> list[ColumnElement[bool]]:
+    where: list[ColumnElement[bool]] = [Review.brand_id == brand_id]
+    if status is not None:
+        where.append(Review.status == status)
+    if flag is not None:
+        where.append(Review.flags.any(flag))  # type: ignore[arg-type]
+        if flag == "needs_reply":
+            # A review set aside needs nothing: it leaves the "waiting for a reply" list.
+            where.append(Review.status != "dismissed")
+    if channel is not None:
+        where.append(Review.channel == channel)
+    return where
+
+
 async def listed(
     session: AsyncSession,
     brand_id: UUID,
@@ -242,20 +258,32 @@ async def listed(
     flag: str | None = None,
     channel: str | None = None,
     limit: int = 200,
+    offset: int = 0,
 ) -> list[Review]:
-    q = select(Review).where(Review.brand_id == brand_id)
-    if status is not None:
-        q = q.where(Review.status == status)
-    if flag is not None:
-        q = q.where(Review.flags.any(flag))  # type: ignore[arg-type]
-        if flag == "needs_reply":
-            # A review set aside needs nothing: it leaves the "waiting for a reply" list.
-            q = q.where(Review.status != "dismissed")
-    if channel is not None:
-        q = q.where(Review.channel == channel)
+    """Newest first, one page at a time."""
+    q = select(Review).where(*_listed_where(brand_id, status, flag, channel))
     return list(
-        await session.scalars(q.order_by(Review.reviewed_at.desc(), Review.id.desc()).limit(limit))
+        await session.scalars(
+            q.order_by(Review.reviewed_at.desc(), Review.id.desc()).limit(limit).offset(offset)
+        )
     )
+
+
+async def counted(
+    session: AsyncSession,
+    brand_id: UUID,
+    *,
+    status: str | None = None,
+    flag: str | None = None,
+    channel: str | None = None,
+) -> int:
+    """How many reviews the same filters as ``listed`` cover."""
+    q = (
+        select(func.count())
+        .select_from(Review)
+        .where(*_listed_where(brand_id, status, flag, channel))
+    )
+    return int(await session.scalar(q) or 0)
 
 
 async def get(session: AsyncSession, brand_id: UUID, review_id: UUID) -> Review:

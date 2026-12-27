@@ -26,7 +26,7 @@ from typing import Any, Final
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import func, select
+from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audience.models import AudienceSegment
@@ -79,6 +79,17 @@ async def _locked(session: AsyncSession, brand_id: UUID, brief_id: UUID) -> Cont
     return brief
 
 
+def _listed_where(
+    brand_id: UUID, calendar_entry_id: UUID | None, status: str | None
+) -> list[ColumnElement[bool]]:
+    where: list[ColumnElement[bool]] = [ContentBrief.brand_id == brand_id]
+    if calendar_entry_id is not None:
+        where.append(ContentBrief.calendar_entry_id == calendar_entry_id)
+    if status is not None:
+        where.append(ContentBrief.status == status)
+    return where
+
+
 async def listed(
     session: AsyncSession,
     brand_id: UUID,
@@ -86,17 +97,32 @@ async def listed(
     calendar_entry_id: UUID | None = None,
     status: str | None = None,
     limit: int = 50,
+    offset: int = 0,
 ) -> list[ContentBrief]:
-    """Newest first."""
-    query = select(ContentBrief).where(ContentBrief.brand_id == brand_id)
-    if calendar_entry_id is not None:
-        query = query.where(ContentBrief.calendar_entry_id == calendar_entry_id)
-    if status is not None:
-        query = query.where(ContentBrief.status == status)
+    """Newest first, one page at a time."""
+    query = select(ContentBrief).where(*_listed_where(brand_id, calendar_entry_id, status))
     rows = await session.scalars(
-        query.order_by(ContentBrief.created_at.desc(), ContentBrief.id.desc()).limit(limit)
+        query.order_by(ContentBrief.created_at.desc(), ContentBrief.id.desc())
+        .limit(limit)
+        .offset(offset)
     )
     return list(rows)
+
+
+async def counted(
+    session: AsyncSession,
+    brand_id: UUID,
+    *,
+    calendar_entry_id: UUID | None = None,
+    status: str | None = None,
+) -> int:
+    """How many briefs ``listed`` pages through."""
+    query = (
+        select(func.count())
+        .select_from(ContentBrief)
+        .where(*_listed_where(brand_id, calendar_entry_id, status))
+    )
+    return int(await session.scalar(query) or 0)
 
 
 async def claims_of(

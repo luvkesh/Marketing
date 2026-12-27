@@ -32,7 +32,9 @@ import {
   summary,
   urgencyLabel,
   waitsForApproval,
+  shownLine,
 } from "@/lib/inbox";
+import { count } from "@/lib/numbers";
 import { inZone } from "@/lib/publishing";
 import { stars } from "@/lib/reviews";
 import { zoneLabel } from "@/lib/when";
@@ -45,6 +47,9 @@ type NotSent = { text: string; reason: string | null; requestedBy: string | null
 
 /** One inbox (Reach idea 6): everything that waits for the brand, most urgent first. Replies
  * and decisions use each item's own routes, so the Action Gateway still sends every reply. */
+/** Items listed at once, most urgent first (speed hunt 3: 200, each with its reply form, was 2.7 MB). */
+const INBOX_SHOWN = 50;
+
 export default async function Inbox({
   params,
   searchParams,
@@ -64,7 +69,10 @@ export default async function Inbox({
     client.GET("/api/v1/me").then(data),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/inbox", {
-        params: { path, query: { kind: kind || undefined, urgency: needsPerson ? "needs_person" : undefined } },
+        params: {
+          path,
+          query: { kind: kind || undefined, urgency: needsPerson ? "needs_person" : undefined, limit: INBOX_SHOWN },
+        },
       })
       .then(data),
   ]);
@@ -108,7 +116,7 @@ export default async function Inbox({
         {KIND_FILTERS.map((f) => {
           // Each chip counts within the other filter, so its number matches the list it opens.
           const n = kindCount(counts, f.value, needsPerson);
-          const label = n ? `${f.label} (${n})` : f.label;
+          const label = n ? `${f.label} (${count(n)})` : f.label;
           return f.value === kind ? (
             <span key={f.value} aria-current="page" className="rounded-full border border-accent px-3 py-1 font-medium">
               {label}
@@ -132,7 +140,7 @@ export default async function Inbox({
           aria-current={needsPerson ? "page" : undefined}
           href={inboxHref(base, kind, !needsPerson)}
         >
-          {needsPerson ? "Showing only what needs a person" : `Only what needs a person (${needsPersonCount(counts, kind)})`}
+          {needsPerson ? "Showing only what needs a person" : `Only what needs a person (${count(needsPersonCount(counts, kind))})`}
         </Link>
       </nav>
       {inbox.items.length === 0 ? (
@@ -162,8 +170,9 @@ export default async function Inbox({
         </ul>
       )}
       {inbox.more ? (
-        <p className="mt-3 text-[13px] text-fg-muted">
-          More are waiting than this page shows: answer or set some aside, or open each kind&apos;s own page.
+        <p className="mt-3 text-[13px] text-fg-muted" data-testid="inbox-more">
+          {shownLine(counts, kind, needsPerson, inbox.items.length)} More are waiting than this page shows: answer or set
+          some aside, or open each kind&apos;s own page.
         </p>
       ) : null}
     </>

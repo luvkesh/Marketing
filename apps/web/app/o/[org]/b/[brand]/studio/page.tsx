@@ -7,6 +7,8 @@ import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { ChannelTile } from "@/components/channel-logo";
 import { GlossaryTerm } from "@/components/glossary-term";
+import { PageLinks } from "@/components/page-links";
+import { offsetOf, pageHref, pageNumber, pageOf } from "@/lib/paging";
 import { CreateBox } from "@/components/create-box";
 import { keptWords } from "@/lib/kept-words";
 import { InspirationDrop } from "@/components/inspiration-drop";
@@ -66,12 +68,15 @@ const MAX_BYTES = 25 * 1024 * 1024;
  * asking it for the next post with the inspirations it must cover, what the app caught, the
  * AI tools it works with, and last, writing a brief by hand.
  */
+/** Briefs listed on one page of "Your briefs" (speed hunt 3: 200 of 600, silently). */
+const BRIEFS_PER_PAGE = 200;
+
 export default async function Studio({
   params,
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ make?: string | string[]; words?: string | string[] }>;
+  searchParams: Promise<{ make?: string | string[]; words?: string | string[]; briefs?: string | string[] }>;
 }) {
   const { org, brand } = await params;
   // ?make=<inspiration id> or ?make=new: a post that is not on the calendar yet.
@@ -85,9 +90,21 @@ export default async function Studio({
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
   const window = entryWindow(new Date());
+  // "Your briefs" a page at a time (?briefs=2): the newest page also feeds what is made below.
+  const briefsPage = pageNumber(query.briefs);
+  const briefsLoaded = Promise.all([
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/count", { params: { path } }).then((r) => data(r).count),
+    briefsPage > 1
+      ? client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", {
+            params: { path, query: { limit: BRIEFS_PER_PAGE, offset: offsetOf(briefsPage, BRIEFS_PER_PAGE) } },
+          })
+          .then((r) => data(r))
+      : Promise.resolve(null),
+  ]);
   const [allBriefs, entries, autoPosts, inspirations, caught, tools, inspirationPictures, pictures, scout, me, publications, formats, objectives, channels, brandRow, mediaModels] = await Promise.all([
     client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", { params: { path, query: { limit: 200 } } })
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", { params: { path, query: { limit: BRIEFS_PER_PAGE } } })
       .then((r) => data(r)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
@@ -132,6 +149,10 @@ export default async function Studio({
   // A new post is planned on the calendar first, which is for roles that plan.
   const canPlan = canWrite && can(rightsIn(me, org), "planning.write");
   const briefs = byAttention(allBriefs);
+  const [briefTotal, olderBriefs] = await briefsLoaded;
+  const listedBriefs = olderBriefs ? byAttention(olderBriefs) : briefs;
+  const briefPages = pageOf(briefTotal, briefsPage, BRIEFS_PER_PAGE, listedBriefs.length, "Briefs");
+  const briefsLink = (n: number) => `${pageHref(base, { briefs: n > 1 ? String(n) : undefined })}#by-hand`;
   const briefed = new Set(briefs.filter((b) => b.status !== "superseded").map((b) => b.calendar_entry_id));
   const open = entries.filter((e) => !briefed.has(e.id));
   // Each picture inspiration's picture. Most were dropped in here (tagged as inspirations); a
@@ -637,10 +658,21 @@ export default async function Studio({
 
       <section aria-labelledby="by-hand" className="mp-section mt-8">
         <h2 id="by-hand">Your briefs</h2>
-        <p>{canWrite ? "Every brief, whoever wrote it. You can also write one yourself." : "Every brief, whoever wrote it."}</p>
+        <p>
+          {briefTotal > BRIEFS_PER_PAGE ? "Every brief, whoever wrote it, newest first a page at a time." : "Every brief, whoever wrote it."}
+          {canWrite ? " You can also write one yourself." : ""}
+        </p>
         <div className={canWrite ? "grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]" : "grid gap-6"}>
           <Card className="overflow-x-auto p-0">
-            {briefs.length === 0 ? (
+            {listedBriefs.length === 0 && briefsPage > 1 ? (
+              <div className="p-5">
+                <EmptyState title="No more briefs">
+                  <Link className="text-accent hover:underline" href={briefsLink(briefPages.previous ?? 1)}>
+                    Back to the last page
+                  </Link>
+                </EmptyState>
+              </div>
+            ) : listedBriefs.length === 0 ? (
               <div className="p-5">
                 <EmptyState title="No briefs yet" icon={PenLine}>
                   Ask your AI team for a post, or write a brief yourself.
@@ -659,7 +691,7 @@ export default async function Studio({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {briefs.map((b) => (
+                  {listedBriefs.map((b) => (
                     <tr key={b.id} data-testid="brief">
                       <td className="px-4 py-2">
                         <Link className="font-medium hover:underline" href={`${base}/briefs/${b.id}`}>
@@ -687,6 +719,11 @@ export default async function Studio({
                 </tbody>
               </table>
             )}
+            {briefPages.line || briefPages.previous !== null ? (
+              <div className="border-t border-border px-4 py-3">
+                <PageLinks pages={briefPages} href={briefsLink} label="More briefs" previousLabel="Newer briefs" nextLabel="Older briefs" />
+              </div>
+            ) : null}
           </Card>
           {canWrite ? (
           <Card className="self-start">

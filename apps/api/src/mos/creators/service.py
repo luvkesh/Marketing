@@ -25,7 +25,7 @@ from typing import Any, Final, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -313,14 +313,32 @@ async def get(session: AsyncSession, brand_id: UUID, creator_id: UUID) -> Creato
     return row
 
 
-async def listed(session: AsyncSession, brand_id: UUID, status: str | None) -> list[Creator]:
+async def listed(
+    session: AsyncSession,
+    brand_id: UUID,
+    status: str | None,
+    *,
+    limit: int = 500,
+    offset: int = 0,
+) -> list[Creator]:
+    """Best fit first, one page at a time."""
     q = select(Creator).where(Creator.brand_id == brand_id)
     if status:
         q = q.where(Creator.status == status)
     rows = await session.scalars(
-        q.order_by(Creator.fit_score.desc().nulls_last(), Creator.handle).limit(500)
+        q.order_by(Creator.fit_score.desc().nulls_last(), Creator.handle, Creator.id)
+        .limit(limit)
+        .offset(offset)
     )
     return list(rows)
+
+
+async def counted(session: AsyncSession, brand_id: UUID, status: str | None) -> int:
+    """How many creators ``listed`` pages through."""
+    q = select(func.count()).select_from(Creator).where(Creator.brand_id == brand_id)
+    if status:
+        q = q.where(Creator.status == status)
+    return int(await session.scalar(q) or 0)
 
 
 async def refresh(

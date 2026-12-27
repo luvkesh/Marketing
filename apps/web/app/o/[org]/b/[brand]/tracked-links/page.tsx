@@ -1,34 +1,54 @@
+import Link from "next/link";
 import { count } from "@/lib/numbers";
 import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
 import { ConfirmAction } from "@/components/confirm-action";
 import { CopyField } from "@/components/copy-field";
+import { PageLinks } from "@/components/page-links";
 import { api, data } from "@/lib/api";
+import { offsetOf, pageHref, pageNumber, pageOf } from "@/lib/paging";
 import { PLACEMENTS, placementLabel } from "@/lib/payment-links";
 import { MAX_ON_LINK_PAGE, shareCode, shortAddress } from "@/lib/tracked-links";
 import { can, rightsIn } from "@/lib/roles";
 
 import { archiveTrackedLink, makeTrackedLink, showOnLinkPage } from "./actions";
 
+/** Links on one page (speed hunt 3: the API's first 100 were shown and older ones could not be reached). */
+const LINKS_PER_PAGE = 50;
+
 /** Tracked links and the brand's link page for an Instagram bio (P.1.5). */
-export default async function TrackedLinks({ params }: { params: Promise<{ org: string; brand: string }> }) {
+export default async function TrackedLinks({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<{ page?: string | string[] }>;
+}) {
   const { org, brand } = await params;
+  const at = pageNumber((await searchParams).page);
   const base = `/o/${org}/b/${brand}/tracked-links`;
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
-  const [rights, links, page, campaigns] = await Promise.all([
+  const [rights, links, total, page, campaigns] = await Promise.all([
     client
       .GET("/api/v1/me")
       .then((r) => data(r, base))
       .then((me) => rightsIn(me, org)),
-    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links", { params: { path } }).then((r) => data(r, base)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links", {
+        params: { path, query: { limit: LINKS_PER_PAGE, offset: offsetOf(at, LINKS_PER_PAGE) } },
+      })
+      .then((r) => data(r, base)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links/count", { params: { path } }).then((r) => data(r, base).count),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/link-page", { params: { path } }).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns", { params: { path } }).then((r) => data(r, base)),
   ]);
   const canMake = can(rights, "planning.write");
   const campaignName = new Map(campaigns.map((c) => [c.id, c.name]));
   const pageFull = page.links.length >= MAX_ON_LINK_PAGE;
+  const pages = pageOf(total, at, LINKS_PER_PAGE, links.length, "Links");
+  const pageLink = (n: number) => pageHref(base, {}, n);
   return (
     <>
       <PageHeader
@@ -107,7 +127,13 @@ export default async function TrackedLinks({ params }: { params: Promise<{ org: 
         <h2 id="links" className="font-medium">
           Your links
         </h2>
-        {links.length === 0 ? (
+        {links.length === 0 && at > 1 ? (
+          <EmptyState title="No more links">
+            <Link className="text-accent hover:underline" href={pageLink(pages.previous ?? 1)}>
+              Back to the last page
+            </Link>
+          </EmptyState>
+        ) : links.length === 0 ? (
           <EmptyState title="No links yet">{canMake ? "Make one above, then share its address." : "Links your team makes appear here."}</EmptyState>
         ) : (
           <ul className="flex flex-col divide-y divide-border" data-testid="tracked-links">
@@ -162,6 +188,7 @@ export default async function TrackedLinks({ params }: { params: Promise<{ org: 
             ))}
           </ul>
         )}
+        <PageLinks pages={pages} href={pageLink} label="More links" previousLabel="Newer links" nextLabel="Older links" />
         <p className="text-[13px] text-fg-muted">
           Clicks are measured by us: each time a person opens a link&apos;s address. The previews that WhatsApp, Instagram
           and similar apps draw are not counted, but one person who opens a link twice counts twice.

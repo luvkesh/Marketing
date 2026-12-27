@@ -211,6 +211,14 @@ async def listed(
     return list(rows)
 
 
+async def counted(session: AsyncSession, brand_id: UUID, *, status: Status | None) -> int:
+    """How many links ``listed`` pages through."""
+    stmt = select(func.count()).select_from(TrackedLink).where(TrackedLink.brand_id == brand_id)
+    if status is not None:
+        stmt = stmt.where(TrackedLink.status == status)
+    return int(await session.scalar(stmt) or 0)
+
+
 async def _locked(session: AsyncSession, brand_id: UUID, link_id: UUID) -> TrackedLink:
     row: TrackedLink | None = await session.scalar(
         select(TrackedLink)

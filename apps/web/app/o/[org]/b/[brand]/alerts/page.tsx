@@ -10,6 +10,8 @@ import { Bell } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { PageLinks } from "@/components/page-links";
+import { offsetOf, pageHref, pageNumber, pageOf } from "@/lib/paging";
 import { ALERT_KINDS, alertHref, alertsMessage } from "@/lib/alerts";
 import { api, data } from "@/lib/api";
 
@@ -17,23 +19,31 @@ import { markAllRead, markRead } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 
+/** Alerts on one page (speed hunt 3: "600 unread" showed 50, with no way to the others). */
+const ALERTS_PER_PAGE = 50;
 
 export default async function Alerts({
   params,
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ done?: string | string[] }>;
+  searchParams: Promise<{ done?: string | string[]; page?: string | string[] }>;
 }) {
   const { org, brand } = await params;
+  const query = await searchParams;
   const zone = await brandTimeZone(org, brand);
   const when = (iso: string) => dateTime(iso, zone);
-  const done = alertsMessage((await searchParams).done);
+  const done = alertsMessage(query.done);
+  const page = pageNumber(query.page);
   const base = `/o/${org}/b/${brand}/alerts`;
   const client = await api(base);
   const view = await client
-    .GET("/api/v1/orgs/{org_id}/alerts", { params: { path: { org_id: org } } })
+    .GET("/api/v1/orgs/{org_id}/alerts", {
+      params: { path: { org_id: org }, query: { limit: ALERTS_PER_PAGE, offset: offsetOf(page, ALERTS_PER_PAGE) } },
+    })
     .then((r) => data(r, base));
+  const pages = pageOf(view.total, page, ALERTS_PER_PAGE, view.alerts.length, "Alerts");
+  const pageLink = (n: number) => pageHref(base, {}, n);
 
   return (
     <>
@@ -60,7 +70,13 @@ export default async function Alerts({
               />
             ) : null}
           </div>
-          {view.alerts.length === 0 ? (
+          {view.alerts.length === 0 && page > 1 ? (
+            <EmptyState icon={Bell} title="No more alerts">
+              <Link className="text-accent hover:underline" href={pageLink(pages.previous ?? 1)}>
+                Back to the last page
+              </Link>
+            </EmptyState>
+          ) : view.alerts.length === 0 ? (
             <EmptyState icon={Bell} title="No alerts yet">
               You&apos;re all caught up. When something needs you, it shows here.
             </EmptyState>
@@ -100,6 +116,7 @@ export default async function Alerts({
               ))}
             </ul>
           )}
+          <PageLinks pages={pages} href={pageLink} label="More alerts" previousLabel="Newer alerts" nextLabel="Older alerts" />
         </Card>
         <Card
           role="region"

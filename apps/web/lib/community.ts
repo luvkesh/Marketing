@@ -262,6 +262,14 @@ export interface AssistantAnswerLike {
   answer?: string | null;
   handoff_code?: string | null;
   reason?: string | null;
+  reply_id?: string | null;
+}
+
+/** The reply the assistant's answer became (``reply_id``), as the replies list has it. */
+export interface AssistantReplyLike {
+  id: string;
+  status: string;
+  reason?: string | null;
 }
 
 /** The newest answer per message. */
@@ -271,14 +279,26 @@ export function answersByComment<T extends AssistantAnswerLike>(answers: readonl
   return found;
 }
 
-/** One line on what the assistant did with a message, or null when there is nothing to say. */
-export function assistantLine(a: AssistantAnswerLike): { text: string; tone: Tone } | null {
+/** One line on what the assistant did with a message, or null when there is nothing to say.
+ * "Answered" only once its reply was sent: ``replied`` means only that the answer was asked
+ * of your AI controls, so the line follows the reply's own status (t4-12). */
+export function assistantLine(
+  a: AssistantAnswerLike,
+  replies: readonly AssistantReplyLike[] = [],
+): { text: string; tone: Tone } | null {
+  const reply = a.reply_id ? replies.find((r) => r.id === a.reply_id) : undefined;
   switch (a.status) {
     case "requested":
     case "answering":
       return { text: "The sales assistant is reading this message.", tone: "info" };
     case "replied":
-      return { text: "The sales assistant answered from your products.", tone: "success" };
+      return repliedLine(reply);
+    case "skipped":
+      // Its answer was written but stopped before it went (a person answered first, the
+      // customer wrote again, it was turned off): say so, as the reply shows Failed.
+      return a.reply_id
+        ? { text: `The sales assistant's answer was not sent: ${a.reason ?? "it was no longer needed."}`, tone: "info" }
+        : null;
     case "drafted":
       return { text: "The sales assistant drafted an answer for you to send.", tone: "accent" };
     case "handed_off":
@@ -287,6 +307,21 @@ export function assistantLine(a: AssistantAnswerLike): { text: string; tone: Ton
       return { text: `The sales assistant could not answer: ${a.reason ?? "no reason given"}`, tone: "danger" };
     default:
       return null;
+  }
+}
+
+function repliedLine(reply: AssistantReplyLike | undefined): { text: string; tone: Tone } {
+  switch (reply?.status) {
+    case "sent":
+      return { text: "The sales assistant answered from your products.", tone: "success" };
+    case "awaiting_approval":
+      return { text: "The sales assistant wrote an answer that waits for approval. The customer has no answer yet.", tone: "warning" };
+    case "failed":
+      return { text: `The sales assistant's answer was not sent: ${reply.reason ?? "no reason given"}`, tone: "danger" };
+    case "unknown":
+      return { text: "The sales assistant's answer may have gone, but WhatsApp has not confirmed it yet.", tone: "warning" };
+    default:
+      return { text: "The sales assistant wrote an answer. It has not been sent yet.", tone: "info" };
   }
 }
 

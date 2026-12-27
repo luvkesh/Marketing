@@ -100,7 +100,20 @@ describe("community", () => {
   it("says what the sales assistant did with a message and which words a person may start from", () => {
     const answer = { comment_id: "c1", answer: "Shimla is INR 8,999." };
     expect(assistantLine({ ...answer, status: "answering" })?.text).toBe("The sales assistant is reading this message.");
-    expect(assistantLine({ ...answer, status: "replied" })?.tone).toBe("success");
+    // "Answered" only once its reply was sent (t4-12).
+    const reply = { ...answer, status: "replied", reply_id: "r1" };
+    expect(assistantLine(reply, [{ id: "r1", status: "sent" }])?.tone).toBe("success");
+    expect(assistantLine(reply, [{ id: "r1", status: "sent" }])?.text).toBe("The sales assistant answered from your products.");
+    expect(assistantLine(reply, [{ id: "r1", status: "awaiting_approval" }])?.text).toMatch(/waits for approval/);
+    expect(assistantLine(reply, [{ id: "r1", status: "queued" }])?.text).toBe("The sales assistant wrote an answer. It has not been sent yet.");
+    expect(assistantLine(reply, [{ id: "r1", status: "failed", reason: "Your controls stopped it: paused." }])).toEqual({
+      text: "The sales assistant's answer was not sent: Your controls stopped it: paused.",
+      tone: "danger",
+    });
+    expect(assistantLine(reply)?.text).not.toMatch(/answered/);
+    expect(assistantLine({ ...answer, status: "skipped", reply_id: "r1", reason: "A person answered the message first." })?.text).toBe(
+      "The sales assistant's answer was not sent: A person answered the message first.",
+    );
     expect(assistantLine({ comment_id: "c1", status: "handed_off", reason: "The customer wants to book." })?.text).toBe(
       "The sales assistant handed this to you: The customer wants to book.",
     );

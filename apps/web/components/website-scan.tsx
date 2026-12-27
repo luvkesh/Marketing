@@ -150,7 +150,7 @@ export function WebsiteScanReview({
   };
   const refusalNote = (url: string) => {
     const refusal = copyRefusal(scan, url);
-    return refusal ? <span className="text-[12px] text-fg-muted">{refusal.why}</span> : null;
+    return refusal ? <span className="text-[0.75rem] text-fg-muted">{refusal.why}</span> : null;
   };
   const copying = [...found.logos, ...found.images].some((p) => pictureState(scan, p.url) === "requested");
   return (
@@ -193,7 +193,7 @@ export function WebsiteScanReview({
         <ActionForm action={keepFromScan.bind(null, org, brand, scan.id, back)} submitLabel="Keep what's ticked">
           {found.colors.length ? (
             <fieldset>
-              <legend className="mb-1.5 text-[13px] font-medium">Colours</legend>
+              <legend className="mb-1.5 text-[0.8125rem] font-medium">Colours</legend>
               <div className="mos-chips">
                 {found.colors.map((c) => (
                   <Pick key={c.hex} name="colors" value={c.hex} kept={wasKept(scan, "colors", c.hex)}>
@@ -208,7 +208,7 @@ export function WebsiteScanReview({
           ) : null}
           {found.fonts.length ? (
             <fieldset>
-              <legend className="mb-1.5 text-[13px] font-medium">Fonts</legend>
+              <legend className="mb-1.5 text-[0.8125rem] font-medium">Fonts</legend>
               <div className="mos-chips">
                 {found.fonts.map((f) => (
                   <Pick key={f.family} name="fonts" value={f.family} kept={wasKept(scan, "fonts", f.family)}>
@@ -220,7 +220,7 @@ export function WebsiteScanReview({
           ) : null}
           {found.logos.length ? (
             <fieldset>
-              <legend className="mb-1.5 text-[13px] font-medium">Logos</legend>
+              <legend className="mb-1.5 text-[0.8125rem] font-medium">Logos</legend>
               <div className="mos-chips">
                 {found.logos.map((l, i) => (
                   <Pick key={l.url} name="logos" value={l.url} kept={wasKept(scan, "logos", l.url)}>
@@ -235,13 +235,13 @@ export function WebsiteScanReview({
           ) : null}
           {found.products.length ? (
             <fieldset>
-              <legend className="mb-1.5 text-[13px] font-medium">Products</legend>
+              <legend className="mb-1.5 text-[0.8125rem] font-medium">Products</legend>
               <div className="mos-chips">
                 {found.products.map((p) => (
                   <Pick key={p.key} name="products" value={p.key} kept={wasKept(scan, "products", p.key)}>
                     <span className="font-medium">{p.name}</span>
                     <span className="text-fg-muted">{priceShown(p)}</span>
-                    <span className="text-[12px] text-fg-muted">from {pageLabel(p.page, domain)}</span>
+                    <span className="text-[0.75rem] text-fg-muted">from {pageLabel(p.page, domain)}</span>
                   </Pick>
                 ))}
               </div>
@@ -249,7 +249,7 @@ export function WebsiteScanReview({
           ) : null}
           {found.images.length ? (
             <fieldset>
-              <legend className="mb-1.5 text-[13px] font-medium">Photos</legend>
+              <legend className="mb-1.5 text-[0.8125rem] font-medium">Photos</legend>
               <ul className="mos-picture-grid">
                 {found.images.map((img, i) => {
                   const refusal = copyRefusal(scan, img.url);
@@ -269,7 +269,7 @@ export function WebsiteScanReview({
                           <Check className="size-3" strokeWidth={3.5} />
                         </span>
                         <input type="checkbox" name="images" value={img.url} disabled={settled} />
-                        <span className="flex items-center gap-1.5 text-[13px]">
+                        <span className="flex items-center gap-1.5 text-[0.8125rem]">
                           {asked ? pictureBadge(img.url) : `Photo ${i + 1}`}
                         </span>
                         {refusalNote(img.url)}
@@ -286,7 +286,7 @@ export function WebsiteScanReview({
               These pictures are our own, and we may use them in our marketing
             </label>
           ) : null}
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             Colours, fonts and logos go to{" "}
             <Link className="text-accent hover:underline" href={`${brandBase}/guidelines`}>
               Brand guidelines
@@ -307,7 +307,7 @@ export function WebsiteScanReview({
 
       {found.socials.length ? (
         <section aria-label="Your social pages" className="text-sm">
-          <h3 className="mb-1.5 text-[13px] font-medium">Your social pages</h3>
+          <h3 className="mb-1.5 text-[0.8125rem] font-medium">Your social pages</h3>
           <ul className="flex flex-wrap gap-3">
             {found.socials.map((s) => (
               <li key={s.url}>

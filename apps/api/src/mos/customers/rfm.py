@@ -12,6 +12,9 @@ value (for recency, a longer wait; for the others, less). Equal values always ge
 score, so the scores do not depend on the order rows arrive in. A brand with fewer than
 ``MIN_CUSTOMERS`` customers has no groups: five bands of a handful of people say nothing.
 
+Scores compare customers with each other, not with fixed days or counts, so each group's
+meaning says "than most": in a young shop "longer ago than most" can be two weeks.
+
 The groups are rules kept as data (``RULES``), checked in order; the first that matches
 names the group, and ``need_attention`` takes the rest. A change to the rules or the score
 is a new version: a snapshot names the version that made it.
@@ -49,24 +52,42 @@ RULES: Final[tuple[Rule, ...]] = (
     Rule(
         "champions",
         "Best customers",
-        "Bought recently, buy often and spend the most.",
+        "Among the most recent, most frequent and biggest buyers here.",
         r=(4, 5),
         f=(4, 5),
         m=(4, 5),
     ),
-    Rule("loyal", "Loyal customers", "Buy often and not long ago.", r=(3, 5), f=(4, 5)),
-    Rule("new", "New customers", "Bought for the first time recently.", r=(4, 5), f=(1, 1)),
-    Rule("promising", "Could become loyal", "Bought recently, a few times.", r=(4, 5), f=(2, 3)),
+    Rule(
+        "loyal",
+        "Loyal customers",
+        "Buy more often than most, and fairly recently.",
+        r=(3, 5),
+        f=(4, 5),
+    ),
+    Rule("new", "New customers", "One order, among the most recent.", r=(4, 5), f=(1, 1)),
+    Rule(
+        "promising",
+        "Could become loyal",
+        "Among the most recent, with a few orders.",
+        r=(4, 5),
+        f=(2, 3),
+    ),
     Rule(
         "cant_lose",
         "Big spenders slipping away",
-        "Used to buy often and spend a lot, but not lately.",
+        "Buy more often and spend more than most, but longer ago than most.",
         r=(1, 2),
         f=(4, 5),
         m=(4, 5),
     ),
-    Rule("at_risk", "At risk", "Bought several times, but not for a while.", r=(1, 2), f=(3, 5)),
-    Rule("hibernating", "Gone quiet", "Bought once or twice, long ago.", r=(1, 2), f=(1, 2)),
+    Rule("at_risk", "At risk", "Several orders, but longer ago than most.", r=(1, 2), f=(3, 5)),
+    Rule(
+        "hibernating",
+        "Gone quiet",
+        "Fewer orders than most, and longer ago than most.",
+        r=(1, 2),
+        f=(1, 2),
+    ),
 )
 OTHERS: Final = Rule("need_attention", "Need attention", "Somewhere in the middle.")
 GROUPS: Final[tuple[Rule, ...]] = (*RULES, OTHERS)

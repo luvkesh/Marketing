@@ -530,6 +530,11 @@ async def _gateway_request(
             return ProblemError(
                 409, "requester_gone", "the person who wrote it is no longer a member"
             )
+    # A WhatsApp reply can go only within 24 hours of the customer's last message: its
+    # approval closes then if that comes before its 48 hours (finding t3-02).
+    closes = (
+        await whatsapp.window_closes(session, comment) if row.channel == whatsapp.CHANNEL else None
+    )
     submitted = await gateway.submit(
         session,
         asker,
@@ -549,6 +554,7 @@ async def _gateway_request(
                 "comment_id": str(comment.id),
                 "integration_account_id": str(account.id),
                 "platform": account.platform,
+                **({"send_by": closes.astimezone(UTC).isoformat()} if closes else {}),
             },
         ),
         Requester("agent", agent) if agent else gateway.user_requester(asker),
@@ -619,7 +625,12 @@ async def attempt(
     tokens: TokenConfig,
     reply_id: UUID,
     limiter: RateLimiter | None = None,
+    *,
+    steps: bool = False,
 ) -> ReplyAttempt:
+    """One attempt to send a reply. With ``steps`` (a ``stepped_session``, as the worker
+    runs it) the send is committed as begun before the platform is called, so a worker
+    that dies mid-send is never taken for one that never tried (t5-02)."""
     row = await session.get(CommunityReply, reply_id, with_for_update=True)
     if row is None:
         return ReplyAttempt("missing", final=True)
@@ -725,6 +736,7 @@ async def attempt(
             account_id=account.id,
             reconcile=reconcile,
             recipient=recipient,
+            steps=steps,
         )
     except ProblemError as problem:
         if problem.status == 429:
@@ -736,6 +748,11 @@ async def attempt(
 
     executed = done.execution
     row.attempts += 1
+    if done.unchecked:
+        # Never sent again by itself: a person checks the account first.
+        row.attempts = max(row.attempts, MAX_REPLY_ATTEMPTS)
+        await _set(session, ctx, row, "unknown", worker.UNCHECKED)
+        return _final(row)
     if executed.status == "succeeded" and executed.verified:
         row.external_id = executed.platform_ref
         row.url = done.url
@@ -777,6 +794,24 @@ async def attempt(
         return _final(row)
     await _set(session, ctx, row, "unknown", reason)
     return ReplyAttempt(row.status, retry_after_seconds=RATE_LIMIT_FLOOR)
+
+
+async def gave_up(session: AsyncSession, ctx: OrgContext, reply_id: UUID) -> ReplyAttempt:
+    """Its workflow stopped trying after a long outage (t5-01): the reply ends, held as
+    unknown when it may have gone, else failed, so it is never left "in progress"."""
+    row = await session.get(CommunityReply, reply_id, with_for_update=True)
+    if row is None:
+        return ReplyAttempt("missing", final=True)
+    if row.status in REPLY_FINAL or (
+        row.status == "unknown" and row.attempts >= MAX_REPLY_ATTEMPTS
+    ):
+        return _final(row)
+    if await worker.may_have_gone(session, row.action_request_id):
+        row.attempts = max(row.attempts, MAX_REPLY_ATTEMPTS)
+        await _set(session, ctx, row, "unknown", worker.GAVE_UP_UNKNOWN)
+    else:
+        await _set(session, ctx, row, "failed", worker.GAVE_UP)
+    return _final(row)
 
 
 # What the approval of a reply says about it (W2-3) ------------------------------------------

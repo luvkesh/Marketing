@@ -187,9 +187,16 @@ def _minutes(clock: str) -> int:
     return int(clock[:2]) * 60 + int(clock[3:])
 
 
-def _span(open_at: str, close_at: str, what: str) -> None:
-    if open_at == "24:00" or _minutes(close_at) <= _minutes(open_at):
-        raise _bad(f"{what}: closing must be after opening, on the same day")
+def _span(open_at: str, close_at: str, what: str) -> tuple[int, int]:
+    """Minutes from the day's midnight to opening and to closing. A closing time before the
+    opening time is on the next day (open 18:00, close 01:00), as Google's ``closeDay`` and
+    a special period's ``endDate`` allow."""
+    opens, closes = _minutes(open_at), _minutes(close_at)
+    if open_at == "24:00":
+        raise _bad(f"{what}: opening is at 23:59 at the latest")
+    if closes == opens:
+        raise _bad(f"{what}: closing must not be at the opening time")
+    return opens, closes if closes > opens else closes + 24 * 60
 
 
 def checked(change: Change, today: date) -> tuple[dict[str, Any], date | None, date | None]:
@@ -206,14 +213,19 @@ def checked(change: Change, today: date) -> tuple[dict[str, Any], date | None, d
         case UpdateIn():
             return change.model_dump(mode="json", exclude={"kind"}), None, None
         case HoursIn():
-            by_day: dict[str, list[tuple[int, int]]] = {}
+            # Each period as minutes from Monday 00:00; one past midnight runs into the next
+            # day, and Sunday's into Monday.
+            week = 7 * 24 * 60
+            spans: list[tuple[int, int, str]] = []
             for p in change.periods:
-                _span(p.open, p.close, p.day.title())
-                by_day.setdefault(p.day, []).append((_minutes(p.open), _minutes(p.close)))
-            for day, spans in by_day.items():
-                spans.sort()
-                if any(a[1] > b[0] for a, b in pairwise(spans)):
-                    raise _bad(f"{day.title()}: two opening periods overlap")
+                opens, closes = _span(p.open, p.close, p.day.title())
+                base = DAYS.index(p.day) * 24 * 60
+                spans.append((base + opens, base + closes, p.day))
+            spans.sort()
+            looped = [(a + week, b + week, d) for a, b, d in spans[:1]]
+            for a, b in pairwise([*spans, *looped]):
+                if a[1] > b[0]:
+                    raise _bad(f"{b[2].title()}: two opening periods overlap")
             ordered = sorted(change.periods, key=lambda p: (DAYS.index(p.day), _minutes(p.open)))
             return {"periods": [p.model_dump() for p in ordered]}, None, None
         case SpecialHoursIn():
@@ -495,7 +507,12 @@ async def attempt(
     tokens: TokenConfig,
     update_id: UUID,
     limiter: RateLimiter | None = None,
+    *,
+    steps: bool = False,
 ) -> Attempt:
+    """One attempt to send it. With ``steps`` (a ``stepped_session``, as the worker runs
+    it) the send is committed as begun before the platform is called, so a worker that
+    dies mid-send is never taken for one that never tried (t5-02)."""
     row = await session.get(ListingUpdate, update_id, with_for_update=True)
     if row is None:
         return Attempt("missing", final=True)
@@ -549,6 +566,7 @@ async def attempt(
             limiter,
             account_id=account.id,
             reconcile=row.status == "unknown",
+            steps=steps,
         )
     except ProblemError as problem:
         if problem.status == 429:
@@ -559,6 +577,11 @@ async def attempt(
         return Attempt(row.status, final=True)
     executed = done.execution
     row.attempts += 1
+    if done.unchecked:
+        # Never sent again by itself: a person checks the listing first.
+        row.attempts = max(row.attempts, MAX_ATTEMPTS)
+        await _set(session, ctx, row, "unknown", worker.UNCHECKED)
+        return Attempt(row.status, final=True)
     if executed.status == "succeeded" and executed.verified:
         row.external_id = executed.platform_ref
         row.verified_at = datetime.now(UTC)
@@ -581,6 +604,22 @@ async def attempt(
     await _set(session, ctx, row, "unknown", reason)
     final = row.attempts >= MAX_ATTEMPTS
     return Attempt(row.status, None if final else RATE_LIMIT_FLOOR, final)
+
+
+async def gave_up(session: AsyncSession, ctx: OrgContext, update_id: UUID) -> Attempt:
+    """Its workflow stopped trying after a long outage (t5-01): the change ends, held as
+    unknown when it may have gone, else failed, so it is never left "in progress"."""
+    row = await session.get(ListingUpdate, update_id, with_for_update=True)
+    if row is None:
+        return Attempt("missing", final=True)
+    if row.status in FINAL or (row.status == "unknown" and row.attempts >= MAX_ATTEMPTS):
+        return Attempt(row.status, final=True)
+    if await worker.may_have_gone(session, row.action_request_id):
+        row.attempts = max(row.attempts, MAX_ATTEMPTS)
+        await _set(session, ctx, row, "unknown", worker.GAVE_UP_UNKNOWN)
+    else:
+        await _set(session, ctx, row, "failed", worker.GAVE_UP)
+    return Attempt(row.status, final=True)
 
 
 async def check(session: AsyncSession, update_id: UUID) -> Attempt:

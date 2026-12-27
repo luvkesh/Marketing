@@ -50,20 +50,27 @@ _BLOCKED_TERMS = {
         r"pregnan\w*",
         r"diabet\w*",
         r"cancer",
-        r"hiv",
+        r"hiv",  # whole words only: not "Shivajinagar"
         r"mental health",
         r"depress\w*",
         r"medication",
     ],
     "religion": [
         r"religio\w*",
-        r"hindu\w*",
-        r"muslim\w*",
-        r"christian\w*",
-        r"sikh\w*",
-        r"jain\w*",
-        r"buddhis\w*",
-        r"jew\w*",
+        r"hindus?",
+        r"hinduism",
+        r"hindutva",
+        r"muslims?",
+        r"christians?",
+        r"christianity",
+        r"sikhs?",
+        r"sikhism",
+        r"jains?",
+        r"jainism",
+        r"buddhis(?:m|ts?)",
+        r"jews?",  # not "jewellery"
+        r"jewish",
+        r"judaism",
         r"caste",
     ],
     "ethnicity": [r"ethnic\w*", r"\brace\b", r"racial"],
@@ -87,7 +94,11 @@ _BLOCKED_TERMS = {
         r"loan default",
     ],
 }
-_COMPILED = {k: [re.compile(p, re.IGNORECASE) for p in v] for k, v in _BLOCKED_TERMS.items()}
+# Every term matches whole words only, so a place or product that contains one ("Hindustan",
+# "forecaster", "Shivajinagar", "jewellery") is not refused.
+_COMPILED = {
+    k: [re.compile(rf"\b(?:{p})\b", re.IGNORECASE) for p in v] for k, v in _BLOCKED_TERMS.items()
+}
 
 
 class SensitiveAttributeError(ValueError):

@@ -115,9 +115,31 @@ export const METHOD_LABEL: Record<string, string> = {
   double_opt_in: "Confirmed by email",
   unsubscribe: "Unsubscribe link",
   whatsapp_stop: "WhatsApp STOP",
+  marketing_stopped: "Stopped marketing messages in WhatsApp",
+  resubscribe: "Subscribed again from the unsubscribe page",
+  whatsapp_start: "WhatsApp START",
 };
 
 export const methodLabel = (method: string): string => METHOD_LABEL[method] ?? method;
+
+const CAMPAIGN_ID = /\bemail campaign [0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
+
+/**
+ * A consent record's evidence as a person reads it. Records written before the campaign's
+ * name was kept say "email campaign <id>": the id means nothing to a person, so it reads
+ * "an email campaign" instead.
+ */
+export const evidenceText = (evidence: string): string => evidence.replace(CAMPAIGN_ID, "an email campaign");
+
+/** The answer after "Take off the list", shown above the list (the lifted row is gone). */
+export const LIFTED_LINE =
+  "Taken off the list. Marketing still waits until they agree again: record their yes on their contact page.";
+
+/** The page's `?lifted=` after an entry was taken off the do-not-contact list, or null. */
+export function liftedLine(query: Param): string | null {
+  const channel = Array.isArray(query) ? query[0] : query;
+  return channel === "email" || channel === "whatsapp" ? LIFTED_LINE : null;
+}
 
 /** How a contact came to be. A WhatsApp sender has no opt-in: writing is not consent. */
 export const SOURCE_LABEL: Record<string, string> = {
@@ -153,6 +175,11 @@ export function summaryLine(total: number, reachable: Record<string, number>): s
 
 /** Contacts shown on one page of the list. */
 export const CONTACTS_PER_PAGE = 100;
+/** The sample contacts' tags and counts (absent from older API responses). */
+export function sampleTags(demo: object): Record<string, number> {
+  return "tags" in demo && demo.tags && typeof demo.tags === "object" ? (demo.tags as Record<string, number>) : {};
+}
+
 /** The API reads at most 100,000 contacts in (its `offset` limit). */
 const LAST_PAGE = 1000;
 
@@ -165,13 +192,17 @@ export const REACH_CHOICES = [
   { value: "no-whatsapp", label: "Not on WhatsApp" },
 ] as const;
 
-export type ContactFilter = { q: string; tag: string; reach: string; page: number };
+/**
+ * `sample`: the list shows sample (demo) contacts instead of real ones, as the counts above
+ * it do, so a count and the list it opens always cover the same people (rule 8).
+ */
+export type ContactFilter = { q: string; tag: string; reach: string; page: number; sample?: boolean };
 
 type Param = string | string[] | undefined;
 const first = (v: Param): string => (Array.isArray(v) ? v[0] : v) ?? "";
 
-/** The list's filters from the address (`?q=asha&tag=goa&reach=no-email&page=2`); anything odd is dropped. */
-export function filterOf(query: { q?: Param; tag?: Param; reach?: Param; page?: Param }): ContactFilter {
+/** The list's filters from the address (`?q=asha&tag=goa&reach=no-email&page=2&data=demo`); anything odd is dropped. */
+export function filterOf(query: { q?: Param; tag?: Param; reach?: Param; page?: Param; data?: Param }): ContactFilter {
   const reach = first(query.reach);
   const raw = first(query.page);
   const page = /^\d{1,4}$/.test(raw) ? Math.min(LAST_PAGE, Math.max(1, Number(raw))) : 1;
@@ -180,6 +211,7 @@ export function filterOf(query: { q?: Param; tag?: Param; reach?: Param; page?: 
     tag: first(query.tag).trim().toLowerCase().slice(0, 40),
     reach: REACH_CHOICES.some((c) => c.value === reach) ? reach : "",
     page,
+    ...(first(query.data) === "demo" ? { sample: true } : {}),
   };
 }
 
@@ -189,8 +221,11 @@ export function apiFilter(f: ContactFilter): {
   tag?: string;
   reachable_on?: Channel;
   unreachable_on?: Channel;
+  data_realm: "live" | "demo";
 } {
-  const out: { q?: string; tag?: string; reachable_on?: Channel; unreachable_on?: Channel } = {};
+  const out: { q?: string; tag?: string; reachable_on?: Channel; unreachable_on?: Channel; data_realm: "live" | "demo" } = {
+    data_realm: f.sample ? "demo" : "live",
+  };
   if (f.q) out.q = f.q;
   if (f.tag) out.tag = f.tag;
   if (f.reach === "email" || f.reach === "whatsapp") out.reachable_on = f.reach;
@@ -208,6 +243,7 @@ export function listHref(base: string, f: ContactFilter, page = 1, path = "conta
   if (f.tag) search.set("tag", f.tag);
   if (f.reach) search.set("reach", f.reach);
   if (page > 1) search.set("page", String(page));
+  if (f.sample) search.set("data", "demo");
   const s = search.toString();
   return `${base}/${path}${s ? `?${s}` : ""}`;
 }

@@ -131,6 +131,9 @@ class ContactDetailOut(ContactOut):
 class DemoSummaryOut(BaseModel):
     total: int
     reachable: dict[str, int]
+    tags: dict[str, int] = Field(
+        default_factory=dict, description="The 100 most used tags and their sample contacts."
+    )
 
 
 class SummaryOut(BaseModel):
@@ -283,9 +286,16 @@ class ContactFilter(BaseModel):
         description="Only contacts this channel cannot reach now (no address, no consent, "
         "opted out or suppressed).",
     )
+    data_realm: Realm | None = Field(
+        default=None,
+        description="Only live or only sample (demo) contacts, as the summary counts them; "
+        "none: both.",
+    )
 
     def to_service(self) -> service.Filter:
-        return service.Filter(self.q, self.tag, self.reachable_on, self.unreachable_on)
+        return service.Filter(
+            self.q, self.tag, self.reachable_on, self.unreachable_on, self.data_realm
+        )
 
 
 def _filter(
@@ -293,8 +303,12 @@ def _filter(
     reachable_on: Channel | None = None,
     unreachable_on: Channel | None = None,
     q: Annotated[str | None, Query(max_length=service.MAX_QUERY, description=SEARCH_NOTE)] = None,
+    data_realm: Annotated[
+        Realm | None,
+        Query(description="Only live or only sample (demo) contacts; none: both."),
+    ] = None,
 ) -> service.Filter:
-    return service.Filter(q, tag, reachable_on, unreachable_on)
+    return service.Filter(q, tag, reachable_on, unreachable_on, data_realm)
 
 
 Filtered = Annotated[service.Filter, Depends(_filter)]
@@ -429,7 +443,7 @@ async def contacts_summary(s: Read, maker: Maker) -> Any:
             "total": found.total,
             "reachable": found.reachable,
             "tags": found.tags,
-            "demo": {"total": demo.total, "reachable": demo.reachable},
+            "demo": {"total": demo.total, "reachable": demo.reachable, "tags": demo.tags},
         }
 
 

@@ -18,6 +18,7 @@ import {
   type PlanChoice,
 } from "@/lib/plan-choices";
 import { ENTERPRISE, contactEmail, rupees } from "@/lib/site-pricing";
+import { dateOnly } from "@/lib/when";
 
 import { askForPlan, withdrawPlanRequest } from "./actions";
 import { BillingChoice } from "./billing-choice";
@@ -25,7 +26,6 @@ import { BillingChoice } from "./billing-choice";
 type Choices = Schemas["PlanChoicesOut"];
 type Usage = readonly { limit: string; used: number }[];
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { dateStyle: "medium" });
 const gst = (bp: number) => `${bp / 100}%`;
 
 /** The price of a plan on its card: "₹5,999 a month", or "No monthly fee". */
@@ -34,7 +34,7 @@ function Price({ plan }: { plan: PlanChoice }) {
   return (
     <p className="flex items-baseline gap-1.5">
       <span className="text-3xl font-semibold tabular-nums">{rupees(plan.price_month_minor)}</span>
-      <span className="text-[13px] text-fg-muted">a month</span>
+      <span className="text-[0.8125rem] text-fg-muted">a month</span>
     </p>
   );
 }
@@ -73,14 +73,14 @@ function PlanCard({
           <Badge tone="accent">Popular</Badge>
         ) : null}
       </div>
-      <p className="text-[13px] text-fg-muted">{story.line}</p>
+      <p className="text-[0.8125rem] text-fg-muted">{story.line}</p>
       <div>
         <Price plan={plan} />
-        <p className="text-[13px] font-medium">
+        <p className="text-[0.8125rem] font-medium">
           {plan.credits_month > 0 ? `${count(plan.credits_month)} credits every month` : "Credits from packs you buy"}
         </p>
       </div>
-      <ul className="flex flex-1 flex-col gap-2 text-[13px]">
+      <ul className="flex flex-1 flex-col gap-2 text-[0.8125rem]">
         <li className="flex items-center gap-2">
           <Art name="users" size={24} small />
           {planLimits(plan)}
@@ -143,7 +143,7 @@ function ChooseForm({
         <Art name={planStory(plan.key).icon} size={40} className="size-10 drop-shadow-md" />
         {planButton(plan, choices.plans)}
       </h3>
-      <p className="text-[13px] text-fg-muted">
+      <p className="text-[0.8125rem] text-fg-muted">
         Paying online is opening soon. Send this request and we set up {plan.name} with you and send the bill. Your plan
         stays as it is until then.
         {replaces ? ` This replaces your request for ${replaces}.` : ""}
@@ -181,7 +181,7 @@ function ChooseForm({
           <Textarea id="plan-note" name="note" maxLength={500} rows={2} />
         </Field>
       </ActionForm>
-      <Link href={base} scroll={false} className="text-[13px] text-fg-muted underline-offset-4 hover:underline">
+      <Link href={base} scroll={false} className="text-[0.8125rem] text-fg-muted underline-offset-4 hover:underline">
         Not now
       </Link>
     </Card>
@@ -197,6 +197,7 @@ function ChooseForm({
 export function PlanChoices({
   org,
   brand,
+  timeZone,
   choices,
   canAsk,
   notAsking,
@@ -205,6 +206,8 @@ export function PlanChoices({
 }: {
   org: string;
   brand: string;
+  /** The business's zone: days are shown on its clock, not the server's (t4-07). */
+  timeZone: string;
   choices: Choices;
   canAsk: boolean;
   /** For someone who may not ask: who does (from the rights), or why not here. */
@@ -223,7 +226,7 @@ export function PlanChoices({
       ? declinedNotice(
           choices.declined,
           choices.plans.find((p) => p.key === choices.declined?.plan),
-          day(choices.declined.declined_at),
+          dateOnly(choices.declined.declined_at, timeZone),
           canAsk,
         )
       : null;
@@ -235,7 +238,7 @@ export function PlanChoices({
           <Art name="rocket" size={40} className="size-10 drop-shadow-md" />
           Change your plan
         </h2>
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           Prices are in Indian rupees, before {gst(choices.gst_basis_points)} GST, which is added for businesses in
           India. Business outside India? Ask us what you&apos;d pay before you choose.{" "}
           {canAsk
@@ -246,7 +249,7 @@ export function PlanChoices({
       {request ? (
         <InlineAlert
           tone="info"
-          title={requestTitle(request, askedFor, day(request.created_at))}
+          title={requestTitle(request, askedFor, dateOnly(request.created_at, timeZone))}
         >
           <p>
             We&apos;ll get in touch to set it up. Your plan stays as it is until then.
@@ -296,8 +299,8 @@ export function PlanChoices({
             <Art name="handshake" size={40} className="size-10 drop-shadow-md" />
             {ENTERPRISE.name}
           </h3>
-          <p className="text-[13px] text-fg-muted">{ENTERPRISE.line}</p>
-          <ul className="flex flex-col gap-2 text-[13px] md:flex-row md:flex-wrap md:gap-x-6">
+          <p className="text-[0.8125rem] text-fg-muted">{ENTERPRISE.line}</p>
+          <ul className="flex flex-col gap-2 text-[0.8125rem] md:flex-row md:flex-wrap md:gap-x-6">
             {ENTERPRISE.adds.map((a) => (
               <li key={a.text} className="flex items-center gap-2">
                 <Art name={lineArt(a.icon)} size={24} small />

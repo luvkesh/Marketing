@@ -7,7 +7,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Path, Query, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api import waiting
@@ -860,7 +860,9 @@ async def list_approvals(
     maker: Maker,
     status: Literal[approvals.VIEW_STATUSES] | None = None,  # type: ignore[valid-type]
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
 ) -> list[ApprovalOut]:
+    """Newest first, one page at a time; ``/approvals/count`` says how many there are."""
     now = datetime.now(UTC)
     async with tenant_session(s.ctx, maker) as session:
         query = (
@@ -869,6 +871,7 @@ async def list_approvals(
             .where(Approval.brand_id == s.brand_id)
             .order_by(Approval.created_at.desc(), Approval.id.desc())
             .limit(limit)
+            .offset(offset)
         )
         if status is not None:
             query = query.where(approvals.with_status(status, now))
@@ -899,6 +902,29 @@ async def list_approvals(
             )
             for row, request in rows
         ]
+
+
+class ApprovalCountOut(BaseModel):
+    count: int
+
+
+@router.get("/brands/{brand_id}/approvals/count", response_model=ApprovalCountOut)
+async def count_approvals(
+    s: BrandRead,
+    maker: Maker,
+    status: Literal[approvals.VIEW_STATUSES] | None = None,  # type: ignore[valid-type]
+) -> ApprovalCountOut:
+    """How many requests the list pages through, with the same filter."""
+    query = (
+        select(func.count())
+        .select_from(Approval)
+        .join(ActionRequest, ActionRequest.id == Approval.action_request_id)
+        .where(Approval.brand_id == s.brand_id)
+    )
+    if status is not None:
+        query = query.where(approvals.with_status(status, datetime.now(UTC)))
+    async with tenant_session(s.ctx, maker) as session:
+        return ApprovalCountOut(count=int(await session.scalar(query) or 0))
 
 
 @router.get("/brands/{brand_id}/approvals/{approval_id}", response_model=ApprovalOut)

@@ -30,14 +30,14 @@ export default async function NewBrand({ params }: { params: Promise<{ org: stri
   // A new brand starts in the same time zone and language as the business's first brand.
   const like = brands.find((b) => b.status === "active") ?? brands[0];
   // Back goes to the brand the person was working in (the one the shell remembers), not the first.
-  const from = openingBrand(brands, (await cookies()).get(LAST_BRAND_COOKIE)?.value);
+  const from = openingBrand(brands, (await cookies()).get(LAST_BRAND_COOKIE)?.value, org);
   return (
     <WelcomeFrame>
       <div className="w-full max-w-[34rem]">
         <div className="mb-8 flex flex-col items-center gap-4 text-center">
           <Art name="sprout" size={96} eager className="art-float" />
           <h1 className="mos-premium text-[2.25rem] leading-[1.1] text-balance">Add a brand</h1>
-          <p className="max-w-sm text-balance text-[15px] leading-relaxed text-fg-muted">
+          <p className="max-w-sm text-balance text-[0.9375rem] leading-relaxed text-fg-muted">
             A brand of {membership.organization_name} with its own goals, posts and accounts. A few short setup steps
             come next.
           </p>
@@ -49,7 +49,7 @@ export default async function NewBrand({ params }: { params: Promise<{ org: stri
               {like ? <input type="hidden" name="timezone" value={like.timezone} /> : null}
               {like ? <input type="hidden" name="default_language" value={like.default_language} /> : null}
               <Field id="name" label="Brand name" hint="The name your customers know this brand by.">
-                <Input id="name" name="name" required maxLength={200} pattern=".*\S.*" className="h-12 text-[15px]" />
+                <Input id="name" name="name" required maxLength={200} pattern=".*\S.*" className="h-12" />
               </Field>
             </ActionForm>
           ) : right ? (
@@ -62,7 +62,7 @@ export default async function NewBrand({ params }: { params: Promise<{ org: stri
             </InlineAlert>
           )}
         </div>
-        <p className="mt-6 text-center text-[13px]">
+        <p className="mt-6 text-center text-[0.8125rem]">
           <Link href={from ? `/o/${org}/b/${from.id}/home` : "/o"} className="text-fg-muted underline hover:text-fg">
             Back
           </Link>

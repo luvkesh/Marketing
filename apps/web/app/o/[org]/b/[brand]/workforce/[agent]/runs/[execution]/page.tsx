@@ -68,7 +68,7 @@ export default async function AgentRun({
               {run.reason ? <span className="text-sm text-fg-muted">{reasonLabel(run.reason)}</span> : null}
               {run.escalated_to ? <span className="text-sm">Handed over to {escalationLabel(run.escalated_to)}</span> : null}
             </div>
-            <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[8rem_1fr]">
+            <dl className="grid gap-x-4 gap-y-1 text-[0.8125rem] sm:grid-cols-[8rem_1fr]">
               <dt className="text-fg-muted">Cost</dt>
               <dd>
                 {formatNanos(run.cost_nanos, run.currency)}, {share(run.cost_nanos, run.cost_limit_nanos)} of its{" "}
@@ -97,7 +97,7 @@ export default async function AgentRun({
                 {run.reason === "validation_failed" ? (
                   <InlineAlert tone="warning" title="Blocked by its checks. Kept for the person who reviews it; it went nowhere." />
                 ) : null}
-                <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
+                <dl className="grid gap-x-4 gap-y-1 text-[0.8125rem] sm:grid-cols-[10rem_1fr]">
                   {outputFields(run.output).map(([label, text], i) => (
                     <div key={i} className="contents">
                       <dt className="text-fg-muted">{label}</dt>
@@ -106,7 +106,7 @@ export default async function AgentRun({
                   ))}
                 </dl>
                 <Disclosure label="Show it as stored" openLabel="Hide it as stored">
-                  <pre className="max-h-96 overflow-auto rounded-md border border-border bg-surface-muted p-3 text-[12px] whitespace-pre-wrap">
+                  <pre className="max-h-96 overflow-auto rounded-md border border-border bg-surface-muted p-3 text-[0.75rem] whitespace-pre-wrap">
                     {pretty(run.output)}
                   </pre>
                 </Disclosure>
@@ -118,7 +118,7 @@ export default async function AgentRun({
           <Card role="region" aria-label="AI model calls" className="flex flex-col gap-3">
             <h2 className="font-medium">AI model calls</h2>
             {!run.transcripts_visible ? (
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 Transcripts are shown to your Super Admin, admins, approvers and analysts: personal details are removed, but names
                 and addresses are not detected yet.
               </p>
@@ -131,19 +131,19 @@ export default async function AgentRun({
                   <li key={call.id} aria-label={`Call ${i + 1}`} className="flex flex-col gap-2 rounded-md border border-border p-3">
                     <div className="flex flex-wrap items-center gap-2 text-sm">
                       <span className="font-medium">Call {i + 1}</span>
-                      <span className="font-mono text-[12px] text-fg-muted">
+                      <span className="font-mono text-[0.75rem] text-fg-muted">
                         {call.provider}/{call.model}
                       </span>
                       <Badge tone={call.status === "succeeded" ? "success" : "warning"}>{statusLabel(call.status)}</Badge>
                     </div>
-                    <p className="text-[13px] text-fg-muted">
+                    <p className="text-[0.8125rem] text-fg-muted">
                       {tokensLabel(call)} · {formatNanos(call.cost_nanos, call.currency)} · {durationLabel(call.latency_ms)}
                       {call.stop_reason ? ` · stopped: ${call.stop_reason.replaceAll("_", " ")}` : ""}
                       {call.error_kind ? ` · ${call.error_kind.replaceAll("_", " ")}` : ""}
                       {call.refusal_category ? ` · refused (${call.refusal_category})` : ""}
                     </p>
                     {call.transcript ? (
-                      <details className="text-[13px]">
+                      <details className="text-[0.8125rem]">
                         <summary className="cursor-pointer font-medium">Transcript</summary>
                         <div className="mt-2 flex flex-col gap-3">
                           <p className="text-fg-muted">
@@ -151,35 +151,35 @@ export default async function AgentRun({
                             {call.transcript.truncated ? ". Some text was too long and was cut." : "."}
                           </p>
                           <section aria-label="Instructions sent">
-                            <h3 className="mb-1 text-[12px] font-medium tracking-wide text-fg-muted uppercase">Instructions sent</h3>
-                            <pre className="max-h-64 overflow-auto rounded-md border border-border bg-surface-muted p-3 text-[12px] whitespace-pre-wrap">
+                            <h3 className="mb-1 text-[0.75rem] font-medium tracking-wide text-fg-muted uppercase">Instructions sent</h3>
+                            <pre className="max-h-64 overflow-auto rounded-md border border-border bg-surface-muted p-3 text-[0.75rem] whitespace-pre-wrap">
                               {call.transcript.system}
                             </pre>
                           </section>
                           {call.transcript.messages.map((m, j) => (
                             <section key={j} aria-label={m.role === "user" ? "Input sent" : `${m.role} message`}>
-                              <h3 className="mb-1 text-[12px] font-medium tracking-wide text-fg-muted uppercase">
+                              <h3 className="mb-1 text-[0.75rem] font-medium tracking-wide text-fg-muted uppercase">
                                 {m.role === "user" ? "Input sent" : m.role}
                               </h3>
-                              <pre className="max-h-64 overflow-auto rounded-md border border-border bg-surface-muted p-3 text-[12px] whitespace-pre-wrap">
+                              <pre className="max-h-64 overflow-auto rounded-md border border-border bg-surface-muted p-3 text-[0.75rem] whitespace-pre-wrap">
                                 {m.text}
                               </pre>
                             </section>
                           ))}
                           <section aria-label="Answer">
-                            <h3 className="mb-1 text-[12px] font-medium tracking-wide text-fg-muted uppercase">Answer</h3>
+                            <h3 className="mb-1 text-[0.75rem] font-medium tracking-wide text-fg-muted uppercase">Answer</h3>
                             {call.transcript.answer === null ? (
                               <p className="text-fg-muted">The provider gave no answer.</p>
                             ) : (
-                              <pre className="max-h-64 overflow-auto rounded-md border border-border bg-surface-muted p-3 text-[12px] whitespace-pre-wrap">
+                              <pre className="max-h-64 overflow-auto rounded-md border border-border bg-surface-muted p-3 text-[0.75rem] whitespace-pre-wrap">
                                 {call.transcript.answer}
                               </pre>
                             )}
                           </section>
                           {call.transcript.tool_calls.length ? (
                             <section aria-label="Tools called">
-                              <h3 className="mb-1 text-[12px] font-medium tracking-wide text-fg-muted uppercase">Tools called</h3>
-                              <pre className="overflow-auto rounded-md border border-border bg-surface-muted p-3 text-[12px] whitespace-pre-wrap">
+                              <h3 className="mb-1 text-[0.75rem] font-medium tracking-wide text-fg-muted uppercase">Tools called</h3>
+                              <pre className="overflow-auto rounded-md border border-border bg-surface-muted p-3 text-[0.75rem] whitespace-pre-wrap">
                                 {pretty(call.transcript.tool_calls)}
                               </pre>
                             </section>
@@ -187,7 +187,7 @@ export default async function AgentRun({
                         </div>
                       </details>
                     ) : run.transcripts_visible ? (
-                      <p className="text-[13px] text-fg-muted">No transcript was stored for this call.</p>
+                      <p className="text-[0.8125rem] text-fg-muted">No transcript was stored for this call.</p>
                     ) : null}
                   </li>
                 ))}
@@ -196,7 +196,7 @@ export default async function AgentRun({
           </Card>
         </div>
         <div className="flex flex-col gap-4">
-          <Card role="region" aria-label="Checks" className="flex flex-col gap-2 text-[13px]">
+          <Card role="region" aria-label="Checks" className="flex flex-col gap-2 text-[0.8125rem]">
             <h2 className="text-base font-medium">Checks</h2>
             {found.length === 0 ? (
               <p className="text-fg-muted">The output checks found nothing.</p>
@@ -226,7 +226,7 @@ export default async function AgentRun({
               </>
             ) : null}
           </Card>
-          <Card role="region" aria-label="Tools" className="flex flex-col gap-2 text-[13px]">
+          <Card role="region" aria-label="Tools" className="flex flex-col gap-2 text-[0.8125rem]">
             <h2 className="text-base font-medium">Look-ups (read-only tools)</h2>
             {run.tools.length === 0 ? (
               <p className="text-fg-muted">None.</p>
@@ -242,7 +242,7 @@ export default async function AgentRun({
               </ul>
             )}
           </Card>
-          <Card role="region" aria-label="Provenance" className="flex flex-col gap-2 text-[13px]">
+          <Card role="region" aria-label="Provenance" className="flex flex-col gap-2 text-[0.8125rem]">
             <h2 className="text-base font-medium">Where it came from</h2>
             <p className="text-fg-muted">The exact definition and input this run used, for audits.</p>
             <Disclosure label="Show fingerprints" openLabel="Hide fingerprints">
@@ -252,17 +252,17 @@ export default async function AgentRun({
                   {RUNTIME_LABEL[run.runtime_template] ?? run.runtime_template} (runtime {run.runtime_version})
                 </dd>
                 <dt className="text-fg-muted">Contracts</dt>
-                <dd className="font-mono text-[12px] break-all">
+                <dd className="font-mono text-[0.75rem] break-all">
                   {run.input_contract} → {run.output_contract}
                 </dd>
                 <dt className="text-fg-muted">Definition</dt>
-                <dd className="font-mono text-[12px] break-all">{run.definition_hash}</dd>
+                <dd className="font-mono text-[0.75rem] break-all">{run.definition_hash}</dd>
                 <dt className="text-fg-muted">Input</dt>
-                <dd className="font-mono text-[12px] break-all">{run.input_hash}</dd>
+                <dd className="font-mono text-[0.75rem] break-all">{run.input_hash}</dd>
                 {run.trace_id ? (
                   <>
                     <dt className="text-fg-muted">Trace</dt>
-                    <dd className="font-mono text-[12px] break-all">{run.trace_id}</dd>
+                    <dd className="font-mono text-[0.75rem] break-all">{run.trace_id}</dd>
                   </>
                 ) : null}
               </dl>

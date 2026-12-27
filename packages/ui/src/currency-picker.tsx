@@ -179,7 +179,7 @@ export function CurrencyPicker({
                     data-index={i}
                     data-active={i === active ? "" : undefined}
                     data-divider={popularCount && i === popularCount ? "" : undefined}
-                    className="mos-currency-option"
+                    className="mos-option mos-currency-option"
                     onClick={() => pick(code)}
                     onMouseMove={() => setActive(i)}
                   >

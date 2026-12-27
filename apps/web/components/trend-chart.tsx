@@ -107,7 +107,7 @@ export function TrendChart({
                 y={t.y}
                 textAnchor="end"
                 dominantBaseline="middle"
-                className="fill-fg-muted text-[11px] tabular-nums"
+                className="fill-fg-muted text-[0.6875rem] tabular-nums"
               >
                 {tickLabel(t.value, unit, currency)}
               </text>
@@ -119,7 +119,7 @@ export function TrendChart({
               x={l.xs[i]}
               y={l.height - 8}
               textAnchor={points.length === 1 ? "middle" : i === 0 ? "start" : i === points.length - 1 ? "end" : "middle"}
-              className="fill-fg-muted text-[11px]"
+              className="fill-fg-muted text-[0.6875rem]"
             >
               {axisLabel(points[i]!.start, by)}
             </text>
@@ -198,7 +198,7 @@ export function TrendChart({
                 x={l.xs[l.last]! + 10}
                 y={l.ys[l.last]!}
                 dominantBaseline="middle"
-                className="fill-fg text-[12px] font-medium tabular-nums"
+                className="fill-fg text-[0.75rem] font-medium tabular-nums"
               >
                 {endLabel}
               </text>
@@ -207,7 +207,7 @@ export function TrendChart({
                 x={l.plot.right}
                 y={l.plot.top - 12}
                 textAnchor="end"
-                className="fill-fg text-[12px] font-medium tabular-nums"
+                className="fill-fg text-[0.75rem] font-medium tabular-nums"
               >
                 {endLabel}
               </text>
@@ -216,7 +216,7 @@ export function TrendChart({
         </svg>
         {shown ? (
           <div
-            className="pointer-events-none absolute top-0 rounded-md border border-border bg-surface-raised px-3 py-2 text-[13px] shadow-xs"
+            className="pointer-events-none absolute top-0 rounded-md border border-border bg-surface-raised px-3 py-2 text-[0.8125rem] shadow-xs"
             style={
               l.xs[active!]! > l.width / 2
                 ? { right: `${(1 - l.xs[active!]! / l.width) * 100}%`, marginRight: 8 }

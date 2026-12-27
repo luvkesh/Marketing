@@ -1318,3 +1318,20 @@ class RecoveryReport(BaseModel):
     requested: int = 0
     sent: int = 0
     failed_rounds: int = 0
+
+
+# --- daily order readings for Results (mos.measurement.orders) ------------------------------
+
+ORDER_READINGS_SCHEDULE_ID = "order-readings"
+
+
+class OrderReadingsRound(BaseModel):
+    brands: int = 0
+    written: int = 0
+
+
+class OrderReadingsReport(BaseModel):
+    organizations: int = 0
+    brands: int = 0
+    written: int = 0
+    failed_rounds: int = 0

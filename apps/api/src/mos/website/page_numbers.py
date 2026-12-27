@@ -15,9 +15,10 @@ presented as the change's effect.
 """
 
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import cast
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -27,12 +28,14 @@ from mos.connectors.pages import AddressError
 from mos.connectors.sdk import PageNumbers, PageReader
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError
+from mos.core.timezones import known_zone
 from mos.integrations import service as integrations
 from mos.integrations.models import IntegrationAccount
 from mos.measurement import pages as measurement
 from mos.measurement.engine import unavailable
 from mos.measurement.registry import KpiDefinition
 from mos.outbox import service as outbox
+from mos.tenancy.models import Brand
 from mos.website.models import Site, SiteChange
 
 WINDOW_DAYS = 28
@@ -51,6 +54,17 @@ NOT_LIVE = "Numbers are compared once the change is live."
 ROLLED_BACK = "The change was rolled back, so the days after it went live do not show it alone."
 NO_URL = "The change's public address is not known, so its page cannot be read."
 NO_ACCOUNTS = "No Search Console or Analytics account reads this site's pages."
+
+
+async def brand_zone(session: AsyncSession, site: Site) -> ZoneInfo:
+    """The brand's time zone: analytics days are the brand's days, so a change's day, its
+    windows and "today" are read in it, never as UTC days."""
+    brand = await session.get(Brand, site.brand_id)
+    return known_zone(brand.timezone if brand else "UTC")
+
+
+async def brand_today(session: AsyncSession, site: Site) -> date:
+    return datetime.now(await brand_zone(session, site)).date()
 
 
 def _reader(row: IntegrationAccount) -> tuple[PageReader, PageNumbers] | None:
@@ -122,7 +136,8 @@ async def choices(session: AsyncSession, site: Site) -> list[IntegrationAccount]
 
 
 async def _live_pages(session: AsyncSession, site: Site, today: date) -> list[tuple[str, date]]:
-    since = datetime.combine(today - timedelta(days=RECENT_DAYS), datetime.min.time(), UTC)
+    zone = await brand_zone(session, site)
+    since = datetime.combine(today - timedelta(days=RECENT_DAYS), datetime.min.time(), zone)
     rows = await session.scalars(
         select(SiteChange)
         .where(
@@ -134,7 +149,7 @@ async def _live_pages(session: AsyncSession, site: Site, today: date) -> list[tu
         )
         .order_by(SiteChange.verified_at.desc(), SiteChange.id)
     )
-    return [(str(r.url), r.verified_at.astimezone(UTC).date()) for r in rows if r.verified_at]
+    return [(str(r.url), r.verified_at.astimezone(zone).date()) for r in rows if r.verified_at]
 
 
 async def _add_pages(
@@ -233,7 +248,7 @@ async def link(
         site.id,
         {"accounts": ids, "platforms": [r.platform for r in rows]},
     )
-    today = datetime.now(UTC).date()
+    today = await brand_today(session, site)
     live = await _live_pages(session, site, today)
     for row in rows:
         if row.id not in before and live:
@@ -248,9 +263,11 @@ async def track_change(
     from then on, and the days before are asked for."""
     if change.url is None or change.verified_at is None:
         return
-    went_live = change.verified_at.astimezone(UTC).date()
+    zone = await brand_zone(session, site)
+    went_live = change.verified_at.astimezone(zone).date()
+    today = datetime.now(zone).date()
     for row in await accounts(session, site):
-        await _add_pages(session, ctx, row, [(change.url, went_live)], datetime.now(UTC).date())
+        await _add_pages(session, ctx, row, [(change.url, went_live)], today)
 
 
 async def track_page(
@@ -258,8 +275,9 @@ async def track_page(
 ) -> None:
     """A live page of the site that no change made (a page test's original, growth EG.3) is
     read by the site's accounts from now on, with the days before ``since`` asked for."""
+    today = await brand_today(session, site)
     for row in await accounts(session, site):
-        await _add_pages(session, ctx, row, [(url, since)], datetime.now(UTC).date())
+        await _add_pages(session, ctx, row, [(url, since)], today)
 
 
 @dataclass(frozen=True)
@@ -320,7 +338,9 @@ async def numbers(
         return empty(ROLLED_BACK)
     if change.url is None:
         return empty(NO_URL)
-    day = change.verified_at.astimezone(UTC).date()
+    # The day it went live in the brand's zone (02:30 IST on 25 Dec is 25 Dec, not 24 Dec):
+    # the analytics days the windows hold are the brand's days.
+    day = change.verified_at.astimezone(await brand_zone(session, site)).date()
     before = (day - timedelta(days=WINDOW_DAYS), day - timedelta(days=1))
     after = (day + timedelta(days=1), day + timedelta(days=WINDOW_DAYS))
     found: list[AccountNumbers] = []

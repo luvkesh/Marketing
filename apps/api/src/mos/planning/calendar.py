@@ -20,7 +20,7 @@ from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from sqlalchemy import Date, cast, func, select
+from sqlalchemy import ColumnElement, Date, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audience.models import AudienceSegment
@@ -529,6 +529,28 @@ def local_range(tz: ZoneInfo, start: date, end: date) -> tuple[datetime, datetim
     )
 
 
+def _local_day() -> ColumnElement[date]:
+    """The entry's wall-clock day in the zone it was planned in, in SQL."""
+    return cast(func.timezone(CalendarEntry.timezone, CalendarEntry.planned_at), Date)
+
+
+def _on_days(brand: Brand, start: date, end: date) -> tuple[ColumnElement[bool], ...]:
+    """Entries whose own wall-clock day is between ``start`` and ``end`` (both included).
+
+    The calendar shows each entry on the day it was planned in its own zone. When the
+    business later changes its zone, older entries keep theirs, so filtering by the brand's
+    current zone would drop an entry from every grid (fetched for one month, shown on a day
+    of the next). Filter and display use the same day. The instant bounds, wide enough for
+    any zone (UTC-12 to UTC+14), keep the index on ``planned_at`` in use."""
+    low, high = local_range(zone(brand), start, end)
+    return (
+        CalendarEntry.planned_at >= low - timedelta(days=2),
+        CalendarEntry.planned_at < high + timedelta(days=2),
+        _local_day() >= start,
+        _local_day() <= end,
+    )
+
+
 async def entries(
     session: AsyncSession,
     brand_id: UUID,
@@ -542,12 +564,10 @@ async def entries(
 ) -> list[CalendarEntry]:
     """Entries planned between two days of the brand's calendar (both included), in time
     order: the first ``limit``. :func:`day_counts` says how many there are in all, so a
-    page that got fewer says so instead of showing the rest as empty days."""
-    low, high = local_range(zone(await _brand(session, brand_id)), start, end)
+    page that got fewer says so instead of showing the rest as empty days. The day is the
+    entry's own wall-clock day, as ``planned_local`` shows it (see :func:`_on_days`)."""
     query = select(CalendarEntry).where(
-        CalendarEntry.brand_id == brand_id,
-        CalendarEntry.planned_at >= low,
-        CalendarEntry.planned_at < high,
+        CalendarEntry.brand_id == brand_id, *_on_days(await _brand(session, brand_id), start, end)
     )
     if statuses:
         query = query.where(CalendarEntry.status.in_(statuses))
@@ -575,14 +595,12 @@ async def day_counts(
     """How many entries each day of the range has, per channel and status, counted in the
     database (no cap), so totals and gaps are right however full the calendar is. The day
     is the entry's own wall-clock day, as ``planned_local`` shows it."""
-    low, high = local_range(zone(await _brand(session, brand_id)), start, end)
-    day = cast(func.timezone(CalendarEntry.timezone, CalendarEntry.planned_at), Date)
+    day = _local_day()
     rows = await session.execute(
         select(day, CalendarEntry.channel, CalendarEntry.status, func.count())
         .where(
             CalendarEntry.brand_id == brand_id,
-            CalendarEntry.planned_at >= low,
-            CalendarEntry.planned_at < high,
+            *_on_days(await _brand(session, brand_id), start, end),
         )
         .group_by(day, CalendarEntry.channel, CalendarEntry.status)
         .order_by(day, CalendarEntry.channel, CalendarEntry.status)

@@ -51,12 +51,26 @@ from mos.creative.models import (
     PhotoPost,
 )
 from mos.iam import service as iam
-from mos.objectives.models import KpiTarget
+from mos.objectives.models import BusinessObjective, KpiTarget
 from mos.planning import calendar
 from mos.planning.models import CalendarEntry
 from mos.tenancy.models import Brand
 
 DEFAULT_KPI: Final = "er_impressions"
+# By a goal's kind, the KPI its posts start on while the goal has no KPI target (r1-03):
+# a sales goal is judged by sales, leads by leads, traffic by visits, awareness by reach.
+# Ids from the versioned KPI registry only (tests/test_photo_posts.py checks them); the web
+# keeps the same table (apps/web/lib/inspirations.ts KIND_KPI, checked against this one).
+KIND_KPI: Final[dict[str, str]] = {
+    "brand_awareness": "unique_reach",
+    "product_launch": "unique_reach",
+    "market_expansion": "unique_reach",
+    "engagement": "er_impressions",
+    "website_traffic": "sessions",
+    "lead_generation": "qualified_leads",
+    "sales": "first_party_revenue",
+    "profitability": "first_party_revenue",
+}
 MAX_ABOUT: Final = 200
 MAX_SAY: Final = 1000
 MAX_LISTED: Final = 200
@@ -169,16 +183,28 @@ def brief_values(about: str, say: str | None) -> dict[str, object]:
     return {"topic": about, "key_messages": [f"Shows {about}"[:300]], "notes": notes}
 
 
+def kind_kpi(category: str | None) -> str:
+    """The KPI of a goal's kind, for a goal with no KPI target yet."""
+    return KIND_KPI.get(category or "", DEFAULT_KPI)
+
+
 async def _goal_kpi(session: AsyncSession, objective_id: UUID) -> str:
-    """The goal's main KPI, so the post is judged by what the goal tracks; ``DEFAULT_KPI``
-    for a goal with no KPI targets yet."""
+    """The one rule for a new post's KPI, as the web's goalKpi (lib/inspirations.ts): the
+    goal's main KPI target (primary, else the first), so the post is judged by what the
+    goal tracks; for a goal with no KPI targets yet, the KPI of its kind (``KIND_KPI``),
+    else ``DEFAULT_KPI``."""
     found = await session.scalar(
         select(KpiTarget.kpi_key)
         .where(KpiTarget.objective_id == objective_id)
         .order_by(KpiTarget.is_primary.desc(), KpiTarget.created_at)
         .limit(1)
     )
-    return found or DEFAULT_KPI
+    if found:
+        return found
+    category = await session.scalar(
+        select(BusinessObjective.category).where(BusinessObjective.id == objective_id)
+    )
+    return kind_kpi(category)
 
 
 async def _picture(session: AsyncSession, brand_id: UUID, version_id: UUID) -> AssetVersion:

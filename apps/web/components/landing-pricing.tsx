@@ -88,16 +88,16 @@ export function PricingSection() {
               <Icon3D name={p.icon} size={44} />
               {p.name}
             </h3>
-            <p className="sg-muted mt-3 min-h-12 text-[15px] leading-snug">{p.line}</p>
+            <p className="sg-muted mt-3 min-h-12 text-[0.9375rem] leading-snug">{p.line}</p>
             <div className="mt-4 flex min-h-28 items-end justify-between gap-4">
               <div>
                 <p className="sg-title whitespace-nowrap text-5xl font-semibold">{rupees(p.priceMonthMinor)}</p>
                 <p className="sg-muted mt-1 text-base">a month</p>
-                <p className="mt-3 text-[15px] font-semibold">{grouped(p.creditsMonth)} credits every month</p>
+                <p className="mt-3 text-[0.9375rem] font-semibold">{grouped(p.creditsMonth)} credits every month</p>
               </div>
               <CoinStack credits={p.creditsMonth} width={48} />
             </div>
-            <ul className="mt-6 flex-1 space-y-3 text-[15px] leading-snug">
+            <ul className="mt-6 flex-1 space-y-3 text-[0.9375rem] leading-snug">
               <Lines
                 lines={[
                   {
@@ -131,7 +131,7 @@ export function PricingSection() {
             <Icon3D name="wallet" size={44} />
             Pay as you go
           </h3>
-          <p className="sg-muted mt-2 text-[15px] leading-relaxed">
+          <p className="sg-muted mt-2 text-[0.9375rem] leading-relaxed">
             No monthly fee. Buy credits, ask for work when you need it, and use them within {PACK_VALID_MONTHS}{" "}
             months. One brand, one person; work on a schedule comes with the monthly plans.
           </p>
@@ -154,8 +154,8 @@ export function PricingSection() {
             <Icon3D name={ENTERPRISE.icon} size={44} />
             {ENTERPRISE.name}
           </h3>
-          <p className="sg-muted mt-2 text-[15px] leading-relaxed">{ENTERPRISE.line}</p>
-          <ul className="mt-6 flex-1 space-y-3 text-[15px] leading-snug">
+          <p className="sg-muted mt-2 text-[0.9375rem] leading-relaxed">{ENTERPRISE.line}</p>
+          <ul className="mt-6 flex-1 space-y-3 text-[0.9375rem] leading-snug">
             <Lines lines={ENTERPRISE.adds} />
           </ul>
           <a

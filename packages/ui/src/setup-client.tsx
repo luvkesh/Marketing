@@ -35,10 +35,33 @@ export function ChipInput({
   const [values, setValues] = useState<string[]>(() => [...new Set(defaultValues.filter(Boolean))]);
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState("");
+  // What a screen reader hears after a chip is added or removed, and where focus goes next:
+  // the pressed button goes away with its chip, which would drop focus to the page.
+  const [said, setSaid] = useState("");
+  const list = useRef<HTMLUListElement>(null);
+  const focusNext = useRef<string | null>(null);
+  useEffect(() => {
+    const sel = focusNext.current;
+    if (!sel || !list.current) return;
+    focusNext.current = null;
+    const target = list.current.querySelector<HTMLElement>(sel) ?? list.current.querySelector<HTMLElement>("[data-chip-add]");
+    target?.focus();
+  });
   const has = (v: string) => values.some((x) => x.toLowerCase() === v.toLowerCase());
   const add = (raw: string) => {
     const v = raw.trim().slice(0, maxLength);
-    if (v && !has(v) && values.length < max) setValues((list) => [...list, v]);
+    if (v && !has(v) && values.length < max) {
+      setValues((l) => [...l, v]);
+      setSaid(`${v} added`);
+    }
+  };
+  const remove = (v: string) => {
+    const at = values.indexOf(v);
+    const rest = values.filter((x) => x !== v);
+    setValues(rest);
+    setSaid(`${v} removed`);
+    // The next chip's remove button, else the one before, else "Add your own".
+    focusNext.current = rest.length ? `[data-chip-remove="${Math.min(at, rest.length - 1)}"]` : "[data-chip-add]";
   };
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" || e.key === ",") {
@@ -48,29 +71,41 @@ export function ChipInput({
     } else if (e.key === "Escape") {
       setAdding(false);
       setDraft("");
+      focusNext.current = "[data-chip-add]";
     }
   };
   return (
     <fieldset className={cn("min-w-0", className)}>
-      <legend id={`${id}-legend`} className="mb-2 text-[13px] font-medium text-fg">
+      <legend id={`${id}-legend`} className="mb-2 text-[0.8125rem] font-medium text-fg">
         {legend}
       </legend>
-      <ul className="mos-chips" aria-labelledby={`${id}-legend`}>
-        {values.map((v) => (
+      <ul ref={list} className="mos-chips" aria-labelledby={`${id}-legend`}>
+        {values.map((v, i) => (
           <li key={v} className="mos-chip" data-on="">
             <input type="hidden" name={name} value={v} />
             {v}
-            <button type="button" className="mos-chip-remove" aria-label={`Remove ${v}`} onClick={() => setValues((l) => l.filter((x) => x !== v))}>
+            <button type="button" className="mos-chip-remove" data-chip-remove={i} aria-label={`Remove ${v}`} onClick={() => remove(v)}>
               <X aria-hidden="true" className="size-3.5" />
             </button>
           </li>
         ))}
         {suggestions
           .filter((s) => !has(s))
-          .map((s) => (
+          .map((s, i) => (
             <li key={`s-${s}`}>
-              <button type="button" className="mos-chip" data-add="" onClick={() => add(s)}>
+              <button
+                type="button"
+                className="mos-chip"
+                data-add=""
+                data-chip-suggestion={i}
+                onClick={() => {
+                  add(s);
+                  // This suggestion becomes a chip: go on to the next one.
+                  focusNext.current = `[data-chip-suggestion="${i}"]`;
+                }}
+              >
                 <Plus aria-hidden="true" className="size-3.5" />
+                <span className="sr-only">Add </span>
                 {s}
               </button>
             </li>
@@ -95,13 +130,16 @@ export function ChipInput({
               />
             </span>
           ) : (
-            <button type="button" className="mos-chip" data-add="" onClick={() => setAdding(true)}>
+            <button type="button" className="mos-chip" data-add="" data-chip-add="" onClick={() => setAdding(true)}>
               <Plus aria-hidden="true" className="size-3.5" />
               {addLabel}
             </button>
           )}
         </li>
       </ul>
+      <p className="sr-only" aria-live="polite">
+        {said}
+      </p>
     </fieldset>
   );
 }
@@ -129,7 +167,7 @@ export function RangeChoice({
   const stop = stops[at];
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <label htmlFor={id} className="text-[13px] font-medium text-fg">
+      <label htmlFor={id} className="text-[0.8125rem] font-medium text-fg">
         {label}
       </label>
       <div className="relative pt-9">
@@ -154,7 +192,7 @@ export function RangeChoice({
         />
         <input type="hidden" name={name} value={stop?.value ?? ""} />
       </div>
-      <div className="flex justify-between text-[12px] text-fg-muted" aria-hidden="true">
+      <div className="flex justify-between text-[0.75rem] text-fg-muted" aria-hidden="true">
         <span>{stops[0]?.label}</span>
         <span>{stops[stops.length - 1]?.label}</span>
       </div>

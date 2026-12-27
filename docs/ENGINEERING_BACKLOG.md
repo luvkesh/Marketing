@@ -971,7 +971,7 @@ Owner approved 2026-12-19 (idea 2 of the Plan and Create review): a daily digest
 Owner asked 2026-12-19 ("add all 5", feature 4 of the new-features list): each week, check how ChatGPT, Gemini and Perplexity answer the questions customers ask in the business's category, whether the business is named, and what to fix so it is. Ground rules:
 
 - **Sampled, never exact.** An assistant answers the same question differently each time, and its app (memory, location, newer models) can differ from its API. Every number says how many sampled answers it counts (`MetricValue`, share `estimated`); an assistant that did not answer is unavailable, never "not named".
-- **Read in code** (`ai_search@1`, `mos.ai_search.detect`): the business is named when one of its names or domains appears as whole words; cited when a source is on one of its domains. No model judges an answer.
+- **Read in code** (`ai_search@2`, `mos.ai_search.detect`; `@1` read the repeated question too): the business is named when one of its names or domains appears as whole words outside the repeated question (a question with the business name is refused); cited when a source is on one of its domains. No model judges an answer.
 - **The assistant is sent the question and a country only**, never the brand's name or any customer data. Questions are written by a person. These three providers are outside the AI providers approved for customers' marketing data (Claude API, Bedrock), which is why nothing else is sent.
 - Asking changes nothing outside: not an Action Gateway action. Twins first; each live reader needs a platform key from the owner.
 

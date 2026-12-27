@@ -31,14 +31,14 @@ export function LessonWorkbook({
         <h2 id="class-title" className="text-xl font-semibold tracking-tight">
           {t("academy.class.title")}
         </h2>
-        <p className="mt-1 text-[15px] text-fg-muted">{t("academy.class.intro")}</p>
+        <p className="mt-1 text-[0.9375rem] text-fg-muted">{t("academy.class.intro")}</p>
       </div>
       {/* Two columns read down, then across: the task and the brief, then checking and
           practising. Each card is as tall as its words, so a short challenge leaves no gap. */}
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <ol className="flex flex-col gap-4">
           <Step n={1} title={t("academy.class.challenge")}>
-            <p className="text-[15px] leading-relaxed text-pretty wrap-anywhere">{workbook.challenge}</p>
+            <p className="text-[0.9375rem] leading-relaxed text-pretty wrap-anywhere">{workbook.challenge}</p>
           </Step>
           <Step n={2} title={t("academy.class.brief")} hint={t("academy.class.brief.hint")}>
             <blockquote className="mos-brief" data-testid="brief">
@@ -63,7 +63,7 @@ export function LessonWorkbook({
             </ul>
           </Step>
           <Step n={4} title={t("academy.class.practice")}>
-            <p className="text-[15px] leading-relaxed text-pretty wrap-anywhere">{workbook.practice}</p>
+            <p className="text-[0.9375rem] leading-relaxed text-pretty wrap-anywhere">{workbook.practice}</p>
             {tryPage?.href ? (
               <div className="flex flex-col gap-2 pt-1">
                 <Button asChild className="self-start">
@@ -72,10 +72,10 @@ export function LessonWorkbook({
                     <ArrowUpRight aria-hidden="true" />
                   </Link>
                 </Button>
-                <p className="text-[13px] text-fg-muted">{t("academy.class.try.hint")}</p>
+                <p className="text-[0.8125rem] text-fg-muted">{t("academy.class.try.hint")}</p>
               </div>
             ) : tryPage ? (
-              <p className="text-[13px] text-fg-muted">{t("academy.class.try.no_access", { page: tryPage.label })}</p>
+              <p className="text-[0.8125rem] text-fg-muted">{t("academy.class.try.no_access", { page: tryPage.label })}</p>
             ) : null}
           </Step>
         </ol>
@@ -94,7 +94,7 @@ function Step({ n, title, hint, children }: { n: number; title: string; hint?: s
           </span>
           <div className="min-w-0">
             <h3 className="text-base leading-snug font-semibold">{title}</h3>
-            {hint && <p className="text-[13px] text-fg-muted">{hint}</p>}
+            {hint && <p className="text-[0.8125rem] text-fg-muted">{hint}</p>}
           </div>
         </div>
         {children}

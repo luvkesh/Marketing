@@ -10,6 +10,7 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [{ userAgent: "*", allow: "/", disallow: PRIVATE_PATHS }],
     sitemap: `${origin}/sitemap.xml`,
-    host: origin,
+    // The Host line takes a host name, not a URL.
+    host: new URL(origin).host,
   };
 }

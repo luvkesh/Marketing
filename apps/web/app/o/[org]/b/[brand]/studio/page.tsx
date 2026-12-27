@@ -7,6 +7,8 @@ import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { ChannelTile } from "@/components/channel-logo";
 import { GlossaryTerm } from "@/components/glossary-term";
+import { PageLinks } from "@/components/page-links";
+import { offsetOf, pageHref, pageNumber, pageOf } from "@/lib/paging";
 import { CreateBox } from "@/components/create-box";
 import { keptWords } from "@/lib/kept-words";
 import { InspirationDrop } from "@/components/inspiration-drop";
@@ -66,12 +68,15 @@ const MAX_BYTES = 25 * 1024 * 1024;
  * asking it for the next post with the inspirations it must cover, what the app caught, the
  * AI tools it works with, and last, writing a brief by hand.
  */
+/** Briefs listed on one page of "Your briefs" (speed hunt 3: 200 of 600, silently). */
+const BRIEFS_PER_PAGE = 200;
+
 export default async function Studio({
   params,
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ make?: string | string[]; words?: string | string[] }>;
+  searchParams: Promise<{ make?: string | string[]; words?: string | string[]; briefs?: string | string[] }>;
 }) {
   const { org, brand } = await params;
   // ?make=<inspiration id> or ?make=new: a post that is not on the calendar yet.
@@ -85,9 +90,21 @@ export default async function Studio({
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
   const window = entryWindow(new Date());
+  // "Your briefs" a page at a time (?briefs=2): the newest page also feeds what is made below.
+  const briefsPage = pageNumber(query.briefs);
+  const briefsLoaded = Promise.all([
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/count", { params: { path } }).then((r) => data(r).count),
+    briefsPage > 1
+      ? client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", {
+            params: { path, query: { limit: BRIEFS_PER_PAGE, offset: offsetOf(briefsPage, BRIEFS_PER_PAGE) } },
+          })
+          .then((r) => data(r))
+      : Promise.resolve(null),
+  ]);
   const [allBriefs, entries, autoPosts, inspirations, caught, tools, inspirationPictures, pictures, scout, me, publications, formats, objectives, channels, brandRow, mediaModels] = await Promise.all([
     client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", { params: { path, query: { limit: 200 } } })
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", { params: { path, query: { limit: BRIEFS_PER_PAGE } } })
       .then((r) => data(r)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
@@ -132,6 +149,10 @@ export default async function Studio({
   // A new post is planned on the calendar first, which is for roles that plan.
   const canPlan = canWrite && can(rightsIn(me, org), "planning.write");
   const briefs = byAttention(allBriefs);
+  const [briefTotal, olderBriefs] = await briefsLoaded;
+  const listedBriefs = olderBriefs ? byAttention(olderBriefs) : briefs;
+  const briefPages = pageOf(briefTotal, briefsPage, BRIEFS_PER_PAGE, listedBriefs.length, "Briefs");
+  const briefsLink = (n: number) => `${pageHref(base, { briefs: n > 1 ? String(n) : undefined })}#by-hand`;
   const briefed = new Set(briefs.filter((b) => b.status !== "superseded").map((b) => b.calendar_entry_id));
   const open = entries.filter((e) => !briefed.has(e.id));
   // Each picture inspiration's picture. Most were dropped in here (tagged as inspirations); a
@@ -203,7 +224,7 @@ export default async function Studio({
             <Art name="sparkles" size={48} />
             <div>
               <h2 className="font-medium">Make something</h2>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 A post, a picture or a video. Add your pictures, videos and links, say what you want, and your AI team makes it. You approve.
               </p>
             </div>
@@ -256,9 +277,9 @@ export default async function Studio({
                   </Field>
                   {inspirations.length > 0 ? (
                     <fieldset className="flex min-w-0 flex-col gap-1.5">
-                      <legend className="mb-1 text-[13px] font-medium">Make it cover (up to five)</legend>
+                      <legend className="mb-1 text-[0.8125rem] font-medium">Make it cover (up to five)</legend>
                       {inspirations.slice(0, 12).map((i) => (
-                        <label key={i.id} className="flex items-start gap-2 text-[13px]">
+                        <label key={i.id} className="flex items-start gap-2 text-[0.8125rem]">
                           <input type="checkbox" name="inspiration_ids" value={i.id} />
                           <span className="min-w-0 wrap-anywhere">
                             {i.title} <span className="text-fg-muted">({i.source_label})</span>
@@ -267,7 +288,7 @@ export default async function Studio({
                       ))}
                     </fieldset>
                   ) : (
-                    <p className="text-[13px] text-fg-muted">Add inspirations below, and your AI team will make the post cover them.</p>
+                    <p className="text-[0.8125rem] text-fg-muted">Add inspirations below, and your AI team will make the post cover them.</p>
                   )}
                 </ActionForm>
               </Disclosure>
@@ -321,7 +342,7 @@ export default async function Studio({
                         <Badge tone={stage.tone}>{stage.label}</Badge>
                         {p.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                       </div>
-                      <p className="text-[13px] text-fg-muted">
+                      <p className="text-[0.8125rem] text-fg-muted">
                         {p.planned_local ? `${wallClock(p.planned_local)} · ` : ""}
                         {p.channel && p.format ? placement({ channel: p.channel, format: p.format }) : ""} · Step{" "}
                         {Math.max(stage.step, 1)} of {AUTO_STEPS}
@@ -337,13 +358,13 @@ export default async function Studio({
                         />
                       ) : null}
                       {p.headline ? (
-                        <p className="text-[15px]">
+                        <p className="text-[0.9375rem]">
                           <span className="text-fg-muted">The post says: </span>
                           <strong>{p.headline}</strong>
                         </p>
                       ) : null}
                       {inPublishing ? (
-                        <p className="text-[13px]">
+                        <p className="text-[0.8125rem]">
                           It is approved and in{" "}
                           <Link className="text-accent hover:underline" href={`${base}/publishing`}>
                             Publishing
@@ -351,10 +372,10 @@ export default async function Studio({
                           .
                         </p>
                       ) : p.waiting ? (
-                        <p className="text-[13px]">{p.waiting}</p>
+                        <p className="text-[0.8125rem]">{p.waiting}</p>
                       ) : null}
                       {p.inspirations.length > 0 ? (
-                        <p className="flex flex-wrap items-center gap-1.5 text-[13px] text-fg-muted">
+                        <p className="flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-fg-muted">
                           Covers:
                           {p.inspirations.map((i) => (
                             <Badge key={i.id} tone="info" wrap>
@@ -363,7 +384,7 @@ export default async function Studio({
                           ))}
                         </p>
                       ) : null}
-                      <p className="flex flex-wrap gap-3 text-[13px]">
+                      <p className="flex flex-wrap gap-3 text-[0.8125rem]">
                         {p.adaptation_id ? (
                           <Link className="font-medium text-accent hover:underline" href={`${base}/adaptations/${p.adaptation_id}`}>
                             Review the post: comment, ask for changes or redo
@@ -382,9 +403,9 @@ export default async function Studio({
                       </p>
                       {!canWrite ? null : p.next_step && p.stage === "post_to_write" && p.needs_picture ? (
                         <Disclosure label="Pick the pictures" openLabel="Pick the pictures">
-                          {offered.leftOut ? <p className="text-[13px] text-fg-muted">{offered.leftOut}</p> : null}
+                          {offered.leftOut ? <p className="text-[0.8125rem] text-fg-muted">{offered.leftOut}</p> : null}
                           {picks.pictures.length === 0 ? (
-                            <p className="text-[13px] text-fg-muted">
+                            <p className="text-[0.8125rem] text-fg-muted">
                               No pictures you may use yet
                               {fileTypes.length ? ` as ${fileTypes.join(" or ")} files` : ""}.{" "}
                               <Link className="text-accent hover:underline" href={assetsBase}>
@@ -394,7 +415,7 @@ export default async function Studio({
                             </p>
                           ) : (
                             <ActionForm action={proceedAutoPost.bind(null, org, brand, p.id)} submitLabel="Make the post">
-                              <p className="text-[13px] text-fg-muted">
+                              <p className="text-[0.8125rem] text-fg-muted">
                                 {takes === 1
                                   ? "This kind of post takes 1 picture: tick the one to use."
                                   : `The pictures go into the post in the order you tick them: the first one you tick comes first.${takes ? ` It takes up to ${takes}.` : ""}`}
@@ -471,7 +492,7 @@ export default async function Studio({
           </ActionForm>
         </div>
         ) : inspirations.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">No inspirations yet. People who write posts add them.</p>
+          <p className="text-[0.8125rem] text-fg-muted">No inspirations yet. People who write posts add them.</p>
         ) : null}
         {inspirations.length > 0 ? (
           <ul className="mos-inspos mt-5" aria-label="Your inspirations">
@@ -505,7 +526,7 @@ export default async function Studio({
                     <div className="mt-auto flex flex-wrap items-center gap-3 pt-1">
                       {coveredBy.has(i.id) ? (
                         <Link
-                          className="text-[13px] text-accent hover:underline"
+                          className="text-[0.8125rem] text-accent hover:underline"
                           href={`${base}/briefs/${coveredBy.get(i.id)}`}
                           data-testid="inspiration-in-post"
                         >
@@ -544,7 +565,7 @@ export default async function Studio({
           <Art name="sparkles" size={40} />
           <div>
             <span className="mos-inspo-title">What&apos;s coming up</span>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               {!scout.ready
                 ? "Your AI team will soon spot big launches, award nights, films, sporting events and viral trends for you. It is being tested first."
                 : scouting
@@ -566,7 +587,7 @@ export default async function Studio({
           ) : null}
         </div>
         {caught.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             Nothing new right now. Add{" "}
             <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/festivals`}>
               festivals and seasons
@@ -637,10 +658,21 @@ export default async function Studio({
 
       <section aria-labelledby="by-hand" className="mp-section mt-8">
         <h2 id="by-hand">Your briefs</h2>
-        <p>{canWrite ? "Every brief, whoever wrote it. You can also write one yourself." : "Every brief, whoever wrote it."}</p>
+        <p>
+          {briefTotal > BRIEFS_PER_PAGE ? "Every brief, whoever wrote it, newest first a page at a time." : "Every brief, whoever wrote it."}
+          {canWrite ? " You can also write one yourself." : ""}
+        </p>
         <div className={canWrite ? "grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]" : "grid gap-6"}>
           <Card className="overflow-x-auto p-0">
-            {briefs.length === 0 ? (
+            {listedBriefs.length === 0 && briefsPage > 1 ? (
+              <div className="p-5">
+                <EmptyState title="No more briefs">
+                  <Link className="text-accent hover:underline" href={briefsLink(briefPages.previous ?? 1)}>
+                    Back to the last page
+                  </Link>
+                </EmptyState>
+              </div>
+            ) : listedBriefs.length === 0 ? (
               <div className="p-5">
                 <EmptyState title="No briefs yet" icon={PenLine}>
                   Ask your AI team for a post, or write a brief yourself.
@@ -648,7 +680,7 @@ export default async function Studio({
               </div>
             ) : (
               <table className="w-full text-sm">
-                <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+                <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted">
                   <tr>
                     <th className="px-4 py-2 font-medium">
                       <GlossaryTerm id="brief" />
@@ -659,18 +691,18 @@ export default async function Studio({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {briefs.map((b) => (
+                  {listedBriefs.map((b) => (
                     <tr key={b.id} data-testid="brief">
                       <td className="px-4 py-2">
                         <Link className="font-medium hover:underline" href={`${base}/briefs/${b.id}`}>
                           {b.topic}
                         </Link>
-                        <p className="flex items-center gap-1.5 text-[12px] text-fg-muted">
+                        <p className="flex items-center gap-1.5 text-[0.75rem] text-fg-muted">
                           Version {b.version}
                           {b.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                         </p>
                         {/* On phones the channel and due day go here, so the title has room. */}
-                        <p className="text-[12px] text-fg-muted sm:hidden">
+                        <p className="text-[0.75rem] text-fg-muted sm:hidden">
                           {placement(b)}
                           {b.due_on ? ` · due ${dayLabel(b.due_on)}` : ""}
                         </p>
@@ -687,15 +719,20 @@ export default async function Studio({
                 </tbody>
               </table>
             )}
+            {briefPages.line || briefPages.previous !== null ? (
+              <div className="border-t border-border px-4 py-3">
+                <PageLinks pages={briefPages} href={briefsLink} label="More briefs" previousLabel="Newer briefs" nextLabel="Older briefs" />
+              </div>
+            ) : null}
           </Card>
           {canWrite ? (
           <Card className="self-start">
             <Disclosure label="Write a brief yourself" openLabel="Write a brief yourself">
-              <p className="mb-4 text-[13px] text-fg-muted">
+              <p className="mb-4 text-[0.8125rem] text-fg-muted">
                 The brief takes its topic, goal, number to track, channel and format from the calendar entry.
               </p>
               {open.length === 0 ? (
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-[0.8125rem] text-fg-muted">
                   Every calendar entry in the next six months has a brief.{" "}
                   <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/calendar`}>
                     Plan an entry
@@ -728,9 +765,9 @@ export default async function Studio({
                   </Field>
                   {inspirations.length > 0 ? (
                     <fieldset className="flex flex-col gap-1.5">
-                      <legend className="mb-1 text-[13px] font-medium">Inspirations it must cover (optional)</legend>
+                      <legend className="mb-1 text-[0.8125rem] font-medium">Inspirations it must cover (optional)</legend>
                       {inspirations.slice(0, 12).map((i) => (
-                        <label key={i.id} className="flex items-start gap-2 text-[13px]">
+                        <label key={i.id} className="flex items-start gap-2 text-[0.8125rem]">
                           <input type="checkbox" name="inspiration_ids" value={i.id} />
                           <span>{i.title}</span>
                         </label>

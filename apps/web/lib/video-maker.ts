@@ -1,6 +1,6 @@
 import type { components } from "@mos/api-client";
 
-import { dayLabel } from "./assets";
+import { dateOnly } from "./when";
 
 export type Storyboard = components["schemas"]["Storyboard"];
 export type VideoProject = components["schemas"]["VideoProjectOut"];
@@ -280,7 +280,11 @@ export function isWorkingFile(tags: readonly string[]): boolean {
 /** Checked, licensed files of one kind, as choices for a plan (product pictures, music). Two
  * files with the same name are told apart by the day each was added (and a number when that
  * is the same too); a cut-out is named as the product on its own. */
-export function choicesOf(assets: readonly Asset[], kind: "image" | "audio"): { versionId: string; title: string }[] {
+export function choicesOf(
+  assets: readonly Asset[],
+  kind: "image" | "audio",
+  timeZone = "UTC",
+): { versionId: string; title: string }[] {
   const kept = assets.filter(
     (a) =>
       a.kind === kind &&
@@ -293,7 +297,7 @@ export function choicesOf(assets: readonly Asset[], kind: "image" | "audio"): { 
     // The product Snap a photo cut out of a photo, named for what it is.
     const title = a.tags.includes("cut-out") ? `${a.title.replace(/ \(cut-out\)$/, "")}, product on its own` : a.title;
     const twin = kept.some((b) => b !== a && b.title === a.title);
-    return { versionId: a.current_version?.id ?? "", title: twin && a.created_at ? `${title} · added ${dayLabel(a.created_at.slice(0, 10))}` : title };
+    return { versionId: a.current_version?.id ?? "", title: twin && a.created_at ? `${title} · added ${dateOnly(a.created_at, timeZone)}` : title };
   });
   return named.map((c) => {
     const same = named.filter((d) => d.title === c.title);

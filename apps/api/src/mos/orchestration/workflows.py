@@ -46,12 +46,14 @@ with workflow.unsafe.imports_passed_through():
         EmailTestSendActivities,
         EmailTestSendCheckActivities,
         ExportActivities,
+        GaveUpActivities,
         GraphActivities,
         ListingUpdateActivities,
         ListingUpdateCheckActivities,
         MonthKitActivities,
         MonthlyPlanActivities,
         OpportunitySuggestionActivities,
+        OrderReadingActivities,
         ProfileDraftActivities,
         PromptRefinementActivities,
         PublishActivities,
@@ -159,6 +161,8 @@ with workflow.unsafe.imports_passed_through():
         OpportunitySuggestionReport,
         OpportunitySuggestionRunRequest,
         OpportunitySuggestionStep,
+        OrderReadingsReport,
+        OrderReadingsRound,
         OrgDeletionCheck,
         OrgDeletionReport,
         OrgDeletionRequest,
@@ -238,8 +242,23 @@ AGENT_RETRY = RetryPolicy(
 )
 
 
-# Short database steps: retry a few times, then fail the workflow for a person to look at.
-DB_RETRY = RetryPolicy(initial_interval=timedelta(seconds=2), maximum_attempts=5)
+# Database steps (t5-01): a Postgres restart, a failover or a long migration lock must not
+# end the work for good, so they back off to five minutes and keep trying for about three
+# hours (2 s doubling, then 5 min) before the workflow gives up and says so on its item.
+DB_RETRY = RetryPolicy(
+    initial_interval=timedelta(seconds=2),
+    backoff_coefficient=2.0,
+    maximum_interval=timedelta(minutes=5),
+    maximum_attempts=40,
+)
+# The step that records a failure, and steps that stop spending money (a hard-budget stop,
+# a pause that pauses the ad platform): retried until they get through.
+CLOSE_RETRY = RetryPolicy(
+    initial_interval=timedelta(seconds=2),
+    backoff_coefficient=2.0,
+    maximum_interval=timedelta(minutes=5),
+    maximum_attempts=0,
+)
 DB_TIMEOUT = timedelta(minutes=2)
 
 
@@ -618,7 +637,7 @@ class DataExportWorkflow:
                 ExportActivities.fail,
                 args=[request, reason],
                 start_to_close_timeout=DB_TIMEOUT,
-                retry_policy=DB_RETRY,
+                retry_policy=CLOSE_RETRY,
             )
             return failed
 
@@ -676,7 +695,7 @@ async def _read_page(request: WebCaptureRequest) -> WebCaptureReport:
             CaptureActivities.fail,
             args=[request, reason, detail],
             start_to_close_timeout=DB_TIMEOUT,
-            retry_policy=DB_RETRY,
+            retry_policy=CLOSE_RETRY,
         )
         return failed
 
@@ -704,7 +723,7 @@ class SiteReadWorkflow:
                 SiteReadActivities.fail,
                 args=[request, reason, detail],
                 start_to_close_timeout=DB_TIMEOUT,
-                retry_policy=DB_RETRY,
+                retry_policy=CLOSE_RETRY,
             )
             return failed
         for n, capture_id in enumerate(plan.capture_ids):
@@ -821,7 +840,7 @@ async def _plan_failed(request: MonthlyPlanRunRequest) -> MonthlyPlanStep:
         MonthlyPlanActivities.fail,
         args=[request, PLAN_FAILED],
         start_to_close_timeout=DB_TIMEOUT,
-        retry_policy=DB_RETRY,
+        retry_policy=CLOSE_RETRY,
     )
     return failed
 
@@ -880,7 +899,7 @@ async def _production_failed(request: ContentProductionRunRequest) -> ContentPro
         ContentProductionActivities.fail,
         args=[request, PRODUCTION_FAILED],
         start_to_close_timeout=DB_TIMEOUT,
-        retry_policy=DB_RETRY,
+        retry_policy=CLOSE_RETRY,
     )
     return failed
 
@@ -941,7 +960,7 @@ async def _adaptation_failed(request: AdaptationProductionRunRequest) -> Adaptat
         AdaptationProductionActivities.fail,
         args=[request, ADAPTATION_FAILED],
         start_to_close_timeout=DB_TIMEOUT,
-        retry_policy=DB_RETRY,
+        retry_policy=CLOSE_RETRY,
     )
     return failed
 
@@ -978,7 +997,7 @@ class ResearchQuestionWorkflow:
                 ResearchQuestionActivities.fail,
                 args=[request, QUESTION_FAILED],
                 start_to_close_timeout=DB_TIMEOUT,
-                retry_policy=DB_RETRY,
+                retry_policy=CLOSE_RETRY,
             )
         return ResearchQuestionReport(
             question_id=request.question_id, status=step.status, reason=step.reason
@@ -1020,7 +1039,7 @@ class AssistantTurnWorkflow:
                 AssistantTurnActivities.fail,
                 args=[request, TURN_FAILED],
                 start_to_close_timeout=DB_TIMEOUT,
-                retry_policy=DB_RETRY,
+                retry_policy=CLOSE_RETRY,
             )
         return AssistantTurnReport(
             message_id=request.message_id, status=step.status, reason=step.reason
@@ -1059,7 +1078,7 @@ class OpportunitySuggestionWorkflow:
                 OpportunitySuggestionActivities.fail,
                 args=[request, SUGGESTION_FAILED],
                 start_to_close_timeout=DB_TIMEOUT,
-                retry_policy=DB_RETRY,
+                retry_policy=CLOSE_RETRY,
             )
         return OpportunitySuggestionReport(
             suggestion_id=request.suggestion_id, status=step.status, reason=step.reason
@@ -1112,7 +1131,7 @@ class MonthKitWorkflow:
                 MonthKitActivities.fail,
                 args=[request, KIT_FAILED],
                 start_to_close_timeout=DB_TIMEOUT,
-                retry_policy=DB_RETRY,
+                retry_policy=CLOSE_RETRY,
             )
         return MonthKitReport(kit_id=request.kit_id, status=step.status, reason=step.reason)
 
@@ -1159,7 +1178,7 @@ class DraftNotesWorkflow:
                 DraftNotesActivities.fail,
                 args=[request, NOTES_FAILED],
                 start_to_close_timeout=DB_TIMEOUT,
-                retry_policy=DB_RETRY,
+                retry_policy=CLOSE_RETRY,
             )
         return DraftNotesReport(run_id=request.run_id, status=step.status, reason=step.reason)
 
@@ -1202,7 +1221,7 @@ class QaTeamWorkflow:
                 QaTeamActivities.fail,
                 args=[request, QA_TEAM_FAILED],
                 start_to_close_timeout=DB_TIMEOUT,
-                retry_policy=DB_RETRY,
+                retry_policy=CLOSE_RETRY,
             )
         return QaTeamReport(run_id=request.run_id, status=step.status, reason=step.reason)
 
@@ -1239,7 +1258,7 @@ class TranslationDraftWorkflow:
                 TranslationDraftActivities.fail,
                 args=[request, TRANSLATION_FAILED],
                 start_to_close_timeout=DB_TIMEOUT,
-                retry_policy=DB_RETRY,
+                retry_policy=CLOSE_RETRY,
             )
         return TranslationDraftReport(run_id=request.run_id, status=step.status, reason=step.reason)
 
@@ -1276,7 +1295,7 @@ class CommunityTriageWorkflow:
                 CommunityTriageActivities.fail,
                 args=[request, TRIAGE_FAILED],
                 start_to_close_timeout=DB_TIMEOUT,
-                retry_policy=DB_RETRY,
+                retry_policy=CLOSE_RETRY,
             )
         return CommunityTriageReport(
             triage_id=request.triage_id, status=step.status, reason=step.reason
@@ -1316,7 +1335,7 @@ class SalesAssistantWorkflow:
                 SalesAssistantActivities.fail,
                 args=[request, ASSISTANT_FAILED],
                 start_to_close_timeout=DB_TIMEOUT,
-                retry_policy=DB_RETRY,
+                retry_policy=CLOSE_RETRY,
             )
         return SalesAssistantReport(
             answer_id=request.answer_id, status=step.status, reason=step.reason
@@ -1356,7 +1375,7 @@ class SeoSuggestionWorkflow:
                 SeoSuggestionActivities.fail,
                 args=[request, SEO_FAILED],
                 start_to_close_timeout=DB_TIMEOUT,
-                retry_policy=DB_RETRY,
+                retry_policy=CLOSE_RETRY,
             )
         return SeoSuggestionReport(
             suggestion_id=request.suggestion_id, status=step.status, reason=step.reason
@@ -1396,7 +1415,7 @@ class AdReviewWorkflow:
                 AdReviewActivities.fail,
                 args=[request, AD_REVIEW_FAILED],
                 start_to_close_timeout=DB_TIMEOUT,
-                retry_policy=DB_RETRY,
+                retry_policy=CLOSE_RETRY,
             )
         return AdReviewReport(review_id=request.review_id, status=step.status, reason=step.reason)
 
@@ -1433,7 +1452,7 @@ class ProfileDraftWorkflow:
                 ProfileDraftActivities.fail,
                 args=[request, PROFILE_DRAFT_FAILED],
                 start_to_close_timeout=DB_TIMEOUT,
-                retry_policy=DB_RETRY,
+                retry_policy=CLOSE_RETRY,
             )
         return ProfileDraftReport(draft_id=request.draft_id, status=step.status, reason=step.reason)
 
@@ -1470,7 +1489,7 @@ class BusinessDraftWorkflow:
                 BusinessDraftActivities.fail,
                 args=[request, BUSINESS_DRAFT_FAILED],
                 start_to_close_timeout=DB_TIMEOUT,
-                retry_policy=DB_RETRY,
+                retry_policy=CLOSE_RETRY,
             )
         return ProfileDraftReport(draft_id=request.draft_id, status=step.status, reason=step.reason)
 
@@ -1506,7 +1525,7 @@ class PromptRefinementWorkflow:
                 PromptRefinementActivities.fail,
                 args=[request, PROMPT_REFINEMENT_FAILED],
                 start_to_close_timeout=DB_TIMEOUT,
-                retry_policy=DB_RETRY,
+                retry_policy=CLOSE_RETRY,
             )
         return ProfileDraftReport(
             draft_id=request.refinement_id, status=step.status, reason=step.reason
@@ -1544,7 +1563,7 @@ class TrendScoutWorkflow:
                 TrendScoutActivities.fail,
                 args=[request, TREND_SCOUT_FAILED],
                 start_to_close_timeout=DB_TIMEOUT,
-                retry_policy=DB_RETRY,
+                retry_policy=CLOSE_RETRY,
             )
         return ProfileDraftReport(draft_id=request.scout_id, status=step.status, reason=step.reason)
 
@@ -1580,7 +1599,7 @@ class VideoDirectorWorkflow:
                 VideoDirectorActivities.fail,
                 args=[request, VIDEO_DIRECTOR_FAILED],
                 start_to_close_timeout=DB_TIMEOUT,
-                retry_policy=DB_RETRY,
+                retry_policy=CLOSE_RETRY,
             )
         return ProfileDraftReport(
             draft_id=request.project_id, status=step.status, reason=step.reason
@@ -1743,7 +1762,7 @@ class ScheduledTasksWorkflow:
                         ScheduledTaskActivities.fail,
                         args=[org_id, run_id],
                         start_to_close_timeout=DB_TIMEOUT,
-                        retry_policy=DB_RETRY,
+                        retry_policy=CLOSE_RETRY,
                     )
                 report.runs += 1
                 if done.status == "succeeded":
@@ -1795,6 +1814,18 @@ class RecoveryWorkflow:
         return report
 
 
+GAVE_UP = "gave_up"
+
+
+async def _gave_up(kind: str, org_id: UUID, item_id: UUID) -> None:
+    await workflow.execute_activity_method(
+        GaveUpActivities.record,
+        args=[kind, org_id, item_id],
+        start_to_close_timeout=DB_TIMEOUT,
+        retry_policy=CLOSE_RETRY,
+    )
+
+
 # A publish attempt calls the platform once; Temporal retries only what failed before the
 # connector worker step recorded anything (the engine makes retries safe either way).
 PUBLISH_TIMEOUT = timedelta(minutes=5)
@@ -1802,7 +1833,20 @@ PUBLISH_RETRY = RetryPolicy(
     initial_interval=timedelta(seconds=10),
     backoff_coefficient=2.0,
     maximum_interval=timedelta(minutes=5),
-    maximum_attempts=5,
+    # About three hours, like DB_RETRY: every attempt reads what an earlier one began before
+    # it sends (t5-02), so retrying through an outage never sends twice.
+    maximum_attempts=40,
+    non_retryable_error_types=["publish_setup"],
+)
+
+
+# A round that pauses campaigns to stop spending: money keeps going out while it waits, so
+# it never gives up on an outage (t5-01); pausing again is harmless.
+STOP_RETRY = RetryPolicy(
+    initial_interval=timedelta(seconds=10),
+    backoff_coefficient=2.0,
+    maximum_interval=timedelta(minutes=5),
+    maximum_attempts=0,
     non_retryable_error_types=["publish_setup"],
 )
 
@@ -1885,6 +1929,14 @@ class ReplyWorkflow:
 
     @workflow.run
     async def run(self, request: ReplyRequest) -> ReplyReport:
+        try:
+            return await self._rounds(request)
+        except ActivityError:
+            # A long outage outlasted every retry: the item says so (t5-01).
+            await _gave_up("reply", request.org_id, request.reply_id)
+            return ReplyReport(status=GAVE_UP)
+
+    async def _rounds(self, request: ReplyRequest) -> ReplyReport:
         connectors = sibling(workflow.info().task_queue, "connectors")
         for done in range(request.rounds_per_run):
             self._nudged = False
@@ -1979,6 +2031,14 @@ class ReviewReplyWorkflow:
 
     @workflow.run
     async def run(self, request: ReviewReplyRequest) -> ReplyReport:
+        try:
+            return await self._rounds(request)
+        except ActivityError:
+            # A long outage outlasted every retry: the item says so (t5-01).
+            await _gave_up("review_reply", request.org_id, request.reply_id)
+            return ReplyReport(status=GAVE_UP)
+
+    async def _rounds(self, request: ReviewReplyRequest) -> ReplyReport:
         connectors = sibling(workflow.info().task_queue, "connectors")
         for done in range(request.rounds_per_run):
             self._nudged = False
@@ -2027,6 +2087,14 @@ class ListingUpdateWorkflow:
 
     @workflow.run
     async def run(self, request: ListingUpdateRequest) -> ReplyReport:
+        try:
+            return await self._rounds(request)
+        except ActivityError:
+            # A long outage outlasted every retry: the item says so (t5-01).
+            await _gave_up("listing_update", request.org_id, request.update_id)
+            return ReplyReport(status=GAVE_UP)
+
+    async def _rounds(self, request: ListingUpdateRequest) -> ReplyReport:
         connectors = sibling(workflow.info().task_queue, "connectors")
         for done in range(request.rounds_per_run):
             self._nudged = False
@@ -2074,6 +2142,14 @@ class PublicationChangeWorkflow:
 
     @workflow.run
     async def run(self, request: PublicationChangeRequest) -> ChangeReport:
+        try:
+            return await self._rounds(request)
+        except ActivityError:
+            # A long outage outlasted every retry: the item says so (t5-01).
+            await _gave_up("publication_change", request.org_id, request.change_id)
+            return ChangeReport(status=GAVE_UP)
+
+    async def _rounds(self, request: PublicationChangeRequest) -> ChangeReport:
         connectors = sibling(workflow.info().task_queue, "connectors")
         for done in range(request.rounds_per_run):
             self._nudged = False
@@ -2170,6 +2246,14 @@ class EmailCampaignWorkflow:
 
     @workflow.run
     async def run(self, request: EmailCampaignRequest) -> ChangeReport:
+        try:
+            return await self._rounds(request)
+        except ActivityError:
+            # A long outage outlasted every retry: the item says so (t5-01).
+            await _gave_up("email_campaign", request.org_id, request.campaign_id)
+            return ChangeReport(status=GAVE_UP)
+
+    async def _rounds(self, request: EmailCampaignRequest) -> ChangeReport:
         connectors = sibling(workflow.info().task_queue, "connectors")
         for done in range(request.rounds_per_run):
             self._nudged = False
@@ -2252,6 +2336,14 @@ class WhatsAppTemplateWorkflow:
 
     @workflow.run
     async def run(self, request: WhatsAppTemplateRequest) -> ChangeReport:
+        try:
+            return await self._rounds(request)
+        except ActivityError:
+            # A long outage outlasted every retry: the item says so (t5-01).
+            await _gave_up("whatsapp_template", request.org_id, request.template_id)
+            return ChangeReport(status=GAVE_UP)
+
+    async def _rounds(self, request: WhatsAppTemplateRequest) -> ChangeReport:
         connectors = sibling(workflow.info().task_queue, "connectors")
         for done in range(request.rounds_per_run):
             self._nudged = False
@@ -2301,6 +2393,14 @@ class WhatsAppBroadcastWorkflow:
 
     @workflow.run
     async def run(self, request: WhatsAppBroadcastRequest) -> ChangeReport:
+        try:
+            return await self._rounds(request)
+        except ActivityError:
+            # A long outage outlasted every retry: the item says so (t5-01).
+            await _gave_up("whatsapp_broadcast", request.org_id, request.broadcast_id)
+            return ChangeReport(status=GAVE_UP)
+
+    async def _rounds(self, request: WhatsAppBroadcastRequest) -> ChangeReport:
         connectors = sibling(workflow.info().task_queue, "connectors")
         for done in range(request.rounds_per_run):
             self._nudged = False
@@ -2349,6 +2449,14 @@ class AdCampaignWorkflow:
 
     @workflow.run
     async def run(self, request: AdCampaignRequest) -> ChangeReport:
+        try:
+            return await self._rounds(request)
+        except ActivityError:
+            # A long outage outlasted every retry: the item says so (t5-01).
+            await _gave_up("ad_campaign", request.org_id, request.campaign_id)
+            return ChangeReport(status=GAVE_UP)
+
+    async def _rounds(self, request: AdCampaignRequest) -> ChangeReport:
         connectors = sibling(workflow.info().task_queue, "connectors")
         for done in range(request.rounds_per_run):
             self._nudged = False
@@ -2487,7 +2595,7 @@ class BudgetStopWorkflow:
                 args=[request.org_id, request.stop_id],
                 task_queue=connectors,
                 start_to_close_timeout=PUBLISH_TIMEOUT,
-                retry_policy=PUBLISH_RETRY,
+                retry_policy=STOP_RETRY,
             )
             paused += state.paused
             if state.pending == 0:
@@ -2516,7 +2624,7 @@ class CampaignPauseWorkflow:
                 args=[request.org_id, request.pause_id],
                 task_queue=connectors,
                 start_to_close_timeout=PUBLISH_TIMEOUT,
-                retry_policy=PUBLISH_RETRY,
+                retry_policy=STOP_RETRY,
             )
             paused += state.paused
             if state.pending == 0:
@@ -2525,3 +2633,39 @@ class CampaignPauseWorkflow:
                 max((state.retry_after_seconds or 30.0) * request.retry_scale, 0.1)
             )
         workflow.continue_as_new(request)
+
+
+ORDER_READINGS_WORKFLOW = "OrderReadings"
+ORDER_READINGS_ROUND_TIMEOUT = timedelta(minutes=10)
+
+
+@workflow.defn(name=ORDER_READINGS_WORKFLOW)
+class OrderReadingsWorkflow:
+    """Brings Results' daily readings of each brand's orders up to date
+    (``mos.measurement.orders``). A Temporal schedule starts it every
+    ``order_readings_interval_hours``; a run still going when the next is due makes the next
+    one skip. One round per organization with recent orders; a round that fails is counted
+    and done again at the next run, which writes only what changed."""
+
+    @workflow.run
+    async def run(self) -> OrderReadingsReport:
+        due: DueOrganizations = await workflow.execute_activity_method(
+            OrderReadingActivities.due,
+            start_to_close_timeout=DB_TIMEOUT,
+            retry_policy=DB_RETRY,
+        )
+        report = OrderReadingsReport(organizations=len(due.org_ids))
+        for org_id in due.org_ids:
+            try:
+                done: OrderReadingsRound = await workflow.execute_activity_method(
+                    OrderReadingActivities.round,
+                    org_id,
+                    start_to_close_timeout=ORDER_READINGS_ROUND_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+            except ActivityError:
+                report.failed_rounds += 1
+                continue
+            report.brands += done.brands
+            report.written += done.written
+        return report

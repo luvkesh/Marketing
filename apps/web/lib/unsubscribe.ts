@@ -22,6 +22,25 @@ export function senderName(found: { brand: string; organization?: string }): str
   return brand ? `${org} (${brand})` : org;
 }
 
+/**
+ * What the page shows for a link it could read (t3-7, t3-8, t3-9): a test copy's link
+ * changes nothing; an address stopped by the person's own unsubscribe can come back, one
+ * stopped by a bounce, a complaint or the business's do-not-contact list cannot; and "You
+ * are subscribed again" shows only right after that press in this browser (`justRejoined`,
+ * a short-lived cookie the press sets), not for anyone who opens the address later.
+ */
+export type PageView = "test" | "ask" | "welcome_back" | "done" | "done_final";
+
+export function pageView(found: Pick<UnsubscribeState, "unsubscribed" | "can_rejoin" | "test">, justRejoined: boolean): PageView {
+  if (found.test) return "test";
+  if (found.unsubscribed) return found.can_rejoin ? "done" : "done_final";
+  return justRejoined ? "welcome_back" : "ask";
+}
+
+/** The cookie the "Subscribe me again" press sets, for this link's page only, briefly. */
+export const REJOINED_COOKIE = "mos_rejoined";
+export const REJOINED_MAX_AGE = 60;
+
 /** The shape the API signs; anything else is not one of our links. */
 const TOKEN = /^[A-Za-z0-9_-]{10,100}$/;
 

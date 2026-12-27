@@ -4,7 +4,7 @@ import { BrandLogo } from "@/components/brand-mark";
 
 import { ChannelLogo, PlainTile } from "@/components/channel-logo";
 import { SITE_NAME } from "@/lib/site";
-import { DEMANDS, EVERYWHERE, HUB, PROOF, monthYear, type StoryChannel } from "@/lib/site-story";
+import { HUB, MONDAY, PROOF, monthYear, type StoryChannel } from "@/lib/site-story";
 
 /**
  * The problem told in detail, then the matching fix (owner, 2026-12-20: "Problem and then
@@ -22,35 +22,47 @@ function Mark({ c, size }: { c: StoryChannel; size: number }) {
   return <PlainTile kind={c.icon === "globe" ? "web" : "more"} size={size} className="sgs-mark" />;
 }
 
-/** "Your customers are everywhere": every channel, and what each one asks of you. Pinned. */
-export function EverywhereSection() {
+/**
+ * The problem, as one ordinary Monday (2026-12-27 redo): the owner's day fills up channel by
+ * channel as the visitor scrolls, beside the words that say it. Readable at a glance, no
+ * pressing needed. It also says "your customers are everywhere" without a section of its own.
+ */
+export function ProblemSection() {
   return (
-    <section id="everywhere" aria-labelledby="everywhere-title" className="sgs-everywhere sgm-pin2 px-5 pt-28 md:pt-36">
-      <div className="sgm-pin2-stage mx-auto max-w-6xl text-center">
-        <p className="sg-eyebrow">The problem</p>
-        <h2 id="everywhere-title" className="sgm-p2-title sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
-          Your customers are <span className="sg-gradient">everywhere.</span>
-        </h2>
-        <ul className="sgs-cloud mx-auto mt-12 max-w-4xl" aria-label="Places your customers are">
-          {EVERYWHERE.map((c, i) => (
-            <li key={c.name} className="sgs-chip sgm-p2-chip" style={{ "--i": i } as React.CSSProperties}>
-              <Mark c={c} size={52} />
-              <span>{c.name}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="sgs-demands mx-auto mt-12 max-w-4xl">
-          <span className="sgm-p2-lead">Every channel demands </span>
-          {DEMANDS.map((d, i) => (
-            <span key={d} className="sgs-demand sgm-p2-demand" style={{ "--i": i } as React.CSSProperties}>
-              {d}
-              {i < DEMANDS.length - 2 ? ", " : i === DEMANDS.length - 2 ? " and " : "."}
-            </span>
-          ))}
-        </p>
-        <p className="sgm-p2-end sg-title mt-10 text-2xl font-semibold md:text-4xl">
-          And when the month ends, <span className="sg-gradient">what actually worked?</span>
-        </p>
+    <section id="problem" aria-labelledby="pain-title" className="px-5 pt-28 md:pt-36">
+      <div className="sgs-problem mx-auto max-w-6xl">
+        <div className="sgs-problem-words">
+          <p className="sgm-head sg-eyebrow">The problem</p>
+          <h2 id="pain-title" className="sgm-zoom sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-6xl">
+            Marketing <span className="sg-gradient">never stops.</span>
+          </h2>
+          <p className="sgm-head sg-muted mt-6 text-lg leading-relaxed md:text-xl">
+            Your customers are on Instagram, Facebook, Google, WhatsApp, YouTube and your website. Each one wants
+            something different, every single day: a post here, a reply there, an ad to watch, a page to fix.
+          </p>
+          <p className="sgm-head sg-title mt-6 text-xl font-semibold md:text-2xl">
+            And when the month ends, <span className="sg-gradient">what actually worked?</span>
+          </p>
+        </div>
+        <figure className="sgs-monday" aria-labelledby="monday-title">
+          <figcaption className="sgs-monday-head">
+            <span id="monday-title">A normal Monday</span>
+            <span className="sgd-example">Example</span>
+          </figcaption>
+          <ol className="sgm-stagger sgs-monday-list">
+            {MONDAY.map((m) => (
+              <li key={m.time} className="sgs-monday-row sg-rise">
+                <span className="sgs-monday-time">{m.time}</span>
+                <Mark c={m.channel} size={30} />
+                <span className="sgs-monday-task">
+                  <b>{m.channel.name}</b>
+                  {m.task}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className="sgs-monday-end">Tomorrow, it all starts again.</p>
+        </figure>
       </div>
     </section>
   );
@@ -59,13 +71,13 @@ export function EverywhereSection() {
 /** Public research on how stretched marketing is, from the biggest companies to the smallest. */
 export function ProofSection() {
   return (
-    <section aria-labelledby="proof-title" className="mx-auto max-w-6xl px-5 pt-24 md:pt-32">
+    <section aria-labelledby="proof-title" className="mx-auto max-w-6xl px-5 pt-20 md:pt-28">
       <div className="mx-auto max-w-3xl text-center">
         <h2 id="proof-title" className="sgm-head sg-title text-3xl font-semibold sm:text-4xl md:text-5xl">
-          Even big marketing teams can&apos;t keep up.
+          It&apos;s not just you.
         </h2>
         <p className="sgm-head sg-muted mx-auto mt-5 max-w-xl text-lg leading-relaxed">
-          Here is what the research says.
+          Even big marketing teams can&apos;t keep up. Here is what the research says.
         </p>
       </div>
       <ul className="sgm-stagger mx-auto mt-12 grid max-w-4xl gap-4 md:grid-cols-2 md:gap-6">
@@ -122,8 +134,8 @@ export function HubSection() {
           An AI marketing team that does the daily work for you.
         </p>
         <p className="sgm-head sg-muted mx-auto mt-5 max-w-2xl text-lg leading-relaxed md:text-xl">
-          Your entire marketing department, working as one. One goal. One budget. One AI-powered team that plans,
-          creates, publishes, advertises and measures.
+          One place for every channel you use. One goal, one budget, and one team of AI specialists that plans,
+          writes, publishes, advertises and measures, while you get on with the business.
         </p>
       </div>
       <div className="sgs-hub sgm-hub mx-auto mt-14 max-w-5xl">
@@ -180,6 +192,12 @@ export function HubSection() {
           <Check className="size-3" strokeWidth={3.5} />
         </span>
         Works today. The outer ring is coming soon.
+      </p>
+      {/* Facebook and Instagram post through Meta's own API (PR 592), which first needs Meta's
+          review of the app for businesses outside its own team: said plainly, not hidden. */}
+      <p className="sg-muted mx-auto mt-2 max-w-2xl text-center text-sm">
+        Facebook and Instagram post for you once you sign in with Meta. Posting opens to every business as soon as Meta
+        has reviewed the app.
       </p>
       <p className="sgm-head sg-title mx-auto mt-14 max-w-4xl text-center text-3xl font-semibold md:text-5xl">
         You run the business.

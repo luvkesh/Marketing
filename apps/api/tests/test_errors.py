@@ -96,7 +96,20 @@ async def test_a_statement_stopped_at_the_time_limit_asks_the_caller_to_try_agai
         assert stopped.headers["content-type"] == "application/problem+json"
         assert "pg_sleep" not in stopped.text
         assert "secret" not in stopped.text
-        # Any other database failure (a lost connection, a deadlock) is still a server error.
-        for sqlstate in ("08006", "40P01"):
-            other = await client.get(f"/slow/{sqlstate}")
-            assert (other.status_code, other.json()["code"]) == (500, "internal_error")
+        # Any other database failure (a lost connection) is still a server error.
+        other = await client.get("/slow/08006")
+        assert (other.status_code, other.json()["code"]) == (500, "internal_error")
+
+
+async def test_a_transaction_rolled_back_by_a_concurrent_one_asks_the_caller_to_retry() -> None:
+    transport = ASGITransport(app=_app(), raise_app_exceptions=False)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        # A deadlock or a serialization failure: nothing was written, so the same request
+        # again is expected to go through.
+        for sqlstate in ("40P01", "40001"):
+            busy = await client.get(f"/slow/{sqlstate}")
+            assert (busy.status_code, busy.json()["code"]) == (503, "try_again")
+            assert busy.headers["retry-after"] == "1"
+            assert busy.headers["content-type"] == "application/problem+json"
+            assert "pg_sleep" not in busy.text
+            assert "secret" not in busy.text

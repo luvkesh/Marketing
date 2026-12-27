@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { checkArt } from "@/lib/art";
-import { checkLabel, currentReviews, qaStanding, scoreWords } from "@/lib/studio";
+import { checkLabel, currentReviews, qaStanding } from "@/lib/studio";
 
 const ai = (id: number, check: string, outcome = "passed") => ({
   id,
@@ -30,10 +30,9 @@ describe("the QA team in the Studio (Q.1)", () => {
     expect(qaStanding([ai(3, "d5.content_critic"), ai(2, "d5.brand_guardian"), passedChecks])).toBe("passed");
   });
 
-  it("names each reviewer and its score in plain words", () => {
+  it("names each reviewer in plain words", () => {
     expect(checkLabel({ check: "d5.content_critic", verdict: "pass" })).toBe("AI content review");
     expect(checkLabel({ check: "d5.brand_guardian", verdict: "pass" })).toBe("AI brand review");
     expect(checkArt({ check: "d5.content_critic", verdict: "pass" })).toBe("notebook-pen");
-    expect([scoreWords(95), scoreWords(80), scoreWords(60)]).toEqual(["Ready to publish", "Good, needs polish", "Needs work"]);
   });
 });

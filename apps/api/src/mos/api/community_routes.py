@@ -122,11 +122,19 @@ async def list_comments(
     maker: Maker,
     status: Annotated[Status | None, Query()] = None,
     publication_id: UUID | None = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 200,
+    offset: Annotated[int, Query(ge=0)] = 0,
 ) -> Any:
-    """Escalated first, then new, then the rest; newest first within each (at most 200)."""
+    """Escalated first, then new, then the rest; newest first within each. A page of at
+    most 200 (``limit``), from ``offset``."""
     async with tenant_session(s.ctx, maker) as session:
         rows = await community.listed(
-            session, s.brand_id, status=status, publication_id=publication_id
+            session,
+            s.brand_id,
+            status=status,
+            publication_id=publication_id,
+            limit=limit,
+            offset=offset,
         )
         return await _out(session, rows)
 

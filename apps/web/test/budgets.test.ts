@@ -7,7 +7,10 @@ import {
   channelOptions,
   countedLine,
   demoCountedMinor,
+  replacedShown,
   demoLine,
+  spentCell,
+  otherBrands,
   knownTimeZone,
   timeZoneOptions,
   dayBefore,
@@ -83,6 +86,16 @@ describe("budgets", () => {
     const over = { ...w, used_minor: 560_000, remaining_minor: -60_000 };
     expect(leftLine(over, "INR")).toBe("₹600.00 over the limit");
     expect(usedPercent(over)).toBe(100);
+    // tester-c #5: ₹40,737.96 of ₹60,000 is 67.9%, shown as "67% used" by the API.
+    expect(usedPercent({ ...w, limit_minor: 6_000_000, used_minor: 4_073_796 })).toBe(67);
+    expect(usedPercent({ ...w, limit_minor: 100_000, used_minor: 79_600 })).toBe(79);
+  });
+
+  it("says no spend was reported for a period, not ₹0.00 spent", () => {
+    // tester-c #8: weeks before the first read showed "₹0.00" as if measured.
+    expect(spentCell({ estimated_minor: 0, confirmed_minor: 0 }, "INR")).toBe("None reported");
+    expect(spentCell({ estimated_minor: 1_000, confirmed_minor: 500 }, "INR")).toBe("₹15.00");
+    expect(spentCell({ estimated_minor: 0, confirmed_minor: 0 }, "INR", "whatsapp")).toBe("In Used");
   });
 
   it("writes out what the platforms report was spent", () => {
@@ -100,6 +113,7 @@ describe("budgets", () => {
   it("says why a campaign counts what it does", () => {
     const c = {
       campaign_ref: "c-1",
+      waiting_launch: false,
       brand_id: null,
       channel: "meta_ads",
       integration_account_id: null,
@@ -117,6 +131,44 @@ describe("budgets", () => {
     expect(countedLine({ ...c, reserved_minor: 0, counted_minor: 200_000 }, "INR")).toBe(
       "Nothing set aside for it: all ₹2,000.00 it spent counts",
     );
+  });
+
+  it("says a launch waiting for approval holds its money", () => {
+    const c = {
+      campaign_ref: null,
+      waiting_launch: true,
+      ad_campaign_id: "a-1",
+      brand_id: "b-1",
+      channel: "google_ads",
+      integration_account_id: "demo",
+      reserved_minor: 600_000,
+      estimated_minor: 0,
+      confirmed_minor: 0,
+      counted_minor: 600_000,
+      days: 0,
+      last_read_at: null,
+    };
+    expect(countedLine(c, "INR")).toBe("₹6,000.00 set aside for its launch, waiting for an approval or for the platform");
+    // r3-02: its line names a simulated account, so it is counted as demo money.
+    expect(demoCountedMinor([c], [{ id: "demo", data_realm: "demo" }])).toBe(600_000);
+  });
+
+  it("shows a reservation a budget change replaced as replaced, with what it still counts", () => {
+    const row = { status: "committed" as const, replaced_from: "2026-12-25", replaced_applied: true, counted_minor: 0 };
+    expect(replacedShown(row)).toEqual({
+      label: "Replaced",
+      tone: "neutral",
+      counted: 0,
+      line: ", replaced by the budget change from 25 Dec 2026: it counts only its days before then",
+    });
+    expect(replacedShown({ ...row, replaced_applied: false })).toEqual({
+      label: "Used",
+      tone: "success",
+      counted: null,
+      line: ", a budget change replaces it from 25 Dec 2026 once that change runs; until then it still counts",
+    });
+    expect(replacedShown({ ...row, replaced_from: null })).toBeNull();
+    expect(replacedShown({ ...row, status: "released" })).toBeNull();
   });
 
   it("reads the new-budget form as the API takes it", () => {
@@ -206,6 +258,23 @@ describe("budgets", () => {
     expect(demoLine(11_164_083, "INR")).toBe(
       "₹1,11,640.83 of what is used comes from simulated ad accounts, and counts against this limit like real spend",
     );
+  });
+
+  it("finds the other brands of an org-wide budget, to read their simulated accounts too", () => {
+    // tester-c #6: the Second brand's demo spend counted only when opened from Second.
+    const spend = [
+      { brand_id: "main", integration_account_id: "meta", counted_minor: 3_923_796 },
+      { brand_id: "second", integration_account_id: "google", counted_minor: 4_606_924 },
+      { brand_id: "second", integration_account_id: "google", counted_minor: 0 },
+      { brand_id: null, integration_account_id: null, counted_minor: 100 },
+    ];
+    expect(otherBrands(spend, "main")).toEqual(["second"]);
+    expect(otherBrands(spend, "second")).toEqual(["main"]);
+    const accounts = [
+      { id: "meta", data_realm: "demo" },
+      { id: "google", data_realm: "demo" },
+    ];
+    expect(demoCountedMinor(spend, accounts)).toBe(8_530_720);
   });
 
   it("explains the API's refusals", () => {

@@ -336,7 +336,7 @@ async def _research_question(rc: RunContext) -> Outcome:
 
 async def _weekly_review(rc: RunContext) -> Outcome:
     row, created = await marketing_review.make(
-        rc.session, rc.ctx, rc.task.brand_id, realm=rc.task.data_realm
+        rc.session, rc.ctx, rc.task.brand_id, realm=rc.task.data_realm, today=rc.today
     )
     week = _days(row.week_start, row.week_end)
     actions = [str(a["title"]) for a in row.actions]

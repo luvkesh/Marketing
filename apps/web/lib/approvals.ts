@@ -7,6 +7,7 @@ import { formatMinor } from "./money";
 import { words } from "./names";
 import { can, type Rights, whoCan, type WhoCanContext } from "./roles";
 import { agentName } from "./workforce";
+import { dateTimeIn } from "./when";
 
 export type Approval = components["schemas"]["ApprovalOut"];
 export type ApprovalStatus = Approval["status"];
@@ -172,7 +173,7 @@ const PICTURE_KEYS = new Set(["media", "images", "asset_version_ids"]);
 /** Keys that are machine data for search engines or crawlers, kept under the request's details. */
 export const TECHNICAL_KEYS = new Set(["structured_data", "json_ld", "llms_txt"]);
 
-function contentValue(key: string, value: unknown): string {
+function contentValue(key: string, value: unknown, timeZone: string): string {
   if (key === "platform" && typeof value === "string") return platformName(value);
   if (key === "category" && typeof value === "string") return CATEGORY_WORDS[value] ?? value;
   if (key === "language" && typeof value === "string") return languageName(value);
@@ -187,8 +188,9 @@ function contentValue(key: string, value: unknown): string {
   }
   if (key === "audience_tags" && Array.isArray(value) && value.length === 0) return "Everyone who agreed to hear from you";
   if ((key === "send_until" || key === "send_at") && typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value)) {
-    // A bare date is a UTC day (a broadcast's last sending day); a time is shown as its UTC day too.
-    return /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${day(value)} (UTC)` : day(value);
+    // A bare date is a UTC day (a broadcast's last sending day); a time is shown with its
+    // date and time in the business's zone (t4-02: 21:30 UTC is 03:00 IST the next day).
+    return /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${day(value)} (UTC)` : dateTimeIn(value, timeZone);
   }
   if (key === "spend" && value && typeof value === "object" && !Array.isArray(value)) {
     const text = spendText(value as Record<string, unknown>);
@@ -229,12 +231,14 @@ const GROUP_KEYS = new Set(["copy", "fields", "content"]);
   * and `technicalEntries` list them. A request's payload and target are read one at a time;
   * a page that shows both passes them through `uniqueEntries`, so each pair is shown once.
   */
-export function contentEntries(payload: Record<string, unknown>): [string, string][] {
+export function contentEntries(payload: Record<string, unknown>, timeZone = "UTC"): [string, string][] {
   return uniqueEntries(
     Object.entries(payload)
       .filter(([key]) => !isReferenceKey(key) && !TECHNICAL_KEYS.has(key) && !DETAIL_KEYS.has(key))
       .flatMap(([key, value]): [string, string][] =>
-        GROUP_KEYS.has(key) && isPlainObject(value) ? contentEntries(value) : [[contentLabel(key), contentValue(key, value)]],
+        GROUP_KEYS.has(key) && isPlainObject(value)
+          ? contentEntries(value, timeZone)
+          : [[contentLabel(key), contentValue(key, value, timeZone)]],
       ),
   );
 }
@@ -470,8 +474,9 @@ export function closedText(
 }
 
 /** The single request page's line under its title, by status. */
-export function requestSummary(status: ApprovalStatus, byPerson: boolean, isWithdrawn: boolean): string {
-  const from = `One request from ${byPerson ? "your team" : "your AI team"}`;
+export function requestSummary(status: ApprovalStatus, byPerson: boolean, isWithdrawn: boolean, own = false): string {
+  // The asker's own request is not "from your team" (t4-12).
+  const from = own ? "One request of yours" : `One request from ${byPerson ? "your team" : "your AI team"}`;
   if (status === "pending") return `${from}. It goes ahead only with a yes.`;
   if (status === "expired") return `${from}. It expired before anyone decided.`;
   if (status === "void") return `${from}. It is no longer valid: what it would do changed, so it must ask again.`;
@@ -479,13 +484,25 @@ export function requestSummary(status: ApprovalStatus, byPerson: boolean, isWith
   return `${from}, already decided.`;
 }
 
+/** The browser tab's name for one request's page: "Change a website page · Approval". */
+export function approvalTabTitle(action: string): string {
+  return `${action} · Approval`;
+}
+
 /** Codes that mean the request is no longer waiting: the list is read again to show it. */
 export const CLOSED_CODES: readonly string[] = ["already_decided", "approval_expired", "approval_void"];
 
-/** Said above the list after a decision found the request already closed (?closed=). */
-export function closedMessage(value: string | string[] | undefined): string | null {
+/**
+ * Said after a decision found the request already closed (?closed=): above the list, or on
+ * the one request's page (`page: "request"`), which then shows who decided it and when. It
+ * may have been the same person on another tab or device, so it does not say "someone else".
+ */
+export function closedMessage(value: string | string[] | undefined, page: "list" | "request" = "list"): string | null {
   const v = Array.isArray(value) ? value[0] : value;
-  if (v === "already_decided") return "Someone else decided that request first. The list now shows where each request stands.";
+  if (v === "already_decided")
+    return page === "request"
+      ? "This request was already decided, maybe on another tab or device, so your decision was not sent. Below is who decided it and when."
+      : "That request was already decided, maybe on another tab or device. The list now shows where each request stands.";
   if (v === "approval_expired") return "That request expired before your decision. The action needs a new request.";
   if (v === "approval_void")
     return "That request is no longer valid, because what it would do changed. The action needs a new request.";
@@ -656,157 +673,52 @@ export function selfApproveTicked(form: FormData): boolean {
   return form.get("self_approve") === "yes";
 }
 
-/** Added after "Approved." on a Studio version its own writer approved. */
+/** Added after "Approved." on a Studio version its own writer approved, said to the person who approved it. */
 export const SELF_APPROVED_NOTE = "Self-approved: you were the only one who could approve it.";
 
-/** A waiting request as Home reads it. */
-type WaitingRequest = {
-  id: string;
-  you_may_self_approve?: boolean;
-  action_request: { requester_type: string; requester_ref: string; action_type: string; payload: Record<string, unknown> };
-};
-
-/** What Home's "Waiting for you" tile counts besides the gateway's requests. */
-export interface WaitingExtras {
-  /** Studio and planning work from the API (each says whether this person may decide it). */
-  decisions?: readonly WaitingDecision[];
-  /** Posts that wait for this person to post by hand (only for people who may post). */
-  handPosts?: number;
-}
-
 /**
- * Home's approvals tile. Someone who may decide sees what waits for their own yes (not their
- * own requests, unless nobody else can approve them), and how many wait for someone else.
- * Studio briefs and versions, strategies and month plans this person may decide, and posts
- * waiting for them to post by hand, count too, so "All clear" means nothing waits. Someone
- * who may not decide requests, with nothing else waiting for them, sees what the team waits
- * on, not "waiting for you".
+ * The same note for whoever reads it (r1-01): "you" only to the person who approved it; to
+ * everyone else their name (or "The person" when it is not known), and "then", because it was
+ * true when they approved it, not necessarily now.
  */
-export function waitingTile<T extends WaitingRequest>(
-  waiting: readonly T[],
-  canDecide: boolean,
-  meId: string | null,
-  extras: WaitingExtras = {},
-): {
-  label: string;
-  shown: T[];
-  others: number;
-  note: string;
-  decisions: WaitingDecision[];
-  handPosts: number;
-  team: number;
-  total: number;
-} {
-  const own = decisionsFor(extras.decisions ?? []);
-  const handPosts = extras.handPosts ?? 0;
-  const more = own.mine.length + handPosts;
-  if (!canDecide && more === 0) {
-    return {
-      label: "Waiting for approval",
-      shown: [...waiting],
-      others: own.others,
-      note: `${waiting.length === 1 ? "request waits" : "requests wait"} for an approver`,
-      decisions: [],
-      handPosts: 0,
-      team: 0,
-      total: waiting.length,
-    };
-  }
-  const shown = canDecide
-    ? waiting.filter((a) => meId === null || !ownRequest(a.action_request, meId) || a.you_may_self_approve === true)
-    : [];
-  const total = shown.length + more;
-  const onlyRequests = more === 0;
-  return {
-    label: "Waiting for you",
-    shown,
-    others: (canDecide ? waiting.length - shown.length : 0) + own.others,
-    note: onlyRequests
-      ? `${shown.length === 1 ? "approval waits" : "approvals wait"} for your yes`
-      : `${total === 1 ? "thing waits" : "things wait"} for you`,
-    decisions: own.mine,
-    handPosts,
-    team: canDecide ? 0 : waiting.length,
-    total,
-  };
-}
-
-/** Studio and planning work that waits for a person's decision (outside the Action Gateway). */
-export type WaitingDecision = components["schemas"]["WaitingDecisionOut"];
-
-const DECISION_KIND: Record<WaitingDecision["kind"], string> = {
-  brief: "Brief",
-  master_content: "Main version",
-  channel_adaptation: "Channel version",
-  strategy: "Strategy",
-  month_kit: "Month plan",
-};
-
-/** "Brief", "Main version 2", "Channel version for Instagram post", "Month plan". */
-export function decisionKind(w: WaitingDecision): string {
-  const kind = DECISION_KIND[w.kind];
-  if (w.kind === "channel_adaptation" && w.channel) {
-    return `${kind} for ${platformWords(w.channel)}${w.format ? ` ${words(w.format).toLowerCase()}` : ""}`;
-  }
-  if ((w.kind === "master_content" || w.kind === "strategy") && w.version && w.version > 1) return `${kind} ${w.version}`;
-  return kind;
-}
-
-/** What it is about: the topic, headline or title; a month plan's month ("March 2027"). */
-export function decisionTitle(w: WaitingDecision): string {
-  if (w.kind === "month_kit" && w.month) {
-    return new Date(`${w.month}T00:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
-  }
-  return w.title;
-}
-
-/** Where it is decided. */
-export function decisionHref(w: WaitingDecision, base: string): string {
-  switch (w.kind) {
-    case "brief":
-      return `${base}/studio/briefs/${w.id}`;
-    case "master_content":
-      return `${base}/studio/content/${w.id}`;
-    case "channel_adaptation":
-      return `${base}/studio/adaptations/${w.id}`;
-    case "strategy":
-      return `${base}/strategy#strategy-${w.id}`;
-    default:
-      return `${base}/calendar/month-plan/${w.id}`;
-  }
-}
-
-/**
- * The work this person may decide now: never their own, except a one-person team's (ADR-030,
- * which the API decides), and only with the right to decide it. Their own work that waits for
- * someone else is counted apart.
- */
-export function decisionsFor(rows: readonly WaitingDecision[]): { mine: WaitingDecision[]; others: number } {
-  return {
-    mine: rows.filter((w) => w.you_may_decide),
-    others: rows.filter((w) => w.yours && !w.you_may_decide).length,
-  };
-}
-
-/** Home's "Waiting for you" tile, the top bar and Approvals count both kinds together. */
-export function waitingCount(requests: number, decisions: number, handPosts = 0): number {
-  return requests + decisions + handPosts;
+export function selfApprovedNote(
+  decidedById: string | null | undefined,
+  meId: string,
+  names: Readonly<Record<string, string>>,
+): string {
+  if (decidedById && decidedById === meId) return SELF_APPROVED_NOTE;
+  const who = (decidedById && names[decidedById]) || "The person";
+  return `Self-approved: ${who} approved it themselves, as they were the only one who could approve it then.`;
 }
 
 /** An account as the integrations list names it. */
 type AccountName = { id: string; display_name: string; platform: string };
 /** A publication as the publishing list gives it. */
-type PublicationWhen = { id: string; scheduled_at: string; status: string; published_at?: string | null };
+type PublicationWhen = {
+  id: string;
+  scheduled_at: string;
+  status: string;
+  published_at?: string | null;
+  /** The latest it still goes out; past it, it is held for a new time (the API's late limit). */
+  send_by?: string | null;
+};
+
+/** What approving a post whose time has passed does (t1-03, t3-01). */
+export const LATE_SENDS = "It goes out as soon as you approve.";
+export const LATE_HELD = "It will be held for a new time.";
 
 /**
  * Where and when a publishing request goes out, in words: the account's own name in place
  * of its reference, and the planned time, so two requests for the same post can be told apart.
+ * With `now`, a post still waiting for this approval whose time has passed says what approving
+ * it does; a WhatsApp reply names the time it must be sent by.
  */
 export function requestPlace(
   target: Record<string, unknown>,
   accounts: readonly AccountName[],
   publications: readonly PublicationWhen[],
   when: (iso: string) => string,
+  now?: Date,
 ): [string, string][] {
   const out: [string, string][] = [];
   const accountId = target.integration_account_id;
@@ -821,6 +733,13 @@ export function requestPlace(
   if (publication && (!askedFor || Date.parse(askedFor) !== Date.parse(publication.scheduled_at))) {
     out.push(["Now goes out", when(publication.scheduled_at)]);
   }
+  if (now && publication && publication.status === "awaiting_approval" && Date.parse(publication.scheduled_at) <= now.getTime()) {
+    const held = typeof publication.send_by === "string" && Date.parse(publication.send_by) <= now.getTime();
+    out.push(["Its time has passed", held ? LATE_HELD : LATE_SENDS]);
+  }
+  if (typeof target.send_by === "string") {
+    out.push(["Must be sent by", `${when(target.send_by)} (24 hours after the customer's last message)`]);
+  }
   if (target.resend === RESEND_LOST) out.push(["Why it is asked again", RESEND_WORDS]);
   return out;
 }
@@ -833,7 +752,7 @@ const RESEND_WORDS =
 
 /** The keys that `requestPlace` puts in words, left out of the target's content (platform too, which the account names). */
 export function withoutPlace(target: Record<string, unknown>, placed: boolean): Record<string, unknown> {
-  const said = new Set(["scheduled_at", "resend", ...(placed ? ["platform"] : [])]);
+  const said = new Set(["scheduled_at", "resend", "send_by", ...(placed ? ["platform"] : [])]);
   return Object.fromEntries(Object.entries(target).filter(([key]) => !said.has(key)));
 }
 

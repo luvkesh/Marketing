@@ -42,6 +42,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from mos.brand import service as brand_service
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import EmailMessage
 from mos.contacts import service as contacts
@@ -59,7 +60,7 @@ from mos.integrations import worker
 from mos.integrations.credentials import CredentialAccess
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
-from mos.tenancy.models import Brand
+from mos.tenancy.models import Brand, Organization
 
 # Recipients per batch, at most (the provider's own limit may be lower).
 MAX_BATCH: Final = 50
@@ -89,11 +90,64 @@ class Claim:
     message_ids: tuple[UUID, ...]
 
 
-def footer(text: str, brand: str, page: str) -> str:
-    """The text with the footer every message ends with: why they get it, and the link."""
+@dataclass(frozen=True)
+class Sender:
+    """Who a message is from, as its footer names them: the brand, and the registered
+    company name and postal address when the brand's Company profile gives them (t3-2).
+    Nothing is made up: a part the profile does not have is left out."""
+
+    brand: str
+    legal_name: str = ""
+    postal_address: str = ""
+
+    def line(self) -> str:
+        """ "From Aurora Travel Pvt Ltd, 12 MG Road, Pune 411001.", or "" with neither."""
+        address = ", ".join(p.strip() for p in self.postal_address.splitlines() if p.strip())
+        if not self.legal_name.strip() and not address:
+            return ""
+        parts = [self.legal_name.strip() or self.brand.strip(), address]
+        return "From " + ", ".join(p for p in parts if p).rstrip(".") + "."
+
+
+async def sender_of(session: AsyncSession, brand_id: UUID) -> Sender:
+    brand = await session.get(Brand, brand_id)
+    name = brand.name if brand is not None else ""
+    profile = await brand_service.current_profile(session, brand_id)
+    content = profile.content if profile is not None else {}
+    legal = str(content.get("legal_identity") or "")
+    if not legal and brand is not None:
+        legal = (
+            await session.scalar(
+                select(Organization.legal_name).where(Organization.id == brand.organization_id)
+            )
+            or ""
+        )
+    return Sender(name, legal, str(content.get("postal_address") or ""))
+
+
+def opening(text: str, preheader: str) -> str:
+    """The body as it goes. Every message is plain text, which has no hidden preview line:
+    mail apps show the start of the body under the subject. So the preheader the approver
+    saw as the inbox line opens the body, unless the text already starts with it (t3-1)."""
+    first = " ".join(preheader.split())
+    if not first or text.lstrip().startswith(first):
+        return text
+    return f"{first}\n\n{text.lstrip()}"
+
+
+def footer(text: str, sender: Sender | str, page: str, *, test: bool = False) -> str:
+    """The text with the footer every message ends with: why they get it, who sends it, and
+    the link. A test copy says it is one instead of a reason that is not true for it."""
+    who = sender if isinstance(sender, Sender) else Sender(sender)
+    why = (
+        f"You get this test copy because you asked for one. Customers read here why they "
+        f"get email from {who.brand}."
+        if test
+        else f"You get this email because you agreed to hear from {who.brand}."
+    )
+    line = who.line()
     return (
-        f"{text.rstrip()}\n\n--\nYou get this email because you agreed to hear from {brand}.\n"
-        f"Unsubscribe: {page}\n"
+        f"{text.rstrip()}\n\n--\n{why}\n" + (f"{line}\n" if line else "") + f"Unsubscribe: {page}\n"
     )
 
 
@@ -301,7 +355,7 @@ async def _messages(
     adaptation = await session.get(ChannelAdaptation, row.adaptation_id)
     assert adaptation is not None  # noqa: S101 (composite FK)
     content = campaigns.content_of(adaptation)
-    brand = await session.scalar(select(Brand.name).where(Brand.id == row.brand_id)) or ""
+    sender = await sender_of(session, row.brand_id)
     people = {
         c.id: c
         for c in await session.scalars(
@@ -321,7 +375,7 @@ async def _messages(
                 from_address=row.from_address,
                 from_name=row.from_name,
                 subject=own["subject"],
-                text=footer(own["text"], brand, link.page),
+                text=footer(opening(own["text"], content["preheader"]), sender, link.page),
                 content_hash=campaigns.variant_hash(row, message.variant),
                 headers=link.headers(),
                 preheader=content["preheader"],
@@ -459,6 +513,21 @@ async def attempt(
         return claimed
     async with tenant_session(ctx, maker) as session:
         return await send(session, ctx, store, tokens, mail, claimed, limiter)
+
+
+async def gave_up(session: AsyncSession, ctx: OrgContext, campaign_id: UUID) -> CampaignAttempt:
+    """Its workflow stopped trying after a long outage (t5-01): what went stays counted,
+    messages whose answer was lost are unknown (never sent again), the rest are skipped,
+    and the campaign ends failed with a plain reason instead of staying "sending"."""
+    row = await session.get(EmailCampaign, campaign_id, with_for_update=True)
+    if row is None:
+        return CampaignAttempt("missing", final=True)
+    if row.status not in IN_FLIGHT:
+        return _final(row)
+    gone = await campaigns.settle_unanswered(session, row) > 0
+    found = await campaigns.counts(session, row.id)
+    gone = gone or found["sent"] + found["unknown"] > 0
+    return await _stop(session, ctx, row, worker.GAVE_UP_UNKNOWN if gone else worker.GAVE_UP)
 
 
 async def check(session: AsyncSession, campaign_id: UUID) -> CampaignAttempt:

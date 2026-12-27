@@ -102,7 +102,22 @@ def test_changes_are_checked_in_code() -> None:
     for bad in (
         offer(ends_on=str(TODAY - timedelta(days=1)), starts_on=str(TODAY - timedelta(days=3))),
         offer(starts_on=str(TODAY + timedelta(days=9))),
-        {"kind": "hours", "periods": [{"day": "MONDAY", "open": "19:00", "close": "10:00"}]},
+        {"kind": "hours", "periods": [{"day": "MONDAY", "open": "10:00", "close": "10:00"}]},
+        # Past midnight runs into the next day's hours (and Sunday's into Monday's).
+        {
+            "kind": "hours",
+            "periods": [
+                {"day": "MONDAY", "open": "18:00", "close": "02:00"},
+                {"day": "TUESDAY", "open": "01:00", "close": "10:00"},
+            ],
+        },
+        {
+            "kind": "hours",
+            "periods": [
+                {"day": "SUNDAY", "open": "22:00", "close": "03:00"},
+                {"day": "MONDAY", "open": "02:30", "close": "10:00"},
+            ],
+        },
         {
             "kind": "hours",
             "periods": [
@@ -119,6 +134,17 @@ def test_changes_are_checked_in_code() -> None:
         assert getattr(caught.value, "code", None) == "validation_failed", bad
     hours, _, _ = check({"kind": "hours", "periods": list(reversed(WEEK))})
     assert [p["day"] for p in hours["periods"]] == list(listing.DAYS[:6])
+    # t3-13: hours that end after midnight close the next day.
+    late = [{"day": "SATURDAY", "open": "18:00", "close": "01:00"},
+            {"day": "SUNDAY", "open": "01:00", "close": "23:00"},
+            {"day": "MONDAY", "open": "10:00", "close": "19:00"}]  # fmt: skip
+    hours, _, _ = check({"kind": "hours", "periods": late})
+    assert len(hours["periods"]) == 3
+    eve = str(TODAY + timedelta(days=2))
+    content, _, _ = check(
+        {"kind": "special_hours", "day": eve, "open": "18:00", "close": "01:00", "name": "Late"}
+    )
+    assert (content["open"], content["close"]) == ("18:00", "01:00")
     # Routine: one special day's hours and a photo; never an offer, a post or the week.
     assert [k for k in listing.ACTIONS if listing.routine(k)] == ["special_hours", "photo"]
 
@@ -146,6 +172,25 @@ def test_the_twin_takes_what_google_takes() -> None:
         "closeDay": "MONDAY",
         "closeTime": {"hours": 19, "minutes": 0},
     }
+    late = twin.request_body(
+        action(
+            twin.HOURS, kind="hours", periods=[{"day": "SUNDAY", "open": "18:00", "close": "01:00"}]
+        )
+    )
+    assert late["regularHours"]["periods"][0]["closeDay"] == "MONDAY"
+    eve = twin.request_body(
+        action(
+            twin.HOURS, kind="special_hours", starts_on="2026-12-31", open="18:00", close="01:00"
+        )
+    )
+    assert eve["specialHours"]["specialHourPeriods"] == [
+        {
+            "startDate": {"year": 2026, "month": 12, "day": 31},
+            "openTime": {"hours": 18, "minutes": 0},
+            "closeTime": {"hours": 1, "minutes": 0},
+            "endDate": {"year": 2027, "month": 1, "day": 1},
+        }
+    ]
     closed = twin.request_body(
         action(twin.HOURS, kind="special_hours", starts_on="2027-01-26", closed=True)
     )

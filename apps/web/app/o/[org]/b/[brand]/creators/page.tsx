@@ -5,6 +5,8 @@ import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
+import { PageLinks } from "@/components/page-links";
+import { offsetOf, pageHref, pageNumber, pageOf } from "@/lib/paging";
 import { placeName } from "@/lib/ads";
 import { api, data } from "@/lib/api";
 import { fitBadge } from "@/lib/creator-fit";
@@ -22,6 +24,8 @@ type Creator = Omit<CreatorOut, "engagement_rate"> & { engagement_rate: MetricLi
 type Outreach = components["schemas"]["OutreachOut"];
 type Status = CreatorOut["status"];
 
+/** Creators on one page (speed hunt 3: 150 at once, 4 forms each, froze a phone for 5 s). */
+const CREATORS_PER_PAGE = 50;
 
 /** Influencer finder (growth backlog EG.4): creators found or added, their counts as the
  * platform returns them, a fit worked out in code, and messages for a person to send. */
@@ -30,27 +34,34 @@ export default async function Creators({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; page?: string | string[] }>;
 }) {
   const { org, brand } = await params;
   const search = await searchParams;
   const filter = CREATOR_FILTERS.find((f) => f.value === search.status)?.value ?? "";
+  const page = pageNumber(search.page);
+  const status = (filter || undefined) as Status | undefined;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/creators`);
   const path = { org_id: org, brand_id: brand };
-  const [me, creators, outreach] = await Promise.all([
+  const [me, creators, total, outreach] = await Promise.all([
     client.GET("/api/v1/me").then(data),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/creators", {
-        params: { path, query: { status: (filter || undefined) as Status | undefined } },
+        params: { path, query: { status, limit: CREATORS_PER_PAGE, offset: offsetOf(page, CREATORS_PER_PAGE) } },
       })
       .then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/creators/count", { params: { path, query: { status } } })
+      .then((r) => data(r).count),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/creator-outreach", { params: { path } }).then(data),
   ]);
   const rights = rightsIn(me, org);
   const canWrite = can(rights, "knowledge.write");
   const messages = new Map<string, Outreach[]>();
   for (const o of outreach) messages.set(o.creator_id, [...(messages.get(o.creator_id) ?? []), o]);
+  const pages = pageOf(total, page, CREATORS_PER_PAGE, creators.length, "Creators");
+  const pageLink = (n: number) => pageHref(`${base}/creators`, { status: filter || undefined }, n);
   return (
     <>
       <PageHeader
@@ -58,7 +69,7 @@ export default async function Creators({
         description="Find creators who fit your brand, see how engaged their followers are, and write to them yourself."
       />
       <Disclosure label="How creators are found and scored" openLabel="Hide how creators are scored" className="mb-4">
-        <p className="max-w-2xl text-[13px] text-fg-muted">
+        <p className="max-w-2xl text-[0.8125rem] text-fg-muted">
           Counts come from the platform itself: Instagram for business and creator accounts, YouTube for channels.
           Engagement is likes and comments per post for every 100 followers. The fit adds topics in common (up to 50),
           engagement (up to 30) and followers in your markets (up to 20); anything the platform does not share is left
@@ -111,16 +122,27 @@ export default async function Creators({
           ),
         )}
       </nav>
-      {creators.length === 0 ? (
+      {creators.length === 0 && page > 1 ? (
+        <Card>
+          <EmptyState title="No more creators here">
+            <Link className="text-accent hover:underline" href={pageLink(pages.previous ?? 1)}>
+              Back to the last page
+            </Link>
+          </EmptyState>
+        </Card>
+      ) : creators.length === 0 ? (
         <Card>
           <EmptyState title={filter ? "No creators here" : "No creators yet"}>Search by topic or add a creator you know.</EmptyState>
         </Card>
       ) : (
-        <ul className="flex flex-col gap-3" data-testid="creators">
-          {creators.map((c) => (
-            <CreatorItem key={c.id} c={c} org={org} brand={brand} messages={messages.get(c.id) ?? []} canWrite={canWrite} />
-          ))}
-        </ul>
+        <>
+          <ul className="flex flex-col gap-3" data-testid="creators">
+            {creators.map((c) => (
+              <CreatorItem key={c.id} c={c} org={org} brand={brand} messages={messages.get(c.id) ?? []} canWrite={canWrite} />
+            ))}
+          </ul>
+          <PageLinks pages={pages} href={pageLink} label="More creators" previousLabel="Previous creators" nextLabel="More creators" />
+        </>
       )}
     </>
   );
@@ -139,7 +161,7 @@ function PlatformField({ id }: { id: string }) {
 
 function TestData({ id }: { id: string }) {
   return (
-    <label htmlFor={id} className="flex items-center gap-2 text-[13px]">
+    <label htmlFor={id} className="flex items-center gap-2 text-[0.8125rem]">
       <input id={id} type="checkbox" name="demo" value="1" />
       Use test data (simulated creators, badged Demo)
     </label>
@@ -166,7 +188,7 @@ function CreatorItem({
   return (
     <li>
       <Card className="flex flex-col gap-2" data-testid="creator">
-        <div className="flex flex-wrap items-center gap-2 text-[13px]">
+        <div className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
           <Badge tone={status.tone}>{status.label}</Badge>
           <span className="min-w-0 font-medium wrap-anywhere">{c.display_name}</span>
           <span className="min-w-0 text-fg-muted wrap-anywhere">
@@ -176,8 +198,8 @@ function CreatorItem({
           {fit?.note ? <span className="text-fg-muted">{fit.note}</span> : null}
           {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
-        {c.bio ? <p className="text-[13px] text-fg-muted">{c.bio}</p> : null}
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+        {c.bio ? <p className="text-[0.8125rem] text-fg-muted">{c.bio}</p> : null}
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem]">
           <span>{followersText(c.followers)}</span>
           <span>
             Engagement:{" "}
@@ -195,7 +217,7 @@ function CreatorItem({
           {c.audience_country ? <span>Followers mostly in {placeName(c.audience_country)}</span> : null}
         </div>
         <Disclosure label="Why this fit" openLabel="Hide why">
-          <ul className="flex flex-col gap-1 pt-1 text-[13px] text-fg-muted">
+          <ul className="flex flex-col gap-1 pt-1 text-[0.8125rem] text-fg-muted">
             {fitParts(c.fit_detail).map((p) => (
               <li key={p}>{p}</li>
             ))}
@@ -204,7 +226,7 @@ function CreatorItem({
         {messages
           .filter((m) => m.status !== "draft")
           .map((m) => (
-            <p key={m.id} className="border-l-2 border-border pl-3 text-[13px]">
+            <p key={m.id} className="border-l-2 border-border pl-3 text-[0.8125rem]">
               <span className="text-fg-muted">{m.status === "sent" ? "You sent: " : "Dismissed: "}</span>
               {m.message}
             </p>

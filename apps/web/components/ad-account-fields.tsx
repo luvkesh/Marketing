@@ -61,7 +61,7 @@ export function AdAccountFields({
           <CurrencyPicker id="ad_currency" name="currency" defaultValue={currency} />
         </Field>
       </div>
-      <p className="text-[13px] text-fg-muted">
+      <p className="text-[0.8125rem] text-fg-muted">
         {form.connects}
       </p>
     </div>

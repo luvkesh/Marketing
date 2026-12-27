@@ -7,6 +7,7 @@ import { modelName, symbolOf, windowLine } from "@/lib/commercial";
 import {
   campaignName,
   channelsLine,
+  creditBlocked,
   currenciesOf,
   plainReason,
   rowLabel,
@@ -16,7 +17,7 @@ import {
   type CompareRow,
 } from "@/lib/comparisons";
 import { formatMetric } from "@/lib/metrics";
-import { MODELS } from "@/lib/sales";
+import { MODELS, modelMeaning } from "@/lib/sales";
 
 const HUE: Record<CompareRow["kind"], string> = {
   sales: "3",
@@ -59,7 +60,7 @@ export function MoneyCompared({ compared, currency }: { compared: Compared; curr
           </h2>
           {compared.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           {windowLine(compared)} against{" "}
           {windowLine({ first_day: compared.before_first_day, last_day: compared.before_last_day, time_zone: compared.time_zone })}.
           Ad spend going up or down is not marked good or bad: it can be the plan.
@@ -78,7 +79,7 @@ export function MoneyCompared({ compared, currency }: { compared: Compared; curr
           <div className="mos-card-hero flex flex-col gap-2">
             <h3 className="mos-figure-label">Sales after refunds</h3>
             <span className="mos-figure-value">—</span>
-            <span className="text-[13px] text-fg-muted">No orders from your own shop in either period.</span>
+            <span className="text-[0.8125rem] text-fg-muted">No orders from your own shop in either period.</span>
           </div>
         )}
         <ul className="mos-ledger" data-testid="money-compared-table" aria-label="The other figures">
@@ -156,6 +157,8 @@ export function MoneyByCampaign({
   currency: string;
 }) {
   const sign = symbolOf(found.lines[0]?.currency ?? currency);
+  // This way of crediting cannot credit sales in these days: said on its own, not mixed into the notes.
+  const blocked = creditBlocked(found);
   return (
     <section aria-labelledby="money-campaigns" className="mb-8 flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -166,29 +169,44 @@ export function MoneyByCampaign({
             </h2>
             {found.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
           </div>
-          <p className="max-w-2xl text-[13px] text-fg-muted">
+          <p className="max-w-2xl text-[0.8125rem] text-fg-muted">
             Sales are credited to a campaign from the visits tagged with it ({modelName(found.model).toLowerCase()}, visits up
-            to {found.lookback_days} days before each order). {found.notes.join(" ")}
+            to {found.lookback_days} days before each order). {found.notes.filter((n) => n !== blocked).join(" ")}
           </p>
+          {blocked ? (
+            <p className="max-w-2xl text-[0.8125rem]" data-testid="money-campaigns-blocked">
+              {blocked}
+            </p>
+          ) : null}
         </div>
-        <nav aria-label="How sales are credited" className="mos-segmented">
-          {MODELS.map((m) =>
-            m.key === found.model ? (
-              <span key={m.key} aria-current="page" title={m.title}>
-                {m.label}
-              </span>
-            ) : (
-              // The fragment keeps the reader at this switcher instead of the top of the page.
-              <Link key={m.key} href={`${modelHref(m.key)}#money-campaigns`} title={m.title}>
-                {m.label}
-              </Link>
-            ),
-          )}
-        </nav>
+        <div className="flex max-w-sm flex-col gap-1">
+          <nav aria-label="How sales are credited" className="mos-segmented">
+            {MODELS.map((m) =>
+              m.key === found.model ? (
+                <span key={m.key} aria-current="page" title={m.title}>
+                  {m.label}
+                </span>
+              ) : (
+                // The fragment keeps the reader at this switcher instead of the top of the page.
+                <Link key={m.key} href={`${modelHref(m.key)}#money-campaigns`} title={m.title}>
+                  {m.label}
+                </Link>
+              ),
+            )}
+          </nav>
+          {/* The chosen model's meaning as text, not only a hover title. */}
+          {modelMeaning(found.model) ? (
+            <p className="text-[0.8125rem] text-fg-muted" data-testid="money-model-meaning">
+              {modelMeaning(found.model)}
+            </p>
+          ) : null}
+        </div>
       </div>
       {found.lines.length === 0 ? (
         <p className="mos-figure text-sm text-fg-muted" data-testid="money-campaigns-empty">
-          No campaign spent on ads or was credited with a sale in these days.
+          {blocked
+            ? "No campaign spent on ads in these days, and no sale can be credited to one this way."
+            : "No campaign spent on ads or was credited with a sale in these days."}
         </p>
       ) : (
         <ul className="mos-ledger" data-testid="money-campaigns-table" aria-label="Campaigns">

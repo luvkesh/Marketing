@@ -35,7 +35,7 @@ describe("how it works", () => {
   });
 
   it("claims live only where a real connector exists", () => {
-    // Real accounts today: Instagram and Facebook numbers, the website's Google numbers, email,
+    // Real accounts today: Instagram and Facebook posts and numbers, the website's Google numbers, email,
     // and Mastodon, Bluesky, Telegram, Viber, LINE and Discord posts (text only, no numbers or replies).
     const live = FLOW_CHANNELS.filter((c) => c.real).map((c) => c.key);
     expect(live).toEqual(["instagram", "facebook", "email", "website", ...TOKEN_ONLY, "discord"]);
@@ -44,10 +44,11 @@ describe("how it works", () => {
       expect(channel(key).real!.replies).toBe("none");
       expect(channel(key).real!.results).toBe("none");
     }
-    // No real account posts to social or answers comments: a person posts, replies are practice.
+    // Instagram and Facebook post by themselves; no real account answers comments yet.
     for (const key of ["instagram", "facebook"]) {
-      expect(channel(key).real!.publish).toBe("you");
+      expect(channel(key).real!.publish).toBe("live");
       expect(channel(key).real!.replies).toBe("practice");
+      expect(channel(key).toGoLive).toBe("");
     }
     expect(channel("website").real!.publish).toBe("practice");
     expect(channel("email").real!.publish).toBe("live");
@@ -69,9 +70,9 @@ describe("how it works", () => {
   it("gives each step a state: planning always works, the rest waits for an account", () => {
     const ig = channel("instagram");
     expect(stepsFor(ig, "none")).toEqual(["todo", "live", "live", "live", "live", "todo", "todo", "todo"]);
-    expect(stepsFor(ig, "real")).toEqual(["live", "live", "live", "live", "live", "you", "practice", "live"]);
+    expect(stepsFor(ig, "real")).toEqual(["live", "live", "live", "live", "live", "live", "practice", "live"]);
     expect(stepsFor(channel("email"), "none")[6]).toBe("none");
-    expect(stepWords(ig, "publish", "you")).toBe("You post, paste link");
+    expect(stepWords(ig, "publish", "live")).toBe("Posts itself");
     expect(stepWords(ig, "publish", "todo")).toBe("Connect first");
     expect(stepWords(ig, "approve", "live")).toBe("Live");
   });

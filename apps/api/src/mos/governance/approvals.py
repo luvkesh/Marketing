@@ -81,6 +81,36 @@ async def waiting(
     return Waiting(total or 0, [(a, r) for a, r in rows.all()])
 
 
+def _instant(value: object) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        found = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return found if found.tzinfo is not None else None
+
+
+def deadline(request: ActionRequest, now: datetime) -> datetime:
+    """When the approval for this request expires: 48 hours after it is asked, but
+
+    - one for something scheduled (a post, whose time is in the target's ``scheduled_at``)
+      stays open until that time when it is further away, so it is not held days early
+      (finding t1-04); an action that spends keeps the 48 hours its budget hold lasts;
+    - one that must be sent by a time (a WhatsApp reply, ``send_by``: the 24-hour window
+      after the customer's last message) closes then if that comes first (finding t3-02)."""
+    target = request.target_ref or {}
+    expires = now + APPROVAL_TTL
+    action = ACTION_TYPES.get(request.action_type)
+    scheduled = _instant(target.get("scheduled_at"))
+    if scheduled is not None and not (action is not None and action.spends):
+        expires = max(expires, scheduled)
+    send_by = _instant(target.get("send_by"))
+    if send_by is not None:
+        expires = min(expires, send_by)
+    return expires
+
+
 async def open_for(
     session: AsyncSession, ctx: OrgContext, request: ActionRequest, *, now: datetime | None = None
 ) -> Approval:
@@ -94,7 +124,7 @@ async def open_for(
         required_permission=REQUIRED_PERMISSION,
         payload_hash=request.payload_hash,
         status="pending",
-        expires_at=(now or _now()) + APPROVAL_TTL,
+        expires_at=deadline(request, now or _now()),
     )
     session.add(row)
     await session.flush()
@@ -130,7 +160,8 @@ async def open_for(
 
 
 # What each action does, verb first, as the web names them (apps/web/lib/names.ts
-# ACTION_NAMES): an alert or a digest a person reads names the kind in these words.
+# ACTION_NAMES, kept equal by tests/test_action_names_match_web.py): an alert or a digest a
+# person reads names the kind in these words.
 ACTION_NAMES: dict[str, str] = {
     "content.publish": "Publish content",
     "content.edit_published": "Edit published content",
@@ -144,11 +175,15 @@ ACTION_NAMES: dict[str, str] = {
     "community.external_reply": "Reply in an outside community",
     "email.send": "Send an email campaign",
     "email.test_send": "Send a test email to yourself",
+    "email.approval_digest": "Email the list of approvals waiting",
+    "whatsapp.approval_digest": "Send the list of approvals waiting on WhatsApp",
     "whatsapp.broadcast": "Send a WhatsApp broadcast",
-    "whatsapp.template_submit": "Send a WhatsApp message for Meta's review",
+    "whatsapp.template_submit": "Submit a WhatsApp template for Meta's review",
     "whatsapp.reply": "Reply on WhatsApp",
     "website.content_update": "Change a website page",
     "website.publish_new_page": "Publish a new website page",
+    "website.sitemap_submit": "Send your sitemap to search engines",
+    "website.indexnow_notify": "Tell search engines about a page",
     "ads.create_campaign": "Launch an ad campaign",
     "ads.pause": "Pause ads",
     "ads.resume": "Restart paused ads",
@@ -156,8 +191,12 @@ ACTION_NAMES: dict[str, str] = {
     "ads.creative_swap": "Change an ad's picture or words",
     "ads.audience_change": "Change who an ad reaches",
     "experiment.start": "Start a test",
+    "strategy.revise": "Revise the strategy",
+    "calendar.revise_future": "Change planned calendar entries",
+    "calendar.plan_month": "Plan a month of content",
     "integration.connect": "Connect an account",
     "integration.revoke": "Disconnect an account",
+    "integration.crm_sync": "Sync contacts with your CRM",
 }
 
 
@@ -176,7 +215,8 @@ async def for_request(
 ) -> Approval | None:
     query = select(Approval).where(Approval.action_request_id == request_id)
     if lock:
-        query = query.with_for_update()
+        # Read again under the lock, so an approval already in the session is not stale.
+        query = query.with_for_update().execution_options(populate_existing=True)
     return await session.scalar(query)
 
 
@@ -270,7 +310,7 @@ async def decide(
     when it closed by itself, and ``already_decided`` only when a person decided it."""
     if ctx.actor_type != "user" or ctx.user_id is None:
         raise ProblemError(403, "forbidden", "only people decide approvals")
-    row = await session.get(Approval, approval_id, with_for_update=True)
+    row = await _locked(session, approval_id)
     hidden = row is not None and (
         (brand_id is not None and row.brand_id != brand_id)
         or (ctx.brand_ids is not None and row.brand_id not in ctx.brand_ids)
@@ -405,13 +445,28 @@ async def approve_many(
     Each is decided by ``decide``, so every rule of a single decision holds (permission,
     creator is not reviewer, expiry, the brand), and each leaves its own audit and outbox
     events. One that is not low-risk, or that fails any of those rules, refuses the whole
-    call and names it. Rows are locked in id order.
+    call and names it.
+
+    Every row is locked, in id order, before the first decision writes anything. The audit
+    chain takes one lock per organization (``audit.record``) that is held to commit; were a
+    row locked after it, a person deciding that row on its own (row lock, then the audit
+    lock) would deadlock with this call. Locked up front, the two wait for each other in one
+    order: whoever is second sees the first one's decision and is told ``already_decided``.
     """
     ids = sorted(set(approval_ids))
     if not ids or len(ids) != len(approval_ids):
         raise ProblemError(422, "validation_failed", "name each approval once, at least one")
     if len(ids) > BULK_MAX:
         raise ProblemError(422, "validation_failed", f"at most {BULK_MAX} approvals at once")
+    (
+        await session.scalars(
+            select(Approval)
+            .where(Approval.id.in_(ids))
+            .order_by(Approval.id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+    ).all()
     decided: list[Approval] = []
     for approval_id in ids:
         row = await session.get(Approval, approval_id)
@@ -453,12 +508,21 @@ async def expire(
 ) -> Approval | None:
     """Mark an overdue pending approval expired (the approval timer calls this). Returns the
     approval, unchanged when it was decided first; None when it does not exist."""
-    row = await session.get(Approval, approval_id, with_for_update=True)
+    row = await _locked(session, approval_id)
     if row is None:
         return None
     if row.status == "pending" and effective_status(row, now) == "expired":
         await _close(session, ctx, row, "expired", comment=None, now=now)
     return row
+
+
+async def _locked(session: AsyncSession, approval_id: UUID) -> Approval | None:
+    """The approval, locked and read again from the database once the lock is held.
+
+    ``populate_existing`` matters: an approval this session already loaded (approving
+    several at once reads each one first) would otherwise keep the status it had before
+    the lock, and a decision another person committed meanwhile would be overwritten."""
+    return await session.get(Approval, approval_id, with_for_update=True, populate_existing=True)
 
 
 async def _close(
@@ -479,7 +543,9 @@ async def _close(
     await session.flush()
     if status in ("rejected", "expired"):
         # What a spend held while it waited is free again (backlog 7.1.2).
-        await ledger.release(session, row.action_request_id, status, row.decided_at)
+        # The asker turning their own request down is a withdrawal, said so on the hold.
+        reason = "withdrawn" if own and status == "rejected" else status
+        await ledger.release(session, row.action_request_id, reason, row.decided_at)
     data: dict[str, str | bool] = {
         "action_request_id": str(row.action_request_id),
         "status": status,
@@ -491,6 +557,9 @@ async def _close(
         # The asker turned their own request down: a withdrawal, not a review.
         data["withdrawn"] = True
     await audit.record(session, ctx, f"governance.approval.{status}", "approval", row.id, data)
+    # Nobody is waiting for a decision any more: the approvers' "waiting" alerts are cleared
+    # (finding t3-05), and, when it ran out, the person who asked is told.
+    await alerts.clear(session, ctx, f"approval:{row.id}")
     # The relay also tells the workflow that waits on this request to read it now, so an
     # approved reply, broadcast, paid campaign launch or ad decision goes at once instead of
     # at its next poll: the action type, the payload's record ids and the request's target
@@ -517,6 +586,38 @@ async def _close(
         "approval",
         row.id,
         event,
+        brand_id=row.brand_id,
+    )
+    if status == "expired" and asked is not None:
+        await _tell_expired(session, ctx, row, asked)
+
+
+async def _tell_expired(
+    session: AsyncSession, ctx: OrgContext, row: Approval, request: ActionRequest
+) -> None:
+    """The person who asked learns that nobody approved it in time, so it was held."""
+    if request.requester_type != "user":
+        return
+    try:
+        asker = UUID(request.requester_ref)
+    except ValueError:
+        return
+    base = f"/o/{row.organization_id}/b/{row.brand_id}" if row.brand_id else ""
+    await alerts.notify(
+        session,
+        ctx,
+        users=[asker],
+        kind="approval_waiting",
+        title="Nobody approved it in time",
+        body=(
+            "Your post was held: nobody approved it before the approval ran out. Pick a new "
+            "time to ask again."
+            if request.action_type == "content.publish"
+            else f"{action_label(request.action_type)}: nobody approved it before it ran out, "
+            "so it was not sent. Ask again when you are ready."
+        ),
+        link_path=f"{base}/approvals?status=expired" if base else "/",
+        source_key=f"approval:{row.id}:expired",
         brand_id=row.brand_id,
     )
 

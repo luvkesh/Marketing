@@ -106,7 +106,7 @@ export default async function ScheduledTasks({ params }: { params: Promise<{ org
           <h2 id="tasks-heading" className="font-medium">
             Tasks
           </h2>
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             {active} of {MAX_ACTIVE} active
           </p>
         </div>
@@ -187,9 +187,9 @@ function TaskCard({
           {t.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
           {t.data_realm === "test" ? <Badge tone="warning">Test data</Badge> : null}
         </div>
-        <p className="text-[13px]">Runs {scheduleInWords(t.schedule, t.timezone)}</p>
+        <p className="text-[0.8125rem]">Runs {scheduleInWords(t.schedule, t.timezone)}</p>
         {t.status === "active" ? (
-          <p className="text-[13px] text-fg-muted">Next run {when(t.next_run_at, t.timezone)}</p>
+          <p className="text-[0.8125rem] text-fg-muted">Next run {when(t.next_run_at, t.timezone)}</p>
         ) : null}
       </div>
 
@@ -200,7 +200,7 @@ function TaskCard({
         </InlineAlert>
       ) : null}
 
-      <div className="text-[13px]" aria-label="Last run" role="group">
+      <div className="text-[0.8125rem]" aria-label="Last run" role="group">
         {last ? (
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-fg-muted">Last run {when(last.started_at ?? last.scheduled_for, t.timezone)}</span>
@@ -260,11 +260,11 @@ function TaskCard({
           />
         </div>
       ) : (
-        <p className="text-[12px] text-fg-muted">{cantChange}</p>
+        <p className="text-[0.75rem] text-fg-muted">{cantChange}</p>
       )}
 
       <Disclosure label="Show details and past runs" openLabel="Hide details and past runs">
-        <div className="flex flex-col gap-4 text-[13px]">
+        <div className="flex flex-col gap-4 text-[0.8125rem]">
           <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5">
             <dt className="text-fg-muted">What it does</dt>
             <dd>{description}</dd>

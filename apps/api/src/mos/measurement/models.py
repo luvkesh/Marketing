@@ -28,6 +28,7 @@ from sqlalchemy import (
     BigInteger,
     Boolean,
     CheckConstraint,
+    ColumnElement,
     Date,
     DateTime,
     ForeignKey,
@@ -37,11 +38,12 @@ from sqlalchemy import (
     Numeric,
     String,
     UniqueConstraint,
+    exists,
     func,
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, aliased, mapped_column
 
 from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 
@@ -53,6 +55,8 @@ SOURCE_KINDS = (
     "search_console",
     "meta_insights",
     "email_provider",
+    # The brand's own orders, read daily for Results (mos.measurement.orders).
+    "first_party_orders",
 )
 SOURCE_STATUSES = ("active", "paused", "error", "revoked")
 RUN_STATUSES = ("running", "succeeded", "failed")
@@ -79,6 +83,15 @@ class DataSource(IdMixin, TimestampMixin, Base):
         # Simulated data is demo data by definition (CLAUDE.md constraint 8).
         CheckConstraint("kind <> 'simulated' OR data_realm = 'demo'", name="simulated_is_demo"),
         CheckConstraint("settlement_days BETWEEN 0 AND 90", name="settlement_range"),
+        # One orders source per brand and realm (migration 0425).
+        Index(
+            "uq_data_source_orders_per_brand",
+            "organization_id",
+            "brand_id",
+            "data_realm",
+            unique=True,
+            postgresql_where=text("kind = 'first_party_orders'"),
+        ),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
@@ -204,6 +217,23 @@ class MetricObservation(IdMixin, Base):
     observed_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+def not_superseded(first: date | None = None, last: date | None = None) -> ColumnElement[bool]:
+    """SQL for "no newer version of this observation exists". A correction keeps the period
+    it corrects (``fk_metric_observation_supersedes``), so the probe also matches
+    ``period_start``; with the window's first and last day it reads only those months'
+    partitions instead of every observation of the organization."""
+    newer = aliased(MetricObservation)
+    probe: list[ColumnElement[bool]] = [
+        newer.supersedes_id == MetricObservation.id,
+        newer.period_start == MetricObservation.period_start,
+    ]
+    if first is not None:
+        probe.append(newer.period_start >= first)
+    if last is not None:
+        probe.append(newer.period_start <= last)
+    return ~exists().where(*probe)
 
 
 class MetricCalculation(IdMixin, Base):

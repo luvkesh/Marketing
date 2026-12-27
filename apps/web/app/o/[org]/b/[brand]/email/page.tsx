@@ -66,7 +66,7 @@ export default async function Email({ params }: { params: Promise<{ org: string;
                   </Link>
                   <Badge tone={s.tone}>{s.label}</Badge>
                   {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
-                  <span className="text-[13px] text-fg-muted">
+                  <span className="text-[0.8125rem] text-fg-muted">
                     {c.recipient_count ? `${countsLine(c.counts)} · ` : ""}
                     {campaignWhen(c, when)}
                   </span>
@@ -82,7 +82,7 @@ export default async function Email({ params }: { params: Promise<{ org: string;
             Write a campaign
           </h2>
           {senders.length ? (
-            <ul className="flex flex-col gap-1 text-[13px]" data-testid="email-senders">
+            <ul className="flex flex-col gap-1 text-[0.8125rem]" data-testid="email-senders">
               {senders.map((s) => {
                 const d = domainLine(s.domain);
                 return (
@@ -126,7 +126,7 @@ export default async function Email({ params }: { params: Promise<{ org: string;
                   ))}
                 </Select>
               </Field>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 It goes to everyone who agreed to get email
                 {audienceNow(usable, summary)}, from news@ your
                 sending domain, unless you choose otherwise below.
@@ -138,7 +138,7 @@ export default async function Email({ params }: { params: Promise<{ org: string;
                 <Field id="from_name" label="Sender name (optional)" hint="Your brand's name unless you write another.">
                   <Input id="from_name" name="from_name" maxLength={100} />
                 </Field>
-                <Field id="reply_to" label="Reply-to address (optional)" hint="Where replies go; the sender's address if empty.">
+                <Field id="reply_to" label="Reply-to address (optional)" hint="Where replies go. If empty, they go to the sending address, and this app does not read replies: give an address someone reads.">
                   <Input id="reply_to" name="reply_to" type="email" maxLength={320} />
                 </Field>
                 <Field

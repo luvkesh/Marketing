@@ -3,13 +3,15 @@
 import { Badge, Button, Card, Field, InlineAlert, Input } from "@mos/ui";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Check, Plus, Sparkles } from "lucide-react";
-import { type ReactNode, useActionState, useState } from "react";
+import { type ReactNode, useActionState, useEffect, useRef, useState } from "react";
 
 import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType, UPLOAD_UNREACHABLE } from "@/lib/assets";
 import { formatNanos } from "@/lib/costs";
 import { ownFields } from "@/lib/form-fields";
+import { onArrival, recoverFrom, somethingKept, takeTyped } from "@/lib/form-recover";
+import { formIdentity, restoredNote, type ResumeEntry, type ResumeReason } from "@/lib/form-resume";
 import { pressedEarly } from "@/lib/pressed-early";
 import {
   type Look,
@@ -25,6 +27,9 @@ import { useHydrated } from "@/lib/use-hydrated";
 import type { PictureResult } from "./actions";
 import { type Goal, type PlanPost, PostFromPicture } from "./post-from-picture";
 import { type MakeVideo, VideoFromPicture } from "./video-from-picture";
+
+/** The photo shoot's form, for what is kept while the page signs in again. */
+const PHOTO_SHOOT_IDENTITY = formIdentity("photo-shoot", []);
 
 interface Photo {
   versionId: string;
@@ -95,8 +100,8 @@ async function checked(status: (versionId: string) => Promise<string>, versionId
 /** A step's heading: its number in a round badge, then its name. */
 function StepTitle({ n, children }: { n: number; children: ReactNode }) {
   return (
-    <h2 className="flex items-center gap-2.5 text-[17px] font-semibold tracking-tight">
-      <span className="grid size-7 place-items-center rounded-full bg-accent text-[13px] font-semibold text-accent-fg">
+    <h2 className="flex items-center gap-2.5 text-[1.0625rem] font-semibold tracking-tight">
+      <span className="grid size-7 place-items-center rounded-full bg-accent text-[0.8125rem] font-semibold text-accent-fg">
         {n}
       </span>
       {children}
@@ -117,7 +122,7 @@ function PhotoChoice({
   children: ReactNode;
 }) {
   return (
-    <label className="flex w-20 flex-none cursor-pointer flex-col gap-1.5 text-center text-[12px]">
+    <label className="flex w-20 flex-none cursor-pointer flex-col gap-1.5 text-center text-[0.75rem]">
       <input type="radio" name="photo-picked" className="peer sr-only" checked={checked} onChange={onChoose} />
       <span className="relative block size-20 overflow-hidden rounded-2xl border border-border shadow-sm transition peer-checked:border-accent peer-checked:ring-2 peer-checked:ring-accent/50 peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
         {children}
@@ -175,6 +180,63 @@ export function PhotoShoot({
   // A press before the page is ready posts to the server (nothing lands in the address) and
   // says so; the button waits for the page, so it rarely comes to that.
   const [early, earlyAction] = useActionState(pressedEarly, null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [restored, setRestored] = useState<string | null>(null);
+  // The person has pressed or typed something on the form since it showed.
+  const touched = useRef(false);
+  const pathname = usePathname();
+  const search = useSearchParams().toString();
+  const here = search ? `${pathname}?${search}` : pathname;
+
+  /** What the form holds now, for the web server to keep while the page signs in again or reloads. */
+  function entryOf(reason: ResumeReason): ResumeEntry | null {
+    const form = formRef.current;
+    if (!form) return null;
+    const title = String(new FormData(form).get("title") ?? "");
+    const file = form.querySelector<HTMLInputElement>('input[type="file"]');
+    return {
+      reason,
+      path: pathname,
+      identity: PHOTO_SHOOT_IDENTITY,
+      fields: [
+        ["picked", picked],
+        ["shape", shape],
+        ["colour", colour],
+        ["title", title],
+        ...[...chosen].map((k): [string, string] => ["look", k]),
+      ],
+      ...(!picked && (file?.files?.length ?? 0) > 0 ? { files: true } : {}),
+      at: Date.now(),
+    };
+  }
+
+  // Back after signing in again or an app update: the choices come back, once, and only
+  // when nothing was pressed or typed since the page came back (r6-03, r6-01).
+  useEffect(() => {
+    if (!somethingKept() || !onArrival()) return;
+    let live = true;
+    void takeTyped(pathname, PHOTO_SHOOT_IDENTITY).then((entry) => {
+      const form = formRef.current;
+      if (!live || !entry || !form || touched.current || entry.reason === "early") return;
+      const value = (name: string) => entry.fields.find(([n]) => n === name)?.[1];
+      const kept = value("picked");
+      if (kept && photos.some((p) => p.versionId === kept)) setPicked(kept);
+      const keptShape = value("shape");
+      if (keptShape && shapes.includes(keptShape as Shape)) setShape(keptShape as Shape);
+      const keptColour = value("colour");
+      if (keptColour && /^#[0-9a-f]{6}$/i.test(keptColour)) setColour(keptColour);
+      const looksKept = entry.fields.filter(([n]) => n === "look").map(([, v]) => v).filter((k) => looks.some((l) => l.key === k));
+      if (looksKept.length) setChosen(new Set(looksKept));
+      const title = form.elements.namedItem("title");
+      if (title instanceof HTMLInputElement && !title.value) title.value = value("title") ?? "";
+      setRestored(restoredNote(entry.reason, { files: entry.files === true }));
+    });
+    return () => {
+      live = false;
+    };
+    // Once, when the form first shows.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function toggle(key: string) {
     const next = new Set(chosen);
@@ -239,11 +301,18 @@ export function PhotoShoot({
   }
 
   async function submit(form: HTMLFormElement) {
+    setRestored(null);
     try {
       await shoot(form);
-    } catch {
-      // The server could not be reached: the step ends, so the button comes back.
-      fail(UPLOAD_UNREACHABLE);
+    } catch (error) {
+      // The sign-in ended or the app was updated: the choices are kept, the page signs in
+      // again or reloads, and they come back (lib/form-recover.ts, as in ActionForm). Anything
+      // else: the server could not be reached; the step ends, so the button comes back.
+      try {
+        fail((await recoverFrom(error, { entryOf, here })) ?? UPLOAD_UNREACHABLE);
+      } catch {
+        fail(UPLOAD_UNREACHABLE);
+      }
     }
   }
 
@@ -288,8 +357,11 @@ export function PhotoShoot({
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[26rem_minmax(0,1fr)]">
       <form
+        ref={formRef}
         className="flex flex-col gap-6"
         action={earlyAction}
+        onPointerDown={() => (touched.current = true)}
+        onKeyDown={() => (touched.current = true)}
         onSubmit={(e) => {
           e.preventDefault();
           void submit(e.currentTarget);
@@ -336,8 +408,8 @@ export function PhotoShoot({
                 ) : (
                   <Image src="/art/icons/smartphone.webp" alt="" width={88} height={88} className="drop-shadow-lg" />
                 )}
-                <span className="text-[15px] font-semibold">Take or choose a photo</span>
-                <span className="text-[12px] text-fg-muted">
+                <span className="text-[0.9375rem] font-semibold">Take or choose a photo</span>
+                <span className="text-[0.75rem] text-fg-muted">
                   One product, in good light. JPEG, PNG or WebP, up to {Math.round(maxBytes / 1024 / 1024)} MB.
                 </span>
                 <input
@@ -358,7 +430,7 @@ export function PhotoShoot({
               <Field id="photo-title" label="What is it?" hint="For example: Mango pickle, 500 g jar.">
                 <Input id="photo-title" name="title" maxLength={200} />
               </Field>
-              <label className="flex items-start gap-2.5 text-[13px]">
+              <label className="flex items-start gap-2.5 text-[0.8125rem]">
                 <input type="checkbox" name="own" className="mt-0.5 size-4 accent-[var(--color-accent)]" />
                 <span>This is my own photo, and I may use it in my marketing.</span>
               </label>
@@ -367,13 +439,13 @@ export function PhotoShoot({
         </Card>
         <Card className="flex flex-col gap-4 rounded-[22px]">
           <StepTitle n={2}>Choose looks</StepTitle>
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             Your product is never redrawn. Only what is around it changes.
           </p>
           <ul className="grid grid-cols-3 gap-3" aria-label="Looks">
             {looks.map((look) => (
               <li key={look.key}>
-                <label className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-surface text-[13px] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md has-[:checked]:border-accent has-[:checked]:ring-2 has-[:checked]:ring-accent/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
+                <label className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-surface text-[0.8125rem] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md has-[:checked]:border-accent has-[:checked]:ring-2 has-[:checked]:ring-accent/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
                   <input
                     type="checkbox"
                     className="peer sr-only"
@@ -419,7 +491,7 @@ export function PhotoShoot({
             {shapes.map((s) => (
               <label
                 key={s}
-                className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border border-border bg-surface px-2 py-3 text-center text-[12px] shadow-sm transition hover:shadow-md has-[:checked]:border-accent has-[:checked]:bg-accent/5 has-[:checked]:ring-2 has-[:checked]:ring-accent/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent"
+                className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border border-border bg-surface px-2 py-3 text-center text-[0.75rem] shadow-sm transition hover:shadow-md has-[:checked]:border-accent has-[:checked]:bg-accent/5 has-[:checked]:ring-2 has-[:checked]:ring-accent/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent"
               >
                 <input
                   type="radio"
@@ -436,9 +508,10 @@ export function PhotoShoot({
               </label>
             ))}
           </div>
-          <p className="text-[13px] text-fg-muted" data-testid="photo-cost">
+          <p className="text-[0.8125rem] text-fg-muted" data-testid="photo-cost">
             {costLine(looks, chosen, cutoutNanos, currency, picked !== "")}
           </p>
+          {restored && !error ? <InlineAlert tone="info" title={restored} /> : null}
           {error ? <InlineAlert tone="danger" title={error} /> : null}
           {early && !error ? <InlineAlert tone="warning" title={early} /> : null}
           <div className="flex items-center gap-3">
@@ -446,12 +519,12 @@ export function PhotoShoot({
               type="submit"
               disabled={!hydrated || step !== null || chosen.size === 0}
               aria-busy={!hydrated || step !== null}
-              className="rounded-full px-6 py-2.5 text-[15px]">
+              className="rounded-full px-6 py-2.5 text-[0.9375rem]">
               <Sparkles aria-hidden="true" className="mr-1.5 size-4" />
               {step ? "Working…" : "Make pictures"}
             </Button>
             {step ? (
-              <p className="text-[13px] text-fg-muted" role="status">
+              <p className="text-[0.8125rem] text-fg-muted" role="status">
                 {step}
               </p>
             ) : null}
@@ -465,7 +538,7 @@ export function PhotoShoot({
         {pictures.length === 0 ? (
           <div className="flex flex-col items-center gap-3 px-4 py-14 text-center">
             <Image src="/art/icons/images.webp" alt="" width={112} height={112} className="drop-shadow-xl" />
-            <p className="max-w-xs text-[14px] text-fg-muted">
+            <p className="max-w-xs text-[0.875rem] text-fg-muted">
               Your studio pictures appear here, and are saved in your Media library.
             </p>
           </div>
@@ -494,12 +567,12 @@ export function PhotoShoot({
                           className="object-contain"
                         />
                       ) : (
-                        <p className="grid h-full place-items-center px-4 text-center text-[13px] text-fg-muted">
+                        <p className="grid h-full place-items-center px-4 text-center text-[0.8125rem] text-fg-muted">
                           Checking the picture…
                         </p>
                       )}
                     </div>
-                    <Link className="text-[13px] font-medium hover:underline" href={`${assetsBase}/${result.assetId}`}>
+                    <Link className="text-[0.8125rem] font-medium hover:underline" href={`${assetsBase}/${result.assetId}`}>
                       {result.title}
                     </Link>
                     <div>

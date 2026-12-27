@@ -176,7 +176,7 @@ export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: A
             <Input id="upload-tags" name="tags" maxLength={500} />
           </Field>
           {actions.own ? (
-            <label className="flex items-start gap-2 text-[13px]">
+            <label className="flex items-start gap-2 text-[0.8125rem]">
               <input type="checkbox" name="own" className="mt-0.5" />
               <span>
                 This is our own photo or logo: we took it or made it, so we may use it in our posts.

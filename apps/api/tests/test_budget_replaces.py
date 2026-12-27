@@ -474,3 +474,83 @@ async def test_random_launches_and_changes_never_pass_a_hard_budget(
                 found = list(periods.overlapping(b.period, b.starts_on, b.ends_on, JAN, MONTH.end))
                 for window, u in (await ledger.use(session, b, found, now)).items():
                     assert u.used_minor <= b.limit_minor, (b.period, window, op)
+
+
+async def test_a_replaced_reservation_says_so_and_the_rows_add_up_to_what_is_used(
+    client: AsyncClient, test_db: DbHandles, org: Org, s3_store: S3ObjectStore
+) -> None:
+    # r3-03: after a budget change, the launch's reservation still read "Used" in full.
+    b = await budget(test_db, org, limit_minor=10_000)
+    launch = await submit(test_db, org, ads(org, "x-1", LAUNCH))
+    await run(test_db, org, s3_store, launch.request)
+    raise_ = await submit(
+        test_db, org, ads(org, "x-2", daily(day(15), day(31), 150, replaces=day(16)))
+    )
+    path = f"{org.base}/budgets/{b.id}/reservations"
+
+    # In doubt: the launch may still count in full, and says the change has not run.
+    shown = {
+        row["action_request_id"]: row
+        for row in (await client.get(path, headers=auth(org.owner))).json()
+    }
+    old = shown[str(launch.request.id)]
+    assert (old["replaced_from"], old["replaced_applied"]) == ("2027-01-16", False)
+    assert shown[str(raise_.request.id)]["replaced_from"] is None
+
+    await run(test_db, org, s3_store, raise_.request)
+    r = await client.get(path, headers=auth(org.owner))
+    assert r.status_code == 200, r.text
+    shown = {row["action_request_id"]: row for row in r.json()}
+    old, change = shown[str(launch.request.id)], shown[str(raise_.request.id)]
+    assert (old["replaced_from"], old["replaced_applied"]) == ("2027-01-16", True)
+    assert (old["amount_minor"], old["counted_minor"]) == (3_100, 15 * 100)
+    assert (change["replaced_from"], change["counted_minor"]) == (None, None)
+    counts = [
+        row["counted_minor"] if row["counted_minor"] is not None else row["amount_minor"]
+        for row in r.json()
+        if row["status"] in ("held", "committed")
+    ]
+    assert sum(counts) == await used(test_db, org, b) == 1_500 + 17 * 150
+
+
+async def test_a_launch_waiting_for_approval_is_a_line_of_its_own(
+    client: AsyncClient, test_db: DbHandles, org: Org, s3_store: S3ObjectStore
+) -> None:
+    # r3-02: holds made before the platform names the campaign were left out of the lines.
+    b = await budget(test_db, org, limit_minor=10_000)
+    await run(test_db, org, s3_store, (await submit(test_db, org, ads(org, "w-1", LAUNCH))).request)
+    account, drafted = UUID(int=7), UUID(int=8)
+    money = spend(total=2_000)
+    waiting = await submit(
+        test_db,
+        org,
+        ads(
+            org,
+            "w-2",
+            money,
+            payload={"spend": money},
+            target_ref={"integration_account_id": str(account), "ad_campaign_id": str(drafted)},
+        ),
+    )
+    assert waiting.request.decision == "allow"
+    async with tenant_session(org.ctx(), test_db.app_maker) as session:
+        _, found = await usage.campaigns(session, b, JAN)
+    assert [(c.campaign_ref, c.action_request_id, c.counted_minor) for c in found] == [
+        ("c-1", None, 3_100),
+        (None, waiting.request.id, 2_000),
+    ]
+    assert sum(c.counted_minor for c in found) == await used(test_db, org, b) == 5_100
+
+    r = await client.get(
+        f"{org.base}/budgets/{b.id}/spend",
+        params={"window_start": JAN.isoformat()},
+        headers=auth(org.owner),
+    )
+    assert r.status_code == 200, r.text
+    line = r.json()[1]
+    assert line["waiting_launch"] is True
+    assert line["campaign_ref"] is None
+    assert line["integration_account_id"] == str(account)
+    assert line["ad_campaign_id"] == str(drafted)
+    assert line["counted_minor"] == 2_000
+    assert r.json()[0]["waiting_launch"] is False

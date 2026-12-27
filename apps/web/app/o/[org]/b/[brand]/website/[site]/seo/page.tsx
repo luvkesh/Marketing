@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { day } from "@/lib/research";
 import { OPEN, proposalSummary, SEO_STATUS, STRATEGIST } from "@/lib/seo";
 import { can, rightsIn } from "@/lib/roles";
@@ -17,6 +18,7 @@ import { askSeo } from "../../actions";
  */
 export default async function SeoProposals({ params }: { params: Promise<{ org: string; brand: string; site: string }> }) {
   const { org, brand, site: siteId } = await params;
+  const timeZone = await brandTimeZone(org, brand);
   const base = `/o/${org}/b/${brand}`;
   const siteHref = `${base}/website/${siteId}`;
   const returnTo = `${siteHref}/seo`;
@@ -65,13 +67,13 @@ export default async function SeoProposals({ params }: { params: Promise<{ org: 
                   <Card className="flex flex-col gap-1" data-testid="seo-request">
                     <div className="flex flex-wrap items-center gap-2">
                       <Link href={`${returnTo}/${s.id}`} className="font-medium text-accent hover:underline">
-                        Asked {day(s.created_at)}
+                        Asked {day(s.created_at, timeZone)}
                       </Link>
                       <Badge tone={SEO_STATUS[s.status].tone}>{SEO_STATUS[s.status].label}</Badge>
                       {s.data_realm !== "live" ? <Badge tone="warning">{s.data_realm === "demo" ? "Demo data" : "Test data"}</Badge> : null}
                     </div>
-                    <p className="text-[13px] text-fg-muted">{proposalSummary(s)}</p>
-                    {s.reason ? <p className="text-[13px]">{s.reason}</p> : null}
+                    <p className="text-[0.8125rem] text-fg-muted">{proposalSummary(s)}</p>
+                    {s.reason ? <p className="text-[0.8125rem]">{s.reason}</p> : null}
                   </Card>
                 </li>
               ))}
@@ -94,10 +96,10 @@ export default async function SeoProposals({ params }: { params: Promise<{ org: 
           ) : site.mode !== "cms" ? (
             <InlineAlert title="This site has no website editor connected">A person changes its pages, so there is nothing to suggest here.</InlineAlert>
           ) : !canAsk ? (
-            <p className="text-[13px] text-fg-muted">Your Super Admin, admins and marketers ask for suggestions.</p>
+            <p className="text-[0.8125rem] text-fg-muted">Your Super Admin, admins and marketers ask for suggestions.</p>
           ) : (
             <ActionForm action={askSeo.bind(null, org, brand, siteId)} submitLabel="Ask the SEO strategist">
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 It looks at up to 10 pages: first those the health check found title or description problems on, then
                 those with Google search data. Read the site or connect Google Search Console first, so there is evidence.
               </p>

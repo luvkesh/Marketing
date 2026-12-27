@@ -13,7 +13,10 @@ from sqlalchemy import select, text
 
 from mos.audit.models import AuditEvent
 from mos.core.db import OrgContext, tenant_session
+from mos.creative import photo_posts
 from mos.creative.models import AdaptationProduction, ContentProduction
+from mos.measurement import registry
+from mos.objectives.models import CATEGORIES
 from tests.conftest import DbHandles
 from tests.helpers import make_client, user_id_of
 from tests.test_calendar import Team, problem, team
@@ -92,7 +95,8 @@ async def test_a_picture_becomes_a_post_through_every_approval(t: Team, test_db:
     assert (entry["channel"], entry["format"], entry["kpi_key"], entry["status"]) == (
         "instagram",
         "post",
-        "er_impressions",
+        # A sales goal with no KPI target yet: its kind's KPI, sales (r1-03).
+        "first_party_revenue",
         # Its brief was started, so the calendar shows it is being made.
         "in_production",
     )
@@ -174,6 +178,20 @@ async def test_a_picture_becomes_a_post_through_every_approval(t: Team, test_db:
         "creative.photo_post_proceeded",
         "creative.photo_post_proceeded",
     ]
+
+
+def test_a_goal_without_a_target_judges_its_posts_by_its_kind_from_the_registry() -> None:
+    """r1-03: one rule for a new post's KPI; the kind's KPI exists in the KPI registry."""
+    reg = registry.registry()
+    assert set(photo_posts.KIND_KPI) <= set(CATEGORIES)
+    for kpi in (*photo_posts.KIND_KPI.values(), photo_posts.DEFAULT_KPI):
+        assert kpi in reg, kpi
+    assert photo_posts.kind_kpi("sales") == "first_party_revenue"
+    assert photo_posts.kind_kpi("lead_generation") == "qualified_leads"
+    assert photo_posts.kind_kpi("website_traffic") == "sessions"
+    assert photo_posts.kind_kpi("brand_awareness") == "unique_reach"
+    assert photo_posts.kind_kpi("other") == photo_posts.DEFAULT_KPI
+    assert photo_posts.kind_kpi(None) == photo_posts.DEFAULT_KPI
 
 
 async def test_the_post_is_judged_by_the_goals_kpi_and_its_brief_reads_for_people(

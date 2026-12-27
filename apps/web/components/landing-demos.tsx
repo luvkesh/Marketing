@@ -7,6 +7,7 @@ import { useEffect, useId, useState, type CSSProperties } from "react";
 
 import { ChannelLogo, PlainTile, hasChannelLogo } from "@/components/channel-logo";
 import { Icon3D } from "@/components/landing-art";
+import { useBeat } from "@/components/landing-explainer";
 import {
   BUDGET_DAYS,
   BUDGET_MAX,
@@ -165,6 +166,23 @@ function PlanDemo() {
     set(v);
     setPicked(null);
   };
+  // Played by itself (lib/site-explainers.ts EXPLAIN.plan): a month for a travel agency, the
+  // same month for a hotel after more enquiries, then one day and why it is there.
+  useBeat((beat) => {
+    if (beat === 0) {
+      setBusiness("travel");
+      setGoal("sales");
+      setPicked(null);
+    } else if (beat === 1) {
+      setBusiness("hotel");
+      setGoal("enquiries");
+      setPicked(null);
+    } else {
+      const month = examplePlan("hotel", "enquiries");
+      const plain = month.findIndex((p) => p.format !== "carousel" && p.format !== "reel" && p.picture);
+      setPicked(Math.max(0, plain));
+    }
+  });
   return (
     <div className="sgd">
       <div className="sgd-controls">
@@ -477,11 +495,24 @@ function Draft({ text, format, animate }: { text: string; format: FormatId; anim
   );
 }
 
+const VOICE_BEATS: [ToneId, FormatId][] = [
+  ["warm", "instagram"],
+  ["premium", "email"],
+  ["playful", "whatsapp"],
+];
+
 function VoiceDemo() {
   const [tone, setTone] = useState<ToneId>("warm");
   const [format, setFormat] = useState<FormatId>("instagram");
   const [touched, setTouched] = useState(false);
   const text = VOICE_SAMPLES[tone][format];
+  // Played by itself (EXPLAIN.create): the same brief in three voices, for three channels.
+  useBeat((beat) => {
+    const [t, f] = VOICE_BEATS[Math.min(beat, VOICE_BEATS.length - 1)]!;
+    setTone(t);
+    setFormat(f);
+    setTouched(true);
+  });
   const pick = <T,>(set: (v: T) => void) => (v: T) => {
     set(v);
     setTouched(true);
@@ -526,6 +557,13 @@ export function MarketsDemo() {
   const checks = checkMarketVersion(market, text);
   const passes = checks.every((c) => c.ok);
   const isApproved = approved.includes(market.id) && passes;
+  // Played by itself (EXPLAIN.markets): Pune in Marathi, Chennai in Tamil, then the slip the
+  // checks catch in Dubai.
+  useBeat((beat) => {
+    setApproved([]);
+    setId(beat === 0 ? "pune" : beat === 1 ? "chennai" : "dubai");
+    setSlip(beat >= 2);
+  });
   return (
     <div className="sgd">
       <div className="sgd-controls">
@@ -632,6 +670,13 @@ function PublishDemo() {
     return () => window.clearInterval(timer);
   }, [running, last]);
   const finished = tick >= last;
+  // Played by itself (EXPLAIN.publish): it goes out, then each channel says it is live.
+  useBeat((beat) => {
+    if (beat === 0) {
+      setTick(0);
+      setStarted(true);
+    }
+  });
   return (
     <div className="sgd">
       <Window title="One post. Every channel.">
@@ -683,7 +728,7 @@ function PublishDemo() {
             <p className="sgd-hint">
               {finished
                 ? "Live only counts once the platform says so."
-                : "In the app this happens on schedule. Here, you press the button."}
+                : "In the app this happens on schedule, at the time you approved."}
             </p>
           </div>
         </div>
@@ -716,6 +761,19 @@ function BudgetDemo() {
     setStarted(false);
     setRefused(0);
   };
+  // Played by itself (EXPLAIN.ads): the month runs up to the limit, stops, and a request for
+  // more is refused.
+  useBeat((beat) => {
+    if (beat === 0) {
+      setLimit(50_000);
+      setRefused(0);
+      setDay(0);
+      setStarted(true);
+    } else if (beat === 2) {
+      setDay(BUDGET_DAYS);
+      setRefused(1);
+    }
+  });
   return (
     <div className="sgd">
       <div className="sgd-controls">
@@ -796,6 +854,8 @@ function ProofIcon({ id }: { id: string }) {
 function ProofDemo() {
   const [open, setOpen] = useState(PROOFS[0]!.id);
   const proof = PROOFS.find((p) => p.id === open) ?? PROOFS[0]!;
+  // Played by itself (EXPLAIN.results): each number's receipt in turn.
+  useBeat((beat) => setOpen(PROOFS[Math.min(beat, PROOFS.length - 1)]!.id));
   return (
     <div className="sgd">
       <Window title="Results · last 28 days">
@@ -842,6 +902,14 @@ export function ControlDemo() {
     Object.fromEntries(CONTROL_ROWS.map((r) => [r.id, r.start])),
   );
   const [paused, setPaused] = useState(false);
+  // Played by itself (EXPLAIN.control): publishing goes from Suggest to Ask first to Act alone,
+  // then one tap pauses everything, then it comes back on.
+  useBeat((beat) => {
+    const start = Object.fromEntries(CONTROL_ROWS.map((r) => [r.id, r.start])) as Record<string, ModeId>;
+    const posts: ModeId = beat === 0 ? "suggest" : beat === 1 ? "ask" : "alone";
+    setModes({ ...start, posts });
+    setPaused(beat === 3);
+  });
   return (
     <div className="sg-stage sg-stage-control sgd-stage">
       <div className="sgd">
@@ -898,7 +966,7 @@ export function ControlDemo() {
             </button>
           </div>
         </div>
-        <p className="sgd-hint sgd-hint-light">Try the switches. This is an example; your real ones are in the app.</p>
+        <p className="sgd-hint sgd-hint-light">An example. Your real switches are in the app.</p>
       </div>
     </div>
   );
@@ -935,6 +1003,29 @@ export function SetupDemo() {
     setRead(-1);
     setConnected([]);
   };
+  // Played by itself (EXPLAIN.setup): the two addresses, the reading and its answers, the
+  // suggested goals, then the accounts connecting one by one.
+  useBeat((beat) => {
+    if (beat === 0) return restart();
+    if (beat === 1) {
+      setConnected([]);
+      setStage(0);
+      setRead(0);
+      return;
+    }
+    if (beat === 2) {
+      setRead(SETUP_READING.length);
+      setStage(2);
+      return;
+    }
+    setRead(SETUP_READING.length);
+    setStage(3);
+    setConnected([]);
+    const timers = SETUP_ACCOUNTS.map((a, i) =>
+      window.setTimeout(() => setConnected((all) => (all.includes(a) ? all : [...all, a])), 700 * (i + 1)),
+    );
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  });
   const steps = SETUP_STAGES.map((label, i) => ({
     key: label,
     label,
@@ -1105,6 +1196,12 @@ export function DailyDemo() {
     setDay(next);
     setMoved(next !== DAILY_POST.day);
   };
+  // Played by itself (EXPLAIN.daily): the post waiting, approved, then moved two days on.
+  useBeat((beat) => {
+    setApproved(beat >= 1);
+    if (beat >= 2) move(DAILY_POST.day + 2);
+    else move(DAILY_POST.day);
+  });
   return (
     <div className="sgd">
       <Window title="Home">

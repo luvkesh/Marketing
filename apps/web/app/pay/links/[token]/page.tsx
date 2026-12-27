@@ -1,5 +1,6 @@
-import { Card, EmptyState, InlineAlert, buttonVariants } from "@mos/ui";
+import { Card, EmptyState, buttonVariants } from "@mos/ui";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import { readLinkPage } from "@/lib/go-link";
 import { linkPageMetadata } from "@/lib/tracked-links";
@@ -20,21 +21,19 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
 export default async function LinkPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const found = await readLinkPage(token);
+  // A page we do not know: the not-found card (app/pay/not-found.tsx) with a 404 status.
+  if (!found) notFound();
   return (
     <main className="mx-auto max-w-md px-4 py-12">
       <Card className="flex flex-col gap-4">
-        <h1 className="text-center text-lg font-semibold">{found ? found.brand : "Links"}</h1>
-        {!found ? (
-          <InlineAlert tone="danger" title="This page does not work">
-            Check the address or ask the business for a new one.
-          </InlineAlert>
-        ) : found.links.length === 0 ? (
+        <h1 className="text-center text-lg font-semibold">{found.brand}</h1>
+        {found.links.length === 0 ? (
           <EmptyState title="Nothing here yet">{found.brand} has not added any links.</EmptyState>
         ) : (
           <ul className="flex flex-col gap-3" data-testid="link-page-links">
             {found.links.map((link) => (
               <li key={link.go_url} className="flex flex-col">
-                <a className={buttonVariants({ variant: "secondary" })} href={link.go_url} rel="nofollow noopener">
+                <a className={buttonVariants({ variant: "secondary", wrap: true })} href={link.go_url} rel="nofollow noopener">
                   {link.name}
                 </a>
               </li>

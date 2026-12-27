@@ -53,7 +53,7 @@ function LevelLine({ level, size = 40 }: { level: number; size?: number }) {
       <Art name={LEVEL_ART[level] ?? "bot"} size={size} className="shrink-0" />
       <span className="flex min-w-0 flex-col">
         <span className="font-semibold text-fg">{levelLabel(level)}</span>
-        <span className="text-[13px] text-fg-muted">{LEVELS[level]?.description ?? ""}</span>
+        <span className="text-[0.8125rem] text-fg-muted">{LEVELS[level]?.description ?? ""}</span>
       </span>
     </span>
   );
@@ -91,7 +91,7 @@ function ChangeList({ changes, where, here }: { changes: readonly Change[]; wher
             <ArrowRight aria-label="becomes" className="size-4 text-fg-muted" />
             <span className="font-medium">{BEHAVIOUR_LABEL[g.after]}</span>
             {g.unlocks ? <Badge tone="warning">More freedom</Badge> : null}
-            {g.where !== here ? <span className="text-[13px] text-fg-muted">· {g.where}</span> : null}
+            {g.where !== here ? <span className="text-[0.8125rem] text-fg-muted">· {g.where}</span> : null}
           </span>
           <ul className="grid gap-x-5 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
             {g.actions.map((a) => (
@@ -209,18 +209,18 @@ export default async function Autonomy({
       ) : null}
       <div className="flex max-w-4xl flex-col gap-6">
         <Card role="region" aria-label="Right now" className="flex flex-col gap-4">
-          <h2 className="text-[13px] font-medium text-fg-muted">Right now for {brandName(brand) ?? "this brand"}</h2>
+          <h2 className="text-[0.8125rem] font-medium text-fg-muted">Right now for {brandName(brand) ?? "this brand"}</h2>
           <LevelLine level={general.level} size={56} />
           {sensitive.level < general.level ? (
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               Posts, replies, messages, ads and money stay at{" "}
               <span className="font-medium text-fg">{levelLabel(sensitive.level)}</span>
               {sensitive.from === "organization" ? ", set for All brands" : ""}: for these the lower level always holds.
             </p>
           ) : null}
-          {finer.length ? <p className="text-[13px] text-fg-muted">Some work has its own choice, listed below.</p> : null}
+          {finer.length ? <p className="text-[0.8125rem] text-fg-muted">Some work has its own choice, listed below.</p> : null}
           <div className="flex flex-col gap-2">
-            <h3 className="text-[13px] font-medium text-fg-muted">Always asks you first</h3>
+            <h3 className="text-[0.8125rem] font-medium text-fg-muted">Always asks you first</h3>
             <ul aria-label="Always asks you first" className="flex flex-wrap gap-x-5 gap-y-2">
               {always.map((key) => (
                 <li key={key}>
@@ -243,7 +243,7 @@ export default async function Autonomy({
               {scope ? <Art name={LEVEL_ART[scope.level] ?? "bot"} size={40} className="shrink-0" /> : null}
               <div className="flex min-w-0 flex-col">
                 <h2 className="font-medium">Check, then save: {scope ? levelLabel(scope.level) : ""}</h2>
-                <p className="text-[13px] text-fg-muted">{scope ? scopeLabel(scope, brandName) : ""}</p>
+                <p className="text-[0.8125rem] text-fg-muted">{scope ? scopeLabel(scope, brandName) : ""}</p>
               </div>
             </div>
             {"problem" in preview ? (
@@ -281,7 +281,7 @@ export default async function Autonomy({
           <Card role="region" aria-label="Remove a choice" className="flex flex-col gap-4">
             <div className="flex min-w-0 flex-col">
               <h2 className="font-medium">Check, then remove: {scopeLabel(removing, brandName)}</h2>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 Now {levelLabel(removing.level)}. Once removed, this work follows the broader setting again.
               </p>
             </div>
@@ -302,7 +302,7 @@ export default async function Autonomy({
                   </Field>
                   {removal.found.raises ? <RaiseTick unlocks={removal.found.changes.some((c) => c.unlocks)} /> : null}
                 </ActionForm>
-                <Link className="text-[13px] text-fg-muted underline" href={base}>
+                <Link className="text-[0.8125rem] text-fg-muted underline" href={base}>
                   Keep it
                 </Link>
               </>
@@ -314,10 +314,10 @@ export default async function Autonomy({
         {canManage ? (
           <section aria-labelledby="change-title" className="flex flex-col gap-4">
             <div>
-              <h2 id="change-title" className="text-[17px] font-semibold tracking-tight">
+              <h2 id="change-title" className="text-[1.0625rem] font-semibold tracking-tight">
                 Change it
               </h2>
-              <p className="text-[13px] text-fg-muted">Pick one. You see what changes before anything is saved.</p>
+              <p className="text-[0.8125rem] text-fg-muted">Pick one. You see what changes before anything is saved.</p>
             </div>
             <form method="get" action={base} className="flex flex-col gap-5">
               <input type="hidden" name="preview" value="1" />
@@ -337,6 +337,7 @@ export default async function Autonomy({
                 <Segmented
                   name="scope"
                   legend="For"
+                  wrap
                   defaultValue={proposal && !("problem" in proposal) ? proposal.scope : "brand"}
                   options={[
                     { value: "brand", label: `This brand (${brandName(brand) ?? "current"})` },
@@ -344,7 +345,7 @@ export default async function Autonomy({
                   ]}
                 />
               ) : (
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-[0.8125rem] text-fg-muted">
                   <input type="hidden" name="scope" value="brand" />
                   For {brandName(brand) ?? "this brand"}. Levels for all brands are set by someone who works on every
                   brand.
@@ -387,12 +388,12 @@ export default async function Autonomy({
               </Disclosure>
               <div className="flex flex-wrap items-center gap-3">
                 <Button type="submit">See what changes</Button>
-                <span className="text-[12px] text-fg-muted">Nothing is saved yet.</span>
+                <span className="text-[0.75rem] text-fg-muted">Nothing is saved yet.</span>
               </div>
             </form>
           </section>
         ) : (
-          <p className="text-[13px] text-fg-muted" data-testid="autonomy-who-changes">
+          <p className="text-[0.8125rem] text-fg-muted" data-testid="autonomy-who-changes">
             {whoCan("autonomy.manage", { roles, reader: roleIn(me, org) })} change these permissions.
           </p>
         )}
@@ -407,7 +408,7 @@ export default async function Autonomy({
                     <Art name={LEVEL_ART[s.level] ?? "bot"} size={32} className="shrink-0" />
                     <span className="flex min-w-0 flex-col">
                       <span className="font-medium">{scopeLabel(s, brandName)}</span>
-                      <span className="text-[13px] text-fg-muted">
+                      <span className="text-[0.8125rem] text-fg-muted">
                         {[
                           s.set_by_type === "system" ? "Lowered automatically after an incident" : null,
                           s.reason,
@@ -422,7 +423,7 @@ export default async function Autonomy({
                     <span className="font-semibold">{levelLabel(s.level)}</span>
                     {canManage && (onEveryBrand || s.brand_id !== null) ? (
                       <Link
-                        className="text-[13px] text-accent hover:underline"
+                        className="text-[0.8125rem] text-accent hover:underline"
                         href={`${base}?remove=${encodeURIComponent(s.id)}`}
                         aria-label={`Remove the choice for ${scopeLabel(s, brandName)}`}
                       >

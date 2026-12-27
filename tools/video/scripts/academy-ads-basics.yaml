@@ -153,7 +153,7 @@ chapters:
           data:
             set: shop
             set_at: { y: 12 }
-            tag: { en: "Google Ads Help · Quality Score", hi: "Google Ads Help · Quality Score" }
+            tag: { en: "Google Ads Help", hi: "Google Ads Help" }
             camera:
               - { x: 50, y: 56, zoom: 1.1 }
               - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }

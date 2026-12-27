@@ -84,7 +84,7 @@ chapters:
           data:
             set: shop
             set_at: { y: 12 }
-            tag: { en: "Meta for Business · Creative differentiation", hi: "Meta for Business · Creative differentiation" }
+            tag: { en: "Meta for Business", hi: "Meta for Business" }
             camera:
               - { x: 50, y: 56, zoom: 1.1 }
               - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }

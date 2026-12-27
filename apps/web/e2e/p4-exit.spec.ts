@@ -120,9 +120,12 @@ test("P4 exit: brief to master content to three adaptations with assets, through
   await expect(owner.getByText(/Made with Practice pictures, shape 4:5, variation 0, \$0\.04/).filter({ visible: true })).toBeVisible();
   await expect(owner.getByText("Practice file: not for posting").first()).toBeVisible();
   const history = owner.getByTestId("asset-qa");
-  await expect(history.getByRole("listitem")).toHaveCount(4);
-  await expect(history.getByRole("listitem").filter({ hasText: "Instagram post, version 1" }).getByText("failed")).toBeVisible();
+  // The rule checks of each version, then the QA team's reviews of those that passed them.
+  const checks = history.getByRole("listitem").filter({ hasText: "· checks" });
+  await expect(checks).toHaveCount(4);
+  await expect(history.getByRole("listitem").filter({ hasText: "· AI review" })).toHaveCount(6);
+  await expect(checks.filter({ hasText: "Instagram post, version 1" }).getByText("failed")).toBeVisible();
   for (const name of ["Instagram post, version 2", "LinkedIn post, version 1", "X post, version 1"]) {
-    await expect(history.getByRole("listitem").filter({ hasText: name }).getByText("passed")).toBeVisible();
+    await expect(checks.filter({ hasText: name }).getByText("passed")).toBeVisible();
   }
 });

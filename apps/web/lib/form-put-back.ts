@@ -82,14 +82,22 @@ export function putBack(elements: Iterable<Restorable>, fields: readonly (readon
   return changed;
 }
 
-/** Puts everything back, waiting for the page to draw fields a change shows (a few rounds at most). */
+/**
+ * Puts everything back, waiting for the page to draw fields a change shows (a few rounds at
+ * most). With `contentOf`, it stops as soon as the form changed between two rounds by
+ * something other than itself (the person typing): what they type now is never overwritten.
+ */
 export async function putBackAll(
   elements: () => Iterable<Restorable>,
   fields: readonly (readonly [string, string])[],
   drawn: () => Promise<void> = () => new Promise((resolve) => setTimeout(resolve, 0)),
+  contentOf?: () => string,
 ): Promise<void> {
+  let after: string | undefined;
   for (let round = 0; round < 4; round++) {
+    if (contentOf && after !== undefined && contentOf() !== after) return;
     if (!putBack(elements(), fields)) return;
+    after = contentOf?.();
     await drawn();
   }
 }

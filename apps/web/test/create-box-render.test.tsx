@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: () => {}, replace: () => {}, push: () => {} }),
   useParams: () => ({}),
+  usePathname: () => "/o/o1/b/b1/studio",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 import { CreateBox } from "@/components/create-box";

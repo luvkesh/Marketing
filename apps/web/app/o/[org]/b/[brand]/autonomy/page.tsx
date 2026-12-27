@@ -337,6 +337,7 @@ export default async function Autonomy({
                 <Segmented
                   name="scope"
                   legend="For"
+                  wrap
                   defaultValue={proposal && !("problem" in proposal) ? proposal.scope : "brand"}
                   options={[
                     { value: "brand", label: `This brand (${brandName(brand) ?? "current"})` },

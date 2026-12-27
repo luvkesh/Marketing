@@ -192,11 +192,23 @@ export function OptionTiles({ multiple = false, ...props }: ChoiceProps & { mult
   );
 }
 
+/** A label longer than this does not fit beside another on a phone: the options wrap instead. */
+export const SEGMENTED_LONG_LABEL = 16;
+
+/**
+ * Whether a Segmented's options flow onto more lines (each label may wrap inside its pill)
+ * instead of one sideways-scrolling line: with a hint, with a long label ("All brands,
+ * including ones added later"), or when asked (`wrap`). Short options keep one line (r5-08).
+ */
+export function segmentedWraps(options: readonly ChoiceOption[], wrap?: boolean): boolean {
+  return wrap ?? options.some((option) => option.hint || option.label.length > SEGMENTED_LONG_LABEL);
+}
+
 /** A pill switcher for a short either/or choice; each option may carry a small picture and a short hint. */
-export function Segmented(props: ChoiceProps) {
-  const { legend, hideLegend, options, className } = props;
+export function Segmented(props: ChoiceProps & { wrap?: boolean }) {
+  const { legend, hideLegend, options, className, wrap } = props;
   const id = useId();
-  const hinted = options.some((option) => option.hint);
+  const hinted = segmentedWraps(options, wrap);
   return (
     <div
       role="radiogroup"
@@ -209,7 +221,7 @@ export function Segmented(props: ChoiceProps) {
       </span>
       {/* One line: with more options than fit (5 on a 744px iPad), the pill scrolls sideways
           instead of wrapping into a two-row box. */}
-      {/* Options with a hint beside them are too long for one line on a phone: they wrap. */}
+      {/* Options with a hint or a long label are too long for one line on a phone: they wrap. */}
       <div
         className={cn(
           "mos-track inline-flex max-w-full items-center gap-1 rounded-[22px] p-1",

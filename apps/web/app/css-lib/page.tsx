@@ -474,7 +474,7 @@ export default function CssLibrary() {
                 </TabsContent>
               </Tabs>
               <div>
-                <p className="mb-2 text-[13px] font-medium">
+                <p className="mb-2 text-[0.8125rem] font-medium">
                   Chosen everywhere: the same emerald pill on Tabs, Segmented and mos-pick (a radio button with aria-checked); a chosen
                   row in a list is mos-chosen-row; a chip link with aria-current=&quot;page&quot; is chosen too.
                 </p>

@@ -1,9 +1,10 @@
 import "./landing.css";
 import "@mos/ui/css/landing-story.css";
 import "@mos/ui/css/landing-motion.css";
+import "@mos/ui/css/landing-explainer.css";
 
 import { InlineAlert } from "@mos/ui";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -11,17 +12,19 @@ import { redirect } from "next/navigation";
 import { BrandGlyph, BrandLogo } from "@/components/brand-mark";
 import { Icon3D } from "@/components/landing-art";
 import { ControlDemo, FeatureDemo, MarketsDemo, StoryDemo } from "@/components/landing-demos";
+import { Explainer } from "@/components/landing-explainer";
 import { PricingSection } from "@/components/landing-pricing";
 import {
-  Chapter,
   ChapterNav,
+  ExplainerHead,
   PowersGrid,
   StoryStep,
   StoryStepHead,
   TeamBand,
   VersusSection,
 } from "@/components/landing-showcase";
-import { EverywhereSection, HubSection, ProofSection } from "@/components/landing-story";
+import { HubSection, ProblemSection, ProofSection } from "@/components/landing-story";
+import { EXPLAIN } from "@/lib/site-explainers";
 import { OUTCOMES } from "@/lib/site-showcase";
 import { JOURNEY } from "@/lib/site-story";
 import { LandingMenu } from "@/components/landing-menu";
@@ -35,7 +38,6 @@ import { preferences } from "@/lib/preferences-server";
 import {
   FAQS,
   GUARDRAILS,
-  PAINS,
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_OPEN_GRAPH,
@@ -73,6 +75,13 @@ const HERO_ICONS = [
   { name: "trending-up", className: "right-[7%] top-[14%]", size: 104, depth: 2.2 },
   { name: "megaphone", className: "left-[11%] top-[52%]", size: 84, depth: 0.9 },
   { name: "sparkles", className: "right-[12%] top-[50%]", size: 76, depth: 1.3 },
+];
+
+/** Three facts under the hero's buttons, each true of the app today. */
+const PROMISES = [
+  { icon: "alarm-clock", say: "Set up in about three minutes" },
+  { icon: "badge-check", say: "You approve with one click" },
+  { icon: "wallet", say: "Never spends past your limit" },
 ];
 
 /** After signing in from here: the business used last, or the only one, else the list. */
@@ -167,7 +176,8 @@ export default async function Landing({
             className="sgm-intro sg-muted mx-auto mt-7 max-w-xl text-lg leading-relaxed md:text-xl"
             style={{ "--d": "250ms" } as React.CSSProperties}
           >
-            You set the goals. You set the budgets. Your AI marketing team takes care of everything else.
+            Tell it your goal and your budget. Your AI team plans the month, writes every post, puts it out, runs
+            your ads and tells you what worked, inside the rules you set.
           </p>
           <div
             className="sgm-intro mt-10 flex flex-wrap items-center justify-center gap-3"
@@ -178,6 +188,18 @@ export default async function Landing({
             </SignInLink>
             <LandingTour />
           </div>
+          <ul
+            className="sgm-intro sg-promises mx-auto mt-10"
+            style={{ "--d": "480ms" } as React.CSSProperties}
+            aria-label="In short"
+          >
+            {PROMISES.map((p) => (
+              <li key={p.say}>
+                <Icon3D name={p.icon} size={30} />
+                {p.say}
+              </li>
+            ))}
+          </ul>
 
           <div
             className="sgm-intro sgm-stage mx-auto mt-20 max-w-5xl md:mt-24"
@@ -187,38 +209,11 @@ export default async function Landing({
           </div>
         </section>
 
-        {/* The story follows the landing film: the problem, the calmer way, the team, the four
-            steps, and what you get. Pinned while it plays out, where motion is on (.sgm-pin). */}
-        <section id="problem" aria-labelledby="pain-title" className="sgm-pin mx-auto max-w-6xl px-5 pt-28 text-center md:pt-36">
-          <div className="sgm-pin-stage">
-            <p className="sg-eyebrow">The problem</p>
-            <h2 id="pain-title" className="sgm-pin-title sg-title mt-4 text-4xl font-semibold md:text-6xl">
-              Marketing never stops.
-            </h2>
-            <ul className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
-              {PAINS.map((p, i) => (
-                <li
-                  key={p.pain}
-                  className="sgm-pin-item sg-pain"
-                  style={{ "--i": i } as React.CSSProperties}
-                >
-                  <Icon3D name={p.icon} size={88} className="sg-float mx-auto" />
-                  {/* The inner span stays inline, so the strike-through follows each line of the text. */}
-                  <span>
-                    <span className="sg-pain-text" style={{ animationDelay: `${i * 0.4}s` }}>
-                      {p.pain}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="sgm-pin-end mt-10 text-2xl font-semibold md:text-4xl">
-              <span className="sg-gradient">So much to do. Every single day.</span>
-            </p>
-          </div>
-        </section>
-
-        <EverywhereSection />
+        {/* The story (2026-12-27 redo): the problem as one Monday, the research, the calmer way,
+            the team, four steps, then what you get. Every example plays by itself beside the
+            words that say what it shows (components/landing-explainer.tsx); touching one hands
+            it to the visitor. */}
+        <ProblemSection />
 
         <ProofSection />
 
@@ -226,15 +221,13 @@ export default async function Landing({
 
         <TeamBand />
 
-        <PowersGrid />
-
-        <section id="product" aria-labelledby="product-title" className="sg-sky px-5 pb-16 pt-24 md:pt-32">
+        <section id="product" aria-labelledby="product-title" className="sg-sky px-5 pb-8 pt-24 md:pt-32">
           <div className="mx-auto max-w-4xl text-center">
             <h2 id="product-title" className="sgm-zoom sg-title text-4xl font-semibold sm:text-5xl md:text-7xl">
               Here&apos;s <span className="sg-gradient">how it works.</span>
             </h2>
             <p className="sgm-head sg-muted mx-auto mt-6 max-w-xl text-lg leading-relaxed md:text-xl">
-              Four simple steps. Try each one right here.
+              Four steps. Each example below plays by itself, so you can just watch. Or touch one and try it.
             </p>
           </div>
         </section>
@@ -243,68 +236,95 @@ export default async function Landing({
         <div className="sgm-chapters">
           <ChapterNav />
 
-        <section className="sg-sky px-5 pt-8">
-          <div className="mx-auto max-w-6xl">
-            <StoryStep step={JOURNEY[0]!}>
-              <div className="sgm-tilt mx-auto mt-12 max-w-5xl">
-                <StoryDemo which="setup" />
-              </div>
-            </StoryStep>
-          </div>
-        </section>
+          <section className="sg-sky px-5 pt-4">
+            <div className="mx-auto max-w-6xl">
+              <StoryStep step={JOURNEY[0]!} head={false}>
+                <Explainer
+                  label="Example: setting up a business"
+                  beats={EXPLAIN.setup}
+                  head={<StoryStepHead step={JOURNEY[0]!} left />}
+                >
+                  <StoryDemo which="setup" />
+                </Explainer>
+              </StoryStep>
+            </div>
+          </section>
 
-        <section id="step-control" data-step="control" aria-labelledby="step-control-title" className="sg-band mt-24 px-5 py-24 md:mt-32 md:py-32">
-          <div className="mx-auto flex max-w-6xl flex-col items-center gap-12 md:flex-row md:gap-16">
-            <div className="md:w-[44%]">
-              <StoryStepHead step={JOURNEY[1]!} light />
-              <ul className="mt-8 flex flex-col gap-4">
+          <section id="step-control" data-step="control" aria-labelledby="step-control-title" className="sg-band mt-24 px-5 py-20 md:mt-32 md:py-28">
+            <div className="mx-auto max-w-6xl">
+              <Explainer
+                dark
+                flip
+                label="Example: the AI controls"
+                beats={EXPLAIN.control}
+                head={<StoryStepHead step={JOURNEY[1]!} light />}
+              >
+                <ControlDemo />
+              </Explainer>
+              <ul className="mt-12 flex flex-wrap justify-center gap-3">
                 {GUARDRAILS.map((g) => (
                   <li key={g.title} className="sg-guard">
-                    <Icon3D name={g.icon} size={44} />
+                    <Icon3D name={g.icon} size={36} />
                     <span>{g.title}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="sgm-tilt w-full md:w-[56%]">
-              <ControlDemo />
-            </div>
-          </div>
-        </section>
+          </section>
 
-        <section className="sg-sky px-5 py-24 md:py-32">
-          <div className="mx-auto max-w-6xl">
-            <StoryStep step={JOURNEY[2]!}>
-              <div className="mt-16 flex flex-col gap-24 md:gap-32">
-                <Chapter art="create" eyebrow="First" title="Your AI team writes it, and checks every word.">
-                  <FeatureDemo art="create" />
-                </Chapter>
-                <article>
-                  <header id="step-daily-approve" className="mx-auto max-w-4xl scroll-mt-24 text-center">
-                    <p className="sgm-head sg-eyebrow">Then</p>
-                    <h3 className="sgm-zoom sg-title mx-auto mt-4 max-w-3xl text-3xl font-semibold md:text-5xl">
-                      You approve it with one click. Another day? Just drag it.
-                    </h3>
-                  </header>
-                  <div className="sgm-tilt mx-auto mt-12 max-w-5xl">
+          <section className="sg-sky px-5 py-24 md:py-32">
+            <div className="mx-auto max-w-6xl">
+              <StoryStep step={JOURNEY[2]!}>
+                <div className="mt-16 flex flex-col gap-24 md:gap-32">
+                  <article className="sg-chapter" data-art="create">
+                    <Explainer
+                      label="Example: a post written in your voice"
+                      beats={EXPLAIN.create}
+                      head={<ExplainerHead id="feature-create" eyebrow="First" title="It writes in your voice, and checks every word." />}
+                    >
+                      <FeatureDemo art="create" />
+                    </Explainer>
+                  </article>
+                  <Explainer
+                    flip
+                    label="Example: approving a post from Home"
+                    beats={EXPLAIN.daily}
+                    head={<ExplainerHead id="step-daily-approve" eyebrow="Then" title="You approve it with one click." />}
+                  >
                     <StoryDemo which="daily" />
-                  </div>
-                </article>
-                <Chapter art="publish" eyebrow="And" title="It goes out on time, on every channel.">
-                  <FeatureDemo art="publish" />
-                </Chapter>
-              </div>
-            </StoryStep>
+                  </Explainer>
+                  <article className="sg-chapter" data-art="publish">
+                    <Explainer
+                      label="Example: one post going out on every channel"
+                      beats={EXPLAIN.publish}
+                      head={<ExplainerHead id="feature-publish" eyebrow="And on time" title="It goes out on every channel." />}
+                    >
+                      <FeatureDemo art="publish" />
+                    </Explainer>
+                  </article>
+                </div>
+              </StoryStep>
 
-            <StoryStep step={JOURNEY[3]!} className="mt-32 md:mt-48">
-              <div className="mt-16">
-                <Chapter art="results" eyebrow="Tap a number" title="Every figure shows where it came from.">
-                  <FeatureDemo art="results" />
-                </Chapter>
-              </div>
-            </StoryStep>
-          </div>
-        </section>
+              <StoryStep step={JOURNEY[3]!} head={false} className="mt-32 md:mt-48">
+                <article className="sg-chapter" data-art="results">
+                  <Explainer
+                    flip
+                    label="Example: your numbers and where they came from"
+                    beats={EXPLAIN.results}
+                    head={
+                      <>
+                        <StoryStepHead step={JOURNEY[3]!} left />
+                        {/* The tour and the tests find the numbers example by this id. */}
+                        <span id="feature-results" className="block scroll-mt-28" />
+                      </>
+                    }
+                  >
+                    <FeatureDemo art="results" />
+                  </Explainer>
+                </article>
+              </StoryStep>
+            </div>
+          </section>
         </div>
 
         <section id="result" aria-labelledby="result-title" className="px-5 py-24 md:py-32">
@@ -324,56 +344,69 @@ export default async function Landing({
               ))}
             </ul>
             <div className="mt-24 flex flex-col gap-24 md:gap-32">
-              <Chapter art="plan" eyebrow="A whole month" title="Planned for your business and your goal.">
-                <FeatureDemo art="plan" />
-              </Chapter>
-              <Chapter art="ads" eyebrow="Your money" title="Ads that never spend past your limit.">
-                <FeatureDemo art="ads" />
-              </Chapter>
+              <article className="sg-chapter" data-art="plan">
+                <Explainer
+                  label="Example: a month planned for a business and its goal"
+                  beats={EXPLAIN.plan}
+                  head={<ExplainerHead id="feature-plan" eyebrow="A whole month" title="Planned for your business and your goal." />}
+                >
+                  <FeatureDemo art="plan" />
+                </Explainer>
+              </article>
+              <article className="sg-chapter" data-art="ads">
+                <Explainer
+                  flip
+                  label="Example: a month of ad spend against a limit"
+                  beats={EXPLAIN.ads}
+                  head={<ExplainerHead id="feature-ads" eyebrow="Your money" title="Ads that never spend past your limit." />}
+                >
+                  <FeatureDemo art="ads" />
+                </Explainer>
+              </article>
               {/* Owner, 2026-12-20: multi-lingual, multi-currency, regional Indian content,
-                  promoted in chosen places. Same look as a feature chapter, on the blue stage. */}
+                  promoted in chosen places. */}
               <article className="sg-chapter" data-art="markets">
-                <header id="feature-markets" className="mx-auto max-w-4xl scroll-mt-24 text-center">
-                  <p className="sgm-head sg-eyebrow">Every language, every place</p>
-                  <h3 className="sgm-zoom sg-title mx-auto mt-4 max-w-3xl text-3xl font-semibold md:text-5xl">
-                    Their language. Their city. Their currency.
-                  </h3>
-                  <p className="sgm-head sg-muted mx-auto mt-5 max-w-2xl text-lg leading-relaxed">
-                    Set up markets that pair a place, from a whole state to one city, with its languages and its currency.
-                    Each version of a post is checked, so a rupee price can never slip into a dirham market, and a
-                    person approves it before it goes out.
-                  </p>
-                </header>
-                <div className="sgm-tilt mx-auto mt-12 max-w-5xl md:mt-14">
+                <Explainer
+                  label="Example: one post in the language and currency of each market"
+                  beats={EXPLAIN.markets}
+                  head={
+                    <ExplainerHead
+                      id="feature-markets"
+                      eyebrow="Every language, every place"
+                      title="Their language. Their city. Their currency."
+                      lead="Pair a place, from a whole state to one city, with its languages and its currency. A person approves every version before it goes out."
+                    />
+                  }
+                >
                   <div className="sg-stage sg-stage-publish sgd-stage">
                     <MarketsDemo />
                   </div>
-                </div>
+                </Explainer>
               </article>
             </div>
           </div>
         </section>
+
+        <PowersGrid />
 
         <VersusSection />
 
         <PricingSection />
 
         <section id="faq" aria-labelledby="faq-title" className="px-5 py-24 md:py-32">
-          <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[1fr_1.6fr]">
-            <h2 id="faq-title" className="sgm-head sg-title text-4xl font-semibold md:text-5xl">
-              Questions
+          <div className="mx-auto max-w-6xl">
+            <h2 id="faq-title" className="sgm-head sg-title text-center text-4xl font-semibold md:text-5xl">
+              Questions, answered
             </h2>
-            <div>
+            {/* Every answer is open: nothing to press to read it (2026-12-27 redo). */}
+            <dl className="sg-faq mt-12">
               {FAQS.map((f) => (
-                <details key={f.question} className="sg-line border-b py-6 first:pt-0">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6">
-                    <h3 className="text-lg font-medium">{f.question}</h3>
-                    <Plus className="sg-plus sg-muted size-5 shrink-0" aria-hidden="true" />
-                  </summary>
-                  <p className="sg-muted mt-3 max-w-2xl text-[15px] leading-relaxed">{f.answer}</p>
-                </details>
+                <div key={f.question} className="sg-faq-item">
+                  <dt className="text-lg font-semibold">{f.question}</dt>
+                  <dd className="sg-muted mt-2 text-[15px] leading-relaxed">{f.answer}</dd>
+                </div>
               ))}
-            </div>
+            </dl>
           </div>
         </section>
 

@@ -1,6 +1,7 @@
 import "../landing.css";
 import "@mos/ui/css/landing-story.css";
 import "@mos/ui/css/landing-motion.css";
+import "@mos/ui/css/landing-explainer.css";
 
 import {
   AiBadge,
@@ -57,7 +58,11 @@ import { FlowKey, FlowLater, FlowMap, FlowRoad } from "@/components/flow-map";
 import { LibraryRange } from "@/components/library-range";
 import { SignInLink, SignInPanel } from "@/components/sign-in";
 import { FeatureDemo, StoryDemo } from "@/components/landing-demos";
-import { HubSection, ProofSection } from "@/components/landing-story";
+import { Explainer } from "@/components/landing-explainer";
+import { StoryStepHead } from "@/components/landing-showcase";
+import { HubSection, ProblemSection, ProofSection } from "@/components/landing-story";
+import { EXPLAIN } from "@/lib/site-explainers";
+import { JOURNEY } from "@/lib/site-story";
 import { flowRows } from "@/lib/how-it-works";
 import { SITE_NAME } from "@/lib/site";
 import { previewDocument } from "@/lib/sites";
@@ -1572,17 +1577,28 @@ export default function CssLibrary() {
           intro="The public landing page's own parts: the story sections, the live examples and the scroll motion. They sit inside an sg wrapper, which brings the landing colours (light and dark), so here they are shown on the landing page's own background."
         >
           <div className="sg overflow-hidden rounded-[28px] pb-16">
+            <ProblemSection />
             <ProofSection />
             <HubSection />
             <div className="mx-auto mt-16 grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-8 px-5">
-              <StoryDemo which="setup" />
+              <Explainer label="Example: setting up a business" beats={EXPLAIN.setup} head={<StoryStepHead step={JOURNEY[0]!} left />}>
+                <StoryDemo which="setup" />
+              </Explainer>
               <FeatureDemo art="plan" />
             </div>
           </div>
           <p className="mt-3 text-[13px] text-fg-muted">
-            Parts: EverywhereSection, ProofSection, HubSection from components/landing-story.tsx; StoryDemo, FeatureDemo,
-            ControlDemo from components/landing-demos.tsx. The landing colours (--sg-*) come with the sg wrapper.
+            Parts: ProblemSection, ProofSection, HubSection from components/landing-story.tsx; StoryDemo, FeatureDemo,
+            ControlDemo from components/landing-demos.tsx; Explainer from components/landing-explainer.tsx (an example that
+            plays its beats by itself, words in lib/site-explainers.ts). The landing colours (--sg-*) come with the sg wrapper.
           </p>
+          <p className="mt-3 text-[13px] font-medium">landing-explainer.css: self-playing examples and the rebuilt story</p>
+          <code className="block font-mono text-[12px] text-fg-muted">
+            sgx · sgx-flip · sgx-dark · sgx-words · sgx-head · sgx-demo · sgx-beats · sgx-beat · sgx-beat-n · sgx-beat-say ·
+            sgx-play · sgx-play-btn · sgx-play-note · sgs-problem · sgs-problem-words · sgs-monday · sgs-monday-head ·
+            sgs-monday-list · sgs-monday-row · sgs-monday-time · sgs-monday-task · sgs-monday-end · sgs-cast · sgs-cast-member ·
+            sgs-cast-art · sg-promises · sg-faq · sg-faq-item
+          </code>
           <p className="mt-3 text-[13px] font-medium">landing-story.css: the story and the examples</p>
           <code className="block font-mono text-[12px] text-fg-muted">
             sg-cal-day · sg-flow · sg-flow-dot · sg-flow-shot · sg-flow-step · sg-flow-words · sg-marquee-track · sg-montage ·
@@ -1598,7 +1614,7 @@ export default function CssLibrary() {
             sgd-setup-head · sgd-setup-ok · sgd-setup-scan · sgd-setup-site · sgd-setup-tag · sgd-slide · sgd-slide-centre ·
             sgd-slide-end · sgd-slide-fill · sgd-slide-pano · sgd-slide-start · sgd-slide-word · sgd-week · sgd-week-day ·
             sgd-week-drop · sgd-week-name · sgd-week-over · sgd-week-post · sgs-badge · sgs-badge-name · sgs-badge-role ·
-            sgs-chip · sgs-cloud · sgs-demand · sgs-demands · sgs-fig · sgs-hub · sgs-hub-check · sgs-hub-check-key ·
+            sgs-fig · sgs-hub · sgs-hub-check · sgs-hub-check-key ·
             sgs-hub-core · sgs-hub-key · sgs-hub-logo · sgs-hub-mark · sgs-hub-name ·
             sgs-hub-node · sgs-hub-node-soon · sgs-hub-ring · sgs-hub-soon · sgs-hub-soon-title · sgs-hub-upright · sgs-mark ·
             sgs-mark-initial · sgs-mark-more · sgs-mark-web · sgs-proof · sgs-proof-head · sgs-proof-says · sgs-proof-source
@@ -1609,9 +1625,8 @@ export default function CssLibrary() {
           <code className="block font-mono text-[12px] text-fg-muted">
             sg-detail · sg-eyebrow · sg-gradient · sg-member · sg-pain · sg-pain-text · sg-power · sg-sky-page · sg-step ·
             sgm-chapnav · sgm-chapnav-n · sgm-chapters · sgm-expand · sgm-flow · sgm-from-left · sgm-from-right · sgm-head ·
-            sgm-hub · sgm-hub-node · sgm-hub-soon · sgm-intro · sgm-intro-title · sgm-p2-chip · sgm-p2-demand · sgm-p2-end ·
-            sgm-p2-lead · sgm-p2-title · sgm-par · sgm-pin · sgm-pin-end · sgm-pin-item · sgm-pin-stage · sgm-pin-title ·
-            sgm-pin2 · sgm-pin2-stage · sgm-progress · sgm-reveal · sgm-ring · sgm-ring-back · sgm-stage · sgm-stagger · sgm-tilt · sgm-zoom
+            sgm-hub · sgm-hub-node · sgm-hub-soon · sgm-intro · sgm-intro-title · sgm-par · sgm-pin · sgm-pin-end · sgm-pin-item · sgm-pin-stage · sgm-pin-title ·
+            sgm-progress · sgm-reveal · sgm-ring · sgm-ring-back · sgm-stage · sgm-stagger · sgm-tilt · sgm-zoom
           </code>
         </Section>
       </main>

@@ -71,13 +71,13 @@ chapters:
     scenes:
       - id: contacts-page
         type: app
-        route: /contacts
+        route: /contacts?data=demo
         caption: { en: Only people who agreed, hi: सिर्फ़ वे लोग जिन्होंने सहमति दी }
         say:
           - en: Next, your contacts. Open Reach customers, and then Contacts.
             hi: इसके बाद, आपके संपर्क। “ग्राहकों तक पहुँचें” खोलें, और फिर “संपर्क”।
-          - en: Two people are here already. The summary shows how many of them can be emailed.
-            hi: दो लोग यहाँ पहले से हैं। सारांश दिखाता है कि उनमें से कितनों को ईमेल भेजा जा सकता है।
+          - en: Two sample contacts are here already, for practice. The summary shows how many of them can be emailed.
+            hi: अभ्यास के लिए दो सैंपल संपर्क यहाँ पहले से हैं। सारांश दिखाता है कि उनमें से कितनों को ईमेल भेजा जा सकता है।
           - en: Have a list already? Import a file brings in a whole spreadsheet at once.
             hi: पहले से कोई सूची है? “फ़ाइल इम्पोर्ट करें” से पूरी स्प्रेडशीट एक साथ आ जाती है।
             say_as: { import: verb }

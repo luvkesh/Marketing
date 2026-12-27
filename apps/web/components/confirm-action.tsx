@@ -58,6 +58,10 @@ export function ConfirmAction({
       <div
         ref={group}
         role="group"
+        // The item usually goes away with this question (and the form with it, before it can
+        // say anything): from the press on, watch for that and put focus on the section's
+        // heading instead of losing it to the page, and say it was done.
+        onSubmitCapture={() => keepPlace(group.current, () => announce(`${label}: done.`)).restore()}
         aria-label={label}
         aria-describedby={questionId}
         className="flex flex-col gap-2 rounded-md border border-danger/25 bg-danger/5 p-3"
@@ -72,12 +76,6 @@ export function ConfirmAction({
             pendingLabel={pendingLabel}
             variant="danger"
             className="flex flex-col gap-2"
-            onSuccess={(state) => {
-              // The item usually goes away with this question: say it worked, and put focus on
-              // the section's heading rather than lose it to the page.
-              announce(state.ok ?? "Done.");
-              keepPlace(group.current).restore();
-            }}
           />
           <Button type="button" variant="secondary" onClick={() => setAsking(false)}>
             {cancelLabel}

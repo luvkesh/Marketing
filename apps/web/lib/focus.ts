@@ -33,10 +33,10 @@ export function focusLost(): boolean {
 /**
  * Remembers where to put focus if `from` is removed: the nearest heading of each section that
  * holds it, then the page's main area. Call `restore()` once the removal has happened (it
- * looks again for a while, as a server refresh can take a moment); it moves focus only when
+ * looks again for up to 15 s, as a server refresh can take a moment); it moves focus only when
  * focus was lost, so a person who moved on is left alone.
  */
-export function keepPlace(from: Element | null): { restore: () => void } {
+export function keepPlace(from: Element | null, onLost?: () => void): { restore: () => void } {
   const places: HTMLElement[] = [];
   for (let el = from?.parentElement ?? null; el && el !== document.body; el = el.parentElement) {
     const heading = el.querySelector<HTMLElement>(":scope > h1, :scope > h2, :scope > h3, :scope > header h2, :scope > header h3");
@@ -50,6 +50,7 @@ export function keepPlace(from: Element | null): { restore: () => void } {
       let tries = 0;
       const look = () => {
         if (focusLost()) {
+          onLost?.();
           const place = places.find((p) => p.isConnected);
           if (place) {
             if (!place.hasAttribute("tabindex")) place.setAttribute("tabindex", "-1");
@@ -59,7 +60,8 @@ export function keepPlace(from: Element | null): { restore: () => void } {
         }
         // Focus moved on to something else that is still there: leave it.
         if (from && !from.contains(document.activeElement)) return;
-        if (++tries < 30) window.setTimeout(look, 100);
+        // A save and the page's refresh can take several seconds on a slow line.
+        if (++tries < 150) window.setTimeout(look, 100);
       };
       look();
     },

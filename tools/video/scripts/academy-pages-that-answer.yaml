@@ -12,7 +12,9 @@ fixture: demo-business
 music: calm
 narrator: heart
 icon: message-quote
+title_after: hook
 sources:
+  - { title: "New ways we are tackling spammy, low-quality content on Search (Google blog, 5 March 2024, updated 26 April 2024; read 27 Dec 2026)", url: "https://blog.google/products/search/google-search-update-march-2024/" }
   - { title: "Optimizing your website for generative AI features on Google Search (Google Search Central, updated 2 Dec 2026)", url: "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" }
   - { title: "AI features and your website: query fan-out and eligibility (Google Search Central, Dec 2026)", url: "https://developers.google.com/search/docs/appearance/ai-features" }
   - { title: "Creating helpful, reliable, people-first content (Google Search Central, updated 5 Oct 2026)", url: "https://developers.google.com/search/docs/fundamentals/creating-helpful-content" }
@@ -22,15 +24,56 @@ chapters:
   - id: fan-out
     title: { en: "One question, many searches", hi: "एक सवाल, कई खोजें" }
     scenes:
+      - id: open
+        type: motion
+        motion:
+          template: story
+          data:
+            set: tribunal
+            tag: { en: "A true story · Google, 2024", hi: "एक सच्ची कहानी · गूगल, 2024" }
+            source: "Google blog, 5 March 2024, updated 26 April 2024"
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: forty-five, hi: पैंतालीस }, after: -0.3, x: 56, y: 50, zoom: 1.1, dur: 0.9 }
+            cast:
+              - { art: judge, on_set: true, x: 26, y: 70, h: 56, enter: fade, acts: [{ do: tilt, line: 0, word: { en: made to rank, hi: रैंक के लिए }, rot: 4 }, { do: tilt, line: 1, rot: 0 }, { do: hop, line: 1, word: { en: forty-five, hi: पैंतालीस }, amt: 4 }] }
+              - { art: gavel, x: 70, y: 92, h: 26, line: 1, word: { en: clean-up, hi: सफ़ाई }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: made to rank, hi: रैंक के लिए }, after: -0.3, text: { en: "Made to rank, not to help", hi: "मदद नहीं, रैंक के लिए बने" }, accent: { en: not to help, hi: मदद नहीं }, x: 62, y: 22, w: 120, size: 8, until: { line: 0, word: { en: promise to answer, hi: वादा }, after: -0.6 } }
+              - { kind: count, line: 1, word: { en: forty-five, hi: पैंतालीस }, after: -0.4, to: 45, suffix: "%", dur: 1.0, label: { en: "less low-quality content", hi: "कम घटिया सामग्री" }, accent: { en: less, hi: कम }, x: 66, y: 32, size: 12 }
+            fx:
+              - { fx: posts, line: 0, word: { en: promise to answer, hi: वादा }, after: -0.4, n: 40, dur: 1.4, from: [60, 70], gone: { line: 1, word: { en: clean-up, hi: सफ़ाई }, after: -0.2 } }
+              - { fx: quake, line: 1, word: { en: clean-up, hi: सफ़ाई }, after: 0.2, amt: 1 }
+              - { fx: dust, line: 1, word: { en: clean-up, hi: सफ़ाई }, after: 0.3, at: [70, 92] }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 70 }
+        say:
+          - en: In March 2024, Google went after pages made to rank, not to help. Pages that promise to answer a search, and then don't.
+            hi: मार्च 2024 में गूगल ने उन पेजों पर कार्रवाई की जो मदद के लिए नहीं, रैंक के लिए बने थे। ऐसे पेज जो किसी खोज का जवाब देने का वादा करते हैं, और देते नहीं।
+          - en: When the clean-up finished in April, Google said its results showed forty-five percent less low-quality, unoriginal content.
+            say_as: { content: noun }
+            hi: अप्रैल में यह सफ़ाई पूरी हुई, तो गूगल ने कहा कि उसके नतीजों में घटिया, दोहराई हुई सामग्री पैंतालीस प्रतिशत कम हो गई।
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Search, past the basics", hi: "सर्च, बुनियादी बातों से आगे" }
-            lines:
-              - { text: { en: You ask AI Mode one question., hi: आप AI मोड से एक सवाल पूछते हैं। }, line: 0 }
-              - { text: { en: Google runs many searches., hi: गूगल कई खोजें चलाता है। }, accent: { en: many searches, hi: कई खोजें }, line: 1 }
+            set: stage
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: chatbot-happy, x: 20, y: 98, h: 56, enter: pop, acts: [{ do: hop, line: 0, word: { en: a question, hi: सवाल }, amt: 4 }, { do: hop, line: 1, word: { en: same moment, hi: उसी पल }, amt: 6 }] }
+              - { art: icon-message-circle, x: 54, y: 72, h: 22, line: 0, word: { en: a question, hi: सवाल }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: same moment, hi: उसी पल }, to: 0.8 }] }
+              - { art: icon-search, x: 54, y: 72, h: 16, line: 1, word: { en: related searches, hi: मिलती-जुलती }, after: -0.3, enter: pop, idle: float, shadow: 1, acts: [{ do: move, line: 1, word: { en: related searches, hi: मिलती-जुलती }, x: 40, y: 50, dur: 0.6 }] }
+              - { art: icon-search, x: 54, y: 72, h: 16, line: 1, word: { en: related searches, hi: मिलती-जुलती }, after: -0.2, enter: pop, idle: float, shadow: 1, acts: [{ do: move, line: 1, word: { en: related searches, hi: मिलती-जुलती }, after: 0.1, x: 58, y: 42, dur: 0.6 }] }
+              - { art: icon-search, x: 54, y: 72, h: 16, line: 1, word: { en: related searches, hi: मिलती-जुलती }, after: -0.1, enter: pop, idle: float, shadow: 1, acts: [{ do: move, line: 1, word: { en: related searches, hi: मिलती-जुलती }, after: 0.2, x: 76, y: 50, dur: 0.6 }] }
+              - { art: icon-search, x: 54, y: 72, h: 16, line: 1, word: { en: related searches, hi: मिलती-जुलती }, after: 0.0, enter: pop, idle: float, shadow: 1, acts: [{ do: move, line: 1, word: { en: related searches, hi: मिलती-जुलती }, after: 0.3, x: 86, y: 72, dur: 0.6 }] }
+            words:
+              - { kind: line, line: 0, word: { en: does not run, hi: नहीं चलाता }, after: -0.3, text: { en: "Not just one search", hi: "सिर्फ़ एक खोज नहीं" }, accent: { en: Not just one, hi: सिर्फ़ एक }, x: 62, y: 20, w: 120, size: 8, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: one answer, hi: एक जवाब }, after: -0.3, text: { en: "One question, many searches", hi: "एक सवाल, कई खोजें" }, accent: { en: many searches, hi: कई खोजें }, x: 62, y: 20, w: 120, size: 8 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 50 }
         say:
           - en: When someone asks Google's AI Mode a question, Google does not run just that one search.
             hi: जब कोई गूगल के AI मोड से सवाल पूछता है, तो गूगल सिर्फ़ वही एक खोज नहीं चलाता।
@@ -40,15 +83,24 @@ chapters:
       - id: definition
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            brand: google
-            text: { en: "A set of concurrent, related queries generated by the model…", hi: "मॉडल की बनाई हुई, एक साथ चलने वाली, मिलती-जुलती खोजों का एक सेट…" }
-            accent: { en: "concurrent, related queries", hi: "एक साथ चलने वाली, मिलती-जुलती खोजों" }
-            who: Google Search Central
-            role: { en: Defining query fan-out, hi: क्वेरी फ़ैन-आउट की परिभाषा }
-            source: "Google Search Central, AI optimization guide, December 2026"
-            line: 0
+            set: night-desk
+            tag: { en: "Google Search Central", hi: "गूगल सर्च सेंट्रल" }
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 20, y: 97, h: 66, enter: fade, acts: [{ do: hop, line: 0, word: { en: fan-out, hi: फ़ैन-आउट }, amt: 4 }, { do: tilt, line: 1, word: { en: weeds, hi: खरपतवार }, rot: -4 }, { do: tilt, line: 1, word: { en: weed killers, hi: खरपतवार दवा }, rot: 0 }] }
+              - { art: icon-sprout, x: 56, y: 92, h: 24, line: 1, word: { en: lawn full, hi: लॉन }, after: -0.2, enter: rise, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: weeds, hi: खरपतवार }, amt: 1.6 }] }
+              - { art: icon-search, x: 78, y: 92, h: 24, line: 1, word: { en: weed killers, hi: खरपतवार दवा }, after: -0.4, enter: pop, idle: float, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: fan-out, hi: फ़ैन-आउट }, after: -0.3, text: { en: "Query fan-out", hi: "क्वेरी फ़ैन-आउट" }, accent: { en: fan-out, hi: फ़ैन-आउट }, x: 62, y: 22, w: 110, size: 8.4 }
+              - { kind: line, line: 0, word: { en: own words, hi: अपने शब्दों }, after: -0.1, text: { en: "“A set of concurrent, related queries generated by the model”", hi: "“मॉडल की बनाई, एक साथ चलने वाली, मिलती-जुलती खोजें”" }, x: 62, y: 42, w: 110, size: 6, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: lawn full, hi: लॉन }, after: -0.3, text: { en: "A lawn full of weeds…", hi: "खरपतवार से भरा लॉन…" }, x: 56, y: 44, w: 70, size: 6.4 }
+              - { kind: line, line: 1, word: { en: weed killers, hi: खरपतवार दवा }, after: -0.2, text: { en: "…best weed killers?", hi: "…सबसे अच्छी दवा?" }, accent: { en: weed killers, hi: दवा }, x: 78, y: 58, w: 60, size: 6.4 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.45, reach: 72 }
         say:
           - en: Google has a name for it, query fan-out. In its own words, a set of concurrent, related queries generated by the model.
             hi: गूगल इसे एक नाम देता है, क्वेरी फ़ैन-आउट। उसके अपने शब्दों में, मॉडल की बनाई हुई, एक साथ चलने वाली, मिलती-जुलती खोजों का एक सेट।
@@ -57,15 +109,25 @@ chapters:
       - id: fan-out-example
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "One trip question, fanned out (an example)", hi: "एक ट्रिप वाला सवाल, फैलकर (एक उदाहरण)" }
-            steps:
-              - { icon: message-circle, title: { en: "Munnar, parents, July?", hi: "मुन्नार, माता-पिता, जुलाई?" }, note: { en: What the person asks, hi: जो व्यक्ति पूछता है }, line: 0 }
-              - { icon: search, title: { en: Munnar in the monsoon, hi: मानसून में मुन्नार }, note: { en: A search the model may add, hi: मॉडल की जोड़ी खोज }, line: 1 }
-              - { icon: house, title: { en: Hotels with a lift, hi: लिफ़्ट वाले होटल }, note: { en: Another one, hi: एक और }, line: 1 }
-              - { icon: compass, title: { en: Short walks near Munnar, hi: मुन्नार के पास छोटी सैर }, note: { en: And another, hi: और एक }, line: 1 }
-              - { icon: badge-check, title: { en: One page answers all four, hi: "एक पेज, चारों जवाब" }, note: { en: More for the answer to draw on, hi: जवाब के लिए ज़्यादा सामग्री }, best: true, line: 2 }
+            set: road
+            tag: { en: "A travel question · Example", hi: "ट्रिप का एक सवाल · उदाहरण" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: family, x: 18, y: 97, h: 56, enter: fade, acts: [{ do: hop, line: 0, word: { en: my parents, hi: माता-पिता }, amt: 4 }, { do: hop, line: 2, word: { en: all of those, hi: इन सबका }, amt: 6 }] }
+              - { art: icon-calendar, x: 46, y: 92, h: 24, line: 1, word: { en: monsoon, hi: मानसून }, after: -0.3, enter: pop, idle: float, shadow: 1 }
+              - { art: icon-building, x: 64, y: 92, h: 24, line: 1, word: { en: a lift, hi: लिफ़्ट }, after: -0.3, enter: pop, idle: float, shadow: 1 }
+              - { art: icon-compass, x: 82, y: 92, h: 24, line: 1, word: { en: easy walks, hi: आसान सैर }, after: -0.3, enter: pop, idle: float, shadow: 1 }
+            words:
+              - { kind: bubble, line: 0, word: { en: Say someone asks, hi: मान लीजिए }, after: 0.2, side: left, text: { en: "“Is Munnar all right with my parents in July?”", hi: "“क्या जुलाई में माता-पिता के साथ मुन्नार ठीक रहेगा?”" }, x: 60, y: 26, w: 76, size: 6, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: monsoon, hi: मानसून }, after: -0.3, text: { en: "Munnar in the monsoon", hi: "मानसून में मुन्नार" }, x: 62, y: 22, w: 110, size: 7, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: a lift, hi: लिफ़्ट }, after: -0.3, text: { en: "Hotels with a lift", hi: "लिफ़्ट वाले होटल" }, x: 62, y: 32, w: 110, size: 7, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: easy walks, hi: आसान सैर }, after: -0.3, text: { en: "Short, easy walks", hi: "छोटी, आसान सैर" }, x: 62, y: 42, w: 110, size: 7, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: one place, hi: एक ही जगह }, after: -0.2, text: { en: "All of them, one page", hi: "सबका जवाब, एक पेज" }, x: 62, y: 34, size: 6.6, rot: -2 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: Here is what that could look like for a travel question. Say someone asks, is Munnar all right with my parents in July?
             hi: किसी ट्रिप वाले सवाल पर यह कुछ ऐसा दिख सकता है। मान लीजिए कोई पूछता है, क्या जुलाई में माता-पिता के साथ मुन्नार ठीक रहेगा?
@@ -75,20 +137,31 @@ chapters:
             hi: जो पेज इन सबका जवाब एक ही जगह दे, वह जवाब बनाने के लिए ज़्यादा सामग्री देता है। जो सिर्फ़ पहले सवाल का जवाब दे, वह कम।
 
   - id: wasted-work
-    title: { en: Work Google says you can skip, hi: वह काम जिसे गूगल कहता है छोड़ दीजिए }
+    title: { en: Work Google says you can skip, hi: वह काम जिसे गूगल छोड़ने को कहता है }
     scenes:
       - id: skip
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Writing for AI search: what Google says", hi: "AI सर्च के लिए लिखना: गूगल क्या कहता है" }
-            items:
-              - { tone: dont, icon: images, text: { en: Cutting pages into small chunks, hi: पेजों को छोटे-छोटे टुकड़ों में काटना }, line: 0 }
-              - { tone: dont, icon: notebook-pen, text: { en: A special way of writing for AI, hi: AI के लिए लिखने का कोई ख़ास तरीका }, line: 1 }
-              - { tone: dont, icon: archive, text: { en: Chasing every long-tail variation, hi: हर लॉन्ग-टेल खोज के पीछे भागना }, line: 1 }
-              - { icon: badge-check, text: { en: One complete page per real topic, hi: हर असली विषय पर एक पूरा पेज }, accent: { en: One complete page, hi: एक पूरा पेज }, line: 2 }
-            source: "Google Search Central, AI optimization guide, December 2026"
+            set: shop
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-seo, x: 20, y: 97, h: 64, enter: fade, acts: [{ do: strain, line: 0, word: { en: tiny pieces, hi: टुकड़ों }, dur: 1.2 }, { do: hop, line: 0, word: { en: no such requirement, hi: कोई ज़रूरत नहीं }, amt: 5 }, { do: hop, line: 2, word: { en: One complete page, hi: एक पूरा पेज }, amt: 6 }] }
+              - { art: icon-scroll-text, x: 64, y: 92, h: 26, line: 0, word: { en: tiny pieces, hi: टुकड़ों }, after: -0.3, enter: drop, idle: none, shadow: 1, acts: [{ do: shake, line: 0, word: { en: tiny pieces, hi: टुकड़ों }, after: 0.1, amt: 2.2 }, { do: leave, line: 1, after: -0.2 }] }
+              - { art: icon-notebook-pen, x: 64, y: 92, h: 28, line: 2, word: { en: One complete page, hi: एक पूरा पेज }, after: -0.3, enter: rise, idle: none, shadow: 1, acts: [{ do: glow, line: 2, word: { en: person asking, hi: पूछने वाले }, to: 0.8 }] }
+            words:
+              - { kind: line, line: 0, word: { en: tiny pieces, hi: टुकड़ों }, after: -0.3, text: { en: "Chop pages up for AI?", hi: "AI के लिए पेज के टुकड़े?" }, x: 64, y: 38, w: 100, size: 7.6, until: { line: 0, word: { en: no such requirement, hi: कोई ज़रूरत नहीं }, after: -0.4 } }
+              - { kind: stamp, style: board, line: 0, word: { en: no such requirement, hi: कोई ज़रूरत नहीं }, after: -0.2, text: { en: "Not required", hi: "ज़रूरत नहीं" }, x: 64, y: 44, size: 6.6, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: writing style, hi: लिखने का }, after: -0.3, text: { en: "A style for AI? No.", hi: "AI के लिए अलग शैली? नहीं।" }, x: 64, y: 38, w: 100, size: 7, until: { line: 1, word: { en: long-tail, hi: लॉन्ग-टेल }, after: -0.4 } }
+              - { kind: line, line: 1, word: { en: long-tail, hi: लॉन्ग-टेल }, after: -0.3, text: { en: "A page per variation? No.", hi: "हर बदलाव का पेज? नहीं।" }, x: 64, y: 38, w: 100, size: 7, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: One complete page, hi: एक पूरा पेज }, after: -0.3, text: { en: "One complete page a topic", hi: "हर विषय पर एक पूरा पेज" }, accent: { en: One complete page, hi: एक पूरा पेज }, x: 64, y: 40, w: 100, size: 7.6 }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2.5, dur: 0.1, at: [49.8, 19.7], w: 20, text: { en: "Skip it", hi: "छोड़िए" } }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 70 }
         say:
           - en: There is a lot of advice to chop pages into tiny pieces so AI can read them. Google says there is no such requirement.
             hi: बहुत सलाह मिलती है कि पेज को छोटे-छोटे टुकड़ों में काटिए ताकि AI उन्हें पढ़ सके। गूगल कहता है, ऐसी कोई ज़रूरत नहीं है।
@@ -102,21 +175,25 @@ chapters:
       - id: city-pages
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Fifty pages or five?", hi: "पचास पेज या पाँच?" }
-            left:
-              label: { en: Made in bulk, hi: थोक में बने }
-              text: { en: "50 copies of one page, only the city name changed", hi: "एक ही पेज की 50 नकलें, बस शहर का नाम बदला" }
-              note: { en: Mass-produced to rank breaks Google's spam policies, hi: रैंक के लिए थोक में बनाना गूगल की स्पैम नीतियों के ख़िलाफ़ है }
-              line: 0
-            right:
-              label: { en: Made from what you know, hi: अपनी जानकारी से बने }
-              text: { en: "One page per trip that is truly different, with what only you know", hi: "हर सच में अलग ट्रिप का एक पेज, उन बातों के साथ जो सिर्फ़ आप जानते हैं" }
-              accent: { en: what only you know, hi: जो सिर्फ़ आप जानते हैं }
-              note: { en: "The road that floods, the hotel you checked", hi: "वह सड़क जो पानी से भरती है, वह होटल जिसे आपने देखा" }
-              line: 1
-            source: "Google Search Central, helpful content and AI optimization guide"
+            set: airport
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-copywriter, x: 20, y: 97, h: 64, enter: fade, acts: [{ do: strain, line: 0, word: { en: fifty copies, hi: पचास नकलें }, dur: 1.4 }, { do: shake, line: 0, word: { en: spam policies, hi: स्पैम नीतियों }, amt: 1.4 }, { do: leave, line: 1, after: -0.3, to: left }] }
+              - { art: hero-researcher, x: 30, y: 97, h: 64, line: 1, after: -0.2, enter: left, acts: [{ do: hop, line: 1, word: { en: only you know, hi: सिर्फ़ आप }, amt: 5 }, { do: hop, line: 1, word: { en: checked yourself, hi: ख़ुद जाँचा }, amt: 5 }] }
+              - { art: icon-badge-check, x: 72, y: 92, h: 26, line: 1, word: { en: checked yourself, hi: ख़ुद जाँचा }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: fifty copies, hi: पचास नकलें }, after: -0.3, text: { en: "50 copies, one city name changed", hi: "50 नकलें, बस शहर बदला" }, x: 62, y: 22, w: 120, size: 7, until: { line: 0, word: { en: mass-producing, hi: थोक में }, after: -0.5 } }
+              - { kind: stamp, line: 0, word: { en: spam policies, hi: स्पैम नीतियों }, after: -0.1, text: { en: "Spam", hi: "स्पैम" }, x: 62, y: 40, size: 10, rot: -5, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: truly different, hi: सच में अलग }, after: -0.3, text: { en: "One page a real trip", hi: "हर असली ट्रिप का एक पेज" }, accent: { en: real trip, hi: असली ट्रिप }, x: 64, y: 24, w: 110, size: 7.4 }
+              - { kind: line, line: 1, word: { en: floods in July, hi: जुलाई में पानी }, after: -0.3, text: { en: "The road that floods in July", hi: "जुलाई में भरने वाली सड़क" }, x: 64, y: 44, w: 110, size: 6 }
+            fx:
+              - { fx: posts, line: 0, word: { en: fifty copies, hi: पचास नकलें }, after: -0.2, n: 50, dur: 1.4, from: [20, 70], gone: { line: 0, word: { en: spam policies, hi: स्पैम नीतियों }, after: -0.6 } }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: The old trick was fifty copies of one page, with only the city name changed. Google calls mass-producing pages to manipulate rankings a breach of its spam policies.
             hi: पुरानी चाल थी एक ही पेज की पचास नकलें, बस शहर का नाम बदलकर। रैंकिंग से छेड़छाड़ के लिए थोक में पेज बनाने को गूगल अपनी स्पैम नीतियों का उल्लंघन कहता है।
@@ -124,28 +201,26 @@ chapters:
             hi: हर उस ट्रिप के लिए एक पेज लिखिए जो सच में अलग है। उसमें वह भरिए जो सिर्फ़ आप जानते हैं, जैसे जुलाई में पानी से भरने वाली सड़क, या वह होटल जिसे आपने ख़ुद जाँचा।
 
   - id: real-questions
-    title: { en: Where the real questions are, hi: असली सवाल कहाँ मिलते हैं }
+    title: { en: Where the real questions are, hi: असली सवाल कहाँ हैं }
     scenes:
       - id: chat
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            side: left
-            kicker: { en: Your best keyword tool, hi: आपका सबसे अच्छा कीवर्ड टूल }
-            title: { en: Your WhatsApp chats, hi: आपकी व्हाट्सऐप चैट }
-            platform: whatsapp
-            format: chat
-            handle: Sunrise Holidays
-            messages:
-              - { from: them, text: { en: "Is Munnar ok in July? Going with my parents", hi: "क्या जुलाई में मुन्नार ठीक है? माता-पिता के साथ जा रहे हैं" }, time: "10:02", line: 0 }
-              - { from: them, text: { en: "Does the hotel have a lift? Papa can't do stairs", hi: "क्या होटल में लिफ़्ट है? पापा सीढ़ियाँ नहीं चढ़ सकते" }, time: "10:03", line: 1 }
-              - { from: them, text: { en: "What's the total with a car for 3 days?", hi: "3 दिन की गाड़ी के साथ कुल कितना होगा?" }, time: "10:05", line: 1 }
-            callouts:
-              - { text: { en: Each question is a heading on your page, hi: हर सवाल आपके पेज की एक हेडिंग है }, line: 0 }
-              - { text: { en: "Their words, not yours", hi: "उनके शब्द, आपके नहीं" }, accent: { en: Their words, hi: उनके शब्द }, line: 1 }
-              - { text: { en: These are the searches a fan-out adds, hi: यही वे खोजें हैं जो फ़ैन-आउट जोड़ता है }, line: 2 }
-              - { text: { en: "July weather, a lift, the total price: three headings", hi: "जुलाई का मौसम, लिफ़्ट, कुल दाम: तीन हेडिंग" }, accent: { en: three headings, hi: तीन हेडिंग }, line: 2 }
+            set: stage
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: traveller, x: 20, y: 97, h: 66, enter: fade, acts: [{ do: hop, line: 0, word: { en: own WhatsApp, hi: अपना व्हाट्सऐप }, amt: 4 }, { do: tilt, line: 1, word: { en: worries them, hi: चिंता }, rot: -4 }, { do: tilt, line: 2, rot: 0 }] }
+              - { art: icon-smartphone, x: 36, y: 80, h: 24, line: 0, word: { en: own WhatsApp, hi: अपना व्हाट्सऐप }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: all right in July, hi: जुलाई में ठीक }, amt: 1.6 }, { do: shake, line: 1, word: { en: a lift, hi: लिफ़्ट }, amt: 1.6 }, { do: shake, line: 1, word: { en: in total, hi: कुल ख़र्च }, amt: 1.6 }] }
+            words:
+              - { kind: line, line: 0, word: { en: keyword tool, hi: कीवर्ड टूल }, after: -0.3, text: { en: "Not a keyword tool. Your WhatsApp.", hi: "कीवर्ड टूल नहीं। आपका व्हाट्सऐप।" }, accent: { en: Your WhatsApp, hi: आपका व्हाट्सऐप }, x: 64, y: 22, w: 110, size: 7.4, until: { line: 1, after: -0.2 } }
+              - { kind: bubble, line: 1, word: { en: worries them, hi: चिंता }, after: 0.2, side: left, text: { en: "OK in July? A lift? The total cost?", hi: "जुलाई ठीक? लिफ़्ट? कुल ख़र्च?" }, x: 62, y: 26, w: 70, size: 6, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "Each worry, a heading", hi: "हर चिंता, एक हेडिंग" }, accent: { en: a heading, hi: एक हेडिंग }, x: 64, y: 30, w: 110, size: 8.4 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 72 }
         say:
           - en: The best place to find these questions is not a keyword tool. It is your own WhatsApp.
             hi: ये सवाल ढूँढने की सबसे अच्छी जगह कोई कीवर्ड टूल नहीं है। वह आपका अपना व्हाट्सऐप है।
@@ -156,21 +231,20 @@ chapters:
       - id: answer-first
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: The first lines of the page, hi: पेज की पहली लाइनें }
-            left:
-              label: { en: About you, hi: आपके बारे में }
-              text: { en: "Welcome to Sunrise Holidays! With years of passion for travel…", hi: "सनराइज़ हॉलिडेज़ में आपका स्वागत है! सालों के घूमने के शौक के साथ…" }
-              note: { en: Answers nothing that was asked, hi: पूछे गए किसी सवाल का जवाब नहीं }
-              line: 0
-            right:
-              label: { en: About the question, hi: सवाल के बारे में }
-              text: { en: "3 days: hotels with lifts, short walks, a car. From ₹24,000 for two.", hi: "3 दिन: लिफ़्ट वाले होटल, छोटी सैर, गाड़ी। दो लोग, ₹24,000 से।" }
-              accent: { en: "From ₹24,000 for two.", hi: "दो लोग, ₹24,000 से।" }
-              note: { en: Example price for the demo business, hi: डेमो बिज़नेस का उदाहरण दाम }
-              line: 1
-            verdict: { text: { en: Answer first. Then the details., hi: पहले जवाब। फिर ब्योरा। }, accent: { en: Answer first., hi: पहले जवाब। }, line: 2 }
+            set: road
+            tag: { en: "Two openings · Example", hi: "दो शुरुआतें · उदाहरण" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: family, x: 18, y: 97, h: 56, enter: fade, acts: [{ do: tilt, line: 0, word: { en: answers nothing, hi: जवाब नहीं }, rot: -4 }, { do: tilt, line: 1, rot: 0 }, { do: hop, line: 1, word: { en: twenty-four thousand, hi: चौबीस हज़ार }, amt: 6 }] }
+            words:
+              - { kind: card, line: 0, word: { en: a welcome, hi: स्वागत }, after: -0.2, icon: house, text: { en: "Welcome to Sunrise Holidays!", hi: "सनराइज़ हॉलिडेज़ में आपका स्वागत है!" }, x: 64, y: 34, w: 96, size: 5.6, until: { line: 1, after: -0.2 } }
+              - { kind: card, line: 1, word: { en: hotels with lifts, hi: लिफ़्ट वाले होटल }, after: -0.3, icon: badge-check, tone: gold, text: { en: "Lifts, short walks, a car all three days. From ₹24,000 for two.", hi: "लिफ़्ट, छोटी सैर, तीनों दिन गाड़ी। दो लोगों के लिए ₹24,000 से।" }, x: 64, y: 34, w: 100, size: 5.4 }
+              - { kind: stamp, style: board, tone: good, line: 2, word: { en: Answer first, hi: पहले जवाब }, after: -0.2, text: { en: "Answer first", hi: "पहले जवाब" }, x: 64, y: 62, size: 6.6 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 72 }
         say:
           - en: Now the opening. Most pages start with a welcome, which answers nothing anyone asked.
             hi: अब शुरुआत। ज़्यादातर पेज स्वागत से शुरू होते हैं, जो किसी के पूछे सवाल का जवाब नहीं देता।
@@ -185,22 +259,26 @@ chapters:
       - id: overview
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            kicker: { en: AI Overviews and AI Mode, hi: AI ओवरव्यू और AI मोड }
-            title: { en: Rooted in the usual ranking, hi: सामान्य रैंकिंग पर ही टिके }
-            platform: google
-            format: search
-            query: { en: munnar with elderly parents in july, hi: जुलाई में बुज़ुर्ग माता-पिता के साथ मुन्नार }
-            answer: { en: "July is monsoon season in Munnar. Plan short walks, a hotel with a lift and a car for the whole trip…", hi: "जुलाई में मुन्नार में मानसून होता है। छोटी सैर, लिफ़्ट वाला होटल और पूरी ट्रिप के लिए गाड़ी रखिए…" }
-            answer_line: 1
-            results:
-              - { url: "sunriseholidays.example › munnar-with-parents", title: { en: "Munnar with parents: 3 days, lifts and short walks", hi: "माता-पिता के साथ मुन्नार: 3 दिन, लिफ़्ट और छोटी सैर" }, snippet: { en: "From ₹24,000 for two. Written by our Kerala team…", hi: "दो लोगों के लिए ₹24,000 से। हमारी केरल टीम का लिखा…" }, best: true, line: 2 }
-            callouts:
-              - { text: { en: Indexed and allowed a snippet, hi: इंडेक्स हो और स्निपेट की इजाज़त हो }, accent: { en: allowed a snippet, hi: स्निपेट की इजाज़त }, line: 0 }
-              - { text: { en: Links are shown that support the answer, hi: जवाब को सहारा देने वाले लिंक दिखते हैं }, line: 1 }
-              - { text: { en: A byline says who wrote it, hi: लेखक का नाम बताता है कि किसने लिखा }, line: 2 }
-            source: "Example search. Rules: Google Search Central, AI optimization guide, 2026"
+            set: tribunal
+            tag: { en: "Google Search Central", hi: "गूगल सर्च सेंट्रल" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 26, y: 70, h: 56, enter: fade, acts: [{ do: tilt, line: 0, word: { en: plain, hi: साफ़ }, rot: 4 }, { do: tilt, line: 1, rot: 0 }, { do: hop, line: 2, word: { en: best chance, hi: सबसे अच्छा }, amt: 4 }] }
+              - { art: icon-archive, x: 54, y: 92, h: 24, line: 0, word: { en: indexed, hi: इंडेक्स }, after: -0.3, enter: pop, idle: float, shadow: 1 }
+              - { art: icon-scroll-text, x: 70, y: 92, h: 24, line: 0, word: { en: a snippet, hi: स्निपेट }, after: -0.3, enter: pop, idle: float, shadow: 1 }
+              - { art: icon-shield-check, x: 86, y: 92, h: 24, line: 0, word: { en: Search Console, hi: सर्च कंसोल }, after: -0.3, enter: pop, idle: float, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: indexed, hi: इंडेक्स }, after: -0.3, text: { en: "Indexed", hi: "इंडेक्स हो" }, x: 62, y: 28, w: 110, size: 8, until: { line: 0, word: { en: a snippet, hi: स्निपेट }, after: -0.4 } }
+              - { kind: line, line: 0, word: { en: a snippet, hi: स्निपेट }, after: -0.3, text: { en: "A snippet allowed", hi: "स्निपेट की इजाज़त" }, x: 62, y: 28, w: 110, size: 8, until: { line: 0, word: { en: Search Console, hi: सर्च कंसोल }, after: -0.4 } }
+              - { kind: line, line: 0, word: { en: Search Console, hi: सर्च कंसोल }, after: -0.3, text: { en: "Included, in Search Console", hi: "सर्च कंसोल में शामिल" }, x: 62, y: 28, w: 110, size: 8, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: core ranking, hi: मुख्य रैंकिंग }, after: -0.3, text: { en: "The same core ranking", hi: "वही मुख्य रैंकिंग" }, x: 62, y: 28, w: 110, size: 8, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: answered all, hi: इन सब चिंताओं }, after: -0.3, text: { en: "Every worry answered, signed by people who know", hi: "हर चिंता का जवाब, जानकारों के नाम से" }, x: 62, y: 28, w: 110, size: 6.4 }
+              - { kind: stamp, style: luggage, line: 2, word: { en: nothing is guaranteed, hi: कुछ भी पक्का नहीं }, after: -0.3, text: { en: "No guarantee", hi: "कुछ पक्का नहीं" }, x: 62, y: 50, size: 6, rot: 2 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 72 }
         say:
           - en: To be used in AI Overviews or AI Mode, Google's rule is plain. The page must be indexed and allowed to show a snippet, and the site must be included in these features, a setting in Search Console.
             hi: AI ओवरव्यू या AI मोड में काम आने के लिए गूगल का नियम साफ़ है। पेज इंडेक्स हो और उसे स्निपेट दिखाने की इजाज़त हो, और साइट इन फ़ीचर में शामिल हो, जो सर्च कंसोल की एक सेटिंग है।
@@ -213,15 +291,22 @@ chapters:
       - id: measure
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "See it working, in Search Console", hi: "असर देखिए, सर्च कंसोल में" }
-            steps:
-              - { icon: chart-column, title: { en: Generative AI report, hi: जेनरेटिव AI रिपोर्ट }, note: { en: How your pages show in AI features, hi: AI फ़ीचर में आपके पेज कैसे दिखते हैं }, line: 0 }
-              - { icon: binoculars, title: { en: Query groups, hi: क्वेरी ग्रुप }, note: { en: The topics people reach you on, hi: वे विषय जिन पर लोग आप तक पहुँचते हैं }, line: 1 }
-              - { icon: target, title: { en: Share on core topics, hi: मुख्य विषयों पर शेयर }, note: { en: "Are you there for what you sell?", hi: "जो आप बेचते हैं, क्या वहाँ आप दिखते हैं?" }, best: true, line: 1 }
-              - { icon: trending-up, title: { en: Best pages' click-through, hi: टॉप पेजों का क्लिक-थ्रू }, note: { en: "Steady traffic or spikes?", hi: "लगातार ट्रैफ़िक या उछाल?" }, line: 2 }
-            source: "Google Search Central, AI optimization guide, December 2026"
+            set: airport
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-data, x: 20, y: 97, h: 66, enter: fade, acts: [{ do: hop, line: 0, word: { en: see it, hi: देख भी }, amt: 5 }, { do: hop, line: 1, word: { en: impression share, hi: इम्प्रेशन शेयर }, amt: 4 }, { do: hop, line: 2, word: { en: spikes, hi: उछाल }, amt: 4 }] }
+              - { art: icon-chart-column, x: 66, y: 92, h: 28, line: 0, word: { en: performance report, hi: परफ़ॉर्मेंस रिपोर्ट }, after: -0.3, enter: rise, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: matter most, hi: सबसे अहम }, to: 0.8 }] }
+            words:
+              - { kind: line, line: 0, word: { en: performance report, hi: परफ़ॉर्मेंस रिपोर्ट }, after: -0.3, text: { en: "A report for AI answers", hi: "AI जवाबों की रिपोर्ट" }, accent: { en: AI answers, hi: AI जवाबों }, x: 64, y: 26, w: 110, size: 8, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: query groups, hi: क्वेरी ग्रुप }, after: -0.3, text: { en: "Query groups", hi: "क्वेरी ग्रुप" }, x: 64, y: 26, w: 110, size: 8, until: { line: 1, word: { en: impression share, hi: इम्प्रेशन शेयर }, after: -0.4 } }
+              - { kind: line, line: 1, word: { en: impression share, hi: इम्प्रेशन शेयर }, after: -0.3, text: { en: "Impression share", hi: "इम्प्रेशन शेयर" }, x: 64, y: 26, w: 110, size: 8, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: click-through, hi: क्लिक-थ्रू }, after: -0.3, text: { en: "Clicks: steady or spikes?", hi: "क्लिक: लगातार या उछाल?" }, accent: { en: steady, hi: लगातार }, x: 64, y: 26, w: 110, size: 8 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: And you can now see it. Search Console has a generative AI performance report, for how your pages show up in these features.
             hi: और अब आप इसे देख भी सकते हैं। सर्च कंसोल में एक जेनरेटिव AI परफ़ॉर्मेंस रिपोर्ट है, जो बताती है कि इन फ़ीचर में आपके पेज कैसे दिखते हैं।
@@ -248,3 +333,27 @@ chapters:
           - { do: zoom, target: { role: heading, name: Add a site }, scale: 1.5, line: 0 }
           - { do: zoom, scale: 1, line: 1 }
           - { do: ring, target: { text: Every change is drafted }, line: 1 }
+      - id: this-week
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 18, y: 97, h: 34, enter: fade, acts: [{ do: hop, line: 1, word: { en: answer them first, hi: सबसे पहले }, amt: 4 }] }
+              - { art: icon-smartphone, x: 40, y: 92, h: 26, line: 0, word: { en: your WhatsApp, hi: अपना व्हाट्सऐप }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: three questions, hi: तीन सवाल }, to: 0.8 }] }
+            words:
+              - { kind: line, line: 0, word: { en: your WhatsApp, hi: अपना व्हाट्सऐप }, after: -0.3, text: { en: "Open your WhatsApp", hi: "अपना व्हाट्सऐप खोलिए" }, x: 62, y: 26, w: 120, size: 8.4, until: { line: 1, after: -0.2 } }
+              - { kind: count, line: 1, word: { en: three questions, hi: तीन सवाल }, after: -0.3, to: 3, dur: 0.5, label: { en: "questions, answered first", hi: "सवाल, सबसे पहले जवाब" }, x: 62, y: 30, size: 12 }
+            fx:
+              - { fx: confetti, line: 1, word: { en: one page, hi: एक ही पेज }, after: 0.3, at: [62, 40], n: 70, over: true }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 72 }
+        say:
+          - en: So this week, open your WhatsApp.
+            hi: तो इस हफ़्ते, अपना व्हाट्सऐप खोलिए।
+          - en: Pick the three questions customers ask most, and answer them first, on one page.
+            hi: ग्राहकों के सबसे ज़्यादा पूछे गए तीन सवाल चुनिए, और उनका जवाब एक ही पेज पर, सबसे पहले दीजिए।

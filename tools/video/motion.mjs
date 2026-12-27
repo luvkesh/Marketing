@@ -179,32 +179,16 @@ const STANDS = (t) => {
 // two is under the other. Not a fault by itself (a word may belong on a box), so it is only
 // listed, for somebody to look at (MOSVIDEO_LAID, with stills).
 const LAID = (t) => {
-  const out = [], seen = (window.__solid ??= new Map());
-  const solid = (img) => {
-    if (!seen.has(img)) {
-      const c = Object.assign(document.createElement("canvas"), { width: 96, height: 96 }), k = c.getContext("2d");
-      k.drawImage(img, 0, 0, 96, 96);
-      const d = k.getImageData(0, 0, 96, 96).data, on = new Uint8Array(96 * 96);
-      let n = 0;
-      for (let i = 0; i < on.length; i++) n += on[i] = d[i * 4 + 3] > 128 ? 1 : 0;
-      seen.set(img, [on, n / on.length]);
-    }
-    return seen.get(img);
-  };
+  const out = [];
   const words = [...document.querySelectorAll("#stage .hud")].filter((e) => { const c = getComputedStyle(e); return c.opacity > 0.5 && c.visibility !== "hidden"; });
   for (const e of words) {
     const b = e.getBoundingClientRect(), [w, h] = window.M.ink?.(e) ?? [b.width, b.height], x = (b.left + b.right) / 2, y = (b.top + b.bottom) / 2;
     const r = { left: x - w / 2, top: y - h / 2 };
     for (const p of window.M.pictures?.(t) ?? []) {
-      const [on, share] = solid(p.image);
       let hit = 0;
-      for (let i = 0; i < 40; i++) for (let j = 0; j < 16; j++) {
-        const px = r.left + ((i + 0.5) / 40) * w, py = r.top + ((j + 0.5) / 16) * h, u = (px - p.left) / p.w, v = (py - p.top) / p.h;
-        if (u < 0 || u >= 1 || v < 0 || v >= 1 || py > p.floor) continue;
-        hit += on[((v * 96) | 0) * 96 + (((p.flip ? 1 - u : u) * 95.99) | 0)];
-      }
-      const over = (hit / 640) * w * h, part = over / Math.min(w * h, share * p.w * p.h);
-      if (part > 0.04) out.push({ words: e.textContent.trim().slice(0, 40), kind: e.className.replace("hud ", "").split(" ")[0], who: p.who, part: Math.round(part * 100), t });
+      for (let i = 0; i < 40; i++) for (let j = 0; j < 16; j++) hit += p.on((r.left + ((i + 0.5) / 40) * w - p.left) / p.w, (r.top + ((j + 0.5) / 16) * h - p.top) / p.h) ? 1 : 0;
+      const over = (hit / 640) * w * h, part = over / Math.min(w * h, p.share * p.w * p.h);
+      if (part > (/^(icon-|minibus|director-chair|gavel|stamp|target|weight)/.test(p.who) ? 0.04 : 0.02)) out.push({ words: e.textContent.trim().slice(0, 40), kind: e.className.replace("hud ", "").split(" ")[0], who: p.who, part: Math.round(part * 100), t });
     }
   }
   return out;

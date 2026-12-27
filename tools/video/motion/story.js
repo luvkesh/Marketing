@@ -140,9 +140,11 @@
       const px4 = k.getImageData(0, 0, n, n).data, solid = (x, y) => px4[(y * n + x) * 4 + 3] > 128, all = [...Array(n).keys()];
       const top = Math.max(0, all.findIndex((y) => all.filter((x) => solid(x, y)).length > 2)), deep = Math.round((n - top) * 0.16), rows = all.slice(top, top + deep);
       const cols = all.filter((x) => rows.filter((y) => solid(x, y)).length > deep * 0.45);
-      if (!cols.length) return { x0: 0.35, x1: 0.65, y0: 0, y1: 0.2 };
+      // Whether the picture is there at (u, v), and how much of its frame it fills.
+      const on = (u, v) => u >= 0 && u < 1 && v >= 0 && v < 1 && solid((u * n) | 0, (v * n) | 0), share = all.reduce((sum, y) => sum + all.filter((x) => solid(x, y)).length, 0) / (n * n);
+      if (!cols.length) return { x0: 0.35, x1: 0.65, y0: 0, y1: 0.2, on, share };
       const x0 = cols[0] / n, x1 = (cols[cols.length - 1] + 1) / n, y0 = top / n, high = ((x1 - x0) * img.naturalWidth) / img.naturalHeight;
-      return { x0, x1, y0, y1: y0 + Math.min(0.42, Math.max(0.13, high)) };
+      return { x0, x1, y0, y1: y0 + Math.min(0.42, Math.max(0.13, high)), on, share };
     };
     if (d.set) load(`set-${d.set}`);
 
@@ -303,13 +305,14 @@
       const [l, r] = s.sx < 0 ? [1 - p.head.x1, 1 - p.head.x0] : [p.head.x0, p.head.x1];
       return [{ who: s.art, left: x + (l - 0.5) * w, right: x + (r - 0.5) * w, top: y - h * (1 - p.head.y0), bottom: y - h * (1 - p.head.y1) }];
     });
-    /** Every picture on the stage at `t`, for the look at words that lie on one (motion.mjs). */
+    /** Every picture on the stage at `t`, and whether it is there at a point of its frame. */
     M.pictures = (t) => cast.flatMap((a) => {
       const s = stateOf(a, t);
       if (!s || s.a < 0.5 || s.dark > 0.8 || /^set-/.test(s.art)) return [];
       const c = camera(t), p = lit(s.art), [x, y, z] = onto(c, s.x, s.y, a.depth ?? (a.on_set ? SET : 1)), h = s.h * z * Math.abs(s.sy), w = (h * p.w) / p.h;
       const floor = a.behind != null ? onto(c, ...inSet(0, a.behind), SET)[1] : H;
-      return [{ who: s.art, image: p.lit, left: x - w / 2, top: y - h, w, h, flip: s.sx < 0 !== !!a.flip, floor }];
+      const turned = s.sx < 0 !== !!a.flip, top = y - h;
+      return [{ who: s.art, left: x - w / 2, top, w, h, share: p.head.share, on: (u, v) => top + v * h < floor && p.head.on(turned ? 1 - u : u, v) }];
     });
 
     // ---------- effects ----------
@@ -553,7 +556,7 @@
     };
     tick((t) => M.draw(t));
     // With the pictures there, it is known where everybody's head is.
-    M.ready = () => Promise.all(Object.values(pictures).map((p) => p.img.decode())).then(() => { cast.forEach((a) => lit(a.art)); makeRoom(said.filter(([w]) => w.x != null && w.kind !== "sign" && !w.over)); });
+    M.ready = () => Promise.all(Object.values(pictures).map((p) => p.img.decode())).then(() => { cast.forEach((a) => lit(a.art)); labelAside(said.filter(([w]) => w.x != null)); makeRoom(said.filter(([w]) => w.x != null && w.kind !== "sign" && !w.over)); });
 
     // ---------- the words ----------
     if (d.tag) words({ kind: "tag", text: d.tag, t: 0.25 });
@@ -590,13 +593,32 @@
       }
     }
 
+    /** Where the words of a box are, without the air beside them. */
+    const spot = (e) => { const w = e.offsetWidth, h = e.offsetHeight, [ix, iy] = M.ink(e), at = e.dataset.at, x = parseFloat(e.style.left) - (at.includes("left") ? 0 : at.includes("right") ? w : w / 2), y = parseFloat(e.style.top) - (at.includes("top") ? 0 : at.includes("bottom") ? h : h / 2); return { left: x + (w - ix) / 2, right: x + (w + ix) / 2, top: y + (h - iy) / 2, bottom: y + (h + iy) / 2, over: (w - ix) / 2 }; };
+
+    /** The scene's label stands at the top left, or at the top right when somebody's head (or
+     * any other picture) is under it there and the right is free: in a close-up it lay across
+     * a character's hat. */
+    function labelAside(all) {
+      const tag = root.querySelector(".hud.tag");
+      if (!tag) return;
+      const w = tag.offsetWidth, h = tag.offsetHeight, top = tag.offsetTop, left = tag.offsetLeft, right = W - left - w;
+      const covers = (x, t) => M.pictures(t).some((p) => {
+        let hit = 0;
+        for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) hit += p.on((x + ((i + 0.5) / 16) * w - p.left) / p.w, (top + ((j + 0.5) / 4) * h - p.top) / p.h) ? 1 : 0;
+        return hit > 1;
+      });
+      const covered = (x) => { let n = 0; for (let t = 0.5; t < S.dur; t += 0.25) n += covers(x, t) ? 0.25 : 0; return n; };
+      const written = all.map(([, e]) => spot(e)).some((b) => b.right > right - U && b.left < right + w + U && b.bottom > top - U && b.top < top + h + U);
+      if (covered(left) >= 0.5 && !written && covered(right) < 0.5) tag.style.left = `${right}px`;
+    }
+
     /** Words keep off people's faces and off each other (owner, 2026-12-27: a card stood on a
      * character's cap). Words that stand together move together, once and for as long as they
      * are there: to the nearest place that is free the whole time, if there is one. `over: true`
      * leaves words where they are written. */
     function makeRoom(all) {
       const [lo, hi] = { tall: [226, 336] }[SHAPE] ?? [H * 0.05, H * 0.05], side = W * 0.035;
-      const spot = (e) => { const w = e.offsetWidth, h = e.offsetHeight, [ix, iy] = M.ink(e), at = e.dataset.at, x = parseFloat(e.style.left) - (at.includes("left") ? 0 : at.includes("right") ? w : w / 2), y = parseFloat(e.style.top) - (at.includes("top") ? 0 : at.includes("bottom") ? h : h / 2); return { left: x + (w - ix) / 2, right: x + (w + ix) / 2, top: y + (h - iy) / 2, bottom: y + (h + iy) / 2, over: (w - ix) / 2 }; };
       const cross = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
       const area = (a) => (a.right - a.left) * (a.bottom - a.top);
       const rest = all.map(([w, e]) => ({ e, row: w.kind === "card" ? w.y : null, box: spot(e), from: (w.t ?? 0.3) + 0.35, to: Math.min(w.out ?? 1e9, S.dur) - 0.05 }));

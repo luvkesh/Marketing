@@ -107,7 +107,7 @@ chapters:
               - { line: 1, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
             drift: 0
             cast:
-              - { art: minibus, x: 86, y: 95, h: 40, line: 0, after: -0.4, enter: right, idle: none, acts: [{ do: leave, line: 2, after: -0.6, to: right }], tall: { x: 74, y: 82, h: 42 }, square: { x: 84, y: 96, h: 34 } }
+              - { art: minibus, x: 91, y: 97, h: 28, line: 0, after: -0.4, enter: right, idle: none, acts: [{ do: leave, line: 2, after: -0.6, to: right }], tall: { x: 74, y: 82, h: 42 }, square: { x: 84, y: 96, h: 34 } }
               - { art: hero-strategist, x: 10, y: 97, h: 42, line: 2, after: -0.55, enter: drop, acts: [{ do: hop, line: 2, after: 0.5, amt: 5 }], tall: { x: 16, y: 70, h: 32 }, square: { x: 13, y: 78, h: 32 } }
               - { art: hero-researcher, x: 26, y: 97, h: 42, line: 2, after: -0.45, enter: drop, acts: [{ do: hop, line: 2, after: 0.58, amt: 5 }], tall: { x: 38, y: 70, h: 32 }, square: { x: 38, y: 78, h: 32 } }
               - { art: hero-copywriter, x: 42, y: 97, h: 42, line: 2, after: -0.35, enter: drop, acts: [{ do: hop, line: 2, after: 0.66, amt: 5 }], tall: { x: 61, y: 70, h: 32 }, square: { x: 62, y: 78, h: 32 } }

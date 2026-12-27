@@ -101,7 +101,7 @@ chapters:
             cast:
               - { art: chatbot-happy, x: 77, y: 96, h: 66, enter: fade, acts: [{ do: hop, line: 0, word: { en: everything, hi: हर जवाब }, amt: 7 }, { do: hop, line: 2, word: { en: full refund, hi: पूरा पैसा }, amt: 6 }, { do: swap, line: 2, word: { en: Nobody, hi: किसी ने }, after: 0.1, art: chatbot-worried }, { do: shake, line: 2, word: { en: Nobody, hi: किसी ने }, after: 0.15, amt: 1.6 }],
                   tall: { x: 71, y: 85, h: 52 }, square: { x: 74, y: 98, h: 52 } }
-              - { art: traveller, x: 18, y: 96, h: 76, line: 1, after: -0.2, enter: left, acts: [{ do: hop, line: 1, word: { en: my money, hi: मेरे पैसे }, amt: 3 }, { do: hop, line: 2, word: { en: full refund, hi: पूरा पैसा }, after: 0.8, amt: 4 }],
+              - { art: traveller, x: 14, y: 96, h: 76, line: 1, after: -0.2, enter: left, acts: [{ do: hop, line: 1, word: { en: my money, hi: मेरे पैसे }, amt: 3 }, { do: hop, line: 2, word: { en: full refund, hi: पूरा पैसा }, after: 0.8, amt: 4 }],
                   tall: { x: 24, y: 86, h: 58 }, square: { x: 20, y: 98, h: 58 } }
             words:
               - { kind: line, line: 0, after: 0.0, text: { en: "Let it do everything?", hi: "सब कुछ इसी पर छोड़ दें?" }, accent: { en: everything, hi: सब कुछ }, x: 36, y: 38, w: 92, size: 10, until: { line: 1, after: -0.1 },
@@ -110,11 +110,11 @@ chapters:
                   tall: { x: 50, y: 25, w: 78, size: 6.4 }, square: { x: 48, y: 22, w: 72, size: 5.6 } }
               - { kind: bubble, line: 2, word: { en: promises, hi: पूरा पैसा }, after: -0.3, side: right, text: { en: "Full refund, today!", hi: "पूरा पैसा, आज ही!" }, accent: { en: Full refund, hi: पूरा पैसा }, x: 52, y: 28, w: 70, size: 8, dur: 0.9, dots: 0.1, until: { line: 3, after: -0.1 },
                   tall: { x: 50, y: 24, w: 78, size: 8 }, square: { x: 52, y: 21, w: 70, size: 6.8 } }
-              - { kind: stamp, style: board, line: 2, word: { en: Nobody, hi: किसी ने }, after: 0.05, text: { en: "Nobody approved it", hi: "मंज़ूरी किसी की नहीं" }, x: 38, y: 60, size: 5.6, until: { line: 3, after: -0.1 },
+              - { kind: stamp, style: board, line: 2, word: { en: Nobody, hi: किसी ने }, after: 0.05, text: { en: "Nobody approved it", hi: "मंज़ूरी किसी की नहीं" }, x: 42.5, y: 60, size: 4.5, until: { line: 3, after: -0.1 },
                   tall: { x: 50, y: 38, size: 4.8 }, square: { x: 48, y: 42, size: 4.9 } }
-              - { kind: line, line: 3, word: { en: Asleep, hi: सोए रहे }, after: -0.1, text: { en: "Asleep: no booking", hi: "सोए रहे: बुकिंग गई" }, accent: { en: Asleep, hi: सोए रहे }, x: 44, y: 28, w: 100, size: 8,
+              - { kind: line, line: 3, word: { en: Asleep, hi: सोए रहे }, after: -0.1, text: { en: "Asleep: no booking", hi: "सोए रहे: बुकिंग गई" }, accent: { en: Asleep, hi: सोए रहे }, x: 43.5, y: 28, w: 100, size: 7.4,
                   tall: { x: 50, y: 23, w: 90, size: 9 }, square: { x: 50, y: 18, w: 90, size: 7.8 } }
-              - { kind: line, line: 3, word: { en: Reckless, hi: लापरवाह }, after: -0.1, text: { en: "Reckless: no money", hi: "लापरवाह हुए: पैसा गया" }, accent: { en: Reckless, hi: लापरवाह हुए }, x: 44, y: 44, w: 100, size: 8,
+              - { kind: line, line: 3, word: { en: Reckless, hi: लापरवाह }, after: -0.1, text: { en: "Reckless: no money", hi: "लापरवाह हुए: पैसा गया" }, accent: { en: Reckless, hi: लापरवाह हुए }, x: 43.5, y: 44, w: 100, size: 7.4,
                   tall: { x: 50, y: 35, w: 90, size: 9 }, square: { x: 50, y: 33, w: 90, size: 7.8 } }
             fx:
               - { fx: coins, line: 2, word: { en: full refund, hi: पूरा पैसा }, after: 0.2, from: [74, 62], to: [22, 70], n: 26, dur: 2.0, tall: { from: [68, 66], to: [28, 72] }, square: { from: [70, 68], to: [24, 76] } }
@@ -236,12 +236,12 @@ chapters:
               - { x: 50, y: 60, zoom: 1.15, narrow: { x: 50, y: 50, zoom: 1.0 } }
               - { line: 0, word: { en: A booking, hi: बुकिंग }, after: -0.6, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
-              - { art: hero-community, x: 50, y: 96, h: 58, enter: fade, acts: [{ do: tilt, line: 0, word: { en: A booking, hi: बुकिंग }, rot: -6 }, { do: tilt, line: 0, word: { en: A refund, hi: रिफ़ंड }, rot: -6 }, { do: hop, line: 1, word: { en: the price, hi: चार लोगों }, amt: 5 }, { do: move, line: 2, after: -0.2, x: 32, dur: 0.7, steps: 2 }],
+              - { art: hero-community, x: 52.5, y: 96, h: 58, enter: fade, acts: [{ do: tilt, line: 0, word: { en: A booking, hi: बुकिंग }, rot: -6 }, { do: tilt, line: 0, word: { en: A refund, hi: रिफ़ंड }, rot: -6 }, { do: hop, line: 1, word: { en: the price, hi: चार लोगों }, amt: 5 }, { do: move, line: 2, after: -0.2, x: 32, dur: 0.7, steps: 2 }],
                   tall: { x: 50, y: 85, h: 42, acts: [{ do: tilt, line: 0, word: { en: A booking, hi: बुकिंग }, rot: -6 }, { do: hop, line: 1, word: { en: the price, hi: चार लोगों }, amt: 5 }, { do: move, line: 2, after: -0.2, x: 28, dur: 0.7, steps: 2 }] },
                   square: { x: 50, y: 99, h: 28 } }
-              - { art: director-chair, x: 16, y: 98, h: 27, line: 0, after: 0.0, enter: pop, idle: none, acts: [{ do: hop, line: 0, word: { en: Anything, hi: जो भी }, amt: 4 }, { do: leave, line: 2, after: -0.3, to: left }],
+              - { art: director-chair, x: 16, y: 98, h: 20, line: 0, after: 0.0, enter: pop, idle: none, acts: [{ do: hop, line: 0, word: { en: Anything, hi: जो भी }, amt: 4 }, { do: leave, line: 2, after: -0.3, to: left }],
                   tall: { x: 16, y: 85, h: 24 }, square: { x: 14, y: 99, h: 22 } }
-              - { art: family, x: 85, y: 97, h: 36, line: 1, after: -0.1, enter: right, acts: [{ do: hop, line: 1, word: { en: goes out, hi: चला जाता }, amt: 8 }, { do: leave, line: 2, after: -0.3, to: right }],
+              - { art: family, x: 85, y: 97, h: 34, line: 1, after: -0.1, enter: right, acts: [{ do: hop, line: 1, word: { en: goes out, hi: चला जाता }, amt: 8 }, { do: leave, line: 2, after: -0.3, to: right }],
                   tall: { x: 84, y: 85, h: 28 }, square: { x: 86, y: 99, h: 25 } }
               - { art: hero-brand, x: 70, y: 96, h: 74, line: 2, word: { en: Fixed, hi: कोड में }, after: -0.3, enter: drop, acts: [{ do: hop, line: 2, word: { en: decide, hi: तय करते }, amt: 5 }],
                   tall: { x: 72, y: 85, h: 48 }, square: { x: 72, y: 98, h: 48 } }
@@ -258,7 +258,7 @@ chapters:
                   tall: { x: 73, y: 21, w: 44, size: 3.9 }, square: { x: 74, y: 16, w: 45, size: 3.6 } }
               - { kind: card, line: 1, word: { en: the price, hi: चार लोगों }, after: -0.1, icon: coins, text: { en: "“Price for four?”", hi: "“चार का दाम?”" }, x: 81, y: 34.5, w: 56, size: 4.4, until: { line: 2, after: -0.15 },
                   tall: { x: 73, y: 29, w: 44, size: 3.9 }, square: { x: 74, y: 30, w: 45, size: 3.6 } }
-              - { kind: stamp, style: board, tone: good, line: 1, word: { en: goes out, hi: चला जाता }, after: 0.0, text: { en: "Sent", hi: "भेजा" }, x: 81, y: 55, size: 5.9, until: { line: 2, after: -0.15 },
+              - { kind: stamp, style: board, tone: good, line: 1, word: { en: goes out, hi: चला जाता }, after: 0.0, text: { en: "Sent", hi: "भेजा" }, x: 81, y: 52.5, size: 5.4, until: { line: 2, after: -0.15 },
                   tall: { x: 73, y: 39.5, size: 5.2 }, square: { x: 74, y: 46, size: 4.7 } }
               - { kind: line, line: 2, word: { en: Fixed, hi: कोड में }, after: -0.1, text: { en: "Fixed rules decide. Not the AI.", hi: "पक्के नियम तय करते हैं। AI नहीं।" }, accent: { en: Fixed rules, hi: पक्के नियम }, x: 50, y: 20, w: 150, size: 8.6,
                   tall: { x: 50, y: 28, w: 86, size: 9 }, square: { x: 50, y: 25, w: 88, size: 7.6 } }
@@ -291,7 +291,7 @@ chapters:
               - { x: 50, y: 56, zoom: 1.06, narrow: { x: 50, y: 54, zoom: 1.04 } }
               - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
             cast:
-              - { art: director-chair, x: 17, y: 96, h: 52, enter: fade, idle: none, acts: [{ do: hop, line: 1, word: { en: type this, hi: यह लिखिए }, amt: 4 }, { do: hop, line: 4, word: { en: yours alone, hi: सिर्फ़ आप }, amt: 8 }],
+              - { art: director-chair, x: 14, y: 97, h: 38, enter: fade, idle: none, acts: [{ do: hop, line: 1, word: { en: type this, hi: यह लिखिए }, amt: 4 }, { do: hop, line: 4, word: { en: yours alone, hi: सिर्फ़ आप }, amt: 8 }],
                   tall: { x: 24, y: 85, h: 38 }, square: { x: 20, y: 98, h: 38 } }
               - { art: hero-assistant, x: 84, y: 96, h: 64, line: 0, after: 0.2, enter: pop, acts: [{ do: hop, line: 3, word: { en: the answer, hi: जवाब }, amt: 5 }, { do: shake, line: 4, word: { en: cannot, hi: नहीं बदल }, amt: 1.4 }],
                   tall: { x: 78, y: 85, h: 44 }, square: { x: 81, y: 98, h: 46 } }
@@ -310,7 +310,7 @@ chapters:
                   tall: { x: 50, y: 32, size: 7.2 }, square: { x: 50, y: 32, size: 6.0 } }
             fx:
               - { fx: quake, line: 0, word: { en: Ask where, hi: पूछिए कि अभी }, after: 0.18, amt: 0.7 }
-              - { fx: burst, line: 4, word: { en: yours alone, hi: सिर्फ़ आप }, after: 0.1, at: [17, 70], size: 44, tall: { at: [24, 74] }, square: { at: [20, 80] } }
+              - { fx: burst, line: 4, word: { en: yours alone, hi: सिर्फ़ आप }, after: 0.1, at: [14, 78], size: 44, tall: { at: [24, 74] }, square: { at: [20, 80] } }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.42, reach: 66 }
         say:

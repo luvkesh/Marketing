@@ -214,7 +214,9 @@ def test_an_action_on_a_task_names_one_the_brand_has_in_the_right_state() -> Non
     why = [("task_id", str(report)), ("reason", "Holidays")]
     paused_with = actions.check("schedule.pause", why, owner, known)
     assert paused_with.proposal is not None
-    assert paused_with.proposal["args"] == {"task_id": str(report), "reason": "Holidays"}
+    # The model's reason is not kept: the card does not show it, and a task paused from the
+    # chat says so in the code's words (``executors.PAUSED_FROM_CHAT``).
+    assert paused_with.proposal["args"] == {"task_id": str(report)}
 
     # Not one of the brand's tasks (another brand's, a removed one, made up): dropped.
     assert reason(actions.check("schedule.pause", [("task_id", str(uuid4()))], owner, known)) == (
@@ -709,7 +711,8 @@ async def test_a_task_the_assistant_read_is_paused_resumed_and_removed(
     await confirmed(t, "marketer", pause["id"])
     assert problem(await confirm(t, "marketer", pause["id"])) == (409, "proposal_used")
     paused = await t.made("viewer", "GET", f"/scheduled-tasks/{qid}", None)
-    assert (paused["status"], paused["paused_reason"]) == ("paused", "Holidays")
+    # The model's "Holidays" was never on the card, so it is not stored in the person's name.
+    assert (paused["status"], paused["paused_reason"]) == ("paused", executors.PAUSED_FROM_CHAT)
 
     resume = await replied(
         t, test_db, "marketer", [("schedule.resume", [("task_id", qid)])], said=said

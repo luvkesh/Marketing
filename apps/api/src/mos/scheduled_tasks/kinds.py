@@ -173,8 +173,9 @@ class Kind:
     # Refusals that mean "nothing to do this time": the run is skipped, not failed.
     nothing_to_do: frozenset[str] = frozenset()
     # What pausing, resuming, running or removing a task that SOMEONE ELSE made needs, on top
-    # of ``permission``. Set for kinds that anyone who may read can set up for themselves: a
-    # read permission is no right to stop a colleague's task. None: ``permission`` is enough.
+    # of ``permission``. Set for kinds that anyone who may read can set up for themselves (a
+    # read permission is no right to stop a colleague's task) and for a person's own notice
+    # (the approval digest). None: ``permission`` is enough.
     others: str | None = None
     # Whether the chat assistant may set it up for the person (an assistant action
     # ``schedule.<key>``). False: it is turned on from its own page only.
@@ -517,6 +518,9 @@ CATALOGUE: Final[dict[str, Kind]] = {
             description="An email or a WhatsApp message to you each day that something waits "
             "for your approval, with a link. Nothing is sent on a day with nothing to decide.",
             permission="approvals.decide",
+            # Someone's own notice: a colleague who may also approve is no one to stop it;
+            # an owner or admin managing the team may.
+            others="members.manage",
             department="governance",
             params=ApprovalDigestParams,
             title=_digest_title,

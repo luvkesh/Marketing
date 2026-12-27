@@ -17,9 +17,11 @@ import numpy as np
 HOP = 0.01  # seconds
 QUIET = 0.03  # of the take's loudest moment
 REST = 0.09  # a silence shorter than this is part of a word (the closed lips of a "p")
-# A rest is where the text has one of these; a comma or a dash may have one. The full stops
-# inside "A.E.D. for Dubai" are none.
-STOPS = re.compile(r"(?<!\b[A-Z]\.[A-Z])[.!?।:;…]+[\"”’)]*\s+")
+# A sentence ends at one of these; a comma, a colon or a dash may have a rest and may not. The
+# full stops inside "A.E.D. for Dubai" and after the initial in "David Z. Morris" are none; the
+# one after "AutoGrow X" is.
+STOP = re.compile(r"(?<!\b[A-Z]\.[A-Z])[.!?।…]+[\"”’)]*\s+")
+INITIAL = re.compile(r"\b[A-Z][a-z]+ [A-WYZ]$")
 
 At = list[tuple[int, float]]  # where a word starts in the text, and when it is said
 
@@ -45,8 +47,18 @@ def weight(text: str) -> float:
         spelled = len(bare) > 1 and bare.isupper() and bare.isascii() and bare.isalpha()
         # A figure is longer said than written, and so are capitals that are spelled out.
         out += sum(3.0 if c.isdigit() or c in "₹$%" else 2.5 if spelled else 1.0 for c in bare) + 0.8
-        out += 1.5 if word[-1] in ",–" else 0.0
+        out += 1.5 if word[-1] in ",–:;" else 0.0
     return out
+
+
+def _cuts(text: str) -> list[tuple[int, int]]:
+    """Where each sentence of the text starts and ends."""
+    ends = [m.end() for m in STOP.finditer(text) if not INITIAL.search(text[: m.start()])]
+    return [(a, b) for a, b in pairwise([0, *ends, len(text)]) if text[a:b].strip()]
+
+
+def sentences(text: str) -> list[str]:
+    return [text[a:b].strip() for a, b in _cuts(text)]
 
 
 def _voiced(a: float, b: float, gaps: list[tuple[float, float]]) -> float:
@@ -54,8 +66,8 @@ def _voiced(a: float, b: float, gaps: list[tuple[float, float]]) -> float:
 
 
 def parts(text: str, x: np.ndarray[Any, Any], rate: int) -> list[tuple[str, float, float]] | None:
-    """What stands between two stops of `text`, and when each is said in the take `x`; None
-    when the take rests less often than the text does."""
+    """Each sentence of `text`, and when it is said in the take `x`; None when the take's rests
+    do not tell where the sentences end."""
     found = _laid(text, rests(x, rate), len(x) / rate)
     return None if found is None else [(text[a:b], start, stop) for a, b, start, stop in found]
 
@@ -63,10 +75,11 @@ def parts(text: str, x: np.ndarray[Any, Any], rate: int) -> list[tuple[str, floa
 def _laid(
     text: str, gaps: list[tuple[float, float]], total: float
 ) -> list[tuple[int, int, float, float]] | None:
-    """The text's parts on the stretches of speech: where each starts and ends in the text, and
-    when it is said."""
-    cuts = [0, *(m.end() for m in STOPS.finditer(text)), len(text)]
-    spans = [(a, b) for a, b in pairwise(cuts) if text[a:b].strip()]
+    """The text's sentences on the stretches of speech: where each starts and ends in the text,
+    and when it is said. None when there are too few rests, or when the only ones there are
+    stand inside a word: a sentence would then be said in no time, or take far too long (27 Dec
+    2026: a pause was put into "app-roves", and that line's cards came three seconds late)."""
+    spans = _cuts(text)
 
     def voiced(a: float, b: float) -> float:
         return _voiced(a, b, gaps)
@@ -94,6 +107,10 @@ def _laid(
             return None
         best = now
     path = [0, *min(best.values())[1]]
+    for w, (j, k) in zip(weights, pairwise(path), strict=True):
+        said, want = voiced(ends[j][1], ends[k][0]), pace * w
+        if not 0.45 * want - 0.1 <= said <= 1.8 * want + 0.3:
+            return None
     return [(a, b, ends[j][1], ends[k][0]) for (a, b), (j, k) in zip(spans, pairwise(path), strict=True)]
 
 

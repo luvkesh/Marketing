@@ -29,6 +29,35 @@ def test_a_hurried_take_gets_a_real_rest_after_each_sentence() -> None:
     assert got == pytest.approx([voice.REST, voice.REST], abs=0.04)
 
 
+def test_the_free_voice_says_each_sentence_alone(monkeypatch: pytest.MonkeyPatch) -> None:
+    said: list[str] = []
+
+    def speak(text: str, *_: object) -> np.ndarray:
+        said.append(text)
+        return _tone(1.0)
+
+    monkeypatch.setattr(voice, "speak", speak)
+    x = voice.told("Meet AutoGrow X. It is new. Ask James B. Oldroyd!", "en")
+    assert said == ["Meet AutoGrow X.", "It is new.", "Ask James B. Oldroyd!"]
+    assert [b - a for a, b in rests(x, RATE)] == pytest.approx([voice.REST, voice.REST], abs=0.04)
+
+
+def test_a_slurred_line_is_said_again_a_little_slower(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[float] = []
+    monkeypatch.setattr(build, "told", lambda *a: asked.append(a[4]) or _tone(1.0))
+    monkeypatch.setattr(build, "heard_wrong", lambda *a: None if a[4] < 1 or "bus" not in a[0] else "slurred")
+    got = build._said(LESSON, "en")
+    assert not got.misheard and asked.count(voice.SLOWER[1]) == sum(
+        "bus" in line.spoken("en") for s in LESSON.scenes() for line in s.say
+    )
+
+
+def test_a_silence_inside_a_word_is_no_rest_between_sentences() -> None:
+    text = "Priya writes, you approve. The Copywriter writes, and a person approves."
+    x = np.concatenate([_tone(4.5), np.zeros(int(0.12 * RATE), np.float32), _tone(0.2)])
+    assert np.array_equal(voice.rested(text, x), x)
+
+
 def test_a_take_that_rests_enough_is_left_alone() -> None:
     x = np.concatenate([_tone(1.0), np.zeros(int(0.8 * RATE), np.float32), _tone(1.0)])
     assert np.array_equal(voice.rested("One of these. And one of those.", x), x)

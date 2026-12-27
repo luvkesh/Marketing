@@ -38,7 +38,7 @@ import soundfile as sf
 import yaml
 
 from mosvideo import gemini, hear
-from mosvideo.pace import rests, weight
+from mosvideo.pace import rests, sentences, weight
 from mosvideo.script import Script
 from mosvideo.series import COURSE, PREFIX
 
@@ -60,7 +60,6 @@ MEN = {"michael", "fenrir"}
 WORKERS = 4  # passages asked for at once
 TRIES = 3  # a passage that cannot be cut or says other words is asked for again
 HEARD = 0.6  # of a Hindi line's letters: below this other words were said
-SENTENCE = re.compile(r"(?<!\b[A-Z]\.[A-Z])(?<!\b[A-Z])[.!?।…]+[\"”’)]*\s+")
 # "Long pause", as it was once heard in the voice instead of a pause.
 MARK = re.compile(r"\b(?:short|long)[ -]pause|(?:शॉ|शो)र्ट\s*पॉ?ज|(?:लॉ|लौ|लां)(?:न्ग|ंग)\s*पॉ?ज", re.IGNORECASE)
 MARKED = re.compile(r"\[([^\]]+)\]\(/[^)]*/\)")
@@ -116,11 +115,6 @@ class Passage:
                 feel = said.feel[i * len(said.feel) // len(all_of_it)]
                 out.append(gemini.Part(one, feel))
         return out
-
-
-def sentences(text: str) -> list[str]:
-    cuts = [0, *(m.end() for m in SENTENCE.finditer(text)), len(text)]
-    return [s for a, b in pairwise(cuts) if (s := text[a:b].strip())]
 
 
 @lru_cache(maxsize=2)

@@ -36,7 +36,7 @@ from mosvideo.plan import Plan, sync_problems
 from mosvideo.plan import plan as make_plan
 from mosvideo.script import BRAND_PREFIX, BRANDS_FILE, Script, check, load
 from mosvideo.series import series
-from mosvideo.voice import RATE, narrator_for, polly_ready, rested, speak, take_path
+from mosvideo.voice import RATE, SLOWER, narrator_for, polly_ready, rested, said_as, speak, take_path, told
 
 HERE = Path(__file__).resolve().parents[1]
 MB_PER_MINUTE = 4.0
@@ -209,8 +209,8 @@ def stills(ids: list[str], langs: list[str], shapes: list[str] | None = None) ->
     return 1 if bad else 0
 
 
-def heard_wrong(text: str, take: np.ndarray, narrator: str, music: str) -> str | None:
-    return hear.check(text, take, RATE, take_path(text, "en", narrator, music))
+def heard_wrong(text: str, take: np.ndarray, narrator: str, music: str, slower: float = 1.0) -> str | None:
+    return hear.check(text, take, RATE, take_path(said_as(text), "en", narrator, music, slower))
 
 
 def screen_problems(rec: dict[str, Any], rec_dir: Path) -> list[str]:
@@ -512,26 +512,32 @@ def _said(script: Script, lang: str) -> Said:
                 f"{script.id}/{lang}: not all of it is spoken yet (mosvideo speak {script.id})"
             )
         log(f"{script.id}/{lang}: a stand-in voice, because it is not spoken yet")
-    raw = speak(title, lang, who, script.music)
+    misheard: list[str] = []
+
+    def say(name: str, text: str) -> np.ndarray:
+        if lang != "en":
+            return told(text, lang, who, script.music)
+        # Every English take is listened to: it must say its line (mosvideo/hear.py).
+        wrong = []
+        for slower in SLOWER:
+            x = told(text, lang, who, script.music, slower)
+            if not (heard := heard_wrong(text, x, who, script.music, slower)):
+                return x
+            wrong.append(heard)
+        # In one go the voice may say it well, only with no rest that is sure to be right.
+        whole = speak(text, lang, who, script.music)
+        if not hear.check(text, whole, RATE, take_path(text, lang, who, script.music)):
+            log(f"{script.id}/{lang}: {name} is said in one go: {wrong[0]}")
+            return rested(text, whole)
+        misheard.append(f"{name}: {wrong[0]}")
+        return told(text, lang, who, script.music)
+
+    first = say("title", title)
     lines = {
-        s.id: [speak(line.spoken(lang), lang, who, script.music) for line in s.say] for s in script.scenes()
-    }
-    misheard = []
-    if lang == "en":
-        # Every take listened to: it must say its line (mosvideo/hear.py).
-        said = [("title", title, raw)] + [
-            (f"{s.id} line {i}", line.spoken(lang), lines[s.id][i])
-            for s in script.scenes()
-            for i, line in enumerate(s.say)
-        ]
-        misheard = [
-            f"{name}: {m}" for name, text, x in said if (m := heard_wrong(text, x, who, script.music))
-        ]
-    rest = {
-        s.id: [rested(line.spoken(lang), x) for line, x in zip(s.say, lines[s.id], strict=True)]
+        s.id: [say(f"{s.id} line {i}", line.spoken(lang)) for i, line in enumerate(s.say)]
         for s in script.scenes()
     }
-    return Said(title, rested(title, raw), rest, misheard)
+    return Said(title, first, lines, misheard)
 
 
 def _planned(script: Script, lang: str, voice: Said, rec: dict[str, Any] | None) -> Plan:
@@ -585,11 +591,12 @@ def voices(args: argparse.Namespace) -> int:
             ]
             to = args.keep / script.id / lang
             to.mkdir(parents=True, exist_ok=True)
-            for text in said:
-                take = take_path(text, lang, who, script.music)
-                for file in (take, take.with_suffix(".heard.json")):
-                    if file.exists():
-                        shutil.copy2(file, to / file.name)
+            for text in {t for line in said for t in (line, said_as(line), *pace.sentences(line))}:
+                for slower in SLOWER:
+                    take = take_path(text, lang, who, script.music, slower)
+                    for file in (take, take.with_suffix(".heard.json")):
+                        if file.exists():
+                            shutil.copy2(file, to / file.name)
     return 0
 
 

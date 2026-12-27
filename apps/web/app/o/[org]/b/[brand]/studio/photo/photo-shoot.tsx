@@ -3,13 +3,15 @@
 import { Badge, Button, Card, Field, InlineAlert, Input } from "@mos/ui";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Check, Plus, Sparkles } from "lucide-react";
-import { type ReactNode, useActionState, useState } from "react";
+import { type ReactNode, useActionState, useEffect, useRef, useState } from "react";
 
 import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType, UPLOAD_UNREACHABLE } from "@/lib/assets";
 import { formatNanos } from "@/lib/costs";
 import { ownFields } from "@/lib/form-fields";
+import { onArrival, recoverFrom, somethingKept, takeTyped } from "@/lib/form-recover";
+import { formIdentity, restoredNote, type ResumeEntry, type ResumeReason } from "@/lib/form-resume";
 import { pressedEarly } from "@/lib/pressed-early";
 import {
   type Look,
@@ -25,6 +27,9 @@ import { useHydrated } from "@/lib/use-hydrated";
 import type { PictureResult } from "./actions";
 import { type Goal, type PlanPost, PostFromPicture } from "./post-from-picture";
 import { type MakeVideo, VideoFromPicture } from "./video-from-picture";
+
+/** The photo shoot's form, for what is kept while the page signs in again. */
+const PHOTO_SHOOT_IDENTITY = formIdentity("photo-shoot", []);
 
 interface Photo {
   versionId: string;
@@ -175,6 +180,63 @@ export function PhotoShoot({
   // A press before the page is ready posts to the server (nothing lands in the address) and
   // says so; the button waits for the page, so it rarely comes to that.
   const [early, earlyAction] = useActionState(pressedEarly, null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [restored, setRestored] = useState<string | null>(null);
+  // The person has pressed or typed something on the form since it showed.
+  const touched = useRef(false);
+  const pathname = usePathname();
+  const search = useSearchParams().toString();
+  const here = search ? `${pathname}?${search}` : pathname;
+
+  /** What the form holds now, for the web server to keep while the page signs in again or reloads. */
+  function entryOf(reason: ResumeReason): ResumeEntry | null {
+    const form = formRef.current;
+    if (!form) return null;
+    const title = String(new FormData(form).get("title") ?? "");
+    const file = form.querySelector<HTMLInputElement>('input[type="file"]');
+    return {
+      reason,
+      path: pathname,
+      identity: PHOTO_SHOOT_IDENTITY,
+      fields: [
+        ["picked", picked],
+        ["shape", shape],
+        ["colour", colour],
+        ["title", title],
+        ...[...chosen].map((k): [string, string] => ["look", k]),
+      ],
+      ...(!picked && (file?.files?.length ?? 0) > 0 ? { files: true } : {}),
+      at: Date.now(),
+    };
+  }
+
+  // Back after signing in again or an app update: the choices come back, once, and only
+  // when nothing was pressed or typed since the page came back (r6-03, r6-01).
+  useEffect(() => {
+    if (!somethingKept() || !onArrival()) return;
+    let live = true;
+    void takeTyped(pathname, PHOTO_SHOOT_IDENTITY).then((entry) => {
+      const form = formRef.current;
+      if (!live || !entry || !form || touched.current || entry.reason === "early") return;
+      const value = (name: string) => entry.fields.find(([n]) => n === name)?.[1];
+      const kept = value("picked");
+      if (kept && photos.some((p) => p.versionId === kept)) setPicked(kept);
+      const keptShape = value("shape");
+      if (keptShape && shapes.includes(keptShape as Shape)) setShape(keptShape as Shape);
+      const keptColour = value("colour");
+      if (keptColour && /^#[0-9a-f]{6}$/i.test(keptColour)) setColour(keptColour);
+      const looksKept = entry.fields.filter(([n]) => n === "look").map(([, v]) => v).filter((k) => looks.some((l) => l.key === k));
+      if (looksKept.length) setChosen(new Set(looksKept));
+      const title = form.elements.namedItem("title");
+      if (title instanceof HTMLInputElement && !title.value) title.value = value("title") ?? "";
+      setRestored(restoredNote(entry.reason, { files: entry.files === true }));
+    });
+    return () => {
+      live = false;
+    };
+    // Once, when the form first shows.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function toggle(key: string) {
     const next = new Set(chosen);
@@ -239,11 +301,18 @@ export function PhotoShoot({
   }
 
   async function submit(form: HTMLFormElement) {
+    setRestored(null);
     try {
       await shoot(form);
-    } catch {
-      // The server could not be reached: the step ends, so the button comes back.
-      fail(UPLOAD_UNREACHABLE);
+    } catch (error) {
+      // The sign-in ended or the app was updated: the choices are kept, the page signs in
+      // again or reloads, and they come back (lib/form-recover.ts, as in ActionForm). Anything
+      // else: the server could not be reached; the step ends, so the button comes back.
+      try {
+        fail((await recoverFrom(error, { entryOf, here })) ?? UPLOAD_UNREACHABLE);
+      } catch {
+        fail(UPLOAD_UNREACHABLE);
+      }
     }
   }
 
@@ -288,8 +357,11 @@ export function PhotoShoot({
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[26rem_minmax(0,1fr)]">
       <form
+        ref={formRef}
         className="flex flex-col gap-6"
         action={earlyAction}
+        onPointerDown={() => (touched.current = true)}
+        onKeyDown={() => (touched.current = true)}
         onSubmit={(e) => {
           e.preventDefault();
           void submit(e.currentTarget);
@@ -439,6 +511,7 @@ export function PhotoShoot({
           <p className="text-[13px] text-fg-muted" data-testid="photo-cost">
             {costLine(looks, chosen, cutoutNanos, currency, picked !== "")}
           </p>
+          {restored && !error ? <InlineAlert tone="info" title={restored} /> : null}
           {error ? <InlineAlert tone="danger" title={error} /> : null}
           {early && !error ? <InlineAlert tone="warning" title={early} /> : null}
           <div className="flex items-center gap-3">

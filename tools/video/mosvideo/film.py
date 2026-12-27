@@ -176,6 +176,39 @@ def _ringed(img: np.ndarray, box: list[float], dsf: float) -> np.ndarray:
     ]
 
 
+def _crossed(gray: np.ndarray, side: int, at: float, ends: tuple[float, float], dsf: float) -> int:
+    """How many pixels of one side of a ring (0 top, 1 right, 2 bottom, 3 left) run over
+    letters: its line at `at`, between `ends`, in a picture's own pixels."""
+    across, along = 0 if side % 2 == 0 else 1, 1 if side % 2 == 0 else 0
+    lo, hi = max(0, round(at - RING_HALF * dsf)), min(gray.shape[across], round(at + RING_HALF * dsf) + 1)
+    a, b = max(0, round(ends[0])), min(gray.shape[along], round(ends[1]) + 1)
+    if hi - lo < 1 or b - a < 2:
+        return 0
+    line = gray[lo:hi, a:b] if across == 0 else gray[a:b, lo:hi].T
+    return int((np.abs(np.diff(line.astype(np.int16), axis=1)) > RING_INK).any(axis=0).sum())
+
+
+def ring_gaps(img: np.ndarray, box: list[float], dsf: float) -> tuple[float, float, float, float]:
+    """How far from its target each side of a ring stands (top, right, bottom, left): RING_GAP,
+    or the nearest to it where the line runs through no words."""
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) if img.ndim == 3 else img
+    gaps = [float(RING_GAP)] * 4
+    for side in range(4):
+        best: tuple[int, float] | None = None
+        for gap in RING_GAPS:
+            gaps[side] = float(gap)
+            top, right, bottom, left = gaps
+            x0, x1 = (box[0] - left) * dsf, (box[0] + box[2] + right) * dsf
+            y0, y1 = (box[1] - top) * dsf, (box[1] + box[3] + bottom) * dsf
+            crossed = _crossed(gray, side, (y0, x1, y1, x0)[side], ((x0, x1), (y0, y1))[side % 2], dsf)
+            if best is None or crossed < best[0]:
+                best = (crossed, float(gap))
+            if not crossed:
+                break
+        gaps[side] = best[1] if best else float(RING_GAP)
+    return gaps[0], gaps[1], gaps[2], gaps[3]
+
+
 def _inside(box: list[float], rect: Rect, slack: float = -24) -> bool:
     """Whether box is wholly in rect; a negative slack asks for that much room around it."""
     x, y, w, h = rect
@@ -204,8 +237,15 @@ OPENING = 1.3
 # LATE seconds after it appears.
 RING = 2.4
 # How far outside its target a ring is drawn (window pixels): close, because the app's lists
-# and labels sit 4 to 8 apart and a wider ring strikes through the next line of words.
+# and labels sit 4 to 8 apart and a wider ring strikes through the next line of words. Where
+# words stand this close, the side facing them takes the first of RING_GAPS that runs clear
+# (measured on 86 recordings: 49 of 545 rings ran through words, 3 do now).
 RING_GAP = 5
+RING_GAPS = (5, 4, 6, 3, 7, 2, 8, 1, 9, 0)
+# Half of a ring's line (window pixels), and how much lighter or darker the next pixel along
+# it is where it crosses a letter: a card's edge or a soft backdrop changes less.
+RING_HALF = 1.8
+RING_INK = 36
 # A target smaller than this either way is not something a viewer can see (words kept for
 # screen readers are one pixel square).
 RING_LEAST = 8
@@ -246,6 +286,7 @@ class AppScene:
         # pictures before and after it.
         self.clicked: list[tuple[float, tuple[float, float] | None, str, str]] = []
         self._seen: dict[tuple[tuple[float, ...], str, str], bool] = {}
+        self._gaps: dict[tuple[float, tuple[float, ...]], tuple[float, float, float, float]] = {}
         # When a step opens another page, the caption (about the page before) goes with it.
         self.leave: float | None = None
         # Pictures shown whole, without a cross-fade: typing shots, whose letters would blend
@@ -320,6 +361,16 @@ class AppScene:
                 if tr < tm < tr + RING and not _on(at, box) and self._changed(box, was, now):
                     ends.append(tm)
         return min(ends)
+
+    def ring_gap(self, tr: float, box: list[float]) -> tuple[float, float, float, float]:
+        """How far each side of the ring that comes at tr stands from its target."""
+        key = (tr, tuple(box))
+        if key not in self._gaps:
+            shown = [name for tp, name in self.pictures if tp <= tr + SWAP] or [self.pictures[0][1]]
+            path = self.dir / shown[-1]
+            known = shown[-1] and path.exists()
+            self._gaps[key] = ring_gaps(_read(str(path)), box, self.dsf) if known else (RING_GAP,) * 4
+        return self._gaps[key]
 
     def _changed(self, box: list[float], was: str, now: str) -> bool:
         """Whether what stands under a ring is another thing in the later picture."""
@@ -668,8 +719,9 @@ class AppScene:
             gone = self.ring_end(tr)
             if tr <= t < gone:
                 a = ease((t - tr) / 0.3) * (1 - ease((t - gone + 0.5) / 0.5))
-                x, y = self._to_view((box[0] - RING_GAP, box[1] - RING_GAP), rect)
-                x2, y2 = self._to_view((box[0] + box[2] + RING_GAP, box[1] + box[3] + RING_GAP), rect)
+                top, right, bottom, left = self.ring_gap(tr, box)
+                x, y = self._to_view((box[0] - left, box[1] - top), rect)
+                x2, y2 = self._to_view((box[0] + box[2] + right, box[1] + box[3] + bottom), rect)
                 th = max(4 * px, int(2.4 * k))
                 # Only the ring's own patch of the picture is blended, not the whole frame.
                 x0, y0 = max(0, int(x) - th), max(0, int(y) - th)

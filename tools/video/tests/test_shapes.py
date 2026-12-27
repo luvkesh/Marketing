@@ -405,3 +405,20 @@ def test_a_ring_ends_when_a_click_puts_something_else_under_it(tmp_path: Path) -
     # A click on the ringed thing itself changes how it looks, not what it is.
     app = _app([events[0], {**events[1], "box": tick}], "wide", tmp_path)
     assert app.ring_end(ring.t) == ring.t + RING
+
+
+def test_a_ring_keeps_off_the_words_beside_its_target() -> None:
+    """A ring round "Also pause the ad campaigns" ran through the line of words under it."""
+    page = np.full((VH * 2, VW * 2, 3), 255, np.uint8)
+    box = [300.0, 400.0, 200.0, 20.0]
+    five = float(film.RING_GAP)
+    assert film.ring_gaps(page, box, 2.0) == (five, five, five, five)
+    # Letters from 4 to 14 below the target: the bottom side alone comes closer.
+    for x in range(600, 1000, 16):
+        page[848:868, x : x + 6] = 0
+    top, right, bottom, left = film.ring_gaps(page, box, 2.0)
+    assert (top, right, left) == (five, five, five) and bottom < 4 - film.RING_HALF + 0.5
+    # A card's edge under it is a straight line, not words.
+    page[:] = 255
+    page[848:852, 400:1400] = 120
+    assert film.ring_gaps(page, box, 2.0)[2] == five

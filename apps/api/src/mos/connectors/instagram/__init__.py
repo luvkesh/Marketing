@@ -1,8 +1,15 @@
-"""Instagram account insights (backlog 2.6.5): a brand's Instagram professional account,
-read with a Meta sign-in (Instagram API with Facebook Login), and the sounds trending on
-Instagram for its Reels.
+"""Instagram (backlog 2.6.5, 5.4.x): a brand's Instagram professional account, read with a
+Meta sign-in (Instagram API with Facebook Login), the sounds trending on Instagram for its
+Reels, and posts published to it through the Action Gateway.
 
-Read-only. ``accounts`` lists the Instagram professional accounts linked to the Pages the
+Publishing (``content.publish``, ``content.delete``) runs only in the connector worker with
+an execution token and the linked Page's token: a container is made for the media
+(``POST /{ig-user-id}/media`` with ``image_url`` or ``video_url``; a carousel's items first,
+then the carousel), waited for until Meta has taken it in (``status_code`` FINISHED), and
+only then published (``media_publish``). Instagram fetches every file from the short-lived
+link the engine gives. Captions cannot be edited by API.
+
+``accounts`` lists the Instagram professional accounts linked to the Pages the
 person can work on (``/me/accounts`` with each Page's ``instagram_business_account``).
 ``sync`` asks ``/{ig-user-id}/insights`` for the account's daily reach as a time series,
 with the person's token for this call only, and stores the answer as the raw payload; every
@@ -15,7 +22,9 @@ Official documentation and the date it was read are on the profile
 and in README.md.
 """
 
+import asyncio
 import json
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 
@@ -24,6 +33,8 @@ from pydantic import SecretStr
 
 from mos.connectors.meta_api import DOCS as GRAPH_DOCS
 from mos.connectors.meta_api import MAX_PAGES, GraphApi, insights_count, insights_day
+from mos.connectors.meta_publish import UNCHECKABLE, MediaFile, media_of, recent, text_of, unknown
+from mos.connectors.meta_publish import result as sent
 from mos.connectors.ratelimit import BucketSpec
 from mos.connectors.sdk import (
     Account,
@@ -35,6 +46,9 @@ from mos.connectors.sdk import (
     Health,
     ObservationDraft,
     PermanentError,
+    PostRead,
+    PublishFormat,
+    Publishing,
     RateLimitedError,
     SyncResult,
     SyncWindow,
@@ -43,13 +57,46 @@ from mos.connectors.sdk import (
     Verification,
 )
 
-# instagram_content_publish: the Audio API needs it next to instagram_basic (2026-12-22).
+# instagram_content_publish: the Audio API needs it next to instagram_basic (2026-12-22),
+# and publishing (content publishing guide, Facebook Login for Business path: "instagram_basic,
+# instagram_content_publish, and pages_read_engagement"). instagram_manage_contents is asked
+# for deletes ("DELETE ... instagram_basic and instagram_manage_contents").
+PUBLISH_SCOPES = ("instagram_basic", "instagram_content_publish", "pages_read_engagement")
 SCOPES = (
     "instagram_basic",
     "instagram_content_publish",
+    "instagram_manage_contents",
     "instagram_manage_insights",
     "pages_show_list",
     "pages_read_engagement",
+)
+ACTIONS = ("content.publish", "content.delete")
+FORMATS = ("post", "carousel", "reel", "story")
+PUBLISHING = Publishing(
+    formats=tuple(PublishFormat(f, "api") for f in FORMATS),
+    scopes=PUBLISH_SCOPES,
+    # Captions can't be edited by API (only comments on or off).
+    edits=False,
+    deletes=True,
+    verified_by="reads the media back by id: its owner must be the account; takes its permalink",
+    # "100 API-published posts per 24-hour moving period" (the carousel section says 50;
+    # the account's content_publishing_limit is read before each post either way).
+    daily_cap=100,
+    fetches_media=True,
+)
+MAX_CAROUSEL = 10
+# "Query a container's status once per minute, for no more than 5 minutes": our attempt has
+# 5 minutes in all, so it checks every 10 seconds for at most 3 minutes, then lets the
+# engine read the account and ask again (nothing is published before media_publish).
+READY_CHECKS = 18
+READY_WAIT_SECONDS = 10.0
+# Waited when the account has used its posts for the moving 24 hours.
+LIMIT_WAIT_SECONDS = 60 * 60.0
+PUBLISH_DOCS = (
+    "https://developers.facebook.com/docs/instagram-platform/content-publishing/",
+    "https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-container",
+    "https://developers.facebook.com/docs/instagram-platform/reference/instagram-media/",
+    "https://developers.facebook.com/blog/post/2025/12/03/instragram-api-updates/",
 )
 # Account metric → registry metric. Only ``reach`` is offered as a daily time series; the
 # interaction metrics are documented as totals over a range only (see README.md).
@@ -79,6 +126,7 @@ DOCS = (
     "https://developers.facebook.com/docs/graph-api/guides/field-expansion",
     "https://developers.facebook.com/docs/permissions",
     AUDIO_DOCS,
+    *PUBLISH_DOCS,
     *GRAPH_DOCS,
 )
 # The reference states no longest range for ``since``/``until``; a sync asks for at most
@@ -100,9 +148,9 @@ class Instagram:
         simulated=False,
         sync_resources=(DAILY, TRENDING_AUDIO),
         metrics=tuple(METRICS.values()),
-        actions=(),
+        actions=ACTIONS,
         docs=DOCS,
-        docs_reviewed_on=date(2026, 12, 22),
+        docs_reviewed_on=date(2026, 12, 27),
         rate_limit=BucketSpec(capacity=10, refill_per_second=0.2),
         freshness_sla_hours=48,
         sync_interval_hours=12,
@@ -111,10 +159,16 @@ class Instagram:
         oauth_provider="meta",
         oauth_scopes=SCOPES,
         source_kind="meta_insights",
+        publishing=PUBLISHING,
     )
 
-    def __init__(self, http: httpx.AsyncClient | None = None) -> None:
+    def __init__(
+        self,
+        http: httpx.AsyncClient | None = None,
+        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+    ) -> None:
         self._api = GraphApi("Instagram", http)
+        self._sleep = sleep
 
     async def accounts(
         self, access_token: SecretStr, prove: TokenProver | None = None
@@ -232,13 +286,200 @@ class Instagram:
             raise PermanentError("the answer contained the access token; nothing was kept")
         return SyncResult(raw, "application/json", ())
 
+    # Publishing (worker only, with an execution token).
+
+    async def _page_token(self, account: Account) -> SecretStr:
+        """The token of the Page the account is linked to: the Instagram API with Facebook
+        Login publishes with a Facebook Page access token."""
+        token = self._token(account)
+        params = {"fields": "access_token,instagram_business_account{id}", "limit": "100"}
+        for _ in range(MAX_PAGES):
+            page = await self._api.get("me/accounts", token, params, "Page access", account.prove)
+            for entry in page.get("data", []):
+                linked = entry.get("instagram_business_account")
+                if isinstance(linked, dict) and str(linked.get("id")) == account.account_ref:
+                    found = entry.get("access_token")
+                    if isinstance(found, str) and found:
+                        return SecretStr(found)
+            after = page.get("paging", {}).get("cursors", {}).get("after")
+            if not page.get("paging", {}).get("next") or not after:
+                break
+            params = {**params, "after": str(after)}
+        raise AuthExpiredError("this sign-in no longer reaches the Page the account is linked to")
+
     async def execute(self, account: Account, action: ApprovedAction) -> ExecutionResult:
-        raise PermanentError("Instagram insights are read-only here")
+        if action.action_type not in ACTIONS:
+            raise PermanentError(f"Instagram does not support {action.action_type} here")
+        page = await self._page_token(account)
+        if action.action_type == "content.delete":
+            ref = str(action.payload.get("platform_ref") or "")
+            if not ref.isdigit():
+                raise PermanentError("no Instagram post named to delete")
+            # Needs instagram_manage_contents; a carousel is deleted whole.
+            await self._api.send("DELETE", ref, page, {}, "delete the post", account.prove)
+            return sent(ref, "deleted")
+        fmt = str(action.payload.get("format", ""))
+        if fmt not in FORMATS:
+            raise PermanentError(f"Instagram {fmt or 'this format'} is posted by a person here")
+        files, text = media_of(action), text_of(action)
+        await self._room(account, page)
+        if fmt == "carousel":
+            if not 2 <= len(files) <= MAX_CAROUSEL:
+                raise PermanentError(f"a carousel takes 2 to {MAX_CAROUSEL} pictures or videos")
+            children = [
+                await self._container(account, page, self._fields(f, carousel_item=True))
+                for f in files
+            ]
+            for child in children:
+                await self._ready(account, page, child)
+            fields = {"media_type": "CAROUSEL", "children": ",".join(children)}
+        else:
+            if len(files) != 1:
+                raise PermanentError(f"an Instagram {fmt} takes exactly one picture or video")
+            only = files[0]
+            if fmt == "post" and only.kind != "image":
+                raise PermanentError("an Instagram post takes a picture; a video goes as a reel")
+            if fmt == "reel" and only.kind != "video":
+                raise PermanentError("a reel takes a video")
+            fields = self._fields(only)
+            if fmt == "reel":
+                fields["media_type"] = "REELS"
+            elif fmt == "story":
+                fields["media_type"] = "STORIES"
+        if text and fmt != "story":
+            fields["caption"] = text
+        container = await self._container(account, page, fields)
+        await self._ready(account, page, container)
+        answer = await self._api.send(
+            "POST",
+            f"{account.account_ref}/media_publish",
+            page,
+            {"creation_id": container},
+            "publish",
+            account.prove,
+        )
+        ref = str(answer.get("id") or "")
+        if not ref.isdigit():
+            return unknown("Meta's answer did not name the post")
+        return sent(ref, fmt, container=container)
+
+    def _fields(self, f: MediaFile, *, carousel_item: bool = False) -> dict[str, str]:
+        if f.kind == "image":
+            # "JPEG is the only supported format": QA holds other pictures back earlier.
+            if f.mime != "image/jpeg":
+                raise PermanentError("Instagram takes JPEG pictures only")
+            fields = {"image_url": f.url}
+        else:
+            fields = {"video_url": f.url, "media_type": "VIDEO"}
+        if carousel_item:
+            fields["is_carousel_item"] = "true"
+        return fields
+
+    async def _room(self, account: Account, page: SecretStr) -> None:
+        """Waits instead of sending when the account has used its posts for the moving 24
+        hours (``content_publishing_limit``)."""
+        answer = await self._api.get(
+            f"{account.account_ref}/content_publishing_limit",
+            page,
+            {"fields": "quota_usage,config"},
+            "posting limit",
+            account.prove,
+        )
+        data = answer.get("data") or [{}]
+        usage = data[0].get("quota_usage") if isinstance(data[0], dict) else None
+        config = data[0].get("config") if isinstance(data[0], dict) else None
+        total = config.get("quota_total") if isinstance(config, dict) else None
+        if isinstance(usage, int) and isinstance(total, int) and usage >= total:
+            raise RateLimitedError(LIMIT_WAIT_SECONDS)
+
+    async def _container(self, account: Account, page: SecretStr, fields: dict[str, str]) -> str:
+        """A container holds the media until it is published; making one posts nothing, and
+        an unpublished one expires after 24 hours."""
+        answer = await self._api.send(
+            "POST", f"{account.account_ref}/media", page, fields, "prepare", account.prove
+        )
+        container = str(answer.get("id") or "")
+        if not container.isdigit():
+            raise PermanentError("Meta did not name the prepared post")
+        return container
+
+    async def _ready(self, account: Account, page: SecretStr, container: str) -> None:
+        """Waits until Meta has taken in the container's media (``status_code`` FINISHED).
+        Nothing is published yet, so a refusal or a long wait is safe to stop at."""
+        for _ in range(READY_CHECKS):
+            answer = await self._api.get(
+                container, page, {"fields": "status_code"}, "check the media", account.prove
+            )
+            status = str(answer.get("status_code") or "")
+            if status in ("FINISHED", "PUBLISHED"):
+                return
+            if status in ("ERROR", "EXPIRED"):
+                raise PermanentError(f"Instagram could not take the media in ({status})")
+            await self._sleep(READY_WAIT_SECONDS)
+        # Not published: the engine reads the account, finds nothing and asks again.
+        raise TransientError("Instagram is still taking the video in")
+
+    async def read_post(self, account: Account, platform_ref: str) -> PostRead:
+        page = await self._page_token(account)
+        answer = await self._api.find(
+            platform_ref,
+            page,
+            {"fields": "id,permalink,owner,username,media_product_type,timestamp"},
+            "read the post",
+            account.prove,
+        )
+        if answer is None:
+            return PostRead(platform_ref, None, False, b"")
+        link = answer.get("permalink")
+        url = link if isinstance(link, str) and link.startswith("https://") else None
+        return PostRead(platform_ref, url, True, json.dumps(answer).encode())
 
     async def verify_execution(
         self, account: Account, action: ApprovedAction, result: ExecutionResult
     ) -> Verification:
-        return Verification(False, "Instagram insights are read-only here")
+        if action.action_type not in ACTIONS:
+            return Verification(False, "Instagram insights are read-only here")
+        if result.status != "succeeded" or result.platform_ref is None:
+            return Verification(False, f"execution {result.status}")
+        read = await self.read_post(account, result.platform_ref)
+        if action.action_type == "content.delete":
+            if read.exists:
+                return Verification(False, "the post is still on Instagram")
+            return Verification(True, "Instagram no longer returns the post")
+        if not read.exists:
+            return Verification(False, "Instagram does not return this post")
+        body = json.loads(read.raw)
+        # "owner: returned only if the app user created the media".
+        if str((body.get("owner") or {}).get("id")) != account.account_ref:
+            return Verification(False, "the post belongs to another account")
+        return Verification(True, "read back from Instagram", read.url)
+
+    async def find_published(
+        self, account: Account, action: ApprovedAction
+    ) -> ExecutionResult | None:
+        """The post a lost send made: one of the account's recent posts with the same
+        caption. A story has no caption to find it by, so a person looks."""
+        text = text_of(action)
+        fmt = str(action.payload.get("format", ""))
+        if fmt == "story" or not text:
+            return unknown(UNCHECKABLE)
+        page = await self._page_token(account)
+        answer = await self._api.get(
+            f"{account.account_ref}/media",
+            page,
+            {"fields": "id,caption,timestamp,media_product_type", "limit": "25"},
+            "look for the post",
+            account.prove,
+        )
+        now = datetime.now(UTC)
+        for entry in answer.get("data", []):
+            if str(entry.get("caption") or "").strip() == text and recent(
+                entry.get("timestamp"), now
+            ):
+                ref = str(entry.get("id") or "")
+                if ref.isdigit():
+                    return sent(ref, "found")
+        return None
 
 
 @dataclass(frozen=True)

@@ -228,6 +228,11 @@ async def test_viewers_read_scenarios_and_only_planners_ask(
     # No history at all: the forecast says why instead of showing zero.
     assert nothing["channels"][0]["planned_forecast"]["status"] == "unavailable"
     assert nothing["planned_total"]["status"] == "unavailable"
+    # And no spend in the history is an unknown baseline, not a confident "no spend" (t-d #6).
+    base = nothing["channels"][0]["baseline_forecast"]
+    assert (base["status"], base["classification"]) == ("unavailable", "unavailable")
+    assert "no baseline" in base["reason"]
+    assert nothing["baseline_total"]["status"] == "unavailable"
     seen = await client.get(
         f"{org.base}/brands/{org.brand_id}/budget-scenarios/{nothing['id']}",
         headers=auth(viewer),

@@ -6,7 +6,7 @@ import { Art } from "@/components/art";
 import { api, data, ownRoles } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
 import type { ArtName } from "@/lib/art";
-import { affordLine, creditsText, entryLine, GRANT_LABEL, leftShare, priceRows, creditsEnd } from "@/lib/credits";
+import { affordLine, creditsText, creditsEnd, entryLine, grantLabel, leftShare, priceRows } from "@/lib/credits";
 import { LIMIT_HINT, LIMIT_LABEL, usageText, usedShare } from "@/lib/plan";
 import { headerButton } from "@/lib/plan-choices";
 import { can, canOrgWide, rightsIn, roleIn, whoCan } from "@/lib/roles";
@@ -122,7 +122,7 @@ export default async function PlanPage({
                     {credits.grants.map((g, i) => (
                       <li key={i} className="flex flex-col">
                         <span className="flex items-baseline justify-between gap-2">
-                          <span className="font-medium">{GRANT_LABEL[g.source]}</span>
+                          <span className="font-medium">{grantLabel(g)}</span>
                           <span className="whitespace-nowrap tabular-nums">
                             {count(g.left)} of {count(g.credits)}
                           </span>

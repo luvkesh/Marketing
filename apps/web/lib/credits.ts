@@ -2,6 +2,7 @@ import type { Schemas } from "@mos/api-client";
 import { count } from "@/lib/numbers";
 import { dateOnly, dateTimeIn } from "@/lib/when";
 
+// `refund`: credits given back for work that failed.
 type Grant = Schemas["GrantOut"];
 type Entry = Schemas["CreditEntryOut"];
 
@@ -33,6 +34,12 @@ export const GRANT_LABEL: Record<Grant["source"], string> = {
   adjustment: "Added by support",
 };
 
+/** A grant's name on "Where they come from": a refund is never "Added by support". */
+export function grantLabel(g: Grant): string {
+  return g.refund ? "Given back for work that failed" : GRANT_LABEL[g.source];
+}
+
+
 
 /** "1,980 credits" / "1 credit". */
 export function creditsText(n: number): string {
@@ -48,9 +55,12 @@ export function priceRows(prices: Record<string, number>): { action: string; lab
   return [...known, ...other].map((a) => ({ action: a, label: ACTION_LABEL[a] ?? a, credits: prices[a] ?? 0 }));
 }
 
-/** Share of the credits still there, 0 to 100, over every grant that has not ended. */
+/**
+ * Share of the credits still there, 0 to 100, over every grant that has not ended. Refunds
+ * give back what was used, so they are not counted as credits granted.
+ */
 export function leftShare(grants: Grant[]): number | null {
-  const all = grants.reduce((sum, g) => sum + g.credits, 0);
+  const all = grants.reduce((sum, g) => sum + (g.refund ? 0 : g.credits), 0);
   if (all <= 0) return null;
   const left = grants.reduce((sum, g) => sum + g.left, 0);
   return Math.max(0, Math.min(100, Math.round((left / all) * 100)));
@@ -86,6 +96,10 @@ export function affordLine(balance: number, prices: Record<string, number | unde
 export function entryLine(e: Entry): { label: string; amount: string; added: boolean } {
   if (e.kind === "spend") {
     return { label: ACTION_LABEL[e.action ?? ""] ?? e.action ?? "Work", amount: `-${count(e.credits)}`, added: false };
+  }
+  if (e.refund) {
+    const what = e.action ? ACTION_LABEL[e.action] ?? e.action : null;
+    return { label: what ? `Given back: ${what}` : "Given back for work that failed", amount: `+${count(e.credits)}`, added: true };
   }
   const source = (e.source ?? "adjustment") as Grant["source"];
   return { label: GRANT_LABEL[source] ?? "Credits added", amount: `+${count(e.credits)}`, added: true };

@@ -1,9 +1,71 @@
-# Facebook Pages insights connector (`facebook_pages`)
+# Facebook Pages connector (`facebook_pages`)
 
-Backlog 2.6.5 (Meta insights, read). Reads a brand's Facebook Page results with a Meta
-sign-in (Facebook Login; permissions `pages_show_list`, `pages_read_engagement`,
-`read_insights`). Read-only: it has no actions, and `execute` always refuses. Its accounts
-fill `meta_insights` measurement sources on channel `facebook`.
+Backlog 2.6.5 (Meta insights, read) and real publishing (2026-12-27, owner: "Let's make FB
+insta truly connectable"). Reads a brand's Facebook Page results with a Meta sign-in
+(Facebook Login; permissions `pages_show_list`, `pages_read_engagement`, `read_insights`,
+`pages_manage_posts`) and publishes posts, photos, videos and reels to the Page through the
+Action Gateway. Its accounts fill `meta_insights` measurement sources on channel `facebook`.
+
+## Publishing (read 2026-12-27, Graph API v26.0)
+
+Official pages:
+- Pages API posts (permissions, CREATE_CONTENT task, `/feed`, update, delete): https://developers.facebook.com/documentation/pages-api/posts
+- Page feed (`message`, `GET /feed` fields, `limit` at most 100): https://developers.facebook.com/docs/graph-api/reference/page/feed/
+- Page photos (`url`, `caption`, `published=false`, multi-photo posts with
+  `attached_media[n]={"media_fbid":...}`, unpublished photos kept about 24 hours): https://developers.facebook.com/docs/graph-api/reference/page/photos/
+- Page videos (`file_url`, `description`, `title`; "pages_manage_posts, pages_read_engagement,
+  and pages_show_list"): https://developers.facebook.com/docs/graph-api/reference/page/videos/
+- Reels publishing (`/video_reels` start, upload at `rupload.facebook.com` with a `file_url`
+  header and `Authorization: OAuth <Page token>`, finish with `video_state=PUBLISHED`;
+  "30 API-published posts per 24 hours"; the file host must let `facebookexternalhit/1.1`
+  in): https://developers.facebook.com/documentation/video-api/guides/reels-publishing
+- Permissions (each needs App Review): https://developers.facebook.com/docs/permissions
+
+What it does, only in the connector worker with an execution token, with the Page's own
+token read for the call (`GET /{page-id}?fields=access_token`):
+
+| Format | Calls |
+|---|---|
+| post, text only | `POST /{page-id}/feed` with `message` |
+| post, one photo | `POST /{page-id}/photos` with `url` and `caption`; the post is `post_id` |
+| post, 2+ photos | each `POST /{page-id}/photos` with `published=false`, then `POST /{page-id}/feed` with `message` and `attached_media[n]` |
+| video | `POST /{page-id}/videos` with `file_url`, `description`, `title` |
+| reel | `POST /{page-id}/video_reels` `upload_phase=start`; `POST` to the `upload_url` Meta gives (must be on `rupload.facebook.com`) with `file_url`; `POST /{page-id}/video_reels` `upload_phase=finish`, `video_state=PUBLISHED`, `description` |
+| story | not by API here yet: a person posts it |
+| edit | `POST /{post-id}` with `message` (a post) or `description` (a video or reel) |
+| delete | `DELETE /{post-id}` |
+
+- **Files**: Meta fetches every picture and video itself, from a short-lived (2 hour) link to
+  our storage that the engine makes for the one send (`Publishing.fetches_media`,
+  `ApprovedAction.media_urls`). A file without an https link is refused before any call.
+- **Published means verified**: the post (or video) is read back by id
+  (`fields=id,permalink_url,from,...`); it must be the Page's (`from.id`), and a video whose
+  `status.video_status` is `error` is not. A video's relative `permalink_url` gets
+  `https://www.facebook.com` in front.
+- **No double posts**: Meta takes no idempotency key. After a send whose answer was lost the
+  engine reads first (`find_published`): a post on `/feed` (videos and reels: `/videos`) with
+  the same text made in the last 48 hours is that send's post. A post with no text can't be
+  told apart, so the answer is "unknown" and a person looks before anything is sent again.
+- **Permissions per account**: an account whose sign-in did not grant `pages_manage_posts`,
+  `pages_read_engagement` and `pages_show_list` stays "a person posts it", with the reason
+  (`Publishing.scopes`); Pages connected before 2026-12-27 must sign in again.
+- **Trying it before App Review** (read 2026-12-27): "Business, Consumer, and Gaming apps
+  are automatically approved for Standard Access", and "Permissions with Standard Access can
+  only be requested from app users who have a role on the requesting app"
+  ([Access Levels](https://developers.facebook.com/docs/graph-api/overview/access-levels)).
+  A Development mode app "can only request permissions from role users", and "Test data
+  such as test posts is visible only to role users"
+  ([App Modes](https://developers.facebook.com/documentation/development/build-and-test/app-modes));
+  a Dev Mode app also cannot manage Pages its business does not own
+  ([Live Mode for production use](https://developers.facebook.com/blog/post/2019/09/23/live-mode-for-production-use/)).
+  So a person with a role on the app (Administrator, Developer or Tester) can connect a
+  Page they manage, and the Instagram account linked to it, and post for real before App
+  Review. If the post is seen only by role users while the app is in Development mode,
+  switch the app to Live: Standard Access still works for role users there. App Review
+  (Advanced Access) is what lets every other business connect.
+- **Not done**: Facebook stories (Page Stories API not read yet), link previews (`link`),
+  alt text, Page Publishing Authorization prompts (Meta refuses the post with its code, shown
+  as a refusal), and a run against a real Page.
 
 ## Official documentation (read 2026-12-13, Graph API v26.0)
 

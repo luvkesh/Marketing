@@ -109,3 +109,35 @@ export function guessCountry(browserZone?: string | null, languages: readonly st
   }
   return DEFAULT_COUNTRY;
 }
+
+/**
+ * A made-up mobile number written the way people in `country` write one, for examples in
+ * hints ("+91 98765 43210" for India, "+971 50 123 4567" for the UAE). Numbers from the
+ * ranges set aside for examples where a country has them (UK, US, Australia). Null for a
+ * country with no example here.
+ */
+const PHONE_EXAMPLES: Record<string, string> = {
+  IN: "+91 98765 43210",
+  AE: "+971 50 123 4567",
+  AU: "+61 491 570 006",
+  CA: "+1 416 555 0123",
+  GB: "+44 7700 900123",
+  SG: "+65 8123 4567",
+  US: "+1 202 555 0123",
+};
+
+export const phoneExample = (country: string | null | undefined): string | null =>
+  PHONE_EXAMPLES[(country ?? "").toUpperCase()] ?? null;
+
+/**
+ * "With the country code, such as +971 50 123 4567." for a field's hint, from the business's
+ * country. A country with no example gets its calling code ("+49 for Germany"); with no
+ * country known, the hint names none.
+ */
+export function phoneHint(country: string | null | undefined): string {
+  const example = phoneExample(country);
+  if (example) return `With the country code, such as ${example}.`;
+  const code = country ? callingCode(country) : null;
+  if (code && country) return `With the country code, such as +${code} for ${countryName(country, "en-IN")}.`;
+  return "With the country code, starting with +.";
+}

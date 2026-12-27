@@ -24,7 +24,8 @@ import { landingHref } from "@/lib/land-on";
 import { preferences } from "@/lib/preferences-server";
 import { SITE_NAME } from "@/lib/site";
 
-export const metadata = { title: "Academy" };
+// No title of its own: the brand layout names the tab after the menu entry, in the person's
+// language ("अकादमी · AutoGrow X"), as for every other menu page.
 
 const UNAVAILABLE: Record<string, string> = {
   not_set_up:

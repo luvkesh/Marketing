@@ -51,6 +51,7 @@ import { LAST_BRAND_COOKIE, rememberBrand, samePage } from "@/lib/last-brand";
 import { useCoarsePointer } from "@/lib/pointer";
 import { compactSnapshot, cookieValue, type SavedNav, setCompact, subscribe, writeCookie } from "@/lib/nav-state";
 import { setTheme, THEMES, type Theme } from "@/lib/preferences";
+import { DEFAULT_LOCALE, pageLang, type Locale } from "@/lib/i18n";
 import { count } from "@/lib/numbers";
 
 export interface ShellBrand {
@@ -122,6 +123,48 @@ export interface AccountLabels {
   signOutAll: string;
 }
 
+/** The frame's own words (menu, brand switcher, approvals, voice guide), in the person's language. */
+export interface FrameLabels {
+  menu: string;
+  openMenu: string;
+  closeMenu: string;
+  /** "The pages of {brand}", with the brand filled in. */
+  menuPages: string;
+  skip: string;
+  demo: string;
+  demoData: string;
+  switchBrand: string;
+  switchToBrand: string;
+  allBrands: string;
+  addBrand: string;
+  approvals: string;
+  /** "Approvals: {n} waiting"; the shell fills in the number. */
+  approvalsWaiting: string;
+  addBusiness: string;
+  addAccountHint: string;
+  voice: { label: string; on: string; off: string; again: string };
+}
+
+/** English words for the frame, for a caller that has none of its own. */
+export const ENGLISH_FRAME: FrameLabels = {
+  menu: "Menu",
+  openMenu: "Open the menu",
+  closeMenu: "Close the menu",
+  menuPages: "The pages of {brand}",
+  skip: "Skip to content",
+  demo: "Demo",
+  demoData: "Demo data",
+  switchBrand: "switch brand",
+  switchToBrand: "Switch to another brand",
+  allBrands: "All brands",
+  addBrand: "Add a brand",
+  approvals: "Approvals",
+  approvalsWaiting: "Approvals: {n} waiting",
+  addBusiness: "Add another business",
+  addAccountHint: "Sign in with a different email",
+  voice: { label: "Voice guide", on: "Voice guide is on", off: "Voice guide is off", again: "Hear this page's guide again" },
+};
+
 /** "Waiting: 3" for the approvals button; more than the page shows reads "99+". */
 export function waitingLabel(count: number | null): string | null {
   if (count === null || count === 0) return null;
@@ -154,6 +197,7 @@ export function AppShell({
   theme: initialTheme,
   savedNav,
   labels,
+  locale = DEFAULT_LOCALE,
   logo = null,
   children,
 }: {
@@ -193,13 +237,29 @@ export function AppShell({
     palette: PaletteLabels;
     menu: { narrow: string; widen: string };
     account: AccountLabels;
+    frame?: FrameLabels;
   };
+  /**
+   * The person's language: the frame's words are in it. A page's own content is marked as
+   * English (lang="en-IN") unless that page is translated (lib/i18n `pageLang`).
+   */
+  locale?: Locale;
   /** A short-lived link to the business's logo, shown on the account button; null for none. */
   logo?: string | null;
   children: ReactNode;
 }) {
   const pathname = usePathname();
   const theme = useTheme(initialTheme);
+  const frame = labels.frame ?? ENGLISH_FRAME;
+  // The document's language is the frame's (the menus open outside it, at the end of the
+  // page). The server sets it for a first load of a brand page (app/layout.tsx); this keeps it
+  // right after moving here from an English page such as /o, and puts English back on leaving.
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    return () => {
+      document.documentElement.lang = DEFAULT_LOCALE;
+    };
+  }, [locale]);
   // A narrowed menu names its pages only in hover tooltips, which a touch screen never shows,
   // so a tablet always gets the full menu (and no button to narrow it).
   const coarse = useCoarsePointer();
@@ -258,10 +318,10 @@ export function AppShell({
                   {brand.name}
                 </span>
                 <ChevronsUpDown aria-hidden="true" className="size-3.5 shrink-0 text-fg-muted" />
-                <span className="sr-only">: switch brand</span>
+                <span className="sr-only">: {frame.switchBrand}</span>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start">
-                {others.length ? <DropdownMenuLabel>Switch to another brand</DropdownMenuLabel> : null}
+                {others.length ? <DropdownMenuLabel>{frame.switchToBrand}</DropdownMenuLabel> : null}
                 {others.map((b) => (
                   <DropdownMenuItem key={b.id} asChild>
                     <Link href={`${org}/b/${b.id}/${page}`}>{b.name}</Link>
@@ -269,7 +329,7 @@ export function AppShell({
                 ))}
                 {others.length ? (
                   <DropdownMenuItem asChild>
-                    <Link href={`${org}/brands`}>All brands</Link>
+                    <Link href={`${org}/brands`}>{frame.allBrands}</Link>
                   </DropdownMenuItem>
                 ) : null}
                 {mayAddBrand ? (
@@ -278,7 +338,7 @@ export function AppShell({
                     <DropdownMenuItem asChild>
                       <Link href={`${org}/brands/new`}>
                         <Plus aria-hidden="true" />
-                        Add a brand
+                        {frame.addBrand}
                       </Link>
                     </DropdownMenuItem>
                   </>
@@ -299,7 +359,7 @@ export function AppShell({
     <MotionProvider>
       {/* The first stop for the keyboard: past the menu and the top bar, straight to the page. */}
       <Button asChild variant="secondary" size="sm" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2.5 focus:z-50 focus:h-9 focus:px-4">
-        <a href="#main">Skip to content</a>
+        <a href="#main">{frame.skip}</a>
       </Button>
       <div
         className={cn(
@@ -308,13 +368,13 @@ export function AppShell({
         )}
       >
         <aside
-          aria-label="Menu"
+          aria-label={frame.menu}
           className="mos-bar sticky top-0 hidden h-screen flex-col gap-5 overflow-hidden border-r border-border/60 px-3 py-4 lg:flex"
         >
           {brandBlock(compact)}
           {demo ? (
             <div className={cn(compact && "flex justify-center")}>
-              <Badge tone="warning">{compact ? "Demo" : "Demo data"}</Badge>
+              <Badge tone="warning">{compact ? frame.demo : frame.demoData}</Badge>
             </div>
           ) : null}
           {/* Only the pages scroll: with a group open on a short screen (1440x900) the button
@@ -354,20 +414,20 @@ export function AppShell({
                 variant="ghost"
                 size="icon-sm"
                 className="max-sm:size-10 lg:hidden"
-                aria-label="Open the menu"
+                aria-label={frame.openMenu}
                 onClick={() => setMenuOpen(true)}
               >
                 <Menu aria-hidden="true" />
               </Button>
               {/* The brand row (with the close button over it) stays put; only the pages below
                   it scroll, so a long list of open groups never slides under the close button. */}
-              <SheetContent side="left" className="gap-0 overflow-hidden p-0 lg:hidden" closeLabel="Close the menu">
-                <SheetTitle className="sr-only">Menu</SheetTitle>
-                <SheetDescription className="sr-only">The pages of {brand.name}</SheetDescription>
+              <SheetContent side="left" className="gap-0 overflow-hidden p-0 lg:hidden" closeLabel={frame.closeMenu}>
+                <SheetTitle className="sr-only">{frame.menu}</SheetTitle>
+                <SheetDescription className="sr-only">{frame.menuPages.replace("{brand}", brand.name)}</SheetDescription>
                 <div className="flex shrink-0 flex-col gap-5 border-b border-border/60 px-3 pt-4 pb-3">
                   {/* Room on the right for the close button, which sits over this row. */}
                   <div className="pr-11">{brandBlock(false)}</div>
-                  {demo ? <Badge tone="warning">Demo data</Badge> : null}
+                  {demo ? <Badge tone="warning">{frame.demoData}</Badge> : null}
                 </div>
                 <div data-slot="menu-scroll" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-3 pb-4">
                   <SidebarNav
@@ -385,7 +445,7 @@ export function AppShell({
             </div>
             <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
               <AssistantDrawer base={base} demo={demo} label={labels.ask} closeLabel={labels.askClose} />
-              <VoiceGuide base={base} />
+              <VoiceGuide base={base} labels={frame.voice} />
               <Link
                 href={`${base}/pauses`}
                 aria-label={labels.pauseStatus}
@@ -409,7 +469,7 @@ export function AppShell({
               <Button asChild variant="ghost" size="sm" className="gap-1.5">
                 <Link
                   href={`${base}/approvals`}
-                  aria-label={waitingText ? `Approvals: ${waitingText} waiting` : "Approvals"}
+                  aria-label={waitingText ? frame.approvalsWaiting.replace("{n}", waitingText) : frame.approvals}
                 >
                   <ClipboardCheck aria-hidden="true" />
                   {waitingText ? (
@@ -555,7 +615,7 @@ export function AppShell({
                   <DropdownMenuItem asChild>
                     <Link href={accountSlot === null ? "/o#new-business" : `/o?owner=${accountSlot}#new-business`}>
                       <Plus aria-hidden="true" />
-                      Add another business
+                      {frame.addBusiness}
                     </Link>
                   </DropdownMenuItem>
                   {canAddAccount ? (
@@ -564,7 +624,7 @@ export function AppShell({
                         <UserPlus aria-hidden="true" />
                         <span className="min-w-0 flex-1">
                           <span className="block">{labels.account.addAccount}</span>
-                          <span className="block text-[11px] text-fg-muted">Sign in with a different email</span>
+                          <span className="block text-[11px] text-fg-muted">{frame.addAccountHint}</span>
                         </span>
                       </Link>
                     </DropdownMenuItem>
@@ -601,6 +661,7 @@ export function AppShell({
           <main
             id="main"
             tabIndex={-1}
+            lang={pageLang(segmentOf(pathname, base), locale)}
             className="min-w-0 flex-1 px-4 py-8 outline-none sm:px-6 lg:px-8"
             data-page-art={pageArt ? "" : undefined}
             style={pageArt ? ({ "--page-art": pageArt } as CSSProperties) : undefined}

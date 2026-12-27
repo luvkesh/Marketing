@@ -23,7 +23,10 @@ const FIX_ICON: Record<keyof typeof SUGGESTION_TITLE, LucideIcon> = {
 const VIEWS = ["overview", "fixes", "answers", "questions", "settings"] as const;
 type View = (typeof VIEWS)[number];
 
-const day = (value: string) => new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+// `checked_on` is a calendar day ("2026-12-24"), read as midnight UTC: shown in UTC so it is
+// the same day on any server, wherever it runs.
+const day = (value: string) =>
+  new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 
 /** A share as a bar. The words beside it carry the value. */
 function Meter({ part, whole, tone }: { part: number; whole: number; tone?: "muted" }) {

@@ -60,7 +60,7 @@ test("Academy: a course to follow from lesson 1, with a class to do and progress
 
   // The same class in Hindi, headings and all.
   await page.goto(`${page.url()}?lang=hi`);
-  await expect(page.locator("#class-title")).toHaveText("अब आपकी बारी: AI के साथ कीजिए");
+  await expect(page.locator("#class-title")).toHaveText("अब आपकी बारी: AI के साथ करें");
   await expect(page.getByTestId("brief")).toContainText(/[\u0900-\u097F]{3}/);
   await expect(page.locator('section[lang="hi"]')).toHaveCount(1);
 

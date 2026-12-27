@@ -54,6 +54,8 @@ import { changeKindLabel } from "@/lib/sites";
 import { dateTime } from "@/lib/when";
 import { pauseState } from "@/lib/pauses";
 import { can, rightsIn, roleIn } from "@/lib/roles";
+import { phoneHint } from "@/lib/countries";
+import { orgCountry } from "@/lib/preferences-server";
 
 import { approveTogether, decideApproval, emailMeDaily, removeMyNumber, saveMyNumber, whatsappMeDaily } from "./actions";
 
@@ -191,6 +193,8 @@ export default async function Approvals({
   const offerWhatsApp = mayDigest && Boolean(channels?.whatsapp_available);
   const whatsappDigest = myDigest(tasks, me.id, "whatsapp");
   const myNumber = channels?.whatsapp_number ?? null;
+  // The example number in the hint is one from the business's own country.
+  const numberHint = offerWhatsApp && !myNumber ? phoneHint(await orgCountry(client, org)) : "";
 
   return (
     <>
@@ -605,7 +609,7 @@ export default async function Approvals({
                 submitLabel="Save my number"
                 className="flex flex-col gap-3"
               >
-                <Field id="whatsapp-number" label="Your WhatsApp number" hint="With the country code, such as +91 98765 43210.">
+                <Field id="whatsapp-number" label="Your WhatsApp number" hint={numberHint}>
                   <Input id="whatsapp-number" type="tel" name="phone" autoComplete="tel" required className="max-w-xs" />
                 </Field>
                 <label className="flex items-start gap-2 text-sm">

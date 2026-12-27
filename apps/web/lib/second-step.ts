@@ -50,7 +50,7 @@ function problem(error: unknown): SecondStepProblem {
     case "second_step_already_set_up":
       return new SecondStepProblem(code, "You already have a way to get codes. Pick it below.");
     case "validation_error":
-      return new SecondStepProblem(code, "Enter the full number with its country code, like +91 98765 43210.");
+      return new SecondStepProblem(code, "Enter the full number with its country code, starting with +.");
     default:
       return new SecondStepProblem(code, "That didn't work. Please try again in a minute.");
   }

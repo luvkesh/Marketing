@@ -7,6 +7,51 @@ import { cn } from "./cn";
 import { type Currency, CURRENCY_LIST, currencyInfo, POPULAR_CURRENCIES, searchCurrencies } from "./currencies";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "./sheet";
 
+/** The panel's words, for a page in another language; `{n}` and `{q}` are filled in. */
+export interface CurrencyPickerLabels {
+  hint: string;
+  search: string;
+  searchPlaceholder: string;
+  list: string;
+  close: string;
+  leaveEmpty: string;
+  foundOne: string;
+  foundMany: string;
+  none: string;
+}
+
+const ENGLISH: CurrencyPickerLabels = {
+  hint: "Type a sign, a code or a name: ₹, AED or dirham.",
+  search: "Search currencies",
+  searchPlaceholder: "₹, INR or rupee",
+  list: "Currencies",
+  close: "Close",
+  leaveEmpty: "Leave it empty",
+  foundOne: "1 currency found",
+  foundMany: "{n} currencies found",
+  none: "No currency matches “{q}”. Try its code, such as USD, or its name.",
+};
+
+// Vowel signs are marks in Devanagari and other scripts: kept, only case is folded.
+const fold = (text: string) => text.normalize("NFC").toLocaleLowerCase();
+
+/**
+ * The currencies that match `query`: by sign, code or English name (`searchCurrencies`),
+ * then by the name the page shows (`names`, such as INR: "भारतीय रुपया"), so typing in the
+ * page's language finds them too.
+ */
+export function findCurrencies(
+  query: string,
+  list: readonly Currency[],
+  names?: Readonly<Record<string, string>>,
+): Currency[] {
+  const found = searchCurrencies(query, list);
+  const q = fold(query.trim());
+  if (!names || !q) return found;
+  const seen = new Set(found.map((c) => c.code));
+  return [...found, ...list.filter((c) => !seen.has(c.code) && fold(names[c.code] ?? "").includes(q))];
+}
+
 /**
  * Pick a currency on its own panel, by typing its sign, code or name (owner, 2026-12-22:
  * "this should rather be a page where user also has an option to type a currency - symbol,
@@ -25,6 +70,8 @@ export function CurrencyPicker({
   placeholder = "Pick a currency",
   className,
   describedBy,
+  labels,
+  names,
 }: {
   /** The field's id, for its Label's htmlFor. */
   id: string;
@@ -36,7 +83,16 @@ export function CurrencyPicker({
   placeholder?: string;
   className?: string;
   describedBy?: string;
+  /** The panel's words in the page's language; English when left out. */
+  labels?: Partial<CurrencyPickerLabels>;
+  /**
+   * Currency names in the page's language by code (Intl.DisplayNames); a code it lacks keeps
+   * its English name, and search still finds the English names.
+   */
+  names?: Readonly<Record<string, string>>;
 }) {
+  const words = { ...ENGLISH, ...labels };
+  const named = (c: Currency) => names?.[c.code] ?? c.name;
   const auto = useId();
   const listId = `${auto}-list`;
   const first = useRef(defaultValue.trim().toUpperCase());
@@ -62,7 +118,7 @@ export function CurrencyPicker({
     () => (value && !CURRENCY_LIST.some((c) => c.code === value) ? [currencyInfo(value), ...CURRENCY_LIST] : CURRENCY_LIST),
     [value],
   );
-  const found = useMemo(() => searchCurrencies(query, all), [query, all]);
+  const found = useMemo(() => findCurrencies(query, all, names), [query, all, names]);
   const choices: (Currency | null)[] = emptyLabel && !query.trim() ? [null, ...found] : found;
   const popularCount = query.trim() ? 0 : POPULAR_CURRENCIES.length + (emptyLabel ? 1 : 0);
 
@@ -121,7 +177,7 @@ export function CurrencyPicker({
               {shown.symbol || shown.code}
             </span>
             <span className="mos-currency-code">{shown.code}</span>
-            {shown.name !== shown.code ? <span className="mos-currency-name">{shown.name}</span> : null}
+            {shown.name !== shown.code ? <span className="mos-currency-name">{named(shown)}</span> : null}
           </>
         ) : (
           <span className="mos-currency-name">{emptyLabel ?? placeholder}</span>
@@ -131,7 +187,7 @@ export function CurrencyPicker({
       <Sheet open={open} onOpenChange={onOpen}>
         <SheetContent
           className="mos-currency-panel"
-          closeLabel="Close"
+          closeLabel={words.close}
           // The field opens the panel from outside the Sheet, so Radix has no trigger to give
           // focus back to: without this it fell to the page body.
           onCloseAutoFocus={(e) => {
@@ -141,19 +197,19 @@ export function CurrencyPicker({
         >
           <SheetHeader>
             <SheetTitle>{title}</SheetTitle>
-            <SheetDescription>Type a sign, a code or a name: ₹, AED or dirham.</SheetDescription>
+            <SheetDescription>{words.hint}</SheetDescription>
           </SheetHeader>
           <div className="mos-currency-search">
             <Search aria-hidden="true" className="size-4 shrink-0 text-fg-muted" />
             <input
               type="search"
               role="combobox"
-              aria-label="Search currencies"
+              aria-label={words.search}
               aria-expanded="true"
               aria-controls={listId}
               aria-autocomplete="list"
               aria-activedescendant={choices.length ? optionId(active) : undefined}
-              placeholder="₹, INR or rupee"
+              placeholder={words.searchPlaceholder}
               autoComplete="off"
               spellCheck={false}
               value={query}
@@ -162,11 +218,11 @@ export function CurrencyPicker({
             />
           </div>
           <p className="sr-only" aria-live="polite">
-            {query.trim() ? `${found.length} ${found.length === 1 ? "currency" : "currencies"} found` : ""}
+            {query.trim() ? (found.length === 1 ? words.foundOne : words.foundMany.replace("{n}", String(found.length))) : ""}
           </p>
           {choices.length ? (
             // Not a Tab stop: the keys work from the search box (aria-activedescendant).
-            <ul ref={list} id={listId} role="listbox" aria-label="Currencies" tabIndex={-1} className="mos-currency-list">
+            <ul ref={list} id={listId} role="listbox" aria-label={words.list} tabIndex={-1} className="mos-currency-list">
               {choices.map((c, i) => {
                 const code = c?.code ?? "";
                 const selected = code === value;
@@ -188,7 +244,7 @@ export function CurrencyPicker({
                     </span>
                     <span className="mos-currency-text">
                       <span className="mos-currency-code">{c ? c.code : emptyLabel}</span>
-                      <span className="mos-currency-name">{c ? c.name : "Leave it empty"}</span>
+                      <span className="mos-currency-name">{c ? named(c) : words.leaveEmpty}</span>
                     </span>
                     {selected ? <Check aria-hidden="true" className="size-4 shrink-0 text-accent" /> : null}
                   </li>
@@ -197,7 +253,7 @@ export function CurrencyPicker({
             </ul>
           ) : (
             <p className="mos-currency-none" role="status">
-              No currency matches “{query.trim()}”. Try its code, such as USD, or its name.
+              {words.none.replace("{q}", query.trim())}
             </p>
           )}
         </SheetContent>

@@ -11,7 +11,7 @@ import { canAddAccount } from "@/lib/accounts";
 import { api, data } from "@/lib/api";
 import { accountDirectory, readAccounts, readSession } from "@/lib/auth";
 import { deletionNotice } from "@/lib/exports";
-import { translator } from "@/lib/i18n";
+import { roleName, translator } from "@/lib/i18n";
 import { localizeNav } from "@/lib/i18n/nav";
 import { NAV, NAV_GROUPS, visibleNav } from "@/lib/nav";
 import { PATH_HEADER, URL_HEADER, pageTitle } from "@/lib/page-title";
@@ -22,7 +22,6 @@ import { SITE_NAME } from "@/lib/site";
 import { soft } from "@/lib/soft-read";
 import { navCookies, preferences } from "@/lib/preferences-server";
 import { can, canOrgWide, rightsIn } from "@/lib/roles";
-import { roleLabel } from "@/lib/team";
 import { readWaitingBadge } from "@/lib/waiting";
 
 /**
@@ -137,7 +136,7 @@ export default async function BrandShell({
       pause={status}
       waiting={waiting}
       email={me.email}
-      roleName={roleLabel(membership.role, membership.role_name)}
+      roleName={roleName(membership.role, membership.role_name, t)}
       mayAddBrand={canOrgWide(me, org, "brand.manage")}
       accounts={directory.map((a) => ({
         slot: a.slot,
@@ -150,6 +149,7 @@ export default async function BrandShell({
       theme={theme}
       savedNav={savedNav}
       logo={logo}
+      locale={locale}
       labels={{
         theme: {
           label: t("theme.label"),
@@ -178,6 +178,30 @@ export default async function BrandShell({
           signOut: t("shell.sign_out"),
           signOutOne: t("shell.sign_out_one"),
           signOutAll: t("shell.sign_out_all"),
+        },
+        frame: {
+          menu: t("shell.menu"),
+          openMenu: t("shell.menu.open"),
+          closeMenu: t("shell.menu.close"),
+          // The shell fills in the brand and the number.
+          menuPages: t("shell.menu.pages", { brand: "{brand}" }),
+          skip: t("shell.skip"),
+          demo: t("shell.demo"),
+          demoData: t("shell.demo_data"),
+          switchBrand: t("shell.brand.switch"),
+          switchToBrand: t("shell.brand.switch_to"),
+          allBrands: t("shell.brand.all"),
+          addBrand: t("shell.brand.add"),
+          approvals: t("shell.approvals"),
+          approvalsWaiting: t("shell.approvals.waiting", { n: "{n}" }),
+          addBusiness: t("shell.add_business"),
+          addAccountHint: t("shell.add_account.hint"),
+          voice: {
+            label: t("shell.voice"),
+            on: t("shell.voice.on"),
+            off: t("shell.voice.off"),
+            again: t("shell.voice.again"),
+          },
         },
       }}
     >

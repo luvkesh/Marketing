@@ -2,10 +2,18 @@
 
 import { Button, Field, InlineAlert, Input } from "@mos/ui";
 import { ArrowLeft, Mail, MessageCircle, MessageSquareText, Smartphone } from "lucide-react";
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef, useSyncExternalStore } from "react";
 
 import { type OwnSignInState, ownSignIn } from "@/app/sign-in/own-actions";
+import { guessCountry, phoneExample } from "@/lib/countries";
 import { RESUMED_AFTER_UPDATE, useResilientAction } from "@/lib/use-resilient-action";
+
+const noChange = () => () => undefined;
+// No business is open at sign-in: the example number is from the country the browser is in
+// (its time zone, else its language), and none is named on the server.
+const browserExample = () =>
+  phoneExample(guessCountry(Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.languages));
+const noExample = () => null;
 
 /**
  * The app's own sign-in screens on the WorkOS API (owner, 2026-12-20: "use the WorkOS API with
@@ -49,6 +57,7 @@ export function OwnSignIn({
     document.getElementById(`${id}-code`)?.focus();
   }, [state.step, id]);
   const busy = pending || going;
+  const example = useSyncExternalStore(noChange, browserExample, noExample);
   const errorId = `${id}-own-error`;
   const email = state.email ?? "";
   // The sign-up step has two fields: put its message under the one it is about.
@@ -279,14 +288,14 @@ export function OwnSignIn({
               Every account uses two-step sign-in. Add your mobile number and we&apos;ll send a code to it each time you
               sign in.
             </p>
-            <Field id={`${id}-number`} label="Mobile number" hint={state.error ? undefined : "With the country code, like +91 98765 43210."} error={state.error}>
+            <Field id={`${id}-number`} label="Mobile number" hint={state.error ? undefined : example ? `With the country code, like ${example}.` : "With the country code, starting with +."} error={state.error}>
               <Input
                 id={`${id}-number`}
                 name="number"
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
-                placeholder="+91 98765 43210"
+                placeholder={example ?? undefined}
                 required
                 autoFocus
                 aria-invalid={state.error ? "true" : undefined}

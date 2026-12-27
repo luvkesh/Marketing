@@ -1,0 +1,37 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "scandalised and amused, catching a liar"
+hook:
+  - ["easy", "low, there is a catch"]
+  - "surprised, almost whispering"
+apple:
+  - ["leaning in", "explaining, amazed at it"]
+  - ["like a magician showing the trick", "flat, so much for that"]
+what-to-trust:
+  - "dry, bursting a bubble"
+  - ["bright, relief", "sure"]
+  - ["clear and practical", "warm, counting real things"]
+obama:
+  - ["excited, a true story", "impressed"]
+  - ["storyteller, slowing on the number", "the smaller number, a drop"]
+  - ["suspense, drawing it out", "casual, friendly, one word"]
+inbox:
+  - ["inviting", "wry, bored by them"]
+  - ["warm, like a friend writing", "encouraging"]
+  - "playful, making you want to know"
+test-loop:
+  - ["energetic", "clear"]
+  - ["firm", "dry, sorry"]
+  - ["patient", "proud, worth more than gold"]
+read-the-test:
+  - ["easy, an example", "impressed, then deflated"]
+  - ["surprised, the quiet winner", "shaking the head, a near miss"]
+tricks:
+  - ["warning", "disapproving, imitating the trick"]
+  - ["sterner", "grim humour"]
+  - "clear"
+spam-line:
+  - ["light, no harm done", "serious, a stain that stays"]
+  - ["relieved", "warm and wise"]
+try-email:
+  - "clear and helpful, here it is in the app"
+  - ["bright", "clear"]

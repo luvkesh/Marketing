@@ -1,0 +1,73 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "bright and inviting, with a smile"
+open:
+  - ["easy and friendly", "gasping, scandalised and amused"]
+trial:
+  - ["pompous, a court crier", "cheerful, a salesman", "deadpan, building to the punchline"]
+  - ["pedantic, a careful clerk", "laughing in disbelief"]
+  - "wry, a warning with a smile"
+why-bother:
+  - "curious, a fair question"
+  - "impressed, laying out the evidence"
+  - "clear, adding to the case"
+  - ["surprised by it", "dreamy, then delighted"]
+the-post:
+  - ["down to work, friendly", "clear, setting the scene"]
+  - "warm, reading a promise aloud"
+  - "tender, a family at home"
+  - "clear and firm, three things that must not move"
+translated:
+  - ["neutral, explaining", "careful, about to show something odd", "bored and stiff on purpose, making fun of it"]
+adapted:
+  - ["warm, this is the better way", "honest and homely, said across a kitchen table"]
+  - ["light", "firm, each word weighed"]
+border:
+  - ["picturing it, inviting", "relaxed, waving them through"]
+  - ["stern, a border guard", "firm", "firm, stamping it"]
+  - "exact, no exceptions"
+smuggler:
+  - ["low and suspicious, watching a smuggler", "strict and clear"]
+no-chat:
+  - ["curious", "short and surprising", "plain"]
+  - "explaining, interested"
+  - "leaning in, this is the key"
+weak-strong:
+  - "eager, then flat and stiff, imitating a textbook"
+  - "confident, a director giving a good brief"
+  - ["light", "impressed, that is the magic of it"]
+tone-of-voice:
+  - "clear and helpful, walking a friend through it"
+  - "encouraging"
+  - ["clear", "a friendly warning"]
+  - ["simple", "firm, reading it out"]
+ask-for-draft:
+  - "clear and helpful"
+  - ["clear", "light, two choices"]
+  - ["pleased, how easy", "bright, one press"]
+  - "easy, no pressure"
+  - "calm and reassuring"
+the-checks:
+  - "setting the scene, friendly"
+  - ["reassuring, no guesswork here", "ticking it off", "ticking it off", "ticking it off", "ticking it off"]
+  - ["curious, one more", "clear"]
+  - ["sudden, a red light", "firm, spotting the mistake", "pleased, the guard did its job"]
+  - "clear and helpful"
+  - ["clear", "short and plain, a note to a colleague"]
+your-ears:
+  - ["thoughtful, an important point", "encouraging", "curious, imagining it"]
+  - "kind, a good tip"
+  - "pleased, a nice touch"
+own-case:
+  - ["dry, like a proverb", "strict", "flat refusal, almost proud of it"]
+  - ["easy", "overjoyed and warm"]
+this-week:
+  - ["bright, handing over a plan", "clear"]
+  - "clear, moving on"
+  - "encouraging, the last step"
+race:
+  - "lively, on your marks"
+  - "calm and wise"
+next:
+  - "relaxed, looking back"
+  - "sly, planting a doubt"
+  - ["intriguing", "crisp, three doors to choose from", "inviting, come along"]

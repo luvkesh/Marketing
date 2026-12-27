@@ -1,0 +1,40 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "brisk, money is involved"
+hook:
+  - ["news, clear", "relieved"]
+  - "leaning in, it depends"
+categories:
+  - "festive, a sales voice"
+  - ["calm, plain", "quick, exact"]
+  - "warm, a person talking"
+october:
+  - "matter of fact, the good old days"
+  - ["news, a gift", "serious, the meter starts"]
+  - "practical, a friendly warning"
+chat:
+  - "a door swings open"
+  - "warm, relaxed"
+  - "the door closes, clear and careful"
+one-line:
+  - ["firm", "pleased, a good example"]
+  - ["a temptation, then caught", "flat, no way round it"]
+  - ["lower, a warning", "stern"]
+limits:
+  - ["clear", "explaining"]
+  - "encouraging, the way up"
+  - ["climbing, bigger and bigger", "a quiet reminder"]
+quality:
+  - ["interested", "calm, all is well"]
+  - ["worried, it gets darker", "serious, danger"]
+  - "a stern warning"
+per-user:
+  - ["leaning in, a twist", "clear"]
+  - "fair, it makes sense"
+  - ["patient", "a warning"]
+opt-in:
+  - ["respectful", "firm and clear"]
+  - ["encouraging", "considerate"]
+  - ["sincere", "respectful"]
+try-whatsapp:
+  - ["clear and helpful, here it is in the app", "reassuring"]
+  - ["brisk", "helpful"]

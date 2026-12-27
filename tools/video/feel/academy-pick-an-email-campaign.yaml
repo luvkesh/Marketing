@@ -1,0 +1,55 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "wistful, then a sting"
+open:
+  - ["admiring, dreamy", "flat, a door slams"]
+diwali:
+  - ["proud, festive", "dreamy, lovely"]
+  - "hopeful"
+  - ["shocked, deflated", "fair, easy", "firm, the penny drops"]
+this-season:
+  - "energetic, a deadline ahead"
+  - "hopeful, an easy sum"
+chances:
+  - "careful, so few"
+  - ["firm", "a sinking feeling"]
+newsletter:
+  - "clear, two of them"
+  - ["warm, unhurried", "fond, a friend who writes"]
+campaign:
+  - ["brisk, focused", "urgent, now"]
+  - ["wise, a line to remember", "decisive"]
+chain:
+  - ["energetic, link by link", "clear, one follows from the other"]
+  - ["clear", "honest, a smile"]
+  - ["the last link, serious", "exact", "a stern little warning"]
+vague:
+  - ["a shrug", "amused, of course it does"]
+directed:
+  - "clear, building piece by piece"
+  - "satisfied, you are the judge"
+calendar-entry:
+  - "clear and helpful"
+  - ["easy", "the first", "clear"]
+  - ["clear", "helpful", "wry, a line to remember"]
+ask-why:
+  - ["curious, press it", "light"]
+  - ["impressed, a good answer", "quick, clear"]
+  - ["leaning in", "dry"]
+checks:
+  - ["strict, back it goes", "shaking the head"]
+  - ["strict", "surprised, no", "proud, respectful"]
+  - ["strict", "firm, a line you do not cross"]
+  - ["serious, respectful", "a teasing promise"]
+route:
+  - ["easy, a map", "clear, the start"]
+  - "warm, introducing her"
+  - ["proud, your turn", "firm, safe"]
+  - "patient"
+  - ["relieved, it all fits", "confident", "a happy sigh"]
+email-page:
+  - ["pleased, there it is", "clear"]
+  - ["crisp", "playful, a little contest"]
+  - ["serious, the moment of truth", "wise, a hard lesson"]
+remember:
+  - ["slowly, one", "two", "three", "delighted, a big finish"]
+  - ["teasing, a new puzzle", "a tense, open question"]

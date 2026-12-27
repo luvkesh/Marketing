@@ -1,0 +1,42 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "thoughtful, a new idea"
+hook:
+  - ["matter of fact", "flat, a form being filled in", "intrigued"]
+  - ["leaning in, slower", "warm and sure"]
+forty-percent:
+  - ["storyteller, amused", "flat, it failed"]
+  - ["curious, the plot thickens", "amazed, a strange number"]
+the-job:
+  - ["storyteller", "playful, an odd question"]
+  - ["sympathetic, picturing the drive", "nodding, it makes sense", "light, amused"]
+  - ["satisfied, the penny drops", "inviting, delicious"]
+persona-vs-job:
+  - ["easy", "reading out a dull form", "flat, no use"]
+  - ["warm, a real wish, a little tired", "moved, tender"]
+  - ["sly, look who it is", "smiling"]
+four-forces:
+  - ["interested", "opening it up", "a push, then a pull, brighter"]
+  - ["quieter", "worried", "anxious, a voice in the head"]
+  - ["heavy, stuck", "wry", "leaning in, the real tip"]
+interview-chat:
+  - ["encouraging", "firm, good advice", "asking gently"]
+  - ["curious", "clear, that is gold"]
+  - ["tender", "kind, a promise"]
+thought-of:
+  - ["respectful", "slow, a line to remember", "clear"]
+entry-points:
+  - ["clear", "picturing it"]
+  - ["brisk, a detective's list", "one after another"]
+  - ["rhythmic", "convinced"]
+moment-search:
+  - ["clear", "amused, silly name"]
+  - ["natural, someone typing a real wish", "practical"]
+  - ["caring", "simple, warm"]
+mistakes:
+  - ["brisk", "clear", "wry, we saw that"]
+  - "shaking the head"
+  - ["building, pushing harder", "kind, a small key"]
+  - "warm, a welcome"
+customer-groups-page:
+  - "clear and helpful, here it is in the app"
+  - ["brisk", "helpful", "serious, respectful"]

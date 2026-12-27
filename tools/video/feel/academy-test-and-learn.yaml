@@ -1,0 +1,37 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "confident, the truth at last"
+hook:
+  - ["storyteller, a small thing", "flat, forgotten"]
+  - "casual, a shrug"
+  - ["amazed, building up", "slowing on the number"]
+twelve:
+  - "impressed"
+  - ["an alarm rings", "suspicious", "pleased, a grin"]
+hit-rate:
+  - ["honest, a little humbled", "one, two, three, the last one sinks"]
+  - ["surprised, so few", "respectful"]
+  - "gentle, a hard truth"
+surprises:
+  - ["intrigued", "amazed, so tiny a thing"]
+  - "impressed"
+  - "building up big, then a flat fall"
+twyman:
+  - ["interested, a wise old rule", "slow, suspicious"]
+  - ["like a detective", "firm", "impressed by the patience"]
+sample-size:
+  - ["easy, let's do the sum", "light", "serious, that is a lot"]
+  - "brighter, far fewer"
+  - ["sinking, an enormous number", "honest, a shrug"]
+small-traffic:
+  - ["admiring", "tired, waiting"]
+  - ["encouraging, be bold", "picturing the choice"]
+  - ["strong, a line to remember", "light"]
+rules:
+  - ["brisk, first of all", "wry, a warning"]
+  - ["clear", "we have seen this before"]
+  - ["patient", "tempting, then stern"]
+  - "fair and firm"
+page-tests:
+  - "clear and helpful, here it is in the app"
+  - ["helpful", "reassuring"]
+  - ["clear", "inviting"]

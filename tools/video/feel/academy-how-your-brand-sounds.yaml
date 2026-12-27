@@ -1,0 +1,69 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "inviting, a playful challenge"
+open:
+  - "amused, setting the scene"
+  - ["gushing, a fake advert voice", "the same fake advert voice, overdone"]
+  - ["playful, asking", "dry, deadpan", "serious now"]
+  - ["leaning in", "quiet, early morning", "tender, vivid, smiling at the end"]
+  - "sure, with a smile"
+same-ai:
+  - "surprised, a reveal"
+  - ["vague, waving a hand", "clear, precise"]
+  - ["firm", "proud, delighted"]
+sunrise:
+  - ["brisk, on to business", "impressed, so much to write"]
+  - ["clear", "warm, a promise"]
+  - ["honest, no time", "determined"]
+compliments:
+  - "easy, a confession"
+  - ["dry, here we go", "gushing, a fake advert voice", "exasperated, laughing"]
+  - ["teasing", "shrugging", "firm, the line to remember"]
+where-you-sit:
+  - ["brisk, the first", "two voices, grand then cheerful"]
+  - "leaning in, it matters"
+  - ["settling", "satisfied"]
+personality:
+  - ["brisk, the second", "warm", "playful, stopping you"]
+  - "warm, tasting each word"
+  - "crisp, a line to remember"
+own-words:
+  - ["brisk, the third", "warm, sincere"]
+  - ["asking", "wise, a good secret"]
+example-post:
+  - ["proud, showing it", "calm", "short, pleased"]
+  - ["caring", "picturing it, a parent's list"]
+  - ["sincere", "warm and honest, a promise", "delighted, so easy"]
+style-card:
+  - ["clear and helpful", "pleased, a perfect fit"]
+  - ["asking", "clear"]
+  - ["easy", "choosing", "warm", "warmer still", "proud"]
+  - "personal"
+what-ai-is-told:
+  - ["curious, something is happening", "intrigued", "quick"]
+  - ["impressed, a small magic", "clear", "firm"]
+  - ["friendly", "satisfied, every time"]
+counter:
+  - ["like a judge, brisk", "clear"]
+  - "a real question, raised eyebrow"
+  - ["a challenge", "asking, one or the other"]
+fix-guideline:
+  - ["warning", "a weary sigh"]
+  - "clever, solve it once"
+suggestion:
+  - "a nice surprise"
+  - ["clear", "reading a label"]
+  - ["thoughtful", "warm, high standards"]
+  - "firm, reassuring"
+tone-section:
+  - ["clear and helpful", "clear"]
+  - "easy, then fond"
+  - "satisfied, it is settled"
+count:
+  - ["energetic, a challenge", "curious", "the number falling, happier each time"]
+  - "delighted, it is working"
+  - "practical"
+  - "clear, finishing strong"
+teaser:
+  - ["crisp, a line to remember", "warm, sure"]
+  - ["quick, a new story", "boastful, a loud advert", "serious, a heavy price"]
+  - "low, a cliffhanger"

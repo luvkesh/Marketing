@@ -355,6 +355,26 @@ next lesson is the one after it in the course file. A change to either draws the
 The words of the two lines are in `mosvideo/series.py`, per language; a language without
 them gets no lines.
 
+## How the lines are said
+
+Owner, 2026-12-27: some words "should be exciting but it sounds very dull", and the course has two
+voices, a woman and a man, "taking turns by chapter". Both are Google's Gemini voices, which take
+direction. `feel/<id>.yaml` holds the direction for every line of a script:
+
+```yaml
+title: bright and inviting, with a hint of mystery
+open:                                  # a scene: one entry a line
+  - leaning in, a secret
+  - ["low and tense", "delighted"]     # or one a sentence
+again: { open: 1 }                     # the take is wrong: ask for its passage once more
+```
+
+Write how the sentence is *meant*, in a few plain words, and give a joke, a warning or a surprise
+its own. A script with such a file will be told by the course's voices; one without keeps its old voice.
+`mosvideo speak <id>` has the passages spoken that are not there yet (each is paid for; the
+workflows do it, `--limit` holds it back), and `mosvideo check` says when a file and its script no
+longer agree.
+
 ## Writing the lines
 
 Follow the voice recipe (`voice/README.md` in the project files): whole spoken sentences,

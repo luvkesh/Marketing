@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { ownFields } from "@/lib/form-fields";
+import { FORM_SAVED_EVENT, ownFields } from "@/lib/form-fields";
 
 /**
  * What the page's forms held when it opened. A step of the guided setup keeps nothing until
@@ -47,9 +47,12 @@ export function UnsavedGuard() {
       event.preventDefault();
     };
     document.addEventListener("reset", noteAgain, true);
+    // ActionForm saves in place (no reset): what it holds after saving is saved.
+    document.addEventListener(FORM_SAVED_EVENT, noteAgain, true);
     window.addEventListener("beforeunload", warn);
     return () => {
       document.removeEventListener("reset", noteAgain, true);
+      document.removeEventListener(FORM_SAVED_EVENT, noteAgain, true);
       window.removeEventListener("beforeunload", warn);
     };
   }, []);

@@ -1,0 +1,45 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "inviting, an open door"
+hook:
+  - ["easy, a little weary", "turning it round"]
+  - ["leaning in", "warm, the secret"]
+three-signals:
+  - ["interested", "ticking them off"]
+  - ["fond", "excited, new people"]
+  - ["clear, the one to watch", "curious, a real question"]
+mosseri:
+  - ["leaning in", "quoting, sincere and clear"]
+hook-rewrite:
+  - ["wry", "amused, of course not"]
+  - ["brighter, warm", "delighted"]
+send-triggers:
+  - ["opening a list, friendly", "fond, two friends"]
+  - "practical"
+  - "wide eyed, a find"
+  - "tender"
+carousel:
+  - ["pleased", "respectful", "a promise, bright"]
+  - "steady, one after another"
+  - ["clear, simple", "warm, saying it to a friend"]
+trial-reel:
+  - ["intrigued, a secret stage", "clear"]
+  - "curious to see"
+  - "pleased, a clear rule"
+test-loop:
+  - ["energetic", "clear"]
+  - "fair, a contest"
+  - "decisive"
+  - ["encouraging", "bright, it grows"]
+lost:
+  - ["a little sad", "warning"]
+  - "firm"
+  - "clear"
+  - ["encouraging, proud", "wise, a good line"]
+google:
+  - ["leaning in, one more secret", "surprised"]
+  - "delighted, look at that"
+  - "practical, then smiling at the pun"
+try-studio:
+  - ["clear and helpful, here it is in the app", "easy"]
+  - "helpful, with a grin at the end"
+  - ["playful", "quick", "respectful"]

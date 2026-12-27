@@ -1,0 +1,37 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "friendly, let's get you connected"
+intro-card:
+  - ["warm", "pleased"]
+  - "respectful"
+  - ["safe", "energetic, let's go"]
+open-page:
+  - "clear"
+  - "easy"
+  - ["clear", "light"]
+sign-in-card:
+  - ["easy", "light"]
+  - "easy"
+  - ["reassuring", "firm, safe"]
+  - ["clear", "asking", "delighted, so quick"]
+practice-form:
+  - ["understanding", "inviting"]
+  - ["clear", "picking one"]
+  - ["easy", "clear"]
+  - ["light", "quick"]
+practice-card:
+  - ["pleased, there it is", "clear"]
+  - ["playful", "firm, honest"]
+sync:
+  - ["relaxed", "a happy sigh"]
+  - ["asking", "clear"]
+  - "easy"
+what-reads:
+  - ["curious", "clear"]
+  - "interested"
+disconnect:
+  - ["understanding", "clear", "calm"]
+  - ["firm, only you", "on the record"]
+wrap-card:
+  - ["delighted, done", "pleased"]
+  - "curious, look what is next"
+  - "respectful, when you are ready"

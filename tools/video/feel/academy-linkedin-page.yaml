@@ -1,0 +1,50 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "curious, two questions in one"
+hook:
+  - ["easy, everyone does", "surprised, admitting it"]
+  - ["intrigued", "slowing down, quiet"]
+dwell:
+  - ["explaining, clear", "a stopwatch starts"]
+  - "quick, gone"
+  - ["serious, cause and effect", "a quiet warning"]
+time-well-spent:
+  - ["fair", "slow, a line to remember"]
+  - ["wry", "warm, helpful"]
+outside-network:
+  - "respectful"
+  - "impressed, slowing on the number"
+  - ["hopeful, a door opens", "short and warm"]
+bait-rewrite:
+  - ["wry", "like a pushy post", "eager and fake"]
+  - ["firm, caught", "generous, giving it away"]
+  - "reading out a quote, sincere"
+shows-less:
+  - "news, firm"
+  - "disapproving"
+  - ["leaning in, a surprise", "amused"]
+  - ["brisk", "dry, a hint of a smile"]
+carousel:
+  - ["bright", "clear, a promise"]
+  - ["pleased, the seconds add up", "nodding"]
+  - ["interested, new", "practical, firm"]
+format-chart:
+  - ["interested", "impressed"]
+  - "clear"
+  - ["fair, hopeful", "friendly warning"]
+ninety-five:
+  - ["interested", "surprised, slowing on the number"]
+  - "clear"
+  - ["doing the sum", "the number shrinks"]
+worked-example:
+  - ["easy, let's do the sum", "hopeful"]
+  - ["the number falls", "sober"]
+  - ["turning it round, bigger", "warm, the real job"]
+be-remembered:
+  - ["wise", "vivid, encouraging"]
+  - "playful, naming a series"
+  - ["narrowing", "firm"]
+  - ["patient", "reading out a quote, gentle humour"]
+try-studio:
+  - ["clear and helpful, here it is in the app", "easy"]
+  - ["playful", "respectful"]
+  - "reassuring, you are in charge"

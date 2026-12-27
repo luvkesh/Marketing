@@ -1,0 +1,48 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "a detective's question"
+hook:
+  - "storyteller, everyone was happy with it"
+  - "suspense, a switch goes off"
+ebay:
+  - ["amazed, almost nothing changed", "dry, of course they were"]
+  - ["fair", "wry, money for nothing"]
+  - ["clear", "slow, a line to remember"]
+brand-search:
+  - ["picturing it", "warm"]
+  - "shaking the head, credit stolen"
+  - ["a real question, slow", "clear"]
+ga4-models:
+  - ["news, brisk", "one, two, three, four", "dry, hardly used"]
+  - ["clear", "matter of fact"]
+  - ["reading out a promise", "leaning in, careful", "sly, spot the difference"]
+double-count:
+  - ["inviting, add it up", "one claim, then another"]
+  - ["and more", "flat, that is a lot"]
+  - ["a drop, the truth", "amused, everyone claims it", "firm, simple"]
+tags:
+  - ["explaining", "invisible, a small loss"]
+  - ["clear", "one, two, three"]
+  - ["practical", "dismayed, over one letter"]
+uber:
+  - ["bigger, a true story", "amazed at the size of it"]
+  - ["suspense, then flat, nothing happened", "wry, caught"]
+lift:
+  - ["confident, this is how you know", "clear", "fair"]
+  - ["clear", "clear, the quiet group"]
+  - ["interested", "slow, the honest number", "plain"]
+google-lift:
+  - ["interested", "clear"]
+  - "exact, a high bar"
+  - "practical"
+  - ["friendly, no worry", "encouraging, a simple way", "honest"]
+mmm-vs-attribution:
+  - ["clear, close up", "a blind spot"]
+  - ["wide, from high above", "news, generous"]
+  - "pleased, it all joins up"
+rule:
+  - ["practical", "fair"]
+  - ["serious, wait", "strong, the line to remember"]
+sales-page:
+  - "clear and helpful, here it is in the app"
+  - "easy, look at it three ways"
+  - "firm, honest"

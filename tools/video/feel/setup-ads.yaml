@@ -1,0 +1,41 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "energetic, ready to go"
+intro-card:
+  - ["excited, inviting", "clear"]
+  - ["brisk", "the first"]
+  - "the second"
+  - ["the third, careful", "pleased", "let's go"]
+ad-account:
+  - ["clear", "easy"]
+  - ["inviting", "reassuring"]
+  - ["easy to follow", "clear"]
+  - "light, done"
+draft-what:
+  - ["clear", "easy"]
+  - ["light", "relieved, already done"]
+  - ["thoughtful", "three clear choices"]
+  - ["helpful", "clear"]
+draft-link:
+  - "clear"
+  - "pleased, there it is"
+  - ["reassuring", "satisfied"]
+draft-money:
+  - ["a little serious", "clear", "picking a number"]
+  - "easy"
+  - ["clear, thoughtful", "exact"]
+  - ["leaning in", "satisfied"]
+campaign-page:
+  - ["clear", "reassuring", "light"]
+  - ["clear, nothing hidden", "safe"]
+  - "proud, look at it"
+checks:
+  - ["thorough", "asking", "asking", "asking"]
+  - ["pleased", "careful, firm"]
+  - ["clever", "a switch goes on"]
+spend:
+  - "watchful, calm"
+  - "open, honest"
+wrap-card:
+  - ["proud, you did it", "clear"]
+  - "safe, reassuring"
+  - ["firm", "inviting"]

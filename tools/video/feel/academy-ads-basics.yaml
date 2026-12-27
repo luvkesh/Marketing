@@ -1,0 +1,39 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "intrigued, a surprising fact"
+hook:
+  - ["easy, a thing everybody knows", "sure of it, playing along"]
+  - ["turning, with a smile", "surprised and pleased, the underdog can win"]
+split-second:
+  - ["quick, something happens in a blink", "brisk, picking and dropping"]
+  - ["firm, a bouncer at the door", "light, naming it"]
+  - "clear, in order"
+  - ["fresh, the race starts again", "understanding, clearing up a puzzle"]
+google-says:
+  - ["leaning in", "reading good news aloud, clear and encouraging"]
+six-factors:
+  - ["interested", "surprising, only the first"]
+  - "clear, counting along"
+  - "clear, keeping the pace"
+  - ["clear, closing the list", "firm, a point worth keeping"]
+quality-score:
+  - ["curious", "confiding, a common mistake"]
+  - ["surprised, really not at all", "helpful, painting a picture"]
+  - "practical, this is what you do"
+break-even:
+  - ["serious but friendly, a rule for every owner", "easy, let's do the sum"]
+  - "light, adding a piece"
+  - ["pleased, there is the answer", "a clear warning"]
+  - ["wise", "light, honest", "encouraging"]
+three-ads:
+  - ["satisfied, now it is easy", "pleased, a good result", "warm, a reward"]
+  - ["raised eyebrow", "serious", "firm, no regrets"]
+fifty:
+  - ["thoughtful", "clear, a number to remember"]
+  - ["concerned", "dry, a small joke"]
+how-many:
+  - ["easy, let's do the sum", "slowly, watching it get thin", "disappointed"]
+  - ["interested", "surprised by how small the answer is"]
+  - ["firm, good advice", "warm, a picture to keep"]
+budgets-page:
+  - ["bright, here it is in the app", "safe and firm"]
+  - ["clear and helpful", "plain"]

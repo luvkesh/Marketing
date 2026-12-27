@@ -1,0 +1,46 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "warm, a small surprise"
+hook:
+  - "easy, waiting and waiting"
+  - "turning it round, impressed"
+three-percent:
+  - "impressed"
+  - ["leaning in", "amazed, so few do so much"]
+  - "fair, honest"
+logo-vs-person:
+  - ["playful, side by side", "flat, an announcement"]
+  - "warm, a human voice"
+  - ["calm", "sincere, the point of it all"]
+anatomy:
+  - ["interested", "clear, practical"]
+  - "intrigued, a near miss, then relief"
+  - ["warm", "nodding, clear"]
+  - ["asking", "light, playful"]
+hook-payoff:
+  - ["brisk", "rhythmic, three beats"]
+  - ["wry", "helpful"]
+the-mix:
+  - ["asking", "clear, generous"]
+  - "light, just one and just one"
+  - ["firm, no copies", "trusting"]
+reply-stat:
+  - ["interested", "impressed, pleased"]
+  - "warm"
+comment-quality:
+  - ["wry", "clear, firm"]
+  - ["helpful", "encouraging, proud"]
+  - ["generous", "stern warning"]
+tla-stat:
+  - ["bright, the next step", "clear"]
+  - "amazed at the number"
+tla-flow:
+  - ["encouraging", "open to everyone"]
+  - ["patient, watching", "smart, confident"]
+  - ["respectful, firm", "sincere"]
+  - "energetic, let it fly"
+rule:
+  - ["clear", "slow, a line to remember"]
+  - ["warm", "heartfelt"]
+try-team:
+  - "clear and helpful, here it is in the app"
+  - ["warm, inviting", "reassuring"]

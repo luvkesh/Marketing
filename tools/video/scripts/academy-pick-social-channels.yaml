@@ -255,7 +255,7 @@ chapters:
                   tall: { x: 50, y: 22, w: 80, size: 4.6 }, square: { x: 50, y: 16, w: 74, size: 3.8 } }
               - { kind: card, line: 1, word: { en: be compared, hi: तुलना }, icon: search, text: { en: "Be compared", hi: "तुलना में टिकना" }, note: { en: "Your website, Google", hi: "आपकी वेबसाइट, गूगल" }, x: 52, y: 30, w: 52, size: 4.6,
                   tall: { x: 50, y: 32, w: 80, size: 4.6 }, square: { x: 50, y: 30, w: 74, size: 3.8 } }
-              - { kind: card, line: 2, word: { en: be talked to, hi: बातचीत }, icon: message-circle, text: { en: "Be talked to", hi: "बातचीत होना" }, note: { en: "WhatsApp, email", hi: "व्हाट्सऐप, ईमेल" }, x: 84, y: 30, w: 52, size: 4.6,
+              - { kind: card, line: 2, word: { en: be talked to, hi: बातचीत }, icon: message-circle, text: { en: "Be talked to", hi: "बातचीत होना" }, note: { en: "WhatsApp, email", hi: "व्हाट्सऐप, ईमेल" }, x: 82, y: 30, w: 50, size: 4.6,
                   tall: { x: 50, y: 42, w: 80, size: 4.6 }, square: { x: 50, y: 44, w: 74, size: 3.8 } }
               - { kind: stamp, tone: gold, line: 3, after: 0.1, text: { en: "Each job once", hi: "हर काम एक बार" }, x: 52, y: 54, size: 10, rot: -6,
                   tall: { x: 50, y: 56, size: 7.6 }, square: { x: 50, y: 60, size: 6.4 } }
@@ -508,7 +508,7 @@ chapters:
               - { kind: count, line: 2, word: { en: Four channels, hi: चार चैनलों }, to: 4, dur: 0.6, label: { en: "checked every week", hi: "हर हफ़्ते जाँचे गए" }, x: 30, y: 50,
                   tall: { x: 50, y: 32 }, square: { x: 26, y: 46 } }
               - { kind: count, line: 2, word: { en: eight, hi: आठ }, to: 8, dur: 0.6, label: { en: "you never open", hi: "जिन्हें आप कभी नहीं खोलते" }, x: 72, y: 50,
-                  tall: { x: 50, y: 56 }, square: { x: 76, y: 46 } }
+                  tall: { x: 50, y: 56 }, square: { x: 72, y: 46 } }
               - { kind: stamp, tone: good, line: 2, word: { en: beat, hi: बेहतर }, after: 0.1, text: { en: "4 wins", hi: "4 जीते" }, x: 30, y: 74, size: 9, rot: -6,
                   tall: { x: 50, y: 44, size: 8 }, square: { x: 32, y: 68, size: 5 } }
             fx:

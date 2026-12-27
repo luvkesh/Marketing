@@ -61,6 +61,9 @@ body { font-family: "Sora Variable", "Noto Sans Devanagari", "Noto Sans CJK JP",
 .pill.chapter { font-size: 28px; padding: 14px 26px; color: var(--green); }
 .pill .num { color: var(--gold); font-weight: 700; }
 .pill .bar { width: 8px; height: 34px; border-radius: 4px; background: linear-gradient(var(--green), var(--gold)); }
+/* A title card that comes after a film's opening scenes: the title alone, large. */
+.stage.brief .title { font-size: 118px; width: 1200px; text-wrap: balance; }
+.stage.brief .kicker { font-size: 36px; top: 232px; }
 .end .title { top: 380px; text-align: center; left: 200px; width: ${W - 400}px; font-size: 76px; text-wrap: balance; }
 .end .logo { left: 50%; transform: translateX(-50%); top: 276px; height: 50px; }
 /* A lesson of a course: where it stands on its title card, and what follows on its end card. */
@@ -71,6 +74,8 @@ body { font-family: "Sora Variable", "Noto Sans Devanagari", "Noto Sans CJK JP",
 .stage.tall .logo { left: 80px; top: 250px; height: 44px; }
 .stage.tall .icon { width: 300px; height: 300px; left: 80px; right: auto; top: 380px; }
 .stage.tall .title { left: 80px; top: 740px; width: 920px; font-size: 84px; }
+.stage.tall.brief .title { font-size: 104px; width: 920px; }
+.stage.tall.brief .kicker { font-size: 40px; top: 704px; }
 .stage.tall .summary { left: 80px; width: 920px; font-size: 36px; }
 .stage.tall.end .logo { left: 50%; top: 720px; height: 56px; }
 .stage.tall.end .title { left: 90px; top: 820px; width: 900px; font-size: 64px; }
@@ -81,6 +86,8 @@ body { font-family: "Sora Variable", "Noto Sans Devanagari", "Noto Sans CJK JP",
 .stage.square .logo { left: 60px; top: 64px; height: 36px; }
 .stage.square .icon { width: 170px; height: 170px; right: 60px; top: 50px; }
 .stage.square .title { left: 60px; top: 250px; width: 960px; font-size: 62px; }
+.stage.square.brief .title { font-size: 84px; width: 960px; }
+.stage.square.brief .kicker { font-size: 32px; top: 184px; }
 .stage.square .summary { left: 60px; width: 960px; font-size: 29px; }
 .stage.square.end .logo { left: 50%; top: 360px; height: 46px; }
 .stage.square.end .title { left: 90px; top: 450px; width: 900px; font-size: 52px; }
@@ -114,11 +121,11 @@ function html(item, spec) {
   const shape = spec.shape ?? "wide";
   switch (item.kind) {
     case "title":
-      return `<div class="stage ${shape}${item.kicker ? " series" : ""}"><img class="logo" src="${logo()}">
+      return `<div class="stage ${shape}${item.kicker ? " series" : ""}${item.summary ? "" : " brief"}"><img class="logo" src="${logo()}">
         ${item.icon ? picture(item.icon) : ""}
         ${item.kicker ? `<div class="kicker">${esc(item.kicker)}</div>` : ""}
         <div class="title" id="t">${esc(item.title)}</div>
-        <div class="summary" id="s">${esc(item.summary)}</div></div>`;
+        ${item.summary ? `<div class="summary" id="s">${esc(item.summary)}</div>` : ""}</div>`;
     case "end":
       return `<div class="stage end ${shape}"><img class="logo" src="${logo()}"><div class="title" id="t">${esc(item.title)}</div>
         ${item.next ? `<div class="next" id="n"><b>${esc(item.next.label)}</b>${esc(item.next.title)}</div>` : ""}</div>`;
@@ -177,6 +184,11 @@ async function main() {
       const problem = await page.evaluate(([, foot]) => {
         const t = document.getElementById("t"), s = document.getElementById("s");
         let fs = parseFloat(getComputedStyle(t).fontSize);
+        // A card without a summary only has to hold its title.
+        if (!s) {
+          while (t.getBoundingClientRect().bottom > foot && fs > 44) { fs -= 4; t.style.fontSize = `${fs}px`; }
+          return null;
+        }
         const place = () => { s.style.top = `${t.getBoundingClientRect().bottom + 36}px`; return s.getBoundingClientRect().bottom; };
         while (place() > foot && fs > 44) { fs -= 4; t.style.fontSize = `${fs}px`; }
         // Then the summary gets a little smaller; one still too long is for the writer to cut.

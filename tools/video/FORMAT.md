@@ -240,6 +240,58 @@ An Academy lesson with motion scenes lists `sources: [{title, url}]` at the top:
 written from (the platform's own pages first, then reporting that quotes them). Every number
 on screen says where it is from, in `source`. Example numbers are said to be examples.
 
+## Acted scenes: the `story` template
+
+Owner, 2026-12-27: "There are no visuals and motion graphics to support the video and the
+stories. There should be high quality motion graphics please", and videos should be "a lot more
+engaging and attention-grabbing". A `story` scene is a small stage (`motion/story.js`): a place,
+characters and things that come in and act, words, and effects, each on the word the voice is
+saying. `academy-director-mindset` is the lesson to copy from.
+
+```yaml
+motion:
+  template: story
+  data:
+    set: tribunal                    # assets/story/set-tribunal.webp fills the frame
+    tag: { en: "What happened", hi: ... }
+    camera: [{ x: 50, y: 40, zoom: 1.6 }, { line: 1, x: 50, y: 50, zoom: 1.0, dur: 1.2 }]
+    cast:
+      - { art: gavel, x: 60, y: 48, h: 14, line: 0, enter: drop,
+          acts: [{ do: swing, line: 1, word: { en: pays, hi: भरेगी } }], tall: { x: 70 } }
+    words:
+      - { kind: count, line: 1, to: 812, prefix: "$", label: { en: ..., hi: ... }, x: 50, y: 74 }
+    fx:
+      - { fx: coins, line: 1, from: [70, 40], to: [30, 60] }
+```
+
+**Moments.** `line: 1` is when that line starts. `word: { en: ..., hi: ... }` waits for that word
+in the line, and `after: 0.3` adds seconds (or takes them off). `until`, `choose` and `gone` hold
+a second moment. The build listens to each take for the rests between its sentences
+(`mosvideo/pace.py`), so a moment comes within a word of the voice in every language. The check
+refuses a word its line does not say.
+
+**Places** are hundredths of the frame: `x`, `y` (where the feet stand, or a word's middle) and
+`h`, a height in hundredths of the frame's short side. With `on_set: true` they are hundredths of
+the set's picture instead, so a thing stays on its desk or its road in every shape. `tall:`,
+`square:` and `narrow:` (both) change any field for that shape.
+
+| part | what it takes |
+| --- | --- |
+| `cast` | `art` (`assets/story/<name>.webp`, or `icon-<name>` for one of the app's own 3D objects), `enter` (fade, rise, left, right, pop, drop), `idle` (breathe, float, none), `behind`, `mirror`, `acts` (`do`: move, hop, shake, tilt, swing, swap, flip, dim, light, glow, strain, leave) |
+| `words` | `kind`: line, bubble, stamp, count (`to`), card (`icon`), sign; `text`, `accent`, `size`, `w`, `at`, `until` |
+| `fx` | coins (`style: pin` for pins), burst, dust, confetti, steam, spot, arrow, posts, beam, quake, dial, lamp, paint |
+
+**Sounds** come from the scene itself (`mosvideo/sfx.py`): what lands, pops up, is stamped,
+counted or hit makes one short, soft sound at the moment it is seen, each kind its own. Nothing
+is written in the script for them, and none is a whoosh (owner: "Pls ensure subtle sounds").
+
+**Opening with the story.** `title_after: <scene id>` at the top of a script starts the film in
+the middle of its story and shows the title card after that scene of the first chapter.
+
+**Checks.** `stills` and the build look at the words just before each one goes, and at the end:
+text on other text, off the screen, or (tall film) where the apps put their own buttons stops the
+build. New pictures go in `assets/story/` with a line in its README; no real person's likeness.
+
 ## More shapes: the 4K master and the social films
 
 Owner, 2026-12-22: "Export the master video in 4K UHD, 16:9. Create additional 9:16 and 1:1
@@ -317,7 +369,7 @@ Per video: `<id>/<lang>.mp4` (1920x1080, H.264, AAC, -16 LUFS), `<id>/<lang>.vtt
 (subtitles, one cue per line), `<id>/<lang>.chapters.vtt`, `<id>/poster.jpg` and a
 `manifest.json` entry (title, summary, kind, languages, length, chapters, a fingerprint of
 what it was made from). Locally they go to `tools/video/out/`; the workflow uploads them to
-the guide videos bucket, and the app plays them from there. Size: under 4 MB a minute, or 8 MB a minute for a video with motion scenes (their gradients band at less).
+the guide videos bucket, and the app plays them from there. Size: under 4 MB a minute, 8 MB a minute for a video with motion scenes (their gradients band at less), or 16 for one with acted scenes, where the whole picture moves.
 
 A script with `formats:` also gets `<id>/<lang>.4k.mp4`, `<lang>.9x16.mp4` and `<lang>.1x1.mp4`
 beside them, listed in its manifest entry as `formats: {<lang>: {uhd | vertical | square:

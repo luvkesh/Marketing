@@ -12,6 +12,7 @@ fixture: demo-business
 music: bright
 narrator: fenrir
 icon: "brand:google_ads"
+title_after: hook
 sources:
   - { title: "About keyword matching options (Google Ads Help, read 21 Dec 2026)", url: "https://support.google.com/google-ads/answer/7478529?hl=en" }
   - { title: "Introducing AI Max for Search campaigns (Google, 6 May 2025)", url: "https://blog.google/products/ads-commerce/google-ai-max-for-search-campaigns/" }
@@ -22,38 +23,54 @@ chapters:
   - id: searches
     title: { en: "You buy searches, not keywords", hi: "आप कीवर्ड नहीं, खोजें ख़रीदते हैं" }
     scenes:
+      # The copywriter hands over a keyword like an order; the search hero reads the real searches by meaning.
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Google Ads, past the basics", hi: "गूगल ऐड्स, बुनियादी बातों से आगे" }
-            lines:
-              - { text: { en: You don't buy keywords., hi: आप कीवर्ड नहीं ख़रीदते। }, line: 0 }
-              - { text: { en: You buy the searches they match., hi: आप वे खोजें ख़रीदते हैं जिनसे वे मेल खाते हैं। }, accent: { en: searches, hi: खोजें }, line: 1 }
+            set: stage
+            tag: { en: "Google Ads Help · Keyword matching", hi: "Google Ads Help · Keyword matching" }
+            camera:
+              - { x: 30, y: 58, zoom: 1.15 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-copywriter, x: 18, y: 97, h: 62, enter: left, acts: [{ do: hop, line: 0, word: { en: pay for, hi: पैसे देते }, amt: 4 }, { do: tilt, line: 0, word: { en: description, hi: ब्योरा }, rot: -6 }, { do: dim, line: 1, word: { en: by meaning, hi: मतलब से }, to: 0.6 }] }
+              - { art: hero-search, x: 82, y: 97, h: 62, line: 1, after: -0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: real searches, hi: असली खोजें }, amt: 5 }, { do: glow, line: 1, word: { en: by meaning, hi: मतलब से }, to: 0.7 }] }
+            words:
+              - { kind: bubble, line: 0, after: 0.2, side: left, text: { en: "I'll buy this keyword!", hi: "मैं यह कीवर्ड ख़रीदूँगा!" }, x: 34, y: 34, w: 36, size: 5.4, dur: 0.7, until: { line: 0, word: { en: description, hi: ब्योरा }, after: -0.2 } }
+              - { kind: card, line: 0, word: { en: description, hi: ब्योरा }, icon: notebook-pen, text: { en: "A keyword only describes the searches you want", hi: "कीवर्ड बस उन खोजों का ब्योरा है जो आप चाहते हैं" }, x: 50, y: 28, w: 72, size: 4.8, until: { line: 1, after: -0.15 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: by meaning, hi: मतलब से }, after: 0.1, text: { en: "Read by meaning", hi: "मतलब से पढ़ा" }, x: 50, y: 22, size: 6.2, rot: -2 }
+            fx:
+              - { fx: posts, line: 1, word: { en: real searches, hi: असली खोजें }, from: [82, 56], n: 8, dur: 1.0, wall: [32, 36, 36, 34], cols: 4 }
+              - { fx: spot, line: 1, word: { en: by meaning, hi: मतलब से }, at: [82, 60], size: 30 }
         say:
           - en: A keyword is not what you pay for. It is only a description of the searches you want.
             hi: कीवर्ड वह चीज़ नहीं जिसके आप पैसे देते हैं। वह बस उन खोजों का एक ब्योरा है जो आप चाहते हैं।
           - en: Google decides which real searches fit that description. And today, it reads them by meaning, not by the exact words.
             hi: गूगल तय करता है कि कौन सी असली खोजें उस ब्योरे में फ़िट होती हैं। और आज वह उन्हें शब्दों से नहीं, मतलब से पढ़ता है।
+      # Late at night the researcher types Google's own example keyword and watches the searches it buys.
       - id: googles-example
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            kicker: { en: "Google's own example", hi: "गूगल का अपना उदाहरण" }
-            title: { en: "One broad keyword, many searches", hi: "एक ब्रॉड कीवर्ड, कई खोजें" }
-            platform: google
-            format: search
-            query: { en: how to cut carbs for beginners, hi: how to cut carbs for beginners }
-            results:
-              - { url: "Sponsored · diet.example", title: { en: "Low carb diet plan", hi: "Low carb diet plan" }, snippet: { en: "Shown for the broad keyword low carb diet plan", hi: "ब्रॉड कीवर्ड low carb diet plan के लिए दिखा" }, best: true, line: 1 }
-              - { url: "Also matched, per Google", title: { en: "carb free foods · low carb diets", hi: "carb free foods · low carb diets" }, snippet: { en: "Related searches the same keyword can show on", hi: "मिलती-जुलती खोजें जिन पर यही कीवर्ड दिख सकता है" }, line: 1 }
-            callouts:
-              - { text: { en: "The keyword is low carb diet plan, in broad match", hi: "कीवर्ड है low carb diet plan, ब्रॉड मैच में" }, line: 0 }
-              - { text: { en: Google shows it on related searches, hi: गूगल इसे मिलती-जुलती खोजों पर दिखाता है }, accent: { en: related searches, hi: मिलती-जुलती खोजों }, line: 1 }
-              - { text: { en: So read what people really typed, hi: इसलिए देखिए कि लोगों ने असल में क्या टाइप किया }, line: 2 }
-            source: "Google Ads Help, About keyword matching options"
+            set: night-desk
+            tag: { en: "Google's own example", hi: "गूगल का अपना उदाहरण" }
+            camera:
+              - { x: 30, y: 60, zoom: 1.15 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 20, y: 97, h: 68, acts: [{ do: hop, line: 0, word: { en: broad match, hi: ब्रॉड मैच }, amt: 4 }, { do: shake, line: 1, word: { en: never wrote, hi: कभी लिखे }, amt: 0.7 }, { do: move, line: 2, x: 28, dur: 0.8, steps: 3 }, { do: glow, line: 2, word: { en: the truth, hi: वही सच }, to: 0.7 }] }
+            words:
+              - { kind: card, line: 0, word: { en: low carb diet plan, hi: लो कार्ब डाइट प्लान }, icon: search, text: { en: "Keyword: low carb diet plan", hi: "कीवर्ड: low carb diet plan" }, note: { en: "broad match", hi: "ब्रॉड मैच" }, x: 68, y: 24, w: 66, size: 4.6 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: carb free foods, hi: कार्ब फ़्री फ़ूड्स }, text: { en: "carb free foods", hi: "carb free foods" }, x: 66, y: 62, size: 5, rot: -2, until: { line: 1, word: { en: for beginners, hi: कार्ब कैसे घटाएँ }, after: -0.15 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: for beginners, hi: कार्ब कैसे घटाएँ }, text: { en: "how to cut carbs for beginners", hi: "how to cut carbs for beginners" }, x: 66, y: 62, size: 5, rot: 2, until: { line: 2, word: { en: the truth, hi: वही सच }, after: -0.15 } }
+              - { kind: bubble, line: 1, word: { en: never wrote, hi: कभी लिखे }, after: 0.1, side: left, text: { en: "I never wrote that!", hi: "यह तो मैंने लिखा ही नहीं!" }, x: 38, y: 30, w: 28, size: 4.6, dur: 0.6, until: { line: 2, after: -0.15 } }
+              - { kind: stamp, style: board, tone: good, line: 2, word: { en: the truth, hi: वही सच }, text: { en: "Typed = truth", hi: "टाइप किया = सच" }, x: 66, y: 62, size: 5.2 }
+            fx:
+              - { fx: lamp, line: 0, at: [24, 40], size: 24, amt: 0.6 }
+              - { fx: coins, line: 2, word: { en: money went, hi: पैसा गया }, from: [30, 60], to: [74, 70], n: 12, dur: 1.1 }
         say:
           - en: Here is the example from Google's own help page. The keyword is low carb diet plan, in broad match.
             hi: यह गूगल के अपने हेल्प पेज का उदाहरण है। कीवर्ड है लो कार्ब डाइट प्लान, ब्रॉड मैच में।
@@ -61,17 +78,26 @@ chapters:
             hi: गूगल कहता है कि यह कीवर्ड कार्ब फ़्री फ़ूड्स, और शुरुआत करने वालों के लिए कार्ब कैसे घटाएँ, जैसी खोजों पर दिख सकता है। ऐसे शब्द जो आपने कभी लिखे ही नहीं।
           - en: So the keyword list is a guess. What people actually typed is the truth, and that is where your money went.
             hi: इसलिए कीवर्ड की लिस्ट एक अंदाज़ा है। लोगों ने असल में क्या टाइप किया, वही सच है, और वहीं आपका पैसा गया।
+      # In the shop, three labels go up on three shelves, and the one marked exact turns out not to be.
       - id: match-types
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: The three match types today, hi: आज के तीन मैच टाइप }
-            items:
-              - { icon: globe, text: { en: "Broad: searches related to your keyword", hi: "ब्रॉड: आपके कीवर्ड से जुड़ी खोजें" }, accent: { en: related, hi: जुड़ी }, line: 0 }
-              - { icon: search, text: { en: "\"Phrase\": searches that include its meaning", hi: "\"फ़्रेज़\": जिन खोजों में उसका मतलब शामिल हो" }, accent: { en: its meaning, hi: उसका मतलब }, line: 1 }
-              - { icon: target, text: { en: "[Exact]: the same meaning or the same intent", hi: "[एग्ज़ैक्ट]: वही मतलब या वही इरादा" }, accent: { en: same intent, hi: वही इरादा }, line: 2 }
-            source: "Google Ads Help, About keyword matching options"
+            set: shop
+            tag: { en: "Google Ads Help · Keyword matching", hi: "Google Ads Help · Keyword matching" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.1 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-seo, x: 20, y: 97, h: 62, acts: [{ do: hop, line: 0, word: { en: broad match, hi: ब्रॉड मैच }, amt: 4 }, { do: move, line: 1, x: 26, dur: 0.8, steps: 3 }, { do: shake, line: 2, word: { en: not exact, hi: बिल्कुल एग्ज़ैक्ट नहीं }, amt: 0.7 }] }
+            words:
+              - { kind: card, line: 0, word: { en: broad match, hi: ब्रॉड मैच }, icon: globe, text: { en: "Broad: related searches", hi: "ब्रॉड: जुड़ी खोजें" }, x: 64, y: 22, w: 80, size: 4.4 }
+              - { kind: card, line: 1, after: 0.1, icon: search, text: { en: "\"Phrase\": includes its meaning", hi: "\"फ़्रेज़\": उसका मतलब शामिल" }, x: 64, y: 40, w: 80, size: 4.4 }
+              - { kind: card, line: 2, after: 0.1, icon: target, text: { en: "[Exact]: same meaning or intent", hi: "[एग्ज़ैक्ट]: वही मतलब या इरादा" }, x: 64, y: 58, w: 80, size: 4.4 }
+              - { kind: stamp, line: 2, word: { en: not exact, hi: बिल्कुल एग्ज़ैक्ट नहीं }, after: 0.15, text: { en: "Not exact any more", hi: "अब एग्ज़ैक्ट नहीं" }, x: 64, y: 78, size: 5.4, rot: -5 }
+            fx:
+              - { fx: quake, line: 2, word: { en: not exact, hi: बिल्कुल एग्ज़ैक्ट नहीं }, after: 0.3, amt: 0.6 }
         say:
           - en: In Google's words today, broad match can show your ad on searches related to your keyword.
             hi: आज गूगल के शब्दों में, ब्रॉड मैच आपका विज्ञापन आपके कीवर्ड से जुड़ी खोजों पर दिखा सकता है।
@@ -79,43 +105,57 @@ chapters:
             hi: फ़्रेज़ मैच, जो कोट्स में लिखा जाता है, उन खोजों पर दिखता है जिनमें उसका मतलब शामिल हो।
           - en: And exact match, in square brackets, is not exact any more. It covers searches with the same meaning, or the same intent.
             hi: और एग्ज़ैक्ट मैच, जो स्क्वेयर ब्रैकेट में लिखा जाता है, अब बिल्कुल एग्ज़ैक्ट नहीं रहा। यह उसी मतलब, या उसी इरादे वाली खोजों पर भी दिखता है।
-
   - id: broad-and-bidding
     title: { en: Broad match needs a brain behind it, hi: ब्रॉड मैच के पीछे दिमाग़ चाहिए }
     scenes:
+      # In court, the judge reads Google's own words and the gavel falls on "critical".
       - id: critical
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            brand: google_ads
-            text: { en: "“It's critical to use Smart Bidding with broad match.”", hi: "“ब्रॉड मैच के साथ स्मार्ट बिडिंग इस्तेमाल करना बहुत ज़रूरी है।”" }
-            accent: { en: critical, hi: बहुत ज़रूरी }
-            who: Google Ads Help
-            role: { en: About keyword matching options, hi: कीवर्ड मैचिंग के विकल्पों के बारे में }
-            source: "Google Ads Help, About keyword matching options"
-            line: 0
+            set: tribunal
+            tag: { en: "Google Ads Help · Keyword matching", hi: "Google Ads Help · Keyword matching" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 0, word: { en: critical, hi: बहुत ज़रूरी }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, enter: fade, shadow: false,
+                  acts: [{ do: hop, line: 0, word: { en: critical, hi: बहुत ज़रूरी }, amt: 0.8, dur: 0.3 }] }
+              - { art: gavel, on_set: true, x: 59.5, y: 41, h: 8.5, line: 0, after: -0.4, enter: pop, shadow: false, idle: none, pivot: [0.95, 0.5], front: true,
+                  acts: [{ do: swing, line: 0, word: { en: critical, hi: बहुत ज़रूरी }, after: -0.5, back: 40, rot: -6, dur: 0.6 }] }
+            words:
+              - { kind: card, line: 0, word: { en: critical, hi: बहुत ज़रूरी }, after: 0.1, icon: message-quote, text: { en: "“It's critical to use Smart Bidding with broad match.”", hi: "“ब्रॉड मैच के साथ स्मार्ट बिडिंग इस्तेमाल करना बहुत ज़रूरी है।”" }, note: { en: "Google Ads Help, About keyword matching options", hi: "Google Ads Help, About keyword matching options" }, accent: { en: critical, hi: बहुत ज़रूरी }, x: 25, y: 42, w: 72, size: 4.2 }
+              - { kind: card, line: 0, word: { en: every search is different, hi: हर खोज अलग }, icon: search, text: { en: "Every search is different", hi: "हर खोज अलग होती है" }, x: 77, y: 42, w: 60, size: 4.4, until: { line: 0, word: { en: signals, hi: संकेत }, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: signals, hi: संकेत }, icon: compass, tone: good, text: { en: "A bid only where it fits", hi: "बोली सिर्फ़ वहीं, जहाँ सही बैठे" }, x: 77, y: 42, w: 60, size: 4.4 }
+            fx:
+              - { fx: burst, on_set: true, line: 0, word: { en: critical, hi: बहुत ज़रूरी }, after: 0.05, at: [51.6, 40.6], size: 30, over: true }
         say:
           - en: Google is unusually direct about this. It says it is critical to use Smart Bidding with broad match. Its reason is that every search is different, and Smart Bidding reads the signals of each one at auction time, to bid only where it fits.
             say_as: { use: verb }
             hi: गूगल इस बारे में बहुत सीधा है। वह कहता है कि ब्रॉड मैच के साथ स्मार्ट बिडिंग इस्तेमाल करना बहुत ज़रूरी है। उसकी वजह यह है कि हर खोज अलग होती है, और स्मार्ट बिडिंग नीलामी के पल हर खोज के संकेत पढ़कर सिर्फ़ वहीं बोली लगाती है जहाँ वह सही बैठे।
+      # On the road, one fixed bid pays the same fare for a job hunter and a family; Smart Bidding sets each fare.
       - id: broad-pairs
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "The same broad keyword, two setups", hi: "एक ही ब्रॉड कीवर्ड, दो तरीके" }
-            left:
-              label: { en: "Broad match, manual bids", hi: "ब्रॉड मैच, हाथ से बोली" }
-              text: { en: "Every related search pays the same bid, good or bad", hi: "हर जुड़ी हुई खोज पर वही बोली, अच्छी हो या बुरी" }
-              line: 0
-            right:
-              label: { en: "Broad match, Smart Bidding", hi: "ब्रॉड मैच, स्मार्ट बिडिंग" }
-              text: { en: "Each search gets its own bid, from the signals at auction time", hi: "हर खोज को अपनी बोली, नीलामी के पल के संकेतों से" }
-              accent: { en: its own bid, hi: अपनी बोली }
-              line: 1
-            verdict: { text: { en: "It can only learn from bookings you count as conversions", hi: "वह सिर्फ़ उन्हीं बुकिंग से सीख सकती है जिन्हें आप कन्वर्ज़न के रूप में दर्ज करते हैं" }, accent: { en: count as conversions, hi: कन्वर्ज़न के रूप में दर्ज }, line: 2 }
-            source: "Google Ads Help, About keyword matching options"
+            set: road
+            tag: { en: "An example", hi: "एक उदाहरण" }
+            camera:
+              - { x: 30, y: 60, zoom: 1.15 }
+              - { line: 0, word: { en: jobs in Goa, hi: नौकरी }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: minibus, x: 20, y: 96, h: 34, enter: left, idle: none, acts: [{ do: move, line: 0, word: { en: burn money, hi: पैसा जलाने }, x: 26, dur: 1.0 }] }
+              - { art: hero-strategist, x: 84, y: 97, h: 60, line: 1, after: -0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: its own bid, hi: अपनी बोली }, amt: 5 }, { do: glow, line: 1, word: { en: its own bid, hi: अपनी बोली }, to: 0.7 }, { do: shake, line: 2, word: { en: nothing to learn, hi: सीखने को कुछ नहीं }, amt: 0.7 }] }
+            words:
+              - { kind: card, line: 0, word: { en: jobs in Goa, hi: नौकरी }, icon: package, tone: bad, text: { en: "“jobs in Goa”", hi: "“गोवा में नौकरी”" }, note: { en: "same bid", hi: "वही बोली" }, x: 46, y: 24, w: 51, size: 4.6, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: family package, hi: फ़ैमिली पैकेज }, icon: users, tone: good, text: { en: "“Goa family package”", hi: "“गोवा फ़ैमिली पैकेज”" }, note: { en: "same bid", hi: "वही बोली" }, x: 76, y: 24, w: 51, size: 4.6, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 1, word: { en: its own bid, hi: अपनी बोली }, icon: compass, tone: good, text: { en: "Each search, its own bid", hi: "हर खोज, अपनी बोली" }, note: { en: "learnt from your conversions", hi: "आपके कन्वर्ज़न से सीखा" }, x: 52, y: 26, w: 69, size: 4.8, until: { line: 2, word: { en: not counted, hi: दर्ज नहीं }, after: -0.15 } }
+              - { kind: stamp, style: board, tone: bad, line: 2, word: { en: not counted, hi: दर्ज नहीं }, text: { en: "No bookings counted", hi: "बुकिंग दर्ज नहीं" }, x: 52, y: 24, size: 5.2 }
+            fx:
+              - { fx: coins, line: 0, word: { en: burn money, hi: पैसा जलाने }, from: [26, 70], to: [60, 30], n: 14, dur: 1.2 }
+              - { fx: steam, line: 0, word: { en: burn money, hi: पैसा जलाने }, after: 0.3, at: [26, 78] }
         say:
           - en: Broad match with a fixed bid is a classic way to burn money. A related search from someone looking for jobs in Goa could pay the same as one for a Goa family package.
             hi: ब्रॉड मैच के साथ एक तय बोली, पैसा जलाने का पुराना तरीका है। गोवा में नौकरी ढूँढ रहे किसी व्यक्ति की मिलती-जुलती खोज भी उतनी ही महँगी पड़ सकती है जितनी गोवा फ़ैमिली पैकेज की खोज।
@@ -123,26 +163,29 @@ chapters:
             hi: स्मार्ट बिडिंग के साथ हर खोज को अपनी बोली मिलती है, और सिस्टम आपके कन्वर्ज़न से सीखता है कि कौन सी खोजें ग्राहक बनती हैं।
           - en: But it can only learn from what you tell it. If bookings are not counted as conversions, broad match has nothing to learn from.
             hi: लेकिन वह सिर्फ़ उसी से सीख सकता है जो आप उसे बताते हैं। अगर बुकिंग कन्वर्ज़न के रूप में दर्ज नहीं होतीं, तो ब्रॉड मैच के पास सीखने को कुछ नहीं।
-
   - id: ai-max-pmax
     title: { en: When Google writes the ad, hi: जब गूगल विज्ञापन लिखता है }
     scenes:
+      # On the stage, the AI helper takes a bow while Google reads out its own numbers.
       - id: ai-max-stat
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "AI Max for Search, Google, May 2025", hi: "सर्च के लिए AI Max, गूगल, मई 2025" }
-            title: { en: More conversions at a similar cost, hi: मिलती-जुलती लागत पर ज़्यादा कन्वर्ज़न }
-            value: 14
-            suffix: { en: "%", hi: "%" }
-            label: { en: "Typical lift Google reports when advertisers turn on AI Max", hi: "AI Max चालू करने पर गूगल का बताया आम फ़ायदा" }
-            accent: { en: Google reports, hi: गूगल का बताया }
-            bars:
-              - { label: { en: All advertisers, hi: सभी विज्ञापनदाता }, value: 14, text: { en: "+14%", hi: "+14%" }, line: 0 }
-              - { label: { en: Mostly exact and phrase keywords, hi: ज़्यादातर एग्ज़ैक्ट और फ़्रेज़ कीवर्ड }, value: 27, text: { en: "+27%", hi: "+27%" }, best: true, line: 1 }
-            source: "Google, AI Max for Search campaigns, 6 May 2025 (Google's internal data)"
-            line: 0
+            set: stage
+            tag: { en: "Google, May 2025 · Google's own figures", hi: "गूगल, मई 2025 · गूगल के अपने आँकड़े" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.1 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: chatbot-happy, x: 22, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: fourteen percent, hi: चौदह प्रतिशत }, amt: 5 }, { do: hop, line: 1, word: { en: twenty seven, hi: सत्ताईस }, amt: 6 }, { do: tilt, line: 2, word: { en: test them, hi: परखिए }, rot: -6 }] }
+            words:
+              - { kind: count, line: 0, word: { en: fourteen percent, hi: चौदह प्रतिशत }, to: 14, prefix: "+", suffix: "%", dur: 0.8, tone: good, label: { en: "conversions, similar cost", hi: "कन्वर्ज़न, मिलती-जुलती लागत" }, x: 62, y: 28, until: { line: 1, after: -0.15 } }
+              - { kind: count, line: 1, word: { en: twenty seven, hi: सत्ताईस }, from: 14, to: 27, prefix: "+", suffix: "%", dur: 0.8, tone: good, label: { en: "mostly exact and phrase", hi: "ज़्यादातर एग्ज़ैक्ट और फ़्रेज़" }, x: 62, y: 28, until: { line: 2, after: -0.15 } }
+              - { kind: card, line: 2, word: { en: "L'Oréal", hi: लॉरियाल }, icon: sparkles, text: { en: "L'Oréal: 2× conversion rate, 31% lower cost per conversion", hi: "लॉरियाल: कन्वर्ज़न दर 2×, हर कन्वर्ज़न की लागत 31% कम" }, x: 62, y: 26, w: 75, size: 4.6 }
+              - { kind: stamp, tone: gold, line: 2, word: { en: test them, hi: परखिए }, text: { en: "Google's figures: test them", hi: "गूगल के आँकड़े: परखिए" }, x: 62, y: 58, size: 5.2, rot: -4 }
+            fx:
+              - { fx: confetti, line: 0, word: { en: fourteen percent, hi: चौदह प्रतिशत }, after: 0.3, at: [62, 24], n: 30 }
         say:
           - en: In May 2025, Google added AI Max to Search campaigns. Google says advertisers who turn it on typically see fourteen percent more conversions or conversion value, at a similar cost.
             hi: मई 2025 में गूगल ने सर्च कैंपेन में AI Max जोड़ा। गूगल कहता है कि इसे चालू करने वाले विज्ञापनदाताओं को आमतौर पर मिलती-जुलती लागत पर चौदह प्रतिशत ज़्यादा कन्वर्ज़न या कन्वर्ज़न वैल्यू मिलती है।
@@ -152,18 +195,27 @@ chapters:
           - en: Google's named example is L'Oréal, with twice the conversion rate at a thirty one percent lower cost per conversion. These are Google's own figures, so test them on your account.
             hi: गूगल का बताया एक उदाहरण है लॉरियाल, जिसकी कन्वर्ज़न दर दोगुनी हुई और हर कन्वर्ज़न की लागत इकतीस प्रतिशत घटी। ये गूगल के अपने आँकड़े हैं, इसलिए अपने अकाउंट पर परखिए।
             speak: { en: "Google's named example is [L'Oréal](/lˌɔɹiˈæl/), with twice the conversion rate at a thirty one percent lower cost per conversion. These are Google's own figures, so test them on your account." }
+      # At the departures board, the ideas hero takes over three jobs, and the traveller checks what was written.
       - id: ai-max-parts
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: What AI Max changes, hi: AI Max क्या बदलता है }
-            steps:
-              - { icon: search, title: { en: Search term matching, hi: सर्च टर्म मैचिंग }, note: { en: Finds queries beyond your keywords, hi: आपके कीवर्ड से आगे की खोजें ढूँढता है }, line: 0 }
-              - { icon: notebook-pen, title: { en: Text customization, hi: टेक्स्ट कस्टमाइज़ेशन }, note: { en: Writes headlines from your page and ads, hi: आपके पेज और विज्ञापनों से हेडलाइन लिखता है }, line: 1 }
-              - { icon: globe, title: { en: Final URL expansion, hi: फ़ाइनल यूआरएल एक्सपैंशन }, note: { en: Picks the page on your site to send people to, hi: तय करता है कि लोगों को आपकी साइट का कौन सा पेज खुले }, line: 2 }
-              - { icon: shield-check, title: { en: Your controls, hi: आपके कंट्रोल }, note: { en: "Remove generated text, limit the URLs", hi: "बना हुआ टेक्स्ट हटाइए, यूआरएल सीमित कीजिए" }, best: true, line: 3 }
-            source: "Google, AI Max for Search campaigns, 6 May 2025"
+            set: airport
+            tag: { en: "Google, May 2025 · AI Max for Search", hi: "गूगल, मई 2025 · AI Max for Search" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-ideas, x: 16, y: 92, h: 56, enter: pop, acts: [{ do: hop, line: 0, word: { en: three things, hi: तीन काम }, amt: 5 }, { do: hop, line: 1, word: { en: new headlines, hi: नई हेडलाइन }, amt: 4 }, { do: hop, line: 2, word: { en: which page, hi: कौन सा पेज }, amt: 4 }, { do: dim, line: 3, word: { en: check what it wrote, hi: इसने क्या लिखा }, to: 0.6 }] }
+              - { art: hero-researcher, x: 84, y: 97, h: 60, line: 3, after: -0.3, enter: right, acts: [{ do: hop, line: 3, word: { en: check what it wrote, hi: इसने क्या लिखा }, amt: 5 }, { do: glow, line: 3, word: { en: remove, hi: हटा सकते }, to: 0.7 }] }
+            words:
+              - { kind: stamp, style: board, line: 0, word: { en: beyond your keywords, hi: कीवर्ड से आगे }, text: { en: "1 Finds more searches", hi: "1 और खोजें ढूँढता" }, x: 58, y: 18, size: 5, until: { line: 1, after: -0.15 } }
+              - { kind: stamp, style: board, line: 1, word: { en: new headlines, hi: नई हेडलाइन }, text: { en: "2 Writes headlines", hi: "2 हेडलाइन लिखता" }, x: 58, y: 18, size: 5, until: { line: 2, after: -0.15 } }
+              - { kind: stamp, style: board, line: 2, word: { en: which page, hi: कौन सा पेज }, text: { en: "3 Picks the page", hi: "3 पेज चुनता" }, x: 58, y: 18, size: 5, until: { line: 3, after: -0.15 } }
+              - { kind: card, line: 3, word: { en: search terms report, hi: सर्च टर्म्स रिपोर्ट }, icon: clipboard-list, text: { en: "Search terms report: headline and page for each search", hi: "सर्च टर्म्स रिपोर्ट: हर खोज की हेडलाइन और पेज" }, x: 54, y: 26, w: 78, size: 4.6 }
+              - { kind: stamp, style: ribbon, tone: good, line: 3, word: { en: remove, hi: हटा सकते }, text: { en: "Remove text, limit pages", hi: "टेक्स्ट हटाइए, पेज सीमित कीजिए" }, x: 54, y: 52, size: 5.2, rot: 2 }
+            fx:
+              - { fx: posts, line: 1, word: { en: new headlines, hi: नई हेडलाइन }, from: [16, 60], n: 8, dur: 1.0, wall: [34, 40, 44, 34], cols: 4, gone: { line: 3, after: -0.2 } }
         say:
           - en: AI Max does three things. It finds searches beyond your keywords, with broad match and with matching that needs no keyword at all.
             hi: AI Max तीन काम करता है। ब्रॉड मैच और बिना कीवर्ड वाली मैचिंग से, यह आपके कीवर्ड से आगे की खोजें ढूँढता है।
@@ -175,25 +227,26 @@ chapters:
           - en: So check what it wrote. The search terms report now shows the headline and the page used for each search, and you can remove generated text and limit the pages.
             say_as: { used: verb }
             hi: इसलिए देखिए कि इसने क्या लिखा। सर्च टर्म्स रिपोर्ट अब हर खोज के लिए इस्तेमाल हुई हेडलाइन और पेज दिखाती है, और आप बना हुआ टेक्स्ट हटा सकते हैं और पेज सीमित कर सकते हैं।
+      # On the road, one bus runs to six places; one rule says who boards first.
       - id: pmax-priority
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            equal: true
-            title: { en: "Performance Max and Search: who serves?", hi: "परफ़ॉर्मेंस मैक्स और सर्च: विज्ञापन किसका चलेगा?" }
-            left:
-              label: { en: Performance Max, hi: परफ़ॉर्मेंस मैक्स }
-              text: { en: "One campaign for Search, YouTube, Display, Discover, Gmail and Maps", hi: "सर्च, यूट्यूब, डिस्प्ले, डिस्कवर, जीमेल और मैप्स के लिए एक कैंपेन" }
-              note: { en: Its search themes rank like phrase and broad keywords, hi: इसकी सर्च थीम फ़्रेज़ और ब्रॉड कीवर्ड जैसी गिनी जाती हैं }
-              line: 0
-            right:
-              label: { en: Search campaign with an exact keyword, hi: एग्ज़ैक्ट कीवर्ड वाला सर्च कैंपेन }
-              text: { en: "When a search matches your exact keyword, the Search campaign serves first", hi: "जब खोज आपके एग्ज़ैक्ट कीवर्ड से मेल खाए, तो पहले सर्च कैंपेन चलता है" }
-              accent: { en: serves first, hi: पहले सर्च कैंपेन चलता है }
-              line: 1
-            verdict: { text: { en: "Keep your best searches as exact keywords, and let Performance Max find the rest", hi: "अपनी सबसे अच्छी खोजें एग्ज़ैक्ट कीवर्ड में रखिए, बाकी परफ़ॉर्मेंस मैक्स को ढूँढने दीजिए" }, line: 2 }
-            source: "Google Ads Help, About Performance Max campaigns"
+            set: road
+            tag: { en: "Google Ads Help · Performance Max", hi: "Google Ads Help · Performance Max" }
+            camera:
+              - { x: 30, y: 60, zoom: 1.15 }
+              - { line: 0, word: { en: YouTube, hi: यूट्यूब }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: minibus, x: 18, y: 96, h: 34, enter: left, idle: none, acts: [{ do: move, line: 0, word: { en: One campaign, hi: एक ही कैंपेन }, x: 28, dur: 1.2 }, { do: dim, line: 1, word: { en: served first, hi: पहले वही }, to: 0.6 }] }
+              - { art: hero-brand, x: 84, y: 97, h: 60, line: 1, after: -0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: served first, hi: पहले वही }, amt: 6 }, { do: glow, line: 2, word: { en: brand name, hi: ब्रैंड नाम }, to: 0.7 }] }
+            words:
+              - { kind: card, line: 0, word: { en: YouTube, hi: यूट्यूब }, icon: images, text: { en: "Search · YouTube · Display · Discover · Gmail · Maps", hi: "सर्च · यूट्यूब · डिस्प्ले · डिस्कवर · जीमेल · मैप्स" }, note: { en: "search themes count like phrase and broad", hi: "सर्च थीम फ़्रेज़ और ब्रॉड जैसी" }, x: 52, y: 26, w: 84, size: 4.6, until: { line: 1, after: -0.15 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: served first, hi: पहले वही }, text: { en: "Exact keyword: served first", hi: "एग्ज़ैक्ट कीवर्ड: पहले" }, x: 56, y: 30, size: 5.4, rot: -2 }
+              - { kind: card, line: 2, word: { en: brand name, hi: ब्रैंड नाम }, icon: shield-check, tone: good, text: { en: "Your brand name: exact, in your control", hi: "आपका ब्रैंड नाम: एग्ज़ैक्ट, आपके कंट्रोल में" }, x: 52, y: 56, w: 66, size: 4.6 }
+            fx:
+              - { fx: dust, line: 0, word: { en: One campaign, hi: एक ही कैंपेन }, after: 0.3, at: [24, 92] }
         say:
           - en: Performance Max goes further. One campaign runs across Search, YouTube, Display, Discover, Gmail and Maps. Its search themes count like phrase and broad keywords.
             speak: { en: "Performance Max goes further. One campaign runs across Search, YouTube, Display, Discover, G mail and Maps. Its search themes count like phrase and broad keywords." }
@@ -202,45 +255,55 @@ chapters:
             hi: लेकिन गूगल एक साफ़ नियम देता है। जब कोई खोज किसी सर्च कैंपेन के एग्ज़ैक्ट कीवर्ड से मेल खाती है, तो पहले वही सर्च कैंपेन चलता है।
           - en: So keep the searches you know sell, like your own brand name, as exact keywords you control. Let Performance Max hunt for the rest.
             hi: इसलिए जिन खोजों से आपको पता है बिक्री होती है, जैसे आपका अपना ब्रैंड नाम, उन्हें एग्ज़ैक्ट कीवर्ड में अपने कंट्रोल में रखिए। बाकी की तलाश परफ़ॉर्मेंस मैक्स को करने दीजिए।
-
   - id: landing-page
     title: { en: The part of the score that is not your ad, hi: स्कोर का वह हिस्सा जो आपका विज्ञापन नहीं }
     scenes:
+      # In the shop, two tags hang on the ad; the third points out of the door, at the page.
       - id: three-parts
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: The three parts of Quality Score, hi: क्वालिटी स्कोर के तीन हिस्से }
-            steps:
-              - { icon: trending-up, title: { en: Expected click-through rate, hi: अनुमानित क्लिक-थ्रू रेट }, note: { en: "Will people click?", hi: "क्या लोग क्लिक करेंगे?" }, line: 0 }
-              - { icon: megaphone, title: { en: Ad relevance, hi: विज्ञापन की प्रासंगिकता }, note: { en: "Does the ad fit the search?", hi: "क्या विज्ञापन खोज से मेल खाता है?" }, line: 0 }
-              - { icon: globe, title: { en: Landing page experience, hi: लैंडिंग पेज का अनुभव }, note: { en: "Relevant and useful to people who click", hi: "क्लिक करने वालों के लिए काम का और सही" }, best: true, line: 1 }
-            source: "Google Ads Help, About Quality Score"
+            set: shop
+            tag: { en: "Google Ads Help · Quality Score", hi: "Google Ads Help · Quality Score" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.1 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-data, x: 20, y: 97, h: 62, acts: [{ do: hop, line: 0, word: { en: three parts, hi: तीन हिस्से }, amt: 4 }, { do: move, line: 1, x: 28, dur: 0.8, steps: 3 }, { do: hop, line: 1, word: { en: the page, hi: वह पेज }, amt: 6 }] }
+            words:
+              - { kind: count, line: 0, word: { en: three parts, hi: तीन हिस्से }, to: 3, dur: 0.5, label: { en: "parts of Quality Score", hi: "क्वालिटी स्कोर के हिस्से" }, x: 62, y: 26, until: { line: 0, word: { en: click-through rate, hi: क्लिक-थ्रू रेट }, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: click-through rate, hi: क्लिक-थ्रू रेट }, icon: trending-up, text: { en: "1 · Will people click?", hi: "1 · क्या लोग क्लिक करेंगे?" }, x: 62, y: 22, w: 66, size: 4.6, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: ad relevance, hi: प्रासंगिकता }, icon: megaphone, text: { en: "2 · Does the ad fit?", hi: "2 · विज्ञापन मेल खाता है?" }, x: 62, y: 40, w: 66, size: 4.6, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 1, word: { en: the page, hi: वह पेज }, icon: globe, tone: good, text: { en: "3 · The page the click opens", hi: "3 · क्लिक से खुलने वाला पेज" }, note: { en: "relevant and useful to who clicks", hi: "क्लिक करने वाले के लिए सही और काम का" }, x: 62, y: 30, w: 75, size: 5 }
+            fx:
+              - { fx: spot, line: 1, word: { en: the page, hi: वह पेज }, at: [62, 30], size: 36 }
+              - { fx: burst, line: 1, word: { en: the page, hi: वह पेज }, after: 0.1, at: [62, 30], size: 28, over: true }
         say:
           - en: Quality Score has three parts. Two are about your ad. The expected click-through rate, and ad relevance, how well the ad fits the search.
             hi: क्वालिटी स्कोर के तीन हिस्से हैं। दो आपके विज्ञापन के बारे में हैं। अनुमानित क्लिक-थ्रू रेट, और विज्ञापन की प्रासंगिकता, यानी विज्ञापन खोज से कितना मेल खाता है।
           - en: The third is not about the ad at all. It is the page the click opens, and how relevant and useful it is to the people who click.
             hi: तीसरा विज्ञापन के बारे में है ही नहीं। यह वह पेज है जो क्लिक से खुलता है, और यह कि क्लिक करने वालों के लिए वह कितना सही और काम का है।
+      # At the airport, a traveller searching for a Kerala family trip lands on a welcome page, then on the trip itself.
       - id: home-vs-offer
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Search: kerala family package december", hi: "खोज: kerala family package december" }
-            left:
-              label: { en: Opens the home page, hi: होम पेज खुलता है }
-              text: { en: "Welcome to Sunrise Holidays! Explore 40 destinations", hi: "Sunrise Holidays में आपका स्वागत है! 40 जगहें देखिए" }
-              note: { en: The searcher has to start again, hi: खोजने वाले को फिर से शुरू करना पड़ता है }
-              line: 0
-            right:
-              label: { en: Opens the offer itself, hi: सीधे ऑफ़र खुलता है }
-              text: { en: "Kerala family package, December: 5 nights, price per person, enquire on WhatsApp", hi: "केरल फ़ैमिली पैकेज, दिसंबर: 5 रातें, हर व्यक्ति का दाम, व्हाट्सऐप पर पूछिए" }
-              accent: { en: "Kerala family package, December", hi: "केरल फ़ैमिली पैकेज, दिसंबर" }
-              note: { en: The first screen answers the search, hi: पहली स्क्रीन ही खोज का जवाब देती है }
-              line: 1
-            verdict: { text: { en: "One page per kind of search, in the searcher's words", hi: "हर तरह की खोज के लिए एक पेज, खोजने वाले के शब्दों में" }, line: 2 }
-            source: "Illustrative example"
+            set: airport
+            tag: { en: "Search: kerala family package december", hi: "खोज: kerala family package december" }
+            camera:
+              - { x: 30, y: 60, zoom: 1.15 }
+              - { line: 0, word: { en: home page, hi: होम पेज }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: traveller, x: 16, y: 97, h: 58, enter: left, acts: [{ do: shake, line: 0, word: { en: start their search again, hi: फिर से खोज }, amt: 0.7 }, { do: hop, line: 1, word: { en: first screen, hi: पहली ही स्क्रीन }, amt: 6 }, { do: glow, line: 1, word: { en: first screen, hi: पहली ही स्क्रीन }, to: 0.7 }] }
+            words:
+              - { kind: card, line: 0, word: { en: home page, hi: होम पेज }, icon: house, tone: bad, text: { en: "Welcome to Sunrise Holidays! Explore 40 destinations", hi: "Sunrise Holidays में आपका स्वागत है! 40 जगहें देखिए" }, note: { en: "start again", hi: "फिर से शुरू" }, x: 60, y: 30, w: 72, size: 4.6, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 1, after: 0.2, icon: package, tone: good, text: { en: "Kerala family package, December: 5 nights, price per person", hi: "केरल फ़ैमिली पैकेज, दिसंबर: 5 रातें, हर व्यक्ति का दाम" }, note: { en: "Enquire on WhatsApp", hi: "व्हाट्सऐप पर पूछिए" }, x: 60, y: 30, w: 75, size: 4.6, until: { line: 2, after: -0.15 } }
+              - { kind: stamp, style: board, tone: good, line: 2, word: { en: one page, hi: एक पेज }, text: { en: "One page per search", hi: "हर खोज का एक पेज" }, x: 60, y: 18, size: 5 }
+              - { kind: line, line: 2, word: { en: words people search with, hi: जिनसे लोग खोजते }, text: { en: "In the words people search with", hi: "उन्हीं शब्दों में जिनसे लोग खोजते हैं" }, x: 60, y: 80, w: 60, size: 4.8 }
+            fx:
+              - { fx: dust, line: 0, word: { en: start their search again, hi: फिर से खोज }, after: 0.2, at: [16, 94] }
         say:
           - en: Picture someone searching for a Kerala family package in December. Sending them to your home page makes them start their search again, on your site.
             hi: सोचिए, कोई दिसंबर में केरल फ़ैमिली पैकेज खोज रहा है। उसे होम पेज पर भेजना, यानी उसे आपकी साइट पर फिर से खोज शुरू करवाना।
@@ -248,7 +311,6 @@ chapters:
             hi: ठीक उसी ट्रिप का पेज, महीना, रातें, दाम और व्हाट्सऐप बटन के साथ, पहली ही स्क्रीन पर खोज का जवाब दे देता है।
           - en: So build one page for each kind of search that matters to you, and write it in the words people search with.
             hi: इसलिए हर उस तरह की खोज के लिए, जो आपके लिए मायने रखती है, एक पेज बनाइए, और उसे उन्हीं शब्दों में लिखिए जिनसे लोग खोजते हैं।
-
   - id: try-it
     title: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
     scenes:

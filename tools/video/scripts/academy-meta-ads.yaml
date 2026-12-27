@@ -12,6 +12,7 @@ fixture: demo-business
 music: bright
 narrator: aoede
 icon: "brand:meta"
+title_after: hook
 sources:
   - { title: "Creative is the new targeting: 5 tips from Meta (B&T, 16 Oct 2023)", url: "https://www.bandt.com.au/creative-is-the-new-targeting-5-tips-from-meta-to-maximise-ad-performance/" }
   - { title: "Creative differentiation (Meta for Business, read 21 Dec 2026)", url: "https://www.facebook.com/business/m/small-business/creative-differentiation#prevent-fatigue" }
@@ -28,54 +29,77 @@ chapters:
   - id: creative-targets
     title: { en: The ad picks the audience, hi: विज्ञापन ख़ुद ऑडियंस चुनता है }
     scenes:
+      # Late at night the strategist is still ticking audience boxes; the social hero walks in with the ad, and the ad finds the people.
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Meta ads, past the basics", hi: "मेटा ऐड्स, बुनियादी बातों से आगे" }
-            lines:
-              - { text: { en: Stop polishing your audience., hi: ऑडियंस को बारीकी से चुनना छोड़िए। }, line: 0 }
-              - { text: { en: Your ad finds its own people., hi: आपका विज्ञापन अपने लोग ख़ुद ढूँढता है। }, accent: { en: finds its own people, hi: अपने लोग ख़ुद ढूँढता है }, line: 1 }
+            set: night-desk
+            tag: { en: "Meta ads, past the basics", hi: "मेटा ऐड्स, बुनियादी बातों से आगे" }
+            camera:
+              - { x: 30, y: 60, zoom: 1.15 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-strategist, x: 20, y: 97, h: 64, acts: [{ do: tilt, line: 0, after: 0.2, rot: -5 }, { do: shake, line: 0, word: { en: minutes, hi: कुछ मिनट }, amt: 0.6 }, { do: dim, line: 1, word: { en: who it reaches, hi: किस तक पहुँचे }, to: 0.6 }] }
+              - { art: hero-social, x: 82, y: 97, h: 60, line: 1, after: -0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: what your ad shows, hi: क्या दिखाता है }, amt: 6 }, { do: glow, line: 1, word: { en: who it reaches, hi: किस तक पहुँचे }, to: 0.7 }] }
+            words:
+              - { kind: card, line: 0, word: { en: interests, hi: रुचियाँ }, icon: users, tone: bad, text: { en: "Interests, ages, places: hours", hi: "रुचियाँ, उम्र, जगह: घंटों" }, x: 60, y: 26, w: 66, size: 4.6, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: minutes, hi: कुछ मिनट }, icon: hourglass, text: { en: "The ad itself: minutes", hi: "विज्ञापन: बस कुछ मिनट" }, x: 60, y: 44, w: 60, size: 4.6, until: { line: 1, after: -0.15 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: who it reaches, hi: किस तक पहुँचे }, after: 0.1, text: { en: "The ad finds its people", hi: "विज्ञापन अपने लोग ढूँढता है" }, x: 50, y: 20, size: 6, rot: -2 }
+            fx:
+              - { fx: lamp, line: 0, at: [24, 40], size: 24, amt: 0.6 }
+              - { fx: posts, line: 1, word: { en: what your ad shows, hi: क्या दिखाता है }, from: [82, 56], n: 8, dur: 1.0, wall: [32, 36, 36, 34], cols: 4 }
         say:
           - en: Many advertisers still spend hours choosing interests, ages and places, and minutes on the ad itself.
             hi: बहुत से विज्ञापनदाता अब भी रुचियाँ, उम्र और जगह चुनने में घंटों लगाते हैं, और विज्ञापन पर बस कुछ मिनट।
           - en: On Meta today, that is backwards. What your ad shows is a big part of who it reaches.
             hi: आज मेटा पर यह उल्टा तरीका है। आपका विज्ञापन क्या दिखाता है, उसी से बहुत हद तक तय होता है कि वह किस तक पहुँचे।
+      # On the stage, the copywriter hears Meta's own words, in three.
       - id: kelly
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            brand: meta
-            text: { en: "“Creative is targeting. It gives you the opportunity to start building content and stories...”", hi: "“क्रिएटिव ही टार्गेटिंग है। यह आपको कंटेंट और कहानियाँ बनाना शुरू करने का मौका देता है...”" }
-            accent: { en: Creative is targeting, hi: क्रिएटिव ही टार्गेटिंग है }
-            who: Henry Kelly
-            role: { en: "Head of e-commerce at Meta, October 2023", hi: "मेटा में ई-कॉमर्स के प्रमुख, अक्टूबर 2023" }
-            source: "B&T, 16 October 2023"
-            line: 0
+            set: stage
+            tag: { en: "B&T, 16 October 2023", hi: "B&T, 16 अक्टूबर 2023" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.1 }
+              - { line: 0, word: { en: three words, hi: तीन शब्दों }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-copywriter, x: 18, y: 97, h: 62, acts: [{ do: hop, line: 0, word: { en: out loud, hi: खुलकर }, amt: 4 }, { do: tilt, line: 0, word: { en: Henry Kelly, hi: हेनरी केली }, rot: -5 }, { do: tilt, line: 0, word: { en: three words, hi: तीन शब्दों }, rot: 0 }, { do: hop, line: 0, word: { en: Creative is targeting, hi: क्रिएटिव ही टार्गेटिंग }, amt: 6 }, { do: glow, line: 0, word: { en: Creative is targeting, hi: क्रिएटिव ही टार्गेटिंग }, to: 0.7 }] }
+            words:
+              - { kind: card, line: 0, word: { en: out loud, hi: खुलकर }, icon: message-quote, text: { en: "“Creative is targeting. It gives you the opportunity to start building content and stories...”", hi: "“क्रिएटिव ही टार्गेटिंग है। यह आपको कंटेंट और कहानियाँ बनाना शुरू करने का मौका देता है...”" }, note: { en: "Henry Kelly, head of e-commerce at Meta, October 2023", hi: "हेनरी केली, मेटा में ई-कॉमर्स के प्रमुख, अक्टूबर 2023" }, accent: { en: Creative is targeting, hi: क्रिएटिव ही टार्गेटिंग है }, x: 62, y: 40, w: 84, size: 4.6 }
+            fx:
+              - { fx: spot, line: 0, word: { en: out loud, hi: खुलकर }, at: [62, 40], size: 40 }
+              - { fx: burst, line: 0, word: { en: Creative is targeting, hi: क्रिएटिव ही टार्गेटिंग }, after: 0.1, at: [62, 30], size: 30, over: true }
         say:
           - en: Meta has said this out loud. Its head of e-commerce, Henry Kelly, put it in three words. Creative is targeting.
             hi: मेटा यह खुलकर कह चुका है। उसके ई-कॉमर्स प्रमुख, हेनरी केली ने इसे तीन शब्दों में कहा। क्रिएटिव ही टार्गेटिंग है।
+      # In the shop window, five copies of one ad pile up; three different ideas walk in instead.
       - id: different-ideas
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Five copies, or three ideas?", hi: "पाँच कॉपी, या तीन आइडिया?" }
-            left:
-              label: { en: Five versions of one ad, hi: एक ही विज्ञापन के पाँच रूप }
-              text: { en: "Same beach photo, five headline colours", hi: "वही बीच की फ़ोटो, पाँच रंगों की हेडलाइन" }
-              note: { en: "They overlap: Creative limited, then Creative fatigue", hi: "ये आपस में टकराते हैं: पहले Creative limited, फिर Creative fatigue" }
-              line: 0
-            right:
-              label: { en: Three different ideas, hi: तीन अलग आइडिया }
-              text: { en: "A family beach day. A couple in the Munnar mist. Four friends on a road trip.", hi: "परिवार का बीच वाला दिन। मुन्नार की धुंध में एक जोड़ा। रोड ट्रिप पर चार दोस्त।" }
-              accent: { en: Three different ideas, hi: तीन अलग आइडिया }
-              note: { en: Each one finds a different buyer, hi: हर एक अलग ख़रीदार ढूँढता है }
-              line: 1
-            verdict: { text: { en: "Meta now rates how visually diverse your images and videos are", hi: "मेटा अब आँकता है कि आपकी फ़ोटो और वीडियो देखने में कितने अलग हैं" }, accent: { en: visually diverse, hi: देखने में कितने अलग }, line: 2 }
-            source: "Meta for Business, Creative differentiation; Search Engine Land, August 2026"
+            set: shop
+            tag: { en: "Meta for Business · Creative differentiation", hi: "Meta for Business · Creative differentiation" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.1 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-social, x: 16, y: 97, h: 58, acts: [{ do: shake, line: 0, word: { en: overlap, hi: टकराते }, amt: 0.7 }, { do: hop, line: 1, word: { en: different buyer, hi: अलग ख़रीदार }, amt: 5 }, { do: glow, line: 2, word: { en: creative diversity, hi: क्रिएटिव डाइवर्सिटी }, to: 0.7 }] }
+              - { art: family, x: 80, y: 97, h: 52, line: 1, word: { en: family beach day, hi: परिवार का बीच }, after: -0.2, enter: right, acts: [{ do: hop, line: 1, word: { en: family beach day, hi: परिवार का बीच }, after: 0.3, amt: 5 }, { do: leave, line: 2, after: -0.3 }] }
+            words:
+              - { kind: stamp, style: board, tone: bad, line: 0, word: { en: really one ad, hi: एक ही विज्ञापन }, text: { en: "5 copies = 1 ad", hi: "5 कॉपी = 1 विज्ञापन" }, x: 58, y: 22, size: 5.2, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: Creative limited, hi: Creative limited }, icon: flame, tone: bad, text: { en: "Less reach: Creative limited, Creative fatigue", hi: "कम पहुँच: Creative limited, Creative fatigue" }, x: 56, y: 78, w: 72, size: 4.4, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 1, word: { en: family beach day, hi: परिवार का बीच }, icon: sprout, tone: good, text: { en: "1 · A family beach day", hi: "1 · परिवार का बीच वाला दिन" }, x: 50, y: 22, w: 54, size: 4.6, until: { line: 1, word: { en: Munnar, hi: मुन्नार }, after: -0.15 } }
+              - { kind: card, line: 1, word: { en: Munnar, hi: मुन्नार }, icon: sprout, tone: good, text: { en: "2 · A couple in the Munnar mist", hi: "2 · मुन्नार की धुंध में एक जोड़ा" }, x: 50, y: 22, w: 60, size: 4.6, until: { line: 1, word: { en: road trip, hi: रोड ट्रिप }, after: -0.15 } }
+              - { kind: card, line: 1, word: { en: road trip, hi: रोड ट्रिप }, icon: sprout, tone: good, text: { en: "3 · Friends on a road trip", hi: "3 · रोड ट्रिप पर दोस्त" }, x: 50, y: 22, w: 54, size: 4.6, until: { line: 2, after: -0.15 } }
+              - { kind: card, line: 2, word: { en: creative diversity, hi: क्रिएटिव डाइवर्सिटी }, icon: palette, text: { en: "Creative diversity: low · medium · high", hi: "क्रिएटिव डाइवर्सिटी: लो · मीडियम · हाई" }, note: { en: "being tested in Ads Manager", hi: "ऐड्स मैनेजर में आज़माई जा रही" }, x: 56, y: 30, w: 70, size: 4.6 }
+            fx:
+              - { fx: posts, line: 0, after: 0.2, from: [16, 60], n: 5, dur: 1.0, wall: [32, 36, 50, 26], cols: 5, gone: { line: 1, after: -0.2 } }
+              - { fx: quake, line: 0, word: { en: overlap, hi: टकराते }, after: 0.2, amt: 0.5 }
         say:
           - say_as: { leads: to-lead }
             en: So five copies of one ad are really one ad. Meta warns that when ads look too similar, they overlap, which limits your reach and leads to a Creative limited or Creative fatigue status.
@@ -84,40 +108,57 @@ chapters:
             hi: तीन सच में अलग आइडिया ज़्यादा काम करते हैं। परिवार का बीच वाला दिन, मुन्नार की धुंध में एक जोड़ा, रोड ट्रिप पर दोस्त। हर एक अलग ख़रीदार से बात करता है, और सिस्टम सीखता है कि किससे।
           - en: Meta now even tests a creative diversity rating in Ads Manager, low, medium or high, for how visually different your images and videos are.
             hi: मेटा अब ऐड्स मैनेजर में एक क्रिएटिव डाइवर्सिटी रेटिंग भी आज़मा रहा है, लो, मीडियम या हाई, कि आपकी फ़ोटो और वीडियो देखने में कितने अलग हैं।
+      # On the road, the minibus pulls ahead: Meta's number for varied creative.
       - id: diversity-stat
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "Meta, October 2023", hi: "मेटा, अक्टूबर 2023" }
-            title: { en: What diversified creative did, hi: अलग-अलग क्रिएटिव से क्या हुआ }
-            value: 32
-            suffix: { en: "%", hi: "%" }
-            label: { en: "better cost per action at best, and 9% more incremental reach", hi: "तक बेहतर प्रति ऐक्शन लागत, और 9% ज़्यादा नई पहुँच" }
-            accent: { en: better cost per action, hi: बेहतर प्रति ऐक्शन लागत }
-            source: "Meta, as reported by B&T, 16 October 2023"
-            line: 0
+            set: road
+            tag: { en: "Meta, as reported by B&T, 16 October 2023", hi: "मेटा, B&T के मुताबिक़, 16 अक्टूबर 2023" }
+            camera:
+              - { x: 30, y: 60, zoom: 1.15 }
+              - { line: 0, word: { en: thirty two percent, hi: बत्तीस प्रतिशत }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: minibus, x: 18, y: 96, h: 34, enter: left, idle: none, acts: [{ do: move, line: 0, word: { en: thirty two percent, hi: बत्तीस प्रतिशत }, x: 30, dur: 1.2 }] }
+              - { art: hero-ideas, x: 84, y: 92, h: 56, line: 1, after: -0.3, enter: pop, acts: [{ do: hop, line: 1, word: { en: new idea, hi: नया आइडिया }, amt: 6 }, { do: glow, line: 1, word: { en: new idea, hi: नया आइडिया }, to: 0.7 }] }
+            words:
+              - { kind: count, line: 0, word: { en: thirty two percent, hi: बत्तीस प्रतिशत }, to: 32, prefix: "up to ", suffix: "%", dur: 0.9, tone: good, label: { en: "better cost per action", hi: "बेहतर प्रति ऐक्शन लागत" }, x: 54, y: 26, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: nine percent, hi: नौ प्रतिशत }, icon: trending-up, tone: good, text: { en: "+9% incremental reach", hi: "+9% नई पहुँच" }, x: 54, y: 52, w: 48, size: 4.6, until: { line: 1, after: -0.15 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: new idea, hi: नया आइडिया }, after: 0.1, text: { en: "A new idea, not a new audience", hi: "नई ऑडियंस नहीं, नया आइडिया" }, x: 50, y: 24, size: 5.6, rot: -2 }
+            fx:
+              - { fx: dust, line: 0, word: { en: thirty two percent, hi: बत्तीस प्रतिशत }, after: 0.3, at: [24, 92] }
+              - { fx: confetti, line: 1, word: { en: new idea, hi: नया आइडिया }, after: 0.2, at: [50, 24], n: 30 }
         say:
           - en: Meta has put a number on it. Ads with truly varied creative showed up to thirty two percent better cost per action, and nine percent more incremental reach.
             hi: मेटा ने इस पर एक नंबर भी दिया है। अलग-अलग क्रिएटिव से प्रति ऐक्शन लागत बत्तीस प्रतिशत तक बेहतर हुई, और नई पहुँच नौ प्रतिशत बढ़ी।
           - en: So the cheapest targeting upgrade you can make is not a new audience. It is a genuinely new idea for an ad.
             hi: इसलिए टार्गेटिंग का सबसे सस्ता सुधार कोई नई ऑडियंस नहीं। वह है विज्ञापन का एक सच में नया आइडिया।
-
   - id: advantage
     title: { en: What Advantage+ switches on, hi: Advantage+ क्या-क्या चालू करता है }
     scenes:
+      # At the departures board, the assistant flips the three Advantage+ levers; what's left to steer is the creative.
       - id: advantage-levers
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: An Advantage+ sales campaign, hi: एक Advantage+ सेल्स कैंपेन }
-            steps:
-              - { icon: wallet, title: { en: Advantage+ campaign budget, hi: Advantage+ कैंपेन बजट }, note: { en: Moves money between ad sets, hi: पैसा ऐड सेट के बीच घुमाता है }, line: 0 }
-              - { icon: users, title: { en: Advantage+ audience, hi: Advantage+ ऑडियंस }, note: { en: The system finds the people, hi: लोग सिस्टम ढूँढता है }, line: 1 }
-              - { icon: smartphone, title: { en: Advantage+ placements, hi: Advantage+ प्लेसमेंट }, note: { en: "The most cost effective places, across Meta's apps", hi: "मेटा के ऐप्स में सबसे किफ़ायती जगहें" }, line: 2 }
-              - { icon: badge-check, title: { en: Advantage+ on, hi: Advantage+ चालू }, note: { en: The campaign is marked as fully automated, hi: कैंपेन पूरी तरह ऑटोमेटेड दिखता है }, best: true, line: 3 }
-            source: "Meta for Developers, 3 June 2025"
+            set: airport
+            tag: { en: "Meta for Developers, 3 June 2025", hi: "Meta for Developers, 3 जून 2025" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-assistant, x: 16, y: 97, h: 60, acts: [{ do: hop, line: 0, word: { en: campaign budget, hi: कैंपेन बजट }, amt: 4 }, { do: hop, line: 1, word: { en: finds the people, hi: लोगों को ढूँढने }, amt: 4 }, { do: hop, line: 2, word: { en: placements, hi: प्लेसमेंट }, amt: 4 }, { do: dim, line: 3, word: { en: your creative, hi: आपका क्रिएटिव }, to: 0.6 }] }
+              - { art: hero-copywriter, x: 84, y: 97, h: 60, line: 3, word: { en: your creative, hi: आपका क्रिएटिव }, after: -0.4, enter: right, acts: [{ do: hop, line: 3, word: { en: main thing, hi: मुख्य चीज़ }, amt: 5 }, { do: glow, line: 3, word: { en: main thing, hi: मुख्य चीज़ }, to: 0.7 }] }
+            words:
+              - { kind: stamp, style: board, line: 0, word: { en: campaign budget, hi: कैंपेन बजट }, text: { en: "1 Campaign budget", hi: "1 कैंपेन बजट" }, x: 58, y: 18, size: 5, until: { line: 1, after: -0.15 } }
+              - { kind: stamp, style: board, line: 1, after: 0.1, text: { en: "2 Audience", hi: "2 ऑडियंस" }, x: 58, y: 18, size: 5, until: { line: 2, after: -0.15 } }
+              - { kind: stamp, style: board, line: 2, word: { en: placements, hi: प्लेसमेंट }, text: { en: "3 Placements", hi: "3 प्लेसमेंट" }, x: 58, y: 18, size: 5, until: { line: 3, after: -0.15 } }
+              - { kind: stamp, style: board, tone: good, line: 3, after: 0.1, text: { en: "Advantage+ on", hi: "Advantage+ चालू" }, x: 58, y: 18, size: 5 }
+              - { kind: card, line: 3, word: { en: main thing, hi: मुख्य चीज़ }, icon: paintbrush, tone: good, text: { en: "Still yours to steer: the creative", hi: "अब भी आपके हाथ: क्रिएटिव" }, x: 50, y: 44, w: 60, size: 4.6 }
+            fx:
+              - { fx: coins, line: 0, word: { en: between your ad sets, hi: ऐड सेट के बीच }, from: [30, 60], to: [70, 60], n: 10, dur: 1.0 }
+              - { fx: posts, line: 2, word: { en: placements, hi: प्लेसमेंट }, from: [16, 60], n: 6, dur: 1.0, wall: [36, 34, 46, 26], cols: 6, gone: { line: 3, word: { en: main thing, hi: मुख्य चीज़ }, after: -0.4 } }
         say:
           - say_as: { use: verb }
             en: Since mid 2025, Meta's sales and app campaigns use one streamlined Advantage+ setup, built on three levers. First, the campaign budget, which moves money between your ad sets.
@@ -132,36 +173,55 @@ chapters:
           - en: With them on, Meta marks the campaign as Advantage+ on. From then, your creative is the main thing you still steer.
             hi: इन्हें चालू करने पर मेटा कैंपेन को Advantage+ चालू के रूप में दिखाता है। तब से आपका क्रिएटिव ही वह मुख्य चीज़ है जो अब भी आपके हाथ में है।
             speak: { en: "With them on, Meta marks the campaign as Advantage plus on. From then, your creative is the main thing you still steer.", hi: "इन्हें चालू करने पर मेटा कैंपेन को एडवांटेज प्लस चालू के रूप में दिखाता है। तब से आपका क्रिएटिव ही वह मुख्य चीज़ है जो अब भी आपके हाथ में है।" }
-
   - id: learning
     title: { en: Stop restarting the learning, hi: लर्निंग को बार-बार शुरू करना बंद कीजिए }
     scenes:
+      # In court, the gavel falls on five restarts and leaves one.
       - id: brief-it
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            brand: meta
-            text: { en: "“Group your changes. If you're going to rebrief, do it all at once. Take one learning phase instead of five.”", hi: "“अपने बदलाव एक साथ कीजिए। अगर दोबारा ब्रीफ़ करना है, तो सब एक बार में कीजिए। पाँच की जगह एक लर्निंग फ़ेज़ लीजिए।”" }
-            accent: { en: one learning phase instead of five, hi: पाँच की जगह एक लर्निंग फ़ेज़ }
-            who: Meta for Business
-            role: { en: "Peak season guide, October 2026", hi: "पीक सीज़न गाइड, अक्टूबर 2026" }
-            source: "Meta for Business, 21 October 2026"
-            line: 0
+            set: tribunal
+            tag: { en: "Meta for Business, 21 October 2026", hi: "Meta for Business, 21 अक्टूबर 2026" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 0, word: { en: blunt, hi: सीधी }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, enter: fade, shadow: false,
+                  acts: [{ do: hop, line: 0, word: { en: one learning phase, hi: एक लर्निंग फ़ेज़ }, amt: 0.8, dur: 0.3 }] }
+              - { art: gavel, on_set: true, x: 59.5, y: 41, h: 8.5, line: 0, after: -0.4, enter: pop, shadow: false, idle: none, pivot: [0.95, 0.5], front: true,
+                  acts: [{ do: swing, line: 0, word: { en: one learning phase, hi: एक लर्निंग फ़ेज़ }, after: -0.5, back: 40, rot: -6, dur: 0.6 }] }
+            words:
+              - { kind: card, line: 0, after: 0.2, icon: history, tone: bad, text: { en: "Every big edit: back to learning", hi: "हर बड़ा बदलाव: फिर से लर्निंग" }, x: 25, y: 42, w: 60, size: 4.6, until: { line: 0, word: { en: Group your changes, hi: बदलाव एक साथ }, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: Group your changes, hi: बदलाव एक साथ }, icon: message-quote, text: { en: "“Group your changes. If you're going to rebrief, do it all at once. Take one learning phase instead of five.”", hi: "“अपने बदलाव एक साथ कीजिए। अगर दोबारा ब्रीफ़ करना है, तो सब एक बार में कीजिए। पाँच की जगह एक लर्निंग फ़ेज़ लीजिए।”" }, note: { en: "Meta for Business, peak season guide", hi: "Meta for Business, पीक सीज़न गाइड" }, accent: { en: one learning phase instead of five, hi: पाँच की जगह एक लर्निंग फ़ेज़ }, x: 25, y: 42, w: 72, size: 4.2 }
+              - { kind: count, line: 0, word: { en: one learning phase, hi: एक लर्निंग फ़ेज़ }, from: 5, to: 1, dur: 0.8, tone: good, label: { en: "learning phases", hi: "लर्निंग फ़ेज़" }, x: 78, y: 34 }
+            fx:
+              - { fx: burst, on_set: true, line: 0, word: { en: one learning phase, hi: एक लर्निंग फ़ेज़ }, after: 0.05, at: [51.6, 40.6], size: 30, over: true }
         say:
           - en: Every significant edit sends an ad set back into the learning phase. Meta's own advice for this season is blunt. Group your changes, and take one learning phase instead of five.
             hi: हर बड़ा बदलाव ऐड सेट को वापस लर्निंग फ़ेज़ में भेज देता है। इस सीज़न के लिए मेटा की अपनी सलाह सीधी है। अपने बदलाव एक साथ कीजिए, और पाँच की जगह एक लर्निंग फ़ेज़ लीजिए।
+      # At the night desk, the data hero merges thin ad sets into one, and stops tweaking every day.
       - id: learning-limited
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Learning limited? Read it like this", hi: "Learning limited? इसे ऐसे समझिए" }
-            items:
-              - { tone: dont, icon: hourglass, text: { en: "It means: not enough results to finish learning", hi: "मतलब: लर्निंग पूरी करने लायक नतीजे नहीं" }, line: 0 }
-              - { tone: do, icon: archive, text: { en: "Merge thin ad sets until each gets roughly fifty results a week", hi: "पतले ऐड सेट तब तक मिलाइए जब तक हर एक को हफ़्ते में करीब पचास नतीजे न मिलें" }, accent: { en: roughly fifty, hi: करीब पचास }, line: 1 }
-              - { tone: dont, icon: history, text: { en: A new edit every day, hi: रोज़ एक नया बदलाव }, line: 2 }
-            source: "Meta Marketing API reference; Meta for Business, October 2026"
+            set: night-desk
+            tag: { en: "Meta Marketing API reference", hi: "Meta Marketing API reference" }
+            camera:
+              - { x: 30, y: 60, zoom: 1.15 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-data, x: 20, y: 97, h: 66, acts: [{ do: tilt, line: 0, word: { en: Learning limited, hi: Learning limited }, rot: -5 }, { do: tilt, line: 1, after: 0.1, rot: 0 }, { do: hop, line: 1, word: { en: fewer ad sets, hi: कम ऐड सेट }, amt: 5 }, { do: shake, line: 2, word: { en: daily tweak, hi: रोज़ का }, amt: 0.6 }] }
+            words:
+              - { kind: card, line: 0, word: { en: Learning limited, hi: Learning limited }, icon: hourglass, tone: bad, text: { en: "Learning limited", hi: "Learning limited" }, note: { en: "not enough results to leave learning", hi: "लर्निंग से निकलने लायक नतीजे नहीं" }, x: 62, y: 26, w: 60, size: 4.8, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 1, word: { en: fifty results, hi: पचास नतीजे }, icon: archive, tone: good, text: { en: "Fewer ad sets, ~50 results a week each", hi: "कम ऐड सेट, हर एक को हफ़्ते में ~50 नतीजे" }, x: 62, y: 26, w: 66, size: 4.6, until: { line: 2, after: -0.15 } }
+              - { kind: stamp, line: 2, word: { en: daily tweak, hi: रोज़ का }, after: 0.15, text: { en: "No daily tweaks", hi: "रोज़ के बदलाव नहीं" }, x: 62, y: 30, size: 5.6, rot: -5 }
+            fx:
+              - { fx: lamp, line: 0, at: [24, 40], size: 24, amt: 0.6 }
+              - { fx: posts, line: 1, after: 0.2, from: [20, 60], n: 5, dur: 1.0, wall: [40, 52, 46, 22], cols: 5, keep: 2, choose: { line: 1, word: { en: fewer ad sets, hi: कम ऐड सेट }, after: 0.2 }, hold: [62, 62], big: 18, gone: { line: 2, after: -0.2 } }
+              - { fx: quake, line: 2, word: { en: daily tweak, hi: रोज़ का }, after: 0.3, amt: 0.5 }
         say:
           - en: When Ads Manager says Learning limited, Meta's own reference spells it out. The ad set isn't getting enough results to leave the learning phase.
             hi: जब ऐड्स मैनेजर Learning limited कहता है, तो मेटा का अपना रेफ़रेंस साफ़ बताता है। ऐड सेट को लर्निंग फ़ेज़ से निकलने लायक नतीजे नहीं मिल रहे।
@@ -169,31 +229,32 @@ chapters:
             hi: इसका इलाज शायद ही कभी कोई चालाक सेटिंग होता है। इलाज है कम ऐड सेट, हर एक को इतना पैसा कि हफ़्ते में करीब पचास नतीजे मिलें।
           - en: And drop the daily tweak. Each significant edit can start the clock again.
             hi: और रोज़ का छोटा-मोटा बदलाव छोड़िए। हर बड़ा बदलाव घड़ी को फिर से शुरू कर सकता है।
-
   - id: real-numbers
     title: { en: Numbers that fool advertisers, hi: वे नंबर जो विज्ञापनदाताओं को धोखा देते हैं }
     scenes:
+      # At the airport, a traveller books on WhatsApp and pays by UPI; the Pixel never sees it, so the business tells Meta itself.
       - id: capi
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            kicker: { en: The Conversions API, hi: कन्वर्ज़न्स API }
-            title: { en: The booking your Pixel never saw, hi: वह बुकिंग जो आपके पिक्सेल ने कभी नहीं देखी }
-            side: left
-            platform: whatsapp
-            format: chat
-            handle: Sunrise Holidays
-            messages:
-              - { from: them, text: { en: "Saw your Munnar ad. Is the 3 night package free for 14 Feb?", hi: "आपका मुन्नार वाला ऐड देखा। क्या 14 फ़रवरी के लिए 3 रात का पैकेज ख़ाली है?" }, time: "10:02", line: 0 }
-              - { from: us, text: { en: "Yes! Two rooms left. Here is the payment link.", hi: "हाँ! दो कमरे बचे हैं। यह रहा पेमेंट लिंक।" }, time: "10:04", line: 0 }
-              - { from: them, text: { en: "Paid on UPI. See you in Munnar!", hi: "UPI से पेमेंट कर दिया। मुन्नार में मिलते हैं!" }, time: "10:11", line: 1 }
-            callouts:
-              - { text: { en: The sale happened in a chat. The Pixel saw nothing., hi: बिक्री चैट में हुई। पिक्सेल ने कुछ नहीं देखा। }, line: 0 }
-              - { text: { en: The Conversions API sends it from your side, hi: कन्वर्ज़न्स API इसे आपकी तरफ़ से भेजता है }, accent: { en: Conversions API, hi: कन्वर्ज़न्स API }, line: 1 }
-              - { text: { en: "Same event name and event ID as the Pixel, so it counts once", hi: "पिक्सेल वाला ही इवेंट नाम और इवेंट ID, ताकि एक बार गिना जाए" }, line: 2 }
-              - { text: { en: "More customer details, a higher Event Match Quality, out of 10", hi: "ग्राहक की ज़्यादा जानकारी, बेहतर इवेंट मैच क्वालिटी, 10 में से" }, line: 3 }
-            source: "Meta for Developers, Conversions API best practices"
+            set: airport
+            tag: { en: "Meta for Developers · Conversions API", hi: "Meta for Developers · Conversions API" }
+            camera:
+              - { x: 30, y: 60, zoom: 1.15 }
+              - { line: 0, word: { en: asks on WhatsApp, hi: व्हाट्सऐप पर पूछा }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: traveller, x: 14, y: 97, h: 58, enter: left, acts: [{ do: hop, line: 0, word: { en: pays by UPI, hi: UPI से }, amt: 5 }, { do: dim, line: 1, after: -0.2, to: 0.6 }] }
+              - { art: hero-community, x: 86, y: 97, h: 58, line: 0, word: { en: asks on WhatsApp, hi: व्हाट्सऐप पर पूछा }, after: 0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: Conversions API, hi: कन्वर्ज़न्स API }, amt: 6 }, { do: glow, line: 3, word: { en: real buyers, hi: असली ख़रीदारों }, to: 0.7 }] }
+            words:
+              - { kind: bubble, line: 0, word: { en: asks on WhatsApp, hi: व्हाट्सऐप पर पूछा }, side: left, text: { en: "Saw your Munnar ad. Is the 3 night package free for 14 Feb?", hi: "आपका मुन्नार वाला ऐड देखा। क्या 14 फ़रवरी के लिए 3 रात का पैकेज ख़ाली है?" }, x: 32, y: 30, w: 40, size: 4.2, dur: 0.8, until: { line: 0, word: { en: pays by UPI, hi: UPI से }, after: -0.15 } }
+              - { kind: bubble, line: 0, word: { en: pays by UPI, hi: UPI से }, side: left, text: { en: "Paid on UPI. See you in Munnar!", hi: "UPI पर पेमेंट कर दिया। मुन्नार में मिलते हैं!" }, x: 32, y: 30, w: 36, size: 4.4, dur: 0.6, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: Pixel saw none, hi: पिक्सेल ने }, icon: search, tone: bad, text: { en: "Website Pixel: saw nothing", hi: "वेबसाइट पिक्सेल: कुछ नहीं देखा" }, x: 62, y: 62, w: 56, size: 4.4, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 1, word: { en: Conversions API, hi: कन्वर्ज़न्स API }, icon: plug, tone: good, text: { en: "Conversions API: sent from your side", hi: "कन्वर्ज़न्स API: आपकी तरफ़ से भेजा" }, note: { en: "as well as the Pixel", hi: "पिक्सेल के साथ-साथ" }, x: 54, y: 26, w: 66, size: 4.6, until: { line: 2, after: -0.15 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 2, word: { en: same event ID, hi: वही इवेंट ID }, text: { en: "Same name, same event ID: counted once", hi: "वही नाम, वही इवेंट ID: एक बार गिना" }, x: 52, y: 30, size: 4.8, rot: -2, until: { line: 3, after: -0.15 } }
+              - { kind: card, line: 3, word: { en: Event Match Quality, hi: इवेंट मैच क्वालिटी }, icon: badge-check, tone: good, text: { en: "More details, higher Event Match Quality", hi: "ज़्यादा जानकारी, बेहतर इवेंट मैच क्वालिटी" }, note: { en: "scored out of 10", hi: "दस में से" }, x: 52, y: 28, w: 66, size: 4.6 }
+            fx:
+              - { fx: beam, line: 1, word: { en: Conversions API, hi: कन्वर्ज़न्स API }, after: 0.2, path: [[84, 60], [70, 40], [54, 30]], out: { line: 2, after: -0.2 } }
         say:
           - en: Here is a sale many businesses never report back. Someone sees your ad, asks on WhatsApp, and pays by UPI. Your website Pixel saw none of it.
             hi: यह वह बिक्री है जिसकी ख़बर बहुत से बिज़नेस मेटा को कभी नहीं देते। किसी ने आपका ऐड देखा, व्हाट्सऐप पर पूछा, और UPI से पेमेंट किया। आपकी वेबसाइट के पिक्सेल ने इसमें से कुछ नहीं देखा।
@@ -204,25 +265,27 @@ chapters:
             hi: जब दोनों एक ही इवेंट भेजें, तो दोनों में वही इवेंट नाम और वही इवेंट ID रखिए, ताकि मेटा उसे एक बार गिने।
           - en: And send more customer details where you can. That can raise your Event Match Quality, scored out of ten, so the system learns from real buyers.
             hi: और जहाँ हो सके, ग्राहक की ज़्यादा जानकारी भेजिए। इससे आपकी इवेंट मैच क्वालिटी, जो दस में से आँकी जाती है, बढ़ सकती है, ताकि सिस्टम असली ख़रीदारों से सीखे।
+      # On the road, two buses share five hundred dollars; the cheap-looking one ends with fifty, and that was right.
       - id: breakdown
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "The breakdown effect: Meta's own example", hi: "ब्रेकडाउन इफ़ेक्ट: मेटा का अपना उदाहरण" }
-            left:
-              label: { en: What the report seems to say, hi: रिपोर्ट क्या कहती लगती है }
-              text: { en: "Facebook Stories was cheaper early on, yet got only $50 of the $500", hi: "शुरू में Facebook Stories सस्ता था, फिर भी उसे $500 में से सिर्फ़ $50 मिले" }
-              note: { en: Looks like wasted money, hi: पैसे की बर्बादी जैसा लगता है }
-              line: 0
-            right:
-              label: { en: What the system saw, hi: सिस्टम ने क्या देखा }
-              text: { en: "Instagram Stories overtook it by day 4, so it got $450", hi: "चौथे दिन तक Instagram Stories आगे निकल गया, इसलिए उसे $450 मिले" }
-              accent: { en: overtook it by day 4, hi: चौथे दिन तक }
-              note: { en: Costs rise as you spend more in one place, hi: एक जगह ज़्यादा ख़र्च करने पर लागत बढ़ती है }
-              line: 1
-            verdict: { text: { en: "Judge the total results of the ad set, not one row of a breakdown", hi: "ब्रेकडाउन की एक लाइन नहीं, ऐड सेट के कुल नतीजे देखिए" }, accent: { en: total results, hi: कुल नतीजे }, line: 2 }
-            source: "Meta Business Help Center example, as explained by Jon Loomer"
+            set: road
+            tag: { en: "Meta Business Help Center example", hi: "Meta Business Help Center का उदाहरण" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.1 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-strategist, x: 16, y: 97, h: 60, acts: [{ do: shake, line: 0, word: { en: fifty dollars, hi: पचास डॉलर }, amt: 0.7 }, { do: hop, line: 1, word: { en: By day four, hi: चौथे दिन }, amt: 5 }, { do: glow, line: 2, word: { en: whole ad set, hi: पूरे ऐड सेट }, to: 0.7 }] }
+            words:
+              - { kind: count, line: 0, word: { en: Five hundred dollars, hi: पाँच सौ डॉलर }, to: 500, prefix: "$", dur: 0.8, label: { en: "one ad set, two placements", hi: "एक ऐड सेट, दो प्लेसमेंट" }, x: 60, y: 24, until: { line: 0, word: { en: fifty dollars, hi: पचास डॉलर }, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: fifty dollars, hi: पचास डॉलर }, icon: smartphone, tone: bad, text: { en: "Facebook Stories: cheaper early, only $50", hi: "Facebook Stories: शुरू में सस्ता, सिर्फ़ $50" }, x: 60, y: 22, w: 66, size: 4.6, until: { line: 2, after: -0.15 } }
+              - { kind: card, line: 1, word: { en: By day four, hi: चौथे दिन }, icon: smartphone, tone: good, text: { en: "Instagram Stories: cheaper by day 4, $450", hi: "Instagram Stories: चौथे दिन तक सस्ता, $450" }, note: { en: "costs rise as more goes to one place", hi: "एक जगह ज़्यादा पैसा, ज़्यादा लागत" }, x: 60, y: 52, w: 66, size: 4.6, until: { line: 2, after: -0.15 } }
+              - { kind: stamp, style: board, tone: good, line: 2, word: { en: whole ad set, hi: पूरे ऐड सेट }, text: { en: "Judge the total", hi: "कुल नतीजा देखिए" }, x: 58, y: 22, size: 5.2 }
+              - { kind: card, line: 2, word: { en: make the total worse, hi: कुल नतीजे और बिगड़ }, icon: circle-pause, tone: bad, text: { en: "Turning one off can make it worse", hi: "एक बंद किया, तो कुल बिगड़ सकता है" }, x: 58, y: 46, w: 62, size: 4.6 }
+            fx:
+              - { fx: coins, line: 0, word: { en: Five hundred dollars, hi: पाँच सौ डॉलर }, after: 0.3, from: [60, 30], to: [80, 80], n: 12, dur: 1.1 }
         say:
           - en: Now the report that fools people most. Meta's help centre gives this example. Five hundred dollars, two placements. Facebook Stories is cheaper early on, yet ends up with only fifty dollars.
             hi: अब वह रिपोर्ट जो लोगों को सबसे ज़्यादा धोखा देती है। मेटा का हेल्प सेंटर यह उदाहरण देता है। पाँच सौ डॉलर, दो प्लेसमेंट। शुरू में Facebook Stories सस्ता है, फिर भी उसे आख़िर में सिर्फ़ पचास डॉलर मिलते हैं।
@@ -230,17 +293,27 @@ chapters:
             hi: यह ग़लती लगती है, पर है नहीं। एक जगह ज़्यादा पैसा जाने पर लागत बढ़ती है, और सिस्टम को उम्मीद थी कि बढ़ने पर भी Instagram Stories सस्ता रहेगा। चौथे दिन तक ऐसा ही हुआ।
           - en: Meta calls this the breakdown effect. So judge the whole ad set's results. Turning off the placement that looked dearer can make the total worse.
             hi: मेटा इसे ब्रेकडाउन इफ़ेक्ट कहता है। इसलिए पूरे ऐड सेट के नतीजे देखिए। जो प्लेसमेंट महँगा लगा, उसे बंद करने से कुल नतीजे और बिगड़ सकते हैं।
+      # On the stage, the social hero's old ad wears out; a fresh colour is the same ad, a new idea is not.
       - id: fatigue
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: Reading fatigue in Ads Manager, hi: ऐड्स मैनेजर में थकान को पढ़ना }
-            items:
-              - { tone: dont, icon: flame, text: { en: "Creative fatigue: cost per result at least double its past level", hi: "Creative fatigue: प्रति नतीजा लागत पहले से कम से कम दोगुनी" }, accent: { en: at least double, hi: कम से कम दोगुनी }, line: 0 }
-              - { tone: dont, icon: trending-up, text: { en: "Creative limited: higher than before, but less than double", hi: "Creative limited: पहले से ज़्यादा, पर दोगुनी से कम" }, line: 1 }
-              - { tone: do, icon: lightbulb, text: { en: "Replace it with a new idea, not a new colour", hi: "इसकी जगह नया आइडिया लाइए, नया रंग नहीं" }, accent: { en: a new idea, hi: नया आइडिया }, line: 2 }
-            source: "Meta Ads Manager labels, as summarised by Jon Loomer, September 2025"
+            set: stage
+            tag: { en: "Ads Manager labels, as summarised by Jon Loomer", hi: "ऐड्स मैनेजर के लेबल, जॉन लूमर के मुताबिक़" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.1 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-social, x: 20, y: 97, h: 60, acts: [{ do: shake, line: 0, word: { en: at least twice, hi: कम से कम दोगुनी }, amt: 0.7 }, { do: dim, line: 1, word: { en: less than double, hi: दोगुनी से कम }, to: 0.6 }, { do: light, line: 2, after: 0.1 }, { do: hop, line: 2, word: { en: new idea, hi: नया आइडिया }, amt: 6 }] }
+            words:
+              - { kind: count, line: 0, word: { en: at least twice, hi: कम से कम दोगुनी }, to: 2, suffix: "×", dur: 0.6, tone: bad, label: { en: "Creative fatigue: cost per result", hi: "Creative fatigue: प्रति नतीजा लागत" }, x: 62, y: 26, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 1, word: { en: Creative limited, hi: Creative limited }, icon: trending-up, tone: bad, text: { en: "Creative limited: higher, but under 2×", hi: "Creative limited: ज़्यादा, पर 2× से कम" }, x: 62, y: 26, w: 66, size: 4.6, until: { line: 2, after: -0.15 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: new idea, hi: नया आइडिया }, after: 0.1, text: { en: "A new idea, not a new colour", hi: "नया रंग नहीं, नया आइडिया" }, x: 60, y: 24, size: 5.6, rot: -2 }
+              - { kind: line, line: 2, word: { en: same ad again, hi: फिर वही विज्ञापन }, text: { en: "Same photo, new colour = same ad", hi: "वही फ़ोटो, नया रंग = वही विज्ञापन" }, x: 60, y: 78, w: 66, size: 4.6 }
+            fx:
+              - { fx: steam, line: 0, word: { en: at least twice, hi: कम से कम दोगुनी }, after: 0.2, at: [20, 60] }
+              - { fx: confetti, line: 2, word: { en: new idea, hi: नया आइडिया }, after: 0.2, at: [60, 24], n: 30 }
         say:
           - en: Last, fatigue. Ads Manager can label an ad Creative fatigue, when its cost per result is at least twice what it has been.
             hi: आख़िर में, थकान। ऐड्स मैनेजर किसी विज्ञापन पर Creative fatigue लिख सकता है, जब उसकी प्रति नतीजा लागत पहले से कम से कम दोगुनी हो जाए।
@@ -248,7 +321,6 @@ chapters:
             hi: या Creative limited, जब लागत पहले से ज़्यादा हो, पर दोगुनी से कम।
           - en: Either way, the cure is a genuinely new idea. A fresh colour on the same photo is, to the system, the same ad again.
             hi: दोनों में इलाज है एक सच में नया आइडिया। उसी फ़ोटो पर नया रंग, सिस्टम के लिए फिर वही विज्ञापन है।
-
   - id: try-it
     title: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
     scenes:

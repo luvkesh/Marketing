@@ -86,7 +86,7 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ or
               reason={link.received.reason}
               size="lg"
             />
-            {link.received.status !== "ok" ? <span className="text-[13px]">No payment recorded yet.</span> : null}
+            {link.received.status !== "ok" ? <span className="text-[0.8125rem]">No payment recorded yet.</span> : null}
           </div>
           <div className="flex flex-col gap-1" data-testid="link-payments">
             <span className="text-sm text-fg-muted">Payments</span>
@@ -95,7 +95,7 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ or
           <div className="flex flex-col gap-1" data-testid="link-opens">
             <span className="text-sm text-fg-muted">Page opens</span>
             <span className="text-3xl font-semibold tabular-nums">{count(link.opens)}</span>
-            <span className="text-[13px] text-fg-muted">People who scan the printed QR with a UPI app are not counted here.</span>
+            <span className="text-[0.8125rem] text-fg-muted">People who scan the printed QR with a UPI app are not counted here.</span>
           </div>
         </div>
       </Card>
@@ -115,7 +115,7 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ or
               <h3 className="text-sm font-medium">QR code for posters</h3>
               {/* eslint-disable-next-line @next/next/no-img-element -- made by our API for the signed-in person */}
               <img src={qr("upi")} alt={`UPI QR code for ${link.name}`} width={220} height={220} className="rounded border border-border bg-white p-2" />
-              <p className="text-[13px] text-fg-muted">Customers scan it with any UPI app. The note of each payment starts with {link.code}.</p>
+              <p className="text-[0.8125rem] text-fg-muted">Customers scan it with any UPI app. The note of each payment starts with {link.code}.</p>
               <div className="flex gap-3 text-sm">
                 <a className="underline" href={qr("upi", "&format=png&download=1")}>
                   Download PNG
@@ -129,7 +129,7 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ or
               <h3 className="text-sm font-medium">QR code that opens the page</h3>
               {/* eslint-disable-next-line @next/next/no-img-element -- made by our API for the signed-in person */}
               <img src={qr("page")} alt={`QR code for the page of ${link.name}`} width={220} height={220} className="rounded border border-border bg-white p-2" />
-              <p className="text-[13px] text-fg-muted">For a phone camera. Opens are counted, and the page always pays your current UPI ID.</p>
+              <p className="text-[0.8125rem] text-fg-muted">For a phone camera. Opens are counted, and the page always pays your current UPI ID.</p>
               <div className="flex gap-3 text-sm">
                 <a className="underline" href={qr("page", "&format=png&download=1")}>
                   Download PNG
@@ -147,7 +147,7 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ or
         <h2 id="link-payments-list" className="font-medium">
           Payments
         </h2>
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           UPI does not tell this app when someone pays. When a payment with {link.code} in its note reaches your bank or UPI
           app, record it here and it counts in Sales and on the Money page.
         </p>
@@ -202,10 +202,10 @@ export default async function PaymentLinkPage({ params }: { params: Promise<{ or
                   {p.status === "undone" ? <Badge tone="neutral">undone</Badge> : null}
                 </div>
                 {p.status === "undone" ? (
-                  <span className="text-[13px] text-fg-muted">Undone: {p.undone_reason}</span>
+                  <span className="text-[0.8125rem] text-fg-muted">Undone: {p.undone_reason}</span>
                 ) : canRecord ? (
                   <details>
-                    <summary className="cursor-pointer text-[13px] underline">Entered by mistake?</summary>
+                    <summary className="cursor-pointer text-[0.8125rem] underline">Entered by mistake?</summary>
                     <ActionForm
                       action={undoPayment.bind(null, org, brand, id, p.id)}
                       submitLabel="Undo this payment"

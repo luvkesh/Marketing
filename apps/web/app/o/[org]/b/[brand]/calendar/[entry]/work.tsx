@@ -58,7 +58,7 @@ export function EntryWork({
       </h2>
       {empty ? (
         <>
-          <p className="max-w-prose text-[13px] text-fg-muted">
+          <p className="max-w-prose text-[0.8125rem] text-fg-muted">
             Nothing is being made for this entry yet. Once its brief is started it shows here as In production, and as Ready once its
             post is approved.
           </p>
@@ -74,7 +74,7 @@ export function EntryWork({
           ) : null}
         </>
       ) : (
-        <ul className="flex flex-col gap-1.5 text-[13px]" data-testid="entry-work">
+        <ul className="flex flex-col gap-1.5 text-[0.8125rem]" data-testid="entry-work">
           {shownBriefs.map((b) => (
             <li key={b.id} className="flex flex-wrap items-center gap-2">
               <Link className="text-accent hover:underline" href={`${studio}/briefs/${b.id}`}>
@@ -119,7 +119,7 @@ export function EntryWork({
         </ul>
       )}
       {empty ? null : (
-        <p className="text-[13px]">
+        <p className="text-[0.8125rem]">
           <Link className="text-accent hover:underline" href={studio}>
             Follow it in the Studio
           </Link>

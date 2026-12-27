@@ -11,6 +11,7 @@ import { lessonHref, lessonIdOf, lessonOfTotal, pickLanguage, said, share } from
 import { api, data } from "@/lib/api";
 import { localizeNav } from "@/lib/i18n/nav";
 import { NAV, NAV_GROUPS, visibleNav } from "@/lib/nav";
+import { recordMetadata } from "@/lib/record-title";
 import { rightsIn } from "@/lib/roles";
 import { preferences } from "@/lib/preferences-server";
 
@@ -26,11 +27,29 @@ type Search = Promise<{
 
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
-export async function generateMetadata({ params }: { params: Params }) {
-  const { video } = await params;
-  return {
-    title: `Academy · ${video.replace(/^academy-/, "").replaceAll("-", " ")}`,
-  };
+/**
+ * The tab names the lesson or video by its title ("You are the marketing director now ·
+ * Academy"), not its address. A title that cannot be read leaves "Academy".
+ */
+export async function generateMetadata({ params, searchParams }: { params: Params; searchParams: Search }) {
+  const { org, brand, video: videoId } = await params;
+  if (!VIDEO_ID.test(videoId)) return recordMetadata(null, "academy");
+  const base = `/o/${org}/b/${brand}`;
+  const client = await api(`${base}/academy/${videoId}`);
+  const path = { org_id: org, brand_id: brand };
+  const { locale } = await preferences();
+  const lang = (one((await searchParams).lang) ?? locale).slice(0, 16);
+  const lessonId = lessonIdOf(videoId);
+  if (lessonId) {
+    const r = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/academy/lessons/{lesson_id}", {
+      params: { path: { ...path, lesson_id: lessonId }, query: { lang } },
+    });
+    return recordMetadata(r.data?.lesson.title, "academy");
+  }
+  const r = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/academy/videos/{video_id}", {
+    params: { path: { ...path, video_id: videoId } },
+  });
+  return recordMetadata(r.data ? said(r.data.summary.title, lang.slice(0, 2)) : null, "academy");
 }
 
 /**
@@ -180,7 +199,7 @@ async function LessonView({
             </span>
             <div className="min-w-0">
               <h2 className="text-lg font-semibold">The video for this lesson is being made</h2>
-              <p className="mt-1 max-w-2xl text-[15px] text-fg-muted">
+              <p className="mt-1 max-w-2xl text-[0.9375rem] text-fg-muted">
                 {workbook
                   ? "It will play here as soon as it is ready. The lesson itself is below: the challenge, a brief to give the AI, what to check and what to practise."
                   : "It will play here as soon as it is ready."}
@@ -198,7 +217,7 @@ async function LessonView({
               </Button>
             </form>
             {video && !finished && (
-              <p className="text-[13px] text-fg-muted">It is marked for you when the video ends.</p>
+              <p className="text-[0.8125rem] text-fg-muted">It is marked for you when the video ends.</p>
             )}
           </div>
           <nav aria-label="Lessons before and after" className="flex max-w-full min-w-0 flex-wrap items-center gap-3">
@@ -228,7 +247,7 @@ async function LessonView({
         {workbook && <LessonWorkbook workbook={workbook} tryPage={tryPage} />}
         {!workbook && tryPage?.href && (
           <Card className="flex flex-wrap items-center justify-between gap-4">
-            <p className="text-[15px]">Put this lesson to work on the page it is about.</p>
+            <p className="text-[0.9375rem]">Put this lesson to work on the page it is about.</p>
             <Button asChild variant="secondary">
               <Link href={tryPage.href}>Try it in {tryPage.label}</Link>
             </Button>

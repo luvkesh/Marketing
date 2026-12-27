@@ -68,7 +68,7 @@ export function SiteAudit({
         </EmptyState>
       ) : (
         <>
-          <p className="text-[13px]" data-testid="audit-summary">
+          <p className="text-[0.8125rem]" data-testid="audit-summary">
             From the read of {inZone(latest.read_finished_at, zone)}: {auditSummary(latest, audits.length === 1)}{" "}
             {latest.sitemap_read ? "" : "No list of your pages (sitemap) was found. "}
             <Link className="text-accent hover:underline" href={research}>
@@ -77,19 +77,19 @@ export function SiteAudit({
             to check fixes.
           </p>
           {latest.truncated.length > 0 ? (
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               Only the first 200 problems of a kind are kept ({latest.truncated.map(kindLabel).join(", ")}).
             </p>
           ) : null}
           {open.length === 0 ? (
-            <p className="text-[13px]">No open issues.</p>
+            <p className="text-[0.8125rem]">No open issues.</p>
           ) : (
             <>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 {open.length} open: {counts.high} high, {counts.medium} medium, {counts.low} low.
               </p>
               <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13px]" aria-label="Open issues">
+              <table className="w-full text-left text-[0.8125rem]" aria-label="Open issues">
                 <thead className="text-fg-muted">
                   <tr>
                     <th className="py-1 pr-3 font-normal">How much it matters</th>
@@ -131,14 +131,14 @@ export function SiteAudit({
             </>
           )}
           <Disclosure label="How the health check works" openLabel="Hide how the health check works">
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               Each read of the site checks every page it reaches. A problem closes when a later read checks its page and
               no longer finds it. Problems on a page this app may change link to drafting the fix; the others are fixed
               in your website editor&apos;s settings or on its server.
             </p>
           </Disclosure>
           {recent.length > 0 ? (
-            <div className="flex flex-col gap-1 text-[13px]" data-testid="audit-fixed">
+            <div className="flex flex-col gap-1 text-[0.8125rem]" data-testid="audit-fixed">
               <h3 className="font-medium">Fixed since the read before</h3>
               <ul className="flex flex-col gap-1">
                 {recent.map((issue) => (

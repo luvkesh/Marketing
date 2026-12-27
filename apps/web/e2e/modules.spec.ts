@@ -40,11 +40,11 @@ test("objectives: weights from the reference mock save as 1.8/1.8/35.7/35.7/25.0
   await page.getByLabel("The main number for this goal").check();
   await page.getByRole("button", { name: "Save target" }).click();
   await expect(page.getByText("Target saved.")).toBeVisible();
-  // Numbers read as money, not as stored decimals; the tab is named after the page.
+  // Numbers read as money, not as stored decimals; the tab names the goal, then the page.
   const target = page.getByRole("row").filter({ hasText: "Main number" });
   await expect(target.getByText("₹1,000", { exact: true })).toBeVisible();
   await expect(target.getByText("₹900", { exact: true })).toBeVisible();
-  await expect(page).toHaveTitle("Goals · AutoGrow X");
+  await expect(page).toHaveTitle(/ · Goals · AutoGrow X$/);
   // Where it stands: nothing is measured yet, so no number and no bar, never a zero.
   const stands = page.getByTestId("goal-progress");
   await expect(stands).toContainText("Cost to win a customer");
@@ -60,7 +60,7 @@ test("objectives: weights from the reference mock save as 1.8/1.8/35.7/35.7/25.0
   await expect(change.getByText("Goal saved.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Revenue growth 2027" })).toBeVisible();
   await expect(page.getByText("Budget: Spend at most INR 5 lakh a month")).toBeVisible();
-  await page.getByRole("link", { name: "← Goals" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Goals", exact: true }).click();
   const goal = page.locator("li").filter({ has: page.getByRole("link", { name: "Revenue growth 2027" }) });
   await expect(goal.getByText("Ready")).toBeVisible();
 });

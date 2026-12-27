@@ -111,7 +111,7 @@
     }
   }
   .mos-figure-label {
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 500;
     color: var(--mos-text-muted);
   }
@@ -133,7 +133,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: var(--mos-text-muted);
   }
 
@@ -144,7 +144,7 @@
     gap: 0.25rem;
     padding: 0.2rem 0.6rem;
     border-radius: 999px;
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -222,7 +222,7 @@
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 999px;
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 600;
     color: #fff;
     background: linear-gradient(135deg, #4e8cff, #a66bf2);
@@ -244,17 +244,17 @@
     background: linear-gradient(135deg, #8e8e93, #636366);
   }
   .mos-ledger-name {
-    font-size: 15px;
+    font-size: 0.9375rem;
     font-weight: 500;
     color: var(--mos-text);
   }
   .mos-ledger-note {
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: var(--mos-text-muted);
   }
   .mos-ledger-amount {
     text-align: right;
-    font-size: 17px;
+    font-size: 1.0625rem;
     font-weight: 600;
     letter-spacing: -0.01em;
     font-variant-numeric: tabular-nums;

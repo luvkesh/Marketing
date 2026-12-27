@@ -61,14 +61,14 @@ function Table({
   const about = GLOSSARY[kind === "field" ? "field_data" : "lab_data"];
   return (
     <div className="flex flex-col gap-1">
-      <h3 className="text-[13px] font-medium">
+      <h3 className="text-[0.8125rem] font-medium">
         <Term term={about.term} explanation={about.explanation}>
           {kind === "field" ? "Real visitors" : "Test loads (lab)"}
         </Term>
       </h3>
     <div className="overflow-x-auto">
       <table className="w-full text-sm" aria-label={name}>
-        <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+        <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted">
           <tr>
             <th className="px-3 py-2 font-medium">Page</th>
             <th className="px-3 py-2 font-medium">Device</th>
@@ -94,13 +94,13 @@ function Table({
                   </td>
                   <td className="px-3 py-2">{FORM_FACTOR_LABEL[r.form_factor]}</td>
                   {reason ? (
-                    <td colSpan={order.length} className="px-3 py-2 text-[12px] text-fg-muted">
+                    <td colSpan={order.length} className="px-3 py-2 text-[0.75rem] text-fg-muted">
                       {reason}
                     </td>
                   ) : (
                     order.map((m) => <Cell key={m} reading={r} metric={m} />)
                   )}
-                  <td className="px-3 py-2 text-[12px] text-fg-muted">
+                  <td className="px-3 py-2 text-[0.75rem] text-fg-muted">
                     {r.as_of || r.analysed_at ? readingWhen(r, kind, (iso) => inZone(iso, zone)) : ""}
                   </td>
                 </tr>
@@ -148,11 +148,11 @@ export function Vitals({
         <h2 id="site-vitals" className="font-medium">
           <GlossaryTerm id="core_web_vitals">Page speed</GlossaryTerm>
         </h2>
-        {account ? <span className="text-[13px] text-fg-muted">{account.name}</span> : null}
+        {account ? <span className="text-[0.8125rem] text-fg-muted">{account.name}</span> : null}
         {account?.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
       </div>
       <Disclosure label="How page speed is measured" openLabel="Hide how page speed is measured">
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           Real visitors: what Chrome users experienced on your pages, for{" "}
           <GlossaryTerm id="p75">3 in 4 visits</GlossaryTerm> over the last 28 days, read once a day. A test load (lab
           run) is one load of one page by Google&apos;s tool, when you ask for it. The two are never combined, and neither
@@ -161,7 +161,7 @@ export function Vitals({
       </Disclosure>
       {!account ? (
         <>
-          <p className="text-[13px]">{found.reason}</p>
+          <p className="text-[0.8125rem]">{found.reason}</p>
           {canConnect && platforms.length > 0 ? (
             <ActionForm
               action={connectVitals.bind(null, org, brand, siteId, randomUUID())}
@@ -190,7 +190,7 @@ export function Vitals({
               {account.last_error ?? "Numbers are not read until it is connected again."}
             </InlineAlert>
           ) : null}
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             {account.last_synced_at
               ? `Last read ${inZone(account.last_synced_at, zone)}.`
               : "Not read yet: real visitors' numbers are read once a day."}

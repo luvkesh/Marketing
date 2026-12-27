@@ -21,7 +21,7 @@ import { dateOnly, dateTimeIn } from "@/lib/when";
 function Tile({ label, art, children }: { label: string; art: ArtName; children: ReactNode }) {
   return (
     <Card role="region" aria-label={label} className="flex flex-col gap-3">
-      <p className="flex items-center gap-2.5 text-[13px] font-medium text-fg-muted">
+      <p className="flex items-center gap-2.5 text-[0.8125rem] font-medium text-fg-muted">
         <Art name={art} size={48} eager className="size-12 drop-shadow-md" />
         {label}
       </p>
@@ -83,7 +83,7 @@ export default async function PlanPage({
         <Card role="region" aria-label="Your plan" className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-medium">{plan.name}</h2>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               {since ? `Since ${since}.` : "The standard plan, until you choose another."}{" "}
               {!choices
                 ? "To change plans, contact your provider."
@@ -103,7 +103,7 @@ export default async function PlanPage({
             <div className="grid gap-4 md:grid-cols-2">
               <Tile label="Credits left" art="coins">
                 <p className="text-4xl font-semibold tabular-nums">{count(credits.balance)}</p>
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-[0.8125rem] text-fg-muted">
                   {credits.balance > 0
                     ? affordLine(credits.balance, credits.prices)
                     : "New AI work waits until credits are added or the next month starts."}
@@ -127,7 +127,7 @@ export default async function PlanPage({
                             {count(g.left)} of {count(g.credits)}
                           </span>
                         </span>
-                        <span className="text-[13px] text-fg-muted">
+                        <span className="text-[0.8125rem] text-fg-muted">
                           {g.expires_at ? creditsEnd(g.expires_at, timeZone) : "No end date."}
                         </span>
                       </li>
@@ -146,7 +146,7 @@ export default async function PlanPage({
                     </li>
                   ))}
                 </ul>
-                <p className="mt-2 text-[13px] text-fg-muted">
+                <p className="mt-2 text-[0.8125rem] text-fg-muted">
                   Publishing and reading results are free. Work that fails gives its credits back.
                 </p>
               </Tile>
@@ -161,7 +161,7 @@ export default async function PlanPage({
                         <li key={i} className="flex items-baseline justify-between gap-2">
                           <span>
                             {line.label}{" "}
-                            <span className="whitespace-nowrap text-[13px] text-fg-muted">{day(e.created_at)}</span>
+                            <span className="whitespace-nowrap text-[0.8125rem] text-fg-muted">{day(e.created_at)}</span>
                           </span>
                           <span className={`whitespace-nowrap tabular-nums ${line.added ? "text-success" : ""}`}>
                             {line.amount}
@@ -176,7 +176,7 @@ export default async function PlanPage({
           </>
         ) : null}
         {credits && !credits.metered ? (
-          <p className="text-[13px] text-fg-muted">{unmeteredText(plan.key === "unlimited" && !plan.since)}</p>
+          <p className="text-[0.8125rem] text-fg-muted">{unmeteredText(plan.key === "unlimited" && !plan.since)}</p>
         ) : null}
         {reached.length > 0 ? (
           <InlineAlert tone="warning" title="A limit is reached">
@@ -196,7 +196,7 @@ export default async function PlanPage({
                   </span>
                   <span>{usageText(l, plan.ai_currency)}</span>
                   {share !== null ? <UsedMeter label={`${LIMIT_LABEL[l.limit]} used`} percent={share} /> : null}
-                  <span className="text-[13px] text-fg-muted">
+                  <span className="text-[0.8125rem] text-fg-muted">
                     {LIMIT_HINT[l.limit]}
                     {l.limit === "ai_spend_month_minor" ? ` ${aiCurrencyNote(plan.ai_currency)}` : ""}
                   </span>
@@ -205,7 +205,7 @@ export default async function PlanPage({
             })}
           </ul>
         </Card>
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           Monthly limits start again on {dateTimeIn(plan.month_resets_at, timeZone)}. Counts are measured from what the app has recorded.
         </p>
         {choices ? (

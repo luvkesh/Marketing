@@ -77,7 +77,7 @@ export default async function PageTests({ params }: { params: Promise<{ org: str
         description="Pit a new version of a page against the one you have, and see which brings more enquiries or bookings."
       />
       <Disclosure label="How a page test works" openLabel="Hide how a page test works" className="mb-4">
-        <ol className="flex max-w-2xl list-decimal flex-col gap-1 pl-5 text-[13px] text-fg-muted">
+        <ol className="flex max-w-2xl list-decimal flex-col gap-1 pl-5 text-[0.8125rem] text-fg-muted">
           <li>Choose a live page and say what you expect to change.</li>
           <li>Add one to three new versions. Each is a new page drafted from the original, checked and approved on the Website page, then published.</li>
           <li>
@@ -136,7 +136,7 @@ function NewTest({
   const choices = pages.flatMap((s) => s.pages.map((p) => ({ value: `${s.site.id}|${p.ref}`, label: `${s.site.name}: ${p.title || p.path} (${p.path})` })));
   if (choices.length === 0) {
     return (
-      <Card className="mb-4 text-[13px] text-fg-muted">
+      <Card className="mb-4 text-[0.8125rem] text-fg-muted">
         Page tests need a website connected through its CMS (WordPress, Shopify or Webflow) on the Website page.
       </Card>
     );
@@ -228,7 +228,7 @@ function TestItem({
   return (
     <li>
       <Card className="flex flex-col gap-3" data-testid="page-test">
-        <div className="flex flex-wrap items-center gap-2 text-[13px]">
+        <div className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
           <Badge tone={status.tone}>{status.label}</Badge>
           <span className="font-medium">{t.name}</span>
           <a
@@ -242,9 +242,9 @@ function TestItem({
           {t.started_at ? <span className="text-fg-muted">started {inZone(t.started_at, zone)}</span> : null}
           {t.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
-        <p className="text-[13px] text-fg-muted">{t.hypothesis}</p>
+        <p className="text-[0.8125rem] text-fg-muted">{t.hypothesis}</p>
         {t.variants.length ? (
-          <ul className="flex flex-col gap-1 text-[13px]" aria-label="New versions">
+          <ul className="flex flex-col gap-1 text-[0.8125rem]" aria-label="New versions">
             {t.variants.map((v) => (
               <li key={v.id} className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{v.name}</span>
@@ -257,10 +257,10 @@ function TestItem({
             ))}
           </ul>
         ) : (
-          <p className="text-[13px] text-fg-muted">No new versions yet.</p>
+          <p className="text-[0.8125rem] text-fg-muted">No new versions yet.</p>
         )}
         {results ? (
-          <div className="flex flex-col gap-2 border-t border-border pt-2 text-[13px]" data-testid="page-test-results">
+          <div className="flex flex-col gap-2 border-t border-border pt-2 text-[0.8125rem]" data-testid="page-test-results">
             <p>
               <span className="font-medium">{conclusionText(results.conclusion)}</span>{" "}
               {results.reason ? <span className="text-fg-muted">{results.reason}</span> : null}
@@ -333,13 +333,13 @@ function TestItem({
               <ActionForm action={endPageTest.bind(null, org, brand, t.id, winner.id)} submitLabel={`Use ${winner.name} on the original page`} />
             ) : null}
             {winner && isCreator ? (
-              <span className="text-[13px] text-fg-muted">Someone who did not make this test copies the winner.</span>
+              <span className="text-[0.8125rem] text-fg-muted">Someone who did not make this test copies the winner.</span>
             ) : null}
             <ActionForm action={endPageTest.bind(null, org, brand, t.id, null)} submitLabel="End without changing the page" variant="secondary" />
           </div>
         ) : null}
         {t.status === "ended" && t.winner_change_id ? (
-          <Link className="text-[13px] text-accent hover:underline" href={`${base}/website/${t.site_id}/changes/${t.winner_change_id}`}>
+          <Link className="text-[0.8125rem] text-accent hover:underline" href={`${base}/website/${t.site_id}/changes/${t.winner_change_id}`}>
             The winner&apos;s text on the original page, waiting for review
           </Link>
         ) : null}

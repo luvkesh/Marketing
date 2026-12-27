@@ -60,7 +60,7 @@ export function VideoFromPicture({
   }
   return (
     <div className="flex flex-col gap-3 border-t border-border pt-3" data-testid="video-from-picture">
-      <p className="text-[13px] text-fg-muted">
+      <p className="text-[0.8125rem] text-fg-muted">
         A {seconds} second upright video (9:16) that starts from this picture, with a slow camera move. It costs{" "}
         {price}, charged only once it is made, and counts toward your AI spending limit. A video is drawn by AI, so
         look at it before you post it.

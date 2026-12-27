@@ -47,7 +47,7 @@ export default async function SavedReport({ params }: { params: Promise<{ org: s
         {report.data_realm !== "live" ? (
           <div className="flex flex-wrap gap-2">
             <Badge tone="warning">{report.data_realm === "demo" ? "Demo data" : "Test data"}</Badge>
-            <span className="text-[13px] text-fg-muted">Worked out from simulated accounts only, never mixed with live numbers.</span>
+            <span className="text-[0.8125rem] text-fg-muted">Worked out from simulated accounts only, never mixed with live numbers.</span>
           </div>
         ) : null}
         {report.provisional ? (
@@ -64,7 +64,7 @@ export default async function SavedReport({ params }: { params: Promise<{ org: s
 
       {report.kpis.length === 0 ? (
         <Card>
-          <p className="text-[13px] text-fg-muted">This report has no numbers: none of the ones asked for are in the registry.</p>
+          <p className="text-[0.8125rem] text-fg-muted">This report has no numbers: none of the ones asked for are in the registry.</p>
         </Card>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-label="Numbers">
@@ -75,7 +75,7 @@ export default async function SavedReport({ params }: { params: Promise<{ org: s
             return (
               <li key={v.kpi}>
                 <Card role="group" aria-label={name} className="flex h-full flex-col gap-2 p-4">
-                  <h2 className="text-[13px] font-medium text-fg-muted">
+                  <h2 className="text-[0.8125rem] font-medium text-fg-muted">
                     <GlossaryTerm id={v.kpi}>{name}</GlossaryTerm>
                   </h2>
                   <MetricValue
@@ -90,12 +90,12 @@ export default async function SavedReport({ params }: { params: Promise<{ org: s
                     size="lg"
                   />
                   {missing ? (
-                    <p className="text-[13px] text-fg-muted">Unavailable, not zero. {plainReason(v.reason)}</p>
+                    <p className="text-[0.8125rem] text-fg-muted">Unavailable, not zero. {plainReason(v.reason)}</p>
                   ) : (
-                    <p className="text-[12px] text-fg-muted">{label(v.classification)}</p>
+                    <p className="text-[0.75rem] text-fg-muted">{label(v.classification)}</p>
                   )}
                   <Disclosure className="mt-auto">
-                    <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-[12px]">
+                    <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-[0.75rem]">
                       <dt className="text-fg-muted">Formula version</dt>
                       <dd>{v.version}</dd>
                       <dt className="text-fg-muted">How it was classified</dt>
@@ -116,7 +116,7 @@ export default async function SavedReport({ params }: { params: Promise<{ org: s
                     {v.calculation_id ? (
                       <Link
                         href={`${base}/analytics?calculation=${v.calculation_id}`}
-                        className="mt-2 inline-block text-[12px] font-medium text-accent hover:underline"
+                        className="mt-2 inline-block text-[0.75rem] font-medium text-accent hover:underline"
                       >
                         See how it was worked out
                       </Link>
@@ -130,7 +130,7 @@ export default async function SavedReport({ params }: { params: Promise<{ org: s
       )}
 
       <Disclosure label="Show report details" openLabel="Hide report details" className="mt-6">
-        <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5 text-[13px]">
+        <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5 text-[0.8125rem]">
           <dt className="text-fg-muted">Period</dt>
           <dd>
             {calendarDay(report.period_start)} to {calendarDay(report.period_end)} ({report.timezone})

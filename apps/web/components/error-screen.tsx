@@ -67,7 +67,7 @@ export function ErrorScreen({ error, retry, home }: ErrorScreenProps) {
         {autoIn !== null && !stale ? (
           <p className="mt-2">The page could not refresh just now. It tries again by itself in {autoIn} seconds.</p>
         ) : null}
-        {words.reference && !stale ? <p className="mt-2 text-[12px] text-fg-muted">{words.reference}</p> : null}
+        {words.reference && !stale ? <p className="mt-2 text-[0.75rem] text-fg-muted">{words.reference}</p> : null}
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Button variant="secondary" size="sm" onClick={again} disabled={reloading}>
             {stale ? "Reload" : "Try again"}

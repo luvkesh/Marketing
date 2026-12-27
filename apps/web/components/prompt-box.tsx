@@ -204,7 +204,7 @@ export function PromptBox({
         </p>
       ) : null}
       {hint ? (
-        <p id={`${id}-hint`} className="text-[13px] text-fg-muted">
+        <p id={`${id}-hint`} className="text-[0.8125rem] text-fg-muted">
           {hint}
         </p>
       ) : null}

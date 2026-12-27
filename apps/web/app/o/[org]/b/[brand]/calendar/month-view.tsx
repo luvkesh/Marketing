@@ -271,9 +271,9 @@ export function MonthView({
           {selected === today ? <span className="font-normal text-fg-muted"> · Today</span> : null}
         </h3>
         {notShown[selected] ? (
-          <p className="text-[13px] text-fg-muted">{notShown[selected]} more not shown here</p>
+          <p className="text-[0.8125rem] text-fg-muted">{notShown[selected]} more not shown here</p>
         ) : selectedList.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">Nothing planned</p>
+          <p className="text-[0.8125rem] text-fg-muted">Nothing planned</p>
         ) : null}
         <ul className="flex flex-col gap-1.5">
           {selectedList.map((e) => (
@@ -287,7 +287,7 @@ export function MonthView({
           <button
             type="button"
             onClick={() => planOn(selected)}
-            className="inline-flex min-h-11 items-center gap-1 self-start rounded-full px-1 py-1 text-[13px] font-medium text-accent"
+            className="inline-flex min-h-11 items-center gap-1 self-start rounded-full px-1 py-1 text-[0.8125rem] font-medium text-accent"
           >
             <Plus aria-hidden="true" className="size-4" /> Plan an entry on this day
           </button>

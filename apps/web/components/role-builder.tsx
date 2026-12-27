@@ -101,9 +101,9 @@ export function RoleBuilder({
           autoComplete="off"
         />
       </Field>
-      <p className="text-[13px] font-medium text-fg">{starters ? "3. Add or take away rights" : "Rights"}</p>
+      <p className="text-[0.8125rem] font-medium text-fg">{starters ? "3. Add or take away rights" : "Rights"}</p>
       {base.length > 0 ? (
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           Every role can see the account, its brands, the team, the business details, the knowledge library and the
           results, so its people can open the brand&apos;s pages. These are always on.
         </p>

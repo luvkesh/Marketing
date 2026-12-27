@@ -24,7 +24,7 @@ export function ChipLimit({ name, max, children }: { name: string; max: number; 
     >
       {children}
       {full ? (
-        <p role="status" className="mt-2 text-[13px] text-fg-muted">
+        <p role="status" className="mt-2 text-[0.8125rem] text-fg-muted">
           Up to {max}. Untick one to pick another.
         </p>
       ) : null}

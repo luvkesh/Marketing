@@ -94,7 +94,7 @@ export default async function PolicyRules({
       <legend className="mb-1 text-sm font-medium">{legend}</legend>
       <div className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
         {items.map((item) => (
-          <label key={item.value} className="flex items-center gap-2 text-[13px]">
+          <label key={item.value} className="flex items-center gap-2 text-[0.8125rem]">
             <input type="checkbox" name={name} value={item.value} defaultChecked={checked(name, item.value)} />
             {item.label}
           </label>
@@ -140,7 +140,7 @@ export default async function PolicyRules({
                   {MODES[draft.rule.mode].label}: {MODES[draft.rule.mode].hint}
                 </dd>
               </dl>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 Saving makes version {version + 1} of the rules, for every brand, and asks you to confirm it&apos;s you
                 with your sign-in code.
               </p>
@@ -155,7 +155,7 @@ export default async function PolicyRules({
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-medium">Current rules</h2>
               {view.current ? (
-                <span className="text-[13px] text-fg-muted">
+                <span className="text-[0.8125rem] text-fg-muted">
                   Version {view.current.version}, saved {when(view.current.created_at)} by {person(view.current.created_by)}
                 </span>
               ) : null}
@@ -173,16 +173,16 @@ export default async function PolicyRules({
                       <Badge tone={r.mode === "dry_run" ? "warning" : "success"}>{MODES[r.mode].label}</Badge>
                       <Badge tone={r.effect === "deny" ? "danger" : "neutral"}>{EFFECTS[r.effect]}</Badge>
                     </div>
-                    <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[6rem_1fr]">
+                    <dl className="grid gap-x-4 gap-y-1 text-[0.8125rem] sm:grid-cols-[6rem_1fr]">
                       <dt className="text-fg-muted">Checks</dt>
                       <dd>{conditionLabel(r.when)}</dd>
                       <dt className="text-fg-muted">Applies to</dt>
                       <dd>{scopeLabel(r.scope, brandName)}</dd>
                     </dl>
                     <Disclosure>
-                      <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
+                      <dl className="grid gap-x-4 gap-y-1 text-[0.8125rem] sm:grid-cols-[10rem_1fr]">
                         <dt className="text-fg-muted">Decisions name it as</dt>
-                        <dd className="font-mono text-[12px]">rule:{r.id}</dd>
+                        <dd className="font-mono text-[0.75rem]">rule:{r.id}</dd>
                         <dt className="text-fg-muted">Mode</dt>
                         <dd>{MODES[r.mode].hint}</dd>
                       </dl>
@@ -214,7 +214,7 @@ export default async function PolicyRules({
           {onTrial || trials.length > 0 ? (
             <Card role="region" aria-label="Trial-run results" className="flex flex-col gap-3">
               <h2 className="font-medium">Trial-run results</h2>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 Recent requests in {brandName(brand) ?? "this brand"} where a rule on trial run would have acted. Nothing was
                 stopped or held because of it.
               </p>
@@ -224,7 +224,7 @@ export default async function PolicyRules({
                 <ul className="flex flex-col divide-y divide-border text-sm">
                   {trials.map((d) => (
                     <li key={d.id} className="py-3 first:pt-0 last:pb-0">
-                      <div className="flex flex-wrap items-center gap-2 text-[13px] text-fg-muted">
+                      <div className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-fg-muted">
                         <span>{when(d.created_at)}</span>
                         <span className="font-medium text-fg">{actionName(d.action_type)}</span>
                         <span>
@@ -251,7 +251,7 @@ export default async function PolicyRules({
                 <EmptyState title="No versions saved yet" />
               ) : (
                 <table className="mt-3 w-full text-sm">
-                  <thead className="border-y border-border text-left text-[13px] text-fg-muted">
+                  <thead className="border-y border-border text-left text-[0.8125rem] text-fg-muted">
                     <tr>
                       <th className="px-4 py-2 font-medium">Version</th>
                       <th className="px-4 py-2 font-medium">Change</th>
@@ -285,7 +285,7 @@ export default async function PolicyRules({
           {view.can_change && !open ? (
             <Card className="flex flex-col gap-3">
               <h2 className="font-medium">Add a rule</h2>
-              <p className="text-[13px] text-fg-muted">You see the rule in words before anything is saved.</p>
+              <p className="text-[0.8125rem] text-fg-muted">You see the rule in words before anything is saved.</p>
               <div>
                 <Button asChild variant="secondary">
                   <Link href={`${base}?add=1`}>Add a rule</Link>
@@ -323,7 +323,7 @@ export default async function PolicyRules({
           {open && kind !== null ? (
             <Card role="region" aria-label={editing ? "Change a rule" : "Add a rule"} className="flex flex-col gap-3">
               <h2 className="font-medium">{editing ? `Change “${editing.description}”` : "Add a rule"}</h2>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 Checks: {CONDITIONS[kind].label}.{" "}
                 <Link className="text-accent hover:underline" href={keep({ choose: "1" })}>
                   Choose another check
@@ -368,7 +368,7 @@ export default async function PolicyRules({
                       <legend className="mb-1 text-sm font-medium">Working days</legend>
                       <div className="flex flex-wrap gap-3">
                         {DAYS.map((d) => (
-                          <label key={d.value} className="flex items-center gap-1 text-[13px]">
+                          <label key={d.value} className="flex items-center gap-1 text-[0.8125rem]">
                             <input
                               type="checkbox"
                               name="days"
@@ -379,7 +379,7 @@ export default async function PolicyRules({
                           </label>
                         ))}
                       </div>
-                      <p className="text-[13px] text-fg-muted">On a day not ticked, the whole day is outside the window.</p>
+                      <p className="text-[0.8125rem] text-fg-muted">On a day not ticked, the whole day is outside the window.</p>
                     </fieldset>
                   </>
                 ) : null}
@@ -418,7 +418,7 @@ export default async function PolicyRules({
                   keepMounted
                 >
                   <div className="mt-3 flex flex-col gap-3">
-                    <p className="text-[13px] text-fg-muted">Nothing ticked means every one.</p>
+                    <p className="text-[0.8125rem] text-fg-muted">Nothing ticked means every one.</p>
                     {boxes(
                       "action_types",
                       "Actions",

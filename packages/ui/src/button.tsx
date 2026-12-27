@@ -10,10 +10,17 @@ import { cn } from "./cn";
  */
 export const buttonVariants = cva(
   [
-    "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium",
+    // A label too long for its card (400% zoom, larger text) wraps and the button grows taller,
+    // instead of running out of the card and making the page scroll sideways.
+    "inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-full text-center font-medium",
     "transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-soft",
     "active:translate-y-px disabled:pointer-events-none disabled:opacity-50",
-    "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus/40",
+    // A form's button while it saves: aria-disabled, not disabled, so keyboard focus stays on
+    // it (a disabled button drops focus to the page). The form ignores presses meanwhile.
+    "aria-disabled:cursor-progress aria-disabled:opacity-50",
+    // Focus is a solid 2px outline, as everywhere else: a box-shadow ring was erased by the filled
+    // button's own shadow (styles.css) and is dropped in forced colours.
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   ],
   {
@@ -31,15 +38,15 @@ export const buttonVariants = cva(
       size: {
         // Touch screens (tablets, phones) get a taller small button and icon button, so a
         // finger finds it; mouse and trackpad keep the compact size.
-        sm: "h-8 px-3.5 text-[13px] pointer-coarse:h-10",
-        md: "h-10 px-5 text-[14px]",
-        lg: "h-12 px-6 text-[15px]",
-        icon: "size-10",
-        "icon-sm": "size-8 pointer-coarse:size-10",
+        sm: "min-h-8 px-3.5 py-1 text-[0.8125rem] pointer-coarse:min-h-10",
+        md: "min-h-10 px-5 py-1.5 text-[0.875rem]",
+        lg: "min-h-12 px-6 py-2 text-[0.9375rem]",
+        icon: "size-10 whitespace-nowrap",
+        "icon-sm": "size-8 whitespace-nowrap pointer-coarse:size-10",
       },
     },
     // A link-style button sits in running text: no box height or padding.
-    compoundVariants: [{ variant: "link", className: "h-auto px-0 shadow-none" }],
+    compoundVariants: [{ variant: "link", className: "min-h-0 px-0 py-0 shadow-none" }],
     defaultVariants: { variant: "primary", size: "md" },
   },
 );

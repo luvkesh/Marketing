@@ -145,7 +145,7 @@ export default async function Team({
         <Card className="overflow-x-auto p-0" role="region" aria-label="Members" tabIndex={0}>
           {/* On phones each member is a stacked block (person, then role, brands and status, then the button). */}
           <table className="w-full text-sm max-sm:block">
-            <thead className="border-b border-border text-left text-[13px] text-fg-muted max-sm:hidden">
+            <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted max-sm:hidden">
               <tr>
                 <th className="min-w-64 px-4 py-2 font-medium">Person</th>
                 <th className="px-4 py-2 font-medium">Role</th>
@@ -163,7 +163,7 @@ export default async function Team({
                       <p className="font-medium wrap-anywhere">
                         {m.name ?? m.email} {self ? <Badge tone="info">You</Badge> : null}
                       </p>
-                      {m.name ? <p className="text-[13px] text-fg-muted wrap-anywhere">{m.email}</p> : null}
+                      {m.name ? <p className="text-[0.8125rem] text-fg-muted wrap-anywhere">{m.email}</p> : null}
                     </td>
                     <td className="max-w-56 px-4 py-2 max-sm:block max-sm:max-w-none max-sm:py-1">
                       <span className="text-fg-muted sm:hidden">Role: </span>
@@ -194,7 +194,7 @@ export default async function Team({
                               pendingLabel="Stepping down…"
                             />
                           ) : (
-                            <span className="text-[13px] text-fg-muted">
+                            <span className="text-[0.8125rem] text-fg-muted">
                               {mine?.role === "owner" ? "The business needs at least one Super Admin." : "To leave, ask someone else who manages the team to remove you."}
                             </span>
                           )
@@ -204,7 +204,7 @@ export default async function Team({
                             className={buttonVariants({ variant: "secondary", size: "sm" })}
                             aria-current={editing?.id === m.id ? "true" : undefined}
                           >
-                            Change rights
+                            Change rights<span className="sr-only"> for {m.name ?? m.email}</span>
                           </Link>
                         ) : roleRetired(m, roleList) ? (
                           // Their role was retired while they were away: they come back with another.
@@ -253,7 +253,7 @@ export default async function Team({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-medium">Change rights for {editing.name ?? editing.email}</h2>
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-[0.8125rem] text-fg-muted">
                   Now: {memberRoleLabel(editing, roleList)} on {editing.brand_ids === null ? "all brands" : brandSummary(editing.brand_ids, brandName)}.
                 </p>
               </div>
@@ -295,7 +295,7 @@ export default async function Team({
               />
             </ActionForm>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-              <p className="text-[13px] text-fg-muted">Removing them stops their access at once. You can restore them later.</p>
+              <p className="text-[0.8125rem] text-fg-muted">Removing them stops their access at once. You can restore them later.</p>
               <ActionForm
                 action={setMemberStatus.bind(null, org, brand, editing.id, "revoked")}
                 submitLabel="Remove from team"
@@ -323,7 +323,7 @@ export default async function Team({
                     <Badge tone="neutral">{roleLabel(i.role)}</Badge>
                     {i.status === "expired" ? <Badge tone="warning">Expired</Badge> : null}
                   </div>
-                  <p className="text-[13px] text-fg-muted">
+                  <p className="text-[0.8125rem] text-fg-muted">
                     {brandSummary(i.brand_ids, brandName)} · invited by {inviter(i.invited_by_email)} ·{" "}
                     {i.status === "expired" ? "expired" : "expires"} {when(i.expires_at)}
                   </p>
@@ -366,7 +366,7 @@ export default async function Team({
         {canManage ? (
           <Card role="region" aria-label="Invite someone" className="flex flex-col gap-3">
             <h2 className="font-medium">Invite someone</h2>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               You get a link to send them; no email is sent from here yet. They sign in with this email address to
               accept. Inviting a Super Admin, admin or approver asks you to confirm it&apos;s you with your sign-in code. To
               give someone one of your own roles, invite them as a viewer, then change their rights here once they join.
@@ -406,7 +406,7 @@ export default async function Team({
             </ActionForm>
           </Card>
         ) : (
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             Your role can&apos;t invite people or change rights. People whose role allows it: {managers}. To leave this business, ask one of them to remove you.
           </p>
         )}

@@ -15,7 +15,7 @@ import { groupOf, segmentOf, type NavGroup, type NavItem } from "@/lib/nav";
 import { choose, forget, groupsSnapshot, isOpen, parseChoices, subscribe } from "@/lib/nav-state";
 
 const ITEM =
-  "relative flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-[14px] transition-colors duration-150 ease-soft pointer-coarse:py-2.5";
+  "relative flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-[0.875rem] transition-colors duration-150 ease-soft pointer-coarse:py-2.5";
 
 /**
  * The brand's pages: Home and Approvals at the top, the rest in groups that open on
@@ -128,9 +128,21 @@ export function SidebarNav({
                         // Narrowed, the group's pages are not shown: the group says it holds this page.
                         aria-label={holdsCurrent ? `${group.label} (the page you are on is here)` : group.label}
                         aria-current={holdsCurrent ? "true" : undefined}
-                        onClick={() => {
+                        onClick={(event) => {
+                          const keyboard = event.detail === 0;
                           choose(group.id, true);
                           onWiden?.();
+                          // The narrow button goes away as the menu widens: a keyboard user goes
+                          // on from the same group's wide button, not from the top of the page.
+                          if (keyboard) {
+                            let tries = 0;
+                            const move = () => {
+                              const next = document.querySelector<HTMLElement>(`[data-nav-group="${group.id}"]`);
+                              if (next) next.focus();
+                              else if (++tries < 20) requestAnimationFrame(move);
+                            };
+                            requestAnimationFrame(move);
+                          }
                         }}
                         className={cn(
                           ITEM,
@@ -151,6 +163,7 @@ export function SidebarNav({
               <li key={group.id}>
                 <Collapsible.Root open={open} onOpenChange={(value) => choose(group.id, value)}>
                   <Collapsible.Trigger
+                    data-nav-group={group.id}
                     className={cn(
                       ITEM,
                       "group w-full text-left font-medium",

@@ -64,7 +64,7 @@ function RatingSelect({
           ))}
         </Select>
       </Field>
-      {off ? <p className="text-[13px] text-fg-muted">{blocked}</p> : null}
+      {off ? <p className="text-[0.8125rem] text-fg-muted">{blocked}</p> : null}
     </div>
   );
 }
@@ -74,7 +74,7 @@ function Breakdown({ factors, scored, goalsHref }: { factors: Factor[]; scored: 
   const scaled = scored && known > 0 && known < 0.9995;
   return (
     <div className="flex flex-col gap-1.5">
-    <table className="w-full text-[13px]">
+    <table className="w-full text-[0.8125rem]">
       <caption className="sr-only">Score breakdown</caption>
       <thead className="text-left text-fg-muted">
         <tr>
@@ -118,7 +118,7 @@ function Breakdown({ factors, scored, goalsHref }: { factors: Factor[]; scored: 
       </tbody>
     </table>
     {scaled ? (
-      <p className="text-[12px] text-fg-muted">
+      <p className="text-[0.75rem] text-fg-muted">
         Only the factors with a value count. Their weights add up to {share(String(known))}, so each is scaled up to
         make 100%: it counts for its weight ÷ {share(String(known))}. Points are the value × what it counts for.
       </p>
@@ -192,7 +192,7 @@ export default async function Opportunities({
             </Link>
           </div>
           <Disclosure label="How the score works" openLabel="Hide how the score works">
-            <p className="max-w-prose text-[13px] text-fg-muted">
+            <p className="max-w-prose text-[0.8125rem] text-fg-muted">
               Each idea gets <GlossaryTerm id="opportunity_score">points out of 100</GlossaryTerm> from the factors below,
               each counted by its weight. Scored with {rulesVersion(weights.methodology)}, factor weights{" "}
               {weights.version === 0 ? "at their defaults" : `version ${weights.version}`}. A factor nobody has assessed is
@@ -297,7 +297,7 @@ export default async function Opportunities({
             <h2 id="factor-weights" className="mb-1 font-medium">
               What counts in the score
             </h2>
-            <p className="mb-4 text-[13px] text-fg-muted">
+            <p className="mb-4 text-[0.8125rem] text-fg-muted">
               How much each factor counts. Saving keeps the old weights as an earlier version and rescores the open ideas.
             </p>
             <Disclosure label="Change the weights" openLabel="Hide the weights">
@@ -338,11 +338,11 @@ function Choices({
 }) {
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1 text-[13px] font-medium">{legend}</legend>
-      {children.length === 0 ? <p className="text-[13px] text-fg-muted">{empty}</p> : null}
+      <legend className="mb-1 text-[0.8125rem] font-medium">{legend}</legend>
+      {children.length === 0 ? <p className="text-[0.8125rem] text-fg-muted">{empty}</p> : null}
       <div className="flex max-h-48 flex-col gap-1.5 overflow-y-auto">
         {children.map((c) => (
-          <label key={c.id} className="flex items-start gap-2 text-[13px]">
+          <label key={c.id} className="flex items-start gap-2 text-[0.8125rem]">
             <input type="checkbox" name={name} value={c.id} defaultChecked={chosen.includes(c.id)} className="mt-0.5 shrink-0" />
             <span className="min-w-0 wrap-anywhere">{c.label}</span>
           </label>
@@ -393,7 +393,7 @@ function OpportunityCard({
           </h2>
           {o.description ? <p className="max-w-prose whitespace-pre-line text-sm">{o.description}</p> : null}
           {o.proposed_by_execution_id ? (
-            <p className="text-[12px] text-fg-muted">Suggested by the AI, accepted by a person</p>
+            <p className="text-[0.75rem] text-fg-muted">Suggested by the AI, accepted by a person</p>
           ) : null}
         </div>
         <div className="flex flex-col items-end gap-1">
@@ -401,13 +401,13 @@ function OpportunityCard({
             {score ? (
               <>
                 <span className="text-2xl font-semibold tabular-nums">{score}</span>
-                <span className="text-[13px] text-fg-muted"> points</span>
+                <span className="text-[0.8125rem] text-fg-muted"> points</span>
               </>
             ) : (
               <span className="text-sm text-fg-muted">No score</span>
             )}
           </p>
-          <p className="text-[12px] text-fg-muted">
+          <p className="text-[0.75rem] text-fg-muted">
             <GlossaryTerm id="coverage">{share(o.score.coverage)} known</GlossaryTerm>
           </p>
           <div className="flex flex-wrap justify-end gap-1.5">
@@ -417,11 +417,11 @@ function OpportunityCard({
           </div>
         </div>
       </div>
-      {!score && o.score.reason ? <p className="text-[13px] text-fg-muted">{reasonText(o.score.reason)}</p> : null}
+      {!score && o.score.reason ? <p className="text-[0.8125rem] text-fg-muted">{reasonText(o.score.reason)}</p> : null}
       <Disclosure>
         <div className="flex flex-col gap-3">
           <Breakdown factors={o.score.factors} scored={score !== null} goalsHref={goalsHref} />
-          <dl className="grid gap-x-3 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
+          <dl className="grid gap-x-3 gap-y-1 text-[0.8125rem] sm:grid-cols-[9rem_1fr]">
             <dt className="text-fg-muted">Goals</dt>
             <dd>{o.objective_ids.map((id) => names.objective.get(id) ?? "Unknown").join(", ") || "None"}</dd>
             <dt className="text-fg-muted">Customer groups</dt>
@@ -460,7 +460,7 @@ function OpportunityCard({
           </dl>
         </div>
       </Disclosure>
-      {o.status_reason ? <p className="text-[13px] text-fg-muted">Why: {o.status_reason}</p> : null}
+      {o.status_reason ? <p className="text-[0.8125rem] text-fg-muted">Why: {o.status_reason}</p> : null}
       {canWrite ? (
       <div className="flex flex-wrap items-start gap-3">
         {MOVES[o.status].map((m) =>

@@ -88,7 +88,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
             : `${site.base_url}. This site has no website editor account connected: a person changes its pages.`
         }
       />
-      <p className="mb-4 text-[13px]">
+      <p className="mb-4 text-[0.8125rem]">
         <Link className="text-accent hover:underline" href={base}>
           All sites
         </Link>
@@ -105,7 +105,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-medium">Pages</h2>
             {canWrite ? (
-              <Link className="text-[13px] text-accent hover:underline" href={`${base}/${siteId}/draft`}>
+              <Link className="text-[0.8125rem] text-accent hover:underline" href={`${base}/${siteId}/draft`}>
                 Draft a new page
               </Link>
             ) : null}
@@ -117,7 +117,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
               {pages.data.map((p) => {
                 const change = open.get(p.path);
                 return (
-                  <li key={p.ref} className="flex flex-col gap-1 py-2 text-[13px]" data-testid="site-page">
+                  <li key={p.ref} className="flex flex-col gap-1 py-2 text-[0.8125rem]" data-testid="site-page">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{p.path}</span>
                       <span>{p.title}</span>
@@ -173,11 +173,11 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
             <h2 id="seo" className="font-medium">
               <GlossaryTerm id="seo">Search suggestions</GlossaryTerm>
             </h2>
-            <Link className="text-[13px] text-accent hover:underline" href={`${base}/${siteId}/seo`}>
+            <Link className="text-[0.8125rem] text-accent hover:underline" href={`${base}/${siteId}/seo`}>
               See search suggestions
             </Link>
           </div>
-          <p className="text-[13px] text-fg-muted" data-testid="seo-latest">
+          <p className="text-[0.8125rem] text-fg-muted" data-testid="seo-latest">
             {seo[0]
               ? `Latest: asked ${day(seo[0].created_at, timeZone)}, ${SEO_STATUS[seo[0].status].label.toLowerCase()}. ${proposalSummary(seo[0])}`
               : "The SEO strategist suggests page titles and descriptions for Google from the health check, Google search data and page speed; a person accepts each one into a change."}
@@ -213,7 +213,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
         ) : (
           <ul className="flex flex-col divide-y divide-border" data-testid="changes">
             {changes.map((c) => (
-              <li key={c.id} className="flex flex-wrap items-center gap-2 py-2 text-[13px]" data-testid="site-change">
+              <li key={c.id} className="flex flex-wrap items-center gap-2 py-2 text-[0.8125rem]" data-testid="site-change">
                 <Badge tone={CHANGE_STATUS[c.status].tone}>{CHANGE_STATUS[c.status].label}</Badge>
                 <Link className="text-accent hover:underline" href={`${base}/${siteId}/changes/${c.id}`}>
                   {changeKindLabel(c)} of {c.path}
@@ -227,11 +227,11 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
 
       <Card className="flex flex-col gap-3" data-testid="zones">
         <h2 className="font-medium">Protected areas</h2>
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           Pages here are never changed by this app, for the AI or for a person.
         </p>
         <Disclosure label="How protected areas work" openLabel="Hide how protected areas work">
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             Checkout, cart, account and legal pages are always protected, and so are the areas your website editor marks.
             Those cannot be removed. You can add areas by path, and remove the ones you added, after confirming it&apos;s
             you.
@@ -259,13 +259,13 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
           const fixed = lines.filter((l) => l.zone?.source !== "brand");
           return (
             <>
-              {own.length > 0 ? <ul className="flex flex-col gap-1 text-[13px]">{own.map(zoneRow)}</ul> : null}
+              {own.length > 0 ? <ul className="flex flex-col gap-1 text-[0.8125rem]">{own.map(zoneRow)}</ul> : null}
               {fixed.length > 0 ? (
                 <Disclosure
                   label={`Show the ${fixed.length} ${fixed.length === 1 ? "area" : "areas"} that are always protected`}
                   openLabel="Hide the areas that are always protected"
                 >
-                  <ul className="flex flex-col gap-1 text-[13px]">{fixed.map(zoneRow)}</ul>
+                  <ul className="flex flex-col gap-1 text-[0.8125rem]">{fixed.map(zoneRow)}</ul>
                 </Disclosure>
               ) : null}
             </>
@@ -286,7 +286,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
                 <Input id="reason" name="reason" required maxLength={300} />
               </Field>
             </div>
-            <p id="pattern-example" className="text-[12px] text-fg-muted">
+            <p id="pattern-example" className="text-[0.75rem] text-fg-muted">
               For example /offers/** (everything under /offers) or **/careers.
             </p>
           </ActionForm>

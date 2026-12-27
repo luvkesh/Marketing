@@ -76,7 +76,7 @@ export function BrandStyleCard({
       ) : (
         <p className="text-sm text-fg-muted">Not set yet.</p>
       )}
-      <p className="text-[13px] text-fg-muted">
+      <p className="text-[0.8125rem] text-fg-muted">
         {groups}{" "}
         <Link href={audiencesHref} className="font-medium text-accent hover:underline">
           Mark groups as main or niche
@@ -85,7 +85,7 @@ export function BrandStyleCard({
       </p>
       {out.card ? (
         <Disclosure label="See what your AI team is told" openLabel="Hide what your AI team is told">
-          <pre className="mt-3 whitespace-pre-wrap text-[13px] leading-relaxed text-fg">{out.card}</pre>
+          <pre className="mt-3 whitespace-pre-wrap text-[0.8125rem] leading-relaxed text-fg">{out.card}</pre>
         </Disclosure>
       ) : null}
     </QuestionCard>

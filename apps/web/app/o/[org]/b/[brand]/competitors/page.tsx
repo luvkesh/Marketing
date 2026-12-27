@@ -120,7 +120,7 @@ export default async function Competitors({
                     <span className="min-w-0 font-medium wrap-anywhere">{c.summary}</span>
                     {c.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
                   </div>
-                  <p className="mt-1 text-[13px] text-fg-muted">
+                  <p className="mt-1 text-[0.8125rem] text-fg-muted">
                     {w ? `${nameOf.get(w.competitor_id) ?? "Competitor"} · ${w.label ?? w.target}` : null}
                     {" · "}
                     {dateTime(c.created_at, zone)}
@@ -150,7 +150,7 @@ export default async function Competitors({
               {kept.map((c) => {
                 const w = byWatch.get(c.watch_id);
                 return (
-                  <li key={c.id} className="text-[13px]">
+                  <li key={c.id} className="text-[0.8125rem]">
                     <span className="wrap-anywhere">{c.summary}</span>
                     <span className="text-fg-muted">
                       {" · "}
@@ -163,7 +163,7 @@ export default async function Competitors({
             </ul>
           </Disclosure>
         ) : null}
-        <p className="mt-2 text-[12px] text-fg-muted">
+        <p className="mt-2 text-[0.75rem] text-fg-muted">
           Keep a change to keep it listed here; dismiss it to drop it.
         </p>
       </section>
@@ -186,23 +186,23 @@ export default async function Competitors({
                     <SiteLogo sources={logoSourcesOf(comp.domains[0], competitorLogoPath(org, brand, comp.id))} fallback={<Art name="binoculars" size={40} />} />
                     <div className="min-w-0">
                       <h3 className="font-medium">{comp.name}</h3>
-                      <p className="text-[13px] text-fg-muted">
+                      <p className="text-[0.8125rem] text-fg-muted">
                         {[
                           comp.domains.length ? comp.domains.join(", ") : "No website added",
                           ...(comp.social_handles.instagram ? [`Instagram @${comp.social_handles.instagram}`] : []),
                         ].join(" · ")}
                       </p>
-                      {comp.notes ? <p className="text-[13px] text-fg-muted">{comp.notes}</p> : null}
+                      {comp.notes ? <p className="text-[0.8125rem] text-fg-muted">{comp.notes}</p> : null}
                     </div>
                   </div>
                   {mine.length === 0 ? (
-                    <p className="mt-2 text-[13px] text-fg-muted">Nothing watched yet.</p>
+                    <p className="mt-2 text-[0.8125rem] text-fg-muted">Nothing watched yet.</p>
                   ) : (
                     <ul className="mt-2 divide-y divide-border">
                       {mine.map((w) => (
                         <li
                           key={w.id}
-                          className="flex flex-wrap items-center gap-3 py-2 text-[13px]"
+                          className="flex flex-wrap items-center gap-3 py-2 text-[0.8125rem]"
                           data-testid="competitor-watch"
                         >
                           <Badge tone="info">{KIND_LABEL[w.kind] ?? w.kind}</Badge>
@@ -211,7 +211,7 @@ export default async function Competitors({
                           {w.status === "paused" ? <Badge tone="neutral">paused</Badge> : null}
                           <span className="text-fg-muted">{readState(w)}</span>
                           {reading(w) ? (
-                            <span className="w-full min-w-0 text-[12px] text-fg-muted wrap-anywhere">{reading(w)}</span>
+                            <span className="w-full min-w-0 text-[0.75rem] text-fg-muted wrap-anywhere">{reading(w)}</span>
                           ) : null}
                           {canWrite && w.kind !== "ad_link" && w.status === "active" ? (
                             <ActionForm
@@ -332,7 +332,7 @@ export default async function Competitors({
                   <Field id="label" label="Name it (optional)">
                     <Input id="label" name="label" placeholder="e.g. Their offers page" />
                   </Field>
-                  <label className="flex items-center gap-2 text-[13px]">
+                  <label className="flex items-center gap-2 text-[0.8125rem]">
                     <input type="checkbox" name="demo" /> Use test data (nothing is read from the
                     internet)
                   </label>

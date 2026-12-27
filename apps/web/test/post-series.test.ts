@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { blankPart, parseDates, parseDay, parseEvents, parseTime, postsLabel, SCHEDULES, scheduleLabel, seriesLine, STARTERS, toPart, wallClock, type Series } from "@/lib/post-series";
+import { blankPart, parseDates, parseDay, parseEvents, parseTime, postsLabel, SCHEDULES, scheduleLabel, seriesLine, STARTERS, toPart, wallClock, postWhen, type Series } from "@/lib/post-series";
 
 describe("campaign creator text", () => {
   it("reads dates the Indian way and the ISO way", () => {
@@ -93,6 +93,10 @@ describe("campaign creator text", () => {
     // A post in another year says its year (t2-1).
     expect(wallClock("2027-12-25T12:00:00", 2026)).toBe("Sat, 25 Dec 2027, 12:00");
     expect(wallClock("2027-12-25T12:00:00", 2027)).toBe("Sat, 25 Dec, 12:00");
+    // The year is the business's, not the browser's: 14:00 UTC on 31 Dec is 1 Jan in Kiritimati.
+    const lateDec = new Date("2026-12-31T14:00:00Z");
+    expect(postWhen("2027-01-05T09:00:00", "Pacific/Kiritimati", lateDec)).toBe("Tue, 5 Jan, 09:00");
+    expect(postWhen("2027-01-05T09:00:00", "America/New_York", lateDec)).toBe("Tue, 5 Jan 2027, 09:00");
   });
 
   it("counts a series' posts as they stand: cancelled ones are not posts (t2-5)", () => {

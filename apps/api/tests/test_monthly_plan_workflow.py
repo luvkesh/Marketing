@@ -41,9 +41,10 @@ from mos.outbox.relay import relay_batch
 from mos.outbox.stream import stream_key
 from mos.planning import monthly as svc
 from mos.planning.models import MonthlyPlan as PlanRow
+from mos.plans import credits, price_list
 from mos.workflow.models import Task, WorkflowInstance
 from tests.conftest import DbHandles
-from tests.helpers import make_client
+from tests.helpers import admin_auth, make_client
 from tests.test_model_gateway import BACKUP_PRICES, ROUTES, done
 from tests.test_monthly_plans import MONTH, NEXT, Desk, day, desk, planners
 from tests.test_outbox_relay import drain
@@ -347,3 +348,92 @@ async def test_without_an_active_planner_the_plan_fails_and_says_why(
     assert (shown["status"], shown["reason"]) == ("failed", monthly_plan.NO_PLANNER)
     # The month is free again.
     assert (await d.ask(entries_wanted=1))["status"] == "requested"
+
+
+# --- credits: one month plan is paid once, and not at all when it did not work -----------
+
+CREDITS_ADMIN = "monthly-plan-credits"
+
+
+@pytest.fixture
+async def metered_client(
+    test_db: DbHandles,
+    s3_store: S3ObjectStore,
+    platform_maker: async_sessionmaker[AsyncSession],
+) -> AsyncIterator[AsyncClient]:
+    async with platform_maker() as session, session.begin():
+        await price_list.sync(session, admin=CREDITS_ADMIN)
+    settings = Settings(environment="ci", platform_admin_subjects=(CREDITS_ADMIN,))
+    async for c in make_client(
+        test_db, store=s3_store, settings=settings, platform_maker=platform_maker
+    ):
+        yield c
+
+
+async def metered_desk(client: AsyncClient, test_db: DbHandles) -> Desk:
+    """A desk on pay as you go with a pack of 1,000 credits."""
+    d = await desk(client, test_db)
+    admin = admin_auth(CREDITS_ADMIN)
+    r = await client.put(
+        f"/admin/v1/tenants/{d.org}/plan",
+        json={"plan_key": "payg_v1", "reason": "Paid for it"},
+        headers=admin,
+    )
+    assert r.status_code == 200, r.text
+    r = await client.post(
+        f"/admin/v1/tenants/{d.org}/credits",
+        json={"credits": 1_000, "source": "pack", "key": "pack", "note": "A pack"},
+        headers=admin,
+    )
+    assert r.status_code == 201, r.text
+    return d
+
+
+async def credits_left(test_db: DbHandles, d: Desk) -> int:
+    async with tenant_session(d.system, test_db.app_maker) as session:
+        return (await credits.status(session, d.system)).balance
+
+
+@pytest.mark.temporal
+@pytest.mark.usefixtures("active_planner")
+async def test_a_month_plan_with_a_retry_is_paid_once(
+    temporal_client: Client,
+    settings: Settings,
+    test_db: DbHandles,
+    s3_store: S3ObjectStore,
+    metered_client: AsyncClient,
+) -> None:
+    d = await metered_desk(metered_client, test_db)
+    await d.level(5)
+    asked = await d.ask(entries_wanted=2)
+    provider = Scripted(
+        [item(d, "guide", 5), item(d, "letter", 9, format="newsletter")],
+        [item(d, "guide", 5), item(d, "reel", 9, format="reel")],
+    )
+
+    report = await plan(temporal_client, settings, test_db, s3_store, d, asked["id"], provider)
+
+    assert (report.status, report.attempts) == ("applied", 2)
+    assert await credits_left(test_db, d) == 1_000 - 60  # a report, once
+
+
+@pytest.mark.temporal
+@pytest.mark.usefixtures("active_planner")
+async def test_a_month_plan_that_did_not_work_costs_nothing(
+    temporal_client: Client,
+    settings: Settings,
+    test_db: DbHandles,
+    s3_store: S3ObjectStore,
+    metered_client: AsyncClient,
+) -> None:
+    d = await metered_desk(metered_client, test_db)
+    await d.level(5)
+    asked = await d.ask(entries_wanted=1)
+    late = item(d, "late", 3, day=day(3, NEXT))
+    provider = Scripted([late], [late])
+
+    report = await plan(temporal_client, settings, test_db, s3_store, d, asked["id"], provider)
+
+    assert (report.status, report.attempts) == ("escalated", 2)
+    assert report.reason == "Its one item still breaks the calendar's rules after a retry."
+    assert await credits_left(test_db, d) == 1_000

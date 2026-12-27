@@ -71,6 +71,7 @@ from mos.orchestration.activities import (
     EmailTestSendActivities,
     EmailTestSendCheckActivities,
     ExportActivities,
+    GaveUpActivities,
     GraphActivities,
     ListingUpdateActivities,
     ListingUpdateCheckActivities,
@@ -263,6 +264,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         spend_checks = SpendCheckActivities(deps.maker)
         scheduled = ScheduledTaskActivities(deps.maker)
         recovery = RecoveryActivities(deps.maker)
+        gave_up = GaveUpActivities(deps.maker)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -424,6 +426,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             scheduled.run,
             scheduled.fail,
             recovery.due,
+            gave_up.record,
         ]
     if pool == "agents":
         agent_activities: list[Any] = []
@@ -485,12 +488,12 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     visibility = AiSearchActivities(
         deps.maker, deps.ai_search_keys or assistants.Keys(), deps.ai_search_http
     )
-    publish = PublishActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
+    publish = PublishActivities(deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials)
     reply = ReplyActivities(deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials)
     crm_sync = CrmSyncActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     review_reply = ReviewReplyActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     listing_update = ListingUpdateActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
-    change = ChangeActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
+    change = ChangeActivities(deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials)
     site_change = SiteChangeActivities(
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
     )

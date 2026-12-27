@@ -6,11 +6,11 @@ import { MetricValue } from "@/components/metric-value";
 import { MoneyByCampaign, MoneyCompared } from "@/components/money-comparison";
 import { api, data } from "@/lib/api";
 import { WINDOWS, aiLine, customersLine, labels, modelName, provenance, spendSplit, windowLine, windowOf, type Value } from "@/lib/commercial";
-import { plainReason } from "@/lib/comparisons";
+import { plainReason, spendCoverage } from "@/lib/comparisons";
 import { formatMinor } from "@/lib/money";
 import { moneyValue } from "@/lib/payment-links";
 import { defaultCurrency } from "@/lib/preferences-server";
-import { modelMeaning, modelOf, realmOf, sourceLabel } from "@/lib/sales";
+import { MODELS, modelOf, realmOf, sourceLabel } from "@/lib/sales";
 import { count, countOf } from "@/lib/numbers";
 
 /** A number with its model and window right under it, never one without the other. */
@@ -25,9 +25,10 @@ function Figure({
   value: Value;
   term?: string;
   testId: string;
-  /** A note said once for the whole page instead. */
-  hide?: string;
+  /** Notes said once for the whole page instead. */
+  hide?: string | (string | null)[];
 }) {
+  const said = Array.isArray(hide) ? hide : [hide];
   return (
     <div className="flex min-w-0 flex-col gap-1" data-testid={testId}>
       <span className="text-sm text-fg-muted">{term ? <GlossaryTerm id={term}>{label}</GlossaryTerm> : label}</span>
@@ -48,7 +49,7 @@ function Figure({
         {provenance(value)}
       </span>
       {value.status === "ok"
-        ? (value.notes ?? []).filter((n) => n !== hide).map((n) => (
+        ? (value.notes ?? []).filter((n) => !said.includes(n)).map((n) => (
             <span key={n} className="text-[0.8125rem] text-fg-muted">
               {n}
             </span>
@@ -101,6 +102,8 @@ export default async function Money({
         })
         .then((r) => data(r, base));
   const words = labels(found, currency);
+  // Spend read for only some of the days: said once here, not under every figure divided by it.
+  const partly = spendCoverage(found.spend);
   const search = (over: { days?: number; demo?: boolean; model?: string }) => {
     const q = new URLSearchParams();
     if (over.demo ?? demo) q.set("data", "demo");
@@ -144,6 +147,11 @@ export default async function Money({
           </a>
         </div>
         <p className="text-[0.8125rem] text-fg-muted">{windowLine(found)}. Full days only: today is not counted yet.</p>
+        {partly ? (
+          <p className="text-[0.8125rem]" data-testid="money-spend-coverage">
+            <Badge tone="warning">Part of the days</Badge> {partly} Every figure worked out from ad spend below uses it as it is.
+          </p>
+        ) : null}
 
         <div className="grid gap-6 @xl:grid-cols-2 @4xl:grid-cols-3">
           {found.spend.length === 0 ? (
@@ -155,7 +163,7 @@ export default async function Money({
           ) : (
             found.spend.map((s) => (
               <div key={s.currency} className="flex min-w-0 flex-col gap-1">
-                <Figure label={`Ad spend (${s.currency})`} value={s.value} testId="money-spend" />
+                <Figure label={`Ad spend (${s.currency})`} value={s.value} testId="money-spend" hide={[partly]} />
                 <span className="text-[0.8125rem] text-fg-muted">{spendSplit(s)}</span>
               </div>
             ))
@@ -193,15 +201,15 @@ export default async function Money({
               </div>
             ))
           )}
-          <Figure label={words.mer} term="mer" value={found.mer} testId="money-mer" hide={found.cost_scope_note} />
+          <Figure label={words.mer} term="mer" value={found.mer} testId="money-mer" hide={[found.cost_scope_note, partly]} />
           <div className="flex min-w-0 flex-col gap-1">
-            <Figure label={words.cac} term="cac" value={found.cac} testId="money-cac" hide={found.cac_cost_note} />
+            <Figure label={words.cac} term="cac" value={found.cac} testId="money-cac" hide={[found.cac_cost_note, partly]} />
             {found.cac_ai ? (
-              <Figure label={`${words.cacAi} (${found.cac_ai.currency ?? ""})`} value={found.cac_ai} testId="money-cac-ai" hide={found.cac_cost_note} />
+              <Figure label={`${words.cacAi} (${found.cac_ai.currency ?? ""})`} value={found.cac_ai} testId="money-cac-ai" hide={[found.cac_cost_note, partly]} />
             ) : null}
             <span className="text-[0.8125rem] text-fg-muted">Customers: {customersLine(found.customers)}</span>
           </div>
-          <Figure label={words.contribution} term="contribution" value={found.contribution} testId="money-contribution" hide={found.cost_scope_note} />
+          <Figure label={words.contribution} term="contribution" value={found.contribution} testId="money-contribution" hide={[found.cost_scope_note, partly]} />
         </div>
         <p className="text-[0.8125rem] text-fg-muted">
           {found.cost_scope_note} {found.cac_cost_note}
@@ -233,12 +241,16 @@ export default async function Money({
               {found.roas.map((r) => (
                 <tr key={r.model} data-testid={`roas-${r.model}`} className="max-sm:block max-sm:py-2">
                   <td className="px-3 py-2 align-top max-sm:block max-sm:px-0 max-sm:py-1">
-                    <span className="max-sm:font-medium">{modelName(r.model)}</span>
-                    {/* What the model means, as text on every screen: a hover title reaches no keyboard, touch or screen reader user. */}
-                    <span className="block text-[0.8125rem] text-fg-muted">{modelMeaning(r.model)}</span>
+                    <span title={MODELS.find((m) => m.key === r.model)?.title} className="max-sm:font-medium">
+                      {modelName(r.model)}
+                    </span>
+                    {/* No hover on a phone: the explanation is shown as text there. */}
+                    <span className="block text-[0.8125rem] text-fg-muted sm:hidden">
+                      {MODELS.find((m) => m.key === r.model)?.title}
+                    </span>
                   </td>
                   <td className="px-3 py-2 align-top max-sm:block max-sm:px-0 max-sm:py-1">
-                    <Figure label="All ad channels" value={r.value} testId={`roas-${r.model}-all`} />
+                    <Figure label="All ad channels" value={r.value} testId={`roas-${r.model}-all`} hide={[partly]} />
                   </td>
                   <td
                     className={`px-3 py-2 align-top max-sm:block max-sm:px-0 max-sm:py-1 ${r.by_channel.length === 0 ? "max-sm:hidden" : ""}`}
@@ -249,7 +261,7 @@ export default async function Money({
                       <ul className="flex flex-col gap-2">
                         {r.by_channel.map((c) => (
                           <li key={c.channel}>
-                            <Figure label={sourceLabel(c.channel)} value={c.value} testId={`roas-${r.model}-${c.channel}`} />
+                            <Figure label={sourceLabel(c.channel)} value={c.value} testId={`roas-${r.model}-${c.channel}`} hide={[partly]} />
                           </li>
                         ))}
                       </ul>

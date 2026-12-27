@@ -1,4 +1,6 @@
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime
+from typing import Any
 from uuid import UUID
 
 import pytest
@@ -334,6 +336,36 @@ async def test_goal_dates_are_checked_in_plain_words(
         headers=h,
     )
     assert (far.status_code, far.json()["code"]) == (422, "period_out_of_range")
+
+
+async def test_goal_years_count_from_the_business_s_day(
+    client: AsyncClient, setup: tuple[dict[str, str], str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Bug t4-06: at 01:30 IST on 1 Jan 2027 the form (business day) offers end dates up to
+    2037; the API counted from the UTC year (2026) and refused them."""
+    from mos.api import objective_routes
+
+    class _At(datetime):
+        @classmethod
+        def now(cls, tz: Any = None) -> "_At":
+            return cls(2026, 12, 31, 20, 0, tzinfo=UTC).astimezone(tz)
+
+    h, base = setup
+    r = await client.patch(base, json={"timezone": "Asia/Kolkata"}, headers=h)
+    assert r.status_code == 200, r.text
+    monkeypatch.setattr(objective_routes, "datetime", _At)
+    body = {**OBJ, "name": "Ten years", "category": "sales", "timeframe_end": "2037-12-31"}
+    ok = await client.post(f"{base}/objectives", json=body, headers=h)
+    assert ok.status_code == 201, ok.text
+    too_far = {**body, "name": "Eleven years", "timeframe_end": "2038-01-31"}
+    far = await client.post(f"{base}/objectives", json=too_far, headers=h)
+    assert (far.status_code, far.json()["code"]) == (422, "period_out_of_range")
+    put = await client.put(
+        f"{base}/objectives/{ok.json()['id']}",
+        json={**body, "expected_updated_at": ok.json()["updated_at"]},
+        headers=h,
+    )
+    assert put.status_code == 200, put.text
 
 
 async def test_a_save_from_a_stale_form_is_refused_not_silently_applied(

@@ -57,7 +57,7 @@ async def test_the_summary_counts_live_contacts_and_sample_ones_apart(t: Team) -
         "total": 1,
         "reachable": {"email": 0, "whatsapp": 0},
         "tags": {"goa": 1},
-        "demo": {"total": 1, "reachable": {"email": 1, "whatsapp": 0}},
+        "demo": {"total": 1, "reachable": {"email": 1, "whatsapp": 0}, "tags": {"goa": 1}},
     }
 
 

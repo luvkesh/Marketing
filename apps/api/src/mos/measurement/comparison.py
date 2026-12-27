@@ -2,17 +2,23 @@
 comparisons), method ``compare@1``.
 
 The change is in percent, one decimal, computed in code from the two ``MetricValue``s the
-engine gave: never by a model. It is unavailable with the reason when either period has no
-value (missing is not zero) or the period before was zero (nothing to divide by), and when
-the two are in different currencies or units. ``direction`` comes from the KPI registry so a
+engine gave: never by a model. It uses each value before rounding, worked out again from the
+summed inputs the value carries, so 1.7508% against 1.2546% is +39.6%, not the +40% of the
+rounded 1.75 and 1.25; a value whose inputs do not give it back is used as shown. It is
+unavailable with the reason when either period has no value (missing is not zero) or the
+period before was zero (nothing to divide by), and when the two are in different currencies
+or units. ``direction`` comes from the KPI registry so a
 reader can tell a good move from a bad one; a ``target_range`` KPI has no better direction.
 """
 
 from dataclasses import dataclass
 from datetime import date, timedelta
-from decimal import ROUND_HALF_EVEN, Decimal
+from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
 from typing import Final, Literal
 
+from mos.core.money import exponent
+from mos.measurement.formula import Unavailable
+from mos.measurement.registry import registry
 from mos.measurement.values import MetricValue
 
 METHOD: Final = "compare@1"
@@ -81,7 +87,7 @@ def change(now: MetricValue, before: MetricValue, direction: Direction) -> Chang
         return none("The period before has no value, so there is nothing to compare with.")
     if now.currency != before.currency or now.unit != before.unit:
         return none("The two periods are in different currencies or units.")
-    old, new = Decimal(before.value), Decimal(now.value)
+    old, new = unrounded(before), unrounded(now)
     if old == 0:
         return none("The period before was zero, so a change in percent cannot be given.")
     pct = ((new - old) * 100 / abs(old)).quantize(Decimal("0.1"), ROUND_HALF_EVEN)
@@ -104,6 +110,28 @@ def change(now: MetricValue, before: MetricValue, direction: Direction) -> Chang
     if out.provisional:
         out.notes.append("A period may still change: a source can still correct it.")
     return Change(out, movement, better)
+
+
+def unrounded(value: MetricValue) -> Decimal:
+    """The value before it was rounded for display: the KPI's formula over the summed
+    inputs it carries, in the same unit as ``value.value``. The shown value when the inputs
+    are missing or do not round to it (a value someone built by hand)."""
+    assert value.value is not None  # noqa: S101 (checked by the caller)
+    shown = Decimal(value.value)
+    kpi = registry().get(value.kpi, value.version)
+    if kpi is None or set(value.inputs) != set(kpi.inputs):
+        return shown
+    try:
+        sums = {k: None if v is None else Decimal(v) for k, v in value.inputs.items()}
+        raw = kpi.parsed.evaluate(sums)
+        if kpi.unit == "currency":
+            if value.currency is None:
+                return shown
+            raw = raw.scaleb(-exponent(value.currency))
+        rounded = raw.quantize(shown, ROUND_HALF_EVEN)
+    except (Unavailable, InvalidOperation, ValueError, TypeError):
+        return shown
+    return raw if rounded == shown else shown
 
 
 def _span(value: MetricValue) -> str:

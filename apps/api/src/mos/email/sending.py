@@ -461,6 +461,21 @@ async def attempt(
         return await send(session, ctx, store, tokens, mail, claimed, limiter)
 
 
+async def gave_up(session: AsyncSession, ctx: OrgContext, campaign_id: UUID) -> CampaignAttempt:
+    """Its workflow stopped trying after a long outage (t5-01): what went stays counted,
+    messages whose answer was lost are unknown (never sent again), the rest are skipped,
+    and the campaign ends failed with a plain reason instead of staying "sending"."""
+    row = await session.get(EmailCampaign, campaign_id, with_for_update=True)
+    if row is None:
+        return CampaignAttempt("missing", final=True)
+    if row.status not in IN_FLIGHT:
+        return _final(row)
+    gone = await campaigns.settle_unanswered(session, row) > 0
+    found = await campaigns.counts(session, row.id)
+    gone = gone or found["sent"] + found["unknown"] > 0
+    return await _stop(session, ctx, row, worker.GAVE_UP_UNKNOWN if gone else worker.GAVE_UP)
+
+
 async def check(session: AsyncSession, campaign_id: UUID) -> CampaignAttempt:
     """Where a campaign stands, for the workflow's waits."""
     row = await session.get(EmailCampaign, campaign_id)

@@ -178,6 +178,12 @@ describe("video maker plan form", () => {
       "Tomato jar · Clean white · added 22 Dec 2026 (1)",
       "Tomato jar · Clean white · added 22 Dec 2026 (2)",
     ]);
+    // t4-07: the day it was added on the business's clock: 20:00 UTC on 22 Dec is 23 Dec in India.
+    const late = [file("a", "2026-12-22T20:00:00Z"), file("b", "2026-12-20T10:00:00Z")];
+    expect(choicesOf(late as unknown as Assets, "image", "Asia/Kolkata").map((c) => c.title)).toEqual([
+      "Tomato jar · Clean white · added 23 Dec 2026",
+      "Tomato jar · Clean white · added 20 Dec 2026",
+    ]);
   });
 
   it("leaves a plan's unwritten words empty to write (t5 B13)", () => {

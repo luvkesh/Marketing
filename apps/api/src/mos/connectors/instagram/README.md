@@ -18,8 +18,56 @@ the permission (App Review for people outside the app's roles). A refusal is kep
 about 1.5 days) is never kept: the sound is used inside Instagram only (added when the Reel is
 posted, or attached with `audio_configuration` once Reels publishing by API is built), never
 mixed into our own file. No observations.
-Read-only: it has no actions, and `execute` always refuses. Its accounts fill
-`meta_insights` measurement sources on channel `instagram`.
+Its accounts fill `meta_insights` measurement sources on channel `instagram`.
+
+## Publishing (read 2026-12-27, Graph API v26.0)
+
+Built 2026-12-27 (owner: "Let's make FB insta truly connectable"). Official pages:
+- Content publishing (Facebook Login for Business path: Page access token, `instagram_basic`,
+  `instagram_content_publish`, `pages_read_engagement`; `ads_management` and `ads_read` too
+  when the person's Page role comes through Business Manager; JPEG only; carousel up to 10
+  items; container `status_code` EXPIRED / ERROR / FINISHED / IN_PROGRESS / PUBLISHED, "once
+  per minute, for no more than 5 minutes"; 100 API-published posts per moving 24 hours, while
+  the carousel section says 50; media must be on a public server; Page Publishing
+  Authorization): https://developers.facebook.com/docs/instagram-platform/content-publishing/
+- IG Container: https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-container
+- IG Media (fields; `owner` "returned only if the app user created the media"; DELETE with
+  `instagram_basic` and `instagram_manage_contents`, whole carousels only; captions are not
+  editable): https://developers.facebook.com/docs/instagram-platform/reference/instagram-media/
+- Media deleting API announced 2025-12-03: https://developers.facebook.com/blog/post/2025/12/03/instragram-api-updates/
+
+What it does, only in the connector worker with an execution token, with the token of the
+Page the account is linked to (`GET /me/accounts?fields=access_token,instagram_business_account{id}`):
+
+1. `GET /{ig-user-id}/content_publishing_limit?fields=quota_usage,config`: when the posts
+   for the moving 24 hours are used, it waits an hour (rate limited) and makes nothing.
+2. A container per item: `POST /{ig-user-id}/media` with `image_url` (JPEG) or
+   `video_url` + `media_type=VIDEO`; carousel items with `is_carousel_item=true`, then the
+   carousel with `media_type=CAROUSEL` and `children`; a reel `media_type=REELS`; a story
+   `media_type=STORIES` (no caption). `caption` is the post's text.
+3. `GET /{container-id}?fields=status_code` every 10 seconds for at most 3 minutes (our
+   attempt has 5 in all) until FINISHED. ERROR or EXPIRED is a refusal; still processing
+   after that, nothing has been published, and the engine reads the account and asks again.
+4. `POST /{ig-user-id}/media_publish` with `creation_id`.
+5. Verified by reading the media back (`id,permalink,owner,...`): its owner must be the
+   account; the post's address is its `permalink`.
+
+Deletes: `DELETE /{ig-media-id}` (needs `instagram_manage_contents`, asked at sign-in).
+Captions can't be edited by API, so it has no edits.
+
+- **Files**: Instagram fetches each file from a short-lived (2 hour) link the engine makes
+  for the send (`Publishing.fetches_media`). Pictures that are not JPEG are held back by
+  QA before (format limits) and refused here too.
+- **No double posts**: after a send whose answer was lost the engine reads first: one of the
+  account's recent media (`GET /{ig-user-id}/media`) with the same caption from the last
+  48 hours is that send's post. A story has no caption to find, so a person looks.
+- **Permissions per account**: an account whose sign-in did not grant `instagram_basic`,
+  `instagram_content_publish` and `pages_read_engagement` stays "a person posts it", with the
+  reason. Accounts connected before must sign in again for deletes
+  (`instagram_manage_contents` was added to the scopes).
+- **Not done**: resumable uploads for large videos (`upload_type=resumable`), alt text,
+  trial reels, user tags, collaborators, `audio_configuration` for trending sounds, and a
+  run against a real account.
 
 ## Official documentation (read 2026-12-13, Graph API v26.0)
 

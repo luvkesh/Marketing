@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import {
   actorLabel,
   channelLabel,
@@ -25,6 +26,7 @@ import {
 import { pageMark } from "@/lib/content-pages";
 import { dayLabel } from "@/lib/periods";
 import { can, rightsIn } from "@/lib/roles";
+import { dateOnly } from "@/lib/when";
 
 import { decideProposal, editEntry, moveEntry } from "../actions";
 import { loadChoices, type Names } from "../choices";
@@ -41,7 +43,7 @@ export default async function CalendarEntryPage({
   const returnTo = `${base}/calendar/${id}`;
   const path = { org_id: org, brand_id: brand, entry_id: id };
   const client = await api(returnTo);
-  const [e, revisions, proposals, { choices, names }, pages, me, members] = await Promise.all([
+  const [e, revisions, proposals, { choices, names }, pages, me, members, timeZone] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}", { params: { path } }).then((r) => data(r, returnTo)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}/revisions", { params: { path } })
@@ -63,6 +65,7 @@ export default async function CalendarEntryPage({
       .GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: org } } })
       .then((r) => r.data ?? [])
       .catch(() => []),
+    brandTimeZone(org, brand),
   ]);
   // What is being made for it (bugs t1-4, t2-7, t3-2, t4-6): its brief, versions and posts.
   const brandPath = { org_id: org, brand_id: brand };
@@ -207,7 +210,7 @@ export default async function CalendarEntryPage({
                 {[...proposals]
                   .sort((a, b) => Number(b.status === "pending") - Number(a.status === "pending"))
                   .map((p) => (
-                    <ProposalItem key={p.id} p={p} e={e} names={names} org={org} brand={brand} />
+                    <ProposalItem key={p.id} p={p} e={e} names={names} org={org} brand={brand} timeZone={timeZone} />
                   ))}
               </ol>
             </section>
@@ -223,7 +226,7 @@ export default async function CalendarEntryPage({
             >
               <ol className="flex flex-col gap-2">
                 {[...revisions].reverse().map((r) => (
-                  <RevisionItem key={r.id} r={r} names={names} person={person} />
+                  <RevisionItem key={r.id} r={r} names={names} person={person} timeZone={timeZone} />
                 ))}
               </ol>
             </Disclosure>
@@ -311,7 +314,17 @@ const LABEL: Record<string, string> = {
   timezone: "Time zone",
 };
 
-function RevisionItem({ r, names, person }: { r: Revision; names: Names; person: (userId: string) => string | undefined }) {
+function RevisionItem({
+  r,
+  names,
+  person,
+  timeZone,
+}: {
+  r: Revision;
+  names: Names;
+  person: (userId: string) => string | undefined;
+  timeZone: string;
+}) {
   const zone = String(r.after.timezone ?? "UTC");
   const zoneBefore = String(r.before?.timezone ?? zone);
   const fields = r.change === "edited" ? r.changed_fields.filter((f) => f in LABEL) : [];
@@ -319,7 +332,7 @@ function RevisionItem({ r, names, person }: { r: Revision; names: Names; person:
     <li aria-label={`Version ${r.version}`} className="rounded-md border border-border p-3 text-[0.8125rem]">
       <p>
         <span className="font-medium">Version {r.version}</span> · {revisionSummary(r)} · by {actorLabel(r, person)} ·{" "}
-        <span className="text-fg-muted">{dayLabel(r.created_at.slice(0, 10))}</span>
+        <span className="text-fg-muted">{dateOnly(r.created_at, timeZone)}</span>
       </p>
       {r.reason ? <p className="mt-1">Why: {r.reason}</p> : null}
       {fields.length > 0 && r.before ? (
@@ -335,7 +348,21 @@ function RevisionItem({ r, names, person }: { r: Revision; names: Names; person:
   );
 }
 
-function ProposalItem({ p, e, names, org, brand }: { p: Proposal; e: Entry; names: Names; org: string; brand: string }) {
+function ProposalItem({
+  p,
+  e,
+  names,
+  org,
+  brand,
+  timeZone,
+}: {
+  p: Proposal;
+  e: Entry;
+  names: Names;
+  org: string;
+  brand: string;
+  timeZone: string;
+}) {
   const status = PROPOSAL_STATUS[p.status];
   const pending = p.status === "pending";
   const current: Record<string, unknown> = { ...e };
@@ -345,7 +372,7 @@ function ProposalItem({ p, e, names, org, brand }: { p: Proposal; e: Entry; name
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="font-medium">{proposalAgent(p.agent_ref)}</span>
           <Badge tone={status.tone}>{status.label}</Badge>
-          <span className="text-fg-muted">{dayLabel(p.created_at.slice(0, 10))}</span>
+          <span className="text-fg-muted">{dateOnly(p.created_at, timeZone)}</span>
         </div>
         <p className="mt-1">Why: {p.reason}</p>
         <ul className="mt-1 flex flex-col gap-0.5">
@@ -360,7 +387,7 @@ function ProposalItem({ p, e, names, org, brand }: { p: Proposal; e: Entry; name
         <p className="mt-1 text-fg-muted">{gatewayNote(p)}</p>
         {p.decided_at ? (
           <p className="mt-1 text-fg-muted">
-            {status.label} by a person on {dayLabel(p.decided_at.slice(0, 10))}
+            {status.label} by a person on {dateOnly(p.decided_at, timeZone)}
             {p.note ? `: ${p.note}` : "."}
           </p>
         ) : null}

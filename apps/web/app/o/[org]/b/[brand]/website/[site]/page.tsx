@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { problemState } from "@/lib/form";
 import { platformLabel } from "@/lib/integrations";
 import { cannotRead } from "@/lib/page-numbers";
@@ -32,6 +33,7 @@ import { Vitals } from "./vitals";
  */
 export default async function SitePage({ params }: { params: Promise<{ org: string; brand: string; site: string }> }) {
   const { org, brand, site: siteId } = await params;
+  const timeZone = await brandTimeZone(org, brand);
   const base = `/o/${org}/b/${brand}/website`;
   const client = await api(`${base}/${siteId}`);
   const path = { org_id: org, brand_id: brand, site_id: siteId };
@@ -177,7 +179,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
           </div>
           <p className="text-[0.8125rem] text-fg-muted" data-testid="seo-latest">
             {seo[0]
-              ? `Latest: asked ${day(seo[0].created_at)}, ${SEO_STATUS[seo[0].status].label.toLowerCase()}. ${proposalSummary(seo[0])}`
+              ? `Latest: asked ${day(seo[0].created_at, timeZone)}, ${SEO_STATUS[seo[0].status].label.toLowerCase()}. ${proposalSummary(seo[0])}`
               : "The SEO strategist suggests page titles and descriptions for Google from the health check, Google search data and page speed; a person accepts each one into a change."}
           </p>
         </Card>

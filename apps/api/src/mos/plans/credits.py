@@ -24,7 +24,7 @@ from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import func, select, text
+from sqlalchemy import and_, case, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
@@ -36,6 +36,8 @@ from mos.plans.price_list import Action, PlanPrice, PriceList
 
 Source = Literal["plan", "pack", "trial", "adjustment"]
 OPERATOR_SOURCES: tuple[Source, ...] = ("pack", "trial", "adjustment")
+# A refund is a grant keyed ``refund:<spend key>:<grant it came from>``.
+REFUND: str = "refund:"
 
 
 @dataclass(frozen=True)
@@ -372,14 +374,95 @@ async def refund(session: AsyncSession, ctx: OrgContext, *, key: str, by: str, r
     return back
 
 
-async def recent(session: AsyncSession, org_id: UUID, limit: int = 20) -> list[CreditEntry]:
-    return list(
-        (
-            await session.scalars(
-                select(CreditEntry)
-                .where(CreditEntry.organization_id == org_id)
-                .order_by(CreditEntry.created_at.desc(), CreditEntry.id.desc())
-                .limit(limit)
+def is_refund(g: CreditEntry) -> bool:
+    return g.kind == "grant" and g.key.startswith(REFUND)
+
+
+def _refunded_from(g: CreditEntry) -> UUID | None:
+    """The grant a refund grant gives credits back to, or None for any other grant."""
+    if not is_refund(g):
+        return None
+    try:
+        return UUID(g.key.rsplit(":", 1)[1])
+    except ValueError:
+        return None
+
+
+def by_source(grants: list[GrantLeft]) -> list[GrantLeft]:
+    """The grants as people see where their credits come from: a refund is not a new
+    source, so what is left of it counts with the grant its credits came from (it ends
+    when that grant ends). A refund whose grant is not listed stays a line of its own."""
+    listed = {g.grant.id: i for i, g in enumerate(grants)}
+    shown = [g for g in grants if _refunded_from(g.grant) not in listed]
+    index = {g.grant.id: i for i, g in enumerate(shown)}
+    for g in grants:
+        origin = _refunded_from(g.grant)
+        if origin is not None and origin in listed:
+            i = index[origin]
+            shown[i] = GrantLeft(shown[i].grant, shown[i].left + g.left)
+    return shown
+
+
+@dataclass(frozen=True)
+class Activity:
+    """One line of the latest activity: one spend (however many grants paid it), one
+    grant, or one refund (all it gave back for one spend), with the action it paid or
+    gave back for."""
+
+    kind: Literal["grant", "spend"]
+    credits: int
+    source: str | None
+    action: str | None
+    created_at: datetime
+    refund: bool
+
+
+async def recent(session: AsyncSession, org_id: UUID, limit: int = 20) -> list[Activity]:
+    """The latest ``limit`` activities, newest first. A spend paid from two grants is
+    two ledger rows with one key, and is one activity; so is its refund."""
+    refund = and_(CreditEntry.kind == "grant", CreditEntry.key.startswith(REFUND))
+    group = case(
+        (refund, func.regexp_replace(CreditEntry.key, ":[^:]*$", "")), else_=CreditEntry.key
+    ).label("group")
+    at = func.max(CreditEntry.created_at).label("at")
+    rows = (
+        await session.execute(
+            select(
+                CreditEntry.kind,
+                group,
+                func.sum(CreditEntry.credits),
+                func.max(CreditEntry.source),
+                func.max(CreditEntry.action),
+                at,
             )
-        ).all()
-    )
+            .where(CreditEntry.organization_id == org_id)
+            .group_by(CreditEntry.kind, group)
+            .order_by(at.desc(), group.desc())
+            .limit(limit)
+        )
+    ).all()
+    spent = [str(r[1]).removeprefix(REFUND) for r in rows if str(r[1]).startswith(REFUND)]
+    actions: dict[str, str | None] = {}
+    if spent:
+        found = await session.execute(
+            select(CreditEntry.key, CreditEntry.action).where(
+                CreditEntry.organization_id == org_id,
+                CreditEntry.kind == "spend",
+                CreditEntry.key.in_(spent),
+            )
+        )
+        actions = {key: action for key, action in found.all()}
+    out: list[Activity] = []
+    for kind, g, total, source, action, at in rows:
+        back = kind == "grant" and str(g).startswith(REFUND)
+        out.append(
+            Activity(
+                kind=kind,
+                credits=int(total),
+                source=source,
+                action=actions.get(str(g).removeprefix(REFUND)) if back else action,
+                created_at=at,
+                refund=back,
+            )
+        )
+    return out

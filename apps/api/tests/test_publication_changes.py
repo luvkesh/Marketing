@@ -3,6 +3,7 @@
 and done only when the platform's read shows it. An edit sends the text of a newer approved
 version of the post's adaptation, with the same media."""
 
+import asyncio
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -13,7 +14,7 @@ from httpx import AsyncClient
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 
-from mos.core.db import OrgContext, tenant_session
+from mos.core.db import OrgContext, stepped_session, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.governance.models import ActionRequest, Approval
 from mos.outbox.models import OutboxEvent
@@ -24,6 +25,7 @@ from tests.test_calendar import Team, problem, team
 from tests.test_channel_adaptations import adapt, move, stored_image
 from tests.test_publications import approved_adaptation, connect
 from tests.test_publish_engine import TOKENS, attempt, scheduled, twin
+from tests.test_sends_survive_worker_stop import worker_stops_after_send
 
 pytestmark = pytest.mark.integration
 
@@ -184,6 +186,33 @@ async def new_version(t: Team, first: dict[str, Any], words: str, photo: str) ->
     assert r.status_code == 200, r.text
     out: dict[str, Any] = r.json()
     return out
+
+
+async def test_a_delete_begun_by_a_stopped_worker_is_not_sent_again(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    """t5-02: the platform deleted the post, then the worker was stopped before the answer
+    was committed. A change is not read back before it is sent, so the retry stops with a
+    plain reason for a person to check instead of deleting again."""
+    ref = f"ig-{uuid4().hex[:8]}"
+    pub = await published(t, test_db, s3_store, await scheduled(t, test_db, ref))
+    queued = await t.made("marketer", "POST", f"/publications/{pub['id']}/changes", ask("delete"))
+
+    async def stepped() -> str:
+        async with stepped_session(system(t), test_db.app_maker) as session:
+            done = await changes.attempt(
+                session, system(t), s3_store, TOKENS, UUID(queued["id"]), steps=True
+            )
+        return done.status
+
+    with worker_stops_after_send(twin()) as took, pytest.raises(asyncio.CancelledError):
+        await stepped()
+    assert took == ["content.delete"]
+    with worker_stops_after_send(twin()) as again:
+        assert await stepped() == "failed"
+    assert again == []
+    (held,) = await changes_of(t, pub["id"])
+    assert held["reason"] == changes.STOPPED
 
 
 async def test_an_edit_sends_the_text_of_a_newer_approved_version_with_the_same_media(

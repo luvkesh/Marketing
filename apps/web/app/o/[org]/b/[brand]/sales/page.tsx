@@ -18,6 +18,9 @@ import {
   keyState,
   marginLine,
   modelOf,
+  ORDERS_READ,
+  orderPageOf,
+  ordersPage,
   realmOf,
   revenueLine,
   orderRef,
@@ -34,7 +37,7 @@ export default async function Sales({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ data?: string | string[]; model?: string | string[] }>;
+  searchParams: Promise<{ data?: string | string[]; model?: string | string[]; page?: string | string[] }>;
 }) {
   const { org, brand } = await params;
   const zone = await brandTimeZone(org, brand);
@@ -42,6 +45,7 @@ export default async function Sales({
   const query = await searchParams;
   const realm = realmOf(query.data);
   const model = modelOf(query.model);
+  const page = orderPageOf(query.page);
   const demo = realm === "demo";
   const base = `/o/${org}/b/${brand}/sales`;
   const client = await api(base);
@@ -61,7 +65,7 @@ export default async function Sales({
     loadRevenue.then((rev) =>
       client
         .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/orders", {
-          params: { path, query: { data_realm: realm, limit: 50, start: rev.start } },
+          params: { path, query: { data_realm: realm, limit: ORDERS_READ, start: rev.start } },
         })
         .then((r) => data(r, base)),
     ),
@@ -81,6 +85,9 @@ export default async function Sales({
   ]);
   const canImport = can(rights, "data.manage");
   const here = (m: string) => `${base}?${new URLSearchParams({ ...(demo ? { data: "demo" } : {}), model: m }).toString()}`;
+  const recent = ordersPage(orders, page);
+  const pageHref = (p: number) =>
+    `${base}?${new URLSearchParams({ ...(demo ? { data: "demo" } : {}), ...(query.model ? { model } : {}), ...(p > 1 ? { page: String(p) } : {}) }).toString()}#recent-orders`;
   return (
     <>
       <PageHeader
@@ -126,7 +133,7 @@ export default async function Sales({
         )}
       </Card>
 
-      <Card className="mb-4 flex flex-col gap-3">
+      <Card id="recent-orders" className="mb-4 flex flex-col gap-3">
         <h2 className="font-medium">Recent orders</h2>
         <p className="text-[0.8125rem] text-fg-muted" data-testid="orders-window">
           From {dateOnly(revenue.start, zone)} up to now, today included. The totals above count full days only, so
@@ -147,7 +154,7 @@ export default async function Sales({
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {orders.map((o) => (
+                {recent.shown.map((o) => (
                   <tr key={o.id}>
                     <td className="px-3 py-2">
                       {orderRef(o.external_id, o.source)}
@@ -169,6 +176,21 @@ export default async function Sales({
             </table>
           </div>
         )}
+        {recent.line || recent.newer !== null || recent.older !== null ? (
+          <nav aria-label="More orders" className="flex flex-wrap items-center gap-4 text-sm" data-testid="orders-pages">
+            {recent.line ? <span className="text-fg-muted">{recent.line}</span> : null}
+            {recent.newer !== null ? (
+              <Link className="text-accent hover:underline" href={pageHref(recent.newer)}>
+                Newer orders
+              </Link>
+            ) : null}
+            {recent.older !== null ? (
+              <Link className="text-accent hover:underline" href={pageHref(recent.older)}>
+                Older orders
+              </Link>
+            ) : null}
+          </nav>
+        ) : null}
       </Card>
 
 

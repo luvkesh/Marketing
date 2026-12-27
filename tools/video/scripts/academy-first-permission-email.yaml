@@ -154,7 +154,7 @@ chapters:
             hi: और मेले में छोड़ा गया कार्ड हाँ नहीं है। पहले पूछिए, फिर जवाब का इंतज़ार कीजिए।
       - id: proof
         type: app
-        route: /contacts
+        route: /contacts?data=demo
         caption: { en: "Contacts: every yes is kept with its proof", hi: "Contacts: हर हाँ अपने सबूत के साथ" }
         say:
           - en: In AutoGrow X, every yes is kept with the person. On Contacts, the count that matters is how many can be emailed. Here, six of seven sample contacts.
@@ -168,8 +168,8 @@ chapters:
             say_as: { record: noun }
             hi: यही रिकॉर्ड आपका सबूत है। क़ानून के मुताबिक़, अगर सहमति पर कभी सवाल उठे, तो उसे साबित करना बिज़नेस का काम है।
         steps:
-          - { do: zoom, target: { testid: contacts-demo }, scale: 1.5, line: 0 }
-          - { do: ring, target: { testid: contacts-demo }, line: 0 }
+          - { do: zoom, target: { role: link, name: Can be emailed }, scale: 1.5, line: 0 }
+          - { do: ring, target: { role: link, name: Can be emailed }, line: 0 }
           - { do: zoom, scale: 1, line: 1 }
           - { do: click, target: { role: button, name: Add a contact }, line: 1 }
           - { do: click, target: { role: button, name: How they agreed }, line: 1 }

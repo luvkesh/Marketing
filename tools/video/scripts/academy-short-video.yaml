@@ -12,6 +12,7 @@ fixture: demo-business
 music: upbeat
 narrator: aoede
 icon: clapperboard
+title_after: hook
 sources:
   - { title: "YouTube is changing how Shorts views are counted, from 31 March 2025 (TechCrunch, 26 Mar 2025)", url: "https://techcrunch.com/2025/03/26/youtube-is-changing-how-youtube-shorts-views-are-counted" }
   - { title: "Understand your YouTube content performance: views, engaged views, stayed to watch (YouTube Help)", url: "https://support.google.com/youtube/answer/12220281" }
@@ -26,18 +27,29 @@ sources:
 
 chapters:
   - id: views-lie
-    title: { en: "Views stopped meaning watched", hi: "व्यूज़ का मतलब अब “देखा गया” नहीं" }
+    title: { en: "A view is not a viewer", hi: "व्यू, दर्शक नहीं है" }
     scenes:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Short video, past the basics", hi: "शॉर्ट वीडियो, बुनियादी बातों से आगे" }
-            lines:
-              - { text: { en: "31 March 2025.", hi: "31 मार्च 2025." }, line: 0 }
-              - { text: { en: "Every Short got more views.", hi: "हर शॉर्ट के व्यूज़ बढ़ गए।" }, accent: { en: more views, hi: व्यूज़ बढ़ गए }, line: 0 }
-              - { text: { en: "Nobody watched a second longer.", hi: "किसी ने एक सेकंड भी ज़्यादा नहीं देखा।" }, accent: { en: Nobody, hi: किसी ने }, line: 1 }
+            set: night-desk
+            tag: { en: "A true story · 31 March 2025", hi: "एक सच्ची कहानी · 31 मार्च 2025" }
+            source: "TechCrunch, 26 March 2025"
+            camera:
+              - { x: 47, y: 52, zoom: 1.08 }
+              - { line: 0, word: { en: suddenly, hi: अचानक }, x: 60, y: 46, zoom: 1.1, dur: 0.8 }
+              - { line: 1, x: 50, y: 50, zoom: 1, dur: 1.2 }
+            cast:
+              - { art: hero-data, x: 22, y: 99, h: 60, acts: [{ do: hop, line: 0, word: { en: more views, hi: व्यूज़ अचानक }, amt: 6 }, { do: tilt, line: 1, word: { en: Not one video, hi: एक भी वीडियो }, rot: 6 }, { do: shake, line: 1, word: { en: what it calls a view, hi: व्यू किसे }, amt: 3 }] }
+              - { art: icon-trending-up, x: 62, y: 86, h: 26, line: 0, word: { en: suddenly, hi: अचानक }, after: -0.4, enter: rise, idle: none, acts: [{ do: hop, line: 0, word: { en: more views, hi: व्यूज़ अचानक }, after: 0.1, amt: 8 }] }
+            words:
+              - { kind: count, line: 0, word: { en: Shorts, hi: शॉर्ट्स }, after: -0.2, from: 1200, to: 4800, dur: 1.6, label: { en: views, hi: व्यूज़ }, x: 62, y: 26 }
+              - { kind: stamp, line: 1, word: { en: Not one video, hi: एक भी वीडियो }, after: 0.0, text: { en: "Same videos", hi: "वही वीडियो" }, x: 62, y: 52, size: 5.4, rot: -6 }
+              - { kind: line, line: 1, word: { en: what it calls a view, hi: व्यू किसे }, after: -0.2, text: { en: "A new meaning of “view”", hi: "“व्यू” का नया मतलब" }, accent: { en: “view”, hi: “व्यू” }, x: 62, y: 72, w: 90, size: 6 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: On the thirty-first of March 2025, Shorts all over YouTube suddenly showed more views.
             hi: इकतीस मार्च 2025 को, यूट्यूब पर हर जगह शॉर्ट्स के व्यूज़ अचानक बढ़ गए।
@@ -49,16 +61,22 @@ chapters:
       - id: scale
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "YouTube Shorts, June 2025", hi: "यूट्यूब शॉर्ट्स, जून 2025" }
-            title: { en: "Views a day, counted the new way", hi: "हर दिन के व्यूज़, नए तरीके से गिने हुए" }
-            value: 200
-            suffix: { en: " billion", hi: " अरब" }
-            label: { en: "A view now counts the moment a Short plays or replays", hi: "अब व्यू उसी पल गिना जाता है जब शॉर्ट चलता है या दोबारा चलता है" }
-            accent: { en: plays or replays, hi: चलता है या दोबारा चलता है }
-            source: "YouTube CEO Neal Mohan, Cannes Lions, 18 June 2025; TechCrunch, 26 March 2025"
-            line: 0
+            set: stage
+            source: "YouTube blog, 18 June 2025; TechCrunch, 26 March 2025"
+            camera:
+              - { x: 50, y: 46, zoom: 1.08 }
+              - { line: 1, x: 47, y: 52, zoom: 1.08, dur: 1.2 }
+            cast:
+              - { art: traveller, x: 24, y: 99, h: 56, line: 1, word: { en: swiped away, hi: स्वाइप }, after: -0.8, enter: left, acts: [{ do: leave, line: 1, word: { en: So it tells you, hi: इसलिए यह }, after: -0.2, to: right }] }
+              - { art: icon-smartphone, x: 50, y: 88, h: 26, enter: pop, idle: float, acts: [{ do: hop, line: 0, word: { en: plays again, hi: दोबारा चलता }, amt: 5 }] }
+            words:
+              - { kind: line, line: 0, word: { en: starts to play, hi: चलना शुरू }, after: -0.1, text: { en: "Every start = 1 view", hi: "हर बार चलना = 1 व्यू" }, x: 50, y: 64, w: 80, size: 5.4, until: { line: 1, after: -0.3 } }
+              - { kind: count, line: 0, word: { en: two hundred billion, hi: दो सौ अरब }, after: -0.3, to: 200, dur: 1.2, suffix: { en: " billion", hi: " अरब" }, label: { en: Shorts views a day, hi: शॉर्ट्स व्यूज़ हर दिन }, x: 50, y: 26 }
+              - { kind: stamp, style: luggage, tone: bad, line: 1, word: { en: swiped away, hi: स्वाइप }, after: -0.1, text: { en: "Even a swipe away", hi: "स्वाइप करने वाला भी" }, x: 56, y: 60, size: 4.6, rot: 2 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: Since then, a view counts every time a Short starts to play, or plays again. By June, YouTube's chief executive said Shorts average over two hundred billion views a day.
             hi: तब से, हर बार जब शॉर्ट चलना शुरू होता है, या दोबारा चलता है, एक व्यू गिना जाता है। जून तक, यूट्यूब के प्रमुख नील मोहन ने बताया कि शॉर्ट्स को औसतन हर दिन दो सौ अरब से ज़्यादा व्यूज़ मिलते हैं।
@@ -67,21 +85,24 @@ chapters:
       - id: two-numbers
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two numbers on every Short", hi: "हर शॉर्ट पर दो नंबर" }
-            left:
-              label: { en: Views, hi: व्यूज़ }
-              text: { en: "Every start and every replay", hi: "हर बार चलना और हर बार दोबारा चलना" }
-              note: { en: "Goes up even when people swipe at once", hi: "लोग तुरंत स्वाइप करें, तब भी बढ़ता है" }
-              line: 0
-            right:
-              label: { en: Engaged views, hi: एंगेज्ड व्यूज़ }
-              text: { en: "Times people stayed past the first seconds, loops left out", hi: "कितनी बार लोग शुरुआती सेकंड के बाद भी रुके, लूप छोड़कर" }
-              accent: { en: stayed past the first seconds, hi: शुरुआती सेकंड के बाद भी रुके }
-              line: 1
-            verdict: { text: { en: "Judge a Short by stayed to watch, not by views", hi: "शॉर्ट को व्यूज़ से नहीं, रुककर देखने से परखिए" }, accent: { en: stayed to watch, hi: रुककर देखने }, line: 2 }
-            source: "YouTube Help, Understand your content performance"
+            set: tribunal
+            source: "YouTube Help: views, engaged views, stayed to watch"
+            camera:
+              - { x: 44, y: 52, zoom: 1.08 }
+              - { line: 1, x: 56, y: 52, zoom: 1.08, dur: 1.2 }
+              - { line: 2, x: 50, y: 50, zoom: 1, dur: 1.0 }
+            cast:
+              - { art: judge, x: 50, y: 58, h: 38, on_set: true, acts: [{ do: hop, line: 1, word: { en: stayed, hi: रुके }, amt: 3 }, { do: hop, line: 2, word: { en: stayed to watch, hi: स्टेड टू वॉच }, amt: 4 }] }
+              - { art: icon-trending-up, x: 24, y: 88, h: 26, line: 0, word: { en: two numbers, hi: दो नंबर }, after: -0.3, enter: drop, idle: none, acts: [{ do: hop, line: 0, word: { en: every loop, hi: हर लूप }, amt: 6 }, { do: dim, line: 1, after: -0.2, to: 0.45 }] }
+              - { art: icon-users, x: 76, y: 88, h: 26, line: 1, word: { en: Engaged views, hi: एंगेज्ड व्यूज़ }, after: -0.3, enter: drop, idle: float, acts: [{ do: glow, line: 2, word: { en: stayed to watch, hi: स्टेड टू वॉच }, after: 0.0 }] }
+            words:
+              - { kind: line, line: 0, word: { en: Views count, hi: व्यूज़ हर बार }, after: 0.0, text: { en: "Views: every start and loop", hi: "व्यूज़: हर बार चलना और लूप" }, x: 24, y: 62, w: 46, size: 4.8 }
+              - { kind: line, line: 1, word: { en: Engaged views, hi: एंगेज्ड व्यूज़ }, after: 0.0, text: { en: "Engaged views: people who stayed", hi: "एंगेज्ड व्यूज़: जो रुके" }, x: 76, y: 62, w: 46, size: 4.8 }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: stayed to watch, hi: स्टेड टू वॉच }, after: -0.1, text: { en: "Watch: stayed to watch", hi: "देखिए: स्टेड टू वॉच" }, x: 50, y: 84, size: 4.8, rot: -2 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: So YouTube Studio now shows two numbers. Views count every start and every loop.
             hi: इसलिए यूट्यूब स्टूडियो अब दो नंबर दिखाता है। व्यूज़ हर बार चलने और हर लूप को गिनते हैं।
@@ -122,20 +143,22 @@ chapters:
       - id: opening-rewrite
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "The same Reel, two openings", hi: "एक ही रील, दो शुरुआत" }
-            left:
-              label: { en: "Seconds 0 to 3, usual", hi: "सेकंड 0 से 3, आम तरीका" }
-              text: { en: "Logo, music, then: Hi everyone, welcome to Sunrise Holidays…", hi: "लोगो, म्यूज़िक, फिर: नमस्ते दोस्तों, सनराइज़ हॉलिडेज़ में स्वागत है…" }
-              note: { en: "Three seconds spent before the point", hi: "बात शुरू होने से पहले ही तीन सेकंड ख़र्च" }
-              line: 0
-            right:
-              label: { en: "Seconds 0 to 3, better", hi: "सेकंड 0 से 3, बेहतर" }
-              text: { en: "A houseboat at dawn: 3 days in Kerala for ₹14,999. Here's the plan.", hi: "सुबह की हाउसबोट: केरल में 3 दिन ₹14,999 में। यह रहा प्लान।" }
-              accent: { en: "3 days in Kerala for ₹14,999", hi: "केरल में 3 दिन ₹14,999 में" }
-              note: { en: "Picture, promise and reason to stay, all at once", hi: "तस्वीर, वादा और रुकने की वजह, एक साथ" }
-              line: 1
+            set: shop
+            tag: { en: "Example openings", hi: "उदाहरण शुरुआतें" }
+            camera:
+              - { x: 47, y: 50, zoom: 1.08 }
+              - { line: 1, x: 52, y: 48, zoom: 1.08, dur: 1.2 }
+            cast:
+              - { art: icon-badge-check, x: 22, y: 88, h: 22, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.4, to: left }] }
+              - { art: icon-message-circle, x: 40, y: 88, h: 22, line: 0, word: { en: a hello, hi: नमस्ते }, after: -0.3, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.4, to: left }] }
+              - { art: family, x: 86, y: 99, h: 48, acts: [{ do: shake, line: 0, word: { en: a hello, hi: नमस्ते }, after: 0.3, amt: 2 }, { do: hop, line: 1, word: { en: the price, hi: कीमत }, amt: 6 }] }
+            words:
+              - { kind: line, line: 0, word: { en: A logo, hi: एक लोगो }, after: 0.0, text: { en: "Logo · music · hello…", hi: "लोगो · म्यूज़िक · नमस्ते…" }, x: 42, y: 38, w: 80, size: 5.4, until: { line: 1, after: -0.2 } }
+              - { kind: count, line: 0, word: { en: three seconds, hi: तीन सेकंड }, after: -0.2, to: 3, dur: 0.6, suffix: " s", label: { en: gone before the point, hi: बात से पहले ख़र्च }, x: 42, y: 66, until: { line: 1, after: -0.2 } }
+              - { kind: bubble, side: left, line: 1, word: { en: say the promise, hi: वादा तुरंत }, after: -0.2, text: { en: "A houseboat at dawn: 3 days in Kerala for ₹14,999.", hi: "सुबह की हाउसबोट: केरल में 3 दिन ₹14,999 में।" }, accent: { en: "₹14,999", hi: "₹14,999" }, x: 44, y: 44, w: 90, size: 5.8 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: Your name can wait, hi: आपका नाम }, after: -0.1, text: { en: "Your name: at the end", hi: "आपका नाम: आख़िर में" }, x: 46, y: 70, size: 4.4, rot: 2 }
         say:
           - en: Look at how most business videos spend those three seconds. A logo, some music, and a hello.
             hi: देखिए ज़्यादातर बिज़नेस वीडियो वे तीन सेकंड कैसे ख़र्च करते हैं। एक लोगो, थोड़ा म्यूज़िक, और एक नमस्ते।
@@ -144,25 +167,24 @@ chapters:
       - id: opening-phone
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            side: left
-            kicker: { en: "One opening, three layers", hi: "एक शुरुआत, तीन परतें" }
-            title: { en: "Say it, show it, write it", hi: "कहिए, दिखाइए, लिखिए" }
-            platform: instagram
-            format: reel
-            handle: sunrise.holidays
-            image: beach
-            caption: { en: "Kerala 3 day plan, with prices", hi: "केरल 3 दिन का प्लान, कीमतों के साथ" }
-            overlays:
-              - { text: { en: "3 days in Kerala. ₹14,999.", hi: "केरल में 3 दिन। ₹14,999." }, accent: { en: "₹14,999", hi: "₹14,999" }, big: true, top: 30, line: 1 }
-            likes: "8,204"
-            comments_count: "164"
-            shares: "1,930"
-            callouts:
-              - { icon: clapperboard, text: { en: "Frame one already moves", hi: "पहला फ़्रेम ही चलता हुआ" }, line: 0 }
-              - { icon: message-quote, text: { en: "The promise on screen by second one", hi: "पहले सेकंड तक वादा स्क्रीन पर" }, accent: { en: second one, hi: पहले सेकंड }, line: 1 }
-              - { icon: megaphone, text: { en: "The same words spoken, word for word", hi: "वही शब्द बोले भी गए, हूबहू" }, line: 2 }
+            set: road
+            tag: { en: "Example Reel", hi: "उदाहरण रील" }
+            camera:
+              - { x: 48, y: 50, zoom: 1.08 }
+              - { line: 1, x: 49, y: 46, zoom: 1.08, dur: 1.0 }
+              - { line: 2, x: 50, y: 50, zoom: 1, dur: 1.0 }
+            cast:
+              - { art: hero-social, x: 84, y: 99, h: 52, acts: [{ do: hop, line: 0, word: { en: three layers, hi: तीन परतों }, amt: 4 }, { do: hop, line: 2, word: { en: out loud, hi: बोलते }, amt: 6 }] }
+            words:
+              - { kind: line, line: 0, word: { en: First, hi: पहली }, after: 0.0, text: { en: "1 · It moves", hi: "1 · चलती तस्वीर" }, x: 16, y: 30, w: 30, size: 5 }
+              - { kind: line, line: 1, word: { en: Second, hi: दूसरी }, after: 0.0, text: { en: "2 · Words on screen", hi: "2 · स्क्रीन पर शब्द" }, x: 16, y: 46, w: 30, size: 5 }
+              - { kind: line, line: 2, word: { en: Third, hi: तीसरी }, after: 0.0, text: { en: "3 · Said aloud", hi: "3 · बोलकर" }, x: 16, y: 62, w: 30, size: 5 }
+            fx:
+              - { fx: posts, line: 0, word: { en: frame one, hi: पहले फ़्रेम }, after: -0.5, n: 1, dur: 0.4, from: [46, 110], wall: [40, 40, 12, 22], cols: 1, keep: 0,
+                  choose: { line: 0, word: { en: frame one, hi: पहले फ़्रेम }, after: -0.2 }, hold: [48, 48], big: 54,
+                  post: { art: set-road, with: minibus, text: { en: "3 days in Kerala. ₹14,999.", hi: "केरल में 3 दिन। ₹14,999." } } }
         say:
           - en: A strong opening works on three layers at once. First, the picture is already moving in frame one, with no title card.
             hi: एक दमदार शुरुआत एक साथ तीन परतों पर काम करती है। पहली, तस्वीर पहले फ़्रेम से ही चल रही होती है, कोई टाइटल कार्ड नहीं।
@@ -173,14 +195,25 @@ chapters:
       - id: opening-rules
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Read the graph, then fix the right part", hi: "ग्राफ़ पढ़िए, फिर सही हिस्सा ठीक कीजिए" }
-            items:
-              - { icon: flame, text: { en: "High skip rate: change only the first 3 seconds", hi: "स्किप रेट ज़्यादा: सिर्फ़ पहले 3 सेकंड बदलिए" }, accent: { en: only the first 3 seconds, hi: सिर्फ़ पहले 3 सेकंड }, line: 0 }
-              - { icon: trending-up, text: { en: "A steep drop mid-way: cut that part shorter", hi: "बीच में तेज़ गिरावट: वह हिस्सा छोटा कीजिए" }, line: 1 }
-              - { icon: sparkles, text: { en: "A spike on YouTube: open with that part next time", hi: "यूट्यूब पर स्पाइक: अगली बार वहीं से शुरू कीजिए" }, accent: { en: open with that part next time, hi: अगली बार वहीं से शुरू कीजिए }, line: 2 }
-            source: "Spikes are rewatched or shared moments: YouTube Help, key moments for audience retention"
+            set: night-desk
+            camera:
+              - { x: 44, y: 50, zoom: 1.08 }
+              - { line: 1, x: 50, y: 50, zoom: 1.08, dur: 1.2 }
+              - { line: 2, x: 56, y: 50, zoom: 1.08, dur: 1.2 }
+            cast:
+              - { art: hero-copywriter, x: 12, y: 99, h: 52, acts: [{ do: hop, line: 0, word: { en: what to fix, hi: क्या ठीक }, amt: 4 }, { do: hop, line: 2, word: { en: best moment, hi: सबसे अच्छा पल }, amt: 6 }] }
+              - { art: icon-clapperboard, x: 30, y: 79, h: 24, line: 0, word: { en: high skip rate, hi: स्किप रेट }, after: -0.3, enter: drop, idle: none, acts: [{ do: shake, line: 0, word: { en: opening failed, hi: नाकाम }, amt: 3 }] }
+              - { art: icon-hourglass, x: 52, y: 79, h: 24, line: 1, word: { en: sharp drop, hi: तेज़ गिरावट }, after: -0.3, enter: drop, idle: float }
+              - { art: icon-star, x: 74, y: 79, h: 24, line: 2, word: { en: goes up, hi: ऊपर जाती }, after: -0.3, enter: drop, idle: float, acts: [{ do: glow, line: 2, word: { en: best moment, hi: सबसे अच्छा पल }, after: 0.0 }] }
+            words:
+              - { kind: line, line: 0, word: { en: high skip rate, hi: स्किप रेट }, after: 0.0, text: { en: "Fix the first 3 s", hi: "पहले 3 सेकंड ठीक" }, x: 30, y: 89, w: 36, size: 4.4 }
+              - { kind: line, line: 1, word: { en: sharp drop, hi: तेज़ गिरावट }, after: 0.0, text: { en: "Cut it shorter", hi: "छोटा कीजिए" }, x: 52, y: 89, w: 36, size: 4.4 }
+              - { kind: line, line: 2, word: { en: goes up, hi: ऊपर जाती }, after: 0.0, text: { en: "Open with it", hi: "वहीं से शुरू" }, x: 74, y: 89, w: 36, size: 4.4 }
+              - { kind: stamp, style: board, tone: gold, line: 2, word: { en: open with it, hi: वहीं से शुरू }, after: -0.2, text: { en: "Best part first", hi: "अच्छा हिस्सा पहले" }, x: 52, y: 22, size: 5.2 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: Then use the graph to decide what to fix. A high skip rate means the opening failed, so change those three seconds and nothing else.
             say_as: { use: verb }
@@ -191,21 +224,27 @@ chapters:
             hi: और यूट्यूब पर, जहाँ लाइन ऊपर जाती है, वहाँ लोग वापस जाकर वह हिस्सा दोबारा देखते हैं। वही आपका सबसे अच्छा पल है, अगली बार वहीं से शुरू कीजिए!
 
   - id: sound
-    title: { en: "Sound on, and still readable", hi: "आवाज़ के साथ, और पढ़ने लायक भी" }
+    title: { en: "Sound on, captions too", hi: "आवाज़ भी, कैप्शन भी" }
     scenes:
       - id: sound-on
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "The advice everyone repeats is half right", hi: "जो सलाह सब दोहराते हैं, वह आधी सही है" }
-            title: { en: "Reels views on Instagram with the sound on", hi: "इंस्टाग्राम पर आवाज़ चालू रखकर देखे गए रील्स व्यूज़" }
-            value: 75
-            suffix: { en: "%+", hi: "%+" }
-            label: { en: "So sound is not decoration. It carries the story.", hi: "यानी आवाज़ सजावट नहीं है। कहानी वही चलाती है।" }
-            accent: { en: It carries the story., hi: कहानी वही चलाती है। }
-            source: "Meta, Unlock the power of Reels ads, 7 November 2024"
-            line: 0
+            set: airport
+            source: "Meta for Developers, 7 November 2024"
+            camera:
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 1, x: 52, y: 50, zoom: 1.04, dur: 1.2 }
+            cast:
+              - { art: family, x: 80, y: 99, h: 52, acts: [{ do: hop, line: 0, word: { en: sound on, hi: आवाज़ चालू }, amt: 6 }, { do: hop, line: 1, word: { en: a song, hi: गाना }, amt: 6 }] }
+              - { art: icon-megaphone, x: 30, y: 86, h: 26, line: 0, word: { en: seventy-five, hi: पचहत्तर }, after: -0.3, enter: pop, idle: float, acts: [{ do: shake, line: 1, word: { en: a voice, hi: एक आवाज़ }, amt: 2 }, { do: dim, line: 1, word: { en: silent slide show, hi: बिना आवाज़ }, after: 0.0, to: 0.3 }] }
+            words:
+              - { kind: line, line: 0, word: { en: on mute, hi: बिना आवाज़ के }, after: -0.1, text: { en: "“Everyone watches on mute”?", hi: "“सब बिना आवाज़ देखते हैं”?" }, x: 46, y: 22, w: 110, size: 6, until: { line: 0, word: { en: seventy-five, hi: पचहत्तर }, after: -0.4 } }
+              - { kind: count, line: 0, word: { en: seventy-five, hi: पचहत्तर }, after: -0.3, to: 75, dur: 0.9, prefix: "> ", suffix: "%", label: { en: "of Reels views: sound on", hi: "रील्स व्यूज़: आवाज़ चालू" }, x: 46, y: 24 }
+              - { kind: stamp, style: luggage, tone: bad, line: 1, word: { en: silent slide show, hi: बिना आवाज़ }, after: -0.1, text: { en: "Silent = wasted", hi: "बिना आवाज़ = बर्बाद" }, x: 30, y: 62, size: 4.6, rot: -2 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: You have heard that people watch on mute. On Reels, Meta says over seventy-five percent of views on Instagram are with the sound on.
             hi: आपने सुना होगा कि लोग बिना आवाज़ के देखते हैं। पर मेटा कहता है कि इंस्टाग्राम पर पचहत्तर प्रतिशत से ज़्यादा रील्स व्यूज़ आवाज़ चालू रखकर होते हैं।
@@ -214,27 +253,27 @@ chapters:
       - id: captions-phone
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            side: right
-            kicker: { en: "And the other quarter", hi: "और बाकी एक चौथाई" }
-            title: { en: "Captions that work", hi: "ऐसे कैप्शन जो काम करें" }
-            platform: youtube
-            format: short
-            handle: "@sunrise.holidays"
-            image: hills
-            caption: { en: "Munnar tea trails at 6 am", hi: "सुबह 6 बजे मुन्नार के चाय बाग़" }
-            overlays:
-              - { text: { en: "Be here before 7. The buses come at 9.", hi: "सात से पहले यहाँ पहुँचिए। बसें नौ बजे आती हैं।" }, accent: { en: before 7, hi: सात से पहले }, top: 40, line: 1 }
-            likes: "3.1k"
-            comments_count: "86"
-            shares: "412"
-            callouts:
-              - { text: { en: "69% of US adults watch with sound off in public", hi: "अमेरिका के 69% वयस्क बाहर आवाज़ बंद करके देखते हैं" }, accent: { en: "69%", hi: "69%" }, line: 0 }
-              - { text: { en: "Captions in the middle, a few words at a time", hi: "कैप्शन बीच में, कुछ शब्द एक बार में" }, line: 1 }
-              - { text: { en: "Keep the bottom clear: captions and buttons sit there", hi: "नीचे का हिस्सा खाली: वहाँ कैप्शन और बटन होते हैं" }, line: 2 }
-              - { text: { en: "80% of caption users have no hearing impairment", hi: "कैप्शन देखने वाले 80% लोग ठीक से सुन सकते हैं" }, accent: { en: "80%", hi: "80%" }, line: 3 }
-            source: "Verizon Media and Publicis Media survey of 5,616 US adults, 2019"
+            set: stage
+            tag: { en: "Example Short", hi: "उदाहरण शॉर्ट" }
+            source: "Streaming Media, 20 May 2019 (Verizon Media and Publicis Media)"
+            camera:
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 1, x: 49, y: 48, zoom: 1.08, dur: 1.2 }
+              - { line: 3, x: 50, y: 50, zoom: 1, dur: 1.0 }
+            cast:
+              - { art: traveller, x: 84, y: 99, h: 54, acts: [{ do: hop, line: 3, word: { en: no hearing problem, hi: सुनने में }, amt: 6 }] }
+            words:
+              - { kind: count, line: 0, word: { en: sixty-nine, hi: उनहत्तर }, after: -0.3, to: 69, dur: 0.9, suffix: "%", label: { en: "watch with sound off in public", hi: "बाहर आवाज़ बंद करके देखते हैं" }, x: 78, y: 24, until: { line: 1, after: -0.3 } }
+              - { kind: stamp, style: board, tone: bad, line: 2, word: { en: Keep the bottom clear, hi: नीचे का हिस्सा }, after: -0.1, text: { en: "Bottom: keep clear", hi: "नीचे: खाली रखिए" }, x: 80, y: 24, size: 4, until: { line: 3, after: -0.3 } }
+              - { kind: count, line: 3, word: { en: eighty percent, hi: अस्सी प्रतिशत }, after: -0.3, to: 80, dur: 0.9, suffix: "%", label: { en: "of caption users hear fine", hi: "कैप्शन वाले ठीक सुनते हैं" }, x: 78, y: 24 }
+            fx:
+              - { fx: posts, line: 0, word: { en: Captions still matter, hi: कैप्शन फिर भी }, after: -0.1, n: 1, dur: 0.4, from: [40, 110], wall: [34, 40, 12, 22], cols: 1, keep: 0,
+                  choose: { line: 1, word: { en: in the middle, hi: बीच में }, after: -0.2 }, hold: [40, 50], big: 54,
+                  post: { art: set-road, with: tea, text: { en: "Be here before 7. The buses come at 9.", hi: "सात से पहले पहुँचिए। बसें नौ बजे आती हैं।" } } }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: Captions still matter, because nobody watches the same way all day. In a survey by Verizon Media and Publicis Media, sixty-nine percent of American adults watched with the sound off in public.
             speak: { en: "Captions still matter, because nobody watches the same way all day. In a survey by [Verizon](/vəɹˈIzᵊn/) Media and [Publicis](/pˈʌblɪsɪs/) Media, sixty-nine percent of American adults watched with the sound off in public." }
@@ -247,19 +286,25 @@ chapters:
             hi: और कैप्शन सिर्फ़ उनके लिए नहीं जो सुन नहीं सकते। उसी सर्वे में, कैप्शन इस्तेमाल करने वाले अस्सी प्रतिशत लोगों को सुनने में कोई दिक्कत नहीं थी।
 
   - id: length
-    title: { en: "Longer is allowed. Is it wise?", hi: "लंबा वीडियो चल सकता है। पर क्या समझदारी है?" }
+    title: { en: "Longer is allowed, not better", hi: "लंबा चल सकता है, बेहतर नहीं" }
     scenes:
       - id: three-minutes
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Both apps now allow three minutes", hi: "दोनों ऐप अब तीन मिनट तक चलने देते हैं" }
-            steps:
-              - { icon: clapperboard, title: { en: "Shorts: 3 minutes", hi: "शॉर्ट्स: 3 मिनट" }, note: { en: "Square or vertical, since 15 October 2024", hi: "चौकोर या खड़े, 15 अक्टूबर 2024 से" }, line: 0 }
-              - { icon: images, title: { en: "Reels: 3 minutes", hi: "रील्स: 3 मिनट" }, note: { en: "Since January 2025, up from 90 seconds", hi: "जनवरी 2025 से, पहले 90 सेकंड" }, line: 1 }
-              - { icon: chart-column, title: { en: Longer only if it holds, hi: लंबा तभी जब लोग टिकें }, note: { en: "When the retention line stays flat", hi: "जब रिटेंशन की लाइन सपाट रहे" }, best: true, line: 2 }
+            set: road
             source: "YouTube blog, 3 October 2024; Social Media Today, 18 January 2025"
+            camera:
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 2, x: 50, y: 50, zoom: 1, dur: 1.2 }
+            cast:
+              - { art: hero-social, x: 20, y: 99, h: 52, acts: [{ do: hop, line: 1, word: { en: too short, hi: बहुत कम }, amt: 6 }, { do: tilt, line: 2, word: { en: Allowed, hi: इजाज़त }, rot: -5 }] }
+              - { art: icon-hourglass, x: 50, y: 88, h: 26, enter: pop, idle: float, acts: [{ do: hop, line: 1, word: { en: ninety seconds, hi: नब्बे सेकंड }, amt: 4 }] }
+            words:
+              - { kind: count, line: 0, word: { en: three minutes, hi: तीन मिनट }, after: -0.3, to: 3, dur: 0.5, suffix: " min", label: { en: "Shorts, from October 2024", hi: "शॉर्ट्स, अक्टूबर 2024 से" }, x: 34, y: 26 }
+              - { kind: count, line: 1, word: { en: to three minutes, hi: से तीन मिनट }, after: -0.3, to: 3, dur: 0.5, suffix: " min", label: { en: "Reels, from January 2025", hi: "रील, जनवरी 2025 से" }, x: 74, y: 26 }
+              - { kind: line, line: 2, word: { en: stays flat, hi: सपाट रहे }, after: -0.1, text: { en: "Longer only if the line stays flat", hi: "लंबा तभी, जब लाइन सपाट रहे" }, accent: { en: stays flat, hi: सपाट रहे }, x: 56, y: 60, w: 110, size: 5.8 }
         say:
           - en: Since October 2024, a Short can run up to three minutes, as long as it is square or taller.
             hi: अक्टूबर 2024 से, शॉर्ट तीन मिनट तक चल सकता है, बशर्ते वह चौकोर या खड़ा हो।
@@ -270,15 +315,25 @@ chapters:
       - id: music-trap
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "The one-minute copyright trap on Shorts", hi: "शॉर्ट्स पर एक मिनट का कॉपीराइट जाल" }
-            items:
-              - { tone: dont, icon: shield-check, text: { en: "Over 1 minute plus a copyright claim: blocked worldwide", hi: "1 मिनट से लंबा, साथ में क्लेम: पूरी दुनिया में ब्लॉक" }, accent: { en: blocked worldwide, hi: पूरी दुनिया में ब्लॉक }, line: 0 }
-              - { tone: dont, icon: circle-pause, text: { en: "Blocked means not played, not recommended, not paid", hi: "ब्लॉक यानी न चलेगा, न सुझाया जाएगा, न कमाई होगी" }, line: 1 }
-              - { tone: do, icon: sparkles, text: { en: "Over a minute? Only your own sound or licensed music", hi: "मिनट से लंबा? बस अपनी आवाज़ या लाइसेंस वाला म्यूज़िक" }, line: 2 }
-              - { tone: do, icon: badge-check, text: { en: "Claim settled? It plays again, no channel penalty", hi: "क्लेम सुलझ गया? वीडियो फिर चलेगा, चैनल पर कोई सज़ा नहीं" }, line: 3 }
-            source: "YouTube Help, Understand three-minute YouTube Shorts"
+            set: tribunal
+            source: "YouTube Help: three-minute Shorts"
+            camera:
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 2, x: 44, y: 52, zoom: 1.08, dur: 1.2 }
+              - { line: 3, x: 50, y: 50, zoom: 1, dur: 1.0 }
+            cast:
+              - { art: judge, x: 50, y: 58, h: 38, on_set: true, acts: [{ do: shake, line: 0, word: { en: blocked everywhere, hi: ब्लॉक हो जाता }, amt: 2 }, { do: hop, line: 3, word: { en: plays again, hi: फिर से चलने }, amt: 4 }] }
+              - { art: icon-clapperboard, x: 76, y: 88, h: 26, line: 0, word: { en: longer than one minute, hi: एक मिनट से लंबा }, after: -0.3, enter: drop, idle: none, acts: [{ do: dim, line: 1, after: -0.2, to: 0.4 }, { do: glow, line: 3, word: { en: plays again, hi: फिर से चलने }, after: 0.0 }] }
+              - { art: icon-megaphone, x: 24, y: 88, h: 26, line: 2, word: { en: your own voice, hi: अपनी आवाज़ }, after: -0.3, enter: drop, idle: float }
+            words:
+              - { kind: stamp, line: 0, word: { en: blocked everywhere, hi: ब्लॉक हो जाता }, after: -0.1, text: { en: "Blocked", hi: "ब्लॉक" }, x: 76, y: 60, size: 6, rot: -6, until: { line: 3, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: nobody can play it, hi: कोई उसे चला }, after: 0.0, text: { en: "No plays · no tips · no money", hi: "न चलेगा · न सुझेगा · न कमाई" }, x: 18, y: 30, w: 40, size: 5, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: your own voice, hi: अपनी आवाज़ }, after: 0.0, text: { en: "Your own sound, or music you own", hi: "अपनी आवाज़, या हक़ वाला म्यूज़िक" }, x: 30, y: 62, w: 50, size: 4.8 }
+              - { kind: stamp, style: ribbon, tone: good, line: 3, word: { en: no penalty, hi: कोई सज़ा नहीं }, after: -0.1, text: { en: "No penalty", hi: "कोई सज़ा नहीं" }, x: 84, y: 24, size: 5, rot: 2 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: Here is a trap many creators miss. A Short longer than one minute, with an active copyright claim of any kind, is blocked everywhere.
             say_as: { minute: time }
@@ -292,7 +347,7 @@ chapters:
             hi: अच्छी ख़बर यह है। आपके चैनल पर कोई सज़ा नहीं लगती, और क्लेम सुलझते ही शॉर्ट फिर से चलने लगता है।
 
   - id: try-it
-    title: { en: "Try it in AutoGrow X", hi: "ऑटोग्रो एक्स में आज़माएँ" }
+    title: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
     scenes:
       - id: try-media
         type: app
@@ -307,3 +362,22 @@ chapters:
         steps:
           - { do: ring, target: { text: No files yet }, line: 0 }
           - { do: zoom, target: { role: heading, name: Make a short video }, scale: 1.9, middle: true, line: 1 }
+      - id: remember
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 0, word: { en: Open with the promise, hi: वादे से शुरू }, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
+            cast:
+              - { art: hero-data, x: 26, y: 99, h: 42, acts: [{ do: hop, line: 0, word: { en: who stayed, hi: कौन रुका }, amt: 5 }] }
+              - { art: hero-social, x: 74, y: 99, h: 42, line: 0, word: { en: Open with the promise, hi: वादे से शुरू }, after: -0.5, enter: right, acts: [{ do: hop, line: 0, word: { en: keep it moving, hi: चलता रखिए }, amt: 6 }] }
+            fx:
+              - { fx: paint, style: wall, line: 0, word: { en: who stayed, hi: कौन रुका }, after: -0.2, text: { en: "Count who stayed.", hi: "गिनिए, कौन रुका।" }, tone: gold, at: [50, 30], w: 84, size: 18 }
+            shade:
+              - { side: all, amt: 0.2 }
+        say:
+          - en: Judge a Short by who stayed, not by who started. Open with the promise, and keep it moving.
+            hi: शॉर्ट को इससे परखिए कि कौन रुका, इससे नहीं कि किसने शुरू किया। वादे से शुरू कीजिए, और उसे चलता रखिए।

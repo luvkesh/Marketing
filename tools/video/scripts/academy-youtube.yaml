@@ -14,6 +14,7 @@ fixture: demo-business
 music: upbeat
 narrator: heart
 icon: "brand:youtube"
+title_after: hook
 sources:
   - { title: "On YouTube's recommendation system (YouTube blog, Cristos Goodrow, VP of Engineering, 15 Sep 2021)", url: "https://blog.youtube/inside-youtube/on-youtubes-recommendation-system/" }
   - { title: "How YouTube recommendations work (YouTube Help)", url: "https://support.google.com/youtube/answer/16089387?hl=en" }
@@ -24,17 +25,32 @@ sources:
 
 chapters:
   - id: what-it-rewards
-    title: { en: "What YouTube actually rewards", hi: "यूट्यूब असल में किसे इनाम देता है" }
+    title: { en: "What YouTube rewards", hi: "यूट्यूब किसे इनाम देता है" }
     scenes:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "YouTube, past the basics", hi: "यूट्यूब, बुनियादी बातों से आगे" }
-            lines:
-              - { text: { en: "2012: YouTube stopped rewarding the click alone.", hi: "2012: यूट्यूब ने सिर्फ़ क्लिक को इनाम देना बंद किया।" }, accent: { en: the click alone, hi: सिर्फ़ क्लिक }, line: 0 }
-              - { text: { en: "Views fell 20% at once.", hi: "व्यूज़ एकदम 20% गिर गए।" }, accent: { en: "20%", hi: "20%" }, line: 1 }
+            set: stage
+            tag: { en: "A true story · YouTube, 2012", hi: "एक सच्ची कहानी · यूट्यूब, 2012" }
+            source: "YouTube blog, Cristos Goodrow, 15 September 2021"
+            camera:
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 0, word: { en: how long, hi: कितनी देर }, x: 60, y: 48, zoom: 1.08, dur: 1.0 }
+              - { line: 1, x: 50, y: 50, zoom: 1, dur: 1.2 }
+            cast:
+              - { art: hero-data, x: 24, y: 99, h: 58, acts: [{ do: hop, line: 0, word: { en: how long, hi: कितनी देर }, amt: 5 }, { do: shake, line: 1, word: { en: twenty percent, hi: बीस प्रतिशत }, amt: 3 }, { do: hop, line: 1, word: { en: even further, hi: इससे भी आगे }, amt: 5 }] }
+              - { art: icon-search, x: 56, y: 86, h: 24, enter: pop, idle: float, acts: [{ do: dim, line: 0, word: { en: started counting, hi: गिनना शुरू }, after: -0.2, to: 0.3 }, { do: leave, line: 1, after: -0.4, to: left }] }
+              - { art: icon-hourglass, x: 76, y: 86, h: 26, line: 0, word: { en: how long, hi: कितनी देर }, after: -0.4, enter: drop, idle: float, acts: [{ do: glow, line: 1, word: { en: even further, hi: इससे भी आगे }, after: 0.0 }] }
+            words:
+              - { kind: line, line: 0, word: { en: a click alone, hi: सिर्फ़ क्लिक }, after: -0.1, text: { en: "A click ≠ success", hi: "क्लिक ≠ कामयाबी" }, x: 56, y: 60, w: 50, size: 5.4, until: { line: 1, after: -0.4 } }
+              - { kind: stamp, style: board, tone: gold, line: 0, word: { en: how long, hi: कितनी देर }, after: -0.2, text: { en: "Watch time counts", hi: "वॉच टाइम गिनो" }, x: 66, y: 20, size: 5.2 }
+              - { kind: count, line: 1, word: { en: twenty percent, hi: बीस प्रतिशत }, after: -0.3, to: 20, dur: 0.8, prefix: "−", suffix: "%", label: { en: "views, straight away", hi: "व्यूज़, तुरंत" }, x: 66, y: 46 }
+            fx:
+              - { fx: spot, line: 0, word: { en: how long, hi: कितनी देर }, at: [76, 70] }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: In 2012, YouTube changed what it rewards. It stopped treating a click alone as success, and started counting how long people watched.
             hi: 2012 में यूट्यूब ने बदल दिया कि वह किसे इनाम देता है। उसने सिर्फ़ क्लिक को कामयाबी मानना बंद किया, और गिनना शुरू किया कि लोग कितनी देर देखते हैं।
@@ -43,15 +59,29 @@ chapters:
       - id: signals
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "How YouTube learned what a good video is", hi: "यूट्यूब ने कैसे सीखा कि अच्छा वीडियो क्या है" }
-            steps:
-              - { icon: target, title: { en: Clicks, hi: क्लिक }, note: { en: "A click is not a watch", hi: "क्लिक करना देखना नहीं है" }, line: 0 }
-              - { icon: hourglass, title: { en: "Watch time, 2012", hi: "वॉच टाइम, 2012" }, note: { en: "Which videos, and for how long", hi: "कौन से वीडियो, और कितनी देर" }, line: 1 }
-              - { icon: star, title: { en: Valued watch time, hi: वैल्यूड वॉच टाइम }, note: { en: "Surveys: only 4 or 5 stars count", hi: "सर्वे: सिर्फ़ 4 या 5 स्टार गिने जाते हैं" }, best: true, line: 2 }
-              - { icon: users, title: { en: "Likes, shares, dislikes", hi: "लाइक, शेयर, डिसलाइक" }, note: { en: "Signs of a glad viewer, or not", hi: "ख़ुश दर्शक के संकेत, या नहीं" }, line: 3 }
-            source: "Cristos Goodrow, VP of Engineering, YouTube blog, September 2021"
+            set: night-desk
+            source: "YouTube blog, 15 September 2021"
+            camera:
+              - { x: 44, y: 50, zoom: 1.08 }
+              - { line: 2, x: 52, y: 50, zoom: 1.08, dur: 1.2 }
+              - { line: 3, x: 50, y: 50, zoom: 1, dur: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 12, y: 99, h: 52, acts: [{ do: shake, line: 0, word: { en: actually watched, hi: सच में देखा }, amt: 2 }, { do: hop, line: 2, word: { en: four or five, hi: चार या पाँच }, amt: 5 }] }
+              - { art: icon-search, x: 28, y: 74, h: 22, line: 0, word: { en: A click, hi: क्लिक }, after: -0.3, enter: pop, idle: none, acts: [{ do: dim, line: 1, after: -0.2, to: 0.4 }] }
+              - { art: icon-hourglass, x: 46, y: 74, h: 22, line: 1, word: { en: watch time, hi: वॉच टाइम }, after: -0.3, enter: pop, idle: float }
+              - { art: icon-star, x: 64, y: 74, h: 22, line: 2, word: { en: surveys, hi: सर्वे }, after: -0.3, enter: pop, idle: float, acts: [{ do: glow, line: 2, word: { en: valued watch time, hi: वैल्यूड वॉच टाइम }, after: 0.0 }] }
+              - { art: icon-handshake, x: 82, y: 74, h: 22, line: 3, word: { en: Likes, hi: लाइक }, after: -0.3, enter: pop, idle: float }
+            words:
+              - { kind: line, line: 0, word: { en: A click, hi: क्लिक }, after: 0.0, text: { en: "Clicks", hi: "क्लिक" }, x: 28, y: 84, w: 30, size: 4.0 }
+              - { kind: bubble, side: left, line: 0, word: { en: clicking on a video, hi: क्लिक करने का }, after: -0.1, text: { en: "Clicking does not mean you watched it.", hi: "क्लिक का मतलब देखना नहीं।" }, x: 50, y: 34, w: 80, size: 5.4, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: watch time, hi: वॉच टाइम }, after: 0.0, text: { en: "Watch time", hi: "वॉच टाइम" }, x: 46, y: 84, w: 30, size: 4.0 }
+              - { kind: line, line: 2, word: { en: surveys, hi: सर्वे }, after: 0.0, text: { en: "Surveys", hi: "सर्वे" }, x: 64, y: 84, w: 30, size: 4.0 }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: four or five, hi: चार या पाँच }, after: -0.1, text: { en: "Only 4 or 5 stars count", hi: "सिर्फ़ 4 या 5 स्टार गिने जाते" }, x: 56, y: 30, size: 4.6, rot: -2, until: { line: 3, after: -0.2 } }
+              - { kind: line, line: 3, word: { en: Likes, hi: लाइक }, after: 0.0, text: { en: "Likes · shares", hi: "लाइक · शेयर" }, x: 82, y: 84, w: 30, size: 4.0 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: A click was once the main sign. But as a vice president of engineering at YouTube wrote, clicking on a video does not mean you actually watched it.
             hi: कभी क्लिक ही सबसे बड़ा संकेत था। लेकिन जैसा यूट्यूब के इंजीनियरिंग के एक वाइस प्रेसिडेंट ने लिखा, किसी वीडियो पर क्लिक करने का मतलब यह नहीं कि आपने उसे सच में देखा।
@@ -64,13 +94,23 @@ chapters:
       - id: satisfaction
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "YouTube Help, in one line", hi: "यूट्यूब हेल्प, एक लाइन में" }
-            lines:
-              - { text: { en: Rating surveys help YouTube understand satisfaction, hi: रेटिंग वाले सर्वे यूट्यूब को संतुष्टि समझने में मदद करते हैं }, accent: { en: satisfaction, hi: संतुष्टि }, line: 0 }
-              - { text: { en: "not just watch time.", hi: "सिर्फ़ वॉच टाइम नहीं।" }, small: true, line: 0 }
-              - { text: { en: The aim is a viewer glad they clicked., hi: लक्ष्य है ऐसा दर्शक जो क्लिक करके ख़ुश हो। }, accent: { en: glad they clicked, hi: क्लिक करके ख़ुश }, line: 1 }
+            set: airport
+            source: "YouTube Help: how recommendations work"
+            camera:
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 1, word: { en: tricked, hi: ठगा }, x: 30, y: 52, zoom: 1.14, dur: 1.0 }
+              - { line: 1, word: { en: glad they clicked, hi: ख़ुश हो }, x: 70, y: 52, zoom: 1.14, dur: 1.0 }
+            cast:
+              - { art: traveller, x: 24, y: 99, h: 58, line: 1, after: -0.4, enter: left, acts: [{ do: shake, line: 1, word: { en: tricked, hi: ठगा }, amt: 3 }] }
+              - { art: family, x: 76, y: 99, h: 52, line: 1, word: { en: glad they clicked, hi: ख़ुश हो }, after: -0.8, enter: right, acts: [{ do: hop, line: 1, word: { en: glad they clicked, hi: ख़ुश हो }, amt: 7 }] }
+            words:
+              - { kind: line, line: 0, word: { en: one line, hi: एक लाइन }, after: -0.1, text: { en: "Satisfaction, not just watch time", hi: "सिर्फ़ वॉच टाइम नहीं, संतुष्टि" }, accent: { en: Satisfaction, hi: संतुष्टि }, x: 50, y: 30, w: 120, size: 6.6, until: { line: 1, after: -0.3 } }
+              - { kind: stamp, line: 1, word: { en: is a loss, hi: घाटे }, after: -0.1, text: { en: "A loss", hi: "घाटा" }, x: 26, y: 20, size: 5, rot: -6 }
+              - { kind: line, line: 1, word: { en: glad they clicked, hi: ख़ुश हो }, after: -0.1, text: { en: "Glad they clicked", hi: "क्लिक करके ख़ुश" }, x: 74, y: 30, w: 50, size: 5.6 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: YouTube's help pages put it in one line. Surveys help the system understand satisfaction, not just watch time.
             hi: यूट्यूब के हेल्प पेज इसे एक लाइन में कहते हैं। सर्वे सिस्टम को सिर्फ़ वॉच टाइम नहीं, संतुष्टि समझने में मदद करते हैं।
@@ -78,22 +118,25 @@ chapters:
             hi: इसलिए ऐसा वीडियो जिसे लोग देख तो लें पर ठगा हुआ महसूस करें, घाटे का सौदा है। लक्ष्य है ऐसा दर्शक जो क्लिक करके ख़ुश हो।
 
   - id: the-click
-    title: { en: "A click is a promise", hi: "क्लिक एक वादा है" }
+    title: { en: "Earn the click honestly", hi: "क्लिक ईमानदारी से कमाइए" }
     scenes:
       - id: ctr
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "Impressions click-through rate", hi: "इम्प्रेशन क्लिक-थ्रू रेट" }
-            title: { en: "Where half of all channels and videos sit", hi: "जहाँ आधे चैनल और वीडियो होते हैं" }
-            prefix: { en: "2–", hi: "2–" }
-            value: 10
-            suffix: { en: "%", hi: "%" }
-            label: { en: "And it falls naturally when a video reaches the Home page", hi: "और जब वीडियो होम पेज तक पहुँचता है, तो यह अपने आप घटता है" }
-            accent: { en: falls naturally, hi: अपने आप घटता है }
-            source: "YouTube Help, Impressions and click-through rate FAQ"
-            line: 0
+            set: shop
+            source: "YouTube Help: impressions and click-through rate"
+            camera:
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 1, x: 50, y: 50, zoom: 1, dur: 1.4 }
+            cast:
+              - { art: traveller, x: 30, y: 99, h: 54, acts: [{ do: hop, line: 0, word: { en: click, hi: क्लिक }, amt: 5 }] }
+              - { art: family, x: 80, y: 99, h: 48, line: 1, word: { en: wider crowd, hi: बड़ी भीड़ }, after: -0.6, enter: right }
+              - { art: icon-images, x: 52, y: 92, h: 22, enter: pop, idle: float }
+            words:
+              - { kind: count, line: 0, word: { en: half of all channels, hi: आधे चैनल }, after: -0.2, to: 10, dur: 0.8, prefix: "2 – ", suffix: "%", label: { en: half of all channels, hi: आधे चैनल }, x: 50, y: 40, until: { line: 1, word: { en: So a falling, hi: इसलिए बढ़ते }, after: -0.4 } }
+              - { kind: stamp, style: luggage, tone: good, line: 1, word: { en: So a falling, hi: इसलिए बढ़ते }, after: 0.0, text: { en: "Falling rate, growing video: fine", hi: "बढ़ता वीडियो, घटता रेट: ठीक" }, x: 50, y: 44, size: 4.2, rot: 2 }
         say:
           - en: Click-through rate is the share of people who click after seeing your thumbnail. YouTube says half of all channels and videos sit between two and ten percent.
             hi: क्लिक-थ्रू रेट वह हिस्सा है जो आपका थंबनेल देखकर क्लिक करता है। यूट्यूब कहता है कि आधे चैनल और वीडियो दो से दस प्रतिशत के बीच होते हैं।
@@ -102,22 +145,24 @@ chapters:
       - id: clickbait
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "What clickbait looks like to YouTube", hi: "यूट्यूब को क्लिकबेट कैसा दिखता है" }
-            left:
-              label: { en: "Clicks, then a low view duration", hi: "क्लिक, फिर देखने का समय कम" }
-              text: { en: "You WON'T believe this ₹999 Goa trip!!", hi: "आप यक़ीन नहीं करेंगे, ₹999 में गोवा ट्रिप!!" }
-              note: { en: "People click, feel tricked and leave", hi: "लोग क्लिक करते हैं, ठगा महसूस करते हैं और चले जाते हैं" }
-              line: 0
-            right:
-              label: { en: "A promise the first minute keeps", hi: "ऐसा वादा जो पहला मिनट निभाए" }
-              text: { en: "Goa in the monsoon: 3 days, ₹11,500, and is it worth it?", hi: "मानसून में गोवा: 3 दिन, ₹11,500, और क्या यह इसके लायक है?" }
-              accent: { en: "is it worth it?", hi: "क्या यह इसके लायक है?" }
-              note: { en: "Specific, honest, and still makes you curious", hi: "साफ़, सच्चा, और फिर भी जिज्ञासा जगाने वाला" }
-              line: 1
-            verdict: { text: { en: "Clickbait is less likely to be recommended, says YouTube", hi: "यूट्यूब कहता है, क्लिकबेट के सुझाए जाने की संभावना कम होती है" }, accent: { en: less likely to be recommended, hi: सुझाए जाने की संभावना कम }, line: 2 }
-            source: "YouTube Help, Impressions and click-through rate FAQ"
+            set: tribunal
+            tag: { en: "Example titles", hi: "उदाहरण टाइटल" }
+            source: "YouTube Help: impressions and click-through rate"
+            camera:
+              - { x: 44, y: 52, zoom: 1.08 }
+              - { line: 1, x: 56, y: 52, zoom: 1.08, dur: 1.2 }
+              - { line: 2, x: 50, y: 50, zoom: 1, dur: 1.0 }
+            cast:
+              - { art: judge, x: 50, y: 58, h: 38, on_set: true, acts: [{ do: shake, line: 0, word: { en: leave early, hi: जल्दी चले }, amt: 2 }, { do: hop, line: 1, word: { en: specific and honest, hi: साफ़ और सच्चा }, amt: 4 }] }
+            words:
+              - { kind: bubble, side: left, line: 0, word: { en: clickbait, hi: क्लिकबेट }, after: -0.1, text: { en: "You WON'T believe this ₹999 Goa trip!!", hi: "आप यक़ीन नहीं करेंगे, ₹999 में गोवा ट्रिप!!" }, x: 24, y: 70, w: 60, size: 4.8 }
+              - { kind: stamp, line: 0, word: { en: low, hi: कम रहता }, after: -0.1, text: { en: "Clickbait", hi: "क्लिकबेट" }, x: 24, y: 88, size: 5, rot: -6 }
+              - { kind: bubble, side: right, line: 1, word: { en: specific and honest, hi: साफ़ और सच्चा }, after: -0.1, text: { en: "Goa in the monsoon: 3 days, ₹11,500, and is it worth it?", hi: "मानसून में गोवा: 3 दिन, ₹11,500, क्या यह लायक है?" }, accent: { en: "is it worth it?", hi: "क्या यह लायक है?" }, x: 76, y: 70, w: 60, size: 4.8 }
+              - { kind: line, line: 2, word: { en: less likely, hi: संभावना कम }, after: -0.1, text: { en: "Low watch time, fewer recommendations", hi: "कम देखा गया, कम सुझाया गया" }, x: 76, y: 30, w: 50, size: 5 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: YouTube describes what clickbait looks like in the numbers. People click, then leave early, so the average view duration is low.
             hi: यूट्यूब बताता है कि नंबरों में क्लिकबेट कैसा दिखता है। लोग क्लिक करते हैं, फिर जल्दी चले जाते हैं, इसलिए औसत देखने का समय कम रहता है।
@@ -128,15 +173,23 @@ chapters:
       - id: on-tv
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Your thumbnail now lands on a TV", hi: "आपका थंबनेल अब टीवी पर दिखता है" }
-            items:
-              - { icon: house, text: { en: "Over 1 billion hours of YouTube on TVs every day", hi: "हर दिन टीवी पर एक अरब घंटे से ज़्यादा यूट्यूब" }, accent: { en: on TVs every day, hi: हर दिन टीवी पर }, line: 0 }
-              - { icon: star, text: { en: "Top 100 channels: for over half, TV is the top screen", hi: "टॉप 100 में से आधे से ज़्यादा चैनलों के लिए टीवी सबसे बड़ी स्क्रीन" }, line: 1 }
-              - { tone: do, icon: images, text: { en: "Three or four big words and one clear picture", hi: "तीन-चार बड़े शब्द और एक साफ़ तस्वीर" }, accent: { en: one clear picture, hi: एक साफ़ तस्वीर }, line: 2 }
-              - { tone: do, icon: smartphone, text: { en: "Still readable on a phone", hi: "फ़ोन पर भी पढ़ने लायक" }, line: 2 }
-            source: "Neal Mohan, YouTube CEO, Cannes Lions, 18 June 2025"
+            set: stage
+            source: "YouTube blog, 18 June 2025"
+            camera:
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 2, x: 50, y: 50, zoom: 1, dur: 1.4 }
+            cast:
+              - { art: family, x: 20, y: 99, h: 46, acts: [{ do: hop, line: 0, word: { en: billion hours, hi: एक अरब घंटे }, amt: 5 }] }
+              - { art: icon-images, x: 60, y: 76, h: 30, line: 0, word: { en: thumbnail, hi: थंबनेल }, after: -0.3, enter: pop, idle: none, acts: [{ do: glow, line: 2, word: { en: few big words, hi: कुछ बड़े शब्द }, after: 0.0 }] }
+              - { art: icon-smartphone, x: 84, y: 90, h: 18, line: 2, word: { en: on a phone, hi: फ़ोन पर }, after: -0.3, enter: pop, idle: float }
+            words:
+              - { kind: count, line: 0, word: { en: billion hours, hi: एक अरब घंटे }, after: -0.3, to: 1, dur: 0.6, prefix: "> ", suffix: { en: " billion hours", hi: " अरब घंटे" }, label: { en: of YouTube on TVs a day, hi: टीवी पर रोज़ यूट्यूब }, x: 60, y: 22, until: { line: 1, after: -0.3 } }
+              - { kind: count, line: 1, word: { en: more than half, hi: आधे से ज़्यादा }, after: -0.3, to: 50, dur: 0.8, prefix: "> ", suffix: "%", label: { en: "of the top 100: TV first", hi: "टॉप 100 में: टीवी सबसे आगे" }, x: 60, y: 22, until: { line: 2, after: -0.3 } }
+              - { kind: stamp, style: board, tone: gold, line: 2, word: { en: few big words, hi: कुछ बड़े शब्द }, after: -0.1, text: { en: "Big words, 1 picture", hi: "बड़े शब्द, 1 तस्वीर" }, x: 60, y: 20, size: 4.6 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: And where is that thumbnail seen? In June 2025, YouTube's chief executive said people watch over a billion hours of YouTube on TVs every day.
             hi: और वह थंबनेल दिखता कहाँ है? जून 2025 में यूट्यूब के सीईओ नील मोहन ने बताया कि लोग हर दिन टीवी पर एक अरब घंटे से ज़्यादा यूट्यूब देखते हैं।
@@ -146,20 +199,27 @@ chapters:
             hi: इसलिए उसे ऐसा बनाइए कि ड्रॉइंग रूम के उस पार से भी पढ़ा जा सके, और फ़ोन पर भी। कुछ बड़े शब्द, एक साफ़ तस्वीर, और बाकी बात टाइटल को कहने दीजिए।
 
   - id: test
-    title: { en: "Let YouTube run the test", hi: "जाँच यूट्यूब को करने दीजिए" }
+    title: { en: "Test, don't guess", hi: "अंदाज़ा नहीं, जाँच" }
     scenes:
       - id: test-compare
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Test and Compare, in YouTube Studio", hi: "यूट्यूब स्टूडियो में टेस्ट एंड कम्पेयर" }
-            steps:
-              - { icon: images, title: { en: "Up to 3 versions", hi: "3 वर्ज़न तक" }, note: { en: "Titles, thumbnails or both", hi: "टाइटल, थंबनेल या दोनों" }, line: 0 }
-              - { icon: users, title: { en: Viewers split, hi: दर्शक बँटते हैं }, note: { en: "All versions at once; a control group may see only the default", hi: "सारे वर्ज़न एक साथ; कंट्रोल ग्रुप सिर्फ़ पहला वर्ज़न देख सकता है" }, line: 1 }
-              - { icon: calendar, title: { en: "Up to 2 weeks", hi: "2 हफ़्ते तक" }, note: { en: "Often a few days", hi: "अक्सर कुछ ही दिन" }, line: 2 }
-              - { icon: hourglass, title: { en: Most watch time wins, hi: ज़्यादा वॉच टाइम की जीत }, note: { en: "Not the highest click-through rate", hi: "सबसे ज़्यादा क्लिक-थ्रू रेट नहीं" }, best: true, line: 3 }
-            source: "YouTube Help, A/B test titles and thumbnails"
+            set: night-desk
+            source: "YouTube Help: Test and Compare"
+            camera:
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 3, x: 50, y: 48, zoom: 1.08, dur: 1.2 }
+            cast:
+              - { art: hero-copywriter, x: 12, y: 99, h: 52, acts: [{ do: hop, line: 0, word: { en: three versions, hi: तीन वर्ज़न }, amt: 4 }, { do: hop, line: 3, word: { en: on purpose, hi: जानबूझकर }, amt: 7 }] }
+            words:
+              - { kind: count, line: 2, word: { en: two weeks, hi: दो हफ़्ते }, after: -0.3, to: 14, dur: 0.8, label: { en: days at most, hi: दिन तक }, x: 54, y: 22, until: { line: 3, after: -0.3 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 3, word: { en: most watch time, hi: वॉच टाइम सबसे }, after: -0.2, text: { en: "Winner: watch time", hi: "जीत: वॉच टाइम" }, x: 54, y: 20, size: 5.2 }
+            fx:
+              - { fx: posts, line: 0, word: { en: three versions, hi: तीन वर्ज़न }, after: -0.4, n: 3, dur: 0.8, from: [8, 70], wall: [24, 40, 60, 34], cols: 3 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: You do not have to guess which title and thumbnail work. In YouTube Studio, Test and Compare lets you upload up to three versions.
             hi: आपको अंदाज़ा लगाने की ज़रूरत नहीं कि कौन सा टाइटल और थंबनेल चलेगा। यूट्यूब स्टूडियो में, टेस्ट एंड कम्पेयर आपको तीन वर्ज़न तक अपलोड करने देता है।
@@ -172,15 +232,27 @@ chapters:
       - id: test-rules
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Before you start a test", hi: "जाँच शुरू करने से पहले" }
-            items:
-              - { icon: settings, text: { en: "On a computer, with advanced features turned on", hi: "कंप्यूटर पर, एडवांस्ड फ़ीचर चालू करके" }, line: 0 }
-              - { tone: dont, icon: circle-pause, text: { en: "Not for Shorts, made-for-kids or private videos", hi: "शॉर्ट्स, बच्चों वाले या प्राइवेट वीडियो पर नहीं" }, line: 1 }
-              - { icon: star, text: { en: "No winner? Version one stays: upload your best first", hi: "विजेता नहीं? पहला वर्ज़न रहता है: सबसे अच्छा पहले" }, accent: { en: upload your best first, hi: सबसे अच्छा पहले }, line: 2 }
-              - { icon: lightbulb, text: { en: "Test different promises, not different colours", hi: "अलग-अलग रंग नहीं, अलग-अलग वादे आज़माइए" }, accent: { en: different promises, hi: अलग-अलग वादे }, line: 3 }
-            source: "YouTube Help, A/B test titles and thumbnails"
+            set: airport
+            source: "YouTube Help: Test and Compare"
+            camera:
+              - { x: 44, y: 50, zoom: 1.08 }
+              - { line: 2, x: 53, y: 50, zoom: 1.08, dur: 1.2 }
+              - { line: 3, x: 50, y: 50, zoom: 1, dur: 1.0 }
+            cast:
+              - { art: icon-settings, x: 20, y: 74, h: 22, line: 0, word: { en: on a computer, hi: कंप्यूटर पर }, after: -0.3, enter: drop, idle: float }
+              - { art: icon-circle-pause, x: 40, y: 74, h: 22, line: 1, word: { en: Shorts, hi: शॉर्ट्स }, after: -0.3, enter: drop, idle: none }
+              - { art: icon-star, x: 60, y: 74, h: 22, line: 2, word: { en: no clear winner, hi: साफ़ विजेता }, after: -0.3, enter: drop, idle: float }
+              - { art: icon-lightbulb, x: 80, y: 74, h: 22, line: 3, word: { en: really different, hi: सच में अलग }, after: -0.3, enter: drop, idle: float, acts: [{ do: glow, line: 3, word: { en: teaches you, hi: सिखाता }, after: 0.0 }] }
+            words:
+              - { kind: line, line: 0, word: { en: on a computer, hi: कंप्यूटर पर }, after: 0.0, text: { en: "Computer, advanced features", hi: "कंप्यूटर, एडवांस्ड फ़ीचर" }, x: 20, y: 84, w: 30, size: 4.0 }
+              - { kind: line, line: 1, word: { en: Shorts, hi: शॉर्ट्स }, after: 0.0, text: { en: "No Shorts, kids or private", hi: "शॉर्ट्स, बच्चों वाले, प्राइवेट नहीं" }, x: 40, y: 84, w: 30, size: 4.0 }
+              - { kind: line, line: 2, word: { en: best guess first, hi: सबसे अच्छा अंदाज़ा }, after: 0.0, text: { en: "Best guess first", hi: "सबसे अच्छा पहले" }, x: 60, y: 84, w: 30, size: 4.0 }
+              - { kind: line, line: 3, word: { en: really different, hi: सच में अलग }, after: 0.0, text: { en: "Different promises", hi: "अलग-अलग वादे" }, x: 80, y: 84, w: 30, size: 4.0 }
+              - { kind: line, line: 3, word: { en: two shades of blue, hi: नीले के दो शेड }, after: -0.2, text: { en: "Not two shades of blue", hi: "नीले के दो शेड नहीं" }, accent: { en: Not, hi: नहीं }, x: 50, y: 30, w: 100, size: 6.4 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: A few rules first. It runs on a computer, in YouTube Studio, and your channel needs advanced features turned on.
             hi: पहले कुछ नियम। यह कंप्यूटर पर, यूट्यूब स्टूडियो में चलता है, और आपके चैनल पर एडवांस्ड फ़ीचर चालू होने चाहिए।
@@ -223,15 +295,29 @@ chapters:
       - id: key-moments
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Four key moments, four fixes", hi: "चार अहम पल, चार सुधार" }
-            steps:
-              - { icon: alarm-clock, title: { en: Intro, hi: इंट्रो }, note: { en: "Low after 30 seconds? Show the payoff sooner", hi: "30 सेकंड बाद कम? नतीजा जल्दी दिखाइए" }, line: 0 }
-              - { icon: star, title: { en: Top moments, hi: टॉप मोमेंट्स }, note: { en: "Almost nobody left. Make more like it", hi: "लगभग कोई नहीं गया। ऐसा और बनाइए" }, line: 1 }
-              - { icon: flame, title: { en: Spikes, hi: स्पाइक्स }, note: { en: "Rewatched or shared. Use it in the next thumbnail", hi: "दोबारा देखा या शेयर किया। अगले थंबनेल में लीजिए" }, best: true, line: 2 }
-              - { icon: scroll-text, title: { en: Dips, hi: डिप्स }, note: { en: "Skipped or left. Cut it next time", hi: "छोड़ा या बंद किया। अगली बार काटिए" }, line: 3 }
-            source: "YouTube Help, Measure key moments for audience retention"
+            set: stage
+            source: "YouTube Help: key moments for audience retention"
+            camera:
+              - { x: 44, y: 50, zoom: 1.08 }
+              - { line: 1, x: 48, y: 50, zoom: 1.08, dur: 1.2 }
+              - { line: 2, x: 53, y: 50, zoom: 1.08, dur: 1.2 }
+              - { line: 3, x: 50, y: 50, zoom: 1, dur: 1.0 }
+            cast:
+              - { art: hero-data, x: 12, y: 99, h: 50, acts: [{ do: hop, line: 0, word: { en: four key moments, hi: चार अहम पल }, amt: 4 }, { do: hop, line: 2, word: { en: best thumbnail, hi: सबसे अच्छा थंबनेल }, amt: 6 }] }
+              - { art: icon-hourglass, x: 26, y: 74, h: 22, line: 0, word: { en: the intro, hi: इंट्रो }, after: -0.3, enter: pop, idle: float }
+              - { art: icon-star, x: 44, y: 74, h: 22, line: 1, word: { en: Top moments, hi: टॉप मोमेंट्स }, after: -0.3, enter: pop, idle: float }
+              - { art: icon-trending-up, x: 62, y: 74, h: 22, line: 2, word: { en: Spikes, hi: स्पाइक्स }, after: -0.3, enter: pop, idle: none, acts: [{ do: hop, line: 2, word: { en: rewatched, hi: दोबारा देखा }, amt: 6 }] }
+              - { art: icon-circle-pause, x: 80, y: 74, h: 22, line: 3, word: { en: dips, hi: डिप्स }, after: -0.3, enter: pop, idle: none, acts: [{ do: dim, line: 3, word: { en: Cut that, hi: काट दीजिए }, after: 0.0, to: 0.4 }] }
+            words:
+              - { kind: line, line: 0, word: { en: the intro, hi: इंट्रो }, after: 0.0, text: { en: "Intro: promise sooner", hi: "इंट्रो: वादा जल्दी" }, x: 26, y: 84, w: 30, size: 4.0 }
+              - { kind: line, line: 1, word: { en: Top moments, hi: टॉप मोमेंट्स }, after: 0.0, text: { en: "Top: make more", hi: "टॉप: और बनाइए" }, x: 44, y: 84, w: 30, size: 4.0 }
+              - { kind: line, line: 2, word: { en: Spikes, hi: स्पाइक्स }, after: 0.0, text: { en: "Spike: next thumbnail", hi: "स्पाइक: अगला थंबनेल" }, x: 62, y: 84, w: 30, size: 4.0 }
+              - { kind: line, line: 3, word: { en: dips, hi: डिप्स }, after: 0.0, text: { en: "Dip: cut it", hi: "डिप: काटिए" }, x: 80, y: 84, w: 30, size: 4.0 }
+              - { kind: line, line: 0, word: { en: four key moments, hi: चार अहम पल }, after: -0.1, text: { en: "Four key moments", hi: "चार अहम पल" }, x: 54, y: 22, w: 90, size: 7 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: YouTube names four key moments. If the intro loses people, the warm-up is too long, so show what the title promised sooner.
             hi: यूट्यूब चार अहम पल बताता है। अगर इंट्रो में लोग चले जाते हैं, तो शुरुआत बहुत लंबी है, इसलिए टाइटल का वादा जल्दी दिखाइए।
@@ -243,7 +329,7 @@ chapters:
             hi: और डिप्स वे हैं जहाँ लोग आगे बढ़ गए या देखना बंद कर दिया। अगली बार ऐसा हिस्सा काट दीजिए।
 
   - id: try-it
-    title: { en: "Try it in AutoGrow X", hi: "ऑटोग्रो एक्स में आज़माएँ" }
+    title: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
     scenes:
       - id: try-studio
         type: app
@@ -265,3 +351,22 @@ chapters:
           - { do: zoom, scale: 1, line: 2 }
           - { do: scroll, target: { role: heading, name: Inspirations, exact: true }, line: 2 }
           - { do: ring, target: { role: heading, name: Inspirations, exact: true }, line: 2 }
+      - id: remember
+        type: motion
+        motion:
+          template: story
+          data:
+            set: tribunal
+            camera:
+              - { x: 50, y: 50, zoom: 1.08 }
+              - { line: 0, word: { en: rewards, hi: इनाम }, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
+            cast:
+              - { art: judge, x: 50, y: 58, h: 38, on_set: true, acts: [{ do: hop, line: 0, word: { en: who stay, hi: जो रुकते }, amt: 4 }] }
+              - { art: family, x: 82, y: 99, h: 46, line: 0, word: { en: who stay, hi: जो रुकते }, after: -0.8, enter: right, acts: [{ do: hop, line: 0, word: { en: who stay, hi: जो रुकते }, after: 0.2, amt: 6 }] }
+            words:
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: keeps, hi: निभाए }, after: -0.1, text: { en: "A promise it keeps", hi: "निभाया हुआ वादा" }, x: 24, y: 30, size: 5.6, rot: -2 }
+            shade:
+              - { side: all, amt: 0.2 }
+        say:
+          - en: Make a promise your video keeps. YouTube rewards the people who stay.
+            hi: ऐसा वादा कीजिए जिसे आपका वीडियो निभाए। यूट्यूब उन्हें इनाम देता है जो रुकते हैं।

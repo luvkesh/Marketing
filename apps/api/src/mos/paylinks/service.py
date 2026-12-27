@@ -7,7 +7,8 @@
 - A person with ``planning.write`` makes a link: a name, where it is used, a fixed amount
   or none, a note and a campaign. It gets a code of eight characters without look-alikes,
   which is written into each payment's note. Its terms never change; it is archived.
-- The public page reads a link by its signed token and counts each open per day.
+- The public page reads a link by its signed token and counts each open per day. Public
+  addresses answer only while the organization is active (``serving``).
 """
 
 import secrets as random
@@ -33,7 +34,7 @@ from mos.paylinks.models import (
     PaymentLinkOpenDay,
     PaymentPayee,
 )
-from mos.tenancy.models import Brand
+from mos.tenancy.models import Brand, Organization
 
 ALPHABET: Final = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 Placement = Literal["whatsapp", "instagram", "facebook", "email", "website", "poster", "other"]
@@ -285,6 +286,16 @@ async def opens(session: AsyncSession, brand_id: UUID, link_ids: list[UUID]) -> 
 
 
 # --- the public page ------------------------------------------------------------------------
+
+
+async def serving(session: AsyncSession, org_id: UUID) -> bool:
+    """Whether an organization's public addresses (payment pages, QR codes, tracked links,
+    link pages, short addresses) answer at all: only while it is active. A suspended,
+    deletion-pending or deleted organization's addresses answer 404 like an unknown one, so
+    the platform's suspension also stops payments to it and redirects through it. The
+    session is the organization's own (RLS shows it only its own row)."""
+    status = await session.scalar(select(Organization.status).where(Organization.id == org_id))
+    return status == "active"
 
 
 async def public(session: AsyncSession, link_id: UUID) -> PublicLink:

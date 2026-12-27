@@ -25,6 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from mos.audit import service as audit
 from mos.core.db import OrgContext, set_tenant
 from mos.core.errors import ProblemError, not_found
+from mos.iam import service as iam
 from mos.iam.models import AppUser, Invitation, Membership
 from mos.iam.permissions import ROLES, permissions_for
 from mos.plans import service as plans
@@ -330,6 +331,30 @@ async def preview(
         )
 
 
+async def _inviter_may_still_give(session: AsyncSession, invitation: Invitation) -> bool:
+    """Whether whoever made the invitation is still an active member who could make it now:
+    the rules are checked again at acceptance, not only when it was made, since their role,
+    permissions or brands may have shrunk, or they may have been removed, meanwhile."""
+    inviter = await session.scalar(
+        select(Membership)
+        .join(AppUser, AppUser.id == Membership.user_id)
+        .where(
+            Membership.organization_id == invitation.organization_id,
+            Membership.user_id == invitation.invited_by,
+            Membership.status == "active",
+            AppUser.status == "active",
+        )
+    )
+    if inviter is None:
+        return False
+    return not iam.invitation_exceeds(
+        invitation,
+        role=inviter.role,
+        permissions=await iam.member_permissions(session, inviter),
+        brand_ids=frozenset(inviter.brand_ids) if inviter.brand_ids is not None else None,
+    )
+
+
 async def accept(
     maker: async_sessionmaker[AsyncSession],
     *,
@@ -350,74 +375,99 @@ async def accept(
                 "this invitation is for another email address; sign in with that address",
                 {"invited_email": invitation.email},
             )
-        ctx = OrgContext(
-            org_id=org_id,
-            actor_type="user",
-            actor_id=user_id,
+        if await _inviter_may_still_give(session, invitation):
+            return await _join(session, invitation, org_id=org_id, user_id=user_id, now=now)
+        # Withdrawn for good (committed when this block ends), so the link stays dead
+        # even if the inviter's rights come back later.
+        invitation.status, invitation.revoked_at = "revoked", now
+        await session.flush()
+        await audit.record(
+            session,
+            OrgContext(org_id=org_id, actor_type="system", actor_id=None),
+            "invitation.revoked",
+            "invitation",
+            invitation.id,
+            {"reason": "inviter_no_longer_may_invite"},
+        )
+    # The same answer as for any withdrawn invitation, which is what it now is.
+    raise ProblemError(
+        409,
+        "invitation_revoked",
+        "this invitation was withdrawn: whoever sent it can no longer give this access",
+        {"reason": "inviter_no_longer_may_invite"},
+    )
+
+
+async def _join(
+    session: AsyncSession, invitation: Invitation, *, org_id: UUID, user_id: UUID, now: datetime
+) -> Accepted:
+    """Makes the invited person a member with the invitation's role and brands."""
+    ctx = OrgContext(
+        org_id=org_id,
+        actor_type="user",
+        actor_id=user_id,
+        user_id=user_id,
+        role=invitation.role,
+    )
+    membership = await session.scalar(
+        select(Membership)
+        .where(Membership.organization_id == org_id, Membership.user_id == user_id)
+        .with_for_update()
+    )
+    after = {
+        "role": invitation.role,
+        "status": "active",
+        "brand_ids": [str(b) for b in invitation.brand_ids]
+        if invitation.brand_ids is not None
+        else None,
+        "invitation_id": str(invitation.id),
+    }
+    if membership is None or membership.status != "active":
+        await plans.lock(session, org_id)
+        await plans.check(session, org_id, "seats", await active_members(session, org_id))
+    if membership is None:
+        membership = Membership(
+            organization_id=org_id,
             user_id=user_id,
             role=invitation.role,
+            brand_ids=invitation.brand_ids,
+            status="active",
         )
-        membership = await session.scalar(
-            select(Membership)
-            .where(Membership.organization_id == org_id, Membership.user_id == user_id)
-            .with_for_update()
-        )
-        after = {
-            "role": invitation.role,
-            "status": "active",
-            "brand_ids": [str(b) for b in invitation.brand_ids]
-            if invitation.brand_ids is not None
-            else None,
-            "invitation_id": str(invitation.id),
-        }
-        if membership is None or membership.status != "active":
-            await plans.lock(session, org_id)
-            await plans.check(session, org_id, "seats", await active_members(session, org_id))
-        if membership is None:
-            membership = Membership(
-                organization_id=org_id,
-                user_id=user_id,
-                role=invitation.role,
-                brand_ids=invitation.brand_ids,
-                status="active",
-            )
-            session.add(membership)
-            await session.flush()
-            await audit.record(
-                session, ctx, "membership.created", "membership", membership.id, after
-            )
-        elif membership.status == "active":
-            raise ProblemError(409, "already_member", "you are already a member")
-        else:
-            # Someone removed earlier and invited again.
-            before = {"role": membership.role, "status": membership.status}
-            membership.role = invitation.role
-            # Invitations give built-in roles: an own role held before goes.
-            membership.custom_role_id = None
-            membership.brand_ids = invitation.brand_ids
-            membership.status = "active"
-            await session.flush()
-            await audit.record(
-                session,
-                ctx,
-                "membership.updated",
-                "membership",
-                membership.id,
-                {"before": before, "after": after},
-            )
-        invitation.status = "accepted"
-        invitation.accepted_by, invitation.accepted_at = user_id, now
+        session.add(membership)
+        await session.flush()
+        await audit.record(session, ctx, "membership.created", "membership", membership.id, after)
+    elif membership.status == "active":
+        raise ProblemError(409, "already_member", "you are already a member")
+    else:
+        # Someone removed earlier and invited again.
+        before = {"role": membership.role, "status": membership.status}
+        membership.role = invitation.role
+        # Invitations give built-in roles: an own role held before goes.
+        membership.custom_role_id = None
+        membership.brand_ids = invitation.brand_ids
+        membership.status = "active"
         await session.flush()
         await audit.record(
             session,
             ctx,
-            "invitation.accepted",
-            "invitation",
-            invitation.id,
-            {"membership_id": str(membership.id)},
+            "membership.updated",
+            "membership",
+            membership.id,
+            {"before": before, "after": after},
         )
-        organization = await session.get(Organization, org_id)
-        return Accepted(org_id, organization.name if organization else "", invitation.role)
+    invitation.status = "accepted"
+    invitation.accepted_by, invitation.accepted_at = user_id, now
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "invitation.accepted",
+        "invitation",
+        invitation.id,
+        {"membership_id": str(membership.id)},
+    )
+    organization = await session.get(Organization, org_id)
+    return Accepted(org_id, organization.name if organization else "", invitation.role)
 
 
 async def active_members(session: AsyncSession, org_id: UUID) -> int:

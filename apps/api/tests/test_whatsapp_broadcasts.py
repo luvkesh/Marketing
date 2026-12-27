@@ -24,7 +24,7 @@ from mos.orchestration.activities import WhatsAppBroadcastActivities
 from mos.whatsapp import broadcasting, broadcasts
 from mos.whatsapp.models import BroadcastMessage, WhatsAppTemplate
 from tests.conftest import DbHandles
-from tests.helpers import make_client
+from tests.helpers import auth, make_client
 from tests.test_ad_launch import budget
 from tests.test_calendar import Team, problem, team
 from tests.test_publications import connect
@@ -215,6 +215,17 @@ async def test_a_broadcast_goes_only_to_contacts_with_a_whatsapp_opt_in_once_eac
     assert (first.status_code, first.json()["recipient_count"]) == (202, 1)
     again = await t.call("marketer", "POST", f"/whatsapp-broadcasts/{tagged['id']}/send", key)
     assert (again.status_code, again.json()["id"]) == (200, tagged["id"])
+    # Replayed under another brand's path, the key answers nothing of this brand.
+    other = await t.client.post(
+        f"/api/v1/orgs/{t.org}/brands", json={"name": "Other"}, headers=auth(t.subs["owner"])
+    )
+    assert other.status_code == 201, other.text
+    elsewhere = await t.client.post(
+        f"/api/v1/orgs/{t.org}/brands/{other.json()['id']}/whatsapp-broadcasts/{tagged['id']}/send",
+        json=key,
+        headers=auth(t.subs["marketer"]),
+    )
+    assert elsewhere.status_code == 404, elsewhere.text
 
 
 async def test_each_batch_reads_consent_again_and_keeps_to_the_messaging_limit(

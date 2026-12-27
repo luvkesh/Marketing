@@ -17,6 +17,7 @@ from mos.governance.models import ActionRequest
 from mos.measurement.values import MetricValue
 from mos.optimization import actions, gates, scoring
 from mos.optimization.models import BOUNDS, OptimizationDecision
+from mos.tenancy import service as tenancy
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["optimization"])
 
@@ -110,7 +111,10 @@ async def set_optimization_thresholds(
     body: ThresholdsIn, ctx: Govern, maker: Maker
 ) -> ThresholdsOut:
     """Set the organization's thresholds. 422 ``below_platform_minimum`` or
-    ``above_platform_maximum`` names the field and its bound; 403 ``people_only``."""
+    ``above_platform_maximum`` names the field and its bound; 403 ``people_only``. They
+    gate every brand's optimizations: 403 ``all_brands_required`` for someone limited to
+    some brands."""
+    tenancy.whole_organization(ctx)
     async with tenant_session(ctx, maker) as session:
         await gates.set_thresholds(session, ctx, gates.Thresholds(**body.model_dump()))
     return await _read(ctx, maker)

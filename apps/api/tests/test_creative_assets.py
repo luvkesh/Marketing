@@ -613,3 +613,43 @@ async def test_an_upload_left_unfinished_ends_at_the_next_upload(
     assert left["asset"]["id"] not in listed
     # One still within its upload time is left alone.
     assert fresh["asset"]["id"] in listed
+
+
+async def test_a_reused_upload_ticket_cannot_replace_a_checked_version(
+    client: AsyncClient, s3_store: S3ObjectStore, brand: dict[str, str]
+) -> None:
+    """The ticket writes to a staging key only; ``verify`` copies the bytes it checked to the
+    version's own key, so publishing, generation inputs and download links use what was
+    scanned and inspected, whatever reaches the ticket later."""
+    b = brand
+    clean = picture()
+    r = await client.post(
+        f"{b['base']}/assets",
+        json={
+            "title": "Banner",
+            "kind": "image",
+            "tags": [],
+            "filename": "picture.png",
+            "content_type": "image/png",
+            "size_bytes": len(clean),
+        },
+        headers=auth(b["owner"]),
+    )
+    assert r.status_code == 201, r.text
+    started = r.json()
+    final = key(b, started["asset"]["id"], started["version"]["id"])
+    await _send(started["upload"], clean, "image/png")
+    version = await _complete(client, b, started["version"]["id"])
+    assert version["status"] == "stored"
+    assert await s3_store.head(f"{final}.incoming") is None
+
+    # The same, still valid ticket, with other bytes.
+    await _send(started["upload"], picture(shade=90) + EICAR, "image/png")
+    link = await client.get(
+        f"{b['base']}/asset-versions/{version['id']}/download", headers=auth(b["owner"])
+    )
+    assert link.status_code == 200, link.text
+    async with httpx.AsyncClient() as s3:
+        served = (await s3.get(link.json()["url"])).content
+    assert served == clean
+    assert await s3_store.read(final, 10_000_000) == clean

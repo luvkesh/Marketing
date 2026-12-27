@@ -7,7 +7,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import DataError, DBAPIError, IntegrityError
+from sqlalchemy.exc import DataError, DBAPIError, IntegrityError, StatementError
 
 from mos.core.observability import current_trace_id
 
@@ -171,6 +171,10 @@ def install_handlers(app: FastAPI) -> None:
 
     async def unhandled(request: Request, exc: Exception) -> JSONResponse:
         # Logged with its stack and trace id; the caller gets ids to quote, never internals.
+        # A database error is logged without the statement's values (people's emails,
+        # phone numbers, message text), whichever engine raised it.
+        if isinstance(exc, StatementError):
+            exc.hide_parameters = True
         logger.error("unhandled error", exc_info=exc)
         request_id = getattr(request.state, "request_id", None)
         return JSONResponse(

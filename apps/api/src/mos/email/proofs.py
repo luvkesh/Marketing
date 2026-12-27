@@ -106,7 +106,11 @@ async def request(
         select(TestSend).where(TestSend.idempotency_key == idempotency_key)
     )
     if existing is not None:
-        if existing.campaign_id != campaign_id:
+        # A replay answers only for the brand in the path: another brand's test is not found
+        # here, as it would be without the key; another person's test is not theirs to see.
+        if existing.brand_id != brand_id:
+            raise not_found("email campaign")
+        if existing.campaign_id != campaign_id or existing.requested_by != user:
             raise ProblemError(409, "idempotency_conflict", "this key was used for another test")
         return Asked(existing, created=False)
     row = await session.get(EmailCampaign, campaign_id, with_for_update=True)

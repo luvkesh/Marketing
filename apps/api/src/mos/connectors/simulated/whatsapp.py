@@ -66,7 +66,7 @@ from mos.connectors.sdk import (
     WhatsApp,
     WhatsAppBusinessRead,
 )
-from mos.connectors.simulated.shared import shared_state
+from mos.connectors.simulated.shared import bare_ref, chosen_ref, shared_state, tenant_ref
 from mos.connectors.whatsapp_cloud import parse
 
 PLATFORM: Final = "simulated_whatsapp"
@@ -170,6 +170,9 @@ class _Business:
     sent: list[_Sent] = field(default_factory=list)
     currency: str = "INR"
     limit: str = "TIER_250"
+    # Made by a test helper before the account was first used (under its bare Account ID):
+    # the first tenant to use that Account ID takes it over. Never set otherwise.
+    pending: bool = False
 
 
 def _reply_key(action: ApprovedAction) -> str:
@@ -229,7 +232,16 @@ class SimulatedWhatsApp:
     # What the simulated business holds, for tests.
 
     def _business(self, account_ref: str) -> _Business:
+        """The business of an account, by its tenant_ref (or, from a test helper, by
+        whatever ``_chosen`` gave)."""
         found = self._accounts.get(account_ref)
+        bare = bare_ref(account_ref)
+        if found is None and bare != account_ref:
+            early = self._accounts.get(bare)
+            if early is not None and early.pending:
+                found = self._accounts.pop(bare)
+                found.pending = False
+                self._accounts[account_ref] = found
         if found is None:
             found = _Business(phone_number_id=str(self._next_id()))
             sample = _Template(
@@ -254,6 +266,18 @@ class SimulatedWhatsApp:
             self._accounts[account_ref] = found
         return found
 
+    def _chosen(self, account_ref: str) -> _Business:
+        """The business a test helper means: a tenant_ref, or the latest account of a bare
+        Account ID (shared.chosen_ref); one not used yet waits under the bare ID."""
+        stored = chosen_ref(self._accounts, account_ref)
+        if stored is not None:
+            return self._business(stored)
+        new = account_ref not in self._accounts
+        found = self._business(account_ref)
+        if new and bare_ref(account_ref) == account_ref:
+            found.pending = True
+        return found
+
     def _wamid(self) -> str:
         return f"wamid.SIM{self._next_id()}"
 
@@ -262,29 +286,29 @@ class SimulatedWhatsApp:
     ) -> str:
         """A customer sends the number a message (tests and demos)."""
         message = _Received(self._wamid(), wa_id, name, text, at or datetime.now(UTC))
-        self._business(account_ref).received.append(message)
+        self._chosen(account_ref).received.append(message)
         return message.id
 
     def sent(self, account_ref: str) -> list[_Sent]:
-        return list(self._business(account_ref).sent)
+        return list(self._chosen(account_ref).sent)
 
     def set_business(
         self, account_ref: str, *, limit: str | None = None, currency: str | None = None
     ) -> None:
         """As Meta raising the messaging limit, or a business billed in another currency."""
-        business = self._business(account_ref)
+        business = self._chosen(account_ref)
         business.limit = limit or business.limit
         business.currency = currency or business.currency
 
     def submissions(self, account_ref: str) -> int:
-        return self._business(account_ref).submitted
+        return self._chosen(account_ref).submitted
 
     def statuses(self, account_ref: str) -> dict[str, str]:
-        return {t.name: t.status for t in self._business(account_ref).templates}
+        return {t.name: t.status for t in self._chosen(account_ref).templates}
 
     def delete(self, account_ref: str, name: str) -> None:
         """As a person deleting it in WhatsApp Manager."""
-        business = self._business(account_ref)
+        business = self._chosen(account_ref)
         business.templates = [t for t in business.templates if t.name != name]
 
     def reset(self) -> None:
@@ -298,7 +322,7 @@ class SimulatedWhatsApp:
             raise AuthExpiredError("simulated sign-in expired")
         if flag == "rate_limited":
             raise RateLimitedError(60)
-        return self._business(account.account_ref)
+        return self._business(tenant_ref(account))
 
     def _review(self, business: _Business) -> None:
         """Each read moves pending templates to their review outcome, as Meta does."""

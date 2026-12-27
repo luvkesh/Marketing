@@ -584,7 +584,9 @@ async def razorpay_webhook(token: Token, request: Request, maker: Maker) -> Hook
     """Where a brand's Razorpay account sends its events. The signature
     (``X-Razorpay-Signature``, over the body as sent) is checked with the brand's webhook
     secret before anything is read: 401 without a good one. A repeated event changes
-    nothing. 404 for an address that is not ours."""
+    nothing. 404 for an address that is not ours. Payments made to a suspended
+    organization are still recorded (inbound data from Razorpay), though its pages no
+    longer answer."""
     found = tokens.read_hook(_settings(request).payment_link_token_key, token)
     if found is None:
         raise not_found("webhook")
@@ -622,9 +624,12 @@ def _named(request: Request, token: str) -> tuple[UUID, UUID]:
 @public_router.get("/{token}", response_model=PublicLinkOut)
 async def read_payment_page(token: Token, request: Request, maker: Maker) -> Any:
     """What a link's page shows: who is paid, how much and the UPI address. Changes
-    nothing. 404 for a link that is not ours."""
+    nothing. 404 for a link that is not ours or whose organization is not active
+    (suspended or being deleted)."""
     org_id, link_id = _named(request, token)
     async with tenant_session(OrgContext(org_id, "system", None), maker) as session:
+        if not await service.serving(session, org_id):
+            raise not_found("payment link")
         return await service.public(session, link_id)
 
 
@@ -638,6 +643,8 @@ async def payment_page_qr(token: Token, request: Request, maker: Maker) -> Respo
     link that is not ours or is archived."""
     org_id, link_id = _named(request, token)
     async with tenant_session(OrgContext(org_id, "system", None), maker) as session:
+        if not await service.serving(session, org_id):
+            raise not_found("payment link")
         shown = await service.public(session, link_id)
     if not shown.active:
         raise not_found("payment link")
@@ -655,6 +662,8 @@ async def count_payment_page_open(token: Token, request: Request, maker: Maker) 
     or is archived."""
     org_id, link_id = _named(request, token)
     async with tenant_session(OrgContext(org_id, "system", None), maker) as session:
-        if not await service.opened(session, org_id, link_id, now=datetime.now(UTC)):
+        if not await service.serving(session, org_id) or not await service.opened(
+            session, org_id, link_id, now=datetime.now(UTC)
+        ):
             raise not_found("payment link")
     return Response(status_code=204)

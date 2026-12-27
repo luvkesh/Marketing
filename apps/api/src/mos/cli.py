@@ -24,6 +24,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from mos.core.config import Settings, get_settings
+from mos.core.observability import quiet_http_clients
 from mos.core.storage import S3ObjectStore
 
 _BOOTSTRAP_ROLE = """
@@ -307,6 +308,8 @@ async def _observation_partitions(months_back: int, months_ahead: int) -> str:
 
 
 def main() -> None:
+    # Workers, the relay and one-off commands: no request URL (or token in one) in the logs.
+    quiet_http_clients()
     parser = argparse.ArgumentParser(prog="mos")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("migrate", help="alembic upgrade head")

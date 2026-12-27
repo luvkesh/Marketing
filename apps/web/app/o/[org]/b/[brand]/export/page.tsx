@@ -12,7 +12,7 @@ import { cancelDeletion, downloadExport, requestExport, scheduleDeletion } from 
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 import { count } from "@/lib/numbers";
-import { can, rightsIn } from "@/lib/roles";
+import { can, canOrgWide, rightsIn } from "@/lib/roles";
 
 
 export default async function DataExportPage({
@@ -44,6 +44,14 @@ export default async function DataExportPage({
       <>
         {header}
         <EmptyState title="Only your Super Admin can export or delete the organization's data." />
+      </>
+    );
+  }
+  if (!canOrgWide(me, org, "org.export")) {
+    return (
+      <>
+        {header}
+        <EmptyState title="Only someone who can see every brand can export or delete the organization's data." />
       </>
     );
   }

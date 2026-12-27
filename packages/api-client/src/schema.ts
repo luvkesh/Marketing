@@ -11915,7 +11915,9 @@ export interface paths {
         /**
          * Set Optimization Thresholds
          * @description Set the organization's thresholds. 422 ``below_platform_minimum`` or
-         *     ``above_platform_maximum`` names the field and its bound; 403 ``people_only``.
+         *     ``above_platform_maximum`` names the field and its bound; 403 ``people_only``. They
+         *     gate every brand's optimizations: 403 ``all_brands_required`` for someone limited to
+         *     some brands.
          */
         put: operations["set_optimization_thresholds_api_v1_orgs__org_id__optimization_thresholds_put"];
         post?: never;
@@ -12185,6 +12187,8 @@ export interface paths {
          * Set Spend Alert Threshold
          * @description How far past what it was allowed an ad account's day in this currency may spend
          *     before it alerts: both the amount (minor units) and the percent must be passed.
+         *     One threshold per currency holds every brand's ad accounts: 403 ``all_brands_required``
+         *     for someone limited to some brands.
          */
         put: operations["set_spend_alert_threshold_api_v1_orgs__org_id__spend_alert_thresholds__currency__put"];
         post?: never;
@@ -12242,7 +12246,8 @@ export interface paths {
          * Follow Tracked Link
          * @description Counts one click and says where the link leads (the web app then sends the visitor
          *     there). ``count=false`` for a request that is not a person's click (a HEAD request, a
-         *     link-preview bot): nothing is counted. 404 for a link that is not ours or is archived.
+         *     link-preview bot): nothing is counted. 404 for a link that is not ours or is archived,
+         *     or whose organization is not active (suspended or being deleted).
          */
         post: operations["follow_tracked_link_api_v1_pay_go__token__post"];
         delete?: never;
@@ -12265,7 +12270,9 @@ export interface paths {
          * @description Where a brand's Razorpay account sends its events. The signature
          *     (``X-Razorpay-Signature``, over the body as sent) is checked with the brand's webhook
          *     secret before anything is read: 401 without a good one. A repeated event changes
-         *     nothing. 404 for an address that is not ours.
+         *     nothing. 404 for an address that is not ours. Payments made to a suspended
+         *     organization are still recorded (inbound data from Razorpay), though its pages no
+         *     longer answer.
          */
         post: operations["razorpay_webhook_api_v1_pay_hooks_razorpay__token__post"];
         delete?: never;
@@ -12283,7 +12290,8 @@ export interface paths {
         };
         /**
          * Read Link Page
-         * @description What a brand's link page shows. Changes nothing. 404 for a page that is not ours.
+         * @description What a brand's link page shows. Changes nothing. 404 for a page that is not ours
+         *     or whose organization is not active.
          */
         get: operations["read_link_page_api_v1_pay_links__token__get"];
         put?: never;
@@ -12308,8 +12316,8 @@ export interface paths {
          * @description What a short address (``<site>/l/<code>``) stands for. A tracked link counts one
          *     click (unless ``count=false``: not a person's click) and gives the address to send the
          *     visitor to; a link page or a payment link's page gives the token of its long address.
-         *     Capital and small letters are the same. 404 for a code that is not ours or a tracked
-         *     link that is archived.
+         *     Capital and small letters are the same. 404 for a code that is not ours, a tracked
+         *     link that is archived, or an organization that is not active.
          */
         post: operations["follow_short_address_api_v1_pay_short__code__post"];
         delete?: never;
@@ -12328,7 +12336,8 @@ export interface paths {
         /**
          * Read Payment Page
          * @description What a link's page shows: who is paid, how much and the UPI address. Changes
-         *     nothing. 404 for a link that is not ours.
+         *     nothing. 404 for a link that is not ours or whose organization is not active
+         *     (suspended or being deleted).
          */
         get: operations["read_payment_page_api_v1_pay__token__get"];
         put?: never;

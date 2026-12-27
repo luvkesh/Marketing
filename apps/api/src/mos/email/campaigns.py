@@ -459,6 +459,10 @@ async def request_send(
         select(EmailCampaign).where(EmailCampaign.idempotency_key == idempotency_key)
     )
     if existing is not None:
+        # A replay answers only for the brand in the path: another brand's campaign is not
+        # found here, as it would be without the key.
+        if existing.brand_id != brand_id:
+            raise not_found("email campaign")
         if existing.id != campaign_id:
             raise ProblemError(409, "idempotency_conflict", "this key was used for another send")
         return Requested(existing, created=False)

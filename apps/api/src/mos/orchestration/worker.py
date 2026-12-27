@@ -203,8 +203,9 @@ class Dependencies:
     notices: NoticeSender | None = None
     # The same for WhatsApp: the product's own number (backlog I.1.4).
     whatsapp_notices: NoticeSender | None = None
-    # The agents pool only: the media gateway (video jobs, OD-16), the malware scanner
-    # and limits for the made video's checks.
+    # The agents pool only: the media gateway (video jobs, OD-16) and limits for the made
+    # video's checks. The malware scanner: the agents pool (made media) and the connectors
+    # pool (pictures copied from a brand's site).
     media: MediaGateway | None = None
     scanner: Scanner | None = None
     video_limits: UploadLimits | None = None
@@ -480,7 +481,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     release = ReleaseActivities(deps.maker, deps.credentials)
     pages = CaptureActivities(deps.maker, deps.store, deps.fetcher)
     sites = SiteReadActivities(deps.maker, deps.fetcher, deps.store)
-    brand_scans = BrandScanActivities(deps.maker, deps.store, deps.fetcher)
+    brand_scans = BrandScanActivities(deps.maker, deps.store, deps.fetcher, deps.scanner)
     site_pictures = BrandScanMediaActivities(deps.maker, deps.store, deps.fetcher)
     visibility = AiSearchActivities(
         deps.maker, deps.ai_search_keys or assistants.Keys(), deps.ai_search_http
@@ -588,15 +589,20 @@ async def run(settings: Settings, pool: Pool) -> None:
         )
         agents = AgentServices(build_gateway(settings, ledger=maker), embedder, store)
         media = build_media_gateway(settings, ledger=maker)
+    if pool in ("agents", "connectors"):
         scanner = scanner_from_settings(
             settings.av_scanner, settings.clamd_host, settings.clamd_port
         )
     redis = Redis.from_url(str(settings.redis_url))
     purge_maker = auditor_maker = None
     if pool == "orchestration":
-        purge_engine = create_async_engine(str(settings.purge_database_url), pool_pre_ping=True)
+        purge_engine = create_async_engine(
+            str(settings.purge_database_url), pool_pre_ping=True, hide_parameters=True
+        )
         purge_maker = async_sessionmaker(purge_engine, expire_on_commit=False)
-        auditor_engine = create_async_engine(str(settings.auditor_database_url), pool_pre_ping=True)
+        auditor_engine = create_async_engine(
+            str(settings.auditor_database_url), pool_pre_ping=True, hide_parameters=True
+        )
         auditor_maker = async_sessionmaker(auditor_engine, expire_on_commit=False)
     deps = Dependencies(
         maker=maker,

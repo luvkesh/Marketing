@@ -208,13 +208,16 @@ async def follow_tracked_link(
 ) -> FollowOut:
     """Counts one click and says where the link leads (the web app then sends the visitor
     there). ``count=false`` for a request that is not a person's click (a HEAD request, a
-    link-preview bot): nothing is counted. 404 for a link that is not ours or is archived."""
+    link-preview bot): nothing is counted. 404 for a link that is not ours or is archived,
+    or whose organization is not active (suspended or being deleted)."""
     found = tokens.read(_settings(request).payment_link_token_key, token, tokens.GO_PURPOSE)
     if found is None:
         raise not_found("link")
     org_id, link_id = found
     async with tenant_session(OrgContext(org_id, "system", None), maker) as session:
-        url = await links.follow(session, org_id, link_id, now=datetime.now(UTC), count=count)
+        url = None
+        if await service.serving(session, org_id):
+            url = await links.follow(session, org_id, link_id, now=datetime.now(UTC), count=count)
     if url is None:
         raise not_found("link")
     return FollowOut(url=url)
@@ -222,14 +225,17 @@ async def follow_tracked_link(
 
 @public_router.get("/links/{token}", response_model=PublicBioOut)
 async def read_link_page(token: Token, request: Request, maker: Maker) -> PublicBioOut:
-    """What a brand's link page shows. Changes nothing. 404 for a page that is not ours."""
+    """What a brand's link page shows. Changes nothing. 404 for a page that is not ours
+    or whose organization is not active."""
     settings = _settings(request)
     found = tokens.read(settings.payment_link_token_key, token, tokens.BIO_PURPOSE)
     if found is None:
         raise not_found("link page")
     org_id, brand_id = found
     async with tenant_session(OrgContext(org_id, "system", None), maker) as session:
-        page = await links.bio(session, brand_id)
+        page = (
+            await links.bio(session, brand_id) if await service.serving(session, org_id) else None
+        )
         if page is None:
             raise not_found("link page")
         codes = await short.codes(session, "go", [r.id for r in page.links])
@@ -262,17 +268,21 @@ async def follow_short_address(
     """What a short address (``<site>/l/<code>``) stands for. A tracked link counts one
     click (unless ``count=false``: not a person's click) and gives the address to send the
     visitor to; a link page or a payment link's page gives the token of its long address.
-    Capital and small letters are the same. 404 for a code that is not ours or a tracked
-    link that is archived."""
+    Capital and small letters are the same. 404 for a code that is not ours, a tracked
+    link that is archived, or an organization that is not active."""
     found = await short.find(maker, code.upper())
     if found is None:
         raise not_found("address")
     key = _settings(request).payment_link_token_key
-    if found.kind == "go":
-        async with tenant_session(OrgContext(found.org_id, "system", None), maker) as session:
+    async with tenant_session(OrgContext(found.org_id, "system", None), maker) as session:
+        if not await service.serving(session, found.org_id):
+            raise not_found("address")
+        url = None
+        if found.kind == "go":
             url = await links.follow(
                 session, found.org_id, found.target_id, now=datetime.now(UTC), count=count
             )
+    if found.kind == "go":
         if url is None:
             raise not_found("address")
         return ShortOut(kind="go", url=url, token=None)

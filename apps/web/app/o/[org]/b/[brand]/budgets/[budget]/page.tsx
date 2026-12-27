@@ -31,7 +31,7 @@ import {
   WHATSAPP,
 } from "@/lib/budgets";
 import { formatMinor, minorToDecimal } from "@/lib/money";
-import { can, rightsIn } from "@/lib/roles";
+import { can, canOrgWide, rightsIn } from "@/lib/roles";
 
 import { changeBudget, retireBudget } from "../actions";
 import { UsedMeter } from "../used-meter";
@@ -99,8 +99,11 @@ export default async function BudgetDetail({
   const adCampaigns = namesByRef(adCampaignRows);
   const rights = rightsIn(me, org);
   const active = b.status === "active";
-  const canChange = active && can(rights, "governance.manage");
-  const isOwner = can(rights, "budget.manage");
+  // A whole-organization budget changes only for someone with every brand (all_brands_required).
+  const orgWide = b.brand_id === null;
+  const canChange =
+    active && (orgWide ? canOrgWide(me, org, "governance.manage") : can(rights, "governance.manage"));
+  const isOwner = orgWide ? canOrgWide(me, org, "budget.manage") : can(rights, "budget.manage");
   const brandName = (x: string) => brands.find((v) => v.id === x)?.name;
   const campaignName = (x: string) => campaigns.find((c) => c.id === x)?.name;
   const person = (x: string) => {

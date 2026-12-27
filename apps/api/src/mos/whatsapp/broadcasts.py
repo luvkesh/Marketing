@@ -414,6 +414,10 @@ async def request_send(
         select(WhatsAppBroadcast).where(WhatsAppBroadcast.idempotency_key == idempotency_key)
     )
     if existing is not None:
+        # A replay answers only for the brand in the path: another brand's broadcast is not
+        # found here, as it would be without the key.
+        if existing.brand_id != brand_id:
+            raise not_found("WhatsApp broadcast")
         if existing.id != broadcast_id:
             raise ProblemError(409, "idempotency_conflict", "this key was used for another send")
         return Requested(existing, created=False)

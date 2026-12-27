@@ -212,6 +212,17 @@ async def _target(session: AsyncSession, message_id: UUID) -> tuple[CampaignMess
     return message, contact
 
 
+async def _campaign_words(session: AsyncSession, message: CampaignMessage) -> str:
+    """The campaign as a person reads it in consent evidence: its name, not its id."""
+    name = await session.scalar(
+        select(EmailCampaign.name).where(
+            EmailCampaign.organization_id == message.organization_id,
+            EmailCampaign.id == message.campaign_id,
+        )
+    )
+    return f"the email campaign “{name}”" if name else "an email campaign"
+
+
 async def _state(session: AsyncSession, message: CampaignMessage, contact: Contact) -> Unsubscribe:
     assert contact.email is not None  # noqa: S101 (checked by _target)
     brand = await session.scalar(select(Brand.name).where(Brand.id == message.brand_id)) or ""
@@ -252,7 +263,7 @@ async def unsubscribe(
                 "email",
                 "opted_out",
                 "unsubscribe",
-                f"{how} of email campaign {message.campaign_id}",
+                f"{how} of {await _campaign_words(session, message)}",
             ),
             methods=("unsubscribe",),
             source_ref=f"email-campaign:{message.campaign_id}",
@@ -274,7 +285,7 @@ async def resubscribe(session: AsyncSession, ctx: OrgContext, message_id: UUID) 
         contact,
         "email",
         "resubscribe",
-        f"subscribed again on the unsubscribe page of email campaign {message.campaign_id}",
+        f"subscribed again on the unsubscribe page of {await _campaign_words(session, message)}",
         source_ref=f"email-campaign:{message.campaign_id}",
     )
     await session.flush()

@@ -115,9 +115,31 @@ export const METHOD_LABEL: Record<string, string> = {
   double_opt_in: "Confirmed by email",
   unsubscribe: "Unsubscribe link",
   whatsapp_stop: "WhatsApp STOP",
+  marketing_stopped: "Stopped marketing messages in WhatsApp",
+  resubscribe: "Subscribed again from the unsubscribe page",
+  whatsapp_start: "WhatsApp START",
 };
 
 export const methodLabel = (method: string): string => METHOD_LABEL[method] ?? method;
+
+const CAMPAIGN_ID = /\bemail campaign [0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
+
+/**
+ * A consent record's evidence as a person reads it. Records written before the campaign's
+ * name was kept say "email campaign <id>": the id means nothing to a person, so it reads
+ * "an email campaign" instead.
+ */
+export const evidenceText = (evidence: string): string => evidence.replace(CAMPAIGN_ID, "an email campaign");
+
+/** The answer after "Take off the list", shown above the list (the lifted row is gone). */
+export const LIFTED_LINE =
+  "Taken off the list. Marketing still waits until they agree again: record their yes on their contact page.";
+
+/** The page's `?lifted=` after an entry was taken off the do-not-contact list, or null. */
+export function liftedLine(query: Param): string | null {
+  const channel = Array.isArray(query) ? query[0] : query;
+  return channel === "email" || channel === "whatsapp" ? LIFTED_LINE : null;
+}
 
 /** How a contact came to be. A WhatsApp sender has no opt-in: writing is not consent. */
 export const SOURCE_LABEL: Record<string, string> = {

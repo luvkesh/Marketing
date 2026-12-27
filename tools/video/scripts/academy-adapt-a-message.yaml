@@ -176,15 +176,15 @@ chapters:
               - { line: 0, word: { en: So no hidden, hi: तो no }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
             cast:
               - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, enter: fade, shadow: false, acts: [{ do: hop, line: 0, word: { en: turns into, hi: बन जाता }, after: 0.2, amt: 2 }, { do: tilt, line: 0, word: { en: Stiff, hi: अकड़ी }, rot: -4 }] }
-              - { art: family, x: 16, y: 98, h: 50, line: 0, word: { en: turns into, hi: बन जाता }, after: -0.6, enter: left, front: true, acts: [{ do: tilt, line: 0, word: { en: Stiff, hi: अकड़ी }, rot: 6 }],
-                  tall: { x: 50, y: 85, h: 42 }, square: { x: 18, y: 98, h: 36 } }
+              - { art: family, x: 16, y: 98, h: 50, line: 0, word: { en: turns into, hi: बन जाता }, after: -0.3, enter: left, front: true, acts: [{ do: tilt, line: 0, word: { en: Stiff, hi: अकड़ी }, rot: 6 }],
+                  tall: { x: 50, y: 86, h: 36 }, square: { x: 18, y: 98, h: 36 } }
             words:
               - { kind: card, line: 0, word: { en: swaps, hi: हर शब्द }, after: -0.2, text: { en: "hidden", hi: "hidden" }, note: { en: "छिपी हुई", hi: "छिपी हुई" }, x: 20, y: 76, w: 40, size: 6.6, until: { line: 0, word: { en: turns into, hi: बन जाता }, after: -0.15 },
-                  tall: { x: 50, y: 55, w: 56, size: 5.4 }, square: { x: 19, y: 80, w: 31, size: 5 } }
+                  tall: { x: 50, y: 46.5, w: 56, size: 5 }, square: { x: 19, y: 80, w: 31, size: 5 } }
               - { kind: card, line: 0, word: { en: for another, hi: दूसरा }, after: -0.2, text: { en: "costs", hi: "costs" }, note: { en: "लागत", hi: "लागत" }, x: 50, y: 76, w: 40, size: 6.6, until: { line: 0, word: { en: turns into, hi: बन जाता }, after: -0.15 },
-                  tall: { x: 50, y: 65, w: 56, size: 5.4 }, square: { x: 50, y: 80, w: 31, size: 5 } }
+                  tall: { x: 50, y: 54, w: 56, size: 5 }, square: { x: 50, y: 80, w: 31, size: 5 } }
               - { kind: card, line: 0, word: { en: So no hidden, hi: तो no }, after: 0.0, text: { en: "no", hi: "no" }, note: { en: "नहीं", hi: "नहीं" }, x: 80, y: 76, w: 40, size: 6.6, until: { line: 0, word: { en: turns into, hi: बन जाता }, after: -0.15 },
-                  tall: { x: 50, y: 75, w: 56, size: 5.4 }, square: { x: 81, y: 80, w: 31, size: 5 } }
+                  tall: { x: 50, y: 61.5, w: 56, size: 5 }, square: { x: 81, y: 80, w: 31, size: 5 } }
               - { kind: bubble, line: 0, word: { en: turns into, hi: बन जाता }, after: -0.2, side: left, text: { en: "कोई छिपी हुई लागत नहीं।", hi: "कोई छिपी हुई लागत नहीं।" }, x: 78, y: 30, w: 62, size: 6.6, dur: 1.4, dots: 0.2,
                   tall: { x: 50, y: 15.5, w: 80, size: 6.2 }, square: { x: 80, y: 24, w: 36, size: 4.6 } }
               - { kind: stamp, style: luggage, line: 0, word: { en: office, hi: दफ़्तरी }, text: { en: "Office Hindi", hi: "दफ़्तरी हिंदी" }, x: 64, y: 74, size: 8.6, rot: -2,
@@ -243,7 +243,7 @@ chapters:
               - { line: 0, word: { en: Idioms, hi: मुहावरे }, after: -0.6, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
               - { art: hero-brand, x: 50, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 0, word: { en: border, hi: सरहद }, amt: 5 }, { do: tilt, line: 0, word: { en: may change, hi: बदल सकते }, rot: 4 }, { do: hop, line: 1, word: { en: Forty thousand, hi: चालीस हज़ार रुपये }, amt: 4 }, { do: hop, line: 1, word: { en: fifteenth of, hi: पंद्रह अप्रैल }, amt: 4 }, { do: hop, line: 2, after: 0.3, amt: 4 }],
-                  tall: { x: 50, y: 85, h: 50 }, square: { x: 50, y: 98, h: 34 } }
+                  tall: { x: 50, y: 85, h: 50 }, square: { x: 50, y: 99, h: 32 } }
             words:
               - { kind: card, line: 0, word: { en: Idioms, hi: मुहावरे }, after: -0.2, icon: message-quote, text: { en: "a steal", hi: "a steal" }, x: 17, y: 24, w: 46, size: 6,
                   tall: { x: 27, y: 21, w: 42, size: 5 }, square: { x: 27, y: 17, w: 43, size: 4.6 } }
@@ -258,9 +258,9 @@ chapters:
               - { kind: card, line: 1, word: { en: stays the, hi: ही रहती }, after: 0.0, icon: calendar, text: { en: "15 अप्रैल", hi: "15 अप्रैल" }, x: 83, y: 62, w: 46, size: 6,
                   tall: { x: 73, y: 38, w: 42, size: 5 }, square: { x: 73, y: 45, w: 43, size: 4.6 } }
               - { kind: card, line: 2, after: -0.1, icon: building, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, x: 17, y: 81, w: 46, size: 4.6,
-                  tall: { x: 27, y: 46.5, w: 42, size: 3.7 }, square: { x: 27, y: 59, w: 43, size: 3.6 } }
+                  tall: { x: 27, y: 46.5, w: 42, size: 3.7 }, square: { x: 27, y: 57, w: 43, size: 3.4 } }
               - { kind: card, line: 2, word: { en: exactly, hi: वैसे ही }, after: -0.1, icon: building, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, x: 83, y: 81, w: 46, size: 4.6,
-                  tall: { x: 73, y: 46.5, w: 42, size: 3.7 }, square: { x: 73, y: 59, w: 43, size: 3.6 } }
+                  tall: { x: 73, y: 46.5, w: 42, size: 3.7 }, square: { x: 73, y: 57, w: 43, size: 3.4 } }
             fx:
               - { fx: spot, line: 0, after: -2, at: [50, 62], size: 70, tall: { at: [50, 72] }, square: { at: [50, 82] } }
               - { fx: burst, line: 0, word: { en: may change, hi: बदल सकते }, after: 0.05, at: [83, 24], size: 30, tall: { at: [73, 21] }, square: { at: [73, 17] } }

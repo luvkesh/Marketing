@@ -2,8 +2,10 @@ import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHea
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { ConfirmAction } from "@/components/confirm-action";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
+import { siteAddress } from "@/lib/site-address";
 import { problemState } from "@/lib/form";
 import { platformLabel } from "@/lib/integrations";
 import { cannotRead } from "@/lib/page-numbers";
@@ -14,12 +16,13 @@ import {
   CHANGE_STATUS,
   type SiteChange,
   changeKindLabel,
+  pageKindLabel,
   zoneLines,
   zoneWhy,
 } from "@/lib/sites";
 import { can, rightsIn } from "@/lib/roles";
 
-import { addZone, removeZone } from "../actions";
+import { addZone, archiveSite, removeZone } from "../actions";
 import { SiteAudit } from "./audit";
 import { PageAccounts } from "./page-accounts";
 import { Vitals } from "./vitals";
@@ -58,7 +61,8 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path: { org_id: org, brand_id: brand } } }).then(data),
   ]);
   const vitalsPlatforms = connectors
-    .filter((c) => c.web_vitals && c.connectable)
+    // Only services of the site's realm: a simulated one would show demo numbers as a real site's visitors.
+    .filter((c) => c.web_vitals && c.connectable && c.simulated === (site.data_realm === "demo"))
     .map((c) => ({ platform: c.platform, label: platformLabel(c.platform) }));
   const pages =
     site.mode === "cms"
@@ -82,8 +86,8 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
         title={site.name}
         description={
           site.mode === "cms"
-            ? `${site.base_url}, changed through ${site.cms?.name ?? "its website editor"}. ${site.cms?.verified_by ? `A change counts as done once the app ${site.cms.verified_by}.` : ""}`
-            : `${site.base_url}. This site has no website editor account connected: a person changes its pages.`
+            ? `${siteAddress(site.base_url)}, changed through ${site.cms?.name ?? "its website editor"}. ${site.cms?.verified_by ? `A change counts as done once the app ${site.cms.verified_by}.` : ""}`
+            : `${siteAddress(site.base_url)}. This site has no website editor account connected: a person changes its pages.`
         }
       />
       <p className="mb-4 text-[13px]">
@@ -119,7 +123,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{p.path}</span>
                       <span>{p.title}</span>
-                      <span className="text-fg-muted">{p.kind}</span>
+                      <span className="text-fg-muted">{pageKindLabel(p.kind)}</span>
                       {p.status === "draft" ? <Badge tone="neutral">Draft in your website editor</Badge> : null}
                       {change ? (
                         <Link href={`${base}/${siteId}/changes/${change.id}`}>
@@ -142,7 +146,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
                         Change this page
                       </Link>
                     ) : !writable.has(p.kind) ? (
-                      <span className="text-fg-muted">This app does not edit {p.kind} pages in this website editor.</span>
+                      <span className="text-fg-muted">This app does not edit pages of this kind ({pageKindLabel(p.kind).toLowerCase()}) in this website editor.</span>
                     ) : null}
                   </li>
                 );
@@ -207,7 +211,11 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
       <Card className="mb-4 flex flex-col gap-3">
         <h2 className="font-medium">Changes</h2>
         {changes.length === 0 ? (
-          <EmptyState title="No changes yet">A change is drafted from a page above.</EmptyState>
+          <EmptyState title="No changes yet">
+            {site.mode === "cms"
+              ? "A change is drafted from a page above."
+              : "This site has no website editor account connected, so a person changes its pages on the site itself."}
+          </EmptyState>
         ) : (
           <ul className="flex flex-col divide-y divide-border" data-testid="changes">
             {changes.map((c) => (
@@ -290,6 +298,27 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
           </ActionForm>
         ) : null}
       </Card>
+
+      {canGovern && site.status === "active" ? (
+        <Card role="region" aria-labelledby="site-archive" className="mb-4 flex flex-col gap-2">
+          <h2 id="site-archive" className="font-medium">
+            Archive this site
+          </h2>
+          <p className="text-[13px] text-fg-muted">
+            For a site added by mistake or no longer used. It stays listed as archived with its history, nothing is changed on
+            the site itself, and its address can then be added again.
+          </p>
+          <div>
+            <ConfirmAction
+              action={archiveSite.bind(null, org, brand, siteId)}
+              label="Archive this site"
+              question="The site stops taking changes, health checks and page speed reads from this app. This cannot be undone here."
+              confirmLabel="Yes, archive it"
+              pendingLabel="Archiving…"
+            />
+          </div>
+        </Card>
+      ) : null}
     </>
   );
 }

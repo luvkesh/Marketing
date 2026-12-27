@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
+import { ConfirmAction } from "@/components/confirm-action";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { rightsIn } from "@/lib/roles";
@@ -165,14 +166,25 @@ export default async function ChangePage({
             </ActionForm>
           ) : null}
           {can.rollBack ? (
-            <ActionForm action={step("rollback")} submitLabel="Roll back" variant="danger">
+            <div className="flex flex-col gap-2">
               <p className="text-[13px] text-fg-muted">
                 {change.kind === "new"
                   ? "Takes the page off the site; your website editor keeps it as a draft."
                   : "Puts the page back as it was before this change."}{" "}
                 Refused if the page was edited since it was published.
               </p>
-            </ActionForm>
+              <ConfirmAction
+                action={step("rollback")}
+                label="Roll back"
+                question={
+                  change.kind === "new"
+                    ? "This takes the page off your live site now. Go ahead?"
+                    : "This puts the live page back as it was before this change, now. Go ahead?"
+                }
+                confirmLabel="Yes, roll it back"
+                pendingLabel="Rolling back…"
+              />
+            </div>
           ) : null}
         </Card>
       ) : null}

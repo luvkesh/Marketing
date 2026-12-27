@@ -289,6 +289,18 @@ async def test_the_schedule_is_created_then_kept_up_to_date(
         assert await ensure_schedules(temporal_client, hourly) == every
         second = await handle.describe()
         assert second.schedule.spec.intervals == [ScheduleIntervalSpec(every=timedelta(hours=1))]
+        assert not second.schedule.state.paused
+
+        # An operator paused one during an incident: the next deploy keeps it paused, with
+        # their note, and still brings the rest of it up to date (t2-06).
+        paused = temporal_client.get_schedule_handle(tasks)
+        await paused.pause(note="operator paused during incident")
+        slower = settings.model_copy(update={"scheduled_tasks_interval_minutes": 10})
+        assert await ensure_schedules(temporal_client, slower) == every
+        kept = (await paused.describe()).schedule
+        assert (kept.state.paused, kept.state.note) == (True, "operator paused during incident")
+        assert kept.spec.intervals == [ScheduleIntervalSpec(every=timedelta(minutes=10))]
+        assert not (await handle.describe()).schedule.state.paused
     finally:
         await handle.delete()
         await temporal_client.get_schedule_handle(retention).delete()

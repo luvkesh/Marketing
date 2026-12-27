@@ -294,8 +294,9 @@ async def update(
     data realm, its runs and its reports stay. Who may change it is who may pause it
     (``can_manage_task``). ``params`` None keeps them. ``title`` None keeps a name the person
     gave and renames one the app made (from what it does now). The time zone defaults to the
-    brand's. An active task's next time is worked out again from now; a paused one stays
-    paused, with its next due time from the new schedule."""
+    brand's. An active task's next time is worked out again from now, or, when it was due
+    and not run yet, from when it was due (so an edit never drops a run that is due); a
+    paused one stays paused, with its next due time from the new schedule."""
     task, found, _ = await _managed(session, ctx, brand_id, task_id)
     brand = await session.get(Brand, brand_id)
     if brand is None:
@@ -328,7 +329,8 @@ async def update(
     named = " ".join((title or "").split())
     if title is not None and not 1 <= len(named) <= 200:
         raise ProblemError(422, "validation_failed", "a title has 1 to 200 characters")
-    before = cadence.describe(schedule_of(task))
+    old_schedule = schedule_of(task)
+    before = cadence.describe(old_schedule)
     changed = parsed.model_dump(mode="json") != task.params
     task.params = parsed.model_dump(mode="json")
     if named:
@@ -340,7 +342,16 @@ async def update(
     task.timezone = schedule.timezone
     task.weekday = schedule.weekday
     task.day_of_month = schedule.day_of_month
-    task.next_run_at = cadence.next_run(schedule, now or datetime.now(UTC))
+    moment = now or datetime.now(UTC)
+    if task.status == "active" and task.next_run_at <= moment:
+        # Already due and the runner has not looked yet: that run still happens, it is not
+        # dropped (with a new schedule, at its first time from when the run was due).
+        if schedule != old_schedule:
+            task.next_run_at = cadence.next_run(
+                schedule, task.next_run_at - timedelta(microseconds=1)
+            )
+    else:
+        task.next_run_at = cadence.next_run(schedule, moment)
     await session.flush()
     await audit.record(
         session,

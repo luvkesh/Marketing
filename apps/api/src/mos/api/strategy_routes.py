@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
+from mos.core.timezones import known_zone
 from mos.planning import strategy as svc
 from mos.planning.models import MarketingStrategy
 from mos.tenancy.models import Brand
@@ -181,10 +182,16 @@ async def list_strategies(
 
 @router.get("/strategies/current", response_model=list[StrategyOut])
 async def current_strategies(s: Read, maker: Maker, on: date | None = None) -> list[StrategyOut]:
-    """The approved strategies covering a day (today in UTC by default), shortest period
-    first: a quarter's strategy before the year's."""
+    """The approved strategies covering a day (by default today in the business's time zone,
+    the day the page calls "today"), shortest period first: a quarter's strategy before the
+    year's."""
     async with tenant_session(s.ctx, maker) as session:
-        rows = await svc.covering(session, s.brand_id, on or datetime.now(UTC).date())
+        if on is None:
+            brand = await session.get(Brand, s.brand_id)
+            if brand is None:
+                raise not_found("brand")
+            on = datetime.now(UTC).astimezone(known_zone(brand.timezone)).date()
+        rows = await svc.covering(session, s.brand_id, on)
         return await _out(session, s.ctx, s.brand_id, rows)
 
 

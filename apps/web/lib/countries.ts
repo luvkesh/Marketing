@@ -35,8 +35,30 @@ export function countryChoices(current: string): string[] {
   return all.includes(current) ? all : [current, ...all];
 }
 
-/** "India" in the person's language; the code itself when the name is not known. */
+/**
+ * The listed countries' English names, fixed here rather than taken from Intl.DisplayNames:
+ * Node's and each browser's ICU name some countries differently ("Hong Kong SAR China" on the
+ * server, "Hong Kong" in Chromium), so a form drawn on both sides threw a hydration error.
+ */
+const ENGLISH_NAMES: Record<string, string> = {
+  AE: "United Arab Emirates", AR: "Argentina", AT: "Austria", AU: "Australia", BD: "Bangladesh", BE: "Belgium",
+  BH: "Bahrain", BR: "Brazil", BT: "Bhutan", CA: "Canada", CH: "Switzerland", CL: "Chile", CN: "China",
+  CO: "Colombia", CZ: "Czechia", DE: "Germany", DK: "Denmark", EG: "Egypt", ES: "Spain", FI: "Finland",
+  FR: "France", GB: "United Kingdom", GR: "Greece", HK: "Hong Kong", ID: "Indonesia", IE: "Ireland",
+  IL: "Israel", IN: "India", IT: "Italy", JP: "Japan", KE: "Kenya", KR: "South Korea", KW: "Kuwait",
+  LK: "Sri Lanka", MV: "Maldives", MX: "Mexico", MY: "Malaysia", NG: "Nigeria", NL: "Netherlands",
+  NO: "Norway", NP: "Nepal", NZ: "New Zealand", OM: "Oman", PH: "Philippines", PK: "Pakistan",
+  PL: "Poland", PT: "Portugal", QA: "Qatar", SA: "Saudi Arabia", SE: "Sweden", SG: "Singapore",
+  TH: "Thailand", TR: "Türkiye", US: "United States", VN: "Vietnam", ZA: "South Africa",
+};
+
+/**
+ * "India" in the person's language; the code itself when the name is not known. English
+ * names of listed countries come from the fixed table, so server and browser agree.
+ */
 export function countryName(code: string, locale: Locale): string {
+  const fixed = locale.startsWith("en") ? ENGLISH_NAMES[code.toUpperCase()] : undefined;
+  if (fixed) return fixed;
   try {
     return new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code;
   } catch {

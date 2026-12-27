@@ -20,6 +20,15 @@ describe("countries", () => {
     expect(countryName("IN", "hi-IN")).toBe("भारत");
   });
 
+  it("gives every listed country a fixed English name, the same on server and browser", () => {
+    expect(countryName("HK", "en-IN")).toBe("Hong Kong");
+    for (const code of countryChoices("IN")) {
+      const name = countryName(code, "en-IN");
+      expect(name).not.toBe(code);
+      expect(name).not.toMatch(/SAR/);
+    }
+  });
+
   it("groups plain numbers the country's way", () => {
     expect((100000).toLocaleString(numberLocale("IN"))).toBe("1,00,000");
     expect((100000).toLocaleString(numberLocale("US"))).toBe("100,000");

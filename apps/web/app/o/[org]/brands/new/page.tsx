@@ -30,7 +30,7 @@ export default async function NewBrand({ params }: { params: Promise<{ org: stri
   // A new brand starts in the same time zone and language as the business's first brand.
   const like = brands.find((b) => b.status === "active") ?? brands[0];
   // Back goes to the brand the person was working in (the one the shell remembers), not the first.
-  const from = openingBrand(brands, (await cookies()).get(LAST_BRAND_COOKIE)?.value);
+  const from = openingBrand(brands, (await cookies()).get(LAST_BRAND_COOKIE)?.value, org);
   return (
     <WelcomeFrame>
       <div className="w-full max-w-[34rem]">
@@ -49,7 +49,7 @@ export default async function NewBrand({ params }: { params: Promise<{ org: stri
               {like ? <input type="hidden" name="timezone" value={like.timezone} /> : null}
               {like ? <input type="hidden" name="default_language" value={like.default_language} /> : null}
               <Field id="name" label="Brand name" hint="The name your customers know this brand by.">
-                <Input id="name" name="name" required maxLength={200} pattern=".*\S.*" className="h-12 text-[15px]" />
+                <Input id="name" name="name" required maxLength={200} pattern=".*\S.*" className="h-12" />
               </Field>
             </ActionForm>
           ) : right ? (

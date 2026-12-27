@@ -128,10 +128,13 @@ function addMonths(day: string, n: number): string {
   const d = parse(day);
   return iso(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1)));
 }
-/** Monday of the week the day falls in. */
-export function weekStart(day: string): string {
+/**
+ * The first day of the week the day falls in: Monday unless `firstDay` says otherwise
+ * (0 Sunday to 6 Saturday, as getUTCDay; see lib/calendar-week.ts).
+ */
+export function weekStart(day: string, firstDay = 1): string {
   const d = parse(day);
-  return addDays(day, -((d.getUTCDay() + 6) % 7));
+  return addDays(day, -((d.getUTCDay() - firstDay + 7) % 7));
 }
 const monthStart = (day: string) => `${day.slice(0, 7)}-01`;
 const monthEnd = (day: string) => addDays(addMonths(day, 1), -1);
@@ -168,10 +171,10 @@ export interface Period {
   unit: "month" | "week" | "quarter";
 }
 
-/** The period a view shows around a day. */
-export function period(view: CalendarView, day: string): Period {
+/** The period a view shows around a day; weeks start on `firstDay` (Monday by default). */
+export function period(view: CalendarView, day: string, firstDay = 1): Period {
   if (view === "week") {
-    const start = weekStart(day);
+    const start = weekStart(day, firstDay);
     return {
       start,
       end: addDays(start, 6),
@@ -198,8 +201,8 @@ export function period(view: CalendarView, day: string): Period {
   const last = monthEnd(day);
   const grid = view === "month";
   return {
-    start: grid ? weekStart(first) : first,
-    end: grid ? addDays(weekStart(last), 6) : last,
+    start: grid ? weekStart(first, firstDay) : first,
+    end: grid ? addDays(weekStart(last, firstDay), 6) : last,
     label: monthName.format(parse(first)),
     previous: addMonths(first, -1),
     next: addMonths(first, 1),
@@ -207,9 +210,9 @@ export function period(view: CalendarView, day: string): Period {
   };
 }
 
-/** Whole weeks (Monday first) covering the month the day is in. */
-export function monthGrid(day: string): string[][] {
-  const { start, end } = period("month", day);
+/** Whole weeks (starting on `firstDay`, Monday by default) covering the month the day is in. */
+export function monthGrid(day: string, firstDay = 1): string[][] {
+  const { start, end } = period("month", day, firstDay);
   const weeks: string[][] = [];
   for (let d = start; d <= end; d = addDays(d, 7)) weeks.push(Array.from({ length: 7 }, (_, i) => addDays(d, i)));
   return weeks;

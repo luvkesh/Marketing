@@ -1,8 +1,12 @@
 """Finding prices and changes in code (backlog G.1.2, G.1.3). No model reads competitors.
 
-Prices: an amount after a currency sign or code (₹, Rs, INR, $, USD, €, EUR, £, GBP), kept as
-integer minor units (two decimals for these currencies) with the few words before it as its
-context, so the same offer is matched across readings. Changes between two readings:
+Prices: an amount with a currency sign, word or code (``mos.core.prices``: ₹, Rs, $, €, ¥,
+AED, KWD, ...), kept as integer minor units in the currency's own decimals (``mos.core.money``;
+``€1.234,56`` the European way, ``KWD 12.345`` with three) with the few words before it as
+its context, so the same offer is matched across readings. A sign several currencies share
+is read as the one given as ``prefer`` when it fits, else its usual one ($ is USD, ¥ JPY).
+
+Changes between two readings:
 - a price with the same context moved (``price_up``/``price_down``, with the percent),
   appeared (``price_new``) or is gone (``price_gone``);
 - the page's lines changed apart from the amounts (``text_changed``, with lines added);
@@ -15,22 +19,9 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-CURRENCIES = {
-    "₹": "INR",
-    "rs": "INR",
-    "rs.": "INR",
-    "inr": "INR",
-    "$": "USD",
-    "usd": "USD",
-    "€": "EUR",
-    "eur": "EUR",
-    "£": "GBP",
-    "gbp": "GBP",
-}
-PRICE = re.compile(
-    r"(?P<cur>₹|\$|€|£|\b(?:rs\.?|inr|usd|eur|gbp))\s?(?P<amount>[0-9][0-9,]*(?:\.[0-9]{1,2})?)",
-    re.IGNORECASE,
-)
+from mos.core import prices as price_marks
+from mos.core.money import format_minor
+
 WORD = re.compile(r"[a-z0-9]+", re.IGNORECASE)
 DIGITS = re.compile(r"[0-9][0-9,.]*")
 MAX_PRICES = 50
@@ -49,16 +40,16 @@ def content_hash(text: str) -> str:
     return hashlib.sha256(" ".join(text.split()).encode()).hexdigest()
 
 
-def prices(text: str) -> list[dict[str, Any]]:
+def prices(text: str, prefer: str | None = None) -> list[dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     for line in text.splitlines():
-        for m in PRICE.finditer(line):
-            currency = CURRENCIES[m["cur"].lower()]
-            raw = m["amount"].replace(",", "")
-            whole, _, frac = raw.partition(".")
-            minor = int(whole) * 100 + int((frac + "00")[:2])
+        for found in price_marks.find(line, prefer):
+            currency = price_marks.currency_of(found, prefer)
+            minor = price_marks.amount_minor(found.amount, currency)
+            if minor is None:
+                continue
             # The words as the page writes them, for people; matched without case.
-            words = WORD.findall(line[: m.start()])[-6:]
+            words = WORD.findall(line[: found.start])[-6:]
             context = " ".join(words) or "price"
             key = _key(currency, context)
             if key not in out and len(out) < MAX_PRICES:
@@ -78,21 +69,7 @@ SYMBOLS = {"INR": "₹", "USD": "$", "EUR": "€", "GBP": "£"}
 
 
 def _money(minor: int, currency: str) -> str:
-    """As the app shows money (``formatMinor``): ₹1,25,000.00 for rupees (Indian grouping),
-    $1,250.00 for the others. Integer arithmetic only."""
-    whole, cents = divmod(abs(minor), 100)
-    digits = str(whole)
-    if currency == "INR" and len(digits) > 3:
-        head, tail = digits[:-3], digits[-3:]
-        groups: list[str] = []
-        while len(head) > 2:
-            groups.insert(0, head[-2:])
-            head = head[:-2]
-        digits = ",".join([head, *groups, tail])
-    else:
-        digits = f"{whole:,}"
-    sign = "-" if minor < 0 else ""
-    return f"{sign}{SYMBOLS.get(currency, currency + ' ')}{digits}.{cents:02d}"
+    return format_minor(minor, currency)
 
 
 def _lines_word(n: int) -> str:

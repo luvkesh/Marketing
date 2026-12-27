@@ -102,6 +102,26 @@ def test_prices_and_changes_are_found_in_code() -> None:
     assert changes.compare(None, after) == []
 
 
+def test_prices_are_read_in_each_currency_s_own_decimals_and_signs() -> None:
+    def one(text: str, prefer: str | None = None) -> tuple[str, int]:
+        (found,) = changes.prices(text, prefer)
+        return found["currency"], found["amount_minor"]
+
+    assert one("Preis ab €1.234,56") == ("EUR", 123_456)
+    assert one("Tokyo tour from ¥15,000") == ("JPY", 15_000)
+    assert one("AED 1,299") == ("AED", 129_900)
+    assert one("KWD 12.345") == ("KWD", 12_345)
+    assert one("Goa from 4,999/-") == ("INR", 499_900)
+    # A dollar sign alone is USD unless something says which dollar.
+    assert one("from $80") == ("USD", 8_000)
+    assert one("from $80", "SGD") == ("SGD", 8_000)
+    # Shown the currency's way, never through a float.
+    before = {"prices": changes.prices("Tokyo ¥15,000"), "counts": {}, "excerpt": ""}
+    after = {"prices": changes.prices("Tokyo ¥16,500"), "counts": {}, "excerpt": ""}
+    (up,) = changes.compare(before, after)
+    assert up.summary == "Price up: Tokyo ¥15,000 → ¥16,500"
+
+
 @pytest.mark.integration
 async def test_a_demo_page_is_read_and_its_changes_found(t: Team, test_db: DbHandles) -> None:
     cid = await rival(t)

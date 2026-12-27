@@ -12,7 +12,14 @@ import { guideAudio, guideKeyFor, serverSnapshot, setVoiceGuide, subscribe, voic
  * plays on arrival and again on request; turning it off stops it at once. Nothing is fetched
  * while the guide is off.
  */
-export function VoiceGuide({ base }: { base: string }) {
+export function VoiceGuide({
+  base,
+  labels,
+}: {
+  base: string;
+  /** The switch's words in the person's language. */
+  labels: { label: string; on: string; off: string; again: string };
+}) {
   const pathname = usePathname();
   const on = useSyncExternalStore(subscribe, voiceSnapshot, serverSnapshot) === "1";
   // One element for every page, so a browser that allowed it once keeps allowing it.
@@ -42,11 +49,11 @@ export function VoiceGuide({ base }: { base: string }) {
       {on ? (
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button type="button" variant="ghost" size="icon-sm" aria-label="Hear this page's guide again" onClick={play}>
+            <Button type="button" variant="ghost" size="icon-sm" aria-label={labels.again} onClick={play}>
               <RotateCcw aria-hidden="true" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Hear this page&apos;s guide again</TooltipContent>
+          <TooltipContent>{labels.again}</TooltipContent>
         </Tooltip>
       ) : null}
       <Tooltip>
@@ -55,14 +62,14 @@ export function VoiceGuide({ base }: { base: string }) {
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label="Voice guide"
+            aria-label={labels.label}
             aria-pressed={on}
             onClick={toggle}
           >
             {on ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
           </Button>
         </TooltipTrigger>
-        <TooltipContent>{on ? "Voice guide is on" : "Voice guide is off"}</TooltipContent>
+        <TooltipContent>{on ? labels.on : labels.off}</TooltipContent>
       </Tooltip>
     </div>
   );

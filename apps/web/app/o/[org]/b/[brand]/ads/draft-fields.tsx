@@ -6,6 +6,7 @@ import { useState } from "react";
 import { LanguageChips } from "@/components/language-chips";
 import { MoreFields } from "@/components/more-fields";
 import { PlacePicker } from "@/components/place-picker";
+import { countryName } from "@/lib/countries";
 import { type AdRules, adGaps, defaultObjective, linkHost, madeHere, OBJECTIVE_WORDS, objectiveName, objectiveOrder, suggestedKpi } from "@/lib/ads";
 import { KPI_WORDS, kpiName } from "@/lib/kpi-names";
 
@@ -41,6 +42,7 @@ export function DraftFields({
   creative: firstCreative,
   brandName,
   currency,
+  country = "IN",
   firstDay,
   fromHero,
 }: {
@@ -49,6 +51,8 @@ export function DraftFields({
   creative?: string;
   brandName: string;
   currency: string;
+  /** The business's country: the ads start there, not in India. */
+  country?: string;
   firstDay: string;
   fromHero: boolean;
 }) {
@@ -218,7 +222,12 @@ export function DraftFields({
         <PlacePicker
           name="locations"
           legend="Where people see the ads"
-          hint="Countries, Indian states or cities. Pick a state or a city instead of all of India to promote locally."
+          country={country}
+          hint={
+            country === "IN"
+              ? "Countries, Indian states or cities. Pick a state or a city instead of all of India to promote locally."
+              : `Starts with all of ${countryName(country, "en-IN")}. Add or remove countries. States and cities can be picked for India only for now.`
+          }
         />
         {takesLanguages ? (
           // Keyed by the account so a switch back from a platform without languages starts on English again.

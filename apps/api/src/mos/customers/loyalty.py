@@ -346,7 +346,11 @@ async def adjust(
         raise ProblemError(422, "no_points", "give a number of points other than 0")
     row = await required(session, brand_id)
     given = commerce_customers.CustomerIn(
-        customer.id, customer.email, customer.phone, customer.default_calling_code
+        customer.id,
+        customer.email,
+        customer.phone,
+        customer.default_calling_code
+        or await commerce_customers.org_calling_code(session, ctx.org_id),
     )
     try:
         ref = await ingest.customer_reference(session, ctx, keyring, given, brand_id)

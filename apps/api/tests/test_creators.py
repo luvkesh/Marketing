@@ -231,7 +231,10 @@ async def test_one_open_message_and_a_contacted_creator_stays_contacted(t: Team)
 
     # A market added under Products counts at once, without reading the creator again.
     await t.made(
-        "owner", "POST", "/markets", {"country": added["audience_country"], "currency": "INR"}
+        "owner",
+        "POST",
+        "/markets",
+        {"country": added["audience_country"], "currency": "INR", "languages": ["hi-IN"]},
     )
     listed = (await t.call("viewer", "GET", "/creators")).json()
     (row,) = [c for c in listed if c["id"] == pick]

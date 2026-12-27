@@ -116,6 +116,15 @@ describe("activity history in plain words", () => {
     expect(auditChange(gone, members)).toBe("An invitation withdrawn");
   });
 
+  it("names an invitation, brand or business from what the API says the entry is about", () => {
+    const about = (e: ReturnType<typeof ev>, a: Record<string, string>) => ({ ...e, about: a });
+    const made = about(ev("invitation.created", { role: "viewer", brand_ids: null }, "i3"), { email: "now@example.test" });
+    const gone = about(ev("invitation.revoked", {}, "i3"), { email: "now@example.test" });
+    expect(auditChange(made, members)).toBe("now@example.test invited as Viewer, all brands");
+    expect(auditChange(gone, members)).toBe("Invitation for now@example.test withdrawn");
+    expect(auditChange(about(ev("brand.created", {}, "b9", "brand"), { name: "Goa trips" }), members)).toBe("Goa trips");
+  });
+
   it("leaves out billing for pay as you go, and repeats nothing the action already says", () => {
     expect(auditChange(ev("org.plan_requested", { plan: "payg", billing: "monthly" }), members)).toBe("Asked for Pay as you go");
     expect(auditChange(ev("org.plan_set", { plan: "growth_v2", previous: "unlimited", reason: "Asked" }), members)).toBe(

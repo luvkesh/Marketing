@@ -210,7 +210,7 @@ async def test_a_live_page_gets_link_proposals_a_person_drafts_and_publishes(
     assert decided.status_code == 200, decided.text
     await queued(t, site, update)
     assert await send(t, test_db, s3_store, update["id"]) == "published"
-    assert f'<a href="{HREF}">fares to Goa</a>' in (await public(ref, "/flights-to-goa"))[1]
+    assert f'<a href="{HREF}">fares to Goa</a>' in (await public(t, ref, "/flights-to-goa"))[1]
 
     # Asked again: the page links already and its proposal stays drafted.
     r = await t.call("marketer", "POST", path_of(site, change))

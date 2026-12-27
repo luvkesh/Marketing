@@ -126,10 +126,23 @@ def _visible(ctx: OrgContext, b: Budget) -> bool:
     return ctx.brand_ids is None or b.brand_id is None or b.brand_id in ctx.brand_ids
 
 
+def _may_set(ctx: OrgContext, brand_id: UUID | None) -> None:
+    """An organization-wide budget binds every brand: people limited to some brands see it
+    (it limits their brands too) but neither make, change nor retire one. The same rule and
+    answer as ``mos.tenancy.service.whole_organization``, which sits above this module."""
+    if brand_id is None and ctx.brand_ids is not None:
+        raise ProblemError(
+            403,
+            "all_brands_required",
+            "only people with access to every brand can set a budget for the organization",
+        )
+
+
 async def create(session: AsyncSession, ctx: OrgContext, new: BudgetIn) -> Budget:
     """The caller checked ``budget.manage`` and a recent second factor."""
     who = _person(ctx)
     _check(new)
+    _may_set(ctx, new.brand_id)
     if new.brand_id is not None and ctx.brand_ids is not None and new.brand_id not in ctx.brand_ids:
         raise not_found("brand")
     b = Budget(
@@ -178,6 +191,7 @@ async def change(
     if change.limit_minor is not None:
         _check_limit(change.limit_minor)
     b = await _for_update(session, ctx, budget_id, change.version)
+    _may_set(ctx, b.brand_id)
     if b.status != "active":
         raise ProblemError(409, "budget_retired", "a retired budget cannot change")
     before, after = _state(b), _after(b, change)
@@ -221,6 +235,7 @@ async def retire(
     no longer limits anything."""
     who = _person(ctx)
     b = await _for_update(session, ctx, budget_id, version)
+    _may_set(ctx, b.brand_id)
     if b.status == "retired":
         return b
     b.status, b.retired_at, b.retired_by = "retired", datetime.now(UTC), who

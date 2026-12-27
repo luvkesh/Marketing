@@ -112,8 +112,8 @@ async def test_a_new_page_is_published_once_its_sitemap_and_llms_txt_list_it(
     site = await site_at(t, ref)
     url = f"{site['base_url']}/blog/monsoon-offers"
     # Before: neither the sitemap nor llms.txt lists the page.
-    assert url not in (await public(ref, "/sitemap.xml"))[1]
-    assert url not in (await public(ref, "/llms.txt"))[1]
+    assert url not in (await public(t, ref, "/sitemap.xml"))[1]
+    assert url not in (await public(t, ref, "/llms.txt"))[1]
 
     change = await approved(t, site, page_kind="post", slug="monsoon-offers", fields=NEW_PAGE)
     await queued(t, site, change)
@@ -127,13 +127,13 @@ async def test_a_new_page_is_published_once_its_sitemap_and_llms_txt_list_it(
     assert f"its sitemap {site['base_url']}/sitemap.xml lists it with lastmod" in (
         executed.verification_detail
     )
-    sitemap = await wordpress().read_sitemap(demo(ref))
+    sitemap = await wordpress().read_sitemap(demo(ref, t))
     (entry,) = [e for e in sitemap.entries if e.loc == url]
     assert entry.lastmod is not None
     assert entry.lastmod.date() == datetime.now(UTC).date()
     assert (
         f"- [Monsoon offers]({url}): {NEW_PAGE['meta_description']}"
-        in (await public(ref, "/llms.txt"))[1]
+        in (await public(t, ref, "/llms.txt"))[1]
     )
     found = await follow_ups(t, site, change["id"])
     assert found["llms_txt"]["outcome"] == "done"
@@ -164,8 +164,8 @@ async def test_a_new_page_missing_from_the_sitemap_read_back_is_not_published(
     listed = (await t.call("viewer", "GET", f"/sites/{site['id']}/changes")).json()
     (rollback,) = [c for c in listed if c["kind"] == "rollback"]
     assert await send(t, test_db, s3_store, rollback["id"]) == "published"
-    assert (await public(ref, "/blog/monsoon-offers"))[0] == 404
-    assert "/blog/monsoon-offers" not in (await public(ref, "/llms.txt"))[1]
+    assert (await public(t, ref, "/blog/monsoon-offers"))[0] == 404
+    assert "/blog/monsoon-offers" not in (await public(t, ref, "/llms.txt"))[1]
     # A page that never published has no follow-ups.
     assert await follow_ups(t, site, change["id"]) == {}
 
@@ -184,7 +184,7 @@ async def test_llms_txt_is_left_alone_where_a_protected_zone_covers_it(
     assert await send(t, test_db, s3_store, change["id"]) == "published"
     asked = await publish_request(t, test_db, change["id"])
     assert "llms_txt" not in asked.payload
-    assert "/blog/monsoon-offers" not in (await public(ref, "/llms.txt"))[1]
+    assert "/blog/monsoon-offers" not in (await public(t, ref, "/llms.txt"))[1]
     found = await follow_ups(t, site, change["id"])
     assert found["llms_txt"]["outcome"] == "skipped"
 
@@ -308,7 +308,7 @@ async def test_search_console_and_indexnow_are_told_through_the_gateway(
     key = str(notify.payload["key"])
     assert indexnow.KEY.fullmatch(key)
     assert notify.payload["urls"] == [url]
-    assert await public(ref, indexnow.key_file_path(key)) == (200, key)
+    assert await public(t, ref, indexnow.key_file_path(key)) == (200, key)
     host = site["base_url"].removeprefix("https://")
     assert {"host": host, "urls": [url]} in wordpress().indexnow.received
     shown_site = await t.made("viewer", "GET", f"/sites/{site['id']}", None)
@@ -340,7 +340,7 @@ async def test_a_failed_notification_never_undoes_the_page(
     site = await site_at(t, ref)
     search = await link(t, site, f"{site['domain']}:sitemap_refused")
     change = await publish_new(t, test_db, s3_store, site, "published")
-    assert (await public(ref, "/blog/monsoon-offers"))[0] == 200
+    assert (await public(t, ref, "/blog/monsoon-offers"))[0] == 200
     assert (await shown(t, site, change["id"]))["status"] == "published"
     found = await follow_ups(t, site, change["id"])
     assert found["sitemap"]["outcome"] == "done"

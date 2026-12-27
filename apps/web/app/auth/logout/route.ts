@@ -8,11 +8,27 @@ import { oidcConfiguration } from "@/lib/oidc";
 import { logoutUrl } from "@/lib/workos";
 
 /**
- * POST only, so a link or image elsewhere cannot sign the user out. `?account=<slot>` signs
+ * Whether the press came from one of this app's own pages. A form on another site can POST
+ * here too, and the cookie deletions in the answer apply even without cookies sent, so a
+ * request whose Origin (or Sec-Fetch-Site) names another site signs nobody out.
+ */
+function fromOurPages(request: NextRequest): boolean {
+  const site = request.headers.get("sec-fetch-site");
+  if (site !== null && site !== "same-origin" && site !== "none") return false;
+  const origin = request.headers.get("origin");
+  return origin === null || origin === new URL(config().webUrl).origin;
+}
+
+/**
+ * POST only, so a link or image elsewhere cannot sign the user out, and only from this
+ * app's own pages (`fromOurPages`). `?account=<slot>` signs
  * out one account and keeps the others (back to the businesses list); without it, or when
  * it was the last one, every account is signed out and so is the provider's session.
  */
 export async function POST(request: NextRequest) {
+  if (!fromOurPages(request)) {
+    return new NextResponse("Sign out from the app itself.", { status: 403 });
+  }
   const cfg = config();
   const accounts = await readAccounts();
   const raw = request.nextUrl.searchParams.get("account");

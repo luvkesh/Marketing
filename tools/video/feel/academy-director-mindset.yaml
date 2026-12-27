@@ -1,0 +1,73 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "warm and proud, giving somebody a promotion"
+open:
+  - "low and mischievous, the first line of a thriller"
+hook:
+  - ["quiet, setting a scene", "gentle and sad"]
+  - ["bright and too cheerful", "chirpy, a salesman", "chirpy and very sure"]
+  - ["impressed", "cold and flat"]
+  - ["tense, a small voice against a big company", "dry, you will not believe this", "pompous and indignant, playing the airline"]
+verdict:
+  - ["grave, a courtroom falls silent", "suspenseful, slowing down"]
+  - "triumphant, justice is done"
+  - ["with a raised eyebrow", "firm, each word clear"]
+weight:
+  - ["warm, let me show you", "light, easy, full of energy"]
+  - "slowing down, straining under the weight"
+  - ["serious, right to the listener", "breaking into a warm smile"]
+new-job:
+  - ["bright, opening a curtain", "amazed and playful"]
+  - ["thoughtful", "firm, the key idea", "curious, a real question"]
+  - ["building up", "proud, announcing it", "delighted, a big warm welcome"]
+sunrise:
+  - ["cheerful, opening a door", "friendly", "playful, relieved"]
+  - "clear, a goal worth remembering"
+  - ["clear", "a little breathless, it is not much"]
+  - ["serious, lowering the voice", "firm and proud, a promise"]
+two-hours:
+  - ["sighing", "disappointed, watching them vanish"]
+  - ["lifting, here is the way out", "clear and rhythmic, counting four treasures"]
+goal:
+  - ["crisp", "crisp and strong", "sure and direct"]
+  - ["dismissive, waving it away", "exact and proud"]
+limits:
+  - ["crisp", "crisp and strong", "clear", "clear"]
+  - "firm, a warning with a smile"
+proof:
+  - ["crisp", "crisp and strong", "wry, a knowing smile", "steady"]
+  - ["sharp, like a detective", "final, no arguing"]
+final-yes:
+  - ["slow, saving the best", "crisp and strong", "brisk, listing the work"]
+  - ["still, holding the moment", "confident and warm"]
+vague:
+  - ["inviting, let's play", "careless, in a hurry"]
+  - ["amused", "laughing, chaos everywhere"]
+  - ["quick", "quicker", "quicker still", "confiding, a little worrying"]
+directed:
+  - ["fresh energy, a new start", "confident, a clear order", "firm"]
+  - ["warm and precise", "curious, inviting"]
+  - ["simple", "simple", "thrilled, a perfect shot"]
+home-page:
+  - ["welcoming, showing somebody their new office", "clear", "light"]
+  - "reassuring"
+  - ["clear and helpful", "light", "encouraging"]
+  - ["pleased, this is the good part", "clear"]
+approvals:
+  - ["helpful", "clear"]
+  - ["leaning in", "reading it out carefully", "serious", "sudden, making the connection"]
+  - ["curious, really asking", "firm, encouraging", "clear", "warm"]
+questions:
+  - ["slowing down, a rule for life", "curious"]
+  - ["like a detective", "pleased", "counting them off"]
+  - ["curious", "clear", "firm, drawing a line"]
+  - ["serious, a friendly warning", "dark humour, almost laughing"]
+road-ahead:
+  - ["excited, unrolling a map", "warm"]
+  - ["bright", "full of energy"]
+  - "clear, gathering speed"
+  - "sure, the moment that counts"
+  - "friendly and encouraging"
+remember:
+  - ["simple, slow", "simple, slow and proud"]
+  - ["steady, counting four treasures", "warm, handing over the keys"]
+  - ["bright, looking ahead", "whispering, full of mystery"]

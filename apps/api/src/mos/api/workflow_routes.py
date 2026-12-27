@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from mos.agents import reports
 from mos.api import sse
-from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.api.deps import BrandScope, Maker, brand_scope, still_allowed
 from mos.core.config import Settings
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
@@ -29,7 +29,8 @@ from mos.workflow import state_machine as sm
 from mos.workflow.models import WorkflowInstance
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["workflows"])
-BrandRead = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
+LIVE_PERMISSION: Final = "brand.read"
+BrandRead = Annotated[BrandScope, Depends(brand_scope(LIVE_PERMISSION))]
 BrandGovern = Annotated[BrandScope, Depends(brand_scope("governance.manage"))]
 
 
@@ -186,6 +187,7 @@ async def _live(
     events: EventStream,
     settings: Settings,
     scope: BrandScope,
+    maker: Maker,
     run_id: UUID | None,
     after: str,
 ) -> AsyncIterator[str]:
@@ -196,6 +198,11 @@ async def _live(
             return
         wait = min(settings.events_heartbeat_seconds, left)
         found = await events.read(scope.ctx.org_id, after, block_ms=max(1, int(wait * 1000)))
+        # Access is read again after every wait (at most a heartbeat apart) and before
+        # anything is sent: someone removed from the team, or from this brand, gets nothing
+        # more and the stream ends (reconnecting is refused).
+        if not await still_allowed(maker, scope, LIVE_PERMISSION):
+            return
         sent = False
         for entry in found:
             after = entry.stream_id
@@ -244,7 +251,7 @@ async def workflow_events(
         else await events.latest(scope.ctx.org_id)
     )
     return StreamingResponse(
-        _live(request, events, request.app.state.settings, scope, run_id, after),
+        _live(request, events, request.app.state.settings, scope, maker, run_id, after),
         media_type="text/event-stream",
         headers=sse.SSE_HEADERS,
     )

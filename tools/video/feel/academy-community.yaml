@@ -1,0 +1,44 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "warm and confident, good news for business"
+hook:
+  - ["easy, everybody thinks so", "turning, with a smile"]
+  - ["opening up, a crowd is watching", "intrigued"]
+hotel-study:
+  - ["interested, a real study", "surprised and pleased"]
+  - ["clear", "honest, then convinced"]
+  - ["leaning in", "fascinated", "satisfied, a fair result"]
+complaint-reply:
+  - ["wry", "bored and robotic, imitating it", "shaking the head"]
+  - ["warm, impressed", "discreet"]
+  - ["soft", "proud, moved"]
+public-private:
+  - ["clear, a simple rule", "generous"]
+  - "discreet, a little lower"
+  - ["serious, a firm warning", "sure, protective"]
+windows:
+  - ["lively, a clock starts ticking", "clear and practical"]
+  - ["helpful, a longer clock", "light"]
+  - "explaining, reassuring"
+  - ["closing a door", "encouraging, urgent"]
+comment-to-message:
+  - ["picturing it", "pleased, a useful rule"]
+  - ["encouraging", "smiling, building a good message"]
+  - "warm, a door opens"
+automation-rules:
+  - ["friendly warning", "clear, a strict clock"]
+  - ["clear and serious", "respectful"]
+  - "warning"
+  - ["leaning in", "firm and human"]
+admin-tools:
+  - ["relieved, good news", "curious, friendly", "pleased"]
+  - "impressed, it does the work for you"
+  - "clear"
+  - ["light", "delighted, a clever trick"]
+group-prompts:
+  - ["rhythmic, a simple habit", "dismissive", "matter of fact"]
+  - ["warm, really asking", "reassuring"]
+  - "delighted, proud of them"
+try-inbox:
+  - "clear and helpful, here it is in the app"
+  - ["serious first", "brisk, in order"]
+  - ["helpful", "relaxed, all calm"]

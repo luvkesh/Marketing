@@ -68,10 +68,8 @@ async def create_organization(
         )
         session.add_all([brand, membership])
         await session.flush()
-        await audit.record(
-            session, ctx, "organization.created", "organization", org_id, {"name": name}
-        )
-        await audit.record(session, ctx, "brand.created", "brand", brand.id, {"name": brand_name})
+        await audit.record(session, ctx, "organization.created", "organization", org_id, {})
+        await audit.record(session, ctx, "brand.created", "brand", brand.id, {})
         await audit.record(
             session, ctx, "membership.created", "membership", membership.id, {"role": "owner"}
         )
@@ -123,7 +121,8 @@ async def create_brand(
     )
     session.add(brand)
     await session.flush()
-    await audit.record(session, ctx, "brand.created", "brand", brand.id, {"name": name})
+    # No name in the kept history: the brand row holds it (``about`` on the audit list).
+    await audit.record(session, ctx, "brand.created", "brand", brand.id, {})
     return brand
 
 

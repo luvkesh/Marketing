@@ -182,11 +182,31 @@ def stills_dir(work: Path, lang: str, shape: str) -> Path:
     return work / lang / ("stills" if shape == "wide" else f"stills-{shape}")
 
 
-def stills(ids: list[str], langs: list[str], shapes: list[str] | None = None) -> int:
+def laid(out: Path) -> list[str]:
+    """What lies on what in the acted scenes drawn in `out`, worst first: words on a picture,
+    and faces and icons partly outside the frame. Only what lasts a second or more, and not
+    what is wholly outside, where the camera is simply elsewhere."""
+    found: list[tuple[int, float, str]] = []
+    for f in sorted(out.glob("*.mp4.json")):
+        seen: dict[tuple[str, str], list[tuple[int, float]]] = {}
+        for x in json.loads(f.read_text()).get("laid", []):
+            if x["words"] or x["part"] <= 85:
+                seen.setdefault((x["words"], x["who"]), []).append((x["part"], x["t"]))
+        for (words, who), times in seen.items():
+            if len(times) >= 2:  # looked at every half second
+                part, t = max(times)
+                what = f'"{words}" on {who}' if words else f"{who} outside the frame"
+                long = len(times) / 2
+                found.append((part, long, f"{f.name.split('.')[0]} at {t} s: {what}, {part}%, {long} s"))
+    return [text for _, _, text in sorted(found, reverse=True)]
+
+
+def stills(ids: list[str], langs: list[str], shapes: list[str] | None = None, look: bool = False) -> int:
     """A still of every motion scene at its end, per language and film shape, with the line
     times guessed from the words (no voice, no recording): a quick look at layout and fit.
-    Without `shapes`, the wide film and the shapes the script asks for. Returns 1 when a
-    scene's text does not fit."""
+    Without `shapes`, the wide film and the shapes the script asks for. With `look`, also lists
+    what lies on what (`laid`), for somebody to look at. Returns 1 when a scene's text does
+    not fit."""
     bad = 0
     for sid in ids:
         script = load(HERE / "scripts" / f"{sid}.yaml")
@@ -198,10 +218,13 @@ def stills(ids: list[str], langs: list[str], shapes: list[str] | None = None) ->
             for shape in shapes or script.shapes():
                 out = stills_dir(HERE / "work" / sid, lang, shape)
                 os.environ["MOSVIDEO_MOTION_STILL"] = "end"
+                os.environ["MOSVIDEO_LAID"] = "1" if look else ""
                 try:
                     seen = film_motion(p, lang, out, shape)
                 finally:
-                    del os.environ["MOSVIDEO_MOTION_STILL"]
+                    del os.environ["MOSVIDEO_MOTION_STILL"], os.environ["MOSVIDEO_LAID"]
+                for m in laid(out) if look else []:
+                    log(f"{sid}/{lang}/{shape}: look: {m}")
                 for m in seen:
                     log(f"{sid}/{lang}/{shape}: {m}")
                 bad += len(seen)

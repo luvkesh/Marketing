@@ -177,7 +177,7 @@ const STANDS = (t) => {
 
 // Words that lie on a picture, or a card that hides part of one: how much of the smaller of the
 // two is under the other. Not a fault by itself (a word may belong on a box), so it is only
-// listed, for somebody to look at (MOSVIDEO_LAID, with stills).
+// listed, for somebody to look at (`stills --laid`). So is a face cut by the frame.
 const LAID = (t) => {
   const out = [];
   const words = [...document.querySelectorAll("#stage .hud")].filter((e) => { const c = getComputedStyle(e); return c.opacity > 0.5 && c.visibility !== "hidden"; });
@@ -190,6 +190,13 @@ const LAID = (t) => {
       const over = (hit / 640) * w * h, part = over / Math.min(w * h, p.share * p.w * p.h);
       if (part > (/^(icon-|minibus|director-chair|gavel|stamp|target|weight)/.test(p.who) ? 0.04 : 0.02)) out.push({ words: e.textContent.trim().slice(0, 40), kind: e.className.replace("hud ", "").split(" ")[0], who: p.who, part: Math.round(part * 100), t });
     }
+  }
+  // A face, or an icon, that the frame cuts: a figure may stand half outside, its face may not.
+  const icons = (window.M.pictures?.(t) ?? []).filter((p) => p.who.startsWith("icon-")).map((p) => ({ who: p.who, left: p.left, right: p.left + p.w, top: p.top, bottom: p.top + p.h }));
+  for (const h of [...(window.M.heads?.(t) ?? []), ...icons]) {
+    const wide = Math.max(0, Math.min(h.right, innerWidth) - Math.max(h.left, 0)), high = Math.max(0, Math.min(h.bottom, innerHeight) - Math.max(h.top, 0));
+    const lost = 1 - (wide * high) / ((h.right - h.left) * (h.bottom - h.top));
+    if (lost > 0.08) out.push({ words: "", kind: "edge", who: h.who, part: Math.round(lost * 100), t });
   }
   return out;
 };

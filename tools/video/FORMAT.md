@@ -309,13 +309,16 @@ the middle of its story and shows the title card after that scene of the first c
 **Room.** Cards one under another keep one space between them, whatever each one holds, and cards
 side by side (the same `y`) are equally high. Words that would stand on somebody's face, on the
 tag or on other words move, all that stand together at once, to the nearest place that is free for
-as long as they are there. `over: true` on words leaves them where they are written.
+as long as they are there. `over: true` on words leaves them where they are written. The scene's
+label stands at the top left, or at the top right when somebody's head is under it.
 
 **Checks.** `stills` and the build look at the words just before each one goes, and at the end:
 text on other text, on a face, unevenly spaced, off the screen, or (tall film) where the apps put
 their own buttons stops the build; `stills` keeps a picture of each fault. `rehearse` also names
 words that come more than 0.7 s after they are said, or go before they can be read
-(`mosvideo/reading.py`). New pictures go in `assets/story/` with a line in its README; no real person's likeness.
+(`mosvideo/reading.py`). `stills --laid` lists what to look at, worst first: words that lie on a
+picture, and faces and icons partly outside the frame. A word may belong on its box and a figure
+may walk in, so none of it stops a build; look at each at the second it names. New pictures go in `assets/story/` with a line in its README; no real person's likeness.
 
 ## More shapes: the 4K master and the social films
 

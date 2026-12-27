@@ -286,6 +286,19 @@ def _said(data: Any, where: str = "") -> Iterator[tuple[str, dict[str, Any]]]:
             yield from _said(v, f"{where}[{i}]")
 
 
+def _outs(data: Any, where: str = "") -> Iterator[str]:
+    """Where a part is told to go with `out: {line: ...}`, which nothing reads: a thing written
+    so stayed up for the whole scene. `until` holds that moment."""
+    if isinstance(data, dict):
+        if isinstance(data.get("out"), dict):
+            yield where
+        for k, v in data.items():
+            yield from _outs(v, f"{where}.{k}" if where else k)
+    elif isinstance(data, list):
+        for i, v in enumerate(data):
+            yield from _outs(v, f"{where}[{i}]")
+
+
 def story_problems(data: dict[str, Any], lines: Sequence[dict[str, str]]) -> list[str]:
     """What would leave an acted scene without a picture, or with something that never happens."""
     out: list[str] = []
@@ -313,6 +326,7 @@ def story_problems(data: dict[str, Any], lines: Sequence[dict[str, str]]) -> lis
             out.append(f"fx[{i}] is {f.get('fx')!r}: one of {', '.join(sorted(EFFECTS))}")
     if not data.get("set"):
         out.append("a story needs set, the place it happens in")
+    out += [f"{where}: write until, not out, for the moment it goes" for where in _outs(data)]
     for where, cue in _said(data):
         line, word = cue.get("line", 0), cue["word"]
         if not is_text(word):

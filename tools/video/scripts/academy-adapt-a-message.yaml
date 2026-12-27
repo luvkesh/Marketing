@@ -105,9 +105,9 @@ chapters:
             drift: 0
             camera:
               - { x: 50, y: 40, zoom: 1.2, narrow: { x: 50, y: 46, zoom: 1.04 } }
-              - { line: 1, word: { en: sixty, hi: पैंसठ }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+              - { line: 0, word: { en: stay in, hi: अंग्रेज़ी }, after: 0.1, x: 50, y: 50, zoom: 1.0, dur: 2.6 }
             cast:
-              - { art: family, x: 14, y: 97, h: 56, enter: fade, acts: [{ do: move, line: 0, word: { en: stay in, hi: अंग्रेज़ी }, after: 0.1, x: 86, dur: 2.6, steps: 9 }, { do: flip, line: 1, word: { en: their own, hi: अपनी भाषा }, after: 0.1, keep: true, turns: 1, dur: 0.3 }, { do: hop, line: 1, word: { en: their own, hi: अपनी भाषा }, after: 0.4, amt: 6 }, { do: hop, line: 2, word: { en: reviews, hi: रिव्यू }, amt: 5 }, { do: move, line: 3, after: -0.2, x: 87, h: 56, dur: 0.8, steps: 3 }, { do: hop, line: 3, word: { en: like home, hi: घर जैसा }, amt: 9 }],
+              - { art: family, x: 14, y: 97, h: 56, enter: fade, acts: [{ do: move, line: 0, word: { en: stay in, hi: अंग्रेज़ी }, after: 0.1, x: 84, dur: 2.6, steps: 9 }, { do: flip, line: 1, word: { en: their own, hi: अपनी भाषा }, after: 0.1, keep: true, turns: 1, dur: 0.3 }, { do: hop, line: 1, word: { en: their own, hi: अपनी भाषा }, after: 0.4, amt: 6 }, { do: hop, line: 2, word: { en: reviews, hi: रिव्यू }, amt: 5 }, { do: move, line: 3, after: -0.2, x: 87, h: 56, dur: 0.8, steps: 3 }, { do: hop, line: 3, word: { en: like home, hi: घर जैसा }, amt: 9 }],
                   tall: { x: 18, y: 84, h: 40, acts: [{ do: move, line: 0, word: { en: stay in, hi: अंग्रेज़ी }, after: 0.1, x: 80, dur: 2.6, steps: 9 }, { do: flip, line: 1, word: { en: their own, hi: अपनी भाषा }, after: 0.1, keep: true, turns: 1, dur: 0.3 }, { do: hop, line: 1, word: { en: their own, hi: अपनी भाषा }, after: 0.4, amt: 5 }, { do: hop, line: 2, word: { en: reviews, hi: रिव्यू }, amt: 5 }, { do: move, line: 3, after: -0.2, x: 70, h: 44, dur: 0.8, steps: 2 }, { do: hop, line: 3, word: { en: like home, hi: घर जैसा }, amt: 8 }] },
                   square: { x: 14, y: 98, h: 42 } }
               - { art: hero-community, x: 13, y: 97, h: 56, line: 3, after: -0.2, enter: pop, acts: [{ do: hop, line: 3, word: { en: like home, hi: घर जैसा }, after: 0.15, amt: 6 }],

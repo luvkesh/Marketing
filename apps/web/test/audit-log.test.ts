@@ -26,6 +26,17 @@ describe("activity history in plain words", () => {
     expect(auditActionLabel("governance.policy.changed")).toBe("Rules changed");
   });
 
+  it("names loyalty, referral, customer group and booking reminder events", () => {
+    expect(auditActionLabel("loyalty.accrued")).toBe("Points earned from orders");
+    expect(auditActionLabel("loyalty.adjusted")).toBe("Points changed by hand");
+    expect(auditActionLabel("customer_groups.snapshot_made")).toBe("Customer groups worked out");
+    expect(auditActionLabel("referral_code.issued")).toBe("Referral code given to a customer");
+    expect(auditActionLabel("recovery_rule.active")).toBe("Booking reminders turned on");
+    expect(auditActionLabel("recovery_rule.paused_by_sender")).toBe(
+      "Booking reminders paused: the person who turned them on can no longer send",
+    );
+  });
+
   it("says what a settings change changed", () => {
     expect(
       auditChange(

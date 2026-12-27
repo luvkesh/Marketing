@@ -49,12 +49,12 @@ function AgentTile({
           {stopped && agent.status === "active" ? "Paused" : VERSION_STATUS[agent.status].label}
         </span>
       </div>
-      <p className="mt-4 text-[12px] font-medium uppercase tracking-wider text-fg-muted">{team}</p>
+      <p className="mt-4 text-[0.75rem] font-medium uppercase tracking-wider text-fg-muted">{team}</p>
       <Link className="tile-title after:absolute after:inset-0 after:rounded-[inherit]" href={href}>
         {name}
       </Link>
-      <p className="mt-1.5 text-[13.5px] leading-relaxed text-fg-muted">{agentDoes(agent.id, agent.role)}</p>
-      <p className="mt-auto pt-4 text-[13px]">
+      <p className="mt-1.5 text-[0.8438rem] leading-relaxed text-fg-muted">{agentDoes(agent.id, agent.role)}</p>
+      <p className="mt-auto pt-4 text-[0.8125rem]">
         {activityLabel(agent.activity)}
         {agent.activity.executions > 0 ? ` · ${spendLabel(agent.activity.cost_nanos)}` : ""}
         {agent.activity.last_run_at ? ` · last ${when(agent.activity.last_run_at)}` : ""}
@@ -111,25 +111,27 @@ export default async function Workforce({
         {/* basis-64: on a phone the words go under the picture instead of squeezing beside it. */}
         <div className="min-w-0 flex-1 basis-64">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">AI team</h1>
-          <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-fg-muted">
+          <p className="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-fg-muted">
             Your marketing department, switched on. They read, plan and draft. Nothing goes out until it passes your
             pauses, AI permissions and rules.
           </p>
           {/* Plain figures, not boxes inside the header's glass (owner rule: no box in a box). */}
-          <dl role="region" aria-label="Summary" className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
-            <div className="min-w-0">
-              <dt className="glass-stat-label">AI helpers in use</dt>
-              <dd className="glass-stat-value">{active}</dd>
-            </div>
-            <div className="min-w-0">
-              <dt className="glass-stat-label">Runs, last {view.days} days</dt>
-              <dd className="glass-stat-value">{runs}</dd>
-            </div>
-            <div className="min-w-0">
-              <dt className="glass-stat-label">AI cost, last {view.days} days</dt>
-              <dd className="glass-stat-value wrap-anywhere">{spendLabel(spend)}</dd>
-            </div>
-          </dl>
+          <section aria-label="Summary" className="mt-6">
+            <dl className="flex flex-wrap gap-x-8 gap-y-3">
+              <div className="min-w-0">
+                <dt className="glass-stat-label">AI helpers in use</dt>
+                <dd className="glass-stat-value">{active}</dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="glass-stat-label">Runs, last {view.days} days</dt>
+                <dd className="glass-stat-value">{runs}</dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="glass-stat-label">AI cost, last {view.days} days</dt>
+                <dd className="glass-stat-value wrap-anywhere">{spendLabel(spend)}</dd>
+              </div>
+            </dl>
+          </section>
         </div>
       </header>
 
@@ -183,7 +185,7 @@ export default async function Workforce({
 
       {unstaffed.length ? (
         <div>
-          <h2 className="mb-3 text-[15px] font-semibold">No AI helper of its own</h2>
+          <h2 className="mb-3 text-[0.9375rem] font-semibold">No AI helper of its own</h2>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {unstaffed.map((d) => (
               <section key={d.key} role="region" aria-label={departmentName(d.key)} className="tile tile-quiet">
@@ -191,7 +193,7 @@ export default async function Workforce({
                   <Art name="users" size={40} />
                 </span>
                 <h3 className="mt-3 font-medium">{team(d.key, d.code)}</h3>
-                <p className="mt-1 text-[13px] text-fg-muted">
+                <p className="mt-1 text-[0.8125rem] text-fg-muted">
                   {d.key === "governance"
                     ? "No AI helpers here: these controls are always yours."
                     : "No AI helpers here yet. People do this work, or helpers in other departments prepare it, and it follows your AI permissions and pauses."}

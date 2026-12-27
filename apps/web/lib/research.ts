@@ -1,6 +1,8 @@
 import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
+import { dateOnly } from "./when";
+
 export type Finding = Schemas["ResearchFindingOut"];
 export type Source = Schemas["ResearchSourceOut"];
 export type Citation = Schemas["ResearchCitationIn"];
@@ -119,17 +121,9 @@ export function recordedBy(
   return (f.created_by_id && names[f.created_by_id]) || "a person";
 }
 
-/**
- * "17 Dec 2026" on the brand's clock: pass the brand's zone (lib/brand-time.ts). Pages that
- * do not pass one yet still read India time.
- */
+/** "1 Jan 2027": the day of a moment in the business's time zone (t4-07: not India's). */
 export function day(iso: string, timeZone: string): string {
-  return new Date(iso).toLocaleDateString("en-IN", {
-    timeZone,
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return dateOnly(iso, timeZone);
 }
 
 /** Where a person can open a source, or null when it has no page in the product or online. */

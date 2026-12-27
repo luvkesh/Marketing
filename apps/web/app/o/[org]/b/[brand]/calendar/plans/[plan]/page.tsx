@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { placement } from "@/lib/calendar";
 import {
   approveLabel,
@@ -18,6 +19,7 @@ import {
   WAITING,
 } from "@/lib/monthly-plans";
 import { dayLabel } from "@/lib/periods";
+import { dateOnly } from "@/lib/when";
 
 import { loadChoices, type Names } from "../../choices";
 import { decidePlan } from "../actions";
@@ -29,7 +31,7 @@ export default async function MonthlyPlanPage({ params }: { params: Promise<{ or
   const base = `/o/${org}/b/${brand}`;
   const returnTo = `${base}/calendar/plans/${id}`;
   const client = await api(returnTo);
-  const [p, { names }, kits] = await Promise.all([
+  const [p, { names }, kits, timeZone] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/monthly-plans/{plan_id}", {
         params: { path: { org_id: org, brand_id: brand, plan_id: id } },
@@ -41,6 +43,7 @@ export default async function MonthlyPlanPage({ params }: { params: Promise<{ or
         params: { path: { org_id: org, brand_id: brand } },
       })
       .then((r) => data(r, returnTo)),
+    brandTimeZone(org, brand),
   ]);
   // A plan made by "Plan my month" is decided with its month plan, not here.
   const kit = kits.find((k) => k.plan?.id === p.id);
@@ -61,7 +64,7 @@ export default async function MonthlyPlanPage({ params }: { params: Promise<{ or
       {IN_PROGRESS.includes(p.status) ? <PollRefresh seconds={5} /> : null}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-6">
-          <Card className="flex flex-col gap-2 text-[13px]">
+          <Card className="flex flex-col gap-2 text-[0.8125rem]">
             <div className="flex flex-wrap gap-1.5">
               <Badge tone={status.tone}>{status.label}</Badge>
               {p.review ? <Badge tone={REVIEW_LABEL[p.review.verdict].tone}>{REVIEW_LABEL[p.review.verdict].label}</Badge> : null}
@@ -95,7 +98,7 @@ export default async function MonthlyPlanPage({ params }: { params: Promise<{ or
             ) : null}
             {p.decided_at ? (
               <p className="text-fg-muted">
-                {p.status === "applied" ? "Approved" : "Rejected"} by a person on {dayLabel(p.decided_at.slice(0, 10))}
+                {p.status === "applied" ? "Approved" : "Rejected"} by a person on {dateOnly(p.decided_at, timeZone)}
                 {p.note ? `: ${p.note}` : "."}
               </p>
             ) : null}
@@ -106,7 +109,7 @@ export default async function MonthlyPlanPage({ params }: { params: Promise<{ or
               Items
             </h2>
             {p.items.length === 0 ? (
-              <p className="text-[13px] text-fg-muted">The AI planner has not drafted any items yet.</p>
+              <p className="text-[0.8125rem] text-fg-muted">The AI planner has not drafted any items yet.</p>
             ) : (
               <ol className="flex flex-col gap-2">
                 {[...p.items]
@@ -124,7 +127,7 @@ export default async function MonthlyPlanPage({ params }: { params: Promise<{ or
             <h2 id="decide-plan" className="font-medium">
               Decide
             </h2>
-            <p className="text-[13px]">
+            <p className="text-[0.8125rem]">
               This plan is part of the month plan for {month}. Approve or reject it there, with its ideas and strategy.
             </p>
             <Link href={`${base}/calendar/month-plan/${kit.id}`} className="text-sm text-accent hover:underline">
@@ -170,7 +173,7 @@ function ItemCard({ i, names, entryHref }: { i: PlanItem; names: Names; entryHre
   ].filter(Boolean);
   return (
     <li>
-      <article aria-label={`Item: ${i.topic}`} className="rounded-md border border-border p-3 text-[13px]">
+      <article aria-label={`Item: ${i.topic}`} className="rounded-md border border-border p-3 text-[0.8125rem]">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="font-medium">{i.topic}</span>
           {i.issues.length > 0 ? <Badge tone="danger">Breaks the rules</Badge> : null}

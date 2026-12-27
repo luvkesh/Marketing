@@ -310,7 +310,18 @@ export function OwnSignIn({
             ))}
             {channels.length === 0 ? (
               <p role="alert" className="text-sm text-danger">
-                Codes by text or WhatsApp aren&apos;t switched on yet. Please contact us.
+                Codes by text or WhatsApp aren&apos;t switched on yet.{" "}
+                {state.contact ? (
+                  <>
+                    Please write to{" "}
+                    <a href={`mailto:${state.contact}`} className="font-medium underline">
+                      {state.contact}
+                    </a>
+                    .
+                  </>
+                ) : (
+                  "Please contact us."
+                )}
               </p>
             ) : null}
             <BackButton busy={busy} />

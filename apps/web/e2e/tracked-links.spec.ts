@@ -62,11 +62,18 @@ test("links & bio page: a link counts its clicks, sends visitors on with its own
   await live.getByRole("button", { name: "Archive" }).click();
   await live.getByRole("button", { name: "Yes, archive it" }).click();
   await expect(page.getByTestId("tracked-link").filter({ hasText: "Book a stay" })).toContainText("archived");
-  expect((await request.get(new URL(address).pathname, { maxRedirects: 0 })).status()).toBe(404);
+  // A closed address sends the visitor to the "This link does not work" page, a real 404 (t2-4).
+  const closed = await request.get(new URL(address).pathname, { maxRedirects: 0 });
+  expect(closed.status()).toBe(302);
+  expect(new URL(closed.headers()["location"] ?? "", "http://x").pathname).toBe("/pay/gone");
+  expect((await request.get(new URL(address).pathname)).status()).toBe(404);
   await visitor.reload();
   await expect(visitor.getByText("Nothing here yet")).toBeVisible();
   await visitor.close();
   // A changed address is not found.
-  expect((await request.get("/l/AAAAAAAA", { maxRedirects: 0 })).status()).toBe(404);
-  expect((await request.get(`/pay/go/${"A".repeat(64)}`, { maxRedirects: 0 })).status()).toBe(404);
+  const unknown = await request.get("/l/AAAAAAAA", { maxRedirects: 0 });
+  expect(unknown.status()).toBe(302);
+  expect((await request.get("/l/AAAAAAAA")).status()).toBe(404);
+  expect((await request.get(`/pay/go/${"A".repeat(64)}`, { maxRedirects: 0 })).status()).toBe(302);
+  expect((await request.get(`/pay/go/${"A".repeat(64)}`)).status()).toBe(404);
 });

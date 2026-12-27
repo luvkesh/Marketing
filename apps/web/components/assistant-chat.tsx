@@ -326,7 +326,7 @@ export function AssistantChat({
         aria-label={`Request: ${proposal.summary}`}
         className="border-l-2 border-accent/60 py-1 pl-3.5"
       >
-        <p className="text-[12px] font-medium text-fg-muted">
+        <p className="text-[0.75rem] font-medium text-fg-muted">
           {state === "confirmed" ? "Done" : state === "failed" ? "Not done" : "For you to confirm"}
         </p>
         <p className="mt-1 text-sm text-pretty">{proposal.summary}</p>
@@ -344,11 +344,11 @@ export function AssistantChat({
             >
               Not now
             </Button>
-            {left ? <span className="text-[12px] text-fg-muted">{left}</span> : null}
+            {left ? <span className="text-[0.75rem] text-fg-muted">{left}</span> : null}
           </div>
         ) : null}
         {state === "waiting" && notNow.has(key) ? (
-          <p className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-fg-muted">
+          <p className="mt-2 flex flex-wrap items-center gap-2 text-[0.8125rem] text-fg-muted">
             Nothing was done.
             <Button
               type="button"
@@ -368,19 +368,19 @@ export function AssistantChat({
         ) : null}
         {state === "confirmed" ? (
           <div className="mt-2 flex flex-col items-start gap-2">
-            <p className="flex gap-1.5 text-[13px] text-success">
+            <p className="flex gap-1.5 text-[0.8125rem] text-success">
               <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
               <span className="text-fg">{proposal.result_text ?? "Done."}</span>
             </p>
             {result ? follow(result, `See it on ${result.label}`) : null}
           </div>
         ) : null}
-        {state === "failed" ? <p className="mt-2 text-[13px] text-danger">{failureSentence(proposal)}</p> : null}
+        {state === "failed" ? <p className="mt-2 text-[0.8125rem] text-danger">{failureSentence(proposal)}</p> : null}
         {state === "expired" ? (
-          <p className="mt-2 text-[13px] text-fg-muted">This request expired. Ask again if you still want it.</p>
+          <p className="mt-2 text-[0.8125rem] text-fg-muted">This request expired. Ask again if you still want it.</p>
         ) : null}
         {cardErrors[key] ? (
-          <p role="alert" className="mt-2 text-[13px] text-danger">
+          <p role="alert" className="mt-2 text-[0.8125rem] text-danger">
             {cardErrors[key]}
           </p>
         ) : null}
@@ -404,10 +404,10 @@ export function AssistantChat({
                   />
                 ))}
               </span>
-              <span className="text-[13px] text-fg-muted">{STATE_LABEL.pending}</span>
+              <span className="text-[0.8125rem] text-fg-muted">{STATE_LABEL.pending}</span>
             </div>
             {stalled && isLast ? (
-              <div className="flex flex-wrap items-center gap-2 text-[13px] text-fg-muted">
+              <div className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-fg-muted">
                 {STALLED_TEXT}
                 <Button
                   type="button"
@@ -447,7 +447,7 @@ export function AssistantChat({
           {destination && !stepUp ? follow(destination, `Go to ${destination.label}`) : null}
           {destination && stepUp ? (
             <div className="w-full border-l-2 border-border py-1 pl-3.5">
-              <p className="flex gap-1.5 text-[13px]">
+              <p className="flex gap-1.5 text-[0.8125rem]">
                 <KeyRound aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-fg-muted" />
                 This change needs a second sign-in step, so you make it on its own page.
               </p>
@@ -455,7 +455,7 @@ export function AssistantChat({
                 {follow(destination, `Open ${destination.label}`)}
                 {suggested.length ? (
                   <Disclosure label="Show what was suggested" openLabel="Hide what was suggested">
-                    <ul className="list-disc space-y-0.5 pl-5 text-[13px] text-fg-muted">
+                    <ul className="list-disc space-y-0.5 pl-5 text-[0.8125rem] text-fg-muted">
                       {suggested.map((line) => (
                         <li key={line}>{line}</li>
                       ))}
@@ -475,17 +475,17 @@ export function AssistantChat({
             </Button>
           ) : null}
           {details ? (
-            <Disclosure className="text-[13px]">
-              <div className="space-y-2 text-[13px] text-fg-muted">
+            <Disclosure className="text-[0.8125rem]">
+              <div className="space-y-2 text-[0.8125rem] text-fg-muted">
                 {message.proposals.map((p) => (
                   <p key={p.index}>
-                    Confirming “{p.summary}” needs the permission <code className="font-mono text-[12px]">{p.permission}</code>.
+                    Confirming “{p.summary}” needs the permission <code className="font-mono text-[0.75rem]">{p.permission}</code>.
                   </p>
                 ))}
                 {message.source_refs.length ? (
                   <div>
                     <p>What the answer is based on:</p>
-                    <ul className="mt-1 list-disc pl-5 font-mono text-[12px]">
+                    <ul className="mt-1 list-disc pl-5 font-mono text-[0.75rem]">
                       {message.source_refs.map((ref) => (
                         <li key={ref}>{ref}</li>
                       ))}
@@ -538,7 +538,7 @@ export function AssistantChat({
                   <span className="sr-only">You: </span>
                   {outgoing}
                 </p>
-                <span className="text-[12px] text-fg-muted">Sending…</span>
+                <span className="text-[0.75rem] text-fg-muted">Sending…</span>
               </li>
             ) : null}
           </ol>
@@ -561,7 +561,7 @@ export function AssistantChat({
                     type="button"
                     disabled={sending}
                     onClick={() => void send(text, false)}
-                    className="rounded-full border border-border bg-surface-raised px-3 py-1.5 text-[13px] shadow-xs transition-colors duration-150 ease-soft hover:border-fg-muted/40 hover:bg-surface-muted disabled:opacity-50"
+                    className="rounded-full border border-border bg-surface-raised px-3 py-1.5 text-[0.8125rem] shadow-xs transition-colors duration-150 ease-soft hover:border-fg-muted/40 hover:bg-surface-muted disabled:opacity-50"
                   >
                     {text}
                   </button>
@@ -580,7 +580,7 @@ export function AssistantChat({
         }}
       >
         {error ? (
-          <p role="alert" className="mb-2 text-[13px] text-danger">
+          <p role="alert" className="mb-2 text-[0.8125rem] text-danger">
             {error}
           </p>
         ) : null}
@@ -596,7 +596,7 @@ export function AssistantChat({
             maxLength={MAX_TEXT}
             aria-describedby={hintId}
             placeholder="Ask a question, or say what you need…"
-            className="max-h-40 min-h-6 flex-1 resize-none [@media(max-height:500px)]:max-h-20 bg-transparent py-0.5 text-[16px] outline-none sm:pointer-fine:text-sm [field-sizing:content] placeholder:text-fg-muted"
+            className="max-h-40 min-h-6 flex-1 resize-none [@media(max-height:500px)]:max-h-20 bg-transparent py-0.5 text-[1rem] outline-none sm:pointer-fine:text-sm [field-sizing:content] placeholder:text-fg-muted"
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing && !coarse) {
@@ -619,7 +619,7 @@ export function AssistantChat({
         <p
           id={hintId}
           className={cn(
-            "mt-1.5 text-[12px] text-fg-muted",
+            "mt-1.5 text-[0.75rem] text-fg-muted",
             !aiOff && !waiting && "[@media(max-height:500px)]:sr-only",
           )}
         >

@@ -91,6 +91,37 @@ export async function unseal<T>(
   }
 }
 
+/** What is kept of an account signed out: no token that could still be used. */
+export function signedOutCopy(account: Session): Session {
+  return {
+    accessToken: "",
+    expiresAt: 0,
+    email: account.email,
+    ...(account.subject ? { subject: account.subject } : {}),
+    ...(account.orgs ? { orgs: account.orgs } : {}),
+  };
+}
+
+/**
+ * The account cookie `value` (sealed for `name`) turned into its signed-out copy, kept for
+ * `keepSeconds`, for when the sign-in ended without the person signing out (WorkOS refused
+ * the refresh token): the account stays listed as signed out with "Sign in again" instead of
+ * vanishing (r4-06). Null when the cookie cannot be read.
+ */
+export async function signedOutCookie(
+  value: string | undefined,
+  name: string,
+  secret: string,
+  keepSeconds: number,
+  now = Math.floor(Date.now() / 1000),
+): Promise<{ value: string; until: number } | null> {
+  if (!secret) return null;
+  const session = await unseal<Session>(value, secret, name);
+  if (!session?.email) return null;
+  const until = now + keepSeconds;
+  return { value: await seal(signedOutCopy(session), secret, name, until), until };
+}
+
 /**
  * Only same-site relative paths, so a crafted returnTo cannot redirect off-site. Browsers
  * (and `new URL`) drop tabs and line breaks from an address, so "/\t/evil.example" would

@@ -75,6 +75,10 @@ class Publishing:
     # bot can't read a channel's messages): the send's own answer, which names the post,
     # is the verification, and read_post refuses.
     read_back: bool = True
+    # The platform fetches the post's pictures and videos itself from links we give (Meta's
+    # ``image_url``, ``video_url``, ``file_url``): the engine hands the connector a
+    # short-lived download link per file for the one send (``ApprovedAction.media_urls``).
+    fetches_media: bool = False
 
     def format(self, key: str) -> PublishFormat | None:
         return next((f for f in self.formats if f.format == key), None)
@@ -589,6 +593,10 @@ class ApprovedAction:
     # code, or Meta's user id). The engine gives it to the worker for one call from the
     # brand's contacts; it is never part of the request, so it stays out of the audit log.
     recipient: str | None = None
+    # Short-lived download links to the post's files, in the order of ``payload["media"]``,
+    # for a platform that fetches them itself (``Publishing.fetches_media``). The engine
+    # makes them for one send; like ``recipient`` they are never part of the request.
+    media_urls: tuple[str, ...] = field(default=(), repr=False, compare=False)
 
 
 @dataclass(frozen=True)

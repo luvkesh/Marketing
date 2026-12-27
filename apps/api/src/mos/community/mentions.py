@@ -121,6 +121,21 @@ def draft_for(marks: Brandmarks, thread: CommunityThread) -> str:
     return text[:MAX_DRAFT]
 
 
+def _norm(text: str) -> str:
+    return " ".join(text.split()).rstrip(".…!? ").casefold()
+
+
+def scanned(title: str | None, text: str | None) -> str:
+    """The words scanned for a mention: the title and the text, the title once when the
+    text already starts with it (a thread whose text repeats its title)."""
+    head, body = (title or "").strip(), (text or "").strip()
+    if not head:
+        return body
+    if not body or _norm(body).startswith(_norm(head)):
+        return body or head
+    return f"{head}\n{body}"
+
+
 async def brandmarks(session: AsyncSession, brand_id: UUID) -> Brandmarks:
     brand = await session.get(Brand, brand_id)
     if brand is None:
@@ -162,7 +177,7 @@ async def find(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -> Found:
     now = datetime.now(UTC)
     new = linked = 0
     for t in threads:
-        body = f"{t.title}\n{t.text}"
+        body = scanned(t.title, t.text)
         hit = named(marks, body)
         if hit is None:
             continue

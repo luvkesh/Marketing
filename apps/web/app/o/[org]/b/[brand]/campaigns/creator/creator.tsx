@@ -17,9 +17,10 @@ import {
   STARTERS,
   STORIES,
   toPart,
-  wallClock,
+  postWhen,
   WEEKDAYS,
 } from "@/lib/post-series";
+import { startingKpi } from "@/lib/inspirations";
 import { callAction } from "@/lib/recovery";
 
 import { addFollowUp, createSeries, type MadeState, previewFollowUp, previewSeries } from "./actions";
@@ -30,7 +31,8 @@ interface Option {
 }
 
 export interface CreatorChoices {
-  objectives: Option[];
+  /** Active goals, each with the number its posts start on (lib/inspirations.ts goalKpi). */
+  objectives: (Option & { kpi: string })[];
   kpiGroups: { label: string; items: Option[] }[];
   channels: (Option & { formats: Option[] })[];
 }
@@ -51,9 +53,15 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
   const [type, setType] = useState<CampaignType>(first.campaignType);
   const [description, setDescription] = useState("");
   const [goal, setGoal] = useState(choices.objectives[0]?.id ?? "");
-  // Posts are judged by engagement by default (the engagement rate on reach), when the registry has it.
+  // Posts start on the chosen goal's number (its main target, else its kind's), as posts made
+  // in the Studio do; the person can pick another.
   const all = choices.kpiGroups.flatMap((g) => g.items);
-  const [kpi, setKpi] = useState((all.find((k) => k.id === "er_reach") ?? all[0])?.id ?? "");
+  const kpiFor = (id: string) => startingKpi(choices.objectives.find((o) => o.id === id)?.kpi, all);
+  const [kpi, setKpi] = useState(() => kpiFor(choices.objectives[0]?.id ?? ""));
+  const chooseGoal = (id: string) => {
+    setGoal(id);
+    setKpi(kpiFor(id));
+  };
   const [parts, setParts] = useState<PartDraft[]>(
     followUp
       ? [
@@ -215,7 +223,7 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
           ) : null
         ) : (
           <section aria-labelledby="starters" className="flex flex-col gap-3">
-            <h2 id="starters" className="text-[17px] font-semibold">
+            <h2 id="starters" className="text-[1.0625rem] font-semibold">
               Start from an example
             </h2>
             <div className="camp-starters">
@@ -271,7 +279,7 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field id="series-goal" label="Goal">
-                  <Select id="series-goal" value={goal} onChange={(e) => setGoal(e.target.value)}>
+                  <Select id="series-goal" value={goal} onChange={(e) => chooseGoal(e.target.value)}>
                     {choices.objectives.map((o) => (
                       <option key={o.id} value={o.id}>
                         {o.label}
@@ -344,10 +352,10 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
           <div className="camp-new-head !mb-0">
             <Art name="calendar" size={44} />
             <div>
-              <h2 id="posts-heading" className="text-[17px] font-semibold">
+              <h2 id="posts-heading" className="text-[1.0625rem] font-semibold">
                 The posts
               </h2>
-              <p className="text-[13px] text-fg-muted">See every day and topic before anything is planned.</p>
+              <p className="text-[0.8125rem] text-fg-muted">See every day and topic before anything is planned.</p>
             </div>
           </div>
           {problems.length ? (
@@ -374,24 +382,24 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
           </div>
           {!preview && !pending ? (
             // Why "Plan the posts" waits: the person sees the days before anything is planned.
-            <p className="text-[13px] text-fg-muted">Press Show the posts first to see the days. After any change, show them again.</p>
+            <p className="text-[0.8125rem] text-fg-muted">Press Show the posts first to see the days. After any change, show them again.</p>
           ) : null}
           {preview ? (
             <div className="flex flex-col gap-5">
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 Times are in your business&apos;s time zone ({preview.timezone}
                 ).
               </p>
               {preview.parts.map((part) => (
                 <div key={part.name} className="flex flex-col gap-2">
-                  <h3 className="text-[15px] font-semibold">
+                  <h3 className="text-[0.9375rem] font-semibold">
                     {part.name} · {part.posts.length === 1 ? "1 post" : `${part.posts.length} posts`}
                   </h3>
                   <ol className="camp-posts" aria-label={`Posts of ${part.name}`}>
                     {part.posts.map((x) => (
                       <li key={x.number} className="camp-post">
                         <span className="camp-post-number">{x.number}</span>
-                        <span className="camp-post-when">{wallClock(x.planned_local, new Date().getFullYear())}</span>
+                        <span className="camp-post-when">{postWhen(x.planned_local, preview.timezone)}</span>
                         <span className="camp-post-topic">{x.topic}</span>
                         <details>
                           <summary>What the AI writer is told</summary>
@@ -400,12 +408,12 @@ export function Creator({ org, brand, choices, followUp }: { org: string; brand:
                       </li>
                     ))}
                   </ol>
-                  {part.left_out.length ? <p className="text-[13px] text-fg-muted">Left out: {part.left_out.join(" ")}</p> : null}
+                  {part.left_out.length ? <p className="text-[0.8125rem] text-fg-muted">Left out: {part.left_out.join(" ")}</p> : null}
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               Each post goes on the Calendar as a planned post with notes on its place in the story. Your AI writer makes each one from those notes,
               and nothing goes out without the usual checks and someone else&apos;s approval.
             </p>
@@ -479,7 +487,7 @@ function PartForm({
 
       {p.kind === "weekly" ? (
         <div className="flex flex-col gap-2">
-          <span className="text-[13px] font-medium">On</span>
+          <span className="text-[0.8125rem] font-medium">On</span>
           <div className="mos-segmented flex-wrap" role="group" aria-label="Days of the week">
             {WEEKDAYS.map((d, n) => (
               <button

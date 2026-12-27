@@ -69,6 +69,9 @@ class CompanyProfileContent(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
     legal_identity: str | None = Field(default=None, max_length=300)
+    # The business's postal address. Campaign email footers name the sender with it
+    # (CAN-SPAM and bulk-sender guidance ask for one); left out of them when not given.
+    postal_address: str | None = Field(default=None, max_length=300)
     industry: str | None = Field(default=None, max_length=200)
     business_category: str | None = Field(default=None, max_length=200)
     # Where the business is found online, given at the start of setup: the site's domain

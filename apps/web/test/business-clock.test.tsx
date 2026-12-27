@@ -39,7 +39,7 @@ describe("dates on the business's clock (D10)", () => {
     expect(day(late, "America/New_York")).toBe("17 Dec 2026");
     expect(day(late, "Asia/Dubai")).toBe("18 Dec 2026");
     expect(read("app/o/[org]/b/[brand]/research/search-queries/[report]/page.tsx")).toContain(
-      "day(r.computed_at, zone)",
+      "day(r.computed_at, timeZone)",
     );
   });
 
@@ -52,7 +52,7 @@ describe("dates on the business's clock (D10)", () => {
 
   it("formats plan days in the brand's zone and AI search check days as the calendar day they are", () => {
     const plan = read("app/o/[org]/b/[brand]/plan/plan-choices.tsx");
-    expect(plan).toContain("await brandTimeZone(org, brand)");
+    expect(plan).toContain("dateOnly(request.created_at, timeZone)");
     expect(plan).not.toMatch(/toLocaleDateString\("en-IN", \{ dateStyle: "medium" \}\)/);
     expect(read("app/o/[org]/b/[brand]/ai-search/page.tsx")).toContain('month: "short", timeZone: "UTC"');
   });

@@ -27,7 +27,7 @@ export function WhatsAppTemplatePanel({
         WhatsApp templates
       </h2>
       {templates.length === 0 ? (
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           A broadcast is sent as a message template Meta approved. None has been made from this content yet.
         </p>
       ) : (

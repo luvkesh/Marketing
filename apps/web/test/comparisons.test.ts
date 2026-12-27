@@ -8,6 +8,7 @@ import {
   csvField,
   moneyCsv,
   rowLabel,
+  spendCoverage,
   whyMissing,
   type CampaignMoney,
   type Compared,
@@ -72,7 +73,7 @@ describe("the money spreadsheet", () => {
         { key: "orders:INR", kind: "orders", currency: "INR", now: v("228", "count", null), before: v("200", "count", null), change: v("14.0", "percent", null), movement: "up", better: true },
       ],
     } as Compared;
-    const campaigns = { data_realm: "demo", model: "last_touch", lines: [] } as unknown as CampaignMoney;
+    const campaigns = { data_realm: "demo", model: "last_touch", lines: [], notes: [] } as unknown as CampaignMoney;
     // A count of orders carries no currency, in its label or its currency cell.
     expect(moneyCsv(compared, campaigns).split("\r\n")[1]).toBe("compared,Orders,,228,200,14.0,measured,,sample");
   });
@@ -150,7 +151,7 @@ describe("the money spreadsheet", () => {
       data_realm: "demo",
       rows: [],
     } as unknown as Compared;
-    const campaigns = { data_realm: "demo", model: "last_touch", lines: [] } as unknown as CampaignMoney;
+    const campaigns = { data_realm: "demo", model: "last_touch", lines: [], notes: [] } as unknown as CampaignMoney;
     const summary: MoneySummary = {
       data_realm: "demo",
       currencies: ["INR"],
@@ -172,6 +173,61 @@ describe("the money spreadsheet", () => {
     expect(lines).toContain("ai_use,AI cost,,,unavailable,Sample numbers count no AI use.,sample");
     expect(lines).toContain("customers,New customers,,175,measured,,sample");
     expect(lines).toContain("customers,Returning customers,,30,measured,,sample");
+  });
+
+  it("writes what the page says beside the numbers: why a change is missing, partial spend, AI per customer, links and blocked crediting", () => {
+    const compared = {
+      days: 7,
+      first_day: "2026-12-17",
+      last_day: "2026-12-23",
+      before_first_day: "2026-12-10",
+      before_last_day: "2026-12-16",
+      time_zone: "Asia/Kolkata",
+      data_realm: "live",
+      rows: [
+        {
+          key: "sales:INR",
+          kind: "sales",
+          currency: "INR",
+          now: v("100.00"),
+          before: v("0.00"),
+          change: { ...v(null, "percent", null), reason: "The period before was zero, so a change in percent cannot be given." },
+          movement: "unknown",
+          better: null,
+        },
+      ],
+    } as Compared;
+    const blocked = "No sale can be credited to a campaign this way: only 42.9% of orders came with a visit we can trace.";
+    const campaigns = { data_realm: "live", model: "linear", lines: [], notes: [blocked, "Profit after ad spend is ..."] } as unknown as CampaignMoney;
+    const partly = "Ad spend covers 30 of 90 days only: the other days have no ad spend readings, so this may count too little spend.";
+    const summary: MoneySummary = {
+      data_realm: "live",
+      currencies: ["INR"],
+      spend: [{ currency: "INR", confirmed_minor: 100, estimated_minor: 0, value: { notes: ["Other.", partly] } }],
+      ai_cost: [{ currency: "USD", cost_minor: 12, calls: 3 }],
+      cac_ai: { ...v("0.12", "currency", "USD"), classification: "calculated" },
+      customers: { new: 1, returning: 0, orders_without_customer: 0 },
+      roas: [],
+    };
+    const links = {
+      payments: 1,
+      received: { ...v("49900"), classification: "measured" },
+      links: [{ name: "Link A", code: "MDX652V7", payments: 1, received: v("49900") }],
+    };
+    expect(spendCoverage(summary.spend)).toBe(partly);
+    expect(spendCoverage([{ value: { notes: [] } }])).toBeNull();
+    const lines = moneyCsv(compared, campaigns, "INR", summary, links).split("\r\n");
+    // Both values there: the empty change cell says why.
+    expect(lines[1]).toBe(
+      "compared,Sales after refunds (INR),INR,100.00,0.00,,measured,\"Change: The period before was zero, so a change in percent cannot be given.\",real",
+    );
+    expect(lines).toContain(`by_campaign,,,,,,,,Shared equally,${blocked},real`);
+    expect(lines).toContain(`spend_days,Days with ad spend readings,,,note,"${partly}",real`);
+    expect(lines).toContain("ai_use,AI cost to win a new customer,USD,0.12,calculated,,real");
+    expect(lines).toContain("payment_links,Received through links (already in sales),INR,499.00,1,measured,,real");
+    expect(lines).toContain("payment_links,Link A (MDX652V7),INR,499.00,1,measured,,real");
+    // No links section for sample numbers (none passed).
+    expect(moneyCsv(compared, campaigns, "INR", summary).includes("payment_links")).toBe(false);
   });
 
   it("words a number that needs how sales are credited", () => {

@@ -37,7 +37,7 @@ export function TabsTrigger({
       className={cn(
         "inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium text-fg-muted",
         "transition-[color,background-color,box-shadow] duration-150 ease-soft hover:text-fg",
-        "data-[state=active]:bg-surface-raised data-[state=active]:text-fg data-[state=active]:shadow-sm",
+        // The chosen tab's emerald pill is in styles.css ([data-slot="tabs-trigger"][data-state="active"]).
         "disabled:pointer-events-none disabled:opacity-50",
         className,
       )}
@@ -57,7 +57,11 @@ export function TabsContent({ className, ...props }: ComponentProps<typeof TabsP
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
-      className={cn("outline-none data-[state=active]:animate-in data-[state=active]:fade-in-0", className)}
+      className={cn(
+        // A panel is a Tab stop (Radix): it shows the same focus outline as everything else.
+        "rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus data-[state=active]:animate-in data-[state=active]:fade-in-0",
+        className,
+      )}
       {...props}
     />
   );

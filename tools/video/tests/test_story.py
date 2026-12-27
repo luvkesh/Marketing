@@ -1,0 +1,187 @@
+"""Acted scenes (motion/story.js): moments tied to spoken words, sounds that come with the
+picture and stay soft, and a film that opens in the middle of its story."""
+
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+
+from mosvideo import motion, sfx
+from mosvideo.audio import RATE, VOICE_RMS_DB, _db, vtt
+from mosvideo.pace import rests, said_at
+from mosvideo.plan import INTRO_MIN, plan
+from mosvideo.script import load
+
+HERE = Path(__file__).resolve().parents[1]
+LESSON = HERE / "scripts/academy-director-mindset.yaml"
+SAID = [
+    motion.Said(0.2, 4.0, "He asked the chatbot. It said yes."),
+    motion.Said(4.6, 3.0, "It was wrong."),
+]
+
+
+def test_a_moment_comes_with_its_word() -> None:
+    assert motion.moment({"line": 1}, SAID, "en") == 4.6
+    assert motion.moment({"line": 1, "after": -0.4}, SAID, "en") == 4.2
+    early = motion.moment({"line": 0, "word": {"en": "chatbot"}}, SAID, "en")
+    late = motion.moment({"line": 0, "word": {"en": "IT SAID"}}, SAID, "en")
+    assert 0.2 < early < late < 4.2
+    # The voice rests at the full stop, so what follows it comes later than its letters say.
+    letters = SAID[0][2].index("It said") / len(SAID[0][2]) * 4.0 + 0.2
+    assert late > letters
+    with pytest.raises(ValueError, match="not said in line 1"):
+        motion.moment({"line": 1, "word": {"en": "right"}}, SAID, "en")
+
+
+def _take(*parts: float) -> np.ndarray[Any, Any]:
+    """A take: seconds of voice, seconds of rest, and so on in turn."""
+    rng = np.random.default_rng(3)
+    made = [
+        (rng.standard_normal(int(p * RATE)) * 0.1 if i % 2 == 0 else np.zeros(int(p * RATE)))
+        for i, p in enumerate(parts)
+    ]
+    return np.concatenate(made).astype(np.float32)
+
+
+def test_a_word_is_heard_where_the_take_says_it() -> None:
+    text = "One. The goal, and nothing else. You decide."
+    take = _take(0.4, 0.8, 0.7, 0.2, 1.1, 0.5, 0.9)
+    assert [(round(a, 1), round(b, 1)) for a, b in rests(take, RATE)] == [(0.4, 1.2), (1.9, 2.1), (3.2, 3.7)]
+    said = dict(said_at(text, take, RATE))
+    assert said[0] == 0.0
+    assert said[text.index("The goal")] == pytest.approx(1.2, abs=0.03)
+    assert said[text.index("You")] == pytest.approx(3.7, abs=0.03)
+    # The rest at the comma is not speech: the words after it start once it is over.
+    assert 1.9 < said[text.index("nothing")] < 3.2
+    assert list(said.values()) == sorted(said.values())
+    # A moment takes the word's own second, not the one its letters would give.
+    line = motion.Said(10.0, len(take) / RATE, text, tuple(said.items()))
+    you = motion.moment({"word": {"en": "You decide"}, "after": 0.1}, [line], "en")
+    assert you == pytest.approx(13.8, abs=0.03)
+
+
+def test_a_take_with_no_rests_goes_by_its_letters() -> None:
+    said = said_at("Same team. Same tools. New words.", _take(3.0), RATE)
+    times = [t for _, t in said]
+    assert times[0] == 0.0 and times == sorted(times) and 2.0 < times[-1] < 3.0
+
+
+def test_every_moment_of_a_scene_becomes_seconds() -> None:
+    data = {
+        "cast": [{"art": "gavel", "line": 0, "acts": [{"do": "swing", "line": 1}]}],
+        "words": [{"text": {"en": "Yes"}, "line": 0, "until": {"line": 1, "after": 0.5}}],
+    }
+    out = motion.timed(data, SAID, "en")
+    assert out["cast"][0]["t"] == 0.2 and out["cast"][0]["acts"][0]["t"] == 4.6
+    assert out["words"][0] == {"text": {"en": "Yes"}, "t": 0.2, "out": 5.1}
+
+
+def _story(**parts: Any) -> dict[str, Any]:
+    return {"set": "stage", "cast": [{"art": "gavel", "x": 50, "y": 90, "h": 40}], **parts}
+
+
+def test_a_scene_that_could_not_be_acted_is_refused() -> None:
+    lines = [{"en": "Your goal comes first.", "hi": "पहले आपका लक्ष्य।"}]
+
+    def wrong(data: dict[str, Any]) -> str:
+        return " / ".join(motion.problems("story", data, 1, lines))
+
+    assert wrong(_story()) == ""
+    assert "a story needs set" in wrong({"cast": []})
+    assert "no picture 'dragon'" in wrong(_story(cast=[{"art": "dragon", "x": 1, "y": 1, "h": 1}]))
+    assert "acts by 'dance'" in wrong(
+        _story(cast=[{"art": "gavel", "x": 1, "y": 1, "h": 1, "acts": [{"do": "dance"}]}])
+    )
+    assert "is 'smoke'" in wrong(_story(fx=[{"fx": "smoke"}]))
+    assert "words[0] needs text" in wrong(_story(words=[{"kind": "line"}]))
+    assert "count needs to" in wrong(_story(words=[{"kind": "count"}]))
+    goal = {"fx": "dust", "line": 0, "word": {"en": "goal", "hi": "लक्ष्य"}}
+    assert wrong(_story(fx=[goal])) == ""
+    # A word the voice does not say would leave the picture waiting for ever.
+    goal["word"] = {"en": "goal", "hi": "मक़सद"}
+    assert "'मक़सद' is not said in line 0 (hi)" in wrong(_story(fx=[goal]))
+
+
+def test_the_small_things_may_be_the_apps_own_objects() -> None:
+    assert motion.art_path("icon-receipt").exists()
+    assert motion.art_path("icon-receipt").parent.name == "icons"
+    data = {"set": "shop", "cast": [{"art": "icon-no-such-thing", "x": 1, "y": 1, "h": 1}]}
+    assert motion.story_problems(data, []) == ["no picture 'icon-no-such-thing' in icons"]
+
+
+def test_each_thing_that_happens_has_its_own_sound_at_its_own_moment() -> None:
+    data = {
+        "cast": [
+            {"art": "gavel", "t": 1.0, "enter": "drop", "acts": [{"do": "swing", "t": 3.0, "dur": 0.5}]},
+            {"art": "chatbot-happy", "acts": [{"do": "swap", "art": "chatbot-worried", "t": 5.0}]},
+        ],
+        "words": [{"kind": "stamp", "t": 7.0}, {"kind": "bubble", "t": 8.0}, {"kind": "line", "t": 9.0}],
+        "fx": [{"fx": "arrow", "t": 10.0}, {"fx": "confetti", "t": 12.0}, {"fx": "steam", "t": 13.0}],
+    }
+    found = [(c.name, round(c.t, 2)) for c in sfx.cues(data)]
+    assert found == [
+        ("thud", 1.41),
+        ("knock", 3.5),
+        ("oh", 5.0),
+        ("stamp", 7.17),
+        ("pop", 8.0),
+        ("pluck", 10.32),
+        ("cheer", 12.0),
+    ]
+
+
+def test_two_sounds_at_once_leave_the_one_that_matters() -> None:
+    data = {"words": [{"kind": "stamp", "t": 1.0}, {"kind": "card", "t": 1.1}, {"kind": "card", "t": 2.0}]}
+    assert [c.name for c in sfx.cues(data)] == ["stamp", "tick"]
+
+
+@pytest.mark.parametrize("name", sorted(sfx.SOUNDS))
+def test_every_sound_is_short_soft_and_starts_and_ends_in_silence(name: str) -> None:
+    """Owner, 2026-12-20: "Pls ensure subtle sounds. Not such loud and long sounds"."""
+    voice = _db(VOICE_RMS_DB)
+    for step in range(len(sfx.NOTES)):
+        x = sfx.make(sfx.Cue(0, name, step), RATE, voice)
+        assert len(x) <= 0.85 * RATE
+        assert abs(float(x[0])) < 1e-3 and abs(float(x[-1])) < 1e-3
+        win = int(0.05 * RATE)
+        loudest = np.sqrt(np.convolve(x**2, np.ones(win) / win).max())
+        assert loudest <= voice * _db(-7.9)  # always well under the voice
+        assert float(np.abs(x).max()) <= voice * _db(5)
+
+
+def test_no_two_sounds_are_the_same() -> None:
+    made = {n: sfx.make(sfx.Cue(0, n), RATE, 0.1) for n in sfx.SOUNDS}
+    names = sorted(made)
+    for i, a in enumerate(names):
+        for b in names[i + 1 :]:
+            n = max(len(made[a]), len(made[b]))
+            x, y = np.abs(np.fft.rfft(made[a], n)), np.abs(np.fft.rfft(made[b], n))
+            alike = float((x @ y) / (np.linalg.norm(x) * np.linalg.norm(y)))
+            assert alike < 0.9, f"{a} sounds like {b}"
+
+
+def test_a_film_may_open_with_its_story_and_show_its_title_after() -> None:
+    script = load(LESSON)
+    durations = {s.id: [3.0] * len(s.say) for s in script.scenes()}
+    p = plan(script, "en", durations, 1.5, None)
+    ids = [s.scene.id for s in p.scenes]
+    last = p.scenes[ids.index(script.title_after or "")]
+    after = p.scenes[ids.index(script.title_after or "") + 1]
+    assert p.scenes[0].start == 0.0
+    assert p.intro_start == last.end and p.intro_end == after.start
+    # A viewer who is already in the story does not wait for a long title.
+    assert p.intro_end - p.intro_start < INTRO_MIN
+    assert p.intro_start < p.title_line.start < p.intro_end
+    starts = [
+        line for line in vtt(p, [c.title["en"] for c in script.chapters])[0].splitlines() if "-->" in line
+    ]
+    assert starts == sorted(starts)
+
+
+def test_a_title_comes_after_a_motion_scene_of_the_first_chapter(tmp_path: Path) -> None:
+    path = tmp_path / LESSON.name
+    src = LESSON.read_text(encoding="utf-8")
+    path.write_text(src.replace("title_after: verdict", "title_after: home-page"), encoding="utf-8")
+    with pytest.raises(ValueError, match="motion scene of the first chapter"):
+        load(path)

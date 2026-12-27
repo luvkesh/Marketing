@@ -71,11 +71,11 @@ export default async function Roles({
                 <Art name={g.art} size={36} />
                 <div>
                   <h3 className="font-semibold">{g.title}</h3>
-                  <p className="text-[13px] text-fg-muted">{g.about}</p>
+                  <p className="text-[0.8125rem] text-fg-muted">{g.about}</p>
                 </div>
               </div>
               <table className="w-full text-sm">
-                <thead className="text-left text-[13px] text-fg-muted">
+                <thead className="text-left text-[0.8125rem] text-fg-muted">
                   <tr>
                     {/* On phones the table scrolls sideways; the right's name stays put beside the ticks. */}
                     <th className="w-1/3 px-4 py-2 font-medium max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:min-w-36 max-sm:bg-surface-raised">
@@ -116,7 +116,7 @@ export default async function Roles({
             </Card>
           ))}
         </section>
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           {ROLES.map((r) => `${r.label}: ${r.hint}`).join(" ")}
         </p>
 
@@ -139,7 +139,7 @@ export default async function Roles({
                       <Badge tone="neutral">{count === 1 ? "1 person" : `${count} people`}</Badge>
                       {r.privileged ? <Badge tone="info">Needs your second factor to give</Badge> : null}
                     </div>
-                    <p className="text-[13px] text-fg-muted">{rightsInOrder(r.permissions).map(rightLabel).join(" · ")}</p>
+                    <p className="text-[0.8125rem] text-fg-muted">{rightsInOrder(r.permissions).map(rightLabel).join(" · ")}</p>
                     {editable ? (
                       <div className="flex flex-col items-start gap-2">
                         <Disclosure label="Change this role" openLabel="Close" keepMounted>
@@ -167,7 +167,7 @@ export default async function Roles({
                             className="flex"
                           />
                         ) : (
-                          <p className="text-[13px] text-fg-muted">To retire it, give its people another role first.</p>
+                          <p className="text-[0.8125rem] text-fg-muted">To retire it, give its people another role first.</p>
                         )}
                       </div>
                     ) : null}
@@ -177,14 +177,14 @@ export default async function Roles({
             </ul>
           )}
           {retired.length > 0 ? (
-            <p className="text-[13px] text-fg-muted">Retired: {retired.map((r) => r.name).join(", ")}</p>
+            <p className="text-[0.8125rem] text-fg-muted">Retired: {retired.map((r) => r.name).join(", ")}</p>
           ) : null}
         </Card>
 
         {canManage ? (
           <Card role="region" aria-label="Make a role" className="flex flex-col gap-3">
             <h2 className="font-medium">Make a role</h2>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               Pick the closest starting point, give it a name, then tap rights on or off. You can only give rights you
               have yourself; a few stay with the Super Admin.
             </p>
@@ -193,7 +193,7 @@ export default async function Roles({
             </ActionForm>
           </Card>
         ) : (
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             Roles are made and changed by people whose role lets them invite people and change their rights:{" "}
             {rolesHolding(roleList, "members.manage")}.
           </p>

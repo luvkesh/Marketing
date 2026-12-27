@@ -51,6 +51,7 @@ function carried(previous: Profile | undefined): Profile {
     strengths: previous?.strengths ?? [],
     weaknesses: previous?.weaknesses ?? [],
     legal_identity: previous?.legal_identity ?? null,
+    postal_address: previous?.postal_address ?? null,
     business_objectives_summary: previous?.business_objectives_summary ?? null,
     marketing_history: previous?.marketing_history ?? null,
     industry: previous?.industry ?? null,

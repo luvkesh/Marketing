@@ -58,7 +58,8 @@ from mos.budget.models import Budget, BudgetReservation, SpendRecord
 from mos.core.db import OrgContext
 from mos.core.money import format_minor
 
-RELEASE_REASONS = ("failed", "rejected", "expired")
+# "withdrawn": the person who asked turned their own request down, which is not a rejection.
+RELEASE_REASONS = ("failed", "rejected", "withdrawn", "expired")
 # Changes of one campaign in doubt at once that are weighed one way and the other; past
 # this, each counts in full and cuts nothing (never less than any way they could go).
 MAX_IN_DOUBT = 6
@@ -109,6 +110,10 @@ class Use:
     # spent. The gateway does not read it; a forecast leaves it out of the daily rate
     # (``mos.budget.pacing``).
     ahead_minor: int = 0
+    # The last day of the window with spend reported; None when none is. A forecast reads
+    # its daily rate over the days up to it: platforms report complete days, so today (and
+    # any day not read yet) has no spend to read (``mos.budget.pacing``).
+    spent_through: date | None = None
 
 
 def counting(now: datetime) -> Any:
@@ -204,6 +209,9 @@ class Reserved:
     committed_minor: int = 0
     # Of ``counted_minor``, what is for days of the window after ``today``.
     ahead_minor: int = 0
+    # What each reservation counts (in the order weighed, oldest first): an earlier one a
+    # budget change replaces counts only its days before the change (r3-03).
+    parts: tuple[int, ...] = ()
 
 
 def _ahead(r: Entry, cut: date | None, window: periods.Window, today: date | None) -> bool:
@@ -225,6 +233,12 @@ def _part(r: Entry, cut: date | None, window: periods.Window, time_zone: str) ->
     return 0 if kept is None else min(r.amount, kept.most_in(window, time_zone))
 
 
+def kept(r: Entry, cut: date, window: periods.Window, time_zone: str) -> int:
+    """What ``r`` counts in the window once a budget change from ``cut`` has run (a change
+    still in doubt itself is never cut)."""
+    return _part(r, cut, window, time_zone)
+
+
 def _weigh(
     rows: Sequence[Entry],
     ran: Collection[int],
@@ -238,6 +252,7 @@ def _weigh(
     ``ran`` ran and the others did not; with ``every``, those others count and cut
     nothing. With ``today``, also how much of it is for days still to come."""
     held = committed = ahead = 0
+    parts = [0] * len(rows)
     cut: date | None = None
     for i in reversed(range(len(rows))):
         r = rows[i]
@@ -245,6 +260,7 @@ def _weigh(
         if not runs and not every:
             continue
         amount = _part(r, cut, window, time_zone)
+        parts[i] = amount
         if r.status == "held":
             held += amount
         else:
@@ -253,7 +269,7 @@ def _weigh(
             ahead += amount
         if runs and r.replaces_from is not None:
             cut = r.replaces_from if cut is None else min(cut, r.replaces_from)
-    return Reserved(held + committed, held, committed, ahead)
+    return Reserved(held + committed, held, committed, ahead, tuple(parts))
 
 
 def weigh(
@@ -338,7 +354,8 @@ async def reserved(
                 held = sum(r.amount for r in rows if r.status == "held")
                 committed = sum(r.amount for r in rows if r.status != "held")
                 ahead = sum(r.amount for r in rows if _ahead(r, None, w, today))
-                out[w.start][ref] = Reserved(held + committed, held, committed, ahead)
+                parts = tuple(r.amount for r in rows)
+                out[w.start][ref] = Reserved(held + committed, held, committed, ahead, parts)
             else:
                 out[w.start][ref] = weigh(rows, w, b.time_zone, today)
     return out
@@ -367,16 +384,23 @@ async def use(
         else_=None,
     ).label("w")
     q = select(
-        index, SpendRecord.campaign_ref, SpendRecord.kind, func.sum(SpendRecord.amount_minor)
+        index,
+        SpendRecord.campaign_ref,
+        SpendRecord.kind,
+        func.sum(SpendRecord.amount_minor),
+        func.max(SpendRecord.day),
     ).where(*spend_scope(b, ordered[0].start, ordered[-1].end))
     spent: dict[date, dict[str, dict[str, int]]] = {w.start: {} for w in ordered}
-    for i, ref, kind, total in await session.execute(
+    last_days: dict[date, dict[str, date]] = {w.start: {} for w in ordered}
+    for i, ref, kind, total, last in await session.execute(
         q.group_by(index, SpendRecord.campaign_ref, SpendRecord.kind)
     ):
         if i is None:
             continue
         by_kind = spent[ordered[i].start].setdefault(ref, {})
         by_kind[kind] = by_kind.get(kind, 0) + int(total)
+        seen = last_days[ordered[i].start]
+        seen[ref] = max(last, seen.get(ref, last))
 
     out: dict[date, Use] = {}
     for w in ordered:
@@ -384,6 +408,7 @@ async def use(
         if b.campaign_id is not None:
             # Spend is in a planning campaign only through a reservation that names it.
             sp = {ref: v for ref, v in sp.items() if ref in res}
+        through = max((d for ref, d in last_days[w.start].items() if ref in sp), default=None)
         used = res[None].counted_minor if None in res else 0
         for ref in {r for r in res if r is not None} | set(sp):
             mine = res[ref].counted_minor if ref in res else 0
@@ -395,6 +420,7 @@ async def use(
             confirmed_minor=sum(v.get("confirmed", 0) for v in sp.values()),
             used_minor=used,
             ahead_minor=sum(v.ahead_minor for v in res.values()),
+            spent_through=through,
         )
     return out
 
@@ -608,7 +634,8 @@ async def applied(
 async def release(
     session: AsyncSession, action_request_id: UUID, reason: str, now: datetime | None = None
 ) -> int:
-    """Free what the request holds or committed (it failed, was rejected or expired)."""
+    """Free what the request holds or committed (it failed, was rejected, withdrawn or
+    expired)."""
     if reason not in RELEASE_REASONS:
         raise ValueError(f"unknown release reason {reason!r}")
     result = await session.execute(

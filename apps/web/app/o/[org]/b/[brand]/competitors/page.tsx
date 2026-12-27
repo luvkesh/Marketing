@@ -4,6 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { ConfirmAction } from "@/components/confirm-action";
 import { brandTimeZone } from "@/lib/brand-time";
+import { changeSummary, countsLine, readingProblem } from "@/lib/competitors";
 import { competitorLogoPath, logoSourcesOf } from "@/lib/onboarding";
 import { can, rightsIn } from "@/lib/roles";
 import { dateTime } from "@/lib/when";
@@ -71,7 +72,7 @@ export default async function Competitors({
     if (w.kind === "ad_link") return `Saved ${dateTime(w.created_at, zone)}`;
     const snap = latest.get(w.id) ?? null;
     if (snap?.status === "reading") return "Being read";
-    if (snap?.status === "failed") return "The last reading did not work";
+    if (snap?.status === "failed") return `The last reading did not work. ${readingProblem(snap.reason)}`;
     const at = snap?.read_at ?? null;
     return at ? `Last read ${dateTime(at, zone)}` : "Not read yet";
   };
@@ -88,8 +89,8 @@ export default async function Competitors({
       const shown = snap.prices.slice(0, 3).map((p) => formatMinor(p.amount_minor, p.currency));
       parts.push(`prices ${shown.join(", ")}${snap.prices.length > 3 ? ` and ${snap.prices.length - 3} more` : ""}`);
     }
-    const counts = Object.entries(snap.counts).map(([k, v]) => `${v.toLocaleString("en-IN")} ${k.replaceAll("_", " ")}`);
-    if (counts.length) parts.push(counts.join(", "));
+    const counts = countsLine(snap.counts);
+    if (counts) parts.push(counts);
     return parts.length ? `Last reading: ${parts.join(" · ")}` : null;
   };
   const byWatch = new Map(watches.map((w) => [w.id, w]));
@@ -117,10 +118,10 @@ export default async function Competitors({
               return (
                 <Card key={c.id} data-testid="competitor-change">
                   <div className="flex flex-wrap items-baseline gap-2">
-                    <span className="min-w-0 font-medium wrap-anywhere">{c.summary}</span>
+                    <span className="min-w-0 font-medium wrap-anywhere">{changeSummary(c)}</span>
                     {c.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
                   </div>
-                  <p className="mt-1 text-[13px] text-fg-muted">
+                  <p className="mt-1 text-[0.8125rem] text-fg-muted">
                     {w ? `${nameOf.get(w.competitor_id) ?? "Competitor"} · ${w.label ?? w.target}` : null}
                     {" · "}
                     {dateTime(c.created_at, zone)}
@@ -150,8 +151,14 @@ export default async function Competitors({
               {kept.map((c) => {
                 const w = byWatch.get(c.watch_id);
                 return (
-                  <li key={c.id} className="text-[13px]">
-                    <span className="wrap-anywhere">{c.summary}</span>
+                  <li key={c.id} className="text-[0.8125rem]">
+                    <span className="wrap-anywhere">{changeSummary(c)}</span>
+                    {c.data_realm === "demo" ? (
+                      <>
+                        {" "}
+                        <Badge tone="warning">demo</Badge>
+                      </>
+                    ) : null}
                     <span className="text-fg-muted">
                       {" · "}
                       {w ? `${nameOf.get(w.competitor_id) ?? "Competitor"} · ` : null}
@@ -163,7 +170,7 @@ export default async function Competitors({
             </ul>
           </Disclosure>
         ) : null}
-        <p className="mt-2 text-[12px] text-fg-muted">
+        <p className="mt-2 text-[0.75rem] text-fg-muted">
           Keep a change to keep it listed here; dismiss it to drop it.
         </p>
       </section>
@@ -186,23 +193,23 @@ export default async function Competitors({
                     <SiteLogo sources={logoSourcesOf(comp.domains[0], competitorLogoPath(org, brand, comp.id))} fallback={<Art name="binoculars" size={40} />} />
                     <div className="min-w-0">
                       <h3 className="font-medium">{comp.name}</h3>
-                      <p className="text-[13px] text-fg-muted">
+                      <p className="text-[0.8125rem] text-fg-muted">
                         {[
                           comp.domains.length ? comp.domains.join(", ") : "No website added",
                           ...(comp.social_handles.instagram ? [`Instagram @${comp.social_handles.instagram}`] : []),
                         ].join(" · ")}
                       </p>
-                      {comp.notes ? <p className="text-[13px] text-fg-muted">{comp.notes}</p> : null}
+                      {comp.notes ? <p className="text-[0.8125rem] text-fg-muted">{comp.notes}</p> : null}
                     </div>
                   </div>
                   {mine.length === 0 ? (
-                    <p className="mt-2 text-[13px] text-fg-muted">Nothing watched yet.</p>
+                    <p className="mt-2 text-[0.8125rem] text-fg-muted">Nothing watched yet.</p>
                   ) : (
                     <ul className="mt-2 divide-y divide-border">
                       {mine.map((w) => (
                         <li
                           key={w.id}
-                          className="flex flex-wrap items-center gap-3 py-2 text-[13px]"
+                          className="flex flex-wrap items-center gap-3 py-2 text-[0.8125rem]"
                           data-testid="competitor-watch"
                         >
                           <Badge tone="info">{KIND_LABEL[w.kind] ?? w.kind}</Badge>
@@ -211,7 +218,7 @@ export default async function Competitors({
                           {w.status === "paused" ? <Badge tone="neutral">paused</Badge> : null}
                           <span className="text-fg-muted">{readState(w)}</span>
                           {reading(w) ? (
-                            <span className="w-full min-w-0 text-[12px] text-fg-muted wrap-anywhere">{reading(w)}</span>
+                            <span className="w-full min-w-0 text-[0.75rem] text-fg-muted wrap-anywhere">{reading(w)}</span>
                           ) : null}
                           {canWrite && w.kind !== "ad_link" && w.status === "active" ? (
                             <ActionForm
@@ -221,7 +228,8 @@ export default async function Competitors({
                               pendingLabel="Reading…"
                             />
                           ) : null}
-                          {canWrite ? (
+                          {/* A pasted ad is never read again: there is nothing to pause. */}
+                          {canWrite && w.kind !== "ad_link" ? (
                           <ActionForm
                             action={setWatchStatus.bind(
                               null,
@@ -332,7 +340,7 @@ export default async function Competitors({
                   <Field id="label" label="Name it (optional)">
                     <Input id="label" name="label" placeholder="e.g. Their offers page" />
                   </Field>
-                  <label className="flex items-center gap-2 text-[13px]">
+                  <label className="flex items-center gap-2 text-[0.8125rem]">
                     <input type="checkbox" name="demo" /> Use test data (nothing is read from the
                     internet)
                   </label>

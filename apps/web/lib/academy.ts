@@ -178,6 +178,8 @@ function fold(text: string): string {
   return text
     .normalize("NFKC")
     .toLocaleLowerCase()
+    // "A/B" is one word ("ab"), not the single letters "a" and "b".
+    .replace(/(?<![\p{L}\p{N}])(\p{L})\/(\p{L})(?![\p{L}\p{N}])/gu, "$1$2")
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
     .trim();
 }
@@ -219,7 +221,11 @@ export function matches(
   const own = tags.filter((t) => lesson.tags.includes(t.id));
   const hay = ` ${fold([lesson.title, lesson.summary, ...own.flatMap((t) => [t.label, ...t.aliases])].join(" "))} `;
   // A whole alias or label ("return on ad spend") counts as one match, then each word.
-  const words = q.split(" ").every((word) => hay.includes(` ${word}`));
+  // A word matches the start of a word ("budget" finds "budgets"); a single letter only a
+  // whole word, or it would match almost anything.
+  const words = q
+    .split(" ")
+    .every((word) => hay.includes(word.length > 1 ? ` ${word}` : ` ${word} `));
   if (words) return true;
   return tags.some(
     (t) =>
@@ -255,3 +261,24 @@ export const LEVEL_NAMES: Record<string, string> = {
   intermediate: "Intermediate",
   expert: "Expert",
 };
+
+/** The cookie that remembers where the last film was left (a cookie: never localStorage). */
+export const RESUME_COOKIE = "mos.academy.at";
+
+/** The cookie value for a film left at `seconds` in `lang`: "<video id>|<lang>|<seconds>". */
+export function resumeValue(videoId: string, lang: string, seconds: number): string {
+  return `${videoId}|${lang}|${Math.floor(seconds)}`;
+}
+
+/**
+ * Where to carry on with this film, from the cookie: only the same film in the same language
+ * (each language has its own timing), not in its first few seconds and not in its last ones
+ * (then it starts again from the top). Null when there is nothing to carry on from.
+ */
+export function resumeAt(value: string, videoId: string, lang: string, duration: number): number | null {
+  const [id, language, at] = value.split("|");
+  const seconds = Number(at);
+  if (id !== videoId || language !== lang || !Number.isFinite(seconds)) return null;
+  if (seconds < 5 || !(duration > 0) || seconds > duration - 10) return null;
+  return seconds;
+}

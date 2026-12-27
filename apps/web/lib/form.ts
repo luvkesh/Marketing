@@ -336,7 +336,6 @@ const MESSAGES: Record<string, string> = {
   assisted_site: "This site has no connected website tool (CMS), so a person changes its pages there.",
   not_a_cms: "The site's account cannot change pages.",
   zone_exists: "That area is already protected.",
-  invalid_zone: "Start the path with /, for example /offers/**.",
   invalid_path: "That is not a path on the site.",
   page_exists: "The site already has a page at that address. Change that page instead.",
   page_not_found: "The CMS no longer has that page. Refresh the page list.",

@@ -80,6 +80,10 @@ export function PlacePicker({
   const [region, setRegion] = useState("IN-MH");
   const [city, setCity] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
+  // Said to a screen reader after a place is added or removed.
+  const [said, setSaid] = useState("");
+  const chips = useRef<HTMLUListElement>(null);
+  const kindSelect = useRef<HTMLSelectElement>(null);
   const countries = useMemo(
     () => countryChoices(home).map((c) => [c, countryName(c, "en-IN")] as const).sort((a, b) => a[1].localeCompare(b[1])),
     [home],
@@ -140,17 +144,18 @@ export function PlacePicker({
     if (wrong) return setProblem(wrong);
     setProblem(null);
     setCodes(next);
+    setSaid(`${placeLabel(place.code, nameOf)} added`);
     if (kind === "city") setCity("");
   };
 
   return (
     <fieldset ref={box} className="flex min-w-0 flex-col gap-2" data-testid="place-picker">
-      <legend id={`${id}-legend`} className="mb-1 text-[13px] font-medium text-fg">
+      <legend id={`${id}-legend`} className="mb-1 text-[0.8125rem] font-medium text-fg">
         {legend}
       </legend>
       <input ref={hidden} type="hidden" name={name} value={codes.join(", ")} data-restores="1" />
-      <ul className="mos-chips" aria-labelledby={`${id}-legend`}>
-        {codes.map((c) => (
+      <ul ref={chips} className="mos-chips" aria-labelledby={`${id}-legend`}>
+        {codes.map((c, i) => (
           <li key={c} className="mos-chip" data-on="">
             <MapPin aria-hidden="true" className="size-3.5" />
             {placeLabel(c, nameOf)}
@@ -158,26 +163,35 @@ export function PlacePicker({
               type="button"
               className="mos-chip-remove"
               aria-label={`Remove ${placeLabel(c, nameOf)}`}
-              onClick={(event) => {
-                // Focus stays in the list instead of falling back to the page.
-                const addPlace = box.current?.querySelector<HTMLButtonElement>("[data-add-place]");
-                focusAfterRemoving(event.currentTarget.closest("li"), addPlace)?.focus();
-                setCodes((l) => l.filter((x) => x !== c));
+              data-chip-remove={i}
+              onClick={() => {
+                const rest = codes.filter((x) => x !== c);
+                setCodes(rest);
+                setSaid(`${placeLabel(c, nameOf)} removed`);
+                // The pressed button goes with its chip: focus the next chip's, else the picker.
+                const next = Math.min(i, rest.length - 1);
+                requestAnimationFrame(() => {
+                  const target = next >= 0 ? chips.current?.querySelector<HTMLElement>(`[data-chip-remove="${next}"]`) : null;
+                  (target ?? kindSelect.current)?.focus();
+                });
               }}
             >
               <X aria-hidden="true" className="size-3.5" />
             </button>
           </li>
         ))}
-        {codes.length === 0 ? <li className="text-[13px] text-fg-muted">No places yet.</li> : null}
+        {codes.length === 0 ? <li className="text-[0.8125rem] text-fg-muted">No places yet.</li> : null}
       </ul>
+      <p className="sr-only" aria-live="polite">
+        {said}
+      </p>
       {within !== null && within !== "IN" && !kinds.includes("country") ? (
-        <p className="text-[13px] text-fg-muted" data-testid="places-whole-country">
+        <p className="text-[0.8125rem] text-fg-muted" data-testid="places-whole-country">
           States and cities can be picked for India only, so this market covers all of {nameOf(within)}.
         </p>
       ) : (
         <div className="flex flex-wrap items-end gap-2">
-          <Select aria-label="Kind of place" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className="w-auto max-w-full min-w-0">
+          <Select ref={kindSelect} aria-label="Kind of place" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className="w-auto max-w-full min-w-0">
             {kinds.includes("country") ? <option value="country">A country</option> : null}
             {kinds.includes("region") ? <option value="region">A state in India</option> : null}
             {kinds.includes("city") ? <option value="city">A city in India</option> : null}
@@ -222,11 +236,11 @@ export function PlacePicker({
         </div>
       )}
       {problem ? (
-        <p role="alert" className="text-[13px] text-danger">
+        <p role="alert" className="text-[0.8125rem] text-danger">
           {problem}
         </p>
       ) : hint && (within === null || within === "IN" || kinds.includes("country")) ? (
-        <p className="text-[12px] text-fg-muted">{hint}</p>
+        <p className="text-[0.75rem] text-fg-muted">{hint}</p>
       ) : null}
     </fieldset>
   );

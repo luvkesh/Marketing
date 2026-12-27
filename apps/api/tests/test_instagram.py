@@ -23,6 +23,7 @@ from mos.connectors import oauth, registry
 from mos.connectors.instagram import TRENDING_AUDIO, Instagram, parse, sounds
 from mos.connectors.sdk import (
     Account,
+    ApprovedAction,
     AuthExpiredError,
     PermanentError,
     RateLimitedError,
@@ -46,6 +47,7 @@ IG = "17841405822304914"
 SCOPES = (
     "instagram_basic",
     "instagram_content_publish",
+    "instagram_manage_contents",
     "instagram_manage_insights",
     "pages_show_list",
     "pages_read_engagement",
@@ -203,7 +205,7 @@ def test_profile_conforms() -> None:
     assert (ig.profile.oauth_provider, ig.profile.oauth_scopes) == ("meta", SCOPES)
     assert (ig.profile.source_kind, ig.profile.channel) == ("meta_insights", "instagram")
     assert ig.profile.metrics == ("reach",)
-    assert ig.profile.actions == ()
+    assert ig.profile.actions == ("content.publish", "content.delete")
 
 
 async def test_lists_the_instagram_accounts_linked_to_the_pages() -> None:
@@ -303,8 +305,8 @@ async def test_calls_that_cannot_be_made() -> None:
         await ig.sync(account(), "daily_account", SyncWindow(date(2026, 1, 1), date(2026, 1, 31)))
     with pytest.raises(PermanentError, match="unknown resource"):
         await ig.sync(account(), "daily_page", WINDOW)
-    with pytest.raises(PermanentError, match="read-only"):
-        await ig.execute(account(), None)  # type: ignore[arg-type]
+    with pytest.raises(PermanentError, match="does not support"):
+        await ig.execute(account(), ApprovedAction(uuid4(), "content.edit_published", {}, "h", "k"))
 
 
 @pytest.mark.parametrize(

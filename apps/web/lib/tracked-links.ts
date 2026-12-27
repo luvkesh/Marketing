@@ -140,7 +140,19 @@ export function linkPageMetadata(found: Pick<Schemas["PublicBioOut"], "brand" | 
 const PREVIEW_BOTS =
   /whatsapp|facebookexternalhit|facebot|meta-externalagent|twitterbot|linkedinbot|telegrambot|slackbot|discordbot|skypeuripreview|applebot|pinterest(bot)?\/|redditbot|embedly|bingpreview/i;
 
-/** Whether a request to a link's address is not a person's click: a HEAD request or a preview bot. */
+/**
+ * Search crawlers and other robots (they name themselves "compatible; …bot" or "…spider"),
+ * and programs rather than browsers (curl, wget, script libraries, headless browsers). A
+ * browser always sends a user agent, so a request with none is not a person either.
+ */
+const ROBOTS =
+  /compatible;[^)]*(bot|crawler|spider)|googlebot|bingbot|duckduckbot|baiduspider|yandex(bot)?\/|bytespider|petalbot|ahrefsbot|semrushbot|gptbot|claudebot|ccbot|amazonbot|crawler|spider|^curl\/|^wget\/|python-requests|python-urllib|python-httpx|aiohttp|go-http-client|okhttp|^java\/|libwww-perl|apache-httpclient|node-fetch|undici|axios\/|headlesschrome|phantomjs/i;
+
+/**
+ * Whether a request to a link's address is not a person's click: a HEAD request, a preview
+ * bot, a crawler or script, or a request with no user agent.
+ */
 export function notAClick(method: string, userAgent: string | null): boolean {
-  return method.toUpperCase() === "HEAD" || PREVIEW_BOTS.test(userAgent ?? "");
+  const agent = (userAgent ?? "").trim();
+  return method.toUpperCase() === "HEAD" || agent === "" || PREVIEW_BOTS.test(agent) || ROBOTS.test(agent);
 }

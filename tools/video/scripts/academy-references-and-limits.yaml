@@ -147,7 +147,7 @@ chapters:
           - { do: type, target: { label: What to take from it (optional) }, text: "Only the staff picks format. Our team's favourite stays." }
           - { do: click, target: { role: button, name: Add it } }
           - { do: wait, target: { text: "Only the staff picks format. Our team's favourite stays.", exact: true } }
-          - { do: upload, target: { label: Choose a picture }, file: assets/generated/misty-hill-road-at-sunrise.jpg }
+          - { do: upload, target: { css: "input[type='file'][aria-label='Choose a picture'], input[type='file'][aria-label^='Drop a picture here']" }, file: assets/generated/misty-hill-road-at-sunrise.jpg }
           - { do: type, target: { label: What it is }, text: "A rival agency's hill road photo" }
           - { do: select, target: { label: Where it comes from }, option: "A competitor's post" }
           - { do: type, target: { label: What to take from it (optional) }, text: "Only the idea: an empty road at sunrise. Not the photo." }

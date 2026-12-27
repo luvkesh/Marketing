@@ -1,4 +1,3 @@
-import { brandTimeZone } from "@/lib/brand-time";
 import { Badge, Card, EmptyState, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
 import { Sparkles } from "lucide-react";
 import Link from "next/link";
@@ -6,6 +5,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import {
   ANALYST,
   candidateSummary,
@@ -21,7 +21,7 @@ import { askForSuggestions } from "./actions";
 
 export default async function OpportunitySuggestions({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
-  const zone = await brandTimeZone(org, brand);
+  const timeZone = await brandTimeZone(org, brand);
   const base = `/o/${org}/b/${brand}`;
   const returnTo = `${base}/opportunities/suggestions`;
   const path = { org_id: org, brand_id: brand };
@@ -62,7 +62,7 @@ export default async function OpportunitySuggestions({ params }: { params: Promi
               Ask with the form. Each request and the ideas it brings appear here, newest first.
             </EmptyState>
           ) : (
-            asked.map((s) => <SuggestionCard key={s.id} s={s} href={`${returnTo}/${s.id}`} zone={zone} />)
+            asked.map((s) => <SuggestionCard key={s.id} s={s} href={`${returnTo}/${s.id}`} timeZone={timeZone} />)
           )}
         </section>
 
@@ -102,11 +102,11 @@ export default async function OpportunitySuggestions({ params }: { params: Promi
   );
 }
 
-function SuggestionCard({ s, href, zone }: { s: Suggestion; href: string; zone: string }) {
+function SuggestionCard({ s, href, timeZone }: { s: Suggestion; href: string; timeZone: string }) {
   const status = SUGGESTION_STATUS[s.status];
   const title = suggestionTitle(s);
   return (
-    <article aria-label={title} className="rounded-md border border-border p-3 text-[13px]">
+    <article aria-label={title} className="rounded-md border border-border p-3 text-[0.8125rem]">
       <div className="flex flex-wrap items-center gap-2">
         <Link href={href} className="font-medium text-accent hover:underline">
           {title}
@@ -116,7 +116,7 @@ function SuggestionCard({ s, href, zone }: { s: Suggestion; href: string; zone: 
         {s.data_realm !== "live" ? <Badge tone="warning">{s.data_realm === "demo" ? "Demo data" : "Test data"}</Badge> : null}
       </div>
       <p className="mt-1 text-fg-muted">
-        Asked {day(s.created_at, zone)} · {s.finding_ids.length} finding{s.finding_ids.length === 1 ? "" : "s"}
+        Asked {day(s.created_at, timeZone)} · {s.finding_ids.length} finding{s.finding_ids.length === 1 ? "" : "s"}
         {s.status === "answered" ? ` · ${candidateSummary(s)}` : ""}
       </p>
       {s.reason ? <p className="mt-1 text-fg-muted">{s.reason}</p> : null}

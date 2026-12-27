@@ -164,6 +164,13 @@ def _parse(
     return _Row(line, email, phone, name, tags, opt_ins, missing, evidence, notice or None)
 
 
+REAL_TAKEN = "a real contact has this address, and sample contacts never change real ones"
+SAMPLE_TAKEN = (
+    "a sample contact has this address; sample and real contacts are kept apart, so it is "
+    "not made real"
+)
+
+
 async def _existing(
     session: AsyncSession, brand_id: UUID, email_hashes: set[str], phone_hashes: set[str]
 ) -> list[Contact]:
@@ -240,8 +247,10 @@ async def run(
     realm: str = "live",
     time_zone: str = "UTC",
 ) -> ImportResult:
-    """New contacts get ``realm``; contacts the brand has already keep theirs. Dates and
-    times without a zone are read in ``time_zone`` (the brand's)."""
+    """New contacts get ``realm``. A row only changes a contact of the same realm: a row
+    whose address a contact of the other realm has is refused (``REAL_TAKEN``,
+    ``SAMPLE_TAKEN``). Dates and times without a zone are read in ``time_zone`` (the
+    brand's)."""
     user = service.person(ctx)
     zone = known_zone(time_zone)
     extra_tags = service.tags_of(tags)
@@ -313,6 +322,11 @@ async def run(
             problem(row.line, "its email address and phone number belong to two contacts")
             continue
         contact = by_e or by_p
+        if contact is not None and contact.data_realm != realm:
+            # Sample (demo) data never touches real rows, and a real person's details and
+            # consent never go into the sample realm (rule 8), as adding one contact refuses.
+            problem(row.line, REAL_TAKEN if contact.data_realm == "live" else SAMPLE_TAKEN)
+            continue
         if contact is not None and (
             (row.email and contact.email and contact.email_hash != e_hash)
             or (row.phone and contact.phone and contact.phone_hash != p_hash)

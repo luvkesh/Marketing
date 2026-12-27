@@ -44,8 +44,9 @@ export default async function Ads({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const { org, brand } = await params;
-  // A draft started from a post doing better than usual (Analytics, backlog 7.3.2).
-  const { from_post: fromPost, account: accountFilter } = await searchParams;
+  // A draft started from a post doing better than usual (Analytics, backlog 7.3.2). The account filter is
+  // `ad_account`: a plain `account` parameter names a signed-in account and the sign-in proxy takes it off (lib/acting-proxy.ts).
+  const { from_post: fromPost, ad_account: accountFilter } = await searchParams;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/ads`);
   const path = { org_id: org, brand_id: brand };
@@ -117,7 +118,7 @@ export default async function Ads({
               All accounts
             </Link>
             {onAccounts.map((a) => (
-              <Link key={a.id} href={`${base}/ads?account=${a.id}`} aria-current={picked === a.id ? "page" : undefined}>
+              <Link key={a.id} href={`${base}/ads?ad_account=${a.id}`} aria-current={picked === a.id ? "page" : undefined}>
                 {a.label}
               </Link>
             ))}
@@ -136,10 +137,10 @@ export default async function Ads({
                   </Link>
                   <Badge tone={s.tone}>{s.label}</Badge>
                   {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
-                  <span className="text-[13px]" data-testid="ad-campaign-account">
+                  <span className="text-[0.8125rem]" data-testid="ad-campaign-account">
                     {on ? `${platformLabel(on.platform)}: ${on.display_name}` : "An ad account"}
                   </span>
-                  <span className="text-[13px] text-fg-muted">
+                  <span className="text-[0.8125rem] text-fg-muted">
                     {budgetLine(c)} · {formatDay(c.first_day)} to {formatDay(c.last_day)} · judged by{" "}
                     <KpiName id={c.kpi_key} registryName={c.kpi_key.toUpperCase()} />
                   </span>
@@ -155,7 +156,7 @@ export default async function Ads({
           Spend checks
         </h2>
         <Disclosure label="How spend checks work" openLabel="Hide how spend checks work">
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             Each time an ad account&apos;s spending is read, every day is compared with the most its campaigns were allowed
             to spend, as set aside in your budgets at launch. A day over your organization&apos;s limit raises one alert. A
             campaign made on Google or Meta directly, outside this app, is allowed nothing.
@@ -178,13 +179,13 @@ export default async function Ads({
                   {a.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                 </div>
                 <p className="text-sm">{spendCheckLine(a)}</p>
-                <ul className="text-[13px] text-fg-muted">
+                <ul className="text-[0.8125rem] text-fg-muted">
                   {overCampaigns(a, campaignNames).map((line) => (
                     <li key={line}>{line}</li>
                   ))}
                 </ul>
                 {a.acknowledged_at ? (
-                  <p className="text-[13px] text-fg-muted">Acknowledged: {a.acknowledgement}</p>
+                  <p className="text-[0.8125rem] text-fg-muted">Acknowledged: {a.acknowledgement}</p>
                 ) : manager ? (
                   <ActionForm action={acknowledgeSpendCheck.bind(null, org, brand, a.id)} submitLabel="Acknowledge" variant="secondary">
                     <Field id={`note-${a.id}`} label="What you found or did">

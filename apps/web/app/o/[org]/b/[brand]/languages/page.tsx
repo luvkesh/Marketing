@@ -84,7 +84,7 @@ function MarketFields({ market, languages, main }: { market?: Market; languages:
         <input type="hidden" name="places" value={(market?.places ?? []).join(", ")} />
       )}
       <fieldset className="min-w-0">
-        <legend className="mb-2 text-[13px] font-medium text-fg">Languages its posts are written in</legend>
+        <legend className="mb-2 text-[0.8125rem] font-medium text-fg">Languages its posts are written in</legend>
         {offered.length ? (
           <>
             <div className="mos-chips">
@@ -96,14 +96,14 @@ function MarketFields({ market, languages, main }: { market?: Market; languages:
               ))}
             </div>
             {leftover.length ? (
-              <p className="mt-2 text-[13px] text-fg-muted">
+              <p className="mt-2 text-[0.8125rem] text-fg-muted">
                 {leftover.map(languageLabel).join(", ")} {leftover.length === 1 ? "is" : "are"} no longer one of your languages. Untick{" "}
                 {leftover.length === 1 ? "it" : "them"} to stop writing this market&apos;s posts in {leftover.length === 1 ? "it" : "them"}.
               </p>
             ) : null}
           </>
         ) : (
-          <p className="text-[13px] text-fg-muted">Choose your languages above first.</p>
+          <p className="text-[0.8125rem] text-fg-muted">Choose your languages above first.</p>
         )}
       </fieldset>
       {market ? (
@@ -159,15 +159,15 @@ export default async function LanguagesPage({ params }: { params: Promise<{ org:
                   <li key={m.id}>
                     <Card className="flex flex-col gap-2 p-4">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-[15px] font-semibold">{marketName(m, nameOf)}</h3>
+                        <h3 className="text-[0.9375rem] font-semibold">{marketName(m, nameOf)}</h3>
                         <Badge tone={STATUS_TONE[m.status]}>{STATUS_WORDS[m.status]}</Badge>
                         <Badge tone="neutral">{m.currency}</Badge>
                       </div>
-                      <p className="flex flex-wrap items-center gap-1.5 text-[13px] text-fg-muted">
+                      <p className="flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-fg-muted">
                         <MapPin aria-hidden="true" className="size-4" />
                         {m.places.length ? m.places.map((p) => placeLabel(p, nameOf)).join(", ") : `All of ${nameOf(m.country)}`}
                       </p>
-                      <p className="flex flex-wrap items-center gap-1.5 text-[13px] text-fg-muted">
+                      <p className="flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-fg-muted">
                         <Languages aria-hidden="true" className="size-4" />
                         {m.languages.length
                           ? m.languages.map(languageLabel).join(", ")
@@ -189,7 +189,7 @@ export default async function LanguagesPage({ params }: { params: Promise<{ org:
             )}
             {canMarkets ? (
               <Card className="flex flex-col gap-3 p-4">
-                <h3 className="text-[15px] font-semibold">Add a market</h3>
+                <h3 className="text-[0.9375rem] font-semibold">Add a market</h3>
                 <ActionForm action={addMarket.bind(null, org, brand)} submitLabel="Add market" resetOnSuccess className="flex flex-col gap-3">
                   {/* A new market starts in the main language; it needs at least one. */}
                   <MarketFields languages={chosen} main={chosen.includes(main) ? main : chosen[0]} />
@@ -204,14 +204,14 @@ export default async function LanguagesPage({ params }: { params: Promise<{ org:
               <Languages aria-hidden="true" className="size-5" />
               Your languages
             </h2>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               Posts are written in your main language first. Once approved, each one can have a version in your other languages, or for a market, checked so no price,
               number or brand name changes by accident.
             </p>
             {canLanguages ? (
               <ActionForm action={saveLanguages.bind(null, org, brand)} submitLabel="Save languages" className="flex flex-col gap-3">
                 <fieldset className="min-w-0">
-                  <legend className="mb-2 text-[13px] font-medium text-fg">Languages you write in</legend>
+                  <legend className="mb-2 text-[0.8125rem] font-medium text-fg">Languages you write in</legend>
                   <div className="mos-chips">
                     {BRAND_LANGUAGES.filter((l) => supported.has(l.code)).map((l) => (
                       <label key={l.code} className="mos-chip">
@@ -235,7 +235,7 @@ export default async function LanguagesPage({ params }: { params: Promise<{ org:
                 </Field>
               </ActionForm>
             ) : (
-              <p className="text-[13px]">{chosen.map(languageLabel).join(", ")}</p>
+              <p className="text-[0.8125rem]">{chosen.map(languageLabel).join(", ")}</p>
             )}
           </Card>
         </aside>

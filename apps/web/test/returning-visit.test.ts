@@ -35,8 +35,17 @@ describe("the last brand, per business", () => {
       { id: BRAND_A1, status: "active" },
       { id: BRAND_A2, status: "archived" },
     ];
-    expect(openingBrand(brands, BRAND_A2)?.id).toBe(BRAND_A1);
-    expect(openingBrand([...brands, { id: "c", status: "active" }], "c")?.id).toBe("c");
+    expect(openingBrand(brands, BRAND_A2, ORG_A)?.id).toBe(BRAND_A1);
+    expect(openingBrand([...brands, { id: "c", status: "active" }], "c", ORG_A)?.id).toBe("c");
+  });
+
+  it("reads the pair cookie for the business asked about (Add a brand's Back, r4-05)", () => {
+    const brands = [
+      { id: BRAND_A1, status: "active" },
+      { id: BRAND_A2, status: "active" },
+    ];
+    const cookie = rememberBrand(rememberBrand("", ORG_A, BRAND_A2), ORG_B, BRAND_B1);
+    expect(openingBrand(brands, cookie, ORG_A)?.id).toBe(BRAND_A2);
   });
 
   it("keeps a plain page name when switching, else Home", () => {

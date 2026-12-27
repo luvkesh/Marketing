@@ -67,10 +67,10 @@ export function CreateOrganizationForm({
         </Field>
       ) : null}
       <Field id="name" label="Company name" hint="The name your customers know you by.">
-        <Input id="name" name="name" required maxLength={200} className="h-12 text-[15px]" autoComplete="organization" />
+        <Input id="name" name="name" required maxLength={200} className="h-12" autoComplete="organization" />
       </Field>
       <Field id="brand_name" label="First brand" hint="Often the same as the company. You can add more brands later.">
-        <Input id="brand_name" name="brand_name" required maxLength={200} className="h-12 text-[15px]" />
+        <Input id="brand_name" name="brand_name" required maxLength={200} className="h-12" />
       </Field>
       <Field
         id="country"
@@ -82,7 +82,7 @@ export function CreateOrganizationForm({
           name="country"
           value={country}
           onChange={(event) => setPicked(event.target.value)}
-          className="h-12 text-[15px]"
+          className="h-12"
         >
           {countries.map((c) => (
             <option key={c.code} value={c.code}>

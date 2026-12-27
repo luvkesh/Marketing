@@ -20,7 +20,9 @@ test("two organizations onboard through the UI and stay isolated", async ({ brow
   const b = await onboard(browser, `owner-b-${run}@example.test`, `Beta ${run}`, "Beta");
   const response = await b.goto(a.url());
   expect(response?.status()).toBe(404);
-  await expect(b.getByText("This page does not exist, or you do not have access to it.")).toBeVisible();
+  // Signed in only to another business: it says so and offers another sign-in, naming nothing of Acme (t4-2).
+  await expect(b.getByText(`owner-b-${run}@example.test is not in this business`)).toBeVisible();
+  await expect(b.getByText(`Acme ${run}`)).toHaveCount(0);
   await b.goto("/o");
   await expect(b.getByRole("link", { name: `Acme ${run}` })).toHaveCount(0);
   await expect(b.getByRole("link", { name: `Beta ${run}` })).toBeVisible();

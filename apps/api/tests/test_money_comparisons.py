@@ -201,3 +201,91 @@ async def test_money_per_campaign_has_spend_credited_sales_and_profit(
     assert r.status_code in (403, 404), r.text
     other = await stranger.get(f"/commercial/campaigns?days=7&last_day={LAST}")
     assert other["lines"] == []
+
+
+async def test_a_campaign_s_profit_needs_its_ad_spend_and_a_blocked_model_says_why(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """Missing spend is not zero: a campaign whose launched ads sent no spend has no profit
+    after ads; one that has no ads spent nothing on them. A model that cannot credit sales
+    says why, so an empty list does not read as no sales (tester-d 3, tester-b 4)."""
+    t = await team(client, test_db)
+    owner = t.subs["owner"]
+    o = Org(owner, UUID(t.org), UUID(t.brand), await user_id_of(client, owner))
+    s = Shop(client, t.org, t.brand, owner, t.subs["marketer"])
+    made = {
+        name: await t.made(
+            "marketer",
+            "POST",
+            "/campaigns",
+            {"name": name, "campaign_type": "seasonal", "start_date": "2026-12-01"},
+        )
+        for name in ("Advertised", "Organic")
+    }
+    acct = await connect(client, o, "simulated_meta_ads")
+    adaptation = await approved_adaptation(t, test_db)
+    r = await draft(
+        t, ad_body({"id": str(acct.id)}, adaptation, campaign_id=made["Advertised"]["id"])
+    )
+    assert r.status_code == 201, r.text
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE ad_campaign SET platform_ref = 'm-silent' WHERE id = :id"),
+            {"id": r.json()["campaign"]["id"]},
+        )
+    key = await s.issue()
+
+    def tagged(name: str) -> dict[str, Any]:
+        return {
+            "occurred_at": "2026-12-10T09:00:00Z",
+            "utm_source": "facebook",
+            "utm_campaign": f"mos-{made[name]['id']}",
+        }
+
+    orders = [
+        order(
+            "A-1",
+            ordered_at="2026-12-10T10:00:00Z",
+            value_minor=60_000,
+            margin_minor=12_000,
+            touchpoints=[tagged("Advertised")],
+        ),
+        order(
+            "O-1",
+            ordered_at="2026-12-10T11:00:00Z",
+            value_minor=40_000,
+            margin_minor=8_000,
+            touchpoints=[tagged("Organic")],
+        ),
+        # Three orders with no visit: 40% of orders have one, below the 60% shared equally
+        # needs.
+        *(
+            order(f"X-{i}", ordered_at="2026-12-11T10:00:00Z", value_minor=1_000, margin_minor=100)
+            for i in range(3)
+        ),
+    ]
+    assert (await s.send(key, "orders", {"orders": orders})).json()["created"] == 5
+
+    found = await s.get(f"/commercial/campaigns?days=7&last_day={LAST}")
+    by = {line["name"]: line for line in found["lines"]}
+    advertised, organic = by["Advertised"], by["Organic"]
+    # Its ads were launched but sent no spend: the spend is unknown, so is the profit.
+    assert advertised["sales"]["value"] == "600.00"
+    assert (advertised["spend"]["status"], advertised["spend"]["reason"]) == (
+        "unavailable",
+        campaign_money.NO_SPEND,
+    )
+    assert (advertised["profit"]["status"], advertised["profit"]["reason"]) == (
+        "unavailable",
+        campaign_money.NO_SPEND,
+    )
+    # No launched ads: nothing spent on ads, so the profit is its credited margin.
+    assert organic["spend"]["reason"] == campaign_money.NO_ADS
+    assert (organic["profit"]["status"], organic["profit"]["value"]) == ("ok", "80.00")
+    assert campaign_money.NO_ADS_NOTE in organic["profit"]["notes"]
+    assert not any(n.startswith(campaign_money.CREDIT_BLOCKED) for n in found["notes"])
+
+    linear = await s.get(f"/commercial/campaigns?days=7&last_day={LAST}&model=linear")
+    assert linear["lines"] == []
+    assert linear["notes"][0].startswith(campaign_money.CREDIT_BLOCKED), linear["notes"]
+    assert "40" in linear["notes"][0]

@@ -72,7 +72,7 @@ export function ListView({
   return (
     <>
       {/* A phone has no room for seven columns: each entry is a short stacked card instead. */}
-      <ul aria-label="Entries in time order" className="flex flex-col divide-y divide-border text-[13px] sm:hidden">
+      <ul aria-label="Entries in time order" className="flex flex-col divide-y divide-border text-[0.8125rem] sm:hidden">
         {entries.map((e) => (
           <li key={e.id} className="flex min-w-0 flex-col gap-1 py-2.5">
             <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-fg-muted">
@@ -107,7 +107,7 @@ export function ListView({
         ))}
       </ul>
       <div className="hidden overflow-x-auto sm:block">
-        <table className="w-full text-[13px]">
+        <table className="w-full text-[0.8125rem]">
           <caption className="sr-only">Entries in time order</caption>
           <thead className="text-left text-fg-muted">
             <tr>
@@ -190,7 +190,7 @@ export function Board({
         const Icon = STATUS_ICON[status];
         return (
           <section key={status} aria-label={`${ENTRY_STATUS[status].label} (${list.length})`} className="flex min-w-0 flex-col gap-2">
-            <h3 className="flex items-center gap-1.5 text-[13px] font-medium">
+            <h3 className="flex items-center gap-1.5 text-[0.8125rem] font-medium">
               <span className="cal-key-icon" data-status={status}>
                 <Icon aria-hidden="true" />
               </span>
@@ -198,10 +198,10 @@ export function Board({
             </h3>
             {list.map((e) => (
               <Card key={e.id} role="article" aria-label={e.topic} className="flex min-w-0 flex-col gap-1.5 p-3">
-                <Link href={href(e.id)} dir="auto" className="text-[13px] font-medium text-accent hover:underline">
+                <Link href={href(e.id)} dir="auto" className="text-[0.8125rem] font-medium text-accent hover:underline">
                   {e.topic}
                 </Link>
-                <p className="flex items-center gap-1.5 text-[12px] text-fg-muted">
+                <p className="flex items-center gap-1.5 text-[0.75rem] text-fg-muted">
                   <ChannelTile channel={e.channel} size={18} />
                   <span>
                     {dayLabel(e.planned_local.slice(0, 10))}, {timeOf(e)} · {placement(e)}
@@ -270,7 +270,7 @@ export function Timeline({
   return (
     <div className="flex flex-col gap-2">
       {/* On a phone the months are short ("Oct") and each campaign's name sits above its bar. */}
-      <div aria-hidden="true" className="relative h-5 border-b border-border text-[12px] text-fg-muted sm:ml-[40%]">
+      <div aria-hidden="true" className="relative h-5 border-b border-border text-[0.75rem] text-fg-muted sm:ml-[40%]">
         {months.map((m) => {
           const at = bar(m, m, start, end);
           const [, month, year] = dayLabel(m).split(" ");
@@ -285,7 +285,7 @@ export function Timeline({
       <ul className="flex flex-col gap-3 sm:gap-1.5">
         {shown.map(({ c, place }) => (
           <li key={c.id} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
-            <div className={`min-w-0 text-[13px] wrap-anywhere sm:w-[40%] sm:shrink-0 ${indent(c.depth)}`}>
+            <div className={`min-w-0 text-[0.8125rem] wrap-anywhere sm:w-[40%] sm:shrink-0 ${indent(c.depth)}`}>
               <span dir="auto" className="font-medium">{c.name}</span>{" "}
               <span className="text-fg-muted">
                 · {dateRange(c.start_date, c.end_date)} · {CAMPAIGN_STATUS[c.status].label} · {counts.get(c.id) ?? 0}{" "}
@@ -301,7 +301,7 @@ export function Timeline({
           </li>
         ))}
       </ul>
-      <p className="text-[12px] text-fg-muted">
+      <p className="text-[0.75rem] text-fg-muted">
         {loose} {loose === 1 ? "entry" : "entries"} this quarter outside any campaign.
       </p>
     </div>

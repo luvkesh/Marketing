@@ -246,7 +246,7 @@ export default async function Calendar({
               <h2 id="waiting-proposals" className="mb-2 font-medium">
                 Changes the AI suggests
               </h2>
-              <p className="mb-3 text-[13px] text-fg-muted">
+              <p className="mb-3 text-[0.8125rem] text-fg-muted">
                 {waiting.length === 1 ? "One change waits" : `${waiting.length} changes wait`} for you to accept or reject.
               </p>
               <ul className="flex flex-col gap-1.5 text-sm">
@@ -266,7 +266,7 @@ export default async function Calendar({
             <h2 id="monthly-plans" className="mb-2 font-medium">
               Monthly plans
             </h2>
-            <p className="mb-2 text-[13px] text-fg-muted">
+            <p className="mb-2 text-[0.8125rem] text-fg-muted">
               {plans.length === 0
                 ? "The AI planner drafts a month of entries for you to approve."
                 : `${plans.length === 1 ? "One plan waits" : `${plans.length} plans wait`} for you to approve or reject.`}

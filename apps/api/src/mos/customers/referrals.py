@@ -13,10 +13,11 @@ get it) and the address is not kept. The same customer gets the same code; codes
 characters from an alphabet without look-alike characters, made with ``secrets``.
 
 Orders arrive with the code the customer used (the signed orders API, ``referral_code``).
-``match`` gives each such order a ``referral`` once: refused with the reason (an unknown or
-revoked code, outside the programme's dates or not active, another currency, no customer,
-the inviter themselves, not the friend's first order, the friend already referred, below
-the smallest order), or pending with the rewards computed in code. ``settle`` then
+``match`` gives each such live order (never a sample one) a ``referral`` once: refused
+with the reason (an unknown or revoked code, outside the programme's dates or not active,
+that is a draft or ended programme; another currency, no customer, the inviter
+themselves, not the friend's first order, the friend already referred, below the smallest
+order), or pending with the rewards computed in code. ``settle`` then
 recomputes pending rewards on the order's value after refunds, cancels them when the order
 was refunded below the smallest order, and confirms them once ``confirm_after`` passed.
 Confirmed rewards never change. Both run after each orders batch and on request.
@@ -346,7 +347,7 @@ async def _refusal(
         return "code_revoked"
     day = order.ordered_at.astimezone(zone).date()
     if (
-        programme.status == "draft"
+        programme.status != "active"
         or day < programme.starts_on
         or (programme.ends_on is not None and day > programme.ends_on)
     ):
@@ -401,6 +402,8 @@ async def match(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -> Match
             .outerjoin(Referral, Referral.order_id == CustomerOrder.id)
             .where(
                 CustomerOrder.brand_id == brand_id,
+                # Sample (demo) orders never become referrals.
+                CustomerOrder.data_realm == "live",
                 CustomerOrder.referral_code.is_not(None),
                 counted(),
                 Referral.id.is_(None),

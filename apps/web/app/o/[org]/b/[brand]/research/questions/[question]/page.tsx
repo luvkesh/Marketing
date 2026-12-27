@@ -1,10 +1,10 @@
-import { brandTimeZone } from "@/lib/brand-time";
 import { Badge, Card, Field, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { day, GRADE_TONE, KIND_LABEL, type Source } from "@/lib/research";
 import {
   AGENT_LABEL,
@@ -25,7 +25,7 @@ export default async function ResearchQuestion({
   params: Promise<{ org: string; brand: string; question: string }>;
 }) {
   const { org, brand, question } = await params;
-  const zone = await brandTimeZone(org, brand);
+  const timeZone = await brandTimeZone(org, brand);
   const base = `/o/${org}/b/${brand}`;
   const returnTo = `${base}/research/questions/${question}`;
   const path = { org_id: org, brand_id: brand };
@@ -51,7 +51,7 @@ export default async function ResearchQuestion({
           All questions
         </Link>
       </p>
-      <PageHeader title={q.question} description={`Asked ${day(q.created_at, zone)}. ${proposalSummary(q)}`} />
+      <PageHeader title={q.question} description={`Asked ${day(q.created_at, timeZone)}. ${proposalSummary(q)}`} />
       <div className="mb-4 flex flex-wrap gap-2">
         <Badge tone={status.tone}>{status.label}</Badge>
         <Badge>{AGENT_LABEL[q.agent_key]}</Badge>
@@ -70,8 +70,8 @@ export default async function ResearchQuestion({
               <p className="max-w-prose whitespace-pre-line">{q.summary}</p>
               {q.gaps.length > 0 ? (
                 <>
-                  <h3 className="mt-3 text-[13px] font-medium">What the sources could not answer</h3>
-                  <ul className="mt-1 list-disc pl-5 text-[13px]">
+                  <h3 className="mt-3 text-[0.8125rem] font-medium">What the sources could not answer</h3>
+                  <ul className="mt-1 list-disc pl-5 text-[0.8125rem]">
                     {q.gaps.map((g) => (
                       <li key={g}>{g}</li>
                     ))}
@@ -86,7 +86,7 @@ export default async function ResearchQuestion({
                 Proposed findings
               </h2>
               {q.proposals.map((p) => (
-                <ProposalCard key={p.index} p={p} sources={byId} base={base} org={org} brand={brand} question={q.id} zone={zone} />
+                <ProposalCard key={p.index} p={p} sources={byId} base={base} org={org} brand={brand} question={q.id} timeZone={timeZone} />
               ))}
             </section>
           ) : null}
@@ -96,7 +96,7 @@ export default async function ResearchQuestion({
           <h2 id="sources-given" className="mb-2 font-medium">
             Sources it could read
           </h2>
-          <ul className="flex flex-col gap-1 text-[13px]">
+          <ul className="flex flex-col gap-1 text-[0.8125rem]">
             {q.source_ids.map((id) => {
               const s = byId.get(id);
               return (
@@ -125,7 +125,7 @@ function ProposalCard({
   org,
   brand,
   question,
-  zone,
+  timeZone,
 }: {
   p: Proposal;
   sources: Map<string, Source>;
@@ -133,7 +133,7 @@ function ProposalCard({
   org: string;
   brand: string;
   question: string;
-  zone: string;
+  timeZone: string;
 }) {
   const status = PROPOSAL_STATUS[p.status];
   return (
@@ -152,8 +152,8 @@ function ProposalCard({
       </div>
       {p.queries && p.queries.length > 0 ? (
         <div>
-          <h4 className="text-[13px] font-medium">Search queries in this topic</h4>
-          <ul aria-label="Search queries in this topic" className="mt-1 flex flex-wrap gap-1.5 text-[13px]">
+          <h4 className="text-[0.8125rem] font-medium">Search queries in this topic</h4>
+          <ul aria-label="Search queries in this topic" className="mt-1 flex flex-wrap gap-1.5 text-[0.8125rem]">
             {p.queries.map((query) => (
               <li key={query} className="rounded border border-border px-1.5 py-0.5">
                 {query}
@@ -163,8 +163,8 @@ function ProposalCard({
         </div>
       ) : null}
       <div>
-        <h4 className="text-[13px] font-medium">Cites</h4>
-        <ol className="mt-1 flex list-decimal flex-col gap-1 pl-5 text-[13px]">
+        <h4 className="text-[0.8125rem] font-medium">Cites</h4>
+        <ol className="mt-1 flex list-decimal flex-col gap-1 pl-5 text-[0.8125rem]">
           {p.citations.map((c) => (
             <li key={c.source_id}>
               {sources.get(c.source_id)?.title ?? "A source that is no longer listed"}
@@ -175,7 +175,7 @@ function ProposalCard({
         </ol>
       </div>
       {p.issues.length > 0 ? (
-        <ul className="list-disc pl-5 text-[13px] text-danger">
+        <ul className="list-disc pl-5 text-[0.8125rem] text-danger">
           {p.issues.map((i) => (
             <li key={i}>{i}</li>
           ))}
@@ -187,7 +187,7 @@ function ProposalCard({
             <ActionForm action={decideProposal.bind(null, org, brand, question, p.index, true)} submitLabel="Accept as a finding" />
           ) : null}
           <details>
-            <summary className="cursor-pointer text-[13px] text-accent">Reject…</summary>
+            <summary className="cursor-pointer text-[0.8125rem] text-accent">Reject…</summary>
             <div className="mt-2">
               <ActionForm
                 action={decideProposal.bind(null, org, brand, question, p.index, false)}
@@ -202,8 +202,8 @@ function ProposalCard({
           </details>
         </div>
       ) : (
-        <p className="text-[13px] text-fg-muted">
-          {p.status === "accepted" ? "Accepted" : "Rejected"} by a person{p.decided_at ? ` on ${day(p.decided_at, zone)}` : ""}
+        <p className="text-[0.8125rem] text-fg-muted">
+          {p.status === "accepted" ? "Accepted" : "Rejected"} by a person{p.decided_at ? ` on ${day(p.decided_at, timeZone)}` : ""}
           {p.note ? `: ${p.note}` : "."}
           {p.finding_id ? (
             <>

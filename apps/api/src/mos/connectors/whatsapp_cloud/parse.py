@@ -3,6 +3,7 @@ in the same shapes, so these run on both (README.md has the docs and the date re
 
 import json
 import re
+import unicodedata
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any, Final
@@ -152,16 +153,24 @@ _MAYBE_STOP = re.compile(
     r"unsubscribe|opt ?out|remove me|"
     r"(?:do not|dont|don t|never) (?:send|message|text|whatsapp)|"
     r"no more (?:messages|msgs|offers|promotions|texts|marketing)|"
-    r"band karo|bhejna band|mat bhejo|"
-    r"बंद करो|बंद करें|मत भेजो|मत भेजें|रोको|रोकें"
+    r"band karo|band kar do|band kardo|band karen|bhejna band|mat bhejo|"
+    r"stop karo|stop kar do|stop kardo|"
+    r"बंद करो|बंद करें|बंद कर दो|बंद कर दें|मत भेजो|मत भेजें|रोको|रोकें"
     r")(?![\w\u0900-\u097f])"
 )
 # "Don't stop", "never stop": not a request to stop.
 _NOT_STOP = re.compile(r"(?:do not|dont|don t|never|not) stop")
 
 
+# The Hindi full stop (danda) and double danda sit inside the Devanagari block that the
+# word pattern keeps, but they are punctuation: "बंद करो।" is "बंद करो".
+_DANDA = re.compile("[\u0964\u0965]")
+
+
 def _normal(text: str) -> str:
-    words = re.sub(r"[^\w\s\u0900-\u097f]", " ", text.casefold())
+    """Case, punctuation and look-alike letters aside (NFKC: full-width STOP is STOP)."""
+    folded = _DANDA.sub(" ", unicodedata.normalize("NFKC", text).casefold())
+    words = re.sub(r"[^\w\s\u0900-\u097f]", " ", folded)
     return " ".join(words.split())
 
 
@@ -185,8 +194,7 @@ START_WORDS: Final = frozenset(
 
 
 def _whole(text: str) -> str:
-    words = re.sub(r"[^\w\s\u0900-\u097f]", " ", text.casefold())
-    return " ".join(words.split())
+    return _normal(text)
 
 
 def is_stop(text: str) -> bool:

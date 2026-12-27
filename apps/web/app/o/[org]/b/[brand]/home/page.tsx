@@ -11,7 +11,7 @@ import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { RefreshWebsite } from "@/components/website-scan";
 import { readWebsite } from "@/app/o/[org]/b/[brand]/setup/actions";
-import { api, data } from "@/lib/api";
+import { api, data, ownRoles } from "@/lib/api";
 import { kpiName } from "@/lib/kpi-names";
 import type { ArtName } from "@/lib/art";
 import { requestExcerpt } from "@/lib/approvals";
@@ -26,7 +26,7 @@ import { domainOf, setupProgress } from "@/lib/onboarding";
 import { pauseStatus } from "@/lib/pauses";
 import { preferences } from "@/lib/preferences-server";
 import { dayLabel } from "@/lib/periods";
-import { can, rightsIn } from "@/lib/roles";
+import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
 import { soft } from "@/lib/soft-read";
 import { changeLines, readFailure, scanState } from "@/lib/website-scan";
 import { requesterLabel } from "@/lib/workforce";
@@ -59,13 +59,14 @@ function Tile({
     <Card
       role="region"
       aria-label={region}
-      className="flex flex-col gap-3 transition-[box-shadow,translate] duration-200 ease-soft hover:-translate-y-0.5 hover:shadow-md"
+      className="flex min-w-0 flex-col gap-3 transition-[box-shadow,translate] duration-200 ease-soft hover:-translate-y-0.5 hover:shadow-md"
     >
-      <p className="flex items-center gap-2.5 text-[13px] font-medium text-fg-muted">
+      {/* A heading, so heading navigation (H) stops at each of the three top cards. */}
+      <h2 className="flex items-center gap-2.5 text-[0.8125rem] font-medium text-fg-muted">
         <Art name={art} size={48} eager className="size-12 drop-shadow-md" />
         {label}
-      </p>
-      <div className="flex-1">{children}</div>
+      </h2>
+      <div className="min-w-0 flex-1">{children}</div>
       <div className="text-sm">{footer}</div>
     </Card>
   );
@@ -195,6 +196,10 @@ export default async function BrandHome({
   // Changing the business's details, pausing and having the website read are offered only
   // to those who may (the API refuses the others).
   const maySetUp = can(rights, "company.write");
+  // Goals are added only by those who may; the others are told who does (r4-03).
+  const maySetGoals = can(rights, "objectives.write");
+  const goalSetters =
+    maySetGoals || !me ? null : whoCan("objectives.write", { roles: await ownRoles(client, org), reader: roleIn(me, org) });
   const mayPause = can(rights, "governance.manage");
   const mayReadSite = can(rights, "brand.site_read");
   const lastRead = siteReads[0] ?? null;
@@ -295,11 +300,18 @@ export default async function BrandHome({
     <>
       <PageHeader
         title="Home"
-        description={setup ? setupSummary(setup, (recent?.length ?? 0) > 0) : "Here's what needs you today, and how your marketing is doing."}
+        description={
+          setup
+            ? setup.left > 0 && !maySetUp
+              ? // Someone who can't do the setup steps is not told to do them (r4-03).
+                `Your team is still setting up: ${setup.left} of ${setup.total} setup steps left. Here's what needs you today.`
+              : setupSummary(setup, (recent?.length ?? 0) > 0)
+            : "Here's what needs you today, and how your marketing is doing."
+        }
       />
       <div className="flex flex-col gap-6">
         {pauses?.global_pause ? (
-          <InlineAlert tone="danger" title="The platform operator has paused every organization.">
+          <InlineAlert tone="danger" title="The platform operator has paused every business.">
             Nothing new starts until they resume it.
           </InlineAlert>
         ) : null}
@@ -327,7 +339,7 @@ export default async function BrandHome({
           </Card>
         ) : null}
 
-        <FadeIn className="grid gap-4 md:grid-cols-3">
+        <FadeIn className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
           <Tile
             region={tile?.label ?? "Waiting for you"}
             label={tile?.label ?? "Waiting for you"}
@@ -362,7 +374,7 @@ export default async function BrandHome({
                   <p className="text-sm">Nothing waits for your approval.</p>
                 )}
                 {othersWait > 0 ? (
-                  <p className="mt-1 text-[13px] text-fg-muted">
+                  <p className="mt-1 text-[0.8125rem] text-fg-muted">
                     {othersWait === 1 ? "1 request of yours waits" : `${othersWait} requests of yours wait`} for someone
                     else on your team.
                   </p>
@@ -373,11 +385,11 @@ export default async function BrandHome({
                 <p className="text-3xl font-semibold tabular-nums">
                   {forYou?.full ? `${pending.total}+` : pending.total}
                 </p>
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-[0.8125rem] text-fg-muted">
                   {pending.changes ? waitingNote(pending.total, pending.changes) : pending.total === 1 ? "thing waits" : "things wait"}
                   {pending.changes ? "" : " for a person"}
                 </p>
-                <ul className="mt-2 flex flex-col gap-1 text-[13px]">
+                <ul className="mt-2 flex flex-col gap-1 text-[0.8125rem]">
                   {reviews.forYou.slice(0, 3).map((r) => (
                     <li key={r.change.id} className="truncate">
                       <Link className="hover:underline" href={`${base}/website/${r.site.id}/changes/${r.change.id}`}>
@@ -423,14 +435,14 @@ export default async function BrandHome({
                   ) : null}
                 </ul>
                 {othersWait > 0 ? (
-                  <p className="mt-1 text-[13px] text-fg-muted">
+                  <p className="mt-1 text-[0.8125rem] text-fg-muted">
                     And {othersWait} of yours {othersWait === 1 ? "waits" : "wait"} for someone else.
                   </p>
                 ) : null}
               </>
             )}
             {fixFirst ? (
-              <p className="mt-2 text-[13px]">
+              <p className="mt-2 text-[0.8125rem]">
                 <Link className="text-accent hover:underline" href={`${base}/website/${fixFirst.site.id}/changes/${fixFirst.change.id}`}>
                   {reviews.toFix.length === 1
                     ? "1 website change of yours failed its checks"
@@ -440,7 +452,7 @@ export default async function BrandHome({
               </p>
             ) : null}
             {inboxAll > 0 ? (
-              <p className="mt-2 text-[13px]">
+              <p className="mt-2 text-[0.8125rem]">
                 <Link className="text-accent hover:underline" href={`${base}/inbox`}>
                   {inboxAll} waiting in the Inbox
                   {inboxPerson ? `, ${inboxPerson} ${inboxPerson === 1 ? "needs" : "need"} a person` : ""}
@@ -457,7 +469,7 @@ export default async function BrandHome({
             <Badge tone={status.tone === "neutral" ? "success" : status.tone}>
               <span lang={locale}>{status.label}</span>
             </Badge>
-            <p className="mt-2 text-[13px] text-fg-muted">
+            <p className="mt-2 text-[0.8125rem] text-fg-muted">
               {pauses === null
                 ? "We couldn't check what is paused just now. Open Pauses to see it."
                 : running
@@ -465,7 +477,7 @@ export default async function BrandHome({
                   : "Nothing new starts where it is paused, whether the AI or a person asks."}
             </p>
             {pauses?.pauses.some((p) => p.scope_type === "org") ? null : (
-              <p className="mt-2 text-[13px] text-fg-muted">
+              <p className="mt-2 text-[0.8125rem] text-fg-muted">
                 Something going wrong?{" "}
                 <Link className="text-accent hover:underline" href={`/o/${org}/stop`}>
                   Emergency stop
@@ -496,7 +508,7 @@ export default async function BrandHome({
               {setup.done}
               <span className="text-lg text-fg-muted"> of {setup.total}</span>
             </p>
-            <p className="text-[13px] text-fg-muted">setup steps done</p>
+            <p className="text-[0.8125rem] text-fg-muted">setup steps done</p>
             <div
               className="mt-3 h-1.5 overflow-hidden rounded-full bg-fg/8"
               role="progressbar"
@@ -566,7 +578,7 @@ export default async function BrandHome({
           <div className="flex flex-wrap items-center gap-3">
             {site === "reading" ? <PollRefresh seconds={10} /> : null}
             {!mayReadSite && (site === "failed" || (scan && site !== "reading")) ? (
-              <span className="text-[13px] text-fg-muted">Your Super Admin can have it read again.</span>
+              <span className="text-[0.8125rem] text-fg-muted">Your Super Admin can have it read again.</span>
             ) : site === "failed" && retry ? (
               <ActionForm
                 action={readWebsite.bind(null, org, brand, `${base}/home`)}
@@ -618,8 +630,8 @@ export default async function BrandHome({
           <FadeIn delay={0.05}>
             <Card role="region" aria-label="Needs attention" id="needs-attention" className="scroll-mt-24 border-warning/30">
               <h2 className="mb-3 font-medium">Needs attention</h2>
-              {unread ? <p className="mb-3 text-[13px] text-fg-muted">{unread}</p> : null}
-              <ul className="flex flex-col divide-y divide-border text-[13px]">
+              {unread ? <p className="mb-3 text-[0.8125rem] text-fg-muted">{unread}</p> : null}
+              <ul className="flex flex-col divide-y divide-border text-[0.8125rem]">
                 {attention.map((item) => (
                   <li key={item.key} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
                     <span className="flex flex-wrap items-center gap-2">
@@ -642,7 +654,7 @@ export default async function BrandHome({
               <Card role="region" aria-label="Goals" className="flex flex-col gap-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="font-medium">Goals</h2>
-                  <span className="text-[13px] text-fg-muted">
+                  <span className="text-[0.8125rem] text-fg-muted">
                     {month.label} so far{realm === "demo" ? " · demo data" : ""}
                   </span>
                 </div>
@@ -650,11 +662,17 @@ export default async function BrandHome({
                   <p className="text-sm text-fg-muted">Your goals couldn&apos;t be loaded just now.</p>
                 ) : goals.length === 0 ? (
                   <EmptyState art={<Art name="target" size={96} className="size-24 drop-shadow-lg" />} title="No goals yet">
-                    Tell your AI team what winning looks like, such as more bookings or lower ad costs. It plans
-                    everything around that.{" "}
-                    <Link className="font-medium text-accent underline" href={`${base}/objectives`}>
-                      Add a goal
-                    </Link>
+                    {maySetGoals ? (
+                      <>
+                        Tell your AI team what winning looks like, such as more bookings or lower ad costs. It plans
+                        everything around that.{" "}
+                        <Link className="font-medium text-accent underline" href={`${base}/objectives`}>
+                          Add a goal
+                        </Link>
+                      </>
+                    ) : (
+                      <>{goalSetters ?? "People whose role allows it"} add them. Your AI team plans everything around them.</>
+                    )}
                   </EmptyState>
                 ) : (
                   <ul className="flex flex-col divide-y divide-border">
@@ -670,7 +688,7 @@ export default async function BrandHome({
                             >
                               {goal.name}
                             </Link>
-                            <p className="text-[13px] text-fg-muted">
+                            <p className="text-[0.8125rem] text-fg-muted">
                               {target ? (
                                 <>
                                   <GlossaryTerm id={target.kpi_key}>{kpiName(target.kpi_key, kpi?.name)}</GlossaryTerm>: aim for{" "}
@@ -686,8 +704,8 @@ export default async function BrandHome({
                           </div>
                           <div className="text-right text-sm">
                             {!target ? (
-                              <Link className="text-[13px] font-medium text-accent underline" href={`${base}/objectives/${goal.id}`}>
-                                Add a target
+                              <Link className="text-[0.8125rem] font-medium text-accent underline" href={`${base}/objectives/${goal.id}`}>
+                                Add a target<span className="sr-only"> for {goal.name}</span>
                               </Link>
                             ) : point ? (
                               <>
@@ -703,7 +721,7 @@ export default async function BrandHome({
                                 />
                                 {/* An unavailable number already says why, in plain words, on its own label. */}
                                 {point.value.status === "ok" ? (
-                                  <p className="text-[12px] text-fg-muted">{partial ?? "This month"}</p>
+                                  <p className="text-[0.75rem] text-fg-muted">{partial ?? "This month"}</p>
                                 ) : null}
                               </>
                             ) : (
@@ -723,7 +741,7 @@ export default async function BrandHome({
                   </ul>
                 )}
                 {goals.length > 0 ? (
-                  <p className="text-[13px] text-fg-muted">
+                  <p className="text-[0.8125rem] text-fg-muted">
                     {goals.length > GOALS_SHOWN ? `${goals.length - GOALS_SHOWN} more active. ` : ""}
                     <More href={`${base}/objectives`}>All goals</More>
                     <span className="mx-2" aria-hidden="true">
@@ -740,7 +758,7 @@ export default async function BrandHome({
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="font-medium">What the AI did lately</h2>
                   {team ? (
-                    <span className="text-[13px] text-fg-muted">
+                    <span className="text-[0.8125rem] text-fg-muted">
                       {runs === 0
                         ? "No tasks in the last 7 days"
                         : `${runs} task${runs === 1 ? "" : "s"} in the last 7 days${lastRun ? `, last ${when(lastRun)}` : ""}`}
@@ -761,12 +779,12 @@ export default async function BrandHome({
                         <li key={r.id} className="flex flex-wrap items-start justify-between gap-2 py-2.5 first:pt-0 last:pb-0">
                           <div className="min-w-0">
                             <p className="font-medium">{actionName(r.action_type)}</p>
-                            <p className="text-[13px] text-fg-muted">
+                            <p className="text-[0.8125rem] text-fg-muted">
                               {requesterLabel(r.requester_type, r.requester_ref)}
                               {r.channel ? ` · ${r.channel}` : ""} · {when(r.created_at)}
                             </p>
                             {r.decision === "deny" && decisionNote(r.reasons) ? (
-                              <p className="text-[13px] text-fg-muted">{decisionNote(r.reasons)}</p>
+                              <p className="text-[0.8125rem] text-fg-muted">{decisionNote(r.reasons)}</p>
                             ) : null}
                           </div>
                           <Badge tone={decided.tone}>{decided.label}</Badge>
@@ -775,7 +793,7 @@ export default async function BrandHome({
                     })}
                   </ul>
                 )}
-                <p className="text-[13px]">
+                <p className="text-[0.8125rem]">
                   <More href={`${base}/workforce`}>Your AI team</More>
                 </p>
               </Card>
@@ -785,13 +803,13 @@ export default async function BrandHome({
           <FadeIn delay={0.2}>
             <Card role="region" aria-label="Help your AI plan" id="next" className="scroll-mt-24">
               <h2 className="mb-1 font-medium">Help your AI plan</h2>
-              <p className="mb-3 text-[13px] text-fg-muted">
+              <p className="mb-3 text-[0.8125rem] text-fg-muted">
                 {thingsDone
                   ? "All done, nice work. Keep these up to date as the business changes."
                   : "The AI plans only from what you confirm. These make its plans better."}
               </p>
               {things === null ? (
-                <p className="text-[13px] text-fg-muted">This list couldn&apos;t be loaded just now.</p>
+                <p className="text-[0.8125rem] text-fg-muted">This list couldn&apos;t be loaded just now.</p>
               ) : thingsDone ? (
                 <Disclosure label="Show the list" openLabel="Hide the list">
                   <NextList things={things} base={base} />
@@ -822,7 +840,7 @@ function NextList({ things, base }: { things: readonly NextThing[]; base: string
                 thing.label
               )}
             </p>
-            <p className="text-[13px] text-fg-muted">{thing.detail}</p>
+            <p className="text-[0.8125rem] text-fg-muted">{thing.detail}</p>
           </div>
           {thing.done ? (
             <Badge tone="success">Done</Badge>

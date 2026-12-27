@@ -172,6 +172,8 @@ export default async function AcademyPage({
             <div className="flex flex-wrap items-center gap-3">
               <h2 id="results" className="text-lg font-semibold">
                 {found.length === 1 ? "1 lesson" : `${found.length} lessons`}
+                {filter.tags.length > 0 &&
+                  ` about ${filter.tags.map((t) => tagLabel.get(t) ?? t).join(", ")}`}
               </h2>
               <Link
                 href={`${base}/academy`}
@@ -209,7 +211,7 @@ export default async function AcademyPage({
               <h2 id={`path-${lead.id}`} className="text-2xl font-semibold tracking-tight">
                 Your path through the course
               </h2>
-              <p className="mt-1 max-w-2xl text-[15px] text-fg-muted">
+              <p className="mt-1 max-w-2xl text-[0.9375rem] text-fg-muted">
                 {lead.chapters.length} chapters, in the order one campaign is run. Each lesson is a short video and a
                 class you can act on straight away.
               </p>
@@ -275,7 +277,7 @@ function TagChip({
       href={href}
       className="mos-chip"
       data-on={on ? "" : undefined}
-      aria-pressed={on}
+      aria-current={on ? "true" : undefined}
     >
       {children}
     </Link>

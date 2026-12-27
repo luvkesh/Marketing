@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { ART } from "@/lib/art";
-import { FIX_ART, channelLabel, channelLogoKey, dropHref, dropMark, dropNote, dropsHeading, fixBrand, fixHref } from "@/lib/drops";
+import { FIX_ART, channelLabel, channelLogoKey, dropHref, dropMark, dropNote, dropsHeading, fixBrand, fixHref, worseWords } from "@/lib/drops";
 
 // The API's playbook of fixes (mos.reports.dips.PLAYBOOK): every fix it can suggest has an icon.
 const playbook = readFileSync(fileURLToPath(new URL("../../api/src/mos/reports/dips.py", import.meta.url)), "utf8");
@@ -55,6 +55,11 @@ describe("drops and fixes", () => {
 });
 
 describe("drop wording", () => {
+  it("says on the fix screen that a cost got worse, not that it fell (r3-04)", () => {
+    expect(worseWords("lower_is_better")).toEqual({ verb: "got worse", heading: "Where it got worse" });
+    expect(worseWords("higher_is_better")).toEqual({ verb: "fell", heading: "Where it fell" });
+  });
+
   it("says a cost that rose got worse, not that it dropped", () => {
     expect(dropsHeading(1)).toBe("One number got worse");
     expect(dropsHeading(3)).toBe("3 numbers got worse");

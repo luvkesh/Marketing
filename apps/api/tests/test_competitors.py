@@ -3,17 +3,18 @@ or a pasted ad; readings find prices and changes in code; a live page waits for 
 research capture (robots.txt first); another organization sees nothing."""
 
 from collections.abc import AsyncIterator
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from mos.audit.models import AuditEvent
 from mos.competitors import changes
 from mos.competitors import service as competitor_watch
+from mos.competitors.models import CompetitorSnapshot
 from mos.core.db import OrgContext, tenant_session
 from mos.core.ids import uuid7
 from mos.research import capture as captures
@@ -58,9 +59,9 @@ def test_prices_and_changes_are_found_in_code() -> None:
     text = "Delhi to Goa from ₹4,999\nHotels from Rs. 1,250.50 a night\nUS fares $199"
     found = changes.prices(text)
     assert found == [
-        {"currency": "INR", "amount_minor": 499_900, "context": "delhi to goa from"},
-        {"currency": "INR", "amount_minor": 125_050, "context": "hotels from"},
-        {"currency": "USD", "amount_minor": 19_900, "context": "us fares"},
+        {"currency": "INR", "amount_minor": 499_900, "context": "Delhi to Goa from"},
+        {"currency": "INR", "amount_minor": 125_050, "context": "Hotels from"},
+        {"currency": "USD", "amount_minor": 19_900, "context": "US fares"},
     ]
     before = {"prices": found, "counts": {"followers_count": 1000}, "excerpt": text}
     after_text = "Delhi to Goa from ₹5,499\nUS fares $199\nNew: free seat choice"
@@ -75,9 +76,27 @@ def test_prices_and_changes_are_found_in_code() -> None:
         "after": 549_900,
         "currency": "INR",
         "percent": 10.0,
+        "context": "Delhi to Goa from",
     }
+    # t3-5: money as the app shows it, the page's own words.
+    assert got["price_up"].summary == "Price up: Delhi to Goa from ₹4,999.00 → ₹5,499.00"
     assert got["price_gone"].key == "INR:hotels from"
+    assert got["price_gone"].summary == "Price gone: Hotels from ₹1,250.50"
     assert got["text_changed"].detail["added"] == ["New: free seat choice"]
+    assert got["text_changed"].summary == "Page changed: 1 new line, 1 gone"  # t3-8
+    # A reading kept before the words kept their case matches the same price.
+    older = {**before, "prices": [{**p, "context": p["context"].lower()} for p in found]}
+    assert "price_new" not in {f.kind for f in changes.compare(older, after)}
+    lakh = changes.compare(
+        {"prices": [{"currency": "INR", "amount_minor": 12_500_000, "context": "Tour"}],
+         "counts": {}, "excerpt": ""},
+        {"prices": [{"currency": "INR", "amount_minor": 99_00, "context": "tour"}],
+         "counts": {}, "excerpt": "Only new"},
+    )  # fmt: skip
+    assert [f.summary for f in lakh] == [
+        "Price down: tour ₹1,25,000.00 → ₹99.00",
+        "Page changed: 1 new line",
+    ]
     assert got["followers_moved"].detail["percent"] == 10.0
     assert "new_posts" not in got  # no media count before: missing is not zero
     assert changes.compare(None, after) == []
@@ -216,6 +235,26 @@ async def test_instagram_and_pasted_ads(t: Team) -> None:
         {"competitor_id": cid, "kind": "ad_link", "target": "https://rivaltrips.example/ad"},
     )
     assert (r.status_code, r.json()["code"]) == (422, "not_ad_library")
+    # t3-10: a path that only starts like the library's, or the library's search page.
+    for wrong in (
+        "https://www.facebook.com/ads/libraryXYZ/evil",
+        "https://adstransparency.google.com/?region=IN",
+        "https://adstransparency.google.com/anything",
+    ):
+        body = {"competitor_id": cid, "kind": "ad_link", "target": wrong}
+        r = await t.call("marketer", "POST", "/competitor-watches", body)
+        assert (r.status_code, r.json()["code"]) == (422, "not_ad_library"), wrong
+    google = await t.made(
+        "marketer",
+        "POST",
+        "/competitor-watches",
+        {
+            "competitor_id": cid,
+            "kind": "ad_link",
+            "target": "https://adstransparency.google.com/advertiser/AR123/creative/CR456?region=IN",
+        },
+    )
+    assert google["kind"] == "ad_link"
     ad = await t.made(
         "marketer",
         "POST",
@@ -271,7 +310,7 @@ async def test_a_live_page_waits_for_its_capture(t: Team, test_db: DbHandles) ->
     assert done["snapshot"]["id"] == snap["id"]
     assert done["snapshot"]["status"] == "read"
     assert done["snapshot"]["prices"] == [
-        {"currency": "INR", "amount_minor": 399_900, "context": "goa from"}
+        {"currency": "INR", "amount_minor": 399_900, "context": "Goa from"}
     ]
     # Reading again the same day is refused.
     r = await t.call("marketer", "POST", f"/competitor-watches/{w['id']}/check", None)
@@ -307,6 +346,22 @@ async def test_a_failed_capture_finishes_its_reading_at_once(t: Team, test_db: D
     again = await competitor_watch.settle_capture(test_db.app_maker, STORE, org, capture_id)  # type: ignore[arg-type]
     assert again == 0
     assert await competitor_watch.settle_capture(test_db.app_maker, STORE, org, uuid7()) == 0  # type: ignore[arg-type]
+
+    # t3-2: nothing was read, so the once-a-day limit does not start; a short wait does.
+    watch = (await t.call("viewer", "GET", "/competitor-watches")).json()
+    assert next(x for x in watch if x["id"] == w["id"])["last_read_at"] is None
+    r = await t.call("marketer", "POST", f"/competitor-watches/{w['id']}/check", None)
+    assert (r.status_code, r.json()["code"]) == (409, "read_failed_recently")
+    assert "try again in" in r.json()["title"]
+    ctx = OrgContext(org_id=org, actor_type="system", actor_id=None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        await session.execute(
+            update(CompetitorSnapshot)
+            .where(CompetitorSnapshot.id == UUID(snap["id"]))
+            .values(updated_at=datetime.now(UTC) - timedelta(minutes=16))
+        )
+    out = await t.made("marketer", "POST", f"/competitor-watches/{w['id']}/check", None)
+    assert out["snapshot"]["status"] == "reading"
 
 
 @pytest.mark.integration

@@ -16,7 +16,6 @@ import {
   requestExcerpt,
   requestSummary,
   togetherProblem,
-  waitingTile,
   withdrawn,
   statusBadge,
   contentHeading,
@@ -26,16 +25,16 @@ import {
   tickedApprovals,
   timeLeft,
   whoMayDecide,
-  decisionHref,
-  decisionKind,
-  decisionTitle,
   failureWords,
+  LATE_HELD,
+  LATE_SENDS,
   outcomeWithPublication,
   platformWords,
   requestPlace,
   technicalEntries,
   withoutPlace,
-  type WaitingDecision,
+  selfApprovedNote,
+  SELF_APPROVED_NOTE,
 } from "@/lib/approvals";
 import { problemState } from "@/lib/form";
 import { ROLE_PERMISSIONS } from "@/lib/roles";
@@ -110,6 +109,11 @@ describe("approvals helpers", () => {
       ["Page list for AI search (llms.txt)", "Included"],
     ]);
     expect(contentEntries({ platform: "simulated_facebook" })).toEqual([["Platform", "Facebook (simulated)"]]);
+    // t4-02: a scheduled email's send time is the date and time in the business's zone.
+    expect(contentEntries({ send_at: "2026-12-31T21:30:00+00:00" }, "Asia/Kolkata")).toEqual([
+      ["Sends at", "1 Jan 2027, 3:00 am (Kolkata time)"],
+    ]);
+    expect(contentEntries({ send_until: "2027-01-05" }, "Asia/Kolkata")).toEqual([["Sends until", "5 Jan 2027 (UTC)"]]);
     expect(platformWords("x")).toBe("X");
     expect(referenceEntries({ publication_id: "p1" }, { publication_id: "p1" })).toEqual([["Publication reference", "p1"]]);
     expect(referenceEntries({ text: "x", publication_id: "p1", content_hash: "ab" }, { integration_account_id: "a1" })).toEqual([
@@ -263,7 +267,7 @@ describe("closed requests", () => {
   it("explains a decision that came too late", () => {
     expect(closedMessage("approval_expired")).toContain("expired");
     expect(closedMessage("approval_void")).toContain("no longer valid");
-    expect(closedMessage("already_decided")).toContain("Someone else decided");
+    expect(closedMessage("already_decided")).toContain("already decided");
     expect(closedMessage("other")).toBeNull();
     expect(decidedMessage("withdrawn")).toBe("Withdrawn. It will not go ahead.");
   });
@@ -278,76 +282,19 @@ describe("closed requests", () => {
   });
 });
 
-describe("Home's approvals tile", () => {
-  const ask = (id: string, ref: string, extra: { you_may_self_approve?: boolean } = {}) => ({
-    id,
-    ...extra,
-    action_request: { requester_type: "user", requester_ref: ref, action_type: "content.publish", payload: { text: id } },
+describe("the self-approved note (r1-01)", () => {
+  it("says 'you' only to the person who approved it, and names them to everyone else", () => {
+    const names = { "u-1": "Ravi Owner" };
+    expect(selfApprovedNote("u-1", "u-1", names)).toBe(SELF_APPROVED_NOTE);
+    expect(selfApprovedNote("u-1", "u-2", names)).toBe(
+      "Self-approved: Ravi Owner approved it themselves, as they were the only one who could approve it then.",
+    );
+    expect(selfApprovedNote("u-9", "u-2", names)).toContain("The person approved it themselves");
+    expect(selfApprovedNote(null, "u-2", names)).not.toContain("you");
   });
-  const waiting = [ask("a", "u-2"), ask("b", "u-1"), ask("c", "u-1", { you_may_self_approve: true })];
+});
 
-  it("says 'waiting for you' only to someone who may decide, and only for what they may decide", () => {
-    const mine = waitingTile(waiting, true, "u-1");
-    expect(mine.label).toBe("Waiting for you");
-    expect(mine.shown.map((a) => a.id)).toEqual(["a", "c"]);
-    expect(mine.others).toBe(1);
-    const viewer = waitingTile(waiting, false, "u-3");
-    expect(viewer.label).toBe("Waiting for approval");
-    expect(viewer.shown).toHaveLength(3);
-    expect(viewer.note).toBe("requests wait for an approver");
-  });
-
-  const work = (over: Partial<WaitingDecision>): WaitingDecision => ({
-    kind: "brief",
-    id: "w-1",
-    title: "Monsoon guide",
-    version: 1,
-    channel: "instagram",
-    format: "post",
-    month: null,
-    brief_id: "w-1",
-    master_content_id: null,
-    since: "2026-12-20T10:00:00Z",
-    yours: false,
-    you_may_decide: true,
-    you_may_self_approve: false,
-    ...over,
-  });
-
-  it("counts Studio and planning work and hand posts, never the person's own work for them", () => {
-    const decisions = [
-      work({ id: "brief" }),
-      work({ id: "own", yours: true, you_may_decide: false }),
-      work({ id: "solo", yours: true, you_may_decide: true, you_may_self_approve: true }),
-    ];
-    const tile = waitingTile([], true, "u-1", { decisions, handPosts: 1 });
-    expect(tile.label).toBe("Waiting for you");
-    expect(tile.decisions.map((w) => w.id)).toEqual(["brief", "solo"]);
-    expect(tile.total).toBe(3);
-    expect(tile.others).toBe(1);
-    expect(tile.note).toBe("things wait for you");
-    // Nothing at all: all clear.
-    expect(waitingTile([], true, "u-1", { decisions: [work({ yours: true, you_may_decide: false })] }).total).toBe(0);
-    // Someone who may not decide requests still sees the brief they may approve, not the team's requests as theirs.
-    const marketer = waitingTile(waiting, false, "u-3", { decisions: [work({})] });
-    expect(marketer.label).toBe("Waiting for you");
-    expect(marketer.shown).toEqual([]);
-    expect(marketer.team).toBe(3);
-    expect(marketer.total).toBe(1);
-  });
-
-  it("names Studio and planning work and links to where it is decided", () => {
-    const base = "/o/o1/b/b1";
-    expect(decisionKind(work({ kind: "channel_adaptation" }))).toBe("Channel version for Instagram post");
-    expect(decisionKind(work({ kind: "master_content", version: 2 }))).toBe("Main version 2");
-    expect(decisionHref(work({ kind: "brief", id: "b9" }), base)).toBe(`${base}/studio/briefs/b9`);
-    expect(decisionHref(work({ kind: "master_content", id: "m9" }), base)).toBe(`${base}/studio/content/m9`);
-    expect(decisionHref(work({ kind: "channel_adaptation", id: "a9" }), base)).toBe(`${base}/studio/adaptations/a9`);
-    expect(decisionHref(work({ kind: "strategy", id: "s9" }), base)).toBe(`${base}/strategy#strategy-s9`);
-    expect(decisionHref(work({ kind: "month_kit", id: "k9" }), base)).toBe(`${base}/calendar/month-plan/k9`);
-    expect(decisionTitle(work({ kind: "month_kit", title: "", month: "2027-03-01" }))).toBe("March 2027");
-  });
-
+describe("a request's first words", () => {
   it("tells requests of one kind apart by their first words", () => {
     expect(requestExcerpt({ text: "  Monsoon\n fares to Goa " })).toBe("Monsoon fares to Goa");
     expect(requestExcerpt({ title: "Title first", text: "body" })).toBe("Title first");
@@ -397,6 +344,36 @@ describe("where a request goes and what became of it", () => {
     expect(withoutPlace(asked, false)).toEqual({ publication_id: "p1", integration_account_id: "a1", platform: "x" });
   });
 
+  it("warns when a waiting post's time has passed, and says what approving does (t1-03, t3-01)", () => {
+    const now = new Date("2026-12-26T14:30:00Z");
+    const waiting = (scheduled: string, sendBy: string) => [
+      { id: "p1", scheduled_at: scheduled, status: "awaiting_approval", send_by: sendBy },
+    ];
+    // Within the late limit: it goes out at once.
+    const soon = requestPlace(target, accounts, waiting("2026-12-26T12:00:00Z", "2026-12-26T18:00:00Z"), when, now);
+    expect(soon.at(-1)).toEqual(["Its time has passed", LATE_SENDS]);
+    expect(LATE_SENDS).toBe("It goes out as soon as you approve.");
+    // Past it: it will be held for a new time.
+    const stale = requestPlace(target, accounts, waiting("2026-12-25T03:30:00Z", "2026-12-25T09:30:00Z"), when, now);
+    expect(stale.at(-1)).toEqual(["Its time has passed", LATE_HELD]);
+    expect(LATE_HELD).toBe("It will be held for a new time.");
+    // Still ahead, already decided, or no clock given: no warning.
+    const ahead = requestPlace(target, accounts, waiting("2026-12-27T03:30:00Z", "2026-12-27T09:30:00Z"), when, now);
+    expect(ahead.map(([k]) => k)).not.toContain("Its time has passed");
+    const out = [{ id: "p1", scheduled_at: "2026-12-25T03:30:00Z", status: "published" }];
+    expect(requestPlace(target, accounts, out, when, now).map(([k]) => k)).not.toContain("Its time has passed");
+    expect(requestPlace(target, accounts, waiting("2026-12-25T03:30:00Z", "x"), when).map(([k]) => k)).not.toContain(
+      "Its time has passed",
+    );
+  });
+
+  it("names the time a WhatsApp reply must be sent by (t3-02)", () => {
+    const reply = { comment_id: "c1", integration_account_id: "a1", platform: "x", send_by: "2026-12-25T10:00:00+00:00" };
+    const place = requestPlace(reply, accounts, [], when);
+    expect(place.at(-1)).toEqual(["Must be sent by", "at 2026-12-25T10:00:00+00:00 (24 hours after the customer's last message)"]);
+    expect(withoutPlace(reply, true)).toEqual({ comment_id: "c1", integration_account_id: "a1" });
+  });
+
   it("says a second request after a lost answer is a resend (r2-N3)", () => {
     const resent = { ...target, scheduled_at: "2026-12-22T19:27:00+00:00", resend: "lost_answer_not_found" };
     const place = requestPlace(resent, accounts, [], when);
@@ -436,7 +413,7 @@ describe("approval cards in plain words", () => {
     expect(entries.get("Language")).toBe("English");
     expect(entries.get("Audience tags")).toBe("Everyone who agreed to hear from you");
     expect(entries.get("People it goes to")).toBe("1 person");
-    expect(entries.get("Sends until")).toBe("23 Dec 2026");
+    expect(entries.get("Sends until")).toBe("23 Dec 2026, 10:00 am (UTC)");
     expect(entries.get("Platform")).toBe("WhatsApp (simulated)");
     expect(platformName("simulated_google_business")).toBe("Google (your business listing) (simulated)");
     expect(isDemoRequest({ payload: {}, target_ref: { platform: "simulated_whatsapp" } })).toBe(true);

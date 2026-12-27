@@ -55,7 +55,7 @@ export default async function EmergencyStop({
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-6 px-6 py-12">
       <div>
-        <p className="text-[13px] text-fg-muted">{organization.name}</p>
+        <p className="text-[0.8125rem] text-fg-muted">{organization.name}</p>
         <h1 className="text-2xl font-semibold">Emergency stop</h1>
         <p className="mt-2 text-sm text-fg-muted">
           Stops everything in {organization.name}: neither the AI nor a person can start anything new that reaches the

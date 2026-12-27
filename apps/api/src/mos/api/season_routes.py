@@ -1,5 +1,5 @@
 """Festivals and seasons (growth backlog EG.6): the dates a brand plans around and, for
-the next 120 days, when to plan, brief and publish (``season-plan@2``). Reading needs
+the next 120 days, when to plan, brief and publish (``season-plan@3``). Reading needs
 ``knowledge.read``; changing the list needs ``planning.write``, as the calendar does."""
 
 from datetime import UTC, date, datetime
@@ -96,7 +96,11 @@ class StarterListOut(BaseModel):
     label: str
     events: int
     to_add: int = Field(
-        description="Dates of the list the brand does not have yet (a removed one counts as had)."
+        description="Dates of the list the brand never had (a removed one is not added again)."
+    )
+    removed: int = Field(
+        default=0,
+        description="Dates of the list the brand removed; restore them from the removed dates.",
     )
 
 
@@ -136,16 +140,22 @@ async def upcoming(s: Read, maker: Maker) -> Any:
 
 @router.get("/season-events/starter-lists", response_model=list[StarterListOut])
 async def starter_lists(s: Read, maker: Maker) -> Any:
+    """The starter lists with a date still to come (one whose dates have all passed is not
+    offered, bug t2-10), each with how many of its dates the brand has not got or removed."""
     async with tenant_session(s.ctx, maker) as session:
         have = await service.starter_keys(session, s.brand_id)
+        gone = await service.starter_keys(session, s.brand_id, removed_only=True)
+        today = await _today(session, s.brand_id)
     return [
         StarterListOut(
             key=k,
             label=v.label,
             events=len(v.events),
             to_add=sum(item["key"] not in have for item in v.events),
+            removed=sum(item["key"] in gone for item in v.events),
         )
         for k, v in service.starter_lists().items()
+        if service.last_day(v) >= today
     ]
 
 
@@ -159,6 +169,7 @@ async def add_starter(s: Write, maker: Maker, body: StarterIn) -> Any:
 
 @router.post("/season-events", response_model=SeasonEventOut, status_code=201)
 async def add_event(s: Write, maker: Maker, body: SeasonEventIn) -> Any:
+    """409 ``already_listed`` for the same name on the same first day."""
     async with tenant_session(s.ctx, maker) as session:
         return event_out(await service.add(session, s.ctx, s.brand_id, body.to_service()))
 
@@ -179,6 +190,15 @@ async def change_event(s: Write, maker: Maker, event_id: UUID, body: SeasonEvent
 
 @router.post("/season-events/{event_id}/remove", response_model=SeasonEventOut)
 async def remove_event(s: Write, maker: Maker, event_id: UUID) -> Any:
-    """Removes it from the list; a removed starter date is not added again."""
+    """Removes it from the list; a removed starter date is not added again by its list, but
+    can be restored."""
     async with tenant_session(s.ctx, maker) as session:
         return event_out(await service.remove(session, s.ctx, s.brand_id, event_id))
+
+
+@router.post("/season-events/{event_id}/restore", response_model=SeasonEventOut)
+async def restore_event(s: Write, maker: Maker, event_id: UUID) -> Any:
+    """Puts a removed date back on the list. 409 ``already_listed`` when the same name on the
+    same day is on the list again."""
+    async with tenant_session(s.ctx, maker) as session:
+        return event_out(await service.restore(session, s.ctx, s.brand_id, event_id))

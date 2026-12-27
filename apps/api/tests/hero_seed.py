@@ -63,10 +63,9 @@ async def _post_once(
         assert scheduled.publication is not None, scheduled.problem
         publication_id = scheduled.publication.id
     for _ in range(MAX_ATTEMPTS):
-        async with tenant_session(system, maker) as session:
-            done = await engine.attempt(
-                session, system, store, tokens, publication_id, now=when + timedelta(minutes=1)
-            )
+        done = await engine.attempt(
+            maker, system, store, tokens, publication_id, now=when + timedelta(minutes=1)
+        )
         if done.final:
             break
     assert done.status == "published", done

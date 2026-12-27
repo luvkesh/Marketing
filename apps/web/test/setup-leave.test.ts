@@ -19,6 +19,12 @@ describe("leaving a setup step", () => {
     expect(skip).not.toContain("<Link ");
   });
 
+  it("asks first on the Continue of Your ads and Connect your accounts too (r4-01)", () => {
+    const bar = page.slice(page.indexOf("function ContinueBar"), page.indexOf("function OrbitArt"));
+    expect(bar).toContain("<LeaveLink");
+    expect(bar).not.toContain("<Link ");
+  });
+
   it("notes each step's answers again when the step changes", () => {
     expect(page).toMatch(/<UnsavedGuard key=\{`\$\{step\}/);
   });

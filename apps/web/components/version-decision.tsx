@@ -25,7 +25,7 @@ export function BackToDraft({
     <div className="flex flex-col gap-2 border-t border-border pt-3" data-testid="back-to-draft">
       <ActionForm action={action} submitLabel="Back to draft" variant="secondary" className="flex flex-col gap-3">
         {yours ? (
-          <p className="text-[13px] text-fg-muted">Take your version back to draft to change it.</p>
+          <p className="text-[0.8125rem] text-fg-muted">Take your version back to draft to change it.</p>
         ) : (
           <Field id="return-note" label={label} hint="Say what the writer should change.">
             <Input
@@ -48,7 +48,7 @@ export function BackToDraft({
  * someone else on the team decides (ADR-030: the writer never decides then). */
 export function WaitingForApprover({ approvers, what }: { approvers: string[] | null; what: string }) {
   return (
-    <p className="text-[13px] text-fg-muted" data-testid="waiting-for-approver">
+    <p className="text-[0.8125rem] text-fg-muted" data-testid="waiting-for-approver">
       You wrote or sent this {what}, so {whoElse(approvers)} approves or rejects it. You can still take it back to draft.
     </p>
   );

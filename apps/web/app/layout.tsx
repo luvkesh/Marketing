@@ -14,7 +14,7 @@ import { documentLang } from "@/lib/i18n";
 import { PATH_HEADER } from "@/lib/page-title";
 import { themeAttribute, themeColors } from "@/lib/preferences";
 import { preferences } from "@/lib/preferences-server";
-import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, siteUrl } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_OPEN_GRAPH, SITE_TITLE, siteUrl } from "@/lib/site";
 
 // Read at request time so one image serves any deploy URL (MOS_WEB_URL).
 export function generateMetadata(): Metadata {
@@ -27,15 +27,9 @@ export function generateMetadata(): Metadata {
     category: "Business software",
     // Signed-in pages are private; the landing page (app/page.tsx) opts back in.
     robots: { index: false, follow: false },
-    openGraph: {
-      type: "website",
-      siteName: SITE_NAME,
-      title: SITE_TITLE,
-      description: SITE_DESCRIPTION,
-      url: "/",
-      locale: "en_IN",
-    },
-    twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION },
+    // Title and description come from each page (Next fills them in), never the landing page's.
+    openGraph: { ...SITE_OPEN_GRAPH },
+    twitter: { card: "summary_large_image" },
     formatDetection: { telephone: false, email: false, address: false },
     appleWebApp: { capable: true, title: "AutoGrow X", statusBarStyle: "default" },
     // Naming `apple` alone hid the SVG icon in app/icon.svg, so pages had no icon link at all.

@@ -43,3 +43,18 @@ export function pageTitle(pathname: string, items: readonly Pick<NavItem, "segme
   const sub = SUBPAGES[`${segment}${parts[2] ?? ""}`];
   return sub ? `${sub} · ${parent}` : parent;
 }
+
+/**
+ * The browser tab's title for one record of a section ("Revenue growth · Goals"), so the
+ * list and each record it opens are told apart in tabs and history. Without a name, the
+ * section's name alone, as before.
+ */
+export function recordTitle(
+  name: string | null | undefined,
+  segment: string,
+  items: readonly Pick<NavItem, "segment" | "label">[],
+): string {
+  const section = items.find((item) => item.segment === segment)?.label ?? words(segment);
+  const named = name?.trim();
+  return named ? `${named} · ${section}` : section;
+}

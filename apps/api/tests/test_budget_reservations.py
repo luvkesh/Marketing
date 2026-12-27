@@ -333,6 +333,22 @@ async def test_a_soft_budget_is_passed_only_with_an_approval_and_a_rejection_fre
     assert after.request.decision == "allow"
 
 
+async def test_a_withdrawn_request_frees_its_hold_as_withdrawn_not_rejected(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    # tester-c #10: the asker turning their own request down is a withdrawal.
+    await budget(test_db, org, limit_minor=1_000, hard=False)
+    over = await submit(test_db, org, ads(org, "w-1", spend(total=1_200)))
+    assert (over.request.decision, codes(over)) == ("needs_approval", ["over_soft_budget"])
+    ctx = org.ctx()
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        pending = await approvals.for_request(session, over.request.id)
+        assert pending is not None
+        await approvals.decide(session, ctx, pending.id, approve=False, comment="Not needed")
+    released = await holds(test_db, org, over.request.id)
+    assert [(r.status, r.release_reason) for r in released] == [("released", "withdrawn")]
+
+
 async def test_a_hold_is_committed_when_it_runs_and_released_when_the_platform_refuses(
     test_db: DbHandles, org: Org, s3_store: S3ObjectStore
 ) -> None:

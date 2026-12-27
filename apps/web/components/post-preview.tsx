@@ -3,7 +3,7 @@ import Image from "next/image";
 
 import { channelLabel } from "@/lib/calendar";
 import { initial } from "@/lib/names";
-import { type Copy, highlight, type PreviewKind, previewKind, previewParts } from "@/lib/post-preview";
+import { type Copy, emailOpening, highlight, type PreviewKind, previewKind, previewParts } from "@/lib/post-preview";
 
 const WHERE: Partial<Record<PreviewKind, string>> = { email: "in an inbox", page: "on your website" };
 const FINAL: Partial<Record<PreviewKind, string>> = {
@@ -38,7 +38,7 @@ function Media({ sources, count, square = false }: { sources: string[]; count: n
     <div className={`relative overflow-hidden bg-surface-muted ${square ? "aspect-square" : "aspect-[4/3]"}`} data-testid="preview-media">
       <Image src={sources[0]!} alt="First picture of the post" fill unoptimized sizes="400px" className="object-contain" />
       {count > 1 ? (
-        <span className="absolute right-2 top-2 rounded-full bg-fg/70 px-2 py-0.5 text-[11px] text-surface">1 of {count}</span>
+        <span className="absolute right-2 top-2 rounded-full bg-fg/70 px-2 py-0.5 text-[0.6875rem] text-surface">1 of {count}</span>
       ) : null}
     </div>
   );
@@ -55,7 +55,7 @@ function Author({ name, channel }: { name: string; channel: string }) {
       </span>
       <span className="min-w-0">
         <span dir="auto" className="block truncate text-sm font-medium">{name}</span>
-        <span className="block text-[12px] text-fg-muted">{channelLabel(channel)} · when it goes out</span>
+        <span className="block text-[0.75rem] text-fg-muted">{channelLabel(channel)} · when it goes out</span>
       </span>
     </div>
   );
@@ -81,13 +81,15 @@ export function PostPreview({
 }) {
   const kind = previewKind(channel, format);
   const parts = previewParts(copy);
+  // Plain-text email: the preheader is the first line of the body too (see emailOpening).
+  const body = kind === "email" ? emailOpening(typeof copy.preheader === "string" ? copy.preheader : "", parts.body) : parts.body;
   const tags = parts.tags.length ? parts.tags.map((t) => (t.startsWith("#") ? t : `#${t.replaceAll(" ", "")}`)).join(" ") : "";
   const text = (
     <p dir="auto" className="whitespace-pre-line break-words text-sm">
-      <Marked text={parts.body} />
+      <Marked text={body} />
       {tags ? (
         <>
-          {parts.body ? "\n" : ""}
+          {body ? "\n" : ""}
           <span className="text-accent">{tags}</span>
         </>
       ) : null}
@@ -105,7 +107,7 @@ export function PostPreview({
             </div>
           ) : null}
           {text}
-          {parts.footer ? <p dir="auto" className="text-[12px] text-fg-muted">{parts.footer}</p> : null}
+          {parts.footer ? <p dir="auto" className="text-[0.75rem] text-fg-muted">{parts.footer}</p> : null}
           {parts.buttons.map((b) => (
             <span key={b} dir="auto" className="mt-1 rounded border border-border bg-surface py-1.5 text-center text-sm text-accent">
               {b}
@@ -118,9 +120,9 @@ export function PostPreview({
     frame = (
       <div className="overflow-hidden rounded-lg">
         <div className="border-b border-border px-4 py-3">
-          <p className="text-[12px] text-fg-muted">From {brandName}</p>
+          <p className="text-[0.75rem] text-fg-muted">From {brandName}</p>
           <p dir="auto" className="font-medium">{parts.title || "No subject yet"}</p>
-          {parts.footer ? <p dir="auto" className="truncate text-[13px] text-fg-muted">{parts.footer}</p> : null}
+          {parts.footer ? <p dir="auto" className="truncate text-[0.8125rem] text-fg-muted">{parts.footer}</p> : null}
         </div>
         <div className="px-4 py-3">{text}</div>
       </div>
@@ -129,13 +131,13 @@ export function PostPreview({
     frame = (
       <div className="overflow-hidden rounded-lg">
         {kind === "video" && media.length === 0 ? (
-          <div className="flex aspect-video items-center justify-center bg-surface-muted text-[13px] text-fg-muted">Video</div>
+          <div className="flex aspect-video items-center justify-center bg-surface-muted text-[0.8125rem] text-fg-muted">Video</div>
         ) : (
           <Media sources={media} count={media.length} />
         )}
         <div className="flex flex-col gap-2 px-4 py-3">
           {parts.title ? <p dir="auto" className="text-lg font-semibold leading-snug">{parts.title}</p> : null}
-          {kind === "video" ? <p className="text-[12px] text-fg-muted">{brandName}</p> : null}
+          {kind === "video" ? <p className="text-[0.75rem] text-fg-muted">{brandName}</p> : null}
           {text}
         </div>
       </div>
@@ -150,7 +152,7 @@ export function PostPreview({
             <p dir="auto" className="whitespace-pre-line break-words px-3 pt-2 text-sm">
               <Marked text={post} />
             </p>
-            <p className="px-3 pt-1 text-[12px] text-fg-muted">
+            <p className="px-3 pt-1 text-[0.75rem] text-fg-muted">
               {i + 1} of {posts.length}
             </p>
           </li>
@@ -189,7 +191,7 @@ export function PostPreview({
         <h2 id="post-preview-title" className="font-medium">
           Preview
         </h2>
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           Roughly how it will read {WHERE[kind] ?? `on ${channelLabel(channel)}`}. {FINAL[kind] ?? `${channelLabel(channel)} decides the final look.`}
         </p>
       </div>

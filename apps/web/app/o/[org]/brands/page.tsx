@@ -36,13 +36,13 @@ export default async function Brands({ params }: { params: Promise<{ org: string
         <div className="mb-8 flex flex-col items-center gap-4 text-center">
           <Art name="building" size={96} eager className="art-float" />
           <h1 className="mos-premium text-[2.25rem] leading-[1.1] text-balance">Brands</h1>
-          <p className="max-w-sm text-[15px] leading-relaxed text-fg-muted">
+          <p className="max-w-sm text-[0.9375rem] leading-relaxed text-fg-muted">
             The brands of {membership.organization_name}. Each has its own goals, posts and accounts.
           </p>
         </div>
         <section aria-label="Brands" className="mos-liquid welcome-card p-3">
           {sorted.length === 0 ? (
-            <p className="px-3 py-2.5 text-[14px] text-fg-muted">No brands yet.</p>
+            <p className="px-3 py-2.5 text-[0.875rem] text-fg-muted">No brands yet.</p>
           ) : (
             <ul className="flex flex-col">
               {sorted.map((b) => (
@@ -68,7 +68,7 @@ export default async function Brands({ params }: { params: Promise<{ org: string
           {mayAdd ? (
             <Link
               href={`/o/${org}/brands/new`}
-              className="mt-1 flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[14px] font-medium transition-colors duration-150 hover:bg-fg/5"
+              className="mt-1 flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[0.875rem] font-medium transition-colors duration-150 hover:bg-fg/5"
             >
               <span aria-hidden="true" className="welcome-initial">
                 <Plus className="size-4" />
@@ -77,7 +77,7 @@ export default async function Brands({ params }: { params: Promise<{ org: string
             </Link>
           ) : null}
         </section>
-        <p className="mt-6 text-center text-[13px]">
+        <p className="mt-6 text-center text-[0.8125rem]">
           <Link href="/o" className="text-fg-muted underline hover:text-fg">
             All businesses
           </Link>

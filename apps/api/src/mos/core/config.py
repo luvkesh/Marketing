@@ -51,6 +51,8 @@ class Settings(BaseSettings):
     scheduled_tasks_interval_minutes: int = Field(default=5, ge=1, le=60)
     # How often the booking recovery sender looks for follow-ups due (mos.recovery.sending).
     recovery_interval_minutes: int = Field(default=15, ge=1, le=60)
+    # How often Results' daily readings of the brand's orders are brought up to date.
+    order_readings_interval_hours: int = Field(default=3, ge=1, le=24)
     # Decision scoring (backlog 8.2.2): how much a candidate must beat keeping a campaign as
     # it is by (in weighted standard errors), in two evaluations in a row, to be proposed.
     optimization_switch_margin: Decimal = Field(default=Decimal("1.0"), ge=0, le=100)
@@ -187,6 +189,10 @@ class Settings(BaseSettings):
     # staging and production; local and CI fall back to a fixed development key.
     execution_token_secret: SecretStr | None = None
     execution_token_ttl_seconds: int = Field(default=300, ge=30, le=900)
+    # A scheduled post found more than this many hours past its time (approved late, or the
+    # workers were down) is not sent: it is held for a new time and its planner is told
+    # (mos.publishing.engine). Under it, the post still goes out and the delay is recorded.
+    publish_late_limit_hours: int = Field(default=6, ge=1, le=168)
     # Credential vault (mos.vault). "aws_kms" in hosted environments, with the vault's own
     # key; "local" wraps data keys with MOS_VAULT_LOCAL_KEY (or a fixed development key)
     # and is refused outside local and CI when a key ring is built.

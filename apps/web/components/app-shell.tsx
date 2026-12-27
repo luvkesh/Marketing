@@ -73,6 +73,10 @@ export interface ShellAccount {
  * both, since each opens it with its own rights), leaving out the business as the account
  * this page acts as (`currentSlot`; null leaves the business out under every account).
  */
+
+/** Brand pages whose words all come from the message catalogues (lib/i18n): they take the
+ * person's language; every other page is marked as English. */
+
 export function switchTargets(
   accounts: readonly ShellAccount[],
   currentOrg: string,
@@ -308,12 +312,12 @@ export function AppShell({
       <BusinessMark id={orgId} name={orgName} size="md" />
       {narrow ? null : (
         <div className="min-w-0 flex-1">
-          <Link href="/o" title={orgName} className="block truncate text-[12px] text-fg-muted hover:text-fg pointer-coarse:py-1">
+          <Link href="/o" title={orgName} className="flex min-h-6 items-center truncate text-[0.75rem] text-fg-muted hover:text-fg pointer-coarse:py-1">
             {orgName}
           </Link>
           {others.length || mayAddBrand ? (
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex w-full items-center gap-1 rounded-sm text-left text-sm font-semibold hover:text-accent-strong pointer-coarse:min-h-10">
+              <DropdownMenuTrigger className="flex min-h-6 w-full items-center gap-1 rounded-sm text-left text-sm font-semibold hover:text-accent-strong pointer-coarse:min-h-10">
                 <span className="truncate" title={brand.name}>
                   {brand.name}
                 </span>
@@ -473,7 +477,7 @@ export function AppShell({
                 >
                   <ClipboardCheck aria-hidden="true" />
                   {waitingText ? (
-                    <span className="rounded-full bg-accent-fill px-1.5 text-[11px] font-semibold leading-5 text-white">
+                    <span className="rounded-full bg-accent-fill px-1.5 text-[0.6875rem] font-semibold leading-5 text-white">
                       {waitingText}
                     </span>
                   ) : null}
@@ -555,7 +559,7 @@ export function AppShell({
                                 {business.name}
                               </span>
                               {several ? (
-                                <span className="block truncate text-[11px] text-fg-muted">{owner}</span>
+                                <span className="block truncate text-[0.6875rem] text-fg-muted">{owner}</span>
                               ) : null}
                             </span>
                           </>
@@ -595,7 +599,7 @@ export function AppShell({
                         <Link href="/o">
                           <span className="min-w-0 flex-1">
                             <span className="block truncate">{a.email}</span>
-                            <span className="block text-[11px] text-fg-muted">{labels.account.noBusinesses}</span>
+                            <span className="block text-[0.6875rem] text-fg-muted">{labels.account.noBusinesses}</span>
                           </span>
                         </Link>
                       </DropdownMenuItem>
@@ -607,7 +611,7 @@ export function AppShell({
                       >
                         <span className="min-w-0 flex-1">
                           <span className="block truncate">{a.email}</span>
-                          <span className="block text-[11px] text-fg-muted">{labels.account.signedOut}</span>
+                          <span className="block text-[0.6875rem] text-fg-muted">{labels.account.signedOut}</span>
                         </span>
                       </Link>
                     </DropdownMenuItem>
@@ -624,7 +628,7 @@ export function AppShell({
                         <UserPlus aria-hidden="true" />
                         <span className="min-w-0 flex-1">
                           <span className="block">{labels.account.addAccount}</span>
-                          <span className="block text-[11px] text-fg-muted">{frame.addAccountHint}</span>
+                          <span className="block text-[0.6875rem] text-fg-muted">{frame.addAccountHint}</span>
                         </span>
                       </Link>
                     </DropdownMenuItem>

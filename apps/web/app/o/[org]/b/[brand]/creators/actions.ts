@@ -28,7 +28,7 @@ export async function searchCreators(org: string, brand: string, _prev: FormStat
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand));
-  return { ok: result.data.length ? `Found ${result.data.length} new creators.` : "No new creators: the ones found are already on the list." };
+  return { ok: result.data.length ? `Found ${result.data.length} new creator${result.data.length === 1 ? "" : "s"}.` : "No new creators: the ones found are already on the list." };
 }
 
 export async function addCreator(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {

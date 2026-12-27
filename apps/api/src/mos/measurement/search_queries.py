@@ -21,14 +21,19 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import distinct, exists, func, select
+from sqlalchemy import distinct, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
 
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.measurement.models import DataSource, MetricObservation, SearchQueryReport, SearchTerm
+from mos.measurement.models import (
+    DataSource,
+    MetricObservation,
+    SearchQueryReport,
+    SearchTerm,
+    not_superseded,
+)
 
 QUERY_ENTITY = "search_query"
 CLICKS, IMPRESSIONS, WEIGHTED = "query_clicks", "query_impressions", "query_position_impressions"
@@ -55,7 +60,13 @@ def brand_pattern(terms: Sequence[str]) -> re.Pattern[str] | None:
         return None
     # Longest first, so a term inside a longer one never decides alone; whole words only.
     alternatives = "|".join(re.escape(t) for t in sorted(terms, key=len, reverse=True))
-    return re.compile(rf"(?<!\w)(?:{alternatives})(?!\w)")
+    return re.compile(rf"(?<!{_WORD})(?:{alternatives})(?!{_WORD})")
+
+
+# A letter of a word: \w misses combining marks, so a Hindi vowel sign (the ी of जयपुरी)
+# would end a word there. Indic scripts' blocks count whole (bar the danda, ।), as do
+# Latin combining accents and the zero-width joiners.
+_WORD = "[\\w\u0300-\u036f\u0900-\u0963\u0966-\u0dff\u200c\u200d]"
 
 
 def is_branded(query: str, pattern: re.Pattern[str]) -> bool:
@@ -197,7 +208,6 @@ async def create_report(
         raise ProblemError(
             422, "period_too_long", f"a report covers at most {MAX_PERIOD_DAYS} days"
         )
-    newer = aliased(MetricObservation)
     conditions = [
         MetricObservation.brand_id == brand_id,
         MetricObservation.entity_type == QUERY_ENTITY,
@@ -208,7 +218,7 @@ async def create_report(
         MetricObservation.period_end <= period_end,
         # An upper bound on the partition key: only the window's months are read.
         MetricObservation.period_start <= period_end,
-        ~exists().where(newer.supersedes_id == MetricObservation.id),
+        not_superseded(period_start, period_end),
     ]
     if data_source_id is not None:
         conditions.append(MetricObservation.data_source_id == data_source_id)
@@ -275,7 +285,8 @@ async def create_report(
         select(func.count(distinct(MetricObservation.period_start))).where(*conditions)
     )
     final_on = max(last + timedelta(days=days) for _, days, last, _ in coverage)
-    provisional = final_on >= (today or date.today())
+    # Without a day from the caller: the UTC day, never the host's own zone (t4 suspected).
+    provisional = final_on >= (today or datetime.now(UTC).date())
 
     terms = [t.term for t in await active_terms(session, brand_id)]
     pattern = brand_pattern(terms)

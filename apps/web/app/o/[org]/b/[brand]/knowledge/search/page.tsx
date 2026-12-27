@@ -48,10 +48,10 @@ export default async function KnowledgeSearch({
         </Select>
         <Button type="submit">Search</Button>
       </form>
-      {query.length === 1 ? <p className="text-[13px] text-fg-muted">Type at least 2 letters to search.</p> : null}
+      {query.length === 1 ? <p className="text-[0.8125rem] text-fg-muted">Type at least 2 letters to search.</p> : null}
       {result ? (
         <>
-          <p className="mb-3 text-[13px] text-fg-muted">
+          <p className="mb-3 text-[0.8125rem] text-fg-muted">
             {result.results.length} result{result.results.length === 1 ? "" : "s"}
             {wordsOnly ? " · searched by words only" : ""}
           </p>
@@ -65,7 +65,7 @@ export default async function KnowledgeSearch({
                     <div className="mb-2 flex flex-wrap items-center gap-2">
                       <span className="font-medium">{r.document_title}</span>
                       {r.page_start ? (
-                        <span className="text-[12px] text-fg-muted">
+                        <span className="text-[0.75rem] text-fg-muted">
                           p. {r.page_start}
                           {r.page_end && r.page_end !== r.page_start ? `–${r.page_end}` : ""}
                         </span>

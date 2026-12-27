@@ -1,9 +1,9 @@
-import { brandTimeZone } from "@/lib/brand-time";
 import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { day } from "@/lib/research";
 import { can, rightsIn } from "@/lib/roles";
 import { defaultPeriod, formatCount, periodOf, totalsLine } from "@/lib/search-queries";
@@ -12,7 +12,7 @@ import { addTerm, makeReport, removeTerm } from "./actions";
 
 export default async function SearchQueries({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
-  const zone = await brandTimeZone(org, brand);
+  const timeZone = await brandTimeZone(org, brand);
   const base = `/o/${org}/b/${brand}`;
   const returnTo = `${base}/research/search-queries`;
   const path = { org_id: org, brand_id: brand };
@@ -28,6 +28,8 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
   // Anyone who reads results can make a report; the search terms are for data managers.
   const canManage = can(rightsIn(me, org), "data.manage");
   const consoles = sources.filter((s) => s.connector === "search_console");
+  // The simulated Search Console brings page numbers only, never the searches people typed.
+  const simulatedOnly = consoles.length === 0 && sources.some((s) => s.connector === "simulated_search_console");
   // A report reads one realm: offer only the realms a Google search account brings.
   const realms = ["live", "demo"].filter((r) => consoles.some((s) => (s.data_realm === "live" ? "live" : "demo") === r));
   const period = defaultPeriod(new Date());
@@ -50,13 +52,15 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
           </h2>
           {reports.length === 0 ? (
             <EmptyState title="No reports yet">
-              {consoles.length === 0
+              {simulatedOnly
+                ? "Your simulated Search Console brings page numbers only, not the searches people typed. Connect Google Search Console under Connected accounts for search queries."
+                : consoles.length === 0
                 ? "Connect Google Search Console under Connected accounts. Its searches arrive with each sync."
                 : "Make a report for a period to see the brand's search queries."}
             </EmptyState>
           ) : (
             <Card className="overflow-x-auto p-0">
-              <table className="w-full text-[13px]">
+              <table className="w-full text-[0.8125rem]">
                 <caption className="sr-only">Search query reports, newest first</caption>
                 <thead className="text-left text-fg-muted">
                   <tr>
@@ -80,7 +84,7 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
                       </td>
                       <td className="px-4 py-2">{totalsLine(r.totals.all)}</td>
                       <td className="px-4 py-2">{r.totals.branded ? formatCount(r.totals.branded.clicks) : "Unavailable"}</td>
-                      <td className="px-4 py-2 text-fg-muted">{day(r.computed_at, zone)}</td>
+                      <td className="px-4 py-2 text-fg-muted">{day(r.computed_at, timeZone)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -95,8 +99,10 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
               Make a report
             </h2>
             {consoles.length === 0 ? (
-              <EmptyState title="Connect Google Search Console first">
-                A report reads the searches Google Search Console sends.{" "}
+              <EmptyState title={simulatedOnly ? "Search queries need Google Search Console" : "Connect Google Search Console first"}>
+                {simulatedOnly
+                  ? "The simulated Search Console you connected brings page numbers only, not search queries. "
+                  : "A report reads the searches Google Search Console sends. "}
                 <Link href={`${base}/integrations`} className="text-accent hover:underline">
                   Connected accounts
                 </Link>
@@ -141,16 +147,16 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
             <h2 id="terms" className="mb-1 font-medium">
               Search terms
             </h2>
-            <p className="mb-3 text-[13px] text-fg-muted">
+            <p className="mb-3 text-[0.8125rem] text-fg-muted">
               A query that contains one of these, as whole words and in any case, counts as branded: &ldquo;skyline&rdquo; matches
               &ldquo;Skyline hotels&rdquo; but not &ldquo;skylines&rdquo;. Reports keep the terms they used.
             </p>
             {terms.length === 0 ? (
-              <p className="mb-3 text-[13px]">No names added yet, so reports cannot tell searches for your name from other searches.</p>
+              <p className="mb-3 text-[0.8125rem]">No names added yet, so reports cannot tell searches for your name from other searches.</p>
             ) : (
               <ul aria-label="Search terms" className="mb-3 flex flex-col gap-2">
                 {terms.map((t) => (
-                  <li key={t.id} className="flex items-center justify-between gap-2 text-[13px]">
+                  <li key={t.id} className="flex items-center justify-between gap-2 text-[0.8125rem]">
                     <span>{t.term}</span>
                     {canManage ? (
                       <ActionForm action={removeTerm.bind(null, org, brand, t.id)} submitLabel={`Remove ${t.term}`} variant="secondary" />

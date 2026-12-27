@@ -85,6 +85,7 @@ chapters:
           template: story
           data:
             set: shop
+            set_at: { y: 12 }
             tag: { en: "Google Ads Help · Keyword matching", hi: "Google Ads Help · Keyword matching" }
             camera:
               - { x: 50, y: 56, zoom: 1.1 }
@@ -92,11 +93,12 @@ chapters:
             cast:
               - { art: hero-seo, x: 20, y: 97, h: 62, acts: [{ do: hop, line: 0, word: { en: broad match, hi: ब्रॉड मैच }, amt: 4 }, { do: move, line: 1, x: 26, dur: 0.8, steps: 3 }, { do: shake, line: 2, word: { en: not exact, hi: बिल्कुल एग्ज़ैक्ट नहीं }, amt: 0.7 }] }
             words:
-              - { kind: card, line: 0, word: { en: broad match, hi: ब्रॉड मैच }, icon: globe, text: { en: "Broad: related searches", hi: "ब्रॉड: जुड़ी खोजें" }, x: 64, y: 22, w: 80, size: 4.4 }
-              - { kind: card, line: 1, after: 0.1, icon: search, text: { en: "\"Phrase\": includes its meaning", hi: "\"फ़्रेज़\": उसका मतलब शामिल" }, x: 64, y: 40, w: 80, size: 4.4 }
-              - { kind: card, line: 2, after: 0.1, icon: target, text: { en: "[Exact]: same meaning or intent", hi: "[एग्ज़ैक्ट]: वही मतलब या इरादा" }, x: 64, y: 58, w: 80, size: 4.4 }
-              - { kind: stamp, line: 2, word: { en: not exact, hi: बिल्कुल एग्ज़ैक्ट नहीं }, after: 0.15, text: { en: "Not exact any more", hi: "अब एग्ज़ैक्ट नहीं" }, x: 64, y: 78, size: 5.4, rot: -5 }
+              - { kind: card, line: 0, word: { en: broad match, hi: ब्रॉड मैच }, icon: globe, text: { en: "Broad: related searches", hi: "ब्रॉड: जुड़ी खोजें" }, x: 64, y: 36, w: 80, size: 4.4 }
+              - { kind: card, line: 1, after: 0.1, icon: search, text: { en: "\"Phrase\": includes its meaning", hi: "\"फ़्रेज़\": उसका मतलब शामिल" }, x: 64, y: 54, w: 80, size: 4.4 }
+              - { kind: card, line: 2, after: 0.1, icon: target, text: { en: "[Exact]: same meaning or intent", hi: "[एग्ज़ैक्ट]: वही मतलब या इरादा" }, x: 64, y: 72, w: 80, size: 4.4 }
+              - { kind: stamp, line: 2, word: { en: not exact, hi: बिल्कुल एग्ज़ैक्ट नहीं }, after: 0.15, text: { en: "Not exact any more", hi: "अब एग्ज़ैक्ट नहीं" }, x: 64, y: 88, size: 5.4, rot: -5 }
             fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
               - { fx: quake, line: 2, word: { en: not exact, hi: बिल्कुल एग्ज़ैक्ट नहीं }, after: 0.3, amt: 0.6 }
         say:
           - en: In Google's words today, broad match can show your ad on searches related to your keyword.
@@ -124,10 +126,11 @@ chapters:
                   acts: [{ do: hop, line: 0, word: { en: critical, hi: बहुत ज़रूरी }, amt: 0.8, dur: 0.3 }] }
               - { art: gavel, on_set: true, x: 59.5, y: 41, h: 8.5, line: 0, after: -0.4, enter: pop, shadow: false, idle: none, pivot: [0.95, 0.5], front: true,
                   acts: [{ do: swing, line: 0, word: { en: critical, hi: बहुत ज़रूरी }, after: -0.5, back: 40, rot: -6, dur: 0.6 }] }
+              - { art: hero-search, x: 86, y: 97, h: 52, line: 0, word: { en: every search is different, hi: हर खोज अलग }, after: -0.3, enter: right, acts: [{ do: hop, line: 0, word: { en: signals, hi: संकेत }, amt: 5 }] }
             words:
               - { kind: card, line: 0, word: { en: critical, hi: बहुत ज़रूरी }, after: 0.1, icon: message-quote, text: { en: "“It's critical to use Smart Bidding with broad match.”", hi: "“ब्रॉड मैच के साथ स्मार्ट बिडिंग इस्तेमाल करना बहुत ज़रूरी है।”" }, note: { en: "Google Ads Help, About keyword matching options", hi: "Google Ads Help, About keyword matching options" }, accent: { en: critical, hi: बहुत ज़रूरी }, x: 25, y: 42, w: 72, size: 4.2 }
-              - { kind: card, line: 0, word: { en: every search is different, hi: हर खोज अलग }, icon: search, text: { en: "Every search is different", hi: "हर खोज अलग होती है" }, x: 77, y: 42, w: 60, size: 4.4, until: { line: 0, word: { en: signals, hi: संकेत }, after: -0.15 } }
-              - { kind: card, line: 0, word: { en: signals, hi: संकेत }, icon: compass, tone: good, text: { en: "A bid only where it fits", hi: "बोली सिर्फ़ वहीं, जहाँ सही बैठे" }, x: 77, y: 42, w: 60, size: 4.4 }
+              - { kind: card, line: 0, word: { en: every search is different, hi: हर खोज अलग }, icon: search, text: { en: "Every search is different", hi: "हर खोज अलग होती है" }, x: 50, y: 82, w: 72, size: 4.4, until: { line: 0, word: { en: signals, hi: संकेत }, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: signals, hi: संकेत }, icon: compass, tone: good, text: { en: "A bid only where it fits", hi: "बोली सिर्फ़ वहीं, जहाँ सही बैठे" }, x: 50, y: 82, w: 72, size: 4.4 }
             fx:
               - { fx: burst, on_set: true, line: 0, word: { en: critical, hi: बहुत ज़रूरी }, after: 0.05, at: [51.6, 40.6], size: 30, over: true }
         say:
@@ -265,6 +268,7 @@ chapters:
           template: story
           data:
             set: shop
+            set_at: { y: 12 }
             tag: { en: "Google Ads Help · Quality Score", hi: "Google Ads Help · Quality Score" }
             camera:
               - { x: 50, y: 56, zoom: 1.1 }
@@ -272,11 +276,12 @@ chapters:
             cast:
               - { art: hero-data, x: 20, y: 97, h: 62, acts: [{ do: hop, line: 0, word: { en: three parts, hi: तीन हिस्से }, amt: 4 }, { do: move, line: 1, x: 28, dur: 0.8, steps: 3 }, { do: hop, line: 1, word: { en: the page, hi: वह पेज }, amt: 6 }] }
             words:
-              - { kind: count, line: 0, word: { en: three parts, hi: तीन हिस्से }, to: 3, dur: 0.5, label: { en: "parts of Quality Score", hi: "क्वालिटी स्कोर के हिस्से" }, x: 62, y: 26, until: { line: 0, word: { en: click-through rate, hi: क्लिक-थ्रू रेट }, after: -0.15 } }
-              - { kind: card, line: 0, word: { en: click-through rate, hi: क्लिक-थ्रू रेट }, icon: trending-up, text: { en: "1 · Will people click?", hi: "1 · क्या लोग क्लिक करेंगे?" }, x: 62, y: 22, w: 66, size: 4.6, until: { line: 1, after: -0.15 } }
-              - { kind: card, line: 0, word: { en: ad relevance, hi: प्रासंगिकता }, icon: megaphone, text: { en: "2 · Does the ad fit?", hi: "2 · विज्ञापन मेल खाता है?" }, x: 62, y: 40, w: 66, size: 4.6, until: { line: 1, after: -0.15 } }
-              - { kind: card, line: 1, word: { en: the page, hi: वह पेज }, icon: globe, tone: good, text: { en: "3 · The page the click opens", hi: "3 · क्लिक से खुलने वाला पेज" }, note: { en: "relevant and useful to who clicks", hi: "क्लिक करने वाले के लिए सही और काम का" }, x: 62, y: 30, w: 75, size: 5 }
+              - { kind: count, line: 0, word: { en: three parts, hi: तीन हिस्से }, to: 3, dur: 0.5, label: { en: "parts of Quality Score", hi: "क्वालिटी स्कोर के हिस्से" }, x: 62, y: 40, until: { line: 0, word: { en: click-through rate, hi: क्लिक-थ्रू रेट }, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: click-through rate, hi: क्लिक-थ्रू रेट }, icon: trending-up, text: { en: "1 · Will people click?", hi: "1 · क्या लोग क्लिक करेंगे?" }, x: 62, y: 36, w: 66, size: 4.6, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 0, word: { en: ad relevance, hi: प्रासंगिकता }, icon: megaphone, text: { en: "2 · Does the ad fit?", hi: "2 · विज्ञापन मेल खाता है?" }, x: 62, y: 54, w: 66, size: 4.6, until: { line: 1, after: -0.15 } }
+              - { kind: card, line: 1, word: { en: the page, hi: वह पेज }, icon: globe, tone: good, text: { en: "3 · The page the click opens", hi: "3 · क्लिक से खुलने वाला पेज" }, note: { en: "relevant and useful to who clicks", hi: "क्लिक करने वाले के लिए सही और काम का" }, x: 62, y: 44, w: 75, size: 5 }
             fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
               - { fx: spot, line: 1, word: { en: the page, hi: वह पेज }, at: [62, 30], size: 36 }
               - { fx: burst, line: 1, word: { en: the page, hi: वह पेज }, after: 0.1, at: [62, 30], size: 28, over: true }
         say:

@@ -103,6 +103,13 @@ def test_a_scene_that_could_not_be_acted_is_refused() -> None:
     assert "'मक़सद' is not said in line 0 (hi)" in wrong(_story(fx=[goal]))
 
 
+def test_the_small_things_may_be_the_apps_own_objects() -> None:
+    assert motion.art_path("icon-receipt").exists()
+    assert motion.art_path("icon-receipt").parent.name == "icons"
+    data = {"set": "shop", "cast": [{"art": "icon-no-such-thing", "x": 1, "y": 1, "h": 1}]}
+    assert motion.story_problems(data, []) == ["no picture 'icon-no-such-thing' in icons"]
+
+
 def test_each_thing_that_happens_has_its_own_sound_at_its_own_moment() -> None:
     data = {
         "cast": [

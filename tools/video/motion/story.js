@@ -223,6 +223,14 @@
       k.fillStyle = "rgba(140,86,12,.62)"; k.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 12 : 27, an = -Math.PI / 2 + (i * Math.PI) / 5; k.lineTo(64 + r * Math.cos(an), 64 + r * Math.sin(an)); } k.fill();
       return c;
     })();
+    const pin = (() => { // a dressmaker's pin with a gold head, drawn once
+      const c = canvas(128, 128), k = c.getContext("2d"), s = k.createLinearGradient(58, 0, 70, 0);
+      s.addColorStop(0, "#8d9a9c"); s.addColorStop(0.45, "#ffffff"); s.addColorStop(1, "#7d8a8c");
+      k.fillStyle = s; k.beginPath(); k.moveTo(60, 22); k.lineTo(68, 22); k.lineTo(66, 104); k.lineTo(64, 126); k.lineTo(62, 104); k.fill();
+      const b = k.createRadialGradient(59, 12, 1, 64, 16, 15); b.addColorStop(0, "#fff3c4"); b.addColorStop(0.5, "#f6c453"); b.addColorStop(1, "#9a6312");
+      k.fillStyle = b; k.beginPath(); k.arc(64, 16, 14, 0, TAU); k.fill();
+      return c;
+    })();
     // Small posts, as the AI team makes them: a picture, a line, two words. No real text.
     const posts = Array.from({ length: 8 }, (_, i) => {
       const c = canvas(240, 300), k = c.getContext("2d");
@@ -259,7 +267,7 @@
       } },
       // A lamp that comes on.
       lamp: { dur: () => 0.5, f: (f, t, c) => { const k = clamp((t - f.t) / 0.12) * (0.75 + 0.25 * Math.cos(Math.min(t - f.t, 0.4) * 40)) * (1 - ease((t - (f.out ?? 1e9)) / 0.4)), [x, y, z] = onto(c, ...P(f.at), onSet ? SET : 1), r = (f.size ?? 24) * U * z; add(glowSprite, x, y, r * 2, r * 2, k * (f.amt ?? 0.8)); } },
-      // Money that changes hands: coins thrown in arcs from one place to another.
+      // Money that changes hands: coins thrown in arcs from one place to another (`style: pin`: pins).
       coins: { dur: (f) => (f.dur ?? 1.6) + 0.9, f: (f, t, c) => {
         const n = f.n ?? 16, dur = f.dur ?? 1.6, [x0, y0] = P(f.from), [x1, y1] = P(f.to);
         for (let i = 0; i < n; i++) {
@@ -268,7 +276,7 @@
           const sx = x1 + (rnd(i) - 0.5) * 9 * U, sy = y1 + (rnd(i + 9) - 0.5) * 7 * U;
           const [x, y, z] = onto(c, mix(x0, sx, k), mix(y0, sy, k) - 4 * k * (1 - k) * (f.arc ?? 26) * U * (0.8 + 0.4 * rnd(i + 5)));
           const r = (f.size ?? 3.4) * U * z, turn = Math.cos(k * 9 + i);
-          g.save(); g.translate(x, y); g.rotate(rnd(i + 3) * 0.8 - 0.4); g.globalAlpha = clamp(k * 10) * clamp((1 - k) * 9); g.scale(Math.max(0.16, Math.abs(turn)), 1); g.drawImage(coin, -r, -r, 2 * r, 2 * r); g.restore();
+          g.save(); g.translate(x, y); g.rotate(rnd(i + 3) * 0.8 - 0.4); g.globalAlpha = clamp(k * 10) * clamp((1 - k) * 9); if (f.style === "pin") { g.rotate(k * 7 + i); g.drawImage(pin, -r, -r, 2 * r, 2 * r); } else { g.scale(Math.max(0.16, Math.abs(turn)), 1); g.drawImage(coin, -r, -r, 2 * r, 2 * r); } g.restore();
         }
       } },
       // Gold sparks from one point: something has landed, or been decided.

@@ -13,6 +13,8 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 STORY_DIR = Path(__file__).resolve().parents[1] / "assets/story"  # sets, people and things of acted scenes
+# The app's own 3D objects, for a scene's small things: `art: icon-receipt`.
+ICONS_DIR = Path(__file__).resolve().parents[3] / "apps/web/public/art/icons"
 PHOTOS_DIR = Path(__file__).resolve().parents[1] / "assets/photos"
 DRAWN = {"beach", "hills", "city", "desert"}  # scenes motion.js draws when there is no photo
 FORMATS = {"reel", "short", "story", "carousel", "post", "chat", "search", "inbox"}
@@ -263,6 +265,8 @@ def arts(data: dict[str, Any]) -> list[str]:
 
 
 def art_path(name: str) -> Path:
+    if name.startswith("icon-"):
+        return ICONS_DIR / f"{name.removeprefix('icon-')}.webp"
     return STORY_DIR / f"{name}.webp"
 
 
@@ -287,7 +291,7 @@ def story_problems(data: dict[str, Any], lines: Sequence[dict[str, str]]) -> lis
     out: list[str] = []
     for name in arts(data):
         if not art_path(name).exists():
-            out.append(f"no picture {name!r} in tools/video/assets/story")
+            out.append(f"no picture {name!r} in {art_path(name).parent.name}")
     for i, a in enumerate(data.get("cast") or []):
         if a.get("enter", "rise") not in ENTRANCES:
             out.append(f"cast[{i}] enters by {a['enter']!r}: one of {', '.join(sorted(ENTRANCES))}")

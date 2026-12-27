@@ -277,9 +277,9 @@ the set's picture instead, so a thing stays on its desk or its road in every sha
 
 | part | what it takes |
 | --- | --- |
-| `cast` | `art` (`assets/story/<name>.webp`), `enter` (fade, rise, left, right, pop, drop), `idle` (breathe, float, none), `behind`, `mirror`, `acts` (`do`: move, hop, shake, tilt, swing, swap, flip, dim, light, glow, strain, leave) |
+| `cast` | `art` (`assets/story/<name>.webp`, or `icon-<name>` for one of the app's own 3D objects), `enter` (fade, rise, left, right, pop, drop), `idle` (breathe, float, none), `behind`, `mirror`, `acts` (`do`: move, hop, shake, tilt, swing, swap, flip, dim, light, glow, strain, leave) |
 | `words` | `kind`: line, bubble, stamp, count (`to`), card (`icon`), sign; `text`, `accent`, `size`, `w`, `at`, `until` |
-| `fx` | coins, burst, dust, confetti, steam, spot, arrow, posts, beam, quake, dial, lamp, paint |
+| `fx` | coins (`style: pin` for pins), burst, dust, confetti, steam, spot, arrow, posts, beam, quake, dial, lamp, paint |
 
 **Sounds** come from the scene itself (`mosvideo/sfx.py`): what lands, pops up, is stamped,
 counted or hit makes one short, soft sound at the moment it is seen, each kind its own. Nothing

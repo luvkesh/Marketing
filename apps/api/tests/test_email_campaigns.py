@@ -34,7 +34,7 @@ MAIL = unsubscribe.MailConfig("http://localhost:3000/unsubscribe", SETTINGS.unsu
 EMAIL = {
     "subject": "Monsoon fares are here",
     "preheader": "Hill stations in the rain",
-    "text": "Five hill stations within two hours of the city, from 2,499 rupees.",
+    "text": "Five hill stations within two hours of the city, all on sale now.",
 }
 
 

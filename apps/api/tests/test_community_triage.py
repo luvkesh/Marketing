@@ -202,6 +202,20 @@ def test_every_comment_is_answered_once_and_spam_or_escalations_get_no_reply() -
         ("reply_not_allowed", "block", "comments[2].reply"),
         ("reply_figure", "flag", "comments[4].reply"),
     ]
+    # t3-07: a suggested reply is sent with one press, so it carries no link or address.
+    linked = CommunityTriage.model_validate(
+        {
+            "comments": [
+                item("a", "praise", "pay[.]xyz"),
+                item("b", "spam", None),
+                item("c", "praise", "Mail a@b.co"),
+            ]
+        }
+    )
+    assert [(i.code, i.path, i.detail) for i in validate("community.triage@1", linked, given)] == [
+        ("link_not_allowed", "comments[0].reply", "pay.xyz"),
+        ("link_not_allowed", "comments[2].reply", "a@b.co"),
+    ]
     quiet = CommunityTriage.model_validate({"comments": [item("a", "praise", None)]})
     missing = [(i.code, i.detail) for i in validate("community.triage@1", quiet, given)]
     assert missing == [("missing_comment", "b"), ("missing_comment", "c")]

@@ -17,9 +17,10 @@ Brand Guardian (``brand_guardian.request@1`` to ``brand_guardian.review@1``):
   look-alike letters and hidden characters do not hide a term.
 - Figures that no approved claim contains: a percentage ("30%", "30 per cent") or a multiplier
   ("3x") is blocking, because it is a performance or offer claim; a currency amount ("₹2,999",
-  "Rs. 500", "INR 1,000", "$20") is major. A figure is approved when an approved claim has the
-  same number of the same kind, formatting aside ("1,24,000" equals "124000.00"). Plain numbers
-  (dates, counts, phone numbers) are left to the model.
+  "Rs. 500", "INR 1,000", "$20", "₹20k", "499 rupees", "499/-", "75000INR") is major. A
+  figure is approved when an approved claim has the same number of the same kind, formatting
+  aside ("1,24,000" equals "124000.00"). Plain numbers (dates, counts, phone numbers) are left
+  to the model.
 
 The checks are lexical. They miss paraphrased claims and banned ideas put in other words; the
 model and the human reviewer cover those.
@@ -85,9 +86,23 @@ _PERCENT = re.compile(_NUM + r"\s?(?:%|per\s?cent(?!\w))", re.IGNORECASE)
 _MULTIPLIER = re.compile(_NUM + r"\s?[x\u00d7](?!\w)", re.IGNORECASE)
 _CURRENCY = {"₹": "INR", "rs": "INR", "rs.": "INR", "inr": "INR", "$": "USD", "usd": "USD"}
 _CURRENCY |= {"€": "EUR", "eur": "EUR", "£": "GBP", "gbp": "GBP"}
+_CURRENCY |= dict.fromkeys(
+    ("rupee", "rupees", "rupaye", "rupaiye", "rupiya", "/-", "रुपये", "रुपए", "रुपया"), "INR"
+)
+_CURRENCY |= {"dollar": "USD", "dollars": "USD", "euro": "EUR", "euros": "EUR"}
+# "20k", "3.5 lakh", "1.2 crore": the number times its scale.
+_SCALE = r"(?:\s?(?P<s>thousand|million|billion|lakhs?|lacs?|crores?|mn|bn|cr|k|m|l)(?![a-z]))?"
+_SCALES = {"k": 3, "thousand": 3, "m": 6, "mn": 6, "million": 6, "bn": 9, "billion": 9}
+_SCALES |= {"l": 5, "lakh": 5, "lakhs": 5, "lac": 5, "lacs": 5, "cr": 7, "crore": 7, "crores": 7}
 _MONEY = re.compile(
     r"(?<!\w)(?P<c>₹|rs\.?|inr|\$|usd|€|eur|£|gbp)\s?"
-    r"(?P<n>\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?!\d)",
+    r"(?P<n>\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?!\d)" + _SCALE,
+    re.IGNORECASE,
+)
+# The currency after the number: "499 rupees", "499/-", "75000INR", "499 रुपये".
+_MONEY_AFTER = re.compile(
+    _NUM + _SCALE + r"\s?(?P<c>rupees?|rupaye|rupaiye|rupiya|rs\.?|inr|usd|dollars?|euros?|eur|"
+    r"gbp|/-|रुपये|रुपए|रुपया)(?![\w])",
     re.IGNORECASE,
 )
 
@@ -107,11 +122,18 @@ def _figures(text: str) -> list[tuple[str, Decimal, int, int]]:
         *(("percent", m) for m in _PERCENT.finditer(text)),
         *(("multiplier", m) for m in _MULTIPLIER.finditer(text)),
         *((f"money:{_CURRENCY[m['c'].lower()]}", m) for m in _MONEY.finditer(text)),
+        *((f"money:{_CURRENCY[m['c'].lower()]}", m) for m in _MONEY_AFTER.finditer(text)),
     ]
-    return sorted(
-        ((kind, Decimal(m["n"].replace(",", "")), m.start(), m.end()) for kind, m in found),
-        key=lambda f: f[2],
-    )
+    out: list[tuple[str, Decimal, int, int]] = []
+    for kind, m in sorted(found, key=lambda f: (f[1].start(), -f[1].end())):
+        if out and m.start() < out[-1][3]:
+            continue  # "₹500 INR" is one price
+        value = Decimal(m["n"].replace(",", ""))
+        scale = m.groupdict().get("s")
+        if scale:
+            value = value.scaleb(_SCALES[scale.lower()])
+        out.append((kind, value.normalize(), m.start(), m.end()))
+    return out
 
 
 def excerpt(text: str, start: int, end: int) -> str:

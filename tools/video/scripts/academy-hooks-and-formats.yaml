@@ -124,8 +124,8 @@ chapters:
               - { art: target, x: 62, y: 90, h: 28, line: 1, word: { en: The reason, hi: वजह }, after: -0.1, enter: pop, idle: float, front: true }
             words:
               - { kind: count, line: 0, word: { en: sixty-three, hi: तिरसठ }, after: -0.3, to: 63, dur: 1.0, prefix: "> ", suffix: "%", label: { en: "of top-click ads: the point by 3 s", hi: "टॉप क्लिक विज्ञापन: 3 सेकंड में मुख्य बात" }, x: 50, y: 24, until: { line: 1, after: -0.3 } }
-              - { kind: line, line: 1, word: { en: Not a logo, hi: लोगो नहीं }, after: 0.0, text: { en: "No logo", hi: "लोगो नहीं" }, x: 12, y: 64, w: 30, size: 5 }
-              - { kind: line, line: 1, word: { en: not a greeting, hi: नमस्ते नहीं }, after: 0.0, text: { en: "No hello", hi: "नमस्ते नहीं" }, x: 80, y: 64, w: 30, size: 5 }
+              - { kind: line, line: 1, word: { en: Not a logo, hi: लोगो नहीं }, after: 0.0, text: { en: "No logo", hi: "लोगो नहीं" }, x: 12, y: 52, w: 30, size: 5 }
+              - { kind: line, line: 1, word: { en: not a greeting, hi: नमस्ते नहीं }, after: 0.0, text: { en: "No hello", hi: "नमस्ते नहीं" }, x: 80, y: 52, w: 30, size: 5 }
               - { kind: line, line: 1, word: { en: The reason, hi: वजह }, after: 0.1, text: { en: "The reason to care", hi: "परवाह करने की वजह" }, accent: { en: reason, hi: वजह }, x: 56, y: 22, w: 100, size: 7 }
             fx:
               - { fx: spot, line: 1, word: { en: The reason, hi: वजह }, at: [50, 50] }
@@ -169,20 +169,20 @@ chapters:
           template: story
           data:
             set: shop
-            tag: { en: "Example Reel", hi: "उदाहरण रील" }
             source: "TikTok for Business, 9 creative tips for auction ads"
             camera:
               - { x: 48, y: 50, zoom: 1.08 }
               - { line: 1, x: 52, y: 50, zoom: 1.06, dur: 1.2 }
               - { line: 2, x: 50, y: 50, zoom: 1, dur: 1.0 }
             cast:
-              - { art: family, x: 86, y: 99, h: 48, line: 0, word: { en: sound off, hi: बिना आवाज़ }, after: -0.6, enter: right, acts: [{ do: hop, line: 2, word: { en: People stay, hi: लोग उसे पाने }, amt: 6 }] }
+              - { art: family, x: 80, y: 99, h: 48, line: 0, word: { en: sound off, hi: बिना आवाज़ }, after: -0.6, enter: right, acts: [{ do: hop, line: 2, word: { en: People stay, hi: लोग उसे पाने }, amt: 6 }] }
             words:
-              - { kind: count, line: 1, word: { en: forty percent, hi: चालीस प्रतिशत }, after: -0.3, to: 40, dur: 0.8, suffix: "%", label: { en: "top watched: words on screen", hi: "टॉप वीडियो: स्क्रीन पर शब्द" }, x: 80, y: 28, until: { line: 2, after: -0.3 } }
-              - { kind: stamp, style: luggage, tone: good, line: 2, word: { en: exact spot, hi: ठीक जगह }, after: -0.1, text: { en: "Stand here, not at the gate", hi: "यहाँ खड़े होइए, गेट पर नहीं" }, x: 42, y: 80, size: 4.2, rot: 2 }
+              - { kind: count, line: 1, word: { en: forty percent, hi: चालीस प्रतिशत }, after: -0.3, to: 40, dur: 0.8, suffix: "%", label: { en: "top watched: words on screen", hi: "टॉप वीडियो: स्क्रीन पर शब्द" }, x: 80, y: 36, until: { line: 2, after: -0.3 } }
+              - { kind: stamp, style: luggage, tone: good, line: 2, word: { en: exact spot, hi: ठीक जगह }, after: -0.1, text: { en: "Stand here, not at the gate", hi: "यहाँ खड़े होइए, गेट पर नहीं" }, x: 42, y: 85, size: 4.2, rot: 2 }
             fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
               - { fx: posts, line: 0, word: { en: first frame, hi: पहले फ़्रेम }, after: -0.4, n: 1, dur: 0.4, from: [40, 110], wall: [34, 40, 12, 22], cols: 1, keep: 0,
-                  choose: { line: 0, word: { en: first frame, hi: पहले फ़्रेम }, after: -0.2 }, hold: [42, 48], big: 50,
+                  choose: { line: 0, word: { en: first frame, hi: पहले फ़्रेम }, after: -0.2 }, hold: [42, 52], big: 50,
                   post: { art: set-road, with: traveller, text: { en: "Munnar's best view: 6:10 am", hi: "मुन्नार का सबसे अच्छा नज़ारा: सुबह 6:10" } } }
         say:
           - en: Here's what that looks like on a Reel. The promise is written on screen in the very first frame, so it works with the sound off too.
@@ -316,14 +316,14 @@ chapters:
               - { line: 2, x: 56, y: 50, zoom: 1.08, dur: 1.2 }
               - { line: 3, x: 50, y: 50, zoom: 1, dur: 1.0 }
             cast:
-              - { art: icon-clapperboard, x: 22, y: 86, h: 24, line: 0, word: { en: three minutes, hi: तीन मिनट }, after: -0.3, enter: drop, idle: float }
-              - { art: icon-images, x: 46, y: 86, h: 24, line: 1, word: { en: tall rectangles, hi: लंबे आयत }, after: -0.3, enter: drop, idle: float }
-              - { art: icon-trending-up, x: 70, y: 86, h: 24, line: 2, word: { en: replays, hi: दोबारा चलने }, after: -0.3, enter: drop, idle: none, acts: [{ do: hop, line: 2, word: { en: without anyone, hi: बिना किसी }, amt: 5 }] }
-              - { art: icon-shield-check, x: 88, y: 86, h: 24, line: 3, word: { en: engaged views, hi: एंगेज्ड व्यूज़ }, after: -0.3, enter: drop, idle: float, acts: [{ do: glow, line: 3, word: { en: judge a hook, hi: हुक को }, after: 0.0 }] }
+              - { art: icon-clapperboard, x: 20, y: 86, h: 24, line: 0, word: { en: three minutes, hi: तीन मिनट }, after: -0.3, enter: drop, idle: float }
+              - { art: icon-images, x: 40, y: 86, h: 24, line: 1, word: { en: tall rectangles, hi: लंबे आयत }, after: -0.3, enter: drop, idle: float }
+              - { art: icon-trending-up, x: 60, y: 86, h: 24, line: 2, word: { en: replays, hi: दोबारा चलने }, after: -0.3, enter: drop, idle: none, acts: [{ do: hop, line: 2, word: { en: without anyone, hi: बिना किसी }, amt: 5 }] }
+              - { art: icon-shield-check, x: 80, y: 86, h: 24, line: 3, word: { en: engaged views, hi: एंगेज्ड व्यूज़ }, after: -0.3, enter: drop, idle: float, acts: [{ do: glow, line: 3, word: { en: judge a hook, hi: हुक को }, after: 0.0 }] }
             words:
-              - { kind: count, line: 0, word: { en: three minutes, hi: तीन मिनट }, after: -0.2, to: 3, dur: 0.4, suffix: " min", label: { en: "Reels, up from 90 s", hi: "रील, 90 सेकंड से बढ़कर" }, x: 22, y: 30 }
-              - { kind: line, line: 1, word: { en: in the middle, hi: बीच में }, after: -0.1, text: { en: "Cover words in the middle", hi: "कवर के शब्द बीच में" }, x: 46, y: 56, w: 40, size: 4.6 }
-              - { kind: line, line: 2, word: { en: starts or replays, hi: दोबारा चलने }, after: -0.1, text: { en: "Shorts: every replay is a view", hi: "शॉर्ट्स: हर रीप्ले एक व्यू" }, x: 72, y: 30, w: 40, size: 4.6 }
+              - { kind: line, line: 0, word: { en: three minutes, hi: तीन मिनट }, after: -0.2, text: { en: "Reels: 90 s to 3 min", hi: "रील: 90 सेकंड से 3 मिनट" }, accent: { en: "3 min", hi: "3 मिनट" }, x: 20, y: 50, w: 32, size: 4.6 }
+              - { kind: line, line: 1, word: { en: in the middle, hi: बीच में }, after: -0.1, text: { en: "Cover words in the middle", hi: "कवर के शब्द बीच में" }, x: 40, y: 50, w: 32, size: 4.6 }
+              - { kind: line, line: 2, word: { en: starts or replays, hi: दोबारा चलने }, after: -0.1, text: { en: "Shorts: replays count", hi: "शॉर्ट्स: रीप्ले भी गिनती में" }, x: 60, y: 50, w: 32, size: 4.6 }
               - { kind: stamp, style: ribbon, tone: good, line: 3, word: { en: That is the number, hi: इसी नंबर }, after: -0.2, text: { en: "Judge by engaged views", hi: "एंगेज्ड व्यूज़ से परखिए" }, x: 50, y: 14, size: 4.4, rot: -2 }
             shade:
               - { side: all, amt: 0.2 }
@@ -351,8 +351,8 @@ chapters:
               - { art: icon-trending-up, x: 24, y: 88, h: 26, line: 0, word: { en: compare views, hi: व्यूज़ की तुलना }, after: -0.3, enter: drop, idle: none, acts: [{ do: hop, line: 0, word: { en: loops, hi: लूप }, amt: 6 }, { do: dim, line: 1, after: -0.2, to: 0.4 }] }
               - { art: icon-users, x: 76, y: 88, h: 26, line: 1, word: { en: skip rate, hi: स्किप रेट }, after: -0.3, enter: drop, idle: float, acts: [{ do: glow, line: 1, word: { en: chose to stay, hi: रुकना चुना }, after: 0.0 }] }
             words:
-              - { kind: stamp, line: 0, word: { en: same few people, hi: कुछ लोगों }, after: -0.1, text: { en: "Not views", hi: "व्यूज़ नहीं" }, x: 24, y: 60, size: 5.4, rot: -6 }
-              - { kind: line, line: 1, word: { en: skip rate, hi: स्किप रेट }, after: 0.0, text: { en: "Skip rate · engaged views", hi: "स्किप रेट · एंगेज्ड व्यूज़" }, x: 76, y: 62, w: 46, size: 5 }
+              - { kind: stamp, line: 0, word: { en: same few people, hi: कुछ लोगों }, after: -0.1, text: { en: "Not views", hi: "व्यूज़ नहीं" }, x: 21, y: 52, size: 5, rot: -6 }
+              - { kind: line, line: 1, word: { en: skip rate, hi: स्किप रेट }, after: 0.0, text: { en: "Skip rate · engaged views", hi: "स्किप रेट · एंगेज्ड व्यूज़" }, x: 76, y: 50, w: 46, size: 5 }
               - { kind: line, line: 1, word: { en: chose to stay, hi: रुकना चुना }, after: -0.1, text: { en: "Who chose to stay", hi: "किसने रुकना चुना" }, accent: { en: chose to stay, hi: रुकना चुना }, x: 76, y: 30, w: 44, size: 5.6 }
             shade:
               - { side: all, amt: 0.2 }

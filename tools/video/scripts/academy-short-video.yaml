@@ -43,11 +43,11 @@ chapters:
               - { line: 1, x: 50, y: 50, zoom: 1, dur: 1.2 }
             cast:
               - { art: hero-data, x: 22, y: 99, h: 60, acts: [{ do: hop, line: 0, word: { en: more views, hi: व्यूज़ अचानक }, amt: 6 }, { do: tilt, line: 1, word: { en: Not one video, hi: एक भी वीडियो }, rot: 6 }, { do: shake, line: 1, word: { en: what it calls a view, hi: व्यू किसे }, amt: 3 }] }
-              - { art: icon-trending-up, x: 62, y: 86, h: 26, line: 0, word: { en: suddenly, hi: अचानक }, after: -0.4, enter: rise, idle: none, acts: [{ do: hop, line: 0, word: { en: more views, hi: व्यूज़ अचानक }, after: 0.1, amt: 8 }] }
+              - { art: icon-trending-up, x: 62, y: 92, h: 20, line: 0, word: { en: suddenly, hi: अचानक }, after: -0.4, enter: rise, idle: none, acts: [{ do: hop, line: 0, word: { en: more views, hi: व्यूज़ अचानक }, after: 0.1, amt: 8 }] }
             words:
               - { kind: count, line: 0, word: { en: Shorts, hi: शॉर्ट्स }, after: -0.2, from: 1200, to: 4800, dur: 1.6, label: { en: views, hi: व्यूज़ }, x: 62, y: 26 }
-              - { kind: stamp, line: 1, word: { en: Not one video, hi: एक भी वीडियो }, after: 0.0, text: { en: "Same videos", hi: "वही वीडियो" }, x: 62, y: 52, size: 5.4, rot: -6 }
-              - { kind: line, line: 1, word: { en: what it calls a view, hi: व्यू किसे }, after: -0.2, text: { en: "A new meaning of “view”", hi: "“व्यू” का नया मतलब" }, accent: { en: “view”, hi: “व्यू” }, x: 62, y: 72, w: 90, size: 6 }
+              - { kind: stamp, line: 1, word: { en: Not one video, hi: एक भी वीडियो }, after: 0.0, text: { en: "Same videos", hi: "वही वीडियो" }, x: 62, y: 46, size: 5.4, rot: -6 }
+              - { kind: line, line: 1, word: { en: what it calls a view, hi: व्यू किसे }, after: -0.2, text: { en: "A new meaning of “view”", hi: "“व्यू” का नया मतलब" }, accent: { en: “view”, hi: “व्यू” }, x: 62, y: 64, w: 90, size: 6 }
             shade:
               - { side: all, amt: 0.2 }
         say:
@@ -72,9 +72,9 @@ chapters:
               - { art: traveller, x: 24, y: 99, h: 56, line: 1, word: { en: swiped away, hi: स्वाइप }, after: -0.8, enter: left, acts: [{ do: leave, line: 1, word: { en: So it tells you, hi: इसलिए यह }, after: -0.2, to: right }] }
               - { art: icon-smartphone, x: 50, y: 88, h: 26, enter: pop, idle: float, acts: [{ do: hop, line: 0, word: { en: plays again, hi: दोबारा चलता }, amt: 5 }] }
             words:
-              - { kind: line, line: 0, word: { en: starts to play, hi: चलना शुरू }, after: -0.1, text: { en: "Every start = 1 view", hi: "हर बार चलना = 1 व्यू" }, x: 50, y: 64, w: 80, size: 5.4, until: { line: 1, after: -0.3 } }
+              - { kind: line, line: 0, word: { en: starts to play, hi: चलना शुरू }, after: -0.1, text: { en: "Every start = 1 view", hi: "हर बार चलना = 1 व्यू" }, x: 50, y: 52, w: 80, size: 5.4, until: { line: 1, after: -0.3 } }
               - { kind: count, line: 0, word: { en: two hundred billion, hi: दो सौ अरब }, after: -0.3, to: 200, dur: 1.2, suffix: { en: " billion", hi: " अरब" }, label: { en: Shorts views a day, hi: शॉर्ट्स व्यूज़ हर दिन }, x: 50, y: 26 }
-              - { kind: stamp, style: luggage, tone: bad, line: 1, word: { en: swiped away, hi: स्वाइप }, after: -0.1, text: { en: "Even a swipe away", hi: "स्वाइप करने वाला भी" }, x: 56, y: 60, size: 4.6, rot: 2 }
+              - { kind: stamp, style: luggage, tone: bad, line: 1, word: { en: swiped away, hi: स्वाइप }, after: -0.1, text: { en: "Even a swipe away", hi: "स्वाइप करने वाला भी" }, x: 56, y: 48, size: 4.6, rot: 2 }
             shade:
               - { side: all, amt: 0.2 }
         say:
@@ -98,8 +98,8 @@ chapters:
               - { art: icon-trending-up, x: 24, y: 88, h: 26, line: 0, word: { en: two numbers, hi: दो नंबर }, after: -0.3, enter: drop, idle: none, acts: [{ do: hop, line: 0, word: { en: every loop, hi: हर लूप }, amt: 6 }, { do: dim, line: 1, after: -0.2, to: 0.45 }] }
               - { art: icon-users, x: 76, y: 88, h: 26, line: 1, word: { en: Engaged views, hi: एंगेज्ड व्यूज़ }, after: -0.3, enter: drop, idle: float, acts: [{ do: glow, line: 2, word: { en: stayed to watch, hi: स्टेड टू वॉच }, after: 0.0 }] }
             words:
-              - { kind: line, line: 0, word: { en: Views count, hi: व्यूज़ हर बार }, after: 0.0, text: { en: "Views: every start and loop", hi: "व्यूज़: हर बार चलना और लूप" }, x: 24, y: 62, w: 46, size: 4.8 }
-              - { kind: line, line: 1, word: { en: Engaged views, hi: एंगेज्ड व्यूज़ }, after: 0.0, text: { en: "Engaged views: people who stayed", hi: "एंगेज्ड व्यूज़: जो रुके" }, x: 76, y: 62, w: 46, size: 4.8 }
+              - { kind: line, line: 0, word: { en: Views count, hi: व्यूज़ हर बार }, after: 0.0, text: { en: "Views: every start and loop", hi: "व्यूज़: हर बार चलना और लूप" }, x: 24, y: 50, w: 46, size: 4.8 }
+              - { kind: line, line: 1, word: { en: Engaged views, hi: एंगेज्ड व्यूज़ }, after: 0.0, text: { en: "Engaged views: people who stayed", hi: "एंगेज्ड व्यूज़: जो रुके" }, x: 76, y: 50, w: 46, size: 4.8 }
               - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: stayed to watch, hi: स्टेड टू वॉच }, after: -0.1, text: { en: "Watch: stayed to watch", hi: "देखिए: स्टेड टू वॉच" }, x: 50, y: 84, size: 4.8, rot: -2 }
             shade:
               - { side: all, amt: 0.2 }
@@ -146,19 +146,20 @@ chapters:
           template: story
           data:
             set: shop
-            tag: { en: "Example openings", hi: "उदाहरण शुरुआतें" }
             camera:
               - { x: 47, y: 50, zoom: 1.08 }
               - { line: 1, x: 52, y: 48, zoom: 1.08, dur: 1.2 }
             cast:
-              - { art: icon-badge-check, x: 22, y: 88, h: 22, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.4, to: left }] }
-              - { art: icon-message-circle, x: 40, y: 88, h: 22, line: 0, word: { en: a hello, hi: नमस्ते }, after: -0.3, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.4, to: left }] }
-              - { art: family, x: 86, y: 99, h: 48, acts: [{ do: shake, line: 0, word: { en: a hello, hi: नमस्ते }, after: 0.3, amt: 2 }, { do: hop, line: 1, word: { en: the price, hi: कीमत }, amt: 6 }] }
+              - { art: icon-badge-check, x: 22, y: 92, h: 18, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.4, to: left }] }
+              - { art: icon-message-circle, x: 40, y: 92, h: 18, line: 0, word: { en: a hello, hi: नमस्ते }, after: -0.3, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.4, to: left }] }
+              - { art: family, x: 80, y: 99, h: 48, acts: [{ do: shake, line: 0, word: { en: a hello, hi: नमस्ते }, after: 0.3, amt: 2 }, { do: hop, line: 1, word: { en: the price, hi: कीमत }, amt: 6 }] }
             words:
               - { kind: line, line: 0, word: { en: A logo, hi: एक लोगो }, after: 0.0, text: { en: "Logo · music · hello…", hi: "लोगो · म्यूज़िक · नमस्ते…" }, x: 42, y: 38, w: 80, size: 5.4, until: { line: 1, after: -0.2 } }
-              - { kind: count, line: 0, word: { en: three seconds, hi: तीन सेकंड }, after: -0.2, to: 3, dur: 0.6, suffix: " s", label: { en: gone before the point, hi: बात से पहले ख़र्च }, x: 42, y: 66, until: { line: 1, after: -0.2 } }
+              - { kind: count, line: 0, word: { en: three seconds, hi: तीन सेकंड }, after: -0.2, to: 3, dur: 0.6, suffix: " s", label: { en: gone before the point, hi: बात से पहले ख़र्च }, x: 42, y: 58, until: { line: 1, after: -0.2 } }
               - { kind: bubble, side: left, line: 1, word: { en: say the promise, hi: वादा तुरंत }, after: -0.2, text: { en: "A houseboat at dawn: 3 days in Kerala for ₹14,999.", hi: "सुबह की हाउसबोट: केरल में 3 दिन ₹14,999 में।" }, accent: { en: "₹14,999", hi: "₹14,999" }, x: 44, y: 44, w: 90, size: 5.8 }
               - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: Your name can wait, hi: आपका नाम }, after: -0.1, text: { en: "Your name: at the end", hi: "आपका नाम: आख़िर में" }, x: 46, y: 70, size: 4.4, rot: 2 }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
         say:
           - en: Look at how most business videos spend those three seconds. A logo, some music, and a hello.
             hi: देखिए ज़्यादातर बिज़नेस वीडियो वे तीन सेकंड कैसे ख़र्च करते हैं। एक लोगो, थोड़ा म्यूज़िक, और एक नमस्ते।
@@ -242,7 +243,7 @@ chapters:
             words:
               - { kind: line, line: 0, word: { en: on mute, hi: बिना आवाज़ के }, after: -0.1, text: { en: "“Everyone watches on mute”?", hi: "“सब बिना आवाज़ देखते हैं”?" }, x: 46, y: 22, w: 110, size: 6, until: { line: 0, word: { en: seventy-five, hi: पचहत्तर }, after: -0.4 } }
               - { kind: count, line: 0, word: { en: seventy-five, hi: पचहत्तर }, after: -0.3, to: 75, dur: 0.9, prefix: "> ", suffix: "%", label: { en: "of Reels views: sound on", hi: "रील्स व्यूज़: आवाज़ चालू" }, x: 46, y: 24 }
-              - { kind: stamp, style: luggage, tone: bad, line: 1, word: { en: silent slide show, hi: बिना आवाज़ }, after: -0.1, text: { en: "Silent = wasted", hi: "बिना आवाज़ = बर्बाद" }, x: 30, y: 62, size: 4.6, rot: -2 }
+              - { kind: stamp, style: luggage, tone: bad, line: 1, word: { en: silent slide show, hi: बिना आवाज़ }, after: -0.1, text: { en: "Silent = wasted", hi: "बिना आवाज़ = बर्बाद" }, x: 30, y: 48, size: 4.6, rot: -2 }
             shade:
               - { side: all, amt: 0.2 }
         say:
@@ -304,7 +305,7 @@ chapters:
             words:
               - { kind: count, line: 0, word: { en: three minutes, hi: तीन मिनट }, after: -0.3, to: 3, dur: 0.5, suffix: " min", label: { en: "Shorts, from October 2024", hi: "शॉर्ट्स, अक्टूबर 2024 से" }, x: 34, y: 26 }
               - { kind: count, line: 1, word: { en: to three minutes, hi: से तीन मिनट }, after: -0.3, to: 3, dur: 0.5, suffix: " min", label: { en: "Reels, from January 2025", hi: "रील, जनवरी 2025 से" }, x: 74, y: 26 }
-              - { kind: line, line: 2, word: { en: stays flat, hi: सपाट रहे }, after: -0.1, text: { en: "Longer only if the line stays flat", hi: "लंबा तभी, जब लाइन सपाट रहे" }, accent: { en: stays flat, hi: सपाट रहे }, x: 56, y: 60, w: 110, size: 5.8 }
+              - { kind: line, line: 2, word: { en: stays flat, hi: सपाट रहे }, after: -0.1, text: { en: "Longer only if the line stays flat", hi: "लंबा तभी, जब लाइन सपाट रहे" }, accent: { en: stays flat, hi: सपाट रहे }, x: 56, y: 50, w: 110, size: 5.8 }
         say:
           - en: Since October 2024, a Short can run up to three minutes, as long as it is square or taller.
             hi: अक्टूबर 2024 से, शॉर्ट तीन मिनट तक चल सकता है, बशर्ते वह चौकोर या खड़ा हो।
@@ -328,9 +329,9 @@ chapters:
               - { art: icon-clapperboard, x: 76, y: 88, h: 26, line: 0, word: { en: longer than one minute, hi: एक मिनट से लंबा }, after: -0.3, enter: drop, idle: none, acts: [{ do: dim, line: 1, after: -0.2, to: 0.4 }, { do: glow, line: 3, word: { en: plays again, hi: फिर से चलने }, after: 0.0 }] }
               - { art: icon-megaphone, x: 24, y: 88, h: 26, line: 2, word: { en: your own voice, hi: अपनी आवाज़ }, after: -0.3, enter: drop, idle: float }
             words:
-              - { kind: stamp, line: 0, word: { en: blocked everywhere, hi: ब्लॉक हो जाता }, after: -0.1, text: { en: "Blocked", hi: "ब्लॉक" }, x: 76, y: 60, size: 6, rot: -6, until: { line: 3, after: -0.2 } }
+              - { kind: stamp, line: 0, word: { en: blocked everywhere, hi: ब्लॉक हो जाता }, after: -0.1, text: { en: "Blocked", hi: "ब्लॉक" }, x: 80, y: 52, size: 5.4, rot: -6, until: { line: 3, after: -0.2 } }
               - { kind: line, line: 1, word: { en: nobody can play it, hi: कोई उसे चला }, after: 0.0, text: { en: "No plays · no tips · no money", hi: "न चलेगा · न सुझेगा · न कमाई" }, x: 18, y: 30, w: 40, size: 5, until: { line: 2, after: -0.2 } }
-              - { kind: line, line: 2, word: { en: your own voice, hi: अपनी आवाज़ }, after: 0.0, text: { en: "Your own sound, or music you own", hi: "अपनी आवाज़, या हक़ वाला म्यूज़िक" }, x: 30, y: 62, w: 50, size: 4.8 }
+              - { kind: line, line: 2, word: { en: your own voice, hi: अपनी आवाज़ }, after: 0.0, text: { en: "Your own sound, or music you own", hi: "अपनी आवाज़, या हक़ वाला म्यूज़िक" }, x: 24, y: 50, w: 42, size: 4.8 }
               - { kind: stamp, style: ribbon, tone: good, line: 3, word: { en: no penalty, hi: कोई सज़ा नहीं }, after: -0.1, text: { en: "No penalty", hi: "कोई सज़ा नहीं" }, x: 84, y: 24, size: 5, rot: 2 }
             shade:
               - { side: all, amt: 0.2 }

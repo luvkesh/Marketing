@@ -100,8 +100,8 @@ chapters:
             source: "YouTube Help: how recommendations work"
             camera:
               - { x: 50, y: 50, zoom: 1.08 }
-              - { line: 1, word: { en: tricked, hi: ठगा }, x: 30, y: 52, zoom: 1.14, dur: 1.0 }
-              - { line: 1, word: { en: glad they clicked, hi: ख़ुश हो }, x: 70, y: 52, zoom: 1.14, dur: 1.0 }
+              - { line: 1, word: { en: tricked, hi: ठगा }, x: 40, y: 52, zoom: 1.06, dur: 1.0 }
+              - { line: 1, word: { en: glad they clicked, hi: ख़ुश हो }, x: 60, y: 52, zoom: 1.06, dur: 1.0 }
             cast:
               - { art: traveller, x: 24, y: 99, h: 58, line: 1, after: -0.4, enter: left, acts: [{ do: shake, line: 1, word: { en: tricked, hi: ठगा }, amt: 3 }] }
               - { art: family, x: 76, y: 99, h: 52, line: 1, word: { en: glad they clicked, hi: ख़ुश हो }, after: -0.8, enter: right, acts: [{ do: hop, line: 1, word: { en: glad they clicked, hi: ख़ुश हो }, amt: 7 }] }
@@ -137,6 +137,8 @@ chapters:
             words:
               - { kind: count, line: 0, word: { en: half of all channels, hi: आधे चैनल }, after: -0.2, to: 10, dur: 0.8, prefix: "2 – ", suffix: "%", label: { en: half of all channels, hi: आधे चैनल }, x: 50, y: 40, until: { line: 1, word: { en: So a falling, hi: इसलिए बढ़ते }, after: -0.4 } }
               - { kind: stamp, style: luggage, tone: good, line: 1, word: { en: So a falling, hi: इसलिए बढ़ते }, after: 0.0, text: { en: "Falling rate, growing video: fine", hi: "बढ़ता वीडियो, घटता रेट: ठीक" }, x: 50, y: 44, size: 4.2, rot: 2 }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
         say:
           - en: Click-through rate is the share of people who click after seeing your thumbnail. YouTube says half of all channels and videos sit between two and ten percent.
             hi: क्लिक-थ्रू रेट वह हिस्सा है जो आपका थंबनेल देखकर क्लिक करता है। यूट्यूब कहता है कि आधे चैनल और वीडियो दो से दस प्रतिशत के बीच होते हैं।
@@ -300,21 +302,21 @@ chapters:
             set: stage
             source: "YouTube Help: key moments for audience retention"
             camera:
-              - { x: 44, y: 50, zoom: 1.08 }
-              - { line: 1, x: 48, y: 50, zoom: 1.08, dur: 1.2 }
-              - { line: 2, x: 53, y: 50, zoom: 1.08, dur: 1.2 }
+              - { x: 48, y: 50, zoom: 1.04 }
+              - { line: 1, x: 50, y: 50, zoom: 1.04, dur: 1.2 }
+              - { line: 2, x: 52, y: 50, zoom: 1.04, dur: 1.2 }
               - { line: 3, x: 50, y: 50, zoom: 1, dur: 1.0 }
             cast:
-              - { art: hero-data, x: 12, y: 99, h: 50, acts: [{ do: hop, line: 0, word: { en: four key moments, hi: चार अहम पल }, amt: 4 }, { do: hop, line: 2, word: { en: best thumbnail, hi: सबसे अच्छा थंबनेल }, amt: 6 }] }
-              - { art: icon-hourglass, x: 26, y: 74, h: 22, line: 0, word: { en: the intro, hi: इंट्रो }, after: -0.3, enter: pop, idle: float }
-              - { art: icon-star, x: 44, y: 74, h: 22, line: 1, word: { en: Top moments, hi: टॉप मोमेंट्स }, after: -0.3, enter: pop, idle: float }
-              - { art: icon-trending-up, x: 62, y: 74, h: 22, line: 2, word: { en: Spikes, hi: स्पाइक्स }, after: -0.3, enter: pop, idle: none, acts: [{ do: hop, line: 2, word: { en: rewatched, hi: दोबारा देखा }, amt: 6 }] }
-              - { art: icon-circle-pause, x: 80, y: 74, h: 22, line: 3, word: { en: dips, hi: डिप्स }, after: -0.3, enter: pop, idle: none, acts: [{ do: dim, line: 3, word: { en: Cut that, hi: काट दीजिए }, after: 0.0, to: 0.4 }] }
+              - { art: hero-data, x: 18, y: 99, h: 50, acts: [{ do: hop, line: 0, word: { en: four key moments, hi: चार अहम पल }, amt: 4 }, { do: hop, line: 2, word: { en: best thumbnail, hi: सबसे अच्छा थंबनेल }, amt: 6 }] }
+              - { art: icon-hourglass, x: 34, y: 74, h: 22, line: 0, word: { en: the intro, hi: इंट्रो }, after: -0.3, enter: pop, idle: float }
+              - { art: icon-star, x: 50, y: 74, h: 22, line: 1, word: { en: Top moments, hi: टॉप मोमेंट्स }, after: -0.3, enter: pop, idle: float }
+              - { art: icon-trending-up, x: 66, y: 74, h: 22, line: 2, word: { en: Spikes, hi: स्पाइक्स }, after: -0.3, enter: pop, idle: none, acts: [{ do: hop, line: 2, word: { en: rewatched, hi: दोबारा देखा }, amt: 6 }] }
+              - { art: icon-circle-pause, x: 82, y: 74, h: 22, line: 3, word: { en: dips, hi: डिप्स }, after: -0.3, enter: pop, idle: none, acts: [{ do: dim, line: 3, word: { en: Cut that, hi: काट दीजिए }, after: 0.0, to: 0.4 }] }
             words:
-              - { kind: line, line: 0, word: { en: the intro, hi: इंट्रो }, after: 0.0, text: { en: "Intro: promise sooner", hi: "इंट्रो: वादा जल्दी" }, x: 26, y: 84, w: 30, size: 4.0 }
-              - { kind: line, line: 1, word: { en: Top moments, hi: टॉप मोमेंट्स }, after: 0.0, text: { en: "Top: make more", hi: "टॉप: और बनाइए" }, x: 44, y: 84, w: 30, size: 4.0 }
-              - { kind: line, line: 2, word: { en: Spikes, hi: स्पाइक्स }, after: 0.0, text: { en: "Spike: next thumbnail", hi: "स्पाइक: अगला थंबनेल" }, x: 62, y: 84, w: 30, size: 4.0 }
-              - { kind: line, line: 3, word: { en: dips, hi: डिप्स }, after: 0.0, text: { en: "Dip: cut it", hi: "डिप: काटिए" }, x: 80, y: 84, w: 30, size: 4.0 }
+              - { kind: line, line: 0, word: { en: the intro, hi: इंट्रो }, after: 0.0, text: { en: "Intro: promise sooner", hi: "इंट्रो: वादा जल्दी" }, x: 34, y: 84, w: 26, size: 4.0 }
+              - { kind: line, line: 1, word: { en: Top moments, hi: टॉप मोमेंट्स }, after: 0.0, text: { en: "Top: make more", hi: "टॉप: और बनाइए" }, x: 50, y: 84, w: 26, size: 4.0 }
+              - { kind: line, line: 2, word: { en: Spikes, hi: स्पाइक्स }, after: 0.0, text: { en: "Spike: next thumbnail", hi: "स्पाइक: अगला थंबनेल" }, x: 66, y: 84, w: 26, size: 4.0 }
+              - { kind: line, line: 3, word: { en: dips, hi: डिप्स }, after: 0.0, text: { en: "Dip: cut it", hi: "डिप: काटिए" }, x: 82, y: 84, w: 26, size: 4.0 }
               - { kind: line, line: 0, word: { en: four key moments, hi: चार अहम पल }, after: -0.1, text: { en: "Four key moments", hi: "चार अहम पल" }, x: 54, y: 22, w: 90, size: 7 }
             shade:
               - { side: all, amt: 0.2 }

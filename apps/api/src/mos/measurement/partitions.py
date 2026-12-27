@@ -3,7 +3,10 @@
 ``ensure`` makes the partitions from ``months_back`` before to ``months_ahead`` after the
 current month, by calling the database function the migration created. A month whose rows sat
 in the default partition gets its own partition and its rows move there. It runs as the schema
-owner: ``mos.cli observation-partitions``, on every deploy after the migrations, and monthly.
+owner: ``mos.cli observation-partitions``, on every deploy after the migrations. It is not a
+Temporal schedule, because it makes tables and workers never hold the owner's credentials
+(t5-04); instead it makes two years ahead, so even a year with no deploy leaves every new
+month its own partition, and any later deploy moves rows out of the default partition.
 """
 
 from dataclasses import dataclass
@@ -13,7 +16,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 MONTHS_BACK = 36
-MONTHS_AHEAD = 12
+MONTHS_AHEAD = 24
 
 
 def add_months(day: date, months: int) -> date:

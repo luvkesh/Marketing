@@ -23,7 +23,9 @@ const FIX_ICON: Record<keyof typeof SUGGESTION_TITLE, LucideIcon> = {
 const VIEWS = ["overview", "fixes", "answers", "questions", "settings"] as const;
 type View = (typeof VIEWS)[number];
 
-const day = (value: string) => new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+// `checked_on` is a calendar date (YYYY-MM-DD), already the business's day: shown as that
+// date, not shifted by the server's zone (t4-07).
+const day = (value: string) => new Date(`${value.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 
 /** A share as a bar. The words beside it carry the value. */
 function Meter({ part, whole, tone }: { part: number; whole: number; tone?: "muted" }) {

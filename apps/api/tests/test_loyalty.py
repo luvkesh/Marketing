@@ -217,3 +217,36 @@ async def test_a_refund_after_a_redemption_never_leaves_a_negative_balance(
         ("adjust", 20, loyalty.SPENT_NOTE),
         ("reverse", -20, None),
     ]
+
+
+async def test_a_refund_after_the_points_lapsed_takes_nothing_more(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    s = await shop(client, test_db)
+    url = f"{s.base}/loyalty-programme"
+    assert (await client.put(url, json=terms(), headers=auth(s.owner))).status_code == 201
+    key = await s.issue()
+    c = {"email": "c@example.test"}
+    old = [order("C-OLD", ordered_at=ago(400), customer=c)]
+    assert (await s.send(key, "orders", {"orders": old})).status_code == 200
+    r = await client.post(f"{url}/status", json={"status": "active"}, headers=auth(s.owner))
+    assert r.status_code == 200, r.text  # the 125 points lapse at once (365 days)
+
+    refund = {"external_id": "R-1", "amount_minor": 1_250_000, "refunded_at": ago(1)}
+    refunded = [order("C-OLD", ordered_at=ago(400), customer=c, refunds=[refund])]
+    assert (await s.send(key, "orders", {"orders": refunded})).status_code == 200
+    new = [order("C-NEW", ordered_at=ago(1), customer=c)]
+    assert (await s.send(key, "orders", {"orders": new})).status_code == 200
+    assert (await s.send(key, "orders", {"orders": refunded})).status_code == 200
+
+    balances = [(b["points"], b["tier"]) for b in await s.get("/loyalty-programme/balances")]
+    assert balances == [(125, "Gold")]  # the new order's points are all there
+    ctx = OrgContext(UUID(s.org), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        kinds = [
+            (e.kind, e.points)
+            for e in await session.scalars(
+                select(LoyaltyEntry).order_by(LoyaltyEntry.created_at, LoyaltyEntry.id)
+            )
+        ]
+    assert kinds == [("earn", 125), ("expire", -125), ("earn", 125)]

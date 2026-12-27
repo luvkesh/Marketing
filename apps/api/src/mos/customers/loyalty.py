@@ -11,7 +11,8 @@ The ledger (``loyalty_entry``) is append-only and the balance is its sum. ``accr
 after every orders batch while the programme is active: each order of a customer earns
 once, on its whole value; when it is refunded (in the same batch or later), the points it
 earned are taken back in proportion (``reverse``), so a full refund takes them all; a
-lapsed balance is taken whole (``expire``). Sample (demo) orders never earn. A person with
+lapsed balance is taken whole (``expire``), and a refund of an order whose points lapsed
+already takes nothing more. Sample (demo) orders never earn. A person with
 ``contacts.manage`` records a redemption or a correction (``adjust``, with a note); a
 balance never goes below zero: a reversal takes at most what the customer still has, and
 the part already spent is recorded as an ``adjust`` that gives it back (``SPENT_NOTE``).
@@ -207,7 +208,19 @@ async def accrue(
         earned_n += 1
     await session.flush()
 
-    # Refunds after an order earned: take back in proportion.
+    # Refunds after an order earned: take back in proportion. Points that lapsed already
+    # (earned before the customer's last ``expire``) are gone, so they are not taken twice.
+    lapsed_at: dict[str, datetime] = {
+        str(ref): at
+        for ref, at in (
+            await session.execute(
+                select(LoyaltyEntry.customer_ref, func.max(LoyaltyEntry.occurred_at))
+                .where(LoyaltyEntry.programme_id == row.id, LoyaltyEntry.kind == "expire")
+                .group_by(LoyaltyEntry.customer_ref)
+                .order_by(LoyaltyEntry.customer_ref)
+            )
+        ).all()
+    }
     held = (
         await session.execute(
             select(
@@ -215,6 +228,7 @@ async def accrue(
                 LoyaltyEntry.customer_ref,
                 func.sum(LoyaltyEntry.points).filter(LoyaltyEntry.kind == "earn"),
                 func.sum(LoyaltyEntry.points),
+                func.max(LoyaltyEntry.occurred_at).filter(LoyaltyEntry.kind == "earn"),
                 CustomerOrder.value_minor,
                 CustomerOrder.refunded_minor,
             )
@@ -234,7 +248,10 @@ async def accrue(
         )
     ).all()
     have: dict[str, int] = {}
-    for order_id, ref, earn_points, now_points, value, refunded in held:
+    for order_id, ref, earn_points, now_points, earned_at, value, refunded in held:
+        gone = lapsed_at.get(str(ref))
+        if gone is not None and earned_at is not None and earned_at <= gone:
+            continue
         target = 0 if value == 0 else int(earn_points) * max(value - refunded, 0) // value
         if int(now_points) <= target:
             continue

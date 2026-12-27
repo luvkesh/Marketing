@@ -53,6 +53,7 @@ def test_every_line_is_asked_for_once_with_a_direction_and_a_rest() -> None:
 
 
 def test_a_new_direction_asks_again_for_its_passage_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(spoken, "feelings", lambda _: {})
     before = [p.key for p in spoken.passages(LESSON, "en")]
     last = list(LESSON.scenes())[-1]
     monkeypatch.setattr(spoken, "feelings", lambda _: {last.id: ["proud"] * len(last.say)})

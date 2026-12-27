@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 
 import { CHANNEL_BRANDS } from "@/lib/channel-brands";
 import { OUTCOMES, POWERS, TEAM, TEAM_POINTS, VERSUS } from "@/lib/site-showcase";
-import { DEMANDS, EVERYWHERE, HUB, JOURNEY, PROOF, monthYear } from "@/lib/site-story";
+import { HUB, JOURNEY, MONDAY, PROOF, monthYear } from "@/lib/site-story";
+import { EXPLAIN } from "@/lib/site-explainers";
 
 const ROOT = join(__dirname, "..");
 const API = join(ROOT, "..", "api", "src", "mos");
@@ -13,7 +14,7 @@ const icon = (name: string) => existsSync(join(ROOT, "public", "art", "icons", `
 
 describe("landing page story: problem, then fix", () => {
   it("draws every channel with its official logo or a 3D picture, never a stand-in letter", () => {
-    for (const c of [...EVERYWHERE, ...HUB]) {
+    for (const c of [...MONDAY.map((m) => m.channel), ...HUB]) {
       if (c.logo) expect(Object.keys(CHANNEL_BRANDS), c.name).toContain(c.logo);
       else expect(c.icon && icon(c.icon), c.name).toBe(true);
     }
@@ -67,7 +68,7 @@ describe("landing page story: problem, then fix", () => {
   });
 
   it("keeps figures in the research cards only, and claims nothing it cannot back", () => {
-    const ours = JSON.stringify([DEMANDS, EVERYWHERE, HUB, TEAM, TEAM_POINTS, POWERS, VERSUS, OUTCOMES, JOURNEY]);
+    const ours = JSON.stringify([MONDAY, EXPLAIN, HUB, TEAM, TEAM_POINTS, POWERS, VERSUS, OUTCOMES, JOURNEY]);
     expect(ours).not.toMatch(/\d+\s?%|guarantee|customers love|trusted by|testimonial|fortune 500/i);
   });
 

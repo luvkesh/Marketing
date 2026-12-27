@@ -1,43 +1,53 @@
 # How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
-title: "brisk, a test you can pass"
+title: "confident, rules worth knowing"
+open:
+  - ["playful, a game", "light, so easy", "sly, a hidden catch"]
+  - "knowing, the real price"
+court:
+  - ["grave, a ruling", "firm, not your yes"]
+  - ["firm", "clear, a line to keep"]
+  - ["leaning in, a turn", "steady, naming both"]
 hook:
-  - ["serious, the rules have changed", "raised eyebrow"]
-  - ["firmer, a warning", "flat, a door shut"]
+  - ["serious, new rules", "wry, nobody noticed"]
+  - ["stern, stepping up", "a warning, sent back"]
 bulk-sender:
-  - ["clear", "careful"]
-  - ["ominous", "dramatic, one step over the line"]
+  - ["clear, a number", "plain"]
+  - ["ominous, no way back", "tense, one big sale"]
 the-rules:
-  - ["brisk, first of three", "patient, explaining"]
-  - ["brisk", "relieved, easy"]
-  - "clear and firm"
-  - "clear"
+  - ["clear, counting", "clear"]
+  - ["counting", "relieved, good news"]
+  - "clear, counting"
+  - "clear, the last one"
 spam-rate:
-  - ["leaning in, this is the one", "clear, explaining"]
-  - "exact, then a hard stop"
-  - "grave, a penalty"
+  - ["serious, the number that decides", "clear"]
+  - "firm, a line never to cross"
+  - "stern, a long wait"
 bought-list:
-  - ["easy, let's do the sum", "concerned, watching it go wrong", "dismayed"]
-  - "relieved, what a difference"
-  - "serious, it follows you"
+  - ["plain, an example", "grim, strangers", "alarmed, already over"]
+  - "relieved, far below"
+  - ["serious, it spreads", "grave, every customer"]
 dpdp:
-  - ["respectful, plain", "slow and exact, each word counts"]
-  - ["clear", "encouraging, start now"]
+  - ["respectful, the law", "precise, word by word"]
+  - ["clear, dates", "practical, start now"]
 tick-box:
-  - ["firm, no tricks", "disapproving"]
-  - "warm, this is how it is done"
-  - ["interested", "clear", "light, rhythmic"]
+  - ["firm, not their action", "dry, hidden in terms"]
+  - "warm, a real yes"
+  - ["leaning in, one more", "firm", "light, a neat rhyme"]
 welcome:
-  - "warm, catching a happy moment"
-  - ["friendly", "wry, a small warning"]
-  - ["generous", "bright, a good way to see it"]
+  - "warm, perfect timing"
+  - ["helpful", "knowing, the forgetful stranger"]
+  - ["firm, plain sight", "wise, a small win"]
 consent-record:
-  - "practical"
-  - "exact, this matters"
-  - "respectful, a firm no"
+  - ["practical", "clear"]
+  - "careful, exact words"
+  - "firm, never again"
 clean-list:
-  - ["wry, forget the old advice", "surprised, explaining"]
-  - ["bright", "sure"]
-  - ["practical", "gentle, letting go"]
+  - ["sceptical, old advice", "surprised, not real opens"]
+  - ["firm, the real signs", "warm, real people"]
+  - ["practical", "kind, let them go"]
 try-contacts:
-  - ["clear and helpful, here it is in the app", "easy"]
-  - ["clear", "reassuring"]
+  - ["clear and helpful", "clear"]
+  - ["pleased, the count", "reassuring, a stop is kept"]
+remember:
+  - "warm, a line to remember"
+  - "proud, both gates open"

@@ -1,37 +1,42 @@
 # How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
-title: "scandalised and amused, catching a liar"
+title: "playful, a little scandal"
+open:
+  - ["storyteller, a date", "impressed, a big team", "clear, testing first"]
+  - "astonished, so much money"
+hey:
+  - "plain, still a lot"
+  - ["leaning in, the best one", "delighted, just one word"]
 hook:
-  - ["easy", "low, there is a catch"]
-  - "surprised, almost whispering"
+  - ["knowing, the usual number", "sly, it lies"]
+  - "surprised, nobody looked"
 apple:
-  - ["leaning in", "explaining, amazed at it"]
-  - ["like a magician showing the trick", "flat, so much for that"]
+  - ["respectful, their own words", "clear, in the background"]
+  - ["clear, how it works", "firm, not true"]
 what-to-trust:
-  - "dry, bursting a bubble"
-  - ["bright, relief", "sure"]
-  - ["clear and practical", "warm, counting real things"]
-obama:
-  - ["excited, a true story", "impressed"]
-  - ["storyteller, slowing on the number", "the smaller number, a drop"]
-  - ["suspense, drawing it out", "casual, friendly, one word"]
+  - "dry, nothing more"
+  - ["warm, the turn", "confident, stronger signs"]
+  - ["firm, the rule", "warm, listing real actions"]
 inbox:
-  - ["inviting", "wry, bored by them"]
-  - ["warm, like a friend writing", "encouraging"]
-  - "playful, making you want to know"
+  - ["knowing, look", "wry, wasted words"]
+  - ["warm, a person", "helpful, try this"]
+  - "curious, a question"
 test-loop:
-  - ["energetic", "clear"]
-  - ["firm", "dry, sorry"]
-  - ["patient", "proud, worth more than gold"]
+  - ["confident, the plan", "clear, two halves"]
+  - ["firm, clicks not opens", "dry, a loser"]
+  - ["practical", "wise, worth more"]
 read-the-test:
-  - ["easy, an example", "impressed, then deflated"]
-  - ["surprised, the quiet winner", "shaking the head, a near miss"]
+  - ["plain, an example", "a small frown"]
+  - ["pleased, nearly three times", "warning, the wrong one"]
 tricks:
-  - ["warning", "disapproving, imitating the trick"]
-  - ["sterner", "grim humour"]
-  - "clear"
+  - ["warning, a short win", "disapproving, listing tricks"]
+  - ["firm", "wry, the only button"]
+  - "clear, the rule"
 spam-line:
-  - ["light, no harm done", "serious, a stain that stays"]
-  - ["relieved", "warm and wise"]
+  - ["calm, only one", "serious, it spreads"]
+  - ["reassuring, not a loss", "warm, cheap protection"]
 try-email:
-  - "clear and helpful, here it is in the app"
-  - ["bright", "clear"]
+  - "clear and helpful"
+  - ["clear", "helpful, a fair test"]
+remember:
+  - "warm, a line to remember"
+  - "bright, go again"

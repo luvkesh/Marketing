@@ -18,11 +18,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
+from mos.core.timezones import known_zone
 from mos.measurement import search_trends
 from mos.measurement.models import DataSource
 from mos.measurement.search_trends import Comparison
 from mos.research.models import ResearchSource, TrendSignal
 from mos.research.service import record_source
+from mos.tenancy.models import Brand
 
 DETECTED = "research.trends_detected"
 MAX_LIST = 200
@@ -93,6 +95,15 @@ def content_hash(signal: TrendSignal) -> str:
     }
     encoded = json.dumps(content, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(encoded.encode()).hexdigest()
+
+
+async def brand_today(session: AsyncSession, brand_id: UUID) -> date:
+    """Today in the brand's time zone, which decides whether a window is still provisional
+    (bug t2-9: it was the UTC day)."""
+    brand = await session.get(Brand, brand_id)
+    if brand is None:
+        raise not_found("brand")
+    return datetime.now(UTC).astimezone(known_zone(brand.timezone)).date()
 
 
 async def detect(
@@ -188,7 +199,7 @@ async def detect_after_sync(
                 session,
                 ctx,
                 brand_id,
-                today=datetime.now(UTC).date(),
+                today=await brand_today(session, brand_id),
                 realm=source.data_realm,
                 data_source_id=data_source_id,
             )

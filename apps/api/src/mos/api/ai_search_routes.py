@@ -1,5 +1,5 @@
 """AI search visibility: the questions customers ask AI assistants, each check, and whether
-the answers named the business (found in code, ``ai_search@1``). Reading needs
+the answers named the business (found in code, ``ai_search@2``). Reading needs
 ``knowledge.read``; choosing questions and names and starting a check need
 ``knowledge.write`` (as for research pages). Counts are ``MetricValue`` envelopes over
 sampled answers: an assistant that gave no answer is unavailable, never zero."""
@@ -191,16 +191,23 @@ def _mv(kpi: str, value: Any, unit: str, realm: str, kind: str, reason: str) -> 
         status="ok",
         value=str(value),
         unit=unit,
-        classification="measured" if kind == "count" else "estimated",
+        # A share of two measured counts is calculated, not modelled (bug t2-14).
+        classification="measured" if kind == "count" else "calculated",
         notes=[SAMPLED],
         data_realm=realm,
     )
 
 
-def tally_out(t: service.Tally, realm: str) -> AiSearchTallyOut:
+NO_SITE = "no website on record to look for: add one in AI search settings"
+
+
+def tally_out(t: service.Tally, realm: str, domains: list[str]) -> AiSearchTallyOut:
+    """``domains``: the check's own domains; with none, "cited" cannot be known, which is
+    not the same as none cited (bug t2-8)."""
     none = t.answered == 0
     why = "no assistant answered in this check" if t.asked else "nothing was asked"
     share = None if none else f"{100 * t.named / t.answered:.1f}"
+    no_site = not domains
     out = AiSearchTallyOut(
         provider=t.provider,
         asked=t.asked,
@@ -208,7 +215,14 @@ def tally_out(t: service.Tally, realm: str) -> AiSearchTallyOut:
             "ai_search_answers", None if none else t.answered, "answers", realm, "count", why
         ),
         named=_mv("ai_search_named", None if none else t.named, "answers", realm, "count", why),
-        cited=_mv("ai_search_cited", None if none else t.cited, "answers", realm, "count", why),
+        cited=_mv(
+            "ai_search_cited",
+            None if none or no_site else t.cited,
+            "answers",
+            realm,
+            "count",
+            why if none else NO_SITE,
+        ),
         named_share=_mv("ai_search_named_share", share, "percent", realm, "share", why),
     )
     for v in (out.answered, out.named, out.cited, out.named_share):
@@ -229,7 +243,7 @@ def check_out(row: AiSearchCheck, rows: list[AiSearchAnswer]) -> dict[str, Any]:
         "finished_at": row.finished_at,
         "data_realm": row.data_realm,
         "created_at": row.created_at,
-        "tallies": [tally_out(t, row.data_realm) for t in service.tallies(rows)],
+        "tallies": [tally_out(t, row.data_realm, list(row.domains)) for t in service.tallies(rows)],
         "competitors": service.rivals_named(rows),
     }
 

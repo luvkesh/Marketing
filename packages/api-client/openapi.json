@@ -3387,7 +3387,7 @@
             "type": "string"
           },
           "method": {
-            "default": "ai_search@1",
+            "default": "ai_search@2",
             "title": "Method",
             "type": "string"
           },
@@ -3510,7 +3510,7 @@
             "type": "string"
           },
           "method": {
-            "default": "ai_search@1",
+            "default": "ai_search@2",
             "title": "Method",
             "type": "string"
           },
@@ -50678,7 +50678,7 @@
                 "type": "null"
               }
             ],
-            "description": "The organization's default if left out.",
+            "description": "An ISO 4217 code; the organization's default if left out.",
             "title": "Currency"
           },
           "data_realm": {
@@ -51350,8 +51350,14 @@
             "title": "Label",
             "type": "string"
           },
+          "removed": {
+            "default": 0,
+            "description": "Dates of the list the brand removed; restore them from the removed dates.",
+            "title": "Removed",
+            "type": "integer"
+          },
           "to_add": {
-            "description": "Dates of the list the brand does not have yet (a removed one counts as had).",
+            "description": "Dates of the list the brand never had (a removed one is not added again).",
             "title": "To Add",
             "type": "integer"
           }
@@ -62962,7 +62968,7 @@
             "type": "string"
           },
           "rule": {
-            "default": "season-plan@2",
+            "default": "season-plan@3",
             "title": "Rule",
             "type": "string"
           }
@@ -104620,6 +104626,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/reviews": {
       "get": {
+        "description": "Newest first. For the next page, pass the last review's ``reviewed_at`` and ``id`` as\n``before_at`` and ``before_id``.",
         "operationId": "list_reviews_api_v1_orgs__org_id__brands__brand_id__reviews_get",
         "parameters": [
           {
@@ -104710,6 +104717,40 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before_at",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before At"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before Id"
             }
           }
         ],
@@ -106185,6 +106226,7 @@
         ]
       },
       "post": {
+        "description": "409 ``already_listed`` for the same name on the same first day.",
         "operationId": "add_event_api_v1_orgs__org_id__brands__brand_id__season_events_post",
         "parameters": [
           {
@@ -106322,6 +106364,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/starter-lists": {
       "get": {
+        "description": "The starter lists with a date still to come (one whose dates have all passed is not\noffered, bug t2-10), each with how many of its dates the brand has not got or removed.",
         "operationId": "starter_lists_api_v1_orgs__org_id__brands__brand_id__season_events_starter_lists_get",
         "parameters": [
           {
@@ -106592,7 +106635,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/{event_id}/remove": {
       "post": {
-        "description": "Removes it from the list; a removed starter date is not added again.",
+        "description": "Removes it from the list; a removed starter date is not added again by its list, but\ncan be restored.",
         "operationId": "remove_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__remove_post",
         "parameters": [
           {
@@ -106654,6 +106697,75 @@
           }
         ],
         "summary": "Remove Event",
+        "tags": [
+          "seasons"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/{event_id}/restore": {
+      "post": {
+        "description": "Puts a removed date back on the list. 409 ``already_listed`` when the same name on the\nsame day is on the list again.",
+        "operationId": "restore_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonEventOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Restore Event",
         "tags": [
           "seasons"
         ]

@@ -8864,7 +8864,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Reviews */
+        /**
+         * List Reviews
+         * @description Newest first. For the next page, pass the last review's ``reviewed_at`` and ``id`` as
+         *     ``before_at`` and ``before_id``.
+         */
         get: operations["list_reviews_api_v1_orgs__org_id__brands__brand_id__reviews_get"];
         put?: never;
         post?: never;
@@ -9180,7 +9184,10 @@ export interface paths {
         /** List Events */
         get: operations["list_events_api_v1_orgs__org_id__brands__brand_id__season_events_get"];
         put?: never;
-        /** Add Event */
+        /**
+         * Add Event
+         * @description 409 ``already_listed`` for the same name on the same first day.
+         */
         post: operations["add_event_api_v1_orgs__org_id__brands__brand_id__season_events_post"];
         delete?: never;
         options?: never;
@@ -9215,7 +9222,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Starter Lists */
+        /**
+         * Starter Lists
+         * @description The starter lists with a date still to come (one whose dates have all passed is not
+         *     offered, bug t2-10), each with how many of its dates the brand has not got or removed.
+         */
         get: operations["starter_lists_api_v1_orgs__org_id__brands__brand_id__season_events_starter_lists_get"];
         put?: never;
         post?: never;
@@ -9278,9 +9289,31 @@ export interface paths {
         put?: never;
         /**
          * Remove Event
-         * @description Removes it from the list; a removed starter date is not added again.
+         * @description Removes it from the list; a removed starter date is not added again by its list, but
+         *     can be restored.
          */
         post: operations["remove_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/{event_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Event
+         * @description Puts a removed date back on the list. 409 ``already_listed`` when the same name on the
+         *     same day is on the list again.
+         */
+        post: operations["restore_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__restore_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13960,7 +13993,7 @@ export interface components {
             id: string;
             /**
              * Method
-             * @default ai_search@1
+             * @default ai_search@2
              */
             method: string;
             /** Names */
@@ -14021,7 +14054,7 @@ export interface components {
             id: string;
             /**
              * Method
-             * @default ai_search@1
+             * @default ai_search@2
              */
             method: string;
             /** Names */
@@ -32902,7 +32935,7 @@ export interface components {
             as_of?: string | null;
             /**
              * Currency
-             * @description The organization's default if left out.
+             * @description An ISO 4217 code; the organization's default if left out.
              */
             currency?: string | null;
             /**
@@ -33173,8 +33206,14 @@ export interface components {
             /** Label */
             label: string;
             /**
+             * Removed
+             * @description Dates of the list the brand removed; restore them from the removed dates.
+             * @default 0
+             */
+            removed: number;
+            /**
              * To Add
-             * @description Dates of the list the brand does not have yet (a removed one counts as had).
+             * @description Dates of the list the brand never had (a removed one is not added again).
              */
             to_add: number;
         };
@@ -37743,7 +37782,7 @@ export interface components {
             publish_by: string;
             /**
              * Rule
-             * @default season-plan@2
+             * @default season-plan@3
              */
             rule: string;
         };
@@ -56921,6 +56960,8 @@ export interface operations {
                 flag?: ("complaint" | "urgent" | "needs_reply") | null;
                 channel?: string | null;
                 limit?: number;
+                before_at?: string | null;
+                before_id?: string | null;
             };
             header?: never;
             path: {
@@ -57824,6 +57865,39 @@ export interface operations {
         };
     };
     remove_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__restore_post: {
         parameters: {
             query?: never;
             header?: never;

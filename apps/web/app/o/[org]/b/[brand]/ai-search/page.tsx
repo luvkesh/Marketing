@@ -103,11 +103,7 @@ export default async function AiSearch({
       />
       {latest?.status === "running" ? <PollRefresh seconds={5} /> : null}
 
-      <section aria-labelledby="latest-check" className="mb-6">
-        {/* The assistants' names below are h3: this is their h2, for heading navigation. */}
-        <h2 id="latest-check" className="sr-only">
-          Latest check
-        </h2>
+      <section aria-label="Latest check" className="mb-6">
         <div className="ais-hero">
           <div className="ais-score">
             {latest === null ? (
@@ -142,9 +138,15 @@ export default async function AiSearch({
                 </p>
                 {total ? (
                   <p className="-mt-2 text-[0.8125rem] text-fg-muted">
-                    {total.cited === 0
-                      ? "None of these answers used your site as a source."
-                      : `Your site was a source in ${total.cited} of ${total.answered}.`}
+                    {total.cited === null ? (
+                      <>
+                        Add your website in <a className="underline" href={`${here}?view=settings`}>Settings</a> to see if answers use it as a source.
+                      </>
+                    ) : total.cited === 0 ? (
+                      "None of these answers used your site as a source."
+                    ) : (
+                      `Your site was a source in ${total.cited} of ${total.answered}.`
+                    )}
                   </p>
                 ) : null}
                 <div className="flex flex-wrap items-center justify-center gap-2">
@@ -263,7 +265,10 @@ export default async function AiSearch({
               <TopIcon className="size-5" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[0.75rem] font-medium tracking-wide text-fg-muted uppercase">Do this first</p>
+              <p className="flex flex-wrap items-center gap-2 text-[0.75rem] font-medium tracking-wide text-fg-muted uppercase">
+                Do this first
+                {demo ? <Badge tone="warning">Test data</Badge> : null}
+              </p>
               <h2 className="mt-0.5 font-semibold">{SUGGESTION_TITLE[top.kind]}</h2>
               <p className="mt-1 text-[0.8125rem] text-fg-muted wrap-anywhere">For “{top.question}”</p>
               <p className="mt-1 text-[0.875rem] leading-relaxed wrap-anywhere">{top.text}</p>

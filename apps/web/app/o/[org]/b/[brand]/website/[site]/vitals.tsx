@@ -17,6 +17,7 @@ import {
   type VitalsAddress,
   type VitalsReading,
   addressLabel,
+  pagePath,
   rating,
   readingReason,
   readingWhen,
@@ -141,7 +142,7 @@ export function Vitals({
   const canConnect = can(rights, "integrations.manage") && active;
   const canMeasure = can(rights, "data.manage") && active;
   const tracked = account?.tracked_urls ?? [];
-  const relative = (url: string) => (url.startsWith(found.origin) ? url.slice(found.origin.length) || "/" : url);
+  const relative = (url: string) => pagePath(found.origin, url);
   return (
     <Card role="region" aria-labelledby="site-vitals" className="mb-4 flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">

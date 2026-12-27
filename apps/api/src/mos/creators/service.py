@@ -116,6 +116,16 @@ def engagement(
     return rate.quantize(Decimal("0.0001")), None
 
 
+def _topic_in(wanted: str, theirs: str) -> bool:
+    """A topic the brand wants is one of the creator's when it is the creator's topic, or
+    stands in it as whole words ("travel" in "budget travel"); "art" is not in "party", and
+    a creator's plain "travel" does not make them a "heritage travel" creator."""
+    words = [re.escape(w) for w in wanted.lower().split()]
+    if not words:
+        return False
+    return re.search(r"(?<!\w)" + r"\s+".join(words) + r"(?!\w)", theirs.lower()) is not None
+
+
 def fit(
     wanted: list[str],
     creator_topics: list[str],
@@ -128,8 +138,8 @@ def fit(
     parts: dict[str, Any] = {"rule": FIT_RULE}
     got, most = 0, 0
     if wanted:
-        own = {t.lower() for t in creator_topics}
-        shared = [t for t in wanted if t in own or any(t in o or o in t for o in own)]
+        own = [t.lower() for t in creator_topics]
+        shared = [t for t in wanted if any(_topic_in(t, o) for o in own)]
         points = round(TOPIC_POINTS * len(shared) / len(wanted))
         parts["topics"] = {"points": points, "of": TOPIC_POINTS, "shared": shared}
         got, most = got + points, most + TOPIC_POINTS
@@ -313,6 +323,32 @@ async def get(session: AsyncSession, brand_id: UUID, creator_id: UUID) -> Creato
     return row
 
 
+def _rescored(session: AsyncSession, row: Creator, markets: list[str]) -> Creator:
+    """The creator as read, with its fit worked out again against the brand's markets now
+    (a market added under Products counts at once). Detached, so nothing is written."""
+    session.expunge(row)
+    detail = dict(row.fit_detail or {})
+    if not detail:
+        return row
+    reason = detail.get("engagement_reason")
+    row.fit_score, fresh = fit(
+        list(row.topics),
+        list(row.creator_topics),
+        row.engagement_rate,
+        reason if isinstance(reason, str) else None,
+        row.audience_country,
+        markets,
+    )
+    row.fit_detail = fresh | ({"engagement_reason": reason} if reason else {})
+    return row
+
+
+async def current(session: AsyncSession, brand_id: UUID, creator_id: UUID) -> Creator:
+    """One creator for reading, its fit against the brand's markets now."""
+    row = await get(session, brand_id, creator_id)
+    return _rescored(session, row, await _markets(session, brand_id))
+
+
 async def listed(session: AsyncSession, brand_id: UUID, status: str | None) -> list[Creator]:
     q = select(Creator).where(Creator.brand_id == brand_id)
     if status:
@@ -320,7 +356,9 @@ async def listed(session: AsyncSession, brand_id: UUID, status: str | None) -> l
     rows = await session.scalars(
         q.order_by(Creator.fit_score.desc().nulls_last(), Creator.handle).limit(500)
     )
-    return list(rows)
+    markets = await _markets(session, brand_id)
+    found = [_rescored(session, r, markets) for r in rows]
+    return sorted(found, key=lambda r: (r.fit_score is None, -(r.fit_score or 0), r.handle))
 
 
 async def refresh(
@@ -356,6 +394,15 @@ async def decide(
     if row is None or row.brand_id != brand_id:
         raise not_found("creator")
     before = row.status
+    if status == "new":
+        # A creator who was sent a message stays contacted when reopened.
+        sent = await session.scalar(
+            select(CreatorOutreach.id).where(
+                CreatorOutreach.creator_id == row.id, CreatorOutreach.status == "sent"
+            )
+        )
+        if sent is not None:
+            status = "contacted"
     row.status = status
     row.note = note
     await session.flush()
@@ -385,9 +432,20 @@ async def draft(
     session: AsyncSession, ctx: OrgContext, brand_id: UUID, creator_id: UUID
 ) -> CreatorOutreach:
     user = _person(ctx)
-    creator = await get(session, brand_id, creator_id)
+    creator = await session.get(Creator, creator_id, with_for_update=True)
+    if creator is None or creator.brand_id != brand_id:
+        raise not_found("creator")
     if creator.status == "dismissed":
         raise ProblemError(409, "creator_dismissed", "reopen the creator before writing to them")
+    # One open message per creator: pressed twice (or in two tabs), the same draft.
+    open_ = await session.scalar(
+        select(CreatorOutreach)
+        .where(CreatorOutreach.creator_id == creator.id, CreatorOutreach.status == "draft")
+        .order_by(CreatorOutreach.created_at, CreatorOutreach.id)
+        .limit(1)
+    )
+    if open_ is not None:
+        return open_
     brand = await session.get(Brand, brand_id)
     assert brand is not None  # noqa: S101 (scoped by the route)
     row = CreatorOutreach(
@@ -452,6 +510,24 @@ async def change_outreach(
         creator = await session.get(Creator, row.creator_id, with_for_update=True)
         if creator is not None and creator.status in ("new", "shortlisted"):
             creator.status = "contacted"
+        # Any other open draft to the same creator is left over: one message was sent.
+        leftover = await session.scalars(
+            select(CreatorOutreach).where(
+                CreatorOutreach.creator_id == row.creator_id,
+                CreatorOutreach.status == "draft",
+                CreatorOutreach.id != row.id,
+            )
+        )
+        for other in leftover:
+            other.status = "dismissed"
+            await audit.record(
+                session,
+                ctx,
+                "creator.outreach_dismissed",
+                "creator_outreach",
+                other.id,
+                {"creator_id": str(row.creator_id), "superseded_by": str(row.id)},
+            )
     elif status == "dismissed":
         row.status = "dismissed"
     await session.flush()

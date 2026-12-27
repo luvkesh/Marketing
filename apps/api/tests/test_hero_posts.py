@@ -127,15 +127,14 @@ async def test_verified_posts_are_scored_reproducibly_and_candidates_say_why(
     assert top["percentile"]["context"]["kpi"] == "er_impressions@1"
     components = {c["key"]: c for c in top["components"]}
     assert [c["weight"] for c in top["components"]] == [45, 15, 10, 10, 10, 10]
-    # Instagram reports no link clicks; no AI review ran; conversions are not measured.
+    # Instagram reports no link clicks; conversions are not measured. The QA team read the
+    # post's content before it was approved, so its brand review counts.
     assert components["clicks"]["status"] == "unavailable"
     assert components["clicks"]["reason"] == "The platform does not report clicks for a post."
-    assert components["brand_review"]["reason"] == (
-        "No AI brand review ran on this post's content."
-    )
+    assert components["brand_review"]["value"] == "100.0"
     assert components["conversions"]["reason"] == hero.NO_CONVERSIONS
     assert components["qa"]["value"] == "100.0"
-    assert top["coverage"] == 65
+    assert top["coverage"] == 75
     assert components["performance"]["label"] == "Engagement against your usual posts"
     assert "post_baseline@1" in components["performance"]["term"]
     candidates = await hero_posts(t, "viewer", path="?candidates_only=true")

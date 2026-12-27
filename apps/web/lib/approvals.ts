@@ -656,141 +656,22 @@ export function selfApproveTicked(form: FormData): boolean {
   return form.get("self_approve") === "yes";
 }
 
-/** Added after "Approved." on a Studio version its own writer approved. */
+/** Added after "Approved." on a Studio version its own writer approved, said to the person who approved it. */
 export const SELF_APPROVED_NOTE = "Self-approved: you were the only one who could approve it.";
 
-/** A waiting request as Home reads it. */
-type WaitingRequest = {
-  id: string;
-  you_may_self_approve?: boolean;
-  action_request: { requester_type: string; requester_ref: string; action_type: string; payload: Record<string, unknown> };
-};
-
-/** What Home's "Waiting for you" tile counts besides the gateway's requests. */
-export interface WaitingExtras {
-  /** Studio and planning work from the API (each says whether this person may decide it). */
-  decisions?: readonly WaitingDecision[];
-  /** Posts that wait for this person to post by hand (only for people who may post). */
-  handPosts?: number;
-}
-
 /**
- * Home's approvals tile. Someone who may decide sees what waits for their own yes (not their
- * own requests, unless nobody else can approve them), and how many wait for someone else.
- * Studio briefs and versions, strategies and month plans this person may decide, and posts
- * waiting for them to post by hand, count too, so "All clear" means nothing waits. Someone
- * who may not decide requests, with nothing else waiting for them, sees what the team waits
- * on, not "waiting for you".
+ * The same note for whoever reads it (r1-01): "you" only to the person who approved it; to
+ * everyone else their name (or "The person" when it is not known), and "then", because it was
+ * true when they approved it, not necessarily now.
  */
-export function waitingTile<T extends WaitingRequest>(
-  waiting: readonly T[],
-  canDecide: boolean,
-  meId: string | null,
-  extras: WaitingExtras = {},
-): {
-  label: string;
-  shown: T[];
-  others: number;
-  note: string;
-  decisions: WaitingDecision[];
-  handPosts: number;
-  team: number;
-  total: number;
-} {
-  const own = decisionsFor(extras.decisions ?? []);
-  const handPosts = extras.handPosts ?? 0;
-  const more = own.mine.length + handPosts;
-  if (!canDecide && more === 0) {
-    return {
-      label: "Waiting for approval",
-      shown: [...waiting],
-      others: own.others,
-      note: `${waiting.length === 1 ? "request waits" : "requests wait"} for an approver`,
-      decisions: [],
-      handPosts: 0,
-      team: 0,
-      total: waiting.length,
-    };
-  }
-  const shown = canDecide
-    ? waiting.filter((a) => meId === null || !ownRequest(a.action_request, meId) || a.you_may_self_approve === true)
-    : [];
-  const total = shown.length + more;
-  const onlyRequests = more === 0;
-  return {
-    label: "Waiting for you",
-    shown,
-    others: (canDecide ? waiting.length - shown.length : 0) + own.others,
-    note: onlyRequests
-      ? `${shown.length === 1 ? "approval waits" : "approvals wait"} for your yes`
-      : `${total === 1 ? "thing waits" : "things wait"} for you`,
-    decisions: own.mine,
-    handPosts,
-    team: canDecide ? 0 : waiting.length,
-    total,
-  };
-}
-
-/** Studio and planning work that waits for a person's decision (outside the Action Gateway). */
-export type WaitingDecision = components["schemas"]["WaitingDecisionOut"];
-
-const DECISION_KIND: Record<WaitingDecision["kind"], string> = {
-  brief: "Brief",
-  master_content: "Main version",
-  channel_adaptation: "Channel version",
-  strategy: "Strategy",
-  month_kit: "Month plan",
-};
-
-/** "Brief", "Main version 2", "Channel version for Instagram post", "Month plan". */
-export function decisionKind(w: WaitingDecision): string {
-  const kind = DECISION_KIND[w.kind];
-  if (w.kind === "channel_adaptation" && w.channel) {
-    return `${kind} for ${platformWords(w.channel)}${w.format ? ` ${words(w.format).toLowerCase()}` : ""}`;
-  }
-  if ((w.kind === "master_content" || w.kind === "strategy") && w.version && w.version > 1) return `${kind} ${w.version}`;
-  return kind;
-}
-
-/** What it is about: the topic, headline or title; a month plan's month ("March 2027"). */
-export function decisionTitle(w: WaitingDecision): string {
-  if (w.kind === "month_kit" && w.month) {
-    return new Date(`${w.month}T00:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
-  }
-  return w.title;
-}
-
-/** Where it is decided. */
-export function decisionHref(w: WaitingDecision, base: string): string {
-  switch (w.kind) {
-    case "brief":
-      return `${base}/studio/briefs/${w.id}`;
-    case "master_content":
-      return `${base}/studio/content/${w.id}`;
-    case "channel_adaptation":
-      return `${base}/studio/adaptations/${w.id}`;
-    case "strategy":
-      return `${base}/strategy#strategy-${w.id}`;
-    default:
-      return `${base}/calendar/month-plan/${w.id}`;
-  }
-}
-
-/**
- * The work this person may decide now: never their own, except a one-person team's (ADR-030,
- * which the API decides), and only with the right to decide it. Their own work that waits for
- * someone else is counted apart.
- */
-export function decisionsFor(rows: readonly WaitingDecision[]): { mine: WaitingDecision[]; others: number } {
-  return {
-    mine: rows.filter((w) => w.you_may_decide),
-    others: rows.filter((w) => w.yours && !w.you_may_decide).length,
-  };
-}
-
-/** Home's "Waiting for you" tile, the top bar and Approvals count both kinds together. */
-export function waitingCount(requests: number, decisions: number, handPosts = 0): number {
-  return requests + decisions + handPosts;
+export function selfApprovedNote(
+  decidedById: string | null | undefined,
+  meId: string,
+  names: Readonly<Record<string, string>>,
+): string {
+  if (decidedById && decidedById === meId) return SELF_APPROVED_NOTE;
+  const who = (decidedById && names[decidedById]) || "The person";
+  return `Self-approved: ${who} approved it themselves, as they were the only one who could approve it then.`;
 }
 
 /** An account as the integrations list names it. */

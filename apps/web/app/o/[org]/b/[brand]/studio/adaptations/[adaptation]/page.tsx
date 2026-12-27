@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { SelfApproveTick } from "@/components/self-approve-form";
-import { SELF_APPROVED_NOTE } from "@/lib/approvals";
+import { selfApprovedNote } from "@/lib/approvals";
 import { DraftNotesPanel, NoteTarget } from "@/components/draft-notes";
 import { PostPreview } from "@/components/post-preview";
 import { QaPanel } from "@/components/qa-panel";
@@ -370,7 +370,7 @@ export default async function AdaptationPage({
             ) : null}
             {adaptation.status === "approved" ? (
               <p className="text-[13px] text-fg-muted">
-                Approved for this channel.{adaptation.self_approved ? ` ${SELF_APPROVED_NOTE}` : ""}
+                Approved for this channel.{adaptation.self_approved ? ` ${selfApprovedNote(adaptation.decided_by_id, me.id, people.names)}` : ""}
               </p>
             ) : null}
             {(adaptation.status === "approved" || adaptation.status === "rejected") && !open && canWrite ? (

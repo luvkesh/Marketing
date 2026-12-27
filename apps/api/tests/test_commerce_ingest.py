@@ -391,3 +391,30 @@ async def test_a_rotated_key_works_for_its_grace_period_until_revoked(
         (2, "active", True),
         (1, "retired", False),
     ]
+
+
+async def test_orders_page_through_every_one_with_their_count(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """Sales lists orders a page at a time: offset reaches the older ones and the count says
+    how many there are (no more stopping at the latest 500)."""
+    s = await shop(client, test_db)
+    key = await s.issue()
+    body = {
+        "orders": [
+            order(f"P-{i}", ordered_at=f"2026-12-{10 + i:02d}T10:00:00Z", value_minor=1_000 + i)
+            for i in range(5)
+        ]
+    }
+    assert (await s.send(key, "orders", body)).json()["created"] == 5
+    window = "start=2026-12-01T00:00:00Z&end=2026-12-31T00:00:00Z"
+    first = await s.get(f"/orders?{window}&limit=2")
+    second = await s.get(f"/orders?{window}&limit=2&offset=2")
+    last = await s.get(f"/orders?{window}&limit=2&offset=4")
+    assert [[o["external_id"] for o in p] for p in (first, second, last)] == [
+        ["P-4", "P-3"],
+        ["P-2", "P-1"],
+        ["P-0"],
+    ]
+    assert await s.get(f"/orders/count?{window}") == {"count": 5}
+    assert await s.get(f"/orders/count?{window}&data_realm=demo") == {"count": 0}

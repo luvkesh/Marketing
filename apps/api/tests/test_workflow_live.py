@@ -220,12 +220,18 @@ async def test_live_updates_stay_inside_the_brand_and_organization(
     assert (await client.get(f"{runs_url(org)}/events")).status_code == 401
 
 
-async def reading_the_stream(redis: Redis) -> None:
-    """Waits (up to 20 s) until some connection is blocked reading an events stream."""
+async def _readers(redis: Redis) -> set[str]:
+    clients = await redis.client_list()
+    return {str(c.get("id")) for c in clients if str(c.get("cmd", "")).lower() == "xread"}
+
+
+async def reading_the_stream(redis: Redis, already: set[str]) -> None:
+    """Waits (up to 20 s) until a connection not in ``already`` is blocked reading an events
+    stream. A reader another test left blocked counts for nothing: with any reader at all,
+    the full suite on CI revoked before this request began (404)."""
     async with asyncio.timeout(20):
         while True:
-            clients = await redis.client_list()
-            if any(str(c.get("cmd", "")).lower() == "xread" for c in clients):
+            if await _readers(redis) - already:
                 return
             await asyncio.sleep(0.05)
 
@@ -239,10 +245,11 @@ async def test_a_member_removed_while_listening_gets_nothing_more(
     settings = Settings(environment="ci", events_stream_seconds=4, events_heartbeat_seconds=1)
     async for short in make_client(test_db, settings=settings):
         sub, membership_id = await add_member(test_db, org.org_id, org.owner_id, "viewer")
+        already = await _readers(redis)
         listening = asyncio.create_task(short.get(f"{runs_url(org)}/events", headers=auth(sub)))
         # Revoke only once the stream is open (its reader waits in XREAD): a fixed sleep lost
         # the race on a busy CI runner and the request was refused before it began (404).
-        await reading_the_stream(redis)
+        await reading_the_stream(redis, already)
         async with test_db.owner_engine.begin() as conn:
             await conn.execute(
                 text("UPDATE membership SET status = 'revoked' WHERE id = :m"),

@@ -265,7 +265,16 @@ async def create(
             ("baseline", base.get(channel, 0)),
             ("planned", plan.get(channel, 0)),
         ):
-            if isinstance(curve, curves.NoCurve):
+            if which == "baseline" and channel not in spend:
+                # No spend at all in the history: the baseline is unknown, not "no spend".
+                missing[which].append(channel)
+                why = (
+                    f"No {body.currency} spend for {channel} from {first} to {last}, "
+                    "so there is no baseline to forecast."
+                )
+                mv = _value(body.metric, channel, None, why, period, body.realm)
+                value = None
+            elif isinstance(curve, curves.NoCurve):
                 value = (
                     curves.Forecast(0, 0, 0, ["No spend, so nothing is forecast."])
                     if amount == 0

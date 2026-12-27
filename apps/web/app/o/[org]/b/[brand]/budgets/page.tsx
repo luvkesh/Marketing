@@ -22,6 +22,7 @@ import {
   demoCountedMinor,
   demoLine,
   leftLine,
+  otherBrands,
   periodLabel,
   PERIODS,
   scopeLabel,
@@ -72,28 +73,36 @@ export default async function Budgets({
     defaultCurrency(client, org),
     brandTimeZone(org, brand),
   ]);
-  const accounts = await client
-    .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", {
-      params: { path: { org_id: org, brand_id: brand } },
-    })
-    .then((r) => r.data ?? []);
-  // How much of each budget's count comes from simulated ad accounts, to badge it.
-  const demoSpend = accounts.some((a) => a.data_realm === "demo")
-    ? new Map(
-        await Promise.all(
-          budgets.map(async (b) => {
-            const lines = b.current
-              ? ((
-                  await client.GET("/api/v1/orgs/{org_id}/budgets/{budget_id}/spend", {
-                    params: { path: { org_id: org, budget_id: b.id }, query: { window_start: b.current.start } },
-                  })
-                ).data ?? [])
-              : [];
-            return [b.id, demoCountedMinor(lines, accounts)] as const;
-          }),
-        ),
-      )
-    : new Map<string, number>();
+  const accountsOf = (brandId: string) =>
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", {
+        params: { path: { org_id: org, brand_id: brandId } },
+      })
+      .then((r) => r.data ?? []);
+  // How much of each budget's count comes from simulated ad accounts, to badge it. An
+  // org-wide budget counts other brands' campaigns too, so their accounts are read as well.
+  const spendLines = new Map(
+    await Promise.all(
+      budgets.map(async (b) => {
+        const lines = b.current
+          ? ((
+              await client.GET("/api/v1/orgs/{org_id}/budgets/{budget_id}/spend", {
+                params: { path: { org_id: org, budget_id: b.id }, query: { window_start: b.current.start } },
+              })
+            ).data ?? [])
+          : [];
+        return [b.id, lines] as const;
+      }),
+    ),
+  );
+  const [accounts, others] = await Promise.all([
+    accountsOf(brand),
+    Promise.all(otherBrands([...spendLines.values()].flat(), brand).map(accountsOf)),
+  ]);
+  const allAccounts = [...accounts, ...others.flat()];
+  const demoSpend = new Map(
+    [...spendLines].map(([id, lines]) => [id, demoCountedMinor(lines, allAccounts)] as const),
+  );
   const rights = rightsIn(me, org);
   const canCreate = can(rights, "budget.manage");
   // Who may lower a budget (governance.manage), the business's own roles included, and

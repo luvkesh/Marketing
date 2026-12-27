@@ -569,12 +569,13 @@ class Filter:
     ``q``: part of a name or an email address, or four or more digits of a phone number,
     case ignored. ``reachable_on``: only contacts that channel can reach now;
     ``unreachable_on``: only contacts it cannot (no address, no consent, opted out or
-    suppressed)."""
+    suppressed). ``realm``: only live or only sample (demo) contacts; None: both."""
 
     q: str | None = None
     tag: str | None = None
     reachable_on: str | None = None
     unreachable_on: str | None = None
+    realm: str | None = None
 
     def narrows(self) -> bool:
         return bool((self.q or "").strip() or (self.tag or "").strip()) or bool(
@@ -626,6 +627,8 @@ def filtered(stmt: Any, brand_id: UUID, where: Filter) -> Any:
         stmt = stmt.where(reachable_clause(where.reachable_on))
     if where.unreachable_on is not None:
         stmt = stmt.where(unreachable_clause(where.unreachable_on))
+    if where.realm is not None:
+        stmt = stmt.where(Contact.data_realm == where.realm)
     return stmt
 
 

@@ -17,6 +17,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ org:
     q: url.searchParams.get("q") ?? undefined,
     tag: url.searchParams.get("tag") ?? undefined,
     reach: url.searchParams.get("reach") ?? undefined,
+    data: url.searchParams.get("data") ?? undefined,
   });
   const client = await api(`/o/${org}/b/${brand}/contacts`);
   const result = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/export", {

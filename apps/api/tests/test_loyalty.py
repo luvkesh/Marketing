@@ -133,3 +133,87 @@ async def test_without_a_programme_there_is_nothing_to_read(
     assert r.status_code == 404
     r = await client.put(f"{s.base}/loyalty-programme", json=terms(), headers=auth(s.admin))
     assert r.status_code == 201, r.text
+
+
+async def _active(client: AsyncClient, s: Any) -> str:
+    url = f"{s.base}/loyalty-programme"
+    assert (await client.put(url, json=terms(), headers=auth(s.owner))).status_code == 201
+    r = await client.post(f"{url}/status", json={"status": "active"}, headers=auth(s.owner))
+    assert r.status_code == 200, r.text
+    return url
+
+
+async def test_sample_orders_never_earn_live_points(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    s = await shop(client, test_db)
+    await _active(client, s)
+    r = await client.post(f"{s.base}/orders/demo", json={"days": 30}, headers=auth(s.owner))
+    assert r.status_code in (200, 201), r.text
+    key = await s.issue()
+    live = [order("L-1", ordered_at=ago(2), customer={"email": "live@example.test"})]
+    assert (await s.send(key, "orders", {"orders": live})).status_code == 200
+    summary = await s.get("/loyalty-programme/summary")
+    assert (summary["members"]["value"], summary["points_outstanding"]["value"]) == ("1", "125")
+    assert [b["points"] for b in await s.get("/loyalty-programme/balances")] == [125]
+
+
+async def test_a_refund_sent_with_its_order_is_taken_once(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    s = await shop(client, test_db)
+    await _active(client, s)
+    key = await s.issue()
+    refund = {"external_id": "R-1", "amount_minor": 500_000, "refunded_at": ago(1)}
+    batch = [
+        order(
+            "R-ORDER",
+            ordered_at=ago(2),
+            value_minor=1_000_000,
+            customer={"email": "r@example.test"},
+            refunds=[refund],
+        )
+    ]
+    assert (await s.send(key, "orders", {"orders": batch})).status_code == 200
+    assert [b["points"] for b in await s.get("/loyalty-programme/balances")] == [50]
+
+
+async def test_a_refund_after_a_redemption_never_leaves_a_negative_balance(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    s = await shop(client, test_db)
+    url = await _active(client, s)
+    key = await s.issue()
+    who = {"email": "two@example.test"}
+    first = order("T-1", ordered_at=ago(3), value_minor=200_000, customer=who)
+    assert (await s.send(key, "orders", {"orders": [first]})).status_code == 200
+    adjust = f"{url}/adjustments"
+    r = await client.post(
+        adjust, json={"customer": who, "points": -20, "note": "Goa trip"}, headers=auth(s.owner)
+    )
+    assert (r.status_code, r.json()["points"]) == (201, 0), r.text
+    refund = {"external_id": "R-T1", "amount_minor": 200_000, "refunded_at": ago(1)}
+    again = [{**first, "refunds": [refund]}]
+    assert (await s.send(key, "orders", {"orders": again})).status_code == 200
+    assert (await s.send(key, "orders", {"orders": again})).status_code == 200  # no change
+    r = await client.post(
+        adjust, json={"customer": who, "points": 0, "note": "a look"}, headers=auth(s.owner)
+    )
+    assert r.status_code == 422, r.text
+    r = await client.post(
+        adjust, json={"customer": who, "points": 5, "note": "goodwill"}, headers=auth(s.owner)
+    )
+    assert (r.status_code, r.json()["points"]) == (201, 5), r.text
+    ctx = OrgContext(UUID(s.org), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        kinds = sorted(
+            (e.kind, e.points, e.note)
+            for e in await session.scalars(select(LoyaltyEntry))
+            if e.kind != "earn"
+        )
+    assert kinds == [
+        ("adjust", -20, "Goa trip"),
+        ("adjust", 5, "goodwill"),
+        ("adjust", 20, loyalty.SPENT_NOTE),
+        ("reverse", -20, None),
+    ]

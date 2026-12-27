@@ -33,6 +33,7 @@ from sqlalchemy import select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
+from mos.commerce.models import Checkout
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError
 from mos.customers.groups import brand_zone
@@ -174,7 +175,10 @@ async def _send_group(
     spec = service.StepIn.model_validate(rule.steps[step])
     contact_ids = sorted({m.contact_id for m in group if m.contact_id is not None})
     key = batch_key([m.id for m in group])
-    name = f"Booking follow-up {step + 1}, {now:%d %b %H:%M} UTC"
+    brand = await session.get(Brand, rule.brand_id)
+    local = now if brand is None else now.astimezone(brand_zone(brand))
+    # The brand's own clock, as the person reads the campaign list.
+    name = f"Booking follow-up {step + 1}, {local:%d %b %H:%M} {local.tzname() or 'UTC'}"
     campaign_id: UUID | None = None
     broadcast_id: UUID | None = None
     refused: str | None = None
@@ -287,13 +291,16 @@ async def _round(
     due = (
         await session.scalars(
             select(RecoveryMessage)
+            .join(Checkout, Checkout.id == RecoveryMessage.checkout_id)
             .where(
                 RecoveryMessage.brand_id == rule.brand_id,
                 RecoveryMessage.status == "planned",
                 RecoveryMessage.due_at <= now,
+                # Never for a booking that was finished or has expired since.
+                Checkout.status == "open",
             )
             .order_by(RecoveryMessage.step, RecoveryMessage.due_at, RecoveryMessage.id)
-            .with_for_update(skip_locked=True)
+            .with_for_update(of=RecoveryMessage, skip_locked=True)
         )
     ).all()
     steps: dict[int, list[RecoveryMessage]] = defaultdict(list)

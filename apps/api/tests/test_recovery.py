@@ -277,3 +277,114 @@ async def test_no_consent_at_send_time_skips_the_follow_up_and_asks_nothing(
     done = await round_(t, test_db)
     assert (done.requested, done.skipped) == (0, 1)
     assert (await t.call("viewer", "GET", "/email-campaigns")).json() == []
+
+
+async def _round_at(t: Team, test_db: DbHandles, when: datetime) -> sending.Round:
+    ctx = system(t)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        return await sending.run(session, ctx, now=when)
+
+
+async def _messages(t: Team) -> list[tuple[int, str, str | None]]:
+    [co] = (await t.call("viewer", "GET", "/checkouts")).json()
+    r = await t.call("viewer", "GET", f"/checkouts/{co['id']}")
+    return [(m["step"], m["status"], m["reason"]) for m in r.json()["messages"]]
+
+
+async def test_after_quiet_hours_one_step_goes_and_the_next_counts_from_its_send(
+    client: AsyncClient, test_db: DbHandles, t: Team
+) -> None:
+    account = await connect(t, "simulated_email", f"rec-{uuid4().hex[:8]}")
+    mail = await email_adaptation(t, test_db)
+    await contact(t, "asha@example.test")
+    steps = [email_step(mail, account, d) for d in (30, 60, 120)]
+    rule = {"steps": steps, "quiet_start": "21:00:00", "quiet_end": "09:00:00"}
+    await t.made("marketer", "PUT", "/recovery-rule", rule)
+    await t.made("marketer", "POST", "/recovery-rule/status", {"status": "active"})
+    local = NOW.astimezone(IST)
+    start = (local - timedelta(days=2)).replace(hour=21, minute=15, second=0, microsecond=0)
+    nine = (start + timedelta(days=1)).replace(hour=9, minute=5)
+    shop = Shop(client, t.org, t.brand, t.subs["owner"], t.subs["marketer"])
+    batch = [checkout("CO-ASHA", "asha@example.test", start.isoformat())]
+    assert (await shop.send(await shop.issue(), "checkouts", {"checkouts": batch})).status_code
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE checkout SET data_realm = 'demo' WHERE organization_id = :org"),
+            {"org": t.org},
+        )
+
+    done = await _round_at(t, test_db, nine.astimezone(UTC))
+    assert (done.planned, done.requested) == (1, 1)
+    [campaign] = (await t.call("viewer", "GET", "/email-campaigns")).json()
+    assert campaign["name"] == f"Booking follow-up 1, {nine:%d %b} 09:05 IST"
+    # Still sending: step 2 waits.
+    assert (await _round_at(t, test_db, (nine + timedelta(hours=2)).astimezone(UTC))).planned == 0
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text(
+                "UPDATE recovery_message SET status = 'sent', sent_at = :at"
+                " WHERE organization_id = :org AND step = 0"
+            ),
+            {"at": nine + timedelta(minutes=1), "org": t.org},
+        )
+    later = await _round_at(t, test_db, (nine + timedelta(minutes=50)).astimezone(UTC))
+    assert later.planned == 0  # 60 minutes from the send, not from the booking
+    later = await _round_at(t, test_db, (nine + timedelta(minutes=62)).astimezone(UTC))
+    assert (later.planned, later.requested) == (1, 1)
+    assert [(s, st) for s, st, _ in await _messages(t)] == [(0, "sent"), (1, "sending")]
+
+
+async def test_a_checkout_that_expired_while_paused_gets_nothing(
+    client: AsyncClient, test_db: DbHandles, t: Team
+) -> None:
+    account = await connect(t, "simulated_email", f"rec-{uuid4().hex[:8]}")
+    mail = await email_adaptation(t, test_db)
+    await contact(t, "asha@example.test")
+    local = NOW.astimezone(IST)
+    quiet = {
+        "quiet_start": (local + timedelta(hours=6)).time().replace(microsecond=0).isoformat(),
+        "quiet_end": (local + timedelta(hours=7)).time().replace(microsecond=0).isoformat(),
+    }
+    rule = {"steps": [email_step(mail, account, 60)], **quiet, "follow_up_hours": 2}
+    await t.made("marketer", "PUT", "/recovery-rule", rule)
+    await t.made("marketer", "POST", "/recovery-rule/status", {"status": "active"})
+    await demo_checkouts(client, test_db, t, "asha@example.test")  # started 3 h ago
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE checkout SET started_at = :at WHERE organization_id = :org"),
+            {"at": NOW - timedelta(minutes=90), "org": t.org},
+        )
+    r = await t.call("marketer", "POST", "/recovery-rule/run")
+    assert r.json()["planned"] == 1, r.text
+    await t.made("marketer", "POST", "/recovery-rule/status", {"status": "paused"})
+    await t.made("marketer", "POST", "/recovery-rule/status", {"status": "active"})
+
+    done = await _round_at(t, test_db, NOW + timedelta(hours=3))
+    assert done.requested == 0
+    assert await _messages(t) == [(0, "cancelled", "expired")]
+    assert (await t.call("viewer", "GET", "/email-campaigns")).json() == []
+
+
+async def test_a_rule_whose_steps_outlast_the_follow_up_time_is_refused(
+    client: AsyncClient, test_db: DbHandles, t: Team
+) -> None:
+    account = await connect(t, "simulated_email", f"rec-{uuid4().hex[:8]}")
+    mail = await email_adaptation(t, test_db)
+    steps = [email_step(mail, account, 1440), email_step(mail, account, 2880)]
+    r = await t.call("marketer", "PUT", "/recovery-rule", {"steps": steps, "follow_up_hours": 24})
+    assert r.status_code == 422, r.text
+    assert "never be sent" in r.text
+
+
+async def test_an_imported_order_finishes_its_checkout_at_once(
+    client: AsyncClient, test_db: DbHandles, t: Team
+) -> None:
+    shop = Shop(client, t.org, t.brand, t.subs["owner"], t.subs["marketer"])
+    batch = [checkout("CO-P", None, ago(2)) | {"customer": {"id": "cust-P"}}]
+    assert (await shop.send(await shop.issue(), "checkouts", {"checkouts": batch})).status_code
+    when = (NOW - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    csv = f"order_id,ordered_at,currency,value,customer_id\nT5-CSV-1,{when},INR,18500.00,cust-P\n"
+    r = await t.call("owner", "POST", "/orders/import", {"kind": "orders", "csv": csv})
+    assert (r.status_code, r.json()["created"]) == (200, 1), r.text
+    [co] = (await t.call("viewer", "GET", "/checkouts")).json()
+    assert co["status"] == "recovered"

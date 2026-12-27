@@ -23,7 +23,6 @@ from mos.commerce import ingest, keys, signing
 from mos.commerce.customers import CustomerIn
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
-from mos.customers import hooks
 from mos.recovery import service as recovery
 from mos.tenancy.models import Organization
 from mos.vault.secrets import Keyring
@@ -281,9 +280,8 @@ async def receive_orders(body: OrdersIn, caller: Caller, request: Request, maker
             now=datetime.now(UTC),
         )
         await _audit(caller, received, "orders", session)
-        # Referrals and loyalty points (backlog H.2.2, H.2.3).
-        await hooks.after_orders(session, caller.ctx, caller.brand_id)
-        await recovery.after_orders(session, caller.ctx, caller.brand_id)
+        # Referrals, loyalty points (backlog H.2.2, H.2.3) and finished checkouts.
+        await recovery.orders_arrived(session, caller.ctx, caller.brand_id)
     return _out(received)
 
 

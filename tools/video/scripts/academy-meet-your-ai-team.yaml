@@ -352,8 +352,8 @@ chapters:
           - { do: click, target: { role: tab, name: What it does }, line: 0 }
           - { do: zoom, target: { text: "Use only the claims the brief gives" }, scale: 1.5, line: 1 }
           - { do: hover, target: { text: "Use only the claims the brief gives" }, line: 1 }
-          - { do: hover, target: { css: "dt:text-is('Never asks for')" }, line: 2 }
-          - { do: hover, target: { css: "dt:text-is('Hands over to')" }, line: 3 }
+          - { do: ring, target: { css: "dt:text-is('Never asks for')" }, line: 2 }
+          - { do: ring, target: { css: "dt:text-is('Hands over to')" }, line: 3 }
       - id: chore
         type: motion
         motion:

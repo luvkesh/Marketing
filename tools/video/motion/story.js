@@ -497,7 +497,10 @@
         g.save(); g.globalAlpha = clamp((t - f.t) * 5); g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = 40 * px; g.shadowOffsetY = 18 * px;
         g.fillStyle = "#0c2f22"; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.shadowColor = "transparent";
         const rim = g.createLinearGradient(x - r, y - r, x + r, y + r); rim.addColorStop(0, "#ffe7ae"); rim.addColorStop(0.5, "#c98f2b"); rim.addColorStop(1, "#ffe0a0"); g.strokeStyle = rim; g.lineWidth = r * 0.075; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
-        for (let i = 0; i < parts; i++) { const from = i / parts, to = Math.min(v, (i + 1) / parts); if (to <= from) continue; const gap = parts > 1 ? 0.018 : 0; g.strokeStyle = col; g.lineWidth = r * 0.3; g.beginPath(); g.arc(x, y, r * 0.7, a0 + (from + gap) * TAU, a0 + Math.max(from + gap, to - gap) * TAU); g.stroke(); }
+        const gap = parts > 1 ? 0.018 : 0;
+        // What is still empty is seen too: twelve free seats, not a dark disc.
+        for (let i = 0; i < parts; i++) { g.strokeStyle = "rgba(255,240,205,.14)"; g.lineWidth = r * 0.3; g.beginPath(); g.arc(x, y, r * 0.7, a0 + (i / parts + gap) * TAU, a0 + ((i + 1) / parts - gap) * TAU); g.stroke(); }
+        for (let i = 0; i < parts; i++) { const from = i / parts, to = Math.min(v, (i + 1) / parts); if (to <= from) continue; g.strokeStyle = col; g.lineWidth = r * 0.3; g.beginPath(); g.arc(x, y, r * 0.7, a0 + (from + gap) * TAU, a0 + Math.max(from + gap, to - gap) * TAU); g.stroke(); }
         for (let i = 0; i < 12; i++) { const an = (i / 12) * TAU; g.strokeStyle = "rgba(255,240,205,.5)"; g.lineWidth = r * 0.018; g.beginPath(); g.moveTo(x + Math.cos(an) * r * 0.46, y + Math.sin(an) * r * 0.46); g.lineTo(x + Math.cos(an) * r * 0.5, y + Math.sin(an) * r * 0.5); g.stroke(); }
         g.restore();
       } },

@@ -57,7 +57,6 @@ export default async function PlanPage({
     .GET("/api/v1/orgs/{org_id}/plan/choices", { params: { path: { org_id: org } } })
     .then((r) => r.data ?? null)
     .catch(() => null);
-  const day = (iso: string) => dateOnly(iso, timeZone);
   const me = await client
     .GET("/api/v1/me")
     .then((r) => r.data ?? null)

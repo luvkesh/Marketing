@@ -16158,6 +16158,18 @@
             ],
             "title": "Marketing History"
           },
+          "postal_address": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postal Address"
+          },
           "products_and_services_summary": {
             "anyOf": [
               {
@@ -55768,11 +55780,23 @@
             "title": "Brand",
             "type": "string"
           },
+          "can_rejoin": {
+            "default": false,
+            "description": "Unsubscribed by their own choice only, so 'Subscribe me again' can work (not a bounce, a spam complaint or a person's do-not-contact entry).",
+            "title": "Can Rejoin",
+            "type": "boolean"
+          },
           "organization": {
             "default": "",
             "description": "The organization: unsubscribing stops email from all its brands.",
             "title": "Organization",
             "type": "string"
+          },
+          "test": {
+            "default": false,
+            "description": "The link of a test copy a team member sent themselves: it changes nothing.",
+            "title": "Test",
+            "type": "boolean"
           },
           "unsubscribed": {
             "title": "Unsubscribed",

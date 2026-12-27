@@ -7,8 +7,10 @@ export const en = {
   "unsubscribe.title": "Unsubscribe",
   "unsubscribe.invalid.title": "This unsubscribe link is not valid.",
   "unsubscribe.invalid.body":
-    "Use the link at the bottom of the email you received, or reply to that email and ask to be removed.",
+    "Use the link at the bottom of the email you received. If it still does not work, contact the business that sent it and ask to be removed.",
   "unsubscribe.this_sender": "this sender",
+  "unsubscribe.test.title": "This was a test copy",
+  "unsubscribe.test.body": "This link is from a test copy that a team member sent to themselves. Nothing changed, and no one was unsubscribed.",
   "unsubscribe.done.title": "You are unsubscribed",
   "unsubscribe.done.body":
     "{address} will not get marketing email from {from} again. Messages already on their way may still arrive in the next few minutes.",

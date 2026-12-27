@@ -138,7 +138,7 @@ export default async function Email({ params }: { params: Promise<{ org: string;
                 <Field id="from_name" label="Sender name (optional)" hint="Your brand's name unless you write another.">
                   <Input id="from_name" name="from_name" maxLength={100} />
                 </Field>
-                <Field id="reply_to" label="Reply-to address (optional)" hint="Where replies go; the sender's address if empty.">
+                <Field id="reply_to" label="Reply-to address (optional)" hint="Where replies go. If empty, they go to the sending address, and this app does not read replies: give an address someone reads.">
                   <Input id="reply_to" name="reply_to" type="email" maxLength={320} />
                 </Field>
                 <Field

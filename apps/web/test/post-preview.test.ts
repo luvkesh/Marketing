@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { highlight, previewKind, previewParts } from "@/lib/post-preview";
+import { emailOpening, highlight, previewKind, previewParts } from "@/lib/post-preview";
 
 describe("previewKind", () => {
   it("picks a layout by where the piece goes out", () => {
@@ -36,5 +36,15 @@ describe("highlight", () => {
   });
   it("leaves plain text alone", () => {
     expect(highlight("No tags here")).toEqual([{ text: "No tags here", marked: false }]);
+  });
+});
+
+describe("emailOpening (t3-1)", () => {
+  it("opens a plain-text email with its preheader, as the inbox shows it", () => {
+    expect(emailOpening("The hills are a short flight away.", "Book now.")).toBe("The hills are a short flight away.\n\nBook now.");
+  });
+  it("adds nothing when there is no preheader or the text already starts with it", () => {
+    expect(emailOpening("  ", "Book now.")).toBe("Book now.");
+    expect(emailOpening("Hills ahead.", "Hills ahead. Book now.")).toBe("Hills ahead. Book now.");
   });
 });

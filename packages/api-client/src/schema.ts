@@ -18945,6 +18945,8 @@ export interface components {
             marketing_budget_summary?: string | null;
             /** Marketing History */
             marketing_history?: string | null;
+            /** Postal Address */
+            postal_address?: string | null;
             /** Products And Services Summary */
             products_and_services_summary?: string | null;
             /**
@@ -34875,11 +34877,23 @@ export interface components {
             /** Brand */
             brand: string;
             /**
+             * Can Rejoin
+             * @description Unsubscribed by their own choice only, so 'Subscribe me again' can work (not a bounce, a spam complaint or a person's do-not-contact entry).
+             * @default false
+             */
+            can_rejoin: boolean;
+            /**
              * Organization
              * @description The organization: unsubscribing stops email from all its brands.
              * @default
              */
             organization: string;
+            /**
+             * Test
+             * @description The link of a test copy a team member sent themselves: it changes nothing.
+             * @default false
+             */
+            test: boolean;
             /** Unsubscribed */
             unsubscribed: boolean;
         };

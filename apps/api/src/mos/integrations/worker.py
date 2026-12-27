@@ -142,10 +142,12 @@ async def execute(
     reconcile: bool = False,
     recipient: str | None = None,
     credentials: CredentialAccess | None = None,
+    media_urls: tuple[str, ...] = (),
 ) -> Executed:
     """Redeem one execution token and send it once through the account. A platform reached
     with a person's sign-in (Search Console) is sent only with ``credentials``, which open
-    the access token for this one call."""
+    the access token for this one call. ``media_urls`` are short-lived links to the post's
+    files for a platform that fetches them itself (Meta), for this one call."""
     request_id = _request_id(token)
     request = await session.get(ActionRequest, request_id) if request_id else None
     if request is None:
@@ -178,6 +180,8 @@ async def execute(
     if recipient is not None:
         # A one-to-one message's address, from the brand's contacts for this call only.
         redeemed = replace(redeemed, action=replace(redeemed.action, recipient=recipient))
+    if media_urls:
+        redeemed = replace(redeemed, action=replace(redeemed.action, media_urls=media_urls))
     account = await platform_account(session, row)
     started = datetime.now(UTC)
     try:

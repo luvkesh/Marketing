@@ -39,6 +39,7 @@ from mos.connectors.sdk import (
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError
 from mos.core.storage import ObjectStore
+from mos.creative import assets
 from mos.creative import qa as creative_qa
 from mos.governance import approvals, execution
 from mos.governance import service as gateway
@@ -46,6 +47,7 @@ from mos.governance.models import ActionExecution, ActionRequest, Approval
 from mos.iam import service as iam
 from mos.integrations import service as integrations
 from mos.integrations import worker
+from mos.integrations.credentials import CredentialAccess
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
 from mos.outbox import service as outbox
@@ -73,6 +75,9 @@ RATE_LIMIT_FLOOR = 30.0
 MAX_RATE_LIMIT_WAITS = 60
 RATE_LIMIT_PATIENCE = timedelta(hours=6)
 RATE_LIMITED_EVENT = "publishing.publication.rate_limited"
+# How long the links to a post's files work, for a platform that fetches them itself
+# (Meta reads them when the post is made; a video may take minutes to be taken in).
+MEDIA_LINK_SECONDS = 2 * 60 * 60
 
 
 @dataclass(frozen=True)
@@ -333,6 +338,7 @@ async def _look(
     account: IntegrationAccount,
     lost: ActionExecution,
     limiter: RateLimiter | None,
+    credentials: CredentialAccess | None = None,
 ) -> Attempt | None:
     """Read the account for what the lost send made, before anything is asked or sent
     again. None: it is not there, so the next send may go (asked through the gateway)."""
@@ -352,7 +358,7 @@ async def _look(
 
     try:
         resend, found, verification = await integrations.read(
-            session, ctx, account, call, limiter=limiter
+            session, ctx, account, call, limiter=limiter, credentials=credentials
         )
     except ProblemError as problem:
         if problem.status in (429, 503):
@@ -423,7 +429,10 @@ async def attempt(
     limiter: RateLimiter | None = None,
     *,
     now: datetime | None = None,
+    credentials: CredentialAccess | None = None,
 ) -> Attempt:
+    """One attempt. ``credentials`` (the connector worker's) open the account's sign-in for
+    a platform reached with one (Meta, a pasted token)."""
     row = await session.get(Publication, publication_id, with_for_update=True)
     if row is None:
         return Attempt("missing", final=True)
@@ -464,7 +473,7 @@ async def attempt(
     # A send whose outcome is not known is looked for first, with no new request.
     lost = await _lost(session, row)
     if lost is not None:
-        looked = await _look(session, ctx, store, row, account, lost, limiter)
+        looked = await _look(session, ctx, store, row, account, lost, limiter, credentials)
         if looked is not None:
             return looked
     # After any send the worker reads again before sending; QA ran before the first send.
@@ -496,6 +505,11 @@ async def attempt(
         await _set(session, ctx, row, "held", f"The approval was {cleared.status}.")
         return _final(row)
 
+    try:
+        media_urls = await _media_urls(session, store, row, account)
+    except ProblemError as problem:
+        await _set(session, ctx, row, "held", f"A file of the post can't be sent: {problem.title}")
+        return _final(row)
     token = execution.issue(tokens.key, ctx, request, tokens.ttl_seconds, cleared.approval)
     try:
         done = await worker.execute(
@@ -507,6 +521,8 @@ async def attempt(
             limiter,
             account_id=account.id,
             reconcile=reconcile,
+            credentials=credentials,
+            media_urls=media_urls,
         )
     except ProblemError as problem:
         if problem.status == 429:
@@ -560,6 +576,25 @@ async def attempt(
         return Attempt(row.status, row.scheduled_at, final=True)
     await _set(session, ctx, row, "unknown", reason, error=executed.error)
     return Attempt(row.status, row.scheduled_at, retry_after_seconds=RATE_LIMIT_FLOOR)
+
+
+async def _media_urls(
+    session: AsyncSession, store: ObjectStore, row: Publication, account: IntegrationAccount
+) -> tuple[str, ...]:
+    """Short-lived download links to the post's files, in order, for a platform that fetches
+    them itself (``Publishing.fetches_media``); none for any other."""
+    publishing = integrations.connector_for(account.platform).profile.publishing
+    media = row.content.get("media") or []
+    if publishing is None or not publishing.fetches_media or not media:
+        return ()
+    return tuple(
+        [
+            await assets.download_url(
+                session, store, row.brand_id, UUID(str(m["asset_version_id"])), MEDIA_LINK_SECONDS
+            )
+            for m in media
+        ]
+    )
 
 
 async def check(session: AsyncSession, publication_id: UUID) -> Attempt:

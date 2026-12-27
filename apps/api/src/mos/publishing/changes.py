@@ -39,6 +39,7 @@ from mos.governance.models import ActionExecution, ActionRequest, Approval
 from mos.iam import service as iam
 from mos.integrations import service as integrations
 from mos.integrations import worker
+from mos.integrations.credentials import CredentialAccess
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
 from mos.outbox import service as outbox
@@ -405,7 +406,10 @@ async def attempt(
     tokens: TokenConfig,
     change_id: UUID,
     limiter: RateLimiter | None = None,
+    credentials: CredentialAccess | None = None,
 ) -> ChangeAttempt:
+    """One attempt. ``credentials`` (the connector worker's) open the account's sign-in for
+    a platform reached with one (Meta, a pasted token)."""
     row = await session.get(PublicationChange, change_id, with_for_update=True)
     if row is None:
         return ChangeAttempt("missing", final=True)
@@ -483,7 +487,14 @@ async def attempt(
     token = execution.issue(tokens.key, ctx, asked_now, tokens.ttl_seconds, approval)
     try:
         done = await worker.execute(
-            session, ctx, store, tokens, token, limiter, account_id=account.id
+            session,
+            ctx,
+            store,
+            tokens,
+            token,
+            limiter,
+            account_id=account.id,
+            credentials=credentials,
         )
     except ProblemError as problem:
         if problem.status == 429:

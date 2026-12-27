@@ -1583,6 +1583,8 @@ class PublishActivities:
     store: ObjectStore
     limiter: RateLimiter | None
     tokens: TokenConfig | None
+    # Opens the account's sign-in for a platform reached with one (Meta, a pasted token).
+    credentials: CredentialAccess | None = None
 
     @activity.defn(name="publish_attempt")
     async def attempt(self, org_id: UUID, publication_id: UUID) -> PublicationState:
@@ -1591,7 +1593,13 @@ class PublishActivities:
         ctx = _system(org_id)
         async with tenant_session(ctx, self.maker) as session:
             found = await publishing.attempt(
-                session, ctx, self.store, self.tokens, publication_id, self.limiter
+                session,
+                ctx,
+                self.store,
+                self.tokens,
+                publication_id,
+                self.limiter,
+                credentials=self.credentials,
             )
         return _state(found)
 
@@ -1795,6 +1803,7 @@ class ChangeActivities:
     store: ObjectStore
     limiter: RateLimiter | None
     tokens: TokenConfig | None
+    credentials: CredentialAccess | None = None
 
     @activity.defn(name="publication_change_attempt")
     async def attempt(self, org_id: UUID, change_id: UUID) -> ChangeState:
@@ -1803,7 +1812,7 @@ class ChangeActivities:
         ctx = _system(org_id)
         async with tenant_session(ctx, self.maker) as session:
             found = await post_changes.attempt(
-                session, ctx, self.store, self.tokens, change_id, self.limiter
+                session, ctx, self.store, self.tokens, change_id, self.limiter, self.credentials
             )
         return _change_state(found)
 

@@ -178,17 +178,25 @@ async def check_email(connector: EmailSender, account: Account) -> None:
         raise AssertionError("an email.send without a batch was sent")
 
 
-async def check_publish(connector: Publisher, account: Account) -> None:
+async def check_publish(
+    connector: Publisher, account: Account, media: tuple[tuple[str, str], ...] = ()
+) -> None:
     """Publishers (``profile.publishing`` set). Platforms take no client idempotency key, so
     a second send may make a second post; the contract is instead that ``find_published``
-    finds what a send made, so the engine can reconcile before any retry."""
+    finds what a send made, so the engine can reconcile before any retry. ``media`` (each
+    file's type and link) is sent with the post, for a platform whose posts need a file."""
     publishing = connector.profile.publishing
     assert publishing is not None
     assert "content.publish" in connector.profile.actions
     fmt = next(f.format for f in publishing.formats if f.mode == "api")
     assert all(f.reason for f in publishing.formats if f.mode == "assisted")
+    assert not media or publishing.fetches_media, "only a platform that fetches files gets links"
     copy = {"text": "Conformance"}
-    publish = approved("content.publish", key="conformance-publish", format=fmt, copy=copy)
+    files = [{"asset_version_id": str(uuid4()), "sha256": "0" * 64, "mime": m} for m, _ in media]
+    publish = replace(
+        approved("content.publish", key="conformance-publish", format=fmt, copy=copy, media=files),
+        media_urls=tuple(url for _, url in media),
+    )
     resend = publishing.resend
     before = await connector.find_published(account, publish)
     if resend == "never":

@@ -2,11 +2,12 @@
 on every draft and again on every edit. A draft with any finding fails, and a failed draft
 is never posted (6.8.4).
 
-- ``disclosure_present@1``: one sentence names the brand and says the writer is with it
-  (``mos.core.disclosure``).
+- ``disclosure_present@1``: one sentence says the writer is with the brand, the affiliation
+  bound to its name (``mos.core.disclosure``).
 - ``not_near_identical@1``: the text is not near-identical (similarity of 0.85 or more,
   spacing and case aside) to another reply of the brand's in another thread; Reddit bans
-  near-identical comments across communities, and copies read as spam anywhere.
+  near-identical comments across communities, and copies read as spam anywhere. Only replies
+  that went out and drafts that passed count: a failed draft never goes out.
 - ``claims_usable@1``: every claim it names is the brand's, approved and valid today.
 - ``figures_from_claims@1``: every percentage, multiplier and price appears in a claim it
   names.
@@ -23,7 +24,7 @@ from difflib import SequenceMatcher
 from typing import Any, Final
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.agents.hybrid import banned_matches, excerpt, normal, unapproved_figures
@@ -103,6 +104,8 @@ async def run(
             CommunityDraft.brand_id == source.brand_id,
             CommunityDraft.thread_id != thread_id,
             CommunityDraft.status != "discarded",
+            # A draft that failed its checks never goes out, so it blocks nothing.
+            or_(CommunityDraft.status == "used", CommunityDraft.qa_passed.is_(True)),
             *([CommunityDraft.id != draft_id] if draft_id is not None else []),
         )
         .order_by(CommunityDraft.created_at.desc())

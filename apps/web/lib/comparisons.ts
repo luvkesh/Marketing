@@ -5,7 +5,7 @@
  */
 import type { Schemas } from "@mos/api-client";
 
-import { formatMetric } from "./metrics";
+import { formatMetric, minorToMajor } from "./metrics";
 import { minorToDecimal } from "./money";
 import { modelName, symbolOf, type Value } from "./commercial";
 import { sourceLabel } from "./sales";
@@ -26,6 +26,17 @@ export interface MoneySummary {
   ai_cost: { currency: string; cost_minor: number; calls: number }[];
   customers: { new: number; returning: number; orders_without_customer: number };
   roas: { model: string; by_channel: { channel: string; value: CsvValue }[] }[];
+}
+
+/**
+ * Money recorded against payment links in the same days (`/payment-links-summary`), as the
+ * Money page shows it; null for sample numbers, which have none (payments are real money).
+ * Already inside Sales after refunds: the file lists it beside it, never adds it.
+ */
+export interface LinksMoney {
+  received: CsvValue;
+  payments: number;
+  links: { name: string; code: string; payments: number; received: CsvValue }[];
 }
 
 interface ChangeLike {
@@ -152,7 +163,13 @@ export function whyMissing(now: CsvValue, before: CsvValue): string {
  * campaign. Numbers are the API's decimal strings, unformatted; an unavailable one is an
  * empty cell with its reason beside it, never 0.
  */
-export function moneyCsv(compared: Compared, campaigns: CampaignMoney, fallback = "INR", summary?: MoneySummary): string {
+export function moneyCsv(
+  compared: Compared,
+  campaigns: CampaignMoney,
+  fallback = "INR",
+  summary?: MoneySummary,
+  links?: LinksMoney | null,
+): string {
   const currencies = currenciesOf(compared.rows);
   const out = [
     csvLine([
@@ -221,7 +238,7 @@ export function moneyCsv(compared: Compared, campaigns: CampaignMoney, fallback 
       ]),
     );
   }
-  if (summary) out.push("", ...summaryLines(summary, campaigns.model, fallback));
+  if (summary) out.push("", ...summaryLines(summary, campaigns.model, fallback), ...linkLines(links ?? null, summary.data_realm));
   return `${out.join("\r\n")}\r\n`;
 }
 
@@ -269,6 +286,31 @@ function summaryLines(s: MoneySummary, model: string, fallback = "INR"): string[
     out.push(csvLine(["customers", "New customers", "", String(c.new), "measured", "", data]));
     out.push(csvLine(["customers", "Returning customers", "", String(c.returning), "measured", "", data]));
     out.push(csvLine(["customers", "Orders that name no customer", "", String(c.orders_without_customer), "measured", "", data]));
+  }
+  return out;
+}
+
+/** A money MetricValue (integer minor units) in major units, as the other amounts are written. */
+function majorValue(v: CsvValue): string {
+  return v.status === "ok" && v.value != null && v.currency ? minorToMajor(v.value, v.currency) : "";
+}
+
+/** The Money page's "Money from payment links": all links, then each link, most money first. */
+function linkLines(links: LinksMoney | null, realm: string): string[] {
+  const data = realmWord(realm);
+  if (!links) {
+    const reason = realm === "demo" ? "Sample numbers have no payment-link money: payments are real money." : "Payment-link money could not be read.";
+    return [csvLine(["payment_links", "Received through links", "", "", "unavailable", reason, data])];
+  }
+  const r = links.received;
+  const out = [
+    csvLine(["payment_links", "Received through links (already inside Sales after refunds)", r.currency ?? "", majorValue(r), r.classification, why(r), data]),
+    csvLine(["payment_links", "Payments through links", "", String(links.payments), "measured", "", data]),
+  ];
+  for (const l of links.links) {
+    const v = l.received;
+    out.push(csvLine(["payment_links", `${l.name} (${l.code})`, v.currency ?? "", majorValue(v), v.classification, why(v), data]));
+    out.push(csvLine(["payment_links", `${l.name} (${l.code}) payments`, "", String(l.payments), "measured", "", data]));
   }
   return out;
 }

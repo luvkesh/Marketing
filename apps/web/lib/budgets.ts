@@ -80,6 +80,31 @@ export const RESERVATION_STATUS: Record<Reservation["status"], { label: string; 
   expired: { label: "Expired", tone: "neutral" },
 };
 
+/**
+ * A reservation a later budget change of its campaign replaces (r3-03): from that day it
+ * counts nothing, so the row shows what it still counts, as the ledger weighs it. Until
+ * the platform says the change ran, the old reservation may still count in full.
+ */
+export function replacedShown(
+  r: Pick<Reservation, "status" | "replaced_from" | "replaced_applied" | "counted_minor">,
+): { label: string; tone: Tone; counted: number | null; line: string } | null {
+  if (!r.replaced_from || (r.status !== "committed" && r.status !== "held")) return null;
+  const day = formatDay(r.replaced_from);
+  if (!r.replaced_applied) {
+    return {
+      ...RESERVATION_STATUS[r.status],
+      counted: null,
+      line: `, a budget change replaces it from ${day} once that change runs; until then it still counts`,
+    };
+  }
+  return {
+    label: "Replaced",
+    tone: "neutral",
+    counted: r.counted_minor ?? 0,
+    line: `, replaced by the budget change from ${day}: it counts only its days before then`,
+  };
+}
+
 export const RELEASE_REASON: Record<string, string> = {
   failed: "the action failed",
   rejected: "the approval was rejected",
@@ -273,6 +298,9 @@ export function demoLine(demoMinor: number, currency: string): string {
 
 /** Why a campaign counts what it does against the budget. */
 export function countedLine(c: CampaignSpend, currency: string): string {
+  if (c.waiting_launch) {
+    return `${formatMinor(c.reserved_minor, currency)} set aside for its launch, waiting for an approval or for the platform`;
+  }
   const spent = c.estimated_minor + c.confirmed_minor;
   if (c.reserved_minor === 0) return `Nothing set aside for it: all ${formatMinor(spent, currency)} it spent counts`;
   if (spent > c.reserved_minor) {

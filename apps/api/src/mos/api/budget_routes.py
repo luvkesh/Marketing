@@ -180,6 +180,20 @@ class ReservationOut(BaseModel):
     )
     settled_at: datetime | None = None
     created_at: datetime
+    replaced_from: date | None = Field(
+        default=None,
+        description="A later budget change of the same campaign replaces this reservation "
+        "from this day: it counts only its days before it (counted_minor).",
+    )
+    replaced_applied: bool = Field(
+        default=False,
+        description="Whether the platform said the change replacing it ran; until then the "
+        "reservation may still count in full.",
+    )
+    counted_minor: int | None = Field(
+        default=None,
+        description="Replaced: what it still counts in its window, as the ledger weighs it.",
+    )
 
 
 class CampaignSpendOut(BaseModel):
@@ -198,6 +212,16 @@ class CampaignSpendOut(BaseModel):
     counted_minor: int = Field(description="The larger of reserved and spent.")
     days: int = Field(description="Days with spend read in this window.")
     last_read_at: datetime | None
+    waiting_launch: bool = Field(
+        default=False,
+        description="Held for a launch the platform has not made yet (waiting for approval "
+        "or for the platform): no campaign_ref yet.",
+    )
+    ad_campaign_id: UUID | None = Field(
+        default=None,
+        description="A waiting launch: the ad campaign drafted here; None for a brand you "
+        "cannot see.",
+    )
 
 
 class RevisionOut(BaseModel):
@@ -315,8 +339,8 @@ async def list_reservations(
 ) -> list[ReservationOut]:
     """The newest 200 reservations against the budget, in one window or any."""
     async with tenant_session(ctx, maker) as session:
-        await service.get(session, ctx, budget_id)
-        found = await usage.reservations(session, budget_id, window_start)
+        b = await service.get(session, ctx, budget_id)
+        found = await usage.reservations(session, b, window_start)
         ids = [r.row.action_request_id for r in found]
         requests = {
             a.id: a
@@ -347,6 +371,9 @@ async def list_reservations(
                     settled_minor=r.row.settled_minor,
                     settled_at=r.row.settled_at,
                     created_at=r.row.created_at,
+                    replaced_from=r.replaced.from_day if r.replaced else None,
+                    replaced_applied=r.replaced.applied if r.replaced else False,
+                    counted_minor=r.replaced.counted_minor if r.replaced else None,
                 )
             )
         return out
@@ -354,28 +381,41 @@ async def list_reservations(
 
 async def _with_accounts(
     session: AsyncSession, b: Budget, window_start: date, found: list[usage.CampaignUse]
-) -> list[usage.CampaignUse]:
+) -> list[tuple[usage.CampaignUse, UUID | None]]:
     """A campaign that has only reservations (no spend read yet) takes its brand, channel
     and ad account from the launch or change request its reservations hold for, so money
-    held for a simulated account is known to be demo from launch on (rule 8)."""
-    missing = [c.campaign_ref for c in found if c.integration_account_id is None]
+    held for a simulated account is known to be demo from launch on (rule 8). A launch not
+    yet on the platform (``action_request_id``) takes them from its request too, with the
+    ad campaign drafted here."""
+    missing = [
+        c.campaign_ref
+        for c in found
+        if c.integration_account_id is None and c.campaign_ref is not None
+    ]
     by_ref = await usage.requests_of(session, b.id, window_start, missing)
-    if not by_ref:
-        return found
+    wanted = set(by_ref.values()) | {
+        c.action_request_id for c in found if c.action_request_id is not None
+    }
+    if not wanted:
+        return [(c, None) for c in found]
     requests = {
         a.id: a
-        for a in await session.scalars(
-            select(ActionRequest).where(ActionRequest.id.in_(set(by_ref.values())))
-        )
+        for a in await session.scalars(select(ActionRequest).where(ActionRequest.id.in_(wanted)))
     }
-    out = []
+    out: list[tuple[usage.CampaignUse, UUID | None]] = []
     for c in found:
-        request_id = by_ref.get(c.campaign_ref)
+        request_id = (
+            c.action_request_id
+            if c.campaign_ref is None
+            else (by_ref.get(c.campaign_ref) if c.integration_account_id is None else None)
+        )
         a = requests.get(request_id) if request_id is not None else None
-        account = _uuid((a.target_ref or {}).get("integration_account_id")) if a else None
-        if a is not None and account is not None:
+        target = (a.target_ref or {}) if a else {}
+        account = _uuid(target.get("integration_account_id"))
+        if a is not None and (account is not None or c.campaign_ref is None):
             c = replace(c, brand_id=a.brand_id, channel=a.channel, integration_account_id=account)
-        out.append(c)
+        drafted = _uuid(target.get("ad_campaign_id")) if c.campaign_ref is None else None
+        out.append((c, drafted))
     return out
 
 
@@ -395,13 +435,15 @@ async def list_spend(
     async with tenant_session(ctx, maker) as session:
         b = await service.get(session, ctx, budget_id)
         _, found = await usage.campaigns(session, b, window_start)
-        found = await _with_accounts(session, b, window_start, found)
+        lines = await _with_accounts(session, b, window_start, found)
     out = []
-    for c in found:
+    for c, drafted in lines:
         seen = ctx.brand_ids is None or (c.brand_id is not None and c.brand_id in ctx.brand_ids)
         out.append(
             CampaignSpendOut(
                 campaign_ref=c.campaign_ref if seen else None,
+                waiting_launch=c.campaign_ref is None,
+                ad_campaign_id=drafted if seen else None,
                 brand_id=c.brand_id if seen else None,
                 channel=c.channel,
                 integration_account_id=c.integration_account_id if seen else None,

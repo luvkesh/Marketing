@@ -18,6 +18,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.budget import ledger, periods
+from mos.budget.exposure import stored
 from mos.budget.models import Budget, BudgetReservation, SpendRecord
 from mos.core.errors import ProblemError
 
@@ -117,9 +118,22 @@ ReservationStatus = Literal["held", "committed", "released", "expired"]
 
 
 @dataclass(frozen=True)
+class Replaced:
+    """A reservation a later budget change of its campaign replaces (ledger rule): from
+    ``from_day`` on it counts nothing, so it counts ``counted_minor`` in its window."""
+
+    from_day: date
+    counted_minor: int
+    # Whether the platform said every change replacing it ran; until then, the ledger may
+    # still count it in full.
+    applied: bool
+
+
+@dataclass(frozen=True)
 class Reservation:
     row: BudgetReservation
     status: ReservationStatus
+    replaced: Replaced | None = None
 
 
 def _status(r: BudgetReservation, now: datetime) -> ReservationStatus:
@@ -128,31 +142,89 @@ def _status(r: BudgetReservation, now: datetime) -> ReservationStatus:
     return cast(ReservationStatus, r.status)
 
 
+async def _replaced(
+    session: AsyncSession, b: Budget, shown: Sequence[BudgetReservation], now: datetime
+) -> dict[UUID, Replaced]:
+    """Of the ``shown`` reservations, those a later budget change of the same campaign
+    replaces in their window, weighed as ``ledger.reserved`` weighs them (r3-03)."""
+    starts = {r.window_start for r in shown if r.campaign_ref is not None}
+    if not starts:
+        return {}
+    found = await session.execute(
+        select(
+            BudgetReservation.id,
+            BudgetReservation.window_start,
+            BudgetReservation.campaign_ref,
+            BudgetReservation.seq,
+            BudgetReservation.status,
+            BudgetReservation.applied_at,
+            func.coalesce(BudgetReservation.settled_minor, BudgetReservation.amount_minor),
+            BudgetReservation.exposure,
+            BudgetReservation.replaces_from,
+        )
+        .where(
+            BudgetReservation.budget_id == b.id,
+            BudgetReservation.window_start.in_(starts),
+            BudgetReservation.campaign_ref.is_not(None),
+            ledger.counting(now),
+        )
+        .order_by(BudgetReservation.seq)
+    )
+    grouped: dict[tuple[date, str], list[tuple[UUID, ledger.Entry]]] = {}
+    for rid, start, ref, seq, status, applied_at, amount, raw, replaces_from in found:
+        entry = ledger.Entry(
+            int(seq), status, applied_at is not None, int(amount), stored(raw), replaces_from
+        )
+        grouped.setdefault((start, str(ref)), []).append((rid, entry))
+    out: dict[UUID, Replaced] = {}
+    for (start, _), rows in grouped.items():
+        w = periods.containing(b.period, b.starts_on, b.ends_on, start)
+        if w is None or w.start != start:
+            continue
+        entries = [e for _, e in rows]
+        weighed = ledger.weigh(entries, w, b.time_zone)
+        for i, (rid, e) in enumerate(rows):
+            later = [x for x in entries[i + 1 :] if x.replaces_from is not None]
+            if not later:
+                continue
+            cut = min(x.replaces_from for x in later if x.replaces_from is not None)
+            if ledger.kept(e, cut, w, b.time_zone) >= e.amount:
+                continue
+            out[rid] = Replaced(cut, weighed.parts[i], not any(x.in_doubt for x in later))
+    return out
+
+
 async def reservations(
     session: AsyncSession,
-    budget_id: UUID,
+    b: Budget,
     window_start: date | None = None,
     now: datetime | None = None,
 ) -> list[Reservation]:
-    """The newest reservations against a budget, in one window or any."""
+    """The newest reservations against a budget, in one window or any; those a later
+    budget change replaces say from when, and what they still count."""
     now = now or datetime.now(UTC)
-    q = select(BudgetReservation).where(BudgetReservation.budget_id == budget_id)
+    q = select(BudgetReservation).where(BudgetReservation.budget_id == b.id)
     if window_start is not None:
         q = q.where(BudgetReservation.window_start == window_start)
-    rows = await session.scalars(
-        q.order_by(BudgetReservation.created_at.desc(), BudgetReservation.id.desc()).limit(
-            RESERVATIONS_SHOWN
+    rows = list(
+        await session.scalars(
+            q.order_by(BudgetReservation.created_at.desc(), BudgetReservation.id.desc()).limit(
+                RESERVATIONS_SHOWN
+            )
         )
     )
-    return [Reservation(r, _status(r, now)) for r in rows]
+    replaced = await _replaced(session, b, rows, now)
+    return [Reservation(r, _status(r, now), replaced.get(r.id)) for r in rows]
 
 
 @dataclass(frozen=True)
 class CampaignUse:
     """One ad campaign's part of a budget window: what its reservations hold, what it spent
-    and, of the two, what the budget counts."""
+    and, of the two, what the budget counts. A launch's holds are made before the platform
+    names its campaign: until then its line has no ``campaign_ref`` but the
+    ``action_request_id`` they hold for (r3-02), so the lines add up to what is used."""
 
-    campaign_ref: str
+    campaign_ref: str | None
     reserved_minor: int = 0
     estimated_minor: int = 0
     confirmed_minor: int = 0
@@ -163,6 +235,7 @@ class CampaignUse:
     integration_account_id: UUID | None = None
     days: int = 0
     last_read_at: datetime | None = None
+    action_request_id: UUID | None = None
 
     @property
     def spent_minor(self) -> int:
@@ -216,10 +289,41 @@ async def campaigns(
             days=c.days + int(days),
             last_read_at=max(filter(None, (c.last_read_at, read_at)), default=None),
         )
-    for ref, amount in reserved.items():
-        found.setdefault(ref, CampaignUse(ref, amount))
-    ordered = sorted(found.values(), key=lambda c: (-c.counted_minor, c.campaign_ref))
+    lines: list[CampaignUse] = list(found.values())
+    lines += [CampaignUse(ref, amount) for ref, amount in reserved.items() if ref not in found]
+    lines += await _waiting_launches(session, b, w.start, now)
+    ordered = sorted(
+        lines,
+        key=lambda c: (-c.counted_minor, c.campaign_ref or "", str(c.action_request_id or "")),
+    )
     return w, ordered
+
+
+async def _waiting_launches(
+    session: AsyncSession, b: Budget, window_start: date, now: datetime
+) -> list[CampaignUse]:
+    """Holds not yet for a platform campaign (a launch waiting for approval or for the
+    platform), one line per request; they count in full, as ``ledger.reserved`` counts them."""
+    rows = await session.execute(
+        select(
+            BudgetReservation.action_request_id,
+            func.sum(
+                func.coalesce(BudgetReservation.settled_minor, BudgetReservation.amount_minor)
+            ),
+        )
+        .where(
+            BudgetReservation.budget_id == b.id,
+            BudgetReservation.window_start == window_start,
+            BudgetReservation.campaign_ref.is_(None),
+            ledger.counting(now),
+        )
+        .group_by(BudgetReservation.action_request_id)
+    )
+    return [
+        CampaignUse(None, int(total), action_request_id=request_id)
+        for request_id, total in rows
+        if int(total) > 0
+    ]
 
 
 async def requests_of(

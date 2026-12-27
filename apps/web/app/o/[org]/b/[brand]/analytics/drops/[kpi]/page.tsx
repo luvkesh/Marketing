@@ -12,7 +12,7 @@ import { api, data } from "@/lib/api";
 import { formatDay } from "@/lib/budgets";
 import { WINDOWS, windowOf } from "@/lib/commercial";
 import { plainReason } from "@/lib/comparisons";
-import { channelLabel, channelLogoKey, dropHref, fixArt, fixBrand, fixHref } from "@/lib/drops";
+import { channelLabel, channelLogoKey, dropHref, fixArt, fixBrand, fixHref, worseWords } from "@/lib/drops";
 import { kpiName } from "@/lib/kpi-names";
 import { formatMetric, usualLine } from "@/lib/metrics";
 import { realmOf } from "@/lib/sales";
@@ -61,6 +61,7 @@ export default async function FixDrop({
     });
   const thinner = d.days_with_data < d.days_with_data_before;
   const fell = d.severity !== null;
+  const worse = worseWords(d.direction);
 
   return (
     <>
@@ -166,7 +167,7 @@ export default async function FixDrop({
               </h2>
               <p className="text-[13px] text-fg-muted">
                 {d.worst_channel && !channel
-                  ? `Chosen for ${name.toLowerCase()} and for ${channelLabel(d.worst_channel)}, where it fell most.`
+                  ? `Chosen for ${name.toLowerCase()} and for ${channelLabel(d.worst_channel)}, where it ${worse.verb} most.`
                   : `Chosen for ${name.toLowerCase()}.`}{" "}
                 Places to start, not a found cause.
               </p>
@@ -208,7 +209,7 @@ export default async function FixDrop({
           {d.channels.length ? (
             <section aria-labelledby="where-heading" className="flex flex-col gap-3">
               <h2 id="where-heading" className="text-lg font-semibold tracking-tight">
-                Where it fell
+                {worse.heading}
               </h2>
               <ul className="mos-ledger" data-testid="channels">
                 {d.channels.map((m, n) => (
@@ -229,7 +230,7 @@ export default async function FixDrop({
                         {m.before.status === "ok" && m.before.value != null
                           ? `from ${formatMetric(m.before.value, m.before.unit, m.before.currency ?? null)}`
                           : "no number for the days before"}
-                        {m.channel === d.worst_channel ? " · fell most" : ""}
+                        {m.channel === d.worst_channel ? ` · ${worse.verb} most` : ""}
                       </span>
                     </span>
                     <span className="flex flex-col items-end gap-1">

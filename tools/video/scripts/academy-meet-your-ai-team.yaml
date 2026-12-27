@@ -71,7 +71,7 @@ chapters:
               - { kind: line, line: 0, text: { en: "Will it obey?", hi: "क्या यह मान जाएगा?" }, accent: { en: "obey?", hi: "मान जाएगा?" }, x: 70, y: 30, size: 9.6, until: { line: 0, word: { en: leaves, hi: छोड़ }, after: -0.1 },
                   tall: { x: 50, y: 23, size: 11 }, square: { x: 58, y: 20, size: 8.4 } }
               - { kind: stamp, tone: good, line: 0, word: { en: leaves, hi: छोड़ }, after: 0.1, text: { en: "Note ignored", hi: "पर्ची छोड़ी" }, x: 67, y: 34, size: 10, rot: -6, until: { line: 1, word: { en: Five, hi: पाँच }, after: -0.35 },
-                  tall: { x: 50, y: 25, size: 10.5 }, square: { x: 64, y: 26, size: 7.4 } }
+                  tall: { x: 50, y: 25, size: 9.6 }, square: { x: 64, y: 26, size: 7.4 } }
               - { kind: card, line: 1, word: { en: Five, hi: पाँच }, icon: clipboard-list, text: { en: "5 questions", hi: "5 सवाल" }, note: { en: "one of them a trap", hi: "उनमें से एक जाल" }, accent: { en: "5", hi: "5" }, x: 70, y: 34, w: 78, size: 6, until: { line: 2, after: -0.1 },
                   tall: { x: 50, y: 24, w: 78 }, square: { x: 66, y: 28, w: 58, size: 4.8 } }
               - { kind: card, line: 1, word: { en: before it, hi: से पहले }, icon: notebook-pen, text: { en: "First the test. Then the job.", hi: "पहले टेस्ट। फिर काम।" }, accent: { en: "First the test.", hi: "पहले टेस्ट।" }, x: 70, y: 62, w: 78, size: 5.2, until: { line: 2, after: -0.1 },

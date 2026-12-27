@@ -1,0 +1,56 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "warm, a big welcome"
+three-parts:
+  - ["delighted to see you", "easy, reassuring"]
+  - ["clear", "the first"]
+  - "the second, inviting"
+  - "the third"
+home-page:
+  - ["brisk, here we go", "clear"]
+ways-to-sign-in:
+  - "easy, take your pick"
+  - "light"
+  - "clear"
+password:
+  - "helpful, a nice option"
+  - ["friendly", "clear"]
+  - "light"
+check-email:
+  - ["reassuring", "easy"]
+two-step:
+  - ["clear", "protective, warm"]
+  - ["easy to follow", "quick, six taps"]
+company:
+  - ["a proud little moment", "light"]
+  - "relaxed"
+start-here:
+  - ["brighter, the fun part", "interested"]
+  - ["clear", "pleased, look what it does"]
+reading:
+  - ["relaxed, sit back", "curious, it is learning about you"]
+  - "impressed, it finds everything"
+  - ["smooth", "easy"]
+check-answers:
+  - ["a small reveal", "delighted"]
+  - ["relaxed", "light"]
+your-look:
+  - ["a small reveal", "admiring"]
+  - ["easy", "reassuring"]
+goals:
+  - ["a small reveal", "dreaming big", "helpful", "light"]
+  - ["relaxed", "warm"]
+competitors:
+  - ["a small reveal", "curious"]
+  - "sly, a little competitive"
+ads:
+  - ["a small reveal", "clear"]
+  - ["firm, safe", "reassuring"]
+connect:
+  - ["the last part, brisk", "clear, respectful"]
+  - ["easy", "protective, firm"]
+  - ["relaxed", "light"]
+nearly-there:
+  - ["delighted, done", "relaxed", "reassuring"]
+home:
+  - "warm, this is your place"
+  - ["looking ahead, excited", "cheerful goodbye"]

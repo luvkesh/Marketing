@@ -6,7 +6,9 @@ cannot be told how to say a line. This is for hearing whether these voices can, 
 film changes: no film uses it yet (`mosvideo voice-sample`).
 
 Docs, read 2026-12-27: https://ai.google.dev/gemini-api/docs/generate-content/speech-generation
-(3.8: the words in `text`, the delivery in `speech_metadata.style`, pauses as <short pause>),
+(3.8: the words in `text`, the delivery in `speech_metadata.style`; its <long pause> is not
+used: heard 2026-12-27, the voice said "Long pause" aloud after four lines of eleven, and without
+the marks it rests 0.6 to 1.3 s after a line by itself),
 https://ai.google.dev/gemini-api/docs/rate-limits (limits are per project). The 3.1 and 2.5
 previews have no `speech_metadata`: they read the direction before the transcript, and tags in
 square brackets. The key is GEMINI_VOICE_API_KEY, a name of its own because the app's
@@ -41,7 +43,8 @@ REFUSED = {400, 403, 404, 429}  # another model may still answer
 
 @dataclass(frozen=True)
 class Part:
-    """Some words, how they are meant, and the pause after them ("short", "long" or none)."""
+    """Some words, how they are meant, and the pause after them ("short", "long" or none), for
+    the voices that take a mark for it."""
 
     text: str
     feel: str = ""
@@ -53,7 +56,7 @@ def request(model: str, voice: str, parts: list[Part]) -> dict[str, Any]:
     if model.startswith("gemini-3.8"):
         said: list[dict[str, Any]] = []
         for p in parts:
-            part: dict[str, Any] = {"text": p.text + (f" <{p.then} pause>" if p.then else "")}
+            part: dict[str, Any] = {"text": p.text}
             if p.feel:
                 part["speech_metadata"] = {"style": p.feel}
             said.append(part)
@@ -93,25 +96,31 @@ def heard(answer: dict[str, Any]) -> tuple[np.ndarray[Any, Any], int]:
     return np.frombuffer(data[: len(data) // 2 * 2], "<i2").astype(np.float32) / 32768, rate
 
 
+def post(model: str, body: dict[str, Any]) -> dict[str, Any]:
+    """One question to a model, and its answer; an HTTPError when it is refused."""
+    key = os.environ.get(KEY, "")
+    if not key:
+        raise RuntimeError(f"no {KEY}: add it to the repository's Actions secrets")
+    # A fixed https address: only the model's name, one of this package's own, differs.
+    ask = urllib.request.Request(  # nosemgrep
+        f"{HOST}/{model}:generateContent",
+        data=json.dumps(body).encode(),
+        headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(ask, timeout=300) as answer:  # nosemgrep
+        out: dict[str, Any] = json.load(answer)
+    return out
+
+
 def say(
     parts: list[Part], voice: str, models: tuple[str, ...] = MODELS
 ) -> tuple[np.ndarray[Any, Any], int, str]:
     """One take of all the parts, its rate, and the model that spoke it."""
-    key = os.environ.get(KEY, "")
-    if not key:
-        raise RuntimeError(f"no {KEY}: add it to the repository's Actions secrets")
     refusals = []
     for model in models:
-        # A fixed https address: only the model's name, one of MODELS, differs.
-        ask = urllib.request.Request(  # nosemgrep
-            f"{HOST}/{model}:generateContent",
-            data=json.dumps(request(model, voice, parts)).encode(),
-            headers={"x-goog-api-key": key, "Content-Type": "application/json"},
-        )
         for wait in (20, 40, None):
             try:
-                with urllib.request.urlopen(ask, timeout=300) as answer:  # nosemgrep
-                    x, rate = heard(json.load(answer))
+                x, rate = heard(post(model, request(model, voice, parts)))
                 return x, rate, model
             except urllib.error.HTTPError as e:
                 why = e.read().decode(errors="replace")[:400]

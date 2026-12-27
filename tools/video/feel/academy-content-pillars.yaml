@@ -1,0 +1,44 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "bright, a formula worth knowing"
+hook:
+  - ["easy, everybody does this", "impressed, a clever twist"]
+  - ["clear, a bold move", "sly, there was a reason"]
+list-vs-system:
+  - ["light", "raised eyebrow, something is missing"]
+  - ["building up", "counting three keys"]
+  - ["light", "firm, the line to remember"]
+questions:
+  - ["amused, please do not", "inviting", "recognising it, smiling"]
+  - ["brisk", "counting them off"]
+  - "pleased, there they are"
+question-to-pillar:
+  - ["bright, down to work", "clear"]
+  - ["clear", "wry"]
+  - ["energetic", "counting four jobs"]
+  - ["clear", "practical", "dreamy"]
+seventy-twenty-ten:
+  - ["clear, drawing a line", "calm and solid"]
+  - ["bolder", "daring, a spark"]
+  - ["leaning in, the secret of it", "proud, looking ahead"]
+example-month:
+  - ["easy, let's do the sum", "comfortable"]
+  - ["livelier", "playful"]
+  - ["adventurous", "shrugging", "excited, eyes wide"]
+  - ["dry, shaking the head", "wry"]
+series:
+  - ["warm", "playful, naming a show"]
+  - ["clear", "amazed, doing the sum"]
+  - ["clear", "pleased, a habit is born"]
+rates:
+  - ["easy, an example", "impressed at first", "wait a moment"]
+  - "surprised, the quiet winner"
+  - ["dry", "bright, the clear answer"]
+keep-fix-retire:
+  - ["decisive", "warm"]
+  - "careful, a doctor's advice"
+  - "patient and fair"
+  - ["excited, a new star", "satisfied"]
+try-strategy:
+  - "clear and helpful, here it is in the app"
+  - ["practical", "pleased, it fits"]
+  - "reassuring"

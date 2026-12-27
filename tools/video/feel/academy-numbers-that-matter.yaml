@@ -1,0 +1,40 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "sly, a detective's smile"
+hook:
+  - ["storyteller, curious", "amazed, an enormous number"]
+  - ["serious, now the truth", "deflated, a tiny number"]
+  - ["puzzled, one, two, three", "leaning in, grave"]
+yahoo:
+  - ["puzzled, asking", "clear, the penny drops"]
+  - "wry, credit for everything"
+  - ["clear, fair and simple", "satisfied, the truth"]
+causality:
+  - ["respectful", "slow, a line to remember"]
+  - ["excited", "shrugging, dry", "flat"]
+vanity:
+  - ["wry", "puffed up, proud", "turning, a little cold"]
+  - ["clear, useful", "sharp, a clever twist"]
+  - ["inviting", "a real question, slow", "short, cut it"]
+leak:
+  - ["easy, let's do the sum", "light"]
+  - ["the number falls", "a drop", "urgent, there it is"]
+  - ["small", "warning, pouring it away", "firm, decisive"]
+reading-rules:
+  - "explaining, a trade secret"
+  - ["clear", "dismissive"]
+  - ["patient, simple", "understanding, fair"]
+  - ["honest, careful", "a line to remember"]
+double-count:
+  - ["leaning in, a trap", "adding it up", "light", "raised eyebrow, really"]
+  - ["surprise, the true number", "explaining patiently", "clear, two claims on one sale"]
+  - ["firm, simple", "practical"]
+speed:
+  - ["intrigued", "amazed, so small a thing"]
+  - ["impressed, the sum grows", "warm, close to home"]
+compared-with-what:
+  - ["inviting", "clear, the first question", "curious, three quick ideas"]
+  - ["slower, the deeper question", "teasing, looking ahead"]
+results-page:
+  - "clear and helpful, here it is in the app"
+  - "easy"
+  - ["helpful", "honest, reassuring"]

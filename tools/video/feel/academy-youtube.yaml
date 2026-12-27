@@ -1,0 +1,46 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "intrigued, behind the curtain"
+hook:
+  - ["storyteller", "clear, a big change"]
+  - ["a drop, dramatic", "leaning in"]
+signals:
+  - ["easy", "wry, that proves nothing"]
+  - "clear"
+  - ["warm, they simply ask", "firm, only the best count"]
+  - "brisk"
+satisfaction:
+  - ["interested", "slow, a line to remember"]
+  - ["disappointed, a trick", "warm, glad"]
+ctr:
+  - ["explaining", "clear, reassuring"]
+  - ["calm, do not panic", "relaxed"]
+clickbait:
+  - ["like a doctor, reading the signs", "quick, gone"]
+  - ["honest, bright", "clear, each one real"]
+  - "firm, reading a verdict"
+on-tv:
+  - ["curious", "amazed, an enormous number"]
+  - "surprised"
+  - ["practical", "picturing it, simple and bold"]
+test-compare:
+  - ["relieved, no more guessing", "helpful"]
+  - "clear, fair"
+  - "patient"
+  - ["leaning in", "surprised, then delighted"]
+test-rules:
+  - ["brisk", "plain"]
+  - "plain"
+  - ["clear", "a smart tip"]
+  - ["encouraging, be bold", "vivid, then flat"]
+graph:
+  - ["interested, look at this", "clear"]
+  - "brighter, a peak"
+key-moments:
+  - ["opening a list", "practical, get to it"]
+  - ["pleased", "warm"]
+  - ["excited", "a clever tip"]
+  - ["wincing", "decisive"]
+try-studio:
+  - ["clear and helpful, here it is in the app", "easy"]
+  - "helpful, inviting"
+  - ["playful", "quick, respectful"]

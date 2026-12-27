@@ -14,7 +14,7 @@ one (missing is never zero).
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, time, timedelta
 from typing import Literal
 from uuid import UUID
 
@@ -23,6 +23,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.commerce import attribution, commercial
 from mos.commerce.models import Conversion, CustomerOrder, counted, kept_margin, refunded_by
+from mos.core.timezones import known_zone
+from mos.measurement import orders as order_readings
 from mos.measurement import platform_reported
 
 Realm = Literal["live", "demo", "test"]
@@ -353,3 +355,67 @@ async def attribution_report_and_campaign_credit(
     return await attribution.report_and_campaigns(
         session, brand_id, start, end, model, realm=realm, refunds_before=refunds_before
     )
+
+
+async def order_days(
+    session: AsyncSession,
+    brand_id: UUID,
+    first: date,
+    last: date,
+    time_zone: str,
+    *,
+    realm: Literal["live", "demo"] = "live",
+    refunds_before: datetime | None = None,
+) -> dict[date, order_readings.Day]:
+    """Each of the brand's days from ``first`` to ``last`` (its own time zone) that had orders:
+    the net sales per currency, as Sales counts them (``revenue``), and what first touch and
+    last touch credit each channel with (``attribution.report`` over that day). For the
+    daily readings Results reads (``mos.measurement.orders``). Refunds made before
+    ``refunds_before`` count, as on Money (the start of today: today's are not in yet)."""
+    zone = known_zone(time_zone)
+    start = datetime.combine(first, time(), zone)
+    end = datetime.combine(last + timedelta(days=1), time(), zone)
+    o = CustomerOrder
+    local_day = func.date(func.timezone(zone.key, o.ordered_at))
+    rows = await session.execute(
+        select(
+            local_day,
+            o.currency,
+            func.sum(o.value_minor - refunded_by(refunds_before)),
+            func.count(),
+        )
+        .where(
+            o.brand_id == brand_id,
+            o.data_realm == realm,
+            o.ordered_at >= start,
+            o.ordered_at < end,
+            counted(),
+        )
+        .group_by(local_day, o.currency)
+        .order_by(local_day, o.currency)
+    )
+    sales: dict[date, list[order_readings.Sale]] = {}
+    for day, currency, net, count in rows:
+        sales.setdefault(day, []).append(order_readings.Sale(currency, int(net), int(count)))
+    out: dict[date, order_readings.Day] = {}
+    for day, day_sales in sales.items():
+        day_start = datetime.combine(day, time(), zone)
+        day_end = datetime.combine(day + timedelta(days=1), time(), zone)
+        credits: list[order_readings.Credit] = []
+        for model in order_readings.STORED_MODELS:
+            found = await attribution.report(
+                session,
+                brand_id,
+                day_start,
+                day_end,
+                model,
+                realm=realm,
+                refunds_before=refunds_before,
+            )
+            credits += [
+                order_readings.Credit(model, c.key, c.currency, c.credited_minor, c.orders)
+                for c in found.by_channel
+                if c.key is not None
+            ]
+        out[day] = order_readings.Day(day_sales, credits)
+    return out

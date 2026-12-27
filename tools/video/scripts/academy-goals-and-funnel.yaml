@@ -70,14 +70,14 @@ chapters:
               - { x: 50, y: 52, zoom: 1.06 }
               - { line: 1, word: { en: thirty-eight, hi: अड़तीस }, after: -0.3, x: 56, y: 50, zoom: 1.1, dur: 1.0 }
             cast:
-              - { art: hero-data, x: 20, y: 97, h: 72, enter: fade, acts: [{ do: hop, line: 0, word: { en: ninety percent, hi: नब्बे प्रतिशत }, amt: 5 }, { do: hop, line: 1, word: { en: thirty-eight, hi: अड़तीस }, amt: 7 }] }
-              - { art: icon-trending-up, x: 82, y: 92, h: 30, line: 1, word: { en: thirty-eight, hi: अड़तीस }, after: -0.2, enter: rise, idle: none, shadow: 1 }
+              - { art: hero-data, x: 24, y: 97, h: 68, enter: fade, acts: [{ do: hop, line: 0, word: { en: ninety percent, hi: नब्बे प्रतिशत }, amt: 5 }, { do: hop, line: 1, word: { en: thirty-eight, hi: अड़तीस }, amt: 7 }] }
+              - { art: icon-trending-up, x: 82, y: 86, h: 26, line: 1, word: { en: thirty-eight, hi: अड़तीस }, after: -0.2, enter: rise, idle: none, shadow: 1 }
             words:
               - { kind: count, line: 0, word: { en: ninety percent, hi: नब्बे प्रतिशत }, after: -0.3, to: 90, prefix: "~", suffix: "%", dur: 1.1, label: { en: "of visits came direct or unpaid", hi: "ट्रैफ़िक सीधा या बिना विज्ञापन का" }, accent: { en: direct or unpaid, hi: बिना विज्ञापन }, x: 60, y: 36, until: { line: 1, after: -0.2 } }
               - { kind: count, line: 1, word: { en: thirty-eight, hi: अड़तीस }, after: -0.3, to: 38, prefix: "+", suffix: "%", dur: 1.0, label: { en: "revenue, against the same quarter of 2019", hi: "रेवेन्यू, 2019 की उसी तिमाही से" }, x: 56, y: 34 }
               - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: whole year, hi: पूरे साल }, after: 0.0, text: { en: "Whole year: +25%", hi: "पूरा साल: +25%" }, x: 56, y: 64, size: 6.4 }
             fx:
-              - { fx: coins, line: 1, word: { en: thirty-eight, hi: अड़तीस }, after: 0.2, from: [20, 60], to: [82, 80], n: 18 }
+              - { fx: coins, line: 1, word: { en: thirty-eight, hi: अड़तीस }, after: 0.2, from: [24, 60], to: [82, 74], n: 18 }
             shade:
               - { side: right, line: 0, after: -2, amt: 0.45, reach: 70 }
         say:
@@ -120,7 +120,7 @@ chapters:
               - { x: 50, y: 52, zoom: 1.04 }
               - { line: 2, after: -0.3, x: 58, y: 50, zoom: 1.1, dur: 1.0 }
             cast:
-              - { art: hero-researcher, x: 18, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: five in a hundred, hi: करीब पाँच }, amt: 5 }, { do: hop, line: 2, word: { en: how few, hi: बस इतने }, amt: 4 }] }
+              - { art: hero-researcher, x: 22, y: 97, h: 68, enter: fade, acts: [{ do: hop, line: 0, word: { en: five in a hundred, hi: करीब पाँच }, amt: 5 }, { do: hop, line: 2, word: { en: how few, hi: बस इतने }, amt: 4 }] }
               - { art: icon-building, x: 64, y: 92, h: 30, line: 1, word: { en: business banking, hi: बिज़नेस बैंकिंग }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: switch banks, hi: बैंक बदलती }, amt: 5 }] }
               - { art: icon-calendar, x: 84, y: 92, h: 26, line: 1, word: { en: five years, hi: पाँच साल }, after: -0.2, enter: pop, idle: none, shadow: 1 }
             words:
@@ -261,8 +261,8 @@ chapters:
               - { kind: line, line: 1, word: { en: Family enquiries, hi: परिवारों की पूछताछ }, after: -0.2, text: { en: "Pune family enquiries", hi: "पुणे के परिवारों की पूछताछ" }, x: 62, y: 22, w: 100, size: 6 }
               - { kind: count, line: 1, word: { en: twenty-five, hi: पच्चीस }, after: -0.3, to: 25, dur: 0.6, label: { en: "a month today", hi: "हर महीने, आज" }, x: 50, y: 42 }
               - { kind: count, line: 1, word: { en: forty, hi: चालीस }, after: -0.3, to: 40, dur: 0.6, label: { en: "by 31 March", hi: "31 मार्च तक" }, x: 70, y: 42 }
-              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: six hundred, hi: छह सौ }, after: 0.0, text: { en: "Under ₹600 each", hi: "हर एक ₹600 से कम" }, x: 60, y: 64, size: 5, rot: 2 }
-              - { kind: line, line: 2, after: 0.2, text: { en: "No starting point, no proof", hi: "शुरुआत नहीं, तो सबूत नहीं" }, accent: { en: no proof, hi: सबूत नहीं }, tone: bad, x: 56, y: 82, w: 90, size: 5.2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: six hundred, hi: छह सौ }, after: 0.0, text: { en: "Under ₹600 each", hi: "हर एक ₹600 से कम" }, x: 60, y: 64, size: 5, rot: 2, until: { line: 2, after: -0.1 } }
+              - { kind: line, line: 2, after: 0.2, text: { en: "No starting point, no proof", hi: "शुरुआत नहीं, तो सबूत नहीं" }, accent: { en: no proof, hi: सबूत नहीं }, tone: bad, x: 58, y: 64, w: 84, size: 5.2 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
@@ -320,10 +320,10 @@ chapters:
               - { art: icon-alarm-clock, x: 50, y: 92, h: 26, line: 0, word: { en: within an hour, hi: एक घंटे }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: leave, line: 1, after: -0.3, to: down }] }
             words:
               - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: Sundays, hi: रविवार }, after: 0.0, text: { en: "Within 1 hour, Sundays too", hi: "1 घंटे में, रविवार भी" }, x: 50, y: 60, size: 5, rot: -2, until: { line: 1, after: -0.2 } }
-              - { kind: bubble, line: 1, word: { en: real price, hi: असली कीमत }, after: -0.2, side: left, text: { en: "“₹42,000 for four, example price.”", hi: "“चार लोगों के ₹42,000, उदाहरण।”" }, x: 46, y: 38, w: 72, size: 4.2 }
-              - { kind: bubble, line: 1, word: { en: includes, hi: शामिल }, after: -0.2, side: left, text: { en: "“Hotel, transfers and breakfast.”", hi: "“होटल, आना-जाना और नाश्ता।”" }, x: 46, y: 55, w: 72, size: 4.2 }
-              - { kind: bubble, line: 1, word: { en: next step, hi: अगला कदम }, after: -0.2, side: left, text: { en: "“Shall I hold the dates?”", hi: "“तारीखें रोक लूँ?”" }, x: 46, y: 72, w: 72, size: 4.2 }
-              - { kind: bubble, line: 2, word: { en: keeps going, hi: आगे बढ़ती }, after: 0.0, side: right, text: { en: "“Yes, please!”", hi: "“हाँ, ज़रूर!”" }, x: 78, y: 40, w: 32, size: 4.6 }
+              - { kind: bubble, line: 1, word: { en: real price, hi: असली कीमत }, after: -0.2, side: left, text: { en: "“₹42,000 for four, example price.”", hi: "“चार लोगों के ₹42,000, उदाहरण।”" }, x: 47, y: 38, w: 86, size: 4.2 }
+              - { kind: bubble, line: 1, word: { en: includes, hi: शामिल }, after: -0.2, side: left, text: { en: "“Hotel, transfers and breakfast.”", hi: "“होटल, आना-जाना और नाश्ता।”" }, x: 47, y: 55, w: 86, size: 4.2 }
+              - { kind: bubble, line: 1, word: { en: next step, hi: अगला कदम }, after: -0.2, side: left, text: { en: "“Shall I hold the dates?”", hi: "“तारीखें रोक लूँ?”" }, x: 47, y: 72, w: 86, size: 4.2 }
+              - { kind: bubble, line: 2, word: { en: keeps going, hi: आगे बढ़ती }, after: 0.0, side: right, text: { en: "“Yes, please!”", hi: "“हाँ, ज़रूर!”" }, x: 86, y: 24, w: 26, size: 4.6 }
             fx:
               - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "सनराइज़ हॉलिडेज़" } }
         say:
@@ -343,7 +343,7 @@ chapters:
               - { x: 50, y: 52, zoom: 1.04 }
             cast:
               - { art: hero-strategist, x: 18, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: one main goal, hi: एक मुख्य }, amt: 4 }, { do: hop, line: 3, word: { en: missing, hi: न मिले }, amt: 5 }] }
-              - { art: target, x: 82, y: 95, h: 32, line: 0, word: { en: one main goal, hi: एक मुख्य }, after: -0.2, enter: rise, idle: none, shadow: 1 }
+              - { art: target, x: 91, y: 95, h: 28, line: 0, word: { en: one main goal, hi: एक मुख्य }, after: -0.2, enter: rise, idle: none, shadow: 1 }
             words:
               - { kind: stamp, style: board, line: 0, word: { en: one main goal, hi: एक मुख्य }, after: 0.0, text: { en: "1 · One main goal", hi: "1 · एक मुख्य लक्ष्य" }, x: 58, y: 22, size: 5 }
               - { kind: stamp, style: board, line: 1, word: { en: worst rate, hi: सबसे खराब }, after: 0.0, text: { en: "2 · Fix the worst step", hi: "2 · सबसे खराब कदम" }, x: 58, y: 36, size: 5 }

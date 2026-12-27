@@ -118,15 +118,15 @@ chapters:
             camera:
               - { x: 50, y: 52, zoom: 1.04 }
             cast:
-              - { art: judge, on_set: true, x: 22, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: ten million, hi: एक करोड़ }, amt: 4 }, { do: shake, line: 2, word: { en: almost nothing, hi: कुछ नहीं }, amt: 1.2 }] }
-              - { art: icon-palette, x: 40, y: 80, h: 26, line: 0, word: { en: darker blues, hi: गहरे रंगों }, after: -0.3, enter: drop, idle: none, shadow: 1 }
-              - { art: icon-megaphone, x: 64, y: 80, h: 26, line: 1, word: { en: fewer ads, hi: कम विज्ञापन }, after: -0.3, enter: drop, idle: none, shadow: 1 }
-              - { art: icon-messages-square, x: 86, y: 92, h: 36, line: 2, word: { en: social media, hi: सोशल मीडिया }, after: -0.3, enter: rise, idle: none, shadow: 1, acts: [{ do: dim, line: 2, word: { en: almost nothing, hi: कुछ नहीं }, after: 0.0 }] }
+              - { art: judge, on_set: true, x: 19, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: ten million, hi: एक करोड़ }, amt: 4 }, { do: shake, line: 2, word: { en: almost nothing, hi: कुछ नहीं }, amt: 1.2 }] }
+              - { art: icon-palette, x: 46, y: 80, h: 26, line: 0, word: { en: darker blues, hi: गहरे रंगों }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-megaphone, x: 68, y: 80, h: 26, line: 1, word: { en: fewer ads, hi: कम विज्ञापन }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-messages-square, x: 89, y: 92, h: 32, line: 2, word: { en: social media, hi: सोशल मीडिया }, after: -0.3, enter: rise, idle: none, shadow: 1, acts: [{ do: dim, line: 2, word: { en: almost nothing, hi: कुछ नहीं }, after: 0.0 }] }
             words:
-              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: ten million, hi: एक करोड़ }, after: 0.0, text: { en: "+$10M a year", hi: "+$1 करोड़ हर साल" }, x: 40, y: 46, size: 4.4, rot: -2 }
-              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: fifty million, hi: पाँच करोड़ }, after: 0.0, text: { en: "+$50M a year", hi: "+$5 करोड़ हर साल" }, x: 64, y: 46, size: 4.4, rot: 2 }
-              - { kind: line, line: 0, word: { en: darker blues, hi: गहरे रंगों }, after: 0.2, text: { en: "Darker blue", hi: "गहरा नीला" }, x: 40, y: 86, w: 30, size: 4.4 }
-              - { kind: line, line: 1, word: { en: fewer ads, hi: कम विज्ञापन }, after: 0.2, text: { en: "Fewer ads", hi: "कम विज्ञापन" }, x: 64, y: 86, w: 30, size: 4.4 }
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: ten million, hi: एक करोड़ }, after: 0.0, text: { en: "+$10M a year", hi: "+$1 करोड़ हर साल" }, x: 46, y: 46, size: 4.4, rot: -2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: fifty million, hi: पाँच करोड़ }, after: 0.0, text: { en: "+$50M a year", hi: "+$5 करोड़ हर साल" }, x: 68, y: 46, size: 4.4, rot: 2 }
+              - { kind: line, line: 0, word: { en: darker blues, hi: गहरे रंगों }, after: 0.2, text: { en: "Darker blue", hi: "गहरा नीला" }, x: 46, y: 86, w: 30, size: 4.4 }
+              - { kind: line, line: 1, word: { en: fewer ads, hi: कम विज्ञापन }, after: 0.2, text: { en: "Fewer ads", hi: "कम विज्ञापन" }, x: 68, y: 86, w: 30, size: 4.4 }
               - { kind: stamp, style: ink, tone: bad, line: 2, word: { en: almost nothing, hi: कुछ नहीं }, after: 0.0, text: { en: "$25M, almost nothing", hi: "$2.5 करोड़, लगभग कुछ नहीं" }, x: 74, y: 30, size: 5, rot: -4 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
@@ -156,7 +156,7 @@ chapters:
               - { kind: line, line: 1, word: { en: run it again, hi: दोबारा चलाइए }, after: 0.0, text: { en: "Check it. Run it again.", hi: "जाँचिए। दोबारा चलाइए।" }, x: 66, y: 50, w: 90, size: 5.6, until: { line: 1, word: { en: thirty-two million, hi: तीन करोड़ }, after: -0.3 } }
               - { kind: count, line: 1, word: { en: thirty-two million, hi: तीन करोड़ }, after: -0.3, to: 32, suffix: { en: "M", hi: "0 लाख" }, dur: 1.0, label: { en: "users, before believing it", hi: "लोग, यकीन करने से पहले" }, x: 66, y: 48 }
             fx:
-              - { fx: paint, style: wall, line: 0, word: { en: usually wrong, hi: अक्सर गलत }, after: -0.1, text: { en: "Usually wrong", hi: "अक्सर गलत" }, tone: bad, at: [62, 20], w: 80, size: 18 }
+              - { fx: paint, style: wall, line: 0, word: { en: usually wrong, hi: अक्सर गलत }, after: -0.1, text: { en: "Usually wrong", hi: "अक्सर गलत" }, tone: bad, at: [58, 20], w: 76, size: 16 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
@@ -241,8 +241,8 @@ chapters:
               - { x: 50, y: 52, zoom: 1.04 }
             cast:
               - { art: hero-researcher, x: 18, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: write down, hi: लिख लीजिए }, amt: 4 }, { do: hop, line: 3, word: { en: someone, hi: किसी ऐसे }, amt: 5 }] }
-              - { art: icon-notebook-pen, x: 84, y: 92, h: 28, line: 0, word: { en: write down, hi: लिख लीजिए }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: leave, line: 3, after: -0.3, to: down }] }
-              - { art: director-chair, x: 84, y: 97, h: 44, line: 3, word: { en: someone, hi: किसी ऐसे }, after: -0.1, enter: rise, idle: none }
+              - { art: icon-notebook-pen, x: 89, y: 92, h: 28, line: 0, word: { en: write down, hi: लिख लीजिए }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: leave, line: 3, after: -0.3, to: down }] }
+              - { art: director-chair, x: 89, y: 97, h: 40, line: 3, word: { en: someone, hi: किसी ऐसे }, after: -0.1, enter: rise, idle: none }
             words:
               - { kind: stamp, style: board, line: 0, word: { en: write down, hi: लिख लीजिए }, after: 0.0, text: { en: "1 · Write it down first", hi: "1 · पहले लिखिए" }, x: 56, y: 22, size: 5 }
               - { kind: stamp, style: board, line: 1, word: { en: at random, hi: रैंडम }, after: 0.0, text: { en: "2 · Same weeks, at random", hi: "2 · वही हफ़्ते, रैंडम" }, x: 56, y: 36, size: 5 }

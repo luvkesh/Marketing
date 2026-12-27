@@ -272,19 +272,19 @@ chapters:
             camera:
               - { x: 50, y: 52, zoom: 1.04 }
             cast:
-              - { art: family, x: 11, y: 97, h: 50, enter: fade, acts: [{ do: hop, line: 2, word: { en: win, hi: ज़्यादा ग्राहक }, amt: 6 }] }
-              - { art: icon-calendar, x: 28, y: 74, h: 24, line: 1, word: { en: When, hi: कब }, after: -0.1, enter: drop, idle: none, shadow: 1 }
-              - { art: icon-party-popper, x: 44, y: 74, h: 24, line: 1, word: { en: why, hi: क्यों }, after: -0.1, enter: drop, idle: none, shadow: 1 }
-              - { art: icon-users, x: 60, y: 74, h: 24, line: 2, word: { en: With whom, hi: किसके साथ }, after: -0.1, enter: drop, idle: none, shadow: 1 }
-              - { art: icon-compass, x: 76, y: 74, h: 24, line: 2, word: { en: from where, hi: कहाँ से }, after: -0.1, enter: drop, idle: none, shadow: 1 }
-              - { art: icon-coins, x: 92, y: 74, h: 24, line: 2, word: { en: what money, hi: किस पैसे }, after: -0.1, enter: drop, idle: none, shadow: 1 }
+              - { art: family, x: 11, y: 97, h: 44, enter: fade, acts: [{ do: hop, line: 2, word: { en: win, hi: ज़्यादा ग्राहक }, amt: 6 }] }
+              - { art: icon-calendar, x: 32, y: 74, h: 22, line: 1, word: { en: When, hi: कब }, after: -0.1, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-party-popper, x: 46, y: 74, h: 22, line: 1, word: { en: why, hi: क्यों }, after: -0.1, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-users, x: 60, y: 74, h: 22, line: 2, word: { en: With whom, hi: किसके साथ }, after: -0.1, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-compass, x: 74, y: 74, h: 22, line: 2, word: { en: from where, hi: कहाँ से }, after: -0.1, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-coins, x: 87, y: 74, h: 22, line: 2, word: { en: what money, hi: किस पैसे }, after: -0.1, enter: drop, idle: none, shadow: 1 }
             words:
               - { kind: line, line: 0, word: { en: category entry points, hi: कैटेगरी एंट्री }, after: -0.2, text: { en: "Buying moments", hi: "ख़रीद के पल" }, accent: { en: moments, hi: पल }, x: 58, y: 20, w: 120, size: 8.6 }
-              - { kind: line, line: 1, word: { en: When, hi: कब }, after: 0.1, text: { en: "Long weekend", hi: "लंबा वीकेंड" }, x: 28, y: 82, w: 15, size: 4.2 }
-              - { kind: line, line: 1, word: { en: why, hi: क्यों }, after: 0.1, text: { en: "Anniversary", hi: "सालगिरह" }, x: 44, y: 82, w: 15, size: 4.2 }
+              - { kind: line, line: 1, word: { en: When, hi: कब }, after: 0.1, text: { en: "Long weekend", hi: "लंबा वीकेंड" }, x: 32, y: 82, w: 15, size: 4.2 }
+              - { kind: line, line: 1, word: { en: why, hi: क्यों }, after: 0.1, text: { en: "Anniversary", hi: "सालगिरह" }, x: 46, y: 82, w: 15, size: 3.6 }
               - { kind: line, line: 2, word: { en: With whom, hi: किसके साथ }, after: 0.1, text: { en: "The kids", hi: "बच्चे" }, x: 60, y: 82, w: 15, size: 4.2 }
-              - { kind: line, line: 2, word: { en: from where, hi: कहाँ से }, after: 0.1, text: { en: "Delhi heat", hi: "दिल्ली की गर्मी" }, x: 76, y: 82, w: 15, size: 4.2 }
-              - { kind: line, line: 2, word: { en: what money, hi: किस पैसे }, after: 0.1, text: { en: "Diwali bonus", hi: "दिवाली बोनस" }, x: 92, y: 82, w: 15, size: 4.2 }
+              - { kind: line, line: 2, word: { en: from where, hi: कहाँ से }, after: 0.1, text: { en: "Delhi heat", hi: "दिल्ली की गर्मी" }, x: 74, y: 82, w: 15, size: 4.2 }
+              - { kind: line, line: 2, word: { en: what money, hi: किस पैसे }, after: 0.1, text: { en: "Diwali bonus", hi: "दिवाली बोनस" }, x: 87, y: 82, w: 15, size: 4.2 }
               - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: win, hi: ज़्यादा ग्राहक }, after: 0.0, text: { en: "More moments, more customers", hi: "ज़्यादा पल, ज़्यादा ग्राहक" }, x: 62, y: 42, size: 6 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
@@ -306,7 +306,7 @@ chapters:
               - { x: 50, y: 52, zoom: 1.04 }
               - { line: 2, after: -0.3, x: 58, y: 48, zoom: 1.1, dur: 1.0 }
             cast:
-              - { art: hero-search, x: 18, y: 97, h: 70, enter: fade, acts: [{ do: shake, line: 0, word: { en: Nobody types, hi: कोई सनराइज़ }, after: 0.4, amt: 1.4 }, { do: hop, line: 1, word: { en: long weekend, hi: लंबे वीकेंड }, amt: 5 }] }
+              - { art: hero-search, x: 22, y: 97, h: 68, enter: fade, acts: [{ do: shake, line: 0, word: { en: Nobody types, hi: कोई सनराइज़ }, after: 0.4, amt: 1.4 }, { do: hop, line: 1, word: { en: long weekend, hi: लंबे वीकेंड }, amt: 5 }] }
             words:
               - { kind: card, line: 0, word: { en: Nobody types, hi: कोई सनराइज़ }, after: 0.0, icon: search, text: { en: "Sunrise deluxe hill package", hi: "सनराइज़ डीलक्स हिल पैकेज" }, x: 64, y: 30, w: 96, size: 5, until: { line: 1, after: -0.2 } }
               - { kind: stamp, style: ink, tone: bad, line: 0, word: { en: Nobody types, hi: कोई सनराइज़ }, after: 0.6, text: { en: "Nobody types this", hi: "कोई नहीं लिखता" }, x: 64, y: 50, size: 6, rot: -4, until: { line: 1, after: -0.2 } }

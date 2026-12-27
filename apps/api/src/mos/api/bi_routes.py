@@ -1,10 +1,11 @@
 """Business intelligence API (backlog E1.4): profile, guidelines, claims, catalog, audiences."""
 
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, Path, Query, status
-from sqlalchemy import func, select
+from pydantic import BaseModel
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api import crud
@@ -343,11 +344,62 @@ def _product_out(p: Product) -> ProductOut:
     return out
 
 
+ProductStatus = Literal["active", "archived"]
+ProductSearch = Annotated[
+    str | None,
+    Query(max_length=100, description="Only products whose name or code (SKU) has this text."),
+]
+
+
+def _products_where(brand_id: UUID, q: str | None, status: str | None) -> list[Any]:
+    where: list[Any] = [Product.brand_id == brand_id]
+    text = " ".join((q or "").split())
+    if text:
+        escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        pattern = f"%{escaped}%"
+        where.append(
+            or_(Product.name.ilike(pattern, escape="\\"), Product.sku.ilike(pattern, escape="\\"))
+        )
+    if status is not None:
+        where.append(Product.status == status)
+    return where
+
+
 @router.get("/products", response_model=list[ProductOut], tags=["catalog"])
-async def list_products(s: Read, maker: Maker) -> list[ProductOut]:
+async def list_products(
+    s: Read,
+    maker: Maker,
+    q: ProductSearch = None,
+    status: ProductStatus | None = None,
+    limit: Annotated[int, Query(ge=1, le=500)] = 500,
+    offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
+) -> list[ProductOut]:
+    """By product code; one page at a time (``limit``, ``offset``), and ``/products/count``
+    says how many the same filters cover."""
+    stmt = (
+        select(Product)
+        .where(*_products_where(s.brand_id, q, status))
+        .order_by(Product.sku, Product.id)
+        .limit(limit)
+        .offset(offset)
+    )
     async with tenant_session(s.ctx, maker) as session:
-        rows = await crud.list_rows(session, Product, s.brand_id, Product.sku)
+        rows = list((await session.scalars(stmt)).all())
     return [_product_out(p) for p in rows]
+
+
+class ProductCountOut(BaseModel):
+    count: int
+
+
+@router.get("/products/count", response_model=ProductCountOut, tags=["catalog"])
+async def count_products(
+    s: Read, maker: Maker, q: ProductSearch = None, status: ProductStatus | None = None
+) -> ProductCountOut:
+    """How many products the same filters as the list cover."""
+    stmt = select(func.count()).select_from(Product).where(*_products_where(s.brand_id, q, status))
+    async with tenant_session(s.ctx, maker) as session:
+        return ProductCountOut(count=(await session.scalar(stmt)) or 0)
 
 
 @router.post("/products", response_model=ProductOut, status_code=201, tags=["catalog"])

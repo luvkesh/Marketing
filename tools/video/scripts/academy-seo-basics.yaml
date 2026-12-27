@@ -12,6 +12,7 @@ fixture: demo-business
 music: calm
 narrator: aoede
 icon: search
+title_after: hook
 sources:
   - { title: "Creating helpful, reliable, people-first content (Google Search Central, updated 5 Oct 2026)", url: "https://developers.google.com/search/docs/fundamentals/creating-helpful-content" }
   - { title: "Interaction to Next Paint becomes a Core Web Vital on March 12 (web.dev, 2024)", url: "https://web.dev/blog/inp-cwv-march-12" }
@@ -27,15 +28,56 @@ chapters:
   - id: trust
     title: { en: "Trust, not word count", hi: "भरोसा, शब्दों की गिनती नहीं" }
     scenes:
+      - id: open
+        type: motion
+        motion:
+          template: story
+          data:
+            set: road
+            tag: { en: "A true story · redBus, India", hi: "एक सच्ची कहानी · redBus, भारत" }
+            source: "web.dev case study, 2023"
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 2, word: { en: seven percent, hi: सात प्रतिशत }, after: -0.3, x: 44, y: 54, zoom: 1.1, dur: 0.9 }
+            cast:
+              - { art: minibus, on_set: true, x: 40, y: 99, h: 34, enter: fade, idle: none, flip: true, acts: [{ do: move, line: 2, word: { en: sales rose, hi: बिक्री }, after: -0.2, x: 22, y: 82, h: 22, dur: 2.4, steps: 7 }] }
+              - { art: traveller, x: 78, y: 97, h: 66, enter: fade, acts: [{ do: shake, line: 0, word: { en: slowed down, hi: धीमा }, after: 0.2, amt: 1.6 }, { do: tilt, line: 0, word: { en: loaded below, hi: नीचे और बसें }, rot: -5 }, { do: tilt, line: 1, rot: 0 }, { do: hop, line: 2, word: { en: seven percent, hi: सात प्रतिशत }, amt: 7 }] }
+              - { art: icon-smartphone, x: 62, y: 84, h: 26, line: 0, word: { en: every tap, hi: हर टैप }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 0, word: { en: slowed down, hi: धीमा }, after: 0.3, amt: 2 }, { do: glow, line: 1, word: { en: twice as fast, hi: दोगुने }, to: 0.8 }] }
+            words:
+              - { kind: line, line: 0, word: { en: slowed down, hi: धीमा }, after: -0.2, text: { en: "Every tap: stuck", hi: "हर टैप: अटका हुआ" }, accent: { en: stuck, hi: अटका हुआ }, x: 50, y: 22, w: 140, size: 9, until: { line: 1, after: -0.2 } }
+              - { kind: count, line: 1, word: { en: ten results, hi: दस रिज़ल्ट }, after: -0.2, from: 30, to: 10, dur: 0.9, label: { en: "results at a time", hi: "एक बार में रिज़ल्ट" }, x: 50, y: 30, size: 10, until: { line: 2, after: -0.2 } }
+              - { kind: count, line: 2, word: { en: seven percent, hi: सात प्रतिशत }, after: -0.3, to: 7, prefix: "+", suffix: "%", dur: 0.8, label: { en: "sales", hi: "बिक्री" }, accent: { en: sales, hi: बिक्री }, x: 50, y: 30, size: 12 }
+            fx:
+              - { fx: quake, line: 0, word: { en: slowed down, hi: धीमा }, after: 0.2, amt: 0.6 }
+              - { fx: confetti, line: 2, word: { en: seven percent, hi: सात प्रतिशत }, after: 0.4, at: [50, 40], n: 70, over: true }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.45, reach: 55 }
+        say:
+          - en: Here is a real case from India. On redBus, the bus search results slowed down every tap, while more buses loaded below.
+            hi: यह रहा भारत का एक असली मामला। redBus पर बस के सर्च रिज़ल्ट पेज में, नीचे और बसें लोड होते समय हर टैप धीमा पड़ जाता था।
+            speak: { hi: "यह रहा भारत का एक असली मामला। रेडबस पर बस के सर्च रिज़ल्ट पेज में, नीचे और बसें लोड होते समय हर टैप धीमा पड़ जाता था।" }
+          - en: The team loaded ten results at a time instead of thirty. Every tap answered more than twice as fast.
+            hi: टीम ने तीस की जगह एक बार में दस रिज़ल्ट लोड किए। हर टैप दोगुने से भी ज़्यादा तेज़ी से जवाब देने लगा।
+          - en: With that, and a fix to how its forms handled typing, sales rose about seven percent overall.
+            hi: इसके साथ, और फ़ॉर्म में टाइपिंग वाले एक सुधार के साथ, कुल बिक्री करीब सात प्रतिशत बढ़ी।
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Google search, past the myths", hi: "गूगल सर्च, मिथकों से आगे" }
-            lines:
-              - { text: { en: Google has no favourite word count., hi: गूगल की कोई पसंदीदा शब्द-संख्या नहीं है। }, accent: { en: no favourite word count, hi: कोई पसंदीदा शब्द-संख्या नहीं }, line: 0 }
-              - { text: { en: It says so in writing., hi: यह उसने लिखकर कहा है। }, small: true, line: 1 }
+            set: stage
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-copywriter, x: 22, y: 97, h: 68, enter: fade, acts: [{ do: strain, line: 0, word: { en: padded out, hi: खींचे }, dur: 1.6 }, { do: tilt, line: 1, word: { en: word count, hi: शब्द-संख्या }, rot: -5 }, { do: tilt, line: 1, word: { en: "no,", hi: "नहीं," }, rot: 0 }, { do: hop, line: 1, word: { en: "no,", hi: "नहीं," }, after: 0.2, amt: 5 }] }
+              - { art: icon-scroll-text, x: 50, y: 94, h: 22, line: 0, word: { en: padded out, hi: खींचे }, after: -0.3, enter: drop, idle: none, shadow: 1, acts: [{ do: move, line: 0, word: { en: two thousand, hi: दो हज़ार }, x: 50, y: 96, h: 46, dur: 1.4 }, { do: dim, line: 1, word: { en: "no,", hi: "नहीं," }, after: 0.1 }] }
+            words:
+              - { kind: count, line: 0, word: { en: two thousand, hi: दो हज़ार }, after: -0.2, to: 2000, dur: 1.4, label: { en: "words, padded", hi: "शब्द, खींचे हुए" }, x: 72, y: 30, size: 10, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: word count, hi: शब्द-संख्या }, after: -0.6, text: { en: "“Are you writing to a word count?”", hi: "“क्या आप तय शब्द-संख्या के लिए लिख रहे हैं?”" }, accent: { en: word count, hi: शब्द-संख्या }, x: 70, y: 24, w: 96, size: 7.4 }
+              - { kind: stamp, style: board, tone: good, line: 1, word: { en: "no,", hi: "नहीं," }, after: 0.1, text: { en: "No preferred count", hi: "कोई तय गिनती नहीं" }, x: 62, y: 48, size: 5.6 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 70 }
         say:
           - en: Plenty of pages are padded out to two thousand words, because someone said Google likes long pages.
             hi: बहुत-से पेज दो हज़ार शब्दों तक खींचे जाते हैं, क्योंकि किसी ने कहा था कि गूगल को लंबे पेज पसंद हैं।
@@ -44,46 +86,78 @@ chapters:
       - id: eeat
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: E-E-A-T, hi: E-E-A-T }
-            lines:
-              - { text: { en: "Experience. Expertise. Authority.", hi: "अनुभव। विशेषज्ञता। अधिकार।" } }
-              - { text: { en: "And trust.", hi: "और भरोसा।" }, accent: { en: trust, hi: भरोसा } }
-            source: "Google Search Central, Creating helpful content, 2026"
+            set: tribunal
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 26, y: 70, h: 56, enter: fade, acts: [{ do: tilt, line: 0, word: { en: describe, hi: बताता }, rot: 4 }, { do: tilt, line: 0, word: { en: trust., hi: भरोसा। }, rot: 0 }] }
+              - { art: icon-compass, x: 46, y: 92, h: 22, line: 0, word: { en: Experience, hi: अनुभव }, after: -0.1, enter: pop, idle: float, shadow: 1 }
+              - { art: icon-notebook-pen, x: 60, y: 92, h: 22, line: 0, word: { en: expertise, hi: विशेषज्ञता }, after: -0.1, enter: pop, idle: float, shadow: 1 }
+              - { art: icon-badge-check, x: 74, y: 92, h: 22, line: 0, word: { en: authority, hi: अधिकार }, after: -0.1, enter: pop, idle: float, shadow: 1 }
+              - { art: icon-shield-check, x: 88, y: 92, h: 24, line: 0, word: { en: trust., hi: भरोसा। }, after: -0.1, enter: pop, idle: float, shadow: 1, acts: [{ do: glow, line: 0, word: { en: trust., hi: भरोसा। }, after: 0.3, to: 0.8 }] }
+            words:
+              - { kind: line, line: 0, word: { en: E-E-A-T, hi: E-E-A-T }, after: -0.2, text: { en: "E-E-A-T", hi: "E-E-A-T" }, x: 67, y: 26, w: 100, size: 12 }
+              - { kind: line, line: 0, word: { en: Experience, hi: अनुभव }, after: -0.1, text: { en: "Experience · expertise · authority · trust", hi: "अनुभव · विशेषज्ञता · अधिकार · भरोसा" }, accent: { en: trust, hi: भरोसा }, x: 67, y: 46, w: 100, size: 5.4 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 70 }
         say:
           - en: What Google does describe is E-E-A-T. Experience, expertise, authority and trust.
-            speak: { en: "What Google does describe is E, E, A, T. Experience, expertise, authority and trust.", hi: "गूगल जिस चीज़ के बारे में बताता है, वह है ई ई ए टी। अनुभव, विशेषज्ञता, अधिकार और भरोसा।" }
             hi: गूगल जिस चीज़ के बारे में बताता है, वह है E-E-A-T। अनुभव, विशेषज्ञता, अधिकार और भरोसा।
+            speak: { en: "What Google does describe is E, E, A, T. Experience, expertise, authority and trust.", hi: "गूगल जिस चीज़ के बारे में बताता है, वह है ई ई ए टी। अनुभव, विशेषज्ञता, अधिकार और भरोसा।" }
       - id: trust-quote
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            brand: google
-            text: { en: "Of these aspects, trust is most important.", hi: "इन पहलुओं में, भरोसा सबसे अहम है।" }
-            accent: { en: trust is most important, hi: भरोसा सबसे अहम है }
-            who: Google Search Central
-            role: { en: "On experience, expertise, authoritativeness and trust", hi: "अनुभव, विशेषज्ञता, अधिकार और भरोसे के बारे में" }
-            source: "Google Search Central, Creating helpful content, 2026"
+            set: night-desk
+            tag: { en: "Google Search Central", hi: "गूगल सर्च सेंट्रल" }
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 22, y: 97, h: 68, enter: fade, acts: [{ do: tilt, line: 0, word: { en: skip, hi: छोड़ }, rot: -4 }, { do: tilt, line: 0, word: { en: trust is most, hi: भरोसा सबसे }, rot: 0 }, { do: hop, line: 0, word: { en: trust is most, hi: भरोसा सबसे }, amt: 5 }, { do: shake, line: 1, word: { en: game, hi: चालाकी }, amt: 1.4 }] }
+              - { art: icon-shield-check, x: 66, y: 92, h: 30, line: 0, word: { en: trust is most, hi: भरोसा सबसे }, after: -0.3, enter: rise, idle: none, shadow: 1, acts: [{ do: glow, line: 0, word: { en: trust is most, hi: भरोसा सबसे }, after: 0.3, to: 0.9 }] }
+            words:
+              - { kind: line, line: 0, word: { en: trust is most, hi: भरोसा सबसे }, after: -0.4, text: { en: "“Of these, trust is most important.”", hi: "“इनमें, भरोसा सबसे अहम है।”" }, accent: { en: trust, hi: भरोसा }, x: 66, y: 26, w: 100, size: 8 }
+              - { kind: stamp, style: ribbon, tone: gold, line: 0, word: { en: most important, hi: सबसे अहम }, after: 0.3, text: { en: "Trust first", hi: "पहले भरोसा" }, x: 66, y: 46, size: 7, rot: -2, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: not one score, hi: एक स्कोर नहीं }, after: -0.3, text: { en: "Not one score to game", hi: "चालाकी से बढ़ाने वाला स्कोर नहीं" }, x: 66, y: 46, w: 100, size: 7, until: { line: 1, word: { en: mix of signals, hi: कई सिग्नल }, after: -0.3 } }
+              - { kind: line, line: 1, word: { en: mix of signals, hi: कई सिग्नल }, after: -0.2, text: { en: "A mix of signals", hi: "कई सिग्नल मिलकर" }, accent: { en: signals, hi: सिग्नल }, x: 66, y: 46, w: 100, size: 7 }
+            fx:
+              - { fx: lamp, line: 0, word: { en: trust is most, hi: भरोसा सबसे }, after: 0.2, at: [66, 80], size: 26 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.45, reach: 70 }
         say:
           - en: Then it adds one line that most people skip. Of these, trust is most important.
             hi: फिर वह एक लाइन जोड़ता है, जिसे ज़्यादातर लोग छोड़ देते हैं। इनमें, भरोसा सबसे अहम है।
           - en: And it is not one score you can game. Google says E-E-A-T itself isn't a ranking factor, but what a mix of signals points to.
-            speak: { en: "And it is not one score you can game. Google says E, E, A, T itself isn't a ranking factor. It is what a mix of signals points to.", hi: "और यह कोई एक स्कोर नहीं जिसे आप चालाकी से बढ़ा लें। गूगल कहता है कि ई ई ए टी अपने आप में रैंकिंग फ़ैक्टर नहीं है। यह वह है जिसकी ओर कई सिग्नल मिलकर इशारा करते हैं।" }
             hi: और यह कोई एक स्कोर नहीं जिसे आप चालाकी से बढ़ा लें। गूगल कहता है कि E-E-A-T अपने आप में रैंकिंग फ़ैक्टर नहीं है। यह वह है जिसकी ओर कई सिग्नल मिलकर इशारा करते हैं।
+            speak: { en: "And it is not one score you can game. Google says E, E, A, T itself isn't a ranking factor. It is what a mix of signals points to.", hi: "और यह कोई एक स्कोर नहीं जिसे आप चालाकी से बढ़ा लें। गूगल कहता है कि ई ई ए टी अपने आप में रैंकिंग फ़ैक्टर नहीं है। यह वह है जिसकी ओर कई सिग्नल मिलकर इशारा करते हैं।" }
       - id: who-how-why
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Google's test: who, how and why", hi: "गूगल की जाँच: कौन, कैसे और क्यों" }
-            items:
-              - { icon: contact, text: { en: "Who: a real byline where readers expect one", hi: "कौन: जहाँ पाठक उम्मीद करें, वहाँ असली लेखक का नाम" }, accent: { en: a real byline, hi: असली लेखक का नाम }, line: 0 }
-              - { icon: sparkles, text: { en: "How: say how it was made, AI included", hi: "कैसे: बताइए कि यह कैसे बना, AI समेत" }, line: 1 }
-              - { icon: users, text: { en: "Why: made to help people, not to rank", hi: "क्यों: लोगों की मदद के लिए, रैंक के लिए नहीं" }, line: 2 }
-              - { tone: dont, icon: calendar, text: { en: A new date on a page that has not changed, hi: बिना बदले पेज पर नई तारीख़ }, line: 3 }
-            source: "Google Search Central, Creating helpful content"
+            set: shop
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 3, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-copywriter, x: 20, y: 97, h: 64, enter: fade, acts: [{ do: hop, line: 0, word: { en: who made this, hi: किसने बनाया }, amt: 4 }, { do: tilt, line: 1, word: { en: say so, hi: बता दीजिए }, rot: 4 }, { do: tilt, line: 2, rot: 0 }, { do: hop, line: 2, word: { en: help people, hi: लोगों की मदद }, amt: 6 }, { do: shake, line: 3, word: { en: look fresh, hi: ताज़ा लगे }, amt: 1.6 }] }
+              - { art: icon-calendar, x: 66, y: 92, h: 28, line: 3, word: { en: date, hi: तारीख़ }, after: -0.3, enter: drop, idle: none, shadow: 1, acts: [{ do: shake, line: 3, word: { en: look fresh, hi: ताज़ा लगे }, amt: 2.2 }, { do: dim, line: 3, word: { en: nothing much, hi: कुछ ख़ास }, after: 0.2 }] }
+            words:
+              - { kind: line, line: 0, word: { en: who made this, hi: किसने बनाया }, after: -0.2, text: { en: "Who made it?", hi: "किसने बनाया?" }, accent: { en: Who, hi: किसने }, x: 66, y: 36, w: 100, size: 8.4, until: { line: 1, after: -0.2 } }
+              - { kind: card, line: 0, word: { en: byline, hi: लेखक का सही नाम }, after: -0.2, icon: notebook-pen, text: { en: "By Priya, who went in May", hi: "प्रिया की लिखी, जो मई में गई थी" }, x: 66, y: 56, w: 90, size: 5.4, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, after: 0.0, text: { en: "How was it made?", hi: "यह कैसे बना?" }, accent: { en: How, hi: कैसे }, x: 66, y: 36, w: 100, size: 8.4, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: say so, hi: बता दीजिए }, after: 0.0, text: { en: "Drafted with AI", hi: "AI की मदद से" }, x: 66, y: 58, size: 6, rot: 2, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, after: 0.0, text: { en: "Why was it made?", hi: "इसे क्यों बनाया?" }, accent: { en: Why, hi: क्यों }, x: 66, y: 36, w: 100, size: 8.4, until: { line: 3, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: help people, hi: लोगों की मदद }, after: -0.2, text: { en: "To help people, not to rank", hi: "लोगों की मदद के लिए, रैंक के लिए नहीं" }, accent: { en: help people, hi: लोगों की मदद }, x: 66, y: 54, w: 100, size: 6.4, until: { line: 3, after: -0.2 } }
+              - { kind: stamp, line: 3, word: { en: nothing much, hi: कुछ ख़ास }, after: 0.1, text: { en: "Not fresh", hi: "ताज़ा नहीं" }, x: 66, y: 50, size: 8, rot: -5 }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2.5, dur: 0.1, at: [49.8, 19.7], w: 30, text: { en: "Who · How · Why", hi: "कौन · कैसे · क्यों" } }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 70 }
         say:
           - en: Google gives you a three-part test, starting with who made this. It strongly encourages an accurate byline, where readers would expect one.
             hi: गूगल तीन हिस्सों की एक जाँच देता है। इसे किसने बनाया? उसकी गाइड ज़ोर देकर कहती है कि जहाँ पाठक उम्मीद करें, वहाँ लेखक का सही नाम हो।
@@ -101,20 +175,24 @@ chapters:
       - id: inp
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "Since 12 March 2024", hi: "12 मार्च 2024 से" }
-            title: { en: INP replaced FID in Core Web Vitals, hi: कोर वेब वाइटल्स में INP ने FID की जगह ली }
-            accent: { en: INP, hi: INP }
-            value: 200
-            suffix: { en: " ms", hi: " ms" }
-            label: { en: or less is a good INP score, hi: "या उससे कम, अच्छा INP स्कोर है" }
-            line: 1
-            bars:
-              - { label: { en: Good, hi: अच्छा }, value: 200, text: { en: "≤ 200 ms", hi: "≤ 200 ms" }, best: true, line: 1 }
-              - { label: { en: Needs improvement, hi: सुधार चाहिए }, value: 500, text: { en: "200–500 ms", hi: "200–500 ms" }, line: 1 }
-              - { label: { en: Poor, hi: ख़राब }, value: 650, text: { en: "> 500 ms", hi: "> 500 ms" }, line: 2 }
-            source: "web.dev, Interaction to Next Paint"
+            set: airport
+            tag: { en: "Google · March 2024", hi: "गूगल · मार्च 2024" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 2, word: { en: slow visitors, hi: धीमे विज़िटर }, after: -0.3, x: 40, y: 56, zoom: 1.1, dur: 0.9 }
+            cast:
+              - { art: traveller, x: 22, y: 97, h: 68, enter: fade, acts: [{ do: hop, line: 1, word: { en: every tap, hi: हर टैप }, amt: 3 }, { do: hop, line: 1, word: { en: Two hundred, hi: दो सौ }, amt: 5 }, { do: shake, line: 2, word: { en: five hundred, hi: पाँच सौ }, amt: 1.6 }] }
+              - { art: icon-smartphone, x: 38, y: 82, h: 22, line: 1, word: { en: every tap, hi: हर टैप }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: Two hundred, hi: दो सौ }, to: 0.8 }, { do: shake, line: 2, word: { en: five hundred, hi: पाँच सौ }, amt: 2 }] }
+            words:
+              - { kind: line, line: 0, after: -0.2, text: { en: "A new speed test", hi: "रफ़्तार की नई जाँच" }, x: 66, y: 26, w: 100, size: 8, until: { line: 0, word: { en: took the place, hi: की जगह आया }, after: -0.4 } }
+              - { kind: stamp, style: board, line: 0, word: { en: took the place, hi: की जगह आया }, after: -0.2, text: { en: "INP replaces FID", hi: "FID की जगह INP" }, x: 66, y: 36, size: 6.6, until: { line: 1, after: -0.2 } }
+              - { kind: count, line: 1, word: { en: Two hundred, hi: दो सौ }, after: -0.3, to: 200, suffix: " ms", dur: 0.9, label: { en: "or less: good", hi: "या कम: अच्छा" }, accent: { en: good, hi: अच्छा }, x: 66, y: 32, size: 10, until: { line: 2, after: -0.2 } }
+              - { kind: count, line: 2, word: { en: five hundred, hi: पाँच सौ }, after: -0.3, to: 500, prefix: "> ", suffix: " ms", dur: 0.9, label: { en: "poor", hi: "ख़राब" }, x: 66, y: 32, size: 10 }
+              - { kind: line, line: 2, word: { en: slow visitors, hi: धीमे विज़िटर }, after: -0.2, text: { en: "Your slow visitors count", hi: "धीमे विज़िटर भी गिने जाते हैं" }, accent: { en: slow visitors, hi: धीमे विज़िटर }, x: 66, y: 62, w: 100, size: 7 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.45, reach: 70 }
         say:
           - en: In March 2024, Google swapped one of its page experience measures. Interaction to Next Paint, or INP, took the place of First Input Delay.
             hi: मार्च 2024 में गूगल ने पेज अनुभव का अपना एक पैमाना बदल दिया। फ़र्स्ट इनपुट डिले की जगह आया इंटरैक्शन टू नेक्स्ट पेंट, यानी INP।
@@ -124,46 +202,32 @@ chapters:
             speak: { hi: "आई एन पी किसी विज़िट में हर टैप, क्लिक और की-प्रेस का समय नापता है, जब तक स्क्रीन जवाब न दिखा दे। दो सौ मिलीसेकंड या उससे कम अच्छा है।" }
           - en: Over five hundred is poor. And it is judged on real visits, at the seventy-fifth percentile, so your slow visitors count, not just your fast ones.
             hi: पाँच सौ से ऊपर ख़राब है। और यह असली विज़िट पर, पचहत्तरवें पर्सेंटाइल पर परखा जाता है, इसलिए धीमे विज़िटर भी गिने जाते हैं, सिर्फ़ तेज़ वाले नहीं।
-      - id: redbus
-        type: motion
-        motion:
-          template: chart
-          data:
-            title: { en: "redBus: INP on its search results", hi: "redBus: सर्च रिज़ल्ट पेज पर INP" }
-            kind: bar
-            unit: { en: milliseconds, hi: मिलीसेकंड }
-            points:
-              - { x: { en: Before, hi: पहले }, y: 900, label: { en: "870–900 ms", hi: "870–900 ms" } }
-              - { x: { en: After, hi: बाद में }, y: 370, label: { en: "350–370 ms", hi: "350–370 ms" } }
-            highlight: { index: 1, text: { en: "Sales up about 7% overall", hi: "कुल बिक्री करीब 7% ऊपर" }, line: 2 }
-            source: "web.dev case study, redBus"
-            line: 0
-        say:
-          - en: Here is a real case from India. On redBus, the bus search results slowed down every tap, while more buses loaded below.
-            hi: यह रहा भारत का एक असली मामला। redBus पर बस के सर्च रिज़ल्ट पेज में, नीचे और बसें लोड होते समय हर टैप धीमा पड़ जाता था।
-            speak: { hi: "यह रहा भारत का एक असली मामला। रेडबस पर बस के सर्च रिज़ल्ट पेज में, नीचे और बसें लोड होते समय हर टैप धीमा पड़ जाता था।" }
-          - en: The team loaded ten results at a time instead of thirty. INP fell from about nine hundred milliseconds to under four hundred.
-            hi: टीम ने तीस की जगह एक बार में दस रिज़ल्ट लोड किए। INP करीब नौ सौ मिलीसेकंड से घटकर चार सौ से नीचे आ गया।
-            speak: { hi: "टीम ने तीस की जगह एक बार में दस रिज़ल्ट लोड किए। आई एन पी करीब नौ सौ मिलीसेकंड से घटकर चार सौ से नीचे आ गया।" }
-          - en: With that, and a fix to how its forms handled typing, sales rose about seven percent overall.
-            hi: इसके साथ, और फ़ॉर्म में टाइपिंग वाले एक सुधार के साथ, कुल बिक्री करीब सात प्रतिशत बढ़ी।
       - id: economic-times
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: The Economic Times, hi: द इकोनॉमिक टाइम्स }
-            title: { en: "INP from over 1,000 ms to 257 ms", hi: "INP 1,000 ms से ज़्यादा था, अब 257 ms" }
-            value: 50
-            suffix: { en: "%", hi: "%" }
-            label: { en: lower bounce rate on its topic pages, hi: टॉपिक पेजों पर कम बाउंस रेट }
-            accent: { en: lower bounce rate, hi: कम बाउंस रेट }
-            line: 1
-            bars:
-              - { label: { en: INP before, hi: पहले INP }, value: 1000, text: { en: "> 1,000 ms", hi: "> 1,000 ms" }, line: 0 }
-              - { label: { en: INP after, hi: बाद में INP }, value: 257, text: { en: "257 ms", hi: "257 ms" }, best: true, line: 0 }
-            source: "web.dev case study, Economic Times"
+            set: stage
+            tag: { en: "Two real sites", hi: "दो असली साइटें" }
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-data, x: 20, y: 97, h: 68, enter: fade, acts: [{ do: hop, line: 0, word: { en: under four hundred, hi: चार सौ से नीचे }, amt: 4 }, { do: hop, line: 1, word: { en: fifty-seven, hi: सत्तावन }, amt: 5 }, { do: hop, line: 2, word: { en: forty-three, hi: तैंतालीस }, amt: 7 }] }
+            words:
+              - { kind: line, line: 0, word: { en: redBus, hi: redBus }, after: -0.2, text: { en: "redBus: 900 → under 400 ms", hi: "redBus: 900 → 400 ms से कम" }, accent: { en: under 400 ms, hi: 400 ms से कम }, x: 64, y: 30, w: 110, size: 7.6, until: { line: 1, after: -0.2 } }
+              - { kind: count, line: 1, word: { en: fifty-seven, hi: सत्तावन }, after: -0.8, from: 1000, to: 257, suffix: " ms", dur: 1.2, label: { en: "INP", hi: "INP" }, x: 64, y: 32, size: 10, until: { line: 2, after: -0.2 } }
+              - { kind: count, line: 2, word: { en: fell by half, hi: आधा }, after: -0.3, to: 50, prefix: "−", suffix: "%", dur: 0.7, label: { en: "bounce rate", hi: "बाउंस रेट" }, x: 50, y: 32, size: 9 }
+              - { kind: count, line: 2, word: { en: forty-three, hi: तैंतालीस }, after: -0.3, to: 43, prefix: "+", suffix: "%", dur: 0.7, label: { en: "page views", hi: "पेज व्यूज़" }, x: 80, y: 32, size: 9 }
+              - { kind: line, line: 2, word: { en: costing readers, hi: पाठक छीन }, after: -0.4, text: { en: "Slow taps cost readers", hi: "धीमे टैप, खोए पाठक" }, accent: { en: cost readers, hi: खोए पाठक }, x: 64, y: 62, w: 110, size: 7.4 }
+            fx:
+              - { fx: confetti, line: 2, word: { en: forty-three, hi: तैंतालीस }, after: 0.4, at: [64, 40], n: 60, over: true }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 72 }
         say:
+          - en: Two real sites show what that is worth. redBus went from about nine hundred milliseconds to under four hundred.
+            hi: दो असली साइटें दिखाती हैं कि इसकी क़ीमत क्या है। redBus करीब नौ सौ मिलीसेकंड से घटकर चार सौ से नीचे आया।
+            speak: { hi: "दो असली साइटें दिखाती हैं कि इसकी क़ीमत क्या है। रेडबस करीब नौ सौ मिलीसेकंड से घटकर चार सौ से नीचे आया।" }
           - en: The Economic Times started with an INP of over one second. Its team brought it down to two hundred and fifty-seven milliseconds.
             hi: द इकोनॉमिक टाइम्स का INP शुरू में एक सेकंड से ज़्यादा था। उसकी टीम ने इसे दो सौ सत्तावन मिलीसेकंड तक ला दिया।
             speak: { hi: "द इकोनॉमिक टाइम्स का आई एन पी शुरू में एक सेकंड से ज़्यादा था। उसकी टीम ने इसे दो सौ सत्तावन मिलीसेकंड तक ला दिया।" }
@@ -176,16 +240,24 @@ chapters:
       - id: switched-off
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Structured data in 2026", hi: "2026 में स्ट्रक्चर्ड डेटा" }
-            items:
-              - { tone: dont, icon: archive, text: { en: "FAQ rich results: gone since 7 May 2026", hi: "FAQ रिच रिज़ल्ट: 7 मई 2026 से बंद" }, accent: { en: gone, hi: बंद }, line: 0 }
-              - { tone: dont, icon: archive, text: { en: "Course, salary and vehicle results: removed in 2025", hi: "कोर्स, सैलरी और वाहन रिज़ल्ट: 2025 में हटाए गए" }, line: 1 }
-              - { icon: shopping-bag, text: { en: "Product and review snippet: still shown", hi: "प्रोडक्ट और रिव्यू स्निपेट: अब भी दिखते हैं" }, line: 2 }
-              - { icon: building, text: { en: "Local business, event, vacation rental: still shown", hi: "लोकल बिज़नेस, इवेंट, वेकेशन रेंटल: अब भी दिखते हैं" }, line: 2 }
-              - { icon: sparkles, text: { en: "AI Overviews: no special markup needed", hi: "AI ओवरव्यू: किसी ख़ास मार्कअप की ज़रूरत नहीं" }, line: 3 }
-            source: "Google Search Central, documentation updates and search gallery, 2026"
+            set: night-desk
+            tag: { en: "Google Search Central", hi: "गूगल सर्च सेंट्रल" }
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-seo, x: 20, y: 97, h: 66, enter: fade, acts: [{ do: hop, line: 0, word: { en: every page, hi: हर पेज }, amt: 3 }, { do: shake, line: 0, word: { en: no longer appear, hi: दिखते ही नहीं }, amt: 1.6 }, { do: hop, line: 2, word: { en: still lists, hi: अब भी }, amt: 4 }, { do: hop, line: 3, word: { en: no special, hi: कोई ख़ास }, amt: 6 }] }
+              - { art: icon-message-circle, x: 64, y: 92, h: 28, line: 0, word: { en: FAQ markup, hi: FAQ मार्कअप }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 0, word: { en: no longer appear, hi: दिखते ही नहीं }, after: 0.1 }, { do: leave, line: 1, after: -0.2 }] }
+            words:
+              - { kind: stamp, style: board, tone: bad, line: 0, word: { en: no longer appear, hi: दिखते ही नहीं }, after: -0.2, text: { en: "FAQ results: gone", hi: "FAQ रिज़ल्ट: बंद" }, x: 64, y: 30, size: 6.6, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, after: 0.0, text: { en: "Also gone: course info, salary, vehicles", hi: "ये भी बंद: कोर्स, सैलरी, वाहन" }, accent: { en: Also gone, hi: ये भी बंद }, x: 64, y: 34, w: 110, size: 6.4, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, after: 0.0, text: { en: "Still shown: product, reviews, local business, events, rentals", hi: "अब भी दिखते हैं: प्रोडक्ट, रिव्यू, लोकल बिज़नेस, इवेंट, रेंटल" }, accent: { en: Still shown, hi: अब भी दिखते हैं }, x: 64, y: 30, w: 110, size: 6, until: { line: 3, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: keep them true, hi: मेल खाता }, after: -0.2, text: { en: "Keep them true to the page", hi: "पेज से बिल्कुल मेल खाता" }, x: 64, y: 50, w: 110, size: 6.4, until: { line: 3, after: -0.2 } }
+              - { kind: line, line: 3, word: { en: no special, hi: कोई ख़ास }, after: -0.3, text: { en: "AI Overviews: no special markup", hi: "AI ओवरव्यू: कोई ख़ास मार्कअप नहीं" }, accent: { en: no special markup, hi: कोई ख़ास मार्कअप नहीं }, x: 64, y: 36, w: 110, size: 7.4 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.45, reach: 72 }
         say:
           - en: Many sites still put FAQ markup, the structured data that labels questions for Google, on every page. But since the seventh of May 2026, FAQ rich results no longer appear in Google at all.
             hi: कई साइटें अब भी हर पेज पर FAQ मार्कअप लगाती हैं, यानी वह स्ट्रक्चर्ड डेटा जो गूगल के लिए सवालों पर लेबल लगाता है। लेकिन सात मई 2026 से FAQ रिच रिज़ल्ट गूगल में दिखते ही नहीं।
@@ -204,49 +276,54 @@ chapters:
       - id: result
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            side: left
-            kicker: { en: "Two results, one search", hi: "एक खोज, दो रिज़ल्ट" }
-            title: { en: "Which one gets the click?", hi: "क्लिक किसे मिलता है?" }
-            platform: google
-            format: search
-            query: { en: alleppey houseboat price, hi: एलेप्पी हाउसबोट का दाम }
-            results:
-              - { url: "sunriseholidays.example › kerala › houseboat", title: { en: "Alleppey houseboat: what one night costs and includes", hi: "एलेप्पी हाउसबोट: एक रात का ख़र्च और क्या शामिल है" }, snippet: { en: "From ₹8,500 a night for two, meals included. Photos from our December trip…", hi: "दो लोगों के लिए ₹8,500 प्रति रात से, खाना शामिल। हमारी दिसंबर की ट्रिप की फ़ोटो…" }, best: true, line: 1 }
-              - { url: "cheap-trips.example › houseboat", title: { en: "Best houseboat Kerala cheap houseboat Kerala 2026", hi: "बेस्ट हाउसबोट केरल सस्ता हाउसबोट केरल 2026" }, snippet: { en: "Houseboat Kerala is the best houseboat in Kerala…", hi: "हाउसबोट केरल केरल का सबसे अच्छा हाउसबोट है…" }, line: 0 }
-            callouts:
-              - { text: { en: Repeated phrases say nothing new, hi: दोहराए शब्द कुछ नया नहीं कहते }, line: 0 }
-              - { text: { en: "A price, what's included and first-hand photos", hi: "दाम, क्या शामिल है, और अपनी खींची फ़ोटो" }, accent: { en: first-hand, hi: अपनी खींची }, line: 1 }
-              - { text: { en: No need for a page per phrasing, hi: हर तरह के शब्दों के लिए अलग पेज की ज़रूरत नहीं }, line: 2 }
-            source: "Example search. Guidance: Google Search Central, 2026"
+            set: road
+            tag: { en: "Two results for one search · Example", hi: "एक सर्च के दो रिज़ल्ट · उदाहरण" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: family, x: 20, y: 97, h: 56, enter: fade, acts: [{ do: tilt, line: 0, word: { en: nothing, hi: ऐसा कुछ नहीं }, rot: -4 }, { do: tilt, line: 1, rot: 0 }, { do: hop, line: 1, word: { en: real trip, hi: असली ट्रिप }, amt: 6 }] }
+              - { art: icon-search, x: 52, y: 92, h: 22, line: 2, word: { en: every way, hi: हर तरह }, after: -0.2, enter: pop, idle: float, shadow: 1, acts: [{ do: leave, line: 2, word: { en: not needed, hi: ज़रूरत नहीं }, after: 0.1 }] }
+              - { art: icon-search, x: 66, y: 92, h: 22, line: 2, word: { en: every way, hi: हर तरह }, after: 0.1, enter: pop, idle: float, shadow: 1, acts: [{ do: leave, line: 2, word: { en: not needed, hi: ज़रूरत नहीं }, after: 0.2 }] }
+              - { art: icon-search, x: 80, y: 92, h: 22, line: 2, word: { en: every way, hi: हर तरह }, after: 0.4, enter: pop, idle: float, shadow: 1, acts: [{ do: leave, line: 2, word: { en: not needed, hi: ज़रूरत नहीं }, after: 0.3 }] }
+            words:
+              - { kind: card, line: 0, after: 0.0, icon: search, text: { en: "Goa trip | Goa trips | Goa trip packages", hi: "गोवा ट्रिप | गोवा ट्रिप्स | गोवा पैकेज" }, x: 64, y: 54, w: 100, size: 5, until: { line: 2, after: -0.2 } }
+              - { kind: card, line: 1, after: 0.0, icon: badge-check, tone: gold, text: { en: "Goa for families: ₹42,000, flights and hotel, real photos", hi: "परिवारों के लिए गोवा: ₹42,000, फ़्लाइट और होटल, असली फ़ोटो" }, x: 64, y: 30, w: 100, size: 5, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: made visible, hi: सामने दिखता }, after: -0.5, text: { en: "Experience you can see", hi: "दिखता हुआ अनुभव" }, accent: { en: Experience, hi: अनुभव }, x: 64, y: 76, w: 100, size: 6.6, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: synonyms, hi: समानार्थी }, after: -0.3, text: { en: "One page, every way of asking", hi: "एक पेज, हर तरह का सवाल" }, accent: { en: One page, hi: एक पेज }, x: 64, y: 36, w: 100, size: 7.4 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 72 }
         say:
           - en: Look at the second result. It repeats the search words, and tells the reader nothing they did not already type.
             hi: दूसरा रिज़ल्ट देखिए। वह खोज के शब्द दोहराता है, और पाठक को ऐसा कुछ नहीं बताता जो उसने पहले से टाइप न किया हो।
           - en: The first one gives a price, what is included, and photos from a real trip. That is the experience part of E-E-A-T, made visible.
-            speak: { en: "The first one gives a price, what is included, and photos from a real trip. That is the experience part of E, E, A, T, made visible.", hi: "पहला दाम बताता है, क्या शामिल है बताता है, और असली ट्रिप की फ़ोटो दिखाता है। यही ई ई ए टी का अनुभव वाला हिस्सा है, सामने दिखता हुआ।" }
             hi: पहला दाम बताता है, क्या शामिल है बताता है, और असली ट्रिप की फ़ोटो दिखाता है। यही E-E-A-T का अनुभव वाला हिस्सा है, सामने दिखता हुआ।
+            speak: { en: "The first one gives a price, what is included, and photos from a real trip. That is the experience part of E, E, A, T, made visible.", hi: "पहला दाम बताता है, क्या शामिल है बताता है, और असली ट्रिप की फ़ोटो दिखाता है। यही ई ई ए टी का अनुभव वाला हिस्सा है, सामने दिखता हुआ।" }
           - en: And skip the page for every way of asking. Google says its systems understand synonyms, so long-tail variations are not needed.
             hi: और हर तरह से पूछे गए सवाल के लिए अलग पेज मत बनाइए। गूगल कहता है कि उसके सिस्टम समानार्थी शब्द समझते हैं, इसलिए हर छोटे बदलाव वाले पेज की ज़रूरत नहीं।
       - id: mass-produced
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: Using AI on your pages, hi: अपने पेजों पर AI का इस्तेमाल }
-            left:
-              label: { en: Against the spam rules, hi: स्पैम नियमों के ख़िलाफ़ }
-              text: { en: Hundreds of AI pages made to move rankings, hi: रैंकिंग बदलने के लिए बनाए सैकड़ों AI पेज }
-              note: { en: Google calls this a violation of its spam policies, hi: गूगल इसे अपनी स्पैम नीतियों का उल्लंघन कहता है }
-              line: 0
-            right:
-              label: { en: Fine by Google, hi: गूगल को मंज़ूर }
-              text: { en: AI helps draft. A person adds what they saw and checks it., hi: AI ड्राफ़्ट में मदद करे। इंसान अपना देखा हुआ जोड़े और जाँचे। }
-              accent: { en: what they saw, hi: अपना देखा हुआ }
-              note: { en: Say how it was made where readers would wonder, hi: "जहाँ पाठक सोचें, वहाँ बताइए कि यह कैसे बना" }
-              line: 1
-            verdict: { text: { en: The tool is not the problem. The purpose is., hi: टूल समस्या नहीं है। मक़सद है। }, accent: { en: The purpose is., hi: मक़सद है। }, line: 2 }
-            source: "Google Search Central, Creating helpful content"
+            set: airport
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-copywriter, x: 20, y: 97, h: 64, enter: fade, acts: [{ do: hop, line: 0, word: { en: does not ban, hi: रोक नहीं }, amt: 4 }, { do: strain, line: 0, word: { en: churn out, hi: भरमार }, dur: 1.4 }, { do: hop, line: 1, word: { en: first draft, hi: पहले ड्राफ़्ट }, amt: 4 }] }
+              - { art: hero-researcher, x: 80, y: 97, h: 64, line: 1, word: { en: a person, hi: वह इंसान }, after: -0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: checks every fact, hi: हर बात जाँचे }, amt: 6 }] }
+              - { art: icon-badge-check, x: 64, y: 90, h: 26, line: 1, word: { en: checks every fact, hi: हर बात जाँचे }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: does not ban, hi: रोक नहीं }, after: -0.3, text: { en: "AI writing: allowed", hi: "AI से लिखना: मना नहीं" }, accent: { en: allowed, hi: मना नहीं }, x: 58, y: 24, w: 110, size: 7.6, until: { line: 0, word: { en: churn out, hi: भरमार }, after: -0.3 } }
+              - { kind: stamp, line: 0, word: { en: main purpose, hi: मुख्य मक़सद }, after: 0.0, text: { en: "Spam", hi: "स्पैम" }, x: 58, y: 40, size: 10, rot: -5, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: a person, hi: वह इंसान }, after: -0.2, text: { en: "AI drafts. A person adds what they saw.", hi: "AI ड्राफ़्ट करे। इंसान अपना देखा जोड़े।" }, accent: { en: A person, hi: इंसान }, x: 50, y: 26, w: 120, size: 6.6, until: { line: 2, after: -0.2 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: churn out, hi: भरमार }, after: -0.2, n: 40, dur: 1.4, from: [20, 70], gone: { line: 0, word: { en: main purpose, hi: मुख्य मक़सद }, after: -0.5 } }
+              - { fx: paint, style: wall, line: 2, word: { en: purpose is, hi: मक़सद है }, after: -0.3, text: { en: "Purpose", hi: "मक़सद" }, tone: gold, at: [50, 36], w: 70, size: 30 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: Google does not ban AI writing. It bans using it to churn out pages whose main purpose is to manipulate rankings.
             hi: गूगल AI से लिखने पर रोक नहीं लगाता। वह रोक लगाता है ऐसे पेजों की भरमार पर, जिनका मुख्य मक़सद रैंकिंग से छेड़छाड़ हो।
@@ -278,3 +355,28 @@ chapters:
           - { do: type, target: { label: "Address (only without an editor account)" }, text: "https://sunriseholidays.example", line: 1 }
           - { do: click, target: { role: button, name: Add site }, line: 1 }
           - { do: ring, target: { text: "A health check runs each time the site is read" }, line: 1 }
+      - id: this-week
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 52, zoom: 1.06 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 18, y: 97, h: 34, enter: fade, acts: [{ do: hop, line: 1, word: { en: who wrote it, hi: किसने लिखा }, amt: 4 }] }
+              - { art: icon-smartphone, x: 40, y: 92, h: 26, line: 1, word: { en: answer faster, hi: तेज़ }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: answer faster, hi: तेज़ }, after: 0.2, to: 0.8 }] }
+            words:
+              - { kind: line, line: 0, after: -0.2, text: { en: "Forget the word count", hi: "शब्दों की गिनती भूलिए" }, accent: { en: Forget, hi: भूलिए }, x: 62, y: 26, w: 120, size: 8.4, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: answer faster, hi: तेज़ }, after: -0.3, text: { en: "One page, faster", hi: "एक पेज, और तेज़" }, accent: { en: faster, hi: और तेज़ }, x: 62, y: 26, w: 120, size: 8.4 }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: who wrote it, hi: किसने लिखा }, after: 0.2, text: { en: "Who, how, why", hi: "कौन, कैसे, क्यों" }, x: 62, y: 48, size: 7, rot: -2 }
+            fx:
+              - { fx: confetti, line: 1, word: { en: and why, hi: और क्यों }, after: 0.3, at: [62, 40], n: 70, over: true }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 72 }
+        say:
+          - en: So this week, forget the word count.
+            hi: तो इस हफ़्ते, शब्दों की गिनती भूल जाइए।
+          - en: Make one page answer faster, and show who wrote it, how, and why.
+            hi: एक पेज को तेज़ बनाइए, और दिखाइए कि उसे किसने लिखा, कैसे, और क्यों।

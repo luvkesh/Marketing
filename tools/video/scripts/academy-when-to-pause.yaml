@@ -133,7 +133,7 @@ chapters:
           - { do: ring, target: { text: "Stop anything new from going out" }, line: 2 }
           - { do: zoom, target: { css: "div:has(> [aria-label='Pause this brand'])" }, scale: 1.6, line: 3 }
           - { do: ring, target: { role: region, name: Pause this brand }, line: 4 }
-          - { do: ring, target: { role: region, name: Pause the organization }, line: 4 }
+          - { do: ring, target: { role: region, name: Pause the business }, line: 4 }
       - id: triggers
         type: motion
         motion:

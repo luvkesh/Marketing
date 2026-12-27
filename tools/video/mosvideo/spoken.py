@@ -337,8 +337,12 @@ def patient(ask: Callable[[], dict[str, Any]], naps: Callable[[float], None] = t
             if e.code != 429 and e.code < 500:
                 raise RuntimeError(f"{e.code} {why[:400]}") from None
             told = re.search(r'"retryDelay":\s*"(\d+)', why)
-            naps(min(120, int(told.group(1)) + 1 if told else 5 * 2**turn))
-        except (urllib.error.URLError, TimeoutError):
+            nap = min(120, int(told.group(1)) + 1 if told else 5 * 2**turn)
+            limit = re.search(r'"quotaId":\s*"([^"]+)"', why)
+            print(f"refused ({e.code}{', ' + limit.group(1) if limit else ''}), waiting {nap} s", flush=True)
+            naps(nap)
+        except (urllib.error.URLError, TimeoutError) as e:
+            print(f"no answer ({e}), waiting", flush=True)
             naps(5 * 2 ** min(turn, 4))
     raise RuntimeError("no answer after ten tries")
 

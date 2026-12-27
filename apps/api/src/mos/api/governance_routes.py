@@ -1054,8 +1054,10 @@ async def _waiting_decisions(
     # Only what can be approved now: a version whose checks have not passed waits on its
     # writer, not on the approver.
     briefs = [b for b in briefs if await qa.passed(session, "content_brief", b.id)]
-    masters = [m for m in masters if await qa.passed(session, "master_content", m.id)]
-    adaptations = [a for a in adaptations if await qa.passed(session, "channel_adaptation", a.id)]
+    masters = [m for m in masters if await qa.approvable(session, "master_content", m.id)]
+    adaptations = [
+        a for a in adaptations if await qa.approvable(session, "channel_adaptation", a.id)
+    ]
     headlines = {m.id: m.headline for m in masters}
     missing = {a.master_content_id for a in adaptations} - set(headlines)
     if missing:

@@ -103,13 +103,27 @@ def can_manage_task(ctx: OrgContext, task: ScheduledTask, kind: Kind) -> bool:
     )
 
 
+# The permissions kinds need, in the words people see (the Team page's labels), for the
+# sentences stored on tasks and runs and shown on Schedules and in the chat: never a key.
+RIGHT_WORDS: Final[dict[str, str]] = {
+    "analytics.read": "see results",
+    "knowledge.write": "change the knowledge library",
+    "approvals.decide": "approve or turn down requests",
+}
+# Who else may change a task someone set up (``Kind.others``), in words.
+OTHERS_WORDS: Final[dict[str, str]] = {
+    "reports.write": "a person who may make and change reports",
+    "members.manage": "a person who may change the team's rights",
+}
+
+
 def _manage_task(ctx: OrgContext, brand_id: UUID, task: ScheduledTask, kind: Kind) -> UUID:
     who = _manage(ctx, brand_id, kind)
     if kind.others is not None and task.created_by != who and kind.others not in ctx.permissions:
         raise ProblemError(
             403,
             "not_your_task",
-            "someone else set this up: only they, or a person who may edit reports, can change it",
+            f"someone else set this up: only they, or {OTHERS_WORDS[kind.others]}, can change it",
             f"requires '{kind.others}'",
         )
     return who
@@ -676,7 +690,8 @@ async def _runs_as(session: AsyncSession, task: ScheduledTask, kind: Kind) -> Or
     if kind.permission not in ctx.permissions:
         return Refusal(
             "permission_lost",
-            f"The person it runs as no longer has the permission it needs ({kind.permission}).",
+            "The person it runs as may no longer "
+            f"{RIGHT_WORDS.get(kind.permission, 'do this kind of task')}.",
         )
     return ctx
 

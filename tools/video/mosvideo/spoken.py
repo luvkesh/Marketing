@@ -38,13 +38,13 @@ import soundfile as sf
 import yaml
 
 from mosvideo import gemini, hear
-from mosvideo.pace import _weight as weight
-from mosvideo.pace import rests
+from mosvideo.pace import rests, sentences, weight
 from mosvideo.script import Script
 from mosvideo.series import COURSE, PREFIX
 
 Audio = np.ndarray[Any, Any]
 
+VERSION = 1  # raise it when takes are cut or finished differently: the films are then drawn again
 HERE = Path(__file__).resolve().parents[1]
 FEEL = HERE / "feel"
 KEPT = HERE / ".cache/spoken"
@@ -52,12 +52,14 @@ RATE = 24_000
 MODEL = gemini.MODELS[0]
 LISTENER = "gemini-3.8-flash"
 WOMAN, MAN = "Sulafat", "Puck"
+# The films change voice together, once every passage of theirs is in the bucket. Until then
+# they keep the voices they have.
+READY = False
 PASSAGE = 1000  # letters, about 75 seconds: a longer take can drift from its voice
 MEN = {"michael", "fenrir"}
 WORKERS = 4  # passages asked for at once
 TRIES = 3  # a passage that cannot be cut or says other words is asked for again
 HEARD = 0.6  # of a Hindi line's letters: below this other words were said
-SENTENCE = re.compile(r"(?<!\b[A-Z]\.[A-Z])(?<!\b[A-Z])[.!?।…]+[\"”’)]*\s+")
 # "Long pause", as it was once heard in the voice instead of a pause.
 MARK = re.compile(r"\b(?:short|long)[ -]pause|(?:शॉ|शो)र्ट\s*पॉ?ज|(?:लॉ|लौ|लां)(?:न्ग|ंग)\s*पॉ?ज", re.IGNORECASE)
 MARKED = re.compile(r"\[([^\]]+)\]\(/[^)]*/\)")
@@ -115,11 +117,6 @@ class Passage:
         return out
 
 
-def sentences(text: str) -> list[str]:
-    cuts = [0, *(m.end() for m in SENTENCE.finditer(text)), len(text)]
-    return [s for a, b in pairwise(cuts) if (s := text[a:b].strip())]
-
-
 @lru_cache(maxsize=2)
 def _women(course: Path) -> dict[str, bool]:
     """Which lessons the woman tells: every other chapter of a course, from its first."""
@@ -142,6 +139,11 @@ def directed(script_id: str) -> bool:
     """Whether a film is told in these voices: one that has directions. The others wait, since
     their words may still be rewritten and every passage is paid for."""
     return (FEEL / f"{script_id}.yaml").exists()
+
+
+def told(script_id: str) -> bool:
+    """Whether a film is drawn with these voices already (READY)."""
+    return READY and directed(script_id)
 
 
 def feelings(script_id: str) -> dict[str, Any]:

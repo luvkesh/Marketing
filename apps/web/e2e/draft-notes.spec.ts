@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { hydrated, onboard, openPage } from "./helpers";
-import { dayFromNow, marketer, planEntry } from "./studio-helpers";
+import { dayFromNow, marketer, planEntry, sendForChecks } from "./studio-helpers";
 
 test("studio: a reviewer suggests changes on a draft, the writer puts them in and answers a comment", async ({ browser }) => {
   test.setTimeout(120_000);
@@ -33,7 +33,7 @@ test("studio: a reviewer suggests changes on a draft, the writer puts them in an
   await writer.getByRole("button", { name: "Save version" }).click();
   await writer.waitForURL(/\/studio\/content\//);
   const firstUrl = writer.url();
-  await writer.getByRole("button", { name: "Send for checks" }).click();
+  await sendForChecks(writer);
   await expect(writer.getByTestId("qa-check").first()).toBeVisible();
 
   // The reviewer selects the headline in the draft: the form takes the words.
@@ -103,7 +103,7 @@ test("studio: a reviewer suggests changes on a draft, the writer puts them in an
   await expect(mine.getByText("Changed in version 2")).toHaveCount(2);
 
   // Approving settles what is left.
-  await writer.getByRole("button", { name: "Send for checks" }).click();
+  await sendForChecks(writer);
   await expect(writer.getByTestId("qa-check").first()).toBeVisible();
   await owner.goto(writer.url());
   await owner.getByRole("button", { name: "Approve content" }).click();

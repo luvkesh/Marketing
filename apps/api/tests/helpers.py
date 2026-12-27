@@ -8,14 +8,19 @@ import httpx
 import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from mos.agents.models import AgentExecution
 from mos.connectors.stock import Library
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
+from mos.core.ids import uuid7
 from mos.core.malware import Scanner
 from mos.core.storage import ObjectStore
+from mos.creative import qa as creative_qa
+from mos.creative import qa_team
+from mos.creative.models import OPEN_QA_TEAM_RUN, QaTeamRun
 from mos.governance import service as governance
 from mos.governance.autonomy import Proposed
 from mos.iam.auth import TokenVerifier, Verifier
@@ -170,15 +175,19 @@ async def upload_document(
     *,
     declared_size: int | None = None,
     filename: str = "doc.txt",
+    source: str | None = "own",
 ) -> dict[str, object]:
+    body: dict[str, object] = {
+        "title": "Doc",
+        "filename": filename,
+        "content_type": content_type,
+        "size_bytes": declared_size or len(data),
+    }
+    if source is not None:
+        body["source"] = source
     r = await client.post(
         f"{base}/knowledge/documents",
-        json={
-            "title": "Doc",
-            "filename": filename,
-            "content_type": content_type,
-            "size_bytes": declared_size or len(data),
-        },
+        json=body,
         headers=auth(owner),
     )
     assert r.status_code == 201, r.text
@@ -220,3 +229,86 @@ async def set_level(
         action_type=action_type,
         acknowledged=found.digest,
     )
+
+
+async def qa_team_reads(
+    maker: async_sessionmaker[AsyncSession],
+    org_id: UUID,
+    version_id: UUID,
+    *,
+    asked: tuple[UUID, UUID, str] | None = None,
+) -> None:
+    """The QA team's workflow does not run in API tests: when a QA team run is open on the
+    version (a person sent their own version to QA), each of its reviewers reads it and
+    passes it, through the same service calls the workflow makes; when the test recorded AI
+    reviews itself, the run just ends with those. Approving needs that
+    (``mos.creative.qa.not_passed_reason``). ``asked`` (brand, person, subject type) first
+    opens a run when none is open, as a person asking the QA team would: for a version an
+    agent wrote, which its production workflow would have had read."""
+    ctx = OrgContext(org_id, "system", None)
+    async with tenant_session(ctx, maker) as s:
+        row = await s.scalar(
+            select(QaTeamRun).where(
+                QaTeamRun.version_id == version_id, QaTeamRun.status.in_(OPEN_QA_TEAM_RUN)
+            )
+        )
+        if row is None and asked is not None:
+            brand_id, person, subject_type = asked
+            row = QaTeamRun(
+                organization_id=org_id,
+                brand_id=brand_id,
+                subject_type=subject_type,
+                version_id=version_id,
+                reviewers=qa_team.team(),
+                trigger="asked",
+                requested_by=person,
+            )
+            s.add(row)
+            await s.flush()
+        if row is None:
+            return
+        if await creative_qa.ai_outcomes(s, row.subject_type, version_id):
+            # The test recorded the reviews it wants: the run ends with those.
+            await qa_team.finish(s, ctx, row.id)
+            return
+        row = await qa_team.start(s, ctx, row.id, uuid7())
+        for agent in list(row.reviewers):
+            if row.status != "working":
+                break
+            critic = agent == qa_team.CRITIC
+            run = AgentExecution(
+                organization_id=org_id,
+                brand_id=row.brand_id,
+                agent_id=agent,
+                agent_version=1,
+                definition_hash="0" * 64,
+                runtime_template="hybrid",
+                runtime_version=1,
+                input_contract="qa.critic_request@1" if critic else "brand_guardian.request@1",
+                output_contract=qa_team.CRITIC_CONTRACT if critic else "brand_guardian.review@1",
+                input_hash="1" * 64,
+                status="succeeded",
+                output=(
+                    {
+                        "verdict": "pass",
+                        "score": 95,
+                        "strengths": ["Clear"],
+                        "issues": [],
+                        "confidence": "high",
+                    }
+                    if critic
+                    else {"verdict": "pass", "issues": [], "confidence": "high"}
+                ),
+                checks=[],
+                tool_calls=[],
+                cost_nanos=0,
+                cost_limit_nanos=500_000_000,
+                currency="USD",
+                over_limit=False,
+                latency_ms=10,
+                requested_by_type="workflow",
+            )
+            s.add(run)
+            await s.flush()
+            row = await qa_team.reviewed(s, ctx, row.id, agent, run.id)
+        await qa_team.finish(s, ctx, row.id)

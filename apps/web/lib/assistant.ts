@@ -2,7 +2,10 @@ import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
 import { problemState } from "./form";
+import { kpiName } from "./kpi-names";
+import { ACTION_NAMES, DEPARTMENTS } from "./names";
 import { NAV } from "./nav";
+import { rightLabel } from "./team";
 import { count } from "@/lib/numbers";
 
 /**
@@ -193,15 +196,23 @@ const STEP_UP_ACTION: Record<string, string> = {
   "policy.change": "Change the rules",
 };
 
-/** What the assistant suggested for a setting, in plain words, for "Show details". */
+/**
+ * What the assistant suggested for a setting, in plain words, for "Show details". Only values
+ * from the app's own lists are shown, by their labels: anything else is left out, so model
+ * text never reads as a suggestion the app made.
+ */
 export function prefillLines(prefill: Destination["prefill"]): string[] {
   if (!prefill) return [];
   const lines: string[] = [];
-  const action = typeof prefill.action === "string" ? prefill.action : null;
-  if (action) lines.push(STEP_UP_ACTION[action] ?? action);
-  if (typeof prefill.level === "number") lines.push(`Suggested level: ${prefill.level} of 5`);
-  if (typeof prefill.department === "string") lines.push(`Kind of work: ${prefill.department}`);
-  if (typeof prefill.action_type === "string") lines.push(`Action: ${prefill.action_type}`);
+  const action = typeof prefill.action === "string" ? STEP_UP_ACTION[prefill.action] : undefined;
+  if (action) lines.push(action);
+  if (typeof prefill.level === "number" && Number.isInteger(prefill.level) && prefill.level >= 1 && prefill.level <= 5) {
+    lines.push(`Suggested level: ${prefill.level} of 5`);
+  }
+  const department = typeof prefill.department === "string" ? DEPARTMENTS[prefill.department] : undefined;
+  if (department) lines.push(`Kind of work: ${department.name}`);
+  const actionType = typeof prefill.action_type === "string" ? ACTION_NAMES[prefill.action_type] : undefined;
+  if (actionType) lines.push(`Action: ${actionType}`);
   if (prefill.scope === "org") lines.push("For: everything in the organization");
   if (prefill.scope === "brand") lines.push("For: this brand only");
   return lines;
@@ -246,7 +257,7 @@ const PROBLEMS: Record<string, string> = {
   conversation_full: "This conversation is full. Start a new conversation.",
   daily_limit: "You have reached today's message limit. You can ask again tomorrow.",
   validation_failed: `Write a message of up to ${count(MAX_TEXT)} characters.`,
-  proposal_used: "This request was already confirmed.",
+  proposal_used: "This request was already answered, in another window or tab.",
   proposal_expired: "This request expired. Ask again if you still want it.",
   proposal_not_runnable: "This request cannot be done from the chat any more. Ask again.",
   forbidden: "Your role does not allow this. Ask your Super Admin or an admin.",
@@ -280,9 +291,105 @@ const DROP_REASON: Record<string, string> = {
   id_not_read: "named a record the AI had not read",
   another_page_given: "pointed to a second page (a reply links to one)",
   not_read: "was not something the AI had read",
+  month_passed: "asked for a month that has already passed",
+  unknown_task: "named a scheduled task this brand does not have",
+  task_active: "was about a scheduled task that is already running",
+  task_paused: "was about a scheduled task that is already paused",
+  task_removed: "was about a scheduled task that was removed",
+  unknown_site: "named a site this brand does not have",
+  unknown_source: "named a search report this brand does not have",
 };
 
 /** "A request is something your role cannot do." */
 export function droppedSentence(item: Dropped): string {
-  return `${DROP_KIND[item.kind]} ${DROP_REASON[item.reason] ?? "could not be checked"}.`;
+  return `${DROP_KIND[item.kind]} ${DROP_REASON[item.reason] ?? "was left out by the checks"}.`;
+}
+
+/**
+ * Each request the assistant may pass on (mos.assistant.actions.ACTIONS), as "I can't … for
+ * you". A test checks every action has words.
+ */
+const ACTION_WORDS: Record<string, string> = {
+  "research.ask": "ask the research agent",
+  "research.keywords": "ask the keyword analyst",
+  "research.detect_trends": "look for rising searches",
+  "planning.monthly_plan": "ask the planner for a month's plan",
+  "opportunities.suggest": "ask the opportunity analyst for ideas",
+  "website.seo_suggest": "ask the SEO strategist",
+  "schedule.results_report": "set up a results report",
+  "schedule.trend_check": "set up a trend check",
+  "schedule.ai_search_check": "set up an AI search check",
+  "schedule.weekly_review": "set up the weekly review",
+  "schedule.research_question": "set up a scheduled research question",
+  "schedule.pause": "pause that scheduled task",
+  "schedule.resume": "resume that scheduled task",
+  "schedule.remove": "remove that scheduled task",
+  "autonomy.change": "change how much the AI may do alone",
+  "budget.change": "change a budget",
+  "pause.change": "pause the AI or start it again",
+  "policy.change": "change the rules",
+};
+
+/**
+ * What the checks left out of a reply that the person must not miss, as sentences shown in
+ * the reply itself (never inside "Show details"): a request that was not passed on, so the
+ * reply's own words never read as if it had been. Written here, never from model text.
+ */
+export function leftOutNotices(message: Pick<Message, "dropped">): string[] {
+  const lines: string[] = [];
+  for (const item of message.dropped) {
+    let line: string | null = null;
+    if (item.kind === "proposal") {
+      const what = ACTION_WORDS[item.key];
+      if (item.reason === "permission_missing") {
+        line = what
+          ? `I can't ${what} for you: your role can't do that. Nothing was asked or changed. An admin can help.`
+          : "I left out a request your role can't make. Nothing was asked or changed.";
+      } else {
+        line = `${what ? `I did not ${what}` : "I left out a request"}: it ${DROP_REASON[item.reason] ?? "did not pass the checks"}. Nothing was asked or changed.`;
+      }
+    } else if (item.kind === "destination" && item.reason === "role_cannot_open") {
+      line = "The page I meant is one your role can't open, so there is no link to it.";
+    }
+    if (line && !lines.includes(line)) lines.push(line);
+  }
+  return lines;
+}
+
+/** The right a request needs, in the Team page's words ("Change the knowledge library"). */
+export function permissionText(permission: string): string {
+  const label = rightLabel(permission);
+  return label === permission ? "a right your role may not have" : `the right \u201c${label}\u201d`;
+}
+
+const SOURCE_KIND: Record<string, string> = {
+  kpi: "Result",
+  calculation: "A worked-out result",
+  observation: "A measured number",
+  finding: "A research finding",
+  source: "A research source",
+  trend: "A rising search",
+  fact: "A business fact",
+  claim: "An approved claim",
+  guideline: "Your brand guidelines",
+  document: "A document in your knowledge library",
+  audience: "A customer group",
+  learning: "A learning",
+  report: "A saved report",
+  spend: "Ad spend",
+  ad_campaign: "An ad campaign",
+  scheduled_task: "A scheduled task",
+};
+
+/** What an answer rests on (`kpi:ctr@1`, `finding:<id>`), in words, never the raw ref. */
+export function sourceLabel(ref: string): string {
+  const at = ref.indexOf(":");
+  const kind = at > 0 ? ref.slice(0, at) : "";
+  if (kind === "kpi") return `Result: ${kpiName(ref.slice(at + 1).split("@")[0] ?? "")}`;
+  return SOURCE_KIND[kind] ?? "Something the assistant read";
+}
+
+/** Each kind once, in the order first named ("A research finding", "Result: Clicks"). */
+export function sourceLabels(refs: readonly string[]): string[] {
+  return [...new Set(refs.map(sourceLabel))];
 }

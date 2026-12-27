@@ -13,7 +13,7 @@ then extracts text in a sandboxed child process, chunks it and embeds the chunks
 import hashlib
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from typing import Final
+from typing import Final, Literal
 from uuid import UUID
 
 from sqlalchemy import and_, delete, not_, or_, select, text
@@ -39,6 +39,9 @@ from mos.knowledge.models import VERIFIED_STATUSES, KnowledgeChunk
 from mos.knowledge.models import KnowledgeDocument as Doc
 
 DOWNLOADABLE = frozenset(VERIFIED_STATUSES)
+# Where an uploaded file came from, as the person uploading it says (t3-05).
+DocumentSource = Literal["own", "outside"]
+TRUST_FOR_SOURCE: Final[dict[str, str]] = {"own": "internal", "outside": "external_untrusted"}
 
 
 @dataclass(frozen=True)
@@ -137,7 +140,12 @@ async def start_upload(
     filename: str,
     content_type: str,
     size_bytes: int,
+    source: DocumentSource = "outside",
 ) -> tuple[Doc, PresignedUpload]:
+    """``source`` says where the file came from: "own" (written by the company) or "outside"
+    (a competitor's brochure, a customer's PDF, a web page). Agents read outside files as
+    untrusted content whose instructions they never follow. Unsaid means outside: a file
+    wrongly marked outside only gets a warning, one wrongly marked own could steer the AI."""
     if content_type not in sniff.ALLOWED_TYPES:
         raise ProblemError(
             415,
@@ -159,7 +167,7 @@ async def start_upload(
         declared_type=content_type,
         size_bytes=size_bytes,
         storage_key=storage_key(ctx.org_id, brand_id, doc_id),
-        trust="internal",
+        trust=TRUST_FOR_SOURCE[source],
         status="awaiting_upload",
         scan_status="pending",
         uploaded_by=ctx.actor_id,
@@ -175,7 +183,13 @@ async def start_upload(
         "knowledge_document.upload_started",
         "knowledge_document",
         doc.id,
-        {"brand_id": str(brand_id), "declared_type": content_type, "size_bytes": size_bytes},
+        {
+            "brand_id": str(brand_id),
+            "declared_type": content_type,
+            "size_bytes": size_bytes,
+            "source": source,
+            "trust": doc.trust,
+        },
     )
     return doc, upload
 

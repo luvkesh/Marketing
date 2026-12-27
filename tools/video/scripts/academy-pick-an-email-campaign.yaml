@@ -221,9 +221,9 @@ chapters:
               - { art: traveller, x: 16, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: one button, hi: एक बटन }, after: 0.2, amt: 4 }, { do: hop, line: 1, word: { en: Bookings by, hi: एक तारीख़ }, amt: 5 }, { do: glow, line: 1, word: { en: Bookings by, hi: एक तारीख़ }, to: 0.6 }],
                   tall: { x: 78, y: 86, h: 42 }, square: { x: 15, y: 98, h: 44 } }
             words:
-              - { kind: stamp, tone: good, line: 0, word: { en: one action, hi: एक क़दम }, text: { en: "One offer. One button.", hi: "एक ऑफ़र। एक बटन।" }, x: 72, y: 80, size: 6.4, rot: -5, until: { line: 1, after: -0.2 },
+              - { kind: stamp, tone: good, line: 0, word: { en: one action, hi: एक क़दम }, text: { en: "One offer. One button.", hi: "एक ऑफ़र। एक बटन।" }, x: 72, y: 80, size: 6.4, rot: -5, until: { line: 1, after: -0.6 },
                   tall: { x: 50, y: 62, size: 5.2 }, square: { x: 60, y: 82, size: 4.6 } }
-              - { kind: line, line: 1, after: -0.1, text: { en: "Pick by the goal, not the mood.", hi: "मूड से नहीं, लक्ष्य से चुनिए।" }, accent: { en: the goal, hi: लक्ष्य से }, x: 64, y: 80, w: 70, size: 6.6, until: { line: 1, word: { en: Bookings by, hi: एक तारीख़ }, after: -0.15 },
+              - { kind: line, line: 1, after: -0.45, text: { en: "Pick by the goal, not the mood.", hi: "मूड से नहीं, लक्ष्य से चुनिए।" }, accent: { en: the goal, hi: लक्ष्य से }, x: 64, y: 80, w: 70, size: 6.6, until: { line: 1, word: { en: Bookings by, hi: एक तारीख़ }, after: -0.15 },
                   tall: { x: 50, y: 62, w: 84, size: 6.4 }, square: { x: 62, y: 82, w: 70, size: 5.2 } }
               - { kind: card, line: 1, word: { en: Bookings by, hi: एक तारीख़ }, icon: calendar, text: { en: "Bookings by a date?", hi: "एक तारीख़ तक बुकिंग?" }, note: { en: "A campaign email", hi: "तो कैंपेन ईमेल" }, accent: { en: by a date, hi: एक तारीख़ }, x: 64, y: 80, w: 70, size: 5.4,
                   tall: { x: 50, y: 62, w: 80, size: 5 }, square: { x: 62, y: 82, w: 62, size: 4.4 } }
@@ -335,7 +335,7 @@ chapters:
                   tall: { x: 50, y: 33, w: 84, size: 4.2 }, square: { x: 36, y: 36, w: 66, size: 3.5 } }
               - { kind: card, line: 0, word: { en: choose a kind, hi: क़िस्म चुने }, icon: mail, text: { en: "Choose a kind, and say why", hi: "क़िस्म चुनो, और वजह बताओ" }, accent: { en: say why, hi: वजह बताओ }, x: 34, y: 54, w: 92, size: 4.4,
                   tall: { x: 50, y: 44, w: 84, size: 4.2 }, square: { x: 36, y: 52, w: 66, size: 3.5 } }
-              - { kind: card, line: 0, word: { en: the number, hi: आँकड़े }, icon: chart-column, text: { en: "The action, and the number", hi: "क़दम, और आँकड़ा" }, x: 34, y: 70, w: 92, size: 4.4,
+              - { kind: card, line: 0, word: { en: the action, hi: क़दम }, icon: chart-column, text: { en: "The action, and the number", hi: "क़दम, और आँकड़ा" }, x: 34, y: 70, w: 92, size: 4.4,
                   tall: { x: 50, y: 55, w: 84, size: 4.2 }, square: { x: 36, y: 68, w: 66, size: 3.5 } }
               - { kind: stamp, tone: good, line: 1, after: 0.1, text: { en: "You can judge it", hi: "अब परख सकते हैं" }, x: 34, y: 88, size: 7, rot: -4,
                   tall: { x: 50, y: 68, size: 5.4 }, square: { x: 36, y: 86, size: 5.4 } }

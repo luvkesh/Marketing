@@ -62,7 +62,7 @@ test("email extras: a test to yourself, two subject lines and a set send time", 
   await planEntry(owner, "Monsoon newsletter", "Email newsletter", dayFromNow(30));
   const writerEmail = `writer-${stamp}@example.test`;
   const writer = await marketer(browser, owner, writerEmail);
-  await approvedAdaptation(owner, writer, "Five hill stations within two hours of the city, from 2,499 rupees.");
+  await approvedAdaptation(owner, writer, "Five hill stations within two hours of the city.");
 
   // A campaign with a second subject line.
   await openPage(writer, "Email");

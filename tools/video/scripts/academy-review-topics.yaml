@@ -208,8 +208,8 @@ chapters:
               - { icon: circle-pause, text: { en: "Words that match everything: “bad”, “problem”", hi: "हर चीज़ से मिलने वाले शब्द: “bad”, “problem”" }, accent: { en: match everything, hi: हर चीज़ से }, tone: dont, line: 1 }
               - { icon: search, text: { en: "A word is not an opinion: “The price was fair”", hi: "शब्द राय नहीं है: “The price was fair”" }, accent: { en: not an opinion, hi: राय नहीं }, tone: dont, line: 2 }
         say:
-          - en: Before you trust a count, check the words. Good ones are what customers really type. Stuck. Paise wapas.
-            speak: { en: "Before you trust a count, check the words. Good ones are what customers really type. Stuck. [Paise](/pˈɛsA/) [wapas](/wˈɑpəs/).", hi: "गिनती पर भरोसा करने से पहले, शब्द जाँचिए। अच्छे शब्द वे हैं जो ग्राहक सच में टाइप करते हैं। जैसे स्टक, या पैसे वापस।" }
+          - en: Before you trust a count, check the words. Good ones are what customers really type. Stuck, for example, or paise wapas.
+            speak: { en: "Before you trust a count, check the words. Good ones are what customers really type. Stuck, for example, or [paise](/pˈɛsA/) [wapas](/wˈɑpəs/).", hi: "गिनती पर भरोसा करने से पहले, शब्द जाँचिए। अच्छे शब्द वे हैं जो ग्राहक सच में टाइप करते हैं। जैसे स्टक, या पैसे वापस।" }
             hi: गिनती पर भरोसा करने से पहले, शब्द जाँचिए। अच्छे शब्द वे हैं जो ग्राहक सच में टाइप करते हैं। जैसे stuck, या paise wapas।
           - en: Send back words that match everything, like bad or problem. One theme would swallow all the others.
             speak: { hi: "ऐसे शब्द लौटा दीजिए जो हर चीज़ से मिल जाएँ, जैसे बैड या प्रॉब्लम। वरना एक ही थीम बाक़ी सबको निगल जाएगी।" }

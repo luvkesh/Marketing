@@ -362,10 +362,9 @@ async def move(
         row.decision_note = note
     else:
         if target == "approved":
-            if not await qa.passed(session, "channel_adaptation", row.id):
-                raise ProblemError(
-                    409, "qa_not_passed", "this version has not passed its QA review"
-                )
+            why = await qa.not_passed_reason(session, "channel_adaptation", row.id)
+            if why is not None:
+                raise ProblemError(409, "qa_not_passed", why)
             master = await session.get(MasterContent, row.master_content_id)
             if master is None or master.status != "approved":
                 raise ProblemError(

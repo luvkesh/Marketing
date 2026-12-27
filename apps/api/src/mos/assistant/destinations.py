@@ -358,6 +358,19 @@ class Checked:
     dropped: list[dict[str, str]]
 
 
+# Why ``check`` drops a page (the web app has a sentence for each; a test checks it).
+DROP_REASONS: Final = frozenset(
+    {
+        "unknown_page",
+        "role_cannot_open",
+        "page_has_no_record",
+        "record_id_invalid",
+        "record_id_not_read",
+        "record_required",
+    }
+)
+
+
 def _drop(key: str, reason: str) -> dict[str, str]:
     return {"kind": "destination", "key": key[:80], "reason": reason}
 

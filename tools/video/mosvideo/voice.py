@@ -21,11 +21,14 @@ import os
 import subprocess
 import sys
 from dataclasses import dataclass, replace
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import soundfile as sf
+
+from mosvideo import pace
 
 RATE = 24_000
 MODELS = Path(os.environ.get("MOSVIDEO_MODELS", Path(__file__).resolve().parents[1] / ".cache/models"))
@@ -218,12 +221,12 @@ def _say(text: str, voice: Voice) -> np.ndarray:
     return _trim(np.asarray(samples, dtype=np.float32))
 
 
-def voice_for(lang: str, narrator: str = "", music: str = "bright") -> Voice:
+def voice_for(lang: str, narrator: str = "", music: str = "bright", slower: float = 1.0) -> Voice:
     """The language's voice (the narrator's, when it has one), at the music's pace, or its
     fallback when Polly cannot be reached."""
     v = NARRATORS.get(narrator, {}).get(lang) or VOICES[lang]
-    if v.engine == "kokoro" and PACE.get(music, 1.0) != 1.0:
-        v = replace(v, speed=round(v.speed * PACE[music], 3))
+    if v.engine == "kokoro" and PACE.get(music, 1.0) * slower != 1.0:
+        v = replace(v, speed=round(v.speed * PACE.get(music, 1.0) * slower, 3))
     if v.engine == "polly" and not polly_ready():
         if v.fallback is None:
             raise RuntimeError(f"{lang}: Polly needs AWS credentials")
@@ -241,13 +244,13 @@ def key(text: str, lang: str, v: Voice | None = None) -> str:
     ]
 
 
-def take_path(text: str, lang: str, narrator: str = "", music: str = "bright") -> Path:
-    return CACHE / lang / f"{key(text, lang, voice_for(lang, narrator, music))}.flac"
+def take_path(text: str, lang: str, narrator: str = "", music: str = "bright", slower: float = 1.0) -> Path:
+    return CACHE / lang / f"{key(text, lang, voice_for(lang, narrator, music, slower))}.flac"
 
 
-def speak(text: str, lang: str, narrator: str = "", music: str = "bright") -> np.ndarray:
+def speak(text: str, lang: str, narrator: str = "", music: str = "bright", slower: float = 1.0) -> np.ndarray:
     """One line, 24 kHz mono float32, silence trimmed; from the cache when said before."""
-    v = voice_for(lang, narrator, music)
+    v = voice_for(lang, narrator, music, slower)
     path = CACHE / lang / f"{key(text, lang, v)}.flac"
     if path.exists():
         x, _ = sf.read(path, dtype="float32")
@@ -256,3 +259,39 @@ def speak(text: str, lang: str, narrator: str = "", music: str = "bright") -> np
     path.parent.mkdir(parents=True, exist_ok=True)
     sf.write(path, x, RATE)
     return x
+
+
+REST = 0.55  # seconds between two sentences (owner, 2026-12-27: "not enough gaps even between 2 sentences")
+
+
+# A sentence the voice slurs is often clear in a take that is a little slower.
+SLOWER = (1.0, 0.96, 0.92)
+
+
+def told(text: str, lang: str, narrator: str = "", music: str = "bright", slower: float = 1.0) -> np.ndarray:
+    """A line as the film has it: with a real rest after each of its sentences. The free voice
+    hurries on from one sentence into the next, with no silence that tells where, so it says
+    them one by one."""
+    if voice_for(lang, narrator, music).engine != "kokoro":
+        return rested(text, speak(text, lang, narrator, music))
+    rest = np.zeros(int(REST * RATE), np.float32)
+    each = [y for s in pace.sentences(text) for y in (speak(s, lang, narrator, music, slower), rest)]
+    return np.concatenate(each[:-1])
+
+
+def said_as(text: str) -> str:
+    """The name a told line's note is kept under (`take_path`): the line's own, when it is one
+    sentence and so one take."""
+    return "\n".join(pace.sentences(text))
+
+
+def rested(text: str, x: np.ndarray) -> np.ndarray:
+    """A take with a real rest after each sentence, where it rests at all."""
+    said = pace.parts(text, x, RATE) or []
+    out, at = [], 0
+    for (part, _, stop), (_, start, _) in pairwise(said):
+        if part.rstrip('"”’) ')[-1:] in ".!?।…" and start - stop < REST:
+            middle = int((start + stop) / 2 * RATE)
+            out += [x[at:middle], np.zeros(int((REST - (start - stop)) * RATE), np.float32)]
+            at = middle
+    return np.concatenate([*out, x[at:]])

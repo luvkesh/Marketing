@@ -23,7 +23,7 @@ from mos.measurement.values import MetricValue
 from mos.promotion import service as promotion
 from mos.tenancy.models import Organization
 from tests.conftest import DbHandles
-from tests.helpers import add_member, auth, make_client, set_level
+from tests.helpers import add_member, auth, make_client, qa_team_reads, set_level, user_id_of
 from tests.test_api_governance import Delegated, Org, publish, submit
 from tests.test_calendar import team
 from tests.test_connector_sync import make_org
@@ -321,6 +321,10 @@ async def test_agent_content_a_person_changed_or_rejected_is_an_override(
     # A person approved one as it was: counted, not overridden.
     third = await draft(kept)
     assert (await move(t, "marketer", third, "in_qa")).status_code == 200
+    # Its production workflow has the QA team read it; here a person asks for that.
+    asker = await user_id_of(client, t.subs["marketer"])
+    asked = (brand, asker, "master_content")
+    await qa_team_reads(test_db.app_maker, org, UUID(third["id"]), asked=asked)
     r = await move(t, "approver", third, "approved")
     assert r.status_code == 200, r.text
     # Still open: not counted yet.

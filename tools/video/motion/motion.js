@@ -55,10 +55,11 @@
     const i = t.toLowerCase().indexOf(w.toLowerCase());
     return i < 0 ? t : `${t.slice(0, i)}<em>${t.slice(i, i + w.length)}</em>${t.slice(i + w.length)}`;
   };
-  // Words for the one-by-one effect: a gold phrase stays whole, and punctuation stays on the
+  // Words for the one-by-one effect: a gold phrase of up to three words stays whole (a longer
+  // one would leave the word before it alone on its line), and punctuation stays on the
   // word it follows (no "word ." gaps, no "-word" halves). Only plain spaces part words: a
   // non-breaking space (a name such as "AutoGrow\u00A0X") keeps its two halves on one line.
-  const words = (html) => html.replace(/<em>.*?<\/em>/g, (m) => m.replace(/ /g, "\u0001")).split(/[ \t\r\n]+/)
+  const words = (html) => html.replace(/<em>(.*?)<\/em>/g, (m, t) => (t.split(" ").length > 3 ? t.split(" ").map((w) => `<em>${w}</em>`).join(" ") : m.replace(/ /g, "\u0001"))).split(/[ \t\r\n]+/)
     .filter(Boolean).map((w) => w.replace(/\u0001/g, " "));
   const icon = (name, cls = "ico") => (name && S.icons[name] ? `<img class="${cls}" src="${S.icons[name]}" alt="">` : "");
   const fmt = (v, decimals, lang) => v.toLocaleString(lang === "hi" ? "en-IN" : "en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
@@ -149,19 +150,52 @@
     const box = anim(el("div", "chart glass"), at, "rise", 0.8);
     const [w, h, pad] = { wide: [1600, 560, 70], tall: [880, 760, 56], square: [900, 600, 56] }[SHAPE];
     const ys = d.points.map((p) => p.y);
-    const max = Math.max(...ys) * 1.12, min = Math.min(0, ...ys);
-    const X = (i) => pad + (i * (w - 2 * pad)) / Math.max(1, d.points.length - 1);
+    const min = Math.min(0, ...ys);
+    let max = Math.max(...ys) * 1.12;
+    const bar = d.kind === "bar", bw = ((w - 2 * pad) / d.points.length) * 0.56;
+    const X = (i) => pad + (bar ? ((i + 0.5) * (w - 2 * pad)) / d.points.length : (i * (w - 2 * pad)) / Math.max(1, d.points.length - 1));
     const Y = (v) => h - pad - ((v - min) / (max - min)) * (h - 2 * pad);
+    // The callout stands beside its point where it hides no value, bar, dot or line; when there
+    // is no such place the chart is drawn a little lower (it used to stand on the tallest bar's
+    // own number).
+    let call = null, spot = null;
+    if (d.highlight) {
+      call = el("div", "callout", esc(d.highlight.text), box);
+      const cw = call.offsetWidth, ch = call.offsetHeight, hi = d.highlight.index, x = X(hi);
+      const place = () => {
+        const full = [];
+        d.points.forEach((p, i) => {
+          const y = Y(p.y), half = (String(p.label ?? p.y).length * 21) / 2;
+          if (bar) full.push([X(i) - bw / 2, y, X(i) + bw / 2, h], [X(i) - half, y - 48, X(i) + half, y - 8]);
+          else full.push([X(i) - 18, y - 18, X(i) + 18, y + 18]);
+          if (!bar && i) for (let k = 1; k < 24; k++) { const lx = X(i - 1) + ((X(i) - X(i - 1)) * k) / 24, ly = Y(d.points[i - 1].y) + ((y - Y(d.points[i - 1].y)) * k) / 24; full.push([lx - 6, ly - 6, lx + 6, ly + 6]); }
+        });
+        if (d.unit) full.push([w - 36 - String(d.unit).length * 13, 10, w, 52]);
+        const base = Y(d.points[hi].y) - (bar ? 48 : 18);
+        let best = null;
+        for (let up = 16; up <= 100; up += 14) for (let dx = -cw / 2; dx <= cw / 2; dx += cw / 20) {
+          const l = x + dx - cw / 2, t = base - up - ch;
+          if (l < 20 || l + cw > w - 20 || t < 10) continue;
+          if (full.some(([a, b, c, e]) => l < c + 8 && l + cw > a - 8 && t < e && t + ch > b)) continue;
+          const cost = Math.abs(dx) + up;
+          if (!best || cost < best[0] - 0.5) best = [cost, l, t];
+        }
+        return best;
+      };
+      const top = max;
+      for (const lower of [1, 1.12, 1.25, 1.4, 1.6]) { max = top * lower; spot = place(); if (spot) break; }
+      if (!spot) { max = top; spot = [0, clamp(x - cw / 2, 20, w - cw - 20), clamp(Y(d.points[hi].y) - 150, 10, h - 200)]; }
+      call.remove();
+    }
     let svg = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3aa3c" stop-opacity=".45"/><stop offset="1" stop-color="#e3aa3c" stop-opacity="0"/></linearGradient></defs>`;
     for (let g = 0; g <= 4; g++) svg += `<line class="grid" x1="${pad}" x2="${w - pad}" y1="${pad + (g * (h - 2 * pad)) / 4}" y2="${pad + (g * (h - 2 * pad)) / 4}"/>`;
     // Labels under the axis shrink when their slots are narrow (many points, or the tall film).
     const slot = (w - 2 * pad) / Math.max(1, d.kind === "bar" ? d.points.length : d.points.length - 1);
     const xl = Math.round(clamp(slot / (Math.max(...d.points.map((p) => String(p.x).length)) * 0.62), 15, SHAPE === "square" ? 24 : 28));
-    d.points.forEach((p, i) => (svg += `<text class="xl" style="font-size:${xl}px" x="${d.kind === "bar" ? pad + ((i + 0.5) * (w - 2 * pad)) / d.points.length : X(i)}" y="${h - 22}">${esc(p.x)}</text>`));
-    if (d.kind === "bar") {
-      const bw = ((w - 2 * pad) / d.points.length) * 0.56;
+    d.points.forEach((p, i) => (svg += `<text class="xl" style="font-size:${xl}px" x="${X(i)}" y="${h - 22}">${esc(p.x)}</text>`));
+    if (bar) {
       d.points.forEach((p, i) => {
-        const cx = pad + ((i + 0.5) * (w - 2 * pad)) / d.points.length;
+        const cx = X(i);
         svg += `<rect class="cbar${d.highlight?.index === i ? " hi" : ""}" data-i="${i}" x="${cx - bw / 2}" width="${bw}" rx="14" y="${Y(0)}" height="0"/>`;
         svg += `<text class="cv" data-i="${i}" x="${cx}" y="${Y(p.y) - 16}">${esc(p.label ?? p.y)}</text>`;
       });
@@ -187,15 +221,11 @@
         s.querySelector(`.cv[data-i="${i}"]`).style.opacity = `${clamp((kk - 0.6) / 0.4)}`;
       });
     }, at + 0.2, at + 0.4 + Math.max(2.2, (d.points.length - 1) * 0.18 + 1.0));
-    if (d.highlight) {
-      const hat = lineAt(d.highlight.line, at + 2.4);
-      const i = d.highlight.index;
-      const x = d.kind === "bar" ? pad + ((i + 0.5) * (w - 2 * pad)) / d.points.length : X(i);
-      const call = el("div", "callout", esc(d.highlight.text), box);
-      const cw = SHAPE === "wide" ? 460 : 400; // the callout's width (motion.css)
-      call.style.left = `${clamp(x - (cw / 2 - 20), 20, w - (cw - 20))}px`;
-      call.style.top = `${clamp(Y(d.points[i].y) - 150, 10, h - 200)}px`;
-      anim(call, hat, "pop", 0.7);
+    if (call) {
+      box.append(call);
+      call.style.left = `${spot[1]}px`;
+      call.style.top = `${spot[2]}px`;
+      anim(call, lineAt(d.highlight.line, at + 2.4), "pop", 0.7);
     }
     source(d.source, at + 1.4);
   };

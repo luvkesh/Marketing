@@ -21,6 +21,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
 from mos.agents import evaluation, reports
+from mos.agents.catalog import TOOLS
 from mos.agents.definition import AgentDefinition
 from mos.agents.models import AgentExecution
 from mos.agents.registry import fingerprint, registry
@@ -212,7 +213,10 @@ class ExecutionDetailOut(ExecutionOut):
     checks: dict[str, Any] | None = Field(
         description="Hybrid agents' code checks: {version, findings, changes}."
     )
-    tools: list[dict[str, Any]] = Field(description="Each tool call: tool, outcome, ms.")
+    tools: list[dict[str, Any]] = Field(
+        description="Each tool call: tool, outcome, ms, and label: what the tool does in words"
+        " (its catalogue description), or null for a name outside the catalogue."
+    )
     trace_id: str | None
     model_calls: list[ModelCallOut] = Field(description="Every attempt, in order.")
     transcripts_visible: bool = Field(
@@ -322,6 +326,19 @@ def _execution(e: AgentExecution, runs: dict[UUID, tuple[UUID, str]]) -> Executi
         requested_by_ref=e.requested_by_ref,
         created_at=e.created_at,
     )
+
+
+# Catalogue names by the name the model calls them ("research_source_read").
+_BY_PROVIDER_NAME: Final = {name.replace(".", "_"): name for name in TOOLS}
+
+
+def _look_up(call: dict[str, Any]) -> dict[str, Any]:
+    """A tool call with what the tool does in words, for people (bug t5-05): the first
+    sentence of its catalogue description; a name the model made up has none."""
+    name = str(call.get("tool", ""))
+    known = name if name in TOOLS else _BY_PROVIDER_NAME.get(name)
+    label = TOOLS[known].split(". ")[0].rstrip(".") if known is not None else None
+    return {**call, "label": label}
 
 
 @router.get("/agents", response_model=WorkforceOut)
@@ -458,7 +475,7 @@ async def execution(
         output=None if private else found.output,
         validation=_private_checks(found.validation) if private else found.validation,
         checks=found.checks,
-        tools=found.tool_calls,
+        tools=[_look_up(call) for call in found.tool_calls],
         trace_id=found.trace_id,
         model_calls=[_call(u, t) for u, t in made],
         transcripts_visible=visible,

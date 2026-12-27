@@ -184,6 +184,18 @@ def _needs(ctx: OrgContext, permission: str) -> None:
         raise ProblemError(403, "forbidden", f"this step needs '{permission}'")
 
 
+def _brand_access(ctx: OrgContext, brand_id: UUID) -> None:
+    """The AI team works as the person who asked only while they may still work on the
+    brand (an owner can narrow a member's brands after they asked)."""
+    if ctx.brand_ids is not None and brand_id not in ctx.brand_ids:
+        raise ProblemError(
+            403,
+            "brand_access_lost",
+            "The person who asked no longer works on this brand, so the AI team waits"
+            " for someone who does to carry on.",
+        )
+
+
 def _evidence(signal: TrendSignal) -> str:
     """The trend's numbers for the brief's notes, without its growth percentage: the brief's
     figure check allows a percentage only from an approved claim (``figures_from_claims``)."""
@@ -559,6 +571,7 @@ async def proceed(
 ) -> Progress:
     """Does the next step that needs no decision (see the module docstring), as ``ctx``."""
     _person(ctx)
+    _brand_access(ctx, page.brand_id)
     now = datetime.now(UTC)
     current = await progress(session, page)
     if current.next_step is None:

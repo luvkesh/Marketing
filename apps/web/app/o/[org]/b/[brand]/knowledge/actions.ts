@@ -15,7 +15,7 @@ export type UploadTicket =
 export async function startUpload(
   org: string,
   brand: string,
-  file: { title: string; filename: string; contentType: string; size: number },
+  file: { title: string; filename: string; contentType: string; size: number; source: "own" | "outside" },
 ): Promise<UploadTicket> {
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/documents", {
@@ -25,6 +25,7 @@ export async function startUpload(
       filename: file.filename,
       content_type: file.contentType,
       size_bytes: file.size,
+      source: file.source,
     },
   });
   if (result.error) {

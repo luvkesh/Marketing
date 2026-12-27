@@ -100,7 +100,7 @@ chapters:
               note: { en: The post gives people a reason to pass it on, hi: पोस्ट लोगों को आगे भेजने की वजह देती है }
               line: 1
         say:
-          - en: A post about you rarely travels. Nobody sends an advert to a friend.
+          - en: Posts about you rarely travel. Nobody sends an advert to a friend.
             hi: आपके बारे में पोस्ट शायद ही आगे जाती है। कोई अपने दोस्त को विज्ञापन नहीं भेजता।
           - en: A post about them does. Name the friend it is for, and people do the rest.
             hi: उनके बारे में पोस्ट आगे जाती है। बताइए कि यह किस दोस्त के लिए है, बाकी लोग खुद कर देते हैं।

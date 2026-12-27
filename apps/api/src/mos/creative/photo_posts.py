@@ -153,6 +153,18 @@ def _needs(ctx: OrgContext, permission: str) -> None:
         raise ProblemError(403, "forbidden", f"this step needs '{permission}'")
 
 
+def _brand_access(ctx: OrgContext, brand_id: UUID) -> None:
+    """The AI team works as the person who asked only while they may still work on the
+    brand (an owner can narrow a member's brands after they asked)."""
+    if ctx.brand_ids is not None and brand_id not in ctx.brand_ids:
+        raise ProblemError(
+            403,
+            "brand_access_lost",
+            "The person who asked no longer works on this brand, so the AI team waits"
+            " for someone who does to carry on.",
+        )
+
+
 def _next_hour(brand: Brand) -> datetime:
     now = datetime.now(calendar.zone(brand)).replace(tzinfo=None)
     return now.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
@@ -421,6 +433,7 @@ async def proceed(session: AsyncSession, ctx: OrgContext, row: PhotoPost) -> Pro
     """Does the next step that needs no decision (see the module docstring), as ``ctx``."""
     _person(ctx)
     _needs(ctx, "creative.write")
+    _brand_access(ctx, row.brand_id)
     current = await progress(session, row)
     if current.next_step is None:
         raise ProblemError(409, "waiting", current.waiting or "nothing to do now")

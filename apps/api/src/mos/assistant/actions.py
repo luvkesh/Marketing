@@ -34,6 +34,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
+from mos.governance.catalog import ACTION_TYPES, DEPARTMENTS
 from mos.iam.permissions import PERMISSIONS
 from mos.measurement.registry import registry as kpi_registry
 from mos.scheduled_tasks import api as schedules
@@ -71,9 +72,26 @@ class SeoArgs(_Args):
 
 
 class AutonomyArgs(_Args):
+    """Only keys from the governance catalogue: the page and the chat show their labels, so
+    model text never stands in for a setting."""
+
     level: int | None = Field(default=None, ge=1, le=5)
     department: str | None = Field(default=None, max_length=40)
     action_type: str | None = Field(default=None, max_length=60)
+
+    @field_validator("department")
+    @classmethod
+    def _department(cls, value: str | None) -> str | None:
+        if value is not None and value not in DEPARTMENTS:
+            raise ValueError("a department key of the governance catalogue")
+        return value
+
+    @field_validator("action_type")
+    @classmethod
+    def _action_type(cls, value: str | None) -> str | None:
+        if value is not None and value not in ACTION_TYPES:
+            raise ValueError("an action type key of the governance catalogue")
+        return value
 
 
 class BudgetArgs(_Args):
@@ -226,7 +244,10 @@ class TaskArgs(_Args):
 
 
 class PauseTaskArgs(TaskArgs):
-    reason: str | None = Field(default=None, min_length=1, max_length=300)
+    # Taken (the catalogue the evaluated assistant knows offers it) but never kept: the card
+    # does not show it, and a reason stored in the person's name is the code's sentence
+    # (``executors.PAUSED_FROM_CHAT``), not model text.
+    reason: str | None = Field(default=None, min_length=1, max_length=300, exclude=True)
 
 
 @dataclass(frozen=True)
@@ -246,10 +267,15 @@ class TaskView:
 
 @dataclass(frozen=True)
 class Known:
-    """What the checks read from the brand: its time zone and its scheduled tasks."""
+    """What the checks read from the brand: its time zone, today there, its scheduled tasks,
+    its active sites and its Search Console report sources (by id, with their names)."""
 
     timezone: str
     tasks: Mapping[UUID, TaskView] = field(default_factory=dict)
+    # Today in the brand's time zone; None: not read (no date argument is checked).
+    today: date | None = None
+    sites: Mapping[UUID, str] = field(default_factory=dict)
+    sources: Mapping[UUID, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -258,6 +284,14 @@ class OnTask:
 
     args: TaskArgs
     task: TaskView
+
+
+@dataclass(frozen=True)
+class Named:
+    """What the summary of an action on a named record renders from."""
+
+    args: Any
+    name: str
 
 
 @dataclass(frozen=True)
@@ -281,6 +315,9 @@ class Action:
     schedules: str | None = None
     # Pauses, resumes or removes a scheduled task, in the task states it may have.
     on_task: frozenset[str] | None = None
+    # Names one of the brand's records (``Known.sites`` or ``Known.sources``, by the args'
+    # one id): its summary renders from a ``Named``, so the card says which one.
+    names: Literal["sites", "sources"] | None = None
 
     def __post_init__(self) -> None:
         if self.permission is not None and self.permission not in PERMISSIONS:
@@ -364,7 +401,11 @@ ACTIONS: Final[dict[str, Action]] = {
                 "source_id": "the id of the research source that cites the report",
             },
             "knowledge.write",
-            lambda a: f"Ask the keyword analyst about a search report: {_quoted(a.question)}",
+            lambda a: (
+                f"Ask the keyword analyst about the search report {_quoted(a.name)}: "
+                f"{_quoted(a.args.question)}"
+            ),
+            names="sources",
         ),
         Action(
             "research.detect_trends",
@@ -404,7 +445,10 @@ ACTIONS: Final[dict[str, Action]] = {
             SeoArgs,
             {"site_id": "the id of the site"},
             "creative.write",
-            lambda a: "Ask the SEO strategist for better titles and descriptions for this site.",
+            lambda a: (
+                f"Ask the SEO strategist for better titles and descriptions for {_quoted(a.name)}."
+            ),
+            names="sites",
         ),
         Action(
             "schedule.results_report",
@@ -576,8 +620,27 @@ class Checked:
     dropped: dict[str, str] | None = None
 
 
+# Why ``check`` drops a proposal (the web app has a sentence for each, and a test checks it).
+DROP_REASONS: Final = frozenset(
+    {
+        "unknown_action",
+        "invalid_arguments",
+        "permission_missing",
+        "month_passed",
+        "unknown_task",
+        "unknown_site",
+        "unknown_source",
+        *(f"task_{s}" for s in ("active", "paused", "removed")),
+    }
+)
+
+
 def _drop(key: str, reason: str) -> Checked:
     return Checked(dropped={"kind": "proposal", "key": key[:80], "reason": reason})
+
+
+def _first_of(day: date) -> date:
+    return day.replace(day=1)
 
 
 def check(
@@ -587,7 +650,11 @@ def check(
     known: Known | None = None,
 ) -> Checked:
     """One proposal: ``pairs`` are its arguments as the model gave them (names and text).
-    ``known``: the brand's time zone and scheduled tasks (needed for scheduled tasks)."""
+    ``known``: what the checks read from the brand (needed for scheduled tasks and for the
+    sites and reports an action names; its ``today`` refuses a month that has passed).
+
+    The person's permission is checked before anything is offered, a step-up setting's
+    link too: a link to a change their rights do not allow is no offer to make."""
     action = ACTIONS.get(key)
     if action is None:
         return _drop(key, "unknown_action")
@@ -600,20 +667,39 @@ def check(
     except ValidationError:
         return _drop(key, "invalid_arguments")
     body = args.model_dump(mode="json", exclude_none=True)
-    if action.step_up:
-        assert action.page is not None  # noqa: S101 (checked in __post_init__)
-        record = body.pop("budget_id", None)
-        return Checked(link=(action.page, record, {"action": key, **body}))
     if action.on_task is not None:
         return _on_task(action, args, permissions, known)
     if action.permission is None or action.permission not in permissions:
         return _drop(key, "permission_missing")
+    if action.step_up:
+        assert action.page is not None  # noqa: S101 (checked in __post_init__)
+        record = body.pop("budget_id", None)
+        return Checked(link=(action.page, record, {"action": key, **body}))
+    today = known.today if known is not None else None
+    if isinstance(args, MonthlyPlanArgs) and today is not None and args.month < _first_of(today):
+        return _drop(key, "month_passed")
+    if action.names is not None:
+        return _named(action, args, body, known)
     if action.schedules is not None:
         if known is None:
             return _drop(key, "invalid_arguments")
         body["timezone"] = body.get("timezone") or known.timezone
         args = action.args.model_validate(body)
     return _proposal(action, body, action.permission, action.summary(args))
+
+
+def _named(action: Action, args: BaseModel, body: dict[str, Any], known: Known | None) -> Checked:
+    """The site or report the action names must be the brand's (an active site; a source
+    that cites a Search Console report), and the card names it."""
+    assert action.permission is not None  # noqa: S101 (checked in check)
+    if isinstance(args, SeoArgs):
+        found, reason = (known.sites if known else {}).get(args.site_id), "unknown_site"
+    else:
+        assert isinstance(args, KeywordQuestionArgs)  # noqa: S101 (the actions that name one)
+        found, reason = (known.sources if known else {}).get(args.source_id), "unknown_source"
+    if found is None:
+        return _drop(action.key, reason)
+    return _proposal(action, body, action.permission, action.summary(Named(args, found)))
 
 
 def _proposal(action: Action, body: dict[str, Any], permission: str, summary: str) -> Checked:

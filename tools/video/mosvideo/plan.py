@@ -15,8 +15,10 @@ from mosvideo.script import Scene, Script
 INTRO_MIN = 3.6
 OUTRO = 4.0
 LEAD = 0.55  # silence at the start of a scene
-GAP = 0.6  # between two lines of a scene (owner, of the landing film: "a bit rushed")
-TAIL = 1.0  # after a scene's last line
+# Between two lines of a scene: longer than between two sentences, as a new thought is (owner,
+# 2026-12-27: "not enough gaps even between 2 sentences. No pauses").
+GAP = 0.9
+TAIL = 1.2  # after a scene's last line
 POINTER_MOVE = 0.75  # the pointer travels this long before a click lands
 MIN_APART = {
     "click": 1.2,
@@ -197,9 +199,11 @@ def plan(
     title_dur: float,
     rec: dict[str, Any] | None,
     said: dict[str, list[list[tuple[int, float]]]] | None = None,
+    rests: dict[str, dict[int, float]] | None = None,
 ) -> Plan:
     """durations: scene id -> length in seconds of each spoken line in this language.
-    said: scene id -> when each word of each line is said, where the takes were listened to."""
+    said: scene id -> when each word of each line is said, where the takes were listened to.
+    rests: scene id -> extra silence before a line, or (one past the last) before the scene ends."""
     recs = {s["id"]: s for s in (rec or {}).get("scenes", [])}
 
     def title_card(at: float) -> tuple[LineCue, float]:
@@ -217,7 +221,8 @@ def plan(
         for si, scene in enumerate(chapter.scenes):
             start = t
             r = recs.get(scene.id)
-            waits = [0.0] * len(scene.say)  # extra silence before each line
+            more = (rests or {}).get(scene.id, {})
+            waits = [more.get(li, 0.0) for li in range(len(scene.say))]  # extra silence before each line
             for _ in range(4 * len(scene.say) + 4):
                 cur = start + LEAD
                 lines: list[LineCue] = []
@@ -227,7 +232,7 @@ def plan(
                     at = said[scene.id][li] if said and scene.id in said else ()
                     lines.append(LineCue(cur, d, line.texts()[lang], tuple(at)))
                     cur += d + GAP
-                end = cur - GAP + TAIL
+                end = cur - GAP + TAIL + more.get(len(scene.say), 0.0)
                 if scene.type == "card":
                     end = max(end, start + 2.0 + 0.8 * len(scene.card.points if scene.card else []))
                 if scene.type == "motion":

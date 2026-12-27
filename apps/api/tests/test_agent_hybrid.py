@@ -101,6 +101,13 @@ def test_figures_must_come_from_the_approved_claims() -> None:
     # Same number, another kind: 30 is approved as a percentage, not as a price.
     (price,) = findings("Fares from ₹30.")
     assert price.rule == "Price not in approved claims"
+    # A price in any form: a scale ("20k", "1.2 lakh"), a currency after the number.
+    assert findings("Fares from ₹2.999k, or 2999 rupees, 2999/- or 2999INR.") == []
+    for unapproved in ("₹20k", "499 rupees", "499/-", "75000INR", "₹1.2 lakh", "3 crore INR"):
+        (found,) = findings(f"Trips at {unapproved} only.")
+        assert found.rule == "Price not in approved claims", unapproved
+    # "₹500 INR" is one price, not two.
+    assert len(findings("Trips at ₹500 INR.")) == 1
 
 
 def test_findings_never_exceed_the_contract_limit() -> None:

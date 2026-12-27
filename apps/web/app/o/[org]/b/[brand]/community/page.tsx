@@ -283,7 +283,7 @@ function CommentItem({
   // The agent's draft fills the reply box until someone has replied.
   const drafted = replies.length === 0 ? assistantDraft(assistant) : null;
   const suggested = replies.length === 0 ? (drafted?.text ?? c.suggested_reply) : null;
-  const said = assistant ? assistantLine(assistant) : null;
+  const said = assistant ? assistantLine(assistant, replies) : null;
   const blocked = replyBlockedText(c.reply_blocked);
   const canReply = canDecide && blocked === null && (window === null || window.kind === "open");
   const limit = commentReplyLimit(c.channel);

@@ -86,7 +86,7 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
 
   await planEntry(owner, "Monsoon getaways", "LinkedIn post", dayFromNow(30));
   const writer = await marketer(browser, owner, `ads-writer-${stamp}@example.test`);
-  await approvedAdaptation(owner, writer, "Five hill stations within two hours of the city, from 2,499 rupees.");
+  await approvedAdaptation(owner, writer, "Five hill stations within two hours of the city.");
 
   // The draft: why launch it, on what data and expecting what.
   await openPage(writer, "Ads");
@@ -223,7 +223,7 @@ test("ads: a traffic campaign shows its ad group, whom it reaches and its ad wit
 
   await planEntry(owner, "Monsoon getaways", "LinkedIn post", dayFromNow(30));
   const writer = await marketer(browser, owner, `adsets-writer-${stamp}@example.test`);
-  await approvedAdaptation(owner, writer, "Toy trains to the hills, from 2,499 rupees.", ["Hill station"]);
+  await approvedAdaptation(owner, writer, "Toy trains to the hills, all year round.", ["Hill station"]);
   await openPage(owner, "Calendar");
   const plan = owner.getByRole("region", { name: "Plan an entry" });
   await plan.getByLabel("Topic").fill("Misty mornings");
@@ -234,19 +234,19 @@ test("ads: a traffic campaign shows its ad group, whom it reaches and its ad wit
   await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Sales for each unit spent on ads" });
   await plan.getByRole("button", { name: "Add to calendar" }).click();
   await expect(plan.getByText('"Misty mornings" planned.')).toBeVisible();
-  await approvedAdaptation(owner, writer, "Misty mornings two hours away, from 2,999 rupees.", ["Hill station"]);
+  await approvedAdaptation(owner, writer, "Misty mornings two hours away, all monsoon long.", ["Hill station"]);
 
   // A traffic campaign gets an ad group and an ad from the creative, linking to the site.
   await openPage(writer, "Ads");
   const draft = writer.getByRole("region", { name: "Draft a campaign" });
   await draftCampaign(writer, "Toy trains", 10);
-  await draft.getByLabel("Ad content").selectOption({ label: "LinkedIn post: Toy trains to the hills, from 2,499 rupees." });
+  await draft.getByLabel("Ad content").selectOption({ label: "LinkedIn post: Toy trains to the hills, all year round." });
   // Visits to the website is the first aim offered, as it makes an ad from the post; the
   // preview shows the post's words and picture, and what is still missing.
   await expect(draft.getByLabel("What the ads should achieve")).toHaveValue("OUTCOME_TRAFFIC");
   await expect(draft.getByLabel("What the ads should achieve").locator("option:checked")).toHaveText("Visits to your website");
   const preview = draft.getByTestId("ad-preview");
-  await expect(preview.getByTestId("ad-preview-text")).toHaveText("Toy trains to the hills, from 2,499 rupees.");
+  await expect(preview.getByTestId("ad-preview-text")).toHaveText("Toy trains to the hills, all year round.");
   await expect(preview.getByRole("img", { name: "The ad's picture" })).toBeVisible();
   await expect(preview.getByTestId("ad-gaps")).toContainText("Add where the ad links to");
   // Awareness is judged by cost per 1,000 views until a number is picked by hand.
@@ -267,7 +267,7 @@ test("ads: a traffic campaign shows its ad group, whom it reaches and its ad wit
   await writer.waitForURL(/\/ads\/[0-9a-f-]+$/);
   // The draft shows the ad as it may look, from the same post.
   const looks = writer.getByRole("region", { name: "How the ad may look" });
-  await expect(looks.getByTestId("ad-preview-text")).toHaveText("Toy trains to the hills, from 2,499 rupees.");
+  await expect(looks.getByTestId("ad-preview-text")).toHaveText("Toy trains to the hills, all year round.");
   await expect(looks.getByTestId("ad-preview-host")).toHaveText("example.com");
   await expect(writer.getByTestId("ad-checks").getByRole("listitem").filter({ hasText: "Fails" })).toHaveCount(0);
   await writer.getByRole("button", { name: "Launch campaign" }).click();
@@ -305,7 +305,7 @@ test("ads: a traffic campaign shows its ad group, whom it reaches and its ad wit
     "Change who sees it",
   ]);
   await decide.getByLabel("Decision").selectOption({ label: "Change the creative" });
-  await decide.getByLabel("New creative for the ad").selectOption({ label: "LinkedIn post: Misty mornings two hours away, from 2,999 rupees." });
+  await decide.getByLabel("New creative for the ad").selectOption({ label: "LinkedIn post: Misty mornings two hours away, all monsoon long." });
   await fillDecision(decide, "The toy-train ad's clicks cost too much; try the misty mornings.", "Is at most", "10");
   await decide.getByRole("button", { name: "Decide" }).click();
   await expect(decide.getByText("Asked: the platform's campaign is changed and read back next.")).toBeVisible();
@@ -320,7 +320,7 @@ test("ads: a traffic campaign shows its ad group, whom it reaches and its ad wit
   await expect(decisions.last()).toContainText("Change the creative");
   await expect(decisions.last()).toContainText("Done");
   await expect(decisions.last().getByTestId("ad-decision-change")).toHaveText(
-    "A new ad shows LinkedIn post: Misty mornings two hours away, from 2,999 rupees. (was LinkedIn post: Toy trains to the hills, from 2,499 rupees.)",
+    "A new ad shows LinkedIn post: Misty mornings two hours away, all monsoon long. (was LinkedIn post: Toy trains to the hills, all year round.)",
   );
   await expect(decisions.last()).toContainText("Expected: Cost per click is at most ₹10 within 7 days");
 

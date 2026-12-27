@@ -226,7 +226,6 @@ RESOURCE_TABLES: dict[str, str] = {
 # suite fails when it grows past ``MAX_UNSEEDED`` or when an entry is seeded after all.
 UNSEEDED: dict[str, str] = {
     "adaptation_production": "started by the producer agent's run (Temporal workflow)",
-    "agent_execution": "written only by an agent run",
     "approval": "made when the Action Gateway holds an action for a person",
     "calendar_change_proposal": "proposed by the planning agent",
     "community_comment": "comments arrive from a platform sync",

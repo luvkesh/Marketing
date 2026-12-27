@@ -287,6 +287,9 @@ async def test_keyword_and_trend_requests_read_the_brand_s_search_numbers(
         t, test_db, "marketer", "research.keywords", ask, said=f"Use the report {cited}."
     )
     proposal = await confirmed(t, "marketer", reply)
+    # The card names the report it will read (the model's id alone would not say which).
+    assert proposal["summary"].startswith("Ask the keyword analyst about the search report \u201c")
+    assert proposal["summary"].endswith("\u201cWhere is demand for Goa trips?\u201d")
     asked = await t.made("viewer", "GET", f"/research/questions/{proposal['result']['id']}", None)
     assert (asked["agent_key"], asked["source_ids"]) == ("d2.keyword_analyst", [cited])
 
@@ -323,6 +326,9 @@ async def test_search_suggestions_are_asked_for_the_site_on_the_page(
         page=f"website/{site['id']}",
     )
     proposal = await confirmed(t, "marketer", reply)
+    assert proposal["summary"] == (
+        f"Ask the SEO strategist for better titles and descriptions for \u201c{site['name']}\u201d."
+    )
     suggestion = proposal["result"]["id"]
     assert proposal["result"]["path"] == f"website/{site['id']}/seo/{suggestion}"
     shown = await t.made("viewer", "GET", f"/sites/{site['id']}/seo-suggestions/{suggestion}", None)

@@ -9,6 +9,7 @@ import pytest
 from pydantic import ValidationError
 
 from mos.agents import evaluation, registry
+from mos.agents.context import ContextItem, render
 from mos.agents.contracts import (
     BrandProfileProposals,
     BrandProfileRequest,
@@ -24,6 +25,20 @@ HOME = UUID("01900000-0000-7000-8000-00000000d001")
 ABOUT = UUID("01900000-0000-7000-8000-00000000d002")
 UNREAD = UUID("01900000-0000-7000-8000-00000000d003")
 ELSEWHERE = UUID("01900000-0000-7000-8000-00000000d099")
+
+# What the page tool showed of each page read (as ``agent_context.tools`` renders it).
+PAGE_TEXT = {
+    HOME: "Book flights and hotels across India. Simple prices. Over 2,000 partner hotels.",
+    ABOUT: "We started in Pune. Over 2,000 partner hotels. Help any time.",
+}
+SHOWN = (
+    render(
+        [
+            ContextItem("research", "untrusted", "Page", t, f"source:{p}")
+            for p, t in PAGE_TEXT.items()
+        ]
+    ),
+)
 
 
 def request(*, confirmed: tuple[str, ...] = ()) -> BrandProfileRequest:
@@ -61,7 +76,7 @@ def codes(output: BrandProfileProposals, given: BrandProfileRequest) -> list[tup
     read = frozenset({f"source:{HOME}", f"source:{ABOUT}"})
     return [
         (i.code, i.severity, i.path)
-        for i in validate("brand_profile.proposals@1", output, given, read=read)
+        for i in validate("brand_profile.proposals@1", output, given, read=read, said=SHOWN)
     ]
 
 
@@ -98,6 +113,26 @@ def test_proposals_cite_pages_it_read_for_sections_asked_once() -> None:
         ("unknown_source", "block", "proposals[2].citations[1].source_id"),
         # 2,000 is quoted; 98% is not (24x7 is not a number on its own).
         ("unsupported_number", "flag", "proposals[2].text"),
+    ]
+
+
+def test_a_quote_must_be_on_the_page_it_cites() -> None:
+    """t3-06: an invented quote is refused, and it does not back the number it carries."""
+    output = BrandProfileProposals(
+        summary="One section.",
+        proposals=[
+            proposal(
+                "positioning",
+                "Loved by 98% of travellers.",
+                (HOME, "Loved by 98% of travellers."),
+                (ABOUT, "we  started in PUNE."),
+            )
+        ],
+        confidence="low",
+    )
+    assert codes(output, request()) == [
+        ("quote_not_in_source", "block", "proposals[0].citations[0].quote"),
+        ("unsupported_number", "flag", "proposals[0].text"),
     ]
 
 

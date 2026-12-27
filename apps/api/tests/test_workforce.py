@@ -4,6 +4,7 @@ stand with their evals, and a brand's executions and spend per agent."""
 import json
 from collections.abc import AsyncIterator
 from datetime import UTC, date, datetime, timedelta
+from typing import Any
 from uuid import UUID
 
 import pytest
@@ -46,6 +47,7 @@ async def ran(
     cost_nanos: int = 1_000,
     days_ago: float = 0,
     tool_calls: int = 0,
+    tools: list[dict[str, Any]] | None = None,
 ) -> UUID:
     async with tenant_session(org.ctx(), test_db.app_maker) as session:
         row = AgentExecution(
@@ -64,7 +66,7 @@ async def ran(
             reason=None if status == "succeeded" else "invalid_output",
             escalated_to="human.analyst" if status == "escalated" else None,
             output={"ok": True} if status == "succeeded" else None,
-            tool_calls=[{"name": "kpi.lookup"}] * tool_calls,
+            tool_calls=tools if tools is not None else [{"name": "kpi.lookup"}] * tool_calls,
             cost_nanos=cost_nanos,
             cost_limit_nanos=500_000_000,
             currency="USD",
@@ -339,3 +341,29 @@ def test_eval_standing() -> None:
     assert evaluation.standing(v2, {v2.ref: passed}) == ("passed", passed)
     assert evaluation.standing(v2, {v2.ref: record(fingerprint(v2), 0.6)})[0] == "failed"
     assert evaluation.standing(v2, {v2.ref: record(fingerprint(v1), 1.0)})[0] == "outdated"
+
+
+@pytest.mark.integration
+async def test_an_executions_look_ups_say_what_each_tool_does(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    """t5-05: people read what a look-up does, not its tool id; a name the model made up
+    has no label."""
+    calls: list[dict[str, Any]] = [
+        {"tool": "claims.read", "outcome": "ok", "ms": 3},
+        {"tool": "settings_read", "outcome": "refused"},
+        {"tool": "made_up", "outcome": "refused"},
+    ]
+    run_id = await ran(test_db, org, tools=calls)
+    r = await client.get(
+        url(org, f"/d10.data_analyst/executions/{run_id}"), headers=auth(org.owner)
+    )
+    assert r.status_code == 200, r.text
+    assert [(t["tool"], t["label"]) for t in r.json()["tools"]] == [
+        ("claims.read", "Read the brand's approved claims that are valid today"),
+        (
+            "settings_read",
+            "Read how the AI is set up for the brand: pause switches, autonomy levels and budgets",
+        ),
+        ("made_up", None),
+    ]

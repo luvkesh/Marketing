@@ -700,7 +700,7 @@ export default function CssLibrary() {
                   <p className="mos-ticked-count">3 contacts ticked</p>
                   <p className="text-sm text-fg-muted">
                     Ticked bar (mos-ticked-bar, mos-ticked-count; TickedBar in apps/web): the actions for the rows ticked in a long
-                    list, flat at the end of the list's card (a hairline above, no box of its own). Once a row is ticked and this is out of view, the one-line mos-ticked-float
+                    list, flat at the end of the list&apos;s card (a hairline above, no box of its own). Once a row is ticked and this is out of view, the one-line mos-ticked-float
                     below floats at the bottom of the screen with the count and a button that goes here.
                   </p>
                   <div className="flex flex-wrap gap-2">

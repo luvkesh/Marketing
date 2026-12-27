@@ -28,7 +28,12 @@ async function connect(page: Page, platform: string, name: string, ref: string) 
 
 const META = "Meet the people who plan your trips, and how we help families travel across India.";
 
-const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+/**
+ * A day counted from today in the brand's time zone (India, the new business's country here):
+ * the before window is the brand's days, so UTC dates miss its last day from 18:30 UTC.
+ */
+const BRAND_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
+const day = (offset: number) => BRAND_DAY.format(new Date(Date.now() + offset * 86_400_000));
 
 test("website: a live change's page is read by the site's accounts and shown before and after, never as a cause", async ({
   browser,

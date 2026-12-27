@@ -48,6 +48,7 @@ from mos.connectors.sdk import (
     Verification,
 )
 from mos.connectors.simulated.shared import shared_state
+from mos.core.timezones import known_zone
 
 MAX_WINDOW_DAYS = 92
 SEARCH_LAG_DAYS = 2
@@ -71,12 +72,18 @@ def _canonical(payload: object) -> bytes:
     return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
 
 
+def _property_zone(account: Account) -> str:
+    """A practice Analytics property's time zone: the business's own."""
+    return account.time_zone or "Asia/Kolkata"
+
+
 class _Twin:
     def __init__(self, clock: Callable[[], datetime] | None = None) -> None:
         self._clock = clock or (lambda: datetime.now(UTC))
 
-    def _today(self) -> date:
-        return self._clock().astimezone(UTC).date()
+    def _today(self, zone: str = "UTC") -> date:
+        """Today in ``zone``: a property counts its days in its own time zone."""
+        return self._clock().astimezone(known_zone(zone)).date()
 
     def _check(self, account: Account, resource: str, expected: str, window: SyncWindow) -> str:
         if account.realm != "demo":
@@ -236,7 +243,7 @@ def _report(
         "rowCount": len(rows),
         "metadata": {
             "currencyCode": account.currency,
-            "timeZone": account.time_zone or "Asia/Kolkata",
+            "timeZone": _property_zone(account),
         },
     }
 
@@ -268,7 +275,9 @@ class SimulatedAnalytics(_Twin):
 
     async def sync(self, account: Account, resource: str, window: SyncWindow) -> SyncResult:
         flag = self._check(account, resource, ga4.PAGES, window)
-        processed = [d for d in _days(window) if d < self._today()]
+        # Days end in the property's zone (the business's own for a practice property, as its
+        # reports say): in India yesterday is processed from 18:30 UTC, not from midnight UTC.
+        processed = [d for d in _days(window) if d < self._today(_property_zone(account))]
         pages = [https_url(u) for u in dict.fromkeys(account.tracked_urls)]
         payload: dict[str, Any] = {
             "platform": self.profile.platform,

@@ -11,6 +11,7 @@ import cv2
 import numpy as np
 import pytest
 
+from mosvideo import film
 from mosvideo.build import (
     DSF,
     DSF_MASTER,
@@ -374,3 +375,33 @@ def test_a_build_adds_the_missing_shapes_to_a_film_that_stands(tmp_path: Path) -
     assert not _kept(script, _args(tmp_path, force=True), last, "abc", [])
     assert not _kept(script, _args(tmp_path, remote=False), last, "abc", [])
     assert _kept(script, _args(tmp_path, languages="en"), {**last, "languages": ["en"]}, "abc", [])
+
+
+def test_a_ring_ends_when_a_click_puts_something_else_under_it(tmp_path: Path) -> None:
+    """The pause page: a ring on the tick box, then "Pause brand" a second later. The form
+    closed, and the ring went on marking the line of words that had taken its place."""
+    tick, button = [300, 400, 20, 20], [300, 500, 120, 40]
+    page = np.full((VH * 2, VW * 2, 3), 255, np.uint8)
+    cv2.imwrite(str(tmp_path / "s1.png"), page)
+    events = [
+        {"step": 0, "do": "ring", "line": 0, "box": tick},
+        {"step": 1, "do": "click", "line": 0, "box": button, "after": "s2.png"},
+    ]
+    # Something new under the button only: the ring keeps its time.
+    beside = page.copy()
+    beside[1000:1080, 600:840] = 0
+    cv2.imwrite(str(tmp_path / "s2.png"), beside)
+    app = _app(events, "wide", tmp_path)
+    ring, click = app.sp.events
+    assert click.t < ring.t + RING
+    assert app.ring_end(ring.t) == ring.t + RING
+    # Something new where the tick box was: it goes with the page it was drawn on.
+    under = beside.copy()
+    under[800:840, 600:640] = 0
+    cv2.imwrite(str(tmp_path / "s2.png"), under)
+    film._read.cache_clear()
+    app = _app(events, "wide", tmp_path)
+    assert app.ring_end(ring.t) == app.pictures[-1][0] < ring.t + RING
+    # A click on the ringed thing itself changes how it looks, not what it is.
+    app = _app([events[0], {**events[1], "box": tick}], "wide", tmp_path)
+    assert app.ring_end(ring.t) == ring.t + RING

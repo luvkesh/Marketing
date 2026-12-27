@@ -163,6 +163,19 @@ def _union(a: list[float], b: list[float]) -> list[float]:
     return [x1, y1, x2 - x1, y2 - y1]
 
 
+def _on(at: tuple[float, float] | None, box: list[float]) -> bool:
+    """Whether a click landed on the thing in box."""
+    return at is not None and box[0] <= at[0] <= box[0] + box[2] and box[1] <= at[1] <= box[1] + box[3]
+
+
+def _ringed(img: np.ndarray, box: list[float], dsf: float) -> np.ndarray:
+    """The part of a recorded picture that a ring around box goes around."""
+    x, y = max(0, int((box[0] - RING_GAP) * dsf)), max(0, int((box[1] - RING_GAP) * dsf))
+    return img[
+        y : int((box[1] + box[3] + RING_GAP) * dsf) + 1, x : int((box[0] + box[2] + RING_GAP) * dsf) + 1
+    ]
+
+
 def _inside(box: list[float], rect: Rect, slack: float = -24) -> bool:
     """Whether box is wholly in rect; a negative slack asks for that much room around it."""
     x, y, w, h = rect
@@ -196,6 +209,9 @@ RING_GAP = 5
 # A target smaller than this either way is not something a viewer can see (words kept for
 # screen readers are one pixel square).
 RING_LEAST = 8
+# How much the pixels under a ring may differ after a click (mean, of 255) for it still to
+# mark the same thing: a tile's border turning green is under this, another line of words over.
+RING_SAME = 4.0
 LATE = 0.9
 # How long a caption takes to go or come back, and the least time it is worth showing.
 CAPTION_FADE, CAPTION_LEAST = 0.35, 2.0
@@ -226,6 +242,10 @@ class AppScene:
         self.rings: list[tuple[float, list[float]]] = []
         # When the page under the picture moves: it scrolls, or another page opens.
         self.moved: list[float] = []
+        # What a click changed on the page that stays open: when, where the click was, and the
+        # pictures before and after it.
+        self.clicked: list[tuple[float, tuple[float, float] | None, str, str]] = []
+        self._seen: dict[tuple[tuple[float, ...], str, str], bool] = {}
         # When a step opens another page, the caption (about the page before) goes with it.
         self.leave: float | None = None
         # Pictures shown whole, without a cross-fade: typing shots, whose letters would blend
@@ -259,7 +279,10 @@ class AppScene:
                     self.cuts.add(ev["after"])
                     self._show(t + dur, ev["after"])
             elif ev.get("after"):
+                was = self.pictures[-1][1]
                 self._show(t + 0.12, ev["after"])
+                if ev["do"] in POINTER and not ev.get("navigated"):
+                    self.clicked.append((self.pictures[-1][0], center, was, ev["after"]))
             if ev.get("after") and (ev["do"] == "scroll" or ev.get("navigated")):
                 self.moved.append(self.pictures[-1][0])
             if ev.get("after"):
@@ -289,8 +312,25 @@ class AppScene:
 
     def ring_end(self, tr: float) -> float:
         """A ring shows for RING seconds, or until the page moves away from under it: left
-        where it was, it would mark whatever came there."""
-        return min([tr + RING, *(tm for tm in self.moved if tm > tr)])
+        where it was, it would mark whatever came there. A click elsewhere on the page can do
+        the same without a scroll (a form closes, a list grows)."""
+        ends = [tr + RING, *(tm for tm in self.moved if tm > tr)]
+        for box in (b for t, b in self.rings if t == tr):
+            for tm, at, was, now in self.clicked:
+                if tr < tm < tr + RING and not _on(at, box) and self._changed(box, was, now):
+                    ends.append(tm)
+        return min(ends)
+
+    def _changed(self, box: list[float], was: str, now: str) -> bool:
+        """Whether what stands under a ring is another thing in the later picture."""
+        key = (tuple(box), was, now)
+        if key not in self._seen:
+            paths = [self.dir / was, self.dir / now]
+            self._seen[key] = False
+            if all(p.exists() for p in paths):
+                one, two = (_ringed(_read(str(p)), box, self.dsf) for p in paths)
+                self._seen[key] = one.shape != two.shape or float(cv2.absdiff(one, two).mean()) > RING_SAME
+        return self._seen[key]
 
     def _fit(self, box: list[float], margin: float) -> float:
         """How near the camera can stand and still show all of box, with a margin around it."""

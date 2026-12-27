@@ -120,8 +120,8 @@ chapters:
               - { art: icon-images, x: 52, y: 86, h: 26, line: 0, word: { en: views, hi: व्यूज़ }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 1, after: -0.2 }] }
               - { art: icon-trending-up, x: 80, y: 88, h: 32, line: 1, word: { en: a rate, hi: एक दर }, after: -0.2, enter: rise, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: can fall, hi: गिर भी }, amt: 1.6 }] }
             words:
-              - { kind: stamp, style: luggage, tone: bad, line: 0, word: { en: only grows, hi: बस बढ़ती }, after: 0.0, text: { en: "Vanity: only grows", hi: "दिखावा: बस बढ़ता" }, x: 36, y: 56, size: 5, rot: -2 }
-              - { kind: stamp, style: luggage, tone: good, line: 1, word: { en: every hundred visits, hi: हर सौ विज़िट }, after: 0.0, text: { en: "Enquiries per 100 visits", hi: "हर 100 विज़िट पर पूछताछ" }, x: 80, y: 56, size: 4.8, rot: 2 }
+              - { kind: stamp, style: luggage, tone: bad, line: 0, word: { en: only grows, hi: बस बढ़ती }, after: 0.0, text: { en: "Vanity: only grows", hi: "दिखावा: बस बढ़ता" }, x: 36, y: 49, size: 5, rot: -2 }
+              - { kind: stamp, style: luggage, tone: good, line: 1, word: { en: every hundred visits, hi: हर सौ विज़िट }, after: 0.0, text: { en: "Enquiries per 100 visits", hi: "हर 100 विज़िट पर पूछताछ" }, x: 80, y: 49, size: 4.8, rot: 2 }
             fx:
               - { fx: paint, style: wall, line: 2, word: { en: do anything differently, hi: कुछ अलग }, after: -0.1, text: { en: "Would you act on it?", hi: "क्या आप कुछ बदलेंगे?" }, tone: gold, at: [50, 22], w: 96, size: 14 }
             shade:

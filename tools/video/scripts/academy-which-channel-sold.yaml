@@ -66,8 +66,8 @@ chapters:
               - { x: 50, y: 52, zoom: 1.04 }
               - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
-              - { art: traveller, x: 96, y: 97, h: 56, flip: true, line: 0, after: 0.0, enter: right, acts: [{ do: move, line: 0, word: { en: ninety-nine point five, hi: निन्यानबे }, after: -0.2, x: 70, dur: 1.6 }, { do: hop, line: 0, word: { en: anyway, hi: वैसे भी }, amt: 4 }] }
-              - { art: family, x: 100, y: 97, h: 52, flip: true, line: 0, word: { en: ninety-nine point five, hi: निन्यानबे }, after: 0.0, enter: right, acts: [{ do: move, line: 0, word: { en: ninety-nine point five, hi: निन्यानबे }, after: 0.2, x: 86, dur: 1.4 }] }
+              - { art: traveller, x: 70, y: 97, h: 56, flip: true, line: 0, word: { en: Almost all, hi: निन्यानबे }, after: 0.0, enter: right, acts: [{ do: hop, line: 0, word: { en: anyway, hi: वैसे भी }, amt: 4 }] }
+              - { art: family, x: 86, y: 97, h: 52, flip: true, line: 0, word: { en: Almost all, hi: निन्यानबे }, after: 0.6, enter: right }
               - { art: hero-search, x: 18, y: 97, h: 68, enter: fade, acts: [{ do: hop, line: 1, word: { en: new and occasional, hi: नए और कभी-कभार }, amt: 5 }, { do: shake, line: 1, word: { en: did not change, hi: नहीं बदली }, after: 0.2, amt: 1.2 }] }
             words:
               - { kind: count, line: 0, word: { en: Almost all, hi: निन्यानबे }, after: 0.2, to: 99.5, decimals: 1, suffix: "%", dur: 1.2, label: { en: "of the clicks still came, free", hi: "क्लिक फिर भी आए, मुफ़्त" }, accent: { en: free, hi: मुफ़्त }, x: 46, y: 32, until: { line: 1, after: -0.2 } }
@@ -159,11 +159,11 @@ chapters:
               - { art: icon-mail, x: 60, y: 86, h: 26, line: 1, word: { en: fifteen, hi: पंद्रह }, after: -0.4, enter: pop, idle: none, shadow: 1 }
               - { art: icon-receipt, x: 79, y: 90, h: 28, line: 2, word: { en: sixty, hi: साठ }, after: -0.4, enter: rise, idle: none, shadow: 1, acts: [{ do: glow, line: 2, word: { en: Count sales once, hi: एक बार गिनिए }, to: 0.9 }] }
             words:
-              - { kind: line, line: 0, word: { en: forty-two, hi: बयालीस }, after: 0.0, text: { en: "Meta: 42", hi: "मेटा: 42" }, x: 20, y: 60, w: 30, size: 5.4 }
-              - { kind: line, line: 0, word: { en: thirty-eight, hi: अड़तीस }, after: 0.0, text: { en: "Google: 38", hi: "गूगल: 38" }, x: 40, y: 60, w: 30, size: 5.4 }
-              - { kind: line, line: 1, word: { en: fifteen, hi: पंद्रह }, after: 0.0, text: { en: "Email: 15", hi: "ईमेल: 15" }, x: 60, y: 60, w: 30, size: 5.4 }
-              - { kind: count, line: 1, word: { en: ninety-five, hi: पचानबे }, after: -0.3, to: 95, dur: 0.8, label: { en: "bookings claimed", hi: "बुकिंग के दावे" }, tone: bad, x: 36, y: 34 }
-              - { kind: count, line: 2, word: { en: sixty, hi: साठ }, after: -0.3, to: 60, dur: 0.8, label: { en: "bookings, really", hi: "असली बुकिंग" }, accent: { en: really, hi: असली }, x: 78, y: 40 }
+              - { kind: line, line: 0, word: { en: forty-two, hi: बयालीस }, after: 0.0, text: { en: "Meta: 42", hi: "मेटा: 42" }, x: 20, y: 55, w: 30, size: 5.4 }
+              - { kind: line, line: 0, word: { en: thirty-eight, hi: अड़तीस }, after: 0.0, text: { en: "Google: 38", hi: "गूगल: 38" }, x: 40, y: 55, w: 30, size: 5.4 }
+              - { kind: line, line: 1, word: { en: fifteen, hi: पंद्रह }, after: 0.0, text: { en: "Email: 15", hi: "ईमेल: 15" }, x: 60, y: 55, w: 30, size: 5.4 }
+              - { kind: count, line: 1, word: { en: ninety-five, hi: पचानबे }, after: -0.3, to: 95, dur: 0.8, label: { en: "bookings claimed", hi: "बुकिंग के दावे" }, tone: bad, x: 36, y: 36 }
+              - { kind: count, line: 2, word: { en: sixty, hi: साठ }, after: -0.3, to: 60, dur: 0.8, label: { en: "bookings, really", hi: "असली बुकिंग" }, accent: { en: really, hi: असली }, x: 78, y: 36 }
               - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: Count sales once, hi: एक बार गिनिए }, after: 0.0, text: { en: "Count each sale once", hi: "हर बिक्री एक बार" }, x: 68, y: 16, size: 5.4 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
@@ -312,10 +312,10 @@ chapters:
               - { art: hero-search, x: 20, y: 97, h: 68, enter: fade, acts: [{ do: hop, line: 0, word: { en: one person, hi: एक-एक व्यक्ति }, amt: 4 }, { do: shake, line: 0, word: { en: blind, hi: नहीं दिखता }, after: 0.2, amt: 1.2 }] }
               - { art: hero-data, x: 82, y: 97, h: 60, flip: true, line: 1, after: 0.0, enter: right, acts: [{ do: hop, line: 1, word: { en: Meridian, hi: मेरिडियन }, amt: 6 }] }
             words:
-              - { kind: line, line: 0, after: 0.2, text: { en: "Attribution: click by click", hi: "एट्रिब्यूशन: क्लिक दर क्लिक" }, accent: { en: click by click, hi: क्लिक दर क्लिक }, x: 34, y: 24, w: 70, size: 5.4 }
-              - { kind: line, line: 1, after: 0.2, text: { en: "Mix model: weekly totals", hi: "मिक्स मॉडल: हफ़्ते के कुल" }, accent: { en: weekly totals, hi: हफ़्ते के कुल }, x: 56, y: 36, w: 70, size: 5.4 }
-              - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: Meridian, hi: मेरिडियन }, after: 0.0, text: { en: "Meridian: open to all", hi: "मेरिडियन: सबके लिए" }, x: 54, y: 52, size: 5.4 }
-              - { kind: line, line: 2, word: { en: festivals, hi: त्योहारों }, after: 0.0, text: { en: "Reach · festivals · lift tests", hi: "पहुँच · त्योहार · लिफ़्ट टेस्ट" }, x: 54, y: 66, w: 80, size: 5 }
+              - { kind: line, line: 0, after: 0.2, text: { en: "Attribution: click by click", hi: "एट्रिब्यूशन: क्लिक दर क्लिक" }, accent: { en: click by click, hi: क्लिक दर क्लिक }, x: 52, y: 24, w: 70, size: 5.4 }
+              - { kind: line, line: 1, after: 0.2, text: { en: "Mix model: weekly totals", hi: "मिक्स मॉडल: हफ़्ते के कुल" }, accent: { en: weekly totals, hi: हफ़्ते के कुल }, x: 52, y: 38, w: 70, size: 5.4 }
+              - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: Meridian, hi: मेरिडियन }, after: 0.0, text: { en: "Meridian: open to all", hi: "मेरिडियन: सबके लिए" }, x: 52, y: 52, size: 5.4 }
+              - { kind: line, line: 2, word: { en: festivals, hi: त्योहारों }, after: 0.0, text: { en: "Reach · festivals · lift tests", hi: "पहुँच · त्योहार · लिफ़्ट टेस्ट" }, x: 52, y: 66, w: 80, size: 5 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:

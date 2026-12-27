@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
+import { brandTimeZone } from "@/lib/brand-time";
 import { day } from "@/lib/research";
 import { can, rightsIn } from "@/lib/roles";
 import { defaultPeriod, formatCount, periodOf, totalsLine } from "@/lib/search-queries";
@@ -11,6 +12,7 @@ import { addTerm, makeReport, removeTerm } from "./actions";
 
 export default async function SearchQueries({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
+  const timeZone = await brandTimeZone(org, brand);
   const base = `/o/${org}/b/${brand}`;
   const returnTo = `${base}/research/search-queries`;
   const path = { org_id: org, brand_id: brand };
@@ -78,7 +80,7 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
                       </td>
                       <td className="px-4 py-2">{totalsLine(r.totals.all)}</td>
                       <td className="px-4 py-2">{r.totals.branded ? formatCount(r.totals.branded.clicks) : "Unavailable"}</td>
-                      <td className="px-4 py-2 text-fg-muted">{day(r.computed_at)}</td>
+                      <td className="px-4 py-2 text-fg-muted">{day(r.computed_at, timeZone)}</td>
                     </tr>
                   ))}
                 </tbody>

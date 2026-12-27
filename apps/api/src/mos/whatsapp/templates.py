@@ -374,8 +374,13 @@ async def attempt(
     tokens: TokenConfig,
     template_id: UUID,
     limiter: RateLimiter | None = None,
+    *,
+    steps: bool = False,
 ) -> TemplateAttempt:
-    """One attempt to submit a queued template through the connector worker."""
+    """One attempt to submit a queued template through the connector worker. With ``steps``
+    (a ``stepped_session``, as the worker runs it) the submit is committed as begun before
+    Meta is called: a worker that dies mid-call leaves it unknown, and the next attempt
+    looks for it in the account before submitting again (t5-02)."""
     row = await session.get(WhatsAppTemplate, template_id, with_for_update=True)
     if row is None:
         return TemplateAttempt("missing", final=True)
@@ -420,6 +425,7 @@ async def attempt(
             limiter,
             account_id=account_row.id,
             reconcile=row.attempts > 0,
+            steps=steps,
         )
     except ProblemError as problem:
         if problem.status == 429:
@@ -464,6 +470,19 @@ async def attempt(
     if row.status != "unknown":
         await _set(session, ctx, row, "unknown", reason)
     return TemplateAttempt(row.status, retry_after_seconds=RATE_LIMIT_FLOOR)
+
+
+async def gave_up(session: AsyncSession, ctx: OrgContext, template_id: UUID) -> TemplateAttempt:
+    """Its workflow stopped trying after a long outage (t5-01): the submission ends failed,
+    saying whether Meta may have it, so it is never left "in progress"."""
+    row = await session.get(WhatsAppTemplate, template_id, with_for_update=True)
+    if row is None:
+        return TemplateAttempt("missing", final=True)
+    if row.status not in IN_FLIGHT:
+        return _final(row)
+    gone = await worker.may_have_gone(session, row.action_request_id)
+    await _set(session, ctx, row, "failed", worker.GAVE_UP_UNKNOWN if gone else worker.GAVE_UP)
+    return _final(row)
 
 
 async def check(session: AsyncSession, template_id: UUID) -> TemplateAttempt:

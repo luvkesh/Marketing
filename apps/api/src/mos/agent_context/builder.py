@@ -6,7 +6,8 @@ Sources so far:
 - confirmed_knowledge: current confirmed business facts (CONFIRMED).
 - proposed_knowledge: proposed facts and AI-proposed guideline sections (AI OBSERVATION).
 - brand_guidelines: current confirmed guideline sections (CONFIRMED).
-- approved_claims: approved claims valid today (CONFIRMED), cited by claim id.
+- approved_claims: approved claims valid today, the brand's own date (CONFIRMED), cited
+  by claim id.
 - audience_insights: confirmed segments (CONFIRMED) and AI-proposed ones (AI OBSERVATION).
 - experiment_results: promoted learning records (CONFIRMED: a person accepted each one),
   each with its classification in plain words (backlog 8.5.1). An observational learning
@@ -19,7 +20,7 @@ runs under row-level security and is limited to one brand.
 
 import json
 from collections.abc import Awaitable, Callable
-from datetime import UTC, date, datetime
+from datetime import date
 from typing import Any, Final
 from uuid import UUID
 
@@ -33,9 +34,11 @@ from mos.brand import service as brand_service
 from mos.brand.models import ApprovedClaim
 from mos.core.db import OrgContext
 from mos.core.errors import not_found
+from mos.core.timezones import local_today
 from mos.creative import brand_card
 from mos.knowledge import facts
 from mos.learnings import service as learnings
+from mos.tenancy.models import Brand
 
 MAX_ITEM_CHARS: Final = 4_000
 MAX_ITEMS_PER_SCOPE: Final = 50
@@ -54,13 +57,20 @@ async def build(
 ) -> list[ContextItem]:
     if ctx.brand_ids is not None and brand_id not in ctx.brand_ids:
         raise not_found("brand")
-    day = today or datetime.now(UTC).date()
+    day = today or await brand_today(session, brand_id)
     items: list[ContextItem] = []
     for scope in definition.memory_scopes:
         source = SOURCES.get(scope)
         if source is not None:
             items += (await source(session, brand_id, day))[:MAX_ITEMS_PER_SCOPE]
     return items
+
+
+async def brand_today(session: AsyncSession, brand_id: UUID) -> date:
+    """The brand's own date now (its time zone), the "today" agents read by: claims valid
+    today, this month and last month."""
+    brand = await session.get(Brand, brand_id)
+    return local_today(None if brand is None else brand.timezone)
 
 
 def _text(value: Any) -> str:

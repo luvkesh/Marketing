@@ -1041,3 +1041,30 @@ async def test_a_report_someone_else_set_up_is_not_a_reader_s_to_stop(
     )
     assert (by_analyst.status_code, by_analyst.json()["status"]) == (200, "paused")
     assert (await client.delete(url(theirs, ""), headers=auth(analyst))).status_code == 204
+
+
+async def test_editing_a_task_that_is_due_keeps_that_run(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """Renamed after its time came but before the runner looked: the run still happens."""
+    b = await new_brand(client)
+    daily = {**WEEKLY_REPORT, "cadence": "daily", "weekday": None}
+    task = await create(client, b, b["owner"], daily)
+    due = datetime.now(UTC).replace(microsecond=0) - timedelta(minutes=2)
+    async with test_db.owner_engine.begin() as conn:
+        mine = ScheduledTask.id == UUID(task["id"])
+        await conn.execute(update(ScheduledTask).where(mine).values(next_run_at=due))
+    r = await client.patch(
+        f"{base(b)}/scheduled-tasks/{task['id']}",
+        json={
+            "cadence": "daily",
+            "time_of_day": "09:00",
+            "params": WEEKLY_REPORT["params"],
+            "title": "Renamed",
+        },
+        headers=auth(b["owner"]),
+    )
+    assert r.status_code == 200, r.text
+    assert datetime.fromisoformat(r.json()["next_run_at"]) == due
+    (run,) = await run_due(test_db, b)
+    assert run.scheduled_for == due

@@ -11,7 +11,7 @@ import { selfApproveTicked } from "@/lib/approvals";
 import { entryFields } from "@/lib/calendar";
 import { type FormState, lines, optional, problemState, text } from "@/lib/form";
 import { ALREADY_SENT, STALE_PAGE, keyFor, replayed, sentProblem } from "@/lib/idempotency";
-import { withOffset } from "@/lib/publishing";
+import { gapNote, withOffset } from "@/lib/publishing";
 import { ASPECT_RATIOS, VIDEO_RATIOS, VIDEO_SECONDS, type VideoJob, videoEndedWords } from "@/lib/assets";
 import {
   allLinks,
@@ -327,9 +327,10 @@ export async function schedulePublication(
   revalidatePublishing(org, brand, adaptation);
   if (replayed(result)) return { ok: ALREADY_SENT };
   const done = result.data;
-  if (done.status === "awaiting_approval") return { ok: "Scheduled. It goes out once someone approves it." };
-  if (done.mode === "assisted") return { ok: "Added to the posts a person makes by hand." };
-  return { ok: "Scheduled." };
+  const moved = local ? gapNote(local, timeZone) : "";
+  if (done.status === "awaiting_approval") return { ok: `Scheduled. It goes out once someone approves it.${moved}` };
+  if (done.mode === "assisted") return { ok: `Added to the posts a person makes by hand.${moved}` };
+  return { ok: `Scheduled.${moved}` };
 }
 
 export async function reschedulePublication(
@@ -341,7 +342,8 @@ export async function reschedulePublication(
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const when = withOffset(text(form, "scheduled_local"), timeZone);
+  const local = text(form, "scheduled_local");
+  const when = withOffset(local, timeZone);
   if (!when) return { error: "Choose a date and time." };
   const client = await api(root(org, brand));
   const result = await client.POST(
@@ -350,7 +352,7 @@ export async function reschedulePublication(
   );
   if (result.error) return problemState(result.error);
   revalidatePublishing(org, brand, adaptation);
-  return { ok: "New time saved." };
+  return { ok: `New time saved.${gapNote(local, timeZone)}` };
 }
 
 export async function cancelPublication(

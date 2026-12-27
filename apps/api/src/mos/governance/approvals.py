@@ -81,6 +81,36 @@ async def waiting(
     return Waiting(total or 0, [(a, r) for a, r in rows.all()])
 
 
+def _instant(value: object) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        found = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return found if found.tzinfo is not None else None
+
+
+def deadline(request: ActionRequest, now: datetime) -> datetime:
+    """When the approval for this request expires: 48 hours after it is asked, but
+
+    - one for something scheduled (a post, whose time is in the target's ``scheduled_at``)
+      stays open until that time when it is further away, so it is not held days early
+      (finding t1-04); an action that spends keeps the 48 hours its budget hold lasts;
+    - one that must be sent by a time (a WhatsApp reply, ``send_by``: the 24-hour window
+      after the customer's last message) closes then if that comes first (finding t3-02)."""
+    target = request.target_ref or {}
+    expires = now + APPROVAL_TTL
+    action = ACTION_TYPES.get(request.action_type)
+    scheduled = _instant(target.get("scheduled_at"))
+    if scheduled is not None and not (action is not None and action.spends):
+        expires = max(expires, scheduled)
+    send_by = _instant(target.get("send_by"))
+    if send_by is not None:
+        expires = min(expires, send_by)
+    return expires
+
+
 async def open_for(
     session: AsyncSession, ctx: OrgContext, request: ActionRequest, *, now: datetime | None = None
 ) -> Approval:
@@ -94,7 +124,7 @@ async def open_for(
         required_permission=REQUIRED_PERMISSION,
         payload_hash=request.payload_hash,
         status="pending",
-        expires_at=(now or _now()) + APPROVAL_TTL,
+        expires_at=deadline(request, now or _now()),
     )
     session.add(row)
     await session.flush()
@@ -491,6 +521,9 @@ async def _close(
         # The asker turned their own request down: a withdrawal, not a review.
         data["withdrawn"] = True
     await audit.record(session, ctx, f"governance.approval.{status}", "approval", row.id, data)
+    # Nobody is waiting for a decision any more: the approvers' "waiting" alerts are cleared
+    # (finding t3-05), and, when it ran out, the person who asked is told.
+    await alerts.clear(session, ctx, f"approval:{row.id}")
     # The relay also tells the workflow that waits on this request to read it now, so an
     # approved reply, broadcast, paid campaign launch or ad decision goes at once instead of
     # at its next poll: the action type, the payload's record ids and the request's target
@@ -517,6 +550,38 @@ async def _close(
         "approval",
         row.id,
         event,
+        brand_id=row.brand_id,
+    )
+    if status == "expired" and asked is not None:
+        await _tell_expired(session, ctx, row, asked)
+
+
+async def _tell_expired(
+    session: AsyncSession, ctx: OrgContext, row: Approval, request: ActionRequest
+) -> None:
+    """The person who asked learns that nobody approved it in time, so it was held."""
+    if request.requester_type != "user":
+        return
+    try:
+        asker = UUID(request.requester_ref)
+    except ValueError:
+        return
+    base = f"/o/{row.organization_id}/b/{row.brand_id}" if row.brand_id else ""
+    await alerts.notify(
+        session,
+        ctx,
+        users=[asker],
+        kind="approval_waiting",
+        title="Nobody approved it in time",
+        body=(
+            "Your post was held: nobody approved it before the approval ran out. Pick a new "
+            "time to ask again."
+            if request.action_type == "content.publish"
+            else f"{action_label(request.action_type)}: nobody approved it before it ran out, "
+            "so it was not sent. Ask again when you are ready."
+        ),
+        link_path=f"{base}/approvals?status=expired" if base else "/",
+        source_key=f"approval:{row.id}:expired",
         brand_id=row.brand_id,
     )
 

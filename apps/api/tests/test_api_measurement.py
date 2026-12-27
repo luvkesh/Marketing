@@ -1,6 +1,6 @@
 import hashlib
 from collections.abc import AsyncIterator
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -369,6 +369,28 @@ async def test_recent_periods_are_provisional(
     )
     assert value["provisional"] is True
     assert any(n.startswith("provisional") for n in value["notes"])
+
+
+async def test_provisional_without_a_day_uses_the_utc_day_not_the_host_s(
+    client: AsyncClient, brand: tuple[str, str, str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """t4 suspected: with no day from the caller, the settlement window was compared with
+    ``date.today()``, the host's own date. It is the UTC day now, whatever the host's zone."""
+    owner, _, base = brand
+    src = await source(client, base, owner, settlement_days=3)
+    await upload(client, base, owner, src["id"], [obs("sessions", 10, D1)])
+
+    class _At(datetime):
+        @classmethod
+        def now(cls, tz: Any = None) -> "_At":
+            # 1 Nov 2026 in UTC: D1's numbers can still be revised until 4 Nov.
+            return cls(2026, 11, 1, 12, 0, tzinfo=UTC).astimezone(tz)
+
+    monkeypatch.setattr(service, "datetime", _At)
+    value = await calc(
+        client, base, owner, kpi="sessions", period_start=str(D1), period_end=str(D1)
+    )
+    assert value["provisional"] is True
 
 
 async def test_unknown_kpi_and_bad_period(client: AsyncClient, brand: tuple[str, str, str]) -> None:

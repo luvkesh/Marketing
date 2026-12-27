@@ -71,6 +71,7 @@ from mos.orchestration.activities import (
     EmailTestSendActivities,
     EmailTestSendCheckActivities,
     ExportActivities,
+    GaveUpActivities,
     GraphActivities,
     ListingUpdateActivities,
     ListingUpdateCheckActivities,
@@ -265,6 +266,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         spend_checks = SpendCheckActivities(deps.maker)
         scheduled = ScheduledTaskActivities(deps.maker)
         recovery = RecoveryActivities(deps.maker)
+        gave_up = GaveUpActivities(deps.maker)
         order_readings = OrderReadingActivities(deps.maker, deps.store)
         workflows: list[type] = [
             AccountSyncWorkflow,
@@ -428,6 +430,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             scheduled.run,
             scheduled.fail,
             recovery.due,
+            gave_up.record,
             order_readings.due,
             order_readings.round,
         ]

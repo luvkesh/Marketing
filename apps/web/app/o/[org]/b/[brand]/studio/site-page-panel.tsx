@@ -45,7 +45,7 @@ export function SitePagePanel({
         On the website
       </h2>
       {changes.length ? (
-        <ul className="flex flex-col gap-2 text-[13px]" data-testid="content-pages">
+        <ul className="flex flex-col gap-2 text-[0.8125rem]" data-testid="content-pages">
           {changes.map((c) => {
             const s = CHANGE_STATUS[c.status];
             return (
@@ -71,16 +71,16 @@ export function SitePagePanel({
           })}
         </ul>
       ) : (
-        <p className="text-[13px] text-fg-muted">Not drafted as a page yet.</p>
+        <p className="text-[0.8125rem] text-fg-muted">Not drafted as a page yet.</p>
       )}
       {adaptation.status !== "approved" ? (
-        <p className="text-[13px] text-fg-muted">Once approved, it can be drafted as a new page of the brand&apos;s site.</p>
+        <p className="text-[0.8125rem] text-fg-muted">Once approved, it can be drafted as a new page of the brand&apos;s site.</p>
       ) : held ? (
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           It has its page; drafting it at another address waits until that change is rejected, fails or is rolled back.
         </p>
       ) : !canWrite ? null : usable.length === 0 ? (
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           Add the brand&apos;s site with its CMS account under{" "}
           <Link className="text-accent hover:underline" href={website}>
             Website
@@ -89,7 +89,7 @@ export function SitePagePanel({
         </p>
       ) : (
         <ActionForm action={draftPageFromContent.bind(null, org, brand, adaptation.id)} submitLabel="Draft as a new page">
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             The title, the text and the description become the page&apos;s. The draft changes nothing on the site: its
             checks run when it is sent for review, someone who did not write it approves it, and it goes live only
             after your controls check it.

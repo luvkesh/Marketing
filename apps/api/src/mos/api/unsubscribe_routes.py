@@ -37,6 +37,15 @@ class UnsubscribeOut(BaseModel):
     )
     address: str = Field(description="The address, most of it hidden.")
     unsubscribed: bool
+    can_rejoin: bool = Field(
+        default=False,
+        description="Unsubscribed by their own choice only, so 'Subscribe me again' can work "
+        "(not a bounce, a spam complaint or a person's do-not-contact entry).",
+    )
+    test: bool = Field(
+        default=False,
+        description="The link of a test copy a team member sent themselves: it changes nothing.",
+    )
 
 
 def _named(request: Request, token: str) -> tuple[UUID, UUID]:
@@ -53,6 +62,8 @@ def _out(found: events.Unsubscribe) -> dict[str, Any]:
         "organization": found.organization,
         "address": found.address,
         "unsubscribed": found.unsubscribed,
+        "can_rejoin": found.can_rejoin,
+        "test": found.test,
     }
 
 

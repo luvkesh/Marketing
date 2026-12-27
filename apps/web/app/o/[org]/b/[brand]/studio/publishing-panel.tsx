@@ -76,13 +76,13 @@ function PostNumbers({ metrics, timeZone }: { metrics: PostMetrics; timeZone: st
               )}
             </dd>
             {v.status !== "ok" && v.reason ? (
-              <dd className="col-span-2 text-[12px] text-fg-muted">{v.reason}</dd>
+              <dd className="col-span-2 text-[0.75rem] text-fg-muted">{v.reason}</dd>
             ) : null}
           </div>
         ))}
       </dl>
       {run ? (
-        <p className="text-[12px] text-fg-muted">
+        <p className="text-[0.75rem] text-fg-muted">
           From the platform&apos;s response read {inZone(run.started_at, timeZone)}, stored unchanged (SHA-256{" "}
           <span className="font-mono">{run.raw_sha256?.slice(0, 12) ?? "not stored"}</span>).
         </p>
@@ -179,12 +179,12 @@ function ChangePost({
               submitLabel={`Update the post to version ${can.edit_version.version}`}
               variant="secondary"
             >
-              <p className="text-[12px] text-fg-muted">
+              <p className="text-[0.75rem] text-fg-muted">
                 Sends v{can.edit_version.version}&apos;s approved text to the live post; the media stay as they are.
               </p>
             </ActionForm>
           ) : can.edit_reason ? (
-            <span className="text-[12px] text-fg-muted" data-testid="edit-reason">
+            <span className="text-[0.75rem] text-fg-muted" data-testid="edit-reason">
               {can.edit_reason}
             </span>
           ) : null}
@@ -194,13 +194,13 @@ function ChangePost({
               submitLabel="Delete the post"
               variant="danger"
             >
-              <label className="flex items-start gap-2 text-[13px]">
+              <label className="flex items-start gap-2 text-[0.8125rem]">
                 <input type="checkbox" name="confirm" className="mt-1" required />
                 <span>Take this post down from the platform. Its comments and numbers stay here.</span>
               </label>
             </ActionForm>
           ) : (
-            <span className="text-[12px] text-fg-muted">{can.delete_reason}</span>
+            <span className="text-[0.75rem] text-fg-muted">{can.delete_reason}</span>
           )}
         </>
       ) : null}
@@ -253,9 +253,9 @@ export function PublishingPanel({
   return (
     <Card className="flex flex-col gap-3" data-testid="publishing">
       <h2 className="font-medium">Publishing</h2>
-      {publications.length === 0 ? <p className="text-[13px] text-fg-muted">Not scheduled anywhere yet.</p> : null}
+      {publications.length === 0 ? <p className="text-[0.8125rem] text-fg-muted">Not scheduled anywhere yet.</p> : null}
       {olderLive.map((o) => (
-        <p key={o.id} className="text-[13px]" data-testid="older-live">
+        <p key={o.id} className="text-[0.8125rem]" data-testid="older-live">
           A post still shows v{o.version}.{" "}
           <a className="text-accent hover:underline" href={`/o/${org}/b/${brand}/studio/adaptations/${o.adaptation_id}`}>
             Open v{o.version} to update it to this version or delete it
@@ -270,7 +270,7 @@ export function PublishingPanel({
             ? (accountName.get(p.integration_account_id) ?? "A connected account")
             : "By hand";
           return (
-            <li key={p.id} className="flex flex-col gap-2 border-t border-border pt-3 text-[13px]" data-testid="publication">
+            <li key={p.id} className="flex flex-col gap-2 border-t border-border pt-3 text-[0.8125rem]" data-testid="publication">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-medium">{where}</span>
                 <span className="flex items-center gap-1">
@@ -370,7 +370,7 @@ export function PublishingPanel({
         })}
       </ul>
       {canPublish && adaptation.status === "approved" && choices.length === 0 ? (
-        <p className="border-t border-border pt-3 text-[13px] text-fg-muted" data-testid="schedule-taken">
+        <p className="border-t border-border pt-3 text-[0.8125rem] text-fg-muted" data-testid="schedule-taken">
           Already scheduled everywhere it can go. Cancel one above to schedule it again.
         </p>
       ) : null}
@@ -392,7 +392,7 @@ export function PublishingPanel({
           {choices
             .filter((c) => c.mode === "assisted" && c.reason)
             .map((c) => (
-              <p key={c.value} className="text-[12px] text-fg-muted">
+              <p key={c.value} className="text-[0.75rem] text-fg-muted">
                 {c.name}: {c.reason}
               </p>
             ))}

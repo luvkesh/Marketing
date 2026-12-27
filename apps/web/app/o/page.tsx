@@ -41,7 +41,7 @@ export default async function Organizations({
   const canAdd = live.length < MAX_ACCOUNTS;
   const addHref = `/auth/login?${new URLSearchParams({ add: "1", returnTo: "/o" }).toString()}`;
   const account = (
-    <form action="/auth/logout" method="post" className="flex min-w-0 items-center gap-3 text-[13px] text-fg-muted">
+    <form action="/auth/logout" method="post" className="flex min-w-0 items-center gap-3 text-[0.8125rem] text-fg-muted">
       <span className="hidden truncate sm:inline">
         {live.length > 1 ? `${live.length} accounts signed in` : `Signed in as ${live[0]?.email ?? ""}`}
       </span>
@@ -83,7 +83,7 @@ export default async function Organizations({
               "Your businesses"
             )}
           </h1>
-          <p className="max-w-sm text-[15px] leading-relaxed text-fg-muted">
+          <p className="max-w-sm text-[0.9375rem] leading-relaxed text-fg-muted">
             {first
               ? <>
                   Name your business and your AI marketing team <span className="mos-hand">moves in</span>. A few
@@ -130,13 +130,13 @@ export default async function Organizations({
         <div className={first ? "" : "grid grid-cols-[minmax(0,1fr)] items-start gap-5 md:grid-cols-2"}>
           {first ? null : (
             <section aria-labelledby="open-business" className="mos-liquid welcome-card p-3">
-              <h2 id="open-business" className="px-3 pt-3 pb-2 text-[13px] font-medium text-fg-muted">
+              <h2 id="open-business" className="px-3 pt-3 pb-2 text-[0.8125rem] font-medium text-fg-muted">
                 Open a business
               </h2>
               {directory.map((entry) => (
                 <div key={entry.slot} className="flex flex-col" aria-label={several ? entry.email : undefined} role={several ? "group" : undefined}>
                   {several ? (
-                    <div className="flex items-center gap-2 px-3 pt-3 pb-1 text-[12px] text-fg-muted">
+                    <div className="flex items-center gap-2 px-3 pt-3 pb-1 text-[0.75rem] text-fg-muted">
                       <span className="min-w-0 flex-1 truncate" title={entry.email}>
                         {entry.email}
                       </span>
@@ -157,11 +157,11 @@ export default async function Organizations({
                     </div>
                   ) : null}
                   {entry.signedOut ? (
-                    <p className="px-3 pb-2 text-[13px] text-fg-muted">Signed out. Sign in again to open its businesses.</p>
+                    <p className="px-3 pb-2 text-[0.8125rem] text-fg-muted">Signed out. Sign in again to open its businesses.</p>
                   ) : entry.businesses === null ? (
-                    <p className="px-3 pb-2 text-[13px] text-fg-muted">Its businesses could not be listed just now.</p>
+                    <p className="px-3 pb-2 text-[0.8125rem] text-fg-muted">Its businesses could not be listed just now.</p>
                   ) : entry.businesses.length === 0 ? (
-                    <p className="px-3 pb-2 text-[13px] text-fg-muted">No businesses yet.</p>
+                    <p className="px-3 pb-2 text-[0.8125rem] text-fg-muted">No businesses yet.</p>
                   ) : (
                     <ul className="flex flex-col">
                       {entry.businesses.map((m) => (
@@ -178,7 +178,7 @@ export default async function Organizations({
               {canAdd ? (
                 <Link
                   href={addHref}
-                  className="mt-1 flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[14px] font-medium transition-colors duration-150 hover:bg-fg/5"
+                  className="mt-1 flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[0.875rem] font-medium transition-colors duration-150 hover:bg-fg/5"
                 >
                   <span aria-hidden="true" className="welcome-initial">
                     <UserPlus className="size-4" />
@@ -186,7 +186,7 @@ export default async function Organizations({
                   Add another account
                 </Link>
               ) : (
-                <p className="px-3 py-2.5 text-[12px] text-fg-muted">
+                <p className="px-3 py-2.5 text-[0.75rem] text-fg-muted">
                   {MAX_ACCOUNTS} accounts is the most at once. Sign out of one to add another.
                 </p>
               )}
@@ -202,7 +202,7 @@ export default async function Organizations({
             />
           </section>
         </div>
-        <p className="mt-8 text-center text-[12px] text-fg-muted">
+        <p className="mt-8 text-center text-[0.75rem] text-fg-muted">
           Your AI team never posts, sends or spends without the rules you set.
         </p>
       </div>
@@ -232,7 +232,7 @@ function BusinessRow({ business: m, slot }: { business: AccountBusiness; slot: n
         <span className="block truncate font-medium" title={m.name}>
           {m.name}
         </span>
-        <span className="block text-[12px] text-fg-muted">{
+        <span className="block text-[0.75rem] text-fg-muted">{
           // GET /me leaves the name out only for an own role retired since.
           m.role === "custom" && !m.roleName ? "A retired role" : roleLabel(m.role, m.roleName)
         }</span>

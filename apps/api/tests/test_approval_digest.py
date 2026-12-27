@@ -94,7 +94,7 @@ def test_a_digest_lists_each_request_with_its_link() -> None:
     lines = made.text.splitlines()
     assert lines[3] == "1. Publish content, “Post 1”, 30 hours left"
     assert lines[4] == f"   https://app.example.test/a/{ORG}/{BRAND}/{UUID(int=1)}"
-    assert lines[5] == "2. Change an ad budget, about INR 2,500.00, less than an hour left"
+    assert lines[5] == "2. Change an ad budget, about ₹2,500.00, less than an hour left"
     assert f"https://app.example.test/o/{ORG}/b/{BRAND}/approvals" in lines[-1]
     assert "approved together" not in made.text
 
@@ -110,6 +110,39 @@ def test_a_digest_lists_each_request_with_its_link() -> None:
     assert len(full.approval_ids) == 13
     with pytest.raises(ValueError, match="nothing waits"):
         digest.compose("Aertrip", [], web_url=WEB, org_id=ORG, brand_id=BRAND, now=NOW)
+
+
+def test_a_digest_names_the_business_and_carries_its_recipient() -> None:
+    """t4-1, t4-3, t4-6: two businesses' "Main" digests differ, each link names the person
+    it went to, and money reads as in the app (lakh grouping, the rupee sign)."""
+    person = UUID(int=77)
+    money = item(2, estimated_cost_minor=50_000_000, currency="INR")
+    made = digest.compose(
+        "Main",
+        [item(1), money],
+        web_url=WEB,
+        org_id=ORG,
+        brand_id=BRAND,
+        now=NOW,
+        business="T4  Owner Co",
+        for_user=person,
+    )
+    assert made.subject == "2 requests wait for your approval at T4 Owner Co · Main"
+    lines = made.text.splitlines()
+    assert lines[0] == "2 requests wait for your yes or no at T4 Owner Co · Main."
+    assert lines[4] == f"   https://app.example.test/a/{ORG}/{BRAND}/{UUID(int=1)}?for={person}"
+    assert "about ₹5,00,000.00" in lines[5]
+    # A business named like its brand is said once; none known gives the brand alone.
+    assert digest.place("Main", "Main") == "Main"
+    assert digest.place(None, "Main") == "Main"
+    # WhatsApp's 60 characters: the business is shortened, the brand stays whole.
+    short = digest.place("A very long business name " * 4, "Summer Sale", 60)
+    assert len(short) <= 60
+    assert short.endswith("… · Summer Sale")
+    assert (
+        digest.link(WEB, ORG, BRAND, UUID(int=1))
+        == f"https://app.example.test/a/{ORG}/{BRAND}/{UUID(int=1)}"
+    )
 
 
 @pytest.fixture

@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { WelcomeFrame } from "@/components/brand-mark";
 import { SignInPanel } from "@/components/sign-in";
 import { orgOfPath } from "@/lib/accounts";
+import { approvalSignInIntro } from "@/lib/approval-links";
 import { readSession } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { readPending } from "@/lib/own-sign-in";
@@ -74,7 +75,7 @@ export default async function SignIn({
                 ? "Sign in with another email. It is added beside the accounts already here."
                 : hint
                   ? `Sign in again as ${hint}.`
-                  : undefined
+                  : (approvalSignInIntro(returnTo) ?? undefined)
           }
         />
         {again ? (

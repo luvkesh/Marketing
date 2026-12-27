@@ -3,24 +3,6 @@
  * in landing-motion.css. Colours are --sg-* tokens so light and dark both follow.
  */
 
-/* Every channel, as a loose cloud of frosted chips. */
-.sgs-cloud {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-}
-/* Each channel as its own official mark, standing free with a soft shadow: no box around it. */
-.sgs-chip {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  min-width: 96px;
-  font-size: 15px;
-  font-weight: 600;
-  white-space: nowrap;
-}
 /* Every mark flat, the same size and drawn crisp: no blur, no fade once it is in place. */
 .sgs-mark {
   flex: none;
@@ -32,17 +14,6 @@
 .sgs-mark-more {
   color: var(--sg-muted);
 }
-.sgs-demands {
-  font-size: clamp(1.4rem, 3.2vw, 2.4rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.25;
-  color: var(--sg-fg);
-}
-.sgs-demand {
-  color: var(--sg-fg);
-}
-
 /* Research cards: the figure large, the source small and linked. */
 .sgs-proof {
   display: flex;

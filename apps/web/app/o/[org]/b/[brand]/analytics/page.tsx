@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { FocusOnArrival } from "@/components/focus-on-arrival";
 import { Drawer } from "@/components/drawer";
 import { KpiName } from "@/components/kpi-name";
 import { MetricValue } from "@/components/metric-value";
@@ -153,13 +154,21 @@ export default async function Analytics({
               <EmptyState title="No number chosen yet">Choose a number and a period, then calculate it.</EmptyState>
             </Card>
           ) : (
-            <Card role="region" aria-label="Your result" id="result" className="flex scroll-mt-4 flex-col gap-4">
+            <Card
+              role="region"
+              aria-label="Your result"
+              id="result"
+              tabIndex={-1}
+              className="flex scroll-mt-4 flex-col gap-4"
+            >
+              {/* Calculate lands here (#result): focus follows, so the result is read out. */}
+              <FocusOnArrival id="result" token={calc.id} />
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="font-medium">
                     <KpiName id={calc.kpi_key} registryName={kpi?.name} />
                   </h2>
-                  <p className="text-[13px] text-fg-muted">
+                  <p className="text-[0.8125rem] text-fg-muted">
                     {dayLabel(calc.period_start)} to {dayLabel(calc.period_end)} · <Classified classification={calc.classification} /> ·{" "}
                     {calc.data_realm === "demo" ? "demo numbers" : `${calc.data_realm} numbers`}
                   </p>
@@ -204,12 +213,12 @@ export default async function Analytics({
                 </InlineAlert>
               ) : null}
               {calc.provisional ? (
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-[0.8125rem] text-fg-muted">
                   These numbers may still change: a source can still correct this period.
                 </p>
               ) : null}
               <Disclosure>
-                <ul className="list-disc pl-5 text-[13px] text-fg-muted">
+                <ul className="list-disc pl-5 text-[0.8125rem] text-fg-muted">
                   <li>Formula version {calc.kpi_version}</li>
                   {scope.map(([k, v]) => (
                     <li key={k}>
@@ -277,7 +286,7 @@ export default async function Analytics({
             ) : null}
             </MoreFields>
             <MoreFields label="How sales are credited">
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 Only for numbers built on sales credited to ads, such as sales for each unit spent on ads. The same
                 choices as on the Money page.
               </p>
@@ -491,7 +500,7 @@ function Trend({
               <h3 className="font-medium">
                 <KpiName id={shown.kpi} registryName={kpi?.name} />
               </h3>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 By {shown.granularity}, {bucketLabel(shown.period_start, trend.by)} to{" "}
                 {bucketLabel(shown.points[shown.points.length - 1]?.period_start ?? shown.period_end, trend.by)} ·{" "}
                 {available} of {points.length} points available
@@ -512,7 +521,7 @@ function Trend({
               </InlineAlert>
             ) : null}
             <Disclosure label="How this is worked out" openLabel="Hide how this is worked out">
-              <ul className="list-disc pl-5 text-[13px] text-fg-muted">
+              <ul className="list-disc pl-5 text-[0.8125rem] text-fg-muted">
                 <li>Formula version {shown.version}.</li>
                 <li>
                   Points are worked out when you look and are not stored. Open one from the table to store it and see
@@ -526,7 +535,7 @@ function Trend({
             <Disclosure label="Show as a table" openLabel="Hide the table">
               <div className="mos-table-scroll">
                 {/* In a narrow column each period is a short list, so See details stays in view. */}
-                <table className="mos-table-stack w-full text-[13px]">
+                <table className="mos-table-stack w-full text-[0.8125rem]">
                   <caption className="sr-only">{name} by {shown.granularity}</caption>
                   <thead>
                     <tr className="text-left text-fg-muted">
@@ -642,7 +651,7 @@ function Inspector({
     <>
       <section className="flex flex-col gap-2">
         <h3 className="font-medium">What it is</h3>
-        <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
+        <dl className="grid gap-x-4 gap-y-1 text-[0.8125rem] sm:grid-cols-[9rem_1fr]">
           <dt className="text-fg-muted">Number</dt>
           <dd>
             {kpiName(calc.kpi_key, kpi?.name)}: {kpi?.name ?? calc.kpi_key} in the registry ({calc.kpi_key}, version{" "}
@@ -676,9 +685,9 @@ function Inspector({
       <section className="flex flex-col gap-2">
         <h3 className="font-medium">Numbers it used</h3>
         {sums.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">Nothing was found for this period and these choices.</p>
+          <p className="text-[0.8125rem] text-fg-muted">Nothing was found for this period and these choices.</p>
         ) : (
-          <table className="text-[13px]">
+          <table className="text-[0.8125rem]">
             <tbody>
               {sums.map(([name, v]) => (
                 <tr key={name} className="border-b border-border">
@@ -692,7 +701,7 @@ function Inspector({
           </table>
         )}
         {context.length ? (
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             Also used: {context.map(([k, v]) => `${k.replaceAll("_", " ")} ${v}`).join(", ")}
           </p>
         ) : null}
@@ -701,10 +710,10 @@ function Inspector({
       <section className="flex flex-col gap-2">
         <h3 className="font-medium">Readings from your accounts ({explained.observations.length})</h3>
         {explained.observations.length > SHOWN_OBSERVATIONS ? (
-          <p className="text-[13px] text-fg-muted">Showing the first {SHOWN_OBSERVATIONS}.</p>
+          <p className="text-[0.8125rem] text-fg-muted">Showing the first {SHOWN_OBSERVATIONS}.</p>
         ) : null}
         <div className="overflow-x-auto">
-          <table className="w-full text-[13px]">
+          <table className="w-full text-[0.8125rem]">
             <thead>
               <tr className="border-b border-border text-left text-fg-muted">
                 <th className="py-1 pr-3 font-normal">Period</th>
@@ -740,7 +749,7 @@ function Inspector({
 
       <section className="flex flex-col gap-2">
         <h3 className="font-medium">What the accounts sent</h3>
-        <ul className="flex flex-col divide-y divide-border text-[13px]">
+        <ul className="flex flex-col divide-y divide-border text-[0.8125rem]">
           {explained.runs.map((r) => (
             <li key={r.id} className="py-2">
               <p>
@@ -755,7 +764,7 @@ function Inspector({
 
       <section className="flex flex-col gap-2">
         <h3 className="font-medium">Sources</h3>
-        <ul className="flex flex-col gap-1 text-[13px]">
+        <ul className="flex flex-col gap-1 text-[0.8125rem]">
           {explained.sources.map((s) => (
             <li key={s.id} className="flex flex-col gap-0.5">
               <div className="flex flex-wrap items-center gap-2">

@@ -8,6 +8,13 @@ export const SITE_NAME = "AutoGrow X";
 export const SITE_TITLE =
   "AutoGrow X: AI marketing that runs itself";
 
+/**
+ * The Open Graph fields every page shares. No title, description or url: Next fills og:title
+ * and og:description from each page's own, so a shared /css-lib link does not preview as the
+ * home page (t1-12). The landing page adds its url.
+ */
+export const SITE_OPEN_GRAPH = { type: "website", siteName: SITE_NAME, locale: "en_IN" } as const;
+
 export const SITE_DESCRIPTION =
   "Set a goal and a budget. AutoGrow X plans, creates, publishes, advertises and improves " +
   "your marketing day and night, on its own, inside the limits you set.";
@@ -435,14 +442,8 @@ export const TOUR: TourStep[] = [
   {
     target: "pain-title",
     label: "The problem",
-    say: "Marketing never stops. A post to write. Comments to answer. Ads to watch. A website to keep fresh.",
+    say: "Marketing never stops. Your customers are on every channel, and each one wants something different, every single day. And when the month ends, it's hard to say what actually worked.",
     audio: "/landing/tour/never-stops.mp3",
-  },
-  {
-    target: "everywhere-title",
-    label: "Everywhere",
-    say: "Every channel wants something, every single day. And when the month ends, it's hard to say what actually worked.",
-    audio: "/landing/tour/everywhere.mp3",
   },
   {
     target: "proof-title",
@@ -461,12 +462,6 @@ export const TOUR: TourStep[] = [
     label: "AI team",
     say: "And you get an army of experts, each a master of its craft. Your copywriter writes in your voice. Your social writer shapes each post. Your analyst explains your numbers.",
     audio: "/landing/tour/team.mp3",
-  },
-  {
-    target: "more-title",
-    label: "And many more",
-    say: "And many more. Pictures, short videos, ads: all handled. You get the idea!",
-    audio: "/landing/tour/more.mp3",
   },
   {
     target: "step-setup-title",
@@ -497,6 +492,12 @@ export const TOUR: TourStep[] = [
     label: "What you get",
     say: "So, what do you get? A whole month of posts, planned and ready. Every post checked, before it ever goes out. And a quiet Home screen that says: all clear.",
     audio: "/landing/tour/result.mp3",
+  },
+  {
+    target: "more-title",
+    label: "And many more",
+    say: "And many more. Pictures, short videos, ads: all handled. You get the idea!",
+    audio: "/landing/tour/more.mp3",
   },
   {
     target: "versus-title",

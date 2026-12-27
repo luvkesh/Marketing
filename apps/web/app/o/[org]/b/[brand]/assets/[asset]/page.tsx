@@ -2,6 +2,7 @@ import { Badge, Card, Disclosure, PageHeader } from "@mos/ui";
 import Image from "next/image";
 import Link from "next/link";
 
+import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { AssetUpload } from "@/components/asset-upload";
 import { GlossaryTerm } from "@/components/glossary-term";
@@ -112,10 +113,10 @@ export default async function AssetDetail({
         title={asset.title}
         description={`${KIND_LABEL[asset.kind] ?? asset.kind} · added ${dateOnly(asset.created_at, timeZone)}${asset.tags.length ? ` · #${asset.tags.join(" #")}` : ""}`}
       />
-      <p className="mb-4 text-[13px]">
-        <Link className="text-accent hover:underline" href={base}>
-          ← All files
-        </Link>
+      <p className="mb-4 text-[0.8125rem]">
+        <BackLink className="text-accent hover:underline" href={base}>
+          All files
+        </BackLink>
       </p>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-6">
@@ -157,7 +158,7 @@ export default async function AssetDetail({
           <Card className="overflow-x-auto p-0">
             <h2 className="px-4 pt-4 font-medium">Versions</h2>
             <table className="mt-2 w-full text-sm">
-              <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+              <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted">
                 <tr>
                   <th className="px-4 py-2 font-medium">Version</th>
                   <th className="hidden px-4 py-2 font-medium sm:table-cell">How it was made</th>
@@ -169,7 +170,7 @@ export default async function AssetDetail({
               <tbody className="divide-y divide-border">
                 {asset.versions.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-3 text-[13px] text-fg-muted">
+                    <td colSpan={5} className="px-4 py-3 text-[0.8125rem] text-fg-muted">
                       No file yet. A video being made shows here once it is made and checked; if making it did not
                       finish, nothing was kept and nothing was charged.
                     </td>
@@ -179,11 +180,11 @@ export default async function AssetDetail({
                   <tr key={v.id} data-testid="asset-version">
                     <td className="px-4 py-2 align-top">
                       <p className="font-medium whitespace-nowrap">Version {v.version}</p>
-                      <p className="text-[12px] text-fg-muted">
+                      <p className="text-[0.75rem] text-fg-muted">
                         {dateTime(v.created_at, timeZone)}
                       </p>
                       {/* On phones how it was made, the file and the download go here. */}
-                      <p className="text-[12px] text-fg-muted sm:hidden">
+                      <p className="text-[0.75rem] text-fg-muted sm:hidden">
                         {ORIGIN_LABEL[v.origin] ?? v.origin} · {v.detected_type ?? v.declared_type} · {formatBytes(v.size_bytes)}
                         {dimensions(v) ? ` · ${dimensions(v)}` : ""}
                       </p>
@@ -191,7 +192,7 @@ export default async function AssetDetail({
                         <Made version={v} />
                       </div>
                       {VIEWABLE.has(v.status) ? (
-                        <a className="text-[13px] text-accent hover:underline sm:hidden" href={`${base}/versions/${v.id}/file`}>
+                        <a className="text-[0.8125rem] text-accent hover:underline sm:hidden" href={`${base}/versions/${v.id}/file`}>
                           Download
                         </a>
                       ) : null}
@@ -200,7 +201,7 @@ export default async function AssetDetail({
                       <Badge tone={v.origin === "uploaded" ? "neutral" : "info"}>{ORIGIN_LABEL[v.origin] ?? v.origin}</Badge>
                       <Made version={v} />
                     </td>
-                    <td className="hidden px-4 py-2 align-top text-[12px] text-fg-muted sm:table-cell">
+                    <td className="hidden px-4 py-2 align-top text-[0.75rem] text-fg-muted sm:table-cell">
                       <p>{v.detected_type ?? v.declared_type}</p>
                       <p>
                         {formatBytes(v.size_bytes)}
@@ -210,13 +211,13 @@ export default async function AssetDetail({
                     <td className="px-4 py-2 align-top">
                       <Badge tone={versionTone(v.status, v.scan_status)}>{versionLabel(v.status, v.scan_status)}</Badge>
                       {v.status_reason ? (
-                        <p className="mt-0.5 text-[12px] text-fg-muted">{versionReason(v.status_reason)}</p>
+                        <p className="mt-0.5 text-[0.75rem] text-fg-muted">{versionReason(v.status_reason)}</p>
                       ) : null}
-                      <p className="mt-0.5 text-[12px] text-fg-muted">
+                      <p className="mt-0.5 text-[0.75rem] text-fg-muted">
                         {scanLabel(v.scan_status, v.status)}
                       </p>
                       {v.similar_to.some((id) => similar.has(id)) ? (
-                        <p className="mt-0.5 text-[12px] text-warning">
+                        <p className="mt-0.5 text-[0.75rem] text-warning">
                           Looks almost the same as{" "}
                           {v.similar_to
                             .flatMap((id) => {
@@ -237,7 +238,7 @@ export default async function AssetDetail({
                     </td>
                     <td className="hidden px-4 py-2 text-right align-top sm:table-cell">
                       {VIEWABLE.has(v.status) ? (
-                        <a className="text-[13px] text-accent hover:underline" href={`${base}/versions/${v.id}/file`}>
+                        <a className="text-[0.8125rem] text-accent hover:underline" href={`${base}/versions/${v.id}/file`}>
                           Download
                         </a>
                       ) : null}
@@ -251,9 +252,9 @@ export default async function AssetDetail({
             <Card data-testid="asset-qa">
               <h2 className="mb-2 font-medium">Check history</h2>
               {qa.length === 0 ? (
-                <p className="text-[13px] text-fg-muted">No channel version that shows it has been checked yet.</p>
+                <p className="text-[0.8125rem] text-fg-muted">No channel version that shows it has been checked yet.</p>
               ) : (
-                <ul className="flex flex-col gap-1 text-[13px]">
+                <ul className="flex flex-col gap-1 text-[0.8125rem]">
                   {qa.map((h) => (
                     <li key={`${h.review.id}-${h.assetVersion}`} className="flex items-center justify-between gap-2">
                       <span>
@@ -304,7 +305,7 @@ export default async function AssetDetail({
               <Badge tone={badge.tone}>{badge.label}</Badge>
             </div>
             {asset.licence ? (
-              <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1 text-[13px]">
+              <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1 text-[0.8125rem]">
                 <dt className="text-fg-muted">How</dt>
                 <dd>{BASIS_LABEL[asset.licence.basis] ?? asset.licence.basis.replaceAll("_", " ")}</dd>
                 {asset.licence.licensor ? (
@@ -336,14 +337,14 @@ export default async function AssetDetail({
                 ) : null}
               </dl>
             ) : (
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 No right to use is recorded, so the checks stop content that shows this file. Record who holds the
                 rights.
               </p>
             )}
             {licences.length > 1 ? (
               <Disclosure label={`Earlier records (${licences.length - 1})`} openLabel="Hide earlier records">
-                <ul className="flex flex-col gap-1 text-[13px] text-fg-muted">
+                <ul className="flex flex-col gap-1 text-[0.8125rem] text-fg-muted">
                   {licences.slice(1).map((l) => (
                     <li key={l.id}>
                       {BASIS_LABEL[l.basis] ?? l.basis.replaceAll("_", " ")}
@@ -375,18 +376,18 @@ export default async function AssetDetail({
                 submitLabel="Archive file"
                 variant="secondary"
               >
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-[0.8125rem] text-fg-muted">
                   Archived files leave the library and cannot be used in new content; their versions are kept.
                 </p>
               </ActionForm>
             ) : empty ? (
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 This file is archived. Nothing in it was kept (the upload was refused or was a copy), so there is
                 nothing to restore.
               </p>
             ) : (
               <ActionForm action={setAssetStatus.bind(null, org, brand, asset.id, "active")} submitLabel="Restore file">
-                <p className="text-[13px] text-fg-muted">This file is archived.</p>
+                <p className="text-[0.8125rem] text-fg-muted">This file is archived.</p>
               </ActionForm>
             )}
           </Card>
@@ -401,10 +402,10 @@ export default async function AssetDetail({
 function Made({ version: v }: { version: AssetVersion }) {
   return (
     <>
-      {v.origin === "uploaded" ? null : <p className="mt-1 max-w-xs text-[12px] text-fg-muted">{provenance(v)}</p>}
+      {v.origin === "uploaded" ? null : <p className="mt-1 max-w-xs text-[0.75rem] text-fg-muted">{provenance(v)}</p>}
       {v.origin === "rendered"
         ? ((v.generation?.findings as { slot: string; rule: string }[] | undefined) ?? []).map((f) => (
-            <p key={f.slot} className="text-[12px] text-warning">
+            <p key={f.slot} className="text-[0.75rem] text-warning">
               {f.slot}: {f.rule}
             </p>
           ))

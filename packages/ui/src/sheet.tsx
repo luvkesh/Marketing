@@ -5,6 +5,7 @@ import { Dialog as SheetPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
 
 import { cn } from "./cn";
+import { useOpener } from "./opener";
 
 /**
  * A side panel on Radix Dialog, after shadcn/ui's Sheet (MIT, see THIRD_PARTY_NOTICES.md):
@@ -27,11 +28,14 @@ export function SheetContent({
   children,
   side = "right",
   closeLabel = "Close",
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: ComponentProps<typeof SheetPrimitive.Content> & {
   side?: keyof typeof SIDES;
   closeLabel?: string;
 }) {
+  const opener = useOpener();
   return (
     <SheetPrimitive.Portal>
       <SheetPrimitive.Overlay
@@ -46,6 +50,11 @@ export function SheetContent({
           SIDES[side],
           className,
         )}
+        onOpenAutoFocus={(event) => {
+          opener.remember();
+          onOpenAutoFocus?.(event);
+        }}
+        onCloseAutoFocus={(event) => opener.restore(event, onCloseAutoFocus)}
         {...props}
       >
         {/* Only the inside scrolls, so the close button stays put at the top. */}

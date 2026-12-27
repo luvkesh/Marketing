@@ -23,7 +23,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Final
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import unquote_plus, urlencode, urlsplit, urlunsplit
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -112,17 +112,22 @@ def destination(value: str) -> str:
 
 
 def tagged(link: TrackedLink) -> str:
-    """Where the link sends a visitor: its address with our UTM values in place of any it
-    had."""
+    """Where the link sends a visitor: its address with our UTM values in place of the same
+    keys it had. Keys we do not write (the business's own ``utm_term``, or ``utm_campaign``
+    when no campaign is chosen) stay, and the rest of the query is kept exactly as written
+    (no ``%20`` turned into ``+``, no ``=`` added to a bare flag: bug t2-12)."""
     parts = urlsplit(link.url)
-    kept = [
-        (k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k not in utm.UTM_KEYS
-    ]
     ours = [("utm_source", link.placement), ("utm_medium", MEDIUM)]
     if link.campaign_id is not None:
         ours.append(("utm_campaign", utm.ref(link.campaign_id)))
     ours.append(("utm_content", link.code))
-    return urlunsplit(parts._replace(query=urlencode(kept + ours)))
+    written = {key for key, _ in ours}
+    kept = [
+        piece
+        for piece in parts.query.split("&")
+        if piece and unquote_plus(piece.split("=", 1)[0]) not in written
+    ]
+    return urlunsplit(parts._replace(query="&".join([*kept, urlencode(ours)])))
 
 
 async def _on_bio(session: AsyncSession, brand_id: UUID) -> int:

@@ -127,6 +127,7 @@ test("payment links: an owner names the UPI ID, makes a link, and a recorded pay
 
 test("payment links: a link that is not ours shows nothing to pay", async ({ page }) => {
   await page.goto(`/pay/${"A".repeat(64)}`);
-  await expect(page.getByText("This payment link does not work")).toBeVisible();
+  // An unknown payment link is a real 404 with the shared "This link does not work" card (t2-10).
+  await expect(page.getByRole("heading", { name: "This link does not work" })).toBeVisible();
   await expect(page.getByTestId("pay-button")).toHaveCount(0);
 });

@@ -74,7 +74,7 @@ export default async function Reviews({
         description={`What customers say about you on Google, Google Play and the App Store, and your replies. Times are in ${zoneLabel(zone)}.`}
       />
       <Disclosure label="How reviews arrive and are sorted" openLabel="Hide how reviews are sorted" className="mb-4">
-        <p className="max-w-2xl text-[13px] text-fg-muted">
+        <p className="max-w-2xl text-[0.8125rem] text-fg-muted">
           Reviews arrive each time a connected listing or app syncs. Google Play shares only the last 7 days of reviews,
           so older ones appear only if they were read before. A review of 1 or 2 stars, or one that complains, is marked
           Complaint; one about legal, press, safety or refund topics needs a person. Replies are written by people and go out
@@ -85,11 +85,11 @@ export default async function Reviews({
       <Card className="mb-4" data-testid="review-numbers">
         <h2 className="mb-2 font-medium">Last 28 days</h2>
         {numbers.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             No reviews read yet: {SITE_NAME} is still finishing its links with Google listings and app stores.
           </p>
         ) : (
-          <ul className="flex flex-col gap-2 text-[13px]">
+          <ul className="flex flex-col gap-2 text-[0.8125rem]">
             {numbers.map((n) => (
               <li key={`${n.channel}-${n.data_realm}`} className="flex flex-wrap items-baseline gap-3">
                 <span className="font-medium">{channelLabel(n.channel)}</span>
@@ -119,7 +119,7 @@ export default async function Reviews({
         )}
       </nav>
       {"before_at" in older ? (
-        <p className="mb-3 text-[13px] text-fg-muted">
+        <p className="mb-3 text[0.8125rem] text-fg-muted">
           Showing older reviews. <Link className="underline" href={reviewsHref(base, filter)}>Back to the newest</Link>
         </p>
       ) : null}
@@ -153,7 +153,7 @@ export default async function Reviews({
         </ul>
       )}
       {reviews.length === REVIEWS_PAGE ? (
-        <p className="mt-4 text-[13px]" data-testid="older-reviews">
+        <p className="mt-4 text[0.8125rem]" data-testid="older-reviews">
           <span className="text-fg-muted">Showing {REVIEWS_PAGE} reviews, newest first. </span>
           <Link className="underline" href={reviewsHref(base, filter, reviews[reviews.length - 1])}>Show older reviews</Link>
         </p>
@@ -197,7 +197,7 @@ function ReviewItem({
   return (
     <li id={`review-${r.id}`} className="scroll-mt-24 rounded-2xl target:ring-2 target:ring-accent data-[hashed=true]:ring-2 data-[hashed=true]:ring-accent">
       <Card className="flex flex-col gap-2" data-testid="review">
-        <div className="flex flex-wrap items-center gap-2 text-[13px]">
+        <div className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
           <Badge tone={status.tone}>{status.label}</Badge>
           <span aria-label={`${r.rating} of 5 stars`} className="text-warning">
             {stars(r.rating)}
@@ -218,7 +218,7 @@ function ReviewItem({
         </div>
         {r.text ? <p className="whitespace-pre-wrap wrap-anywhere">{r.text}</p> : <p className="text-fg-muted">Rating only, no text.</p>}
         {r.reply_text ? (
-          <p className="whitespace-pre-wrap wrap-anywhere border-l-2 border-border pl-3 text-[13px]">
+          <p className="whitespace-pre-wrap wrap-anywhere border-l-2 border-border pl-3 text-[0.8125rem]">
             <span className="text-fg-muted">Your reply on the platform: </span>
             {r.reply_text}
           </p>
@@ -228,7 +228,7 @@ function ReviewItem({
             {replies.map((p) => {
               const s = reviewReplyStatus(p.status);
               return (
-                <li key={p.id} className="flex flex-col gap-1 text-[13px]" data-testid="review-reply">
+                <li key={p.id} className="flex flex-col gap-1 text-[0.8125rem]" data-testid="review-reply">
                   <span className="flex flex-wrap items-center gap-2">
                     <Badge tone={s.tone}>{s.label}</Badge>
                     <span className="text-fg-muted">{inZone(p.verified_at ?? p.created_at, zone)}</span>

@@ -152,7 +152,7 @@ export function DraftFields({
               </Select>
             </Field>
           </div>
-          <p className="text-[13px] text-fg-muted" data-testid="made-here">
+          <p className="text-[0.8125rem] text-fg-muted" data-testid="made-here">
             {rules ? madeHere(rules, objective) : null}
           </p>
           <Field
@@ -198,17 +198,17 @@ export function DraftFields({
                   </ul>
                 </InlineAlert>
               ) : (
-                <p className="text-[13px] text-success" data-testid="ad-ready">
+                <p className="text-[0.8125rem] text-success" data-testid="ad-ready">
                   The ad has what it needs.
                 </p>
               )}
-              <p className="text-[12px] text-fg-muted">
+              <p className="text-[0.75rem] text-fg-muted">
                 A guide to how it may look in a feed. The platform crops the picture and lays the ad out for each place it
                 shows it.
               </p>
             </>
           ) : (
-            <p className="text-[13px] text-fg-muted" data-testid="no-preview">
+            <p className="text-[0.8125rem] text-fg-muted" data-testid="no-preview">
               No preview for this aim: its ads are written on the platform, not made here from the post.
             </p>
           )}
@@ -224,7 +224,7 @@ export function DraftFields({
           // Keyed by the account so a switch back from a platform without languages starts on English again.
           <LanguageChips key={accountId} name="languages" legend="Languages they speak (optional)" defaultValues={["en"]} />
         ) : (
-          <p className="text-[13px] text-fg-muted" data-testid="no-languages">
+          <p className="text-[0.8125rem] text-fg-muted" data-testid="no-languages">
             {rules?.name ?? "This platform"} does not take languages here: its ads reach people whatever language they speak.
           </p>
         )}
@@ -263,7 +263,7 @@ export function DraftFields({
       {/* What a day may spend past its daily budget, so the form's limit counts it too. */}
       <input type="hidden" name="day_most" value={(rules?.day_most ?? [1, 1]).join("/")} />
       {rules ? (
-        <p className="text-[13px] text-fg-muted" data-testid="settling-note">
+        <p className="text-[0.8125rem] text-fg-muted" data-testid="settling-note">
           {rules.name} settles in for the first {rules.learning_days} days after launch: until then only a pause or a
           resume changes the campaign, so one of {rules.learning_days} days or fewer can only be paused or resumed.
         </p>

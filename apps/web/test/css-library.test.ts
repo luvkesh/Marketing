@@ -130,6 +130,18 @@ describe("design library", () => {
     expect(offenders, "use a library token or mos-* class instead (packages/ui/src, shown on /css-lib)").toEqual([]);
   });
 
+  it("text sizes are in rem, so text grows with the browser's own text size", () => {
+    // A person who sets a larger text size in their browser changes the root font size only;
+    // a size in px ignores it (round-two hunt: captions, menus and badges stayed small). The
+    // landing film's own scenes are drawn to fixed pixel frames and keep px (landing*.css).
+    const code = files(web, (p) => /\.tsx?$/.test(p) && !p.includes("/test/") && !p.includes("/e2e/"))
+      .concat(files(lib, (p) => /\.tsx?$/.test(p)))
+      .filter((p) => /\btext-\[\d+(?:\.\d+)?px\]/.test(readFileSync(p, "utf8")));
+    const css = [join(lib, "styles.css"), ...files(join(lib, "css"), (p) => p.endsWith(".css") && !/\/landing[^/]*\.css$/.test(p))]
+      .filter((p) => /(?:font-size|line-height):\s*\d+(?:\.\d+)?px/.test(readFileSync(p, "utf8")));
+    expect([...code, ...css].map((p) => relative(web, p)), "write text-[0.8125rem] (13px = 0.8125rem), not text[0.8125rem]").toEqual([]);
+  });
+
   it("the raw colour lists hold only files that still need them", () => {
     const stale = [...RAW_COLOURS_OK, ...RAW_COLOURS_NOT_MOVED_YET].filter((p) => {
       let code: string;

@@ -16158,6 +16158,18 @@
             ],
             "title": "Marketing History"
           },
+          "postal_address": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postal Address"
+          },
           "products_and_services_summary": {
             "anyOf": [
               {
@@ -16970,6 +16982,22 @@
       },
       "ContactFilter": {
         "properties": {
+          "data_realm": {
+            "anyOf": [
+              {
+                "enum": [
+                  "live",
+                  "demo"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only live or only sample (demo) contacts, as the summary counts them; none: both.",
+            "title": "Data Realm"
+          },
           "q": {
             "anyOf": [
               {
@@ -18186,6 +18214,7 @@
                 "type": "null"
               }
             ],
+            "description": "What the spend paid for, or what a refund gives back for.",
             "title": "Action"
           },
           "created_at": {
@@ -18194,6 +18223,7 @@
             "type": "string"
           },
           "credits": {
+            "description": "A spend is the whole charge, however many grants paid it; a refund is all it gave back for one charge.",
             "title": "Credits",
             "type": "integer"
           },
@@ -18204,6 +18234,12 @@
             ],
             "title": "Kind",
             "type": "string"
+          },
+          "refund": {
+            "default": false,
+            "description": "Credits given back for work that failed, not a new grant.",
+            "title": "Refund",
+            "type": "boolean"
           },
           "source": {
             "anyOf": [
@@ -19928,6 +19964,14 @@
               "type": "integer"
             },
             "title": "Reachable",
+            "type": "object"
+          },
+          "tags": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "The 100 most used tags and their sample contacts.",
+            "title": "Tags",
             "type": "object"
           },
           "total": {
@@ -24613,8 +24657,15 @@
             "title": "Expires At"
           },
           "left": {
+            "description": "What is left of it, with what refunds gave back to it (a refund is not a grant of its own here).",
             "title": "Left",
             "type": "integer"
+          },
+          "refund": {
+            "default": false,
+            "description": "Credits given back for failed work whose own grant is not listed.",
+            "title": "Refund",
+            "type": "boolean"
           },
           "source": {
             "enum": [
@@ -55782,11 +55833,23 @@
             "title": "Brand",
             "type": "string"
           },
+          "can_rejoin": {
+            "default": false,
+            "description": "Unsubscribed by their own choice only, so 'Subscribe me again' can work (not a bounce, a spam complaint or a person's do-not-contact entry).",
+            "title": "Can Rejoin",
+            "type": "boolean"
+          },
           "organization": {
             "default": "",
             "description": "The organization: unsubscribing stops email from all its brands.",
             "title": "Organization",
             "type": "string"
+          },
+          "test": {
+            "default": false,
+            "description": "The link of a test copy a team member sent themselves: it changes nothing.",
+            "title": "Test",
+            "type": "boolean"
           },
           "unsubscribed": {
             "title": "Unsubscribed",
@@ -80673,6 +80736,28 @@
               "description": "Part of a name or an email address, or four or more digits of a phone number; case ignored.",
               "title": "Q"
             }
+          },
+          {
+            "description": "Only live or only sample (demo) contacts; none: both.",
+            "in": "query",
+            "name": "data_realm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "live",
+                    "demo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only live or only sample (demo) contacts; none: both.",
+              "title": "Data Realm"
+            }
           }
         ],
         "responses": {
@@ -80879,6 +80964,28 @@
               "description": "Part of a name or an email address, or four or more digits of a phone number; case ignored.",
               "title": "Q"
             }
+          },
+          {
+            "description": "Only live or only sample (demo) contacts; none: both.",
+            "in": "query",
+            "name": "data_realm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "live",
+                    "demo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only live or only sample (demo) contacts; none: both.",
+              "title": "Data Realm"
+            }
           }
         ],
         "responses": {
@@ -81013,6 +81120,28 @@
               ],
               "description": "Part of a name or an email address, or four or more digits of a phone number; case ignored.",
               "title": "Q"
+            }
+          },
+          {
+            "description": "Only live or only sample (demo) contacts; none: both.",
+            "in": "query",
+            "name": "data_realm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "live",
+                    "demo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only live or only sample (demo) contacts; none: both.",
+              "title": "Data Realm"
             }
           }
         ],
@@ -116377,7 +116506,7 @@
     },
     "/api/v1/orgs/{org_id}/credits": {
       "get": {
-        "description": "The organization's credits: the balance, each grant with what is left of it, the\nprice of each action and the latest entries. For a metered organization the month's plan\ncredits are granted on the first read or spend of the month.",
+        "description": "The organization's credits: the balance, each grant with what is left of it, the\nprice of each action and the latest entries (one per charge, grant or refund). For a\nmetered organization the month's plan credits are granted on the first read or spend of\nthe month.",
         "operationId": "get_credits_api_v1_orgs__org_id__credits_get",
         "parameters": [
           {

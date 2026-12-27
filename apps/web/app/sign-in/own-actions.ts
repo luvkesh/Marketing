@@ -56,6 +56,8 @@ export interface OwnSignInState {
   channels?: Channel[];
   method?: Method;
   sentTo?: string | null;
+  /** Where to write when no code channel is switched on (lib/site-pricing contactEmail). */
+  contact?: string;
   /** Signed in: where the browser goes now. */
   go?: string;
 }

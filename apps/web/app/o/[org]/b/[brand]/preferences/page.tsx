@@ -120,7 +120,7 @@ export default async function Preferences({ params }: { params: Promise<{ org: s
               </Select>
             </Field>
           </ActionForm>
-          <p className="text-[13px] text-fg-muted">{t("prefs.language.preview")}</p>
+          <p className="text-[0.8125rem] text-fg-muted">{t("prefs.language.preview")}</p>
         </Card>
 
         {twoStep?.available || channels.length > 0 ? (

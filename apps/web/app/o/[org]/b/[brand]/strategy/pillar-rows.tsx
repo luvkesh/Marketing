@@ -34,8 +34,8 @@ export function PillarRows({ id, initial = [] }: { id: string; initial?: PillarR
     setRows((all) => all.map((row, j) => (j === i ? { ...row, [part]: value } : row)));
   return (
     <fieldset ref={ref} className="flex flex-col gap-2">
-      <legend className="mb-1 text-[13px] font-medium">Main themes</legend>
-      <p className="text-[12px] text-fg-muted">
+      <legend className="mb-1 text-[0.8125rem] font-medium">Main themes</legend>
+      <p className="text-[0.75rem] text-fg-muted">
         What the posts are about. A share of posts is optional; if you give one, give one to every theme, adding up to 100.
       </p>
       {rows.map((row, i) => (

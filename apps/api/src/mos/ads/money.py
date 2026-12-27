@@ -11,8 +11,14 @@ model, the return on that spend, and the profit after ad spend.
   campaign credited nothing got 0; when it has none the value is unavailable with why.
 - **Return on ad spend** (``first_party_roas@1``): sales credited over ad spend.
 - **Profit after ad spend** (``contribution_after_ad_spend@1``): the credited share of the
-  orders' margin less ad spend, only when every credited order came with a margin. Other
-  costs (AI, people, tools, fees) are not in it.
+  orders' margin less ad spend, only when every credited order came with a margin and the
+  spend is known. A campaign with launched ads but no spend recorded for them has unknown
+  spend, so no profit (missing is not zero); a campaign with no launched ads spent nothing
+  on ads. Other costs (AI, people, tools, fees) are not in it.
+
+When the model cannot credit sales in the window (too few orders came with a visit, say),
+the reason is the first of the notes (``CREDIT_BLOCKED``): campaigns that only had sales
+are then not listed, and an empty list is not "no sales".
 
 Amounts are per currency and never converted. Every value is a ``MetricValue`` from the
 registry; missing is never zero.
@@ -40,6 +46,10 @@ NOT_IN_A_CAMPAIGN: Final = (
     "These ads belong to no campaign, so no sale is credited to them here; their sales are "
     "in the return on ad spend by channel."
 )
+NO_SPEND: Final = "No ad spend was recorded for its ads in these days."
+NO_ADS: Final = "It has no launched ads, so it spent nothing on ads."
+NO_ADS_NOTE: Final = "It has no launched ads: no ad spend is taken off."
+CREDIT_BLOCKED: Final = "No sale can be credited to a campaign this way: "
 NOTE: Final = (
     "Profit after ad spend is the share of your orders' margin credited to the campaign, "
     "less what its ads spent; AI, people, tools and message fees are not counted."
@@ -98,14 +108,24 @@ async def by_campaign(
         )
     ).all()
     owner = {(acct, ref): cid for acct, ref, cid in ads}
+    # Campaigns with a launched ad: their spend is unknown, not zero, when none is recorded.
+    advertised = {cid for _, _, cid in ads if cid is not None}
     spent = await budget_spend.by_platform_campaign(
         session, brand_id, win.first, win.last, realm=realm
     )
     report = await commerce.attribution_report(
-        session, brand_id, win.start, win.end, model, realm=realm
+        session, brand_id, win.start, win.end, model, realm=realm, refunds_before=win.refunds_before
     )
     credits = (
-        await commerce.campaign_credit(session, brand_id, win.start, win.end, model, realm=realm)
+        await commerce.campaign_credit(
+            session,
+            brand_id,
+            win.start,
+            win.end,
+            model,
+            realm=realm,
+            refunds_before=win.refunds_before,
+        )
         if report.status == "ok"
         else []
     )
@@ -156,9 +176,10 @@ async def by_campaign(
         got = credited.get(key)
         provisional = paid is not None and paid[1] > 0
         paid_minor = sum(paid) if paid is not None else None
+        unknown_spend = paid_minor is None and cid in advertised
         if paid_minor is None:
             v_spend = unavailable(
-                _kpi("ad_spend"), "No ad spend was recorded for it in these days.", [], context
+                _kpi("ad_spend"), NO_SPEND if unknown_spend else NO_ADS, [], context
             )
         else:
             v_spend = calculate(
@@ -216,6 +237,8 @@ async def by_campaign(
                 [],
                 context,
             )
+        elif unknown_spend:
+            v_profit = unavailable(_kpi("contribution_after_ad_spend"), NO_SPEND, [], context)
         else:
             v_profit = calculate(
                 _kpi("contribution_after_ad_spend"),
@@ -231,6 +254,8 @@ async def by_campaign(
                 context,
             )
             v_profit.notes.append(NOTE)
+            if paid_minor is None:
+                v_profit.notes.append(NO_ADS_NOTE)
         lines.append(
             Line(
                 cid,
@@ -245,6 +270,9 @@ async def by_campaign(
             )
         )
     notes = [NOTE]
+    if report.status != "ok":
+        why = (report.reason or "No sales can be credited in these days.").rstrip(".")
+        notes.insert(0, f"{CREDIT_BLOCKED}{why[:1].lower()}{why[1:]}.")
     if unknown:
         notes.append(
             f"{len(unknown)} credited campaign{'s are' if len(unknown) != 1 else ' is'} no "

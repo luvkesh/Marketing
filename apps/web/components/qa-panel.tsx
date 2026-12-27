@@ -63,23 +63,23 @@ function CheckRow({ check, assets }: { check: Check; assets?: string }) {
       <div className="flex items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-2.5">
           <Art name={checkArt(check)} size={28} className="shrink-0" />
-          <span className="text-[13px]">{checkLabel(check)}</span>
+          <span className="text-[0.8125rem]">{checkLabel(check)}</span>
         </span>
         <Badge tone={badge.tone}>{badge.label}</Badge>
       </div>
       {/* One sentence, not two: a failed review that named nothing says it all in `why`. */}
       {critic && check.score != null && !why ? (
-        <p className="ml-[37px] text-[12px] text-fg-muted" data-testid="qa-score">
+        <p className="ml-[37px] text-[0.75rem] text-fg-muted" data-testid="qa-score">
           {scoreNote(check, scoreWordsFor(check))}
         </p>
       ) : null}
       {why ? (
-        <p className="ml-[37px] text-[13px]" data-testid="qa-why">
+        <p className="ml-[37px] text-[0.8125rem]" data-testid="qa-why">
           {why}
         </p>
       ) : null}
       {check.strengths?.length ? (
-        <ul className="ml-[37px] flex flex-col gap-0.5 text-[13px]" aria-label="What works">
+        <ul className="ml-[37px] flex flex-col gap-0.5 text-[0.8125rem]" aria-label="What works">
           {check.strengths.map((s, i) => (
             <li key={i}>
               <span aria-hidden>✓ </span>
@@ -91,7 +91,7 @@ function CheckRow({ check, assets }: { check: Check; assets?: string }) {
       {/* A picture without a recorded right to use it is fixed in the Media library, not in
           the text: say where. */}
       {check.check === "licences_valid" && check.outcome === "failed" && assets ? (
-        <p className="ml-[37px] text-[13px]" data-testid="qa-licence-fix">
+        <p className="ml-[37px] text-[0.8125rem]" data-testid="qa-licence-fix">
           Open the picture in the{" "}
           <Link className="text-accent hover:underline" href={assets}>
             Media library
@@ -100,7 +100,7 @@ function CheckRow({ check, assets }: { check: Check; assets?: string }) {
         </p>
       ) : null}
       {check.findings.length ? (
-        <ul className="ml-[37px] flex flex-col gap-1.5 border-l-2 border-border pl-3 text-[13px]">
+        <ul className="ml-[37px] flex flex-col gap-1.5 border-l-2 border-border pl-3 text-[0.8125rem]">
           {check.findings.map((f, i) => (
             <FindingRow key={i} finding={f} />
           ))}
@@ -152,10 +152,10 @@ function ReviewBlock({
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-[13px] font-medium">{title}</h3>
+        <h3 className="text-[0.8125rem] font-medium">{title}</h3>
         <Badge tone={badge.tone}>{badge.label}</Badge>
       </div>
-      <p className="text-[12px] text-fg-muted">
+      <p className="text-[0.75rem] text-fg-muted">
         {dateTime(review.created_at, timeZone)} · {reviewBy(review, names)}
       </p>
       <ul className="flex flex-col gap-2">
@@ -179,7 +179,7 @@ function TeamStatus({ run, where, teamOn }: { run?: TeamRun; where: QaWhere; tea
           Refresh in a minute to see what they found.
         </InlineAlert>
       ) : run && teamRunNote(run) ? (
-        <p className="text-[12px] text-fg-muted" data-testid="qa-team-note">
+        <p className="text-[0.75rem] text-fg-muted" data-testid="qa-team-note">
           {teamRunNote(run)}
         </p>
       ) : null}
@@ -227,7 +227,7 @@ export function QaPanel({
     <Card className="flex flex-col gap-4" data-testid="qa-panel">
       <h2 className="font-medium">Quality checks</h2>
       {!checks && !team.length ? (
-        <p className="text-[13px] text-fg-muted">Not checked yet. Sending it for checks runs them.</p>
+        <p className="text-[0.8125rem] text-fg-muted">Not checked yet. Sending it for checks runs them.</p>
       ) : null}
       {checks ? <ReviewBlock review={checks} title="Rule checks" timeZone={timeZone} where={where} names={names} /> : null}
       {team.map((r) => (
@@ -242,7 +242,7 @@ export function QaPanel({
       {where ? <TeamStatus run={run} where={where} teamOn={teamOn} /> : null}
       {older.length ? (
         <details>
-          <summary className="cursor-pointer text-[13px] text-fg-muted">Earlier reviews ({older.length})</summary>
+          <summary className="cursor-pointer text-[0.8125rem] text-fg-muted">Earlier reviews ({older.length})</summary>
           <div className="mt-3 flex flex-col gap-4">
             {older.map((r) => (
               <ReviewBlock

@@ -36,7 +36,7 @@ export function PageHeader({
         <div className="min-w-0 max-w-full">
           <h1 className="text-2xl leading-tight font-semibold tracking-tight text-balance wrap-break-word sm:text-3xl">{title}</h1>
           {description ? (
-            <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-pretty wrap-break-word text-fg-muted">{description}</p>
+            <p className="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-pretty wrap-break-word text-fg-muted">{description}</p>
           ) : null}
         </div>
       </div>
@@ -69,7 +69,7 @@ export function Badge({ tone = "neutral", wrap = false, children }: { tone?: Ton
     <span
       data-slot="badge"
       className={cn(
-        "inline-flex w-fit max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-medium whitespace-nowrap",
+        "inline-flex w-fit max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-[0.75rem] font-medium whitespace-nowrap",
         wrap && "max-w-full rounded-[12px] whitespace-normal wrap-anywhere",
         tones[tone],
       )}
@@ -112,7 +112,7 @@ export function InlineAlert({
         data-slot="alert"
         data-compact=""
         role={tone === "danger" ? "alert" : "status"}
-        className={cn("inline-flex items-center gap-1.5 text-[13px] font-medium animate-in fade-in-0 duration-200", textTones[tone])}
+        className={cn("inline-flex items-center gap-1.5 text-[0.8125rem] font-medium animate-in fade-in-0 duration-200", textTones[tone])}
       >
         <Icon aria-hidden="true" className="size-4 shrink-0" />
         <span className="min-w-0 wrap-anywhere">{title}</span>

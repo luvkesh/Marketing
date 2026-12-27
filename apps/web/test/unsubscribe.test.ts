@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { asksOneClick, isToken, readLink, senderName, unsubscribeByLink } from "@/lib/unsubscribe";
+import { asksOneClick, isToken, pageView, readLink, senderName, unsubscribeByLink } from "@/lib/unsubscribe";
 
 describe("unsubscribe links", () => {
   it("takes only the token shape the API signs", () => {
@@ -45,5 +45,26 @@ describe("one-click unsubscribe (RFC 8058)", () => {
     await expect(asksOneClick(post(null))).resolves.toBe(false);
     await expect(asksOneClick(post("", "application/x-www-form-urlencoded"))).resolves.toBe(false);
     await expect(asksOneClick(post("List-Unsubscribe=Yes", "application/x-www-form-urlencoded"))).resolves.toBe(false);
+  });
+});
+
+describe("what the unsubscribe page shows (t3-7, t3-8, t3-9)", () => {
+  const state = (unsubscribed: boolean, can_rejoin = false, test = false) => ({ unsubscribed, can_rejoin, test });
+
+  it("says a test copy's link changed nothing", () => {
+    expect(pageView(state(false, false, true), false)).toBe("test");
+    expect(pageView(state(false, false, true), true)).toBe("test");
+  });
+
+  it("offers 'Subscribe me again' only when the person's own unsubscribe stops the address", () => {
+    expect(pageView(state(true, true), false)).toBe("done");
+    expect(pageView(state(true, false), false)).toBe("done_final");
+  });
+
+  it("says 'subscribed again' only right after the press in this browser, not from the address", () => {
+    expect(pageView(state(false), true)).toBe("welcome_back");
+    expect(pageView(state(false), false)).toBe("ask");
+    // Unsubscribed again since: the done page wins over a leftover note.
+    expect(pageView(state(true, true), true)).toBe("done");
   });
 });

@@ -63,7 +63,7 @@ export default async function Trends({
         title="Trends"
         description="Searches rising on your site, the pages made from them, and how each is doing, from your own Search Console data. A page goes live only after its checks and approvals."
       />
-      <p className="mb-4 text-[13px]">
+      <p className="mb-4 text[0.8125rem]">
         <Link
           className="text-accent hover:underline"
           href={`${brandBase}/studio`}
@@ -83,7 +83,7 @@ export default async function Trends({
             </div>
           ) : (
             <table className="w-full text-sm">
-              <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+              <thead className="border-b border-border text-left text[0.8125rem] text-fg-muted">
                 <tr>
                   <th className="px-4 py-2 font-medium">Search</th>
                   <th className="px-4 py-2 font-medium">Where it is</th>
@@ -106,7 +106,7 @@ export default async function Trends({
                         ) : null}
                         {p.brief_id ? (
                           <Link
-                            className="block text-[12px] text-accent hover:underline"
+                            className="block text[0.75rem] text-accent hover:underline"
                             href={`${brandBase}/studio/briefs/${p.brief_id}`}
                           >
                             Brief
@@ -116,7 +116,7 @@ export default async function Trends({
                       <td className="px-4 py-2">
                         <Badge tone={stage.tone}>{stage.label}</Badge>
                       </td>
-                      <td className="px-4 py-2 text-[13px]">
+                      <td className="px-4 py-2 text[0.8125rem]">
                         {p.next_step ? (
                           <ActionForm
                             action={goOn.bind(
@@ -134,7 +134,7 @@ export default async function Trends({
                           <span data-testid="waiting">{p.waiting}</span>
                         )}
                       </td>
-                      <td className="px-4 py-2 text-[13px]">
+                      <td className="px-4 py-2 text[0.8125rem]">
                         {p.site_change_id && p.path ? (
                           <Link
                             className="text-accent hover:underline"
@@ -177,7 +177,7 @@ export default async function Trends({
         ) : (
           <div className="flex flex-col gap-3">
             {terms !== null && terms.length === 0 ? (
-              <p className="text-[13px] text-fg-muted" data-testid="no-search-terms">
+              <p className="text[0.8125rem] text-fg-muted" data-testid="no-search-terms">
                 Your brand has no search terms yet, so searches for your own name can show up here as trends.{" "}
                 <Link className="text-accent hover:underline" href={`${brandBase}/research/search-queries`}>
                   Add your search terms
@@ -202,17 +202,17 @@ export default async function Trends({
                       <Badge tone="warning">numbers may still change</Badge>
                     ) : null}
                   </div>
-                  <p className="mt-1 text-[13px]">{t.evidence}</p>
+                  <p className="mt-1 text[0.8125rem]">{t.evidence}</p>
                   {stale && t.status === "new" ? (
-                    <p className="mt-1 text-[13px] text-fg-muted" data-testid="trend-stale">
+                    <p className="mt-1 text[0.8125rem] text-fg-muted" data-testid="trend-stale">
                       These numbers are from {window}. Search Console has sent nothing newer, so check the
                       sync before you act on it.
                     </p>
                   ) : null}
                   {t.status === "dismissed" && t.status_reason ? (
-                    <p className="mt-1 text-[13px] text-fg-muted">Dismissed: {t.status_reason}</p>
+                    <p className="mt-1 text[0.8125rem] text-fg-muted">Dismissed: {t.status_reason}</p>
                   ) : null}
-                  <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-[13px] sm:grid-cols-4">
+                  <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text[0.8125rem] sm:grid-cols-4">
                     <div>
                       <dt className="text-fg-muted">
                         Impressions, {datesText(t.current_start, t.current_end)}
@@ -236,7 +236,7 @@ export default async function Trends({
                       </dd>
                     </div>
                   </dl>
-                  <div className="mt-3 flex flex-col gap-3 text-[13px]">
+                  <div className="mt-3 flex flex-col gap-3 text[0.8125rem]">
                     {t.status === "new" && !stale ? (
                       <ActionForm
                         action={makeOpportunity.bind(null, org, brand, t.id)}

@@ -360,6 +360,14 @@ describe("spend checks", () => {
     expect(overCampaigns(day, names)[0]).toBe("Toy trains: ₹1,600.00 over");
   });
 
+  it("says what each number is when one campaign's unused allowance does not offset another's excess", () => {
+    // tester-d #1: one campaign ₹40,595.39 against ₹625.00, another ₹189.45 against ₹2,500.00.
+    const mixed = { reported_minor: 4_078_484, allowed_minor: 312_500, over_minor: 3_997_039, currency: "INR" };
+    expect(spendCheckLine(mixed)).toBe(
+      "₹40,784.84 reported and ₹3,125.00 allowed for all its campaigns. ₹39,970.39 over: what the campaigns below spent past what each was allowed.",
+    );
+  });
+
   it("names a platform campaign by our name, else by its id's trailing number", () => {
     const names = namesByRef([{ platform_ref: "customers/1/campaigns/7", name: "Hill search" }]);
     expect(campaignRefName("customers/1/campaigns/7", names)).toBe("Hill search");

@@ -160,7 +160,8 @@ async def open_for(
 
 
 # What each action does, verb first, as the web names them (apps/web/lib/names.ts
-# ACTION_NAMES): an alert or a digest a person reads names the kind in these words.
+# ACTION_NAMES, kept equal by tests/test_action_names_match_web.py): an alert or a digest a
+# person reads names the kind in these words.
 ACTION_NAMES: dict[str, str] = {
     "content.publish": "Publish content",
     "content.edit_published": "Edit published content",
@@ -174,11 +175,15 @@ ACTION_NAMES: dict[str, str] = {
     "community.external_reply": "Reply in an outside community",
     "email.send": "Send an email campaign",
     "email.test_send": "Send a test email to yourself",
+    "email.approval_digest": "Email the list of approvals waiting",
+    "whatsapp.approval_digest": "Send the list of approvals waiting on WhatsApp",
     "whatsapp.broadcast": "Send a WhatsApp broadcast",
-    "whatsapp.template_submit": "Send a WhatsApp message for Meta's review",
+    "whatsapp.template_submit": "Submit a WhatsApp template for Meta's review",
     "whatsapp.reply": "Reply on WhatsApp",
     "website.content_update": "Change a website page",
     "website.publish_new_page": "Publish a new website page",
+    "website.sitemap_submit": "Send your sitemap to search engines",
+    "website.indexnow_notify": "Tell search engines about a page",
     "ads.create_campaign": "Launch an ad campaign",
     "ads.pause": "Pause ads",
     "ads.resume": "Restart paused ads",
@@ -186,8 +191,12 @@ ACTION_NAMES: dict[str, str] = {
     "ads.creative_swap": "Change an ad's picture or words",
     "ads.audience_change": "Change who an ad reaches",
     "experiment.start": "Start a test",
+    "strategy.revise": "Revise the strategy",
+    "calendar.revise_future": "Change planned calendar entries",
+    "calendar.plan_month": "Plan a month of content",
     "integration.connect": "Connect an account",
     "integration.revoke": "Disconnect an account",
+    "integration.crm_sync": "Sync contacts with your CRM",
 }
 
 
@@ -509,7 +518,9 @@ async def _close(
     await session.flush()
     if status in ("rejected", "expired"):
         # What a spend held while it waited is free again (backlog 7.1.2).
-        await ledger.release(session, row.action_request_id, status, row.decided_at)
+        # The asker turning their own request down is a withdrawal, said so on the hold.
+        reason = "withdrawn" if own and status == "rejected" else status
+        await ledger.release(session, row.action_request_id, reason, row.decided_at)
     data: dict[str, str | bool] = {
         "action_request_id": str(row.action_request_id),
         "status": status,

@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { ACTION_LABEL, affordable, affordLine, creditsText, entryLine, leftShare, priceRows, creditsEnd } from "@/lib/credits";
+import { ACTION_LABEL, affordable, affordLine, creditsText, creditsEnd, entryLine, grantLabel, leftShare, priceRows } from "@/lib/credits";
 
 /** The actions a price list charges credits for: the keys under its `actions:` line. */
 function pricedActions(yaml: string): string[] {
@@ -47,7 +47,7 @@ describe("credits on Plan and usage", () => {
   });
 
   it("shows how much is left, and nothing when there are no credits at all", () => {
-    const grant = (credits: number, left: number) => ({ source: "plan" as const, credits, left, expires_at: null });
+    const grant = (credits: number, left: number) => ({ source: "plan" as const, credits, left, expires_at: null, refund: false });
     expect(leftShare([grant(2000, 1500), grant(1000, 0)])).toBe(50);
     expect(leftShare([])).toBeNull();
     expect(affordable(1980, 60)).toBe(33);
@@ -65,17 +65,33 @@ describe("credits on Plan and usage", () => {
 
   it("names what took or added credits", () => {
     const at = "2026-12-20T07:00:00Z";
-    expect(entryLine({ kind: "spend", action: "image", credits: 20, source: null, created_at: at })).toEqual({
+    expect(entryLine({ kind: "spend", action: "image", credits: 20, source: null, created_at: at, refund: false })).toEqual({
       label: "A picture",
       amount: "-20",
       added: false,
     });
-    expect(entryLine({ kind: "grant", action: null, credits: 1000, source: "pack", created_at: at })).toEqual({
+    expect(entryLine({ kind: "grant", action: null, credits: 1000, source: "pack", created_at: at, refund: false })).toEqual({
       label: "Credit pack",
       amount: "+1,000",
       added: true,
     });
   });
+
+  it("names a refund as a refund, never as credits added by support (tester-c #2)", () => {
+    const at = "2026-12-20T07:00:00Z";
+    const back = { kind: "grant" as const, action: "video_5s_kling", credits: 150, source: "adjustment", created_at: at, refund: true };
+    expect(entryLine(back)).toEqual({ label: "Given back: 5 seconds of video, Best", amount: "+150", added: true });
+    const grant = { source: "adjustment" as const, credits: 150, left: 150, expires_at: null, refund: false };
+    expect(grantLabel({ ...grant, refund: true })).toBe("Given back for work that failed");
+    expect(grantLabel(grant)).toBe("Added by support");
+  });
+
+  it("does not count refunded credits as used (tester-c #3)", () => {
+    // 7,625 granted, 215 used net: a refund line left on its own adds nothing granted.
+    const g = (credits: number, left: number, refund = false) => ({ source: "pack" as const, credits, left, expires_at: null, refund });
+    expect(100 - (leftShare([g(25, 0), g(1100, 1100), g(6500, 6160), g(150, 150, true)]) ?? 0)).toBe(3);
+  });
+
 });
 
 describe("when credits stop counting (t3-04)", () => {

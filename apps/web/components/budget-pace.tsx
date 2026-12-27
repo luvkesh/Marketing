@@ -13,7 +13,7 @@ export function BudgetPace({ budget }: { budget: Pick<Budget, "pace" | "current"
   const line = paceLine(budget.pace, budget.current, budget.currency);
   if (!badge && !line) return null;
   return (
-    <span className="flex flex-wrap items-center gap-2 text-[13px] text-fg-muted" data-testid="budget-pace">
+    <span className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-fg-muted" data-testid="budget-pace">
       {badge ? <Badge tone={badge.tone}>{badge.label}</Badge> : null}
       {line ? <span>{paceIsForecast(budget.pace) ? `${line} A forecast from the days so far.` : line}</span> : null}
     </span>

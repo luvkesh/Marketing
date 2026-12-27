@@ -270,7 +270,7 @@ describe("closed requests", () => {
   it("explains a decision that came too late", () => {
     expect(closedMessage("approval_expired")).toContain("expired");
     expect(closedMessage("approval_void")).toContain("no longer valid");
-    expect(closedMessage("already_decided")).toContain("Someone else decided");
+    expect(closedMessage("already_decided")).toContain("already decided");
     expect(closedMessage("other")).toBeNull();
     expect(decidedMessage("withdrawn")).toBe("Withdrawn. It will not go ahead.");
   });

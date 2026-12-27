@@ -40,7 +40,7 @@ export function BillingChoice({
           { value: "yearly", label: yearly, hint: yearlyHint, icon: yearlyIcon },
         ]}
       />
-      <p className="text-[13px] text-fg-muted">
+      <p className="text-[0.8125rem] text-fg-muted">
         Prices are before {gst} GST:{" "}
         {billing === "yearly" ? `${yearlyWithGst} a year with GST.` : `${monthlyWithGst} a month with GST.`}
       </p>

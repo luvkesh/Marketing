@@ -216,10 +216,10 @@ export default async function Campaigns({
             <div className="camp-new-head">
               <Art name="calendar" size={44} />
               <div>
-                <h2 id="campaign-creator" className="text-[17px] font-semibold">
+                <h2 id="campaign-creator" className="text-[1.0625rem] font-semibold">
                   Campaign creator
                 </h2>
-                <p className="text-[13px] text-fg-muted">A run of posts in one go: every Friday for 8 weeks, a post before every match, a build-up to a new product.</p>
+                <p className="text-[0.8125rem] text-fg-muted">A run of posts in one go: every Friday for 8 weeks, a post before every match, a build-up to a new product.</p>
               </div>
             </div>
             <Link href={`${base}/campaigns/creator`} className="camp-pill">
@@ -231,10 +231,10 @@ export default async function Campaigns({
             <div className="camp-new-head">
               <Art name="sparkles" size={44} />
               <div>
-                <h2 id="new-campaign" className="text-[17px] font-semibold">
+                <h2 id="new-campaign" className="text-[1.0625rem] font-semibold">
                   New campaign
                 </h2>
-                <p className="text-[13px] text-fg-muted">A name and dates are enough to start.</p>
+                <p className="text-[0.8125rem] text-fg-muted">A name and dates are enough to start.</p>
               </div>
             </div>
             <ActionForm action={createCampaign.bind(null, org, brand)} submitLabel="Add campaign" resetOnSuccess>
@@ -243,7 +243,7 @@ export default async function Campaigns({
           </section>
             </>
           ) : (
-            <p className="text-[13px] text-fg-muted">You can read campaigns. People who plan campaigns add and change them.</p>
+            <p className="text-[0.8125rem] text-fg-muted">You can read campaigns. People who plan campaigns add and change them.</p>
           )}
         </div>
       </div>
@@ -360,11 +360,11 @@ function Checks({
 }) {
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1 text-[13px] font-medium">{legend}</legend>
-      {options.length === 0 ? <p className="text-[13px] text-fg-muted">{empty}</p> : null}
+      <legend className="mb-1 text-[0.8125rem] font-medium">{legend}</legend>
+      {options.length === 0 ? <p className="text-[0.8125rem] text-fg-muted">{empty}</p> : null}
       <div className="flex max-h-48 flex-col gap-1.5 overflow-y-auto">
         {options.map((o) => (
-          <label key={o.id} htmlFor={`${idPrefix}-${o.id}`} className="flex items-start gap-2 text-[13px]">
+          <label key={o.id} htmlFor={`${idPrefix}-${o.id}`} className="flex items-start gap-2 text-[0.8125rem]">
             <input
               id={`${idPrefix}-${o.id}`}
               type="checkbox"
@@ -419,7 +419,7 @@ function CampaignCard({
         <ActionForm action={repeatCampaign.bind(null, org, brand, c.id)} submitLabel="Repeat it" pendingLabel="Planning…">
           <div>
             <p className="camp-panel-title">Run this campaign again</p>
-            <p className="max-w-prose text-[13px] text-fg-muted">
+            <p className="max-w-prose text-[0.8125rem] text-fg-muted">
               A new campaign like this one on new dates, with its posts back on the Calendar. Nothing is published: each post is written, checked and
               approved as usual.
             </p>
@@ -512,7 +512,7 @@ function CampaignCard({
           </div>
         ) : null}
         {c.description ? <p className="max-w-prose whitespace-pre-line text-sm">{c.description}</p> : null}
-        {c.status_reason ? <p className="text-[13px] text-fg-muted">Why: {c.status_reason}</p> : null}
+        {c.status_reason ? <p className="text-[0.8125rem] text-fg-muted">Why: {c.status_reason}</p> : null}
         {goals.length || numbers.length || c.strategy_id ? (
           <dl className="camp-chips">
             {goals.length ? <dt className="sr-only">Goals</dt> : null}

@@ -58,7 +58,7 @@ export default async function Broadcasts({ params }: { params: Promise<{ org: st
                   </Link>
                   <Badge tone={s.tone}>{s.label}</Badge>
                   {b.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
-                  <span className="min-w-0 break-all text-[13px] text-fg-muted">
+                  <span className="min-w-0 break-all text-[0.8125rem] text-fg-muted">
                     {shortName(b.template_name)} · {b.recipient_count ? `${count(b.recipient_count)} people · ` : ""}
                     {IN_FLIGHT.has(b.status) && b.reserved_minor !== null && b.currency ? `at most ${formatMinor(b.reserved_minor, b.currency)} · ` : ""}
                     {when(b.created_at)}
@@ -99,7 +99,7 @@ export default async function Broadcasts({ params }: { params: Promise<{ org: st
               >
                 <Input id="audience_tags" name="audience_tags" maxLength={400} placeholder="monsoon, delhi" />
               </Field>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 Nothing is sent yet: the next page shows how many people it reaches and the most it can cost.
               </p>
             </ActionForm>

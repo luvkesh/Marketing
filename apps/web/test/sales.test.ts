@@ -129,3 +129,25 @@ describe("Sales totals wording (t5-4, t5-10)", () => {
     expect(customersPart(3)).toBe("3 customers");
   });
 });
+
+describe("Recent orders pages (tester-a #3, tester-e #5)", () => {
+  it("says which orders are shown out of how many and pages through them", async () => {
+    const { ordersPage, orderPageOf } = await import("../lib/sales");
+    const rows = Array.from({ length: 237 }, (_, i) => i);
+    const first = ordersPage(rows, 1);
+    expect(first.shown).toHaveLength(50);
+    expect(first.line).toBe("Orders 1 to 50 of 237, newest first.");
+    expect([first.newer, first.older]).toEqual([null, 2]);
+    const end = ordersPage(rows, 5);
+    expect(end.shown).toEqual(rows.slice(200));
+    expect(end.line).toBe("Orders 201 to 237 of 237, newest first.");
+    expect([end.newer, end.older]).toEqual([4, null]);
+    // Past the end shows the last page; a short list needs no line.
+    expect(ordersPage(rows, 9).line).toBe(end.line);
+    expect(ordersPage(rows.slice(0, 12), 1)).toEqual({ shown: rows.slice(0, 12), line: "", newer: null, older: null });
+    // As many as were read: there may be more, and it says so.
+    const all = Array.from({ length: 500 }, (_, i) => i);
+    expect(ordersPage(all, 10).line).toBe("Orders 451 to 500 of the latest 500, newest first. Older orders are not listed here.");
+    expect([orderPageOf("3"), orderPageOf("x"), orderPageOf(["2"]), orderPageOf("99")]).toEqual([3, 1, 2, 10]);
+  });
+});

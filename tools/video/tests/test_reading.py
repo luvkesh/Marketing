@@ -3,7 +3,7 @@
 from typing import Any
 
 from mosvideo.motion import Said
-from mosvideo.reading import needs, problems
+from mosvideo.reading import needs, problems, waits
 
 TEXT = "The AI writes the draft. The Brand Guardian checks it before you see it."
 LINE = Said(
@@ -36,3 +36,13 @@ def test_a_card_that_goes_before_it_is_read_is_named() -> None:
 
 def test_a_shape_may_have_its_own_moment() -> None:
     assert problems(_scene(tall={"t": 4.2}), [LINE], 9.0, "en")
+
+
+def test_the_voice_waits_for_a_reader_where_it_can() -> None:
+    raw = {"words": [{"until": {"line": 1}}, {"until": {"line": 1, "word": {"en": "checks"}}}, {}]}
+    text = {"en": "The Brand Guardian checks it"}
+    short = {"kind": "card", "text": text, "t": 1.0, "out": 2.0}
+    data = {"words": [short, short, {"kind": "card", "text": text, "t": 8.0}]}
+    got = waits(raw, data, 2, 9.0, "en")
+    assert set(got) == {1, 2}  # before line 1, and before the scene ends
+    assert abs(got[1] - (needs(text["en"]) - 1.0)) < 1e-6 and got[1] == got[2]

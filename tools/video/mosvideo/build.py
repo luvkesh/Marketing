@@ -535,10 +535,18 @@ def _said(script: Script, lang: str) -> Said:
 
 
 def _planned(script: Script, lang: str, voice: Said, rec: dict[str, Any] | None) -> Plan:
-    """The film's plan at the times its lines are really said."""
+    """The film's plan at the times its lines are really said. Where words in an acted scene
+    would go before they are read, the voice waits for the reader."""
     durations = {k: [len(x) / RATE for x in v] for k, v in voice.lines.items()}
     heard = _heard(script, lang, voice.lines)
-    return make_plan(script, lang, durations, len(voice.title_audio) / RATE, rec, heard)
+    title = len(voice.title_audio) / RATE
+    p = make_plan(script, lang, durations, title, rec, heard)
+    rests = {
+        sp.scene.id: reading.waits(sp.scene.motion.data, data, len(sp.lines), sp.end - sp.start, lang)
+        for sp in p.scenes
+        if sp.scene.motion and (data := acted(sp, lang))
+    }
+    return make_plan(script, lang, durations, title, rec, heard, rests) if any(rests.values()) else p
 
 
 def _reading_problems(p: Plan, lang: str) -> list[str]:

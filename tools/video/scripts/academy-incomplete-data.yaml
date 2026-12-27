@@ -447,16 +447,16 @@ chapters:
               - { art: director-chair, x: 17, y: 96, h: 50, enter: fade, idle: none, acts: [{ do: hop, line: 1, word: { en: Add one line, hi: एक लाइन }, amt: 7 }],
                   tall: { x: 24, y: 85, h: 36 }, square: { x: 20, y: 98, h: 36 } }
               - { art: hero-assistant, x: 85, y: 96, h: 62, enter: fade, acts: [{ do: hop, line: 0, word: { en: gets an answer, hi: जवाब मिल }, amt: 5 }, { do: tilt, line: 0, word: { en: But what does, hi: पर वह }, rot: 6 }, { do: tilt, line: 1, after: -0.2, rot: 0 }, { do: hop, line: 2, after: 0.2, amt: 6 }],
-                  tall: { x: 78, y: 85, h: 44 }, square: { x: 82, y: 98, h: 46 } }
+                  tall: { x: 78, y: 85, h: 44 }, square: { x: 84, y: 98, h: 44 } }
               - { art: tea, x: 38, y: 95, h: 17, enter: fade, idle: none, shadow: 0.8,
                   tall: { x: 50, y: 84, h: 11 }, square: { x: 45, y: 97, h: 12 } }
             words:
               - { kind: bubble, line: 0, word: { en: How are bookings, hi: बुकिंग कैसी }, after: -0.3, side: left, text: { en: "How are bookings going?", hi: "बुकिंग कैसी चल रही है?" }, x: 42, y: 25, w: 92, size: 6.4, dur: 1.0, dots: 0.05, until: { line: 1, after: -0.1 },
-                  tall: { x: 45, y: 22, w: 78, size: 6 }, square: { x: 43, y: 19, w: 74, size: 5.6 } }
+                  tall: { x: 45, y: 22, w: 78, size: 6 }, square: { x: 43, y: 17, w: 74, size: 5 } }
               - { kind: bubble, line: 0, word: { en: gets an answer, hi: जवाब मिल }, after: -0.1, side: right, text: { en: "Going well!", hi: "बढ़िया चल रही है!" }, x: 58, y: 45, w: 60, size: 6.4, dur: 0.5, dots: 0.05, until: { line: 1, after: -0.1 },
-                  tall: { x: 58, y: 34, w: 62, size: 6 }, square: { x: 58, y: 35, w: 58, size: 5.6 } }
+                  tall: { x: 58, y: 34, w: 62, size: 6 }, square: { x: 62, y: 35, w: 56, size: 5 } }
               - { kind: stamp, line: 0, word: { en: But what does, hi: पर वह }, after: 0.1, text: { en: "Standing on what?", hi: "टिकी किस पर है?" }, x: 48, y: 65, size: 7.8, rot: -4, until: { line: 1, after: -0.1 },
-                  tall: { x: 50, y: 44, size: 6.6 }, square: { x: 50, y: 51, size: 6.2 } }
+                  tall: { x: 50, y: 44, size: 6.6 }, square: { x: 37, y: 53, size: 4.9 } }
               - { kind: bubble, line: 1, word: { en: For each, hi: हर आँकड़े }, after: -0.3, side: left, text: { en: "For each number: what kind is it? May it still change? What is unavailable, and why?", hi: "हर आँकड़े के लिए: वह किस क़िस्म का है? क्या अभी बदल सकता है? क्या उपलब्ध नहीं है, और क्यों?" }, accent: { en: "For each number", hi: "हर आँकड़े के लिए" }, x: 43, y: 29, w: 96, size: 5.6, dur: 5.2, dots: 0.05, until: { line: 2, after: -0.1 },
                   tall: { x: 46, y: 27, w: 80, size: 5.6 }, square: { x: 44, y: 24, w: 76, size: 5 } }
               - { kind: bubble, line: 2, after: -0.1, side: right, text: { en: "Bookings: 12, Measured. Website visits: Unavailable, never synced.", hi: "बुकिंग: 12, Measured। वेबसाइट विज़िट: Unavailable, कभी सिंक नहीं हुआ।" }, accent: { en: Unavailable, hi: Unavailable }, x: 50, y: 32, w: 84, size: 6.2, dur: 1.5, dots: 0.05,

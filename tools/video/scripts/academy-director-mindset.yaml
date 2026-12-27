@@ -33,7 +33,7 @@ chapters:
               - { line: 0, word: { en: legal, hi: मुक़दमा }, after: -0.1, x: 50, y: 50, zoom: 1.0, dur: 0.5 }
             cast:
               - { art: chatbot-happy, x: 76, y: 100, h: 84, acts: [{ do: hop, line: 0, after: -0.45, amt: 7 }, { do: swap, line: 0, word: { en: legal, hi: मुक़दमा }, after: 0.35, art: chatbot-worried }, { do: shake, line: 0, word: { en: legal, hi: मुक़दमा }, after: 0.35 }],
-                  tall: { x: 56, y: 87, h: 76 }, square: { x: 70, y: 99, h: 64 } }
+                  tall: { x: 56, y: 87, h: 76 }, square: { x: 70, y: 99, h: 58 } }
               - { art: gavel, x: 31, y: 95, h: 22, line: 0, word: { en: lose, hi: एयरलाइन }, after: -0.35, enter: pop, front: true, idle: none, pivot: [0.95, 0.5], acts: [{ do: swing, line: 0, word: { en: legal, hi: मुक़दमा }, after: -0.35 }],
                   tall: { x: 38, y: 88, h: 22 }, square: { x: 28, y: 94, h: 18 } }
             words:

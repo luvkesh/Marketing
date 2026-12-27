@@ -132,14 +132,17 @@
       p.head = crown(p.img);
       return p;
     };
-    /** Where the head is in a picture of somebody (or the heads of a group), in parts of it. */
+    /** Where the head is in a picture of somebody (or the heads of a group), in parts of it: as
+     * wide as the top of the picture is, and about as high as it is wide. */
     const crown = (img) => {
       const n = 96, k = canvas(n, n).getContext("2d", { willReadFrequently: true });
       k.drawImage(img, 0, 0, n, n);
       const px4 = k.getImageData(0, 0, n, n).data, solid = (x, y) => px4[(y * n + x) * 4 + 3] > 128, all = [...Array(n).keys()];
-      const top = Math.max(0, all.findIndex((y) => all.filter((x) => solid(x, y)).length > 2)), deep = Math.round((n - top) * 0.23), rows = all.slice(top, top + deep);
+      const top = Math.max(0, all.findIndex((y) => all.filter((x) => solid(x, y)).length > 2)), deep = Math.round((n - top) * 0.16), rows = all.slice(top, top + deep);
       const cols = all.filter((x) => rows.filter((y) => solid(x, y)).length > deep * 0.45);
-      return cols.length ? { x0: cols[0] / n, x1: (cols[cols.length - 1] + 1) / n, y0: top / n, y1: (top + deep) / n } : { x0: 0.35, x1: 0.65, y0: 0, y1: 0.23 };
+      if (!cols.length) return { x0: 0.35, x1: 0.65, y0: 0, y1: 0.2 };
+      const x0 = cols[0] / n, x1 = (cols[cols.length - 1] + 1) / n, y0 = top / n, high = ((x1 - x0) * img.naturalWidth) / img.naturalHeight;
+      return { x0, x1, y0, y1: y0 + Math.min(0.42, Math.max(0.13, high)) };
     };
     if (d.set) load(`set-${d.set}`);
 
@@ -559,15 +562,20 @@
       }
       const rows = cards.map(([w, e]) => ({ w, e, h: e.offsetHeight, y: (w.y / 100) * H })).sort((a, b) => a.y - b.y);
       const together = (a, b) => Math.abs(a.w.x - b.w.x) < 1.5 && (a.w.t ?? 0) < (b.w.out ?? 1e9) && (b.w.t ?? 0) < (a.w.out ?? 1e9);
-      const near = (a, b) => b.y - b.h / 2 - (a.y + a.h / 2) < 0.08 * H;
+      const near = (a, b) => b.y - b.h / 2 - (a.y + a.h / 2) < 0.115 * H;
+      const cols = [];
       while (rows.length) {
         const col = [rows.shift()];
         for (let i = 0; i < rows.length; ) { const last = col[col.length - 1]; if (together(last, rows[i]) && near(last, rows[i])) col.push(...rows.splice(i, 1)); else i++; }
-        if (col.length < 2) continue;
+        if (col.length > 1) cols.push(col);
+      }
+      const places = new Map(); // of the rows of a longer column, for the one beside it
+      for (const col of cols.sort((a, b) => b.length - a.length)) {
+        if (col.every((c) => places.has(c.w.y))) { for (const c of col) c.e.style.top = places.get(c.w.y); continue; }
         const top = col[0].y - col[0].h / 2, end = col[col.length - 1].y + col[col.length - 1].h / 2;
         const full = col.reduce((n, c) => n + c.h, 0), gap = Math.max(2 * U, (end - top - full) / (col.length - 1));
         let y = (top + end - full - gap * (col.length - 1)) / 2;
-        for (const c of col) { c.e.style.top = `${Math.round((y + c.h / 2) * 10) / 10}px`; y += c.h + gap; }
+        for (const c of col) { c.e.style.top = `${Math.round((y + c.h / 2) * 10) / 10}px`; places.set(c.w.y, c.e.style.top); y += c.h + gap; }
       }
     }
 

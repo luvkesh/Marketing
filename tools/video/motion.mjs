@@ -170,7 +170,7 @@ const STANDS = (t) => {
   for (const h of window.M.heads?.(t) ?? [])
     for (const { e, r } of seen) {
       const w = Math.min(r.right, h.right) - Math.max(r.left, h.left), v = Math.min(r.bottom, h.bottom) - Math.max(r.top, h.top);
-      if (w > 0 && v > 0 && (w * v) / ((h.right - h.left) * (h.bottom - h.top)) > 0.2) out.push(`"${label(e)}" stands on the head of ${h.who}`);
+      if (w > 0 && v > 0 && (w * v) / ((h.right - h.left) * (h.bottom - h.top)) > 0.15) out.push(`"${label(e)}" stands on the head of ${h.who}`);
     }
   return out;
 };

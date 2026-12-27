@@ -132,7 +132,7 @@ chapters:
           - en: Below it is the list that always asks you first, whatever the level. Connecting or disconnecting an account, and changing these permissions.
             hi: उसके नीचे वह सूची है जो हमेशा पहले आपसे पूछती है, चाहे स्तर कुछ भी हो। खाता जोड़ना या हटाना, और इन अनुमतियों को बदलना।
         steps:
-          - { do: zoom, target: { role: region, name: Right now }, scale: 1.4, line: 1 }
+          - { do: zoom, target: { role: region, name: Right now }, scale: 1.55, middle: true, line: 1 }
           - { do: ring, target: { role: list, name: Always asks you first }, line: 2 }
           - { do: zoom, scale: 1 }
       - id: levels
@@ -153,7 +153,7 @@ chapters:
             hi: चलिए इस ब्रांड के लिए “पहले पूछें” चुनते हैं।
         steps:
           - { do: scroll, target: { role: region, name: Change it } }
-          - { do: zoom, target: { role: radiogroup, name: "How much may your AI team do on its own?" }, scale: 1.25, line: 0 }
+          - { do: zoom, target: { role: radiogroup, name: "How much may your AI team do on its own?" }, scale: 1.55, middle: true, line: 0 }
           - { do: hover, target: { text: Prepare for you, exact: true }, line: 1 }
           - { do: ring, target: { text: Prepare for you, exact: true }, line: 1 }
           - { do: hover, target: { text: Ask first, exact: true }, line: 2 }
@@ -175,8 +175,10 @@ chapters:
           - en: For anything public, or to do with money, the most careful setting that applies always wins.
             hi: किसी भी सार्वजनिक चीज़ के लिए, या पैसे से जुड़े काम के लिए, लागू होने वाली सबसे सावधान सेटिंग ही हमेशा मान्य होती है।
         steps:
+          - { do: zoom, target: { role: radiogroup, name: For, exact: true }, scale: 1.8, middle: true, line: 0 }
           - { do: ring, target: { role: radiogroup, name: For, exact: true }, line: 0 }
           - { do: ring, target: { role: button, name: "Only for some work (optional)" }, line: 1 }
+          - { do: zoom, target: { role: region, name: Change it }, scale: 1.3, middle: true, line: 2 }
       - id: preview
         type: app
         caption: { en: "See what changes before you save", hi: "सहेजने से पहले देखें कि क्या बदलेगा" }
@@ -195,13 +197,15 @@ chapters:
         steps:
           - { do: click, target: { role: button, name: See what changes }, line: 0 }
           - { do: scroll, y: -3000 }
-          - { do: zoom, target: { css: ".mos-liquid:has-text('Check, then save')" }, scale: 1.2, line: 1 }
+          - { do: zoom, target: { css: ".mos-liquid:has-text('Check, then save')" }, scale: 1.35, middle: true, line: 1 }
           - { do: zoom, scale: 1 }
           - { do: scroll, target: { label: "Why the change?" } }
+          - { do: zoom, target: { label: "Why the change?" }, scale: 1.6, middle: true, line: 2 }
           - { do: type, target: { label: "Why the change?" }, text: "Ready for the AI to ask us first.", line: 2 }
           - { do: click, target: { css: "label:has(input[name='acknowledge'])" }, line: 3 }
           - { do: click, target: { role: button, name: "Save: Ask first" }, line: 3 }
           - { do: scroll, y: -3000 }
+          - { do: zoom, target: { role: region, name: Right now }, scale: 1.5, middle: true, line: 4 }
           - { do: ring, target: { role: region, name: Right now }, line: 4 }
 
   - id: pause
@@ -263,7 +267,7 @@ chapters:
           - en: And in an emergency, anyone in the team can stop everything from the emergency stop page. Bookmark it!
             hi: और किसी आपात स्थिति में, टीम का कोई भी व्यक्ति आपातकालीन स्टॉप पेज से सब कुछ रोक सकता है। इसे बुकमार्क कर लें!
         steps:
-          - { do: zoom, target: { role: region, name: Active pauses }, scale: 1.4, line: 0 }
+          - { do: zoom, target: { role: region, name: Active pauses }, scale: 1.5, middle: true, line: 0 }
           - { do: ring, target: { role: button, name: Lift this pause }, line: 1 }
           - { do: zoom, scale: 1 }
           - { do: ring, target: { role: link, name: emergency stop }, line: 2 }
@@ -286,7 +290,7 @@ chapters:
             hi: चलिए पक्का करते हैं कि कोई भी पोस्ट ऐसा वादा न करे जो आप निभा न सकें। “सामग्री में कुछ ख़ास शब्द” चुनें, और “आगे” दबाएँ।
             say_as: { content: noun }
         steps:
-          - { do: zoom, target: { role: region, name: Add a rule }, scale: 1.3, line: 1 }
+          - { do: zoom, target: { role: region, name: Add a rule }, scale: 1.45, middle: true, line: 1 }
           - { do: click, target: { text: Content mentions certain words, exact: true }, line: 2 }
           - { do: click, target: { role: button, name: Next }, line: 2 }
           - { do: wait, ms: 1200 }
@@ -301,6 +305,7 @@ chapters:
           - en: Start on a trial run. You'll see what the rule would have done, before it ever blocks anything.
             hi: ट्रायल रन से शुरू करें। किसी चीज़ को रोकने से पहले, आप देखेंगे कि यह नियम क्या करता।
         steps:
+          - { do: zoom, target: { role: region, name: Add a rule }, scale: 1.45, middle: true, line: 0 }
           - { do: type, target: { label: Description }, text: Never promise what we can't keep, line: 0 }
           - { do: type, target: { label: Words or phrases }, text: "guaranteed, cheapest, best price", line: 0 }
           - { do: ring, target: { label: When it matches }, line: 1 }

@@ -160,7 +160,9 @@ chapters:
             hi: पहला तरीका है आपके फ़ोन पर एक ऑथेंटिकेटर ऐप। आपका अगला साइन-इन आपको इसे सेट करना सिखाएगा।
         steps:
           - { do: scroll, target: { role: region, name: Two-step sign-in }, line: 1 }
+          - { do: zoom, target: { role: region, name: Two-step sign-in }, scale: 1.15, middle: true, line: 1 }
           - { do: ring, target: { role: region, name: Two-step sign-in }, line: 1 }
+          - { do: zoom, target: { role: button, name: Sign out and set it up }, scale: 1.9, middle: true, line: 2 }
           - { do: hover, target: { role: button, name: Sign out and set it up }, line: 2 }
 
   - id: text
@@ -181,7 +183,7 @@ chapters:
             hi: अब टेक्स्ट कोड चालू हैं, और वे इसी नंबर पर जाते हैं।
         steps:
           - { do: scroll, target: { role: region, name: Two-step sign-in } }
-          - { do: zoom, target: { role: region, name: Two-step sign-in }, scale: 1.3, line: 0 }
+          - { do: zoom, target: { css: "[aria-label='Two-step sign-in'] li:has(h3:text-is('Codes by text message'))" }, scale: 1.7, middle: true, line: 0 }
           - { do: type, target: { css: "[aria-label='Two-step sign-in'] li:has(h3:text-is('Codes by text message')) input:not([type=hidden])" }, text: "+91 98765 43210", line: 0 }
           - { do: click, target: { css: "[aria-label='Two-step sign-in'] li:has(h3:text-is('Codes by text message')) button:has-text('Send a code')" }, line: 1 }
           - { do: type, target: { css: "[aria-label='Two-step sign-in'] li:has(h3:text-is('Codes by text message')) input:not([type=hidden])" }, text: "{code:+919876543210}", line: 2 }
@@ -213,7 +215,7 @@ chapters:
             hi: अगर आप कभी किसी नंबर पर कोड बंद करना चाहें, तो “यहाँ कोड बंद करें” दबाएँ।
         steps:
           - { do: scroll, target: { role: region, name: Two-step sign-in } }
-          - { do: zoom, target: { role: region, name: Two-step sign-in }, scale: 1.3, line: 0 }
+          - { do: zoom, target: { css: "[aria-label='Two-step sign-in'] li:has(h3:text-is('Codes on WhatsApp'))" }, scale: 1.7, middle: true, line: 0 }
           - { do: type, target: { css: "[aria-label='Two-step sign-in'] li:has(h3:text-is('Codes on WhatsApp')) input:not([type=hidden])" }, text: "+91 98765 01234", line: 0 }
           - { do: click, target: { css: "[aria-label='Two-step sign-in'] li:has(h3:text-is('Codes on WhatsApp')) button:has-text('Send a code')" }, line: 1 }
           - { do: type, target: { css: "[aria-label='Two-step sign-in'] li:has(h3:text-is('Codes on WhatsApp')) input:not([type=hidden])" }, text: "{code:+919876501234}", line: 1 }
@@ -230,7 +232,7 @@ chapters:
         steps:
           - { do: scroll, target: { role: region, name: Two-step sign-in } }
           - { do: scroll, y: 300 }
-          - { do: zoom, target: { text: "Lost your phone?" }, scale: 1.6, line: 0 }
+          - { do: zoom, target: { text: "Lost your phone?" }, scale: 1.7, middle: true, line: 0 }
           - { do: ring, target: { text: "Lost your phone?" }, line: 0 }
 
   - id: wrap

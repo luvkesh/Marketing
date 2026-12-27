@@ -17,6 +17,11 @@ Nor is money held for an action that has not reported spending (``spent_minor``,
 platforms reported in the window): a hold for one day's spend, spread over the days gone,
 read as a daily rate it never was. Only reported spend is carried forward; held money
 beyond it counts once.
+
+Platforms report complete days: ad accounts are read up to yesterday. With
+``spent_through``, the last day spend is reported for, the rate is read over the days up to
+it, not over today and other days nobody has read yet (whose spend is not in what is used),
+and the forecast runs on from that day.
 """
 
 from dataclasses import dataclass
@@ -56,12 +61,19 @@ def pace(
     today: date,
     ahead_minor: int = 0,
     spent_minor: int | None = None,
+    spent_through: date | None = None,
 ) -> Pace:
     """``end`` is excluded, as in a budget window. ``ahead_minor`` is the part of
     ``used_minor`` set aside for days still to come; ``spent_minor``, when given, what the
-    platforms reported spending in the window: no more than that is read as a rate."""
+    platforms reported spending in the window: no more than that is read as a rate;
+    ``spent_through``, when given, the last day of the window spend is reported for."""
     days_total = (end - start).days
     days_elapsed = min(max((today - start).days + 1, 0), days_total)
+    # The days the rate is read over, and the day the forecast runs on from.
+    rate_days = days_elapsed
+    if spent_through is not None and days_elapsed:
+        rate_days = min(max((spent_through - start).days + 1, 1), days_elapsed)
+    as_of = start + timedelta(days=rate_days - 1)
     used = max(used_minor, 0)
     ahead = min(max(ahead_minor, 0), used)
     gone = used - ahead
@@ -83,7 +95,7 @@ def pace(
         )
 
     if used >= limit_minor and used > 0:
-        return out("spent", gone // days_elapsed if days_elapsed and gone else None)
+        return out("spent", gone // rate_days if days_elapsed and gone else None)
     if days_elapsed == 0:
         return out("not_started")
     if used == 0:
@@ -91,17 +103,18 @@ def pace(
     if gone == 0:
         # All of it is set aside for later days: nothing grows by the day.
         return out("on_track", None, None, used)
-    rate = gone // days_elapsed
-    projected = ahead + gone * days_total // days_elapsed
-    # Days from today until the rest is used: ceil(remaining / (gone / days_elapsed)).
+    rate = gone // rate_days
+    projected = ahead + gone * days_total // rate_days
+    # Days from the last day read until the rest is used: ceil(remaining / (gone / rate_days)).
     remaining = limit_minor - used
-    days_left = -(-remaining * days_elapsed // gone)
+    days_left = -(-remaining * rate_days // gone)
     last_day = end - timedelta(days=1)
-    if days_left > (last_day - today).days:
+    if days_left > (last_day - as_of).days:
         # Lasts past the window's end. Never build that date: at a slow rate it can be
         # millions of days ahead, past the last date Python can hold (OverflowError).
         return out("on_track", rate, None, projected)
-    runs_out_on = today + timedelta(days=days_left)
+    # A day not read yet may already have spent it: the forecast never names a day gone.
+    runs_out_on = max(as_of + timedelta(days=days_left), today)
     if runs_out_on < last_day or (runs_out_on == last_day and projected > limit_minor):
         return out("runs_out_early", rate, runs_out_on, projected)
     return out("on_track", rate, None, projected)

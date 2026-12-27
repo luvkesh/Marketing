@@ -423,3 +423,34 @@ async def test_a_video_is_paid_at_the_start_and_given_back_when_none_is_made(
             await g.start_video(session, ctx, big, token=jobs[3])
     assert refused.value.code == "credits_exhausted"
     assert await balance(client, ctx, owner) == 900
+
+
+async def test_a_charge_paid_from_two_grants_is_one_line_and_its_refund_is_no_new_source(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    owner, ctx = await on_plan(client, "payg_v1")
+    soon = (datetime.now(UTC) + timedelta(days=3)).isoformat()
+    assert (
+        await give(client, ctx, 25, "trial", source="trial", expires_at=soon)
+    ).status_code == 201
+    assert (await give(client, ctx, 1_000, "pack")).status_code == 201
+    await pay(test_db, ctx, "image", "media:standard")  # 20 of the trial's 25
+    paid = await pay(test_db, ctx, "image_fast", "media:fast")  # 5 from each grant
+    assert paid is not None
+    assert sorted(r.credits for r in paid) == [5, 5]
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        assert await credits.refund(session, ctx, key="media:fast", by="test", reason="Failed")
+    body = await read(client, ctx, owner)
+    assert body["balance"] == 25 + 1_000 - 20
+    # One line per charge and one for its refund, labelled as a refund of that action.
+    assert [(e["kind"], e["credits"], e["action"], e["refund"]) for e in body["recent"]][:3] == [
+        ("grant", 10, "image_fast", True),
+        ("spend", 10, "image_fast", False),
+        ("spend", 20, "image", False),
+    ]
+    # The refund is not a new source: its credits count with the grants they came from.
+    assert [(g["source"], g["credits"], g["left"], g["refund"]) for g in body["grants"]] == [
+        ("trial", 25, 5, False),
+        ("pack", 1_000, 1_000, False),
+    ]
+    assert sum(g["left"] for g in body["grants"]) == body["balance"]

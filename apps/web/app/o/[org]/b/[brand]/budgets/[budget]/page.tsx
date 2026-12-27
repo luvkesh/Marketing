@@ -18,11 +18,13 @@ import {
   demoLine,
   formatDay,
   leftLine,
+  otherBrands,
   periodLabel,
   reachedLine,
   RELEASE_REASON,
   RESERVATION_STATUS,
   scopeLabel,
+  spentCell,
   spentLine,
   stoppedLine,
   usedLine,
@@ -70,7 +72,7 @@ export default async function BudgetDetail({
   // Moments are shown on the brand's clock; when the budget keeps another zone, the page
   // names the brand's so they are not read as the budget's.
   const when = (iso: string) => (b.time_zone === zone ? dateTime(iso, zone) : dateTimeIn(iso, zone));
-  const [spend, accounts, stops, adCampaignRows] = await Promise.all([
+  const [spend, ownAccounts, stops, ownAdCampaigns] = await Promise.all([
     b.current
       ? client
           .GET("/api/v1/orgs/{org_id}/budgets/{budget_id}/spend", {
@@ -93,6 +95,23 @@ export default async function BudgetDetail({
       })
       .then((r) => r.data ?? []),
   ]);
+  // An org-wide budget counts other brands' campaigns too: their ad accounts and campaigns
+  // are read as well, to name them and badge the simulated ones.
+  const others = await Promise.all(
+    otherBrands(spend, brand).map((other) => {
+      const brandPath = { params: { path: { org_id: org, brand_id: other } } };
+      return Promise.all([
+        client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", brandPath).then((r) => r.data ?? []),
+        client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns", {
+            params: { path: { org_id: org, brand_id: other }, query: { limit: 100 } },
+          })
+          .then((r) => r.data ?? []),
+      ]);
+    }),
+  );
+  const accounts = [...ownAccounts, ...others.flatMap(([a]) => a)];
+  const adCampaignRows = [...ownAdCampaigns, ...others.flatMap(([, c]) => c)];
   const accountName = (x: string | null) => (x ? accounts.find((a) => a.id === x)?.display_name : undefined);
   const isDemoAccount = (x: string | null) => accounts.some((a) => a.id === x && a.data_realm === "demo");
   const demoCounted = demoCountedMinor(spend, accounts);
@@ -233,7 +252,7 @@ export default async function BudgetDetail({
                       <td data-label="Set aside" className="px-4 py-2 text-right tabular-nums">{money(w.held_minor)}</td>
                       <td data-label="Spent" className="px-4 py-2 text-right tabular-nums">
                         <span>
-                          {money(w.estimated_minor + w.confirmed_minor)}
+                          {spentCell(w, b.currency, b.channel)}
                           {w.estimated_minor > 0 ? <span className="block text-[12px] text-fg-muted">not all confirmed</span> : null}
                         </span>
                       </td>

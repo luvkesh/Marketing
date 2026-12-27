@@ -7,6 +7,7 @@ import { modelName, symbolOf, windowLine } from "@/lib/commercial";
 import {
   campaignName,
   channelsLine,
+  creditBlocked,
   currenciesOf,
   plainReason,
   rowLabel,
@@ -156,6 +157,8 @@ export function MoneyByCampaign({
   currency: string;
 }) {
   const sign = symbolOf(found.lines[0]?.currency ?? currency);
+  // This way of crediting cannot credit sales in these days: said on its own, not mixed into the notes.
+  const blocked = creditBlocked(found);
   return (
     <section aria-labelledby="money-campaigns" className="mb-8 flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -168,8 +171,13 @@ export function MoneyByCampaign({
           </div>
           <p className="max-w-2xl text-[13px] text-fg-muted">
             Sales are credited to a campaign from the visits tagged with it ({modelName(found.model).toLowerCase()}, visits up
-            to {found.lookback_days} days before each order). {found.notes.join(" ")}
+            to {found.lookback_days} days before each order). {found.notes.filter((n) => n !== blocked).join(" ")}
           </p>
+          {blocked ? (
+            <p className="max-w-2xl text-[13px]" data-testid="money-campaigns-blocked">
+              {blocked}
+            </p>
+          ) : null}
         </div>
         <nav aria-label="How sales are credited" className="mos-segmented">
           {MODELS.map((m) =>
@@ -188,7 +196,9 @@ export function MoneyByCampaign({
       </div>
       {found.lines.length === 0 ? (
         <p className="mos-figure text-sm text-fg-muted" data-testid="money-campaigns-empty">
-          No campaign spent on ads or was credited with a sale in these days.
+          {blocked
+            ? "No campaign spent on ads in these days, and no sale can be credited to one this way."
+            : "No campaign spent on ads or was credited with a sale in these days."}
         </p>
       ) : (
         <ul className="mos-ledger" data-testid="money-campaigns-table" aria-label="Campaigns">

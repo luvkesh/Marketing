@@ -44,9 +44,16 @@ def test_every_placement_has_an_answer() -> None:
         "assisted",
         "LinkedIn's API cannot publish long-form articles; a person posts it.",
     )
+    # The real Meta connectors publish by API (each account still needs the sign-in's
+    # publishing permissions); Facebook stories are posted by a person.
     real = by[("instagram", "post", "instagram")]
-    assert (real.mode, real.simulated) == ("assisted", False)
-    assert real.reason == "Publishing to Instagram by API is not built yet; a person posts it."
+    assert (real.mode, real.simulated, real.reason) == ("api", False, "")
+    assert by[("facebook", "reel", "facebook_pages")].mode == "api"
+    story = by[("facebook", "story", "facebook_pages")]
+    assert (story.mode, story.reason) == (
+        "assisted",
+        "Facebook stories are not published by API here yet; a person posts it.",
+    )
     # The WhatsApp twin submits templates; broadcasts through it are not built yet.
     whatsapp = by[("whatsapp", "broadcast", "simulated_whatsapp")]
     assert (whatsapp.mode, whatsapp.reason) == (

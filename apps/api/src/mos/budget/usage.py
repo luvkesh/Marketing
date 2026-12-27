@@ -56,6 +56,10 @@ class WindowUse:
         return self.use.ahead_minor
 
     @property
+    def spent_through(self) -> date | None:
+        return self.use.spent_through
+
+    @property
     def remaining_minor(self) -> int:
         return self.limit_minor - self.used_minor
 

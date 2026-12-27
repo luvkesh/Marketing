@@ -45,6 +45,7 @@ from mos.commerce.models import (
     OrderTouchpoint,
     counted,
     kept_margin,
+    refunded_by,
 )
 from mos.core.db import OrgContext
 from mos.core.ids import uuid7
@@ -239,6 +240,7 @@ async def report(
     model: Model,
     *,
     realm: str = "live",
+    refunds_before: datetime | None = None,
 ) -> Report:
     """Revenue per channel and per our campaign under one model, for orders placed in
     ``[start, end)``."""
@@ -247,7 +249,8 @@ async def report(
             select(
                 CustomerOrder.id,
                 CustomerOrder.currency,
-                CustomerOrder.value_minor - CustomerOrder.refunded_minor,
+                # Refunds made before ``refunds_before``, as the sales totals count them.
+                CustomerOrder.value_minor - refunded_by(refunds_before),
             ).where(
                 CustomerOrder.brand_id == brand_id,
                 CustomerOrder.data_realm == realm,
@@ -358,6 +361,7 @@ async def by_campaign(
     model: Model,
     *,
     realm: str = "live",
+    refunds_before: datetime | None = None,
 ) -> list[CampaignCredit]:
     """Sales and margin credited to our campaigns (touchpoints tagged ``mos-<uuid>``) for
     orders placed in ``[start, end)``, split by the same shares as ``report``. A campaign
@@ -369,8 +373,8 @@ async def by_campaign(
                 select(
                     CustomerOrder.id,
                     CustomerOrder.currency,
-                    CustomerOrder.value_minor - CustomerOrder.refunded_minor,
-                    kept_margin(),
+                    CustomerOrder.value_minor - refunded_by(refunds_before),
+                    kept_margin(refunded_by(refunds_before)),
                 ).where(
                     CustomerOrder.brand_id == brand_id,
                     CustomerOrder.data_realm == realm,

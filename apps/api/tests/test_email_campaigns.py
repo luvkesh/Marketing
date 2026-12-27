@@ -172,12 +172,12 @@ async def test_a_campaign_reaches_each_consented_contact_once_with_an_unsubscrib
     replayed = await t.call("marketer", "POST", f"/email-campaigns/{row['id']}/send", key)
     assert (replayed.status_code, replayed.json()["id"]) == (200, row["id"])
     # Replayed under another brand's path, the key answers nothing of this brand.
-    other = await t.client.post(
+    second = await t.client.post(
         f"/api/v1/orgs/{t.org}/brands", json={"name": "Other"}, headers=auth(t.subs["owner"])
     )
-    assert other.status_code == 201, other.text
+    assert second.status_code == 201, second.text
     elsewhere = await t.client.post(
-        f"/api/v1/orgs/{t.org}/brands/{other.json()['id']}/email-campaigns/{row['id']}/send",
+        f"/api/v1/orgs/{t.org}/brands/{second.json()['id']}/email-campaigns/{row['id']}/send",
         json=key,
         headers=auth(t.subs["marketer"]),
     )

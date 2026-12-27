@@ -58,6 +58,15 @@ th.cal-weekday {
 .cal-weekday[data-weekend="true"] {
   color: color-mix(in oklab, var(--mos-accent-fill) 55%, var(--mos-text-muted));
 }
+/* In dark the fill green is too dark for words: mix the bright success green instead (4.5:1). */
+:root[data-theme="dark"] .cal-weekday[data-weekend="true"] {
+  color: color-mix(in oklab, var(--mos-success) 45%, var(--mos-text-muted));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .cal-weekday[data-weekend="true"] {
+    color: color-mix(in oklab, var(--mos-success) 45%, var(--mos-text-muted));
+  }
+}
 
 .cal-cell {
   border-color: color-mix(in oklab, var(--mos-border) 70%, transparent);
@@ -350,7 +359,6 @@ th.cal-weekday {
 .cal-chip-time {
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
-  opacity: 0.75;
 }
 .cal-chip-topic {
   min-width: 0;
@@ -361,7 +369,6 @@ th.cal-weekday {
 }
 .cal-chip-where {
   font-weight: 400;
-  opacity: 0.75;
 }
 .cal-chip[data-layout="card"] .cal-chip-where {
   font-size: 0.6875rem;
@@ -387,7 +394,7 @@ th.cal-weekday {
   font-size: 0.625rem;
   font-weight: 600;
   text-decoration: none;
-  background: color-mix(in oklab, var(--tag, var(--mos-text-muted)) 16%, var(--mos-surface));
+  background: color-mix(in oklab, var(--tag, var(--mos-text-muted)) 10%, var(--mos-surface));
   color: var(--tag, var(--mos-text-muted));
 }
 .cal-chip-ready + .cal-chip-tag,

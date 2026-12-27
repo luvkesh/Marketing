@@ -57,9 +57,9 @@ export default async function Guidelines({
           return (
             <Card key={section}>
               <details>
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+                <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <span className="font-medium">{human(section)}</span>
-                  <span className="flex gap-1">
+                  <span className="flex flex-wrap gap-1">
                     {proposals.get(section)?.length ? (
                       <Badge tone="warning">{proposals.get(section)?.length === 1 ? "1 AI suggestion" : `${proposals.get(section)?.length} AI suggestions`}</Badge>
                     ) : null}

@@ -112,7 +112,8 @@
 
 /* A link inside a sentence is underlined, so it does not rely on colour alone to be found
    (WCAG 1.4.1). Outside the layer so it wins over the link's own utilities. */
-main :is(p, li) > a.text-accent {
+:is(main, [role="dialog"], dialog) :is(p, li) > a.text-accent,
+[data-slot="empty-state"] a.text-accent {
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;

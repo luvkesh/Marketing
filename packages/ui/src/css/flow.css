@@ -38,6 +38,9 @@
   font-weight: 600;
   font-size: 0.9375rem;
   line-height: 1.2;
+  /* A one-word name wider than its column wraps instead of running into the next step. */
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 .mos-flow-stop-hint {
   font-size: 0.75rem;
@@ -63,6 +66,12 @@
   }
   .mos-flow-road[data-size="small"] .mos-flow-stop-label {
     display: none;
+  }
+}
+/* 400% zoom (320 px): two steps a row, so each name has room. */
+@media (max-width: 26rem) {
+  .mos-flow-road:not([data-size="small"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (prefers-reduced-motion: no-preference) {

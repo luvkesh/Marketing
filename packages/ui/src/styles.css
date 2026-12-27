@@ -372,6 +372,22 @@
   max-width: 100%;
   padding-inline: 0.12em 0.16em;
 }
+/* Very narrow (400% zoom, user text spacing): the words may wrap rather than run off the screen. */
+@media (max-width: 30rem) {
+  .mos-hand {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+/* In dark the words are white: a lighter stroke keeps them at 3:1 or more on the gold. */
+:root[data-theme="dark"] .mos-hand::before {
+  opacity: 0.55;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .mos-hand::before {
+    opacity: 0.55;
+  }
+}
 .mos-hand::before {
   content: "";
   position: absolute;

@@ -44,8 +44,9 @@ export default async function Ads({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const { org, brand } = await params;
-  // A draft started from a post doing better than usual (Analytics, backlog 7.3.2).
-  const { from_post: fromPost, account: accountFilter } = await searchParams;
+  // A draft started from a post doing better than usual (Analytics, backlog 7.3.2). The account filter is
+  // `ad_account`: a plain `account` parameter names a signed-in account and the sign-in proxy takes it off (lib/acting-proxy.ts).
+  const { from_post: fromPost, ad_account: accountFilter } = await searchParams;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/ads`);
   const path = { org_id: org, brand_id: brand };
@@ -116,7 +117,7 @@ export default async function Ads({
               All accounts
             </Link>
             {onAccounts.map((a) => (
-              <Link key={a.id} href={`${base}/ads?account=${a.id}`} aria-current={picked === a.id ? "page" : undefined}>
+              <Link key={a.id} href={`${base}/ads?ad_account=${a.id}`} aria-current={picked === a.id ? "page" : undefined}>
                 {a.label}
               </Link>
             ))}

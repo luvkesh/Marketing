@@ -26,7 +26,7 @@ from mosvideo.build import (
     stills_dir,
     wanted_formats,
 )
-from mosvideo.film import FPS, FULL, LATE, RING, SHAPES, VH, VW, AppScene, MotionScene, _inside
+from mosvideo.film import CAPTION_LEAST, FPS, FULL, LATE, RING, SHAPES, VH, VW, AppScene, MotionScene, _inside
 from mosvideo.plan import plan
 from mosvideo.script import check, load
 
@@ -223,6 +223,42 @@ def test_a_caption_comes_back_after_the_ring_and_not_for_a_moment(tmp_path: Path
     assert app.sp.end - (ring.t + RING) < 2.0
     seen = [app.caption_room(ring.t + s / 10) for s in range(int((app.sp.end - ring.t) * 10))]
     assert max(seen) == 0
+
+
+def test_a_caption_never_blinks_between_two_steps(tmp_path: Path) -> None:
+    """Two fields at the foot of a form, one after the other: the caption came for a fifth of a
+    second between them."""
+    low = [320, 820, 300, 40]
+    steps = [{"step": n, "do": "click", "line": n, "box": low} for n in range(2)]
+    app = _app(steps, "wide", tmp_path)
+    for since, until in _shown(app):
+        assert until - since >= CAPTION_LEAST
+
+
+def test_a_caption_waits_for_the_page_a_scene_opens(tmp_path: Path) -> None:
+    """A scene that opens another page with its first step never showed its caption at all."""
+    high = [320, 200, 300, 40]
+    opens = {"step": 0, "do": "click", "line": 0, "box": high, "after": "s1.png", "navigated": True}
+    app = _app([opens], "wide", tmp_path)
+    assert app.leave is not None and app.leave - app.sp.start < CAPTION_LEAST
+    (since, _), *_ = _shown(app)
+    assert since >= app.leave
+    # One that leaves its page later: the caption is about that page, and goes with it.
+    app = _app([{**opens, "line": 1}], "wide", tmp_path)
+    assert app.leave is not None and app.leave - app.sp.start > CAPTION_LEAST + 1
+    assert all(until <= app.leave + 0.1 for _, until in _shown(app))
+
+
+def _shown(app: AppScene) -> list[tuple[float, float]]:
+    """When the scene's caption is on screen, to a twentieth of a second."""
+    times = [app.sp.start + n / 20 for n in range(int((app.sp.end - app.sp.start) * 20))]
+    spans: list[tuple[float, float]] = []
+    for t in times:
+        if app.caption_room(t) > 0.5:
+            spans = (
+                [*spans[:-1], (spans[-1][0], t)] if spans and t - spans[-1][1] < 0.06 else [*spans, (t, t)]
+            )
+    return spans
 
 
 def _clip(path: Path, levels: list[int], kept: list[int] | None) -> None:

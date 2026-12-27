@@ -289,6 +289,7 @@ class AppScene:
         self._gaps: dict[tuple[float, tuple[float, ...]], tuple[float, float, float, float]] = {}
         # When a step opens another page, the caption (about the page before) goes with it.
         self.leave: float | None = None
+        self._away: list[tuple[float, float]] | None = None
         # Pictures shown whole, without a cross-fade: typing shots, whose letters would blend
         # into ghosts in letter-spaced fields such as code boxes.
         self.cuts: set[str] = set()
@@ -643,13 +644,53 @@ class AppScene:
     def caption_room(self, t: float) -> float:
         """1, or less while a step works near the bottom of the screen, where the caption sits,
         for as long as the narrator is still on that step's line or its ring is shown. A
-        caption that would come back only to leave with the scene stays away."""
-        rect = self.camera(t)
+        caption that would come for a moment only, between two such steps or before the scene
+        ends, stays away: it read as a blink (two in five app scenes had one)."""
+        if self._away is None:
+            self._away = self._caption_away()
         room = 1.0
-        if self.leave is not None and t > self.leave - 0.3:
-            room = 1 - ease((t - self.leave + 0.3) / 0.3)
+        for since, until in self._away:
+            if since < t < until:
+                room = min(room, 1 - ease(min(t - since, until - t) / CAPTION_FADE))
+        return room
+
+    def _caption_away(self) -> list[tuple[float, float]]:
+        """The stretches of the scene without its caption."""
+        sp = self.sp
+        first = sp.start + (CHAPTER_SHOWN + 0.1 if sp.first_in_chapter else 0.5)
+        last = sp.end - 0.6
+        # It is about the page the scene opens on and goes with it. When that page leaves
+        # before the caption could be read, it is about the page that comes.
+        if self.leave is not None:
+            if self.leave - first < CAPTION_LEAST:
+                first = max(first, self.leave + SWAP)
+            else:
+                last = min(last, self.leave)
+        n = max(1, math.ceil((sp.end - sp.start) / 0.05))
+        times = [sp.start + (sp.end - sp.start) * i / n for i in range(n + 1)]
+        shown = [first <= t <= last and not self._foot_busy(t) for t in times]
+        away: list[tuple[float, float]] = []
+        since = sp.start - 1.0
+        i = 0
+        while i < len(shown):
+            if not shown[i]:
+                i += 1
+                continue
+            k = i
+            while k + 1 < len(shown) and shown[k + 1]:
+                k += 1
+            if times[k] - times[i] >= CAPTION_LEAST:
+                away.append((since, times[i] + CAPTION_FADE))
+                since = times[k] - CAPTION_FADE
+            i = k + 1
+        away.append((since, sp.end + 1.0))
+        return away
+
+    def _foot_busy(self, t: float) -> bool:
+        """Whether a step's target stands where the caption would, while it is spoken of."""
         if self.shape.band is not None:
-            return room  # the caption has its own band, clear of the picture
+            return False  # the caption has its own band, clear of the picture
+        rect = self.camera(t)
         steps = [c for c in self.sp.events if c.ev.get("frame") or c.ev.get("box")]
         for i, cue in enumerate(steps):
             box = cue.ev.get("frame") or cue.ev["box"]
@@ -662,12 +703,10 @@ class AppScene:
                 until = max(until, min(spoken, then))
             if cue.ev["do"] == "ring":
                 until = max(until, self.ring_end(cue.t) + CAPTION_FADE)
-            if until > self.sp.end - CAPTION_LEAST:
-                until = self.sp.end + CAPTION_FADE
             _, bottom = self._to_view((box[0], box[1] + box[3]), rect)
-            if bottom > (self.shape.h - 170) * self.px and since < t < until:
-                room = min(room, 1 - ease(min(t - since, until - t) / CAPTION_FADE))
-        return room
+            if since < t < until and bottom > (self.shape.h - 170) * self.px:
+                return True
+        return False
 
     def camera(self, t: float) -> Rect:
         cur = self.cameras[0][1]

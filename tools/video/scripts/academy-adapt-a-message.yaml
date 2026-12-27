@@ -13,6 +13,7 @@ fixture: academy-language-versions
 music: bright
 narrator: michael
 icon: message-quote
+title_after: trial
 sources:
   - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
   - { title: "Survey of 8,709 consumers in 29 countries: 65% prefer content in their language, even if it is poor quality (CSA Research, Can't Read, Won't Buy, 7 Jul 2020, read 22 Dec 2026)", url: "https://csa-research.com/Blogs-Events/CSA-in-the-Media/Press-Releases/Consumers-Prefer-their-Own-Language" }
@@ -21,45 +22,117 @@ chapters:
   - id: challenge
     title: { en: "A steal, in Hindi", hi: "हिंदी में, a steal" }
     scenes:
-      - id: hook
+      - id: open
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Word for word · Example", hi: "शब्दशः · उदाहरण" }
-            lines:
-              - { text: { en: "“This package is a steal.”", hi: "“This package is a steal.”" }, line: 0 }
-              - { text: { en: "“यह पैकेज चोरी है।”", hi: "“यह पैकेज चोरी है।”" }, accent: { en: चोरी, hi: चोरी }, line: 1 }
-              - { text: { en: "Every word correct. The message: theft.", hi: "हर शब्द सही। संदेश: चोरी।" }, small: true, line: 2 }
+            set: tribunal
+            tag: { en: "Word for word · An example", hi: "शब्दशः अनुवाद · एक उदाहरण" }
+            camera:
+              - { x: 40, y: 54, zoom: 1.12, narrow: { x: 50, y: 60, zoom: 1.08 } }
+              - { line: 0, word: { en: In Hindi, hi: हिंदी में }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-copywriter, x: 22, y: 97, h: 82, acts: [{ do: hop, line: 0, word: { en: sells, hi: बेचती }, amt: 4 }, { do: shake, line: 0, word: { en: crime, hi: जुर्म }, after: 0.05, amt: 1.6 }],
+                  tall: { x: 50, y: 84, h: 62 }, square: { x: 24, y: 98, h: 58 } }
+              - { art: gavel, x: 84, y: 96, h: 22, line: 0, word: { en: In Hindi, hi: हिंदी में }, after: 0.0, enter: pop, front: true, idle: none, shadow: 1, pivot: [0.95, 0.5], acts: [{ do: swing, line: 0, word: { en: crime, hi: जुर्म }, after: -0.35 }],
+                  tall: { x: 74, y: 88, h: 17 }, square: { x: 76, y: 96, h: 18 } }
+            words:
+              - { kind: bubble, line: 0, after: -0.6, side: left, text: { en: "This package is a steal!", hi: "This package is a steal!" }, accent: { en: a steal, hi: a steal }, x: 64, y: 32, w: 76, size: 9, dur: 1.0, dots: 0.2, until: { line: 0, word: { en: In Hindi, hi: हिंदी में }, after: -0.15 },
+                  tall: { x: 50, y: 28, w: 76, size: 8.4 }, square: { x: 56, y: 24, w: 64, size: 7.4 } }
+              - { kind: bubble, line: 0, word: { en: In Hindi, hi: हिंदी में }, after: 0.0, side: left, text: { en: "यह पैकेज चोरी है!", hi: "यह पैकेज चोरी है!" }, accent: { en: चोरी, hi: चोरी }, x: 64, y: 32, w: 88, size: 9, dur: 0.8, dots: 0.15,
+                  tall: { x: 50, y: 28, w: 80, size: 8.4 }, square: { x: 56, y: 24, w: 78, size: 7.4 } }
+              - { kind: stamp, line: 0, word: { en: crime, hi: जुर्म }, after: 0.05, text: { en: "Theft!", hi: "चोरी!" }, x: 62, y: 66, size: 15, rot: -8,
+                  tall: { x: 50, y: 45, size: 14 }, square: { x: 62, y: 57, size: 11 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: crime, hi: जुर्म }, after: 0.2, amt: 1.3 }
+              - { fx: burst, line: 0, word: { en: crime, hi: जुर्म }, after: 0.2, at: [62, 66], size: 46, color: "#ff8a70", over: true, tall: { at: [50, 45] }, square: { at: [62, 57] } }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.4, reach: 75, tall: { side: top, reach: 60 }, square: { side: top, reach: 60 } }
         say:
-          - en: Here is a line that sells in English. This package is a steal.
-            hi: अंग्रेज़ी की एक लाइन देखिए, जो ख़ूब बिक्री कराती है। This package is a steal।
-            speak: { hi: "अंग्रेज़ी की एक लाइन देखिए, जो ख़ूब बिक्री कराती है। दिस पैकेज इज़ अ स्टील।" }
-          - en: Now put it into Hindi, word for word. It says, this package is theft.
-            hi: अब इसका हिंदी में शब्दशः अनुवाद कीजिए। यह पैकेज चोरी है।
-          - en: Every word is correct. And your family holiday now sounds like a crime. That is the trap of translation.
-            hi: हर शब्द सही है। और आपकी फ़ैमिली हॉलिडे अब जुर्म जैसी सुनाई देती है। यही अनुवाद का जाल है।
-      - id: poor-beats-none
+          - en: This line sells holidays in English. In Hindi, it just confessed to a crime!
+            hi: अंग्रेज़ी में यह लाइन छुट्टियाँ बेचती है। हिंदी में, इसने अभी एक जुर्म क़बूल कर लिया!
+      - id: trial
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "CSA Research · 8,709 people · 29 countries", hi: "CSA Research · 8,709 लोग · 29 देश" }
-            title: { en: "Their language beats your polish", hi: "उनकी भाषा, आपकी चमक से भारी" }
-            value: 65
-            suffix: { en: "%", hi: "%" }
-            label: { en: "prefer content in their own language, even if it is poor quality", hi: "अपनी भाषा का कंटेंट पसंद करते हैं, भले उसकी क्वालिटी कमज़ोर हो" }
-            accent: { en: even if it is poor quality, hi: भले उसकी क्वालिटी कमज़ोर हो }
-            line: 1
-            bars:
-              - { label: { en: "Prefer their language, even if poor quality", hi: "अपनी भाषा पसंद, भले क्वालिटी कमज़ोर हो" }, value: 65, text: { en: "65%", hi: "65%" }, best: true, line: 1 }
-              - { label: { en: "Want product reviews in their language", hi: "प्रोडक्ट रिव्यू अपनी भाषा में चाहते हैं" }, value: 73, text: { en: "73%", hi: "73%" }, line: 2 }
-            source: "CSA Research, Can't Read, Won't Buy, July 2020"
+            set: tribunal
+            tag: { en: "Word for word · An example", hi: "शब्दशः अनुवाद · एक उदाहरण" }
+            camera:
+              - { on_set: true, x: 50, y: 46, zoom: 1.1, tall: { x: 50, y: 46, zoom: 1.0 } }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.3 }
+              - { line: 2, after: -0.2, x: 50, y: 58, zoom: 1.08, dur: 2.0, narrow: { x: 50, y: 58, zoom: 1.05 } }
+            cast:
+              - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, enter: fade, shadow: false, acts: [{ do: tilt, line: 0, word: { en: theft, hi: चोरी है }, rot: 5 }, { do: hop, line: 1, word: { en: crime, hi: जुर्म }, amt: 2 }, { do: dim, line: 2, after: -0.2 }] }
+              - { art: icon-scroll-text, x: 50, y: 92, h: 34, line: 0, word: { en: charge, hi: इल्ज़ाम }, after: -0.2, enter: drop, front: true, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: a steal, hi: This }, amt: 5 }, { do: shake, line: 0, word: { en: theft, hi: चोरी है }, amt: 1.6 }, { do: leave, line: 1, after: -0.4, to: down }],
+                  tall: { x: 50, y: 85, h: 22 }, square: { x: 50, y: 71, h: 16 } }
+              - { art: minibus, x: 50, y: 98, h: 44, line: 1, word: { en: family, hi: फ़ैमिली }, after: -0.5, enter: right, idle: none, front: true, acts: [{ do: shake, line: 1, word: { en: crime, hi: जुर्म }, after: 0.05, amt: 1.2 }],
+                  tall: { x: 60, y: 85, h: 42 }, square: { x: 60, y: 98, h: 40 } }
+              - { art: family, x: 17, y: 98, h: 48, line: 1, word: { en: family, hi: फ़ैमिली }, after: -0.2, enter: left, front: true, acts: [{ do: shake, line: 1, word: { en: crime, hi: जुर्म }, after: 0.1, amt: 1.4 }],
+                  tall: { x: 21, y: 86, h: 36 }, square: { x: 19, y: 98, h: 36 } }
+            words:
+              - { kind: card, line: 0, word: { en: Put it in, hi: हिंदी में }, after: 0.1, icon: package, text: { en: "package", hi: "package" }, note: { en: "पैकेज", hi: "पैकेज" }, x: 21, y: 76, w: 52, size: 6.4, until: { line: 1, word: { en: And your, hi: और आपकी }, after: -0.2 },
+                  tall: { x: 50, y: 55, w: 66, size: 6 }, square: { x: 27, y: 82, w: 42, size: 5.2 } }
+              - { kind: card, line: 0, word: { en: theft, hi: चोरी है }, after: -0.3, icon: message-quote, text: { en: "a steal", hi: "a steal" }, note: { en: "चोरी (theft)", hi: "चोरी" }, accent: { en: a steal, hi: a steal }, x: 79, y: 76, w: 52, size: 6.4, until: { line: 1, word: { en: And your, hi: और आपकी }, after: -0.2 },
+                  tall: { x: 50, y: 66, w: 66, size: 6 }, square: { x: 73, y: 82, w: 42, size: 5.2 } }
+              - { kind: stamp, tone: good, line: 1, word: { en: correct, hi: सही }, text: { en: "Every word correct", hi: "हर शब्द सही" }, x: 50, y: 52, size: 7.6, rot: -4, until: { line: 1, word: { en: And your, hi: और आपकी }, after: -0.2 },
+                  tall: { x: 50, y: 45.5, size: 5.8 }, square: { x: 50, y: 63, size: 6 } }
+              - { kind: stamp, line: 1, word: { en: crime, hi: जुर्म }, after: 0.02, text: { en: "Stolen?", hi: "चोरी का?" }, x: 52, y: 79, size: 9.6, rot: -7,
+                  tall: { x: 60, y: 75, size: 8.6 }, square: { x: 62, y: 80, size: 7.4 } }
+              - { kind: line, line: 2, after: 0.0, text: { en: "Right words. Wrong meaning.", hi: "शब्द सही। मतलब ग़लत।" }, accent: { en: Wrong meaning, hi: मतलब ग़लत }, x: 50, y: 24, size: 10, w: 150,
+                  tall: { x: 50, y: 30, w: 86, size: 11 }, square: { x: 50, y: 26, w: 88, size: 8.6 } }
+            fx:
+              - { fx: dust, line: 1, word: { en: family, hi: फ़ैमिली }, after: 0.1, at: [50, 97], size: 34, tall: { at: [50, 85] }, square: { at: [56, 97] } }
+              - { fx: quake, line: 1, word: { en: crime, hi: जुर्म }, after: 0.16, amt: 1 }
+            shade:
+              - { side: top, line: 2, after: -0.3, amt: 0.86, reach: 74 }
         say:
-          - en: And still, you cannot skip Hindi.
-            hi: फिर भी, आप हिंदी छोड़ नहीं सकते।
-          - en: Sixty five percent, in that same study, prefer content in their own language, even when its quality is poor.
-            hi: उसी स्टडी में, पैंसठ प्रतिशत लोग अपनी भाषा का कंटेंट पसंद करते हैं, भले उसकी क्वालिटी कमज़ोर हो।
+          - en: Here is the charge. This package is a steal. Put it in Hindi, word for word, and it says, this package is theft.
+            hi: इल्ज़ाम सुनिए। This package is a steal। हिंदी में शब्दशः अनुवाद कीजिए, तो बनता है, यह पैकेज चोरी है।
+            speak: { hi: "इल्ज़ाम सुनिए। दिस पैकेज इज़ अ स्टील। हिंदी में शब्दशः अनुवाद कीजिए, तो बनता है, यह पैकेज चोरी है।" }
+          - en: Every word is correct. And your family holiday now sounds like a crime.
+            hi: हर शब्द सही है। और आपकी फ़ैमिली हॉलिडे अब जुर्म जैसी सुनाई देती है।
+          - en: That is the trap of translation.
+            hi: यही अनुवाद का जाल है।
+      - id: why-bother
+        type: motion
+        motion:
+          template: story
+          data:
+            set: shop
+            set_at: { y: 12 }
+            drift: 0
+            camera:
+              - { x: 50, y: 40, zoom: 1.2, narrow: { x: 50, y: 46, zoom: 1.04 } }
+              - { line: 1, word: { en: sixty, hi: पैंसठ }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: family, x: 14, y: 97, h: 56, enter: fade, acts: [{ do: move, line: 0, word: { en: stay in, hi: अंग्रेज़ी }, after: 0.1, x: 86, dur: 2.6, steps: 9 }, { do: flip, line: 1, word: { en: their own, hi: अपनी भाषा }, after: 0.1, keep: true, turns: 1, dur: 0.3 }, { do: hop, line: 1, word: { en: their own, hi: अपनी भाषा }, after: 0.4, amt: 6 }, { do: hop, line: 2, word: { en: reviews, hi: रिव्यू }, amt: 5 }, { do: move, line: 3, after: -0.2, x: 87, h: 56, dur: 0.8, steps: 3 }, { do: hop, line: 3, word: { en: like home, hi: घर जैसा }, amt: 9 }],
+                  tall: { x: 18, y: 84, h: 40, acts: [{ do: move, line: 0, word: { en: stay in, hi: अंग्रेज़ी }, after: 0.1, x: 80, dur: 2.6, steps: 9 }, { do: flip, line: 1, word: { en: their own, hi: अपनी भाषा }, after: 0.1, keep: true, turns: 1, dur: 0.3 }, { do: hop, line: 1, word: { en: their own, hi: अपनी भाषा }, after: 0.4, amt: 5 }, { do: hop, line: 2, word: { en: reviews, hi: रिव्यू }, amt: 5 }, { do: move, line: 3, after: -0.2, x: 70, h: 44, dur: 0.8, steps: 2 }, { do: hop, line: 3, word: { en: like home, hi: घर जैसा }, amt: 8 }] },
+                  square: { x: 14, y: 98, h: 42 } }
+              - { art: hero-community, x: 13, y: 97, h: 56, line: 3, after: -0.2, enter: pop, acts: [{ do: hop, line: 3, word: { en: like home, hi: घर जैसा }, after: 0.15, amt: 6 }],
+                  tall: { x: 26, y: 84, h: 44 }, square: { x: 20, y: 98, h: 42 } }
+            words:
+              - { kind: count, line: 1, word: { en: sixty, hi: पैंसठ }, after: -0.2, to: 65, suffix: "%", dur: 1.0, label: { en: "prefer content in their own language, even if it is poor quality", hi: "अपनी भाषा का कंटेंट पसंद करते हैं, भले क्वालिटी कमज़ोर हो" }, accent: { en: their own language, hi: अपनी भाषा }, x: 33, y: 62, w: 74, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 44, w: 80 }, square: { x: 40, y: 60, w: 62 } }
+              - { kind: count, line: 2, after: 0.0, to: 73, suffix: "%", dur: 1.0, label: { en: "want product reviews in their own language", hi: "प्रोडक्ट के रिव्यू अपनी भाषा में चाहते हैं" }, accent: { en: reviews, hi: रिव्यू }, x: 33, y: 62, w: 74, until: { line: 3, after: -0.1 },
+                  tall: { x: 50, y: 44, w: 80 }, square: { x: 40, y: 60, w: 62 } }
+              - { kind: line, line: 3, word: { en: like home, hi: घर जैसा }, after: -0.2, text: { en: "Sounds like home", hi: "बिल्कुल घर जैसा" }, accent: { en: home, hi: घर }, x: 50, y: 50, size: 10, w: 120,
+                  tall: { x: 50, y: 42, w: 86, size: 11 }, square: { x: 50, y: 48, w: 88, size: 8.6 } }
+            fx:
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 42, tall: { w: 29 }, line: 0, after: -2.5, dur: 0.1, text: { en: "Kerala this May", hi: "Kerala this May" }, until: { line: 1, word: { en: prefer, hi: लोग }, after: -0.4 } }
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 36, tall: { w: 27 }, line: 1, word: { en: prefer, hi: लोग }, after: 0.05, dur: 1.0, text: { en: "इस मई, केरल", hi: "इस मई, केरल" } }
+              - { fx: burst, on_set: true, line: 1, word: { en: their own, hi: अपनी भाषा }, after: 0.3, at: [49.8, 19.7], size: 60 }
+              - { fx: confetti, line: 3, word: { en: like home, hi: घर जैसा }, at: [50, 40], n: 90, over: true, tall: { at: [50, 36] } }
+            shade:
+              - { side: left, line: 1, word: { en: sixty, hi: पैंसठ }, after: -0.4, amt: 0.8, reach: 84, until: { line: 3, after: -0.2 }, tall: { side: all, amt: 0.5 } }
+              - { side: all, line: 3, after: -0.2, amt: 0.4 }
+            source: "CSA Research, Can't Read, Won't Buy, July 2020 · 8,709 people, 29 countries"
+        say:
+          - en: So, why not just stay in English?
+            hi: तो फिर, बस अंग्रेज़ी में ही क्यों न रहें?
+          - en: Because in a study of twenty nine countries, sixty five percent prefer content in their own language, even when its quality is poor.
+            hi: क्योंकि उनतीस देशों की एक स्टडी में, पैंसठ प्रतिशत लोग अपनी भाषा का कंटेंट पसंद करते हैं, भले उसकी क्वालिटी कमज़ोर हो।
             say_as: { content: noun }
           - en: And seventy three percent want reviews in their language.
             hi: और तिहत्तर प्रतिशत रिव्यू अपनी भाषा में चाहते हैं।
@@ -92,52 +165,148 @@ chapters:
   - id: concept
     title: { en: "Keep the promise, change the words", hi: "वादा वही, शब्द नए" }
     scenes:
-      - id: translate-adapt
+      - id: translated
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Translate, or adapt?", hi: "अनुवाद, या ढालना?" }
-            left:
-              label: { en: Translated, hi: अनुवाद }
-              text: { en: "“कोई छिपी हुई लागत नहीं”", hi: "“कोई छिपी हुई लागत नहीं”" }
-              note: { en: "A word for each word. Office Hindi.", hi: "हर शब्द के बदले एक शब्द। दफ़्तरी हिंदी।" }
-              line: 0
-            right:
-              label: { en: Adapted, hi: ढाला हुआ }
-              text: { en: "“जो दाम बताया, वही दाम”", hi: "“जो दाम बताया, वही दाम”" }
-              accent: { en: वही दाम, hi: वही दाम }
-              note: { en: "The same promise, the way people say it at home", hi: "वही वादा, जैसे लोग घर पर कहते हैं" }
-              line: 1
-            verdict: { text: { en: "Same meaning, same offer, same call to action", hi: "वही मतलब, वही ऑफ़र, वही कॉल टू ऐक्शन" }, line: 2 }
-            source: "Example lines"
+            set: tribunal
+            camera:
+              - { on_set: true, x: 50, y: 44, zoom: 1.2, tall: { x: 50, y: 48, zoom: 1.0 } }
+              - { line: 0, word: { en: So no hidden, hi: तो no }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, enter: fade, shadow: false, acts: [{ do: hop, line: 0, word: { en: turns into, hi: बन जाता }, after: 0.2, amt: 2 }, { do: tilt, line: 0, word: { en: Stiff, hi: अकड़ी }, rot: -4 }] }
+              - { art: family, x: 16, y: 98, h: 50, line: 0, word: { en: turns into, hi: बन जाता }, after: -0.6, enter: left, front: true, acts: [{ do: tilt, line: 0, word: { en: Stiff, hi: अकड़ी }, rot: 6 }],
+                  tall: { x: 50, y: 85, h: 42 }, square: { x: 18, y: 98, h: 36 } }
+            words:
+              - { kind: card, line: 0, word: { en: swaps, hi: हर शब्द }, after: -0.2, text: { en: "hidden", hi: "hidden" }, note: { en: "छिपी हुई", hi: "छिपी हुई" }, x: 20, y: 76, w: 40, size: 6.6, until: { line: 0, word: { en: turns into, hi: बन जाता }, after: -0.5 },
+                  tall: { x: 50, y: 55, w: 56, size: 5.4 }, square: { x: 19, y: 80, w: 31, size: 5 } }
+              - { kind: card, line: 0, word: { en: for another, hi: दूसरा }, after: -0.2, text: { en: "costs", hi: "costs" }, note: { en: "लागत", hi: "लागत" }, x: 50, y: 76, w: 40, size: 6.6, until: { line: 0, word: { en: turns into, hi: बन जाता }, after: -0.5 },
+                  tall: { x: 50, y: 65, w: 56, size: 5.4 }, square: { x: 50, y: 80, w: 31, size: 5 } }
+              - { kind: card, line: 0, word: { en: So no hidden, hi: तो no }, after: 0.0, text: { en: "no", hi: "no" }, note: { en: "नहीं", hi: "नहीं" }, x: 80, y: 76, w: 40, size: 6.6, until: { line: 0, word: { en: turns into, hi: बन जाता }, after: -0.5 },
+                  tall: { x: 50, y: 75, w: 56, size: 5.4 }, square: { x: 81, y: 80, w: 31, size: 5 } }
+              - { kind: bubble, line: 0, word: { en: turns into, hi: बन जाता }, after: -0.2, side: left, text: { en: "कोई छिपी हुई लागत नहीं।", hi: "कोई छिपी हुई लागत नहीं।" }, x: 78, y: 30, w: 62, size: 6.6, dur: 1.4, dots: 0.2,
+                  tall: { x: 50, y: 15.5, w: 80, size: 6.2 }, square: { x: 80, y: 24, w: 36, size: 4.6 } }
+              - { kind: stamp, line: 0, word: { en: office, hi: दफ़्तरी }, text: { en: "Office Hindi", hi: "दफ़्तरी हिंदी" }, x: 64, y: 74, size: 10, rot: -6,
+                  tall: { x: 50, y: 51, size: 8.6 }, square: { x: 62, y: 76, size: 7.6 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: office, hi: दफ़्तरी }, after: 0.16, amt: 0.8 }
         say:
-          - en: A translation swaps each word for another word. No hidden costs turns into stiff, office Hindi.
-            hi: अनुवाद हर शब्द के बदले दूसरा शब्द रख देता है। No hidden costs बन जाता है, कोई छिपी हुई लागत नहीं। अकड़ी हुई, दफ़्तरी हिंदी।
-            speak: { hi: "अनुवाद हर शब्द के बदले दूसरा शब्द रख देता है। नो हिडन कॉस्ट्स बन जाता है, कोई छिपी हुई लागत नहीं। अकड़ी हुई, दफ़्तरी हिंदी।" }
-          - en: An adaptation says the same thing the way people say it at home. The price we tell you is the price you pay.
+          - en: A translation swaps each word for another word. So no hidden costs turns into this. Stiff, office Hindi.
+            hi: अनुवाद हर शब्द के बदले दूसरा शब्द रख देता है। तो no hidden costs बन जाता है, कोई छिपी हुई लागत नहीं। अकड़ी हुई, दफ़्तरी हिंदी।
+            speak: { hi: "अनुवाद हर शब्द के बदले दूसरा शब्द रख देता है। तो नो हिडन कॉस्ट्स बन जाता है, कोई छिपी हुई लागत नहीं। अकड़ी हुई, दफ़्तरी हिंदी।" }
+      - id: adapted
+        type: motion
+        motion:
+          template: story
+          data:
+            set: shop
+            set_at: { y: 40 }
+            camera:
+              - { x: 50, y: 42, zoom: 1.04, narrow: { x: 50, y: 50, zoom: 1.0 } }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
+            cast:
+              - { art: hero-community, x: 17, y: 97, h: 66, enter: fade, acts: [{ do: hop, line: 0, word: { en: The price, hi: जो दाम }, amt: 5 }],
+                  tall: { x: 25, y: 84, h: 40 }, square: { x: 19, y: 98, h: 46 } }
+              - { art: family, x: 82, y: 97, h: 64, line: 0, word: { en: at home, hi: घर पर }, after: -0.4, enter: right, mirror: true, acts: [{ do: hop, line: 0, word: { en: you pay, hi: वही दाम }, amt: 8 }],
+                  tall: { x: 72, y: 84, h: 42 }, square: { x: 80, y: 98, h: 46 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: The price, hi: जो दाम }, after: -0.3, side: left, text: { en: "जो दाम बताया, वही दाम!", hi: "जो दाम बताया, वही दाम!" }, accent: { en: वही दाम, hi: वही दाम }, x: 50, y: 40, w: 68, size: 9, dur: 1.4, dots: 0.15, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 34, w: 66, size: 9 }, square: { x: 50, y: 38, w: 58, size: 7.4 } }
+              - { kind: line, line: 1, after: 0.0, text: { en: "New words", hi: "शब्द नए" }, accent: { en: New, hi: नए }, x: 50, y: 33, size: 8.4,
+                  tall: { x: 50, y: 30, size: 9.6 }, square: { x: 50, y: 32, size: 7 } }
+              - { kind: card, line: 1, word: { en: The meaning, hi: मतलब }, after: -0.1, icon: message-quote, text: { en: "Same meaning", hi: "वही मतलब" }, x: 50, y: 48, w: 66, size: 5.4,
+                  tall: { x: 50, y: 38.5, w: 74, size: 5 }, square: { x: 50, y: 44, w: 58, size: 3.9 } }
+              - { kind: card, line: 1, word: { en: the offer, hi: ऑफ़र }, after: -0.1, icon: gift, text: { en: "Same offer", hi: "वही ऑफ़र" }, x: 50, y: 63.5, w: 66, size: 5.4,
+                  tall: { x: 50, y: 46.5, w: 74, size: 5 }, square: { x: 50, y: 58, w: 58, size: 3.9 } }
+              - { kind: card, line: 1, word: { en: call to action, hi: कॉल टू }, after: -0.1, icon: megaphone, text: { en: "Same call to action", hi: "वही कॉल टू ऐक्शन" }, x: 50, y: 79, w: 66, size: 5.4,
+                  tall: { x: 50, y: 54.5, w: 74, size: 5 }, square: { x: 50, y: 72, w: 58, size: 3.9 } }
+            fx:
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, tall: { w: 29 }, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" } }
+              - { fx: confetti, line: 0, word: { en: you pay, hi: वही दाम }, at: [50, 34], n: 60, over: true, tall: { at: [50, 30] } }
+            shade:
+              - { side: all, line: 1, after: -0.2, amt: 0.42 }
+        say:
+          - en: An adaptation says the same thing, the way people say it at home. The price we tell you is the price you pay.
             hi: ढाला हुआ वर्ज़न वही बात कहता है, जैसे लोग घर पर कहते हैं। जो दाम बताया, वही दाम।
           - en: The words change. The meaning, the offer and the call to action do not.
             hi: शब्द बदलते हैं। मतलब, ऑफ़र और कॉल टू ऐक्शन नहीं बदलते।
-      - id: keep-change
+      - id: border
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "What may change, and what never does", hi: "क्या बदल सकता है, और क्या कभी नहीं" }
-            items:
-              - { icon: message-circle, text: { en: "Idioms, word order, everyday words", hi: "मुहावरे, शब्दों का क्रम, रोज़ के शब्द" }, accent: { en: everyday words, hi: रोज़ के शब्द }, tone: do, line: 0 }
-              - { icon: coins, text: { en: "Prices, numbers, dates", hi: "दाम, आँकड़े, तारीख़ें" }, tone: dont, line: 1 }
-              - { icon: badge-check, text: { en: "Brand and product names", hi: "ब्रांड और प्रोडक्ट के नाम" }, tone: dont, line: 2 }
-              - { icon: shield-check, text: { en: "The promise: nothing added", hi: "वादा: कुछ नया नहीं जुड़ता" }, tone: dont, line: 3 }
+            set: airport
+            tag: { en: "English to Hindi · Example lines", hi: "अंग्रेज़ी से हिंदी · उदाहरण" }
+            camera:
+              - { x: 50, y: 62, zoom: 1.3, narrow: { x: 50, y: 56, zoom: 1.05 } }
+              - { line: 0, word: { en: Idioms, hi: मुहावरे }, after: -0.6, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-brand, x: 50, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 0, word: { en: border, hi: सरहद }, amt: 5 }, { do: tilt, line: 0, word: { en: may change, hi: बदल सकते }, rot: 4 }, { do: hop, line: 1, word: { en: Forty thousand, hi: चालीस हज़ार रुपये }, amt: 4 }, { do: hop, line: 1, word: { en: fifteenth of, hi: पंद्रह अप्रैल }, amt: 4 }, { do: hop, line: 2, after: 0.3, amt: 4 }],
+                  tall: { x: 50, y: 85, h: 50 }, square: { x: 50, y: 98, h: 34 } }
+            words:
+              - { kind: card, line: 0, word: { en: Idioms, hi: मुहावरे }, after: -0.2, icon: message-quote, text: { en: "a steal", hi: "a steal" }, x: 17, y: 24, w: 46, size: 6,
+                  tall: { x: 27, y: 21, w: 42, size: 5 }, square: { x: 27, y: 17, w: 43, size: 4.6 } }
+              - { kind: card, line: 0, word: { en: may change, hi: बदल सकते }, after: -0.1, icon: sparkles, text: { en: "बढ़िया सौदा", hi: "बढ़िया सौदा" }, accent: { en: बढ़िया सौदा, hi: बढ़िया सौदा }, x: 83, y: 24, w: 46, size: 6,
+                  tall: { x: 73, y: 21, w: 42, size: 5 }, square: { x: 73, y: 17, w: 43, size: 4.6 } }
+              - { kind: card, line: 1, word: { en: Forty thousand, hi: चालीस हज़ार रुपये }, after: -0.4, icon: coins, text: { en: "₹40,000", hi: "₹40,000" }, x: 17, y: 43, w: 46, size: 6,
+                  tall: { x: 27, y: 29.5, w: 42, size: 5 }, square: { x: 27, y: 31, w: 43, size: 4.6 } }
+              - { kind: card, line: 1, word: { en: stays forty, hi: ही रहते }, after: 0.0, icon: coins, text: { en: "₹40,000", hi: "₹40,000" }, x: 83, y: 43, w: 46, size: 6,
+                  tall: { x: 73, y: 29.5, w: 42, size: 5 }, square: { x: 73, y: 31, w: 43, size: 4.6 } }
+              - { kind: card, line: 1, word: { en: fifteenth of, hi: पंद्रह अप्रैल }, after: -0.2, icon: calendar, text: { en: "15 April", hi: "15 April" }, x: 17, y: 62, w: 46, size: 6,
+                  tall: { x: 27, y: 38, w: 42, size: 5 }, square: { x: 27, y: 45, w: 43, size: 4.6 } }
+              - { kind: card, line: 1, word: { en: stays the, hi: ही रहती }, after: 0.0, icon: calendar, text: { en: "15 अप्रैल", hi: "15 अप्रैल" }, x: 83, y: 62, w: 46, size: 6,
+                  tall: { x: 73, y: 38, w: 42, size: 5 }, square: { x: 73, y: 45, w: 43, size: 4.6 } }
+              - { kind: card, line: 2, after: -0.1, icon: building, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, x: 17, y: 81, w: 46, size: 4.6,
+                  tall: { x: 27, y: 46.5, w: 42, size: 3.7 }, square: { x: 27, y: 59, w: 43, size: 3.6 } }
+              - { kind: card, line: 2, word: { en: exactly, hi: वैसे ही }, after: -0.1, icon: building, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, x: 83, y: 81, w: 46, size: 4.6,
+                  tall: { x: 73, y: 46.5, w: 42, size: 3.7 }, square: { x: 73, y: 59, w: 43, size: 3.6 } }
+            fx:
+              - { fx: spot, line: 0, after: -2, at: [50, 62], size: 70, tall: { at: [50, 72] }, square: { at: [50, 82] } }
+              - { fx: burst, line: 0, word: { en: may change, hi: बदल सकते }, after: 0.05, at: [83, 24], size: 30, tall: { at: [73, 21] }, square: { at: [73, 17] } }
+              - { fx: burst, line: 1, word: { en: stays forty, hi: ही रहते }, after: 0.15, at: [83, 43], size: 24, tall: { at: [73, 29.5] }, square: { at: [73, 31] } }
+              - { fx: burst, line: 1, word: { en: stays the, hi: ही रहती }, after: 0.15, at: [83, 62], size: 24, tall: { at: [73, 38] }, square: { at: [73, 45] } }
+              - { fx: burst, line: 2, word: { en: exactly, hi: वैसे ही }, after: 0.05, at: [83, 81], size: 24, tall: { at: [73, 46.5] }, square: { at: [73, 59] } }
+            shade:
+              - { side: all, line: 0, word: { en: Idioms, hi: मुहावरे }, after: -0.6, amt: 0.3 }
         say:
-          - en: So what may change? Idioms, word order and everyday words. That is where a version comes alive.
-            hi: तो क्या बदल सकता है? मुहावरे, शब्दों का क्रम और रोज़ के शब्द। यहीं वर्ज़न में जान आती है।
-          - en: What never changes? Prices, numbers and dates. Forty thousand rupees stays forty thousand. The fifteenth of April stays the fifteenth.
-            hi: क्या कभी नहीं बदलता? दाम, आँकड़े और तारीख़ें। चालीस हज़ार रुपये, चालीस हज़ार ही रहते हैं। पंद्रह अप्रैल, पंद्रह अप्रैल ही रहती है।
-          - en: Brand names and product names stay exactly as written.
-            hi: ब्रांड और प्रोडक्ट के नाम जैसे लिखे हैं, वैसे ही रहते हैं।
-          - en: And no new promise sneaks in. The AI translator in AutoGrow X is told to add nothing and leave nothing out.
+          - en: Think of it as a border. Idioms, word order and everyday words may change as they cross.
+            hi: इसे एक सरहद समझिए। मुहावरे, शब्दों का क्रम और रोज़ के शब्द, पार करते समय बदल सकते हैं।
+          - en: Prices, numbers and dates may not. Forty thousand rupees stays forty thousand. The fifteenth of April stays the fifteenth.
+            hi: दाम, आँकड़े और तारीख़ें नहीं। चालीस हज़ार रुपये, चालीस हज़ार ही रहते हैं। पंद्रह अप्रैल, पंद्रह अप्रैल ही रहती है।
+          - en: Brand and product names cross exactly as written.
+            hi: ब्रांड और प्रोडक्ट के नाम जैसे लिखे हैं, वैसे ही पार करते हैं।
+      - id: smuggler
+        type: motion
+        motion:
+          template: story
+          data:
+            set: airport
+            tag: { en: "English to Hindi · Example lines", hi: "अंग्रेज़ी से हिंदी · उदाहरण" }
+            camera:
+              - { x: 42, y: 62, zoom: 1.25, narrow: { x: 50, y: 56, zoom: 1.05 } }
+              - { line: 0, word: { en: The AI translator, hi: AutoGrow }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: hero-brand, x: 68, y: 97, h: 78, enter: fade, acts: [{ do: flip, line: 0, word: { en: sneaks, hi: चुपके }, after: 0.1, keep: true, turns: 1, dur: 0.3 }, { do: hop, line: 0, word: { en: sneaks, hi: चुपके }, after: 0.4, amt: 7 }, { do: move, line: 0, word: { en: The AI translator, hi: AutoGrow }, after: -0.4, x: 20, dur: 1.1, steps: 3 }],
+                  tall: { x: 70, y: 85, h: 48, acts: [{ do: hop, line: 0, word: { en: sneaks, hi: चुपके }, after: 0.4, amt: 6 }, { do: move, line: 0, word: { en: The AI translator, hi: AutoGrow }, after: -0.4, x: 50, dur: 0.9, steps: 2 }] },
+                  square: { x: 70, y: 98, h: 52, acts: [{ do: hop, line: 0, word: { en: sneaks, hi: चुपके }, after: 0.4, amt: 6 }, { do: move, line: 0, word: { en: The AI translator, hi: AutoGrow }, after: -0.4, x: 24, dur: 1.1, steps: 3 }] } }
+              - { art: icon-gift, x: 8, y: 94, h: 28, line: 0, after: -0.5, enter: left, front: true, idle: none, acts: [{ do: move, line: 0, after: 0.1, x: 40, dur: 1.4, steps: 7 }, { do: shake, line: 0, word: { en: sneaks, hi: चुपके }, after: 0.5, amt: 2 }, { do: leave, line: 0, word: { en: The AI translator, hi: AutoGrow }, after: -0.6, to: left }],
+                  tall: { x: 10, y: 84, h: 20, acts: [{ do: move, line: 0, after: 0.1, x: 32, dur: 1.4, steps: 7 }, { do: shake, line: 0, word: { en: sneaks, hi: चुपके }, after: 0.5, amt: 2 }, { do: leave, line: 0, word: { en: The AI translator, hi: AutoGrow }, after: -0.6, to: left }] },
+                  square: { x: 8, y: 96, h: 22, acts: [{ do: move, line: 0, after: 0.1, x: 32, dur: 1.4, steps: 7 }, { do: shake, line: 0, word: { en: sneaks, hi: चुपके }, after: 0.5, amt: 2 }, { do: leave, line: 0, word: { en: The AI translator, hi: AutoGrow }, after: -0.6, to: left }] } }
+            words:
+              - { kind: bubble, line: 0, word: { en: new promise, hi: नया वादा }, after: -0.3, side: left, text: { en: "Psst… free upgrade?", hi: "सुनो… मुफ़्त अपग्रेड?" }, x: 34, y: 34, w: 64, size: 6.6, dur: 0.7, dots: 0.1, until: { line: 0, word: { en: The AI translator, hi: AutoGrow }, after: -0.6 },
+                  tall: { x: 42, y: 30, w: 70, size: 6.8 }, square: { x: 38, y: 26, w: 62, size: 6 } }
+              - { kind: card, line: 0, word: { en: add nothing, hi: न कुछ जोड़े }, after: -0.1, icon: shield-check, text: { en: "Add nothing", hi: "कुछ जोड़ना नहीं" }, accent: { en: nothing, hi: नहीं }, x: 66, y: 40, w: 84, size: 7.6,
+                  tall: { x: 50, y: 25, w: 82, size: 6.4 }, square: { x: 67, y: 32, w: 60, size: 5.2 } }
+              - { kind: card, line: 0, word: { en: leave nothing, hi: न कुछ छोड़े }, after: -0.1, icon: clipboard-list, text: { en: "Leave nothing out", hi: "कुछ छोड़ना नहीं" }, accent: { en: nothing, hi: नहीं }, x: 66, y: 64, w: 84, size: 7.6,
+                  tall: { x: 50, y: 36.5, w: 82, size: 6.4 }, square: { x: 67, y: 52, w: 60, size: 5.2 } }
+            fx:
+              - { fx: spot, line: 0, word: { en: sneaks, hi: चुपके }, after: 0.4, at: [40, 80], size: 44, until: { line: 0, word: { en: The AI translator, hi: AutoGrow }, after: -0.4 }, tall: { at: [32, 76] }, square: { at: [32, 86] } }
+              - { fx: dust, line: 0, word: { en: sneaks, hi: चुपके }, after: 0.8, at: [66, 96], size: 26, tall: { at: [70, 85] }, square: { at: [70, 97] } }
+            shade:
+              - { side: right, line: 0, word: { en: The AI translator, hi: AutoGrow }, after: -0.3, amt: 0.5, reach: 84, tall: { side: top, reach: 62 }, square: { side: right, reach: 84 } }
+        say:
+          - en: And no new promise sneaks in. The AI translator in AutoGrow X is told to add nothing, and leave nothing out.
             hi: और कोई नया वादा चुपके से नहीं घुसता। AutoGrow X के AI अनुवादक को कहा गया है कि न कुछ जोड़े, न कुछ छोड़े।
             speak: { hi: "और कोई नया वादा चुपके से नहीं घुसता। ऑटोग्रो एक्स के ए आई अनुवादक को कहा गया है कि न कुछ जोड़े, न कुछ छोड़े।" }
 
@@ -147,13 +316,37 @@ chapters:
       - id: no-chat
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Briefing the AI translator", hi: "AI अनुवादक को ब्रीफ़ करना" }
-            lines:
-              - { text: { en: "Not in a chat.", hi: "चैट में नहीं।" }, line: 0 }
-              - { text: { en: "It reads your brand guidelines first.", hi: "वह पहले आपकी ब्रांड गाइडलाइन पढ़ता है।" }, small: true, line: 1 }
-              - { text: { en: "Tone of voice: that note is the brief.", hi: "लहजे का आपका नोट ही ब्रीफ़ है।" }, accent: { en: the brief, hi: ब्रीफ़ }, line: 2 }
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "The AI translator", hi: "AI अनुवादक" }
+            camera:
+              - { x: 66, y: 54, zoom: 1.2, narrow: { x: 50, y: 56, zoom: 1.05 } }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: hero-community, x: 78, y: 97, h: 78, enter: fade, acts: [{ do: shake, line: 0, word: { en: Not in, hi: चैट में }, amt: 1.6 }, { do: hop, line: 1, word: { en: it reads, hi: गाइडलाइन पढ़ता }, amt: 5 }, { do: hop, line: 2, word: { en: whole brief, hi: पूरा ब्रीफ़ }, amt: 7 }],
+                  tall: { x: 62, y: 85, h: 54 }, square: { x: 76, y: 98, h: 54 } }
+              - { art: icon-message-circle, x: 14, y: 76, h: 26, line: 0, word: { en: brief the, hi: अनुवादक को }, after: 0.0, enter: left, front: true, idle: none, shadow: false, acts: [{ do: move, line: 0, word: { en: Not in, hi: चैट में }, after: -0.75, x: 56, dur: 0.6, steps: 1 }, { do: leave, line: 0, word: { en: Not in, hi: चैट में }, after: 0.05, to: left }],
+                  tall: { x: 14, y: 70, h: 18, acts: [{ do: move, line: 0, word: { en: Not in, hi: चैट में }, after: -0.75, x: 36, dur: 0.6, steps: 1 }, { do: leave, line: 0, word: { en: Not in, hi: चैट में }, after: 0.05, to: left }] },
+                  square: { x: 14, y: 82, h: 20, acts: [{ do: move, line: 0, word: { en: Not in, hi: चैट में }, after: -0.75, x: 50, dur: 0.6, steps: 1 }, { do: leave, line: 0, word: { en: Not in, hi: चैट में }, after: 0.05, to: left }] } }
+              - { art: icon-notebook-pen, x: 34, y: 95, h: 40, line: 1, word: { en: brand guidelines, hi: ब्रांड गाइडलाइन }, after: -0.35, enter: drop, front: true, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: tone of, hi: आपका लहजा }, to: 0.8 }, { do: hop, line: 2, word: { en: one note, hi: एक नोट }, amt: 6 }],
+                  tall: { x: 24, y: 85, h: 26 }, square: { x: 30, y: 97, h: 30 } }
+            words:
+              - { kind: stamp, line: 0, word: { en: Not in, hi: चैट में }, after: 0.05, text: { en: "Not in a chat", hi: "चैट में नहीं" }, x: 34, y: 40, size: 10, rot: -6, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 30, size: 9.4 }, square: { x: 42, y: 30, size: 8.4 } }
+              - { kind: card, line: 1, word: { en: brand guidelines, hi: ब्रांड गाइडलाइन }, after: 0.0, icon: library, text: { en: "Brand guidelines", hi: "ब्रांड गाइडलाइन" }, note: { en: "Read before it writes", hi: "लिखने से पहले पढ़ता है" }, x: 34, y: 24, w: 80, size: 6.4, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 23, w: 82, size: 5.8 }, square: { x: 40, y: 20, w: 64, size: 5 } }
+              - { kind: card, line: 1, word: { en: tone of, hi: आपका लहजा }, after: -0.1, icon: message-quote, text: { en: "Tone of voice", hi: "आपका लहजा" }, note: { en: "First of all", hi: "सबसे पहले" }, accent: { en: Tone of voice, hi: लहजा }, x: 34, y: 45, w: 80, size: 6.4, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 35, w: 82, size: 5.8 }, square: { x: 40, y: 39, w: 64, size: 5 } }
+              - { kind: line, line: 2, word: { en: one note, hi: एक नोट }, after: -0.1, text: { en: "One note is the whole brief", hi: "एक नोट ही पूरा ब्रीफ़ है" }, accent: { en: the whole brief, hi: पूरा ब्रीफ़ }, x: 34, y: 32, w: 86, size: 10,
+                  tall: { x: 50, y: 28, w: 84, size: 10.4 }, square: { x: 44, y: 27, w: 74, size: 8.4 } }
+            fx:
+              - { fx: burst, line: 0, word: { en: Not in, hi: चैट में }, after: 0.0, at: [62, 66], size: 26, color: "#ff8a70", over: true, tall: { at: [42, 62] }, square: { at: [56, 74] } }
+              - { fx: quake, line: 0, word: { en: Not in, hi: चैट में }, after: 0.2, amt: 0.7 }
+              - { fx: dust, line: 1, word: { en: brand guidelines, hi: ब्रांड गाइडलाइन }, after: 0.05, at: [34, 95], size: 24, tall: { at: [24, 85] }, square: { at: [30, 97] } }
+            shade:
+              - { side: left, line: 0, after: -2, amt: 0.6, reach: 78, tall: { side: top, reach: 64 } }
         say:
           - en: So how do you brief the AI translator? Not in a chat. It takes no message from you.
             hi: तो AI अनुवादक को ब्रीफ़ कैसे करें? चैट में नहीं। वह आपसे कोई संदेश नहीं लेता।
@@ -165,28 +358,40 @@ chapters:
       - id: weak-strong
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two tone-of-voice notes", hi: "लहजे के दो नोट" }
-            left:
-              label: { en: Vague, hi: अधूरा }
-              text: { en: "“Friendly Hindi.”", hi: "“दोस्ताना हिंदी।”" }
-              note: { en: "You get textbook Hindi", hi: "किताबी हिंदी मिलती है" }
-              line: 0
-            right:
-              label: { en: Directed, hi: साफ़ }
-              text: { en: "“Hindi the way families in Pune and Mumbai talk at home. Warm, आप not तुम. Keep English words people really say, like booking. Never translate an idiom word for word.”", hi: "“हिंदी वैसी, जैसी पुणे और मुंबई के परिवार घर पर बोलते हैं। अपनापन, आप, तुम नहीं। booking जैसे शब्द अंग्रेज़ी में ही रहें। मुहावरे का शब्दशः अनुवाद कभी नहीं।”" }
-              accent: { en: talk at home, hi: घर पर बोलते हैं }
-              line: 1
-            verdict: { text: { en: "Who reads it, how it sounds, what stays", hi: "कौन पढ़ेगा, कैसा सुनाई दे, क्या वैसा ही रहे" }, line: 2 }
-            source: "Example notes"
+            set: stage
+            tag: { en: "Two notes · Examples", hi: "दो नोट · उदाहरण" }
+            camera:
+              - { x: 34, y: 58, zoom: 1.2, narrow: { x: 50, y: 56, zoom: 1.05 } }
+              - { line: 0, after: 0.6, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
+            cast:
+              - { art: hero-community, x: 23, y: 96, h: 78, enter: fade, acts: [{ do: tilt, line: 0, word: { en: textbook, hi: किताबी }, rot: -6 }, { do: shake, line: 0, word: { en: textbook, hi: किताबी }, amt: 1.2 }, { do: hop, line: 1, word: { en: who reads, hi: कौन पढ़ेगा }, amt: 4 }, { do: hop, line: 1, word: { en: how it should, hi: कैसा सुनाई }, amt: 5 }, { do: hop, line: 1, word: { en: what stays, hi: क्या अंग्रेज़ी }, amt: 7 }],
+                  tall: { x: 50, y: 85, h: 52 }, square: { x: 22, y: 98, h: 48 } }
+            words:
+              - { kind: card, line: 0, word: { en: friendly Hindi, hi: दोस्ताना }, after: -0.2, icon: notebook-pen, text: { en: "“Friendly Hindi.”", hi: "“दोस्ताना हिंदी।”" }, x: 68, y: 34, w: 84, size: 7.4, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 24, w: 82, size: 6.4 }, square: { x: 60, y: 24, w: 70, size: 5.8 } }
+              - { kind: stamp, line: 0, word: { en: textbook, hi: किताबी }, text: { en: "Textbook Hindi", hi: "किताबी हिंदी" }, x: 68, y: 60, size: 10, rot: -6, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 39, size: 9 }, square: { x: 62, y: 47, size: 7 } }
+              - { kind: card, line: 1, word: { en: who reads, hi: कौन पढ़ेगा }, after: -0.1, icon: users, text: { en: "Who reads it", hi: "कौन पढ़ेगा" }, note: { en: "Families in Pune and Mumbai", hi: "पुणे और मुंबई के परिवार" }, x: 69, y: 26, w: 92, size: 5.8,
+                  tall: { x: 50, y: 20.5, w: 84, size: 5 }, square: { x: 69, y: 23, w: 57, size: 4.2 } }
+              - { kind: card, line: 1, word: { en: how it should, hi: कैसा सुनाई }, after: -0.1, icon: message-quote, text: { en: "How it sounds", hi: "कैसा सुनाई दे" }, note: { en: "The way they talk at home, आप not तुम", hi: "जैसे घर पर बोलते हैं, आप, तुम नहीं" }, x: 69, y: 50, w: 92, size: 5.8,
+                  tall: { x: 50, y: 31.5, w: 84, size: 5 }, square: { x: 69, y: 45, w: 57, size: 4.2 } }
+              - { kind: card, line: 1, word: { en: what stays, hi: क्या अंग्रेज़ी }, after: -0.1, icon: key, text: { en: "What stays in English", hi: "क्या अंग्रेज़ी में रहे" }, note: { en: "Words people really say, like booking", hi: "जो शब्द लोग सच में बोलते हैं, जैसे booking" }, x: 69, y: 74, w: 92, size: 5.8,
+                  tall: { x: 50, y: 42.5, w: 84, size: 5 }, square: { x: 69, y: 67, w: 57, size: 4.2 } }
+            fx:
+              - { fx: spot, line: 0, after: -2, at: [23, 66], size: 62, tall: { at: [50, 68] }, square: { at: [22, 76] } }
+              - { fx: quake, line: 0, word: { en: textbook, hi: किताबी }, after: 0.18, amt: 0.8 }
+              - { fx: burst, line: 2, word: { en: every version, hi: हर वर्ज़न }, at: [23, 60], size: 60, tall: { at: [50, 64] }, square: { at: [22, 74] } }
+            shade:
+              - { side: right, line: 0, amt: 0.45, reach: 74, tall: { side: top, reach: 58 } }
         say:
           - en: Write, friendly Hindi, and you get textbook Hindi.
             hi: दोस्ताना हिंदी लिखेंगे, तो किताबी हिंदी मिलेगी।
           - en: The directed note says who reads it, how it should sound, and what stays in English.
             hi: साफ़ नोट बताता है कि कौन पढ़ेगा, कैसा सुनाई दे, और क्या अंग्रेज़ी में ही रहे।
-          - en: Who, how it sounds, and what stays. Written once, read before every version.
-            hi: कौन, कैसा सुनाई दे, और क्या वैसा ही रहे। एक बार लिखिए, हर वर्ज़न से पहले पढ़ा जाएगा।
+          - en: You write it once. It is read before every version.
+            hi: आप एक बार लिखते हैं। वह हर वर्ज़न से पहले पढ़ा जाता है।
             say_as: { read: past }
       - id: tone-of-voice
         type: app
@@ -277,26 +482,86 @@ chapters:
       - id: your-ears
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Checks passed? Now your ears", hi: "जाँचें पास? अब आपके कान" }
-            items:
-              - { icon: message-circle, text: { en: "Read it aloud: would a parent in Pune say this?", hi: "ज़ोर से पढ़िए: क्या पुणे के माता-पिता ऐसे कहेंगे?" }, accent: { en: Read it aloud, hi: ज़ोर से पढ़िए }, tone: do, line: 0 }
-              - { icon: users, text: { en: "Not sure? Ask someone who speaks Hindi at home", hi: "पक्का नहीं? घर पर हिंदी बोलने वाले से पूछिए" }, tone: do, line: 1 }
-              - { icon: lightbulb, text: { en: "On AI drafts, read “The AI asks you to check”", hi: "AI ड्राफ़्ट पर पढ़िए: “The AI asks you to check”" }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "Approving a version you wrote yourself", hi: "अपना ही लिखा वर्ज़न मंज़ूर करना" }, tone: dont, line: 3 }
+            set: shop
+            set_at: { y: 40 }
+            camera:
+              - { x: 44, y: 42, zoom: 1.05, narrow: { x: 50, y: 50, zoom: 1.0 } }
+              - { line: 0, word: { en: Would a, hi: क्या पुणे }, after: -0.6, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: family, x: 22, y: 97, h: 72, enter: fade, acts: [{ do: hop, line: 0, word: { en: read it, hi: ज़ोर से }, amt: 3 }, { do: tilt, line: 0, word: { en: Would a, hi: क्या पुणे }, rot: 4 }, { do: hop, line: 1, word: { en: Hindi at, hi: घर पर हिंदी }, amt: 5 }],
+                  tall: { x: 50, y: 84, h: 46 }, square: { x: 23, y: 98, h: 50 } }
+              - { art: icon-badge-check, x: 56, y: 48, h: 20, line: 0, word: { en: checks, hi: जाँचें }, after: -0.2, enter: pop, front: true, idle: none, shadow: false, acts: [{ do: leave, line: 0, word: { en: read it, hi: ज़ोर से }, after: -0.7, to: up }],
+                  tall: { x: 30, y: 42, h: 16 }, square: { x: 52, y: 47, h: 14 } }
+              - { art: icon-badge-check, x: 69, y: 48, h: 20, line: 0, word: { en: checks, hi: जाँचें }, after: 0.0, enter: pop, front: true, idle: none, shadow: false, acts: [{ do: leave, line: 0, word: { en: read it, hi: ज़ोर से }, after: -0.63, to: up }],
+                  tall: { x: 50, y: 42, h: 16 }, square: { x: 67, y: 47, h: 14 } }
+              - { art: icon-badge-check, x: 82, y: 48, h: 20, line: 0, word: { en: checks, hi: जाँचें }, after: 0.2, enter: pop, front: true, idle: none, shadow: false, acts: [{ do: leave, line: 0, word: { en: read it, hi: ज़ोर से }, after: -0.56, to: up }],
+                  tall: { x: 70, y: 42, h: 16 }, square: { x: 82, y: 47, h: 14 } }
+              - { art: icon-smartphone, x: 74, y: 94, h: 46, line: 1, after: -0.1, enter: pop, front: true, idle: none, shadow: 1, acts: [{ do: shake, line: 1, after: 0.5, amt: 1.6 }, { do: shake, line: 1, word: { en: Hindi at, hi: घर पर हिंदी }, amt: 1.6 }, { do: leave, line: 2, after: -0.3, to: right }],
+                  tall: { x: 84, y: 84, h: 22 }, square: { x: 74, y: 97, h: 32 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: read it, hi: ज़ोर से }, after: 0.0, side: left, text: { en: "जो दाम बताया, वही दाम!", hi: "जो दाम बताया, वही दाम!" }, accent: { en: वही दाम, hi: वही दाम }, x: 67, y: 40, w: 66, size: 8.6, dur: 1.4, dots: 0.1, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 33.5, w: 64, size: 8.6 }, square: { x: 70, y: 38, w: 50, size: 6.4 } }
+              - { kind: line, line: 0, word: { en: Would a, hi: क्या पुणे }, after: 0.0, text: { en: "Would a parent in Pune say this?", hi: "क्या पुणे के माता-पिता ऐसे कहेंगे?" }, accent: { en: say this, hi: ऐसे कहेंगे }, x: 69, y: 70, w: 84, size: 7.4, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 47.5, w: 82, size: 6.4 }, square: { x: 70, y: 62, w: 52, size: 5.4 } }
+              - { kind: line, line: 1, after: 0.0, text: { en: "Not sure? Ask someone", hi: "पक्का नहीं? किसी से पूछिए" }, accent: { en: Ask someone, hi: पूछिए }, x: 69, y: 39, w: 84, size: 9, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 35, w: 84, size: 9.4 }, square: { x: 70, y: 40, w: 52, size: 6.4 } }
+              - { kind: card, line: 2, word: { en: what the AI, hi: AI आपसे }, after: -0.2, icon: lightbulb, text: { en: "“The AI asks you to check”", hi: "“The AI asks you to check”" }, note: { en: "On every AI draft", hi: "हर AI ड्राफ़्ट पर" }, x: 69, y: 41, w: 92, size: 6,
+                  tall: { x: 50, y: 33, w: 84, size: 5.2 }, square: { x: 68, y: 39, w: 60, size: 3.8 } }
+              - { kind: card, line: 2, word: { en: an idiom, hi: कोई मुहावरा }, after: -0.2, icon: message-quote, text: { en: "a steal → बढ़िया सौदा", hi: "a steal → बढ़िया सौदा" }, note: { en: "Example: an idiom it changed", hi: "उदाहरण: मुहावरा जो उसने बदला" }, accent: { en: बढ़िया सौदा, hi: बढ़िया सौदा }, x: 69, y: 66, w: 92, size: 6,
+                  tall: { x: 50, y: 45.5, w: 84, size: 5.2 }, square: { x: 68, y: 58, w: 60, size: 3.8 } }
+            fx:
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, tall: { w: 29 }, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" } }
+              - { fx: burst, line: 0, word: { en: checks, hi: जाँचें }, after: 0.25, at: [69, 38], size: 44, tall: { at: [50, 37] }, square: { at: [67, 41] } }
+            shade:
+              - { side: right, line: 0, after: -1, amt: 0.62, reach: 80, tall: { side: top, reach: 64 } }
         say:
-          - en: Passing the checks is not the same as sounding right. So read the Hindi aloud. Would a parent in Pune say it this way?
-            hi: जाँचें पास होना और सही सुनाई देना एक बात नहीं है। तो हिंदी को ज़ोर से पढ़िए। क्या पुणे के कोई माता-पिता ऐसे कहेंगे?
+          - en: Passing the checks is not the same as sounding right. So read it aloud. Would a parent in Pune say it this way?
+            hi: जाँचें पास होना और सही सुनाई देना एक बात नहीं है। तो ज़ोर से पढ़िए। क्या पुणे के कोई माता-पिता ऐसे कहेंगे?
             say_as: { read: present }
           - en: If you are not sure, ask someone who speaks Hindi at home.
             hi: पक्का न हो, तो किसी ऐसे व्यक्ति से पूछिए जो घर पर हिंदी बोलता हो।
           - en: On an AI draft, a line says what the AI asks you to check, such as an idiom it changed.
             hi: AI ड्राफ़्ट पर एक लाइन बताती है कि AI आपसे क्या जँचवाना चाहता है, जैसे कोई मुहावरा जो उसने बदला।
             speak: { hi: "ए आई ड्राफ़्ट पर एक लाइन बताती है कि ए आई आपसे क्या जँचवाना चाहता है, जैसे कोई मुहावरा जो उसने बदला।" }
-          - en: And nobody approves their own version. AutoGrow X refuses a reviewer who wrote it.
-            hi: और कोई अपना ही वर्ज़न मंज़ूर नहीं करता। AutoGrow X लिखने वाले को ही रिव्यू नहीं करने देता।
-            speak: { hi: "और कोई अपना ही वर्ज़न मंज़ूर नहीं करता। ऑटोग्रो एक्स लिखने वाले को ही रिव्यू नहीं करने देता।" }
+      - id: own-case
+        type: motion
+        motion:
+          template: story
+          data:
+            set: tribunal
+            tag: { en: "Back in court", hi: "फिर अदालत में" }
+            camera:
+              - { on_set: true, x: 50, y: 40, zoom: 1.3, tall: { x: 50, y: 46, zoom: 1.0 } }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: hero-copywriter, on_set: true, x: 50, y: 56, h: 36, behind: 40.4, enter: fade, shadow: false, acts: [{ do: hop, line: 0, word: { en: own case, hi: फ़ैसला }, amt: 3 }, { do: shake, line: 0, word: { en: refuses, hi: मना }, after: 0.1, amt: 1.4 }, { do: leave, line: 1, after: -0.7, to: down }] }
+              - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, line: 1, after: -0.1, enter: rise, shadow: false, acts: [{ do: hop, line: 1, word: { en: like home, hi: घर जैसा }, amt: 2.5 }] }
+              - { art: family, x: 20, y: 98, h: 58, line: 1, word: { en: this time, hi: इस बार }, after: -0.4, enter: left, front: true, acts: [{ do: hop, line: 1, word: { en: like home, hi: घर जैसा }, amt: 9 }],
+                  tall: { x: 27, y: 86, h: 42 }, square: { x: 20, y: 98, h: 40 } }
+              - { art: minibus, x: 80, y: 98, h: 44, line: 1, word: { en: this time, hi: इस बार }, after: -0.2, enter: right, front: true, idle: none, acts: [{ do: hop, line: 1, word: { en: like home, hi: घर जैसा }, after: 0.15, amt: 4 }],
+                  tall: { x: 74, y: 86, h: 36 }, square: { x: 78, y: 98, h: 33 } }
+            words:
+              - { kind: card, line: 0, word: { en: Whoever wrote, hi: जिसने }, after: 0.0, icon: notebook-pen, text: { en: "Wrote it", hi: "ख़ुद लिखा" }, x: 22, y: 76, w: 50, size: 6.2, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 63, w: 66, size: 5.8 }, square: { x: 27, y: 80, w: 43, size: 4.4 } }
+              - { kind: card, line: 0, word: { en: cannot approve, hi: मंज़ूर }, after: -0.1, icon: shield-check, text: { en: "Approves it", hi: "ख़ुद मंज़ूर" }, x: 78, y: 76, w: 54, size: 5.8, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 74, w: 66, size: 5.8 }, square: { x: 73, y: 80, w: 43, size: 4.4 } }
+              - { kind: stamp, line: 0, word: { en: refuses, hi: मना }, after: 0.05, text: { en: "Refused", hi: "नामंज़ूर" }, x: 50, y: 60, size: 11, rot: -7, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 53, size: 9.6 }, square: { x: 50, y: 62, size: 8.6 } }
+              - { kind: stamp, tone: good, line: 1, word: { en: like home, hi: घर जैसा }, text: { en: "Sounds like home", hi: "बिल्कुल घर जैसा" }, x: 50, y: 62, size: 9.6, rot: -4,
+                  tall: { x: 50, y: 55, size: 6.8 }, square: { x: 50, y: 60, size: 7 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: refuses, hi: मना }, after: 0.2, amt: 1 }
+              - { fx: confetti, line: 1, word: { en: like home, hi: घर जैसा }, after: 0.15, at: [50, 58], n: 110, over: true, tall: { at: [50, 52] } }
+            shade:
+              - { side: bottom, line: 0, word: { en: Whoever wrote, hi: जिसने }, after: -0.3, amt: 0.4, reach: 55, until: { line: 1, after: -0.2 } }
+        say:
+          - en: And nobody judges their own case. Whoever wrote a version cannot approve it. AutoGrow X refuses.
+            hi: और अपने ही मुक़दमे का फ़ैसला कोई नहीं सुनाता। जिसने वर्ज़न लिखा, वह उसे मंज़ूर नहीं कर सकता। AutoGrow X मना कर देता है।
+            speak: { hi: "और अपने ही मुक़दमे का फ़ैसला कोई नहीं सुनाता। जिसने वर्ज़न लिखा, वह उसे मंज़ूर नहीं कर सकता। ऑटोग्रो एक्स मना कर देता है।" }
+          - en: So somebody else reads it. And this time, it sounds like home!
+            hi: तो कोई और पढ़ता है। और इस बार, बिल्कुल घर जैसा लगता है!
 
   - id: apply
     title: { en: "One post, this week", hi: "इस हफ़्ते, एक पोस्ट" }
@@ -304,15 +569,29 @@ chapters:
       - id: this-week
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "One post, two languages, this week", hi: "एक पोस्ट, दो भाषाएँ, इसी हफ़्ते" }
-            steps:
-              - { icon: notebook-pen, title: { en: Confirm the tone, hi: लहजा कन्फ़र्म कीजिए }, note: { en: "Brand guidelines", hi: "Brand guidelines" }, line: 0 }
-              - { icon: message-circle, title: { en: Get the Hindi version, hi: हिंदी वर्ज़न बनवाइए }, note: { en: "Of one approved post", hi: "एक मंज़ूर पोस्ट का" }, line: 1 }
-              - { icon: badge-check, title: { en: Review and approve, hi: जाँचिए और मंज़ूरी दीजिए }, note: { en: "Checks, then your ears", hi: "जाँचें, फिर आपके कान" }, line: 2 }
-              - { icon: trending-up, title: { en: A link for each, hi: हर एक का अपना लिंक }, note: { en: "Compare clicks and enquiries", hi: "क्लिक और पूछताछ मिलाइए" }, best: true, line: 3 }
-            source: "Example plan"
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "Your week", hi: "आपका हफ़्ता" }
+            camera:
+              - { x: 34, y: 56, zoom: 1.2, narrow: { x: 50, y: 56, zoom: 1.05 } }
+              - { line: 0, word: { en: Confirm, hi: अपना लहजा }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 25, y: 96, h: 74, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: Confirm, hi: अपना लहजा }, amt: 3 }, { do: hop, line: 1, word: { en: Hindi version, hi: हिंदी वर्ज़न }, amt: 4 }, { do: hop, line: 2, word: { en: approve it, hi: मंज़ूरी }, amt: 6 }],
+                  tall: { x: 50, y: 84, h: 50 }, square: { x: 24, y: 98, h: 48 } }
+            words:
+              - { kind: card, line: 0, word: { en: Confirm, hi: अपना लहजा }, after: -0.2, icon: notebook-pen, text: { en: "Confirm your tone of voice", hi: "अपना लहजा कन्फ़र्म कीजिए" }, x: 69, y: 28, w: 88, size: 5.8,
+                  tall: { x: 50, y: 22, w: 84, size: 4.9 }, square: { x: 68, y: 24, w: 58, size: 4.2 } }
+              - { kind: card, line: 1, word: { en: Hindi version, hi: हिंदी वर्ज़न }, after: -0.3, icon: message-circle, text: { en: "A Hindi version of one post", hi: "एक पोस्ट का हिंदी वर्ज़न" }, x: 69, y: 50, w: 88, size: 5.8,
+                  tall: { x: 50, y: 32, w: 84, size: 4.9 }, square: { x: 68, y: 45, w: 58, size: 4.2 } }
+              - { kind: card, line: 2, word: { en: approve it, hi: मंज़ूरी }, after: -0.2, icon: badge-check, text: { en: "Checks, ears, approve", hi: "जाँचें, कान, मंज़ूरी" }, x: 69, y: 72, w: 88, size: 5.8,
+                  tall: { x: 50, y: 42, w: 84, size: 4.9 }, square: { x: 68, y: 66, w: 58, size: 4.2 } }
+            fx:
+              - { fx: steam, line: 0, after: -3, at: [97, 60], amt: 0.4 }
+              - { fx: burst, line: 2, word: { en: approve it, hi: मंज़ूरी }, after: 0.1, at: [69, 72], size: 50, tall: { at: [50, 42] }, square: { at: [68, 66] } }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.5, reach: 78, tall: { side: top, reach: 60 } }
         say:
           - en: Here is your week. Confirm your tone of voice.
             hi: यह रहा आपका हफ़्ता। अपना लहजा कन्फ़र्म कीजिए।
@@ -320,6 +599,36 @@ chapters:
             hi: फिर किसी एक मंज़ूर पोस्ट का हिंदी वर्ज़न बनवाइए।
           - en: Review it with the checks, then with your ears, and approve it.
             hi: पहले जाँचों से, फिर अपने कानों से उसे परखिए, और मंज़ूरी दीजिए।
+      - id: race
+        type: motion
+        motion:
+          template: story
+          data:
+            set: road
+            drift: 0
+            tag: { en: "Example numbers", hi: "उदाहरण के आँकड़े" }
+            camera:
+              - { on_set: true, x: 32, y: 75, zoom: 1.4, tall: { x: 31, y: 74, zoom: 1.05 } }
+              - { on_set: true, line: 0, word: { en: compare, hi: मिलाइए }, after: -0.3, x: 50, y: 52, zoom: 1.0, dur: 2.0, tall: { x: 50, y: 50 }, square: { x: 50 } }
+            cast:
+              - { art: minibus, on_set: true, x: 21, y: 80, h: 21, enter: fade, idle: none,
+                  acts: [{ do: move, line: 0, word: { en: its own link, hi: उसका अपना }, after: 0.0, x: 43, y: 65.6, h: 15, dur: 2.4, steps: 7 }, { do: move, line: 0, word: { en: compare, hi: मिलाइए }, after: 0.0, x: 64, y: 62.6, h: 12, dur: 2.2, steps: 6 }, { do: flip, line: 1, after: -0.4, keep: true, turns: 1, dur: 0.25 }, { do: move, line: 1, after: 0.0, x: 52, y: 52.4, h: 8.5, dur: 2.0, steps: 6 }] }
+              - { art: minibus, on_set: true, x: 40, y: 99, h: 34, line: 0, after: -0.4, enter: fade, idle: none, flip: true,
+                  acts: [{ do: move, line: 0, after: 0.1, x: 21, y: 80, h: 21, dur: 2.2, steps: 7 }, { do: flip, line: 0, word: { en: compare, hi: मिलाइए }, after: -0.5, keep: true, turns: 1, dur: 0.25 }, { do: move, line: 0, word: { en: compare, hi: मिलाइए }, after: -0.2, x: 40, y: 65.8, h: 15, dur: 2.4, steps: 7 }, { do: move, line: 1, after: 0.0, x: 62, y: 62.6, h: 12, dur: 2.2, steps: 6 }] }
+            words:
+              - { kind: line, line: 0, word: { en: its own link, hi: उसका अपना }, after: -0.2, text: { en: "One link each", hi: "हर एक का अपना लिंक" }, accent: { en: each, hi: अपना लिंक }, x: 50, y: 24, size: 10, w: 140, until: { line: 0, word: { en: the clicks, hi: क्लिक }, after: -0.25 },
+                  tall: { x: 50, y: 25, w: 86, size: 10 }, square: { x: 50, y: 22, w: 88, size: 8.4 } }
+              - { kind: count, line: 0, word: { en: the clicks, hi: क्लिक }, after: 0.0, to: 120, dur: 1.4, label: { en: "clicks, English link", hi: "क्लिक, अंग्रेज़ी लिंक" }, accent: { en: English, hi: अंग्रेज़ी }, x: 28, y: 28, until: { line: 1, after: -0.1 },
+                  tall: { x: 28, y: 25, w: 40 }, square: { x: 27, y: 22, w: 42 } }
+              - { kind: count, line: 0, word: { en: enquiries, hi: पूछताछ }, after: -0.2, to: 134, dur: 1.4, label: { en: "clicks, Hindi link", hi: "क्लिक, हिंदी लिंक" }, accent: { en: Hindi, hi: हिंदी }, x: 72, y: 28, until: { line: 1, after: -0.1 },
+                  tall: { x: 72, y: 25, w: 40 }, square: { x: 73, y: 22, w: 42 } }
+              - { kind: stamp, tone: gold, line: 1, word: { en: a hint, hi: इशारा }, text: { en: "A hint, not proof", hi: "इशारा, सबूत नहीं" }, x: 50, y: 28, size: 10, rot: -4,
+                  tall: { x: 50, y: 27, size: 8 }, square: { x: 50, y: 24, size: 8 } }
+            fx:
+              - { fx: dust, on_set: true, line: 0, after: 0.3, at: [36, 96], size: 24 }
+            shade:
+              - { side: top, line: 0, amt: 0.62, reach: 62 }
+        say:
           - en: Give each language its own link, and compare the clicks and enquiries each one brings.
             hi: हर भाषा को उसका अपना लिंक दीजिए, और मिलाइए कि किससे कितने क्लिक और कितनी पूछताछ आई।
           - en: One week is a hint, not proof, so keep watching.
@@ -327,13 +636,44 @@ chapters:
       - id: next
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Next lesson", hi: "अगला पाठ" }
-            lines:
-              - { text: { en: "You approved every single thing.", hi: "आपने हर एक चीज़ ख़ुद मंज़ूर की।" }, line: 0 }
-              - { text: { en: "Should you have to?", hi: "क्या यह ज़रूरी है?" }, accent: { en: have to, hi: ज़रूरी }, line: 1 }
-              - { text: { en: "Suggest. Ask. Or act.", hi: "सुझाए। पूछे। या कर दे।" }, small: true, line: 2 }
+            set: stage
+            tag: { en: "Next lesson", hi: "अगला पाठ" }
+            camera:
+              - { x: 50, y: 60, zoom: 1.2, narrow: { x: 50, y: 58, zoom: 1.05 } }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 50, y: 96, h: 62, enter: fade, idle: none, acts: [{ do: shake, line: 0, word: { en: every single, hi: हर एक }, after: 0.3, amt: 1 }, { do: leave, line: 2, after: -0.3, to: down }],
+                  tall: { x: 50, y: 84, h: 46 }, square: { x: 50, y: 98, h: 48 } }
+              - { art: icon-mail, x: 22, y: 93, h: 24, line: 0, after: 0.0, enter: drop, idle: none, rot: -8, acts: [{ do: leave, line: 2, after: -0.35, to: left }], tall: { x: 18, y: 84, h: 15 }, square: { x: 14, y: 96, h: 17 } }
+              - { art: icon-images, x: 78, y: 93, h: 24, line: 0, after: 0.35, enter: drop, idle: none, rot: 7, acts: [{ do: leave, line: 2, after: -0.35, to: right }], tall: { x: 82, y: 84, h: 15 }, square: { x: 86, y: 96, h: 17 } }
+              - { art: icon-megaphone, x: 33, y: 95, h: 22, line: 0, after: 0.7, enter: drop, idle: none, rot: 9, acts: [{ do: leave, line: 2, after: -0.35, to: left }], tall: { x: 18, y: 72, h: 14 }, square: { x: 27, y: 97, h: 15 } }
+              - { art: icon-clapperboard, x: 67, y: 95, h: 22, line: 0, after: 1.05, enter: drop, idle: none, rot: -6, acts: [{ do: leave, line: 2, after: -0.35, to: right }], tall: { x: 82, y: 72, h: 14 }, square: { x: 73, y: 97, h: 15 } }
+              - { art: icon-message-circle, x: 21, y: 72, h: 20, line: 0, word: { en: every single, hi: हर एक }, after: -0.2, enter: drop, idle: none, rot: 6, acts: [{ do: leave, line: 2, after: -0.35, to: left }], tall: { x: 18, y: 61, h: 13 }, square: { x: 14, y: 80, h: 14 } }
+              - { art: icon-receipt, x: 79, y: 72, h: 20, line: 0, word: { en: every single, hi: हर एक }, after: 0.15, enter: drop, idle: none, rot: -9, acts: [{ do: leave, line: 2, after: -0.35, to: right }], tall: { x: 82, y: 61, h: 13 }, square: { x: 86, y: 80, h: 14 } }
+              - { art: hero-ideas, x: 20, y: 96, h: 46, line: 2, after: 0.0, enter: pop, acts: [{ do: hop, line: 2, word: { en: Suggest, hi: सुझाए }, after: 0.15, amt: 4 }], tall: { x: 19, y: 84, h: 34 }, square: { x: 19, y: 98, h: 32 } }
+              - { art: hero-assistant, x: 50, y: 96, h: 46, line: 2, after: 0.25, enter: pop, acts: [{ do: hop, line: 2, word: { en: ask first, hi: पहले पूछे }, after: 0.15, amt: 4 }], tall: { x: 50, y: 84, h: 34 }, square: { x: 50, y: 98, h: 32 } }
+              - { art: hero-strategist, x: 80, y: 96, h: 46, line: 2, after: 0.5, enter: pop, acts: [{ do: hop, line: 2, word: { en: or act, hi: या कर }, after: 0.15, amt: 6 }], tall: { x: 81, y: 84, h: 34 }, square: { x: 81, y: 98, h: 32 } }
+            words:
+              - { kind: line, line: 0, after: -0.1, text: { en: "You approved every single thing", hi: "हर एक चीज़ आपने मंज़ूर की" }, accent: { en: every single thing, hi: हर एक चीज़ }, x: 50, y: 21, size: 8.4, w: 150, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 25, w: 86, size: 9.4 }, square: { x: 50, y: 22, w: 88, size: 7.4 } }
+              - { kind: line, line: 1, text: { en: "Should you have to?", hi: "क्या यह ज़रूरी है?" }, accent: { en: have to, hi: ज़रूरी }, x: 50, y: 24, size: 12, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 27, w: 86, size: 12 }, square: { x: 50, y: 24, w: 88, size: 9.6 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "How much on its own?", hi: "अपने आप कितना करे?" }, accent: { en: on its own, hi: अपने आप }, x: 50, y: 30, size: 10, w: 150, until: { line: 2, word: { en: Suggest, hi: सुझाए }, after: -0.2 },
+                  tall: { x: 50, y: 32, w: 86, size: 11 }, square: { x: 50, y: 34, w: 88, size: 8.6 } }
+              - { kind: card, line: 2, word: { en: Suggest, hi: सुझाए }, after: -0.1, icon: lightbulb, text: { en: "Suggest", hi: "सुझाए" }, x: 20, y: 32, w: 50, size: 6,
+                  tall: { x: 50, y: 24, w: 66, size: 5.8 }, square: { x: 50, y: 22, w: 54, size: 4.8 } }
+              - { kind: card, line: 2, word: { en: ask first, hi: पहले पूछे }, after: -0.1, icon: message-circle, text: { en: "Ask first", hi: "पहले पूछे" }, x: 50, y: 32, w: 50, size: 6,
+                  tall: { x: 50, y: 34.5, w: 66, size: 5.8 }, square: { x: 50, y: 35.5, w: 54, size: 4.8 } }
+              - { kind: card, line: 2, word: { en: or act, hi: या कर }, after: -0.1, icon: rocket, text: { en: "Act", hi: "कर दे" }, x: 80, y: 32, w: 50, size: 6,
+                  tall: { x: 50, y: 45, w: 66, size: 5.8 }, square: { x: 50, y: 49, w: 54, size: 4.8 } }
+            fx:
+              - { fx: quake, line: 1, after: 0.1, amt: 0.6 }
+              - { fx: spot, line: 0, after: -2, at: [50, 66], size: 74, until: { line: 2, after: -0.3 }, tall: { at: [50, 66] }, square: { at: [50, 74] } }
+              - { fx: burst, line: 2, word: { en: or act, hi: या कर }, after: 0.1, at: [80, 32], size: 36, tall: { at: [50, 45] }, square: { at: [50, 49] } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 50 }
         say:
           - en: So far, you have approved every single thing.
             hi: अब तक, आपने हर एक चीज़ ख़ुद मंज़ूर की है।

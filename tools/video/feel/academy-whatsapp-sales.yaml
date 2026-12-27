@@ -1,38 +1,42 @@
 # How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
-title: "bright, a treasure chest opens"
-hook:
-  - "leaning in, a secret"
-  - "building up, delighted at the end"
-ad-chat:
-  - ["picturing it", "clear"]
-  - "pleased, it is free"
-  - ["impressed", "delighted, all of it free"]
+title: "brisk, the race to reply"
+open:
+  - ["storyteller, an experiment", "quiet, waiting"]
+  - ["disbelief, so slow", "shocked, no answer at all"]
 speed:
-  - ["energetic, the clock is ticking", "impressed, slowing on the number"]
-the-gap:
-  - ["amazed, so slow", "shocked"]
-  - ["excited, here is your chance", "quick, winning the race"]
+  - ["leaning in", "impressed, seven times"]
+  - ["bright, an opening", "energetic, ahead of them"]
+hook:
+  - "sly, a little secret"
+  - "pleased, nothing at all"
+ad-chat:
+  - ["easy, imagine", "clear"]
+  - "clear, the free reply"
+  - ["careful, per Meta", "delighted, all free"]
 first-reply:
-  - "urgent, encouraging"
-  - ["clear, open", "wry, lost them"]
-  - "warm, curious"
-  - ["friendly", "honest, a line to remember"]
+  - "brisk, do it now"
+  - ["firm, price first", "wry, a brochure loses"]
+  - "warm, keep talking"
+  - ["clear", "firm, true not tricky"]
 flows:
-  - ["a small sigh, there they go", "brighter"]
-  - ["showing it off", "clear"]
-  - "pleased, neat and tidy"
-  - "interested"
+  - ["a warning, they drift", "pleased, stay inside"]
+  - ["clear, how it works", "clear, listing"]
+  - "satisfied, tidy"
+  - "interested, real examples"
 pay-quote:
-  - ["excited, the last step", "news, impressed"]
-  - "brisk, familiar names"
+  - ["bright, the last step", "clear, an announcement"]
+  - "clear, listing"
 week-plan:
-  - ["energetic, a plan", "quick, first minute"]
-  - ["steady", "pleased"]
-  - ["gentle, honest", "delighted"]
+  - ["confident, a plan", "brisk, minute one"]
+  - ["clear", "clear"]
+  - ["honest, a reminder", "pleased, all free"]
 close-list:
-  - ["bringing it together", "confident"]
-  - ["firm, only that", "a warning"]
-  - "patient, considerate"
+  - ["steady, putting it together", "clear"]
+  - ["firm, only confirm", "a warning, one upsell"]
+  - "practical, later"
 try-inbox:
-  - "clear and helpful, here it is in the app"
-  - ["relaxed", "bright"]
+  - "clear and helpful"
+  - ["calm, all caught up", "clear"]
+remember:
+  - "warm, a line to remember"
+  - "proud, close it"

@@ -1,40 +1,49 @@
 # How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
-title: "confident, no tricks here"
+title: "sure, the rules that decide"
+open:
+  - "storyteller, quietly building"
+  - ["matter of fact, held back", "low, a hidden pile"]
+fine:
+  - "firm, the price paid"
+  - ["plain, the point lands", "knowing, close to home"]
 hook:
-  - ["suspicious, imitating a sales call", "firm, it is a myth"]
-  - ["curious", "clear, exactly three"]
+  - ["knowing, a tempting offer", "firm, not for sale"]
+  - ["curious, then what", "clear, counting to three"]
 three-factors:
   - "clear, the first"
-  - ["clear, the second", "shrugging"]
-  - ["bigger, the third", "hopeful"]
+  - ["clear, the second", "light, let it go"]
+  - ["clear, the third", "encouraging, reviews help"]
 complete:
-  - ["encouraging", "clear, reading it out"]
-  - ["brisk, filling it in", "a small regret"]
+  - ["sure, yours to control", "clear, quoting"]
+  - ["brisk, a list", "practical, every field"]
 name:
-  - ["disapproving, a cheap trick", "firm, a warning"]
-  - ["amused", "fine, then pompous, then flat"]
-  - "honest, helpful"
+  - ["wry, a common trick", "firm, the rule"]
+  - ["light, an example", "crisp, fine then not"]
+  - "helpful, where it goes"
 profile-rules:
-  - ["clear", "practical, then wry"]
-  - "helpful"
-  - ["firm", "protective"]
-  - ["short and firm", "serious"]
+  - ["clear, quoting", "practical, an example"]
+  - "helpful, a simple rule"
+  - ["firm, yours only", "warning, gently"]
+  - ["clear, just one", "caution, duplicates hurt"]
 ask:
-  - ["bright, this is the good way", "warm, welcome home"]
-  - ["firm, three times no", "clear"]
-  - ["brave, honest", "sincere"]
+  - ["warm, done right", "pleased, simple"]
+  - ["firm, nothing given", "clear"]
+  - ["brave, it feels risky", "sure, genuine"]
 not-allowed:
-  - ["brisk, down to business", "stern"]
-  - ["disapproving", "firm"]
-  - "clear, raised eyebrow"
-  - "stern, and no way round it"
+  - ["brisk, the list", "firm, removed"]
+  - ["firm, not allowed", "firm, nor this"]
+  - "plain, a conflict"
+  - "firm, the same rules"
 scale:
-  - ["serious", "amazed at the number"]
-  - "more and more"
-  - "explaining, a public embarrassment"
+  - ["serious, it is enforced", "impressed, a big number"]
+  - "steady, more numbers"
+  - "clear, a safeguard"
 reply:
-  - ["warm", "leaning in, a secret audience"]
-  - ["calm, then kind, three small steps", "proud, a line to remember"]
+  - ["fair, it does help", "knowing, the real reader"]
+  - ["calm, the way", "sure, the payoff"]
 reviews-page:
-  - ["clear and helpful, here it is in the app", "honest, light"]
-  - ["alert", "practical, caring"]
+  - ["clear and helpful", "clear and helpful"]
+  - ["clear and helpful", "clear and helpful"]
+remember:
+  - "warm, the habit"
+  - "sure, the last word"

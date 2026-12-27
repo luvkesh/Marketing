@@ -44,11 +44,9 @@ async def ok(r: Any) -> dict[str, Any]:
 
 
 async def approved_post_content(t: Team, test_db: DbHandles, **brief_fields: Any) -> dict[str, Any]:
-    """An approved Instagram post for an entry (planned on 5 January 2027 unless given)."""
-    e = await entry(
-        t,
-        **{k: brief_fields.pop(k) for k in ("campaign_id", "planned_local") if k in brief_fields},
-    )
+    """An approved Instagram post for a planned entry (on 5 January 2027 unless `planned_local`)."""
+    keys = ("campaign_id", "planned_local")
+    e = await entry(t, **{k: brief_fields.pop(k) for k in keys if k in brief_fields})
     b = await ok(await move_brief(t, "approver", await ready(t, e, **brief_fields), "approved"))
     m = await written(t, b)
     await ok(await move_master(t, "marketer", m, "in_qa"))
@@ -67,10 +65,11 @@ async def test_a_post_that_went_out_becomes_a_planned_entry_with_a_draft_brief(
     client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
 ) -> None:
     t = await team(client, test_db)
-    # Every day here counts from today in the brand's zone, so the test means the same on
-    # any day it runs: a campaign starting a month ahead, so a week from today is outside it.
+    # Every day here counts from today in the brand's time zone, so the test holds on any date
+    # (it broke once a week from today reached the fixed January 2027 campaign): the campaign
+    # starts two months ahead, well past the default "a week from today".
     today = datetime.now(UTC).astimezone(ZoneInfo("Asia/Kolkata")).date()
-    start = today + timedelta(days=30)
+    start = today + timedelta(days=60)
 
     def day(n: int) -> str:
         return str(start + timedelta(days=n))
@@ -89,7 +88,7 @@ async def test_a_post_that_went_out_becomes_a_planned_entry_with_a_draft_brief(
         },
     )
     lasting = await claim(t, "Flights from 2,999 rupees")
-    ending = await claim(t, "Free meals for nine days", valid_to=day(9))
+    ending = await claim(t, "Free meals until 10 January", valid_to=day(9))
     a = await approved_post_content(
         t,
         test_db,

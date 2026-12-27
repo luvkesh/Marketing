@@ -74,7 +74,7 @@ export default async function PlatformAdmin({
           <div key={s.label} className="mos-glass-stat flex items-center gap-3">
             <Art name={s.art} size={44} eager />
             <div>
-              <p className="text-[13px] text-fg-muted">{s.label}</p>
+              <p className="text-[0.8125rem] text-fg-muted">{s.label}</p>
               <p className="text-2xl font-semibold tabular-nums">{s.value.toLocaleString("en-IN")}</p>
             </div>
           </div>
@@ -131,7 +131,7 @@ export default async function PlatformAdmin({
                         <Link href={`/admin/tenants/${t.id}`} className="font-medium text-accent hover:underline">
                           {tenantName(t.name)}
                         </Link>
-                        <p className="text-[13px] text-fg-muted">Since {when(t.created_at)}</p>
+                        <p className="text-[0.8125rem] text-fg-muted">Since {when(t.created_at)}</p>
                         {t.data_realm === "demo" ? <Badge tone="info">Demo data</Badge> : null}
                       </div>
                     </div>
@@ -139,7 +139,7 @@ export default async function PlatformAdmin({
                   <td className="px-4 py-3">
                     <Badge tone={TENANT_STATUS[t.status].tone}>{TENANT_STATUS[t.status].label}</Badge>
                     {t.purge_after ? (
-                      <p className="mt-1 text-[13px] text-warning">Deletion scheduled: purged {when(t.purge_after)}</p>
+                      <p className="mt-1 text-[0.8125rem] text-warning">Deletion scheduled: purged {when(t.purge_after)}</p>
                     ) : null}
                   </td>
                   <td className="px-4 py-3">

@@ -18,12 +18,14 @@ import {
   demoLine,
   formatDay,
   leftLine,
+  otherBrands,
   periodLabel,
   reachedLine,
   RELEASE_REASON,
   replacedShown,
   RESERVATION_STATUS,
   scopeLabel,
+  spentCell,
   spentLine,
   stoppedLine,
   usedLine,
@@ -71,7 +73,7 @@ export default async function BudgetDetail({
   // Moments are shown on the brand's clock; when the budget keeps another zone, the page
   // names the brand's so they are not read as the budget's.
   const when = (iso: string) => (b.time_zone === zone ? dateTime(iso, zone) : dateTimeIn(iso, zone));
-  const [spend, accounts, stops, adCampaignRows] = await Promise.all([
+  const [spend, ownAccounts, stops, ownAdCampaigns] = await Promise.all([
     b.current
       ? client
           .GET("/api/v1/orgs/{org_id}/budgets/{budget_id}/spend", {
@@ -94,6 +96,23 @@ export default async function BudgetDetail({
       })
       .then((r) => r.data ?? []),
   ]);
+  // An org-wide budget counts other brands' campaigns too: their ad accounts and campaigns
+  // are read as well, to name them and badge the simulated ones.
+  const others = await Promise.all(
+    otherBrands(spend, brand).map((other) => {
+      const brandPath = { params: { path: { org_id: org, brand_id: other } } };
+      return Promise.all([
+        client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", brandPath).then((r) => r.data ?? []),
+        client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns", {
+            params: { path: { org_id: org, brand_id: other }, query: { limit: 100 } },
+          })
+          .then((r) => r.data ?? []),
+      ]);
+    }),
+  );
+  const accounts = [...ownAccounts, ...others.flatMap(([a]) => a)];
+  const adCampaignRows = [...ownAdCampaigns, ...others.flatMap(([, c]) => c)];
   const accountName = (x: string | null) => (x ? accounts.find((a) => a.id === x)?.display_name : undefined);
   const isDemoAccount = (x: string | null) => accounts.some((a) => a.id === x && a.data_realm === "demo");
   const demoCounted = demoCountedMinor(spend, accounts);
@@ -116,7 +135,7 @@ export default async function BudgetDetail({
     <>
       <PageHeader title={b.name} description={`${scopeLabel(b, brandName, campaignName)}. ${periodLabel(b)}.`} />
       <div className="flex max-w-4xl flex-col gap-4">
-        <p className="text-[13px]">
+        <p className="text-[0.8125rem]">
           <Link className="text-accent hover:underline" href={list}>
             All budgets
           </Link>
@@ -128,7 +147,7 @@ export default async function BudgetDetail({
             <Badge tone={b.hard ? "danger" : "warning"}>{b.hard ? "Hard" : "Soft"}</Badge>
             {b.protected ? <Badge tone="info">Protected</Badge> : null}
           </div>
-          <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
+          <dl className="grid gap-x-4 gap-y-1 text-[0.8125rem] sm:grid-cols-[9rem_1fr]">
             <dt className="text-fg-muted">Limit</dt>
             <dd>
               {money(b.limit_minor)} {b.period === "total" ? "in total" : `per ${b.period}`}
@@ -152,14 +171,14 @@ export default async function BudgetDetail({
           </dl>
           {b.current ? (
             <div className="flex flex-col gap-1 text-sm">
-              <span className="text-[13px] text-fg-muted">Now: {windowLabel(b.current)}</span>
+              <span className="text-[0.8125rem] text-fg-muted">Now: {windowLabel(b.current)}</span>
               <UsedMeter label={`${b.name} used`} percent={usedPercent(b.current)} />
               <span>
                 {usedLine(b.current, b.currency)}. {leftLine(b.current, b.currency)}.
               </span>
-              <span className="text-[13px] text-fg-muted">{spentLine(b.current, b.currency, b.channel)}.</span>
+              <span className="text-[0.8125rem] text-fg-muted">{spentLine(b.current, b.currency, b.channel)}.</span>
               {demoCounted > 0 ? (
-                <span className="flex flex-wrap items-center gap-2 text-[13px] text-fg-muted" data-testid="budget-demo">
+                <span className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-fg-muted" data-testid="budget-demo">
                   <Badge tone="warning">Demo data</Badge>
                   {demoLine(demoCounted, b.currency)}
                 </span>
@@ -174,7 +193,7 @@ export default async function BudgetDetail({
             <h2 id="stops-title" className="font-medium">
               Reached by spend
             </h2>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               When the spending the ad platforms report reaches this hard limit, its running campaigns are paused. They stay
               paused until your Super Admin raises the limit or the period ends, and you then resume each one.
             </p>
@@ -184,14 +203,14 @@ export default async function BudgetDetail({
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone={s.in_force ? "danger" : "neutral"}>{s.in_force ? "Campaigns held" : "Lifted"}</Badge>
                     {s.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
-                    <span className="text-[13px] text-fg-muted">
+                    <span className="text-[0.8125rem] text-fg-muted">
                       {windowLabel({ start: s.window_start, end: s.window_end })}, reached {when(s.reached_at)}
                     </span>
                   </div>
                   <span>{reachedLine(s)}.</span>
                   <span>{stoppedLine(s)}</span>
                   {s.in_force ? null : (
-                    <span className="text-[13px] text-fg-muted">The budget changed since: its campaigns may resume.</span>
+                    <span className="text-[0.8125rem] text-fg-muted">The budget changed since: its campaigns may resume.</span>
                   )}
                 </li>
               ))}
@@ -202,7 +221,7 @@ export default async function BudgetDetail({
         <Card role="region" aria-label="By period" className="p-0">
           <h2 className="px-4 pt-4 font-medium">By period</h2>
           <Disclosure className="px-4 pb-2" label="What these columns mean" openLabel="Hide what these columns mean">
-            <p className="mt-2 text-[13px] text-fg-muted">
+            <p className="mt-2 text-[0.8125rem] text-fg-muted">
               Set aside, ran: set aside by things that ran. Set aside: kept back for things that have not run yet. Money
               set aside that is no longer needed goes back, and an old hold counts nothing. Spent: what the ad platforms
               report, an estimate until they stop changing the day. Used: what counts against the limit, as in the
@@ -218,7 +237,7 @@ export default async function BudgetDetail({
             // so Used and Left are never off the edge; wider, it scrolls with an edge hint.
             <div className="mos-table-scroll">
               <table className="mos-table-stack w-full text-sm">
-                <thead className="border-y border-border text-left text-[13px] text-fg-muted">
+                <thead className="border-y border-border text-left text-[0.8125rem] text-fg-muted">
                   <tr>
                     <th className="px-4 py-2 font-medium">Period</th>
                     <th className="px-4 py-2 text-right font-medium">Set aside, ran</th>
@@ -236,8 +255,8 @@ export default async function BudgetDetail({
                       <td data-label="Set aside" className="px-4 py-2 text-right tabular-nums">{money(w.held_minor)}</td>
                       <td data-label="Spent" className="px-4 py-2 text-right tabular-nums">
                         <span>
-                          {money(w.estimated_minor + w.confirmed_minor)}
-                          {w.estimated_minor > 0 ? <span className="block text-[12px] text-fg-muted">not all confirmed</span> : null}
+                          {spentCell(w, b.currency, b.channel)}
+                          {w.estimated_minor > 0 ? <span className="block text-[0.75rem] text-fg-muted">not all confirmed</span> : null}
                         </span>
                       </td>
                       <td data-label="Used" className="px-4 py-2 text-right tabular-nums">{money(w.used_minor)}</td>
@@ -273,12 +292,12 @@ export default async function BudgetDetail({
                             : "A campaign in another brand"}
                       </span>
                       {accountName(c.integration_account_id) ? (
-                        <span className="text-[13px] text-fg-muted">{accountName(c.integration_account_id)}</span>
+                        <span className="text-[0.8125rem] text-fg-muted">{accountName(c.integration_account_id)}</span>
                       ) : null}
                       {c.reserved_minor === 0 ? <Badge tone="warning">Nothing set aside</Badge> : null}
                       {isDemoAccount(c.integration_account_id) ? <Badge tone="warning">Demo data</Badge> : null}
                     </span>
-                    <span className="text-[13px] text-fg-muted">
+                    <span className="text-[0.8125rem] text-fg-muted">
                       {countedLine(c, b.currency)}. {spentLine(c, b.currency)}
                       {c.last_read_at ? `, read ${when(c.last_read_at)}` : ""}.
                     </span>
@@ -317,7 +336,7 @@ export default async function BudgetDetail({
                     ) : null}
                     <span>{r.action_type ? actionName(r.action_type) : "A request in another brand"}</span>
                     {r.over_soft ? <Badge tone="warning">Over a soft limit</Badge> : null}
-                    <span className="text-[13px] text-fg-muted">
+                    <span className="text-[0.8125rem] text-fg-muted">
                       {windowLabel({ start: r.window_start, end: r.window_end })}
                       {r.status === "held" ? `, held until ${when(r.expires_at)}` : ""}
                       {r.status === "released" && r.release_reason
@@ -338,7 +357,7 @@ export default async function BudgetDetail({
         {canChange ? (
           <Card role="region" aria-label="Change the budget" className="flex flex-col gap-3">
             <h2 className="font-medium">Change the budget</h2>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               Lowering the limit, making it hard or protecting it applies at once.{" "}
               {isOwner
                 ? "Raising the limit, making it soft or taking its protection off asks you to confirm a second factor, unless you confirmed one in the last 5 minutes."
@@ -385,7 +404,7 @@ export default async function BudgetDetail({
         {active && isOwner ? (
           <Card role="region" aria-label="Retire the budget" className="flex flex-col gap-3">
             <h2 className="font-medium">Retire the budget</h2>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               A retired budget limits nothing. Spending it covered needs another budget in {b.currency}, or it is stopped. You
               confirm it&apos;s you first.
             </p>
@@ -412,7 +431,7 @@ export default async function BudgetDetail({
                   </span>
                   {r.loosened && r.version > 1 ? <Badge tone="warning">Loosened</Badge> : null}
                 </span>
-                <span className="text-[13px] text-fg-muted">
+                <span className="text-[0.8125rem] text-fg-muted">
                   {person(r.changed_by)}, {when(r.created_at)}
                   {r.note ? `: ${r.note}` : ""}
                 </span>

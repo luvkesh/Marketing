@@ -1,6 +1,6 @@
 """Festivals and seasons (growth backlog EG.6): starter dates are data a person adds and
 then changes or removes like any other (a removed one is not added again); for events in
-the next 120 days ``season-plan@2`` says when to plan, brief and publish, and counts the
+the next 120 days ``season-plan@3`` says when to plan, brief and publish, and counts the
 calendar entries already planned for it; other organizations never see the list."""
 
 from collections.abc import AsyncIterator
@@ -42,6 +42,24 @@ def test_plan_brief_and_publish_days_come_from_the_lead() -> None:
     # A short lead publishes the day before.
     short = service.plan_for(event(date(2027, 9, 20), 7), TODAY)
     assert short.publish_by == date(2027, 9, 19)
+    # Bug t2-11: a one-day lead has the brief due by the first post, not on the day.
+    one = service.plan_for(event(date(2027, 1, 21), 1), date(2027, 1, 1))
+    assert (one.plan_from, one.brief_by, one.publish_by) == (
+        date(2027, 1, 20),
+        date(2027, 1, 20),
+        date(2027, 1, 20),
+    )
+    assert one.brief_by <= one.publish_by
+
+
+def test_an_event_is_named_only_as_whole_words() -> None:
+    """Bug t2-3: "Holi" is not planned by a post about holiday deals."""
+    assert not service.names("Holi", "Holiday deals on Rajasthan tours")
+    assert not service.names("Id", "A new idea")
+    assert service.names("Holi", "Holi colours in Jaipur!")
+    assert service.names("Big winter sale", "The BIG  winter sale is coming")
+    assert service.names("होली", "होली की शुभकामनाएं")
+    assert not service.names("कपूर", "कपूरा होटल")
 
 
 def test_the_starter_lists_are_data_with_the_2027_holidays() -> None:
@@ -52,6 +70,14 @@ def test_the_starter_lists_are_data_with_the_2027_holidays() -> None:
     assert len(holidays) == 17
     seasons = lists["india_travel_seasons_2027"].events
     assert all(e["kind"] == "travel_season" and e["ends"] >= e["starts"] for e in seasons)
+    # Bug t2-10: the year-end season under way in December 2026 and January's festivals.
+    assert {"year_end_holidays_2026", "year_end_holidays_2027"} <= {e["key"] for e in seasons}
+    restricted = {e["key"]: e for e in lists["india_restricted_holidays_2027"].events}
+    assert restricted["makar_sankranti_2027"]["starts"] == date(2027, 1, 14)
+    assert restricted["pongal_2027"]["starts"] == date(2027, 1, 15)
+    keys = [e["key"] for found in lists.values() for e in found.events]
+    assert len(keys) == len(set(keys))
+    assert service.last_day(lists["india_travel_seasons_2027"]) == date(2028, 1, 2)
 
 
 @pytest.fixture
@@ -106,6 +132,38 @@ async def test_starter_dates_can_be_changed_and_removed_and_stay_removed(t: Team
     assert "Holi" not in names
     again = await t.call("marketer", "PUT", f"/season-events/{holi['id']}", moved)
     assert problem(again) == (409, "event_removed")
+    # Bug t2-4: the list says one was removed, the removed dates can be listed, and a
+    # removed starter date can be restored with its note and starter source.
+    lists = {
+        x["key"]: x for x in (await t.call("viewer", "GET", "/season-events/starter-lists")).json()
+    }
+    assert (lists["india_holidays_2027"]["to_add"], lists["india_holidays_2027"]["removed"]) == (
+        0,
+        1,
+    )
+    everything = (await t.call("viewer", "GET", "/season-events?include_removed=true")).json()
+    assert [e["status"] for e in everything if e["name"] == "Holi"] == ["removed"]
+    viewer = await t.call("viewer", "POST", f"/season-events/{holi['id']}/restore", {})
+    assert problem(viewer) == (403, "forbidden")
+    back = await t.made("marketer", "POST", f"/season-events/{holi['id']}/restore", {})
+    assert (back["status"], back["source"]) == ("active", "starter")
+    lists = {
+        x["key"]: x for x in (await t.call("viewer", "GET", "/season-events/starter-lists")).json()
+    }
+    assert lists["india_holidays_2027"]["removed"] == 0
+
+    # Bug t2-16: the same name on the same day is listed once.
+    twice = {"name": "Winter  SALE", "kind": "sale", "starts_on": "2027-01-10"}
+    await t.made("marketer", "POST", "/season-events", {**twice, "name": "Winter sale"})
+    assert problem(await t.call("marketer", "POST", "/season-events", twice)) == (
+        409,
+        "already_listed",
+    )
+    moved_holi = {"name": "holi", "kind": "festival", "starts_on": "2027-03-23"}
+    assert problem(await t.call("marketer", "POST", "/season-events", moved_holi)) == (
+        409,
+        "already_listed",
+    )
 
     bad = {"name": "Sale", "kind": "sale", "starts_on": "2027-05-10", "ends_on": "2027-05-01"}
     assert problem(await t.call("marketer", "POST", "/season-events", bad)) == (
@@ -139,7 +197,7 @@ async def test_upcoming_events_count_the_posts_planned_for_them(t: Team) -> None
     plan = upcoming["plan"]
     assert plan["plan_from"] == (starts - timedelta(days=30)).isoformat()
     assert plan["publish_by"] == (starts - timedelta(days=7)).isoformat()
-    assert (plan["planned_entries"], plan["behind"], plan["rule"]) == (0, None, "season-plan@2")
+    assert (plan["planned_entries"], plan["behind"], plan["rule"]) == (0, None, "season-plan@3")
 
     when = f"{(starts - timedelta(days=5)).isoformat()}T10:00:00"
     # Bug sweep (t6 #7): a post in the window that is about something else is not planned
@@ -152,6 +210,31 @@ async def test_upcoming_events_count_the_posts_planned_for_them(t: Team) -> None
     assert planned.status_code == 201, planned.text
     (upcoming,) = (await t.call("viewer", "GET", "/season-events/upcoming")).json()
     assert upcoming["plan"]["planned_entries"] == 1
+    holiday = await t.plan(topic="Holiday deals on the big winter sales", planned_local=when)
+    assert holiday.status_code == 201, holiday.text
+    (upcoming,) = [
+        u
+        for u in (await t.call("viewer", "GET", "/season-events/upcoming")).json()
+        if u["event"]["id"] == made["id"]
+    ]
+    assert upcoming["plan"]["planned_entries"] == 1
+    # Bug t2-7: a post whose time has passed while still an idea will not go out, so it does
+    # not count for the event (here one tomorrow, planned yesterday).
+    soon = {
+        "name": "Flash sale",
+        "kind": "sale",
+        "starts_on": (today + timedelta(days=1)).isoformat(),
+    }
+    await t.made("marketer", "POST", "/season-events", {**soon, "lead_days": 30})
+    yesterday = f"{(today - timedelta(days=1)).isoformat()}T10:00:00"
+    late = await t.plan(topic="Flash sale tomorrow", planned_local=yesterday)
+    assert late.status_code == 201, late.text
+    flash = [
+        u
+        for u in (await t.call("viewer", "GET", "/season-events/upcoming")).json()
+        if u["event"]["name"] == "Flash sale"
+    ]
+    assert (flash[0]["plan"]["planned_entries"], flash[0]["plan"]["behind"]) == (0, "publish")
 
 
 @pytest.mark.integration

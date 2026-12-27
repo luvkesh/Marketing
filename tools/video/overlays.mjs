@@ -62,7 +62,7 @@ body { font-family: "Sora Variable", "Noto Sans Devanagari", "Noto Sans CJK JP",
 .pill .num { color: var(--gold); font-weight: 700; }
 .pill .bar { width: 8px; height: 34px; border-radius: 4px; background: linear-gradient(var(--green), var(--gold)); }
 .end .title { top: 380px; text-align: center; left: 200px; width: ${W - 400}px; font-size: 76px; text-wrap: balance; }
-.end .logo { left: 50%; transform: translateX(-50%); top: 300px; height: 50px; }
+.end .logo { left: 50%; transform: translateX(-50%); top: 276px; height: 50px; }
 /* A lesson of a course: where it stands on its title card, and what follows on its end card. */
 .next { position: absolute; left: 200px; width: ${W - 400}px; text-align: center; font-size: 36px; line-height: 1.35; font-weight: 500; color: var(--soft); text-wrap: balance; }
 .next b { color: var(--gold); font-weight: 700; margin-right: 14px; }
@@ -140,6 +140,20 @@ function html(item, spec) {
   }
 }
 
+/** Moves a card's parts together to the middle of its frame (in the tall film, of
+ * the part the apps leave free): as much space above the first as below the last. Beside the
+ * words, as in the wide film, the picture stands in the middle by itself. */
+async function balance(page, [top, foot], aside) {
+  await page.evaluate(([a, b, alone]) => {
+    const parts = [...document.querySelectorAll(".stage > *")];
+    for (const group of alone ? [parts.filter((e) => e.matches(".icon")), parts.filter((e) => !e.matches(".icon"))] : [parts]) {
+      const boxes = group.map((e) => e.getBoundingClientRect());
+      const shift = Math.round((a + b - Math.min(...boxes.map((r) => r.top)) - Math.max(...boxes.map((r) => r.bottom))) / 2);
+      for (const e of group) e.style.top = `${parseFloat(getComputedStyle(e).top) + shift}px`;
+    }
+  }, [top, foot, aside]);
+}
+
 async function main() {
   const [specPath, outDir] = process.argv.slice(2);
   const spec = JSON.parse(readFileSync(specPath, "utf8"));
@@ -159,9 +173,8 @@ async function main() {
     const file = (suffix = "") => path.join(outDir, `${item.key}${suffix}.png`);
     if (item.kind === "title") {
       // Place the summary under however many lines the title took; a long title gets smaller
-      // until the summary ends above the band's foot. A narrow film's card then sits in the
-      // middle of its band (the wide film's is laid out from the top, as it always was).
-      const problem = await page.evaluate(([[top, foot], centre]) => {
+      // until the summary ends above the band's foot.
+      const problem = await page.evaluate(([, foot]) => {
         const t = document.getElementById("t"), s = document.getElementById("s");
         let fs = parseFloat(getComputedStyle(t).fontSize);
         const place = () => { s.style.top = `${t.getBoundingClientRect().bottom + 36}px`; return s.getBoundingClientRect().bottom; };
@@ -171,14 +184,8 @@ async function main() {
         const least = ss * 0.8;
         while (place() > foot && ss > least) { ss -= 1; s.style.fontSize = `${ss}px`; }
         if (place() > foot) return "the title card's summary runs off the frame: shorten the summary";
-        if (!centre) return null;
-        const parts = [...document.querySelectorAll(".stage > *")].filter((el) => !el.classList.contains("glow"));
-        const boxes = parts.map((el) => el.getBoundingClientRect());
-        const head = Math.min(...boxes.map((b) => b.top)), tail = Math.max(...boxes.map((b) => b.bottom));
-        const shift = Math.round((top + foot - head - tail) / 2);
-        for (const el of parts) el.style.top = `${parseFloat(getComputedStyle(el).top) + shift}px`;
         return null;
-      }, [BAND[shape], shape !== "wide"]);
+      }, BAND[shape]);
       if (problem) problems.push(problem);
     }
     if (item.kind === "end" && item.next) {
@@ -190,6 +197,7 @@ async function main() {
       }, BAND[shape]);
       if (problem) problems.push(problem);
     }
+    if (["title", "end", "card"].includes(item.kind)) await balance(page, shape === "tall" ? BAND.tall : [0, H], shape === "wide");
     if (item.kind === "caption" || item.kind === "chapter") {
       // The picture takes in the pill's whole shadow (0 10px 34px reaches 44 px below and
       // 34 px to the sides): cut at the pill's own edge, the shadow ended in a hard line

@@ -69,7 +69,7 @@ export default async function Claims({
                     {c.self_approved ? <Badge tone="info">{SELF_APPROVED_LABEL}</Badge> : null}
                   </div>
                 </div>
-                <div className="text-[13px] text-fg-muted">
+                <div className="text-[0.8125rem] text-fg-muted">
                   {c.evidence.length > 0 ? (
                     <ul className="list-disc pl-5">
                       {c.evidence.map((e, i) => (
@@ -118,7 +118,7 @@ export default async function Claims({
                 ) : null}
                 {decision === "someone_else" ? (
                   // The writer of a statement does not decide it while someone else can (the API refuses), so no button that would fail.
-                  <p className="text-[13px] text-fg-muted">Someone else on your team needs to approve this one.</p>
+                  <p className="text-[0.8125rem] text-fg-muted">Someone else on your team needs to approve this one.</p>
                 ) : null}
                 {decision === "self_approve" ? (
                   // A one-person team approves its own statement behind the tick (ADR-030); rejecting stays with someone else.

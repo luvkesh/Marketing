@@ -168,7 +168,7 @@ export default async function AssetLibrary({
           Filter
         </Button>
         {filtered ? (
-          <Link className="pb-2 text-[13px] text-accent hover:underline" href={base}>
+          <Link className="pb-2 text-[0.8125rem] text-accent hover:underline" href={base}>
             Clear
           </Link>
         ) : null}
@@ -241,7 +241,7 @@ export default async function AssetLibrary({
                             className="object-contain"
                           />
                         ) : (
-                          <p className="grid h-full place-items-center px-4 text-center text-[13px] text-fg-muted">
+                          <p className="grid h-full place-items-center px-4 text-center text-[0.8125rem] text-fg-muted">
                             {a.kind === "template"
                               ? "Template"
                               : beingMade
@@ -269,12 +269,12 @@ export default async function AssetLibrary({
                           {a.status === "archived" ? <Badge tone="neutral">Archived</Badge> : null}
                         </div>
                         {v ? (
-                          <p className="break-words text-[12px] text-fg-muted">
+                          <p className="break-words text-[0.75rem] text-fg-muted">
                             v{v.version} · {provenance(v)}
                             {dimensions(v) ? ` · ${dimensions(v)}` : ""} · {formatBytes(v.size_bytes)}
                           </p>
                         ) : null}
-                        {a.tags.length ? <p className="break-words text-[12px] text-fg-muted">#{a.tags.join(" #")}</p> : null}
+                        {a.tags.length ? <p className="break-words text-[0.75rem] text-fg-muted">#{a.tags.join(" #")}</p> : null}
                       </div>
                     </Card>
                   </li>
@@ -287,7 +287,7 @@ export default async function AssetLibrary({
           {recentJobs.length ? (
             <Card data-testid="video-jobs">
               <h2 className="mb-3 font-medium">Videos</h2>
-              <ul className="flex flex-col gap-3 text-[13px]">
+              <ul className="flex flex-col gap-3 text-[0.8125rem]">
                 {recentJobs.map((j) => (
                   <li key={j.id} className="flex flex-col gap-1">
                     <div className="flex items-center justify-between gap-2">
@@ -327,7 +327,7 @@ export default async function AssetLibrary({
           </Card>
           <Card>
             <h2 className="mb-1 font-medium">Free photos, videos and sounds</h2>
-            <p className="mb-3 text-[13px] text-fg-muted">
+            <p className="mb-3 text-[0.8125rem] text-fg-muted">
               Search free libraries such as Pexels, Unsplash and Wikimedia Commons. Only files you may use in ads and
               change are shown, and the credit is saved with each one.
             </p>
@@ -338,7 +338,7 @@ export default async function AssetLibrary({
           </Card>
           <Card>
             <h2 className="mb-1 font-medium">Studio pictures from your photo</h2>
-            <p className="mb-3 text-[13px] text-fg-muted">
+            <p className="mb-3 text-[0.8125rem] text-fg-muted">
               Take a photo of your product and get clean studio pictures of it, ready to post.
             </p>
             <Button asChild variant="secondary">
@@ -347,7 +347,7 @@ export default async function AssetLibrary({
           </Card>
           <Card>
             <h2 className="mb-1 font-medium">Generate an image</h2>
-            <p className="mb-3 text-[13px] text-fg-muted">
+            <p className="mb-3 text-[0.8125rem] text-fg-muted">
               Counts toward your AI spending limit. Asking again with the same words gives back the picture already
               made, at no cost; change the variation number for another take.
             </p>
@@ -392,7 +392,7 @@ export default async function AssetLibrary({
           </Card>
           <Card>
             <h2 className="mb-1 font-medium">Make a short video</h2>
-            <p className="mb-3 text-[13px] text-fg-muted">
+            <p className="mb-3 text-[0.8125rem] text-fg-muted">
               A 5 or 9 second clip, made in a few minutes and checked like an upload. It is charged per second only once
               it is made, and counts toward your AI spending limit.
             </p>
@@ -441,7 +441,7 @@ export default async function AssetLibrary({
                     </Select>
                   </Field>
                 </div>
-                <label className="mt-3 flex items-center gap-2 text-[13px]">
+                <label className="mt-3 flex items-center gap-2 text-[0.8125rem]">
                   <input type="checkbox" name="loop" /> Loop smoothly
                 </label>
               </Disclosure>
@@ -459,7 +459,7 @@ export default async function AssetLibrary({
           </Card>
           </>
           ) : (
-            <p className="text-[13px] text-fg-muted">Your Super Admin, admins and marketers add pictures and videos.</p>
+            <p className="text-[0.8125rem] text-fg-muted">Your Super Admin, admins and marketers add pictures and videos.</p>
           )}
         </div>
       </div>

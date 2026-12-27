@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { conclusionText, nextVariantName, points, slugFrom, testStatus, variantChangeLabel } from "@/lib/page-tests";
+import { conclusionText, nextVariantName, points, slugFrom, testStatus, variantChangeLabel, variantClosed, variantSlug } from "@/lib/page-tests";
 
 describe("page tests", () => {
   it("names statuses and results in plain words", () => {
@@ -12,6 +12,19 @@ describe("page tests", () => {
   it("makes a slug for the new page", () => {
     expect(slugFrom("B", "about")).toBe("about-b");
     expect(slugFrom("New headline!", "/offers")).toBe("offers-new-headline");
+  });
+
+  it("defaults a version's address to the last path segment, free across tests", () => {
+    expect(variantSlug("B", "/blog/monsoon-getaways", [])).toBe("monsoon-getaways-b");
+    expect(variantSlug("B", "/", [])).toBe("home-b");
+    expect(variantSlug("B", "/blog/monsoon-getaways", ["/blog/monsoon-getaways-b"])).toBe("monsoon-getaways-b-2");
+    expect(variantSlug("B", "/about", ["/about-b", "/about-b-2"])).toBe("about-b-3");
+  });
+
+  it("knows a version that can never go live", () => {
+    expect(variantClosed("superseded")).toBe(true);
+    expect(variantClosed("rejected")).toBe(true);
+    expect(variantClosed("draft")).toBe(false);
   });
 
   it("picks a version name not in use yet", () => {

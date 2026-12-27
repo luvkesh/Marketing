@@ -5,9 +5,10 @@
  */
 import type { Schemas } from "@mos/api-client";
 
-import { formatMetric, minorToMajor } from "./metrics";
+import { formatMetric } from "./metrics";
 import { minorToDecimal } from "./money";
 import { modelName, symbolOf, type Value } from "./commercial";
+import { moneyValue } from "./payment-links";
 import { sourceLabel } from "./sales";
 
 // The generated types with each MetricValue loosened to what the pages read (`period` is
@@ -22,22 +23,39 @@ export interface MoneySummary {
   data_realm: string;
   /** The window's currencies, for the "₹1" in the labels. */
   currencies?: string[];
-  spend: { currency: string; confirmed_minor: number; estimated_minor: number }[];
+  spend: { currency: string; confirmed_minor: number; estimated_minor: number; value?: { notes?: string[] } }[];
   ai_cost: { currency: string; cost_minor: number; calls: number }[];
+  /** AI cost per new customer, when AI is billed in another currency than the ads. */
+  cac_ai?: CsvValue | null;
   customers: { new: number; returning: number; orders_without_customer: number };
   roas: { model: string; by_channel: { channel: string; value: CsvValue }[] }[];
 }
 
-/**
- * Money recorded against payment links in the same days (`/payment-links-summary`), as the
- * Money page shows it; null for sample numbers, which have none (payments are real money).
- * Already inside Sales after refunds: the file lists it beside it, never adds it.
- */
-export interface LinksMoney {
-  received: CsvValue;
+/** Money from payment links on the Money page (`/payment-links-summary`); real numbers only. */
+export interface LinksSummary {
   payments: number;
+  /** In minor units, as the API gives it. */
+  received: CsvValue;
   links: { name: string; code: string; payments: number; received: CsvValue }[];
 }
+
+/** The note the API puts on spend and every figure divided by it when spend covers only some days. */
+export const SPEND_COVERAGE = "Ad spend covers ";
+
+/** "Ad spend covers 30 of 90 days only: ...", or null when spend covers every day (or none). */
+export function spendCoverage(spend: { value?: { notes?: string[] | null } }[]): string | null {
+  for (const s of spend) {
+    const found = (s.value?.notes ?? []).find((n) => n.startsWith(SPEND_COVERAGE));
+    if (found) return found;
+  }
+  return null;
+}
+
+/** The note that says why no sale could be credited to a campaign under this way of crediting. */
+export const CREDIT_BLOCKED = "No sale can be credited to a campaign this way: ";
+
+export const creditBlocked = (found: Pick<CampaignMoney, "notes">): string | null =>
+  found.notes.find((n) => n.startsWith(CREDIT_BLOCKED)) ?? null;
 
 interface ChangeLike {
   change: { status: string; value?: string | null; reason?: string | null };
@@ -149,13 +167,17 @@ const plainValue = (v: CsvValue) => (v.status === "ok" && v.value != null ? v.va
 const why = (v: CsvValue) => (v.status === "ok" ? "" : plainReason(v.reason));
 const realmWord = (realm: string) => (realm === "demo" ? "sample" : "real");
 
-/** Why a compared figure is missing, naming the period: the one before may be the missing one. */
-export function whyMissing(now: CsvValue, before: CsvValue): string {
+/**
+ * Why a compared figure is missing, naming the period: the one before may be the missing one.
+ * With both there, why the change in percent is missing (the period before was zero).
+ */
+export function whyMissing(now: CsvValue, before: CsvValue, change?: Pick<CsvValue, "status" | "reason">): string {
   const a = why(now);
   const b = why(before);
   if (a && b) return a === b ? `Both periods: ${a}` : `These days: ${a} / Before: ${b}`;
   if (a) return `These days: ${a}`;
-  return b ? `Before: ${b}` : "";
+  if (b) return `Before: ${b}`;
+  return change && change.status !== "ok" ? `Change: ${plainReason(change.reason)}` : "";
 }
 
 /**
@@ -168,7 +190,7 @@ export function moneyCsv(
   campaigns: CampaignMoney,
   fallback = "INR",
   summary?: MoneySummary,
-  links?: LinksMoney | null,
+  links?: LinksSummary | null,
 ): string {
   const currencies = currenciesOf(compared.rows);
   const out = [
@@ -195,7 +217,7 @@ export function moneyCsv(
         plainValue(r.before),
         plainValue(r.change),
         r.now.classification,
-        whyMissing(r.now, r.before),
+        whyMissing(r.now, r.before, r.change),
         realmWord(compared.data_realm),
       ]),
     );
@@ -238,7 +260,13 @@ export function moneyCsv(
       ]),
     );
   }
-  if (summary) out.push("", ...summaryLines(summary, campaigns.model, fallback), ...linkLines(links ?? null, summary.data_realm));
+  const blocked = creditBlocked(campaigns);
+  if (blocked && campaigns.lines.length === 0) {
+    // The page says why the list is empty: so does the file, never an empty section.
+    out.push(csvLine(["by_campaign", "", "", "", "", "", "", "", modelName(campaigns.model), blocked, realmWord(campaigns.data_realm)]));
+  }
+  if (summary) out.push("", ...summaryLines(summary, campaigns.model, fallback));
+  if (links) out.push("", ...linkLines(links, realmWord(campaigns.data_realm)));
   return `${out.join("\r\n")}\r\n`;
 }
 
@@ -265,6 +293,8 @@ function summaryLines(s: MoneySummary, model: string, fallback = "INR"): string[
       ]),
     );
   }
+  const partly = spendCoverage(s.spend);
+  if (partly) out.push(csvLine(["spend_days", "Days with ad spend readings", "", "", "note", partly, data]));
   for (const l of s.spend) {
     out.push(csvLine(["spend_split", "Ad spend confirmed", l.currency, minorToDecimal(l.confirmed_minor, l.currency), "measured", "", data]));
     out.push(
@@ -279,6 +309,11 @@ function summaryLines(s: MoneySummary, model: string, fallback = "INR"): string[
     out.push(csvLine(["ai_use", "AI cost", a.currency, minorToDecimal(a.cost_minor, a.currency), "calculated", "", data]));
     out.push(csvLine(["ai_use", "AI requests", "", String(a.calls), "measured", "", data]));
   }
+  if (s.cac_ai) {
+    out.push(
+      csvLine(["ai_use", "AI cost to win a new customer", s.cac_ai.currency ?? "", plainValue(s.cac_ai), s.cac_ai.classification, why(s.cac_ai), data]),
+    );
+  }
   const c = s.customers;
   if (c.new + c.returning + c.orders_without_customer === 0) {
     out.push(csvLine(["customers", "Customers", "", "", "unavailable", "No orders in these days.", data]));
@@ -290,27 +325,35 @@ function summaryLines(s: MoneySummary, model: string, fallback = "INR"): string[
   return out;
 }
 
-/** A money MetricValue (integer minor units) in major units, as the other amounts are written. */
-function majorValue(v: CsvValue): string {
-  return v.status === "ok" && v.value != null && v.currency ? minorToMajor(v.value, v.currency) : "";
-}
-
-/** The Money page's "Money from payment links": all links, then each link, most money first. */
-function linkLines(links: LinksMoney | null, realm: string): string[] {
-  const data = realmWord(realm);
-  if (!links) {
-    const reason = realm === "demo" ? "Sample numbers have no payment-link money: payments are real money." : "Payment-link money could not be read.";
-    return [csvLine(["payment_links", "Received through links", "", "", "unavailable", reason, data])];
-  }
-  const r = links.received;
-  const out = [
-    csvLine(["payment_links", "Received through links (already inside Sales after refunds)", r.currency ?? "", majorValue(r), r.classification, why(r), data]),
-    csvLine(["payment_links", "Payments through links", "", String(links.payments), "measured", "", data]),
-  ];
-  for (const l of links.links) {
-    const v = l.received;
-    out.push(csvLine(["payment_links", `${l.name} (${l.code})`, v.currency ?? "", majorValue(v), v.classification, why(v), data]));
-    out.push(csvLine(["payment_links", `${l.name} (${l.code}) payments`, "", String(l.payments), "measured", "", data]));
+/** Money from payment links, as the Money page shows it: already inside the sales above. */
+function linkLines(l: LinksSummary, data: string): string[] {
+  const major = (v: CsvValue) => (v.status === "ok" ? (moneyValue(v.value, v.currency) ?? "") : "");
+  const out = [csvLine(["section", "figure", "currency", "value", "payments", "kind_of_number", "why_missing", "data"])];
+  out.push(
+    csvLine([
+      "payment_links",
+      "Received through links (already in sales)",
+      l.received.currency ?? "",
+      major(l.received),
+      String(l.payments),
+      l.received.classification,
+      why(l.received),
+      data,
+    ]),
+  );
+  for (const link of l.links) {
+    out.push(
+      csvLine([
+        "payment_links",
+        `${link.name} (${link.code})`,
+        link.received.currency ?? "",
+        major(link.received),
+        String(link.payments),
+        link.received.classification,
+        why(link.received),
+        data,
+      ]),
+    );
   }
   return out;
 }

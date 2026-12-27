@@ -83,13 +83,18 @@ function periods(content: Record<string, unknown>): Period[] {
   return Array.isArray(raw) ? (raw as Period[]) : [];
 }
 
+/** Opening to closing; a closing time before the opening time is on the next day. */
+export function hoursSpan(open: string, close: string): string {
+  return `${open} to ${close}${close && open && close < open ? " the next day" : ""}`;
+}
+
 /** The week as lines, Monday first: "Monday: 10:00 to 19:00" or "Sunday: closed". */
 export function weekLines(content: Record<string, unknown>): string[] {
   const all = periods(content);
   return DAYS.map((d) => {
     const mine = all
       .filter((p) => p.day === d)
-      .map((p) => `${p.open} to ${p.close}`);
+      .map((p) => hoursSpan(p.open, p.close));
     return `${dayName(d)}: ${mine.length ? mine.join(", ") : "closed"}`;
   });
 }
@@ -151,7 +156,7 @@ export function updateLine(u: {
     case "special_hours": {
       const day = u.starts_on ? dayText(u.starts_on) : "";
       const name = str(c.name);
-      const hours = c.closed ? "closed" : `${str(c.open)} to ${str(c.close)}`;
+      const hours = c.closed ? "closed" : hoursSpan(str(c.open), str(c.close));
       return `${name ? `${name}, ` : ""}${day}: ${hours}`;
     }
     case "photo":
@@ -308,5 +313,14 @@ export function tileState(
 /** Why an offer's link is refused before it is sent, or null: Google takes only https:// links. */
 export function offerLinkProblem(link: string): string | null {
   if (!link) return null;
-  return /^https:\/\/[^\s/?#]+\.[^\s]+$/i.test(link) ? null : "The link to use the offer must start with https://.";
+  return HTTPS_LINK.test(link) ? null : "The link to use the offer must start with https://.";
+}
+
+/** A web address Google takes for a post's button or an offer's link. */
+const HTTPS_LINK = /^https:\/\/[^\s/?#]+\.[^\s]+$/i;
+
+/** Why an update's button link would be refused, or null when it is fine (or not needed). */
+export function buttonLinkProblem(link: string): string | null {
+  if (!link) return null;
+  return HTTPS_LINK.test(link) ? null : "The button link must start with https://, such as https://example.com/book.";
 }

@@ -13,12 +13,14 @@ from httpx import AsyncClient
 from sqlalchemy import select
 
 from mos.community import external
+from mos.community.models import CommunitySource
 from mos.connectors import registry
 from mos.connectors.simulated.community_posting import SimulatedCommunityPoster
 from mos.core.db import OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.governance.models import ActionRequest, Approval
 from mos.iam.permissions import permissions_for
+from mos.tenancy.models import Brand
 from tests import helpers
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client, user_id_of
@@ -251,9 +253,11 @@ async def test_at_l4_a_reply_is_routine_only_where_replies_are_welcome_and_under
 ) -> None:
     await connect(t)
     await desk.level(4)
+    # The community's rules refuse an agent too, at every level: not welcome, or capped.
     unwelcome = await found(t, replies_welcome=False)
     asked = await desk.ask(await drafted(t, unwelcome[0]))
-    assert await desk.attempt(s3_store, asked) == "awaiting_approval"
+    assert await desk.attempt(s3_store, asked) == "failed"
+    assert await denied_with(desk, asked) == "brand_replies_not_welcome"
 
     capped = await found(t, daily_reply_cap=1)
     name = await brand_name(t)
@@ -262,7 +266,97 @@ async def test_at_l4_a_reply_is_routine_only_where_replies_are_welcome_and_under
     two = await desk.ask(
         await drafted(t, capped[1], f"Cash helps at the counter. We at {name} know.")
     )
-    assert await desk.attempt(s3_store, two) == "awaiting_approval"
+    assert await desk.attempt(s3_store, two) == "failed"
+    assert await denied_with(desk, two) == "daily_reply_cap_reached"
+
+
+async def denied_with(desk: Desk, reply_id: str) -> str:
+    async with tenant_session(desk.owner, desk.test_db.app_maker) as session:
+        row = await external.get(session, desk.brand, UUID(reply_id))
+        request = await session.get(ActionRequest, row.action_request_id)
+        assert request is not None
+        assert request.decision == "deny"
+        return str(request.reasons[-1]["code"])
+
+
+async def test_a_persons_reply_keeps_the_communitys_cap_and_welcome(t: Team) -> None:
+    await connect(t)
+    name = await brand_name(t)
+    capped = await found(t, daily_reply_cap=2)
+    words = (
+        "Keep your ticket handy.",
+        "Cash helps at the counter.",
+        "The e-VOA is quicker online.",
+    )
+    made = [await drafted(t, capped[i], f"{w} I work at {name}.") for i, w in enumerate(words)]
+    for draft in made[:2]:
+        r = await approve(t, draft)
+        assert r.status_code == 201, r.text
+        posted = await t.made("owner", "POST", f"/external-replies/{r.json()['id']}/post", None)
+        assert posted["status"] == "posted"
+    r = await approve(t, made[2])
+    assert (r.status_code, r.json()["code"]) == (422, "daily_reply_cap_reached")
+    assert "at most 2 replies a day" in r.json()["title"]
+
+    unwelcome = await found(t, replies_welcome=False)
+    r = await approve(
+        t, await drafted(t, unwelcome[0], f"Book the fort tour early. I work at {name}.")
+    )
+    assert (r.status_code, r.json()["code"]) == (422, "brand_replies_not_welcome")
+    # Where a person posts it themselves, the rules hold too.
+    elsewhere = await found(t, "stackexchange", replies_welcome=False, ai_replies_allowed=False)
+    text = f"Print the hotel voucher before you land. We at {name} see this a lot."
+    r = await approve(t, await drafted(t, elsewhere[0], text))
+    assert (r.status_code, r.json()["code"]) == (422, "brand_replies_not_welcome")
+
+
+async def test_the_daily_cap_counts_the_brands_own_day(
+    t: Team, desk: Desk, test_db: DbHandles
+) -> None:
+    from datetime import UTC, datetime
+
+    await connect(t)
+    (thread, *_) = await found(t, daily_reply_cap=1)
+    r = await approve(t, await drafted(t, thread))
+    assert r.status_code == 201, r.text
+    async with tenant_session(desk.owner, test_db.app_maker) as session:
+        brand = await session.get(Brand, desk.brand)
+        assert brand is not None
+        brand.timezone = "Asia/Kolkata"
+        row = await external.get(session, desk.brand, UUID(r.json()["id"]))
+        # Approved at 00:30 India time (19:00 UTC the day before): the India day counts.
+        row.created_at = datetime(2026, 12, 23, 19, 0, tzinfo=UTC)
+        await session.flush()
+        source = await session.get(CommunitySource, row.source_id)
+        assert source is not None
+        late = datetime(2026, 12, 23, 23, 0, tzinfo=UTC)  # 04:30 on the 24th in India
+        assert await external.refusals(session, source, "person", "user", now=late)
+        before = datetime(2026, 12, 23, 18, 0, tzinfo=UTC)  # 23:30 on the 23rd in India
+        assert await external.refusals(session, source, "person", "user", now=before) == ()
+
+
+async def test_a_reply_that_did_not_go_out_gives_its_draft_back(t: Team) -> None:
+    await connect(t)
+    (thread, *_) = await found(t)
+    draft = await drafted(t, thread)
+    r = await approve(t, draft)
+    assert r.status_code == 201, r.text
+    accounts = (await t.call("owner", "GET", "/integrations")).json()
+    for account in accounts:
+        if account["platform"] == "simulated_reddit" and account["status"] == "connected":
+            await t.made("owner", "POST", f"/integrations/{account['id']}/revoke", {})
+    failed = await t.made("owner", "POST", f"/external-replies/{r.json()['id']}/post", None)
+    assert failed["status"] == "failed"
+    assert "not connected any more" in failed["reason"]
+    assert "revoked" not in failed["reason"]
+    listed = (await t.call("viewer", "GET", f"/community-drafts?thread_id={thread['id']}")).json()
+    assert {d["id"]: d["status"] for d in listed}[draft["id"]] == "draft"
+    ref = await connect(t)
+    again = await approve(t, draft)
+    assert again.status_code == 201, again.text
+    posted = await t.made("owner", "POST", f"/external-replies/{again.json()['id']}/post", None)
+    assert posted["status"] == "posted"
+    assert len(twin().replies(ref)) == 1
 
 
 @pytest.mark.parametrize("level", [1, 3, 4, 5])

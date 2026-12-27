@@ -48,7 +48,6 @@ from mos.integrations.credentials import CredentialAccess
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
 from mos.outbox import service as outbox
-from mos.tenancy.models import Brand
 
 ACTION: Final = "email.test_send"
 PREFIX: Final = "[Test] "
@@ -218,7 +217,7 @@ async def _message(
     adaptation = await session.get(ChannelAdaptation, campaign.adaptation_id)
     assert adaptation is not None  # noqa: S101 (composite FK)
     content = campaigns.variant_content(campaign, campaigns.content_of(adaptation), row.variant)
-    brand = await session.scalar(select(Brand.name).where(Brand.id == row.brand_id)) or ""
+    sender = await sending.sender_of(session, row.brand_id)
     link = unsubscribe.links(mail, row.organization_id, row.id)
     return EmailMessage(
         key=test_key(row.id),
@@ -226,7 +225,12 @@ async def _message(
         from_address=campaign.from_address,
         from_name=campaign.from_name,
         subject=PREFIX + content["subject"],
-        text=sending.footer(f"{content['text'].rstrip()}\n\n{NOTE}", brand, link.page),
+        text=sending.footer(
+            f"{sending.opening(content['text'], content['preheader']).rstrip()}\n\n{NOTE}",
+            sender,
+            link.page,
+            test=True,
+        ),
         content_hash=campaigns.variant_hash(campaign, row.variant),
         headers=link.headers(),
         preheader=content["preheader"],

@@ -89,7 +89,8 @@ export function LeaveLink({ href, className, children }: { href: string; classNa
                 Leave without saving
               </Button>
               <DialogClose asChild>
-                <Button>Stay on this step</Button>
+                {/* The safe choice has focus first: Enter twice must not throw the typing away. */}
+                <Button autoFocus>Stay on this step</Button>
               </DialogClose>
             </div>
           </div>

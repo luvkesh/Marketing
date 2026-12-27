@@ -569,12 +569,13 @@ class Filter:
     ``q``: part of a name or an email address, or four or more digits of a phone number,
     case ignored. ``reachable_on``: only contacts that channel can reach now;
     ``unreachable_on``: only contacts it cannot (no address, no consent, opted out or
-    suppressed)."""
+    suppressed). ``realm``: only live or only sample (demo) contacts; None: both."""
 
     q: str | None = None
     tag: str | None = None
     reachable_on: str | None = None
     unreachable_on: str | None = None
+    realm: str | None = None
 
     def narrows(self) -> bool:
         return bool((self.q or "").strip() or (self.tag or "").strip()) or bool(
@@ -626,6 +627,8 @@ def filtered(stmt: Any, brand_id: UUID, where: Filter) -> Any:
         stmt = stmt.where(reachable_clause(where.reachable_on))
     if where.unreachable_on is not None:
         stmt = stmt.where(unreachable_clause(where.unreachable_on))
+    if where.realm is not None:
+        stmt = stmt.where(Contact.data_realm == where.realm)
     return stmt
 
 
@@ -885,6 +888,7 @@ async def rejoin(
     evidence: str,
     *,
     source_ref: str | None = None,
+    occurred_at: datetime | None = None,
 ) -> Rejoined:
     """The customer takes back their own stop (owner, 2026-12-23: "They can add themselves
     again"): START on WhatsApp, or "Subscribe me again" on the email unsubscribe page. Their
@@ -893,13 +897,21 @@ async def rejoin(
     when they had agreed before, records that agreement again, under the same privacy notice
     they agreed to then. With no earlier agreement they are off the list but still wait for
     an opt-in: nothing in this message showed them a notice. Doing it again changes
-    nothing."""
+    nothing.
+
+    ``occurred_at`` is when they asked (a WhatsApp message's time); a request older than
+    their newest opt-out changes nothing, so a START that arrives after a later STOP never
+    turns them back on (t3-5)."""
     _check(method in ("resubscribe", "whatsapp_start"), "validation_failed", "a customer's own way")
     address_hash = contact.email_hash if channel == "email" else contact.phone_hash
     if address_hash is None:
         raise ProblemError(409, "no_address", "the contact has no address on that channel")
     now = datetime.now(UTC)
     evidence = " ".join(evidence.split())[:MAX_EVIDENCE]
+    if occurred_at is not None:
+        newest = (await current_consent(session, [contact.id], channel)).get(contact.id)
+        if newest is not None and newest.status == "opted_out" and newest.occurred_at > occurred_at:
+            return Rejoined(False, False)
     row = await session.scalar(
         select(Suppression)
         .where(
@@ -953,6 +965,7 @@ async def rejoin(
             status="opted_in",
             method=method,
             evidence=evidence,
+            occurred_at=occurred_at,
             notice_version=earlier.notice_version,
         ),
         methods=(method,),

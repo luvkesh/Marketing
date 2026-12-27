@@ -326,7 +326,7 @@ export default async function Setup({
                 <Link href={`${base}?step=start&edit=1`} className="text-sm font-medium text-fg-muted hover:text-fg">
                   Use a different address
                 </Link>
-                <span className="text-[13px] text-fg-muted">This page moves on by itself.</span>
+                <span className="text-[0.8125rem] text-fg-muted">This page moves on by itself.</span>
               </>
             }
           >
@@ -388,7 +388,7 @@ export default async function Setup({
                 <span aria-hidden="true" className="mos-chip-box" />
                 This is our own website, and the AI may read it
               </label>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 We read public pages only and follow your site&apos;s robots.txt file. Your Instagram username is saved so your AI team
                 knows where you post;{" "}
                 {instagramOpen
@@ -566,7 +566,7 @@ export default async function Setup({
             stops={stops}
             defaultIndex={spendAt}
           />
-          <p className="-mt-2 text-[13px] text-fg-muted">Just a rough idea. Spending limits are set separately, on Budgets.</p>
+          <p className="-mt-2 text-[0.8125rem] text-fg-muted">Just a rough idea. Spending limits are set separately, on Budgets.</p>
         </QuestionCard>
       </ActionForm>
     );
@@ -635,7 +635,7 @@ export default async function Setup({
           />
           {objectives.some((o) => !QUICK_GOALS.some((g) => g.name.toLowerCase() === o.name.toLowerCase())) ? (
             <div className="flex flex-col gap-2">
-              <p className="text-[13px] font-medium">Your own goals, saved</p>
+              <p className="text-[0.8125rem] font-medium">Your own goals, saved</p>
               <ul className="mos-chips" aria-label="Your own goals">
                 {objectives
                   .filter((o) => !QUICK_GOALS.some((g) => g.name.toLowerCase() === o.name.toLowerCase()))
@@ -648,7 +648,7 @@ export default async function Setup({
             </div>
           ) : null}
           {objectives.length ? (
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               Saved goals are changed or removed on the{" "}
               <Link className="text-accent hover:underline" href={`${brandBase}/objectives`}>
                 Goals
@@ -672,7 +672,7 @@ export default async function Setup({
               </Select>
             </Field>
           </div>
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             Goals run for the next 12 months. The number that shows each one is working is set on the{" "}
             <Link className="text-accent hover:underline" href={`${brandBase}/objectives`}>
               Goals
@@ -702,7 +702,7 @@ export default async function Setup({
                     <SiteLogo sources={logoSourcesOf(idea.domain)} fallback={<Art name="sparkles" size={40} />} />
                     <div className="mos-list-row-main">
                       <p className="truncate font-semibold">{idea.name}</p>
-                      <p className="line-clamp-2 text-[13px] text-fg-muted">{[idea.domain, idea.why].filter(Boolean).join(" · ")}</p>
+                      <p className="line-clamp-2 text-[0.8125rem] text-fg-muted">{[idea.domain, idea.why].filter(Boolean).join(" · ")}</p>
                     </div>
                     <ActionForm
                       action={addCompetitor.bind(null, org, brand)}
@@ -729,11 +729,11 @@ export default async function Setup({
                     <p className="truncate font-semibold" title={c.name}>
                       {c.name}
                     </p>
-                    <p className="truncate text-[13px] text-fg-muted">
+                    <p className="truncate text-[0.8125rem] text-fg-muted">
                       {[...c.domains, ...(c.social_handles.instagram ? [`Instagram @${c.social_handles.instagram}`] : [])].join(" · ") ||
                         "No website given"}
                     </p>
-                    {c.notes ? <p className="line-clamp-2 text-[13px] text-fg-muted">{c.notes}</p> : null}
+                    {c.notes ? <p className="line-clamp-2 text-[0.8125rem] text-fg-muted">{c.notes}</p> : null}
                   </div>
                   <div className="mos-list-row-actions">
                     <Link className="text-sm font-medium text-accent hover:underline" href={`${brandBase}/competitors`}>
@@ -801,7 +801,7 @@ export default async function Setup({
                     <p className="font-semibold">
                       {adPlatformLabel(a.platform)} {adAccountShown(a.platform, a.account_ref)}
                     </p>
-                    <p className="text-[13px] text-fg-muted">
+                    <p className="text-[0.8125rem] text-fg-muted">
                       {[a.display_name, a.manager_ref ? `under ${adAccountShown(a.platform, a.manager_ref)}` : null, a.currency, "waiting to be connected"]
                         .filter(Boolean)
                         .join(" · ")}
@@ -829,7 +829,7 @@ export default async function Setup({
               currency={currency}
             />
           </ActionForm>
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             These accounts connect once Meta and Google have approved {SITE_NAME}&apos;s ads access. You don&apos;t need to do
             anything for that. Spending limits are set on the{" "}
             <Link className="text-accent hover:underline" href={`${brandBase}/budgets`}>
@@ -873,7 +873,7 @@ export default async function Setup({
             }
             returnTo={`${base}?step=accounts`}
           />
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             Email sending, practice accounts and platforms connected by an account ID are on the{" "}
             <Link className="text-accent hover:underline" href={`${brandBase}/integrations`}>
               Connected accounts
@@ -923,7 +923,7 @@ export default async function Setup({
             <OrbitArt centre={left === 0 ? "party-popper" : "rocket"} />
           </div>
         </div>
-        <p className="text-[13px] font-medium">When you have a few more minutes</p>
+        <p className="text-[0.8125rem] font-medium">When you have a few more minutes</p>
         <ul className="-mt-3 list-disc pl-5 text-sm text-fg-muted">
           <li>
             <Link className="text-accent hover:underline" href={`${brandBase}/guidelines`}>
@@ -956,7 +956,7 @@ export default async function Setup({
           <h1 className="mos-premium text-[2.4rem] leading-tight text-fg sm:text-5xl">
             {thisBrand ? `Set up ${thisBrand.name}` : "Set up your business"} <span className="mos-hand">in 3 minutes</span>
           </h1>
-          <p className="text-[15px] text-fg-muted">
+          <p className="text-[0.9375rem] text-fg-muted">
             {left === 0
               ? "Every step is done. Come back any time to change an answer."
               : `${left} of ${setup.total} short steps left, plus one optional. Each one saves as you go, so you can stop any time and pick up where you left off.`}

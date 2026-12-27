@@ -16,7 +16,7 @@ that mail clients send (RFC 8058), does.
 """
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -31,7 +31,13 @@ from mos.contacts.models import Contact
 from mos.core.db import OrgContext
 from mos.core.errors import not_found
 from mos.email import campaigns
-from mos.email.models import CampaignMessage, EmailCampaign, MessageEvent, parse_key
+from mos.email.models import (
+    CampaignMessage,
+    EmailCampaign,
+    MessageEvent,
+    TestSend,
+    parse_key,
+)
 from mos.integrations.models import IntegrationAccount
 from mos.tenancy.models import Brand, Organization
 
@@ -195,6 +201,11 @@ class Unsubscribe:
     # The address with most of its local part hidden, so the page names whose it is.
     address: str
     unsubscribed: bool
+    # "Subscribe me again" can work: only their own unsubscribe stops the address, not a
+    # bounce, a spam complaint or a person's do-not-contact entry (t3-8).
+    can_rejoin: bool = False
+    # The link of a test copy a team member sent themselves: it changes nothing (t3-7).
+    test: bool = False
 
 
 def hint(address: str) -> str:
@@ -229,17 +240,37 @@ async def _state(session: AsyncSession, message: CampaignMessage, contact: Conta
     consent = (await contacts.current_consent(session, [contact.id], "email")).get(contact.id)
     blocked = await contacts.suppressed(session, "email", [contact.email_hash or ""])
     done = bool(blocked) or (consent is not None and consent.status == "opted_out")
+    own = all(reason == contacts.OPT_OUT_REASON["email"] for reason in blocked.values())
     organization = (
         await session.scalar(
             select(Organization.name).where(Organization.id == message.organization_id)
         )
         or ""
     )
-    return Unsubscribe(brand, organization, hint(contact.email), done)
+    return Unsubscribe(brand, organization, hint(contact.email), done, done and own)
+
+
+async def _test_copy(session: AsyncSession, message_id: UUID) -> Unsubscribe | None:
+    """The state a test copy's link shows (``mos.email.proofs``): nothing to unsubscribe,
+    since it went to a team member who asked for it, so every use of it changes nothing and
+    says so (t3-7). None when the id is not a test send's."""
+    test = await session.get(TestSend, message_id)
+    if test is None:
+        return None
+    brand = await session.scalar(select(Brand.name).where(Brand.id == test.brand_id)) or ""
+    organization = (
+        await session.scalar(
+            select(Organization.name).where(Organization.id == test.organization_id)
+        )
+        or ""
+    )
+    return Unsubscribe(brand, organization, "", False, test=True)
 
 
 async def look(session: AsyncSession, message_id: UUID) -> Unsubscribe:
     """What the unsubscribe page shows; changes nothing."""
+    if (copy := await _test_copy(session, message_id)) is not None:
+        return copy
     message, contact = await _target(session, message_id)
     return await _state(session, message, contact)
 
@@ -247,10 +278,12 @@ async def look(session: AsyncSession, message_id: UUID) -> Unsubscribe:
 async def unsubscribe(
     session: AsyncSession, ctx: OrgContext, message_id: UUID, *, one_click: bool
 ) -> Unsubscribe:
-    """Opt the message's contact out of the brand's email; doing it again changes nothing."""
+    """Opt the message's contact out of the brand's email; doing it again changes nothing.
+    A test copy's link changes nothing (its one-click POST is answered, not refused)."""
+    if (copy := await _test_copy(session, message_id)) is not None:
+        return copy
     message, contact = await _target(session, message_id)
     now = datetime.now(UTC)
-    current = await _state(session, message, contact)
     consent = (await contacts.current_consent(session, [contact.id], "email")).get(contact.id)
     # Recorded also when a bounce or a person suppressed the address before: they asked.
     if consent is None or consent.status != "opted_out":
@@ -270,7 +303,7 @@ async def unsubscribe(
         )
     await _record(session, message, "unsubscribe", f"unsubscribe:{message.id}", now)
     await session.flush()
-    return Unsubscribe(current.brand, current.organization, current.address, True)
+    return replace(await _state(session, message, contact), unsubscribed=True)
 
 
 async def resubscribe(session: AsyncSession, ctx: OrgContext, message_id: UUID) -> Unsubscribe:
@@ -278,6 +311,8 @@ async def resubscribe(session: AsyncSession, ctx: OrgContext, message_id: UUID) 
     owner 2026-12-23: "They can add themselves again"); doing it again changes nothing. Only
     an unsubscribe of theirs is taken back: a bounce, a spam complaint or a person's entry
     on the do-not-contact list stays (``contacts.rejoin``)."""
+    if (copy := await _test_copy(session, message_id)) is not None:
+        return copy
     message, contact = await _target(session, message_id)
     await contacts.rejoin(
         session,

@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
+from mos.core.errors import ProblemError
 from mos.measurement.values import MetricValue
 from mos.reputation import replies
 from mos.reputation import service as reviews
@@ -113,10 +114,25 @@ async def list_reviews(
     flag: Flag | None = None,
     channel: str | None = None,
     limit: Annotated[int, Query(ge=1, le=500)] = 200,
+    before_at: datetime | None = None,
+    before_id: UUID | None = None,
 ) -> Any:
+    """Newest first. For the next page, pass the last review's ``reviewed_at`` and ``id`` as
+    ``before_at`` and ``before_id``."""
+    if (before_at is None) != (before_id is None):
+        raise ProblemError(
+            422, "validation_failed", "give both before_at and before_id, or neither"
+        )
+    before = (before_at, before_id) if before_at is not None and before_id is not None else None
     async with tenant_session(s.ctx, maker) as session:
         return await reviews.listed(
-            session, s.brand_id, status=status, flag=flag, channel=channel, limit=limit
+            session,
+            s.brand_id,
+            status=status,
+            flag=flag,
+            channel=channel,
+            limit=limit,
+            before=before,
         )
 
 

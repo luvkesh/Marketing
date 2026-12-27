@@ -82,8 +82,8 @@ export function sourceName(source: { name: string; connector?: string | null }):
 
 /** What connecting a platform brings, in one short line for its connect tile. */
 const BRINGS: Record<string, string> = {
-  instagram: "Your account's reach, read every few hours.",
-  facebook_pages: "Your Page's reach and post numbers.",
+  instagram: "Posts, carousels, reels and stories, and your account's reach.",
+  facebook_pages: "Posts, photos, videos and reels on your Page, and its numbers.",
   ga4: "Visits, sign-ups and sales on your website.",
   search_console: "What people search on Google to find you.",
   google_ads: "What your Google ads spend and bring in.",

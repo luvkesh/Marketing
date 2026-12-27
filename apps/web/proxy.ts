@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { PATH_HEADER, URL_HEADER } from "@/lib/page-title";
 import { ACCOUNT_SLOTS, ACTING_COOKIE, KEEP_SIGNED_OUT_SECONDS, accountCookie } from "@/lib/accounts";
 import { actingDecision } from "@/lib/acting-proxy";
+import { brokenAddressRewrite } from "@/lib/broken-address";
 import { signedOutCookie } from "@/lib/session";
 import { refreshSessionCookie } from "@/lib/session-refresh";
 
@@ -39,6 +40,31 @@ export async function proxy(request: NextRequest) {
     "base-uri 'self'",
     "object-src 'none'",
   ].join("; ");
+  // An address with a broken %-escape gets a not-found page instead of a bare 500
+  // (lib/broken-address.ts); every other address goes on as asked.
+  const broken = brokenAddressRewrite(request.nextUrl.pathname);
+  const response = broken !== null ? rewriteTo(request, broken) : await pageResponse(request);
+  response.headers.set("Content-Security-Policy", csp);
+  // On a deploy served over HTTPS, browsers are told to never fall back to plain HTTP.
+  if ((process.env.MOS_WEB_URL ?? "").startsWith("https://")) {
+    response.headers.set("Strict-Transport-Security", "max-age=31536000");
+  }
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("X-Frame-Options", "DENY");
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  return response;
+}
+
+function rewriteTo(request: NextRequest, pathname: string): NextResponse {
+  const target = request.nextUrl.clone();
+  target.pathname = pathname;
+  target.search = "";
+  return NextResponse.rewrite(target);
+}
+
+/** The response for an address as asked: refreshed sign-ins, the acting account, page headers. */
+async function pageResponse(request: NextRequest): Promise<NextResponse> {
   // The page asked for, so a layout can name the browser tab after it (lib/page-title.ts).
   // Set here, so whatever a client sends under this name is replaced.
   // Sign-ins on the own screens: new tokens just before the old ones end, for every account
@@ -110,15 +136,6 @@ export async function proxy(request: NextRequest) {
       } else response.cookies.delete(name);
     }
   }
-  response.headers.set("Content-Security-Policy", csp);
-  // On a deploy served over HTTPS, browsers are told to never fall back to plain HTTP.
-  if ((process.env.MOS_WEB_URL ?? "").startsWith("https://")) {
-    response.headers.set("Strict-Transport-Security", "max-age=31536000");
-  }
-  response.headers.set("X-Content-Type-Options", "nosniff");
-  response.headers.set("X-Frame-Options", "DENY");
-  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   return response;
 }
 

@@ -189,3 +189,26 @@ async def enforce_request_limit(
             {"retry_after_seconds": retry_after, "limit_per_minute": per_minute},
             headers={"Retry-After": str(retry_after)},
         )
+
+
+def public_key(kind: str, target: str) -> str:
+    """The bucket of one public address (a link's counts, or all unknown short codes): a
+    digest, so no identifier lands in Redis."""
+    return "pub:" + hashlib.sha256(f"{kind}\x00{target}".encode()).hexdigest()[:32]
+
+
+async def within_request_limit(
+    limiter: RateLimiter, key: str, *, per_minute: int, burst: int
+) -> bool:
+    """Take one request from the bucket; False when it is empty. For public addresses that
+    must keep working past the limit (a click still sends the visitor on, it is just not
+    counted). Like ``enforce_request_limit``, a Redis outage lets the request through."""
+    if per_minute == 0:
+        return True
+    spec = BucketSpec(capacity=burst, refill_per_second=per_minute / 60)
+    try:
+        wait = await limiter.try_acquire(API_BUCKET, key, spec)
+    except RedisError:
+        log.warning("request limit not checked: redis unavailable")
+        return True
+    return wait <= 0

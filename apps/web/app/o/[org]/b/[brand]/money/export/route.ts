@@ -34,17 +34,16 @@ export async function GET(request: Request, { params }: { params: Promise<{ org:
     const status = !compared.data ? compared.response.status : !campaigns.data ? campaigns.response.status : summary.response.status;
     return new NextResponse("Not available", { status });
   }
-  // Payments recorded against payment links are real money, so sample numbers have none; the
-  // same days as the numbers above, as on the page.
+  // Payments recorded against payment links are real money, so sample numbers have none (as on the page).
   const links =
     data_realm === "demo"
       ? null
       : await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/payment-links-summary", {
-          params: { path, query: { first_day: compared.data.first_day, last_day: compared.data.last_day } },
+          params: { path, query: { first_day: summary.data.first_day, last_day: summary.data.last_day } },
         });
   if (links && !links.data) return new NextResponse("Not available", { status: links.response.status });
   const name = `money-${compared.data.first_day}-to-${compared.data.last_day}${data_realm === "demo" ? "-demo" : ""}.csv`;
-  return new NextResponse(moneyCsv(compared.data, campaigns.data, currency, summary.data, links?.data ?? null), {
+  return new NextResponse(moneyCsv(compared.data, campaigns.data, currency, summary.data, links?.data), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="${name}"`,

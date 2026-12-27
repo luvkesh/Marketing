@@ -270,6 +270,7 @@ async def _outs(session: AsyncSession, budgets: list[Budget]) -> list[BudgetOut]
                     ahead_minor=u.ahead_minor,
                     spent_minor=u.estimated_minor + u.confirmed_minor,
                     today=usage.today(b.time_zone, now),
+                    spent_through=u.spent_through,
                 )
             )
             if u

@@ -3,6 +3,7 @@
 import { Button, FadeIn } from "@mos/ui";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { announce, keepPlace } from "@/lib/focus";
 import type { FormState } from "@/lib/form";
 
 import { ActionForm } from "./action-form";
@@ -12,6 +13,8 @@ import { ActionForm } from "./action-form";
  * clearly worded button to go ahead; "Keep it" steps back. For removals and other changes
  * a person should not make by a slip. Focus moves to the question when it opens, so a
  * keyboard or screen-reader user hears it, and back to the first button after "Keep it".
+ * When it is done the result is announced, and focus goes to the section's heading if the
+ * item went away with it.
  */
 export function ConfirmAction({
   action,
@@ -33,6 +36,7 @@ export function ConfirmAction({
 }) {
   const [asking, setAsking] = useState(false);
   const opened = useRef(false);
+  const group = useRef<HTMLDivElement>(null);
   const id = useId();
   const questionId = `${id}-question`;
   const buttonId = `${id}-ask`;
@@ -52,16 +56,27 @@ export function ConfirmAction({
   return (
     <FadeIn className="basis-full">
       <div
+        ref={group}
         role="group"
+        // The item usually goes away with this question (and the form with it, before it can
+        // say anything): from the press on, watch for that and put focus on the section's
+        // heading instead of losing it to the page, and say it was done.
+        onSubmitCapture={() => keepPlace(group.current, () => announce(`${label}: done.`)).restore()}
         aria-label={label}
         aria-describedby={questionId}
         className="flex flex-col gap-2 rounded-md border border-danger/25 bg-danger/5 p-3"
       >
-        <p id={questionId} tabIndex={-1} className="text-[13px] outline-none">
+        <p id={questionId} tabIndex={-1} className="text-[0.8125rem] outline-none">
           {question}
         </p>
         <div className="flex flex-wrap items-start gap-2">
-          <ActionForm action={action} submitLabel={confirmLabel} pendingLabel={pendingLabel} variant="danger" className="flex flex-col gap-2" />
+          <ActionForm
+            action={action}
+            submitLabel={confirmLabel}
+            pendingLabel={pendingLabel}
+            variant="danger"
+            className="flex flex-col gap-2"
+          />
           <Button type="button" variant="secondary" onClick={() => setAsking(false)}>
             {cancelLabel}
           </Button>

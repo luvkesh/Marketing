@@ -73,7 +73,7 @@ test("studio: the AI team makes a post that covers the inspiration ticked, and s
   await writer.getByLabel("Your idea").fill("");
   // A picture chosen by mistake can be taken out again before it is added.
   const drop = writer.getByTestId("inspiration-drop");
-  await drop.getByLabel("Choose a picture").setInputFiles({
+  await drop.getByLabel("Drop a picture here, or choose one").setInputFiles({
     name: "their-reel.png",
     mimeType: "image/png",
     buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64"),
@@ -140,7 +140,7 @@ test("studio: one creation box makes a picture with the effort picked, and takes
   await expect(box.getByText("Uses 35 credits.")).toBeVisible();
 
   // Files and links can be added and taken out again.
-  await box.getByLabel("Add pictures and videos").setInputFiles([
+  await box.getByLabel("Drop pictures and videos here, or choose files").setInputFiles([
     {
       name: "our-bag.png",
       mimeType: "image/png",

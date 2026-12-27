@@ -102,6 +102,18 @@ def test_every_format_has_a_shape_and_its_own_file_name() -> None:
     assert top >= 220 and SHAPES["tall"].view[1] + SHAPES["tall"].view[3] <= 1920 - 330
 
 
+def test_the_layout_and_its_check_stand_in_the_same_part_of_the_frame() -> None:
+    """What `balance` centres a scene in (motion.js) is what the filmer measures it in (motion.mjs)."""
+    frames = [
+        re.search(r"const FRAME = (\{.*?\});", (HERE / f).read_text(encoding="utf-8"))
+        for f in ("motion/motion.js", "motion.mjs")
+    ]
+    assert frames[0] and frames[1] and frames[0][1] == frames[1][1]
+    for name, shape in SHAPES.items():
+        lo, hi = json.loads(re.search(rf"{name}: (\[\d+, \d+\])", frames[0][1])[1])  # type: ignore[index]
+        assert 0 <= lo < hi <= shape.h
+
+
 def test_a_narrow_film_has_a_backdrop_and_keeps_the_wide_films_folders(tmp_path: Path) -> None:
     script = load(HERE / "examples/smoke.yaml")
     wide = _overlay_spec(script, "en")

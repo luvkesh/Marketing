@@ -24,14 +24,14 @@ from mos.audit import service as audit
 from mos.connectors.notices import ACTION, MAX_BRAND, WHATSAPP_ACTION
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, forbidden, not_found
-from mos.core.money import to_decimal
+from mos.core.money import format_minor
 from mos.governance import approvals
 from mos.governance import service as governance
 from mos.governance.models import ActionRequest, Approval
 from mos.notices import phone as phones
 from mos.notices.models import CHANNELS, ApprovalDigest
 from mos.outbox import service as outbox
-from mos.tenancy.models import Brand
+from mos.tenancy.models import Brand, Organization
 
 QUEUED: Final = "notices.digest.queued"
 DEPARTMENT: Final = "governance"
@@ -122,11 +122,36 @@ def _left(expires_at: datetime, now: datetime) -> str:
 def _cost(item: Item) -> str | None:
     if not item.estimated_cost_minor or not item.currency:
         return None
-    return f"about {item.currency} {to_decimal(item.estimated_cost_minor, item.currency):,}"
+    # The app's money format (``format_minor`` mirrors the web's ``formatMinor``): "₹2,500.00".
+    return f"about {format_minor(item.estimated_cost_minor, item.currency)}"
 
 
-def link(web_url: str, org_id: UUID, brand_id: UUID, approval_id: UUID) -> str:
-    return f"{web_url.rstrip('/')}/a/{org_id}/{brand_id}/{approval_id}"
+def link(
+    web_url: str, org_id: UUID, brand_id: UUID, approval_id: UUID, for_user: UUID | None = None
+) -> str:
+    """The short link to one request. ``for_user`` names the person the digest went to, so a
+    browser with several accounts signed in opens it as that person (the web's ``/a`` page);
+    it is an id, never an address, and grants nothing."""
+    path = f"{web_url.rstrip('/')}/a/{org_id}/{brand_id}/{approval_id}"
+    return f"{path}?for={for_user}" if for_user else path
+
+
+def place(business: str | None, brand_name: str, limit: int | None = None) -> str:
+    """Where the requests wait, as "<business> · <brand>": two businesses can both have a
+    brand called "Main". Only the brand when the business has its name or none is known.
+    With ``limit``, the business's name is shortened first so the brand stays whole."""
+    brand = " ".join(brand_name.split())
+    org = " ".join((business or "").split())
+    if not org or org.casefold() == brand.casefold():
+        return brand[:limit] if limit else brand
+    if limit is None:
+        return f"{org} · {brand}"
+    room = limit - len(brand) - len(" · ")
+    if room < 4:
+        return brand[:limit]
+    if len(org) > room:
+        org = org[: room - 1].rstrip() + "…"
+    return f"{org} · {brand}"
 
 
 def compose(
@@ -137,15 +162,20 @@ def compose(
     org_id: UUID,
     brand_id: UUID,
     now: datetime,
+    business: str | None = None,
+    for_user: UUID | None = None,
 ) -> Digest:
-    """The digest for one person and brand. ``items`` is not empty."""
+    """The digest for one person and brand. ``items`` is not empty. ``business`` is the
+    organization's name (said with the brand's); ``for_user`` the person it goes to, carried
+    in each link (see ``link``)."""
     if not items:
         raise ValueError("nothing waits: no digest")
     count = len(items)
     noun = "request waits" if count == 1 else "requests wait"
-    subject = f"{count} {noun} for your approval at {brand_name}"
+    where = place(business, brand_name)
+    subject = f"{count} {noun} for your approval at {where}"
     lines = [
-        f"{count} {noun} for your yes or no at {brand_name}.",
+        f"{count} {noun} for your yes or no at {where}.",
         "Open a request to read it, then approve or reject it. You will be asked to sign in.",
         "",
     ]
@@ -158,7 +188,7 @@ def compose(
             facts.append(cost)
         facts.append(_left(item.expires_at, now))
         lines.append(f"{number}. {', '.join(facts)}")
-        lines.append(f"   {link(web_url, org_id, brand_id, item.approval_id)}")
+        lines.append(f"   {link(web_url, org_id, brand_id, item.approval_id, for_user)}")
     if count > MAX_ITEMS:
         lines.append(f"And {count - MAX_ITEMS} more.")
     lines += [
@@ -224,8 +254,17 @@ async def queue(
         raise not_found("brand")
     if channel == "whatsapp" and await phones.mine(session, ctx) is None:
         raise ProblemError(409, "no_number", "give your WhatsApp number first")
+    organization = await session.get(Organization, ctx.org_id)
+    business = organization.name if organization is not None else None
     words = compose(
-        brand.name, items, web_url=web_url, org_id=ctx.org_id, brand_id=brand_id, now=moment
+        brand.name,
+        items,
+        web_url=web_url,
+        org_id=ctx.org_id,
+        brand_id=brand_id,
+        now=moment,
+        business=business,
+        for_user=user_id,
     )
     ids = [str(i) for i in words.approval_ids]
     payload: dict[str, Any] = (
@@ -233,7 +272,8 @@ async def queue(
         if channel == "email"
         else {
             "count": len(ids),
-            "brand": " ".join(brand.name.split())[:MAX_BRAND],
+            # The template has one ``{{brand}}``: it names the business too.
+            "brand": place(business, brand.name, MAX_BRAND),
             "target": f"{ctx.org_id}.{brand_id}",
         }
     )

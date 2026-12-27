@@ -92,9 +92,9 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
               />
             </span>
           </div>
-          {lead.last_activity ? <p className="text-[13px] text-fg-muted">Last activity {when(lead.last_activity)}</p> : null}
+          {lead.last_activity ? <p className="text-[0.8125rem] text-fg-muted">Last activity {when(lead.last_activity)}</p> : null}
           <Disclosure label="Why this score" openLabel="Hide the reasons">
-            <ul className="flex flex-col gap-1 pt-2 text-[13px]">
+            <ul className="flex flex-col gap-1 pt-2 text-[0.8125rem]">
               {lead.facts.map((f, i) => (
                 <li key={`${f.kind}-${i}`}>
                   {f.label}, {when(f.at)}: {pointsText(f.points)}
@@ -113,7 +113,7 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
         description="The people most likely to buy, ranked by what they did lately: signing up, messaging you on WhatsApp, reading your broadcasts, placing orders."
       />
       <Disclosure label="How the score works" openLabel="Hide how the score works" className="mb-4">
-        <p className="max-w-2xl text-[13px] text-fg-muted">
+        <p className="max-w-2xl text-[0.8125rem] text-fg-muted">
           A sign-up through a form is worth 20 points, a sign-up confirmed by a link 30, each WhatsApp message they send 15
           (the newest three count), each broadcast they read 5 (the newest four count) and each order they place 25 (the
           newest two count; an order counts when it names the contact&apos;s email address or phone number). Points halve every
@@ -124,7 +124,7 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
       <Card className="mb-4 flex flex-col gap-3">
         <h2 className="font-medium">Send leads to your CRM</h2>
         {crms.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             Connect HubSpot or Zoho CRM on the{" "}
             <Link className="text-accent hover:underline" href={`${base}/integrations`}>
               Connected accounts
@@ -149,7 +149,7 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
                 </Field>
               </div>
             </Disclosure>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               Up to 100 of your best leads go, matched by email address, and only people who agreed to hear from you by email.
               Each gets its score in the CRM fields mos_lead_score and mos_lead_band (HubSpot) or MOS_Lead_Score and MOS_Lead_Band
               (Zoho), which you create in the CRM first.
@@ -157,7 +157,7 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
           </ActionForm>
         )}
         {syncs.length ? (
-          <ul className="flex flex-col gap-1 text-[13px]" data-testid="crm-syncs">
+          <ul className="flex flex-col gap-1 text-[0.8125rem]" data-testid="crm-syncs">
             {syncs.slice(0, 5).map((sync) => {
               const status = syncStatus(sync.status);
               return (
@@ -193,7 +193,7 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
           <h2 id="demo-leads" className="flex items-center gap-2 font-medium">
             Sample contacts <Badge tone="warning">Demo data</Badge>
           </h2>
-          <p className="text-[13px] text-fg-muted">Ranked apart: sample contacts are never among your real leads.</p>
+          <p className="text-[0.8125rem] text-fg-muted">Ranked apart: sample contacts are never among your real leads.</p>
           <ul className="flex flex-col gap-3" data-testid="demo-leads">
             {demo.map(card)}
           </ul>

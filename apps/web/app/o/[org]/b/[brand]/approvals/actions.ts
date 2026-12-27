@@ -43,9 +43,12 @@ export async function decideApproval(
   if (result.error) {
     // Decided by someone else, expired or no longer valid: the card on screen is out of date,
     // so read the list again and say what happened above it.
+    // From the one request's page (a digest's link), back to that page, which shows who
+    // decided it (t4-7).
     if (isProblem(result.error) && CLOSED_CODES.includes(result.error.code)) {
       revalidatePath(base(org, brand));
-      redirect(`${base(org, brand)}?closed=${result.error.code}`);
+      const back = optional(form, "from") === "request" ? `${base(org, brand)}/${approval}` : base(org, brand);
+      redirect(`${back}?closed=${result.error.code}`);
     }
     return problemState(result.error);
   }

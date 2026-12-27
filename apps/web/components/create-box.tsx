@@ -34,6 +34,7 @@ import {
   VIDEO_TYPE,
   wordsLimitProblem,
 } from "@/lib/create-box";
+import { announce } from "@/lib/focus";
 import type { FormState } from "@/lib/form";
 import { fieldsOf, ownFields } from "@/lib/form-fields";
 import { putBackAll, type Restorable } from "@/lib/form-put-back";
@@ -474,7 +475,7 @@ export function CreateBox({
         onDrop={dropped}
       >
         <strong>Drop pictures and videos here</strong>
-        <span className="text-[13px]">
+        <span className="text-[0.8125rem]">
           {hydrated ? <>or tap to choose. PNG, JPEG, WebP or MP4, up to {MAX_FILES}.</> : "Getting ready…"}
         </span>
         <input
@@ -482,7 +483,7 @@ export function CreateBox({
           type="file"
           multiple
           accept="image/png,image/jpeg,image/webp,video/mp4"
-          aria-label="Add pictures and videos"
+          aria-label="Drop pictures and videos here, or choose files"
           disabled={!hydrated}
           onChange={(e) => add(e.currentTarget.files)}
         />
@@ -502,8 +503,15 @@ export function CreateBox({
               <span className="mos-create-file-name" title={f.file.name}>
                 {f.file.name}
               </span>
-              <button type="button" className="mos-create-file-remove" aria-label={`Remove ${f.file.name}`} onClick={() => remove(f.key)}>
-                <X className="size-3.5" />
+              <button type="button" className="mos-create-file-remove" aria-label={`Remove ${f.file.name}`}
+                onClick={() => {
+                  remove(f.key);
+                  announce(`${f.file.name} removed`);
+                  // The pressed button goes with the file: back to the drop box.
+                  input.current?.focus();
+                }}
+              >
+                <X aria-hidden="true" className="size-3.5" />
               </button>
             </li>
           ))}
@@ -532,7 +540,18 @@ export function CreateBox({
               />
             </Field>
           </div>
-          <Button type="button" variant="secondary" onClick={addLink} disabled={!draftLink.trim()}>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              if (!draftLink.trim()) return;
+              addLink();
+              announce("Link added");
+              // The box empties: focus stays where the next link is typed.
+              document.getElementById("create-link")?.focus();
+            }}
+            aria-disabled={!draftLink.trim() || undefined}
+          >
             Add link
           </Button>
         </div>
@@ -546,9 +565,13 @@ export function CreateBox({
                   type="button"
                   className="mos-chip-remove"
                   aria-label={`Remove ${l}`}
-                  onClick={() => setLinks((x) => x.filter((y) => y !== l))}
+                  onClick={() => {
+                    setLinks((x) => x.filter((y) => y !== l));
+                    announce(`${l} removed`);
+                    document.getElementById("create-link")?.focus();
+                  }}
                 >
-                  <X className="size-3.5" />
+                  <X aria-hidden="true" className="size-3.5" />
                 </button>
               </li>
             ))}
@@ -579,12 +602,12 @@ export function CreateBox({
       />
 
       {make === "post" && covering && inspirationTitle ? (
-        <p className="text-[13px] text-fg-muted wrap-anywhere" data-testid="make-from">
+        <p className="text-[0.8125rem] text-fg-muted wrap-anywhere" data-testid="make-from">
           From your inspiration: <span className="font-medium text-fg">{inspirationTitle}</span>
         </p>
       ) : null}
       {make !== "video" && videos > 0 ? (
-        <p className="text-[13px] text-fg-muted" data-testid="videos-kept">
+        <p className="text-[0.8125rem] text-fg-muted" data-testid="videos-kept">
           {make === "post" ? "A post covers your words, links and pictures" : "A picture follows your pictures only"}. Your{" "}
           {videos === 1 ? "video goes" : "videos go"} to your media library.
         </p>
@@ -607,7 +630,7 @@ export function CreateBox({
           />
           ) : null}
           {chosen ? (
-            <p className="text-[13px] text-fg-muted" data-testid="model-quality">
+            <p className="text-[0.8125rem] text-fg-muted" data-testid="model-quality">
               <span className="font-medium text-fg">What to expect:</span> {chosen.quality}{" "}
               {chosen.models.length > 0 ? <>Made with {chosen.models.join(", then ")}.</> : null}
             </p>
@@ -646,7 +669,7 @@ export function CreateBox({
         </div>
       ) : null}
       {make === "video" && videos > 0 && !start ? (
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-[0.8125rem] text-fg-muted">
           Your videos go to your media library. A new video starts from a picture, so add a JPEG or PNG to start from one.
         </p>
       ) : null}
@@ -707,7 +730,7 @@ export function CreateBox({
 
       {inspirationId && covering && make === "post" ? <input type="hidden" name="inspiration_ids" value={inspirationId} /> : null}
       {files.length > 0 ? (
-        <label className="flex items-start gap-2 text-[13px]">
+        <label className="flex items-start gap-2 text-[0.8125rem]">
           <input type="checkbox" name="ours" />
           <span>These files are our own (or we have the right to post them), so they can go out in posts.</span>
         </label>
@@ -734,7 +757,7 @@ export function CreateBox({
           {busy ?? (make === "post" ? "Make it for me" : make === "picture" ? "Make the picture" : "Make the video")}
         </Button>
         {chosen ? (
-          <span className="text-[13px] text-fg-muted">
+          <span className="text-[0.8125rem] text-fg-muted">
             Uses {creditsFor(chosen, seconds).toLocaleString("en-IN")} credits
             {chosen.credits_per === "picture" ? "" : ` for ${seconds} seconds`}.
           </span>

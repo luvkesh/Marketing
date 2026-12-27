@@ -87,7 +87,7 @@ export default async function Objectives({
                       <Link href={`${base}/${o.id}`} className="font-medium text-accent hover:underline">
                         {o.name}
                       </Link>
-                      <p className="text-[13px] text-fg-muted">
+                      <p className="text-[0.8125rem] text-fg-muted">
                         {human(o.category)} · priority {o.priority} · {dateRange(o.timeframe_start, o.timeframe_end)}
                       </p>
                     </div>
@@ -113,7 +113,7 @@ export default async function Objectives({
             <h2 className="mb-1 font-medium">
               <GlossaryTerm id="objective_weights" />
             </h2>
-            <p className="mb-4 text-[13px] text-fg-muted">
+            <p className="mb-4 text-[0.8125rem] text-fg-muted">
               Slide each goal to say how much it matters. The AI uses the split to choose what to work on first.
             </p>
             {!canWrite ? (
@@ -135,7 +135,7 @@ export default async function Objectives({
                 </InlineAlert>
               ) : null}
               {ended.length > 0 ? (
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-[0.8125rem] text-fg-muted">
                   {ended.length === 1
                     ? `“${ended[0]?.name}” has ended but still takes a share.`
                     : `${ended.length} goals have ended but still take a share.`}{" "}

@@ -1,6 +1,7 @@
 import { Badge, Button, Card, Disclosure, Field, Input, PageHeader, Textarea } from "@mos/ui";
 import Link from "next/link";
 
+import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { PromptBox } from "@/components/prompt-box";
 import { SelfApproveTick } from "@/components/self-approve-form";
@@ -14,6 +15,7 @@ import { BackToDraft, WaitingForApprover } from "@/components/version-decision";
 import { decisionNoteLabel, decisionNoteText } from "@/lib/qa-words";
 import { teamOf } from "@/lib/team-names";
 import { api, data } from "@/lib/api";
+import { recordMetadata } from "@/lib/record-title";
 import { brandTimeZone } from "@/lib/brand-time";
 import { placement, when } from "@/lib/calendar";
 import { isOpen } from "@/lib/campaigns";
@@ -32,6 +34,16 @@ import { dateTime } from "@/lib/when";
 import { askCopywriter, editBrief, moveBrief, newBriefVersion } from "../../actions";
 
 const WORKING = new Set(["requested", "writing", "reviewing"]);
+
+/** The tab names the brief by its topic ("Monsoon getaways · Studio"). */
+export async function generateMetadata({ params }: { params: Promise<{ org: string; brand: string; brief: string }> }) {
+  const { org, brand, brief } = await params;
+  const client = await api(`/o/${org}/b/${brand}/studio/briefs/${brief}`);
+  const r = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/{brief_id}", {
+    params: { path: { org_id: org, brand_id: brand, brief_id: brief } },
+  });
+  return recordMetadata(r.data?.topic, "studio");
+}
 
 export default async function BriefPage({ params }: { params: Promise<{ org: string; brand: string; brief: string }> }) {
   const { org, brand, brief: briefId } = await params;
@@ -139,10 +151,10 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
           )
         }
       />
-      <p className="mb-4 flex flex-wrap gap-4 text-[13px]">
-        <Link className="text-accent hover:underline" href={base}>
-          ← Studio
-        </Link>
+      <p className="mb-4 flex flex-wrap gap-4 text-[0.8125rem]">
+        <BackLink className="text-accent hover:underline" href={base}>
+          Studio
+        </BackLink>
         <Link className="text-accent hover:underline" href={entryHref} data-testid="brief-entry-link">
           Its calendar entry
         </Link>
@@ -151,7 +163,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
         <div className="flex flex-col gap-6">
           <Card className="flex flex-col gap-3" data-testid="brief-detail">
             {brief.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
-            <dl className="grid gap-x-3 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
+            <dl className="grid gap-x-3 gap-y-1 text-[0.8125rem] sm:grid-cols-[9rem_1fr]">
               <dt className="text-fg-muted">Goal</dt>
               <dd>{goal?.name ?? "Unknown"}</dd>
               <dt className="text-fg-muted">
@@ -180,7 +192,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               </dd>
             </dl>
             <section>
-              <h2 className="text-[13px] font-medium text-fg-muted">Key messages</h2>
+              <h2 className="text-[0.8125rem] font-medium text-fg-muted">Key messages</h2>
               {brief.key_messages.length ? (
                 <ul className="list-disc pl-5">
                   {brief.key_messages.map((m, i) => (
@@ -192,7 +204,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               )}
             </section>
             <section>
-              <h2 className="text-[13px] font-medium text-fg-muted">
+              <h2 className="text-[0.8125rem] font-medium text-fg-muted">
                 Approved statements it may use
               </h2>
               {brief.claims.length ? (
@@ -210,7 +222,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
             </section>
             {brief.inspiration_ids.length ? (
               <section>
-                <h2 className="text-[13px] font-medium text-fg-muted">Inspirations it must cover</h2>
+                <h2 className="text-[0.8125rem] font-medium text-fg-muted">Inspirations it must cover</h2>
                 <ul className="list-disc pl-5">
                   {brief.inspiration_ids.map((id) => {
                     const i = inspirations.find((x) => x.id === id);
@@ -223,12 +235,12 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
             ) : null}
             {brief.cta ? (
               <p>
-                <span className="text-[13px] font-medium text-fg-muted">What readers should do:</span> {brief.cta}
+                <span className="text-[0.8125rem] font-medium text-fg-muted">What readers should do:</span> {brief.cta}
               </p>
             ) : null}
-            {brief.notes ? <p className="whitespace-pre-line text-[13px]">{brief.notes}</p> : null}
+            {brief.notes ? <p className="whitespace-pre-line text-[0.8125rem]">{brief.notes}</p> : null}
             {brief.decision_note ? (
-              <p className="text-[13px]">
+              <p className="text-[0.8125rem]">
                 <span className="font-medium">{decisionNoteLabel(brief.decision_note)}:</span> {decisionNoteText(brief.decision_note)}
               </p>
             ) : null}
@@ -252,12 +264,12 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                   <Textarea id="key-messages" name="key_messages" rows={4} defaultValue={brief.key_messages.join("\n")} />
                 </Field>
                 <fieldset className="flex flex-col gap-1.5">
-                  <legend className="mb-1 text-[13px] font-medium">Approved statements it may use</legend>
+                  <legend className="mb-1 text-[0.8125rem] font-medium">Approved statements it may use</legend>
                   {claims.length === 0 ? (
-                    <p className="text-[13px] text-fg-muted">There are no approved statements yet.</p>
+                    <p className="text-[0.8125rem] text-fg-muted">There are no approved statements yet.</p>
                   ) : (
                     claims.map((c) => (
-                      <label key={c.id} className="flex items-start gap-2 text-[13px]">
+                      <label key={c.id} className="flex items-start gap-2 text-[0.8125rem]">
                         <input type="checkbox" name="claim_ids" value={c.id} defaultChecked={brief.claim_ids.includes(c.id)} />
                         <span>{c.claim_text}</span>
                       </label>
@@ -293,7 +305,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                 <GlossaryTerm id="master_content" />
               </h2>
               {masters.length ? (
-                <ul className="flex flex-col gap-1 text-[13px]">
+                <ul className="flex flex-col gap-1 text-[0.8125rem]">
                   {masters.map((m) => (
                     <li key={m.id} className="flex items-center justify-between gap-2">
                       <Link className="text-accent hover:underline" href={`${base}/content/${m.id}`}>
@@ -307,7 +319,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                   ))}
                 </ul>
               ) : (
-                <p className="text-[13px] text-fg-muted">None yet.</p>
+                <p className="text-[0.8125rem] text-fg-muted">None yet.</p>
               )}
               {canWrite && brief.status === "approved" && !open && !working ? (
                 <div className="flex flex-wrap items-start gap-3">
@@ -324,12 +336,12 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                 </div>
               ) : null}
               {working ? (
-                <p role="status" className="text-[13px]">
+                <p role="status" className="text-[0.8125rem]">
                   The AI copywriter is writing. Its version appears here once it passes the checks.
                 </p>
               ) : null}
               {open ? (
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-[0.8125rem] text-fg-muted">
                   {openFailed
                     ? `Main version ${open.version} did not pass the checks: open it and make a new version from it.`
                     : open.status === "in_qa" && standings.get(open.id) === "passed"
@@ -339,8 +351,8 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               ) : null}
               {productions.length ? (
                 <section>
-                  <h3 className="mb-1 text-[13px] font-medium text-fg-muted">Requests to the AI writer</h3>
-                  <ul className="flex flex-col gap-1 text-[13px]">
+                  <h3 className="mb-1 text-[0.8125rem] font-medium text-fg-muted">Requests to the AI writer</h3>
+                  <ul className="flex flex-col gap-1 text-[0.8125rem]">
                     {productions.map((p) => (
                       <li key={p.id} className="flex items-center justify-between gap-2" data-testid="production">
                         <span>
@@ -370,16 +382,16 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
           <Card className="flex flex-col gap-3">
             <h2 className="font-medium">Decision</h2>
             {!canWrite && !canApprove ? (
-              <p className="text-[13px] text-fg-muted">Writers and approvers move a brief on.</p>
+              <p className="text-[0.8125rem] text-fg-muted">Writers and approvers move a brief on.</p>
             ) : null}
             {canWrite && brief.status === "draft" ? (
               <ActionForm action={move("in_review")} submitLabel="Send for review">
                 {brief.key_messages.length === 0 ? (
-                  <p className="text-[13px]" data-testid="brief-needs-key-message">
+                  <p className="text-[0.8125rem]" data-testid="brief-needs-key-message">
                     Add at least one key message (Edit the brief) before you send it.
                   </p>
                 ) : null}
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-[0.8125rem] text-fg-muted">
                   {people.otherApprovers?.length === 0
                     ? "You are the only one who can approve it, so you approve it yourself with a tick."
                     : "Someone who can approve, and who did not write it, decides."}
@@ -387,7 +399,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               </ActionForm>
             ) : null}
             {failed ? (
-              <p className="text-[13px]" data-testid="brief-checks-failed">
+              <p className="text-[0.8125rem]" data-testid="brief-checks-failed">
                 {BRIEF_FAILED_CHECKS_NOTE}{" "}
                 <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/claims`}>
                   Approved statements
@@ -422,7 +434,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               </>
             ) : null}
             {brief.status === "approved" ? (
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 {approvedMaster ? (
                   <>
                     Approved, and{" "}
@@ -448,7 +460,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               />
             ) : null}
             {brief.status === "superseded" && brief.superseded_by_id ? (
-              <Link className="text-[13px] text-accent hover:underline" href={`${base}/briefs/${latestVersionId(history, brief.superseded_by_id)}`}>
+              <Link className="text-[0.8125rem] text-accent hover:underline" href={`${base}/briefs/${latestVersionId(history, brief.superseded_by_id)}`}>
                 Open the latest version
               </Link>
             ) : null}
@@ -456,7 +468,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
           {history.length > 1 ? (
             <Card>
               <h2 className="mb-2 font-medium">Versions</h2>
-              <ul className="flex flex-col gap-1 text-[13px]">
+              <ul className="flex flex-col gap-1 text-[0.8125rem]">
                 {history.map((b) => (
                   <li key={b.id} className="flex items-center justify-between gap-2">
                     {b.id === brief.id ? (

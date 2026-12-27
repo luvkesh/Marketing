@@ -33,8 +33,9 @@
   --mos-surface-raised: #ffffff;
   --mos-border: #e2e2e7;
   --mos-text: #1d1d1f;
-  --mos-text-muted: #66666b;
-  --mos-accent: #0066cc;
+  /* A step darker than Apple's #6e6e73: 4.5:1 on the page's bluest wash too, not only on white. */
+  --mos-text-muted: #5c5c61;
+  --mos-accent: #005cb8;
   --mos-accent-strong: #004f9e;
   --mos-accent-fg: #ffffff;
   /* Filled buttons: the same blue in light and dark, so white text keeps 4.5:1. */
@@ -66,6 +67,9 @@
   --mos-wash-5: rgb(255 112 140 / 0.2);
   /* Liquid glass: see-through fill, a bright rim and a soft shine on top. */
   --mos-liquid-fill: linear-gradient(160deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.56));
+  /* What floats above the page (menus, sheets, the Ask drawer, the search palette): denser glass,
+     so muted words keep 4.5:1 over a dimmed page or a bright picture. */
+  --mos-float-fill: rgb(255 255 255 / 0.92);
   --mos-liquid-rim: rgb(255 255 255 / 0.85);
   --mos-liquid-edge: rgb(0 0 0 / 0.06);
   /* The outline of a switcher's track: the white rim alone vanishes on a white page (owner, 2026-12-22: "tabs are not visible"). */
@@ -73,21 +77,29 @@
   /* The chosen pill of a link switcher (mos-segmented). */
   --mos-pill-fill: var(--mos-liquid-fill);
   --mos-pill-edge: var(--mos-liquid-edge);
+  /* A chosen row in a list (setup steps, the menu, a lesson's chapters): a soft emerald tint
+     and ring, so the chosen one stands out from its neighbours and from hover (owner,
+     2026-12-25: "the selected first tab/option does not appear highlighted"). */
+  --mos-chosen-tint: color-mix(in srgb, #0a7d56 12%, var(--mos-surface-raised));
+  --mos-chosen-ring: color-mix(in srgb, #0a7d56 45%, transparent);
   --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.35);
   /* The light caught in a glass card's corners (mos-liquid, mos-glass). */
   --mos-liquid-glow: rgb(255 255 255 / 0.35);
   --mos-liquid-glow-soft: rgb(255 255 255 / 0.12);
   /* Liquid glass slider (mos-range, mos-stops): the open track and the clear glass knob. */
   --mos-range-track: rgb(255 255 255 / 0.92);
-  --mos-range-track-edge: rgb(0 0 0 / 0.1);
+  /* The slider's edges at 3:1 against a card, so the open end of the track and the clear knob show. */
+  --mos-range-track-edge: #86868b;
   --mos-knob-fill: rgb(255 255 255 / 0.16);
   --mos-knob-rim: rgb(255 255 255 / 0.95);
-  --mos-knob-edge: rgb(0 0 0 / 0.22);
+  --mos-knob-edge: #6e6e73;
   --mos-knob-sheen: rgb(255 255 255 / 0.6);
   --mos-knob-shadow: 0 8px 18px -4px rgb(0 0 0 / 0.28), 0 2px 5px rgb(0 0 0 / 0.12);
   --mos-field: rgb(255 255 255 / 0.7);
+  /* A field's edge (Input, Select, Textarea, CurrencyPicker): 3:1 against a card, so an empty field shows where to type. */
+  --mos-field-edge: #86868b;
   /* The arrow of a dropdown (mos-select), in the muted text colour of the theme. */
-  --mos-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.25l4 4 4-4' fill='none' stroke='%2366666b' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --mos-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.25l4 4 4-4' fill='none' stroke='%235c5c61' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   /* What an empty date or time field shows (mos-date), in the muted text colour of the theme. */
   --mos-date-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 20'%3E%3Ctext x='0' y='15' font-family='system-ui,-apple-system,Segoe UI,sans-serif' font-size='16' fill='%2366666b'%3Edd/mm/yyyy%3C/text%3E%3C/svg%3E");
   --mos-time-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 20'%3E%3Ctext x='0' y='15' font-family='system-ui,-apple-system,Segoe UI,sans-serif' font-size='16' fill='%2366666b'%3Ehh:mm%3C/text%3E%3C/svg%3E");
@@ -117,7 +129,7 @@
   --mos-surface-raised: #1c1c1e;
   --mos-border: #38383a;
   --mos-text: #f5f5f7;
-  --mos-text-muted: #a1a1a6;
+  --mos-text-muted: #b0b0b5;
   --mos-accent: #4fabff;
   --mos-accent-strong: #84c4ff;
   --mos-accent-fg: #000000;
@@ -142,23 +154,27 @@
   --mos-wash-4: rgb(191 90 242 / 0.26);
   --mos-wash-5: rgb(255 112 140 / 0.14);
   --mos-liquid-fill: linear-gradient(160deg, rgb(34 34 38 / 0.6), rgb(24 24 28 / 0.55));
+  --mos-float-fill: linear-gradient(160deg, rgb(34 34 38 / 0.6), rgb(24 24 28 / 0.55));
   --mos-liquid-rim: rgb(255 255 255 / 0.09);
   --mos-liquid-edge: rgb(0 0 0 / 0.5);
   --mos-track-edge: rgb(255 255 255 / 0.12);
   --mos-pill-fill: rgb(255 255 255 / 0.14);
   --mos-pill-edge: rgb(255 255 255 / 0.18);
+  --mos-chosen-tint: color-mix(in srgb, #2fb985 20%, var(--mos-surface-raised));
+  --mos-chosen-ring: color-mix(in srgb, #2fb985 55%, transparent);
   --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(255 255 255 / 0.02);
   --mos-liquid-glow: rgb(255 255 255 / 0.015);
   --mos-liquid-glow-soft: rgb(255 255 255 / 0);
   --mos-range-track: rgb(255 255 255 / 0.14);
-  --mos-range-track-edge: rgb(0 0 0 / 0.5);
+  --mos-range-track-edge: #7c7c80;
   --mos-knob-fill: rgb(255 255 255 / 0.07);
   --mos-knob-rim: rgb(255 255 255 / 0.42);
-  --mos-knob-edge: rgb(0 0 0 / 0.6);
+  --mos-knob-edge: #a1a1a6;
   --mos-knob-sheen: rgb(255 255 255 / 0.22);
   --mos-knob-shadow: 0 8px 18px -4px rgb(0 0 0 / 0.7), 0 2px 5px rgb(0 0 0 / 0.5);
   --mos-field: rgb(255 255 255 / 0.06);
-  --mos-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.25l4 4 4-4' fill='none' stroke='%23a1a1a6' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --mos-field-edge: #7c7c80;
+  --mos-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.25l4 4 4-4' fill='none' stroke='%23b0b0b5' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   /* What an empty date or time field shows (mos-date), in the muted text colour of the theme. */
   --mos-date-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 20'%3E%3Ctext x='0' y='15' font-family='system-ui,-apple-system,Segoe UI,sans-serif' font-size='16' fill='%23a1a1a6'%3Edd/mm/yyyy%3C/text%3E%3C/svg%3E");
   --mos-time-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 20'%3E%3Ctext x='0' y='15' font-family='system-ui,-apple-system,Segoe UI,sans-serif' font-size='16' fill='%23a1a1a6'%3Ehh:mm%3C/text%3E%3C/svg%3E");
@@ -176,7 +192,7 @@
     --mos-surface-raised: #1c1c1e;
     --mos-border: #38383a;
     --mos-text: #f5f5f7;
-    --mos-text-muted: #a1a1a6;
+    --mos-text-muted: #b0b0b5;
     --mos-accent: #4fabff;
     --mos-accent-strong: #84c4ff;
     --mos-accent-fg: #000000;
@@ -201,23 +217,27 @@
     --mos-wash-4: rgb(191 90 242 / 0.26);
     --mos-wash-5: rgb(255 112 140 / 0.14);
     --mos-liquid-fill: linear-gradient(160deg, rgb(34 34 38 / 0.6), rgb(24 24 28 / 0.55));
+    --mos-float-fill: linear-gradient(160deg, rgb(34 34 38 / 0.6), rgb(24 24 28 / 0.55));
     --mos-liquid-rim: rgb(255 255 255 / 0.09);
     --mos-liquid-edge: rgb(0 0 0 / 0.5);
     --mos-track-edge: rgb(255 255 255 / 0.12);
     --mos-pill-fill: rgb(255 255 255 / 0.14);
     --mos-pill-edge: rgb(255 255 255 / 0.18);
+    --mos-chosen-tint: color-mix(in srgb, #2fb985 20%, var(--mos-surface-raised));
+    --mos-chosen-ring: color-mix(in srgb, #2fb985 55%, transparent);
     --mos-liquid-shine: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(255 255 255 / 0.02);
     --mos-liquid-glow: rgb(255 255 255 / 0.015);
     --mos-liquid-glow-soft: rgb(255 255 255 / 0);
     --mos-range-track: rgb(255 255 255 / 0.14);
-    --mos-range-track-edge: rgb(0 0 0 / 0.5);
+    --mos-range-track-edge: #7c7c80;
     --mos-knob-fill: rgb(255 255 255 / 0.07);
     --mos-knob-rim: rgb(255 255 255 / 0.42);
-    --mos-knob-edge: rgb(0 0 0 / 0.6);
+    --mos-knob-edge: #a1a1a6;
     --mos-knob-sheen: rgb(255 255 255 / 0.22);
     --mos-knob-shadow: 0 8px 18px -4px rgb(0 0 0 / 0.7), 0 2px 5px rgb(0 0 0 / 0.5);
     --mos-field: rgb(255 255 255 / 0.06);
-    --mos-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.25l4 4 4-4' fill='none' stroke='%23a1a1a6' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --mos-field-edge: #7c7c80;
+    --mos-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.25l4 4 4-4' fill='none' stroke='%23b0b0b5' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     /* What an empty date or time field shows (mos-date), in the muted text colour of the theme. */
     --mos-date-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 20'%3E%3Ctext x='0' y='15' font-family='system-ui,-apple-system,Segoe UI,sans-serif' font-size='16' fill='%23a1a1a6'%3Edd/mm/yyyy%3C/text%3E%3C/svg%3E");
     --mos-time-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 20'%3E%3Ctext x='0' y='15' font-family='system-ui,-apple-system,Segoe UI,sans-serif' font-size='16' fill='%23a1a1a6'%3Ehh:mm%3C/text%3E%3C/svg%3E");
@@ -243,6 +263,7 @@
   --color-accent-fill: var(--mos-accent-fill);
   --color-accent-fill-hover: var(--mos-accent-fill-hover);
   --color-field: var(--mos-field);
+  --color-field-edge: var(--mos-field-edge);
   --color-success: var(--mos-success);
   --color-warning: var(--mos-warning);
   --color-danger: var(--mos-danger);
@@ -367,6 +388,22 @@
   max-width: 100%;
   padding-inline: 0.12em 0.16em;
 }
+/* Very narrow (400% zoom, user text spacing): the words may wrap rather than run off the screen. */
+@media (max-width: 30rem) {
+  .mos-hand {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+/* In dark the words are white: a lighter stroke keeps them at 3:1 or more on the gold. */
+:root[data-theme="dark"] .mos-hand::before {
+  opacity: 0.55;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .mos-hand::before {
+    opacity: 0.55;
+  }
+}
 .mos-hand::before {
   content: "";
   position: absolute;
@@ -405,7 +442,7 @@ em.mos-premium {
   }
 }
 /* One clear focus ring for everything in the bars (links, menu groups, buttons), in both themes:
-   the Button's soft ring alone is too faint on a frosted dark bar. Unlayered, so it wins.
+   the same 2px outline the Button draws. Unlayered, so it wins.
    Text boxes keep their own look: the search box sits inside the rounded search panel, and a
    ring around it would draw a box inside that box. */
 .mos-bar :focus-visible:not(input):not(textarea) {
@@ -431,6 +468,10 @@ em.mos-premium {
       var(--mos-liquid-shine),
       0 0 0 1px color-mix(in oklab, var(--mos-liquid-edge) 50%, transparent),
       var(--mos-lift);
+  }
+  /* Glass that floats above the page (a menu, a sheet or drawer, the search palette) is denser. */
+  .mos-liquid:is([role="menu"], [role="dialog"], dialog) {
+    background: var(--mos-float-fill);
   }
   /*
    * The shine: light caught in the top-left corner of the glass. Almost none in dark mode
@@ -555,7 +596,7 @@ em.mos-premium {
   flex-shrink: 0;
   padding: 0.375rem 0.875rem;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
   color: var(--mos-text-muted);
@@ -582,12 +623,16 @@ em.mos-premium {
     align-items: center;
   }
 }
+/* The chosen view of a link switcher has the same emerald pill as a chosen toggle (below):
+   a white pill on the white glass track was too faint to see which one was chosen (owner,
+   2026-12-25). The track scrolls sideways, so it clips: the shadow fits inside its 4px padding. */
 .mos-segmented > [aria-current="page"] {
-  color: var(--mos-text);
-  background: var(--mos-pill-fill);
-  /* The track scrolls sideways, so it clips: the pill's shadow fits inside its 4px padding. */
-  /* 1px, not 0.5px: Safari on a 1x screen drops a half-pixel ring (PR 524). */
-  box-shadow: var(--mos-liquid-shine), 0 0 0 1px color-mix(in oklab, var(--mos-pill-edge) 50%, transparent), 0 1px 3px rgb(0 0 0 / 0.12);
+  color: #fff;
+  background: linear-gradient(180deg, #1a7f52 0%, #146c45 100%);
+  box-shadow:
+    inset 0 0 0 1.5px #e8b54a,
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 1px 3px rgb(7 112 77 / 0.3);
 }
 
 /* A strong chosen state for toggle pills and tabs inside a mos-segmented track
@@ -602,7 +647,7 @@ em.mos-premium {
   flex-shrink: 0;
   padding: 0.375rem 0.875rem;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
   color: var(--mos-text-muted);
@@ -641,6 +686,78 @@ em.mos-premium {
   outline: 2px solid var(--mos-focus);
   outline-offset: 2px;
 }
+/*
+ * Forced colours (Windows contrast themes) drop backgrounds and box-shadows, so chosen states,
+ * sliders and progress bars drawn with them looked like everything else. There the chosen pill
+ * takes the system's selection colours, the current page or step is underlined, a slider's
+ * track has an edge and a Highlight fill, and a progress bar an edge and a Highlight fill.
+ */
+@media (forced-colors: active) {
+  [data-slot="tabs-trigger"][data-state="active"],
+  [data-slot="segmented-option"]:has(:checked),
+  .mos-segmented > [aria-current="page"],
+  .mos-segmented > [aria-pressed="true"],
+  .mos-segmented > [aria-selected="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  [data-slot="segmented-option"]:has(:checked) * {
+    color: inherit;
+  }
+  a[aria-current="page"],
+  a[aria-current="step"] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+  .mos-range,
+  .mos-stops {
+    forced-color-adjust: none;
+  }
+  .mos-range::-webkit-slider-runnable-track,
+  .mos-stops::-webkit-slider-runnable-track {
+    border: 1px solid CanvasText;
+    background:
+      linear-gradient(Highlight, Highlight) 0 / calc(var(--at) * 100% + (0.5 - var(--at)) * 46px) 100% no-repeat,
+      Canvas;
+  }
+  .mos-range::-moz-range-track,
+  .mos-stops::-moz-range-track {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+  .mos-range::-moz-range-progress,
+  .mos-stops::-moz-range-progress {
+    background: Highlight;
+  }
+  .mos-range::-webkit-slider-thumb,
+  .mos-stops::-webkit-slider-thumb {
+    border: 2px solid ButtonText;
+    background: ButtonFace;
+  }
+  .mos-range::-moz-range-thumb,
+  .mos-stops::-moz-range-thumb {
+    border: 2px solid ButtonText;
+    background: ButtonFace;
+  }
+  .mos-range:focus-visible,
+  .mos-stops:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  [role="progressbar"],
+  .mos-rail-meter {
+    outline: 1px solid CanvasText;
+  }
+  [role="progressbar"] > *,
+  .mos-meter::before,
+  .mos-rail-meter > span {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
+
 /* Layouts for a pill switcher: `mos-segmented-wrap` lets many options flow onto a second
    line (centred); `mos-segmented-even` fills the width with equal-width options. */
 .mos-segmented-wrap {
@@ -674,7 +791,7 @@ em.mos-premium {
 .mos-file {
   cursor: pointer;
   color: var(--mos-text-muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .mos-file::file-selector-button {
   margin-inline-end: 0.75rem;
@@ -713,6 +830,19 @@ em.mos-premium {
     padding-right: 0.875rem;
     background-image: none;
   }
+}
+
+/*
+ * The highlighted row of a menu or a list box, moved to with the arrow keys or the pointer:
+ * DropdownMenuItem (Radix sets data-highlighted), the search palette and the currency list
+ * (data-active). The quiet wash alone was about 1.1:1 against the menu, so a 2px focus-blue
+ * line inside the row's edge marks it: 3:1 or more in both themes, and kept in forced colours.
+ */
+.mos-option[data-highlighted],
+.mos-option[data-active] {
+  background: var(--mos-accent-soft);
+  outline: 2px solid var(--mos-focus);
+  outline-offset: -2px;
 }
 
 /*
@@ -766,14 +896,14 @@ em.mos-premium {
     linear-gradient(90deg, #0a7d56, #13915f) 0 / calc(var(--at) * 100% + (0.5 - var(--at)) * 46px) 100%
       no-repeat,
     var(--mos-range-track);
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--mos-range-track-edge) 50%, transparent), inset 0 1px 2px rgb(0 0 0 / 0.1);
+  box-shadow: 0 0 0 1px var(--mos-range-track-edge), inset 0 1px 2px rgb(0 0 0 / 0.1);
 }
 .mos-range::-moz-range-track,
 .mos-stops::-moz-range-track {
   height: 8px;
   border-radius: 999px;
   background: var(--mos-range-track);
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--mos-range-track-edge) 50%, transparent), inset 0 1px 2px rgb(0 0 0 / 0.1);
+  box-shadow: 0 0 0 1px var(--mos-range-track-edge), inset 0 1px 2px rgb(0 0 0 / 0.1);
 }
 .mos-range::-moz-range-progress,
 .mos-stops::-moz-range-progress {
@@ -798,7 +928,7 @@ em.mos-premium {
   box-shadow:
     inset 0 1px 1px var(--mos-knob-rim),
     inset 0 -3px 6px rgb(0 0 0 / 0.06),
-    0 0 0 1px color-mix(in oklab, var(--mos-knob-edge) 50%, transparent),
+    0 0 0 1px var(--mos-knob-edge),
     var(--mos-knob-shadow);
   transition: transform 0.15s ease;
 }
@@ -816,7 +946,7 @@ em.mos-premium {
   box-shadow:
     inset 0 1px 1px var(--mos-knob-rim),
     inset 0 -3px 6px rgb(0 0 0 / 0.06),
-    0 0 0 1px color-mix(in oklab, var(--mos-knob-edge) 50%, transparent),
+    0 0 0 1px var(--mos-knob-edge),
     var(--mos-knob-shadow);
   transition: transform 0.15s ease;
 }
@@ -924,7 +1054,7 @@ em.mos-premium {
     border-inline-start: 2px solid color-mix(in srgb, var(--mos-border) 80%, transparent);
     padding: 0.25rem 0 0.25rem 0.875rem;
     font-family: var(--font-mono, ui-monospace, monospace);
-    font-size: 12px;
+    font-size: 0.75rem;
     line-height: 1.6;
     color: var(--mos-text);
   }
@@ -935,7 +1065,7 @@ main table thead {
   border-color: color-mix(in srgb, var(--mos-border) 70%, transparent);
 }
 main table thead th {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--mos-text-muted);
 }
@@ -1034,7 +1164,7 @@ main table tbody tr + tr {
   .mos-table-stack tbody tr > [data-label]::before {
     content: attr(data-label);
     flex-shrink: 0;
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: var(--mos-text-muted);
     text-align: start;
   }
@@ -1045,7 +1175,7 @@ main table tbody tr + tr {
  * disappeared. The hover strength, before focus; focus and errors keep their own colours.
  */
 .mos-dialog :is(input:not([type="checkbox"], [type="radio"]), textarea, select, .mos-currency-field):not(:focus-visible, [aria-invalid="true"]) {
-  border-color: color-mix(in srgb, var(--mos-text-muted) 40%, transparent);
+  border-color: var(--mos-field-edge);
 }
 
 /* Tick boxes and choices in Apple's blue, a touch larger. */
@@ -1096,7 +1226,7 @@ form[aria-busy="true"] [data-slot="button"] {
  * light and dark both work. Outside a layer so `tile` wins over a utility's border radius.
  */
 .glass-stat-label {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--mos-text-muted);
 }
 .glass-stat-value {
@@ -1190,7 +1320,7 @@ form[aria-busy="true"] [data-slot="button"] {
   gap: 0.375rem;
   padding: 0.25rem 0.625rem;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--mos-text-muted);
   background: var(--mos-surface-muted);
@@ -1229,7 +1359,7 @@ form[aria-busy="true"] [data-slot="button"] {
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 12px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: #ffffff;
   background: linear-gradient(135deg, #10a36f, #07704d 55%, #c9962b);
@@ -1395,14 +1525,43 @@ form[aria-busy="true"] [data-slot="button"] {
 .mos-hero-card-name {
   position: relative;
   margin-top: 14px;
-  font-size: 21px;
+  font-size: 1.3125rem;
   font-weight: 650;
   letter-spacing: -0.01em;
 }
 .mos-hero-card-job {
   position: relative;
   margin-top: 6px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.45;
   color: rgb(255 255 255 / 0.72);
+}
+
+/* The same emerald pill as a chosen mos-segmented item, for every other one-of-a-few
+   switcher: Tabs, the Segmented radio choice, the theme picker and the AI search tabs. Hints
+   inside it turn white. Outside any layer on purpose, so it wins over the muted text
+   utility these parts carry when not chosen. */
+[data-slot="tabs-trigger"][data-state="active"],
+[data-slot="segmented-option"]:has(:checked),
+.mos-pick[aria-checked="true"],
+.ais-tab[aria-current="page"] {
+  color: #fff;
+  background: linear-gradient(180deg, #1a7f52 0%, #146c45 100%);
+  box-shadow:
+    inset 0 0 0 1.5px #e8b54a,
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 1px 3px rgb(7 112 77 / 0.3);
+}
+[data-slot="segmented-option"]:has(:checked) [id$="-hint"] {
+  color: rgb(255 255 255 / 0.85);
+}
+/* A chosen row in a list: emerald tint and ring (setup steps, the side menu, chapters). */
+.mos-chosen-row {
+  background: var(--mos-chosen-tint);
+  box-shadow: inset 0 0 0 1.5px var(--mos-chosen-ring);
+}
+/* A tile that opens its form below (the Google listing's change tiles) and is open now. */
+.tile-link[aria-current="true"] {
+  background: var(--mos-chosen-tint);
+  box-shadow: inset 0 0 0 2px var(--mos-chosen-ring), var(--mos-lift);
 }

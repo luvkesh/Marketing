@@ -4,7 +4,7 @@ platform no longer revises the day, then confirmed; and what a budget counts: fo
 campaign the larger of its reservations and its spend, plus all spend nobody reserved."""
 
 from collections.abc import AsyncIterator
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo
@@ -14,7 +14,7 @@ from httpx import AsyncClient
 from sqlalchemy import func, select
 
 from mos.audit.models import AuditEvent
-from mos.budget import ledger
+from mos.budget import ledger, periods
 from mos.budget import spend as budget_spend
 from mos.budget.models import SpendRecord
 from mos.connectors import ads as ad_rules
@@ -376,3 +376,30 @@ async def test_spend_stays_in_its_organization_and_brands(
         Org(other, UUID(elsewhere["id"]), org.brand_id, org.owner_id).ctx(), test_db.app_maker
     ) as session:
         assert (await session.scalars(select(SpendRecord))).all() == []
+
+
+async def test_a_window_knows_the_last_day_spend_is_reported_for(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    # tester-c #7: the forecast reads its daily rate over the days spend is reported for.
+    b = await budget(test_db, org, brand_id=org.brand_id, starts_on=LATER, limit_minor=10_000)
+    acct = await connect(client, org)
+    await record(
+        test_db,
+        org,
+        acct,
+        read(
+            date(2090, 2, 2),
+            ("o-1", date(2090, 1, 3), 100),
+            ("o-2", date(2090, 1, 9), 100),
+            ("o-1", date(2090, 2, 1), 100),
+        ),
+    )
+    jan, feb, mar = (periods.Window(date(2090, m, 1), date(2090, m + 1, 1)) for m in (1, 2, 3))
+    async with tenant_session(org.ctx(), test_db.app_maker) as session:
+        uses = await ledger.use(session, b, [jan, feb, mar], datetime(2090, 2, 2, tzinfo=UTC))
+    assert [uses[w.start].spent_through for w in (jan, feb, mar)] == [
+        date(2090, 1, 9),
+        date(2090, 2, 1),
+        None,
+    ]

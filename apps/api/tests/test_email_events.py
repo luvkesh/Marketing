@@ -229,6 +229,8 @@ async def test_the_unsubscribe_link_opts_the_person_out_once_and_later_batches_s
         "organization": r.json()["organization"],
         "address": f"{local[0]}***@{domain}",
         "unsubscribed": False,
+        "can_rejoin": False,
+        "test": False,
     }
     assert r.json()["brand"]
     # The suppression is the organization's, so the page names the organization too.
@@ -304,11 +306,12 @@ async def test_the_person_can_subscribe_again_from_the_same_page(
     assert await until_done(t, test_db, s3_store, row) == "sent"
     (message,) = (await recipients(t, row)).values()
     token = page(t, message["id"])
-    assert (await client.post(f"/api/v1/unsubscribe/{token}", json={})).json()["unsubscribed"]
+    out = (await client.post(f"/api/v1/unsubscribe/{token}", json={})).json()
+    assert (out["unsubscribed"], out["can_rejoin"], out["test"]) == (True, True, False)
 
     back = await client.post(f"/api/v1/unsubscribe/{token}/resubscribe")
     assert back.status_code == 200, back.text
-    assert back.json()["unsubscribed"] is False
+    assert (back.json()["unsubscribed"], back.json()["can_rejoin"]) == (False, False)
     again = await client.post(f"/api/v1/unsubscribe/{token}/resubscribe")
     assert again.json()["unsubscribed"] is False
     assert await suppressions(t, test_db) == {}
@@ -368,9 +371,13 @@ async def test_a_bounce_is_not_undone_by_subscribing_again(
     )
     assert r.status_code == 201, r.text
     token = page(t, message["id"])
+    # The page does not offer "Subscribe me again" when it cannot work (t3-8).
+    shown_now = (await client.get(f"/api/v1/unsubscribe/{token}")).json()
+    assert (shown_now["unsubscribed"], shown_now["can_rejoin"]) == (True, False)
     back = await client.post(f"/api/v1/unsubscribe/{token}/resubscribe")
     assert back.status_code == 200, back.text
     assert back.json()["unsubscribed"] is True
+    assert back.json()["can_rejoin"] is False
     assert list((await suppressions(t, test_db)).values()) == ["manual"]
 
 

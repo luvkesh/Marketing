@@ -40,8 +40,8 @@ export function StepRail({
     // widen the page (the page grid's column used to grow to the row's width).
     <nav aria-label={title} className={cn("mos-rail mos-liquid min-w-0", className)}>
       <div className="mb-3 px-2">
-        <p className="text-[13px] font-semibold text-fg">{title}</p>
-        {note ? <p className="text-[12px] text-fg-muted">{note}</p> : null}
+        <p className="text-[0.8125rem] font-semibold text-fg">{title}</p>
+        {note ? <p className="text-[0.75rem] text-fg-muted">{note}</p> : null}
         <div className="mos-rail-meter mt-2" aria-hidden="true">
           <span style={{ width: `${Math.round((done / Math.max(steps.length, 1)) * 100)}%` }} />
         </div>
@@ -112,12 +112,12 @@ export function QuestionCard({
           </span>
         ) : null}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <Heading id={`${id}-title`} className="text-[22px] font-semibold tracking-tight text-fg wrap-anywhere sm:text-2xl">
+          <Heading id={`${id}-title`} className="text-[1.375rem] font-semibold tracking-tight text-fg wrap-anywhere sm:text-2xl">
             {title}
           </Heading>
           {badge}
         </div>
-        {hint ? <p className="-mt-1.5 text-[15px] text-fg-muted">{hint}</p> : null}
+        {hint ? <p className="-mt-1.5 text-[0.9375rem] text-fg-muted">{hint}</p> : null}
       </div>
       {children}
     </section>
@@ -162,7 +162,7 @@ export function PictureChoice({
   const chosen = (v: string) => (typeof defaultValue === "string" ? defaultValue === v : (defaultValue ?? []).includes(v));
   return (
     <fieldset className={cn("min-w-0", className)}>
-      <legend className={hideLegend ? "sr-only" : "mb-2 text-[13px] font-medium text-fg"}>{legend}</legend>
+      <legend className={hideLegend ? "sr-only" : "mb-2 text-[0.8125rem] font-medium text-fg"}>{legend}</legend>
       {/* The size container the grid's even rows are measured on (css/setup.css). */}
       <div className="@container">
         <div className="mos-picture-grid" data-round={round ? "" : undefined} data-count={options.length}>
@@ -187,9 +187,9 @@ export function PictureChoice({
                 </span>
               ) : null}
               <span className="flex flex-col gap-0.5">
-                <span className="text-[15px] font-semibold leading-tight text-fg">{o.label}</span>
+                <span className="text-[0.9375rem] font-semibold leading-tight text-fg">{o.label}</span>
                 {o.hint ? (
-                  <span id={`${id}-${i}-hint`} className="text-[12px] leading-snug text-fg-muted">
+                  <span id={`${id}-${i}-hint`} className="text-[0.75rem] leading-snug text-fg-muted">
                     {o.hint}
                   </span>
                 ) : null}
@@ -227,7 +227,7 @@ export function ChipChoice({
 }) {
   return (
     <fieldset className={cn("min-w-0", className)}>
-      <legend className={hideLegend ? "sr-only" : "mb-2 text-[13px] font-medium text-fg"}>{legend}</legend>
+      <legend className={hideLegend ? "sr-only" : "mb-2 text-[0.8125rem] font-medium text-fg"}>{legend}</legend>
       <div className="mos-chips">
         {options.map((o) => (
           <label key={o.value} className="mos-chip">

@@ -35,6 +35,7 @@ import {
   narrowed,
   pageLine,
   REACH_CHOICES,
+  sampleTags,
   suppressionRow,
   unreachableBadge,
 } from "@/lib/contacts";
@@ -65,6 +66,7 @@ export default async function Contacts({
     reach?: string | string[];
     page?: string | string[];
     lifted?: string | string[];
+    data?: string | string[];
   }>;
 }) {
   const { org, brand } = await params;
@@ -73,6 +75,7 @@ export default async function Contacts({
   // After "Take off the list" (the lifted row and its form are gone): the answer goes here.
   const lifted = liftedLine(search.lifted);
   const { q, tag, page } = filter;
+  const sample = filter.sample === true;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(listHref(base, filter, page));
   const me = await client.GET("/api/v1/me").then(data);
@@ -103,18 +106,20 @@ export default async function Contacts({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/count", { params: { path, query } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/suppressions", { params: { path, query: { limit: 50 } } }).then(data),
   ]);
-  const tags = Object.entries(summary.tags);
+  const demo = summary.demo;
+  // The counts, the tag chips and the list cover the same people: real contacts, or the
+  // sample (demo) ones when those are shown (rule 8: they never add to each other).
+  const shown = sample ? { ...demo, tags: sampleTags(demo) } : summary;
+  const tags = Object.entries(shown.tags);
   const total = matched.count;
   const pages = pageLine(total, page, contacts.length);
   const canExport = can(rights, "contacts.export");
   const isNarrowed = narrowed(filter);
-  // Live contacts only; sample (demo) contacts are counted apart and badged (rule 8).
   const stats = [
-    { label: "Contacts", value: summary.total, reach: "" },
-    { label: "Can be emailed", value: summary.reachable.email ?? 0, reach: "email" },
-    { label: "On WhatsApp", value: summary.reachable.whatsapp ?? 0, reach: "whatsapp" },
+    { label: sample ? "Sample contacts" : "Contacts", value: shown.total, reach: "" },
+    { label: "Can be emailed", value: shown.reachable.email ?? 0, reach: "email" },
+    { label: "On WhatsApp", value: shown.reachable.whatsapp ?? 0, reach: "whatsapp" },
   ];
-  const demo = summary.demo;
   const demoLine = `${people(demo.total)}, ${n(demo.reachable.email ?? 0)} can be emailed, ${n(demo.reachable.whatsapp ?? 0)} on WhatsApp`;
 
   return (
@@ -199,7 +204,7 @@ export default async function Contacts({
                     </label>
                   </ActionForm>
                   <Disclosure label="Which columns?" openLabel="Hide columns">
-                    <p className="pt-2 text-[13px] text-fg-muted">
+                    <p className="pt-2 text-[0.8125rem] text-fg-muted">
                       email, phone, name, tags, email_opt_in_at, whatsapp_opt_in_at, consent_evidence, notice_version. A
                       file never removes an agreement or takes anyone off the do-not-contact list.
                     </p>
@@ -224,21 +229,30 @@ export default async function Contacts({
           {demo.total ? `; sample: ${demoLine}` : ""}
         </span>
         {stats.map((s) => (
-          <Link key={s.label} href={listHref(base, { q: "", tag: "", reach: s.reach, page: 1 })} className="mos-glass-stat">
+          <Link key={s.label} href={listHref(base, { q: "", tag: "", reach: s.reach, page: 1, sample })} className="mos-glass-stat">
             <span className="glass-stat-label block">{s.label}</span>
             <span className="glass-stat-value block">{n(s.value)}</span>
           </Link>
         ))}
-        {demo.total ? (
-          <div className="mos-glass-stat" data-testid="contacts-demo">
+        {sample ? (
+          <Link href={listHref(base, { q: "", tag: "", reach: "", page: 1 })} className="mos-glass-stat" data-testid="contacts-demo">
+            <span className="glass-stat-label block">
+              Showing sample contacts <Badge tone="warning">Demo data</Badge>
+            </span>
+            <span className="glass-stat-value block">{n(summary.total)}</span>
+            <span className="block text-[0.75rem] text-fg-muted">Real contacts, not in the counts beside. Show them.</span>
+          </Link>
+        ) : demo.total ? (
+          <Link href={listHref(base, { q: "", tag: "", reach: "", page: 1, sample: true })} className="mos-glass-stat" data-testid="contacts-demo">
             <span className="glass-stat-label block">
               Sample contacts <Badge tone="warning">Demo data</Badge>
             </span>
             <span className="glass-stat-value block">{n(demo.total)}</span>
-            <span className="block text-[12px] text-fg-muted">
-              {n(demo.reachable.email ?? 0)} can be emailed, {n(demo.reachable.whatsapp ?? 0)} on WhatsApp. Not in the counts beside.
+            <span className="block text-[0.75rem] text-fg-muted">
+              {n(demo.reachable.email ?? 0)} can be emailed, {n(demo.reachable.whatsapp ?? 0)} on WhatsApp. Not in the counts beside or the
+              list below. Show them.
             </span>
-          </div>
+          </Link>
         ) : null}
       </div>
 
@@ -246,6 +260,7 @@ export default async function Contacts({
         <form className="flex flex-wrap items-center gap-2" method="get" role="search">
           {filter.reach ? <input type="hidden" name="reach" value={filter.reach} /> : null}
           {tag ? <input type="hidden" name="tag" value={tag} /> : null}
+          {sample ? <input type="hidden" name="data" value="demo" /> : null}
           <label htmlFor="q" className="sr-only">
             Search
           </label>
@@ -298,9 +313,10 @@ export default async function Contacts({
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <span className="font-medium" data-testid="contacts-matched">
             {isNarrowed ? `${people(total)} match` : people(total)}
+            {sample ? " (sample)" : ""}
           </span>
           {isNarrowed ? (
-            <Link className="text-accent hover:underline" href={`${base}/contacts`}>
+            <Link className="text-accent hover:underline" href={listHref(base, { q: "", tag: "", reach: "", page: 1, sample })}>
               Clear
             </Link>
           ) : null}
@@ -336,7 +352,7 @@ export default async function Contacts({
                       <Link className="block truncate font-medium hover:underline" href={`${base}/contacts/${c.id}`}>
                         {label}
                       </Link>
-                      {sub ? <span className="block truncate text-[13px] text-fg-muted">{sub}</span> : null}
+                      {sub ? <span className="block truncate text-[0.8125rem] text-fg-muted">{sub}</span> : null}
                     </span>
                     <span className="hidden flex-wrap justify-end gap-1 md:flex">
                       {c.tags.slice(0, 3).map((t) => (
@@ -352,7 +368,7 @@ export default async function Contacts({
                         <Badge tone={unreachable.tone}>{unreachable.label}</Badge>
                       ) : null}
                     </span>
-                    <span className="hidden w-24 shrink-0 text-right text-[13px] text-fg-muted sm:block">{when(c.created_at)}</span>
+                    <span className="hidden w-24 shrink-0 text-right text-[0.8125rem] text-fg-muted sm:block">{when(c.created_at)}</span>
                   </li>
                 );
               })}
@@ -385,6 +401,7 @@ export default async function Contacts({
                 <input type="hidden" name="q" value={q} />
                 <input type="hidden" name="tag" value={tag} />
                 <input type="hidden" name="reach" value={filter.reach} />
+                <input type="hidden" name="data" value={sample ? "demo" : ""} />
                 <fieldset className="flex flex-wrap items-end gap-3" aria-label="Tag several at once">
                   <Field id="bulk-op" label="Change">
                     <Select id="bulk-op" name="op" defaultValue="add">
@@ -413,7 +430,7 @@ export default async function Contacts({
           <h2 id="suppressions" className="font-medium">
             Do-not-contact list
           </h2>
-          <span className="text-[13px] text-fg-muted">
+          <span className="text-[0.8125rem] text-fg-muted">
             {suppressions.length
               ? `${n(suppressions.length)}${suppressions.length === 50 ? "+" : ""} ${suppressions.length === 1 ? "address" : "addresses"}`
               : "Empty"}
@@ -430,9 +447,9 @@ export default async function Contacts({
                   {row.demo ? <Badge tone="warning">Demo data</Badge> : null}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{row.address}</span>
-                    {row.note ? <span className="block break-words text-[13px] text-fg-muted">Why: {row.note}</span> : null}
+                    {row.note ? <span className="block break-words text-[0.8125rem] text-fg-muted">Why: {row.note}</span> : null}
                   </span>
-                  <span className="text-[13px] text-fg-muted">
+                  <span className="text-[0.8125rem] text-fg-muted">
                     {s.channel === "email" ? "Email" : "WhatsApp"} · {when(s.created_at)}
                   </span>
                   {LIFTABLE.has(s.reason) ? (

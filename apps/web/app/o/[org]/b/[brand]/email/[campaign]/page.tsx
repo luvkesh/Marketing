@@ -72,7 +72,7 @@ function Numbers({ found, when, accounts }: { found: CampaignNumbers; when: (iso
               )}
             </dd>
             {v.status !== "ok" && v.reason ? (
-              <dd className="col-span-2 text-[12px] text-fg-muted">{v.reason}</dd>
+              <dd className="col-span-2 text-[0.75rem] text-fg-muted">{v.reason}</dd>
             ) : null}
           </div>
         ))}
@@ -81,11 +81,11 @@ function Numbers({ found, when, accounts }: { found: CampaignNumbers; when: (iso
           <dd className="text-right tabular-nums">
             {count(found.unsubscribed ?? 0)} <span className="text-fg-muted">(measured)</span>
           </dd>
-          <dd className="col-span-2 text-[12px] text-fg-muted">Counted from the email&apos;s own unsubscribe link, as it is used.</dd>
+          <dd className="col-span-2 text-[0.75rem] text-fg-muted">Counted from the email&apos;s own unsubscribe link, as it is used.</dd>
         </div>
       </dl>
       {!reported ? (
-        <p className="text-[12px] text-fg-muted" data-testid="campaign-numbers-wait">
+        <p className="text-[0.75rem] text-fg-muted" data-testid="campaign-numbers-wait">
           The provider&apos;s report arrives when the account syncs, at least every 6 hours. To see it sooner, open{" "}
           <Link className="text-accent hover:underline" href={accounts}>
             Connected accounts
@@ -94,7 +94,7 @@ function Numbers({ found, when, accounts }: { found: CampaignNumbers; when: (iso
         </p>
       ) : null}
       <Disclosure label="How these are worked out" openLabel="Hide how these are worked out">
-        <p className="text-[12px] text-fg-muted">
+        <p className="text-[0.75rem] text-fg-muted">
           Shares of the emails the provider accepted (marked as spam: of those delivered). Marked as spam shows one more
           decimal because mailbox providers act on rates as small as 0.1%. Opens and clicks are not
           measured: the emails carry no hidden tracking image or tracked links.
@@ -122,7 +122,7 @@ function Subjects({ halves }: { halves: SubjectHalf[] }) {
       </h2>
       <div className="overflow-x-auto">
         <table className="w-full text-sm" data-testid="subject-halves">
-          <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+          <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted">
             <tr>
               <th className="px-3 py-2 font-medium">
                 <span className="sr-only">Count</span>
@@ -152,11 +152,11 @@ function Subjects({ halves }: { halves: SubjectHalf[] }) {
         </table>
       </div>
       {halves.some((h) => h.recipients === 0) ? (
-        <p className="text-[12px]" data-testid="subject-one-half">
+        <p className="text-[0.75rem]" data-testid="subject-one-half">
           Too few people to split: only one subject line went out, so the two cannot be compared.
         </p>
       ) : null}
-      <p className="text-[12px] text-fg-muted">
+      <p className="text-[0.75rem] text-fg-muted">
         Half the people, picked at random, got each subject. Opens are not measured (the emails carry no hidden tracking
         image), so no winner is picked for you. Fewer marked as spam and fewer unsubscribes are good signs. Deliveries and
         bounces arrive as the provider reports them.
@@ -169,7 +169,7 @@ function Subjects({ halves }: { halves: SubjectHalf[] }) {
 function Tests({ tests, timeZone }: { tests: TestSend[]; timeZone: string }) {
   if (!tests.length) return null;
   return (
-    <ul className="flex flex-col gap-1 text-[13px]" data-testid="test-sends">
+    <ul className="flex flex-col gap-1 text-[0.8125rem]" data-testid="test-sends">
       {tests.map((t) => {
         const s = TEST_STATUS[t.status];
         return (
@@ -276,7 +276,7 @@ export default async function CampaignPage({
             </>
           ) : null}
           <dt className="text-fg-muted">Replies go to</dt>
-          <dd>{row.reply_to ?? "The sender"}</dd>
+          <dd className="wrap-anywhere">{row.reply_to ?? `${row.from_address} (the sending address; this app does not read replies)`}</dd>
           <dt className="text-fg-muted">Who gets it</dt>
           <dd>{row.audience_tags.length ? `Contacts tagged ${row.audience_tags.join(" or ")}` : "Everyone who agreed to email"}</dd>
           {row.requested_at ? (
@@ -321,7 +321,7 @@ export default async function CampaignPage({
             pendingLabel="Sending…"
             variant="secondary"
           >
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-[0.8125rem] text-fg-muted">
               One copy goes to {me.email} only, with “[Test]” before the subject, so you can see it as your customers will.
               Up to 5 a day.
             </p>
@@ -385,7 +385,7 @@ export default async function CampaignPage({
                 Yes, email {count(preflight.audience)} {preflight.audience === 1 ? "person" : "people"}. A sent email cannot be called
                 back.
               </label>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-[0.8125rem] text-fg-muted">
                 The recipients are chosen now and your rules are checked once; a rule can ask for an approval first.
                 Anyone who unsubscribes or joins the do-not-email list before their batch goes is skipped. If an approval
                 or a pause holds it more than a day past its time, it is not sent late.
@@ -422,7 +422,7 @@ export default async function CampaignPage({
           <Disclosure label="Show each recipient" openLabel="Hide each recipient">
           <div className="overflow-x-auto">
             <table className="w-full text-sm" data-testid="recipients">
-              <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+              <thead className="border-b border-border text-left text-[0.8125rem] text-fg-muted">
                 <tr>
                   <th className="px-3 py-2 font-medium">Contact</th>
                   {row.subject_b ? <th className="px-3 py-2 font-medium">Subject</th> : null}
@@ -446,7 +446,7 @@ export default async function CampaignPage({
                         <Badge tone={s.tone}>{s.label}</Badge>
                       </td>
                       <td className="px-3 py-2">{m.batch ?? ""}</td>
-                      <td className="px-3 py-2 text-[13px] text-fg-muted">
+                      <td className="px-3 py-2 text-[0.8125rem] text-fg-muted">
                         {m.skip_reason ??
                           m.error ??
                           (m.status === "unknown" ? "The provider's answer was lost; it is never sent again." : when(m.sent_at))}

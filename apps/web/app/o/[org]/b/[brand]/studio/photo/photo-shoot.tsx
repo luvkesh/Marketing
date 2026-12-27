@@ -100,8 +100,8 @@ async function checked(status: (versionId: string) => Promise<string>, versionId
 /** A step's heading: its number in a round badge, then its name. */
 function StepTitle({ n, children }: { n: number; children: ReactNode }) {
   return (
-    <h2 className="flex items-center gap-2.5 text-[17px] font-semibold tracking-tight">
-      <span className="grid size-7 place-items-center rounded-full bg-accent text-[13px] font-semibold text-accent-fg">
+    <h2 className="flex items-center gap-2.5 text-[1.0625rem] font-semibold tracking-tight">
+      <span className="grid size-7 place-items-center rounded-full bg-accent text-[0.8125rem] font-semibold text-accent-fg">
         {n}
       </span>
       {children}
@@ -122,7 +122,7 @@ function PhotoChoice({
   children: ReactNode;
 }) {
   return (
-    <label className="flex w-20 flex-none cursor-pointer flex-col gap-1.5 text-center text-[12px]">
+    <label className="flex w-20 flex-none cursor-pointer flex-col gap-1.5 text-center text-[0.75rem]">
       <input type="radio" name="photo-picked" className="peer sr-only" checked={checked} onChange={onChoose} />
       <span className="relative block size-20 overflow-hidden rounded-2xl border border-border shadow-sm transition peer-checked:border-accent peer-checked:ring-2 peer-checked:ring-accent/50 peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
         {children}
@@ -408,8 +408,8 @@ export function PhotoShoot({
                 ) : (
                   <Image src="/art/icons/smartphone.webp" alt="" width={88} height={88} className="drop-shadow-lg" />
                 )}
-                <span className="text-[15px] font-semibold">Take or choose a photo</span>
-                <span className="text-[12px] text-fg-muted">
+                <span className="text-[0.9375rem] font-semibold">Take or choose a photo</span>
+                <span className="text-[0.75rem] text-fg-muted">
                   One product, in good light. JPEG, PNG or WebP, up to {Math.round(maxBytes / 1024 / 1024)} MB.
                 </span>
                 <input
@@ -430,7 +430,7 @@ export function PhotoShoot({
               <Field id="photo-title" label="What is it?" hint="For example: Mango pickle, 500 g jar.">
                 <Input id="photo-title" name="title" maxLength={200} />
               </Field>
-              <label className="flex items-start gap-2.5 text-[13px]">
+              <label className="flex items-start gap-2.5 text-[0.8125rem]">
                 <input type="checkbox" name="own" className="mt-0.5 size-4 accent-[var(--color-accent)]" />
                 <span>This is my own photo, and I may use it in my marketing.</span>
               </label>
@@ -439,13 +439,13 @@ export function PhotoShoot({
         </Card>
         <Card className="flex flex-col gap-4 rounded-[22px]">
           <StepTitle n={2}>Choose looks</StepTitle>
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-[0.8125rem] text-fg-muted">
             Your product is never redrawn. Only what is around it changes.
           </p>
           <ul className="grid grid-cols-3 gap-3" aria-label="Looks">
             {looks.map((look) => (
               <li key={look.key}>
-                <label className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-surface text-[13px] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md has-[:checked]:border-accent has-[:checked]:ring-2 has-[:checked]:ring-accent/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
+                <label className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-surface text-[0.8125rem] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md has-[:checked]:border-accent has-[:checked]:ring-2 has-[:checked]:ring-accent/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
                   <input
                     type="checkbox"
                     className="peer sr-only"
@@ -491,7 +491,7 @@ export function PhotoShoot({
             {shapes.map((s) => (
               <label
                 key={s}
-                className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border border-border bg-surface px-2 py-3 text-center text-[12px] shadow-sm transition hover:shadow-md has-[:checked]:border-accent has-[:checked]:bg-accent/5 has-[:checked]:ring-2 has-[:checked]:ring-accent/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent"
+                className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border border-border bg-surface px-2 py-3 text-center text-[0.75rem] shadow-sm transition hover:shadow-md has-[:checked]:border-accent has-[:checked]:bg-accent/5 has-[:checked]:ring-2 has-[:checked]:ring-accent/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent"
               >
                 <input
                   type="radio"
@@ -508,7 +508,7 @@ export function PhotoShoot({
               </label>
             ))}
           </div>
-          <p className="text-[13px] text-fg-muted" data-testid="photo-cost">
+          <p className="text-[0.8125rem] text-fg-muted" data-testid="photo-cost">
             {costLine(looks, chosen, cutoutNanos, currency, picked !== "")}
           </p>
           {restored && !error ? <InlineAlert tone="info" title={restored} /> : null}
@@ -519,12 +519,12 @@ export function PhotoShoot({
               type="submit"
               disabled={!hydrated || step !== null || chosen.size === 0}
               aria-busy={!hydrated || step !== null}
-              className="rounded-full px-6 py-2.5 text-[15px]">
+              className="rounded-full px-6 py-2.5 text-[0.9375rem]">
               <Sparkles aria-hidden="true" className="mr-1.5 size-4" />
               {step ? "Working…" : "Make pictures"}
             </Button>
             {step ? (
-              <p className="text-[13px] text-fg-muted" role="status">
+              <p className="text-[0.8125rem] text-fg-muted" role="status">
                 {step}
               </p>
             ) : null}
@@ -538,7 +538,7 @@ export function PhotoShoot({
         {pictures.length === 0 ? (
           <div className="flex flex-col items-center gap-3 px-4 py-14 text-center">
             <Image src="/art/icons/images.webp" alt="" width={112} height={112} className="drop-shadow-xl" />
-            <p className="max-w-xs text-[14px] text-fg-muted">
+            <p className="max-w-xs text-[0.875rem] text-fg-muted">
               Your studio pictures appear here, and are saved in your Media library.
             </p>
           </div>
@@ -567,12 +567,12 @@ export function PhotoShoot({
                           className="object-contain"
                         />
                       ) : (
-                        <p className="grid h-full place-items-center px-4 text-center text-[13px] text-fg-muted">
+                        <p className="grid h-full place-items-center px-4 text-center text-[0.8125rem] text-fg-muted">
                           Checking the picture…
                         </p>
                       )}
                     </div>
-                    <Link className="text-[13px] font-medium hover:underline" href={`${assetsBase}/${result.assetId}`}>
+                    <Link className="text-[0.8125rem] font-medium hover:underline" href={`${assetsBase}/${result.assetId}`}>
                       {result.title}
                     </Link>
                     <div>

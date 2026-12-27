@@ -146,7 +146,11 @@ async def test_a_review_is_made_once_a_week_from_facts_and_by_its_scheduled_task
     )
     assert sales["change"]["value"] == "-75.0"
     assert sales["change"]["classification"] == "calculated"
-    assert "spend:INR" not in facts  # no spend reported: no fact, not a zero
+    # No spend reported in either week: unavailable with a reason, never left out or zero.
+    spent = facts["spend:INR"]
+    assert [spent[w]["status"] for w in ("this_week", "week_before")] == ["unavailable"] * 2
+    assert spent["this_week"]["reason"] == "no spend was reported for this week"
+    assert spent["change"]["reason"] == "a week has no value"
     assert facts["open_checkouts"]["now"]["value"] == "1"
     actions = [a["key"] for a in review["actions"]]
     assert actions == ["look_into:orders:INR", "start_recovery"]

@@ -5,6 +5,8 @@ import { notAClick } from "@/lib/tracked-links";
 
 export const dynamic = "force-dynamic";
 
+const GONE = "/pay/gone";
+
 const HEADERS = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" };
 
 /**
@@ -27,10 +29,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
           ? `${found.kind === "bio" ? "/pay/links/" : "/pay/"}${found.token}`
           : null;
   if (location === null) {
-    return new NextResponse("This link does not work any more.", {
-      status: 404,
-      headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" },
-    });
+    // The styled not-found card (app/pay/not-found.tsx), answered with a 404 there.
+    return new NextResponse(null, { status: 302, headers: { Location: GONE, "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
   }
   return new NextResponse(null, { status: 302, headers: { Location: location, ...HEADERS } });
 }

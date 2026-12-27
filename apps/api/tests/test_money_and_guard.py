@@ -116,6 +116,32 @@ def test_guard_still_blocks_whole_words(text: str) -> None:
 
 
 @pytest.mark.parametrize(
+    ("text", "category"),
+    [
+        ("Grandparents with health conditions", "health"),
+        ("People with chronic diseases", "health"),
+        ("Recovering from illnesses", "health"),
+        ("Survivors of cancers", "health"),
+        ("Taking medications", "health"),
+        ("Diagnoses we can help", "health"),
+        ("Upper castes", "religion"),
+        ("Lesbians who travel", "sexual_orientation"),
+        ("Bisexuals abroad", "sexual_orientation"),
+        ("Swing voters", "political_opinion"),
+        ("Trade unions members", "union_membership"),
+        ("People with criminal records", "criminal_record"),
+        ("Criminal histories checked", "criminal_record"),
+        ("People with debts", "financial_vulnerability"),
+        ("After loan defaults", "financial_vulnerability"),
+    ],
+)
+def test_guard_blocks_plurals_of_every_term(text: str, category: str) -> None:
+    with pytest.raises(SensitiveAttributeError) as exc:
+        check_definition({}, name=text)
+    assert category in {f["category"] for f in exc.value.findings}
+
+
+@pytest.mark.parametrize(
     ("minor", "currency", "text"),
     [
         (5_000_000, "INR", "₹50,000.00"),

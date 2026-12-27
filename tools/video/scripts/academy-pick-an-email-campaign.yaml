@@ -13,6 +13,7 @@ fixture: academy-email
 music: bright
 narrator: michael
 icon: mail
+title_after: diwali
 sources:
   - { title: "AutoGrow X product behaviour: the Calendar's Plan an entry (channel and format, goal, number), the two email formats (newsletter, campaign email), the Email page; opens are not measured", url: "https://marketing.aertrip.com/" }
 
@@ -20,16 +21,77 @@ chapters:
   - id: challenge
     title: { en: "Beautiful, and wrong", hi: "ख़ूबसूरत, पर ग़लत" }
     scenes:
-      - id: hook
+      # The hook: a thing that fails. The email everyone loved, and the bookings counter that never moves.
+      - id: open
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Last Diwali (an example)", hi: "पिछली दिवाली (एक उदाहरण)" }
-            lines:
-              - { text: { en: "The email was beautiful.", hi: "ईमेल ख़ूबसूरत था।" }, line: 0 }
-              - { text: { en: "380 people got it.", hi: "380 लोगों को मिला।" }, line: 1 }
-              - { text: { en: "It booked nothing.", hi: "बुकिंग एक भी नहीं।" }, accent: { en: nothing, hi: एक भी नहीं }, line: 2 }
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "An example · Sunrise Holidays, last Diwali", hi: "एक उदाहरण · Sunrise Holidays, पिछली दिवाली" }
+            camera:
+              - { x: 62, y: 54, zoom: 1.18, narrow: { x: 50, y: 58, zoom: 1.06 } }
+              - { line: 0, word: { en: And book, hi: और एक भी }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: icon-mail, x: 70, y: 86, h: 40, enter: fade, idle: float, front: true, shadow: 1.1,
+                  acts: [{ do: glow, line: 0, word: { en: beautiful, hi: ख़ूबसूरत }, to: 0.9 }, { do: hop, line: 0, word: { en: three hundred, hi: तीन सौ }, amt: 6 }, { do: glow, line: 0, word: { en: nothing, hi: बुकिंग }, to: 0 }, { do: dim, line: 0, word: { en: nothing, hi: बुकिंग }, to: 0.55, dur: 0.8 }, { do: tilt, line: 0, word: { en: nothing, hi: बुकिंग }, rot: 14 }],
+                  tall: { x: 50, y: 80, h: 34 }, square: { x: 70, y: 90, h: 34 } }
+            words:
+              - { kind: line, line: 0, after: -0.4, text: { en: "This beautiful email is about to book nothing.", hi: "यह ख़ूबसूरत ईमेल एक भी बुकिंग नहीं लाएगा।" }, accent: { en: book nothing, hi: एक भी बुकिंग नहीं }, x: 5.5, y: 40, at: left, style: left, w: 92, size: 9.6,
+                  tall: { x: 50, y: 26, at: center, w: 86, size: 9.2 }, square: { x: 6, y: 26, w: 80, size: 7.6 } }
+              - { kind: count, line: 0, word: { en: three hundred, hi: तीन सौ }, after: -0.2, to: 380, dur: 1.0, label: { en: "people will get it", hi: "लोगों को मिलेगा" }, x: 27, y: 74, until: { line: 0, word: { en: nothing, hi: बुकिंग }, after: -0.15 },
+                  tall: { x: 50, y: 50 }, square: { x: 27, y: 68 } }
+              - { kind: stamp, line: 0, word: { en: nothing, hi: बुकिंग }, text: { en: "0 bookings", hi: "0 बुकिंग" }, x: 27, y: 74, size: 10, rot: -8,
+                  tall: { x: 50, y: 50, size: 11 }, square: { x: 33, y: 68, size: 7 } }
+            fx:
+              - { fx: steam, line: 0, after: -3, at: [97, 60], amt: 0.4 }
+              - { fx: quake, line: 0, word: { en: nothing, hi: बुकिंग }, after: 0.08, amt: 1.0 }
+              - { fx: burst, line: 0, word: { en: nothing, hi: बुकिंग }, after: 0.1, at: [27, 74], color: "#ff8a70", size: 30, over: true, tall: { at: [50, 50] }, square: { at: [27, 68] } }
+            shade:
+              - { side: left, amt: 0.55, reach: 70, tall: { side: top, reach: 60 } }
+        say:
+          - en: This beautiful email is about to reach three hundred and eighty people. And book nothing at all.
+            hi: यह ख़ूबसूरत ईमेल तीन सौ अस्सी लोगों तक पहुँचने वाला है। और एक भी बुकिंग नहीं लाएगा।
+      - id: diwali
+        type: motion
+        motion:
+          template: story
+          data:
+            set: shop
+            set_at: { y: 12 }
+            camera:
+              - { x: 50, y: 44, zoom: 1.16, narrow: { x: 50, y: 50, zoom: 1.0 } }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            drift: 0
+            cast:
+              - { art: icon-mail, x: 50, y: 92, h: 30, enter: fade, idle: none, front: true,
+                  acts: [{ do: hop, line: 0, word: { en: Five, hi: पाँच }, amt: 5 }, { do: hop, line: 1, after: -0.1, amt: 9 }, { do: dim, line: 2, word: { en: booked, hi: बुकिंग }, to: 0.5 }],
+                  tall: { x: 50, y: 84, h: 26 }, square: { x: 50, y: 95, h: 24 } }
+              - { art: family, x: 85, y: 97, h: 44, line: 1, word: { en: got it, hi: मिला }, after: -0.3, enter: right,
+                  acts: [{ do: hop, line: 1, word: { en: got it, hi: मिला }, after: 0.3, amt: 3 }, { do: leave, line: 2, word: { en: wrong kind, hi: ग़लत तरह }, after: -0.5, to: right }],
+                  tall: { x: 80, y: 84, h: 30 }, square: { x: 84, y: 98, h: 32 } }
+            words:
+              - { kind: line, line: 0, text: { en: "Our most beautiful email ever", hi: "हमारा अब तक का सबसे ख़ूबसूरत ईमेल" }, accent: { en: most beautiful, hi: सबसे ख़ूबसूरत }, x: 50, y: 37, w: 120, size: 7.4, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 38, w: 84, size: 7.6 }, square: { x: 50, y: 36, w: 90, size: 6 } }
+              - { kind: count, line: 1, after: 0.1, to: 380, dur: 1.2, label: { en: "people got it", hi: "लोगों को मिला" }, x: 26, y: 58, until: { line: 2, word: { en: made-up, hi: गढ़ा }, after: -0.2 },
+                  tall: { x: 50, y: 40 }, square: { x: 26, y: 50 } }
+              - { kind: count, line: 2, after: -0.1, to: 0, dur: 0.4, label: { en: "bookings", hi: "बुकिंग" }, x: 74, y: 58, until: { line: 2, word: { en: made-up, hi: गढ़ा }, after: -0.2 },
+                  tall: { x: 50, y: 60 }, square: { x: 74, y: 50 } }
+              - { kind: card, line: 2, word: { en: made-up, hi: गढ़ा }, icon: lightbulb, text: { en: "A made-up example", hi: "एक गढ़ा हुआ उदाहरण" }, note: { en: "and a very common mistake", hi: "और बहुत आम ग़लती" }, x: 50, y: 40, w: 76, size: 5.4, until: { line: 2, word: { en: wrong kind, hi: ग़लत तरह }, after: -0.15 },
+                  tall: { x: 50, y: 40, w: 80, size: 4.8 }, square: { x: 50, y: 34, w: 62, size: 4.4 } }
+              - { kind: stamp, line: 2, word: { en: wrong kind, hi: ग़लत तरह }, text: { en: "Wrong kind of email", hi: "ग़लत तरह का ईमेल" }, x: 50, y: 40, size: 8.6, rot: -6,
+                  tall: { x: 50, y: 42, size: 6.4 }, square: { x: 50, y: 34, size: 6.6 } }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 32 } }
+              - { fx: posts, line: 0, word: { en: Five, hi: पाँच }, after: -0.2, n: 5, cols: 5, dur: 1.0, from: [50, 80], wall: [14, 47, 72, 24], gone: { line: 1, after: -0.1 },
+                  tall: { cols: 3, wall: [10, 44, 80, 26] }, square: { wall: [8, 44, 84, 22] } }
+              - { fx: posts, line: 1, after: -0.05, n: 48, dur: 1.6, from: [50, 80], wall: [4, 8, 92, 34], gone: { line: 2, after: -0.1 },
+                  tall: { wall: [4, 6, 92, 18] }, square: { wall: [4, 6, 92, 30] } }
+              - { fx: quake, line: 2, after: 0.05, amt: 0.8 }
+              - { fx: quake, line: 2, word: { en: wrong kind, hi: ग़लत तरह }, after: 0.08, amt: 1.0 }
+            shade:
+              - { side: all, line: 0, amt: 0.3 }
         say:
           - en: Last Diwali, Sunrise Holidays sent its most beautiful email ever. Five travel stories, lovely photos.
             speak: { hi: "पिछली दिवाली पर सनराइज़ हॉलिडेज़ ने अपना अब तक का सबसे ख़ूबसूरत ईमेल भेजा। सफ़र की पाँच कहानियाँ, शानदार तस्वीरें।" }
@@ -41,51 +103,139 @@ chapters:
       - id: this-season
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "This season", hi: "इस सीज़न" }
-            title: { en: "The goal every email must serve", hi: "वह लक्ष्य जिसके लिए हर ईमेल है" }
-            value: 30
-            label: { en: "family bookings for May trips, by 15 April", hi: "मई के ट्रिप की फ़ैमिली बुकिंग, 15 अप्रैल तक" }
-            accent: { en: by 15 April, hi: 15 अप्रैल तक }
-            line: 0
-            bars:
-              - { label: { en: "People who said yes to your email (example)", hi: "जिन्होंने आपके ईमेल के लिए हाँ कहा (उदाहरण)" }, value: 380, text: { en: "380", hi: "380" }, line: 1 }
-              - { label: { en: "Emails before they tune out", hi: "ईमेल, इससे पहले कि लोग पढ़ना छोड़ दें" }, value: 3, text: { en: "2 or 3", hi: "2 या 3" }, best: true, line: 2 }
-            source: "Example numbers"
+            set: road
+            tag: { en: "This season", hi: "इस सीज़न" }
+            camera:
+              - { x: 60, y: 54, zoom: 1.2, narrow: { x: 50, y: 56, zoom: 1.08 } }
+              - { line: 0, word: { en: by the, hi: पंद्रह }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: minibus, x: 72, y: 95, h: 44, line: 0, after: -0.6, enter: right, idle: none,
+                  acts: [{ do: hop, line: 0, word: { en: thirty, hi: तीस }, amt: 2 }, { do: move, line: 1, after: -0.4, x: 80, h: 36, dur: 0.8 }],
+                  tall: { x: 62, y: 84, h: 40, acts: [{ do: hop, line: 0, word: { en: thirty, hi: तीस }, amt: 2 }, { do: move, line: 1, after: -0.4, x: 70, h: 32, dur: 0.8 }] },
+                  square: { x: 70, y: 96, h: 36, acts: [{ do: hop, line: 0, word: { en: thirty, hi: तीस }, amt: 2 }, { do: move, line: 1, after: -0.4, x: 80, h: 30, dur: 0.8 }] } }
+              - { art: family, x: 22, y: 97, h: 46, line: 1, after: -0.3, enter: left, acts: [{ do: hop, line: 1, word: { en: said yes, hi: हाँ }, amt: 4 }],
+                  tall: { x: 28, y: 86, h: 34 }, square: { x: 22, y: 98, h: 36 } }
+            words:
+              - { kind: count, line: 0, word: { en: thirty, hi: तीस }, after: -0.2, to: 30, dur: 0.9, label: { en: "family bookings for May trips", hi: "मई के ट्रिप की फ़ैमिली बुकिंग" }, x: 30, y: 44, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28 }, square: { x: 37, y: 38 } }
+              - { kind: card, line: 0, word: { en: by the, hi: पंद्रह }, icon: calendar, text: { en: "by 15 April", hi: "15 अप्रैल तक" }, accent: { en: "15 April", hi: "15 अप्रैल" }, x: 30, y: 66, w: 46, size: 5.4, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 44, w: 56, size: 5 }, square: { x: 30, y: 60, w: 40, size: 4.4 } }
+              - { kind: count, line: 1, word: { en: three hundred, hi: तीन सौ }, after: -0.2, to: 380, dur: 1.0, label: { en: "said yes to your email (example)", hi: "ने आपके ईमेल के लिए हाँ कहा (उदाहरण)" }, x: 62, y: 42,
+                  tall: { x: 50, y: 30 }, square: { x: 62, y: 38 } }
+            fx:
+              - { fx: dust, line: 0, after: 0.3, at: [72, 95], tall: { at: [62, 84] }, square: { at: [70, 96] } }
+              - { fx: burst, line: 0, word: { en: thirty, hi: तीस }, after: 0.6, at: [30, 44], size: 30, over: true, tall: { at: [50, 28] }, square: { at: [30, 38] } }
+            shade:
+              - { side: left, amt: 0.5, reach: 70, until: { line: 1, after: -0.3 }, tall: { side: top, reach: 60 } }
+              - { side: top, line: 1, after: -0.3, amt: 0.5, reach: 65 }
         say:
           - en: This season, the goal is thirty family bookings for May trips, by the fifteenth of April.
             hi: इस सीज़न का लक्ष्य है पंद्रह अप्रैल तक, मई के ट्रिप की तीस फ़ैमिली बुकिंग।
           - en: Say three hundred and eighty people have said yes to your email.
             hi: मान लीजिए तीन सौ अस्सी लोगों ने आपके ईमेल के लिए हाँ कहा है।
-          - en: You can send two, maybe three, before they tune out. Each one must be the right kind. Waste one, and a third of your chances are gone.
-            hi: इससे पहले कि वे पढ़ना छोड़ दें, आप दो, शायद तीन ईमेल भेज सकते हैं। हर एक सही तरह का होना चाहिए। एक भी बेकार गया, तो आपके एक-तिहाई मौक़े गए।
+      - id: chances
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            tag: { en: "Your chances before 15 April", hi: "15 अप्रैल से पहले आपके मौक़े" }
+            camera:
+              - { x: 50, y: 52, zoom: 1.1 }
+              - { line: 1, word: { en: Waste one, hi: एक भी }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 0.8 }
+            cast:
+              - { art: icon-mail, x: 56, y: 92, h: 24, line: 0, word: { en: two, hi: दो }, after: -0.2, enter: drop, acts: [{ do: hop, line: 1, word: { en: right kind, hi: सही तरह }, amt: 4 }], tall: { x: 26, y: 84, h: 20 }, square: { x: 56, y: 95, h: 19 } }
+              - { art: icon-mail, x: 72, y: 92, h: 24, line: 0, word: { en: two, hi: दो }, after: 0.0, enter: drop, acts: [{ do: hop, line: 1, word: { en: right kind, hi: सही तरह }, after: 0.08, amt: 4 }], tall: { x: 50, y: 84, h: 20 }, square: { x: 72, y: 95, h: 19 } }
+              - { art: icon-mail, x: 88, y: 92, h: 24, line: 0, word: { en: maybe three, hi: शायद }, enter: drop, acts: [{ do: hop, line: 1, word: { en: right kind, hi: सही तरह }, after: 0.16, amt: 4 }, { do: shake, line: 1, word: { en: Waste one, hi: एक भी }, amt: 1.6 }, { do: leave, line: 1, word: { en: Waste one, hi: एक भी }, after: 0.4, to: down, dur: 0.7 }], tall: { x: 74, y: 84, h: 20 }, square: { x: 88, y: 95, h: 19 } }
+              - { art: hero-data, x: 16, y: 97, h: 56, enter: fade, acts: [{ do: hop, line: 0, word: { en: two, hi: दो }, amt: 3 }, { do: shake, line: 1, word: { en: Waste one, hi: एक भी }, after: 0.3 }],
+                  tall: { x: 50, y: 62, h: 30 }, square: { x: 15, y: 97, h: 44 } }
+            words:
+              - { kind: line, line: 0, text: { en: "2 or 3 emails before they tune out", hi: "पढ़ना छोड़ने से पहले 2 या 3 ईमेल" }, accent: { en: "2 or 3", hi: "2 या 3" }, x: 62, y: 26, w: 80, size: 7.2,
+                  tall: { x: 50, y: 25, w: 84, size: 7.2 }, square: { x: 62, y: 22, w: 66, size: 5.6 } }
+              - { kind: stamp, line: 1, word: { en: Waste one, hi: एक भी }, after: 0.35, text: { en: "A third gone", hi: "एक-तिहाई गया" }, x: 72, y: 58, size: 8.4, rot: -7,
+                  tall: { x: 50, y: 38, size: 8.4 }, square: { x: 64, y: 54, size: 5.6 } }
+            fx:
+              - { fx: dial, line: 0, word: { en: two, hi: दो }, after: -0.3, at: [72, 58], size: 18, from: 0, parts: 3, steps: [{ line: 0, word: { en: two, hi: दो }, to: 0.6667, dur: 0.6 }, { line: 0, word: { en: maybe three, hi: शायद }, to: 1, dur: 0.5 }, { line: 1, word: { en: Waste one, hi: एक भी }, after: 0.35, to: 0.6667, dur: 0.5 }], until: { line: 1, word: { en: Waste one, hi: एक भी }, after: 0.2 },
+                  tall: { at: [50, 40], size: 16 }, square: { at: [72, 54], size: 15 } }
+              - { fx: quake, line: 1, word: { en: Waste one, hi: एक भी }, after: 0.4, amt: 1.0 }
+              - { fx: dust, line: 1, word: { en: Waste one, hi: एक भी }, after: 0.9, at: [88, 92], tall: { at: [74, 84] }, square: { at: [88, 95] } }
+            shade:
+              - { side: top, amt: 0.4, reach: 55 }
+        say:
+          - en: You can send two, maybe three, before they tune out.
+            hi: इससे पहले कि वे पढ़ना छोड़ दें, आप दो, शायद तीन ईमेल भेज सकते हैं।
+          - en: Each one must be the right kind. Waste one, and a third of your chances are gone.
+            hi: हर एक सही तरह का होना चाहिए। एक भी बेकार गया, तो आपके एक-तिहाई मौक़े गए।
 
   - id: concept
     title: { en: "Two kinds, two jobs", hi: "दो क़िस्म, दो काम" }
     scenes:
-      - id: two-kinds
+      - id: newsletter
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: google
-            format: inbox
-            side: left
-            kicker: { en: Example, hi: उदाहरण }
-            title: { en: "Two emails, two jobs", hi: "दो ईमेल, दो काम" }
-            emails:
-              - { from: "Sunrise Holidays", subject: { en: "Sunrise Stories: five places we loved this year", hi: "Sunrise Stories: इस साल की हमारी पाँच पसंदीदा जगहें" }, preview: { en: "A tea estate in Munnar, a quiet beach in Goa, and three more…", hi: "मुन्नार का एक चाय बागान, गोवा का एक शांत बीच, और तीन और…" }, line: 0 }
-              - { from: "Sunrise Holidays", subject: { en: "Goa in May for your family: 12 seats left", hi: "आपके परिवार के लिए मई में गोवा: 12 सीटें बची हैं" }, preview: { en: "Flights, hotel and transfers in one price. Ask for your quote…", hi: "फ़्लाइट, होटल और ट्रांसफ़र, सब एक दाम में। अपना कोटेशन माँगिए…" }, accent: { en: "Ask for your quote", hi: "अपना कोटेशन माँगिए" }, best: true, line: 1 }
-            callouts:
-              - { icon: notebook-pen, text: { en: "Newsletter: several stories, to stay remembered", hi: "न्यूज़लेटर: कई कहानियाँ, ताकि आप याद रहें" }, line: 0 }
-              - { icon: target, text: { en: "Campaign email: one offer, one button", hi: "कैंपेन ईमेल: एक ऑफ़र, एक बटन" }, accent: { en: "one offer, one button", hi: "एक ऑफ़र, एक बटन" }, line: 1 }
-              - { icon: lightbulb, text: { en: "Pick by the goal, not the mood", hi: "मूड से नहीं, लक्ष्य से चुनिए" }, line: 2 }
-            source: "Example emails"
+            set: shop
+            set_at: { y: 12 }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            drift: 0.02
+            cast:
+              - { art: icon-notebook-pen, x: 22, y: 92, h: 30, enter: fade, acts: [{ do: hop, line: 0, word: { en: two kinds, hi: दो तरह }, amt: 5 }, { do: hop, line: 1, word: { en: several, hi: कई }, amt: 5 }],
+                  tall: { x: 26, y: 84, h: 22 }, square: { x: 22, y: 95, h: 22 } }
+              - { art: icon-calendar, x: 40, y: 92, h: 24, line: 1, word: { en: steady, hi: नियम }, after: -0.3, enter: pop, acts: [{ do: hop, line: 1, word: { en: steady, hi: नियम }, after: 0.2, amt: 3 }, { do: hop, line: 1, word: { en: rhythm, hi: जाता }, amt: 3 }],
+                  tall: { x: 50, y: 84, h: 18 }, square: { x: 40, y: 95, h: 18 } }
+              - { art: family, x: 80, y: 97, h: 46, line: 1, word: { en: remembered, hi: याद }, after: -0.6, enter: right, acts: [{ do: hop, line: 1, word: { en: remembered, hi: याद }, after: 0.1, amt: 4 }],
+                  tall: { x: 76, y: 86, h: 30 }, square: { x: 80, y: 98, h: 34 } }
+            words:
+              - { kind: line, line: 0, text: { en: "Two kinds of email", hi: "दो तरह के ईमेल" }, accent: { en: Two kinds, hi: दो तरह }, x: 50, y: 40, size: 11, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 38, size: 11 }, square: { x: 50, y: 38, size: 8.6 } }
+              - { kind: card, line: 1, word: { en: Its job, hi: उसका काम }, icon: notebook-pen, text: { en: "Newsletter: stay remembered", hi: "न्यूज़लेटर: ताकि आप याद रहें" }, accent: { en: stay remembered, hi: याद रहें }, x: 50, y: 66, w: 80, size: 5.6,
+                  tall: { x: 50, y: 60, w: 84, size: 5 }, square: { x: 50, y: 64, w: 66, size: 4.6 } }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 32 } }
+              - { fx: posts, line: 1, word: { en: several, hi: कई }, after: -0.15, n: 6, cols: 6, dur: 1.2, from: [22, 80], wall: [8, 30, 84, 22], until: { line: 1, word: { en: Its job, hi: उसका काम }, after: 0.2 },
+                  tall: { cols: 3, wall: [8, 40, 84, 22] }, square: { cols: 6, wall: [6, 30, 88, 18] } }
+              - { fx: burst, line: 1, word: { en: remembered, hi: याद }, after: 0.15, at: [80, 70], size: 26, tall: { at: [76, 66] }, square: { at: [80, 74] } }
+            shade:
+              - { side: all, amt: 0.32 }
         say:
-          - en: AutoGrow X makes two kinds of email. A newsletter carries several stories, on a steady rhythm. Its job is to keep you remembered between trips.
-            speak: { hi: "ऑटोग्रो एक्स दो तरह के ईमेल बनाता है। न्यूज़लेटर में कई कहानियाँ होती हैं, और वह नियम से जाता रहता है। उसका काम है कि दो ट्रिप के बीच भी लोग आपको याद रखें।" }
-            hi: AutoGrow X दो तरह के ईमेल बनाता है। न्यूज़लेटर में कई कहानियाँ होती हैं, और वह नियम से जाता रहता है। उसका काम है कि दो ट्रिप के बीच भी लोग आपको याद रखें।
+          - en: AutoGrow X makes two kinds of email.
+            speak: { hi: "ऑटोग्रो एक्स दो तरह के ईमेल बनाता है।" }
+            hi: AutoGrow X दो तरह के ईमेल बनाता है।
+          - en: A newsletter carries several stories, on a steady rhythm. Its job is to keep you remembered between trips.
+            hi: न्यूज़लेटर में कई कहानियाँ होती हैं, और वह नियम से जाता रहता है। उसका काम है कि दो ट्रिप के बीच भी लोग आपको याद रखें।
+      - id: campaign
+        type: motion
+        motion:
+          template: story
+          data:
+            set: airport
+            tag: { en: "Kind two · the campaign email", hi: "दूसरी क़िस्म · कैंपेन ईमेल" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, after: -0.3, x: 40, y: 50, zoom: 1.08, dur: 1.0, narrow: { x: 50, y: 50, zoom: 1.0 } }
+            cast:
+              - { art: traveller, x: 16, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: one button, hi: एक बटन }, after: 0.2, amt: 4 }, { do: hop, line: 1, word: { en: Bookings by, hi: एक तारीख़ }, amt: 5 }, { do: glow, line: 1, word: { en: Bookings by, hi: एक तारीख़ }, to: 0.6 }],
+                  tall: { x: 78, y: 86, h: 42 }, square: { x: 15, y: 98, h: 44 } }
+            words:
+              - { kind: stamp, tone: good, line: 0, word: { en: one action, hi: एक क़दम }, text: { en: "One offer. One button.", hi: "एक ऑफ़र। एक बटन।" }, x: 72, y: 80, size: 6.4, rot: -5, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 62, size: 5.2 }, square: { x: 60, y: 82, size: 4.6 } }
+              - { kind: line, line: 1, after: -0.1, text: { en: "Pick by the goal, not the mood.", hi: "मूड से नहीं, लक्ष्य से चुनिए।" }, accent: { en: the goal, hi: लक्ष्य से }, x: 64, y: 80, w: 70, size: 6.6, until: { line: 1, word: { en: Bookings by, hi: एक तारीख़ }, after: -0.15 },
+                  tall: { x: 50, y: 62, w: 84, size: 6.4 }, square: { x: 62, y: 82, w: 70, size: 5.2 } }
+              - { kind: card, line: 1, word: { en: Bookings by, hi: एक तारीख़ }, icon: calendar, text: { en: "Bookings by a date?", hi: "एक तारीख़ तक बुकिंग?" }, note: { en: "A campaign email", hi: "तो कैंपेन ईमेल" }, accent: { en: by a date, hi: एक तारीख़ }, x: 64, y: 80, w: 70, size: 5.4,
+                  tall: { x: 50, y: 62, w: 80, size: 5 }, square: { x: 62, y: 82, w: 62, size: 4.4 } }
+            fx:
+              - { fx: posts, line: 0, after: -0.2, n: 12, cols: 6, dur: 1.0, from: [50, 70], wall: [30, 8, 64, 50], keep: 4, choose: { line: 0, word: { en: one offer, hi: एक ऑफ़र }, after: -0.2 }, hold: [68, 38], big: 26,
+                  post: { art: set-road, with: minibus, text: { en: "Goa in May\nfor your family", hi: "मई में गोवा\nआपके परिवार के लिए" }, size: 88 },
+                  tall: { wall: [8, 6, 84, 40], hold: [50, 38], big: 30 }, square: { wall: [30, 6, 66, 50], hold: [66, 40], big: 28 } }
+              - { fx: burst, line: 0, word: { en: one action, hi: एक क़दम }, after: 0.1, at: [72, 80], size: 26, over: true, tall: { at: [50, 62] }, square: { at: [60, 82] } }
+              - { fx: burst, line: 1, word: { en: Bookings by, hi: एक तारीख़ }, after: 0.15, at: [68, 38], size: 34, tall: { at: [50, 38] }, square: { at: [66, 40] } }
+            shade:
+              - { side: left, amt: 0.4, reach: 50, tall: { side: bottom, reach: 40 } }
+        say:
           - en: A campaign email carries one offer and one button. Its job is one action, now.
             hi: कैंपेन ईमेल में एक ऑफ़र होता है और एक बटन। उसका काम है एक क़दम, अभी।
           - en: So you pick by the goal, not by the mood. Bookings by a date need a campaign email.
@@ -93,14 +243,35 @@ chapters:
       - id: chain
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "From goal to email to number", hi: "लक्ष्य से ईमेल, ईमेल से आँकड़ा" }
-            steps:
-              - { icon: target, title: { en: "Goal", hi: "लक्ष्य" }, note: { en: "30 bookings by 15 April", hi: "15 अप्रैल तक 30 बुकिंग" }, line: 0 }
-              - { icon: mail, title: { en: "Kind", hi: "क़िस्म" }, note: { en: "Campaign email", hi: "कैंपेन ईमेल" }, line: 0 }
-              - { icon: lightbulb, title: { en: "One action", hi: "एक क़दम" }, note: { en: "Ask for a quote", hi: "कोटेशन माँगिए" }, line: 1 }
-              - { icon: chart-column, title: { en: "One number", hi: "एक आँकड़ा" }, note: { en: "Qualified leads", hi: "Qualified leads" }, best: true, line: 2 }
+            set: stage
+            tag: { en: "From goal to email to number", hi: "लक्ष्य से ईमेल, ईमेल से आँकड़ा" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-target, x: 14, y: 70, h: 36, line: 0, after: -0.2, enter: pop, acts: [{ do: hop, line: 0, word: { en: The goal, hi: लक्ष्य }, amt: 5 }], tall: { x: 28, y: 46, h: 24 }, square: { x: 14, y: 68, h: 26 } }
+              - { art: icon-mail, x: 38, y: 70, h: 36, line: 0, word: { en: the kind, hi: क़िस्म }, enter: drop, tall: { x: 72, y: 46, h: 24 }, square: { x: 38, y: 68, h: 26 } }
+              - { art: icon-lightbulb, x: 62, y: 70, h: 36, line: 1, word: { en: one action, hi: एक क़दम }, enter: drop, acts: [{ do: glow, line: 1, word: { en: a quote, hi: कोटेशन }, to: 0.7 }], tall: { x: 28, y: 66, h: 24 }, square: { x: 62, y: 68, h: 26 } }
+              - { art: icon-chart-column, x: 86, y: 70, h: 36, line: 2, word: { en: one number, hi: एक आँकड़ा }, enter: drop, acts: [{ do: hop, line: 2, word: { en: qualified, hi: "यहाँ," }, amt: 5 }], tall: { x: 72, y: 66, h: 24 }, square: { x: 86, y: 68, h: 26 } }
+            words:
+              - { kind: card, line: 0, word: { en: The goal, hi: लक्ष्य }, after: 0.2, text: { en: "30 bookings", hi: "30 बुकिंग" }, x: 14, y: 82, w: 24, size: 4.4,
+                  tall: { x: 28, y: 52, w: 44, size: 4.6 }, square: { x: 14, y: 80, w: 23, size: 3.8 } }
+              - { kind: card, line: 0, word: { en: the kind, hi: क़िस्म }, after: 0.2, text: { en: "Campaign email", hi: "कैंपेन ईमेल" }, x: 38, y: 82, w: 24, size: 4.4,
+                  tall: { x: 72, y: 52, w: 44, size: 4.6 }, square: { x: 38, y: 80, w: 23, size: 3.8 } }
+              - { kind: card, line: 1, word: { en: one action, hi: एक क़दम }, after: 0.2, text: { en: "Ask for a quote", hi: "कोटेशन माँगिए" }, x: 62, y: 82, w: 24, size: 4.4,
+                  tall: { x: 28, y: 72, w: 44, size: 4.6 }, square: { x: 62, y: 80, w: 23, size: 3.8 } }
+              - { kind: card, line: 2, word: { en: one number, hi: एक आँकड़ा }, after: 0.2, text: { en: "Qualified leads", hi: "Qualified leads" }, accent: { en: Qualified leads, hi: Qualified leads }, x: 86, y: 82, w: 24, size: 4.4,
+                  tall: { x: 72, y: 72, w: 44, size: 4.6 }, square: { x: 86, y: 80, w: 23, size: 3.8 } }
+              - { kind: line, line: 2, word: { en: If you, hi: अगर आप }, text: { en: "No number? No email yet.", hi: "आँकड़ा नहीं? तो ईमेल भी नहीं।" }, accent: { en: No email yet, hi: ईमेल भी नहीं }, x: 50, y: 28, size: 8,
+                  tall: { x: 50, y: 26, w: 84, size: 7.4 }, square: { x: 50, y: 26, size: 6.4 } }
+            fx:
+              - { fx: beam, line: 0, word: { en: the kind, hi: क़िस्म }, after: -0.3, path: [[22, 56], [30, 56]], dur: 0.4, tall: { path: [[38, 38], [62, 38]] }, square: { path: [[21, 56], [31, 56]] } }
+              - { fx: beam, line: 1, word: { en: one action, hi: एक क़दम }, after: -0.3, path: [[46, 56], [54, 56]], dur: 0.4, tall: { path: [[72, 56], [50, 57], [28, 58]] }, square: { path: [[45, 56], [55, 56]] } }
+              - { fx: beam, line: 2, word: { en: one number, hi: एक आँकड़ा }, after: -0.3, path: [[70, 56], [78, 56]], dur: 0.4, tall: { path: [[38, 60], [62, 60]] }, square: { path: [[69, 56], [79, 56]] } }
+              - { fx: burst, line: 2, word: { en: qualified, hi: "यहाँ," }, after: 0.2, at: [86, 54], size: 30, tall: { at: [72, 58] }, square: { at: [86, 56] } }
+            shade:
+              - { side: top, amt: 0.45, reach: 50 }
         say:
           - en: Write it as a chain. The goal is thirty bookings by the fifteenth of April, so the kind is a campaign email.
             hi: इसे कड़ी-दर-कड़ी लिखिए। लक्ष्य है पंद्रह अप्रैल तक तीस बुकिंग, तो क़िस्म हुई कैंपेन ईमेल।
@@ -114,28 +285,66 @@ chapters:
   - id: direct
     title: { en: "Make the AI choose, and say why", hi: "AI से चुनवाइए, और वजह पूछिए" }
     scenes:
-      - id: weak-strong
+      - id: vague
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two briefs for the same week", hi: "एक ही हफ़्ते के दो ब्रीफ़" }
-            left:
-              label: { en: Vague, hi: अधूरा }
-              text: { en: "“Write us a summer email.”", hi: "“हमारे लिए गर्मियों का एक ईमेल लिखो।”" }
-              note: { en: "The AI picks a kind by chance", hi: "AI क़िस्म तुक्के से चुनेगा" }
-              line: 0
-            right:
-              label: { en: Directed, hi: साफ़ दिशा }
-              text: { en: "“Goal: 30 family bookings for May trips by 15 April. Readers: people who agreed to our email. Choose newsletter or campaign email, say why, and name the one action and the number that shows it worked.”", hi: "“लक्ष्य: 15 अप्रैल तक मई के ट्रिप की 30 फ़ैमिली बुकिंग। पाठक: जिन्होंने हमारे ईमेल के लिए हाँ कहा। न्यूज़लेटर या कैंपेन ईमेल चुनो, वजह बताओ, और वह एक क़दम और वह आँकड़ा बताओ जिससे पता चले कि काम हुआ।”" }
-              accent: { en: say why, hi: वजह बताओ }
-              line: 1
-            verdict: { text: { en: "Goal, readers, choice, reason, number", hi: "लक्ष्य, पाठक, चुनाव, वजह, आँकड़ा" }, line: 2 }
-            source: "Example brief"
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "A vague brief", hi: "एक अधूरा ब्रीफ़" }
+            camera:
+              - { x: 60, y: 52, zoom: 1.1, narrow: { x: 50, y: 56, zoom: 1.04 } }
+            cast:
+              - { art: hero-copywriter, x: 78, y: 98, h: 80, front: true, shadow: false, acts: [{ do: tilt, line: 0, word: { en: by chance, hi: तुक्के }, rot: -6 }, { do: hop, line: 0, word: { en: pretty one, hi: सुंदर }, amt: 4 }],
+                  tall: { x: 62, y: 86, h: 60 }, square: { x: 78, y: 99, h: 56 } }
+            words:
+              - { kind: bubble, line: 0, after: -0.2, side: right, text: { en: "Write us a summer email.", hi: "हमारे लिए गर्मियों का एक ईमेल लिखो।" }, x: 34, y: 30, w: 70, size: 6.4, dur: 1.4, dots: 0.25,
+                  tall: { x: 50, y: 22, w: 80, size: 6 }, square: { x: 40, y: 22, w: 70, size: 5 } }
+              - { kind: stamp, line: 0, word: { en: pretty one, hi: सुंदर }, after: 0.3, text: { en: "Picked by chance", hi: "तुक्के से चुना" }, x: 34, y: 76, size: 7.4, rot: -7,
+                  tall: { x: 50, y: 64, size: 5.6 }, square: { x: 36, y: 76, size: 5.8 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: by chance, hi: तुक्के }, after: -0.3, n: 18, cols: 6, dur: 1.2, from: [70, 60], wall: [4, 42, 58, 26], keep: 9, choose: { line: 0, word: { en: pretty one, hi: सुंदर }, after: -0.3 }, hold: [34, 52], big: 20,
+                  post: { art: set-shop, text: { en: "Sunrise\nStories", hi: "Sunrise\nStories" }, size: 104 },
+                  tall: { cols: 6, wall: [4, 34, 92, 20], hold: [34, 44], big: 22 }, square: { wall: [4, 40, 60, 26], hold: [36, 52], big: 20 } }
+              - { fx: steam, line: 0, after: -3, at: [97, 60], amt: 0.4 }
+            shade:
+              - { side: left, amt: 0.5, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: Ask for a summer email, and the AI picks a kind by chance. Usually the pretty one.
             speak: { hi: "बस गर्मियों का एक ईमेल माँगिए, तो ए आई क़िस्म तुक्के से चुनेगा। अक्सर वही, जो सुंदर दिखे।" }
             hi: बस गर्मियों का एक ईमेल माँगिए, तो AI क़िस्म तुक्के से चुनेगा। अक्सर वही, जो सुंदर दिखे।
+      - id: directed
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "A directed brief", hi: "साफ़ दिशा वाला ब्रीफ़" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, after: -0.3, x: 64, y: 54, zoom: 1.12, dur: 1.0, narrow: { x: 50, y: 58, zoom: 1.06 } }
+            cast:
+              - { art: hero-copywriter, x: 80, y: 98, h: 74, front: true, shadow: false, acts: [{ do: hop, line: 0, word: { en: explain why, hi: वजह बताए }, amt: 4 }, { do: glow, line: 1, after: 0.2, to: 0.7 }],
+                  tall: { x: 72, y: 88, h: 44 }, square: { x: 82, y: 99, h: 50 } }
+            words:
+              - { kind: card, line: 0, word: { en: the goal, hi: लक्ष्य }, icon: target, text: { en: "Goal and date", hi: "लक्ष्य और तारीख़" }, note: { en: "30 family bookings by 15 April", hi: "15 अप्रैल तक 30 फ़ैमिली बुकिंग" }, x: 34, y: 22, w: 92, size: 4.4,
+                  tall: { x: 50, y: 22, w: 84, size: 4.2 }, square: { x: 36, y: 20, w: 66, size: 3.5 } }
+              - { kind: card, line: 0, word: { en: who the readers, hi: पढ़ने वाले }, icon: users, text: { en: "Readers", hi: "पाठक" }, note: { en: "people who agreed to our email", hi: "जिन्होंने हमारे ईमेल के लिए हाँ कहा" }, x: 34, y: 38, w: 92, size: 4.4,
+                  tall: { x: 50, y: 33, w: 84, size: 4.2 }, square: { x: 36, y: 36, w: 66, size: 3.5 } }
+              - { kind: card, line: 0, word: { en: choose a kind, hi: क़िस्म चुने }, icon: mail, text: { en: "Choose a kind, and say why", hi: "क़िस्म चुनो, और वजह बताओ" }, accent: { en: say why, hi: वजह बताओ }, x: 34, y: 54, w: 92, size: 4.4,
+                  tall: { x: 50, y: 44, w: 84, size: 4.2 }, square: { x: 36, y: 52, w: 66, size: 3.5 } }
+              - { kind: card, line: 0, word: { en: the number, hi: आँकड़े }, icon: chart-column, text: { en: "The action, and the number", hi: "क़दम, और आँकड़ा" }, x: 34, y: 70, w: 92, size: 4.4,
+                  tall: { x: 50, y: 55, w: 84, size: 4.2 }, square: { x: 36, y: 68, w: 66, size: 3.5 } }
+              - { kind: stamp, tone: good, line: 1, after: 0.1, text: { en: "You can judge it", hi: "अब परख सकते हैं" }, x: 34, y: 88, size: 7, rot: -4,
+                  tall: { x: 50, y: 68, size: 5.4 }, square: { x: 36, y: 86, size: 5.4 } }
+            fx:
+              - { fx: burst, line: 1, after: 0.25, at: [34, 88], size: 30, over: true, tall: { at: [50, 68] }, square: { at: [36, 86] } }
+              - { fx: steam, line: 0, after: -3, at: [97, 60], amt: 0.4 }
+            shade:
+              - { side: left, amt: 0.6, reach: 75, tall: { side: top, reach: 65 } }
+        say:
           - en: The directed brief gives the goal and the date, says who the readers are, and makes the AI choose a kind, explain why, and name the action and the number.
             speak: { hi: "साफ़ दिशा वाला ब्रीफ़ लक्ष्य और तारीख़ देता है, बताता है कि पढ़ने वाले कौन हैं, और ए आई से कहता है कि क़िस्म चुने, वजह बताए, और क़दम और आँकड़े का नाम ले।" }
             hi: साफ़ दिशा वाला ब्रीफ़ लक्ष्य और तारीख़ देता है, बताता है कि पढ़ने वाले कौन हैं, और AI से कहता है कि क़िस्म चुने, वजह बताए, और क़दम और आँकड़े का नाम ले।
@@ -173,21 +382,27 @@ chapters:
       - id: ask-why
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: autogrowx
-            format: chat
-            side: right
-            kicker: { en: Example, hi: उदाहरण }
-            title: { en: "Ask which kind, and why", hi: "पूछिए कौन-सी क़िस्म, और क्यों" }
-            handle: AutoGrow X
-            messages:
-              - { from: us, text: { en: "For 30 family bookings by 15 April, newsletter or campaign email?", hi: "15 अप्रैल तक 30 फ़ैमिली बुकिंग के लिए, न्यूज़लेटर या कैंपेन ईमेल?" }, time: "16:05", line: 0 }
-              - { from: them, text: { en: "A campaign email. You want one action by a set date, and that is its job. Ask readers for a quote, and judge it by qualified leads. I can take you to the Calendar to plan it.", hi: "कैंपेन ईमेल। आपको एक तय तारीख़ तक एक क़दम चाहिए, और यही इसका काम है। पाठकों से कोटेशन माँगने को कहिए, और इसे Qualified leads से परखिए। योजना बनाने के लिए मैं आपको Calendar पर ले चल सकता हूँ।" }, time: "16:05", line: 1 }
-            callouts:
-              - { icon: target, text: { en: "The reason names your goal", hi: "वजह आपके लक्ष्य से जुड़ी है" }, line: 1 }
-              - { icon: chart-column, text: { en: "The number is one you can find", hi: "आँकड़ा ऐसा, जो आपको मिल सके" }, accent: { en: you can find, hi: मिल सके }, line: 2 }
-            source: "Example chat"
+            set: airport
+            tag: { en: "An example answer on Ask", hi: "Ask पर एक उदाहरण जवाब" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            drift: 0.02
+            cast:
+              - { art: hero-assistant, x: 84, y: 97, h: 52, enter: fade, acts: [{ do: hop, line: 1, after: -0.2, amt: 5 }, { do: glow, line: 2, word: { en: really find, hi: सच में }, to: 0.7 }],
+                  tall: { x: 76, y: 86, h: 44 }, square: { x: 84, y: 98, h: 40 } }
+              - { art: icon-chart-column, x: 14, y: 92, h: 22, line: 2, word: { en: names a number, hi: आँकड़े }, after: -0.2, enter: drop, acts: [{ do: hop, line: 2, word: { en: really find, hi: सच में }, amt: 4 }],
+                  tall: { x: 22, y: 86, h: 16 }, square: { x: 14, y: 95, h: 17 } }
+            words:
+              - { kind: bubble, line: 0, after: 0.1, side: left, text: { en: "For 30 family bookings by 15 April, newsletter or campaign email?", hi: "15 अप्रैल तक 30 फ़ैमिली बुकिंग के लिए, न्यूज़लेटर या कैंपेन ईमेल?" }, x: 34, y: 30, w: 62, size: 4.4, dur: 1.4, dots: 0.2,
+                  tall: { x: 50, y: 25, w: 82, size: 4.2 }, square: { x: 40, y: 24, w: 70, size: 3.6 } }
+              - { kind: bubble, line: 1, after: -0.1, side: right, text: { en: "A campaign email. You want one action by a set date, and that is its job. Ask readers for a quote, and judge it by qualified leads.", hi: "कैंपेन ईमेल। आपको एक तय तारीख़ तक एक क़दम चाहिए, और यही इसका काम है। पाठकों से कोटेशन माँगने को कहिए, और इसे Qualified leads से परखिए।" }, accent: { en: one action by a set date, hi: तय तारीख़ तक एक क़दम }, x: 56, y: 66, w: 74, size: 4.2, dur: 2.6, dots: 0.3,
+                  tall: { x: 50, y: 50, w: 84, size: 4.2 }, square: { x: 52, y: 64, w: 80, size: 3.6 } }
+            fx:
+              - { fx: burst, line: 2, word: { en: really find, hi: सच में }, after: 0.2, at: [14, 80], size: 24, tall: { at: [22, 76] }, square: { at: [14, 84] } }
+            shade:
+              - { side: left, amt: 0.5, reach: 75, tall: { side: top, reach: 65 } }
         say:
           - en: Ask the AI which kind, and why. On Ask, for example.
             speak: { hi: "ए आई से पूछिए कि कौन-सी क़िस्म, और क्यों। जैसे आस्क पर।" }
@@ -199,14 +414,44 @@ chapters:
       - id: checks
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Send it back if…", hi: "वापस भेजिए अगर…" }
-            items:
-              - { icon: target, text: { en: "One email chases two goals", hi: "एक ईमेल दो लक्ष्यों के पीछे भागे" }, tone: dont, line: 0 }
-              - { icon: chart-column, text: { en: "It is judged by opens", hi: "इसे ओपन से परखा जाए" }, tone: dont, line: 1 }
-              - { icon: wallet, text: { en: "A discount above your 10% rule", hi: "आपके 10% वाले नियम से बड़ी छूट" }, accent: { en: "10% rule", hi: "10% वाले नियम" }, tone: dont, line: 2 }
-              - { icon: users, text: { en: "It goes to people who never agreed", hi: "उन्हें जाए जिन्होंने कभी हाँ नहीं कहा" }, tone: dont, line: 3 }
+            set: tribunal
+            tag: { en: "Send it back if…", hi: "वापस भेजिए अगर…" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, enter: fade, shadow: false }
+              - { art: gavel, on_set: true, x: 59.5, y: 41, h: 8.5, enter: fade, shadow: false, idle: none, pivot: [0.95, 0.5], front: true,
+                  acts: [{ do: swing, line: 0, word: { en: two goals, hi: दो लक्ष्यों }, after: -0.45, back: 40, rot: -6, dur: 0.6 }, { do: swing, line: 1, word: { en: opens, hi: ओपन }, after: -0.45, back: 40, rot: -6, dur: 0.6 }, { do: swing, line: 2, word: { en: more than, hi: आगे जाए }, after: -0.45, back: 40, rot: -6, dur: 0.6 }, { do: swing, line: 3, word: { en: agreed, hi: हाँ }, after: -0.45, back: 40, rot: -6, dur: 0.6 }] }
+              - { art: icon-mail, x: 30, y: 92, h: 26, line: 0, after: -0.2, enter: left, front: true, acts: [{ do: shake, line: 0, word: { en: two goals, hi: दो लक्ष्यों }, after: 0.12, amt: 1.2 }, { do: leave, line: 1, after: -0.45, to: left }],
+                  tall: { x: 50, y: 80, h: 22, acts: [{ do: shake, line: 0, word: { en: two goals, hi: दो लक्ष्यों }, after: 0.12, amt: 1.2 }, { do: leave, line: 1, after: -0.45, to: down }] }, square: { x: 28, y: 95, h: 22 } }
+              - { art: icon-mail, x: 30, y: 92, h: 26, line: 1, after: -0.2, enter: left, front: true, acts: [{ do: shake, line: 1, word: { en: opens, hi: ओपन }, after: 0.12, amt: 1.2 }, { do: leave, line: 2, after: -0.45, to: left }],
+                  tall: { x: 50, y: 80, h: 22, acts: [{ do: shake, line: 1, word: { en: opens, hi: ओपन }, after: 0.12, amt: 1.2 }, { do: leave, line: 2, after: -0.45, to: down }] }, square: { x: 28, y: 95, h: 22 } }
+              - { art: icon-mail, x: 30, y: 92, h: 26, line: 2, after: -0.2, enter: left, front: true, acts: [{ do: shake, line: 2, word: { en: more than, hi: आगे जाए }, after: 0.12, amt: 1.2 }, { do: leave, line: 3, after: -0.45, to: left }],
+                  tall: { x: 50, y: 80, h: 22, acts: [{ do: shake, line: 2, word: { en: more than, hi: आगे जाए }, after: 0.12, amt: 1.2 }, { do: leave, line: 3, after: -0.45, to: down }] }, square: { x: 28, y: 95, h: 22 } }
+              - { art: icon-mail, x: 30, y: 92, h: 26, line: 3, after: -0.2, enter: left, front: true, acts: [{ do: shake, line: 3, word: { en: agreed, hi: हाँ }, after: 0.12, amt: 1.2 }],
+                  tall: { x: 50, y: 80, h: 22, acts: [{ do: shake, line: 3, word: { en: agreed, hi: हाँ }, after: 0.12, amt: 1.2 }] }, square: { x: 28, y: 95, h: 22 } }
+            words:
+              - { kind: stamp, line: 0, word: { en: two goals, hi: दो लक्ष्यों }, after: 0.05, text: { en: "Two goals", hi: "दो लक्ष्य" }, x: 30, y: 62, size: 7, rot: -6, until: { line: 1, after: -0.45 },
+                  tall: { x: 50, y: 62, size: 6.2 }, square: { x: 40, y: 64, size: 4.8 } }
+              - { kind: stamp, line: 1, word: { en: opens, hi: ओपन }, after: 0.05, text: { en: "Judged by opens", hi: "ओपन से परखा" }, x: 30, y: 62, size: 7, rot: 5, until: { line: 2, after: -0.45 },
+                  tall: { x: 50, y: 62, size: 6.2 }, square: { x: 40, y: 64, size: 4.8 } }
+              - { kind: stamp, line: 2, word: { en: more than, hi: आगे जाए }, after: 0.05, text: { en: "More than 10% off", hi: "10% से ज़्यादा छूट" }, x: 30, y: 62, size: 7, rot: -4, until: { line: 3, after: -0.45 },
+                  tall: { x: 50, y: 62, size: 6.2 }, square: { x: 40, y: 64, size: 4.8 } }
+              - { kind: stamp, line: 3, word: { en: agreed, hi: हाँ }, after: 0.05, text: { en: "Never said yes", hi: "हाँ कहा ही नहीं" }, x: 30, y: 62, size: 7, rot: 6,
+                  tall: { x: 50, y: 62, size: 6.2 }, square: { x: 40, y: 64, size: 4.8 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: two goals, hi: दो लक्ष्यों }, after: 0.08, amt: 0.9 }
+              - { fx: burst, on_set: true, line: 0, word: { en: two goals, hi: दो लक्ष्यों }, after: 0.05, at: [51.6, 40.6], size: 26, over: true }
+              - { fx: quake, line: 1, word: { en: opens, hi: ओपन }, after: 0.08, amt: 0.9 }
+              - { fx: burst, on_set: true, line: 1, word: { en: opens, hi: ओपन }, after: 0.05, at: [51.6, 40.6], size: 26, over: true }
+              - { fx: quake, line: 2, word: { en: more than, hi: आगे जाए }, after: 0.08, amt: 0.9 }
+              - { fx: burst, on_set: true, line: 2, word: { en: more than, hi: आगे जाए }, after: 0.05, at: [51.6, 40.6], size: 26, over: true }
+              - { fx: quake, line: 3, word: { en: agreed, hi: हाँ }, after: 0.08, amt: 0.9 }
+              - { fx: burst, on_set: true, line: 3, word: { en: agreed, hi: हाँ }, after: 0.05, at: [51.6, 40.6], size: 26, over: true }
+            shade:
+              - { side: bottom, amt: 0.4, reach: 55, tall: { side: all, amt: 0.3 } }
         say:
           - en: Send the plan back if one email chases two goals. A sale and a story in one email usually means neither works.
             hi: योजना वापस भेजिए अगर एक ईमेल दो लक्ष्यों के पीछे भागे। एक ही ईमेल में सेल भी और कहानी भी, तो अक्सर दोनों बेअसर।
@@ -224,14 +469,37 @@ chapters:
       - id: route
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "How an email reaches your readers", hi: "ईमेल आपके पाठकों तक कैसे पहुँचता है" }
-            steps:
-              - { icon: calendar, title: { en: Calendar entry, hi: Calendar एंट्री }, note: { en: "Kind, goal, number", hi: "क़िस्म, लक्ष्य, आँकड़ा" }, line: 0 }
-              - { icon: sparkles, title: { en: Drafted in the Studio, hi: Studio में ड्राफ़्ट }, note: { en: "Priya submits it", hi: "प्रिया इसे भेजती है" }, line: 1 }
-              - { icon: badge-check, title: { en: You approve, hi: आप मंज़ूरी देते हैं }, note: { en: "Nothing goes out before", hi: "उससे पहले कुछ नहीं जाता" }, best: true, line: 2 }
-              - { icon: mail, title: { en: Email page, hi: Email पेज }, note: { en: "Write a campaign", hi: "Write a campaign" }, line: 3 }
+            set: road
+            tag: { en: "How an email reaches your readers", hi: "ईमेल आपके पाठकों तक कैसे पहुँचता है" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-calendar, x: 13, y: 78, h: 22, enter: pop, tall: { x: 26, y: 48, h: 16 }, square: { x: 13, y: 78, h: 17 } }
+              - { art: hero-copywriter, x: 37, y: 80, h: 34, line: 1, after: -0.4, enter: pop, acts: [{ do: hop, line: 1, word: { en: submits, hi: भेजती }, amt: 4 }], tall: { x: 74, y: 48, h: 22 }, square: { x: 37, y: 80, h: 26 } }
+              - { art: icon-badge-check, x: 62, y: 78, h: 22, line: 2, after: -0.4, enter: pop, acts: [{ do: glow, line: 2, word: { en: Nothing, hi: उससे पहले }, to: 0.8 }], tall: { x: 26, y: 72, h: 16 }, square: { x: 62, y: 78, h: 17 } }
+              - { art: icon-inbox, x: 87, y: 78, h: 22, line: 3, after: -0.4, enter: pop, tall: { x: 74, y: 72, h: 16 }, square: { x: 87, y: 78, h: 17 } }
+              - { art: icon-mail, x: 13, y: 95, h: 16, enter: fade, front: true,
+                  acts: [{ do: move, line: 1, after: -0.2, x: 37, dur: 1.0, steps: 2 }, { do: move, line: 2, after: -0.2, x: 62, dur: 1.0, steps: 2 }, { do: move, line: 3, after: -0.2, x: 87, dur: 1.0, steps: 2 }, { do: hop, line: 4, word: { en: You choose, hi: चुनते }, amt: 5 }],
+                  tall: { x: 26, y: 56, h: 12, acts: [{ do: move, line: 1, after: -0.2, x: 74, dur: 1.0, steps: 2 }, { do: move, line: 2, after: -0.2, x: 26, y: 80, dur: 1.0, steps: 2 }, { do: move, line: 3, after: -0.2, x: 74, dur: 1.0, steps: 2 }, { do: hop, line: 4, word: { en: You choose, hi: चुनते }, amt: 5 }] },
+                  square: { x: 13, y: 96, h: 13 } }
+              - { art: tea, x: 50, y: 97, h: 16, line: 4, word: { en: two hours, hi: दो घंटे }, after: -0.3, enter: pop, idle: none, tall: { x: 50, y: 86, h: 11 }, square: { x: 50, y: 98, h: 12 } }
+            words:
+              - { kind: line, line: 0, after: 0.1, text: { en: "Calendar entry: kind, goal, number", hi: "Calendar एंट्री: क़िस्म, लक्ष्य, आँकड़ा" }, accent: { en: "Calendar entry", hi: "Calendar एंट्री" }, x: 50, y: 32, w: 90, size: 7.2, until: { line: 1, after: -0.25 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 50, y: 30, w: 90, size: 5.8 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "Priya drafts it in the Studio", hi: "प्रिया Studio में ड्राफ़्ट बनाती है" }, accent: { en: "Studio", hi: "Studio" }, x: 50, y: 32, w: 90, size: 7.2, until: { line: 2, after: -0.25 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 50, y: 30, w: 90, size: 5.8 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "Nothing goes out before you approve", hi: "आपकी मंज़ूरी से पहले कुछ नहीं जाता" }, accent: { en: "you approve", hi: "आपकी मंज़ूरी" }, x: 50, y: 32, w: 90, size: 7.2, until: { line: 3, after: -0.25 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 50, y: 30, w: 90, size: 5.8 } }
+              - { kind: line, line: 3, after: 0.1, text: { en: "Then it waits on the Email page", hi: "फिर वह Email पेज पर इंतज़ार करता है" }, accent: { en: "Email page", hi: "Email पेज" }, x: 50, y: 32, w: 90, size: 7.2, until: { line: 4, after: -0.25 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 50, y: 30, w: 90, size: 5.8 } }
+              - { kind: line, line: 4, word: { en: two hours, hi: दो घंटे }, after: 0.1, text: { en: "2 hours a week can be enough", hi: "हफ़्ते के 2 घंटे काफ़ी हो सकते हैं" }, accent: { en: "2 hours", hi: "2 घंटे" }, x: 50, y: 32, w: 90, size: 7.2,
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 50, y: 30, w: 90, size: 5.8 } }
+            fx:
+              - { fx: burst, line: 2, word: { en: Nothing, hi: उससे पहले }, after: 0.1, at: [62, 66], size: 26, tall: { at: [26, 64] }, square: { at: [62, 66] } }
+            shade:
+              - { side: top, amt: 0.55, reach: 55 }
         say:
           - en: Here is the route. The calendar entry names the kind, the goal and the number.
             speak: { hi: "रास्ता यह है। कैलेंडर की एंट्री क़िस्म, लक्ष्य और आँकड़ा बताती है।" }
@@ -264,22 +532,40 @@ chapters:
         steps:
           # Far enough for the next click too: a page that scrolls under a ring leaves it in the wrong place.
           - { do: scroll, target: { text: Test two subject lines, exact: true }, line: 0 }
-          - { do: zoom, target: { label: Email to send }, scale: 1.4, line: 0 }
+          - { do: zoom, target: { label: Email to send }, scale: 2.2, line: 0 }
           - { do: ring, target: { label: Email to send }, line: 0 }
           - { do: click, target: { text: Test two subject lines, exact: true }, line: 1 }
-          - { do: zoom, target: { label: Second subject line (optional) }, scale: 1.4, line: 1 }
+          - { do: zoom, target: { label: Second subject line (optional) }, scale: 2.2, line: 1 }
           - { do: ring, target: { label: Second subject line (optional) }, line: 1 }
           - { do: hover, target: { role: button, name: Write campaign }, line: 2 }
-      - id: teaser
+      - id: remember
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Remember", hi: "याद रखिए" }
-            lines:
-              - { text: { en: "Goal first. Then the kind.", hi: "पहले लक्ष्य। फिर क़िस्म।" }, accent: { en: Goal first, hi: पहले लक्ष्य }, line: 0 }
-              - { text: { en: "Then the words.", hi: "फिर शब्द।" }, line: 0 }
-              - { text: { en: "Next: 1,200 addresses, 380 yeses. Who may you email?", hi: "आगे: 1,200 पते, 380 हाँ। ईमेल किसे भेज सकते हैं?" }, small: true, line: 1 }
+            set: stage
+            tag: { en: "Remember", hi: "याद रखिए" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, after: -0.3, x: 50, y: 54, zoom: 1.08, dur: 1.0 }
+            cast:
+              - { art: icon-target, x: 20, y: 90, h: 24, line: 0, word: { en: Goal first, hi: पहले लक्ष्य }, enter: drop, acts: [{ do: leave, line: 1, after: -0.4, to: left }], tall: { x: 24, y: 80, h: 16 }, square: { x: 20, y: 94, h: 18 } }
+              - { art: icon-mail, x: 50, y: 90, h: 24, line: 0, word: { en: kind of email, hi: की क़िस्म }, enter: drop, acts: [{ do: shake, line: 1, word: { en: only three, hi: सिर्फ़ तीन }, after: 0.2 }], tall: { x: 50, y: 80, h: 16 }, square: { x: 50, y: 94, h: 18 } }
+              - { art: icon-notebook-pen, x: 80, y: 90, h: 24, line: 0, word: { en: the words, hi: फिर शब्द }, enter: drop, acts: [{ do: leave, line: 1, after: -0.4, to: right }], tall: { x: 76, y: 80, h: 16 }, square: { x: 80, y: 94, h: 18 } }
+            words:
+              - { kind: line, line: 0, text: { en: "Goal first. Then the kind. Then the words.", hi: "पहले लक्ष्य। फिर क़िस्म। फिर शब्द।" }, accent: { en: Goal first, hi: पहले लक्ष्य }, x: 50, y: 36, w: 120, size: 8.4, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 26, w: 84, size: 8.6 }, square: { x: 50, y: 30, w: 90, size: 6.8 } }
+              - { kind: count, line: 1, word: { en: twelve hundred, hi: बारह सौ }, after: -0.2, to: 1200, dur: 1.0, label: { en: "email addresses", hi: "ईमेल पते" }, x: 30, y: 40,
+                  tall: { x: 50, y: 26 }, square: { x: 29, y: 36 } }
+              - { kind: count, line: 1, word: { en: only three, hi: सिर्फ़ तीन }, after: -0.2, to: 380, dur: 1.0, label: { en: "yeses", hi: "हाँ" }, accent: { en: yeses, hi: हाँ }, x: 70, y: 40,
+                  tall: { x: 50, y: 44 }, square: { x: 72, y: 36 } }
+              - { kind: stamp, line: 1, word: { en: Who are, hi: किसे }, text: { en: "Who may you email?", hi: "ईमेल किसे भेजें?" }, x: 50, y: 64, size: 7.6, rot: -5,
+                  tall: { x: 50, y: 62, size: 5.8 }, square: { x: 50, y: 62, size: 5.6 } }
+            fx:
+              - { fx: burst, line: 0, word: { en: the words, hi: फिर शब्द }, after: 0.3, at: [50, 36], size: 34, over: true, tall: { at: [50, 26] }, square: { at: [50, 30] } }
+              - { fx: quake, line: 1, word: { en: Who are, hi: किसे }, after: 0.05, amt: 0.8 }
+            shade:
+              - { side: top, amt: 0.45, reach: 60 }
         say:
           - en: Goal first. Then the kind of email. Then the words. Now you can make any AI pick the right one, and prove it.
             speak: { hi: "पहले लक्ष्य। फिर ईमेल की क़िस्म। फिर शब्द। अब आप किसी भी ए आई से सही ईमेल चुनवा सकते हैं, और वजह भी पूछ सकते हैं।" }

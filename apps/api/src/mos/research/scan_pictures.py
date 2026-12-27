@@ -5,7 +5,9 @@ the website itself, many never appear: a site may refuse pictures shown on other
 move them. So after a scan the ``BrandScan`` workflow calls ``copy``: on the connectors pool
 it fetches each picture once with the same fetcher as any page (robots.txt, public addresses
 only, at most 2 MB), keeps PNG, JPEG and WebP files whose first bytes say so (never SVG,
-which can carry scripts), and stores each as a ``brand_scan_picture`` with its object. The
+which can carry scripts) and that the malware scanner passes (the same scanner as uploads;
+a picture it flags, or that it cannot scan, is not kept: it fails closed), and stores each
+as a ``brand_scan_picture`` with its object. The
 API then hands out short-lived links to these copies (``links``); a picture not copied is
 shown from the site as before. A copy is not brand knowledge and not in the media library:
 keeping a picture still copies it there (``mos.creative.site_media``). Reading public
@@ -26,6 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.audit import service as audit
 from mos.core.db import OrgContext, tenant_session
+from mos.core.malware import ScanError, Scanner
 from mos.core.storage import ObjectExistsError, ObjectStore
 from mos.research.fetch import FetchRefusedError, FetchUnavailableError, PageFetcher
 from mos.research.models import BrandScan, BrandScanPicture
@@ -40,6 +43,8 @@ TIME_LIMIT_SECONDS: Final = 180.0
 LINK_SECONDS: Final = 3600
 NOT_A_PICTURE: Final = "not_a_picture"
 UNAVAILABLE: Final = "unavailable"
+MALWARE: Final = "malware_detected"
+SCAN_UNAVAILABLE: Final = "scan_unavailable"
 
 
 def _system(org_id: UUID) -> OrgContext:
@@ -81,11 +86,12 @@ async def copy(
     org_id: UUID,
     scan_id: UUID,
     *,
+    scanner: Scanner | None,
     beat: Callable[[], None] | None = None,
     clock: Callable[[], float] = time.monotonic,
 ) -> int:
     """Copies each picture of the scan not tried yet; returns how many were stored. Run again,
-    it tries only what is left."""
+    it tries only what is left. Without a ``scanner`` nothing is stored (fail closed)."""
     ctx = _system(org_id)
     async with tenant_session(ctx, maker) as session:
         scan = await session.get(BrandScan, scan_id)
@@ -117,7 +123,12 @@ async def copy(
         except FetchUnavailableError:
             row.status, row.reason = "refused", UNAVAILABLE
         else:
-            if looks_like(page.media_type, page.body):
+            refusal = (
+                await _scan_refusal(scanner, page.body)
+                if looks_like(page.media_type, page.body)
+                else NOT_A_PICTURE
+            )
+            if refusal is None:
                 key = storage_key(org_id, brand_id, scan_id, page.body)
                 # Already there: the same file, stored by an earlier try.
                 with contextlib.suppress(ObjectExistsError):
@@ -125,7 +136,7 @@ async def copy(
                 row.status, row.storage_key = "stored", key
                 row.media_type, row.size_bytes = page.media_type, len(page.body)
             else:
-                row.status, row.reason = "refused", NOT_A_PICTURE
+                row.status, row.reason = "refused", refusal
         async with tenant_session(ctx, maker) as session:
             try:
                 async with session.begin_nested():
@@ -147,6 +158,18 @@ async def copy(
             {"brand_id": str(brand_id), "stored": stored, "refused": refused},
         )
     return stored
+
+
+async def _scan_refusal(scanner: Scanner | None, body: bytes) -> str | None:
+    """Why the malware check refuses the picture, or ``None`` when it may be kept. A scanner
+    that is missing or gives no verdict refuses, as for uploads."""
+    if scanner is None:
+        return SCAN_UNAVAILABLE
+    try:
+        result = await scanner.scan(body)
+    except ScanError:
+        return SCAN_UNAVAILABLE
+    return MALWARE if result.verdict == "infected" else None
 
 
 async def links(session: AsyncSession, store: ObjectStore, scan_id: UUID) -> dict[str, str]:

@@ -17,6 +17,7 @@ from mos.brand.schemas import BrandStyle, CompanyProfileContent
 from mos.core import places
 from mos.core.money import CurrencyCode
 from mos.core.names import VisibleName
+from mos.languages.models import LANGUAGES
 
 Iso2 = Field(pattern=r"^[A-Z]{2}$")
 Iso3 = Field(pattern=r"^[A-Z]{3}$")
@@ -235,16 +236,40 @@ class ImportOut(BaseModel):
 class MarketIn(BaseModel):
     """A market: a country, optionally a region's name, the states and cities in it ads and
     content are for (``places``, ``mos.core.places``; none: the whole country), the
-    languages its content is in (brand language codes, such as ta-IN) and its currency."""
+    languages its content is in (at least one, brand language codes such as ta-IN) and its
+    currency."""
 
     country: str = Iso2
     region: str = Field(default="", max_length=100)
     places: list[str] = Field(default=[], max_length=50)
     languages: list[Annotated[str, Field(min_length=2, max_length=16)]] = Field(
-        default=[], max_length=50
+        default=[], max_length=50, validate_default=True
     )
     currency: CurrencyCode
     status: Literal["active", "planned", "paused", "exited"] = "active"
+
+    @field_validator("country")
+    @classmethod
+    def _country(cls, value: str) -> str:
+        return places.known_country(value)
+
+    @field_validator("region")
+    @classmethod
+    def _region(cls, value: str) -> str:
+        return " ".join(value.split())
+
+    @field_validator("languages")
+    @classmethod
+    def _languages(cls, value: list[str]) -> list[str]:
+        found = list(dict.fromkeys(x.strip() for x in value if x.strip()))
+        unknown = [x for x in found if x not in LANGUAGES]
+        if unknown:
+            raise ValueError(
+                f"{', '.join(unknown)} is not a language the app writes in, for example ta-IN"
+            )
+        if not found:
+            raise ValueError("tick at least one language for this market")
+        return found
 
     @model_validator(mode="after")
     def _places_in_country(self) -> "MarketIn":
@@ -263,6 +288,21 @@ class MarketOut(Orm, MarketIn):
     # What is stored is shown as it is, even a code saved before codes were checked.
     currency: str
     id: UUID
+
+    @field_validator("country")
+    @classmethod
+    def _country(cls, value: str) -> str:
+        return value
+
+    @field_validator("region")
+    @classmethod
+    def _region(cls, value: str) -> str:
+        return value
+
+    @field_validator("languages")
+    @classmethod
+    def _languages(cls, value: list[str]) -> list[str]:
+        return value
 
 
 class CompetitorIn(BaseModel):

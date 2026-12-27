@@ -80,7 +80,13 @@ from mos.connectors.sdk import (
     Website,
 )
 from mos.connectors.simulated.indexnow import SimulatedIndexNow
-from mos.connectors.simulated.shared import shared_state
+from mos.connectors.simulated.shared import (
+    bare_ref,
+    chosen_ref,
+    names_ref,
+    shared_state,
+    tenant_ref,
+)
 from mos.core import site_paths
 
 ACTIONS: Final = ("website.content_update", "website.publish_new_page", "website.indexnow_notify")
@@ -245,6 +251,7 @@ def _structured(value: object) -> str | None:
 @dataclass
 class _Page:
     ref: str
+    # The account's tenant_ref (organization, brand, Account ID), never the bare Account ID.
     account_ref: str
     kind: str
     path: str
@@ -265,6 +272,7 @@ class _Page:
 
 @dataclass
 class _Cms:
+    # Everything here is keyed by the account's tenant_ref (shared.py).
     pages: dict[str, _Page] = field(default_factory=dict)
     # Each account's llms.txt entries: page ref to its line.
     llms: dict[str, dict[str, str]] = field(default_factory=dict)
@@ -302,15 +310,23 @@ class SimulatedSite:
         return [
             p.ref
             for p in self._cms.pages.values()
-            if p.account_ref == account_ref and p.made_by == sent_as
+            if names_ref(p.account_ref, account_ref) and p.made_by == sent_as
         ]
 
     def sent(self, account_ref: str, sent_as: str) -> int:
-        return self._cms.sends[(account_ref, sent_as)]
+        return sum(
+            n
+            for (ref, made_for), n in self._cms.sends.items()
+            if made_for == sent_as and names_ref(ref, account_ref)
+        )
+
+    def _chosen(self, account_ref: str) -> str:
+        """The stored account a test helper means (shared.chosen_ref)."""
+        return chosen_ref(self._cms.seeded, account_ref) or account_ref
 
     def edit_on_site(self, account_ref: str, path: str, **fields: str) -> None:
         """A person changes a page in the CMS itself, for tests of drafts gone stale."""
-        page = self._at(account_ref, site_paths.normalize(path))
+        page = self._at(self._chosen(account_ref), site_paths.normalize(path))
         if page is None:
             raise KeyError(path)
         page.fields.update(fields)
@@ -319,13 +335,14 @@ class SimulatedSite:
     def set_canonical_on_site(self, account_ref: str, path: str, url: str | None) -> None:
         """A person sets the page's canonical link in the CMS (an SEO plugin's setting), for
         page tests (growth EG.3): it changes what the page serves, not its fields."""
-        page = self._at(account_ref, site_paths.normalize(path))
+        page = self._at(self._chosen(account_ref), site_paths.normalize(path))
         if page is None:
             raise KeyError(path)
         page.seo_canonical = url
 
     def sitemap_xml(self, account_ref: str) -> bytes:
         """The account's sitemap as the CMS serves it: its live pages with their lastmod."""
+        account_ref = self._chosen(account_ref)
         base = self.base_url(account_ref)
         stale = account_ref.endswith(":sitemap_stale")
         rows = []
@@ -344,6 +361,7 @@ class SimulatedSite:
 
     def llms_txt(self, account_ref: str) -> str:
         """The account's llms.txt (llmstxt.org)."""
+        account_ref = self._chosen(account_ref)
         lines = [
             f"# {NAMES[self.cms]} demo site",
             "",
@@ -373,13 +391,14 @@ class SimulatedSite:
 
     async def _key_file(self, host: str, path: str) -> str | None:
         """What the twin site on ``host`` serves at ``path``, as a search engine reads it."""
-        account_ref = next(
-            (a for a in self._cms.key_files if self.base_url(a) == f"https://{host}"), None
-        )
-        if account_ref is None:
-            return None
         key = path.removeprefix("/").removesuffix(".txt")
-        return key if key in self._cms.key_files[account_ref] else None
+        # Accounts of one Account ID share a host name (base_url), each with its own keys.
+        served = any(
+            key in keys
+            for a, keys in self._cms.key_files.items()
+            if self.base_url(a) == f"https://{host}"
+        )
+        return key if served else None
 
     # Helpers.
 
@@ -388,7 +407,8 @@ class SimulatedSite:
             raise PermanentError("simulated connectors serve only the demo realm")
 
     def base_url(self, account_ref: str) -> str:
-        return f"https://{_host_label(account_ref)}.{self.cms}.{DOMAIN}"
+        """The site's address, from its Account ID (bare or a tenant_ref)."""
+        return f"https://{_host_label(bare_ref(account_ref))}.{self.cms}.{DOMAIN}"
 
     def _seed(self, account_ref: str) -> None:
         if account_ref in self._cms.seeded:
@@ -481,7 +501,7 @@ class SimulatedSite:
         self._demo_only(account)
         if account.account_ref.endswith(":auth_expired"):
             raise AuthExpiredError("simulated sign-in expired")
-        base = self.base_url(account.account_ref)
+        base = self.base_url(tenant_ref(account))
         name = f"{NAMES[self.cms]} demo site"
         raw = json.dumps({"url": base, "name": name}, sort_keys=True).encode()
         return SiteInfo(base, name, raw)
@@ -490,30 +510,30 @@ class SimulatedSite:
         self._demo_only(account)
         return tuple(
             self._read(p)
-            for p in sorted(self._account_pages(account.account_ref), key=lambda p: p.path)
+            for p in sorted(self._account_pages(tenant_ref(account)), key=lambda p: p.path)
         )
 
     async def read_page(self, account: Account, ref: str) -> PageRead | None:
         self._demo_only(account)
-        self._seed(account.account_ref)
+        self._seed(tenant_ref(account))
         page = self._cms.pages.get(ref)
-        if page is None or page.account_ref != account.account_ref:
+        if page is None or page.account_ref != tenant_ref(account):
             return None
         return self._read(page)
 
     async def fetch_public(self, account: Account, path: str) -> PublicPage:
         self._demo_only(account)
         normal = site_paths.normalize(path)
-        url = self.base_url(account.account_ref) + normal
-        self._seed(account.account_ref)
+        url = self.base_url(tenant_ref(account)) + normal
+        self._seed(tenant_ref(account))
         if normal == self.website.sitemap_path:
-            return PublicPage(url, 200, self.sitemap_xml(account.account_ref).decode())
+            return PublicPage(url, 200, self.sitemap_xml(tenant_ref(account)).decode())
         if normal == "/llms.txt" and self.website.llms_txt:
-            return PublicPage(url, 200, self.llms_txt(account.account_ref))
+            return PublicPage(url, 200, self.llms_txt(tenant_ref(account)))
         key = normal.removeprefix("/").removesuffix(".txt")
-        if normal.endswith(".txt") and key in self._cms.key_files.get(account.account_ref, ()):
+        if normal.endswith(".txt") and key in self._cms.key_files.get(tenant_ref(account), ()):
             return PublicPage(url, 200, key)
-        page = self._at(account.account_ref, normal)
+        page = self._at(tenant_ref(account), normal)
         if page is None or page.status != "live":
             return PublicPage(url, 404, "<!doctype html><title>Not found</title>")
         return PublicPage(
@@ -528,9 +548,9 @@ class SimulatedSite:
         self._demo_only(account)
         if account.account_ref.endswith(":auth_expired"):
             raise AuthExpiredError("simulated sign-in expired")
-        self._seed(account.account_ref)
-        raw = self.sitemap_xml(account.account_ref)
-        url = self.base_url(account.account_ref) + self.website.sitemap_path
+        self._seed(tenant_ref(account))
+        raw = self.sitemap_xml(tenant_ref(account))
+        url = self.base_url(tenant_ref(account)) + self.website.sitemap_path
         return SitemapRead(url, sitemaps.entries_of(raw), raw)
 
     def _new(self, account: Account, action: ApprovedAction) -> _Page:
@@ -555,15 +575,15 @@ class SimulatedSite:
         structured = _structured(payload.get("structured_data"))
         # As WordPress and Shopify do, a taken address gets a number.
         taken, n = path, 2
-        while self._at(account.account_ref, taken) is not None:
+        while self._at(tenant_ref(account), taken) is not None:
             taken = site_paths.normalize(template.format(slug=f"{slug}-{n}"))
             n += 1
         digest = hashlib.sha256(
-            f"{account.account_ref}|{_sent_as(action)}|{taken}".encode()
+            f"{tenant_ref(account)}|{_sent_as(action)}|{taken}".encode()
         ).hexdigest()
         page = _Page(
             ref=f"sim{self.cms[:2]}_{digest[:16]}",
-            account_ref=account.account_ref,
+            account_ref=tenant_ref(account),
             kind=kind,
             path=taken,
             fields={k: v for k, v in fields.items() if v},
@@ -577,9 +597,9 @@ class SimulatedSite:
 
     def _update(self, account: Account, action: ApprovedAction, stale_public: bool) -> _Page:
         payload = action.payload
-        self._seed(account.account_ref)
+        self._seed(tenant_ref(account))
         page = self._cms.pages.get(str(payload.get("ref", "")))
-        if page is None or page.account_ref != account.account_ref:
+        if page is None or page.account_ref != tenant_ref(account):
             raise PermanentError(f"{NAMES[self.cms]} has no such page on this site")
         refused = self._protected(page.kind, page.path)
         if refused:
@@ -634,7 +654,7 @@ class SimulatedSite:
             raise RateLimitedError(60)
         if action.action_type == INDEXNOW:
             return await self._notify(account, action, simulate)
-        key = (account.account_ref, _sent_as(action))
+        key = (tenant_ref(account), _sent_as(action))
         self._cms.sends[key] += 1
         n = self._cms.sends[key]
         if simulate == "fail":
@@ -661,11 +681,11 @@ class SimulatedSite:
             raise PermanentError("name the addresses to tell IndexNow about")
         if simulate != "indexnow_rejected":
             # The key file is a site file the CMS serves from now on.
-            self._seed(account.account_ref)
-            self._cms.key_files.setdefault(account.account_ref, set()).add(key)
+            self._seed(tenant_ref(account))
+            self._cms.key_files.setdefault(tenant_ref(account), set()).add(key)
         if simulate == "indexnow_down":
             raise TransientError("simulated IndexNow 503")
-        host = self.base_url(account.account_ref).removeprefix("https://")
+        host = self.base_url(tenant_ref(account)).removeprefix("https://")
         answer = await self.indexnow.client().submit(host, key, urls)
         return indexnow.outcome(answer)
 
@@ -709,7 +729,7 @@ class SimulatedSite:
     async def find_made(self, account: Account, action: ApprovedAction) -> ExecutionResult | None:
         self._demo_only(account)
         sent_as = _sent_as(action)
-        for page in self._account_pages(account.account_ref):
+        for page in self._account_pages(tenant_ref(account)):
             if page.made_by == sent_as or sent_as in page.changed_by:
                 return ExecutionResult("succeeded", page.ref, self._read(page, "found").raw)
         return None

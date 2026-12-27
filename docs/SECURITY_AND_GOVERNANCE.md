@@ -96,3 +96,31 @@ Branch protection, required reviews, SAST (Semgrep), SCA (pip-audit/npm audit/os
 | Routine publish within policy | Marketer | Yes at L4+ |
 | Budget reallocation within ceilings | Marketer | Yes at L4+ within thresholds |
 | Crisis / legal replies | Human always | Never |
+
+## 10. Security round three (2026-12-24)
+
+A defensive check of the app on a local copy (five testers: signed-out visitors, roles and brand limits, files and deletion, web app and live updates, secrets and background work). What it changed:
+
+**Whole-organization actions need every brand.** Someone limited to some brands, whatever their role (an owner too), gets 403 `all_brands_required` on: requesting or downloading the organization's data export, scheduling or cancelling the organization's deletion, making, changing or retiring an organization-wide budget (`brand_id` null; they still see it, since it limits their brands, and keep full use of their own brands' budgets), the overspend alert threshold per currency, and the optimization sufficiency thresholds. Usage and usage statements were already refused to them (403 `all_brands_needed`). The web pages offer these controls only to people with every brand (`canOrgWide`).
+
+**An invitation is only as good as its inviter's current rights.** Removing a member withdraws every open invitation they sent (audit `invitation.revoked`, reason `inviter_removed`). Narrowing their role, permissions or brands, or narrowing the own role they hold, withdraws the open invitations that now give more than they hold (reason `inviter_narrowed`). Accepting checks again that the inviter is an active member who could make that invitation now; if not, the invitation is withdrawn for good (reason `inviter_no_longer_may_invite`) and accepting answers 409 `invitation_revoked`.
+
+**Idempotent replays stay in their brand.** A replayed key for a WhatsApp broadcast send, an email campaign send or an email test send answers only for the brand in the path (another brand's row: 404); a test send replayed by another person is 409 `idempotency_conflict`.
+
+**Uploads (T8).** Upload tickets (presigned POST) write to a staging key (`<file key>.incoming`) only; `verify` reads, checks and hashes the staging bytes and writes those very bytes to the file's own key, which no ticket reaches, then deletes the staging object. A ticket reused before it expires can no longer change a checked file (knowledge documents and asset versions). Pictures copied from a website scan go through the same malware scanner (connectors pool) before they are kept; a flagged picture is refused (`malware_detected`) and, with the scanner down, none is kept (`scan_unavailable`, fail closed).
+
+**Purge.** After deleting the objects rows refer to, the purge also deletes everything under `org/<org_id>/` and `exports/<org_id>/` (`ObjectStore.delete_prefix`, which accepts only that exact shape of prefix), so objects no row refers to (a settled action's first raw answer, staging leftovers) go too. The kept audit log holds no personal data of its own for new entries (owner 2026-12-27): `invitation.created` records no address and `organization.created`/`brand.created` no name; the audit list adds what an entry is about as it stands now (`about`: an invitation's address, a brand's or the organization's name, read from rows the purge removes), outside the hashed entry. Entries recorded before 2026-12-27 still carry these in `data`: the audit hash chain covers `data`, so old rows are not rewritten.
+
+**Public addresses of an inactive organization.** A suspended, deletion-pending or deleted organization's payment pages, QR codes, open counter, tracked links, short addresses and link page answer 404 like an unknown address (nothing counted, nobody sent on). Razorpay webhooks are still recorded.
+
+**Practice platforms.** The simulated twins keep each account's state under organization, brand and Account ID (`tenant_ref`), so two businesses that type the same practice Account ID never see or change each other's posts, pages, templates or message statuses.
+
+**Logs and traces.** HTTP client libraries (httpx, httpcore, urllib3, botocore) log at WARNING at most in the API, workers and commands, because some platform calls carry a token in the URL (Meta's `access_token`, Telegram's bot path, Discord's webhook path). Engines are made with `hide_parameters=True`, and the 500 handler hides a statement's values whatever engine raised it. Traces keep the shape of public token paths only (`/api/v1/unsubscribe/{token}`, `/api/v1/pay/...`). Tokens that may already be in staging logs from before this change should be rotated.
+
+**Sign-in and signed-out visitors.** The API documentation (`/docs`, `/redoc`, `/openapi.json`) is served only locally and in CI; the web client is still made from `app.openapi()`. The company sign-in lookup counts per visitor (20 a minute), per visitor and domain (10) and per domain (600), so a stranger can't lock a company's people out; the web server passes the visitor's address in `X-Forwarded-For` and the API container trusts it (`FORWARDED_ALLOW_IPS`; only the web tier reaches the API). Signing out answers 403 to a press from another site (Origin or Sec-Fetch-Site), so a form elsewhere can't sign someone out.
+
+**Live updates.** The workflows event stream reads the person's access again after every wait (at most a heartbeat apart) and ends once they are removed, suspended or lose the brand.
+
+**Sign-up says nothing about existing accounts** (owner 2026-12-27). Signing up with an address that already has an account signs its owner in when the password is theirs; anyone else gets the same "we emailed a code to check it's yours" step a new account gets, and the code emailed is a sign-in code only the address's owner reads.
+
+Left as it is: the app's CSP still allows inline scripts (no nonces yet).

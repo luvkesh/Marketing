@@ -184,10 +184,13 @@ export async function saveBusiness(org: string, brand: string, _prev: FormState,
   const have = new Set((markets.data ?? []).map((m) => m.country));
   const ticked = new Set(form.getAll("countries").map(String));
   const home = await client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } });
+  // A market needs at least one language: with none picked yet, the brand's main language (English if none).
+  const listed = next?.languages ?? setting.data?.languages ?? [];
+  const marketLanguages = (listed.length ? listed : [setting.data?.main_language ?? "en-IN"]) as Language[];
   for (const country of setupCountries(home.data?.country ?? "IN").filter((c) => ticked.has(c.code) && !have.has(c.code))) {
     const added = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", {
       ...params,
-      body: { country: country.code, currency: country.currency, languages: (next?.languages ?? setting.data?.languages ?? []) as Language[], places: [], region: "", status: "active" },
+      body: { country: country.code, currency: country.currency, languages: marketLanguages, places: [], region: "", status: "active" },
     });
     if (added.error) return problemState(added.error, `Your business was saved, but ${country.name} could not be added.`);
   }

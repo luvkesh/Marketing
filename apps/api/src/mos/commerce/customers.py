@@ -17,8 +17,13 @@ key is never rotated: a new key would make every earlier reference unmatchable.
 import hashlib
 import hmac
 from dataclasses import dataclass
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.contacts import addresses
+from mos.tenancy.models import Organization
 
 MAX_CUSTOMER_ID = 200
 
@@ -28,12 +33,20 @@ class CustomerIn:
     id: str | None = None
     email: str | None = None
     phone: str | None = None
-    default_calling_code: str = "91"
+    # For a phone number written without its country code: the organization's country's
+    # (``org_calling_code``); None when that country has no known code.
+    default_calling_code: str | None = "91"
 
     def given(self) -> bool:
         return bool(
             (self.id or "").strip() or (self.email or "").strip() or (self.phone or "").strip()
         )
+
+
+async def org_calling_code(session: AsyncSession, org_id: UUID) -> str | None:
+    """The calling code of the organization's country, for numbers written without one."""
+    country = await session.scalar(select(Organization.country).where(Organization.id == org_id))
+    return addresses.calling_code(country)
 
 
 class CustomerError(ValueError):

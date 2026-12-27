@@ -1,0 +1,51 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "quick and dramatic"
+hook:
+  - ["easy, everyone says it", "leaning in, a surprise"]
+  - ["slowing on the number", "snappy, that is all"]
+recall:
+  - ["bright, relieved", "amazed, so little time"]
+  - ["encouraging", "impressed"]
+value-curve:
+  - "curious"
+  - "impressed, then building"
+  - ["clear, urgent", "short and firm"]
+tiktok-63:
+  - ["interested", "impressed"]
+  - ["dismissive", "quick and sure"]
+rewrite:
+  - ["playful, a comparison", "bored, dragging it out"]
+  - ["alive, a real promise", "teasing"]
+  - "leaning in, the secret"
+reel-done-right:
+  - ["bright, showing it off", "clear, clever touch"]
+  - "interested"
+  - ["holding it back, then giving it", "pleased"]
+skip-rate:
+  - ["news, brisk", "intrigued"]
+flatter-line:
+  - ["wry, about to read it out", "slow and clear, one to remember"]
+retention-curve:
+  - ["easy, an example", "a drop, clear", "clear"]
+  - ["dramatic, something happened", "serious"]
+  - ["helpful", "a little sad", "brightening"]
+fix-the-dip:
+  - ["energetic, down to work", "like a detective"]
+  - ["decisive", "rapid, three ideas", "sharing a trade word"]
+  - ["encouraging, move it", "clear"]
+  - ["lively", "firm"]
+changes:
+  - ["brisk, news", "surprised, twice as long"]
+  - ["clear", "practical warning"]
+  - ["clear, a rule change", "raised eyebrow"]
+  - ["leaning in, the honest number", "firm"]
+judge-right:
+  - ["friendly warning", "amused, going round and round"]
+  - ["clear", "convinced, warm"]
+rule:
+  - ["light", "wry, shaking the head"]
+  - ["firm", "energetic, a line to remember"]
+try-studio:
+  - ["clear and helpful, here it is in the app", "easy"]
+  - ["helpful", "bright"]
+  - ["playful", "quick", "respectful"]

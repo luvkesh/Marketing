@@ -17,3 +17,6 @@ export function ownFields(data: FormData): FormData {
   for (const name of [...data.keys()]) if (name.startsWith("$ACTION")) data.delete(name);
   return data;
 }
+
+/** Sent (bubbling) by an ActionForm on its own form element once a save succeeded in place. */
+export const FORM_SAVED_EVENT = "mos:form-saved";

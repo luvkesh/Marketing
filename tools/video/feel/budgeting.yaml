@@ -1,0 +1,57 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "bright and confident"
+welcome:
+  - "serious, with a smile coming"
+  - "inviting, building to excitement"
+the-rule:
+  - ["brisk", "firm, the rule that protects you"]
+  - ["clear", "reassuring"]
+make-it:
+  - ["easy, light", "helpful"]
+  - ["clear", "easy"]
+  - ["clear", "one, two, three"]
+  - ["clear", "exact"]
+hard-or-soft:
+  - ["interested", "firm, a wall"]
+  - "softer, a door with a key"
+  - "careful, protective"
+stack:
+  - "a little surprised"
+  - ["explaining", "building it up, layer on layer", "firm"]
+campaign:
+  - "bright, now it gets real"
+  - "reassuring, the worst case"
+launch:
+  - "serious, everything is checked"
+  - ["firm, it stops right there", "relieved"]
+held:
+  - ["calm, safe in a drawer", "clear"]
+  - "relieved, it comes back"
+pace:
+  - "easy, a glance"
+  - ["clear, step by step", "leaning in, useful"]
+  - ["honest", "plain"]
+confirmed:
+  - "thorough"
+  - "careful, honest"
+change:
+  - ["quick", "easy"]
+  - ["clear", "protective, firm"]
+money-page:
+  - ["bright, the best part", "one, two, three, curious"]
+  - ["honest", "clear"]
+  - "proud, the honest number"
+ratios:
+  - "interested, one after another"
+  - ["clear, nothing hidden", "honest"]
+compare:
+  - "pleased, all of it yours"
+costs:
+  - "open, nothing hidden"
+  - ["clear", "short, firm, a switch"]
+credits:
+  - ["light", "easy"]
+  - ["helpful", "generous"]
+recap:
+  - "warm, bringing it together"
+  - "proud, a big finish"

@@ -1,0 +1,37 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "curious, opening up a mystery"
+hook:
+  - ["light, then turning", "leaning in, explaining a surprise"]
+  - "a real warning, watching somebody make the mistake"
+openai:
+  - ["clear, taking the first one", "simple"]
+  - ["bright, this is the one that matters", "serious"]
+  - ["pleased", "relieved, the best of both"]
+bot-map:
+  - ["helpful, unfolding a map", "clear"]
+  - "clear, moving along the map"
+  - ["careful, these two are different", "explaining, light"]
+  - ["a practical tip", "patient"]
+no-files:
+  - ["amused, everybody says so", "sure, no guessing"]
+  - ["plain and freeing", "balanced, honest"]
+how-google-picks:
+  - ["interested", "picturing it, opening out like a fan"]
+  - ["reassuring, nothing new to learn", "clear, two conditions"]
+  - "satisfied, the last step"
+snippet:
+  - ["low, a hidden trap", "warning, a small mistake with a big price"]
+  - "shaking the head"
+  - "firm"
+  - "clear and practical, the thing to do"
+monthly:
+  - "inviting, a small habit"
+  - ["clear", "careful, do not mix them up"]
+  - ["light, that is how it is", "wise and calm"]
+fixes:
+  - ["understanding, a natural panic", "relieved, no need"]
+  - ["bright, a better way", "practical, one, two, three"]
+  - ["pleased", "warm, simple as that"]
+ai-search-page:
+  - ["bright, here it is in the app", "impressed"]
+  - ["clear and helpful", "honest, a wise tip"]

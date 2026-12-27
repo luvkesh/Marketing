@@ -1,0 +1,45 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "inviting, with a serious note underneath"
+hook:
+  - ["breezy, picturing a lovely weekend", "carefree"]
+  - "turning serious, a surprise"
+material:
+  - ["clear", "light, of course"]
+  - "surprised, counting them off, more and more"
+  - ["amused, and yes", "playful, caught out"]
+label-timing:
+  - ["clear and firm", "brisk, then a wry frown"]
+  - "exact, a stopwatch in hand"
+  - "clear"
+  - ["a friendly warning", "firm"]
+govt:
+  - ["serious", "firm, each word clear"]
+  - ["clear", "fair, easing up"]
+two-creators:
+  - ["inviting, a little game", "impressed, then deflating"]
+  - ["brighter and brighter", "decisive, she is the one"]
+  - ["practical, a good tip", "wise, the line to remember"]
+shortlist:
+  - ["brisk", "clear"]
+  - ["curious", "amused"]
+  - ["careful", "serious"]
+  - ["thoughtful, the real question", "gentle, honest"]
+brief:
+  - ["clear, down to work", "generous, trusting"]
+  - ["exact", "firm"]
+  - "clear"
+  - ["leaning in", "counting them off"]
+rights:
+  - ["amused, sorry but no", "clear"]
+  - ["helpful", "exact, reading out terms"]
+  - "practical, a grown-up tip"
+partnership-ad:
+  - ["bright, the next step", "clear"]
+  - ["respectful", "clear"]
+  - ["pleased, honest numbers", "kind"]
+borrowed-trust:
+  - ["quiet and wise", "slower, meaning it"]
+  - "warm and sincere"
+try-creators:
+  - ["clear and helpful, here it is in the app", "interested"]
+  - ["reassuring, you are in charge", "light"]

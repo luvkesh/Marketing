@@ -1,0 +1,46 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "intriguing, a surprising number"
+hook:
+  - ["leaning in", "surprised, a quiet truth"]
+  - ["clear, setting out the idea", "brisk, then patient and warm"]
+ninety-five-five:
+  - "explaining, then slowing on the number"
+  - ["easy, an example", "doing the sum, the number shrinks"]
+  - ["smaller still", "a little startled"]
+two-goals:
+  - ["warm, the long game", "clear"]
+  - ["bright, quick", "clear"]
+  - ["clear, a wise rule", "slow and steady, then quick"]
+sixty-forty:
+  - ["respectful", "clear, weighing it out"]
+  - ["fair, not a law", "picking out the contrast"]
+  - ["patient, a mentor's advice", "wry, a warning"]
+airbnb:
+  - ["storyteller, a bold bet", "decisive"]
+  - "impressed, slowing on the number"
+  - ["the payoff, delighted", "nodding"]
+funnel-numbers:
+  - ["brisk, down to work", "helpful"]
+  - ["clear", "interested, then the number"]
+  - "clear"
+  - ["doing the sum, a little sobering", "practical, firm"]
+sharp-goal:
+  - ["playful, setting them side by side", "wistful, dreamy"]
+  - ["firm and exact", "ticking off each part, satisfied"]
+  - "serious"
+one-hour:
+  - ["leaning in, a secret leak", "amazed at the size of it"]
+  - ["interested", "disappointed"]
+  - ["shocked", "pained, money gone"]
+whatsapp-reply:
+  - ["energetic, a fix at last", "clear, then raised eyebrow"]
+  - ["helpful", "warm, simple"]
+  - "pleased, it is working"
+weekly-rules:
+  - ["brisk", "firm"]
+  - "clear, like a detective"
+  - ["friendly warning", "patient"]
+  - ["firm, honest", "light, cheeky"]
+goals-page:
+  - "clear and helpful, here it is in the app"
+  - "bright and easy"

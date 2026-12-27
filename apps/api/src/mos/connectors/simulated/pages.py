@@ -48,6 +48,7 @@ from mos.connectors.sdk import (
     Verification,
 )
 from mos.connectors.simulated.shared import shared_state
+from mos.core.timezones import known_zone
 
 MAX_WINDOW_DAYS = 92
 SEARCH_LAG_DAYS = 2
@@ -71,12 +72,18 @@ def _canonical(payload: object) -> bytes:
     return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
 
 
+def _property_zone(account: Account) -> str:
+    """A practice Analytics property's time zone: the business's own."""
+    return account.time_zone or "Asia/Kolkata"
+
+
 class _Twin:
     def __init__(self, clock: Callable[[], datetime] | None = None) -> None:
         self._clock = clock or (lambda: datetime.now(UTC))
 
-    def _today(self) -> date:
-        return self._clock().astimezone(UTC).date()
+    def _today(self, zone: str = "UTC") -> date:
+        """Today in ``zone``: a property counts its days in its own time zone."""
+        return self._clock().astimezone(known_zone(zone)).date()
 
     def _check(self, account: Account, resource: str, expected: str, window: SyncWindow) -> str:
         if account.realm != "demo":
@@ -224,13 +231,20 @@ class SimulatedSearchConsole(_Twin):
         )
 
 
-def _report(dims: list[str], metrics: list[str], rows: list[dict[str, Any]]) -> dict[str, Any]:
+def _report(
+    dims: list[str], metrics: list[str], rows: list[dict[str, Any]], account: Account
+) -> dict[str, Any]:
+    """A GA4 report; its metadata names the property's currency and zone, the business's
+    own for a practice property."""
     return {
         "dimensionHeaders": [{"name": d} for d in dims],
         "metricHeaders": [{"name": m, "type": "TYPE_INTEGER"} for m in metrics],
         "rows": rows,
         "rowCount": len(rows),
-        "metadata": {"currencyCode": "INR", "timeZone": "Asia/Kolkata"},
+        "metadata": {
+            "currencyCode": account.currency,
+            "timeZone": _property_zone(account),
+        },
     }
 
 
@@ -261,7 +275,9 @@ class SimulatedAnalytics(_Twin):
 
     async def sync(self, account: Account, resource: str, window: SyncWindow) -> SyncResult:
         flag = self._check(account, resource, ga4.PAGES, window)
-        processed = [d for d in _days(window) if d < self._today()]
+        # Days end in the property's zone (the business's own for a practice property, as its
+        # reports say): in India yesterday is processed from 18:30 UTC, not from midnight UTC.
+        processed = [d for d in _days(window) if d < self._today(_property_zone(account))]
         pages = [https_url(u) for u in dict.fromkeys(account.tracked_urls)]
         payload: dict[str, Any] = {
             "platform": self.profile.platform,
@@ -294,7 +310,7 @@ class SimulatedAnalytics(_Twin):
                         )
                     )
             pages_report = _report(
-                ["date", "hostName", "landingPage"], ["sessions", "keyEvents"], page_rows
+                ["date", "hostName", "landingPage"], ["sessions", "keyEvents"], page_rows, account
             )
             if flag == "sampled":
                 pages_report["metadata"]["samplingMetadatas"] = [
@@ -303,7 +319,7 @@ class SimulatedAnalytics(_Twin):
             if flag == "thresholded":
                 pages_report["metadata"]["subjectToThresholding"] = True
             payload["reports"] = {
-                "days": _report(["date"], ["sessions"], day_rows),
+                "days": _report(["date"], ["sessions"], day_rows, account),
                 "pages": pages_report,
             }
         raw = _canonical(payload)

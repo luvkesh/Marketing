@@ -222,6 +222,10 @@ class AuditEventOut(OrmModel):
     entity_id: UUID | None
     data: dict[str, Any]
     hash: str
+    # What the entry is about, read now and not part of the hashed entry: an invitation's
+    # address, a brand's or the organization's name. Entries keep no personal data of their
+    # own, so none outlives the organization's purge (security round three).
+    about: dict[str, str] | None = None
 
 
 class AuditPage(BaseModel):

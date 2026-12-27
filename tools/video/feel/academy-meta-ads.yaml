@@ -1,0 +1,41 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "bold, a line to remember"
+hook:
+  - "wry, all that effort in the wrong place"
+  - ["turning it over", "clear, a surprise"]
+kelly:
+  - ["leaning in", "respectful, building up", "slow and bold, three words"]
+different-ideas:
+  - ["dry, bursting a bubble", "warning"]
+  - ["brighter", "picturing three scenes, each its own mood", "fascinated"]
+  - "interested, news"
+diversity-stat:
+  - ["interested", "impressed"]
+  - ["a twist", "excited, a new idea"]
+advantage-levers:
+  - ["brisk", "clear, the first"]
+  - "clear, the second"
+  - "clear, the third"
+  - ["done, a switch goes on", "empowering, it is yours"]
+brief-it:
+  - ["warning, the clock starts again", "light", "firm, practical"]
+learning-limited:
+  - ["a little worried", "plain, explaining"]
+  - ["reassuring", "clear, simple"]
+  - ["firm, stop it", "warning"]
+capi:
+  - ["leaning in, a hidden sale", "following the story", "flat, nothing seen"]
+  - ["relieved, the answer", "clear"]
+  - "practical, careful"
+  - ["encouraging", "hopeful"]
+breakdown:
+  - ["suspense, a puzzle", "clear", "setting the scene", "raised eyebrow, strange"]
+  - ["reassuring, a twist", "explaining patiently", "proven right"]
+  - ["naming it", "firm", "a warning"]
+fatigue:
+  - ["tired, a small sigh", "clear"]
+  - "clear"
+  - ["bright, the cure", "wry, no fooling it"]
+ads-page:
+  - "clear and helpful, here it is in the app"
+  - ["reassuring", "inviting"]

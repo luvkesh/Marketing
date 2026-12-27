@@ -274,13 +274,14 @@ export default async function Money({
         </div>
       </Card>
 
-      {links ? (
+      {/* Payment links are UPI, in rupees: shown to a business in another currency only once it has link payments. */}
+      {links && (currency === "INR" || links.links.length > 0) ? (
         <Card role="region" aria-labelledby="money-links" className="mb-4 flex flex-col gap-3">
           <h2 id="money-links" className="font-medium">
             Money from payment links
           </h2>
           <p className="text-[0.8125rem] text-fg-muted">
-            UPI payments recorded against your payment links in these days. They are already inside &ldquo;Sales after
+            {currency === "INR" ? "UPI payments" : "Payments"} recorded against your payment links in these days. They are already inside &ldquo;Sales after
             refunds&rdquo; above, so never add the two.
           </p>
           {links.links.length === 0 ? (

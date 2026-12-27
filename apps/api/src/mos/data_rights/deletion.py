@@ -7,7 +7,8 @@ acting on platforms, and an outbox event lets the purge be scheduled. Until ``pu
 owner can cancel; the pause then stays until someone releases it, as for any pause (with step-up),
 so cancelling never restarts work on its own.
 
-Once ``purge_after`` passes, the worker purges (``purge``): stored files first, then every
+Once ``purge_after`` passes, the worker purges (``purge``): stored files first (those rows
+refer to, then whatever is left under the organization's folders), then every
 row of every tenant table, children before parents, as the purge's own database role
 (``mos_purge``, migration 0032), whose deletes RLS confines to this organization. Kept: the
 audit log, the ``org_deletion`` row, and the ``organization`` row as a nameless tombstone
@@ -32,6 +33,7 @@ from mos.audit import service as audit
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
 from mos.core.storage import ObjectStore
+from mos.data_rights import exports
 from mos.data_rights.models import OrgDeletion
 from mos.governance import service as governance
 from mos.iam.models import AppUser
@@ -173,6 +175,15 @@ class Purged:
     status: str
     rows: dict[str, int]
     objects: int
+    # Objects under the organization's folders that no row referred to (a settled action's
+    # first raw answer, an upload never completed), deleted by the sweep.
+    unreferenced: int = 0
+
+
+def object_prefixes(org_id: UUID) -> tuple[str, ...]:
+    """Every folder the organization's objects live in: ``org/<id>/`` (brand files, raw
+    platform answers, research copies) and ``exports/<id>/`` (data exports)."""
+    return (f"org/{org_id}/", f"{exports.PREFIX}/{org_id}/")
 
 
 @dataclass(frozen=True)
@@ -281,6 +292,11 @@ async def purge(
             keys.update(k for row in found for k in row if k)
     for key in sorted(keys):
         await store.delete(key)
+    # Then everything else under the organization's folders: objects no row refers to any
+    # more (a settled action's first raw answer, an upload's staging object) go too.
+    unreferenced = 0
+    for prefix in object_prefixes(org_id):
+        unreferenced += await store.delete_prefix(prefix)
 
     counts: dict[str, int] = {}
     async with tenant_session(ctx, purge_maker) as session:
@@ -313,9 +329,13 @@ async def purge(
             "org.purged",
             "org_deletion",
             deletion_id,
-            {"rows": {k: v for k, v in counts.items() if v}, "objects": len(keys)},
+            {
+                "rows": {k: v for k, v in counts.items() if v},
+                "objects": len(keys),
+                "unreferenced_objects": unreferenced,
+            },
         )
-    return Purged("purged", counts, len(keys))
+    return Purged("purged", counts, len(keys), unreferenced)
 
 
 # --- the end of retention (worker only) -----------------------------------------------------

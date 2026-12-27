@@ -5,6 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
+import { LocalMoment } from "@/components/local-moment";
 import { canAddAccount } from "@/lib/accounts";
 import { readAccounts } from "@/lib/auth";
 import { invitationProblem, roleLabel } from "@/lib/team";
@@ -16,9 +17,6 @@ import { invitationPath } from "./path";
 export const metadata: Metadata = { title: "Invitation" };
 
 export const dynamic = "force-dynamic";
-
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
 function Frame({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -79,7 +77,10 @@ export default async function InvitationPage({
         <dt className="text-fg-muted">For</dt>
         <dd>{found.email}</dd>
         <dt className="text-fg-muted">Expires</dt>
-        <dd>{when(found.expires_at)}</dd>
+        {/* The person invited has no business clock here yet: their own. */}
+        <dd>
+          <LocalMoment iso={found.expires_at} />
+        </dd>
       </dl>
       {found.for_signed_in_person ? (
         <ActionForm

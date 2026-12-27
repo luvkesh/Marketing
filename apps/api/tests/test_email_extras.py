@@ -263,6 +263,20 @@ async def test_a_test_send_goes_only_to_the_person_asking(
     assert (asked["status"], asked["variant"]) == ("queued", "b")
     again = await ask_test(t, row, "b", key)
     assert (again.status_code, again.json()["id"]) == (200, asked["id"])
+    # Replayed under another brand's path, or by another person, the key answers nothing.
+    other = await t.client.post(
+        f"/api/v1/orgs/{t.org}/brands", json={"name": "Other"}, headers=auth(t.subs["owner"])
+    )
+    assert other.status_code == 201, other.text
+    body = {"idempotency_key": key, "variant": "b"}
+    elsewhere = await t.client.post(
+        f"/api/v1/orgs/{t.org}/brands/{other.json()['id']}/email-campaigns/{row['id']}/test-sends",
+        json=body,
+        headers=auth(t.subs["marketer"]),
+    )
+    assert elsewhere.status_code == 404, elsewhere.text
+    someone = await t.call("owner", "POST", f"/email-campaigns/{row['id']}/test-sends", body)
+    assert problem(someone) == (409, "idempotency_conflict")
 
     done = await proofs.attempt(
         test_db.app_maker, system(t), s3_store, TOKENS, MAIL, UUID(asked["id"])

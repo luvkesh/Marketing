@@ -49,6 +49,20 @@ token read for the call (`GET /{page-id}?fields=access_token`):
 - **Permissions per account**: an account whose sign-in did not grant `pages_manage_posts`,
   `pages_read_engagement` and `pages_show_list` stays "a person posts it", with the reason
   (`Publishing.scopes`); Pages connected before 2026-12-27 must sign in again.
+- **Trying it before App Review** (read 2026-12-27): "Business, Consumer, and Gaming apps
+  are automatically approved for Standard Access", and "Permissions with Standard Access can
+  only be requested from app users who have a role on the requesting app"
+  ([Access Levels](https://developers.facebook.com/docs/graph-api/overview/access-levels)).
+  A Development mode app "can only request permissions from role users", and "Test data
+  such as test posts is visible only to role users"
+  ([App Modes](https://developers.facebook.com/documentation/development/build-and-test/app-modes));
+  a Dev Mode app also cannot manage Pages its business does not own
+  ([Live Mode for production use](https://developers.facebook.com/blog/post/2019/09/23/live-mode-for-production-use/)).
+  So a person with a role on the app (Administrator, Developer or Tester) can connect a
+  Page they manage, and the Instagram account linked to it, and post for real before App
+  Review. If the post is seen only by role users while the app is in Development mode,
+  switch the app to Live: Standard Access still works for role users there. App Review
+  (Advanced Access) is what lets every other business connect.
 - **Not done**: Facebook stories (Page Stories API not read yet), link previews (`link`),
   alt text, Page Publishing Authorization prompts (Meta refuses the post with its code, shown
   as a refusal), and a run against a real Page.

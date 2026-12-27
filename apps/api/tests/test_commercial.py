@@ -625,3 +625,43 @@ async def test_a_missing_margin_names_the_payment_link_payments(
         "A margin is not given for every order (1 of 2 have one). 1 of the orders without "
         "one is a payment through a payment link, which never carries a margin."
     )
+
+
+@pytest.mark.integration
+async def test_ad_spend_uploaded_by_hand_counts_where_no_account_reported(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """Spend uploaded to a manual source counts on Money as on Results; a day a connected
+    account reported for the same channel keeps the account's number, never both."""
+    from tests.test_api_measurement import inr, source, upload
+
+    s = await shop(client, test_db)
+    o = await as_org(client, s)
+    meta = await connect(client, o, "simulated_meta_ads")
+    await spend(test_db, o, meta, ("m1", date(2026, 12, 10), 10_000))
+    sheet = await source(client, s.base, s.owner, name="Agency sheet", channel="meta_ads")
+    r = await upload(
+        client,
+        s.base,
+        s.owner,
+        sheet["id"],
+        [
+            # The account reported 10 Dec: this one is left out.
+            inr("spend", 50_000, date(2026, 12, 10), channel="meta_ads"),
+            inr("spend", 20_000, date(2026, 12, 11), channel="meta_ads"),
+            inr("spend", 30_000, date(2026, 12, 9), channel="google_ads"),
+            # Outside the window (6..12 Dec).
+            inr("spend", 99_000, date(2026, 12, 1), channel="google_ads"),
+        ],
+    )
+    assert r.status_code == 201, r.text
+    found = await money(s)
+    [spent] = found["spend"]
+    assert (spent["confirmed_minor"], spent["estimated_minor"]) == (60_000, 0)
+    assert [(c["channel"], c["confirmed_minor"]) for c in spent["by_channel"]] == [
+        ("google_ads", 30_000),
+        ("meta_ads", 30_000),
+    ]
+    assert any("uploaded by hand" in n for n in spent["value"]["notes"])
+    # Three days of seven have spend (9, 10 and 11 Dec), and the page says so.
+    assert any("covers 3 of 7 days" in n for n in spent["value"]["notes"])

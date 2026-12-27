@@ -7,7 +7,7 @@ from decimal import Decimal
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
@@ -126,9 +126,28 @@ def creator_out(row: Creator) -> CreatorOut:
 
 
 @router.get("/creators", response_model=list[CreatorOut])
-async def list_creators(s: Read, maker: Maker, status: Status | None = None) -> Any:
+async def list_creators(
+    s: Read,
+    maker: Maker,
+    status: Status | None = None,
+    limit: Annotated[int, Query(ge=1, le=500)] = 500,
+    offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
+) -> Any:
+    """Best fit first, one page at a time; ``/creators/count`` says how many there are."""
     async with tenant_session(s.ctx, maker) as session:
-        return [creator_out(r) for r in await service.listed(session, s.brand_id, status)]
+        rows = await service.listed(session, s.brand_id, status, limit=limit, offset=offset)
+        return [creator_out(r) for r in rows]
+
+
+class CreatorCountOut(BaseModel):
+    count: int
+
+
+@router.get("/creators/count", response_model=CreatorCountOut)
+async def count_creators(s: Read, maker: Maker, status: Status | None = None) -> Any:
+    """How many creators the same filter as the list covers."""
+    async with tenant_session(s.ctx, maker) as session:
+        return CreatorCountOut(count=await service.counted(session, s.brand_id, status))
 
 
 @router.post("/creators", response_model=CreatorOut, status_code=201)

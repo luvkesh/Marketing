@@ -113,11 +113,37 @@ async def list_reviews(
     flag: Flag | None = None,
     channel: str | None = None,
     limit: Annotated[int, Query(ge=1, le=500)] = 200,
+    offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
 ) -> Any:
+    """Newest first, one page at a time; ``/reviews/count`` says how many there are."""
     async with tenant_session(s.ctx, maker) as session:
         return await reviews.listed(
-            session, s.brand_id, status=status, flag=flag, channel=channel, limit=limit
+            session,
+            s.brand_id,
+            status=status,
+            flag=flag,
+            channel=channel,
+            limit=limit,
+            offset=offset,
         )
+
+
+class ReviewCountOut(BaseModel):
+    count: int
+
+
+@router.get("/reviews/count", response_model=ReviewCountOut)
+async def count_reviews(
+    s: Read,
+    maker: Maker,
+    status: Status | None = None,
+    flag: Flag | None = None,
+    channel: str | None = None,
+) -> Any:
+    """How many reviews the same filters as the list cover."""
+    async with tenant_session(s.ctx, maker) as session:
+        n = await reviews.counted(session, s.brand_id, status=status, flag=flag, channel=channel)
+        return ReviewCountOut(count=n)
 
 
 @router.get("/reviews/numbers", response_model=list[ChannelNumbersOut])

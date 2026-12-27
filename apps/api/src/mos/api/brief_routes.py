@@ -186,16 +186,38 @@ async def list_briefs(
     calendar_entry_id: UUID | None = None,
     status: Status | None = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
 ) -> list[BriefOut]:
-    """Newest first."""
+    """Newest first, one page at a time; ``/briefs/count`` says how many there are."""
     async with tenant_session(s.ctx, maker) as session:
         rows = await svc.listed(
-            session, s.brand_id, calendar_entry_id=calendar_entry_id, status=status, limit=limit
+            session,
+            s.brand_id,
+            calendar_entry_id=calendar_entry_id,
+            status=status,
+            limit=limit,
+            offset=offset,
         )
         claims = await svc.claims_of(session, rows)
         alone = await _alone(session, s.ctx, s.brand_id)
         passed = await _passed(session, rows)
         return [_own(_out(b, claims), s.ctx, alone, b.id in passed) for b in rows]
+
+
+class BriefCountOut(BaseModel):
+    count: int
+
+
+@router.get("/briefs/count", response_model=BriefCountOut)
+async def count_briefs(
+    s: Read, maker: Maker, calendar_entry_id: UUID | None = None, status: Status | None = None
+) -> BriefCountOut:
+    """How many briefs the same filters as the list cover."""
+    async with tenant_session(s.ctx, maker) as session:
+        n = await svc.counted(
+            session, s.brand_id, calendar_entry_id=calendar_entry_id, status=status
+        )
+        return BriefCountOut(count=n)
 
 
 @router.post("/briefs", response_model=BriefOut, status_code=201)

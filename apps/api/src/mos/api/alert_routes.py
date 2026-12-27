@@ -6,7 +6,7 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from mos.alerts import service
 from mos.alerts.models import Alert
@@ -33,6 +33,7 @@ class AlertOut(BaseModel):
 
 class AlertsOut(BaseModel):
     unread: int
+    total: int = Field(description="How many alerts the list pages through (same filter).")
     alerts: list[AlertOut]
 
 
@@ -50,12 +51,16 @@ async def my_alerts(
     maker: Maker,
     unread_only: bool = False,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
 ) -> Any:
-    """Your alerts in this organization, newest first, and how many are unread."""
+    """Your alerts in this organization, newest first, one page at a time, with how many
+    there are and how many are unread."""
     async with tenant_session(ctx, maker) as session:
-        rows = await service.mine(session, ctx, unread_only=unread_only, limit=limit)
+        rows = await service.mine(session, ctx, unread_only=unread_only, limit=limit, offset=offset)
         return AlertsOut(
-            unread=await service.unread_count(session, ctx), alerts=[alert_out(r) for r in rows]
+            unread=await service.unread_count(session, ctx),
+            total=await service.mine_count(session, ctx, unread_only=unread_only),
+            alerts=[alert_out(r) for r in rows],
         )
 
 

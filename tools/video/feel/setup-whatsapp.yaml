@@ -1,0 +1,32 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "friendly and bright"
+intro-card:
+  - ["enthusiastic", "inviting"]
+  - ["leaning in", "clear, firm", "plain"]
+  - "respectful"
+no-account:
+  - "clear"
+  - "light, no problem"
+practice-account:
+  - ["clear", "reassuring"]
+  - "easy"
+  - "light, done"
+  - "honest, clear"
+template-form:
+  - "pleased, there it is"
+  - ["clear", "proud"]
+  - ["easy", "clear"]
+  - ["clear", "festive", "calm, practical", "leaning in, it matters"]
+template-submit:
+  - "a little moment, press it"
+  - ["pleased", "patient", "firm"]
+  - "curious, a first look"
+  - "relaxed, no need to check"
+broadcasts-page:
+  - "bright, good news"
+  - "respectful"
+  - "safe, reassuring"
+wrap-card:
+  - ["delighted, done", "pleased"]
+  - "calm, waiting"
+  - "looking ahead, excited"

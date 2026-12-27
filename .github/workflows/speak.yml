@@ -1,0 +1,33 @@
+# TEMPORARY trial on this branch: the first passages of lesson 2 in the films' voices.
+name: Speak
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["tools/video/feel/**"]
+permissions:
+  contents: read
+jobs:
+  speak:
+    name: Speak what is new
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tools/video
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - uses: actions/cache@v4
+        with:
+          path: tools/video/.cache/models
+          key: video-models-${{ hashFiles('tools/video/get-models.sh') }}
+      - run: uv sync --extra voice --frozen && ./get-models.sh
+      - name: Speak
+        env:
+          GEMINI_VOICE_API_KEY: ${{ secrets.GEMINI_VOICE_API_KEY }}
+        run: |
+          uv run python -m mosvideo speak academy-meet-your-ai-team --languages en --limit 1 --show
+          uv run python -m mosvideo speak academy-director-mindset --languages hi --limit 1 --show

@@ -1,0 +1,43 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "brisk, a test you can pass"
+hook:
+  - ["serious, the rules have changed", "raised eyebrow"]
+  - ["firmer, a warning", "flat, a door shut"]
+bulk-sender:
+  - ["clear", "careful"]
+  - ["ominous", "dramatic, one step over the line"]
+the-rules:
+  - ["brisk, first of three", "patient, explaining"]
+  - ["brisk", "relieved, easy"]
+  - "clear and firm"
+  - "clear"
+spam-rate:
+  - ["leaning in, this is the one", "clear, explaining"]
+  - "exact, then a hard stop"
+  - "grave, a penalty"
+bought-list:
+  - ["easy, let's do the sum", "concerned, watching it go wrong", "dismayed"]
+  - "relieved, what a difference"
+  - "serious, it follows you"
+dpdp:
+  - ["respectful, plain", "slow and exact, each word counts"]
+  - ["clear", "encouraging, start now"]
+tick-box:
+  - ["firm, no tricks", "disapproving"]
+  - "warm, this is how it is done"
+  - ["interested", "clear", "light, rhythmic"]
+welcome:
+  - "warm, catching a happy moment"
+  - ["friendly", "wry, a small warning"]
+  - ["generous", "bright, a good way to see it"]
+consent-record:
+  - "practical"
+  - "exact, this matters"
+  - "respectful, a firm no"
+clean-list:
+  - ["wry, forget the old advice", "surprised, explaining"]
+  - ["bright", "sure"]
+  - ["practical", "gentle, letting go"]
+try-contacts:
+  - ["clear and helpful, here it is in the app", "easy"]
+  - ["clear", "reassuring"]

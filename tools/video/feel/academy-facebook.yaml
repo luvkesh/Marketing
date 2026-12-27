@@ -1,0 +1,50 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "intrigued, opening a black box"
+hook:
+  - "honest, a little sad"
+  - ["leaning in, a mystery", "surprised, it is all there"]
+two-feeds:
+  - ["clear", "familiar", "amazed at the number"]
+  - ["brighter", "curious", "excited, this is the door"]
+  - ["interested", "clear"]
+predictions:
+  - ["opening a list, curious", "clear"]
+  - ["delighted, even that", "pleased"]
+  - "light"
+  - ["lower, a warning", "wincing"]
+reel-signals:
+  - ["brisk", "clear"]
+  - ["leaning in", "excited, a discovery", "warm, a family picture"]
+  - "light"
+  - "clear, good to know"
+same-day:
+  - ["energetic", "impressed by the number"]
+  - ["proud, the underdog wins", "urgent, go"]
+same-day-routine:
+  - ["encouraging", "warm"]
+  - ["playful, holding something back", "suspense"]
+  - "warm"
+  - "bright and quick"
+bait:
+  - ["disapproving", "naming a crime", "imitating a pushy poster", "flat, serves them right"]
+  - ["relieved", "warm"]
+  - "stern"
+watermark-quote:
+  - ["serious", "impressed, neat", "firm, reading out a verdict"]
+unoriginal:
+  - "stern"
+  - "clear"
+  - ["lower, bad news", "grave, everything", "amazed at the number"]
+  - ["light", "encouraging, be yourself"]
+group-post:
+  - ["interested", "light, then turning", "excited, a discovery"]
+  - "warm"
+  - ["leaning in, listening", "delighted"]
+private-to-public:
+  - ["bright, something new", "warm, safe"]
+  - "clear, opening the doors"
+  - "reassuring, clear"
+  - "easy, no pressure"
+try-calendar:
+  - ["clear and helpful, here it is in the app", "clear"]
+  - ["light", "inviting"]

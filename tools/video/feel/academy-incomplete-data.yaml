@@ -1,0 +1,70 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "firm, a line to remember, then an urgent warning"
+hook:
+  - ["grave, a news report", "worried"]
+  - "shocked, slowing on the number"
+  - ["puzzled", "quietly amazed, so small a cause"]
+excel:
+  - ["slowly, tasting every part of the number", "dry, that is all there is"]
+  - ["puzzled", "uneasy, a quiet lie"]
+looks-complete:
+  - "low, almost whispering"
+  - "dramatic, the reveal"
+fake-zero:
+  - ["turning to the listener", "flat, a cold shock", "panicked, acting too fast", "easy, reassuring"]
+a-dash:
+  - ["firm and proud", "clear"]
+  - ["hard, final", "curious, open"]
+three-gaps:
+  - ["brisk, a checklist", "the first", "blind, in the dark"]
+  - ["the second, a sigh", "the line goes quiet"]
+  - ["the third, patient", "explaining", "careful"]
+accounts:
+  - ["energetic, let's look", "clear"]
+  - "light"
+  - "pleased, all good"
+  - "satisfied"
+  - "a small worry"
+  - ["flat", "warning"]
+  - ["clear", "firm, honest"]
+unavailable:
+  - ["curious, checking", "clear"]
+  - ["surprised, no", "simple, honest"]
+  - ["reading it out", "clear"]
+  - "proud, that is how it should be"
+worked-out:
+  - ["trying it, light", "interested"]
+  - "careful, a small note"
+  - "curious, press it"
+  - ["impressed", "clear"]
+  - "thorough"
+  - ["generous, open", "playful, daring"]
+kinds:
+  - ["explaining", "solid, sure"]
+  - "exact, firm"
+  - "softer, not so sure"
+  - "a shrug, better than nothing"
+  - "honest"
+weak-strong:
+  - ["encouraging", "quick and breezy", "suspicious, tapping the table"]
+  - ["bright", "clear, dictating it"]
+  - "satisfied, nowhere to hide"
+stale:
+  - ["alert", "reading a warning label"]
+  - "firm, hands off"
+  - "practical"
+  - "relaxed, now it is safe"
+monday:
+  - ["energetic, a good habit", "checking", "asking"]
+  - ["next", "a sharp eye", "curious"]
+  - ["patient", "decisive"]
+can-do:
+  - ["warm, a milestone", "proud of the listener", "strong"]
+  - "pleased, building"
+  - "building higher"
+  - "stronger, in charge"
+  - "wise, the last one"
+send-off:
+  - ["moved, slowly", "proud, heartfelt"]
+  - ["reassuring", "confident, full of trust"]
+  - ["warm, rooting for them", "turning to the listener", "a huge, joyful send off"]

@@ -1,0 +1,55 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "brisk, a real question"
+open:
+  - ["hushed, a finger over the switch", "amazed, laughing"]
+hook:
+  - ["a newsreader, serious", "clear, a big number"]
+  - "quick, one, two, three, gone"
+  - ["dramatic, a slammed door", "admiring, shaking the head"]
+they-chose:
+  - "calm, a stubborn boss, quoting"
+  - ["curious, look closer", "warm, one by one"]
+  - ["reassuring", "leaning in", "triumphant"]
+sunrise:
+  - ["turning to the listener", "bright, a goal ahead"]
+  - ["clear, the target", "warm"]
+two-hours:
+  - ["honest, the clock is ticking", "slicing, a little pain each time"]
+  - ["quick", "quicker", "quicker still", "faster", "rushed", "breathless", "empty, a comic shock"]
+  - "asking, a challenge"
+channel-jobs:
+  - ["bursting a bubble", "short and firm", "bright, the first", "excited, new faces"]
+  - ["the second, thoughtful", "knowing", "solid"]
+  - ["the third, friendly", "warm, helpful"]
+  - "crisp, a rule"
+three-tests:
+  - ["serious, a judge", "clear, the first", "dismissive", "pointing, firm"]
+  - "clear, the second"
+  - ["the third", "impressed, so fast", "honest, the catch"]
+  - ["sly, one more thing", "flat, unimpressed", "amused, do not copy"]
+vague:
+  - ["brisk", "bored, reading an endless list"]
+directed:
+  - ["energetic, take charge", "clear, dictating it", "firm, a limit"]
+  - ["leaning in, the magic line", "sharp, asking it out loud"]
+  - "delighted, a surprise"
+ask-page:
+  - ["clear and helpful", "easy", "reassuring"]
+  - ["confident", "ticking them off"]
+answer:
+  - ["bright, look at this", "pleased", "excited", "solid", "friendly"]
+  - ["interested", "fair, open to a test"]
+  - ["impressed, the best bit", "respectful, honest", "safe"]
+ten-families:
+  - ["careful, a wise pause", "asking", "amused, a gentle dig"]
+  - ["energetic", "clear, practical", "warm and firm, a line to remember"]
+  - ["asking", "decisive"]
+strategy-page:
+  - ["brisk", "clear and helpful", "proud of her", "clear"]
+  - ["patient, fair", "plain", "warm, it is yours"]
+  - ["simple", "decisive", "firm, sealed"]
+measure:
+  - ["looking ahead", "asking", "asking, hopeful", "warm, keep it", "quick, cut it"]
+remember:
+  - ["slowing down", "firm", "crisp, a choice"]
+  - ["exciting, what comes next", "two at once", "teasing, a promise"]

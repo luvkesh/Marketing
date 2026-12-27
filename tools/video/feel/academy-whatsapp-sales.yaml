@@ -1,0 +1,38 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "bright, a treasure chest opens"
+hook:
+  - "leaning in, a secret"
+  - "building up, delighted at the end"
+ad-chat:
+  - ["picturing it", "clear"]
+  - "pleased, it is free"
+  - ["impressed", "delighted, all of it free"]
+speed:
+  - ["energetic, the clock is ticking", "impressed, slowing on the number"]
+the-gap:
+  - ["amazed, so slow", "shocked"]
+  - ["excited, here is your chance", "quick, winning the race"]
+first-reply:
+  - "urgent, encouraging"
+  - ["clear, open", "wry, lost them"]
+  - "warm, curious"
+  - ["friendly", "honest, a line to remember"]
+flows:
+  - ["a small sigh, there they go", "brighter"]
+  - ["showing it off", "clear"]
+  - "pleased, neat and tidy"
+  - "interested"
+pay-quote:
+  - ["excited, the last step", "news, impressed"]
+  - "brisk, familiar names"
+week-plan:
+  - ["energetic, a plan", "quick, first minute"]
+  - ["steady", "pleased"]
+  - ["gentle, honest", "delighted"]
+close-list:
+  - ["bringing it together", "confident"]
+  - ["firm, only that", "a warning"]
+  - "patient, considerate"
+try-inbox:
+  - "clear and helpful, here it is in the app"
+  - ["relaxed", "bright"]

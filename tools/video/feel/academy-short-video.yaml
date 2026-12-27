@@ -1,0 +1,47 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "quick, a big secret"
+hook:
+  - "storyteller, a strange morning"
+  - ["puzzled", "the twist, sly"]
+scale:
+  - ["explaining", "amazed, an enormous number"]
+  - ["wry, but wait", "flat"]
+two-numbers:
+  - ["brisk", "rolling round and round"]
+  - ["clear, the honest one", "interested"]
+  - ["leaning in", "a real question"]
+retention:
+  - ["interested", "explaining, second by second"]
+  - ["respectful", "slow, a line to remember"]
+  - ["a small shock", "urgent, clear"]
+opening-rewrite:
+  - ["amused", "bored, dragging it out"]
+  - ["alive, straight in", "patient"]
+opening-phone:
+  - ["energetic", "clear, the first"]
+  - "big and bright, the second"
+  - ["the third, loud and clear", "pleased"]
+opening-rules:
+  - ["like a detective", "decisive"]
+  - ["clear, there it is", "quick"]
+  - ["brighter, a surprise", "excited"]
+sound-on:
+  - ["easy, everyone says so", "turning it round, impressed"]
+  - ["warm, listening", "flat, a waste"]
+captions-phone:
+  - ["fair", "interested"]
+  - "practical"
+  - ["careful", "clear"]
+  - ["leaning in", "surprised"]
+three-minutes:
+  - "news, brisk"
+  - ["news", "light"]
+  - ["firm, a line to remember", "clear"]
+music-trap:
+  - ["low, a warning", "serious, a door slams"]
+  - "grave, three losses"
+  - "relieved, two ways out"
+  - ["brighter", "reassuring"]
+try-media:
+  - ["clear and helpful, here it is in the app", "careful"]
+  - ["bright, inviting", "reassuring"]

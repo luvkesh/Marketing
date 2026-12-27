@@ -1,0 +1,72 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "a drowsy whisper, then a jolt"
+open:
+  - "hushed, night time, something is about to happen"
+asleep:
+  - ["warm storyteller", "a gentle, hopeful voice asking", "practical, a mother doing the maths"]
+  - ["soft, sleepy", "a sting of regret"]
+  - ["easy, reassuring", "quiet, it hurts"]
+runaway:
+  - "bright, tempted"
+  - ["leaning in", "an angry customer, sharp", "demanding"]
+  - ["racing, out of control", "horrified"]
+  - ["low and sad", "alarmed, a big jolt"]
+levels:
+  - ["calm, a way out", "clear, the careful start", "easy"]
+  - ["a step up", "helpful"]
+  - ["another step", "patient, waiting for a yes"]
+  - ["freer", "relaxed, with one eye open"]
+  - "looking up, a little awe"
+the-assistant:
+  - ["bright, inviting", "clear"]
+  - "firm, it stays in its lane"
+  - "clear, a safe start"
+  - "light, a good team"
+  - "curious, let's look"
+  - "firm, three times no"
+routine-or-not:
+  - ["asking", "clear", "concerned", "serious", "unsure, careful"]
+  - ["brighter", "easy, everyday", "pleased, off it goes"]
+  - ["leaning in", "firm, solid as rock", "slow and clear, leave no doubt"]
+ask-first:
+  - ["playful, stopping you", "wise"]
+  - ["clear", "plainly, as if typing it"]
+  - ["plainly, as if typing it", "careful"]
+  - ["interested", "flat, clear"]
+  - ["firm", "warm, proud, you are in charge"]
+change-it:
+  - ["clear and helpful", "easy"]
+  - "reassuring"
+  - "decisive"
+  - "clear, make it smaller"
+  - ["clear", "clear"]
+  - "exact, just this one"
+  - ["curious", "relaxed"]
+check-then-save:
+  - ["careful, a lawyer's eye", "short"]
+  - "clear, from here to there"
+  - "a friendly warning"
+  - "thoughtful"
+  - "honest, own it"
+  - "protective, the last lock"
+down-not-up:
+  - ["pleased, sharing good news", "firm", "proud, only you"]
+  - ["a teasing question", "impressed, no hesitation"]
+  - ["slow and wise", "delighted, big finish"]
+earned:
+  - ["a real question", "patient, week after week"]
+  - "satisfied, a good sign"
+  - "practical"
+  - ["firm, shaking the head", "warning, a line to remember"]
+step-up:
+  - ["encouraging", "clear"]
+  - ["gentle", "strict, smiling"]
+  - "patient, a good habit"
+ten-forty:
+  - ["hushed, the same night", "hopeful", "practical, asking"]
+  - "relieved, a warm glow"
+  - "proud, counting the wins"
+next:
+  - "low, a true and frightening story"
+  - "stunned, slowing on the number"
+  - ["teasing, a cliffhanger", "low, full of suspense"]

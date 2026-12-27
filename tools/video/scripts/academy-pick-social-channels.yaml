@@ -14,64 +14,217 @@ fixture: academy-channel-plan
 music: upbeat
 narrator: bella
 icon: megaphone
+title_after: they-chose
 sources:
-  - { title: "UK pub chain calls time on social media (AFP in Business Standard, 16 Apr 2018, read 22 Dec 2026)", url: "https://www.business-standard.com/article/pti-stories/uk-pub-chain-calls-time-on-social-media-118041600939_1.html" }
+  - { title: "UK pub chain calls time on social media (AFP in Business Standard, 16 Apr 2018, read 27 Dec 2026)", url: "https://www.business-standard.com/article/pti-stories/uk-pub-chain-calls-time-on-social-media-118041600939_1.html" }
 
 chapters:
   - id: challenge
     title: { en: "The chain that walked away", hi: "वह चेन जो सब छोड़कर चल दी" }
     scenes:
+      - id: open
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "A true story · AFP, April 2018", hi: "एक सच्ची कहानी · AFP, अप्रैल 2018" }
+            camera:
+              - { x: 66, y: 56, zoom: 1.25, narrow: { x: 50, y: 56, zoom: 1.08 } }
+              - { line: 0, word: { en: switch off, hi: बंद }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 0.9 }
+            cast:
+              - { art: icon-smartphone, x: 58, y: 92, h: 40, enter: fade, idle: float, front: true, acts: [{ do: glow, line: 0, after: 0.2, to: 0.8 }, { do: shake, line: 0, word: { en: switch off, hi: बंद }, after: 0.1, amt: 1.4 }, { do: dim, line: 0, word: { en: switch off, hi: बंद }, after: 0.3, to: 0.85 }],
+                  tall: { x: 50, y: 84, h: 36 }, square: { x: 62, y: 95, h: 32 } }
+              - { art: icon-megaphone, x: 80, y: 93, h: 34, enter: fade, idle: float, acts: [{ do: hop, line: 0, word: { en: social, hi: सोशल }, amt: 5 }, { do: dim, line: 0, word: { en: switch off, hi: बंद }, after: 0.45, to: 0.85 }],
+                  tall: { x: 78, y: 70, h: 26 }, square: { x: 84, y: 94, h: 26 } }
+              - { art: icon-messages-square, x: 38, y: 93, h: 30, enter: fade, idle: float, acts: [{ do: hop, line: 0, word: { en: social, hi: सोशल }, after: 0.12, amt: 5 }, { do: dim, line: 0, word: { en: switch off, hi: बंद }, after: 0.6, to: 0.85 }],
+                  tall: { x: 22, y: 70, h: 24 }, square: { x: 40, y: 95, h: 24 } }
+            words:
+              - { kind: line, line: 0, after: -0.4, text: { en: "This pub chain is about to switch off every social account it has.", hi: "यह पब चेन अपना हर सोशल अकाउंट बंद करने वाली है।" }, accent: { en: switch off, hi: बंद }, x: 5.5, y: 36, at: left, style: left, w: 92, size: 9.4,
+                  tall: { x: 50, y: 33, at: center, w: 88, size: 9.2 }, square: { x: 6, y: 25, w: 88, size: 7.6 } }
+              - { kind: stamp, line: 0, word: { en: On purpose, hi: जान-बूझकर }, after: -0.1, text: { en: "On purpose", hi: "जान-बूझकर" }, x: 26, y: 72, size: 9, rot: -7,
+                  tall: { x: 50, y: 52, size: 8.4 }, square: { x: 30, y: 68, size: 5.8 } }
+            fx:
+              - { fx: lamp, line: 0, after: 0.1, at: [58, 70], size: 30, tall: { at: [50, 66] }, square: { at: [62, 74] } }
+              - { fx: quake, line: 0, word: { en: switch off, hi: बंद }, after: 0.3, amt: 1.0 }
+              - { fx: burst, line: 0, word: { en: On purpose, hi: जान-बूझकर }, after: 0.15, at: [26, 72], size: 32, over: true, tall: { at: [50, 48] }, square: { at: [26, 68] } }
+            shade:
+              - { side: left, amt: 0.55, reach: 62, tall: { side: top, reach: 58 } }
+        say:
+          - en: This pub chain is about to switch off every social account it has. On purpose!
+            hi: यह पब चेन अपना हर सोशल अकाउंट बंद करने वाली है। जान-बूझकर!
       - id: hook
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "JD Wetherspoon, April 2018", hi: "जेडी वेदरस्पून, अप्रैल 2018" }
-            title: { en: "It quit social media in one day", hi: "एक ही दिन में सोशल मीडिया छोड़ दिया" }
-            value: 900
-            prefix: { en: "almost ", hi: "क़रीब " }
-            label: { en: "pubs. Every Facebook, Instagram and Twitter account, closed", hi: "पब। हर फ़ेसबुक, इंस्टाग्राम और ट्विटर अकाउंट बंद" }
-            accent: { en: closed, hi: बंद }
-            source: "AFP in Business Standard, 16 April 2018"
-            line: 0
+            set: shop
+            set_at: { y: 12 }
+            tag: { en: "JD Wetherspoon · AFP, 16 April 2018", hi: "जेडी वेदरस्पून · AFP, 16 अप्रैल 2018" }
+            drift: 0
+            camera:
+              - { x: 50, y: 24, zoom: 1.4 }
+              - { line: 0, word: { en: almost, hi: क़रीब }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
+            cast:
+              - { art: airline-boss, x: 16, y: 97, h: 66, line: 0, after: 0.2, enter: left, acts: [{ do: hop, line: 1, word: { en: In one day, hi: एक ही दिन }, amt: 3 }, { do: tilt, line: 1, word: { en: Twitter, hi: ट्विटर }, after: 0.4, rot: -4 }],
+                  tall: { x: 24, y: 85, h: 50 }, square: { x: 16, y: 98, h: 46 } }
+            words:
+              - { kind: count, line: 0, word: { en: almost, hi: क़रीब }, after: -0.1, to: 900, prefix: "≈ ", dur: 1.4, label: { en: "pubs, UK and Ireland", hi: "पब, ब्रिटेन और आयरलैंड" }, x: 60, y: 46, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 44 }, square: { x: 60, y: 52 } }
+              - { kind: card, line: 1, word: { en: Facebook, hi: फ़ेसबुक }, icon: messages-square, text: { en: Facebook, hi: फ़ेसबुक }, x: 62, y: 40, w: 60, size: 5.6,
+                  tall: { x: 50, y: 40, w: 70, size: 5 }, square: { x: 64, y: 40, w: 52, size: 4.6 } }
+              - { kind: card, line: 1, word: { en: Instagram, hi: इंस्टाग्राम }, icon: images, text: { en: Instagram, hi: इंस्टाग्राम }, x: 62, y: 56, w: 60, size: 5.6,
+                  tall: { x: 50, y: 48, w: 70, size: 5 }, square: { x: 64, y: 56, w: 52, size: 4.6 } }
+              - { kind: card, line: 1, word: { en: Twitter, hi: ट्विटर }, icon: megaphone, text: { en: Twitter, hi: ट्विटर }, x: 62, y: 72, w: 60, size: 5.6,
+                  tall: { x: 50, y: 56, w: 70, size: 5 }, square: { x: 64, y: 72, w: 52, size: 4.6 } }
+              - { kind: stamp, line: 2, after: -0.1, text: { en: "All closed", hi: "सब बंद" }, x: 62, y: 56, size: 12, rot: -8,
+                  tall: { x: 50, y: 48, size: 9.4 }, square: { x: 64, y: 56, size: 7.4 } }
+            fx:
+              - { fx: lamp, on_set: true, line: 0, after: -0.6, at: [30.4, 11.5], size: 13, until: { line: 2, after: 0.1 } }
+              - { fx: lamp, on_set: true, line: 0, after: -0.4, at: [49.8, 11.5], size: 13, until: { line: 2, after: 0.2 } }
+              - { fx: lamp, on_set: true, line: 0, after: -0.2, at: [68.6, 11.5], size: 13, until: { line: 2, after: 0.3 } }
+              - { fx: paint, on_set: true, line: 0, after: -1.5, dur: 0.01, at: [49.8, 19.7], w: 30, text: { en: "The Pub", hi: "The Pub" }, tall: { w: 24 } }
+              - { fx: quake, line: 2, after: 0.08, amt: 1.3 }
+              - { fx: burst, line: 2, after: 0.08, at: [62, 56], size: 40, color: "#ff8a70", over: true, tall: { at: [50, 48] }, square: { at: [64, 56] } }
+            shade:
+              - { side: right, line: 0, amt: 0.5, reach: 68, tall: { side: top, reach: 55 } }
+              - { side: all, line: 2, after: 0.2, amt: 0.35 }
         say:
-          - en: A British pub chain with almost nine hundred pubs once did something most marketers would never dare.
-            hi: ब्रिटेन की एक पब चेन ने, जिसके क़रीब नौ सौ पब हैं, एक बार वह कर दिखाया जिसकी हिम्मत ज़्यादातर मार्केटर कभी नहीं करते।
-          - en: In one day, it closed every Facebook, Instagram and Twitter account it had. On purpose.
-            hi: एक ही दिन में उसने अपने सारे फ़ेसबुक, इंस्टाग्राम और ट्विटर अकाउंट बंद कर दिए। जान-बूझकर।
+          - en: April 2018. JD Wetherspoon, a British chain of almost nine hundred pubs.
+            hi: अप्रैल 2018। जेडी वेदरस्पून, ब्रिटेन की एक चेन, जिसके क़रीब नौ सौ पब हैं।
+            speak: { en: "April twenty eighteen. J D [Wetherspoon](/wˈɛðɚspˌun/), a British chain of almost nine hundred pubs.", hi: "अप्रैल दो हज़ार अठारह। जेडी वेदरस्पून, ब्रिटेन की एक चेन, जिसके क़रीब नौ सौ पब हैं।" }
+          - en: In one day, it closes every Facebook, Instagram and Twitter account it has.
+            say_as: { closes: to-close }
+            hi: एक ही दिन में, वह अपने सारे फ़ेसबुक, इंस्टाग्राम और ट्विटर अकाउंट बंद कर देती है।
+          - en: With immediate effect. Most marketers would never dare.
+            hi: तुरंत असर से। ज़्यादातर मार्केटर ऐसी हिम्मत कभी नहीं करते।
       - id: they-chose
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            text: { en: "“I don't believe that closing these accounts will affect our business whatsoever.”", hi: "“मुझे नहीं लगता कि ये अकाउंट बंद करने से हमारे कारोबार पर ज़रा भी असर पड़ेगा।”" }
-            accent: { en: "whatsoever", hi: "ज़रा भी" }
-            who: Tim Martin
-            role: { en: "Chairman, JD Wetherspoon", hi: "चेयरमैन, जेडी वेदरस्पून" }
-            source: "AFP in Business Standard, 16 April 2018"
-            line: 0
+            set: tribunal
+            tag: { en: "The chairman's words · AFP, April 2018", hi: "चेयरमैन के शब्द · AFP, अप्रैल 2018" }
+            camera:
+              - { x: 30, y: 52, zoom: 1.25, narrow: { x: 50, y: 52, zoom: 1.05 } }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: airline-boss, x: 24, y: 97, h: 76, enter: fade, acts: [{ do: tilt, line: 0, word: { en: whatsoever, hi: ज़रा भी }, rot: 4 }, { do: hop, line: 2, word: { en: They chose, hi: उन्होंने चुना }, amt: 6 }],
+                  tall: { x: 50, y: 86, h: 46 }, square: { x: 22, y: 98, h: 50 } }
+              - { art: icon-globe, x: 52, y: 80, h: 18, line: 1, word: { en: website, hi: वेबसाइट }, after: -0.2, enter: pop, idle: float,
+                  tall: { x: 20, y: 54, h: 10 }, square: { x: 52, y: 84, h: 14 } }
+              - { art: icon-smartphone, x: 68, y: 80, h: 18, line: 1, word: { en: app, hi: ऐप }, after: -0.2, enter: pop, idle: float,
+                  tall: { x: 40, y: 54, h: 10 }, square: { x: 68, y: 84, h: 14 } }
+              - { art: icon-scroll-text, x: 84, y: 80, h: 18, line: 1, word: { en: magazine, hi: पत्रिका }, after: -0.2, enter: pop, idle: float,
+                  tall: { x: 60, y: 54, h: 10 }, square: { x: 84, y: 84, h: 14 } }
+              - { art: icon-users, x: 68, y: 99, h: 16, line: 1, word: { en: managers, hi: मैनेजर }, after: -0.2, enter: pop, idle: float,
+                  tall: { x: 80, y: 54, h: 10 }, square: { x: 76, y: 99, h: 12 } }
+            words:
+              - { kind: bubble, line: 0, after: 0.2, side: left, text: { en: "“I don't believe that closing these accounts will affect our business whatsoever.”", hi: "“मुझे नहीं लगता कि ये अकाउंट बंद करने से हमारे कारोबार पर ज़रा भी असर पड़ेगा।”" }, accent: { en: whatsoever, hi: ज़रा भी }, x: 66, y: 30, w: 84, size: 5.6, dur: 3.2, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 30, w: 82, size: 5.4 }, square: { x: 64, y: 26, w: 62, size: 4.6 } }
+              - { kind: line, line: 1, text: { en: "What it kept", hi: "जो रखा" }, accent: { en: kept, hi: रखा }, x: 68, y: 30, size: 8.4, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 24, size: 9.4 }, square: { x: 66, y: 24, size: 7 } }
+              - { kind: card, line: 1, word: { en: website, hi: वेबसाइट }, icon: globe, text: { en: "Its website", hi: "अपनी वेबसाइट" }, x: 68, y: 49, w: 66, size: 4.6, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 32, w: 70, size: 4.6 }, square: { x: 66, y: 38, w: 54, size: 3.8 } }
+              - { kind: card, line: 1, word: { en: magazine, hi: पत्रिका }, icon: scroll-text, text: { en: "Its app and magazine", hi: "अपना ऐप और पत्रिका" }, x: 68, y: 66, w: 66, size: 4.6, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 40, w: 70, size: 4.6 }, square: { x: 66, y: 52, w: 54, size: 3.8 } }
+              - { kind: stamp, tone: gold, line: 2, word: { en: They chose, hi: उन्होंने चुना }, text: { en: "They chose", hi: "उन्होंने चुना" }, x: 66, y: 40, size: 12, rot: -6,
+                  tall: { x: 50, y: 32, size: 9.4 }, square: { x: 64, y: 36, size: 7.4 } }
+            fx:
+              - { fx: burst, line: 2, word: { en: They chose, hi: उन्होंने चुना }, after: 0.18, at: [66, 40], size: 44, over: true, tall: { at: [50, 32] }, square: { at: [64, 36] } }
+              - { fx: quake, line: 2, word: { en: They chose, hi: उन्होंने चुना }, after: 0.18, amt: 0.8 }
+              - { fx: confetti, line: 2, word: { en: They chose, hi: उन्होंने चुना }, after: 0.4, at: [60, 50], n: 90, over: true }
+            shade:
+              - { side: right, amt: 0.5, reach: 70, tall: { side: top, reach: 55 } }
         say:
-          - en: Its chairman said, I don't believe that closing these accounts will affect our business whatsoever. And notice what the chain kept. Its website, its app and its own magazine.
-            hi: उसके चेयरमैन ने कहा, मुझे नहीं लगता कि ये अकाउंट बंद करने से हमारे कारोबार पर ज़रा भी असर पड़ेगा। और ध्यान दीजिए, चेन ने अपने पास क्या रखा। अपनी वेबसाइट, अपना ऐप और अपनी पत्रिका।
-          - en: You do not have to go that far. But they did the one thing most small brands never do. They chose!
-            hi: आपको इतनी दूर जाने की ज़रूरत नहीं। पर उन्होंने वह एक काम किया जो ज़्यादातर छोटे ब्रांड कभी नहीं करते। उन्होंने चुना!
+          - en: Its chairman said, I don't believe that closing these accounts will affect our business whatsoever.
+            hi: उसके चेयरमैन ने कहा, मुझे नहीं लगता कि ये अकाउंट बंद करने से हमारे कारोबार पर ज़रा भी असर पड़ेगा।
+          - en: And look at what the chain kept. Its website, its app, its own magazine, and the managers in every pub.
+            hi: और देखिए, चेन ने क्या रखा। अपनी वेबसाइट, अपना ऐप, अपनी पत्रिका, और हर पब के मैनेजर।
+          - en: You do not have to go that far. But they did what most small brands never do. They chose!
+            hi: आपको इतनी दूर जाने की ज़रूरत नहीं। पर उन्होंने वह किया जो ज़्यादातर छोटे ब्रांड कभी नहीं करते। उन्होंने चुना!
       - id: sunrise
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Sunrise Holidays, this season", hi: "Sunrise Holidays, इस सीज़न" }
-            lines:
-              - { text: { en: "Parents in Pune and Mumbai.", hi: "पुणे और मुंबई के माता-पिता।" }, line: 0 }
-              - { text: { en: "30 family bookings for May trips.", hi: "मई की 30 फ़ैमिली बुकिंग।" }, accent: { en: 30 family bookings, hi: 30 फ़ैमिली बुकिंग }, line: 0 }
-              - { text: { en: "2 hours a week.", hi: "हफ़्ते में 2 घंटे।" }, accent: { en: 2 hours, hi: 2 घंटे }, line: 1 }
-              - { text: { en: "Which channels earn their place?", hi: "कौन-से चैनल अपनी जगह के हक़दार हैं?" }, small: true, line: 1 }
+            set: shop
+            set_at: { y: 12 }
+            drift: 0
+            camera:
+              - { x: 50, y: 30, zoom: 1.3, narrow: { x: 50, y: 40, zoom: 1.1 } }
+              - { line: 0, word: { en: Goa video, hi: गोवा }, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
+            cast:
+              - { art: minibus, x: 85, y: 94, h: 38, line: 0, word: { en: Goa video, hi: गोवा }, after: -0.3, enter: right, idle: none, acts: [{ do: hop, line: 1, word: { en: Thirty, hi: तीस }, amt: 2 }],
+                  tall: { x: 76, y: 82, h: 40 }, square: { x: 84, y: 96, h: 32 } }
+              - { art: family, x: 18, y: 97, h: 62, line: 1, after: -0.3, enter: left, acts: [{ do: hop, line: 1, word: { en: Thirty, hi: तीस }, amt: 5 }],
+                  tall: { x: 28, y: 84, h: 56 }, square: { x: 20, y: 98, h: 48 } }
+            words:
+              - { kind: count, line: 1, word: { en: Thirty, hi: तीस }, after: -0.2, to: 30, dur: 1.0, label: { en: "family bookings for May", hi: "मई की फ़ैमिली बुकिंग" }, x: 52, y: 50,
+                  tall: { x: 50, y: 40 }, square: { x: 54, y: 44 } }
+              - { kind: card, line: 1, word: { en: parents, hi: माता-पिता }, icon: users, text: { en: "Parents in Pune and Mumbai", hi: "पुणे और मुंबई के माता-पिता" }, x: 52, y: 74, w: 70, size: 4.8,
+                  tall: { x: 50, y: 54, w: 80, size: 4.6 }, square: { x: 56, y: 70, w: 58, size: 3.8 } }
+            fx:
+              - { fx: lamp, on_set: true, line: 0, after: 0.2, at: [30.4, 11.5], size: 13 }
+              - { fx: lamp, on_set: true, line: 0, after: 0.45, at: [49.8, 11.5], size: 13 }
+              - { fx: lamp, on_set: true, line: 0, after: 0.7, at: [68.6, 11.5], size: 13 }
+              - { fx: paint, on_set: true, line: 0, after: -2.5, dur: 0.1, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
+              - { fx: dust, line: 1, after: -0.05, at: [18, 97], size: 26, tall: { at: [28, 84] }, square: { at: [20, 98] } }
+              - { fx: burst, line: 1, word: { en: Thirty, hi: तीस }, after: 1.1, at: [52, 50], size: 36, over: true, tall: { at: [50, 40] }, square: { at: [54, 44] } }
+            shade:
+              - { side: all, line: 1, amt: 0.28 }
         say:
-          - en: Now your business. Sunrise Holidays has a Goa video on the way, and one goal. Thirty family bookings for May trips, from parents in Pune and Mumbai.
-            hi: अब आपका कारोबार। Sunrise Holidays का गोवा वाला वीडियो बन रहा है, और लक्ष्य एक ही है। पुणे और मुंबई के माता-पिता से, मई की तीस फ़ैमिली बुकिंग।
-            speak: { hi: "अब आपका कारोबार। सनराइज़ हॉलिडेज़ का गोवा वाला वीडियो बन रहा है, और लक्ष्य एक ही है। पुणे और मुंबई के माता-पिता से, मई की तीस फ़ैमिली बुकिंग।" }
-          - en: And you have about two hours a week. Every channel you add takes a slice of those hours. So which ones earn their place?
-            hi: और आपके पास हफ़्ते में क़रीब दो घंटे हैं। हर नया चैनल उन्हीं घंटों में से अपना हिस्सा लेता है। तो कौन-से चैनल अपनी जगह के हक़दार हैं?
+          - en: Now your business. Sunrise Holidays has a Goa video on the way, and one goal.
+            hi: अब आपका कारोबार। Sunrise Holidays का गोवा वाला वीडियो बन रहा है, और लक्ष्य एक ही है।
+            speak: { hi: "अब आपका कारोबार। सनराइज़ हॉलिडेज़ का गोवा वाला वीडियो बन रहा है, और लक्ष्य एक ही है।" }
+          - en: Thirty family bookings for trips in May. From parents in Pune and Mumbai.
+            hi: मई की यात्राओं के लिए तीस फ़ैमिली बुकिंग, पुणे और मुंबई के माता-पिता से।
+      - id: two-hours
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            set_at: { y: 78 }
+            camera:
+              - { x: 30, y: 50, zoom: 1.15, narrow: { x: 50, y: 50, zoom: 1.0 } }
+              - { line: 1, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: tea, x: 12, y: 96, h: 28, idle: none, front: true, shadow: 0.9, tall: { x: 84, y: 88, h: 22 }, square: { x: 10, y: 98, h: 22 } }
+            words:
+              - { kind: line, line: 0, text: { en: "2 hours a week", hi: "हफ़्ते में 2 घंटे" }, accent: { en: 2 hours, hi: 2 घंटे }, x: 71, y: 24, size: 8.4, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 20, size: 9.6 }, square: { x: 50, y: 12, size: 7 } }
+              - { kind: card, line: 1, word: { en: Instagram, hi: इंस्टाग्राम }, icon: images, text: { en: Instagram, hi: इंस्टाग्राम }, x: 58, y: 42, w: 38, size: 4.6, until: { line: 2, after: -0.15 },
+                  tall: { x: 30, y: 62, w: 38, size: 4.4 }, square: { x: 55, y: 30, w: 22, size: 3.0 } }
+              - { kind: card, line: 1, word: { en: Facebook, hi: फ़ेसबुक }, icon: messages-square, text: { en: Facebook, hi: फ़ेसबुक }, x: 82, y: 42, w: 38, size: 4.6, until: { line: 2, after: -0.15 },
+                  tall: { x: 70, y: 62, w: 38, size: 4.4 }, square: { x: 80, y: 30, w: 22, size: 3.0 } }
+              - { kind: card, line: 1, word: { en: YouTube, hi: यूट्यूब }, icon: clapperboard, text: { en: YouTube, hi: यूट्यूब }, x: 58, y: 57, w: 38, size: 4.6, until: { line: 2, after: -0.15 },
+                  tall: { x: 30, y: 69.5, w: 38, size: 4.4 }, square: { x: 55, y: 48, w: 22, size: 3.0 } }
+              - { kind: card, line: 1, word: { en: LinkedIn, hi: लिंक्डइन }, icon: building, text: { en: LinkedIn, hi: लिंक्डइन }, x: 82, y: 57, w: 38, size: 4.6, until: { line: 2, after: -0.15 },
+                  tall: { x: 70, y: 69.5, w: 38, size: 4.4 }, square: { x: 80, y: 48, w: 22, size: 3.0 } }
+              - { kind: card, line: 1, word: { en: email, hi: ईमेल }, icon: mail, text: { en: Email, hi: ईमेल }, x: 58, y: 72, w: 38, size: 4.6, until: { line: 2, after: -0.15 },
+                  tall: { x: 30, y: 77, w: 38, size: 4.4 }, square: { x: 55, y: 66, w: 22, size: 3.0 } }
+              - { kind: card, line: 1, word: { en: WhatsApp, hi: व्हाट्सऐप }, icon: message-circle, text: { en: WhatsApp, hi: व्हाट्सऐप }, x: 82, y: 72, w: 38, size: 4.6, until: { line: 2, after: -0.15 },
+                  tall: { x: 70, y: 77, w: 38, size: 4.4 }, square: { x: 80, y: 66, w: 22, size: 3.0 } }
+              - { kind: stamp, line: 1, word: { en: Nothing left, hi: कुछ नहीं बचा }, text: { en: "0 hours left", hi: "0 घंटे बचे" }, x: 70, y: 57, size: 10, rot: -7, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 70, size: 8.4 }, square: { x: 67, y: 48, size: 5.0 } }
+              - { kind: line, line: 2, text: { en: "Which channels earn their place?", hi: "कौन-से चैनल अपनी जगह के हक़दार हैं?" }, accent: { en: earn their place, hi: हक़दार }, x: 50, y: 22, w: 150, size: 8.4,
+                  tall: { x: 50, y: 22, w: 86, size: 8.6 }, square: { x: 50, y: 16, w: 90, size: 6.8 } }
+            fx:
+              - { fx: dial, line: 0, after: -0.2, at: [28, 50], size: 34, from: 1, parts: 6, color: "#ff7a5c", steps: [{ line: 1, word: { en: Instagram, hi: इंस्टाग्राम }, to: 0.83, dur: 0.4 }, { line: 1, word: { en: Facebook, hi: फ़ेसबुक }, to: 0.66, dur: 0.4 }, { line: 1, word: { en: YouTube, hi: यूट्यूब }, to: 0.5, dur: 0.4 }, { line: 1, word: { en: LinkedIn, hi: लिंक्डइन }, to: 0.33, dur: 0.4 }, { line: 1, word: { en: email, hi: ईमेल }, to: 0.16, dur: 0.4 }, { line: 1, word: { en: WhatsApp, hi: व्हाट्सऐप }, to: 0, dur: 0.4 }], until: { line: 2, after: -0.15 }, over: true,
+                  tall: { at: [50, 40], size: 28 }, square: { at: [22, 52], size: 19 } }
+              - { fx: quake, line: 1, word: { en: Nothing left, hi: कुछ नहीं बचा }, after: 0.15, amt: 1.0 }
+              - { fx: spot, line: 2, after: 0.1, at: [50, 50], size: 70 }
+            shade:
+              - { side: all, line: 0, amt: 0.42 }
+        say:
+          - en: And you have about two hours a week. Every channel you add takes a slice of those hours.
+            hi: और आपके पास हफ़्ते में क़रीब दो घंटे हैं। हर नया चैनल उन्हीं घंटों में से अपना हिस्सा लेता है।
+          - en: Instagram. Facebook. YouTube. LinkedIn. An email. WhatsApp. Nothing left!
+            hi: इंस्टाग्राम। फ़ेसबुक। यूट्यूब। लिंक्डइन। एक ईमेल। व्हाट्सऐप। कुछ नहीं बचा!
+          - en: So which channels earn their place?
+            hi: तो कौन-से चैनल अपनी जगह के हक़दार हैं?
 
   - id: concept
     title: { en: "Every channel has a job", hi: "हर चैनल का एक काम है" }
@@ -79,32 +232,92 @@ chapters:
       - id: channel-jobs
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "The job each channel does", hi: "हर चैनल का अपना काम" }
-            steps:
-              - { icon: binoculars, title: { en: "Be discovered", hi: "नज़र में आना" }, note: { en: "Instagram, YouTube", hi: "इंस्टाग्राम, यूट्यूब" }, line: 0 }
-              - { icon: search, title: { en: "Be compared", hi: "तुलना में टिकना" }, note: { en: "Your website, Google", hi: "आपकी वेबसाइट, गूगल" }, line: 1 }
-              - { icon: message-circle, title: { en: "Be talked to", hi: "बातचीत होना" }, note: { en: "WhatsApp, email", hi: "व्हाट्सऐप, ईमेल" }, best: true, line: 2 }
-            source: "Example for a travel agency"
+            set: road
+            tag: { en: "Example for a travel agency", hi: "एक ट्रैवल एजेंसी का उदाहरण" }
+            camera:
+              - { x: 24, y: 62, zoom: 1.3, narrow: { x: 30, y: 60, zoom: 1.05 } }
+              - { line: 1, after: -0.3, x: 50, y: 58, zoom: 1.12, dur: 1.2, narrow: { x: 50, y: 56, zoom: 1.0 } }
+              - { line: 2, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: family, x: 8, y: 98, h: 40, enter: left, acts: [{ do: move, line: 1, after: -0.2, x: 40, dur: 1.4, steps: 4 }, { do: move, line: 2, after: -0.2, x: 72, dur: 1.4, steps: 4 }, { do: hop, line: 2, word: { en: quick answer, hi: फ़ौरन }, amt: 6 }],
+                  tall: { x: 50, y: 98, h: 22, acts: [{ do: hop, line: 1, after: -0.2, amt: 4 }, { do: hop, line: 2, word: { en: quick answer, hi: फ़ौरन }, amt: 6 }] },
+                  square: { x: 8, y: 99, h: 30, acts: [{ do: move, line: 1, after: -0.2, x: 40, dur: 1.4, steps: 4 }, { do: move, line: 2, after: -0.2, x: 72, dur: 1.4, steps: 4 }, { do: hop, line: 2, word: { en: quick answer, hi: फ़ौरन }, amt: 6 }] } }
+              - { art: hero-social, x: 20, y: 82, h: 34, line: 0, word: { en: be discovered, hi: नज़र में }, after: -0.3, enter: drop, acts: [{ do: hop, line: 0, word: { en: never heard, hi: नाम नहीं }, amt: 5 }],
+                  tall: { x: 20, y: 80, h: 22 }, square: { x: 18, y: 84, h: 24 } }
+              - { art: hero-search, x: 52, y: 82, h: 34, line: 1, word: { en: be compared, hi: तुलना }, after: -0.3, enter: drop, acts: [{ do: hop, line: 1, word: { en: look you up, hi: खोजकर }, amt: 5 }],
+                  tall: { x: 50, y: 80, h: 22 }, square: { x: 50, y: 84, h: 24 } }
+              - { art: hero-community, x: 84, y: 82, h: 34, line: 2, word: { en: be talked to, hi: बातचीत }, after: -0.3, enter: drop, acts: [{ do: hop, line: 2, word: { en: quick answer, hi: फ़ौरन }, after: 0.15, amt: 5 }],
+                  tall: { x: 80, y: 80, h: 22 }, square: { x: 82, y: 84, h: 24 } }
+            words:
+              - { kind: card, line: 0, word: { en: be discovered, hi: नज़र में }, icon: binoculars, text: { en: "Be discovered", hi: "नज़र में आना" }, note: { en: "Instagram, YouTube", hi: "इंस्टाग्राम, यूट्यूब" }, x: 20, y: 30, w: 52, size: 4.6,
+                  tall: { x: 50, y: 22, w: 80, size: 4.6 }, square: { x: 50, y: 16, w: 74, size: 3.8 } }
+              - { kind: card, line: 1, word: { en: be compared, hi: तुलना }, icon: search, text: { en: "Be compared", hi: "तुलना में टिकना" }, note: { en: "Your website, Google", hi: "आपकी वेबसाइट, गूगल" }, x: 52, y: 30, w: 52, size: 4.6,
+                  tall: { x: 50, y: 32, w: 80, size: 4.6 }, square: { x: 50, y: 30, w: 74, size: 3.8 } }
+              - { kind: card, line: 2, word: { en: be talked to, hi: बातचीत }, icon: message-circle, text: { en: "Be talked to", hi: "बातचीत होना" }, note: { en: "WhatsApp, email", hi: "व्हाट्सऐप, ईमेल" }, x: 84, y: 30, w: 52, size: 4.6,
+                  tall: { x: 50, y: 42, w: 80, size: 4.6 }, square: { x: 50, y: 44, w: 74, size: 3.8 } }
+              - { kind: stamp, tone: gold, line: 3, after: 0.1, text: { en: "Each job once", hi: "हर काम एक बार" }, x: 52, y: 54, size: 10, rot: -6,
+                  tall: { x: 50, y: 56, size: 7.6 }, square: { x: 50, y: 60, size: 6.4 } }
+            fx:
+              - { fx: dust, line: 0, word: { en: be discovered, hi: नज़र में }, after: 0.02, at: [20, 82], size: 22, tall: { at: [20, 80] }, square: { at: [18, 84] } }
+              - { fx: dust, line: 1, word: { en: be compared, hi: तुलना }, after: 0.02, at: [52, 82], size: 22, tall: { at: [50, 80] }, square: { at: [50, 84] } }
+              - { fx: dust, line: 2, word: { en: be talked to, hi: बातचीत }, after: 0.02, at: [84, 82], size: 22, tall: { at: [80, 80] }, square: { at: [82, 84] } }
+              - { fx: burst, line: 3, after: 0.25, at: [52, 54], size: 40, over: true, tall: { at: [50, 56] }, square: { at: [50, 60] } }
+              - { fx: quake, line: 3, after: 0.25, amt: 0.7 }
+            shade:
+              - { side: top, amt: 0.5, reach: 55 }
         say:
-          - en: A channel is not a place to be seen. It is a job. Job one, be discovered. Short videos on Instagram or YouTube reach parents who have never heard of you.
-            hi: चैनल दिखने की जगह नहीं है। चैनल एक काम है। पहला काम, नज़र में आना। इंस्टाग्राम या यूट्यूब के छोटे वीडियो उन माता-पिता तक पहुँचते हैं जिन्होंने आपका नाम नहीं सुना।
+          - en: A channel is not a place to be seen. It is a job. Job one, be discovered. Short videos reach parents who have never heard of you.
+            hi: चैनल दिखने की जगह नहीं है। चैनल एक काम है। पहला काम, नज़र में आना। छोटे वीडियो उन माता-पिता तक पहुँचते हैं जिन्होंने आपका नाम नहीं सुना।
           - en: Job two, be compared. Before people trust you, they look you up. Your website, and what Google shows.
             hi: दूसरा काम, तुलना में टिकना। भरोसा करने से पहले लोग आपको खोजकर देखते हैं। आपकी वेबसाइट, और गूगल जो दिखाता है।
-          - en: Job three, be talked to. A parent with a question wants a quick answer on WhatsApp. Cover each job once, not every channel twice.
-            hi: तीसरा काम, बातचीत। जिस माता-पिता के मन में सवाल है, उसे व्हाट्सऐप पर फ़ौरन जवाब चाहिए। हर काम एक बार पूरा कीजिए, हर चैनल पर दो-दो बार मौजूद मत रहिए।
+          - en: Job three, be talked to. A parent with a question wants a quick answer on WhatsApp.
+            hi: तीसरा काम, बातचीत। जिस माता-पिता के मन में सवाल है, उसे व्हाट्सऐप पर फ़ौरन जवाब चाहिए।
+          - en: Cover each job once, not every channel twice.
+            hi: हर काम एक बार पूरा कीजिए, हर चैनल पर दो-दो बार मौजूद मत रहिए।
       - id: three-tests
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "A channel earns its place only if", hi: "चैनल अपनी जगह का हक़दार तभी है, जब" }
-            items:
-              - { icon: users, text: { en: "Your customers are really there", hi: "आपके ग्राहक सचमुच वहाँ हैं" }, accent: { en: really, hi: सचमुच }, line: 0 }
-              - { icon: target, text: { en: "It does a job your goal needs", hi: "वह ऐसा काम करता है जो लक्ष्य को चाहिए" }, line: 1 }
-              - { icon: hourglass, text: { en: "You can check it every week", hi: "आप उसे हर हफ़्ते जाँच सकते हैं" }, line: 2 }
-              - { text: { en: "“A competitor is there”", hi: "“कोई प्रतिस्पर्धी वहाँ है”" }, tone: dont, line: 3 }
+            set: tribunal
+            tag: { en: "Three tests for every channel", hi: "हर चैनल की तीन कसौटियाँ" }
+            camera:
+              - { x: 20, y: 66, zoom: 1.3, narrow: { x: 30, y: 62, zoom: 1.05 } }
+              - { line: 0, word: { en: three tests, hi: तीन कसौटियों }, after: -0.2, x: 50, y: 56, zoom: 1.0, dur: 1.1 }
+            cast:
+              - { art: icon-smartphone, x: 8, y: 94, h: 30, enter: drop, acts: [{ do: move, line: 0, word: { en: really there, hi: सचमुच }, after: -0.2, x: 26, dur: 0.9, steps: 3 }, { do: hop, line: 0, word: { en: Not people, hi: आम लोग }, amt: 5 }, { do: move, line: 1, after: 0.1, x: 50, dur: 0.9, steps: 3 }, { do: move, line: 2, after: 0.1, x: 74, dur: 0.9, steps: 3 }, { do: hop, line: 2, word: { en: in seconds, hi: सेकंडों }, amt: 4 }, { do: move, line: 2, word: { en: real limit, hi: असली सीमा }, after: 0.3, x: 93, dur: 0.9, steps: 3 }],
+                  tall: { h: 20, y: 86 }, square: { h: 22, y: 96 } }
+              - { art: icon-megaphone, x: -10, y: 94, h: 26, line: 3, after: -0.4, enter: left, acts: [{ do: move, line: 3, word: { en: competitor, hi: प्रतिस्पर्धी }, after: -0.3, x: 22, dur: 0.6, steps: 2 }, { do: shake, line: 3, word: { en: competitor, hi: प्रतिस्पर्धी }, after: 0.4, amt: 2 }, { do: leave, line: 3, word: { en: a guess, hi: अंदाज़ा }, after: -0.2, to: left }],
+                  tall: { h: 18, y: 86 }, square: { h: 20, y: 96 } }
+              - { art: gavel, x: 50, y: 96, h: 16, line: 3, after: -0.3, enter: pop, front: true, idle: none, pivot: [0.95, 0.5], acts: [{ do: swing, line: 3, word: { en: never counts, hi: कभी नहीं }, after: -0.35 }],
+                  tall: { x: 78, y: 88, h: 14 }, square: { x: 50, y: 97, h: 12 } }
+            words:
+              - { kind: card, line: 0, word: { en: three tests, hi: तीन कसौटियों }, icon: users, text: { en: "1 · Customers there", hi: "1 · ग्राहक वहाँ" }, x: 24, y: 40, w: 42, size: 3.8,
+                  tall: { x: 50, y: 34, w: 80, size: 4.2 }, square: { x: 62, y: 20, w: 62, size: 3.4 } }
+              - { kind: card, line: 0, word: { en: three tests, hi: तीन कसौटियों }, after: 0.25, icon: target, text: { en: "2 · A job for the goal", hi: "2 · लक्ष्य का काम" }, x: 50, y: 40, w: 42, size: 3.8,
+                  tall: { x: 50, y: 42, w: 80, size: 4.2 }, square: { x: 62, y: 35, w: 62, size: 3.4 } }
+              - { kind: card, line: 0, word: { en: three tests, hi: तीन कसौटियों }, after: 0.5, icon: hourglass, text: { en: "3 · Checked every week", hi: "3 · हर हफ़्ते जाँच" }, x: 76, y: 40, w: 42, size: 3.8,
+                  tall: { x: 50, y: 50, w: 80, size: 4.2 }, square: { x: 62, y: 50, w: 62, size: 3.4 } }
+              - { kind: stamp, line: 2, word: { en: real limit, hi: असली सीमा }, tone: gold, text: { en: "Your 2 hours: the real limit", hi: "आपके 2 घंटे: असली सीमा" }, x: 58, y: 20, size: 5, rot: -4, until: { line: 3, after: -0.2 },
+                  tall: { x: 50, y: 24, size: 4.2 }, square: { x: 56, y: 18, size: 3.6 } }
+              - { kind: bubble, line: 3, word: { en: competitor, hi: प्रतिस्पर्धी }, after: -0.2, side: left, text: { en: "“A competitor is there!”", hi: "“कोई प्रतिस्पर्धी वहाँ है!”" }, x: 34, y: 62, w: 50, size: 5.4, dur: 0.8,
+                  tall: { x: 50, y: 60, w: 80, size: 5.4 }, square: { x: 36, y: 68, w: 46, size: 4.4 } }
+              - { kind: stamp, line: 3, word: { en: a guess, hi: अंदाज़ा }, text: { en: "Does not count", hi: "गिना नहीं जाता" }, x: 66, y: 64, size: 7, rot: -7,
+                  tall: { x: 50, y: 70, size: 5.6 }, square: { x: 68, y: 64, size: 4.6 } }
+            fx:
+              - { fx: burst, line: 0, word: { en: really there, hi: सचमुच }, after: 0.75, at: [26, 40], size: 22, over: true, tall: { at: [50, 34] } }
+              - { fx: burst, line: 1, after: 1.05, at: [50, 40], size: 22, over: true, tall: { at: [50, 42] } }
+              - { fx: burst, line: 2, after: 1.05, at: [74, 40], size: 22, over: true, tall: { at: [50, 50] } }
+              - { fx: posts, line: 2, word: { en: in seconds, hi: सेकंडों }, after: -0.2, n: 26, dur: 1.2, from: [74, 80], wall: [52, 6, 44, 22], keep: 0,
+                  tall: { n: 20, from: [74, 80], wall: [6, 6, 88, 14] }, square: { n: 20, from: [74, 80], wall: [44, 4, 52, 22] } }
+              - { fx: confetti, line: 2, word: { en: real limit, hi: असली सीमा }, after: 1.1, at: [92, 80], n: 60, over: true }
+              - { fx: quake, line: 3, word: { en: never counts, hi: कभी नहीं }, after: 0.05, amt: 1.0 }
+              - { fx: quake, line: 3, word: { en: competitor, hi: प्रतिस्पर्धी }, after: 0.4, amt: 0.8 }
+              - { fx: burst, line: 3, word: { en: a guess, hi: अंदाज़ा }, after: 0.1, at: [66, 64], size: 30, color: "#ff8a70", over: true, tall: { at: [50, 70] }, square: { at: [68, 64] } }
+            shade:
+              - { side: top, amt: 0.45, reach: 55 }
         say:
           - en: So a channel earns its place only if it passes three tests. Your customers are really there. Not people in general. Yours.
             hi: तो कोई चैनल अपनी जगह का हक़दार तभी है, जब वह तीन कसौटियों पर खरा उतरे। आपके ग्राहक सचमुच वहाँ हैं। आम लोग नहीं। आपके ग्राहक।
@@ -119,32 +332,75 @@ chapters:
   - id: direct
     title: { en: "Ask like a director", hi: "डायरेक्टर की तरह पूछिए" }
     scenes:
-      - id: weak-strong
+      - id: vague
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Same question, two answers", hi: "एक ही सवाल, दो जवाब" }
-            left:
-              label: { en: Vague, hi: अधूरा }
-              text: { en: "“Which social media should we be on?”", hi: "“हमें किस सोशल मीडिया पर होना चाहिए?”" }
-              note: { en: "You get a list of everything", hi: "जवाब में हर चीज़ की सूची मिलती है" }
-              line: 0
-            right:
-              label: { en: Directed, hi: साफ़ निर्देश }
-              text: { en: "“Customers: parents in Pune and Mumbai. Goal: 30 family bookings for May trips. I have 2 hours a week. Pick at most 4 channels, give the job of each, and tell me which to skip and why.”", hi: "“ग्राहक: पुणे और मुंबई के माता-पिता। लक्ष्य: मई की 30 फ़ैमिली बुकिंग। मेरे पास हफ़्ते में 2 घंटे हैं। ज़्यादा से ज़्यादा 4 चैनल चुनिए, हर एक का काम बताइए, और बताइए कि किन्हें छोड़ना है और क्यों।”" }
-              accent: { en: which to skip and why, hi: किन्हें छोड़ना है और क्यों }
-              line: 1
-            verdict: { text: { en: "Customer, goal, hours, a limit, and the skips", hi: "ग्राहक, लक्ष्य, समय, एक सीमा, और क्या छोड़ना है" }, line: 2 }
-            source: "Example brief"
+            set: airport
+            tag: { en: "A vague question", hi: "अधूरा सवाल" }
+            camera:
+              - { x: 30, y: 58, zoom: 1.3, narrow: { x: 50, y: 58, zoom: 1.05 } }
+              - { line: 0, word: { en: list of everything, hi: हर चीज़ }, after: -0.5, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-assistant, x: 24, y: 96, h: 70, enter: rise, acts: [{ do: hop, line: 0, word: { en: Ask which, hi: पूछिए }, amt: 5 }, { do: strain, line: 0, word: { en: list of everything, hi: हर चीज़ }, after: 0.2, dur: 1.6 }],
+                  tall: { x: 50, y: 85, h: 54 }, square: { x: 22, y: 98, h: 48 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: Ask which, hi: पूछिए }, after: -0.3, side: left, text: { en: "“Which social media should we be on?”", hi: "“हमें किस सोशल मीडिया पर होना चाहिए?”" }, x: 64, y: 24, w: 74, size: 6, dur: 1.2, until: { line: 0, word: { en: list of everything, hi: हर चीज़ }, after: -0.1 },
+                  tall: { x: 50, y: 24, w: 80, size: 6 }, square: { x: 62, y: 22, w: 62, size: 5 } }
+              - { kind: stamp, line: 0, word: { en: list of everything, hi: हर चीज़ }, after: 1.6, text: { en: "All of them?", hi: "सब पर?" }, x: 64, y: 40, size: 12, rot: -7,
+                  tall: { x: 50, y: 32, size: 9.4 }, square: { x: 62, y: 38, size: 7 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: list of everything, hi: हर चीज़ }, after: -0.2, n: 56, dur: 1.6, from: [24, 60], wall: [36, 4, 62, 88],
+                  tall: { n: 40, from: [50, 70], wall: [4, 14, 92, 50] }, square: { n: 40, from: [22, 70], wall: [40, 4, 58, 90] } }
+              - { fx: quake, line: 0, word: { en: list of everything, hi: हर चीज़ }, after: 1.65, amt: 1.0 }
+            shade:
+              - { side: right, line: 0, amt: 0.4, reach: 70, tall: { side: top, reach: 55 } }
         say:
           - en: Now bring in AI. Ask which social media you should be on, and you get a list of everything.
             hi: अब AI को साथ लीजिए। पूछिए कि हमें किस सोशल मीडिया पर होना चाहिए, तो जवाब में हर चीज़ की सूची मिलती है।
             speak: { hi: "अब ए आई को साथ लीजिए। पूछिए कि हमें किस सोशल मीडिया पर होना चाहिए, तो जवाब में हर चीज़ की सूची मिलती है।" }
+      - id: directed
+        type: motion
+        motion:
+          template: story
+          data:
+            set: airport
+            tag: { en: "A directed question · Example", hi: "साफ़ निर्देश · उदाहरण" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: skip, hi: छोड़ }, after: -0.4, x: 60, y: 52, zoom: 1.12, dur: 0.8, narrow: { x: 50, y: 50, zoom: 1.0 } }
+              - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 0.8 }
+            cast:
+              - { art: hero-assistant, x: 22, y: 96, h: 66, enter: fade, acts: [{ do: tilt, line: 0, word: { en: customer, hi: ग्राहक }, rot: 4 }, { do: tilt, line: 1, rot: 0 }, { do: hop, line: 1, word: { en: changes the answer, hi: बदल देती }, amt: 7 }, { do: glow, line: 1, word: { en: changes the answer, hi: बदल देती }, to: 0.8 }],
+                  tall: { x: 50, y: 85, h: 44 }, square: { x: 20, y: 98, h: 46 } }
+            words:
+              - { kind: card, line: 0, word: { en: customer, hi: ग्राहक }, icon: users, text: { en: "Parents in Pune and Mumbai", hi: "पुणे और मुंबई के माता-पिता" }, x: 66, y: 20, w: 96, size: 4.6,
+                  tall: { x: 50, y: 20, w: 84, size: 4.4 }, square: { x: 66, y: 18, w: 58, size: 3.6 } }
+              - { kind: card, line: 0, word: { en: goal, hi: लक्ष्य }, icon: target, text: { en: "30 family bookings for May", hi: "मई की 30 फ़ैमिली बुकिंग" }, accent: { en: "30", hi: "30" }, x: 66, y: 35.5, w: 96, size: 4.6,
+                  tall: { x: 50, y: 28, w: 84, size: 4.4 }, square: { x: 66, y: 33, w: 58, size: 3.6 } }
+              - { kind: card, line: 0, word: { en: hours, hi: समय }, icon: hourglass, text: { en: "2 hours a week", hi: "हफ़्ते में 2 घंटे" }, accent: { en: 2 hours, hi: 2 घंटे }, x: 66, y: 51, w: 96, size: 4.6,
+                  tall: { x: 50, y: 36, w: 84, size: 4.4 }, square: { x: 66, y: 48, w: 58, size: 3.6 } }
+              - { kind: card, line: 0, word: { en: four channels, hi: चार चैनल }, icon: list-checks, text: { en: "At most 4 channels, a job each", hi: "ज़्यादा से ज़्यादा 4 चैनल, हर एक का काम" }, accent: { en: "4", hi: "4" }, x: 66, y: 66.5, w: 96, size: 4.6,
+                  tall: { x: 50, y: 44, w: 84, size: 4.4 }, square: { x: 66, y: 63, w: 58, size: 3.6 } }
+              - { kind: card, line: 1, word: { en: skip, hi: छोड़ }, icon: circle-pause, text: { en: "Which to skip, and why", hi: "किन्हें छोड़ें, और क्यों" }, accent: { en: skip, hi: छोड़ें }, x: 66, y: 82, w: 96, size: 4.6,
+                  tall: { x: 50, y: 52, w: 84, size: 4.4 }, square: { x: 66, y: 78, w: 58, size: 3.6 } }
+              - { kind: stamp, tone: gold, line: 2, word: { en: skip list, hi: छोड़ने की }, after: -0.1, text: { en: "Skip list", hi: "छोड़ने की सूची" }, x: 26, y: 18, size: 8, rot: -8,
+                  tall: { x: 50, y: 62, size: 8.4 }, square: { x: 66, y: 48, size: 6.4 } }
+            fx:
+              - { fx: burst, line: 1, word: { en: skip, hi: छोड़ }, after: 0.15, at: [66, 82], size: 30, over: true, tall: { at: [50, 52] }, square: { at: [66, 78] } }
+              - { fx: burst, line: 2, word: { en: skip list, hi: छोड़ने की }, after: 0.1, at: [26, 18], size: 38, over: true, tall: { at: [50, 62] }, square: { at: [66, 48] } }
+              - { fx: quake, line: 2, word: { en: skip list, hi: छोड़ने की }, after: 0.1, amt: 0.8 }
+              - { fx: confetti, line: 2, word: { en: saves more, hi: ज़्यादा समय }, at: [50, 50], n: 80, over: true }
+            shade:
+              - { side: right, amt: 0.5, reach: 72, tall: { side: top, reach: 62 } }
+        say:
           - en: So direct it. Give it your customer, your goal and your hours. Set a limit of four channels, and ask for the job of each.
             hi: इसलिए उसे साफ़ निर्देश दीजिए। अपना ग्राहक, अपना लक्ष्य और अपना समय बताइए। चार चैनल की सीमा रखिए, और हर एक का काम पूछिए।
-          - en: Then add the line that changes the answer. Which channels should I skip, and why? A good skip list saves more time than any post.
-            hi: फिर वह पंक्ति जोड़िए जो पूरा जवाब बदल देती है। किन चैनलों को छोड़ दूँ, और क्यों? छोड़ने की एक अच्छी सूची किसी भी पोस्ट से ज़्यादा समय बचाती है।
+          - en: Then add the line that changes the answer. Which channels should I skip, and why?
+            hi: फिर वह पंक्ति जोड़िए जो पूरा जवाब बदल देती है। किन चैनलों को छोड़ दूँ, और क्यों?
+          - en: A good skip list saves more time than any post!
+            hi: छोड़ने की एक अच्छी सूची किसी भी पोस्ट से ज़्यादा समय बचाती है!
       - id: ask-page
         type: app
         route: /ask
@@ -161,50 +417,110 @@ chapters:
           - { do: zoom, target: { label: Message the assistant }, scale: 1.5, line: 1 }
           - { do: type, target: { label: Message the assistant }, text: "Customers: parents in Pune and Mumbai. Goal: 30 family bookings for May trips. I have 2 hours a week. Pick at most 4 channels, give the job of each, and tell me which to skip and why.", line: 1 }
 
+
   - id: evaluate
     title: { en: "Judge the picks, and the skips", hi: "चुने हुए भी परखिए, छोड़े हुए भी" }
     scenes:
       - id: answer
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: autogrowx
-            format: chat
-            side: right
-            kicker: { en: Example, hi: उदाहरण }
-            title: { en: "Picks, skips and what it cannot see", hi: "क्या चुना, क्या छोड़ा, और क्या नहीं दिखता" }
-            handle: AutoGrow X
-            messages:
-              - { from: them, text: { en: "Be discovered: Instagram, Facebook. Be compared: your website. Talk: WhatsApp.", hi: "नज़र में आना: इंस्टाग्राम, फ़ेसबुक। तुलना: आपकी वेबसाइट। बातचीत: व्हाट्सऐप।" }, time: "09:12", line: 0 }
-              - { from: them, text: { en: "Skip LinkedIn and X for now. Parents rarely plan a family holiday there.", hi: "LinkedIn और X फ़िलहाल छोड़िए। माता-पिता वहाँ छुट्टी की योजना कम ही बनाते हैं।" }, time: "09:12", line: 1 }
-              - { from: them, text: { en: "I have no research yet on your own customers. Shall I ask the research agent?", hi: "आपके अपने ग्राहकों पर मेरे पास अभी कोई रिसर्च नहीं है। रिसर्च एजेंट से पूछूँ?" }, button: { en: Confirm, hi: Confirm }, time: "09:12", line: 2 }
-            callouts:
-              - { icon: list-checks, text: { en: "A job for every pick", hi: "हर चुने चैनल का एक काम" }, line: 0 }
-              - { icon: circle-pause, text: { en: "A reason for every skip", hi: "हर छोड़े चैनल की एक वजह" }, line: 1 }
-              - { icon: search, text: { en: "It says what it cannot see", hi: "जो नहीं दिखता, वह बता देता है" }, accent: { en: cannot see, hi: नहीं दिखता }, line: 2 }
-            source: "Example chat"
+            set: road
+            tag: { en: "An example answer", hi: "जवाब का एक उदाहरण" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 2, after: -0.3, x: 36, y: 60, zoom: 1.12, dur: 1.0, narrow: { x: 50, y: 56, zoom: 1.0 } }
+            cast:
+              - { art: hero-social, x: 20, y: 82, h: 34, line: 0, word: { en: Instagram and Facebook, hi: इंस्टाग्राम और फ़ेसबुक }, after: -0.3, enter: drop, acts: [{ do: hop, line: 0, word: { en: be discovered, hi: नज़र में }, amt: 5 }, { do: leave, line: 2, after: -0.3, to: up }],
+                  tall: { x: 20, y: 80, h: 22 }, square: { x: 18, y: 84, h: 24 } }
+              - { art: hero-search, x: 50, y: 82, h: 34, line: 0, word: { en: Your website, hi: आपकी वेबसाइट }, after: -0.3, enter: drop, acts: [{ do: hop, line: 0, word: { en: be compared, hi: तुलना }, amt: 5 }, { do: leave, line: 2, after: -0.2, to: up }],
+                  tall: { x: 50, y: 80, h: 22 }, square: { x: 50, y: 84, h: 24 } }
+              - { art: hero-community, x: 80, y: 82, h: 34, line: 0, word: { en: WhatsApp to talk, hi: "व्हाट्सऐप, बातचीत" }, after: -0.3, enter: drop, acts: [{ do: hop, line: 0, word: { en: WhatsApp to talk, hi: "व्हाट्सऐप, बातचीत" }, after: 0.5, amt: 5 }, { do: leave, line: 2, after: -0.1, to: up }],
+                  tall: { x: 80, y: 80, h: 22 }, square: { x: 82, y: 84, h: 24 } }
+              - { art: minibus, x: -12, y: 97, h: 30, line: 1, after: -0.3, enter: left, idle: none, acts: [{ do: move, line: 1, word: { en: Two skips, hi: दो चैनल }, x: 40, dur: 0.8, steps: 3 }, { do: move, line: 1, word: { en: a claim, hi: दावा }, after: 0.2, x: 125, dur: 1.4, steps: 4 }],
+                  tall: { y: 96, h: 18 }, square: { y: 99, h: 22 } }
+              - { art: hero-assistant, x: 22, y: 97, h: 62, line: 2, after: -0.2, enter: rise, acts: [{ do: tilt, line: 2, word: { en: admits, hi: मानता }, rot: -5 }, { do: hop, line: 2, word: { en: Confirm, hi: कन्फ़र्म }, amt: 5 }],
+                  tall: { x: 28, y: 86, h: 40 }, square: { x: 18, y: 98, h: 44 } }
+              - { art: hero-researcher, x: 90, y: 98, h: 40, line: 2, word: { en: research agent, hi: रिसर्च एजेंट }, after: -0.3, enter: right, acts: [{ do: hop, line: 2, word: { en: Confirm, hi: कन्फ़र्म }, amt: 5 }],
+                  tall: { x: 74, y: 86, h: 34 }, square: { x: 86, y: 99, h: 34 } }
+            words:
+              - { kind: line, line: 0, after: 0.2, text: { en: "Every pick has a job", hi: "हर चुने चैनल का एक काम" }, accent: { en: a job, hi: एक काम }, x: 50, y: 34, w: 120, size: 7.4, until: { line: 0, word: { en: Instagram and Facebook, hi: इंस्टाग्राम और फ़ेसबुक }, after: -0.3 },
+                  tall: { y: 30, w: 86, size: 7.4 }, square: { y: 30, w: 86, size: 6 } }
+              - { kind: card, line: 0, word: { en: Instagram and Facebook, hi: इंस्टाग्राम और फ़ेसबुक }, icon: binoculars, text: { en: "Instagram, Facebook", hi: "इंस्टाग्राम, फ़ेसबुक" }, note: { en: "Be discovered", hi: "नज़र में आना" }, x: 20, y: 34, w: 50, size: 4.2, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 30, w: 80, size: 4.2 }, square: { x: 62, y: 20, w: 62, size: 3.4 } }
+              - { kind: card, line: 0, word: { en: Your website, hi: आपकी वेबसाइट }, icon: search, text: { en: "Your website", hi: "आपकी वेबसाइट" }, note: { en: "Be compared", hi: "तुलना" }, x: 50, y: 34, w: 50, size: 4.2, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 38, w: 80, size: 4.2 }, square: { x: 62, y: 35, w: 62, size: 3.4 } }
+              - { kind: card, line: 0, word: { en: WhatsApp to talk, hi: "व्हाट्सऐप, बातचीत" }, icon: message-circle, text: { en: "WhatsApp", hi: "व्हाट्सऐप" }, note: { en: "Talk", hi: "बातचीत" }, x: 80, y: 34, w: 50, size: 4.2, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 46, w: 80, size: 4.2 }, square: { x: 62, y: 50, w: 62, size: 3.4 } }
+              - { kind: card, line: 1, word: { en: Two skips, hi: दो चैनल }, icon: circle-pause, text: { en: "LinkedIn and X: skipped for now", hi: "LinkedIn और X: फ़िलहाल नहीं" }, note: { en: "Parents rarely plan a holiday there", hi: "माता-पिता वहाँ छुट्टी कम सोचते हैं" }, x: 50, y: 60, w: 70, size: 4.6, until: { line: 2, after: -0.3 },
+                  tall: { y: 58, w: 80, size: 4.2 }, square: { y: 68, w: 60, size: 3.6 } }
+              - { kind: stamp, line: 1, word: { en: a claim, hi: दावा }, text: { en: "A claim: test it", hi: "दावा: परखिए" }, x: 50, y: 18, size: 6, rot: -5, until: { line: 2, after: -0.3 },
+                  tall: { y: 22, size: 5 }, square: { y: 16, size: 4.2 } }
+              - { kind: bubble, line: 2, word: { en: admits, hi: मानता }, after: -0.2, side: left, text: { en: "I have no research yet on your own customers. Shall I ask the research agent?", hi: "आपके अपने ग्राहकों पर मेरे पास अभी कोई रिसर्च नहीं है। रिसर्च एजेंट से पूछूँ?" }, accent: { en: no research yet, hi: कोई रिसर्च नहीं }, x: 58, y: 30, w: 80, size: 5.4, dur: 2.4,
+                  tall: { x: 50, y: 28, w: 84, size: 5.2 }, square: { x: 58, y: 26, w: 64, size: 4.4 } }
+              - { kind: stamp, tone: good, line: 2, word: { en: Nothing runs, hi: जब तक }, text: { en: "Nothing runs until you Confirm", hi: "Confirm के बिना कुछ नहीं चलता" }, x: 58, y: 62, size: 4, rot: -4,
+                  tall: { x: 50, y: 50, size: 3.6 }, square: { x: 56, y: 60, size: 3.2 } }
+            fx:
+              - { fx: dust, line: 0, word: { en: Instagram and Facebook, hi: इंस्टाग्राम और फ़ेसबुक }, after: 0.02, at: [20, 82], size: 22, tall: { at: [20, 80] }, square: { at: [18, 84] } }
+              - { fx: dust, line: 0, word: { en: Your website, hi: आपकी वेबसाइट }, after: 0.02, at: [50, 82], size: 22, tall: { at: [50, 80] }, square: { at: [50, 84] } }
+              - { fx: dust, line: 0, word: { en: WhatsApp to talk, hi: "व्हाट्सऐप, बातचीत" }, after: 0.02, at: [80, 82], size: 22, tall: { at: [80, 80] }, square: { at: [82, 84] } }
+              - { fx: dust, line: 1, word: { en: a claim, hi: दावा }, after: 0.3, at: [44, 97], size: 26 }
+              - { fx: quake, line: 1, word: { en: a claim, hi: दावा }, after: 0.12, amt: 0.6 }
+              - { fx: lamp, line: 2, word: { en: admits, hi: मानता }, after: 0.3, at: [24, 60], size: 26, tall: { at: [28, 66] }, square: { at: [20, 66] } }
+              - { fx: burst, line: 2, word: { en: Nothing runs, hi: जब तक }, after: 0.2, at: [58, 62], size: 32, over: true, tall: { at: [50, 50] }, square: { at: [56, 60] } }
+            shade:
+              - { side: top, amt: 0.5, reach: 55 }
         say:
           - en: Here is an example of a useful answer. Every pick has a job. Instagram and Facebook to be discovered. Your website to be compared. WhatsApp to talk.
             hi: यह रहा एक काम के जवाब का उदाहरण। हर चुने चैनल का एक काम है। इंस्टाग्राम और फ़ेसबुक, नज़र में आने के लिए। आपकी वेबसाइट, तुलना के लिए। व्हाट्सऐप, बातचीत के लिए।
           - en: Two skips, with a reason. That reason is a claim, and you can test it.
             hi: दो चैनल छोड़े गए, वजह के साथ। वह वजह एक दावा है, और आप उसे परख सकते हैं।
-          - en: And the best line. It admits it has no research yet on where your own customers look, and offers to ask the research agent. Nothing runs until you press Confirm.
-            hi: और सबसे अच्छी पंक्ति। वह मानता है कि आपके अपने ग्राहक कहाँ देखते हैं, इस पर उसके पास अभी कोई रिसर्च नहीं है, और रिसर्च एजेंट से पूछने की पेशकश करता है। जब तक आप Confirm न दबाएँ, कुछ नहीं चलता।
-            speak: { hi: "और सबसे अच्छी पंक्ति। वह मानता है कि आपके अपने ग्राहक कहाँ देखते हैं, इस पर उसके पास अभी कोई रिसर्च नहीं है, और रिसर्च एजेंट से पूछने की पेशकश करता है। जब तक आप कन्फ़र्म न दबाएँ, कुछ नहीं चलता।" }
-      - id: review
+          - en: And the best line. It admits it has no research yet on your own customers, and offers to ask the research agent. Nothing runs until you press Confirm.
+            hi: और सबसे अच्छी पंक्ति। वह मानता है कि आपके अपने ग्राहकों पर उसके पास अभी कोई रिसर्च नहीं है, और रिसर्च एजेंट से पूछने की पेशकश करता है। जब तक आप कन्फ़र्म न दबाएँ, कुछ नहीं चलता।
+            speak: { hi: "और सबसे अच्छी पंक्ति। वह मानता है कि आपके अपने ग्राहकों पर उसके पास अभी कोई रिसर्च नहीं है, और रिसर्च एजेंट से पूछने की पेशकश करता है। जब तक आप कन्फ़र्म न दबाएँ, कुछ नहीं चलता।" }
+      - id: ten-families
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Before you accept a channel plan", hi: "चैनल की योजना मानने से पहले" }
-            items:
-              - { icon: list-checks, text: { en: "Every job is covered, every pick has one", hi: "हर काम पूरा है, हर चुने चैनल का एक काम है" }, line: 0 }
-              - { icon: users, text: { en: "Ask your last ten customers", hi: "अपने पिछले दस ग्राहकों से पूछिए" }, accent: { en: last ten customers, hi: पिछले दस ग्राहकों }, line: 1 }
-              - { icon: hourglass, text: { en: "It fits your two hours", hi: "यह आपके दो घंटों में समाती है" }, line: 2 }
+            set: shop
+            set_at: { y: 12 }
+            drift: 0
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: last ten, hi: पिछले दस }, after: -0.4, x: 34, y: 60, zoom: 1.18, dur: 1.0, narrow: { x: 50, y: 56, zoom: 1.04 } }
+              - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: icon-smartphone, x: 20, y: 94, h: 30, enter: fade, idle: float, acts: [{ do: dim, line: 0, word: { en: hobby, hi: शौक़ }, after: 0.1, to: 0.8 }, { do: leave, line: 1, after: -0.4, to: down }],
+                  tall: { x: 22, y: 84, h: 22 }, square: { x: 18, y: 96, h: 24 } }
+              - { art: family, x: 26, y: 97, h: 58, line: 1, after: -0.3, enter: left, acts: [{ do: hop, line: 1, word: { en: first found, hi: सबसे पहले }, amt: 5 }],
+                  tall: { x: 30, y: 86, h: 44 }, square: { x: 22, y: 98, h: 44 } }
+            words:
+              - { kind: card, line: 0, after: -0.3, icon: list-checks, text: { en: "Every job covered, every pick has one", hi: "हर काम पूरा, हर चुने चैनल का एक काम" }, x: 66, y: 38, w: 86, size: 4.8, until: { line: 1, word: { en: last ten, hi: पिछले दस }, after: -0.2 },
+                  tall: { x: 50, y: 30, w: 86, size: 4.6 }, square: { x: 64, y: 38, w: 62, size: 3.8 } }
+              - { kind: stamp, line: 0, word: { en: hobby, hi: शौक़ }, text: { en: "No job? A hobby", hi: "काम नहीं? शौक़" }, x: 66, y: 60, size: 9, rot: -6, until: { line: 1, word: { en: last ten, hi: पिछले दस }, after: -0.2 },
+                  tall: { x: 50, y: 38, size: 8 }, square: { x: 64, y: 60, size: 5.6 } }
+              - { kind: count, line: 1, word: { en: last ten, hi: पिछले दस }, to: 10, dur: 1.0, label: { en: "families: where did you find us?", hi: "परिवार: हमें कहाँ देखा?" }, accent: { en: find us, hi: कहाँ देखा }, x: 66, y: 50, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 32 }, square: { x: 60, y: 46 } }
+              - { kind: line, line: 1, word: { en: honest answers, hi: सच्चे जवाब }, text: { en: "10 real answers beat any guess", hi: "10 सच्चे जवाब, किसी भी अंदाज़े से बेहतर" }, accent: { en: real answers, hi: सच्चे जवाब }, x: 66, y: 76, w: 84, size: 5.4, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 52, w: 84, size: 5.4 }, square: { x: 66, y: 76, w: 60, size: 4.4 } }
+              - { kind: count, line: 2, word: { en: Four channels, hi: चार चैनलों }, to: 4, dur: 0.6, label: { en: "checked every week", hi: "हर हफ़्ते जाँचे गए" }, x: 30, y: 50,
+                  tall: { x: 50, y: 32 }, square: { x: 26, y: 46 } }
+              - { kind: count, line: 2, word: { en: eight, hi: आठ }, to: 8, dur: 0.6, label: { en: "you never open", hi: "जिन्हें आप कभी नहीं खोलते" }, x: 72, y: 50,
+                  tall: { x: 50, y: 56 }, square: { x: 76, y: 46 } }
+              - { kind: stamp, tone: good, line: 2, word: { en: beat, hi: बेहतर }, after: 0.1, text: { en: "4 wins", hi: "4 जीते" }, x: 30, y: 74, size: 9, rot: -6,
+                  tall: { x: 50, y: 44, size: 8 }, square: { x: 32, y: 68, size: 5 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: hobby, hi: शौक़ }, after: 0.12, amt: 0.6 }
+              - { fx: dust, line: 1, after: 0.0, at: [26, 97], size: 26, tall: { at: [30, 86] }, square: { at: [22, 98] } }
+              - { fx: burst, line: 2, word: { en: beat, hi: बेहतर }, after: 0.2, at: [30, 74], size: 34, over: true, tall: { at: [50, 44] }, square: { at: [32, 68] } }
+              - { fx: paint, on_set: true, line: 0, after: -2.5, dur: 0.1, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
-          - en: Before you accept, check three things. Is every job covered, and does every pick have one? A channel with no job is a hobby.
-            hi: मानने से पहले तीन बातें जाँचिए। क्या हर काम पूरा है, और क्या हर चुने चैनल के पास एक काम है? जिस चैनल के पास कोई काम नहीं, वह सिर्फ़ शौक़ है।
+          - en: Before you accept, check three things. Does every pick have a job? A channel with no job is a hobby.
+            hi: मानने से पहले तीन बातें जाँचिए। क्या हर चुने चैनल के पास एक काम है? जिस चैनल के पास कोई काम नहीं, वह सिर्फ़ शौक़ है।
           - en: Next, test the claims on real people. Ask the last ten families who booked where they first found you. Ten honest answers beat any guess, human or AI.
             hi: फिर दावों को असली लोगों पर परखिए। जिन पिछले दस परिवारों ने बुकिंग की, उनसे पूछिए कि उन्होंने आपको सबसे पहले कहाँ देखा। दस सच्चे जवाब किसी भी अंदाज़े से बेहतर हैं, इंसान का हो या AI का।
             speak: { hi: "फिर दावों को असली लोगों पर परखिए। जिन पिछले दस परिवारों ने बुकिंग की, उनसे पूछिए कि उन्होंने आपको सबसे पहले कहाँ देखा। दस सच्चे जवाब किसी भी अंदाज़े से बेहतर हैं, इंसान का हो या ए आई का।" }
@@ -241,14 +557,75 @@ chapters:
       - id: measure
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "How you know it worked", hi: "कैसे पता चले कि काम हुआ" }
-            lines:
-              - { text: { en: "Judge each channel by its job.", hi: "हर चैनल को उसके काम से परखिए।" }, accent: { en: its job, hi: उसके काम }, line: 0 }
-              - { text: { en: "Next: one brief, two posts, no copy and paste.", hi: "आगे: एक ब्रीफ़, दो पोस्ट, कोई कॉपी-पेस्ट नहीं।" }, small: true, line: 1 }
+            set: road
+            tag: { en: "A month from now", hi: "एक महीने बाद" }
+            camera:
+              - { x: 24, y: 64, zoom: 1.2, narrow: { x: 30, y: 60, zoom: 1.04 } }
+              - { line: 0, word: { en: Did Instagram, hi: इंस्टाग्राम }, after: -0.4, x: 50, y: 52, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: minibus, x: 6, y: 97, h: 30, enter: left, idle: none, acts: [{ do: move, line: 0, word: { en: Did Instagram, hi: इंस्टाग्राम }, x: 22, dur: 0.8, steps: 3 }, { do: hop, line: 0, word: { en: new parents, hi: नए माता-पिता }, amt: 3 }, { do: move, line: 0, word: { en: Did WhatsApp, hi: व्हाट्सऐप }, x: 50, dur: 0.8, steps: 3 }, { do: hop, line: 0, word: { en: into bookings, hi: बुकिंग में }, amt: 3 }, { do: move, line: 0, word: { en: Keep what, hi: जो काम करे }, after: 0.2, x: 78, dur: 0.8, steps: 3 }, { do: move, line: 0, word: { en: Drop what, hi: जो न करे }, after: 0.4, x: 125, dur: 1.2, steps: 4 }],
+                  tall: { h: 18 }, square: { h: 22, y: 99 } }
+            words:
+              - { kind: card, line: 0, word: { en: Did Instagram, hi: इंस्टाग्राम }, icon: binoculars, text: { en: "Instagram: new parents?", hi: "इंस्टाग्राम: नए माता-पिता?" }, x: 22, y: 40, w: 46, size: 4,
+                  tall: { x: 40, y: 30, w: 62, size: 4 }, square: { x: 50, y: 24, w: 56, size: 3.4 } }
+              - { kind: card, line: 0, word: { en: Did WhatsApp, hi: व्हाट्सऐप }, icon: message-circle, text: { en: "WhatsApp: questions into bookings?", hi: "व्हाट्सऐप: सवालों से बुकिंग?" }, x: 50, y: 40, w: 46, size: 4,
+                  tall: { x: 40, y: 40, w: 62, size: 4 }, square: { x: 50, y: 38, w: 56, size: 3.4 } }
+              - { kind: card, line: 0, word: { en: Keep what, hi: जो काम करे }, after: 0.2, icon: circle-pause, text: { en: "A channel with no result?", hi: "बिना नतीजे वाला चैनल?" }, x: 78, y: 40, w: 46, size: 4,
+                  tall: { x: 40, y: 50, w: 62, size: 4 }, square: { x: 50, y: 52, w: 56, size: 3.4 } }
+              - { kind: stamp, tone: good, line: 0, word: { en: Keep what, hi: जो काम करे }, text: { en: Keep, hi: रखिए }, x: 22, y: 60, size: 6.4, rot: -6,
+                  tall: { x: 86, y: 30, size: 4 }, square: { x: 84, y: 24, size: 3.6 } }
+              - { kind: stamp, tone: good, line: 0, word: { en: Keep what, hi: जो काम करे }, after: 0.2, text: { en: Keep, hi: रखिए }, x: 50, y: 60, size: 6.4, rot: -4,
+                  tall: { x: 86, y: 40, size: 4 }, square: { x: 84, y: 38, size: 3.6 } }
+              - { kind: stamp, line: 0, word: { en: Drop what, hi: जो न करे }, text: { en: Drop, hi: छोड़िए }, x: 78, y: 60, size: 6.4, rot: 6,
+                  tall: { x: 86, y: 50, size: 4 }, square: { x: 84, y: 52, size: 3.6 } }
+            fx:
+              - { fx: burst, line: 0, word: { en: Keep what, hi: जो काम करे }, after: 0.15, at: [22, 60], size: 26, over: true }
+              - { fx: burst, line: 0, word: { en: Keep what, hi: जो काम करे }, after: 0.35, at: [50, 60], size: 26, over: true }
+              - { fx: quake, line: 0, word: { en: Drop what, hi: जो न करे }, after: 0.15, amt: 0.7 }
+              - { fx: dust, line: 0, word: { en: Drop what, hi: जो न करे }, after: 0.5, at: [80, 97], size: 26 }
+            shade:
+              - { side: top, amt: 0.5, reach: 55 }
         say:
           - en: A month from now, judge each channel by its job. Did Instagram bring new parents? Did WhatsApp turn questions into bookings? Keep what works. Drop what does not.
             hi: एक महीने बाद, हर चैनल को उसके काम से परखिए। क्या इंस्टाग्राम नए माता-पिता लाया? क्या व्हाट्सऐप ने सवालों को बुकिंग में बदला? जो काम करे, उसे रखिए। जो न करे, उसे छोड़ दीजिए।
-          - en: Next, you write one brief, and it becomes an Instagram post and a Facebook post, each in its own style. No copy and paste.
-            hi: आगे, आप एक ब्रीफ़ लिखेंगे, और उससे एक इंस्टाग्राम पोस्ट और एक फ़ेसबुक पोस्ट बनेगी, हर एक अपने अंदाज़ में। कोई कॉपी-पेस्ट नहीं।
+      - id: remember
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            set_at: { y: 78 }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, after: -0.3, x: 50, y: 56, zoom: 1.1, dur: 1.0, narrow: { x: 50, y: 50, zoom: 1.0 } }
+            cast:
+              - { art: hero-copywriter, x: 22, y: 96, h: 62, line: 1, after: -0.4, enter: rise, acts: [{ do: hop, line: 1, word: { en: Two posts, hi: दो पोस्ट }, amt: 6 }],
+                  tall: { x: 50, y: 86, h: 40 }, square: { x: 20, y: 98, h: 46 } }
+              - { art: icon-megaphone, x: 22, y: 92, h: 44, enter: pop, idle: float, acts: [{ do: glow, line: 0, word: { en: Give it one, hi: उसे एक काम }, to: 0.8 }, { do: shake, line: 0, word: { en: skip it, hi: छोड़ दीजिए }, amt: 1.4 }, { do: leave, line: 0, word: { en: skip it, hi: छोड़ दीजिए }, after: 0.35, to: down }],
+                  tall: { x: 50, y: 82, h: 32 }, square: { x: 20, y: 94, h: 34 } }
+            words:
+              - { kind: line, line: 0, text: { en: "A channel is a job.", hi: "चैनल एक काम है।" }, accent: { en: a job, hi: काम }, x: 66, y: 32, size: 9, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 24, size: 10 }, square: { x: 64, y: 28, w: 62, size: 7.4 } }
+              - { kind: line, line: 0, word: { en: Give it one, hi: उसे एक काम }, text: { en: "Give it one, or skip it.", hi: "उसे एक काम दीजिए, या छोड़ दीजिए।" }, accent: { en: skip it, hi: छोड़ दीजिए }, x: 66, y: 50, w: 92, size: 7, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 36, w: 86, size: 7.6 }, square: { x: 64, y: 48, w: 62, size: 5.6 } }
+              - { kind: line, line: 1, text: { en: "Next: one brief, two posts", hi: "आगे: एक ब्रीफ़, दो पोस्ट" }, accent: { en: two posts, hi: दो पोस्ट }, x: 66, y: 32, w: 92, size: 8, until: { line: 1, word: { en: No copy, hi: कोई कॉपी }, after: -0.1 },
+                  tall: { x: 50, y: 24, w: 86, size: 8.6 }, square: { x: 64, y: 28, w: 62, size: 6.4 } }
+              - { kind: stamp, tone: gold, line: 1, word: { en: No copy, hi: कोई कॉपी }, text: { en: "No copy and paste", hi: "कोई कॉपी-पेस्ट नहीं" }, x: 66, y: 50, size: 9, rot: -6,
+                  tall: { x: 50, y: 34, size: 7 }, square: { x: 62, y: 46, size: 5.2 } }
+            fx:
+              - { fx: burst, line: 0, word: { en: Give it one, hi: उसे एक काम }, after: 0.1, at: [22, 60], size: 40, tall: { at: [50, 66] }, square: { at: [20, 70] } }
+              - { fx: dust, line: 0, word: { en: skip it, hi: छोड़ दीजिए }, after: 0.5, at: [22, 96], size: 30, tall: { at: [50, 86] }, square: { at: [20, 98] } }
+              - { fx: quake, line: 0, word: { en: skip it, hi: छोड़ दीजिए }, after: 0.5, amt: 0.8 }
+              - { fx: posts, line: 1, word: { en: Two posts, hi: दो पोस्ट }, after: 0.1, n: 2, cols: 2, dur: 0.8, from: [22, 70], wall: [8, 8, 30, 40], keep: 0,
+                  tall: { from: [50, 80], wall: [20, 46, 60, 14] }, square: { from: [20, 80], wall: [4, 8, 34, 40] } }
+              - { fx: burst, line: 1, word: { en: No copy, hi: कोई कॉपी }, after: 0.15, at: [66, 50], size: 36, over: true, tall: { at: [50, 34] }, square: { at: [64, 46] } }
+              - { fx: confetti, line: 1, word: { en: No copy, hi: कोई कॉपी }, after: 0.3, at: [50, 50], n: 90, over: true }
+            shade:
+              - { side: right, amt: 0.55, reach: 72, tall: { side: top, reach: 56 } }
+        say:
+          - en: So remember. A channel is a job. Give it one, or skip it.
+            hi: तो याद रखिए। चैनल एक काम है। उसे एक काम दीजिए, या छोड़ दीजिए।
+          - en: Next, you write one brief, and it becomes an Instagram post and a Facebook post, each in its own style. Two posts. No copy and paste!
+            hi: आगे, आप एक ब्रीफ़ लिखेंगे, और उससे एक इंस्टाग्राम पोस्ट और एक फ़ेसबुक पोस्ट बनेगी, हर एक अपने अंदाज़ में। दो पोस्ट। कोई कॉपी-पेस्ट नहीं!

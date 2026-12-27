@@ -297,7 +297,7 @@ export default function CssLibrary() {
             </div>
             {/* A form the browser sent before the page was ready (lib/early-press.ts). */}
             <form aria-busy="true" className="flex flex-wrap items-center gap-3">
-              <Button type="button">Sending (pressed before the page was ready)</Button>
+              <Button type="button">Sending (pressed early)</Button>
             </form>
             <Code>{`<Button>Save</Button>\n<Button variant="secondary" size="sm">Cancel</Button>`}</Code>
           </Card>

@@ -13,6 +13,7 @@ from httpx import AsyncClient
 from sqlalchemy import select
 
 from mos.connectors.simulated.publishing import POST_COMMENTS
+from mos.connectors.simulated.reviews import twins
 from mos.core.db import OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.inbox.service import KINDS, URGENCIES
@@ -46,6 +47,18 @@ async def inbox(t: Team, query: str = "") -> dict[str, Any]:
     return await t.made("viewer", "GET", f"/inbox{query}", None)
 
 
+def app_with_reviews() -> str:
+    """A practice app with two or more unanswered reviews in the last week. What an app gets
+    depends on its name and the day: a random one has fewer than two about once in 200."""
+    play = next(x for x in twins() if x.profile.platform == "simulated_google_play")
+    today = datetime.now(UTC).date()
+    while True:
+        ref = f"com.example.{uuid4().hex[:6]}"
+        week = [r for n in range(7) for r in play.reviews_on(ref, today - timedelta(days=n))]
+        if sum(bool(r.text.strip()) and r.reply_text is None for r in week) >= 2:
+            return ref
+
+
 async def everything(t: Team, test_db: DbHandles, store: S3ObjectStore) -> None:
     """Comments on a post, Google Play reviews and threads in a watched community."""
     pub, _ = await published(t, test_db, store)
@@ -56,7 +69,7 @@ async def everything(t: Team, test_db: DbHandles, store: S3ObjectStore) -> None:
         "window_end": str(today),
     }
     await t.made("owner", "POST", f"/integrations/{pub['integration_account_id']}/sync", window)
-    await synced(t, "simulated_google_play", f"com.example.{uuid4().hex[:6]}")
+    await synced(t, "simulated_google_play", app_with_reviews())
     await found(t)
 
 

@@ -10,7 +10,7 @@ summary:
   en: The three things Google says local results rank on, the profile mistakes that get businesses suspended, the review tactics Google removes, and the 292 million reviews it blocked or took down in 2025.
   hi: वे तीन चीज़ें जिन पर गूगल कहता है कि लोकल रिज़ल्ट रैंक होते हैं, प्रोफ़ाइल की वे ग़लतियाँ जिनसे बिज़नेस सस्पेंड होते हैं, रिव्यू की वे चालें जिन्हें गूगल हटाता है, और वे 29.2 करोड़ रिव्यू जो उसने 2025 में रोके या हटाए।
 languages: [en, hi]
-fixture: demo-business
+fixture: academy-inbox
 music: bright
 narrator: michael
 icon: "brand:google"
@@ -236,12 +236,14 @@ chapters:
         route: /reviews
         caption: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माएँ }
         say:
-          - en: In AutoGrow X, the Reviews page shows what customers say about you on Google, Google Play and the App Store, with your replies. Connect your listing under Connected accounts, and reviews arrive with each sync.
-            hi: ऑटोग्रो एक्स में रिव्यू पेज दिखाता है कि ग्राहक गूगल, गूगल प्ले और ऐप स्टोर पर आपके बारे में क्या कहते हैं, आपके जवाबों के साथ। अपनी लिस्टिंग कनेक्टेड अकाउंट्स में जोड़िए, और हर सिंक के साथ रिव्यू आ जाते हैं।
-          - en: A one or two star review is marked as a complaint, and replies to complaints always wait for your approval before they go out.
-            hi: एक या दो स्टार वाला रिव्यू शिकायत के रूप में चिह्नित होता है, और शिकायतों के जवाब भेजे जाने से पहले हमेशा आपकी मंज़ूरी का इंतज़ार करते हैं।
+          - en: In AutoGrow X, the Reviews page puts reviews from different places together, with your replies. For now it works with practice reviews, like these, so you can try it safely.
+            hi: ऑटोग्रो एक्स में रिव्यू पेज अलग-अलग जगहों के रिव्यू एक साथ दिखाता है, आपके जवाबों के साथ। अभी यह अभ्यास वाले रिव्यू पर चलता है, जैसे ये, ताकि आप इसे बेफ़िक्र होकर आज़मा सकें।
+          - en: A one or two star review is marked as a complaint. So you can open the complaints on their own, and answer those customers first.
+            hi: एक या दो स्टार वाले रिव्यू पर शिकायत का निशान लग जाता है। इसलिए आप सिर्फ़ शिकायतें खोल सकते हैं, और उन ग्राहकों को सबसे पहले जवाब दे सकते हैं।
         steps:
           - { do: ring, target: { role: heading, name: Reviews, exact: true }, line: 0 }
-          - { do: ring, target: { text: No reviews yet }, line: 0 }
+          - { do: ring, target: { text: Last 28 days, exact: true }, line: 0 }
           - { do: click, target: { text: How reviews arrive and are sorted }, line: 1 }
-          - { do: ring, target: { text: replies to complaints always wait for approval }, line: 1 }
+          - { do: ring, target: { text: "A review of 1 or 2 stars, or one that complains, is marked" }, line: 1 }
+          - { do: click, target: { role: link, name: Complaints, exact: true }, line: 1 }
+          - { do: ring, target: { text: Complaint, exact: true, nth: 0 }, line: 1 }

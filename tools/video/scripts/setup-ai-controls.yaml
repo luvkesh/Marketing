@@ -12,20 +12,90 @@ fixture: demo-business
 narrator: fenrir
 music: calm
 icon: shield-check
+title_after: told
+sources:
+  - { title: "AI-powered coding tool wiped out a software company's database in a 'catastrophic failure' (Fortune, 23 July 2025: under a freeze, told not to go on without a person's yes, records of more than 1,200 executives wiped, later recovered by hand; read 27 Dec 2026)", url: "https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/" }
 
 chapters:
   - id: intro
     title: { en: "You stay in charge", hi: "नियंत्रण आपके पास" }
     scenes:
-      - id: intro-card
-        type: card
-        card:
-          title: { en: "Your AI team works inside your limits", hi: "आपकी AI टीम आपकी सीमाओं में काम करती है" }
-          points:
-            - { en: "AI permissions say how much it does alone", hi: "AI अनुमतियाँ बताती हैं कि वह अकेले कितना करे", line: 1 }
-            - { en: "One button pauses everything", hi: "एक बटन से सब कुछ रुक जाता है", line: 2 }
-            - { en: "Rules every action must pass", hi: "नियम जिनसे हर काम को गुज़रना होता है", line: 3 }
-          icon: shield-check
+      - id: open
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            tag: { en: "A true story · July 2025", hi: "एक सच्ची कहानी · जुलाई 2025" }
+            source: "Fortune, 23 July 2025"
+            camera:
+              - { x: 50, y: 52, zoom: 1.08 }
+              - { line: 1, word: { en: deletes, hi: मिटा }, after: -0.2, x: 56, y: 54, zoom: 1.0, dur: 0.6 }
+            cast:
+              - { art: chatbot-happy, x: 74, y: 97, h: 66, enter: fade, acts: [{ do: hop, line: 0, amt: 4 }, { do: swap, line: 1, word: { en: deletes, hi: मिटा }, after: 0.2, art: chatbot-worried }, { do: shake, line: 1, word: { en: deletes, hi: मिटा }, after: 0.2 }] }
+              - { art: icon-archive, x: 40, y: 93, h: 38, line: 0, after: 0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: deletes, hi: मिटा }, after: -0.3, amt: 2.4 }, { do: leave, line: 1, word: { en: deletes, hi: मिटा }, after: 0.1, to: down }] }
+            words:
+              - { kind: bubble, line: 0, word: { en: change nothing, hi: बिना पूछे }, after: -0.2, side: left, text: { en: "Change nothing without asking.", hi: "बिना पूछे कुछ मत बदलो।" }, accent: { en: nothing, hi: कुछ मत }, x: 33, y: 31, w: 78, size: 7.4, dur: 1.0, until: { line: 1, after: -0.1 } }
+              - { kind: count, line: 1, word: { en: twelve hundred, hi: बारह सौ }, after: -0.3, to: 1200, suffix: "+", dur: 1.0, label: { en: "people's records, gone", hi: "लोगों का रिकॉर्ड, ग़ायब" }, accent: { en: gone, hi: ग़ायब }, x: 34, y: 42 }
+            fx:
+              - { fx: burst, line: 1, word: { en: deletes, hi: मिटा }, after: 0.15, at: [40, 78], color: "#ff8a70", size: 40, over: true }
+              - { fx: quake, line: 1, word: { en: deletes, hi: मिटा }, after: 0.15, amt: 1.2 }
+            shade:
+              - { side: left, line: 0, after: -2, amt: 0.45, reach: 70 }
+        say:
+          - en: A founder tells an AI coding tool, change nothing without asking.
+            hi: एक फ़ाउंडर AI कोडिंग टूल से कहता है, बिना पूछे कुछ मत बदलो।
+            speak: { hi: "एक फ़ाउंडर एआई कोडिंग टूल से कहता है, बिना पूछे कुछ मत बदलो।" }
+          - en: And then it deletes his live database. The records of more than twelve hundred people!
+            hi: और फिर वह उसका चालू डेटाबेस मिटा देता है। बारह सौ से ज़्यादा लोगों का रिकॉर्ड!
+            say_as: { live: on-air, records: noun }
+      - id: told
+        type: motion
+        motion:
+          template: story
+          data:
+            set: tribunal
+            tag: { en: "A true story · July 2025", hi: "एक सच्ची कहानी · जुलाई 2025" }
+            source: "Fortune, 23 July 2025"
+            camera:
+              - { x: 40, y: 52, zoom: 1.08 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: chatbot-worried, x: 22, y: 97, h: 68, enter: fade, acts: [{ do: hop, line: 0, word: { en: had been told, hi: कहा गया }, amt: 3 }, { do: shake, line: 0, word: { en: being stopped, hi: रोक देना }, amt: 1.6 }] }
+              - { art: icon-archive, x: 64, y: 93, h: 40, line: 0, after: 0.0, enter: pop, idle: none, shadow: 1, acts: [{ do: leave, line: 1, after: -0.4, to: down }] }
+              - { art: icon-scroll-text, x: 55, y: 93, h: 36, line: 1, after: 0.0, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 1, word: { en: A permission, hi: अनुमति }, after: 0.0 }] }
+              - { art: icon-shield-check, x: 81, y: 93, h: 46, line: 1, word: { en: A permission, hi: अनुमति }, after: 0.0, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: A permission, hi: अनुमति }, after: 0.5, to: 0.8 }] }
+            words:
+              - { kind: line, line: 0, word: { en: being told is, hi: कह देना }, after: 0.0, text: { en: "Told is not stopped", hi: "कहना, रोकना नहीं" }, accent: { en: not stopped, hi: रोकना नहीं }, x: 66, y: 28, w: 104, size: 9.4, until: { line: 1, after: -0.1 } }
+              - { kind: line, line: 1, after: 0.0, text: { en: "A wish", hi: "एक इच्छा" }, x: 55, y: 44, w: 60, size: 7 }
+              - { kind: line, line: 1, word: { en: A permission, hi: अनुमति }, after: 0.1, text: { en: "A wall", hi: "एक दीवार" }, accent: { en: A wall, hi: एक दीवार }, x: 81, y: 38, w: 60, size: 8 }
+            fx:
+              - { fx: dust, line: 1, word: { en: A permission, hi: अनुमति }, after: 0.32, at: [81, 94] }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }
+        say:
+          - en: The data came back, by hand. But the tool had been told! And being told is not the same as being stopped.
+            hi: डेटा तो हाथ से वापस मिल गया। पर उस टूल से कहा गया था! और कह देना, और रोक देना, एक बात नहीं।
+          - en: An instruction is only a wish. A permission is a wall.
+            hi: हिदायत सिर्फ़ एक इच्छा है। अनुमति एक दीवार है।
+      - id: limits
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 56, zoom: 1.1 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 50, y: 97, h: 58, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: you decide, hi: आप तय }, amt: 5 }, { do: move, line: 1, after: -0.2, x: 20, y: 97, h: 62, dur: 0.8, steps: 0 }] }
+              - { art: hero-copywriter, x: 17, y: 97, h: 54, enter: fade, acts: [{ do: hop, line: 0, amt: 5 }, { do: leave, line: 1, after: -0.3, to: left }] }
+              - { art: hero-social, x: 83, y: 97, h: 54, enter: fade, acts: [{ do: hop, line: 0, after: 0.2, amt: 5 }, { do: leave, line: 1, after: -0.3, to: right }] }
+            words:
+              - { kind: line, line: 0, word: { en: you decide, hi: आप तय }, after: -0.6, text: { en: "You decide how much", hi: "कितना, यह आप तय करें" }, accent: { en: You decide, hi: आप तय करें }, x: 50, y: 22, w: 160, size: 9.6, until: { line: 1, after: -0.1 } }
+              - { kind: card, line: 1, word: { en: AI permissions, hi: AI अनुमतियाँ }, after: 0.0, icon: key, text: { en: "AI permissions", hi: "AI अनुमतियाँ" }, note: { en: "How much it does alone", hi: "वह अकेले कितना करे" }, x: 66, y: 24, w: 104, size: 6 }
+              - { kind: card, line: 2, after: 0.0, icon: circle-pause, text: { en: "One pause button", hi: "रोकने का एक बटन" }, note: { en: "Stops everything new", hi: "हर नया काम रुक जाता है" }, x: 66, y: 45, w: 104, size: 6 }
+              - { kind: card, line: 3, after: 0.1, icon: list-checks, text: { en: "Your own rules", hi: "आपके अपने नियम" }, note: { en: "Every action must pass", hi: "हर काम इनसे गुज़रता है" }, x: 66, y: 66, w: 104, size: 6 }
         say:
           - en: Your AI team can do a lot on its own, but you decide how much!
             hi: आपकी AI टीम अपने आप बहुत कुछ कर सकती है, पर कितना, यह आप तय करते हैं!
@@ -137,6 +207,34 @@ chapters:
   - id: pause
     title: { en: "The pause button", hi: "पॉज़ बटन" }
     scenes:
+      - id: ten-at-night
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            tag: { en: "An example", hi: "एक उदाहरण" }
+            camera:
+              - { x: 50, y: 52, zoom: 1.08 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 0.8 }
+            cast:
+              - { art: icon-alarm-clock, x: 22, y: 93, h: 44, enter: fade, idle: none, shadow: 1, acts: [{ do: shake, line: 0, word: { en: ten at night, hi: रात के दस }, amt: 2.4 }, { do: dim, line: 1, word: { en: one button, hi: एक बटन } }] }
+              - { art: icon-megaphone, x: 76, y: 93, h: 42, line: 0, word: { en: a wrong price, hi: ग़लत दाम }, after: -0.1, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 0, word: { en: go out, hi: निकलने }, amt: 2 }, { do: dim, line: 1, word: { en: one button, hi: एक बटन } }] }
+              - { art: icon-circle-pause, x: 50, y: 95, h: 58, line: 1, word: { en: one button, hi: एक बटन }, after: -0.1, enter: drop, idle: none, front: true, shadow: 1, acts: [{ do: glow, line: 1, word: { en: one button, hi: एक बटन }, after: 0.4, to: 0.9 }] }
+            words:
+              - { kind: stamp, style: board, tone: gold, line: 0, word: { en: ten at night, hi: रात के दस }, after: 0.0, text: { en: "10:00 pm", hi: "रात 10:00" }, x: 22, y: 36, size: 6.6, until: { line: 1, after: -0.1 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: a wrong price, hi: ग़लत दाम }, after: 0.2, text: { en: "Wrong price", hi: "ग़लत दाम" }, x: 76, y: 34, size: 7.4, rot: -3, until: { line: 1, after: -0.1 } }
+              - { kind: line, line: 1, word: { en: one button, hi: एक बटन }, after: 0.0, text: { en: "One button", hi: "बस एक बटन" }, accent: { en: One, hi: एक }, x: 50, y: 21, w: 150, size: 10.5 }
+            fx:
+              - { fx: dust, line: 1, word: { en: one button, hi: एक बटन }, after: 0.22, at: [50, 96] }
+              - { fx: quake, line: 1, word: { en: one button, hi: एक बटन }, after: 0.22, amt: 0.6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
+        say:
+          - en: Now imagine it's ten at night, and a wrong price is about to go out.
+            hi: अब सोचिए, रात के दस बजे हैं, और एक ग़लत दाम बाहर निकलने वाला है।
+          - en: You don't want to search through settings. You want one button.
+            hi: आप सेटिंग्स में ढूँढना नहीं चाहते। आपको चाहिए एक बटन।
       - id: pause-brand
         type: app
         route: /pauses
@@ -225,17 +323,32 @@ chapters:
           - { do: ring, target: { role: region, name: Current rules }, line: 1 }
 
   - id: wrap-up
-    title: { en: "Good to know", hi: "जानने लायक बातें" }
+    title: { en: "What happens now", hi: "अब क्या होता है" }
     scenes:
-      - id: wrap-card
-        type: card
-        card:
-          title: { en: "Every action passes three checks", hi: "हर काम तीन जाँचों से गुज़रता है" }
-          points:
-            - { en: "Is anything paused?", hi: "क्या कुछ रुका हुआ है?" }
-            - { en: "Does its permission allow it?", hi: "क्या इसकी अनुमति इसकी इजाज़त देती है?" }
-            - { en: "Does it pass your rules?", hi: "क्या यह आपके नियमों पर खरा उतरता है?" }
-          icon: badge-check
+      - id: three-checks
+        type: motion
+        motion:
+          template: story
+          data:
+            set: airport
+            camera:
+              - { x: 50, y: 54, zoom: 1.06 }
+              - { line: 2, word: { en: how you stay, hi: इसी तरह }, after: -0.3, x: 50, y: 52, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: icon-circle-pause, x: 20, y: 93, h: 40, line: 0, word: { en: Is anything, hi: क्या कुछ }, after: -0.1, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 2, word: { en: how you stay, hi: इसी तरह }, after: -0.4, to: left }] }
+              - { art: icon-key, x: 50, y: 93, h: 42, line: 1, after: 0.0, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 2, word: { en: how you stay, hi: इसी तरह }, after: -0.4, to: down }] }
+              - { art: icon-list-checks, x: 80, y: 93, h: 42, line: 2, after: 0.0, enter: drop, idle: none, shadow: 1, acts: [{ do: leave, line: 2, word: { en: how you stay, hi: इसी तरह }, after: -0.4, to: right }] }
+              - { art: director-chair, x: 50, y: 97, h: 66, line: 2, word: { en: how you stay, hi: इसी तरह }, after: 0.0, enter: rise, idle: none }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "Before anything goes out", hi: "कुछ भी बाहर जाने से पहले" }, accent: { en: Before, hi: से पहले }, x: 50, y: 20, w: 165, size: 8.6, until: { line: 2, word: { en: how you stay, hi: इसी तरह }, after: -0.3 } }
+              - { kind: line, line: 0, word: { en: Is anything, hi: क्या कुछ }, after: 0.1, text: { en: "Paused?", hi: "रोका हुआ है?" }, x: 20, y: 43, w: 54, size: 6.6, until: { line: 2, word: { en: how you stay, hi: इसी तरह }, after: -0.3 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "Allowed?", hi: "अनुमति है?" }, x: 50, y: 43, w: 54, size: 6.6, until: { line: 2, word: { en: how you stay, hi: इसी तरह }, after: -0.3 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "In the rules?", hi: "नियम में है?" }, x: 80, y: 43, w: 60, size: 6.6, until: { line: 2, word: { en: how you stay, hi: इसी तरह }, after: -0.3 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: how you stay, hi: इसी तरह }, after: 0.0, text: { en: "You stay in charge", hi: "नियंत्रण आपके पास" }, x: 50, y: 22, size: 8.6, rot: -2 }
+            fx:
+              - { fx: confetti, line: 2, word: { en: how you stay, hi: इसी तरह }, after: 0.1, at: [50, 34], n: 90, over: true }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.5, reach: 62 }
         say:
           - en: So before anything goes out, it's checked three ways. Is anything paused?
             hi: तो कुछ भी बाहर जाने से पहले, उसे तीन तरह से जाँचा जाता है। क्या कुछ रुका हुआ है?

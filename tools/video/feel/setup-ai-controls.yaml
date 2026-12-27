@@ -1,6 +1,12 @@
 # How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
 title: "confident, you are in charge"
-intro-card:
+open:
+  - "low, a rule laid down"
+  - ["shock, quiet", "the size of it"]
+told:
+  - ["relief, brief", "dry", "slow, let it land"]
+  - ["light, almost a shrug", "firm, solid"]
+limits:
   - "playful, then firm"
   - "clear"
   - "short and strong"
@@ -26,6 +32,9 @@ preview:
   - "plain"
   - "careful, a promise"
   - ["protective", "satisfied"]
+ten-at-night:
+  - "tense, whispered"
+  - ["shaking the head", "strong, relief"]
 pause-brand:
   - ["concerned", "clear", "strong, a big red button", "quick, everything stops"]
   - ["clear", "calm"]
@@ -45,7 +54,7 @@ rule-words:
 rule-review:
   - "clear"
   - ["satisfied", "on the record"]
-wrap-card:
+three-checks:
   - ["bringing it together", "the first question"]
   - "the second"
   - ["the third", "firm, serious", "proud, empowering"]

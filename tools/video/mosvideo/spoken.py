@@ -52,6 +52,9 @@ RATE = 24_000
 MODEL = gemini.MODELS[0]
 LISTENER = "gemini-3.8-flash"
 WOMAN, MAN = "Sulafat", "Puck"
+# The films change voice together, once every passage of theirs is in the bucket. Until then
+# they keep the voices they have.
+READY = False
 PASSAGE = 1000  # letters, about 75 seconds: a longer take can drift from its voice
 MEN = {"michael", "fenrir"}
 WORKERS = 4  # passages asked for at once
@@ -142,6 +145,11 @@ def directed(script_id: str) -> bool:
     """Whether a film is told in these voices: one that has directions. The others wait, since
     their words may still be rewritten and every passage is paid for."""
     return (FEEL / f"{script_id}.yaml").exists()
+
+
+def told(script_id: str) -> bool:
+    """Whether a film is drawn with these voices already (READY)."""
+    return READY and directed(script_id)
 
 
 def feelings(script_id: str) -> dict[str, Any]:

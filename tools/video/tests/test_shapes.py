@@ -329,6 +329,19 @@ def test_a_ring_goes_when_the_page_moves_under_it(tmp_path: Path) -> None:
     assert _app([events[0], ticked], "wide", tmp_path).ring_end(t) == pytest.approx(t + RING)
 
 
+def test_a_ring_that_waits_for_a_word_takes_over_from_the_one_before(tmp_path: Path) -> None:
+    """Four choices named one after another: one ring at a time, on the one being named."""
+    line = next(s for s in load(HERE / "examples/smoke.yaml").scenes() if s.id == "home").say[0]
+    word = {"en": line.texts()["en"].split()[2]}
+    first = {"step": 0, "do": "ring", "line": 0, "box": [300, 300, 120, 40]}
+    named = {"step": 1, "do": "ring", "line": 0, "word": word, "box": [300, 500, 200, 40]}
+    app = _app([first, named], "wide", tmp_path, seconds=4.0)
+    (one, _), (two, _) = app.rings
+    assert one < two < one + RING
+    assert app.ring_end(one) == two
+    assert app.ring_end(two) == pytest.approx(two + RING)
+
+
 def test_a_ring_around_words_kept_for_screen_readers_is_refused(tmp_path: Path) -> None:
     hidden = {"step": 0, "do": "ring", "line": 0, "box": [300, 300, 1, 1]}
     assert any("too small to see" in p for p in _app([hidden], "wide", tmp_path).framing_problems())

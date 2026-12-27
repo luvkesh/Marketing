@@ -121,7 +121,8 @@ second match. Names are the English words on the screen.
 Timing: `line: N` makes the step happen as line N of the scene starts (0 is the first).
 With `word: { en: never asks, hi: कभी नहीं माँगता }` too, it happens as those words of the line
 are said. Use it in a long line that names a second thing: the ring comes with its name, and
-the picture does not stand still through the rest of the line.
+the picture does not stand still through the rest of the line. Such a ring takes over from the
+one before it, so four choices named one after another are ringed one at a time.
 Steps without `line` are spread evenly over the scene. A scene lasts as long as its lines
 plus a short breath; give a scene at least one line.
 

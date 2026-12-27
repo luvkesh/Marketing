@@ -360,8 +360,10 @@ class AppScene:
     def ring_end(self, tr: float) -> float:
         """A ring shows for RING seconds, or until the page moves away from under it: left
         where it was, it would mark whatever came there. A click elsewhere on the page can do
-        the same without a scroll (a form closes, a list grows)."""
+        the same without a scroll (a form closes, a list grows). A ring that waits for a word
+        takes over from the one before it: the voice has gone on to the next thing."""
         ends = [tr + RING, *(tm for tm in self.moved if tm > tr)]
+        ends += [c.t for c in self.sp.events if c.ev["do"] == "ring" and c.ev.get("word") and c.t > tr]
         for box in (b for t, b in self.rings if t == tr):
             for tm, at, was, now in self.clicked:
                 if tr < tm < tr + RING and not _on(at, box) and self._changed(box, was, now):

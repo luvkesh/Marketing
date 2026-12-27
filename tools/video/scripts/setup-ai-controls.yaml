@@ -179,7 +179,8 @@ chapters:
         steps:
           - { do: zoom, target: { role: radiogroup, name: For, exact: true }, scale: 1.8, middle: true, line: 0 }
           - { do: ring, target: { role: radiogroup, name: For, exact: true }, line: 0 }
-          - { do: ring, target: { role: button, name: "Only for some work (optional)" }, line: 1 }
+          - { do: click, target: { role: button, name: "Only for some work (optional)" }, line: 1, word: { en: Only for some work, hi: सिर्फ़ कुछ काम } }
+          - { do: ring, target: { css: "form div.grid:has(#department):has(#action_type)" }, line: 1, word: { en: a department, hi: कोई विभाग } }
           - { do: zoom, target: { role: region, name: Change it }, scale: 1.3, middle: true, line: 2 }
       - id: preview
         type: app
@@ -298,6 +299,10 @@ chapters:
         steps:
           - { do: ring, target: { role: link, name: Rules, exact: true }, line: 0 }
           - { do: zoom, target: { role: region, name: Add a rule }, scale: 1.45, middle: true, line: 1 }
+          - { do: ring, target: { css: "label:has-text('Content mentions certain words')" }, line: 1, word: { en: Certain words, hi: कुछ ख़ास शब्द } }
+          - { do: ring, target: { css: "label:has-text('Estimated cost is above an amount')" }, line: 1, word: { en: a cost, hi: किसी रक़म } }
+          - { do: ring, target: { css: "label:has-text('It happens outside working hours')" }, line: 1, word: { en: the time of day, hi: दिन का समय } }
+          - { do: ring, target: { css: "label:has-text('A number in the action is above a value')" }, line: 1, word: { en: a number, hi: कोई संख्या } }
           - { do: click, target: { text: Content mentions certain words, exact: true }, line: 2 }
           - { do: click, target: { role: button, name: Next }, line: 2 }
           - { do: wait, ms: 1200 }

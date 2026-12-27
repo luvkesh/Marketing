@@ -1,8 +1,13 @@
 # A few lines of a film in one of Google's Gemini voices, to be heard before any film changes
-# (tools/video/mosvideo/sample.py). Started by hand; it publishes nothing.
+# (tools/video/mosvideo/sample.py). It publishes nothing. Started by hand, or by a push to a
+# branch that changes a sample: directions are tried out before they are merged. A fork's push
+# runs in the fork, where the key is not.
 name: Voice sample
 
 on:
+  push:
+    branches-ignore: [main]
+    paths: ["tools/video/voice-samples/**"]
   workflow_dispatch:
     inputs:
       sample:
@@ -31,7 +36,7 @@ jobs:
       - name: Speak it
         env:
           GEMINI_VOICE_API_KEY: ${{ secrets.GEMINI_VOICE_API_KEY }}
-          SAMPLE: ${{ inputs.sample }}
+          SAMPLE: ${{ inputs.sample || 'lesson-2' }}
         run: uv run python -m mosvideo voice-sample "voice-samples/$SAMPLE.yaml" --show
       - uses: actions/upload-artifact@v7
         with:

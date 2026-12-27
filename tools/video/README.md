@@ -115,5 +115,5 @@ customers.
 Google's Gemini voices, which take direction (`feel: "thrilled, a triumphant reveal"`), over
 the film's own music, in English and Hindi. No film uses these voices: the clips are for the
 owner to hear before any is drawn again. In the cloud it is the workflow **Voice sample**,
-started by hand. It needs `GEMINI_VOICE_API_KEY` in the repository's Actions secrets, and says
+started by hand or by a push to a branch that changes a sample. It needs `GEMINI_VOICE_API_KEY` in the repository's Actions secrets, and says
 so when it is missing. One clip is one request, because the free tier allows few a day.

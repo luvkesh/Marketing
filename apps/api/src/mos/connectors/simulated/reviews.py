@@ -34,6 +34,7 @@ from mos.connectors.sdk import (
     Verification,
 )
 from mos.connectors.simulated import listing
+from mos.connectors.simulated.shared import shared_state
 
 REVIEWS = "reviews"
 REPLY = "community.review_reply"
@@ -129,11 +130,6 @@ NAMES = (
     "Sunita R.", "Imran", "Lakshmi", "Dev P.", "Farah", "Joseph M.", "Ananya", "Harpreet",
     "Rohan D.", "Zoya", "Suresh", "Tanvi B.", "Aditya", "Nisha G.", "Manoj", "Kavya",
 )  # fmt: skip
-# The replies this process's twins sent, by account and review: a read shows the last one,
-# as the platform would (the App Store keeps one response; Google one reply). Held in memory
-# only, so another process's read does not show it; ``mos.reputation.service.ingest`` keeps a
-# verified reply a read leaves out.
-_SENT: dict[tuple[str, str], tuple[str, datetime]] = {}
 # An account gets fewer reviews than this a day.
 MAX_A_DAY = 3
 BLOCK_DAYS = 100
@@ -245,9 +241,14 @@ def _text(account_ref: str, day: date, i: int, rating: int) -> str:
     return f"{stories[story].format(**places)} {endings[at % len(endings)]}".strip()
 
 
+@shared_state("_sent")
 class SimulatedReviews:
     def __init__(self, spec: ReviewPlatform) -> None:
         self.spec = spec
+        # The replies the twin was sent, by account and review: a read shows the last one,
+        # as the platform does (the App Store keeps one response, Google one reply). Shared
+        # between processes (``shared``), so the worker's sync sees the API's send.
+        self._sent: dict[tuple[str, str], tuple[str, datetime]] = {}
         self.profile = CapabilityProfile(
             platform=spec.platform,
             version="1",
@@ -307,7 +308,7 @@ class SimulatedReviews:
             found += self.reviews_on(account.account_ref, day)
             day += timedelta(days=1)
         for i, r in enumerate(found):
-            ours = _SENT.get((account.account_ref, r.platform_review_id))
+            ours = self._sent.get((account.account_ref, r.platform_review_id))
             if ours is not None:
                 found[i] = replace(r, reply_text=ours[0], replied_at=ours[1])
         payload = {
@@ -353,7 +354,7 @@ class SimulatedReviews:
             return ExecutionResult("unknown", None, b"", "simulated timeout after send")
         ref = self._ref(account, action)
         review = str(action.payload.get("review_ref", ""))
-        _SENT[(account.account_ref, review)] = (text, datetime.now(UTC))
+        self._sent[(account.account_ref, review)] = (text, datetime.now(UTC))
         raw = json.dumps({"id": ref, "review": action.payload.get("review_ref")}).encode()
         return ExecutionResult("succeeded", ref, raw)
 

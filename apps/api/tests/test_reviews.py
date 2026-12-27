@@ -16,6 +16,7 @@ from sqlalchemy import exists, func, select, update
 from sqlalchemy.orm import aliased
 
 from mos.audit.models import AuditEvent
+from mos.connectors import registry
 from mos.connectors.sdk import ReviewRead
 from mos.connectors.simulated import reviews as simulated_reviews
 from mos.core.db import OrgContext, tenant_session
@@ -393,7 +394,9 @@ async def test_the_next_sync_keeps_a_reply_the_brand_sent(
     assert (after["status"], after["reply_text"]) == ("replied", ask["text"])
     assert "needs_reply" not in after["flags"]
     # A read from somewhere that does not hold it yet (another worker) keeps it too.
-    simulated_reviews._SENT.clear()
+    twin = registry.get("simulated_app_store")
+    assert isinstance(twin, simulated_reviews.SimulatedReviews)
+    twin._sent.clear()
     after = await resync_and_get()
     assert (after["status"], after["reply_text"]) == ("replied", ask["text"])
     assert after["replied_at"]

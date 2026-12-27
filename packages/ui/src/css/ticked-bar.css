@@ -4,13 +4,14 @@
  * is ticked and the bar is out of view, a one-line mos-ticked-float (frosted glass, the count
  * in mos-ticked-count and a button) floats at the bottom of the screen and goes to it.
  */
+/* It sits inside the list's card, so it is flat: a hairline above it, no box of its own (a box
+   inside a box, owner's rule; r6-04). The floating mos-ticked-float keeps its own frame. */
 .mos-ticked-bar {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  padding: 0.75rem;
-  border-radius: 20px;
-  border: 1px solid color-mix(in srgb, var(--mos-border) 80%, transparent);
+  padding: 0.75rem 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--mos-border) 60%, transparent);
 }
 /* The bar that floats at the bottom of the screen once rows are ticked and the actions are out of
    view: one line, the count and a button that goes to the actions. */

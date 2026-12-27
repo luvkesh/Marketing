@@ -88,6 +88,9 @@
   --mos-field: rgb(255 255 255 / 0.7);
   /* The arrow of a dropdown (mos-select), in the muted text colour of the theme. */
   --mos-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.25l4 4 4-4' fill='none' stroke='%2366666b' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* What an empty date or time field shows (mos-date), in the muted text colour of the theme. */
+  --mos-date-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 20'%3E%3Ctext x='0' y='15' font-family='system-ui,-apple-system,Segoe UI,sans-serif' font-size='16' fill='%2366666b'%3Edd/mm/yyyy%3C/text%3E%3C/svg%3E");
+  --mos-time-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 20'%3E%3Ctext x='0' y='15' font-family='system-ui,-apple-system,Segoe UI,sans-serif' font-size='16' fill='%2366666b'%3Ehh:mm%3C/text%3E%3C/svg%3E");
   /*
    * Elevation: three soft levels (cards, popovers, panels), and the lift under a card.
    * Cards, tiles and panels stack with as little as 12px between them, and the next one
@@ -156,6 +159,9 @@
   --mos-knob-shadow: 0 8px 18px -4px rgb(0 0 0 / 0.7), 0 2px 5px rgb(0 0 0 / 0.5);
   --mos-field: rgb(255 255 255 / 0.06);
   --mos-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.25l4 4 4-4' fill='none' stroke='%23a1a1a6' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* What an empty date or time field shows (mos-date), in the muted text colour of the theme. */
+  --mos-date-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 20'%3E%3Ctext x='0' y='15' font-family='system-ui,-apple-system,Segoe UI,sans-serif' font-size='16' fill='%23a1a1a6'%3Edd/mm/yyyy%3C/text%3E%3C/svg%3E");
+  --mos-time-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 20'%3E%3Ctext x='0' y='15' font-family='system-ui,-apple-system,Segoe UI,sans-serif' font-size='16' fill='%23a1a1a6'%3Ehh:mm%3C/text%3E%3C/svg%3E");
   --mos-lift: 0 1px 2px rgb(0 0 0 / 0.04), 0 5px 12px -5px rgb(0 0 0 / 0.12);
   --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.5);
   --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), 0 3px 8px -1px rgb(0 0 0 / 0.35);
@@ -212,6 +218,9 @@
     --mos-knob-shadow: 0 8px 18px -4px rgb(0 0 0 / 0.7), 0 2px 5px rgb(0 0 0 / 0.5);
     --mos-field: rgb(255 255 255 / 0.06);
     --mos-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.25l4 4 4-4' fill='none' stroke='%23a1a1a6' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    /* What an empty date or time field shows (mos-date), in the muted text colour of the theme. */
+    --mos-date-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 20'%3E%3Ctext x='0' y='15' font-family='system-ui,-apple-system,Segoe UI,sans-serif' font-size='16' fill='%23a1a1a6'%3Edd/mm/yyyy%3C/text%3E%3C/svg%3E");
+    --mos-time-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 20'%3E%3Ctext x='0' y='15' font-family='system-ui,-apple-system,Segoe UI,sans-serif' font-size='16' fill='%23a1a1a6'%3Ehh:mm%3C/text%3E%3C/svg%3E");
     --mos-lift: 0 1px 2px rgb(0 0 0 / 0.04), 0 5px 12px -5px rgb(0 0 0 / 0.12);
     --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.5);
     --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), 0 3px 8px -1px rgb(0 0 0 / 0.35);
@@ -513,6 +522,34 @@ em.mos-premium {
 .mos-scroll-x > * {
   flex-shrink: 0;
 }
+/* A one-line row that scrolls sideways (mos-segmented, mos-scroll-x): where the browser has
+   scroll-driven animations, the edge with more to see fades out, as mos-table-scroll's does.
+   A row that fits has no scroll timeline, so no fade (the mask is set by the animation only). */
+@supports (animation-timeline: scroll()) {
+  .mos-segmented:not(.mos-segmented-wrap),
+  .mos-scroll-x {
+    animation: mos-edge-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+@keyframes mos-edge-fade {
+  0% {
+    --mos-fade-start: 0px;
+    --mos-fade-end: 2rem;
+    mask-image: linear-gradient(to right, transparent, black var(--mos-fade-start), black calc(100% - var(--mos-fade-end)), transparent);
+  }
+  10% {
+    --mos-fade-start: 2rem;
+  }
+  90% {
+    --mos-fade-end: 2rem;
+  }
+  100% {
+    --mos-fade-start: 2rem;
+    --mos-fade-end: 0px;
+    mask-image: linear-gradient(to right, transparent, black var(--mos-fade-start), black calc(100% - var(--mos-fade-end)), transparent);
+  }
+}
 .mos-segmented > a,
 .mos-segmented > span {
   flex-shrink: 0;
@@ -530,14 +567,12 @@ em.mos-premium {
 .mos-segmented > a:hover {
   color: var(--mos-text);
 }
-/* On a phone a track that is wider than the screen wraps onto more rows (a rounded box
-   instead of a pill), so every choice shows: a sideways-scrolling track hid its last items
-   with no sign there were more. Items get a finger-sized height. */
+/* One rule for tab and filter rows on a phone (r5-03): the track stays one line and scrolls
+   sideways, as the Segmented choices do (mos-scroll-x); the edge with more to see fades out
+   (mos-edge-fade below), so a hidden last tab reads as "more this way". mos-segmented-wrap
+   is the opt-in for a row that should flow onto more lines instead. Items get a
+   finger-sized height. */
 @media (max-width: 639.98px) {
-  .mos-segmented {
-    flex-wrap: wrap;
-    border-radius: 1.25rem;
-  }
   .mos-segmented > a,
   .mos-segmented > span,
   .mos-segmented > button,
@@ -610,7 +645,8 @@ em.mos-premium {
    line (centred); `mos-segmented-even` fills the width with equal-width options. */
 .mos-segmented-wrap {
   flex-wrap: wrap;
-  justify-content: center;
+  /* Rows read left to right, as text does: a centred second row floated in the middle. */
+  justify-content: flex-start;
   overflow: visible;
   border-radius: 22px;
 }
@@ -683,11 +719,29 @@ em.mos-premium {
  * An empty date or time field (Input with a date or time type, mos-date). Safari draws an
  * empty one with today's date and 12:30 PM, which reads as a real value, mostly in the dark
  * theme (w1 #3). While it is empty (data-empty, set by DateInput) and not being typed in,
- * its text is hidden, so it looks empty in every browser; the calendar button stays, and the
+ * its text is hidden, so it looks empty in every browser, and a muted "dd/mm/yyyy" (or
+ * "hh:mm") shows instead; the calendar button stays where the browser draws one, and the
  * field's hint says what an empty field means. Typing in it shows the parts again.
  */
 .mos-date[data-empty]:not(:focus)::-webkit-datetime-edit {
   opacity: 0;
+}
+/* In its place, a muted "dd/mm/yyyy" or "hh:mm", as a placeholder would, so an empty field
+   still reads as a field to tap (iOS Safari draws no calendar button, r5-04). It grows with
+   the field's text size and goes while the field is being typed in. */
+.mos-date[data-empty]:not(:focus) {
+  background-image: var(--mos-date-empty);
+  background-repeat: no-repeat;
+  background-position: left 0.875rem center;
+  background-size: auto 1.25em;
+}
+.mos-date[type="time"][data-empty]:not(:focus) {
+  background-image: var(--mos-time-empty);
+}
+@media (forced-colors: active) {
+  .mos-date[data-empty]:not(:focus) {
+    background-image: none;
+  }
 }
 
 /* A liquid glass range slider: a slim emerald track and a clear glass pill knob that the

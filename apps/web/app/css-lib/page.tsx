@@ -326,7 +326,7 @@ export default function CssLibrary() {
             <Field id="lib-when" label="Date and time that may be left empty (mos-date)" hint="Input with a date or time type. While it is empty its text is hidden (data-empty), as Safari would show today at 12:30 PM.">
               <Input id="lib-when" type="datetime-local" />
             </Field>
-            <Field id="lib-date" label="Date that may be left empty (DateInput)" hint="Leave empty for no limit. mos-date with data-empty: Safari's painted-in date is hidden until focus.">
+            <Field id="lib-date" label="Date that may be left empty (DateInput)" hint="Leave empty for no limit. mos-date with data-empty: Safari's painted-in date is hidden until focus, and a muted dd/mm/yyyy (hh:mm for a time) shows instead.">
               <DateInput id="lib-date" name="lib_date" />
             </Field>
             <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3">
@@ -442,7 +442,7 @@ export default function CssLibrary() {
                 </div>
               </div>
               <div>
-                <p className="mb-2 text-[13px] font-medium">mos-segmented-even (fills the width) · mos-segmented-wrap (many options wrap)</p>
+                <p className="mb-2 text-[13px] font-medium">mos-segmented-even (fills the width) · mos-segmented-wrap (many options wrap, left to right). A plain mos-segmented stays one line and scrolls sideways on a phone, its cut-off edge fading out</p>
                 <div role="group" aria-label="Example even switcher" className="mos-segmented mos-segmented-even max-w-sm">
                   <button type="button" aria-pressed="false">
                     Ask me
@@ -700,7 +700,7 @@ export default function CssLibrary() {
                   <p className="mos-ticked-count">3 contacts ticked</p>
                   <p className="text-sm text-fg-muted">
                     Ticked bar (mos-ticked-bar, mos-ticked-count; TickedBar in apps/web): the actions for the rows ticked in a long
-                    list, at the end of the list. Once a row is ticked and this is out of view, the one-line mos-ticked-float
+                    list, flat at the end of the list's card (a hairline above, no box of its own). Once a row is ticked and this is out of view, the one-line mos-ticked-float
                     below floats at the bottom of the screen with the count and a button that goes here.
                   </p>
                   <div className="flex flex-wrap gap-2">

@@ -72,6 +72,11 @@ export interface ShellAccount {
  * both, since each opens it with its own rights), leaving out the business as the account
  * this page acts as (`currentSlot`; null leaves the business out under every account).
  */
+
+/** Brand pages whose words all come from the message catalogues (lib/i18n): they take the
+ * person's language; every other page is marked as English. */
+const LOCALIZED_PAGES = new Set(["preferences"]);
+
 export function switchTargets(
   accounts: readonly ShellAccount[],
   currentOrg: string,
@@ -248,12 +253,12 @@ export function AppShell({
       <BusinessMark id={orgId} name={orgName} size="md" />
       {narrow ? null : (
         <div className="min-w-0 flex-1">
-          <Link href="/o" title={orgName} className="block truncate text-[0.75rem] text-fg-muted hover:text-fg pointer-coarse:py-1">
+          <Link href="/o" title={orgName} className="flex min-h-6 items-center truncate text-[0.75rem] text-fg-muted hover:text-fg pointer-coarse:py-1">
             {orgName}
           </Link>
           {others.length || mayAddBrand ? (
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex w-full items-center gap-1 rounded-sm text-left text-sm font-semibold hover:text-accent-strong pointer-coarse:min-h-10">
+              <DropdownMenuTrigger className="flex min-h-6 w-full items-center gap-1 rounded-sm text-left text-sm font-semibold hover:text-accent-strong pointer-coarse:min-h-10">
                 <span className="truncate" title={brand.name}>
                   {brand.name}
                 </span>
@@ -601,6 +606,9 @@ export function AppShell({
           <main
             id="main"
             tabIndex={-1}
+            // Only the menu and the pages in LOCALIZED_PAGES are translated: the rest of a page is
+            // English, so a screen reader set to Hindi reads it with an English voice (WCAG 3.1.2).
+            lang={LOCALIZED_PAGES.has(segmentOf(pathname, base) ?? "") ? undefined : "en-IN"}
             className="min-w-0 flex-1 px-4 py-8 outline-none sm:px-6 lg:px-8"
             data-page-art={pageArt ? "" : undefined}
             style={pageArt ? ({ "--page-art": pageArt } as CSSProperties) : undefined}

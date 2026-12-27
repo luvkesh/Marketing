@@ -34,6 +34,7 @@ import {
   VIDEO_TYPE,
   wordsLimitProblem,
 } from "@/lib/create-box";
+import { announce } from "@/lib/focus";
 import type { FormState } from "@/lib/form";
 import { fieldsOf } from "@/lib/form-fields";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -393,7 +394,7 @@ export function CreateBox({
           type="file"
           multiple
           accept="image/png,image/jpeg,image/webp,video/mp4"
-          aria-label="Add pictures and videos"
+          aria-label="Drop pictures and videos here, or choose files"
           disabled={!hydrated}
           onChange={(e) => add(e.currentTarget.files)}
         />
@@ -413,8 +414,15 @@ export function CreateBox({
               <span className="mos-create-file-name" title={f.file.name}>
                 {f.file.name}
               </span>
-              <button type="button" className="mos-create-file-remove" aria-label={`Remove ${f.file.name}`} onClick={() => remove(f.key)}>
-                <X className="size-3.5" />
+              <button type="button" className="mos-create-file-remove" aria-label={`Remove ${f.file.name}`}
+                onClick={() => {
+                  remove(f.key);
+                  announce(`${f.file.name} removed`);
+                  // The pressed button goes with the file: back to the drop box.
+                  input.current?.focus();
+                }}
+              >
+                <X aria-hidden="true" className="size-3.5" />
               </button>
             </li>
           ))}
@@ -443,7 +451,18 @@ export function CreateBox({
               />
             </Field>
           </div>
-          <Button type="button" variant="secondary" onClick={addLink} disabled={!draftLink.trim()}>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              if (!draftLink.trim()) return;
+              addLink();
+              announce("Link added");
+              // The box empties: focus stays where the next link is typed.
+              document.getElementById("create-link")?.focus();
+            }}
+            aria-disabled={!draftLink.trim() || undefined}
+          >
             Add link
           </Button>
         </div>
@@ -457,9 +476,13 @@ export function CreateBox({
                   type="button"
                   className="mos-chip-remove"
                   aria-label={`Remove ${l}`}
-                  onClick={() => setLinks((x) => x.filter((y) => y !== l))}
+                  onClick={() => {
+                    setLinks((x) => x.filter((y) => y !== l));
+                    announce(`${l} removed`);
+                    document.getElementById("create-link")?.focus();
+                  }}
                 >
-                  <X className="size-3.5" />
+                  <X aria-hidden="true" className="size-3.5" />
                 </button>
               </li>
             ))}

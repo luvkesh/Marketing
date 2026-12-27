@@ -17,6 +17,7 @@ import {
   segments,
 } from "@/lib/draft-notes";
 import { addDraftNote, answerDraftNote, askAiForNotes, applyDraftNotes, settleDraftNote } from "@/app/o/[org]/b/[brand]/studio/actions";
+import { scrollBehavior } from "@/lib/focus";
 
 import { ActionForm } from "./action-form";
 import { Art } from "./art";
@@ -264,7 +265,7 @@ export function DraftNotesPanel({
       requestAnimationFrame(() => {
         // Not for touch: scrolling away would leave the selection's handles off screen.
         if (!focus) return;
-        form.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        form.current?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
         document.getElementById("note-replacement")?.focus();
       });
     };

@@ -1,5 +1,5 @@
 import { Label as LabelPrimitive } from "radix-ui";
-import type { ComponentProps, InputHTMLAttributes, ReactNode } from "react";
+import { cloneElement, isValidElement, type ComponentProps, type InputHTMLAttributes, type ReactNode } from "react";
 
 import { cn } from "./cn";
 import { EmptyAwareInput } from "./date-input";
@@ -69,10 +69,21 @@ export function Field({
   error?: string;
   children: ReactNode;
 }) {
+  // The hint or error is read with the field: the control (the child with the same id) gets
+  // aria-describedby, and aria-invalid while there is an error.
+  const note = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+  const described =
+    note && isValidElement<{ id?: string; "aria-describedby"?: string; "aria-invalid"?: boolean | "true" | "false" }>(children) &&
+    children.props.id === id
+      ? cloneElement(children, {
+          "aria-describedby": [children.props["aria-describedby"], note].filter(Boolean).join(" "),
+          ...(error ? { "aria-invalid": true } : {}),
+        })
+      : children;
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
-      {children}
+      {described}
       {error ? (
         <p id={`${id}-error`} className="text-[0.8125rem] text-danger" role="alert">
           {error}

@@ -15,6 +15,9 @@ export const buttonVariants = cva(
     "inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-full text-center font-medium",
     "transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-soft",
     "active:translate-y-px disabled:pointer-events-none disabled:opacity-50",
+    // A form's button while it saves: aria-disabled, not disabled, so keyboard focus stays on
+    // it (a disabled button drops focus to the page). The form ignores presses meanwhile.
+    "aria-disabled:cursor-progress aria-disabled:opacity-50",
     // Focus is a solid 2px outline, as everywhere else: a box-shadow ring was erased by the filled
     // button's own shadow (styles.css) and is dropped in forced colours.
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",

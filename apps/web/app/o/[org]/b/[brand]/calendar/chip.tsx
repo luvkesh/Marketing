@@ -14,6 +14,7 @@ import {
 
 import { ChannelTile } from "@/components/channel-logo";
 import { channelColour, type Entry, ENTRY_STATUS, onDay, placement, timeOf } from "@/lib/calendar";
+import { scrollBehavior } from "@/lib/focus";
 import { STATUS_ICON } from "@/lib/calendar-icons";
 import { isOverdue, TIME_PASSED, TIME_PASSED_WORDS } from "@/lib/calendar-past";
 import type { FormState } from "@/lib/form";
@@ -444,7 +445,7 @@ export function planOn(day: string) {
   if (!field) return;
   field.value = day;
   const topic = document.getElementById("new-topic");
-  (topic ?? field).scrollIntoView({ block: "center", behavior: "smooth" });
+  (topic ?? field).scrollIntoView({ block: "center", behavior: scrollBehavior() });
   topic?.focus({ preventScroll: true });
 }
 

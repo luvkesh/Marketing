@@ -35,6 +35,10 @@ export function PlacePicker({
   const [region, setRegion] = useState("IN-MH");
   const [city, setCity] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
+  // Said to a screen reader after a place is added or removed.
+  const [said, setSaid] = useState("");
+  const chips = useRef<HTMLUListElement>(null);
+  const kindSelect = useRef<HTMLSelectElement>(null);
   const countries = useMemo(
     () => placeCountries().map((c) => [c, countryName(c, "en-IN")] as const).sort((a, b) => a[1].localeCompare(b[1])),
     [],
@@ -76,6 +80,7 @@ export function PlacePicker({
     if (wrong) return setProblem(wrong);
     setProblem(null);
     setCodes(next);
+    setSaid(`${placeLabel(place.code, nameOf)} added`);
     if (kind === "city") setCity("");
   };
 
@@ -85,8 +90,8 @@ export function PlacePicker({
         {legend}
       </legend>
       <input ref={hidden} type="hidden" name={name} value={codes.join(", ")} data-restores="1" />
-      <ul className="mos-chips" aria-labelledby={`${id}-legend`}>
-        {codes.map((c) => (
+      <ul ref={chips} className="mos-chips" aria-labelledby={`${id}-legend`}>
+        {codes.map((c, i) => (
           <li key={c} className="mos-chip" data-on="">
             <MapPin aria-hidden="true" className="size-3.5" />
             {placeLabel(c, nameOf)}
@@ -94,7 +99,18 @@ export function PlacePicker({
               type="button"
               className="mos-chip-remove"
               aria-label={`Remove ${placeLabel(c, nameOf)}`}
-              onClick={() => setCodes((l) => l.filter((x) => x !== c))}
+              data-chip-remove={i}
+              onClick={() => {
+                const rest = codes.filter((x) => x !== c);
+                setCodes(rest);
+                setSaid(`${placeLabel(c, nameOf)} removed`);
+                // The pressed button goes with its chip: focus the next chip's, else the picker.
+                const next = Math.min(i, rest.length - 1);
+                requestAnimationFrame(() => {
+                  const target = next >= 0 ? chips.current?.querySelector<HTMLElement>(`[data-chip-remove="${next}"]`) : null;
+                  (target ?? kindSelect.current)?.focus();
+                });
+              }}
             >
               <X aria-hidden="true" className="size-3.5" />
             </button>
@@ -102,8 +118,11 @@ export function PlacePicker({
         ))}
         {codes.length === 0 ? <li className="text-[0.8125rem] text-fg-muted">No places yet.</li> : null}
       </ul>
+      <p className="sr-only" aria-live="polite">
+        {said}
+      </p>
       <div className="flex flex-wrap items-end gap-2">
-        <Select aria-label="Kind of place" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className="w-auto max-w-full min-w-0">
+        <Select ref={kindSelect} aria-label="Kind of place" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className="w-auto max-w-full min-w-0">
           {kinds.includes("country") ? <option value="country">A country</option> : null}
           {kinds.includes("region") ? <option value="region">A state in India</option> : null}
           {kinds.includes("city") ? <option value="city">A city in India</option> : null}

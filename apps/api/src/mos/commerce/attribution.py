@@ -30,7 +30,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from decimal import ROUND_HALF_EVEN, Decimal
-from typing import Final, Literal
+from typing import Final, Literal, cast
 from uuid import UUID
 
 from sqlalchemy import select
@@ -87,6 +87,11 @@ def split(amount: int, parts: Sequence[tuple[int, int]]) -> list[int]:
     """``amount`` minor units split by fractions that add up to one: whole units, the
     remainder to the largest fractional parts first (then the earliest), so they add up to
     ``amount`` exactly."""
+    if len(parts) == 1:
+        # The common case (first and last touch): the same result in whole numbers.
+        ((n, d),) = parts
+        whole_one = amount * n // d
+        return [whole_one + 1 if amount - whole_one > 0 else whole_one]
     exact = [Decimal(amount) * n / d for n, d in parts]
     whole = [int(x.to_integral_value(rounding="ROUND_FLOOR")) for x in exact]
     left = amount - sum(whole)
@@ -231,6 +236,70 @@ def _unavailable(report: Report, reason: str) -> Report:
     return report
 
 
+_Parts = list[tuple[int, int, str, UUID | None]]
+
+
+async def _orders(
+    session: AsyncSession, brand_id: UUID, start: datetime, end: datetime, realm: str
+) -> list[tuple[UUID, str, int, int | None]]:
+    """The window's counted orders: id, currency, net value after refunds, kept margin."""
+    rows = await session.execute(
+        select(
+            CustomerOrder.id,
+            CustomerOrder.currency,
+            CustomerOrder.value_minor - CustomerOrder.refunded_minor,
+            kept_margin(),
+        ).where(
+            CustomerOrder.brand_id == brand_id,
+            CustomerOrder.data_realm == realm,
+            CustomerOrder.ordered_at >= start,
+            CustomerOrder.ordered_at < end,
+            counted(),
+        )
+    )
+    return [(oid, currency, int(net), margin) for oid, currency, net, margin in rows.all()]
+
+
+async def _credits(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: datetime,
+    end: datetime,
+    models: Sequence[Model],
+    realm: str,
+) -> dict[Model, dict[UUID, _Parts]]:
+    """Each model's shares of the window's orders, per order, oldest touchpoint first: one
+    query for all the models."""
+    rows = await session.execute(
+        select(
+            AttributionRecord.model,
+            AttributionRecord.order_id,
+            AttributionRecord.share_num,
+            AttributionRecord.share_den,
+            OrderTouchpoint.channel,
+            OrderTouchpoint.campaign_ref,
+        )
+        .join(OrderTouchpoint, OrderTouchpoint.id == AttributionRecord.touchpoint_id)
+        .join(CustomerOrder, CustomerOrder.id == AttributionRecord.order_id)
+        .where(
+            AttributionRecord.brand_id == brand_id,
+            AttributionRecord.model.in_(models),
+            # Lets the window's index on orders serve the join (the records alone span all
+            # of the brand's history).
+            CustomerOrder.brand_id == brand_id,
+            CustomerOrder.data_realm == realm,
+            CustomerOrder.ordered_at >= start,
+            CustomerOrder.ordered_at < end,
+            counted(),
+        )
+        .order_by(AttributionRecord.order_id, OrderTouchpoint.position)
+    )
+    out: dict[Model, dict[UUID, _Parts]] = {m: defaultdict(list) for m in models}
+    for model, order_id, num, den, channel, campaign_ref in rows.all():
+        out[cast(Model, model)][order_id].append((num, den, channel, campaign_ref))
+    return out
+
+
 async def report(
     session: AsyncSession,
     brand_id: UUID,
@@ -242,48 +311,35 @@ async def report(
 ) -> Report:
     """Revenue per channel and per our campaign under one model, for orders placed in
     ``[start, end)``."""
-    orders = (
-        await session.execute(
-            select(
-                CustomerOrder.id,
-                CustomerOrder.currency,
-                CustomerOrder.value_minor - CustomerOrder.refunded_minor,
-            ).where(
-                CustomerOrder.brand_id == brand_id,
-                CustomerOrder.data_realm == realm,
-                CustomerOrder.ordered_at >= start,
-                CustomerOrder.ordered_at < end,
-                counted(),
-            )
-        )
-    ).all()
-    credits = (
-        await session.execute(
-            select(
-                AttributionRecord.order_id,
-                AttributionRecord.share_num,
-                AttributionRecord.share_den,
-                OrderTouchpoint.channel,
-                OrderTouchpoint.campaign_ref,
-                OrderTouchpoint.position,
-            )
-            .join(OrderTouchpoint, OrderTouchpoint.id == AttributionRecord.touchpoint_id)
-            .join(CustomerOrder, CustomerOrder.id == AttributionRecord.order_id)
-            .where(
-                AttributionRecord.brand_id == brand_id,
-                AttributionRecord.model == model,
-                CustomerOrder.data_realm == realm,
-                CustomerOrder.ordered_at >= start,
-                CustomerOrder.ordered_at < end,
-                counted(),
-            )
-            .order_by(AttributionRecord.order_id, OrderTouchpoint.position)
-        )
-    ).all()
-    by_order: dict[UUID, list[tuple[int, int, str, UUID | None]]] = defaultdict(list)
-    for order_id, num, den, channel, campaign_ref, _ in credits:
-        by_order[order_id].append((num, den, channel, campaign_ref))
+    return (await reports(session, brand_id, start, end, (model,), realm=realm))[model]
+
+
+async def reports(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: datetime,
+    end: datetime,
+    models: Sequence[Model] = MODELS,
+    *,
+    realm: str = "live",
+) -> dict[Model, Report]:
+    """``report`` for several models over one window, reading the orders and the shares
+    once."""
+    orders = await _orders(session, brand_id, start, end, realm)
+    credits = await _credits(session, brand_id, start, end, models, realm)
     minimum = await linear_min_coverage(session, brand_id)
+    return {m: _report(m, start, end, realm, orders, credits[m], minimum) for m in models}
+
+
+def _report(
+    model: Model,
+    start: datetime,
+    end: datetime,
+    realm: str,
+    orders: Sequence[tuple[UUID, str, int, int | None]],
+    by_order: dict[UUID, _Parts],
+    minimum: int,
+) -> Report:
     touched = sum(1 for o in orders if o[0] in by_order)
     coverage = (
         (Decimal(touched * 100) / len(orders)).quantize(Decimal("0.1"), ROUND_HALF_EVEN)
@@ -304,7 +360,7 @@ async def report(
     channel_sum: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0])
     campaign_sum: dict[tuple[str | None, str], list[int]] = defaultdict(lambda: [0, 0])
     loose: dict[str, list[int]] = defaultdict(lambda: [0, 0])
-    for order_id, currency, net in orders:
+    for order_id, currency, net, _ in orders:
         parts = by_order.get(order_id)
         if not parts:
             loose[currency][0] += int(net)
@@ -362,62 +418,48 @@ async def by_campaign(
     """Sales and margin credited to our campaigns (touchpoints tagged ``mos-<uuid>``) for
     orders placed in ``[start, end)``, split by the same shares as ``report``. A campaign
     with no credited order is not listed; the caller says why a value is missing."""
-    orders = {
-        oid: (currency, int(net), margin)
-        for oid, currency, net, margin in (
-            await session.execute(
-                select(
-                    CustomerOrder.id,
-                    CustomerOrder.currency,
-                    CustomerOrder.value_minor - CustomerOrder.refunded_minor,
-                    kept_margin(),
-                ).where(
-                    CustomerOrder.brand_id == brand_id,
-                    CustomerOrder.data_realm == realm,
-                    CustomerOrder.ordered_at >= start,
-                    CustomerOrder.ordered_at < end,
-                    counted(),
-                )
-            )
-        ).all()
-    }
+    orders = await _orders(session, brand_id, start, end, realm)
     if not orders:
         return []
-    credits = (
-        await session.execute(
-            select(
-                AttributionRecord.order_id,
-                AttributionRecord.share_num,
-                AttributionRecord.share_den,
-                OrderTouchpoint.campaign_ref,
-            )
-            .join(OrderTouchpoint, OrderTouchpoint.id == AttributionRecord.touchpoint_id)
-            .join(CustomerOrder, CustomerOrder.id == AttributionRecord.order_id)
-            .where(
-                AttributionRecord.brand_id == brand_id,
-                AttributionRecord.model == model,
-                CustomerOrder.data_realm == realm,
-                CustomerOrder.ordered_at >= start,
-                CustomerOrder.ordered_at < end,
-                counted(),
-            )
-            .order_by(AttributionRecord.order_id, OrderTouchpoint.position)
-        )
-    ).all()
-    by_order: dict[UUID, list[tuple[int, int, UUID | None]]] = defaultdict(list)
-    for order_id, num, den, campaign_ref in credits:
-        by_order[order_id].append((num, den, campaign_ref))
+    credits = await _credits(session, brand_id, start, end, (model,), realm)
+    return _campaign_credits(orders, credits[model])
+
+
+async def report_and_campaigns(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: datetime,
+    end: datetime,
+    model: Model,
+    *,
+    realm: str = "live",
+) -> tuple[Report, list[CampaignCredit]]:
+    """``report`` and, when it is ``ok``, ``by_campaign`` for one model and window, reading
+    the orders and the shares once."""
+    orders = await _orders(session, brand_id, start, end, realm)
+    by_order = (await _credits(session, brand_id, start, end, (model,), realm))[model]
+    minimum = await linear_min_coverage(session, brand_id)
+    found = _report(model, start, end, realm, orders, by_order, minimum)
+    if found.status != "ok":
+        return found, []
+    return found, _campaign_credits(orders, by_order)
+
+
+def _campaign_credits(
+    orders_in: Sequence[tuple[UUID, str, int, int | None]], by_order: dict[UUID, _Parts]
+) -> list[CampaignCredit]:
+    orders = {oid: (currency, net, margin) for oid, currency, net, margin in orders_in}
     # [credited, margin, orders, orders without margin] per (campaign, currency).
     sums: dict[tuple[UUID, str], list[int]] = defaultdict(lambda: [0, 0, 0, 0])
     for order_id, parts in by_order.items():
-        if order_id not in orders or not any(c is not None for _, _, c in parts):
+        if order_id not in orders or not any(c is not None for _, _, _, c in parts):
             continue
         currency, net, margin = orders[order_id]
-        shares = [(n, d) for n, d, _ in parts]
+        shares = [(n, d) for n, d, _, _ in parts]
         amounts = split(net, shares)
         margins = split(margin, shares) if margin is not None else [0] * len(parts)
         seen: set[UUID] = set()
-        for amount, kept, (_, _, campaign_ref) in zip(amounts, margins, parts, strict=True):
+        for amount, kept, (_, _, _, campaign_ref) in zip(amounts, margins, parts, strict=True):
             if campaign_ref is None:
                 continue
             line = sums[(campaign_ref, currency)]

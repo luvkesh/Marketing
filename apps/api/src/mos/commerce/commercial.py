@@ -273,10 +273,9 @@ async def summary(
     sales = await commerce.revenue(session, brand_id, win.start, win.end, realm=realm)
     customers = await _customers(session, brand_id, win, realm)
     ai_lines = await _ai_cost(session, brand_id, win, realm)
-    reports = {
-        m: await commerce.attribution_report(session, brand_id, win.start, win.end, m, realm=realm)
-        for m in attribution.MODELS
-    }
+    reports = await commerce.attribution_reports(
+        session, brand_id, win.start, win.end, attribution.MODELS, realm=realm
+    )
 
     spend_lines = []
     for currency in sorted({s.currency for s in spent}):

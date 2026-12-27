@@ -259,6 +259,19 @@ async def attribution_report(
     return await attribution.report(session, brand_id, start, end, model, realm=realm)
 
 
+async def attribution_reports(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: datetime,
+    end: datetime,
+    models: Sequence[attribution.Model] = attribution.MODELS,
+    *,
+    realm: Realm = "live",
+) -> dict[attribution.Model, attribution.Report]:
+    """``attribution_report`` for several models over one window, reading the orders once."""
+    return await attribution.reports(session, brand_id, start, end, models, realm=realm)
+
+
 async def platform_reported_figures(
     session: AsyncSession,
     brand_id: UUID,
@@ -304,3 +317,17 @@ async def campaign_credit(
     """Sales and margin credited to each of our campaigns under one attribution model, for
     orders placed in ``[start, end)``, per currency."""
     return await attribution.by_campaign(session, brand_id, start, end, model, realm=realm)
+
+
+async def attribution_report_and_campaign_credit(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: datetime,
+    end: datetime,
+    model: attribution.Model,
+    *,
+    realm: Realm = "live",
+) -> tuple[attribution.Report, list[attribution.CampaignCredit]]:
+    """``attribution_report`` and, when it is ``ok``, ``campaign_credit`` (else none), for
+    one model and window, reading the orders once."""
+    return await attribution.report_and_campaigns(session, brand_id, start, end, model, realm=realm)

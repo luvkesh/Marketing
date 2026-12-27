@@ -128,6 +128,7 @@ chapters:
           - { do: zoom, target: { role: table }, scale: 1.45, middle: true, line: 1 }
           - { do: ring, target: { role: table }, line: 1 }
           - { do: ring, target: { role: cell, name: Super Admin, exact: true }, line: 2 }
+          - { do: ring, target: { text: The business needs at least one Super Admin. }, line: 2 }
 
   - id: invite
     title: { en: Invite someone, hi: किसी को बुलाएँ }
@@ -250,6 +251,7 @@ chapters:
           - { do: scroll, target: { role: radiogroup, name: 1. Start from } }
           - { do: zoom, target: { role: radiogroup, name: 1. Start from }, scale: 1.5, middle: true, line: 0 }
           - { do: click, target: { text: Ads manager, exact: true }, line: 1 }
+          - { do: ring, target: { text: Runs ads and reads the results. No budgets. }, line: 1 }
           - { do: ring, target: { label: Name it }, line: 2 }
       - id: role-rights
         type: app

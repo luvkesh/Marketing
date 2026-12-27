@@ -132,7 +132,9 @@ chapters:
           - en: Below it is the list that always asks you first, whatever the level. Connecting or disconnecting an account, and changing these permissions.
             hi: उसके नीचे वह सूची है जो हमेशा पहले आपसे पूछती है, चाहे स्तर कुछ भी हो। खाता जोड़ना या हटाना, और इन अनुमतियों को बदलना।
         steps:
+          - { do: ring, target: { role: link, name: AI permissions, exact: true }, line: 0 }
           - { do: zoom, target: { role: region, name: Right now }, scale: 1.55, middle: true, line: 1 }
+          - { do: ring, target: { css: "[aria-label='Right now'] :text-is('Suggest only')" }, line: 1 }
           - { do: ring, target: { role: list, name: Always asks you first }, line: 2 }
           - { do: zoom, scale: 1 }
       - id: levels
@@ -251,6 +253,7 @@ chapters:
           - en: You can also pause the ad campaigns running on the ad platforms, with the tick box above the button.
             hi: बटन के ऊपर वाले टिक बॉक्स से, आप विज्ञापन प्लेटफ़ॉर्म पर चल रहे विज्ञापन अभियान भी रोक सकते हैं।
         steps:
+          - { do: ring, target: { role: link, name: Pause, exact: true }, line: 0 }
           - { do: zoom, target: { role: region, name: Active pauses }, scale: 1.4, middle: true, line: 0 }
           - { do: zoom, target: { role: region, name: Pause this brand }, scale: 1.7, middle: true, line: 1 }
           - { do: type, target: { label: Reason, nth: 0 }, text: Checking our prices before the sale., line: 1 }
@@ -269,6 +272,7 @@ chapters:
             hi: और किसी आपात स्थिति में, टीम का कोई भी व्यक्ति आपातकालीन स्टॉप पेज से सब कुछ रोक सकता है। इसे बुकमार्क कर लें!
         steps:
           - { do: zoom, target: { role: region, name: Active pauses }, scale: 1.5, middle: true, line: 0 }
+          - { do: ring, target: { css: "[aria-label='Active pauses'] dl" }, line: 0 }
           - { do: ring, target: { role: button, name: Lift this pause }, line: 1 }
           - { do: zoom, scale: 1 }
           - { do: zoom, target: { role: link, name: emergency stop }, scale: 1.5, middle: true, line: 2 }
@@ -292,6 +296,7 @@ chapters:
             hi: चलिए पक्का करते हैं कि कोई भी पोस्ट ऐसा वादा न करे जो आप निभा न सकें। “सामग्री में कुछ ख़ास शब्द” चुनें, और “आगे” दबाएँ।
             say_as: { content: noun }
         steps:
+          - { do: ring, target: { role: link, name: Rules, exact: true }, line: 0 }
           - { do: zoom, target: { role: region, name: Add a rule }, scale: 1.45, middle: true, line: 1 }
           - { do: click, target: { text: Content mentions certain words, exact: true }, line: 2 }
           - { do: click, target: { role: button, name: Next }, line: 2 }

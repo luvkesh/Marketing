@@ -44,7 +44,7 @@ chapters:
               - { art: icon-search, x: 56, y: 86, h: 24, enter: pop, idle: float, acts: [{ do: dim, line: 0, word: { en: started counting, hi: गिनना शुरू }, after: -0.2, to: 0.3 }, { do: leave, line: 1, after: -0.4, to: left }] }
               - { art: icon-hourglass, x: 76, y: 86, h: 26, line: 0, word: { en: how long, hi: कितनी देर }, after: -0.4, enter: drop, idle: float, acts: [{ do: glow, line: 1, word: { en: even further, hi: इससे भी आगे }, after: 0.0 }] }
             words:
-              - { kind: line, line: 0, word: { en: a click alone, hi: सिर्फ़ क्लिक }, after: -0.1, text: { en: "A click ≠ success", hi: "क्लिक ≠ कामयाबी" }, x: 56, y: 60, w: 50, size: 5.4, until: { line: 1, after: -0.4 } }
+              - { kind: line, line: 0, word: { en: a click alone, hi: सिर्फ़ क्लिक }, after: -0.1, text: { en: "A click is not success", hi: "क्लिक ही कामयाबी नहीं" }, x: 66, y: 42, w: 90, size: 6, until: { line: 1, after: -0.4 } }
               - { kind: stamp, style: board, tone: gold, line: 0, word: { en: how long, hi: कितनी देर }, after: -0.2, text: { en: "Watch time counts", hi: "वॉच टाइम गिनो" }, x: 66, y: 20, size: 5.2 }
               - { kind: count, line: 1, word: { en: twenty percent, hi: बीस प्रतिशत }, after: -0.3, to: 20, dur: 0.8, prefix: "−", suffix: "%", label: { en: "views, straight away", hi: "व्यूज़, तुरंत" }, x: 66, y: 46 }
             fx:

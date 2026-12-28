@@ -40,6 +40,8 @@ chapters:
               - { kind: bubble, line: 1, word: { en: We're tweeting, hi: हम HR }, after: -0.1, side: left, text: { en: "We're tweeting live from HR where we're all being fired! Exciting!!", hi: "हम HR से लाइव ट्वीट कर रहे हैं, जहाँ हम सबको निकाला जा रहा है! कमाल!!" }, accent: { en: "Exciting!!", hi: "कमाल!!" }, x: 67, y: 40, w: 98, size: 7, dur: 3.0 }
             shade:
               - { side: right, line: 0, after: -2, amt: 0.62, reach: 80 }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 28, text: { en: "Record shop", hi: "म्यूज़िक स्टोर" }, tall: { w: 18 } }
         say:
           - en: January, twenty thirteen. HMV, a British music chain, is letting people go.
             hi: जनवरी, दो हज़ार तेरह। ब्रिटेन की म्यूज़िक स्टोर चेन HMV लोगों को नौकरी से निकाल रही है।
@@ -161,6 +163,8 @@ chapters:
             hi: इसके बाद, उनके ब्रांड चुनें। “सभी ब्रांड” का मतलब है आपका हर ब्रांड, और बाद में जोड़ा गया हर ब्रांड भी।
           - en: Or choose Only these brands, and tick the ones they look after.
             hi: या “सिर्फ़ ये ब्रांड” चुनें, और उन पर टिक करें जिन्हें वे सँभालते हैं।
+          - en: Here, that is Sunrise Holidays.
+            hi: यहाँ, वह है Sunrise Holidays।
         steps:
           - { do: scroll, y: 160 }
           - { do: zoom, target: { css: "[aria-label='Invite someone'] [role=radiogroup]" }, scale: 1.6, middle: true, line: 0 }
@@ -168,7 +172,7 @@ chapters:
           - { do: click, target: { css: "[aria-label='Invite someone'] label:has-text('Only these brands')" }, line: 1 }
           - { do: scroll, y: 260 }
           - { do: zoom, target: { role: group, name: Brands to share }, scale: 1.6, middle: true, line: 1 }
-          - { do: click, target: { css: "[aria-label='Invite someone'] label:has-text('Sunrise Holidays')" }, line: 1 }
+          - { do: click, target: { css: "[aria-label='Invite someone'] label:has-text('Sunrise Holidays')" }, line: 2 }
       - id: invite-link
         type: app
         caption: { en: A link for you to send, hi: आपके भेजने के लिए एक लिंक }

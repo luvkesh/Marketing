@@ -123,9 +123,9 @@ chapters:
             cast:
               - { art: hero-assistant, x: 23, y: 97, h: 72, enter: fade, acts: [{ do: hop, line: 0, word: { en: stays public, hi: सबके सामने }, amt: 4 }, { do: shake, line: 2, word: { en: one-time code, hi: वन-टाइम कोड }, amt: 1.4 }] }
             words:
-              - { kind: card, line: 0, word: { en: stays public, hi: सबके सामने }, after: -0.1, icon: users, text: { en: "Public", hi: "सबके सामने" }, note: { en: "tips and fixes", hi: "सलाह और सुधार" }, x: 50, y: 30, w: 50, size: 5.2, until: { line: 2, after: -0.2 } }
-              - { kind: card, line: 1, word: { en: private message, hi: प्राइवेट मैसेज }, after: -0.1, icon: key, text: { en: "Private", hi: "प्राइवेट" }, note: { en: "money talk", hi: "पैसे की बात" }, x: 79, y: 30, w: 52, size: 5.2, until: { line: 2, after: -0.2 } }
-              - { kind: stamp, style: board, line: 2, word: { en: one-time code, hi: वन-टाइम कोड }, after: 0.0, text: { en: "No codes in comments", hi: "कमेंट में कोड नहीं" }, x: 64, y: 34, size: 6.8 }
+              - { kind: card, line: 0, word: { en: stays public, hi: सबके सामने }, after: -0.1, icon: users, text: { en: "Public", hi: "सबके सामने" }, note: { en: "tips and fixes", hi: "सलाह और सुधार" }, x: 50, y: 30, w: 48, size: 5.2, until: { line: 2, after: -0.2 } }
+              - { kind: card, line: 1, word: { en: private message, hi: प्राइवेट मैसेज }, after: -0.1, icon: key, text: { en: "Private", hi: "प्राइवेट" }, note: { en: "money talk", hi: "पैसे की बात" }, x: 79, y: 30, w: 48, size: 5.2, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: board, line: 2, word: { en: one-time code, hi: वन-टाइम कोड }, after: 0.0, text: { en: "No codes in comments", hi: "कमेंट में कोड नहीं" }, x: 63.5, y: 34, size: 6.2 }
             shade:
               - { side: right, line: 0, after: -2, amt: 0.45, reach: 70 }
         say:

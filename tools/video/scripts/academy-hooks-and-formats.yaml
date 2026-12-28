@@ -211,9 +211,9 @@ chapters:
               - { art: judge, x: 50, y: 58, h: 38, on_set: true, acts: [{ do: hop, line: 0, word: { en: retention chart, hi: रिटेंशन चार्ट }, amt: 3 }, { do: hop, line: 0, word: { en: skip rate, hi: स्किप रेट }, after: 0.3, amt: 4 }] }
               - { art: icon-chart-column, x: 24, y: 88, h: 26, line: 0, word: { en: retention chart, hi: रिटेंशन चार्ट }, after: -0.3, enter: drop, idle: float }
             words:
-              - { kind: line, line: 0, word: { en: It also began, hi: साथ ही }, after: -0.1, text: { en: "View rate", hi: "व्यू रेट" }, x: 76, y: 76, w: 40, size: 6, until: { line: 0, word: { en: skip rate, hi: स्किप रेट }, after: -0.1 } }
-              - { kind: stamp, style: board, tone: gold, line: 0, word: { en: skip rate, hi: स्किप रेट }, after: 0.0, text: { en: "Skip rate", hi: "स्किप रेट" }, x: 76, y: 76, size: 6 }
-              - { kind: line, line: 0, word: { en: first three seconds, hi: पहले तीन सेकंड }, after: -0.1, text: { en: "Skipped in the first 3 s", hi: "पहले 3 सेकंड में स्किप" }, x: 76, y: 90, w: 60, size: 4.6 }
+              - { kind: line, line: 0, word: { en: It also began, hi: साथ ही }, after: -0.1, text: { en: "View rate", hi: "व्यू रेट" }, x: 76, y: 71, w: 40, size: 6, until: { line: 0, word: { en: skip rate, hi: स्किप रेट }, after: -0.1 } }
+              - { kind: stamp, style: board, tone: gold, line: 0, word: { en: skip rate, hi: स्किप रेट }, after: 0.0, text: { en: "Skip rate", hi: "स्किप रेट" }, x: 76, y: 71, size: 6 }
+              - { kind: line, line: 0, word: { en: first three seconds, hi: पहले तीन सेकंड }, after: -0.1, text: { en: "Skipped in the first 3 s", hi: "पहले 3 सेकंड में स्किप" }, x: 76, y: 85, w: 60, size: 4.6 }
             shade:
               - { side: all, amt: 0.2 }
         say:

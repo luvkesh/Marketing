@@ -143,11 +143,11 @@ chapters:
             words:
               - { kind: bubble, line: 0, word: { en: lands, hi: उतरेगा }, after: -0.5, side: left, text: { en: "We land in Goa at 6 a.m. No hotel voucher. Booked??", hi: "सुबह 6 बजे गोवा उतर रहे हैं। होटल वाउचर नहीं। बुकिंग हुई है??" }, accent: { en: "Are we even booked??", hi: "बुकिंग हुई भी है??" }, x: 34, y: 34, w: 56, size: 5, dur: 1.6, dots: 0.2, until: { line: 1, after: -0.3 },
                   tall: { x: 50, y: 28, w: 84, size: 5 }, square: { x: 36, y: 28, w: 60, size: 4.4 } }
-              - { kind: count, line: 1, word: { en: three seconds, hi: तीन सेकंड }, after: -0.2, to: 3, dur: 0.6, label: { en: "seconds for an AI draft", hi: "सेकंड, AI के ड्राफ़्ट में" }, x: 40, y: 34, until: { line: 2, word: { en: next thirty, hi: अगले तीस }, after: -0.2 },
+              - { kind: count, line: 1, word: { en: three seconds, hi: तीन सेकंड }, after: -0.2, to: 3, dur: 0.6, label: { en: "seconds for an AI draft", hi: "सेकंड, AI के ड्राफ़्ट में" }, x: 53, y: 34, until: { line: 2, word: { en: next thirty, hi: अगले तीस }, after: -0.2 },
                   tall: { x: 50, y: 30 }, square: { x: 40, y: 30 } }
-              - { kind: count, line: 2, word: { en: next thirty, hi: अगले तीस }, after: -0.2, to: 30, dur: 0.8, label: { en: "seconds that are yours", hi: "सेकंड, जो आपके हैं" }, accent: { en: yours, hi: आपके }, x: 40, y: 30,
+              - { kind: count, line: 2, word: { en: next thirty, hi: अगले तीस }, after: -0.2, to: 30, dur: 0.8, label: { en: "seconds that are yours", hi: "सेकंड, जो आपके हैं" }, accent: { en: yours, hi: आपके }, x: 53, y: 30,
                   tall: { x: 50, y: 28 }, square: { x: 40, y: 26 } }
-              - { kind: line, line: 2, word: { en: as you, hi: आपके नाम से }, after: 0.05, text: { en: "It goes out as you", hi: "यह आपके नाम से जाता है" }, accent: { en: "It goes out as you", hi: "यह आपके नाम से जाता है" }, x: 56, y: 58, size: 6.1, w: 32,
+              - { kind: line, line: 2, word: { en: as you, hi: आपके नाम से }, after: 0.05, text: { en: "It goes out as you", hi: "यह आपके नाम से जाता है" }, accent: { en: "It goes out as you", hi: "यह आपके नाम से जाता है" }, x: 53, y: 58, size: 6.1, w: 32,
                   tall: { x: 50, y: 40, size: 5.1 , w: 84}, square: { x: 58, y: 56, size: 4.7 , w: 34} }
             fx:
               - { fx: quake, line: 2, word: { en: as you, hi: आपके नाम से }, after: 0.08, amt: 0.8 }
@@ -257,7 +257,7 @@ chapters:
             words:
               - { kind: bubble, line: 0, after: -0.2, side: left, text: { en: "“You are fully booked! We will refund you…”", hi: "“बुकिंग पक्की है! हम पैसे लौटा देंगे…”" }, x: 24, y: 46, w: 44, size: 4.6, dur: 0.6, dots: 0.1,
                   tall: { x: 50, y: 34, w: 84, size: 4.6 }, square: { x: 26, y: 40, w: 46, size: 3.8 } }
-              - { kind: stamp, style: luggage, line: 0, word: { en: says sorry, hi: माफ़ी माँगता }, after: -0.2, text: { en: "Sounds nice", hi: "सुनने में अच्छा" }, x: 22, y: 68, size: 4.6, rot: -3,
+              - { kind: stamp, style: luggage, line: 0, word: { en: says sorry, hi: माफ़ी माँगता }, after: -0.2, text: { en: "Sounds nice", hi: "सुनने में अच्छा" }, x: 22, y: 74, size: 4.6, rot: -3,
                   tall: { x: 30, y: 46, size: 4.0 }, square: { x: 26, y: 62, size: 3.6 } }
               - { kind: bubble, line: 0, word: { en: says sorry, hi: माफ़ी माँगता }, after: -0.1, side: right, text: { en: "“Sorry for the worry. A teammate is checking your booking now.”", hi: "“इस चिंता के लिए माफ़ी। हमारा एक साथी अभी आपकी बुकिंग जाँच रहा है।”" }, accent: { en: "Sorry", hi: "माफ़ी" }, x: 70, y: 48, w: 54, size: 4.6, dur: 1.2, dots: 0.2, until: { line: 1, after: -0.3 },
                   tall: { x: 50, y: 58, w: 84, size: 4.6 }, square: { x: 74, y: 40, w: 48, size: 3.8 } }
@@ -389,7 +389,7 @@ chapters:
             words:
               - { kind: count, line: 0, word: { en: twenty-four, hi: चौबीस }, after: -0.2, to: 24, dur: 1.0, label: { en: "hours to send an ordinary reply", hi: "घंटे, आम जवाब भेजने के लिए" }, accent: { en: ordinary reply, hi: आम जवाब }, x: 40, y: 34,
                   tall: { x: 50, y: 28 }, square: { x: 40, y: 28 } }
-              - { kind: card, line: 0, word: { en: Each new, hi: हर नया }, after: -0.2, icon: history, text: { en: "Each new message resets it", hi: "हर नया मैसेज इसे फिर शुरू करता है" }, x: 40, y: 58, w: 52, size: 4.6,
+              - { kind: card, line: 0, word: { en: Each new, hi: हर नया }, after: -0.2, icon: history, text: { en: "Each new message resets it", hi: "हर नया मैसेज इसे फिर शुरू करता है" }, x: 40, y: 61, w: 64, size: 4.6,
                   tall: { x: 50, y: 56, w: 84, size: 4.4 }, square: { x: 40, y: 62, w: 56, size: 4 } }
             fx:
               - { fx: dial, line: 0, word: { en: twenty-four, hi: चौबीस }, after: -0.3, at: [74, 50], size: 18, from: 0, parts: 24, steps: [{ line: 0, word: { en: opens, hi: खुलती }, to: 1, dur: 1.0 }, { line: 0, word: { en: Each new, hi: उसका हर }, to: 0.6, dur: 0.6 }, { line: 0, word: { en: resets, hi: फिर से }, to: 1, dur: 0.5 }],

@@ -74,7 +74,7 @@ chapters:
                   tall: { x: 50, y: 24 }, square: { x: 28, y: 32 } }
               - { kind: count, line: 2, after: 0.1, to: 820, dur: 1.0, label: { en: "never asked", hi: "से कभी पूछा नहीं" }, x: 62, y: 36, until: { line: 2, word: { en: two gatekeepers, hi: दो पहरेदार }, after: -0.5 },
                   tall: { x: 50, y: 40 }, square: { x: 72, y: 32 } }
-              - { kind: stamp, style: ribbon, tone: good, rot: -3, line: 2, word: { en: example numbers, hi: आँकड़े }, text: { en: "Example numbers. A real rule.", hi: "आँकड़े उदाहरण के। नियम असली।" }, accent: { en: A real rule., hi: नियम असली। }, x: 42, y: 60, size: 5.9, until: { line: 2, word: { en: two gatekeepers, hi: दो पहरेदार }, after: -0.5 },
+              - { kind: stamp, style: ribbon, tone: good, rot: -3, line: 2, word: { en: example numbers, hi: आँकड़े }, text: { en: "Example numbers. A real rule.", hi: "आँकड़े उदाहरण के। नियम असली।" }, accent: { en: A real rule., hi: नियम असली। }, x: 43, y: 65, size: 5.4, until: { line: 2, word: { en: two gatekeepers, hi: दो पहरेदार }, after: -0.5 },
                   tall: { x: 50, y: 56, size: 4.0 }, square: { x: 42, y: 56, size: 4.0 } }
               - { kind: line, line: 2, word: { en: two gatekeepers, hi: दो पहरेदार }, after: 0.2, text: { en: "Two gatekeepers are waiting.", hi: "आगे दो पहरेदार खड़े हैं।" }, accent: { en: Two gatekeepers, hi: दो पहरेदार }, x: 50, y: 34, w: 110, size: 8.4,
                   tall: { x: 50, y: 26, w: 86, size: 8.4 }, square: { x: 50, y: 28, w: 88, size: 6.4 } }

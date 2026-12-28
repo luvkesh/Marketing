@@ -220,10 +220,10 @@ chapters:
               - { art: icon-receipt, x: 60, y: 92, h: 28, line: 1, word: { en: next day, hi: अगले दिन }, after: -0.2, enter: drop, idle: none, shadow: 1 }
               - { art: icon-hourglass, x: 80, y: 92, h: 28, line: 2, word: { en: window closes, hi: बंद होने }, after: -0.2, enter: drop, idle: none, shadow: 1 }
             words:
-              - { kind: card, line: 0, word: { en: first minute, hi: पहले मिनट }, after: 0.0, text: { en: "Minute 1", hi: "पहला मिनट" }, note: { en: "price, a question", hi: "दाम, एक सवाल" }, x: 20, y: 50, w: 36, size: 5 }
-              - { kind: card, line: 1, word: { en: same day, hi: उसी दिन }, after: 0.0, text: { en: "Same day", hi: "उसी दिन" }, note: { en: "a Flow", hi: "एक फ़्लो" }, x: 40, y: 50, w: 36, size: 5 }
-              - { kind: card, line: 1, word: { en: next day, hi: अगले दिन }, after: 0.0, text: { en: "Next day", hi: "अगले दिन" }, note: { en: "quote, pay", hi: "कोटेशन, पेमेंट" }, x: 60, y: 50, w: 36, size: 5 }
-              - { kind: card, line: 2, word: { en: window closes, hi: बंद होने }, after: 0.0, text: { en: "By day 7", hi: "7वें दिन से पहले" }, note: { en: "one honest reminder", hi: "एक सच्ची याद" }, x: 80, y: 50, w: 36, size: 5 }
+              - { kind: card, line: 0, word: { en: first minute, hi: पहले मिनट }, after: 0.0, text: { en: "Minute 1", hi: "पहला मिनट" }, note: { en: "price, a question", hi: "दाम, एक सवाल" }, x: 20, y: 50, w: 33, size: 4.6 }
+              - { kind: card, line: 1, word: { en: same day, hi: उसी दिन }, after: 0.0, text: { en: "Same day", hi: "उसी दिन" }, note: { en: "a Flow", hi: "एक फ़्लो" }, x: 40, y: 50, w: 33, size: 4.6 }
+              - { kind: card, line: 1, word: { en: next day, hi: अगले दिन }, after: 0.0, text: { en: "Next day", hi: "अगले दिन" }, note: { en: "quote, pay", hi: "कोटेशन, पेमेंट" }, x: 60, y: 50, w: 33, size: 4.6 }
+              - { kind: card, line: 2, word: { en: window closes, hi: बंद होने }, after: 0.0, text: { en: "By day 7", hi: "7वें दिन से पहले" }, note: { en: "one honest reminder", hi: "एक सच्ची याद" }, x: 80, y: 50, w: 33, size: 4.6 }
               - { kind: stamp, style: board, line: 2, word: { en: Every one, hi: इनमें से हर }, after: 0.0, text: { en: "All free", hi: "सब मुफ़्त" }, x: 50, y: 22, size: 8 }
         say:
           - en: So plan the whole sale inside the free window. In the first minute, the price and one question.

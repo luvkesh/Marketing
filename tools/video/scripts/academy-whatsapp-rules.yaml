@@ -88,10 +88,10 @@ chapters:
               - { art: icon-message-circle, x: 80, y: 94, h: 26, line: 2, word: { en: service messages, hi: सर्विस मैसेज }, after: -0.2, enter: drop, idle: none, shadow: 1 }
             words:
               - { kind: line, line: 0, after: 0.0, text: { en: "Four kinds, four prices", hi: "चार तरह, चार दाम" }, accent: { en: four prices, hi: चार दाम }, x: 50, y: 20, w: 150, size: 9 }
-              - { kind: card, line: 0, word: { en: Marketing templates, hi: मार्केटिंग टेम्पलेट }, after: 0.0, text: { en: "Marketing", hi: "मार्केटिंग" }, note: { en: "offers", hi: "ऑफ़र" }, x: 20, y: 46, w: 36, size: 5 }
-              - { kind: card, line: 1, word: { en: Utility, hi: यूटिलिटी }, after: 0.0, text: { en: "Utility", hi: "यूटिलिटी" }, note: { en: "asked for", hi: "जो माँगा" }, x: 40, y: 46, w: 36, size: 5 }
-              - { kind: card, line: 1, word: { en: Authentication, hi: ऑथेंटिकेशन }, after: 0.0, text: { en: "Codes", hi: "लॉगिन कोड" }, note: { en: "authentication", hi: "ऑथेंटिकेशन" }, x: 60, y: 46, w: 36, size: 5 }
-              - { kind: card, line: 2, word: { en: service messages, hi: सर्विस मैसेज }, after: 0.0, text: { en: "Service", hi: "सर्विस" }, note: { en: "your replies", hi: "आपके जवाब" }, x: 80, y: 46, w: 36, size: 5 }
+              - { kind: card, line: 0, word: { en: Marketing templates, hi: मार्केटिंग टेम्पलेट }, after: 0.0, text: { en: "Marketing", hi: "मार्केटिंग" }, note: { en: "offers", hi: "ऑफ़र" }, x: 20, y: 46, w: 33, size: 4.8 }
+              - { kind: card, line: 1, word: { en: Utility, hi: यूटिलिटी }, after: 0.0, text: { en: "Utility", hi: "यूटिलिटी" }, note: { en: "asked for", hi: "जो माँगा" }, x: 40, y: 46, w: 33, size: 4.8 }
+              - { kind: card, line: 1, word: { en: Authentication, hi: ऑथेंटिकेशन }, after: 0.0, text: { en: "Codes", hi: "लॉगिन कोड" }, note: { en: "authentication", hi: "ऑथेंटिकेशन" }, x: 60, y: 46, w: 33, size: 4.8 }
+              - { kind: card, line: 2, word: { en: service messages, hi: सर्विस मैसेज }, after: 0.0, text: { en: "Service", hi: "सर्विस" }, note: { en: "your replies", hi: "आपके जवाब" }, x: 80, y: 46, w: 33, size: 4.8 }
         say:
           - en: Marketing templates are for offers and promotions, like a Diwali sale or a new trip.
             hi: मार्केटिंग टेम्पलेट ऑफ़र और प्रमोशन के लिए हैं, जैसे दिवाली की सेल या कोई नई ट्रिप।

@@ -43,8 +43,8 @@ chapters:
               - { art: icon-gift, x: 70, y: 92, h: 36, line: 0, word: { en: lottery, hi: लॉटरी }, after: -0.1, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: one button, hi: एक बटन }, amt: 5 }] }
             words:
               - { kind: line, line: 0, word: { en: lottery, hi: लॉटरी }, after: -0.2, text: { en: "Press to play!", hi: "खेलने के लिए दबाइए!" }, accent: { en: play, hi: खेलने }, x: 66, y: 22, w: 96, size: 9.4, until: { line: 0, word: { en: already ticked, hi: पहले से }, after: -0.2 } }
-              - { kind: stamp, style: board, line: 0, word: { en: already ticked, hi: पहले से }, after: 0.0, text: { en: "Already ticked", hi: "पहले से टिक" }, x: 66, y: 24, size: 7.6 }
-              - { kind: line, line: 1, word: { en: track you, hi: नज़र }, after: -0.2, text: { en: "Tracked for advertisers", hi: "विज्ञापनदाताओं के लिए नज़र" }, accent: { en: Tracked, hi: नज़र }, x: 66, y: 41, w: 92, size: 8.2 }
+              - { kind: stamp, style: board, line: 0, word: { en: already ticked, hi: पहले से }, after: 0.0, text: { en: "Already ticked", hi: "पहले से टिक" }, x: 66, y: 22, size: 7.6 }
+              - { kind: line, line: 1, word: { en: track you, hi: नज़र }, after: -0.2, text: { en: "Tracked for advertisers", hi: "विज्ञापनदाताओं के लिए नज़र" }, accent: { en: Tracked, hi: नज़र }, x: 66, y: 43.5, w: 92, size: 8.2 }
             fx:
               - { fx: dust, line: 0, word: { en: lottery, hi: लॉटरी }, after: 0.3, at: [70, 93] }
         say:

@@ -67,6 +67,8 @@ chapters:
               - { kind: bubble, line: 1, word: { en: What job, hi: किस काम }, after: -0.3, side: left, text: { en: "“What job did you hire this shake to do?”", hi: "“आपने इस शेक को किस काम के लिए रखा?”" }, accent: { en: What job, hi: किस काम }, x: 44, y: 40, w: 60, size: 5 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 30, text: { en: "Milkshakes", hi: "मिल्कशेक की दुकान" }, tall: { w: 19 } }
         say:
           - en: Then a researcher working with Clayton Christensen spent a whole day in one restaurant, just watching. Forty percent of the milkshakes were bought first thing in the morning, by commuters, to take away.
             speak: { en: "Then a researcher working with Clayton [Christensen](/kɹˈɪstənsən/) spent a whole day in one restaurant, just watching. Forty percent of the milkshakes were bought first thing in the morning, by commuters, to take away." }

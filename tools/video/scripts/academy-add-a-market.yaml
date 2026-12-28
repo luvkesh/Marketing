@@ -13,6 +13,7 @@ fixture: academy-markets
 music: upbeat
 narrator: bella
 icon: globe
+title_after: from-dubai
 sources:
   - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
   - { title: "Survey of 8,709 consumers in 29 countries finds that 76% prefer purchasing products with information in their own language (CSA Research, Can't Read, Won't Buy, 7 Jul 2020, read 22 Dec 2026)", url: "https://csa-research.com/Blogs-Events/CSA-in-the-Media/Press-Releases/Consumers-Prefer-their-Own-Language" }
@@ -24,19 +25,71 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Tuesday morning · Example", hi: "मंगलवार की सुबह · उदाहरण" }
-            lines:
-              - { text: { en: "Three new enquiries.", hi: "तीन नई पूछताछ।" }, line: 0 }
-              - { text: { en: "All from Dubai.", hi: "तीनों दुबई से।" }, accent: { en: Dubai, hi: दुबई }, line: 1 }
-              - { text: { en: "“What is the price in dirhams?”", hi: "“दिरहम में दाम क्या है?”" }, small: true, line: 2 }
-              - { text: { en: "Your price is in rupees.", hi: "आपका दाम रुपये में है।" }, accent: { en: rupees, hi: रुपये }, small: true, line: 3 }
+            set: office
+            tag: { en: "Tuesday, 9:02 am · An example", hi: "मंगलवार, सुबह 9:02 · एक उदाहरण" }
+            camera:
+              - { x: 53, y: 58, zoom: 1.08, narrow: { x: 50, y: 56, zoom: 1.03 } }
+              - { line: 1, after: -0.1, x: 60, y: 60, zoom: 1.2, dur: 1.2, narrow: { x: 50, y: 58, zoom: 1.08 } }
+            cast:
+              - { art: director-chair, x: 18, y: 96, h: 50, enter: fade, idle: none, acts: [{ do: hop, line: 1, word: { en: look closer, hi: ग़ौर से }, amt: 6 }],
+                  tall: { x: 24, y: 85, h: 36 }, square: { x: 20, y: 98, h: 36 } }
+              - { art: icon-message-circle, x: 46, y: 94, h: 30, line: 0, after: -0.4, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: new enquiries, hi: नई पूछताछ }, amt: 5 }],
+                  tall: { x: 50, y: 84, h: 20 }, square: { x: 46, y: 97, h: 22 } }
+              - { art: icon-message-circle, x: 65, y: 94, h: 30, line: 0, word: { en: Three new, hi: तीन नई }, after: -0.3, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: new enquiries, hi: नई पूछताछ }, after: 0.1, amt: 5 }],
+                  tall: { x: 69, y: 84, h: 20 }, square: { x: 66, y: 97, h: 22 } }
+              - { art: icon-message-circle, x: 84, y: 94, h: 30, line: 0, word: { en: new enquiries, hi: नई पूछताछ }, after: -0.1, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: look closer, hi: ग़ौर से }, amt: 5 }],
+                  tall: { x: 88, y: 84, h: 20 }, square: { x: 86, y: 97, h: 22 } }
+              - { art: icon-search, x: 65, y: 80, h: 44, line: 1, after: 0.0, enter: right, front: true, idle: none, shadow: false, acts: [{ do: move, line: 1, word: { en: look closer, hi: ग़ौर से }, after: 0.0, x: 82, dur: 1.0 }],
+                  tall: { x: 62, y: 78, h: 30, acts: [{ do: move, line: 1, word: { en: look closer, hi: ग़ौर से }, after: 0.0, x: 82, dur: 1.0 }] }, square: { x: 64, y: 88, h: 32 } }
+            words:
+              - { kind: count, line: 0, word: { en: Three new, hi: तीन नई }, after: -0.2, to: 3, dur: 0.9, label: { en: "new enquiries: Kerala in May", hi: "नई पूछताछ: मई में केरल" }, x: 50, y: 27, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 30 }, square: { x: 50, y: 26 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "Where are they from?", hi: "ये आईं कहाँ से?" }, accent: { en: Where, hi: कहाँ से }, x: 50, y: 24, w: 150, size: 10,
+                  tall: { x: 50, y: 27, w: 86, size: 10.4 }, square: { x: 50, y: 23, w: 90, size: 8.4 } }
+            fx:
+              - { fx: burst, line: 0, word: { en: new enquiries, hi: नई पूछताछ }, after: 0.1, at: [65, 76], size: 44, tall: { at: [69, 74] }, square: { at: [66, 84] } }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }
         say:
           - en: Tuesday morning. Three new enquiries for Kerala in May.
             hi: मंगलवार की सुबह। मई में केरल के लिए तीन नई पूछताछ।
-          - en: Then you look closer. All three are from Dubai. Indian families, flying home for the school holidays.
-            hi: फिर आप ग़ौर से देखते हैं। तीनों दुबई से हैं। भारतीय परिवार, जो स्कूल की छुट्टियों में घर आ रहे हैं।
+          - en: Then you look closer.
+            hi: फिर आप ग़ौर से देखते हैं।
+      - id: from-dubai
+        type: motion
+        motion:
+          template: story
+          data:
+            set: dubai
+            tag: { en: "Dubai · The same evening", hi: "दुबई · उसी शाम" }
+            camera:
+              - { x: 50, y: 44, zoom: 1.22, narrow: { x: 50, y: 48, zoom: 1.08 } }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.8 }
+            cast:
+              - { art: family, x: 22, y: 97, h: 56, line: 0, after: -0.2, enter: left, acts: [{ do: hop, line: 1, word: { en: price in dirhams, hi: दाम क्या }, amt: 5 }, { do: tilt, line: 2, word: { en: in rupees, hi: दाम रुपये }, rot: -4 }],
+                  tall: { x: 25, y: 85, h: 42 }, square: { x: 22, y: 98, h: 42 } }
+              - { art: couple, x: 52, y: 97, h: 58, line: 0, word: { en: Indian families, hi: भारतीय परिवार }, after: -0.2, enter: rise, acts: [{ do: hop, line: 1, word: { en: price in dirhams, hi: दाम क्या }, after: 0.15, amt: 5 }, { do: shake, line: 2, word: { en: in rupees, hi: दाम रुपये }, amt: 1.2 }],
+                  tall: { x: 54, y: 85, h: 42 }, square: { x: 53, y: 98, h: 42 } }
+              - { art: grandparents, x: 80, y: 97, h: 56, line: 0, word: { en: flying home, hi: जो स्कूल }, after: -0.2, enter: right, acts: [{ do: hop, line: 1, word: { en: price in dirhams, hi: दाम क्या }, after: 0.3, amt: 5 }, { do: tilt, line: 2, word: { en: in rupees, hi: दाम रुपये }, rot: 4 }],
+                  tall: { x: 80, y: 85, h: 42 }, square: { x: 81, y: 98, h: 42 } }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "All three: Dubai", hi: "तीनों: दुबई" }, accent: { en: Dubai, hi: दुबई }, x: 50, y: 24, w: 150, size: 10.6, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 27, w: 86, size: 10.6 }, square: { x: 50, y: 23, w: 90, size: 8.6 } }
+              - { kind: bubble, line: 1, word: { en: What is the, hi: दिरहम में }, after: -0.3, side: left, text: { en: "What is the price in dirhams?", hi: "दिरहम में दाम क्या है?" }, accent: { en: in dirhams, hi: दिरहम में }, x: 54, y: 26, w: 96, size: 7.2, dur: 1.1, dots: 0.05, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 27, w: 80, size: 7 }, square: { x: 50, y: 23, w: 80, size: 6.4 } }
+              - { kind: line, line: 2, word: { en: But your posts, hi: पर आपकी }, after: -0.1, text: { en: "Your posts: English", hi: "आपकी पोस्ट: अंग्रेज़ी" }, x: 50, y: 18, w: 150, size: 8.6,
+                  tall: { x: 50, y: 24, w: 86, size: 9 }, square: { x: 50, y: 18, w: 90, size: 7.8 } }
+              - { kind: stamp, style: board, line: 2, word: { en: in rupees, hi: दाम रुपये }, after: 0.0, text: { en: "₹40,000. In dirhams?", hi: "₹40,000. दिरहम में?" }, x: 50, y: 33, size: 6.4,
+                  tall: { x: 50, y: 34, size: 4.7 }, square: { x: 50, y: 32, size: 4.9 } }
+            fx:
+              - { fx: quake, line: 2, word: { en: in rupees, hi: दाम रुपये }, after: 0.18, amt: 0.6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.5, reach: 58 }
+        say:
+          - en: All three are from Dubai. Indian families, flying home for the school holidays.
+            hi: तीनों दुबई से हैं। भारतीय परिवार, जो स्कूल की छुट्टियों में घर आ रहे हैं।
           - en: And all three ask one thing. What is the price in dirhams?
             hi: और तीनों एक ही बात पूछते हैं। दिरहम में दाम क्या है?
           - en: This is an example. But your posts are in English, and your price is in rupees.
@@ -44,19 +97,39 @@ chapters:
       - id: cant-read
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "CSA Research · 8,709 people · 29 countries", hi: "CSA Research · 8,709 लोग · 29 देश" }
-            title: { en: "Can't read, won't buy", hi: "पढ़ नहीं सकते, तो ख़रीदेंगे नहीं" }
-            value: 76
-            suffix: { en: "%", hi: "%" }
-            label: { en: "prefer to buy when the information is in their own language", hi: "तब ख़रीदना पसंद करते हैं जब जानकारी उनकी अपनी भाषा में हो" }
-            accent: { en: their own language, hi: अपनी भाषा }
-            line: 1
-            bars:
-              - { label: { en: "Prefer information in their own language", hi: "अपनी भाषा में जानकारी पसंद" }, value: 76, text: { en: "76%", hi: "76%" }, best: true, line: 2 }
-              - { label: { en: "Never buy from websites in other languages", hi: "दूसरी भाषा की वेबसाइट से कभी नहीं ख़रीदते" }, value: 40, text: { en: "40%", hi: "40%" }, line: 3 }
-            source: "CSA Research, Can't Read, Won't Buy, July 2020"
+            set: shelves
+            tag: { en: "8,709 people · 29 countries", hi: "8,709 लोग · 29 देश" }
+            source: "CSA Research, Can’t Read, Won’t Buy, 2020"
+            camera:
+              - { x: 50, y: 54, zoom: 1.12, narrow: { x: 50, y: 54, zoom: 1.04 } }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+              - { line: 4, after: -0.2, x: 50, y: 56, zoom: 1.1, dur: 1.4, narrow: { x: 50, y: 54, zoom: 1.04 } }
+            cast:
+              - { art: customer-mum, x: 14, y: 97, h: 56, enter: fade, acts: [{ do: hop, line: 1, word: { en: preferred to buy, hi: ख़रीदना पसंद }, amt: 4 }],
+                  tall: { x: 14, y: 85, h: 40 }, square: { x: 13, y: 98, h: 42 } }
+              - { art: customer-student, x: 32, y: 97, h: 58, enter: fade, acts: [{ do: hop, line: 1, word: { en: preferred to buy, hi: ख़रीदना पसंद }, after: 0.1, amt: 4 }, { do: move, line: 3, word: { en: never buy, hi: कभी नहीं }, after: 0.0, x: -20, dur: 1.8, steps: 5 }],
+                  tall: { x: 32, y: 85, h: 41, acts: [{ do: hop, line: 1, word: { en: preferred to buy, hi: ख़रीदना पसंद }, after: 0.1, amt: 4 }, { do: move, line: 3, word: { en: never buy, hi: कभी नहीं }, after: 0.0, x: -30, dur: 1.8, steps: 5 }] }, square: { x: 32, y: 98, h: 43 } }
+              - { art: customer-gran, x: 50, y: 97, h: 54, enter: fade, acts: [{ do: hop, line: 1, word: { en: preferred to buy, hi: ख़रीदना पसंद }, after: 0.2, amt: 4 }],
+                  tall: { x: 50, y: 85, h: 39 }, square: { x: 50, y: 98, h: 41 } }
+              - { art: traveller, x: 68, y: 97, h: 54, enter: fade, acts: [{ do: hop, line: 1, word: { en: preferred to buy, hi: ख़रीदना पसंद }, after: 0.3, amt: 4 }],
+                  tall: { x: 69, y: 85, h: 43 }, square: { x: 68, y: 98, h: 45 } }
+              - { art: mum-creator, x: 87, y: 97, h: 56, enter: fade, acts: [{ do: hop, line: 1, word: { en: preferred to buy, hi: ख़रीदना पसंद }, after: 0.4, amt: 4 }, { do: move, line: 3, word: { en: never buy, hi: कभी नहीं }, after: 0.3, x: 122, dur: 1.6, steps: 5 }],
+                  tall: { x: 87, y: 85, h: 40, acts: [{ do: hop, line: 1, word: { en: preferred to buy, hi: ख़रीदना पसंद }, after: 0.4, amt: 4 }, { do: move, line: 3, word: { en: never buy, hi: कभी नहीं }, after: 0.3, x: 132, dur: 1.6, steps: 5 }] }, square: { x: 87, y: 98, h: 42 } }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "Does language decide a sale?", hi: "क्या भाषा बिक्री तय करती है?" }, accent: { en: language, hi: भाषा }, x: 50, y: 22, w: 165, size: 9.4, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 26, w: 86, size: 9.6 }, square: { x: 50, y: 22, w: 90, size: 7.8 } }
+              - { kind: count, line: 1, word: { en: seventy six, hi: छिहत्तर }, after: -0.2, to: 76, suffix: "%", dur: 1.1, label: { en: "prefer to buy in their own language", hi: "अपनी भाषा में ख़रीदना पसंद करते हैं" }, x: 50, y: 26, until: { line: 3, after: -0.1 },
+                  tall: { x: 50, y: 29, w: 88 }, square: { x: 50, y: 25, w: 92 } }
+              - { kind: count, line: 3, word: { en: forty percent, hi: चालीस }, after: -0.2, to: 40, suffix: "%", dur: 0.9, label: { en: "never buy in another language", hi: "दूसरी भाषा में कभी नहीं ख़रीदते" }, x: 50, y: 26, until: { line: 4, after: -0.1 },
+                  tall: { x: 50, y: 29, w: 88 }, square: { x: 50, y: 25, w: 92 } }
+              - { kind: stamp, line: 4, word: { en: "Can't read", hi: पढ़ नहीं }, after: 0.0, text: { en: "Can’t read, won’t buy", hi: "पढ़ नहीं सकते, तो ख़रीदेंगे नहीं" }, x: 50, y: 22, size: 8.8, rot: -3,
+                  tall: { x: 50, y: 28, size: 6 }, square: { x: 50, y: 24, size: 6 } }
+            fx:
+              - { fx: quake, line: 4, word: { en: "Can't read", hi: पढ़ नहीं }, after: 0.18, amt: 0.8 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.58, reach: 60 }
         say:
           - en: Does language really decide a sale?
             hi: क्या भाषा सच में बिक्री तय करती है?
@@ -99,16 +172,48 @@ chapters:
       - id: three-facts
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "What the AI translator is handed", hi: "AI अनुवादक को क्या दिया जाता है" }
-            steps:
-              - { icon: globe, title: { en: The place, hi: जगह }, note: { en: "Market name and country", hi: "बाज़ार का नाम और देश" }, line: 0 }
-              - { icon: message-circle, title: { en: The language, hi: भाषा }, note: { en: "The one this version is in", hi: "जिसमें यह वर्ज़न है" }, line: 1 }
-              - { icon: coins, title: { en: The currency, hi: करेंसी }, note: { en: "Such as AED", hi: "जैसे AED" }, line: 1 }
-              - { icon: badge-check, title: { en: Words kept, hi: न बदलने वाले शब्द }, note: { en: "Never translated", hi: "जिनका अनुवाद नहीं होता" }, line: 3 }
-              - { icon: shield-check, title: { en: Approved statements, hi: मंज़ूर बयान }, note: { en: "Its only source for a new-currency price", hi: "नई करेंसी के दाम का अकेला स्रोत" }, best: true, line: 4 }
-            source: "AutoGrow X, the AI translator's instructions"
+            set: airport
+            tag: { en: "What the AI translator is handed", hi: "AI अनुवादक को क्या दिया जाता है" }
+            camera:
+              - { x: 40, y: 56, zoom: 1.14, narrow: { x: 50, y: 54, zoom: 1.05 } }
+              - { line: 1, after: -0.3, x: 52, y: 54, zoom: 1.08, dur: 1.0, narrow: { x: 50, y: 52, zoom: 1.02 } }
+              - { line: 3, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: hero-community, x: 21, y: 97, h: 62, enter: fade, acts: [{ do: tilt, line: 0, word: { en: in a long chat, hi: लंबी चैट }, rot: -6 }, { do: tilt, line: 1, after: -0.2, rot: 0 }, { do: hop, line: 2, word: { en: every version, hi: जो भी वर्ज़न }, amt: 7 }, { do: hop, line: 4, word: { en: only source, hi: अकेला स्रोत }, amt: 7 }],
+                  tall: { x: 25, y: 85, h: 44 }, square: { x: 21, y: 98, h: 46 } }
+              - { art: icon-globe, x: 65, y: 74, h: 24, line: 1, word: { en: The place, hi: जगह }, after: -0.2, enter: drop, idle: none, shadow: false, acts: [{ do: leave, line: 1, word: { en: The place, hi: जगह }, after: 0.45, to: down }],
+                  tall: { x: 70, y: 74, h: 17 }, square: { x: 67, y: 84, h: 18 } }
+              - { art: icon-message-circle, x: 65, y: 74, h: 24, line: 1, word: { en: the languages, hi: भाषाएँ }, after: 0.0, enter: drop, idle: none, shadow: false, acts: [{ do: leave, line: 1, word: { en: the languages, hi: भाषाएँ }, after: 0.6, to: down }],
+                  tall: { x: 70, y: 74, h: 17 }, square: { x: 67, y: 84, h: 18 } }
+              - { art: icon-coins, x: 65, y: 74, h: 24, line: 1, word: { en: the currency, hi: करेंसी }, after: 0.0, enter: drop, idle: none, shadow: false, acts: [{ do: leave, line: 1, word: { en: the currency, hi: करेंसी }, after: 0.65, to: down }],
+                  tall: { x: 70, y: 74, h: 17 }, square: { x: 67, y: 84, h: 18 } }
+              - { art: icon-shield-check, x: 65, y: 74, h: 26, line: 3, after: 0.1, enter: drop, idle: none, shadow: false, acts: [{ do: leave, line: 4, after: -0.5, to: down }],
+                  tall: { x: 70, y: 74, h: 18 }, square: { x: 67, y: 84, h: 19 } }
+              - { art: icon-badge-check, x: 65, y: 74, h: 26, line: 4, after: 0.0, enter: drop, idle: none, shadow: false,
+                  tall: { x: 70, y: 74, h: 18 }, square: { x: 67, y: 84, h: 19 } }
+              - { art: icon-package, x: 65, y: 97, h: 42, line: 1, after: -0.6, enter: rise, front: true, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: The place, hi: जगह }, after: 0.75, amt: 2 }, { do: hop, line: 1, word: { en: the currency, hi: करेंसी }, after: 1.0, amt: 2 }, { do: glow, line: 2, word: { en: every version, hi: जो भी वर्ज़न }, to: 0.6 }],
+                  tall: { x: 70, y: 86, h: 29 }, square: { x: 67, y: 99, h: 31 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: You do not, hi: आप AI }, after: -0.2, side: left, text: { en: "So, Dubai. Well, it is hot, and they like, no wait, let me start again…", hi: "तो, दुबई। वहाँ गर्मी है, और उन्हें पसंद है, नहीं रुको, फिर से बताता हूँ…" }, x: 58, y: 28, w: 80, size: 5.8, dur: 2.6, dots: 0.05, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 27, w: 80, size: 5.8 }, square: { x: 52, y: 25, w: 76, size: 5.2 } }
+              - { kind: line, line: 1, after: 0.0, text: { en: "3 facts, set once", hi: "3 तथ्य, बस एक बार" }, accent: { en: once, hi: एक बार }, x: 50, y: 22, w: 150, size: 10, until: { line: 1, word: { en: The place, hi: जगह }, after: -0.2 },
+                  tall: { x: 50, y: 26, w: 86, size: 10.2 }, square: { x: 50, y: 22, w: 90, size: 8.4 } }
+              - { kind: line, line: 1, word: { en: The place, hi: जगह }, after: -0.1, text: { en: "Place", hi: "जगह" }, x: 26, y: 22, w: 50, size: 9.6, until: { line: 3, after: -0.2 },
+                  tall: { x: 50, y: 22, w: 80, size: 8.4 }, square: { x: 20, y: 21, w: 36, size: 6.8 } }
+              - { kind: line, line: 1, word: { en: the languages, hi: भाषाएँ }, after: -0.1, text: { en: "Languages", hi: "भाषाएँ" }, x: 51, y: 22, w: 60, size: 9.6, until: { line: 3, after: -0.2 },
+                  tall: { x: 50, y: 30, w: 80, size: 8.4 }, square: { x: 50, y: 21, w: 40, size: 6.8 } }
+              - { kind: line, line: 1, word: { en: the currency, hi: करेंसी }, after: -0.1, text: { en: "Currency", hi: "करेंसी" }, x: 79, y: 22, w: 56, size: 9.6, until: { line: 3, after: -0.2 },
+                  tall: { x: 50, y: 38, w: 80, size: 8.4 }, square: { x: 81, y: 21, w: 38, size: 6.8 } }
+              - { kind: line, line: 3, after: 0.1, text: { en: "Words it never translates", hi: "जिनका अनुवाद कभी नहीं" }, accent: { en: never, hi: कभी नहीं }, x: 50, y: 22, w: 160, size: 9.4, until: { line: 4, after: -0.1 },
+                  tall: { x: 50, y: 26, w: 86, size: 9.4 }, square: { x: 50, y: 22, w: 90, size: 7.8 } }
+              - { kind: line, line: 4, after: 0.0, text: { en: "Prices only you approved", hi: "सिर्फ़ आपके मंज़ूर दाम" }, accent: { en: you approved, hi: आपके मंज़ूर }, x: 50, y: 22, w: 160, size: 9.4,
+                  tall: { x: 50, y: 26, w: 86, size: 9.4 }, square: { x: 50, y: 22, w: 90, size: 7.8 } }
+            fx:
+              - { fx: burst, line: 4, word: { en: only source, hi: अकेला स्रोत }, after: 0.0, at: [65, 62], size: 46, tall: { at: [70, 66] }, square: { at: [67, 74] } }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.48, reach: 60 }
         say:
           - en: Here is the new way of working. You do not explain Dubai to the AI in a long chat.
             hi: काम का नया तरीक़ा यह है। आप AI को लंबी चैट में दुबई नहीं समझाते।
@@ -183,13 +288,33 @@ chapters:
       - id: in-a-blink
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "In a blink · Example", hi: "पलक झपकते · उदाहरण" }
-            lines:
-              - { text: { en: "₹40,000", hi: "₹40,000" }, line: 0 }
-              - { text: { en: "becomes “about AED 1,750”.", hi: "बन गया “क़रीब AED 1,750”।" }, accent: { en: "about AED 1,750", hi: "क़रीब AED 1,750" }, line: 1 }
-              - { text: { en: "Approved by: nobody.", hi: "किसने मंज़ूर किया? किसी ने नहीं।" }, small: true, accent: { en: nobody, hi: किसी ने नहीं }, line: 2 }
+            set: bank
+            tag: { en: "In a blink · An example", hi: "पलक झपकते · एक उदाहरण" }
+            camera:
+              - { x: 40, y: 56, zoom: 1.14, narrow: { x: 50, y: 54, zoom: 1.05 } }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+              - { line: 2, after: -0.1, x: 56, y: 56, zoom: 1.1, dur: 1.0, narrow: { x: 50, y: 53, zoom: 1.04 } }
+            cast:
+              - { art: icon-coins, x: 24, y: 95, h: 42, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: forty thousand, hi: चालीस हज़ार }, amt: 5 }, { do: dim, line: 1, word: { en: turn it into, hi: पलक झपकते }, after: 0.2 }],
+                  tall: { x: 26, y: 84, h: 28 }, square: { x: 24, y: 97, h: 32 } }
+              - { art: chatbot-happy, x: 79, y: 97, h: 64, line: 1, after: -0.4, enter: right, acts: [{ do: hop, line: 1, word: { en: turn it into, hi: पलक झपकते }, amt: 9 }, { do: swap, line: 2, word: { en: nobody approved, hi: किसी ने }, after: 0.0, art: chatbot-worried }, { do: shake, line: 2, word: { en: nobody approved, hi: किसी ने }, after: 0.1, amt: 2 }],
+                  tall: { x: 70, y: 85, h: 48 }, square: { x: 73, y: 98, h: 48 } }
+            words:
+              - { kind: line, line: 0, word: { en: Now the, hi: अब ख़तरे }, after: 0.0, text: { en: "The dangerous part", hi: "ख़तरे वाली बात" }, accent: { en: dangerous, hi: ख़तरे }, x: 50, y: 24, w: 150, size: 10, until: { line: 0, word: { en: Take forty, hi: मान लीजिए }, after: -0.1 },
+                  tall: { x: 50, y: 27, w: 86, size: 10 }, square: { x: 50, y: 23, w: 90, size: 8.4 } }
+              - { kind: count, line: 0, word: { en: Take forty, hi: मान लीजिए }, after: 0.0, to: 40000, prefix: "₹", dur: 1.0, label: { en: "your approved price", hi: "आपका मंज़ूर दाम" }, x: 50, y: 27, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 30 }, square: { x: 50, y: 26 } }
+              - { kind: bubble, line: 1, word: { en: turn it into, hi: पलक झपकते }, after: 0.0, side: right, text: { en: "About AED 1,750!", hi: "क़रीब AED 1,750!" }, accent: { en: "AED 1,750", hi: "AED 1,750" }, x: 43, y: 26, w: 100, size: 8.2, dur: 0.5, dots: 0.05,
+                  tall: { x: 50, y: 28, w: 80, size: 8 }, square: { x: 50, y: 24, w: 76, size: 7 } }
+              - { kind: stamp, line: 2, word: { en: nobody approved, hi: किसी ने }, after: 0.05, text: { en: "Approved by: nobody", hi: "मंज़ूरी: किसी की नहीं" }, x: 33, y: 56, size: 7, rot: -5,
+                  tall: { x: 50, y: 41, size: 5.6 }, square: { x: 44, y: 43, size: 6 } }
+            fx:
+              - { fx: coins, line: 1, word: { en: turn it into, hi: पलक झपकते }, after: 0.0, from: [24, 76], to: [68, 70], n: 16, dur: 0.9, size: 2.8, tall: { from: [26, 74], to: [66, 66] } }
+              - { fx: quake, line: 2, word: { en: nobody approved, hi: किसी ने }, after: 0.23, amt: 0.9 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.48, reach: 60 }
         say:
           - en: Now the dangerous part. The price. Take forty thousand rupees.
             hi: अब ख़तरे वाली बात। दाम। मान लीजिए, चालीस हज़ार रुपये।
@@ -201,21 +326,40 @@ chapters:
       - id: price-rule
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "The price rule", hi: "दाम का नियम" }
-            left:
-              label: { en: Converted, hi: हिसाब लगाया }
-              text: { en: "₹40,000 becomes “about AED 1,750”", hi: "₹40,000 बन जाता है “क़रीब AED 1,750”" }
-              note: { en: "A price nobody approved", hi: "ऐसा दाम जिसे किसी ने मंज़ूर नहीं किया" }
-              line: 0
-            right:
-              label: { en: Approved, hi: मंज़ूर }
-              text: { en: "“From AED 1,799 for a family of four”, from a statement you approved", hi: "“चार लोगों के परिवार के लिए AED 1,799 से”, आपके मंज़ूर बयान से" }
-              accent: { en: a statement you approved, hi: आपके मंज़ूर बयान से }
-              line: 1
-            verdict: { text: { en: "The AI translator never converts a price itself", hi: "AI अनुवादक कभी ख़ुद दाम नहीं बदलता" }, line: 2 }
-            source: "Example prices"
+            set: vault
+            tag: { en: "The price rule", hi: "दाम का नियम" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 2, after: -0.2, x: 50, y: 56, zoom: 1.1, dur: 1.6, narrow: { x: 50, y: 53, zoom: 1.04 } }
+            cast:
+              - { art: hero-brand, x: 50, y: 97, h: 64, enter: fade, acts: [{ do: hop, line: 1, word: { en: shuts that door, hi: दरवाज़ा बंद }, amt: 6 }, { do: hop, line: 1, word: { en: you approved, hi: मंज़ूर बयान }, amt: 5 }, { do: hop, line: 2, word: { en: It never, hi: वह कभी }, amt: 7 }],
+                  tall: { x: 50, y: 85, h: 46 }, square: { x: 50, y: 98, h: 48 } }
+              - { art: icon-receipt, x: 16, y: 94, h: 34, line: 0, after: -0.2, enter: left, idle: none, shadow: 1, acts: [{ do: move, line: 1, word: { en: shuts that door, hi: दरवाज़ा बंद }, after: -0.4, x: 28, dur: 0.4 }, { do: shake, line: 1, word: { en: shuts that door, hi: दरवाज़ा बंद }, after: 0.0, amt: 3 }, { do: move, line: 1, word: { en: shuts that door, hi: दरवाज़ा बंद }, after: 0.1, x: -24, dur: 0.8 }],
+                  tall: { x: 18, y: 84, h: 22, acts: [{ do: shake, line: 1, word: { en: shuts that door, hi: दरवाज़ा बंद }, after: 0.0, amt: 3 }, { do: move, line: 1, word: { en: shuts that door, hi: दरवाज़ा बंद }, after: 0.1, x: -30, dur: 0.8 }] }, square: { x: 17, y: 97, h: 25 } }
+              - { art: icon-badge-check, x: 82, y: 94, h: 36, line: 1, word: { en: you approved, hi: मंज़ूर बयान }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: you approved, hi: मंज़ूर बयान }, after: 0.3, to: 0.7 }, { do: leave, line: 2, after: -0.3, to: right }],
+                  tall: { x: 83, y: 84, h: 23 }, square: { x: 83, y: 97, h: 26 } }
+              - { art: director-chair, x: 82, y: 95, h: 42, line: 2, word: { en: needs a person, hi: किसी इंसान }, after: -0.3, enter: right, idle: none, shadow: 1, acts: [{ do: hop, line: 2, word: { en: needs a person, hi: किसी इंसान }, after: 0.3, amt: 5 }],
+                  tall: { x: 83, y: 84, h: 28 }, square: { x: 83, y: 97, h: 30 } }
+            words:
+              - { kind: stamp, style: luggage, line: 0, after: 0.2, text: { en: "A guess, with your name on it", hi: "अंदाज़ा, और नाम आपका" }, x: 50, y: 23, size: 6.7, rot: -1, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 28, size: 4.4 }, square: { x: 50, y: 23, size: 3.9 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "Converted? Stays out.", hi: "हिसाब वाला दाम? बाहर।" }, accent: { en: Stays out, hi: बाहर }, x: 50, y: 21, w: 150, size: 9.4, until: { line: 1, word: { en: only when, hi: तभी लिखता }, after: -0.1 },
+                  tall: { x: 50, y: 26, w: 86, size: 9.4 }, square: { x: 50, y: 21, w: 90, size: 7.8 } }
+              - { kind: line, line: 1, word: { en: only when, hi: तभी लिखता }, after: 0.0, text: { en: "“AED 1,799”: you approved it", hi: "“AED 1,799”: आपने मंज़ूर किया" }, accent: { en: you approved it, hi: आपने मंज़ूर किया }, x: 50, y: 21, w: 165, size: 8.8, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 26, w: 86, size: 9 }, square: { x: 50, y: 21, w: 90, size: 7.4 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "None? ₹40,000 stays.", hi: "नहीं है? ₹40,000 ही रहेगा।" }, accent: { en: "₹40,000", hi: "₹40,000" }, x: 50, y: 21, w: 150, size: 9.4, until: { line: 2, word: { en: It never, hi: वह कभी }, after: -0.1 },
+                  tall: { x: 50, y: 26, w: 86, size: 9.4 }, square: { x: 50, y: 21, w: 90, size: 7.8 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 2, word: { en: It never, hi: वह कभी }, after: 0.0, text: { en: "It never converts a price", hi: "दाम ख़ुद कभी नहीं बदलता" }, x: 50, y: 22, size: 7.6, rot: -1,
+                  tall: { x: 50, y: 28, size: 5.3 }, square: { x: 50, y: 22, size: 4.7 } }
+            fx:
+              - { fx: quake, line: 1, word: { en: shuts that door, hi: दरवाज़ा बंद }, after: 0.05, amt: 0.9 }
+              - { fx: dust, line: 1, word: { en: shuts that door, hi: दरवाज़ा बंद }, after: 0.0, at: [34, 92], size: 26, tall: { at: [30, 82] }, square: { at: [30, 94] } }
+              - { fx: burst, line: 1, word: { en: you approved, hi: मंज़ूर बयान }, after: 0.1, at: [82, 78], size: 40, tall: { at: [83, 76] }, square: { at: [83, 86] } }
+              - { fx: quake, line: 2, word: { en: It never, hi: वह कभी }, after: 0.18, amt: 0.6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.5, reach: 58 }
         say:
           - en: A converted price is a guess, with your name on it.
             hi: हिसाब लगाकर बना दाम एक अंदाज़ा है, जिस पर नाम आपका लिखा है।
@@ -258,23 +402,33 @@ chapters:
       - id: ask-check
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: autogrowx
-            format: chat
-            side: left
-            kicker: { en: Example, hi: उदाहरण }
-            title: { en: "Ask what the AI will work from", hi: "पूछिए, AI किस पर काम करेगा" }
-            handle: AutoGrow X
-            messages:
-              - { from: us, text: { en: "List our approved statements that state a price, word for word, with the currency of each.", hi: "हमारे वे मंज़ूर बयान हूबहू बताओ जिनमें कोई दाम है, और हर एक की करेंसी।" }, time: "10:05", line: 1 }
-              - { from: us, text: { en: "Which brand guideline sections are confirmed?", hi: "ब्रांड गाइडलाइन के कौन-से सेक्शन कन्फ़र्म हैं?" }, time: "10:05", line: 2 }
-              - { from: them, text: { en: "One price: “from ₹40,000 for a family of four”, in INR. None is in AED.", hi: "एक मंज़ूर बयान में दाम है: “from ₹40,000 for a family of four”, INR में। AED में कोई नहीं।" }, time: "10:05", line: 3 }
-              - { from: them, text: { en: "Brand guidelines: no section is confirmed yet. Tone of voice is not written.", hi: "ब्रांड गाइडलाइन: अभी कोई सेक्शन कन्फ़र्म नहीं है। Tone of voice लिखा नहीं गया है।" }, time: "10:05", line: 4 }
-            callouts:
-              - { icon: search, text: { en: "Ask for facts, not “are we ready?”", hi: "तथ्य माँगिए, “क्या हम तैयार हैं?” नहीं" }, line: 0 }
-              - { icon: coins, text: { en: "The gap: no AED price yet", hi: "कमी: अभी AED में कोई दाम नहीं" }, accent: { en: no AED price yet, hi: AED में कोई दाम नहीं }, line: 3 }
-            source: "Example chat on Ask"
+            set: office
+            tag: { en: "Example chat on Ask", hi: "Ask पर एक उदाहरण" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.06, narrow: { x: 50, y: 54, zoom: 1.04 } }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: director-chair, x: 16, y: 96, h: 48, enter: fade, idle: none, acts: [{ do: hop, line: 1, word: { en: type this, hi: यह लिखिए }, amt: 4 }, { do: hop, line: 4, word: { en: what to fix, hi: क्या ठीक }, amt: 7 }],
+                  tall: { x: 23, y: 85, h: 34 }, square: { x: 19, y: 98, h: 34 } }
+              - { art: hero-assistant, x: 86, y: 96, h: 60, line: 0, after: 0.1, enter: pop, acts: [{ do: hop, line: 3, after: 0.2, amt: 5 }, { do: tilt, line: 3, word: { en: none in dirhams, hi: दिरहम में कोई }, rot: 5 }],
+                  tall: { x: 79, y: 85, h: 43 }, square: { x: 83, y: 98, h: 44 } }
+            words:
+              - { kind: line, line: 0, after: 0.1, text: { en: "Ask for facts first", hi: "पहले तथ्य माँगिए" }, accent: { en: facts, hi: तथ्य }, x: 50, y: 24, w: 150, size: 10, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 27, w: 86, size: 10 }, square: { x: 50, y: 23, w: 90, size: 8.4 } }
+              - { kind: bubble, line: 1, word: { en: List our, hi: हमारे वे }, after: -0.3, side: left, text: { en: "List our approved statements that state a price, word for word, with the currency of each.", hi: "हमारे वे मंज़ूर बयान हूबहू बताओ जिनमें कोई दाम है, और हर एक की करेंसी।" }, accent: { en: word for word, hi: हूबहू }, x: 42, y: 27, w: 96, size: 5.2, dur: 3.4, dots: 0.05, until: { line: 3, after: -0.1 },
+                  tall: { x: 45, y: 25, w: 80, size: 5 }, square: { x: 43, y: 22.5, w: 78, size: 4.4 } }
+              - { kind: bubble, line: 2, after: -0.1, side: left, text: { en: "Which brand guideline sections are confirmed?", hi: "ब्रांड गाइडलाइन के कौन-से सेक्शन कन्फ़र्म हैं?" }, x: 42, y: 54, w: 96, size: 5.2, dur: 1.6, dots: 0.05, until: { line: 3, after: -0.1 },
+                  tall: { x: 45, y: 41, w: 80, size: 5 }, square: { x: 43, y: 44, w: 78, size: 4.4 } }
+              - { kind: bubble, line: 3, after: 0.0, side: right, text: { en: "One price: “from ₹40,000 for a family of four”. In dirhams: none.", hi: "एक दाम: “चार लोगों के परिवार के लिए ₹40,000 से”। दिरहम में: कोई नहीं।" }, accent: { en: "In dirhams: none.", hi: "दिरहम में: कोई नहीं।" }, x: 54, y: 27, w: 92, size: 6, dur: 2.4, dots: 0.05,
+                  tall: { x: 54, y: 25, w: 80, size: 5.8 }, square: { x: 55, y: 22, w: 78, size: 5.4 } }
+              - { kind: stamp, style: luggage, line: 4, word: { en: what to fix, hi: क्या ठीक }, after: -0.1, text: { en: "Fix this first", hi: "पहले यह ठीक" }, x: 50, y: 58, size: 7.4, rot: -2,
+                  tall: { x: 50, y: 42, size: 7.7 }, square: { x: 50, y: 45, size: 6.0 } }
+            fx:
+              - { fx: quake, line: 4, word: { en: what to fix, hi: क्या ठीक }, after: 0.08, amt: 0.6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.42, reach: 66 }
         say:
           - en: Before the first Dubai post, ask the AI for facts.
             hi: दुबई की पहली पोस्ट से पहले AI से तथ्य माँगिए।
@@ -291,14 +445,47 @@ chapters:
       - id: checks
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Before Dubai sees a post", hi: "दुबई कोई पोस्ट देखे, उससे पहले" }
-            items:
-              - { icon: globe, text: { en: "Right country, and a clear name", hi: "सही देश, और साफ़ नाम" }, tone: do, line: 0 }
-              - { icon: message-circle, text: { en: "Languages they use at home", hi: "वे भाषाएँ जो वे घर पर बोलते हैं" }, tone: do, line: 1 }
-              - { icon: badge-check, text: { en: "Every price from an approved statement", hi: "हर दाम किसी मंज़ूर बयान से" }, accent: { en: approved statement, hi: मंज़ूर बयान }, tone: do, line: 2 }
-              - { icon: coins, text: { en: "A price nobody approved", hi: "ऐसा दाम जिसे किसी ने मंज़ूर नहीं किया" }, tone: dont, line: 3 }
+            set: dubai
+            drift: 0
+            tag: { en: "Before Dubai sees a post", hi: "दुबई कोई पोस्ट देखे, उससे पहले" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: billboard, x: 46, y: 96, h: 68, enter: fade, idle: none, shadow: 1,
+                  tall: { x: 50, y: 74, h: 56 }, square: { x: 50, y: 92, h: 58 } }
+              - { art: inspector, x: 90, y: 98, h: 60, line: 0, after: 0.0, enter: right, front: true, acts: [{ do: hop, line: 1, after: 0.2, amt: 5 }, { do: hop, line: 2, word: { en: you approved, hi: मंज़ूर किए }, amt: 5 }, { do: shake, line: 3, word: { en: send it back, hi: वापस भेजिए }, amt: 2 }],
+                  tall: { x: 78, y: 87, h: 42 }, square: { x: 87, y: 99, h: 42 } }
+              - { art: icon-badge-check, x: 73, y: 50, h: 17, line: 0, word: { en: clear name, hi: नाम साफ़ }, after: 0.0, enter: pop, front: true, idle: none, shadow: false, acts: [{ do: leave, line: 1, after: -0.25, to: down }],
+                  tall: { x: 85, y: 56, h: 13 }, square: { x: 86, y: 52, h: 13 } }
+              - { art: icon-badge-check, x: 73, y: 50, h: 17, line: 1, word: { en: use at home, hi: घर पर }, after: 0.0, enter: pop, front: true, idle: none, shadow: false, acts: [{ do: leave, line: 2, after: -0.25, to: down }],
+                  tall: { x: 85, y: 56, h: 13 }, square: { x: 86, y: 52, h: 13 } }
+              - { art: icon-badge-check, x: 73, y: 50, h: 17, line: 2, word: { en: you approved, hi: मंज़ूर किए }, after: 0.0, enter: pop, front: true, idle: none, shadow: false, acts: [{ do: leave, line: 3, after: -0.25, to: down }],
+                  tall: { x: 85, y: 56, h: 13 }, square: { x: 86, y: 52, h: 13 } }
+            words:
+              - { kind: sign, line: 0, after: 0.2, text: { en: "Dubai", hi: "दुबई" }, x: 46, y: 47, size: 14, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 53, size: 12 }, square: { x: 50, y: 52, size: 12 } }
+              - { kind: sign, line: 1, after: 0.0, text: { en: "English + हिंदी", hi: "English + हिंदी" }, x: 46, y: 47, size: 10, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 53, size: 8.4 }, square: { x: 50, y: 52, size: 8.6 } }
+              - { kind: sign, line: 2, after: 0.0, text: { en: "From AED 1,799", hi: "AED 1,799 से" }, x: 46, y: 47, size: 10, until: { line: 3, after: -0.15 },
+                  tall: { x: 50, y: 53, size: 8.4 }, square: { x: 50, y: 52, size: 8.6 } }
+              - { kind: sign, line: 3, after: 0.0, text: { en: "AED 1,750", hi: "AED 1,750" }, x: 46, y: 47, size: 12,
+                  tall: { x: 50, y: 53, size: 10 }, square: { x: 50, y: 52, size: 10 } }
+              - { kind: line, line: 0, after: 0.0, text: { en: "Right country, clear name", hi: "सही देश, साफ़ नाम" }, accent: { en: Right country, hi: सही देश }, x: 50, y: 17.5, w: 160, size: 7.6, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 25, w: 86, size: 8.8 }, square: { x: 50, y: 17, w: 90, size: 7 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "Languages they use at home", hi: "भाषाएँ जो घर पर बोलते हैं" }, accent: { en: at home, hi: घर पर }, x: 50, y: 17.5, w: 160, size: 7.6, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 25, w: 86, size: 8.8 }, square: { x: 50, y: 17, w: 90, size: 7 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "Every price: approved", hi: "हर दाम: मंज़ूर किया हुआ" }, accent: { en: approved, hi: मंज़ूर }, x: 50, y: 17.5, w: 160, size: 7.6, until: { line: 3, after: -0.1 },
+                  tall: { x: 50, y: 25, w: 86, size: 8.8 }, square: { x: 50, y: 17, w: 90, size: 7 } }
+              - { kind: line, line: 3, after: 0.1, text: { en: "A price nobody approved?", hi: "ऐसा दाम जो किसी ने मंज़ूर नहीं किया?" }, accent: { en: nobody, hi: किसी ने }, x: 54, y: 17.5, w: 136, size: 6.6,
+                  tall: { x: 50, y: 25, w: 88, size: 8.2 }, square: { x: 50, y: 17, w: 94, size: 6 } }
+              - { kind: stamp, line: 3, word: { en: send it back, hi: वापस भेजिए }, after: 0.0, text: { en: "Send it back", hi: "वापस भेजिए" }, x: 46, y: 66, size: 9.4, rot: -7,
+                  tall: { x: 45, y: 63, size: 8 }, square: { x: 48, y: 69, size: 8 } }
+            fx:
+              - { fx: quake, line: 3, word: { en: send it back, hi: वापस भेजिए }, after: 0.18, amt: 0.8 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.62, reach: 42 }
         say:
           - en: So before Dubai sees a single post, run four checks. The market has the right country and a clear name.
             hi: तो दुबई एक भी पोस्ट देखे, उससे पहले चार जाँचें कीजिए। बाज़ार में सही देश है, और नाम साफ़ है।
@@ -316,15 +503,38 @@ chapters:
       - id: small-test
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "A small, safe test", hi: "एक छोटा, सुरक्षित टेस्ट" }
-            steps:
-              - { icon: target, title: { en: Keep the goal, hi: लक्ष्य वही }, note: { en: "₹60,000 stays on Pune and Mumbai", hi: "₹60,000 पुणे और मुंबई पर ही" }, line: 0 }
-              - { icon: badge-check, title: { en: One AED price, hi: एक AED दाम }, note: { en: "Approved as a statement", hi: "बयान के रूप में मंज़ूर" }, line: 1 }
-              - { icon: notebook-pen, title: { en: One Dubai version, hi: एक दुबई वर्ज़न }, note: { en: "Of a post you already approved", hi: "पहले से मंज़ूर पोस्ट का" }, line: 2 }
-              - { icon: trending-up, title: { en: Its own link, hi: उसका अपना लिंक }, note: { en: "Count clicks and enquiries", hi: "क्लिक और पूछताछ गिनिए" }, best: true, line: 4 }
-            source: "Example plan"
+            set: lab
+            tag: { en: "A small, safe test", hi: "एक छोटा, सुरक्षित टेस्ट" }
+            camera:
+              - { x: 34, y: 56, zoom: 1.2, narrow: { x: 50, y: 54, zoom: 1.03 } }
+              - { line: 1, after: -0.3, x: 58, y: 54, zoom: 1.12, dur: 1.2, narrow: { x: 50, y: 53, zoom: 1.02 } }
+              - { line: 3, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
+            cast:
+              - { art: icon-coins, x: 25, y: 95, h: 50, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: thirty bookings, hi: तीस बुकिंग }, amt: 6 }, { do: dim, line: 3, after: 0.0 }],
+                  tall: { x: 24, y: 84, h: 34 }, square: { x: 23, y: 97, h: 36 } }
+              - { art: icon-badge-check, x: 52, y: 95, h: 28, line: 1, word: { en: one price, hi: एक दाम }, after: -0.1, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 4, word: { en: count the clicks, hi: क्लिक और }, amt: 5 }],
+                  tall: { x: 52, y: 84, h: 19 }, square: { x: 54, y: 97, h: 21 } }
+              - { art: icon-smartphone, x: 69, y: 95, h: 34, line: 2, word: { en: Dubai version, hi: दुबई वर्ज़न }, after: -0.1, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 4, word: { en: count the clicks, hi: क्लिक और }, after: 0.1, amt: 5 }],
+                  tall: { x: 70, y: 84, h: 23 }, square: { x: 71, y: 97, h: 25 } }
+              - { art: icon-trending-up, x: 86, y: 95, h: 30, line: 4, word: { en: its own link, hi: अपना लिंक }, after: -0.1, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 4, word: { en: count the clicks, hi: क्लिक और }, after: 0.2, amt: 7 }],
+                  tall: { x: 88, y: 84, h: 20 }, square: { x: 88, y: 97, h: 22 } }
+            words:
+              - { kind: count, line: 0, word: { en: The sixty, hi: साठ हज़ार }, after: -0.1, to: 60000, prefix: "₹", dur: 1.1, label: { en: "stays on Pune and Mumbai", hi: "पुणे और मुंबई पर ही" }, x: 50, y: 27, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 30, w: 86 }, square: { x: 50, y: 26, w: 90 } }
+              - { kind: line, line: 1, after: 0.0, text: { en: "Dubai: 1 approved price", hi: "दुबई: 1 मंज़ूर दाम" }, accent: { en: 1 approved price, hi: 1 मंज़ूर दाम }, x: 50, y: 24, w: 160, size: 9.4, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 27, w: 86, size: 9.4 }, square: { x: 50, y: 23, w: 90, size: 7.8 } }
+              - { kind: line, line: 2, after: 0.0, text: { en: "1 post, in a Dubai version", hi: "1 पोस्ट, दुबई वर्ज़न में" }, accent: { en: 1 post, hi: 1 पोस्ट }, x: 50, y: 24, w: 160, size: 9.4, until: { line: 3, after: -0.1 },
+                  tall: { x: 50, y: 27, w: 86, size: 9.4 }, square: { x: 50, y: 23, w: 90, size: 7.8 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 3, after: 0.1, text: { en: "No report per market yet", hi: "हर बाज़ार की रिपोर्ट अभी नहीं" }, x: 50, y: 24, size: 7.2, rot: -1, until: { line: 4, after: -0.1 },
+                  tall: { x: 50, y: 28, size: 5.4 }, square: { x: 50, y: 24, size: 4.8 } }
+              - { kind: line, line: 4, after: 0.0, text: { en: "So count its own link", hi: "तो उसका अपना लिंक गिनिए" }, accent: { en: own link, hi: अपना लिंक }, x: 50, y: 24, w: 160, size: 9.4,
+                  tall: { x: 50, y: 27, w: 86, size: 9.4 }, square: { x: 50, y: 23, w: 90, size: 7.8 } }
+            fx:
+              - { fx: burst, line: 4, word: { en: count the clicks, hi: क्लिक और }, after: 0.2, at: [86, 78], size: 40, tall: { at: [88, 76] }, square: { at: [88, 86] } }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.5, reach: 60 }
         say:
           - en: Then test small. The sixty thousand rupees stay on Pune and Mumbai, where your thirty bookings are.
             hi: फिर छोटा टेस्ट कीजिए। साठ हज़ार रुपये पुणे और मुंबई पर ही रहते हैं, जहाँ आपकी तीस बुकिंग हैं।
@@ -338,18 +548,65 @@ chapters:
           - en: So give that post its own link, on Links and bio page, and count the clicks and enquiries.
             hi: तो उस पोस्ट को Links and bio page पर उसका अपना लिंक दीजिए, और क्लिक और पूछताछ गिनिए।
             speak: { hi: "तो उस पोस्ट को लिंक्स ऐंड बायो पेज पर उसका अपना लिंक दीजिए, और क्लिक और पूछताछ गिनिए।" }
+      - id: answered
+        type: motion
+        motion:
+          template: story
+          data:
+            set: dubai
+            tag: { en: "An example ending", hi: "एक उदाहरण का अंत" }
+            camera:
+              - { x: 50, y: 46, zoom: 1.16, narrow: { x: 50, y: 50, zoom: 1.05 } }
+              - { line: 0, word: { en: a price in, hi: दिरहम में }, after: 0.0, x: 50, y: 50, zoom: 1.0, dur: 1.6 }
+            cast:
+              - { art: family, x: 22, y: 97, h: 56, enter: fade, acts: [{ do: hop, line: 0, word: { en: a price in, hi: दिरहम में }, after: 0.4, amt: 9 }],
+                  tall: { x: 25, y: 85, h: 42 }, square: { x: 22, y: 98, h: 42 } }
+              - { art: couple, x: 52, y: 97, h: 58, enter: fade, acts: [{ do: hop, line: 0, word: { en: a price in, hi: दिरहम में }, after: 0.5, amt: 9 }],
+                  tall: { x: 54, y: 85, h: 42 }, square: { x: 53, y: 98, h: 42 } }
+              - { art: grandparents, x: 80, y: 97, h: 56, enter: fade, acts: [{ do: hop, line: 0, word: { en: a price in, hi: दिरहम में }, after: 0.6, amt: 9 }],
+                  tall: { x: 80, y: 85, h: 42 }, square: { x: 81, y: 98, h: 42 } }
+            words:
+              - { kind: line, line: 0, word: { en: get an answer, hi: जवाब उनकी }, after: -0.2, text: { en: "In their own language", hi: "उनकी अपनी भाषा में" }, accent: { en: own language, hi: अपनी भाषा }, x: 50, y: 24, w: 160, size: 9.6, until: { line: 0, word: { en: a price in, hi: दिरहम में }, after: -0.35 },
+                  tall: { x: 50, y: 27, w: 86, size: 9.6 }, square: { x: 50, y: 23, w: 90, size: 8 } }
+              - { kind: bubble, line: 0, word: { en: a price in, hi: दिरहम में }, after: -0.2, side: right, text: { en: "Kerala, 5 days: from AED 1,799 for a family of four.", hi: "केरल, 5 दिन: चार लोगों के परिवार के लिए AED 1,799 से।" }, accent: { en: "AED 1,799", hi: "AED 1,799" }, x: 50, y: 26, w: 100, size: 6.8, dur: 1.6, dots: 0.05,
+                  tall: { x: 50, y: 27, w: 82, size: 6.6 }, square: { x: 50, y: 23, w: 80, size: 5.8 } }
+            fx:
+              - { fx: confetti, line: 0, word: { en: a price in, hi: दिरहम में }, after: 0.5, at: [50, 44], n: 70, over: true }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.5, reach: 58 }
+        say:
+          - en: Now your three families get an answer in their own language, and a price in dirhams that you stand behind.
+            hi: अब आपके तीनों परिवारों को जवाब उनकी अपनी भाषा में मिलता है, और दिरहम में ऐसा दाम, जिसके पीछे आप खड़े हैं।
       - id: next
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Next lesson", hi: "अगला पाठ" }
-            lines:
-              - { text: { en: "“This package is a steal.”", hi: "“This package is a steal.”" }, line: 0 }
-              - { text: { en: "“यह पैकेज चोरी है।”", hi: "“यह पैकेज चोरी है।”" }, accent: { en: चोरी, hi: चोरी }, line: 1 }
-              - { text: { en: "Word for word goes wrong.", hi: "शब्दशः अनुवाद गड़बड़ करता है।" }, small: true, line: 1 }
+            set: tribunal
+            tag: { en: "Next lesson", hi: "अगला पाठ" }
+            camera:
+              - { x: 50, y: 46, zoom: 1.2, narrow: { x: 50, y: 50, zoom: 1.06 } }
+              - { line: 1, after: 0.0, x: 50, y: 52, zoom: 1.05, dur: 2.4, narrow: { x: 50, y: 52, zoom: 1.02 } }
+            cast:
+              - { art: hero-copywriter, x: 24, y: 97, h: 60, line: 0, after: 0.2, enter: left, acts: [{ do: hop, line: 1, word: { en: a great offer, hi: बढ़िया ऑफ़र }, amt: 6 }, { do: tilt, line: 1, word: { en: in court, hi: कटघरे }, rot: 8 }, { do: shake, line: 1, word: { en: in court, hi: कटघरे }, amt: 1.6 }],
+                  tall: { x: 26, y: 85, h: 46 }, square: { x: 24, y: 98, h: 46 } }
+              - { art: gavel, x: 74, y: 95, h: 30, line: 1, word: { en: in court, hi: कटघरे }, after: -0.7, enter: drop, front: true, idle: none, shadow: 1, pivot: [0.95, 0.5], acts: [{ do: swing, line: 1, word: { en: in court, hi: कटघरे }, after: -0.35 }],
+                  tall: { x: 74, y: 85, h: 21 }, square: { x: 75, y: 97, h: 23 } }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "The market is ready.", hi: "बाज़ार तैयार है।" }, x: 50, y: 20, w: 150, size: 9.6, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 25, w: 86, size: 9.4 }, square: { x: 50, y: 19, w: 90, size: 8 } }
+              - { kind: line, line: 0, word: { en: The words, hi: शब्द अभी }, after: 0.0, text: { en: "The words are not.", hi: "शब्द अभी नहीं।" }, accent: { en: are not, hi: नहीं }, x: 50, y: 34, w: 150, size: 9.6, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 35, w: 86, size: 9.4 }, square: { x: 50, y: 32, w: 90, size: 8 } }
+              - { kind: bubble, line: 1, word: { en: word for word, hi: शब्दशः }, after: -0.1, side: left, text: { en: "Word for word. Perfect!", hi: "शब्द-दर-शब्द। एकदम सही!" }, x: 55, y: 23, w: 92, size: 7.4, dur: 0.9, dots: 0.05, until: { line: 1, word: { en: in court, hi: कटघरे }, after: -0.1 },
+                  tall: { x: 50, y: 27, w: 82, size: 7 }, square: { x: 48, y: 23, w: 78, size: 6.2 } }
+            fx:
+              - { fx: paint, style: wall, line: 1, word: { en: in court, hi: कटघरे }, after: 0.0, text: { en: "Guilty?", hi: "दोषी?" }, tone: bad, at: [62, 31], w: 66, size: 33,
+                  tall: { at: [50, 33], w: 88, size: 24 }, square: { at: [50, 30], w: 88, size: 28 } }
+              - { fx: quake, line: 1, word: { en: in court, hi: कटघरे }, after: 0.05, amt: 1.0 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 56 }
         say:
           - en: The market is ready. The words are not.
             hi: बाज़ार तैयार है। शब्द अभी नहीं।
-          - en: Next, how to adapt one approved post into another language, and why word for word can turn a great offer into a joke.
-            hi: आगे, एक मंज़ूर पोस्ट को दूसरी भाषा में कैसे ढालें, और शब्दशः अनुवाद एक बढ़िया ऑफ़र को मज़ाक़ क्यों बना सकता है।
+          - en: Next, how to adapt one approved post into another language, and why word for word can put a great offer in court!
+            hi: आगे, एक मंज़ूर पोस्ट को दूसरी भाषा में कैसे ढालें, और शब्दशः अनुवाद एक बढ़िया ऑफ़र को कटघरे में क्यों खड़ा कर सकता है!

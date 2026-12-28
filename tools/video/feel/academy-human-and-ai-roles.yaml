@@ -1,0 +1,69 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "brisk, three quick questions"
+hook:
+  - ["a newsreader, grave", "dramatic, a great house falls"]
+  - "slow, shocked by the number"
+  - "low, a detective naming the flaw"
+barings:
+  - ["serious, reading a verdict", "slow, three heavy words"]
+oldest-rule:
+  - ["wise, an old secret", "proud and firm, the line to remember"]
+  - ["light, a shrug", "leaning in, careful"]
+five-times:
+  - "tired, sure it is fine"
+  - "gentle, catching you out"
+three-jobs:
+  - ["bright, a clear plan", "warm, introducing her", "quick, alert", "proud, your turn"]
+  - ["crisp", "firm, shaking the head"]
+ai-team:
+  - ["clear and helpful", "clear"]
+  - "pleased, a careful worker"
+  - ["clear", "firm, thorough"]
+  - "playful, a hard teacher"
+  - ["easy", "curious"]
+  - ["surprised, look at this", "firm, nobody home", "warm, protective"]
+  - "firm, a line drawn"
+roles:
+  - ["friendly", "a little grand"]
+  - "clear"
+  - ["fond, introducing her", "impressed, so much", "short and firm"]
+  - ["playful, the other way round", "clear, then a full stop"]
+  - ["clear", "light, just looking"]
+team-page:
+  - ["clear and helpful", "light"]
+  - "easy"
+  - ["warm", "clear, firm"]
+  - "helpful"
+  - ["reassuring", "serious, respectful"]
+priya-view:
+  - ["curious, a new pair of eyes", "proud of her"]
+  - ["light, just one", "easy"]
+  - ["reading it out", "clear, fair"]
+  - "firm, not a chance"
+owner-view:
+  - "turning, a new seat"
+  - "clear, two choices"
+  - ["respectful", "warm, picturing a worried parent"]
+alone:
+  - ["a tricky question", "a small problem"]
+  - "alert, it sees you"
+  - "careful, one narrow door"
+  - "honest, on the record"
+  - "firm, never"
+  - "practical, a simple cure"
+check-split:
+  - ["a real question", "relaxed, things move"]
+  - ["approving", "raised eyebrow, a warning"]
+  - "firm"
+  - ["low, watch out", "dry, caught pretending"]
+ask-waiting:
+  - ["leaning in, a good habit", "clear, three small questions"]
+  - ["easy", "fair"]
+this-week:
+  - ["energetic, a small task", "clear, three words"]
+  - "encouraging"
+  - "light, a new habit"
+next:
+  - ["proud, well done", "a shadow falls", "low, two heavy words"]
+  - "amazed, so many, so small a cause"
+  - ["excited, the last one", "a cliffhanger"]

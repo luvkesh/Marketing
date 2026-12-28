@@ -41710,6 +41710,10 @@
             "title": "Read At",
             "type": "string"
           },
+          "standout": {
+            "title": "Standout",
+            "type": "boolean"
+          },
           "status": {
             "enum": [
               "new",
@@ -41718,6 +41722,18 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "thumbnail_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A still of the video from the platform; None when it gave none (demo videos, Instagram images). Instagram's addresses expire: read the account again.",
+            "title": "Thumbnail Url"
           },
           "views": {
             "anyOf": [
@@ -41748,6 +41764,7 @@
           "platform",
           "handle",
           "permalink",
+          "thumbnail_url",
           "opening_line",
           "kind",
           "duration_seconds",
@@ -41757,6 +41774,7 @@
           "comments",
           "read_at",
           "lift",
+          "standout",
           "why",
           "why_rule",
           "status",
@@ -103335,6 +103353,79 @@
           }
         ],
         "summary": "Read Account",
+        "tags": [
+          "radar"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/radar-accounts/{account_id}/videos": {
+      "get": {
+        "description": "Every kept video of one watched account, newest first, each with its views and lift\n(``standout`` marks the ones taking off).",
+        "operationId": "list_account_videos_api_v1_orgs__org_id__brands__brand_id__radar_accounts__account_id__videos_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RadarSparkOut"
+                  },
+                  "title": "Response List Account Videos Api V1 Orgs  Org Id  Brands  Brand Id  Radar Accounts  Account Id  Videos Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Account Videos",
         "tags": [
           "radar"
         ]

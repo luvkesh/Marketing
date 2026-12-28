@@ -109,6 +109,7 @@ class RadarVideo(IdMixin, TimestampMixin, Base):
     platform: Mapped[str] = mapped_column(String(20))
     external_id: Mapped[str] = mapped_column(String(100))
     permalink: Mapped[str | None] = mapped_column(String(500))
+    thumbnail_url: Mapped[str | None] = mapped_column(String(2000))
     opening_line: Mapped[str] = mapped_column(String(200))
     kind: Mapped[str] = mapped_column(String(10))
     duration_seconds: Mapped[int | None] = mapped_column(Integer)

@@ -218,6 +218,24 @@ async def forget_old_text(session: AsyncSession, brand_id: UUID, now: datetime) 
     return gone
 
 
+def _https(url: str | None) -> str | None:
+    """A platform's picture address, kept only when it is https and fits the column."""
+    return url if url and url.startswith("https://") and len(url) <= 2000 else None
+
+
+async def videos_of(
+    session: AsyncSession, brand_id: UUID, account_id: UUID
+) -> tuple[RadarAccount, list[RadarVideo]]:
+    """Every kept video of one account, newest first, standouts or not."""
+    row = await account(session, brand_id, account_id)
+    found = await session.scalars(
+        select(RadarVideo)
+        .where(RadarVideo.account_id == row.id)
+        .order_by(RadarVideo.posted_at.desc(), RadarVideo.id)
+    )
+    return row, list(found)
+
+
 def _seen(video: RadarVideo) -> spark.Seen:
     return spark.Seen(
         key=video.external_id,
@@ -266,6 +284,7 @@ async def _store(
             session.add(video)
             kept[v.external_id] = video
         video.permalink = v.permalink[:500] if v.permalink else None
+        video.thumbnail_url = _https(v.thumbnail_url)
         video.opening_line = spark.opening_line(v.caption)[:200]
         video.kind = v.kind
         video.duration_seconds = v.duration_seconds

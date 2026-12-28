@@ -40,6 +40,9 @@ class VideoReading:
 
     external_id: str
     permalink: str | None
+    # A still of the video as the platform serves it (Instagram's ``thumbnail_url``, signed
+    # and short-lived, so it is replaced on every read; YouTube's ``snippet.thumbnails``).
+    thumbnail_url: str | None
     caption: str
     kind: str  # reel, short, long or video
     duration_seconds: int | None
@@ -125,6 +128,7 @@ class SimulatedVideos:
                     external_id=f"demo-{s % 10**10:010d}",
                     # Demo videos link nowhere: a made-up address would open someone else's.
                     permalink=None,
+                    thumbnail_url=None,
                     caption=f"{caption}\n#{handle.replace('_', '')}",
                     kind=kind,
                     duration_seconds=seconds,

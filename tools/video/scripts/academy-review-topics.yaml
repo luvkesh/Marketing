@@ -13,6 +13,7 @@ fixture: academy-inbox
 music: upbeat
 narrator: michael
 icon: message-quote
+title_after: hook
 sources:
   - { title: "AutoGrow X product behaviour: What customers say (themes matched by your words, not by AI; every number links to its messages; Show messages; How counting works)", url: "https://marketing.aertrip.com/" }
 
@@ -20,17 +21,39 @@ chapters:
   - id: challenge
     title: { en: "What is behind 3.44?", hi: "3.44 के पीछे क्या है?" }
     scenes:
+      # The hook: a quick verdict against a count. Two piles of reviews settle it.
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Sunrise Holidays (example)", hi: "Sunrise Holidays (उदाहरण)" }
-            lines:
-              - { text: { en: "“What do customers complain about most?”", hi: "“ग्राहकों की सबसे बड़ी शिकायत क्या है?”" }, line: 0 }
-              - { text: { en: "The AI said: “price”.", hi: "AI ने कहा: “दाम”।" }, line: 1 }
-              - { text: { en: "The reviews said: “the app”.", hi: "रिव्यू ने कहा: “ऐप”।" }, accent: { en: the app, hi: ऐप }, line: 2 }
-              - { text: { en: "Which one can you open and check?", hi: "किसे खोलकर जाँच सकते हैं?" }, small: true, line: 3 }
+            set: warehouse
+            tag: { en: "Sunrise Holidays · example numbers", hi: "Sunrise Holidays · उदाहरण के आँकड़े" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: chatbot-happy, x: 84, y: 97, h: 56, enter: fade, front: true, acts: [{ do: hop, line: 1, word: { en: The price, hi: दाम }, amt: 6 }, { do: swap, line: 2, word: { en: Nine mention, hi: नौ में }, after: 0.2, art: chatbot-worried }, { do: shake, line: 2, word: { en: Nine mention, hi: नौ में }, after: 0.3 }],
+                  tall: { x: 74, y: 90, h: 40 }, square: { x: 84, y: 98, h: 44 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: complain, hi: शिकायत }, after: -0.6, side: left, text: { en: "“What do customers complain about most?”", hi: "“ग्राहकों की सबसे बड़ी शिकायत क्या है?”" }, x: 36, y: 30, w: 56, size: 5.4, dur: 1.0, dots: 0.15, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 26, w: 84, size: 5.2 }, square: { x: 38, y: 24, w: 62, size: 4.4 } }
+              - { kind: bubble, line: 1, word: { en: The price, hi: दाम }, after: -0.3, side: right, text: { en: "“The price.”", hi: "“दाम।”" }, x: 64, y: 54, w: 30, size: 7, dur: 0.5, dots: 0.1, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 46, w: 50, size: 6.6 }, square: { x: 62, y: 50, w: 36, size: 5.6 } }
+              - { kind: count, line: 2, word: { en: Forty-six, hi: छियालीस }, after: -0.3, to: 46, dur: 1.0, label: { en: "“stuck at payment”", hi: "“पेमेंट पर अटका”" }, x: 28, y: 30, until: { line: 3, after: -0.3 },
+                  tall: { x: 26, y: 26 }, square: { x: 26, y: 24 } }
+              - { kind: count, line: 2, word: { en: Nine mention, hi: नौ में }, after: -0.3, to: 9, dur: 0.6, label: { en: "“price”", hi: "“दाम”" }, x: 64, y: 30, until: { line: 3, after: -0.3 },
+                  tall: { x: 76, y: 26 }, square: { x: 70, y: 24 } }
+              - { kind: stamp, style: ribbon, line: 3, word: { en: sounded right, hi: सही लगा }, after: 0.05, text: { en: "Sounded right", hi: "सही लगा" }, x: 50, y: 34, size: 5.9, rot: 3, until: { line: 3, word: { en: opened and checked, hi: खोलकर जाँचा }, after: -0.2 },
+                  tall: { x: 50, y: 30, size: 5.0 }, square: { x: 50, y: 30, size: 4.5 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 3, word: { en: opened and checked, hi: खोलकर जाँचा }, after: 0.05, text: { en: "Can be opened and checked", hi: "खोलकर जाँच सकते हैं" }, x: 50, y: 34, size: 5.4, rot: -3,
+                  tall: { x: 50, y: 30, size: 4.3 }, square: { x: 50, y: 30, size: 3.4 } }
+            fx:
+              - { fx: posts, line: 2, word: { en: Forty-six, hi: छियालीस }, after: -0.2, n: 23, cols: 5, dur: 1.4, from: [50, 70], wall: [4, 46, 46, 34], keep: 9,
+                  tall: { cols: 4, wall: [4, 40, 54, 30] }, square: { cols: 4, wall: [4, 42, 48, 34] } }
+              - { fx: posts, line: 2, word: { en: Nine mention, hi: नौ में }, after: -0.2, n: 5, cols: 2, dur: 0.8, from: [64, 70], wall: [56, 64, 14, 18],
+                  tall: { cols: 2, wall: [62, 48, 20, 16] }, square: { cols: 2, wall: [56, 62, 16, 18] } }
+            shade:
+              - { side: top, amt: 0.45, reach: 55 }
         say:
           - en: Sunrise Holidays' real rating is three point four four. So the owner asks an AI, what do customers complain about most?
             speak: { hi: "सनराइज़ हॉलिडेज़ की असली रेटिंग तीन पॉइंट चार चार है। तो मालिक ए आई से पूछता है, ग्राहकों की सबसे बड़ी शिकायत क्या है?" }
@@ -48,14 +71,34 @@ chapters:
       - id: theme-parts
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "What a theme is made of", hi: "एक थीम किससे बनती है" }
-            steps:
-              - { icon: notebook-pen, title: { en: A name, hi: एक नाम }, note: { en: "App problems", hi: "ऐप की दिक़्क़तें" }, line: 0 }
-              - { icon: search, title: { en: The words, hi: शब्द }, note: { en: "stuck, payment, OTP", hi: "stuck, payment, OTP" }, line: 1 }
-              - { icon: chart-column, title: { en: A count and a share, hi: गिनती और हिस्सा }, note: { en: "Of all messages", hi: "सभी मैसेज में से" }, line: 2 }
-              - { icon: messages-square, title: { en: Its messages, hi: उसके मैसेज }, note: { en: "One click away", hi: "एक क्लिक दूर" }, best: true, line: 3 }
+            set: library
+            tag: { en: "What a theme is made of", hi: "एक थीम किससे बनती है" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-archive, x: 50, y: 88, h: 32, enter: pop, acts: [{ do: hop, line: 0, word: { en: app problems, hi: ऐप की }, amt: 5 }, { do: shake, line: 3, word: { en: opens, hi: खुलती }, amt: 0.8 }],
+                  tall: { x: 50, y: 78, h: 24 }, square: { x: 50, y: 92, h: 24 } }
+            words:
+              - { kind: card, line: 0, word: { en: app problems, hi: ऐप की }, after: -0.2, icon: notebook-pen, text: { en: "App problems", hi: "ऐप की दिक़्क़तें" }, x: 50, y: 51, w: 52, size: 5.2, until: { line: 3, after: -0.3 },
+                  tall: { x: 50, y: 56, w: 60, size: 5 }, square: { x: 50, y: 58, w: 44, size: 4.6 } }
+              - { kind: line, line: 0, after: 0.1, text: { en: "A name", hi: "एक नाम" }, accent: { en: name, hi: नाम }, x: 50, y: 30, size: 9, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 28, size: 8 }, square: { x: 50, y: 26, size: 7 } }
+              - { kind: line, line: 1, after: -0.1, text: { en: "Its words: “stuck”, “payment”, “OTP”", hi: "उसके शब्द: “stuck”, “payment”, “OTP”" }, accent: { en: "Its words", hi: "उसके शब्द" }, x: 50, y: 30, w: 86, size: 7, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 50, y: 26, w: 86, size: 5.6 } }
+              - { kind: count, line: 2, word: { en: count, hi: गिनती }, after: -0.2, to: 46, dur: 0.9, label: { en: "messages, and a share of all of them", hi: "मैसेज, और सभी में उनका हिस्सा" }, x: 50, y: 30, until: { line: 3, after: -0.3 },
+                  tall: { x: 50, y: 28 }, square: { x: 50, y: 26 } }
+              - { kind: line, line: 3, word: { en: Every count, hi: हर गिनती }, after: -0.2, text: { en: "Every count opens to its messages", hi: "हर गिनती अपने मैसेज तक खुलती है" }, accent: { en: opens, hi: खुलती }, x: 50, y: 24, w: 86, size: 7,
+                  tall: { x: 50, y: 26, w: 86, size: 6.4 }, square: { x: 50, y: 22, w: 86, size: 5.6 } }
+              - { kind: line, line: 3, word: { en: only an opinion, hi: बस एक राय }, after: 0.05, text: { en: "Cannot open it? An opinion", hi: "खोल नहीं सकते? बस राय" }, accent: { en: "Cannot open it? An opinion", hi: "खोल नहीं सकते? बस राय" }, x: 21, y: 64, size: 5.6, w: 34,
+                  tall: { x: 50, y: 61, size: 4.2 , w: 84}, square: { x: 50, y: 63, size: 4.2 , w: 84} }
+            fx:
+              - { fx: posts, line: 3, word: { en: opens, hi: खुलती }, after: -0.1, n: 12, cols: 6, dur: 1.0, from: [50, 76], wall: [10, 36, 80, 30], keep: 5, choose: { line: 3, word: { en: opens, hi: खुलती }, after: 0.8 }, hold: [50, 52], big: 18,
+                  post: { art: icon-smartphone, text: { en: "“App stuck at\npayment. Twice!”", hi: "“पेमेंट पर ऐप\nदो बार अटका!”" }, size: 96 },
+                  tall: { cols: 4, wall: [8, 34, 84, 22], hold: [50, 48], big: 26 }, square: { cols: 6, wall: [8, 32, 84, 28], hold: [50, 50], big: 22 } }
+            shade:
+              - { side: top, amt: 0.5, reach: 60 }
         say:
           - en: Marketers call this the voice of the customer, and its unit is a theme. A theme has a name, like app problems.
             hi: मार्केटिंग में इसे ग्राहक की आवाज़ कहते हैं, और इसे थीम में बाँटकर देखा जाता है। थीम का एक नाम होता है, जैसे ऐप की दिक़्क़तें।
@@ -69,15 +112,24 @@ chapters:
       - id: page-quote
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            brand: autogrowx
-            text: { en: "Matched by your words, not by AI, so every number links to its messages.", hi: "आपके शब्दों से मिलाया गया, AI से नहीं, ताकि हर आँकड़ा अपने मैसेज से जुड़ा रहे।" }
-            accent: { en: every number links to its messages, hi: हर आँकड़ा अपने मैसेज से जुड़ा रहे }
-            who: "AutoGrow X"
-            role: { en: "What customers say", hi: "What customers say" }
-            source: "AutoGrow X, What customers say page"
-            line: 0
+            set: shelves
+            tag: { en: "AutoGrow X, What customers say page", hi: "AutoGrow X, What customers say पेज" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-message-quote, x: 24, y: 88, h: 28, enter: pop, acts: [{ do: hop, line: 0, word: { en: your words, hi: शब्दों से }, amt: 5 }],
+                  tall: { x: 30, y: 78, h: 20 }, square: { x: 24, y: 92, h: 22 } }
+              - { art: chatbot-happy, x: 80, y: 97, h: 48, enter: fade, acts: [{ do: swap, line: 0, word: { en: not by AI, hi: मिलाई जाती }, art: chatbot-worried }, { do: leave, line: 0, word: { en: not by AI, hi: मिलाई जाती }, after: 0.4, to: right }],
+                  tall: { x: 72, y: 90, h: 36 }, square: { x: 80, y: 98, h: 40 } }
+            words:
+              - { kind: line, line: 0, word: { en: deliberate, hi: सोच-समझकर }, after: -0.2, text: { en: "“Matched by your words, not by AI, so every number links to its messages.”", hi: "“आपके शब्दों से मिलाया गया, AI से नहीं, ताकि हर आँकड़ा अपने मैसेज से जुड़ा रहे।”" }, accent: { en: links to its messages, hi: मैसेज से जुड़ा रहे }, x: 50, y: 40, w: 84, size: 7,
+                  tall: { x: 50, y: 30, w: 88, size: 5.2 }, square: { x: 50, y: 32, w: 88, size: 4.8 } }
+            fx:
+              - { fx: beam, line: 0, word: { en: links, hi: जुड़ा }, after: -0.3, path: [[30, 76], [50, 66], [70, 60]], dur: 0.6, tall: { path: [[34, 70], [50, 60], [66, 56]] }, square: { path: [[30, 80], [50, 70], [70, 62]] } }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
           - en: AutoGrow X made a deliberate choice here. On What customers say, themes are matched by your words, not by AI, so every number links to its messages.
             speak: { hi: "ऑटोग्रो एक्स ने यहाँ सोच-समझकर एक फ़ैसला किया है। वॉट कस्टमर्स से पर थीम आपके शब्दों से मिलाई जाती हैं, ए आई से नहीं, ताकि हर आँकड़ा अपने मैसेज से जुड़ा रहे।" }
@@ -85,13 +137,28 @@ chapters:
       - id: where-ai-helps
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Where AI helps: before the count", hi: "AI कहाँ काम आता है: गिनती से पहले" }
-            steps:
-              - { icon: lightbulb, title: { en: "AI suggests themes", hi: "AI थीम सुझाता है" }, note: { en: "App problems, refund delays", hi: "ऐप की दिक़्क़तें, रिफ़ंड में देरी" }, line: 0 }
-              - { icon: messages-square, title: { en: "AI finds the words", hi: "AI शब्द ढूँढता है" }, note: { en: "“refund”, “money back”, “paise wapas”", hi: "“refund”, “money back”, “paise wapas”" }, line: 1 }
-              - { icon: chart-column, title: { en: "Your words count", hi: "गिनती आपके शब्दों से" }, note: { en: "No AI in the counting", hi: "गिनने में AI नहीं" }, best: true, line: 2 }
+            set: stage
+            tag: { en: "Where AI helps: before the count", hi: "AI कहाँ काम आता है: गिनती से पहले" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-ideas, x: 80, y: 97, h: 58, enter: fade, acts: [{ do: hop, line: 0, word: { en: suggesting themes, hi: थीम सुझाने }, amt: 5 }, { do: hop, line: 1, word: { en: many ways, hi: कितनी तरह }, amt: 4 }],
+                  tall: { x: 72, y: 90, h: 44 }, square: { x: 80, y: 98, h: 46 } }
+              - { art: icon-chart-column, x: 22, y: 88, h: 28, line: 2, after: -0.3, enter: drop, acts: [{ do: glow, line: 2, word: { en: your words, hi: आपके शब्दों }, to: 0.8 }],
+                  tall: { x: 28, y: 80, h: 20 }, square: { x: 22, y: 92, h: 22 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: suggesting themes, hi: थीम सुझाने }, after: -0.3, side: right, text: { en: "“App problems? Refund delays?”", hi: "“ऐप की दिक़्क़तें? रिफ़ंड में देरी?”" }, x: 40, y: 34, w: 54, size: 5.6, dur: 0.9, dots: 0.15, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 84, size: 5.4 }, square: { x: 40, y: 28, w: 60, size: 4.6 } }
+              - { kind: bubble, line: 1, word: { en: many ways, hi: कितनी तरह }, after: -0.3, side: right, text: { en: "“refund”, “money back”, “paise wapas”", hi: "“refund”, “money back”, “paise wapas”" }, accent: { en: paise wapas, hi: paise wapas }, x: 40, y: 34, w: 54, size: 5.6, dur: 0.9, dots: 0.15, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 84, size: 5.4 }, square: { x: 40, y: 28, w: 60, size: 4.6 } }
+              - { kind: line, line: 2, after: -0.1, text: { en: "The counting stays with your words.", hi: "गिनती आपके शब्दों से ही होती है।" }, accent: { en: your words, hi: आपके शब्दों }, x: 44, y: 32, w: 76, size: 7.6,
+                  tall: { x: 50, y: 28, w: 86, size: 6.8 }, square: { x: 44, y: 26, w: 78, size: 6 } }
+              - { kind: line, line: 2, word: { en: your words, hi: आपके शब्दों }, after: 0.3, text: { en: "No AI in the counting", hi: "गिनने में AI नहीं" }, accent: { en: "No AI in the counting", hi: "गिनने में AI नहीं" }, x: 44, y: 58, size: 6.3, w: 82,
+                  tall: { x: 50, y: 50, size: 5.3 , w: 84}, square: { x: 44, y: 54, size: 4.7 , w: 82} }
+            shade:
+              - { side: left, amt: 0.45, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: So where does AI help? Before the counting. It is very good at suggesting themes.
             speak: { hi: "तो ए आई कहाँ काम आता है? गिनती से पहले। थीम सुझाने में वह माहिर है।" }
@@ -107,21 +174,29 @@ chapters:
       - id: weak-strong
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two questions for the AI", hi: "AI से दो सवाल" }
-            left:
-              label: { en: Asks for a verdict, hi: फ़ैसला माँगता है }
-              text: { en: "“What do customers complain about most?”", hi: "“ग्राहकों की सबसे बड़ी शिकायत क्या है?”" }
-              note: { en: "A confident answer you cannot open", hi: "पक्का-सा जवाब, जिसे खोल नहीं सकते" }
-              line: 0
-            right:
-              label: { en: Asks for tools, hi: औज़ार माँगता है }
-              text: { en: "“Suggest complaint themes for a family travel agency, each with the words customers use, in English and Hindi. Do not guess how common they are.”", hi: "“एक फ़ैमिली ट्रैवल एजेंसी के लिए शिकायत की थीम सुझाओ, हर एक के साथ ग्राहकों के शब्द, अंग्रेज़ी और हिंदी में। कौन-सी कितनी आम है, इसका अंदाज़ा मत लगाओ।”" }
-              accent: { en: Do not guess how common they are, hi: अंदाज़ा मत लगाओ }
-              line: 1
-            verdict: { text: { en: "Let AI suggest. Let your words count.", hi: "AI सुझाए। गिनती आपके शब्द करें।" }, line: 2 }
-            source: "Example brief"
+            set: helpdesk
+            tag: { en: "Two questions for the AI", hi: "AI से दो सवाल" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya, x: 84, y: 97, h: 64, enter: fade, acts: [{ do: shake, line: 0, word: { en: cannot open, hi: खोल नहीं }, after: 0.1 }, { do: swap, line: 1, after: -0.1, art: priya-happy }, { do: hop, line: 2, word: { en: your page, hi: आपके पेज }, amt: 4 }],
+                  tall: { x: 74, y: 90, h: 46 }, square: { x: 84, y: 98, h: 50 } }
+            words:
+              - { kind: bubble, line: 0, after: -0.2, side: right, text: { en: "“What do customers complain about most?”", hi: "“ग्राहकों की सबसे बड़ी शिकायत क्या है?”" }, x: 38, y: 32, w: 60, size: 5.2, dur: 0.9, dots: 0.1, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 84, size: 5 }, square: { x: 38, y: 28, w: 62, size: 4.4 } }
+              - { kind: stamp, style: ribbon, line: 0, word: { en: for a verdict, hi: फ़ैसला माँगना }, after: 0.05, text: { en: "A verdict you cannot open", hi: "फ़ैसला, जिसे खोल नहीं सकते" }, x: 38, y: 64, size: 5.4, rot: -3, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 48, size: 4.3 }, square: { x: 44, y: 54, size: 3.2 } }
+              - { kind: card, line: 1, word: { en: Complaint themes, hi: शिकायत की थीम }, icon: lightbulb, text: { en: "Complaint themes for a family travel agency", hi: "फ़ैमिली ट्रैवल एजेंसी के लिए शिकायत की थीम" }, x: 38, y: 20, w: 70, size: 4.2, tall: { x: 50, y: 24, w: 84, size: 4.4 }, square: { x: 38, y: 20, w: 62, size: 3.8 } }
+              - { kind: card, line: 1, word: { en: the words customers, hi: वे शब्द }, after: -0.1, icon: message-quote, text: { en: "The words customers really use", hi: "वे शब्द जो ग्राहक सच में लिखते हैं" }, x: 38, y: 40, w: 70, size: 4.2, tall: { x: 50, y: 35, w: 84, size: 4.4 }, square: { x: 38, y: 36, w: 62, size: 3.8 } }
+              - { kind: card, line: 1, word: { en: in English, hi: अंग्रेज़ी और }, after: -0.1, icon: globe, text: { en: "In English and in Hindi", hi: "अंग्रेज़ी और हिंदी में" }, x: 38, y: 60, w: 70, size: 4.2, tall: { x: 50, y: 46, w: 84, size: 4.4 }, square: { x: 38, y: 52, w: 62, size: 3.8 } }
+              - { kind: stamp, style: ribbon, line: 2, word: { en: not to guess, hi: अंदाज़ा न }, after: 0.05, text: { en: "Do not guess how common", hi: "कितनी आम, अंदाज़ा नहीं" }, x: 38, y: 82, size: 5.4, rot: -3,
+                  tall: { x: 50, y: 60, size: 4.3 }, square: { x: 44, y: 76, size: 3.2 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: cannot open, hi: खोल नहीं }, after: 0.08, amt: 0.7 }
+            shade:
+              - { side: left, amt: 0.6, reach: 80, tall: { side: top, reach: 66 } }
         say:
           - en: What do customers complain about most, asks the AI for a verdict. You get a confident answer that you cannot open.
             speak: { hi: "ग्राहकों की सबसे बड़ी शिकायत क्या है, यह पूछना ए आई से फ़ैसला माँगना है। आपको एक पक्का-सा जवाब मिलता है, जिसे आप खोल नहीं सकते।" }
@@ -134,21 +209,28 @@ chapters:
       - id: ai-suggests
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: autogrowx
-            format: chat
-            side: right
-            kicker: { en: Example, hi: उदाहरण }
-            title: { en: "Themes to count, not counts", hi: "गिनने के लिए थीम, गिनती नहीं" }
-            handle: AutoGrow X
-            messages:
-              - { from: us, text: { en: "Suggest complaint themes with the words customers use. Do not guess how common they are.", hi: "शिकायत की थीम और ग्राहकों के शब्द सुझाओ। कौन-सी कितनी आम है, अंदाज़ा मत लगाओ।" }, time: "11:20", line: 0 }
-              - { from: them, text: { en: "App problems: payment, booking failed, app was slow, crash, stuck, OTP. Refund delays: refund, money back, paise wapas. Price: price, expensive, costly, mehnga.", hi: "ऐप की दिक़्क़तें: payment, booking failed, app was slow, crash, stuck, OTP। रिफ़ंड में देरी: refund, money back, paise wapas। दाम: price, expensive, costly, mehnga।" }, time: "11:20", line: 0 }
-            callouts:
-              - { icon: search, text: { en: "Customers' own words, Hinglish too", hi: "ग्राहकों के अपने शब्द, हिंग्लिश भी" }, line: 1 }
-              - { icon: shield-check, text: { en: "No made-up percentages", hi: "कोई गढ़ा हुआ प्रतिशत नहीं" }, accent: { en: No made-up, hi: कोई गढ़ा हुआ }, line: 2 }
-            source: "Example chat"
+            set: mailroom
+            tag: { en: "An example answer", hi: "एक उदाहरण जवाब" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-ideas, x: 84, y: 97, h: 56, enter: fade, acts: [{ do: hop, line: 0, word: { en: Three themes, hi: तीन थीम }, amt: 5 }, { do: glow, line: 2, word: { en: Good, hi: बढ़िया }, to: 0.8 }],
+                  tall: { x: 74, y: 90, h: 42 }, square: { x: 84, y: 98, h: 44 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: Three themes, hi: तीन थीम }, after: -0.1, side: right, text: { en: "App problems: payment, booking failed, crash, stuck, OTP", hi: "ऐप की दिक़्क़तें: payment, booking failed, crash, stuck, OTP" }, accent: { en: "App problems:", hi: "ऐप की दिक़्क़तें:" }, x: 38, y: 24, w: 70, size: 4.2, dur: 0.8, dots: 0.1,
+                  tall: { x: 50, y: 26, w: 84, size: 4.4 }, square: { x: 38, y: 20, w: 66, size: 3.8 } }
+              - { kind: bubble, line: 0, word: { en: each with, hi: हर एक }, after: 0.1, side: right, text: { en: "Refund delays: refund, money back, paise wapas", hi: "रिफ़ंड में देरी: refund, money back, paise wapas" }, accent: { en: "Refund delays:", hi: "रिफ़ंड में देरी:" }, x: 38, y: 48, w: 70, size: 4.2, dur: 0.8, dots: 0.1,
+                  tall: { x: 50, y: 40, w: 84, size: 4.4 }, square: { x: 38, y: 40, w: 66, size: 3.8 } }
+              - { kind: bubble, line: 0, word: { en: customers type, hi: टाइप करते }, after: 0.1, side: right, text: { en: "Price: price, expensive, costly, mehnga", hi: "दाम: price, expensive, costly, mehnga" }, accent: { en: "Price:", hi: "दाम:" }, x: 38, y: 70, w: 70, size: 4.2, dur: 0.8, dots: 0.1,
+                  tall: { x: 50, y: 54, w: 84, size: 4.4 }, square: { x: 38, y: 60, w: 66, size: 3.8 } }
+              - { kind: stamp, style: luggage, tone: good, line: 1, word: { en: more than one language, hi: एक से ज़्यादा }, after: 0.05, text: { en: "Hinglish too", hi: "हिंग्लिश भी" }, x: 74, y: 30, size: 4.8, rot: 3, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 68, size: 4.0 }, square: { x: 38, y: 80, size: 3.6 } }
+              - { kind: stamp, style: luggage, tone: good, line: 2, word: { en: Good, hi: बढ़िया }, after: 0.05, text: { en: "No made-up percentages", hi: "कोई गढ़ा हुआ प्रतिशत नहीं" }, x: 38, y: 88, size: 4.8, rot: -3,
+                  tall: { x: 50, y: 68, size: 3.8 }, square: { x: 38, y: 80, size: 3.4 } }
+            shade:
+              - { side: left, amt: 0.6, reach: 80, tall: { side: top, reach: 66 } }
         say:
           - en: Here is the kind of answer to expect. Three themes, each with the words customers type.
             hi: ऐसा जवाब मिलना चाहिए। तीन थीम, और हर एक के साथ वे शब्द जो ग्राहक टाइप करते हैं।
@@ -200,38 +282,77 @@ chapters:
       - id: word-checks
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Check the words first", hi: "पहले शब्द जाँचिए" }
-            items:
-              - { icon: message-quote, text: { en: "Words customers type: “stuck”, “paise wapas”", hi: "ग्राहकों के टाइप किए शब्द: “stuck”, “paise wapas”" }, tone: do, line: 0 }
-              - { icon: circle-pause, text: { en: "Words that match everything: “bad”, “problem”", hi: "हर चीज़ से मिलने वाले शब्द: “bad”, “problem”" }, accent: { en: match everything, hi: हर चीज़ से }, tone: dont, line: 1 }
-              - { icon: search, text: { en: "A word is not an opinion: “The price was fair”", hi: "शब्द राय नहीं है: “The price was fair”" }, accent: { en: not an opinion, hi: राय नहीं }, tone: dont, line: 2 }
+            set: tribunal
+            tag: { en: "Check the words first", hi: "पहले शब्द जाँचिए" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, enter: fade, shadow: false }
+              - { art: gavel, on_set: true, x: 59.5, y: 41, h: 8.5, enter: fade, shadow: false, idle: none, pivot: [0.95, 0.5], front: true,
+                  acts: [{ do: swing, line: 1, word: { en: match everything, hi: हर चीज़ }, after: -0.45, back: 40, rot: -6, dur: 0.6 }, { do: swing, line: 2, word: { en: still counts, hi: गिना जाएगा }, after: -0.45, back: 40, rot: -6, dur: 0.6 }] }
+            words:
+              - { kind: bubble, line: 0, word: { en: really type, hi: सच में }, after: -0.2, side: left, text: { en: "“stuck” · “paise wapas”", hi: "“stuck” · “paise wapas”" }, x: 28, y: 70, w: 40, size: 5.6, dur: 0.6, dots: 0.1, until: { line: 1, after: -0.4 },
+                  tall: { x: 50, y: 70, w: 70, size: 5.4 }, square: { x: 30, y: 64, w: 46, size: 4.6 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: Stuck., hi: जैसे }, after: 0.4, text: { en: "Words customers type", hi: "ग्राहकों के अपने शब्द" }, x: 70, y: 74, size: 5.0, rot: 3, until: { line: 1, after: -0.4 },
+                  tall: { x: 50, y: 58, size: 4.1 }, square: { x: 56, y: 88, size: 3.2 } }
+              - { kind: bubble, line: 1, word: { en: like bad, hi: जैसे }, after: -0.3, side: left, text: { en: "“bad” · “problem”", hi: "“bad” · “problem”" }, x: 28, y: 70, w: 40, size: 5.6, dur: 0.6, dots: 0.1, until: { line: 2, after: -0.4 },
+                  tall: { x: 50, y: 70, w: 70, size: 5.4 }, square: { x: 30, y: 64, w: 46, size: 4.6 } }
+              - { kind: stamp, style: ribbon, line: 1, word: { en: swallow, hi: निगल }, after: 0.05, text: { en: "Matches everything", hi: "हर चीज़ से मिलता है" }, x: 70, y: 74, size: 5.0, rot: -3, until: { line: 2, after: -0.4 },
+                  tall: { x: 50, y: 58, size: 4.1 }, square: { x: 56, y: 88, size: 3.2 } }
+              - { kind: bubble, line: 2, word: { en: The price was fair, hi: यानी दाम }, after: -0.3, side: left, text: { en: "“The price was fair.”", hi: "“The price was fair.”" }, accent: { en: price, hi: price }, x: 28, y: 70, w: 40, size: 5.6, dur: 0.6, dots: 0.1,
+                  tall: { x: 50, y: 70, w: 70, size: 5.4 }, square: { x: 30, y: 64, w: 46, size: 4.6 } }
+              - { kind: stamp, style: ribbon, line: 2, word: { en: still counts, hi: गिना जाएगा }, after: 0.05, text: { en: "Counted under price!", hi: "price में गिना गया!" }, x: 70, y: 74, size: 5.0, rot: 3,
+                  tall: { x: 50, y: 58, size: 4.1 }, square: { x: 56, y: 88, size: 3.2 } }
+            fx:
+              - { fx: burst, on_set: true, line: 1, word: { en: match everything, hi: हर चीज़ }, after: 0.05, at: [51.6, 40.6], size: 26, over: true }
+              - { fx: burst, on_set: true, line: 2, word: { en: still counts, hi: गिना जाएगा }, after: 0.05, at: [51.6, 40.6], size: 26, over: true }
+              - { fx: quake, line: 1, word: { en: swallow, hi: निगल }, after: 0.08, amt: 0.8 }
+            shade:
+              - { side: bottom, amt: 0.4, reach: 55, tall: { side: all, amt: 0.3 } }
         say:
-          - en: Before you trust a count, check the words. Good ones are what customers really type. Stuck, for example, or paise wapas.
-            speak: { en: "Before you trust a count, check the words. Good ones are what customers really type. Stuck, for example, or [paise](/pˈɛsA/) [wapas](/wˈɑpəs/).", hi: "गिनती पर भरोसा करने से पहले, शब्द जाँचिए। अच्छे शब्द वे हैं जो ग्राहक सच में टाइप करते हैं। जैसे स्टक, या पैसे वापस।" }
+          - en: Before you trust a count, check the words. Good ones are what customers really type. Stuck. Paise wapas.
+            speak: { en: "Before you trust a count, check the words. Good ones are what customers really type. Stuck. [Paise](/pˈɛsA/) [wapas](/wˈɑpəs/).", hi: "गिनती पर भरोसा करने से पहले, शब्द जाँचिए। अच्छे शब्द वे हैं जो ग्राहक सच में टाइप करते हैं। जैसे स्टक, या पैसे वापस।" }
             hi: गिनती पर भरोसा करने से पहले, शब्द जाँचिए। अच्छे शब्द वे हैं जो ग्राहक सच में टाइप करते हैं। जैसे stuck, या paise wapas।
           - en: Send back words that match everything, like bad or problem. One theme would swallow all the others.
             speak: { hi: "ऐसे शब्द लौटा दीजिए जो हर चीज़ से मिल जाएँ, जैसे बैड या प्रॉब्लम। वरना एक ही थीम बाक़ी सबको निगल जाएगी।" }
             hi: ऐसे शब्द लौटा दीजिए जो हर चीज़ से मिल जाएँ, जैसे bad या problem। वरना एक ही थीम बाक़ी सबको निगल जाएगी।
           - en: And remember, a word is not an opinion. The price was fair, still counts under price. So the messages must be read.
-            say_as: { read: past }
             speak: { hi: "और याद रखिए, शब्द राय नहीं है। द प्राइस वॉज़ फ़ेयर, यानी दाम ठीक था, यह भी प्राइस में गिना जाएगा। इसलिए मैसेज पढ़ना ज़रूरी है।" }
+            say_as: { read: past }
             hi: और याद रखिए, शब्द राय नहीं है। The price was fair, यानी दाम ठीक था, यह भी price में गिना जाएगा। इसलिए मैसेज पढ़ना ज़रूरी है।
       - id: counted
         type: motion
         motion:
-          template: chart
+          template: story
           data:
-            title: { en: "Complaint themes, last 30 days (example)", hi: "शिकायत की थीम, पिछले 30 दिन (उदाहरण)" }
-            kind: bar
-            points:
-              - { x: { en: App problems, hi: ऐप की दिक़्क़तें }, y: 46, label: { en: "46", hi: "46" } }
-              - { x: { en: Refund delays, hi: रिफ़ंड में देरी }, y: 21, label: { en: "21", hi: "21" } }
-              - { x: { en: Price, hi: दाम }, y: 9, label: { en: "9", hi: "9" } }
-            highlight: { index: 0, text: { en: "Five times “price”", hi: "“दाम” से पाँच गुना" }, line: 1 }
-            source: "Example numbers"
-            line: 0
+            set: warehouse
+            tag: { en: "Complaint themes, last 30 days · example numbers", hi: "शिकायत की थीम, पिछले 30 दिन · उदाहरण के आँकड़े" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: chatbot-worried, x: 88, y: 97, h: 40, line: 1, word: { en: smallest bar, hi: सबसे छोटा }, after: -0.4, enter: right, acts: [{ do: shake, line: 1, word: { en: smallest bar, hi: सबसे छोटा }, after: 0.1 }],
+                  tall: { x: 82, y: 92, h: 30 }, square: { x: 88, y: 98, h: 32 } }
+            words:
+              - { kind: count, line: 0, word: { en: forty-six, hi: छियालीस }, after: -0.3, to: 46, dur: 1.0, label: { en: "App problems", hi: "ऐप की दिक़्क़तें" }, accent: { en: App problems, hi: ऐप की दिक़्क़तें }, x: 20, y: 30,
+                  tall: { x: 28, y: 26 }, square: { x: 18, y: 24 } }
+              - { kind: count, line: 0, word: { en: twenty-one, hi: इक्कीस }, after: -0.3, to: 21, dur: 0.8, label: { en: "Refund delays", hi: "रिफ़ंड में देरी" }, x: 48, y: 30,
+                  tall: { x: 72, y: 26 }, square: { x: 50, y: 24 } }
+              - { kind: count, line: 0, word: { en: Price, hi: दाम, }, after: -0.2, to: 9, dur: 0.5, label: { en: "Price", hi: "दाम" }, x: 74, y: 30,
+                  tall: { x: 50, y: 42 }, square: { x: 82, y: 24 } }
+              - { kind: line, line: 1, word: { en: five times, hi: पाँच गुना }, after: 0.05, text: { en: "Five times “price”", hi: "“दाम” से पाँच गुना" }, accent: { en: "Five times “price”", hi: "“दाम” से पाँच गुना" }, x: 30, y: 50, size: 7.3, w: 54,
+                  tall: { x: 50, y: 56, size: 5.9 , w: 84}, square: { x: 32, y: 44, size: 5.5 , w: 58} }
+            fx:
+              - { fx: posts, line: 0, word: { en: forty-six, hi: छियालीस }, after: -0.2, n: 23, cols: 3, dur: 1.2, from: [20, 90], wall: [8, 58, 24, 34],
+                  tall: { cols: 3, wall: [6, 66, 28, 14] }, square: { cols: 3, wall: [6, 56, 28, 36] } }
+              - { fx: posts, line: 0, word: { en: twenty-one, hi: इक्कीस }, after: -0.2, n: 10, cols: 3, dur: 0.9, from: [48, 90], wall: [36, 74, 24, 18],
+                  tall: { cols: 3, wall: [36, 70, 28, 8] }, square: { cols: 3, wall: [36, 70, 28, 22] } }
+              - { fx: posts, line: 0, word: { en: Price, hi: "दाम," }, after: -0.1, n: 4, cols: 3, dur: 0.6, from: [74, 90], wall: [62, 86, 24, 6],
+                  tall: { cols: 3, wall: [66, 74, 26, 4] }, square: { cols: 3, wall: [64, 84, 22, 8] } }
+              - { fx: quake, line: 1, word: { en: smallest bar, hi: सबसे छोटा }, after: 0.08, amt: 0.7 }
+            shade:
+              - { side: top, amt: 0.45, reach: 55 }
         say:
           - en: Here is what the counting found, with example numbers. App problems, forty-six. Refund delays, twenty-one. Price, nine.
             hi: गिनती से यह निकला, उदाहरण के आँकड़ों में। ऐप की दिक़्क़तें, छियालीस। रिफ़ंड में देरी, इक्कीस। दाम, नौ।
@@ -241,12 +362,29 @@ chapters:
       - id: wrong-fix
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "If you had acted on the first answer", hi: "अगर पहले जवाब पर चल पड़ते" }
-            lines:
-              - { text: { en: "Prices: cut.", hi: "दाम: घट गए।" }, line: 0 }
-              - { text: { en: "The app: still failing.", hi: "ऐप: अब भी अटका।" }, accent: { en: still failing, hi: अब भी अटका }, line: 1 }
+            set: shop
+            set_at: { y: 12 }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            drift: 0.02
+            cast:
+              - { art: laptop-big, x: 76, y: 96, h: 30, enter: fade, acts: [{ do: shake, line: 1, after: 0.1, amt: 1.2 }, { do: shake, line: 1, after: 0.9, amt: 1.2 }],
+                  tall: { x: 70, y: 86, h: 22 }, square: { x: 76, y: 98, h: 24 } }
+              - { art: family, x: 30, y: 97, h: 46, line: 1, after: -0.2, enter: left, acts: [{ do: shake, line: 1, word: { en: keep failing, hi: अटकता ही }, after: 0.1 }, { do: leave, line: 1, word: { en: keep failing, hi: अटकता ही }, after: 0.7, to: left }],
+                  tall: { x: 30, y: 88, h: 38 }, square: { x: 28, y: 98, h: 36 } }
+            words:
+              - { kind: stamp, style: luggage, line: 0, word: { en: cutting prices, hi: दाम घटा }, after: 0.05, text: { en: "Prices: cut", hi: "दाम: घट गए" }, x: 34, y: 46, size: 6.5, rot: -3,
+                  tall: { x: 50, y: 40, size: 5.5 }, square: { x: 34, y: 44, size: 4.8 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: keep failing, hi: अटकता ही }, after: -0.1, text: { en: "The app: still failing", hi: "ऐप: अब भी अटका" }, x: 68, y: 60, size: 5.6, rot: 3,
+                  tall: { x: 50, y: 56, size: 5.0 }, square: { x: 56, y: 62, size: 3.8 } }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
+              - { fx: coins, line: 0, word: { en: cutting prices, hi: दाम घटा }, after: 0.2, from: [34, 60], to: [96, 70], n: 18, dur: 1.2, arc: 12, tall: { from: [50, 54], to: [96, 66] } }
+              - { fx: quake, line: 1, word: { en: keep failing, hi: अटकता ही }, after: 0.0, amt: 0.9 }
+            shade:
+              - { side: all, amt: 0.35 }
         say:
           - en: Act on that first answer, and you would be cutting prices.
             hi: उस पहले जवाब पर चलते, तो आप दाम घटा रहे होते।
@@ -284,14 +422,34 @@ chapters:
       - id: loop
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Your monthly theme check", hi: "आपकी हर महीने की थीम जाँच" }
-            steps:
-              - { icon: sparkles, title: { en: AI suggests words, hi: AI शब्द सुझाता है }, note: { en: "No counts", hi: "गिनती नहीं" }, line: 0 }
-              - { icon: notebook-pen, title: { en: You add themes, hi: आप थीम जोड़ते हैं }, note: { en: "What customers say", hi: "What customers say" }, line: 1 }
-              - { icon: search, title: { en: Read the messages, hi: मैसेज पढ़िए }, note: { en: "Show messages", hi: "Show messages" }, line: 2 }
-              - { icon: trending-up, title: { en: Watch the change, hi: बदलाव देखिए }, note: { en: "From the period before", hi: "पिछली अवधि से" }, best: true, line: 3 }
+            set: road
+            tag: { en: "Your monthly theme check", hi: "आपकी हर महीने की थीम जाँच" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-sparkles, x: 13, y: 78, h: 22, enter: pop, tall: { x: 26, y: 48, h: 16 }, square: { x: 13, y: 78, h: 17 } }
+              - { art: icon-notebook-pen, x: 37, y: 78, h: 22, line: 1, after: -0.4, enter: pop, tall: { x: 74, y: 48, h: 16 }, square: { x: 37, y: 78, h: 17 } }
+              - { art: icon-search, x: 62, y: 78, h: 22, line: 2, after: -0.4, enter: pop, tall: { x: 26, y: 72, h: 16 }, square: { x: 62, y: 78, h: 17 } }
+              - { art: icon-trending-up, x: 87, y: 78, h: 22, line: 3, after: -0.4, enter: pop, acts: [{ do: hop, line: 3, word: { en: shrinking, hi: छोटा होना }, amt: 5 }], tall: { x: 74, y: 72, h: 16 }, square: { x: 87, y: 78, h: 17 } }
+              - { art: icon-star, x: 13, y: 95, h: 15, enter: fade, front: true,
+                  acts: [{ do: move, line: 1, after: -0.2, x: 37, dur: 1.0, steps: 2 }, { do: move, line: 2, after: -0.2, x: 62, dur: 1.0, steps: 2 }, { do: move, line: 3, after: -0.2, x: 87, dur: 1.0, steps: 2 }, { do: hop, line: 3, word: { en: climbing, hi: चढ़ना }, amt: 6 }],
+                  tall: { x: 26, y: 56, h: 12, acts: [{ do: move, line: 1, after: -0.2, x: 74, dur: 1.0, steps: 2 }, { do: move, line: 2, after: -0.2, x: 26, y: 80, dur: 1.0, steps: 2 }, { do: move, line: 3, after: -0.2, x: 74, dur: 1.0, steps: 2 }, { do: hop, line: 3, word: { en: climbing, hi: चढ़ना }, amt: 6 }] },
+                  square: { x: 13, y: 96, h: 13 } }
+            words:
+              - { kind: line, line: 0, after: 0.1, text: { en: "AI suggests themes and words", hi: "AI थीम और शब्द सुझाता है" }, accent: { en: suggests, hi: सुझाता }, x: 50, y: 32, w: 90, size: 7.2, until: { line: 1, after: -0.25 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 50, y: 30, w: 90, size: 5.8 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "You add them on What customers say", hi: "आप उन्हें What customers say पर जोड़ते हैं" }, accent: { en: You add them, hi: आप उन्हें }, x: 50, y: 32, w: 90, size: 7.2, until: { line: 2, after: -0.25 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 50, y: 30, w: 90, size: 5.8 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "Read the biggest count, fix it first", hi: "सबसे बड़ी गिनती पढ़िए, पहले उसे ठीक कीजिए" }, accent: { en: biggest count, hi: सबसे बड़ी गिनती }, x: 50, y: 32, w: 90, size: 7.2, until: { line: 3, after: -0.25 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 50, y: 30, w: 90, size: 5.8 } }
+              - { kind: line, line: 3, after: 0.1, text: { en: "Watch the app theme shrink", hi: "ऐप वाली थीम का छोटा होना देखिए" }, accent: { en: shrink, hi: छोटा होना }, x: 50, y: 32, w: 90, size: 7.2,
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 50, y: 30, w: 90, size: 5.8 } }
+            fx:
+              - { fx: burst, line: 3, word: { en: climbing, hi: चढ़ना }, after: 0.1, at: [87, 66], size: 28, tall: { at: [74, 64] }, square: { at: [87, 66] } }
+            shade:
+              - { side: top, amt: 0.55, reach: 55 }
         say:
           - en: So here is the loop. AI suggests the themes and the words.
             speak: { hi: "तो यह रहा पूरा चक्र। ए आई थीम और शब्द सुझाता है।" }
@@ -308,13 +466,26 @@ chapters:
       - id: teaser
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Remember", hi: "याद रखिए" }
-            lines:
-              - { text: { en: "AI suggests.", hi: "AI सुझाता है।" }, line: 0 }
-              - { text: { en: "Your words count.", hi: "गिनती आपके शब्द करते हैं।" }, accent: { en: Your words, hi: आपके शब्द }, line: 0 }
-              - { text: { en: "Next: the creator who fits your brand, not the one with most followers", hi: "आगे: वह क्रिएटर जो आपके ब्रांड से मेल खाए, सबसे ज़्यादा फ़ॉलोअर वाला नहीं" }, small: true, line: 1 }
+            set: stage
+            tag: { en: "Remember", hi: "याद रखिए" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: star-creator, x: 80, y: 97, h: 60, line: 1, word: { en: creators, hi: क्रिएटर }, after: -0.4, enter: right, acts: [{ do: hop, line: 1, word: { en: Follower count, hi: फ़ॉलोअर }, amt: 5 }],
+                  tall: { x: 72, y: 90, h: 46 }, square: { x: 80, y: 98, h: 46 } }
+            words:
+              - { kind: line, line: 0, after: -0.1, text: { en: "AI suggests. Your words count.", hi: "AI सुझाता है। गिनती आपके शब्द करते हैं।" }, accent: { en: Your words count., hi: गिनती आपके शब्द करते हैं। }, x: 50, y: 40, w: 84, size: 9, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 30, w: 86, size: 8 }, square: { x: 50, y: 32, w: 86, size: 7 } }
+              - { kind: count, line: 1, word: { en: Follower count, hi: फ़ॉलोअर }, after: -0.6, to: 1000000, dur: 1.2, label: { en: "followers", hi: "फ़ॉलोअर" }, x: 40, y: 32,
+                  tall: { x: 50, y: 28 }, square: { x: 50, y: 22 } }
+              - { kind: line, line: 1, word: { en: not the answer, hi: गिनती नहीं }, after: 0.05, text: { en: "Not the answer", hi: "यह जवाब नहीं" }, accent: { en: "Not the answer", hi: "यह जवाब नहीं" }, x: 40, y: 58, size: 8.1, w: 74,
+                  tall: { x: 50, y: 48, size: 6.8 , w: 84}, square: { x: 40, y: 54, size: 6.2 , w: 74} }
+            fx:
+              - { fx: quake, line: 1, word: { en: not the answer, hi: गिनती नहीं }, after: 0.08, amt: 0.8 }
+            shade:
+              - { side: left, amt: 0.4, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: AI suggests. Your words count. And every number opens to its messages. Now you can find what customers really mean, with any AI.
             speak: { hi: "ए आई सुझाता है। गिनती आपके शब्द करते हैं। और हर आँकड़ा अपने मैसेज तक खुलता है। अब आप किसी भी ए आई के साथ जान सकते हैं कि ग्राहक असल में क्या कह रहे हैं।" }

@@ -1,0 +1,52 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "curious, digging for the truth"
+hook:
+  - ["serious, a low number", "curious, a big question"]
+  - ["impressed, so fast", "confident, too sure"]
+  - ["patient, a quiet check", "surprised, so many", "small, only nine", "plain, honest"]
+  - ["thoughtful", "firm, it opens", "inviting, here is how"]
+theme-parts:
+  - ["clear, a new word", "simple, a name"]
+  - "clear, their own words"
+  - "clear, building up"
+  - ["leaning in, the key part", "firm, it opens", "punchy, only an opinion"]
+page-quote:
+  - ["proud, a deliberate choice", "clear and helpful"]
+where-ai-helps:
+  - ["curious", "simple, the turn", "warm, praise"]
+  - "approving"
+  - "firm, counting stays with you"
+weak-strong:
+  - ["dry, asking for a verdict", "wry, cannot open it"]
+  - ["confident, a better way", "clear, building piece by piece"]
+  - ["firm, a line to keep", "simple"]
+ai-suggests:
+  - ["inviting, look", "clear"]
+  - ["pleased, noticing", "warm, more than one language"]
+  - ["surprised, none at all", "approving, good", "simple"]
+add-theme:
+  - "clear and helpful"
+  - "clear"
+  - ["clear", "careful, a whole word"]
+  - ["clear", "calm, we stop here"]
+word-checks:
+  - ["careful, check first", "warm", "quick, their word", "quick, their word"]
+  - ["strict, back it goes", "a warning, it swallows all"]
+  - ["careful, a subtle point", "wry, still counts", "firm, read them"]
+counted:
+  - ["leaning in, the reveal", "big, the winner", "middle", "small, only nine"]
+  - ["shocked, five times", "wry, the smallest bar"]
+wrong-fix:
+  - "a warning, the wrong cure"
+  - "grave, still broken"
+open-messages:
+  - ["proud, it opens", "clear and helpful"]
+  - ["clear", "clear, word for word", "satisfied, exactly what broke"]
+loop:
+  - ["steady, a routine", "clear"]
+  - "clear"
+  - "firm, biggest first"
+  - ["clear", "proud, the real win"]
+teaser:
+  - ["warm, a rhythm", "firm", "proud", "proud, you can"]
+  - ["bright, what comes next", "curious", "playful, a hint", "teasing, not the answer"]

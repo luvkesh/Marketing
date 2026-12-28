@@ -13,6 +13,7 @@ fixture: academy-creators
 music: bright
 narrator: fenrir
 icon: list-checks
+title_after: hook
 sources:
   - { title: "Report: Brands are falling for fake Instagram influencers (Digiday, 10 Aug 2017, on the Mediakix experiment; read 22 Dec 2026)", url: "https://digiday.com/marketing/report-brands-falling-fake-instagram-influencers/" }
   - { title: "AutoGrow X, Creators page: How creators are found and scored, and Why this fit (the app's own words, read 23 Dec 2026)", url: "https://marketing.aertrip.com/" }
@@ -21,22 +22,45 @@ chapters:
   - id: challenge
     title: { en: "Full marks with small print", hi: "पूरे अंक, पर छोटे अक्षरों में एक बात" }
     scenes:
+      # The hook: a celebration, then the small print. Zoom in on it.
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "On the Creators page", hi: "Creators पेज पर" }
-            lines:
-              - { text: { en: "Fit 80 of 80.", hi: "फ़िट 80 में से 80।" }, accent: { en: "80 of 80", hi: "80 में से 80" }, line: 0 }
-              - { text: { en: "20 points could not be checked.", hi: "20 पॉइंट जाँचे ही नहीं जा सके।" }, accent: { en: "20 points", hi: "20 पॉइंट" }, line: 1 }
-              - { text: { en: "Which 20?", hi: "कौन-से 20?" }, small: true, line: 2 }
+            set: stage
+            tag: { en: "Creators page · practice data", hi: "Creators पेज · अभ्यास का डेटा" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: small print, hi: छोटे अक्षरों }, after: -0.2, x: 40, y: 64, zoom: 1.3, dur: 1.0, narrow: { x: 56, y: 60, zoom: 1.1 } }
+              - { line: 2, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 0.8 }
+            cast:
+              - { art: traveller, x: 80, y: 97, h: 60, enter: pop, acts: [{ do: hop, line: 0, word: { en: Full marks, hi: पूरे अंक }, amt: 7 }, { do: tilt, line: 1, word: { en: could not be checked, hi: जाँचे ही नहीं }, amt: 6 }],
+                  tall: { x: 72, y: 92, h: 44 }, square: { x: 80, y: 98, h: 46 } }
+              - { art: icon-users, x: 40, y: 82, h: 20, line: 2, word: { en: where the followers are, hi: फ़ॉलोअर कहाँ }, after: -0.4, enter: drop, acts: [{ do: shake, line: 2, word: { en: where the followers are, hi: फ़ॉलोअर कहाँ }, after: 0.2 }],
+                  tall: { x: 50, y: 74, h: 15 }, square: { x: 40, y: 84, h: 15 } }
+            words:
+              - { kind: count, line: 0, word: { en: eighty out of eighty, hi: अस्सी में से अस्सी }, after: -0.2, to: 80, dur: 1.0, label: { en: "out of 80", hi: "80 में से" }, x: 40, y: 32, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 28 }, square: { x: 40, y: 26 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: Full marks, hi: पूरे अंक }, after: 0.05, text: { en: "Full marks!", hi: "पूरे अंक!" }, x: 40, y: 56, size: 7.2, rot: -3, until: { line: 1, word: { en: small print, hi: छोटे अक्षरों }, after: -0.3 },
+                  tall: { x: 50, y: 46, size: 5.8 }, square: { x: 40, y: 52, size: 5.2 } }
+              - { kind: card, line: 1, word: { en: small print, hi: छोटे अक्षरों }, after: -0.1, icon: lightbulb, text: { en: "Meant to be out of 100 · 20 points could not be checked", hi: "स्कोर 100 में से होना था · 20 पॉइंट जाँचे नहीं जा सके" }, x: 40, y: 62, w: 62, size: 4.2, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 54, w: 80, size: 3.6 }, square: { x: 40, y: 60, w: 56, size: 3.2 } }
+              - { kind: line, line: 2, after: -0.1, text: { en: "Which twenty?", hi: "कौन-से बीस?" }, accent: { en: "twenty?", hi: "बीस?" }, x: 40, y: 32, w: 60, size: 9.6, until: { line: 2, word: { en: where the followers are, hi: फ़ॉलोअर कहाँ }, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 8.4 }, square: { x: 40, y: 26, w: 66, size: 7.4 } }
+              - { kind: line, line: 2, word: { en: where the followers are, hi: फ़ॉलोअर कहाँ }, after: -0.2, text: { en: "Where the followers are", hi: "फ़ॉलोअर कहाँ हैं" }, accent: { en: Where, hi: कहाँ }, x: 40, y: 32, w: 66, size: 8.4,
+                  tall: { x: 50, y: 28, w: 86, size: 7.4 }, square: { x: 40, y: 26, w: 70, size: 6.6 } }
+            fx:
+              - { fx: confetti, line: 0, word: { en: Full marks, hi: पूरे अंक }, after: 0.05, at: [40, 40], n: 90, over: true, tall: { at: [50, 36] } }
+              - { fx: quake, line: 2, word: { en: where the followers are, hi: फ़ॉलोअर कहाँ }, after: 0.2, amt: 0.7 }
+            shade:
+              - { side: left, amt: 0.45, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: A creator scores eighty out of eighty. Full marks! The easiest yes of your week.
             hi: एक क्रिएटर का स्कोर है अस्सी में से अस्सी। पूरे अंक! इस हफ़्ते की सबसे आसान हाँ।
           - en: Then you read the small print. The score is meant to be out of a hundred, and twenty of those points could not be checked.
-            hi: फिर आप साथ में छोटे अक्षरों में लिखी बात पढ़ते हैं। स्कोर सौ में से होना था, और उनमें से बीस पॉइंट जाँचे ही नहीं जा सके।
             say_as: { read: present }
+            hi: फिर आप साथ में छोटे अक्षरों में लिखी बात पढ़ते हैं। स्कोर सौ में से होना था, और उनमें से बीस पॉइंट जाँचे ही नहीं जा सके।
           - en: So which twenty? The ones that say where the followers are!
             hi: तो कौन-से बीस? वही, जो बताते हैं कि फ़ॉलोअर कहाँ हैं!
       - id: the-card
@@ -69,44 +93,71 @@ chapters:
       - id: two-full-scores
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two full scores that are not equal", hi: "पूरे अंक दोनों के, पर बराबर नहीं" }
-            left:
-              label: { en: "Little Footprints Vlogs", hi: "Little Footprints Vlogs" }
-              text: { en: "80 of the 80 points that could be checked. Where the followers are: unknown.", hi: "जाँचे जा सके 80 में से 80 पॉइंट। फ़ॉलोअर कहाँ हैं: पता नहीं।" }
-              accent: { en: "unknown", hi: "पता नहीं" }
-              note: { en: "Fit 80 of 80 checked", hi: "फ़िट 80 में से 80, जितने जाँचे गए" }
-              line: 0
-            right:
-              label: { en: "Slow Miles With Kids", hi: "Slow Miles With Kids" }
-              text: { en: "100 of 100 points checked. Followers mostly in India.", hi: "100 में से 100 पॉइंट जाँचे गए। फ़ॉलोअर ज़्यादातर भारत में।" }
-              accent: { en: "Followers mostly in India", hi: "फ़ॉलोअर ज़्यादातर भारत में" }
-              note: { en: "Fit 100 of 100", hi: "फ़िट 100 में से 100" }
-              line: 1
-            verdict: { text: { en: "Both look full. One is proven.", hi: "पूरे दोनों दिखते हैं। साबित एक है।" }, line: 2 }
-            source: "AutoGrow X, Creators page (practice data)"
+            set: office
+            tag: { en: "Two full scores · practice data", hi: "दो पूरे स्कोर · अभ्यास का डेटा" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: traveller, x: 12, y: 97, h: 50, enter: fade, acts: [{ do: hop, line: 0, word: { en: Eighty of eighty, hi: अस्सी में से अस्सी }, amt: 4 }, { do: dim, line: 2, word: { en: Only one, hi: सिर्फ़ एक }, to: 0.55 }],
+                  tall: { x: 28, y: 92, h: 38 }, square: { x: 20, y: 98, h: 40 } }
+              - { art: mum-creator, x: 88, y: 97, h: 50, line: 1, after: -0.4, enter: right, acts: [{ do: hop, line: 1, word: { en: Every point, hi: हर पॉइंट }, amt: 5 }, { do: glow, line: 2, word: { en: Only one, hi: सिर्फ़ एक }, to: 0.9 }],
+                  tall: { x: 72, y: 92, h: 38 }, square: { x: 80, y: 98, h: 40 } }
+            words:
+              - { kind: count, line: 0, word: { en: Eighty of eighty, hi: अस्सी में से अस्सी }, after: -0.3, to: 80, dur: 0.9, label: { en: "of 80 · a part left out", hi: "80 में से · एक हिस्सा छोड़ा गया" }, x: 28, y: 32,
+                  tall: { x: 50, y: 26 }, square: { x: 50, y: 22 } }
+              - { kind: count, line: 1, word: { en: a hundred out of a hundred, hi: सौ में से सौ }, after: -0.3, to: 100, dur: 0.9, label: { en: "of 100 · every point checked", hi: "100 में से · हर पॉइंट जाँचा" }, x: 72, y: 32,
+                  tall: { x: 50, y: 42 }, square: { x: 54, y: 46 } }
+              - { kind: line, line: 2, word: { en: Missing is not zero, hi: शून्य नहीं }, after: 0.05, text: { en: "Missing is not zero", hi: "ग़ायब, पर शून्य नहीं" }, accent: { en: "Missing is not zero", hi: "ग़ायब, पर शून्य नहीं" }, x: 32, y: 62, size: 5.5, w: 58,
+                  tall: { x: 50, y: 58, size: 5.3 , w: 84}, square: { x: 50, y: 72, size: 4.2 , w: 84} }
+              - { kind: line, line: 2, word: { en: not a yes, hi: हाँ भी नहीं }, after: 0.05, text: { en: "Not a yes either", hi: "ग़ायब, पर हाँ भी नहीं" }, accent: { en: "Not a yes either", hi: "ग़ायब, पर हाँ भी नहीं" }, x: 68, y: 62, size: 5.5, w: 58,
+                  tall: { x: 50, y: 68, size: 5.3 , w: 84}, square: { x: 50, y: 84, size: 4.2 , w: 84} }
+            fx:
+              - { fx: quake, line: 2, word: { en: not a yes, hi: हाँ भी नहीं }, after: 0.08, amt: 0.7 }
+            shade:
+              - { side: top, amt: 0.5, reach: 55 }
         say:
           - en: Here is what happened. AutoGrow X never counts a missing part as zero. It leaves that part out, scores the rest, and says so beside the score. Eighty of eighty.
-            hi: हुआ यह है। AutoGrow X ग़ायब हिस्से को कभी शून्य नहीं गिनता। वह उस हिस्से को छोड़ देता है, बाक़ी पर स्कोर देता है, और स्कोर के साथ यह लिख भी देता है। अस्सी में से अस्सी।
             speak: { hi: "हुआ यह है। ऑटोग्रो एक्स ग़ायब हिस्से को कभी शून्य नहीं गिनता। वह उस हिस्से को छोड़ देता है, बाक़ी पर स्कोर देता है, और स्कोर के साथ यह लिख भी देता है। अस्सी में से अस्सी।" }
+            hi: हुआ यह है। AutoGrow X ग़ायब हिस्से को कभी शून्य नहीं गिनता। वह उस हिस्से को छोड़ देता है, बाक़ी पर स्कोर देता है, और स्कोर के साथ यह लिख भी देता है। अस्सी में से अस्सी।
           - en: Slow Miles With Kids shows a hundred out of a hundred. Every point was checked, and the followers are mostly in India.
-            hi: Slow Miles With Kids का स्कोर है सौ में से सौ। उसका हर पॉइंट जाँचा गया, और फ़ॉलोअर ज़्यादातर भारत में हैं।
             speak: { hi: "स्लो माइल्स विद किड्स का स्कोर है सौ में से सौ। उसका हर पॉइंट जाँचा गया, और फ़ॉलोअर ज़्यादातर भारत में हैं।" }
+            hi: Slow Miles With Kids का स्कोर है सौ में से सौ। उसका हर पॉइंट जाँचा गया, और फ़ॉलोअर ज़्यादातर भारत में हैं।
           - en: Both look like full marks. Only one is proven. Missing is not zero. And it is not a yes either!
             hi: पूरे अंक दोनों के दिखते हैं। साबित सिर्फ़ एक है। ग़ायब का मतलब शून्य नहीं। और हाँ भी नहीं!
       - id: fake-star
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "2017: a travel influencer who never existed", hi: "2017: एक ट्रैवल इन्फ़्लुएंसर, जो कभी थी ही नहीं" }
-            steps:
-              - { icon: images, title: { en: "Stock photos", hi: "स्टॉक फ़ोटो" }, note: { en: "Every picture", hi: "हर तस्वीर" }, line: 0 }
-              - { icon: coins, title: { en: "Bought followers", hi: "ख़रीदे हुए फ़ॉलोअर" }, note: { en: "$3 to $8 per 1,000", hi: "हर 1,000 पर $3 से $8" }, line: 1 }
-              - { icon: users, title: { en: "30,000 followers", hi: "30,000 फ़ॉलोअर" }, note: { en: "In two months", hi: "दो महीने में" }, line: 2 }
-              - { icon: handshake, title: { en: "Paid brand deals", hi: "ब्रांड की पेड डील" }, note: { en: "4, for the agency's two fake accounts", hi: "4, एजेंसी के दो नक़ली अकाउंट को" }, best: true, line: 3 }
-            source: "Digiday, 10 Aug 2017, on an experiment by the agency Mediakix"
+            set: dubai
+            tag: { en: "A true story, 2017", hi: "एक सच्ची घटना, 2017" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: star-creator, x: 78, y: 97, h: 58, line: 0, word: { en: invented, hi: गढ़ी }, after: -0.4, enter: pop, acts: [{ do: hop, line: 2, word: { en: Thirty thousand, hi: तीस हज़ार }, amt: 6 }, { do: shake, line: 3, word: { en: cheapest thing, hi: सस्ता झूठ }, after: 0.05 }],
+                  tall: { x: 72, y: 92, h: 42 }, square: { x: 80, y: 98, h: 44 } }
+            words:
+              - { kind: line, line: 0, word: { en: stock photo, hi: स्टॉक फ़ोटो }, after: 0.05, text: { en: "Every picture: a stock photo", hi: "हर तस्वीर: स्टॉक फ़ोटो" }, accent: { en: "Every picture: a stock photo", hi: "हर तस्वीर: स्टॉक फ़ोटो" }, x: 36, y: 34, size: 5.9, w: 66, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 30, size: 4.5 , w: 84}, square: { x: 44, y: 28, size: 3.5 , w: 82} }
+              - { kind: count, line: 1, word: { en: three to eight dollars, hi: तीन से आठ }, after: -0.2, prefix: "$", to: 8, dur: 0.8, label: { en: "per 1,000 followers, $3 to $8", hi: "हर 1,000 फ़ॉलोअर, $3 से $8" }, x: 36, y: 32, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 28 }, square: { x: 46, y: 26 } }
+              - { kind: count, line: 2, word: { en: Thirty thousand, hi: तीस हज़ार }, after: -0.3, to: 30000, dur: 1.2, label: { en: "followers in two months", hi: "फ़ॉलोअर, दो महीने में" }, x: 36, y: 32, until: { line: 3, after: -0.3 },
+                  tall: { x: 50, y: 28 }, square: { x: 40, y: 26 } }
+              - { kind: bubble, line: 3, word: { en: paid deals, hi: डील }, after: -0.3, side: left, text: { en: "“A paid deal for you!”", hi: "“आपके लिए पैसे वाली डील!”" }, x: 36, y: 30, w: 50, size: 6, dur: 0.6, dots: 0.1,
+                  tall: { x: 50, y: 28, w: 80, size: 5.6 }, square: { x: 40, y: 26, w: 58, size: 4.8 } }
+              - { kind: line, line: 3, word: { en: cheapest thing, hi: सस्ता झूठ }, after: 0.05, text: { en: "The cheapest thing to fake", hi: "सबसे सस्ता झूठ" }, accent: { en: "The cheapest thing to fake", hi: "सबसे सस्ता झूठ" }, x: 36, y: 58, size: 6.4, w: 66,
+                  tall: { x: 50, y: 48, size: 5.0 , w: 84}, square: { x: 44, y: 52, size: 3.7 , w: 82} }
+            fx:
+              - { fx: posts, line: 0, word: { en: stock photo, hi: स्टॉक फ़ोटो }, after: -0.4, n: 18, cols: 6, dur: 1.0, from: [78, 60], wall: [6, 48, 56, 34], gone: { line: 1, after: -0.3 },
+                  tall: { cols: 6, wall: [6, 42, 60, 24] }, square: { cols: 6, wall: [6, 42, 60, 30] } }
+              - { fx: coins, line: 1, word: { en: three to eight dollars, hi: तीन से आठ }, after: 0.2, from: [36, 60], to: [78, 70], n: 16, dur: 1.0, arc: 12, tall: { from: [50, 52], to: [72, 74] } }
+              - { fx: posts, line: 2, word: { en: Thirty thousand, hi: तीस हज़ार }, after: -0.2, n: 30, cols: 6, dur: 1.4, from: [78, 60], wall: [6, 50, 56, 36], gone: { line: 3, after: -0.3 },
+                  tall: { cols: 5, wall: [6, 42, 60, 30] }, square: { cols: 5, wall: [6, 44, 60, 36] } }
+              - { fx: quake, line: 3, word: { en: cheapest thing, hi: सस्ता झूठ }, after: 0.08, amt: 0.8 }
+            shade:
+              - { side: left, amt: 0.5, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: Why insist on proof? In twenty seventeen, a marketing agency invented a travel influencer. Every picture was a stock photo.
             hi: सबूत पर इतना ज़ोर क्यों? साल दो हज़ार सत्रह में, एक मार्केटिंग एजेंसी ने एक ट्रैवल इन्फ़्लुएंसर गढ़ी। उसकी हर तस्वीर स्टॉक फ़ोटो थी।
@@ -119,18 +170,38 @@ chapters:
       - id: proof
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "What counts as proof", hi: "सबूत किसे मानें" }
-            items:
-              - { icon: chart-column, text: { en: "Counts from the platform itself", hi: "गिनती सीधे प्लैटफ़ॉर्म से" }, accent: { en: "the platform itself", hi: "सीधे प्लैटफ़ॉर्म से" }, tone: do, line: 0 }
-              - { icon: message-circle, text: { en: "Likes and comments per 100 followers", hi: "हर 100 फ़ॉलोअर पर लाइक और कमेंट" }, tone: do, line: 1 }
-              - { icon: globe, text: { en: "Where the followers are, when the platform shares it", hi: "फ़ॉलोअर कहाँ हैं, जब प्लैटफ़ॉर्म बताए" }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "A missing part taken as a yes", hi: "ग़ायब हिस्से को हाँ मान लेना" }, tone: dont, line: 3 }
+            set: vault
+            tag: { en: "What counts as proof", hi: "सबूत किसे मानें" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-badge-check, x: 50, y: 80, h: 26, enter: pop, acts: [{ do: hop, line: 0, word: { en: platform itself, hi: सीधे प्लैटफ़ॉर्म }, amt: 5 }, { do: leave, line: 1, after: -0.3, to: down }],
+                  tall: { x: 50, y: 72, h: 18 }, square: { x: 50, y: 84, h: 20 } }
+              - { art: icon-message-circle, x: 50, y: 80, h: 26, line: 1, after: -0.2, enter: pop, acts: [{ do: leave, line: 2, after: -0.3, to: down }],
+                  tall: { x: 50, y: 72, h: 18 }, square: { x: 50, y: 84, h: 20 } }
+              - { art: icon-users, x: 50, y: 80, h: 26, line: 2, after: -0.2, enter: pop, acts: [{ do: dim, line: 3, word: { en: missing part, hi: ग़ायब हिस्से }, to: 0.25 }, { do: shake, line: 3, word: { en: as a yes, hi: हाँ मत }, after: 0.05 }],
+                  tall: { x: 50, y: 72, h: 18 }, square: { x: 50, y: 84, h: 20 } }
+            words:
+              - { kind: line, line: 0, word: { en: platform itself, hi: सीधे प्लैटफ़ॉर्म }, after: -0.2, text: { en: "Counts from the platform itself", hi: "गिनती सीधे प्लैटफ़ॉर्म से" }, accent: { en: the platform itself, hi: सीधे प्लैटफ़ॉर्म }, x: 50, y: 30, w: 86, size: 7.6, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.6 }, square: { x: 50, y: 26, w: 88, size: 6 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: a slide, hi: स्लाइड }, after: 0.05, text: { en: "Not a slide they sent", hi: "भेजी हुई स्लाइड नहीं" }, x: 50, y: 49, size: 5.0, rot: -3, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 46, size: 4.3 }, square: { x: 50, y: 48, size: 4.1 } }
+              - { kind: line, line: 1, after: -0.1, text: { en: "Likes and comments per 100 followers", hi: "हर 100 फ़ॉलोअर पर लाइक और कमेंट" }, accent: { en: per 100 followers, hi: हर 100 फ़ॉलोअर }, x: 50, y: 30, w: 86, size: 7.6, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.6 }, square: { x: 50, y: 26, w: 88, size: 6 } }
+              - { kind: line, line: 2, after: -0.1, text: { en: "Where followers are, if the platform says", hi: "फ़ॉलोअर कहाँ हैं, अगर प्लैटफ़ॉर्म बताए" }, accent: { en: if the platform says, hi: अगर प्लैटफ़ॉर्म बताए }, x: 50, y: 30, w: 86, size: 7.6, until: { line: 3, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.6 }, square: { x: 50, y: 26, w: 88, size: 6 } }
+              - { kind: stamp, style: luggage, line: 3, word: { en: as a yes, hi: हाँ मत }, after: 0.05, text: { en: "Missing is never a yes", hi: "ग़ायब कभी हाँ नहीं" }, x: 50, y: 44, size: 6.9, rot: -3,
+                  tall: { x: 50, y: 40, size: 5.2 }, square: { x: 50, y: 42, size: 4.8 } }
+            fx:
+              - { fx: quake, line: 3, word: { en: as a yes, hi: हाँ मत }, after: 0.08, amt: 0.8 }
+            shade:
+              - { side: top, amt: 0.55, reach: 60 }
         say:
           - en: So what counts as proof? First, counts that come from the platform itself, Instagram or YouTube. Never from a slide the creator sent you.
-            hi: तो सबूत किसे मानें? पहला, वह गिनती जो सीधे प्लैटफ़ॉर्म से आती है, Instagram या YouTube से। क्रिएटर की भेजी किसी स्लाइड से कभी नहीं।
             speak: { hi: "तो सबूत किसे मानें? पहला, वह गिनती जो सीधे प्लैटफ़ॉर्म से आती है, इंस्टाग्राम या यूट्यूब से। क्रिएटर की भेजी किसी स्लाइड से कभी नहीं।" }
+            hi: तो सबूत किसे मानें? पहला, वह गिनती जो सीधे प्लैटफ़ॉर्म से आती है, Instagram या YouTube से। क्रिएटर की भेजी किसी स्लाइड से कभी नहीं।
           - en: Second, engagement. Likes and comments on a post, for every hundred followers.
             hi: दूसरा, एंगेजमेंट। हर सौ फ़ॉलोअर पर, एक पोस्ट के लाइक और कमेंट।
           - en: Third, where the followers are, but only when the platform shares it.
@@ -144,21 +215,29 @@ chapters:
       - id: rule
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two ways to build a shortlist", hi: "शॉर्टलिस्ट बनाने के दो तरीक़े" }
-            left:
-              label: { en: "Vague", hi: "गोलमोल" }
-              text: { en: "“Take the first three on the list.”", hi: "“सूची के पहले तीन नाम ले लो।”" }
-              note: { en: "Rewards missing data", hi: "ग़ायब डेटा को इनाम देता है" }
-              line: 0
-            right:
-              label: { en: "Directed", hi: "साफ़ दिशा" }
-              text: { en: "“Shortlist only when every point is checked, or the creator sends proof for the missing part. Followers in India. Say why each one made it.”", hi: "“शॉर्टलिस्ट तभी, जब हर पॉइंट जाँचा हो, या क्रिएटर ग़ायब हिस्से का सबूत भेजे। फ़ॉलोअर भारत में हों। हर नाम की वजह बताओ।”" }
-              accent: { en: "or the creator sends proof", hi: "या क्रिएटर ग़ायब हिस्से का सबूत भेजे" }
-              line: 1
-            verdict: { text: { en: "Full check, place, reason", hi: "पूरी जाँच, जगह, वजह" }, line: 2 }
-            source: "Example rule"
+            set: warehouse
+            tag: { en: "Your shortlist rule", hi: "शॉर्टलिस्ट का आपका नियम" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya, x: 84, y: 97, h: 64, enter: fade, acts: [{ do: shake, line: 0, word: { en: right at the top, hi: सबसे ऊपर }, after: 0.1 }, { do: swap, line: 1, after: -0.1, art: priya-happy }, { do: hop, line: 3, word: { en: same way, hi: एक ही तरह }, amt: 4 }],
+                  tall: { x: 74, y: 90, h: 46 }, square: { x: 84, y: 98, h: 50 } }
+            words:
+              - { kind: bubble, line: 0, after: -0.2, side: right, text: { en: "“Take the first three on the list!”", hi: "“सूची के पहले तीन नाम ले लो!”" }, x: 38, y: 32, w: 58, size: 5.6, dur: 0.8, dots: 0.1, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 84, size: 5.2 }, square: { x: 38, y: 28, w: 62, size: 4.6 } }
+              - { kind: stamp, style: ribbon, line: 0, word: { en: missing data, hi: ग़ायब डेटा }, after: -0.1, text: { en: "Missing data can top the list", hi: "ग़ायब डेटा भी सबसे ऊपर" }, x: 38, y: 58, size: 5.0, rot: -3, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 48, size: 4.0 }, square: { x: 40, y: 54, size: 3.4 } }
+              - { kind: card, line: 1, word: { en: every point is checked, hi: हर पॉइंट }, icon: badge-check, text: { en: "Every point checked, or proof sent", hi: "हर पॉइंट जाँचा हो, या सबूत आए" }, x: 38, y: 22, w: 66, size: 4, tall: { x: 50, y: 26, w: 84, size: 4.2 }, square: { x: 38, y: 20, w: 62, size: 3.6 } }
+              - { kind: card, line: 2, word: { en: in India, hi: भारत में }, after: -0.2, icon: users, text: { en: "Followers in India", hi: "फ़ॉलोअर भारत में" }, x: 38, y: 40, w: 66, size: 4, tall: { x: 50, y: 37, w: 84, size: 4.2 }, square: { x: 38, y: 38, w: 62, size: 3.6 } }
+              - { kind: card, line: 2, word: { en: a reason, hi: एक वजह }, after: -0.2, icon: lightbulb, text: { en: "A reason for each pick", hi: "हर नाम की एक वजह" }, x: 38, y: 58, w: 66, size: 4, tall: { x: 50, y: 48, w: 84, size: 4.2 }, square: { x: 38, y: 56, w: 62, size: 3.6 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 3, word: { en: same way, hi: एक ही तरह }, after: 0.05, text: { en: "Same rule for everyone", hi: "सबके लिए एक नियम" }, x: 38, y: 80, size: 5.2, rot: -3,
+                  tall: { x: 50, y: 62, size: 4.1 }, square: { x: 38, y: 76, size: 3.8 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: right at the top, hi: सबसे ऊपर }, after: 0.08, amt: 0.7 }
+            shade:
+              - { side: left, amt: 0.6, reach: 80, tall: { side: top, reach: 66 } }
         say:
           - en: Take the first three on the list sounds sensible. But the list ranks only what could be checked. So a creator with missing data can sit right at the top!
             hi: सूची के पहले तीन नाम ले लो, सुनने में ठीक लगता है। पर सूची सिर्फ़ उसी हिस्से से क्रम बनाती है जो जाँचा जा सका। इसलिए ग़ायब डेटा वाला क्रिएटर भी सबसे ऊपर बैठ सकता है!
@@ -183,27 +262,37 @@ chapters:
       - id: answer
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: autogrowx
-            format: chat
-            side: right
-            kicker: { en: "Example", hi: "उदाहरण" }
-            title: { en: "A proof list, then back to you", hi: "सबूत की सूची, फिर फ़ैसला आपका" }
-            handle: AutoGrow X
-            messages:
-              - { from: us, text: { en: "Before I pay a creator, what proof should I ask them for?", hi: "क्रिएटर को पैसे देने से पहले मैं उससे कौन-सा सबूत माँगूँ?" }, time: "11:40", line: 0 }
-              - { from: them, text: { en: "Ask for three things: a screenshot of where their followers are, by country and city; the results of one past paid post; and their price in writing. Your shortlist is on the Creators page.", hi: "तीन चीज़ें माँगिए: एक स्क्रीनशॉट कि उनके फ़ॉलोअर किस देश और शहर में हैं; किसी पुरानी पेड पोस्ट के नतीजे; और उनकी क़ीमत लिखित में। आपकी शॉर्टलिस्ट Creators पेज पर है।" }, button: { en: "Go to Creators", hi: "Go to Creators" }, time: "11:40", line: 0 }
-            callouts:
-              - { icon: images, text: { en: "Proof you can see", hi: "सबूत जो दिखे" }, line: 0 }
-              - { icon: compass, text: { en: "It points to the page. You pick.", hi: "यह पेज दिखाता है। चुनते आप हैं।" }, accent: { en: "You pick.", hi: "चुनते आप हैं।" }, line: 1 }
-            source: "Example chat"
+            set: airport
+            tag: { en: "Example answer: proof to ask for", hi: "उदाहरण जवाब: कौन-सा सबूत माँगें" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-assistant, x: 82, y: 97, h: 58, enter: fade, acts: [{ do: hop, line: 0, word: { en: Three things, hi: तीन चीज़ें }, amt: 5 }, { do: hop, line: 1, word: { en: never picks, hi: कभी नहीं चुनता }, amt: 4 }],
+                  tall: { x: 72, y: 90, h: 44 }, square: { x: 82, y: 98, h: 46 } }
+              - { art: icon-smartphone, x: 20, y: 86, h: 22, line: 0, word: { en: A screenshot, hi: स्क्रीनशॉट }, after: -0.3, enter: pop, tall: { x: 22, y: 78, h: 15 }, square: { x: 18, y: 90, h: 16 } }
+              - { art: icon-receipt, x: 40, y: 86, h: 22, line: 0, word: { en: past paid post, hi: पेड पोस्ट }, after: -0.3, enter: pop, tall: { x: 42, y: 78, h: 15 }, square: { x: 38, y: 90, h: 16 } }
+              - { art: icon-notebook-pen, x: 60, y: 86, h: 22, line: 0, word: { en: in writing, hi: लिखित }, after: -0.3, enter: pop, tall: { x: 22, y: 64, h: 15 }, square: { x: 58, y: 90, h: 16 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: A screenshot, hi: स्क्रीनशॉट }, after: -0.2, side: right, text: { en: "“A screenshot of where followers are, by country and city”", hi: "“स्क्रीनशॉट, कि फ़ॉलोअर किस देश और शहर में हैं”" }, x: 38, y: 32, w: 62, size: 5, dur: 0.6, dots: 0.1, until: { line: 0, word: { en: The results, hi: पुरानी पेड }, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 84, size: 4.8 }, square: { x: 38, y: 28, w: 64, size: 4.2 } }
+              - { kind: bubble, line: 0, word: { en: The results, hi: पुरानी पेड }, after: -0.3, side: right, text: { en: "“The results of one past paid post”", hi: "“किसी पुरानी पेड पोस्ट के नतीजे”" }, x: 38, y: 32, w: 62, size: 5.4, dur: 0.5, dots: 0.1, until: { line: 0, word: { en: in writing, hi: लिखित }, after: -0.4 },
+                  tall: { x: 50, y: 28, w: 84, size: 5 }, square: { x: 38, y: 28, w: 64, size: 4.4 } }
+              - { kind: bubble, line: 0, word: { en: in writing, hi: लिखित }, after: -0.4, side: right, text: { en: "“The price, in writing”", hi: "“क़ीमत, लिखित में”" }, x: 38, y: 32, w: 62, size: 6, dur: 0.4, dots: 0.1, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 84, size: 5.4 }, square: { x: 38, y: 28, w: 64, size: 4.8 } }
+              - { kind: line, line: 1, after: -0.1, text: { en: "Then: back to Creators", hi: "फिर: वापस Creators पर" }, accent: { en: Creators, hi: Creators }, x: 38, y: 32, w: 62, size: 7.6,
+                  tall: { x: 50, y: 28, w: 86, size: 6.8 }, square: { x: 38, y: 28, w: 66, size: 6 } }
+              - { kind: line, line: 1, word: { en: never picks, hi: कभी नहीं चुनता }, after: 0.05, text: { en: "It never picks for you", hi: "यह आपके लिए नहीं चुनता" }, accent: { en: "It never picks for you", hi: "यह आपके लिए नहीं चुनता" }, x: 38, y: 56, size: 5.7, w: 70,
+                  tall: { x: 50, y: 46, size: 4.5 , w: 84}, square: { x: 38, y: 52, size: 4.2 , w: 70} }
+            shade:
+              - { side: left, amt: 0.55, reach: 75, tall: { side: top, reach: 62 } }
         say:
           - en: Here is an example answer. Three things to ask for. A screenshot of where the followers are, by country and city. The results of one past paid post. And the price in writing.
             hi: यह रहा जवाब का एक उदाहरण। तीन चीज़ें माँगनी हैं। एक स्क्रीनशॉट, कि फ़ॉलोअर किस देश और शहर में हैं। किसी पुरानी पेड पोस्ट के नतीजे। और क़ीमत, लिखित में।
           - en: Then it points you back to Creators. The assistant never picks for you.
-            hi: फिर वह आपको वापस Creators पर भेजता है। असिस्टेंट आपके लिए कभी नहीं चुनता।
             speak: { hi: "फिर वह आपको वापस क्रिएटर्स पर भेजता है। असिस्टेंट आपके लिए कभी नहीं चुनता।" }
+            hi: फिर वह आपको वापस Creators पर भेजता है। असिस्टेंट आपके लिए कभी नहीं चुनता।
 
   - id: evaluate
     title: { en: "Read each card like a director", hi: "हर कार्ड को डायरेक्टर की तरह पढ़िए" }
@@ -231,14 +320,40 @@ chapters:
       - id: flags
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Stop and look again when you see", hi: "ये दिखें, तो रुककर दोबारा देखिए" }
-            items:
-              - { icon: circle-pause, text: { en: "“20 of 100 points could not be checked”", hi: "“20 of 100 points could not be checked”" }, accent: { en: "could not be checked", hi: "could not be checked" }, tone: dont, line: 0 }
-              - { icon: globe, text: { en: "Followers mostly in another country", hi: "फ़ॉलोअर ज़्यादातर किसी और देश में" }, tone: dont, line: 1 }
-              - { icon: message-circle, text: { en: "Under one reaction per 100 followers", hi: "हर 100 फ़ॉलोअर पर एक से कम लाइक-कमेंट" }, tone: dont, line: 2 }
-              - { icon: shield-check, text: { en: "Demo data: practice only, never a real pick", hi: "Demo data: सिर्फ़ अभ्यास, असली चुनाव कभी नहीं" }, tone: do, line: 3 }
+            set: tribunal
+            tag: { en: "Stop and look again", hi: "रुकिए और दोबारा देखिए" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, enter: fade, shadow: false }
+              - { art: gavel, on_set: true, x: 59.5, y: 41, h: 8.5, enter: fade, shadow: false, idle: none, pivot: [0.95, 0.5], front: true,
+                  acts: [{ do: swing, line: 0, word: { en: could be checked, hi: जाँचा नहीं }, after: -0.45, back: 40, rot: -6, dur: 0.6 }, { do: swing, line: 1, word: { en: do not sell, hi: बेचते ही नहीं }, after: -0.45, back: 40, rot: -6, dur: 0.6 }, { do: swing, line: 2, word: { en: nobody reacts, hi: कोई लाइक }, after: -0.45, back: 40, rot: -6, dur: 0.6 }, { do: swing, line: 3, word: { en: Never pay, hi: पैसे मत }, after: -0.45, back: 40, rot: -6, dur: 0.6 }] }
+            words:
+              - { kind: bubble, line: 0, after: -0.1, side: left, text: { en: "“80 of 80 · 20 not checked”", hi: "“80 में से 80 · 20 जाँचे नहीं”" }, x: 28, y: 70, w: 40, size: 5.2, dur: 0.6, dots: 0.1, until: { line: 1, after: -0.4 },
+                  tall: { x: 50, y: 70, w: 70, size: 5 }, square: { x: 30, y: 70, w: 46, size: 4.2 } }
+              - { kind: stamp, style: ribbon, line: 0, word: { en: could be checked, hi: जाँचा नहीं }, after: 0.05, text: { en: "Not all checked", hi: "सब जाँचा नहीं" }, x: 70, y: 74, size: 5.0, rot: 3, until: { line: 1, after: -0.4 },
+                  tall: { x: 50, y: 58, size: 4.1 }, square: { x: 56, y: 88, size: 3.4 } }
+              - { kind: bubble, line: 1, after: -0.1, side: left, text: { en: "“Followers: mostly in the UK”", hi: "“फ़ॉलोअर: ज़्यादातर ब्रिटेन में”" }, x: 28, y: 70, w: 40, size: 5.2, dur: 0.6, dots: 0.1, until: { line: 2, after: -0.4 },
+                  tall: { x: 50, y: 70, w: 70, size: 5 }, square: { x: 30, y: 70, w: 46, size: 4.2 } }
+              - { kind: stamp, style: ribbon, line: 1, word: { en: do not sell, hi: बेचते ही नहीं }, after: 0.05, text: { en: "Wrong country", hi: "ग़लत देश" }, x: 70, y: 74, size: 5.0, rot: -3, until: { line: 2, after: -0.4 },
+                  tall: { x: 50, y: 58, size: 4.1 }, square: { x: 56, y: 88, size: 3.4 } }
+              - { kind: bubble, line: 2, after: -0.1, side: left, text: { en: "“Fewer than 1 in 100 react”", hi: "“100 में से 1 भी नहीं”" }, x: 28, y: 70, w: 40, size: 5.2, dur: 0.6, dots: 0.1, until: { line: 3, after: -0.4 },
+                  tall: { x: 50, y: 70, w: 70, size: 5 }, square: { x: 30, y: 70, w: 46, size: 4.2 } }
+              - { kind: stamp, style: ribbon, line: 2, word: { en: nobody reacts, hi: कोई लाइक }, after: 0.05, text: { en: "Too thin", hi: "बहुत कम" }, x: 70, y: 74, size: 5.0, rot: 3, until: { line: 3, after: -0.4 },
+                  tall: { x: 50, y: 58, size: 4.1 }, square: { x: 56, y: 88, size: 3.4 } }
+              - { kind: card, line: 3, word: { en: Demo data, hi: बैज }, after: -0.2, icon: circle-pause, text: { en: "Demo data", hi: "Demo data" }, x: 28, y: 72, w: 28, size: 5.4,
+                  tall: { x: 50, y: 70, w: 56, size: 5 }, square: { x: 30, y: 72, w: 34, size: 4.4 } }
+              - { kind: stamp, style: ribbon, line: 3, word: { en: Never pay, hi: पैसे मत }, after: 0.05, text: { en: "Never pay for practice", hi: "अभ्यास को पैसे नहीं" }, x: 70, y: 74, size: 5.0, rot: -3,
+                  tall: { x: 50, y: 58, size: 4.1 }, square: { x: 56, y: 88, size: 3.2 } }
+            fx:
+              - { fx: burst, on_set: true, line: 0, word: { en: could be checked, hi: जाँचा नहीं }, after: 0.05, at: [51.6, 40.6], size: 26, over: true }
+              - { fx: burst, on_set: true, line: 1, word: { en: do not sell, hi: बेचते ही नहीं }, after: 0.05, at: [51.6, 40.6], size: 26, over: true }
+              - { fx: burst, on_set: true, line: 2, word: { en: nobody reacts, hi: कोई लाइक }, after: 0.05, at: [51.6, 40.6], size: 26, over: true }
+              - { fx: burst, on_set: true, line: 3, word: { en: Never pay, hi: पैसे मत }, after: 0.05, at: [51.6, 40.6], size: 26, over: true }
+            shade:
+              - { side: bottom, amt: 0.4, reach: 55, tall: { side: all, amt: 0.3 } }
         say:
           - en: So three signs mean stop and look again. A score where not every point could be checked.
             hi: तो तीन संकेत कहते हैं, रुकिए और दोबारा देखिए। ऐसा स्कोर जिसका हर पॉइंट जाँचा नहीं जा सका।
@@ -247,8 +362,8 @@ chapters:
           - en: And engagement so thin that almost nobody reacts to a post.
             hi: और एंगेजमेंट इतना कम, कि पोस्ट पर लगभग कोई लाइक या कमेंट ही नहीं करता।
           - en: One more thing. A Demo data badge means practice. Never pay a creator you only met in test data.
-            hi: एक बात और। Demo data का बैज मतलब अभ्यास। ऐसे क्रिएटर को कभी पैसे मत दीजिए जिससे आप सिर्फ़ टेस्ट डेटा में मिले हों।
             speak: { hi: "एक बात और। डेमो डेटा का बैज मतलब अभ्यास। ऐसे क्रिएटर को कभी पैसे मत दीजिए जिससे आप सिर्फ़ टेस्ट डेटा में मिले हों।" }
+            hi: एक बात और। Demo data का बैज मतलब अभ्यास। ऐसे क्रिएटर को कभी पैसे मत दीजिए जिससे आप सिर्फ़ टेस्ट डेटा में मिले हों।
 
   - id: apply
     title: { en: "Two names, each with a reason", hi: "दो नाम, हर एक की वजह" }
@@ -291,20 +406,30 @@ chapters:
       - id: measure
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "How you know the shortlist is good", hi: "कैसे पता चले कि शॉर्टलिस्ट अच्छी है" }
-            title: { en: "Picks that are fully checked, or proven", hi: "नाम जो पूरी तरह जाँचे, या साबित हैं" }
-            value: 2
-            suffix: { en: "/2", hi: "/2" }
-            label: { en: "No pick rests on missing data", hi: "कोई नाम ग़ायब डेटा पर नहीं टिका" }
-            accent: { en: "missing data", hi: "ग़ायब डेटा" }
-            source: "AutoGrow X, Creators page (practice data)"
-            line: 0
-            bars:
-              - { label: { en: "Slow Miles With Kids", hi: "Slow Miles With Kids" }, value: 100, text: { en: "Fit 100. All 100 points checked", hi: "फ़िट 100। पूरे 100 पॉइंट जाँचे गए" }, best: true, line: 0 }
-              - { label: { en: "Kerala Travels With Kids", hi: "Kerala Travels With Kids" }, value: 100, text: { en: "Fit 75. All 100 points checked", hi: "फ़िट 75। पूरे 100 पॉइंट जाँचे गए" }, best: true, line: 0 }
-              - { label: { en: "Little Footprints Vlogs", hi: "Little Footprints Vlogs" }, value: 80, text: { en: "Fit 80 of 80, waits for proof", hi: "फ़िट 80 में से 80, सबूत का इंतज़ार" }, line: 1 }
+            set: library
+            tag: { en: "Your measure", hi: "आपका पैमाना" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: mum-creator, x: 10, y: 97, h: 46, enter: fade, acts: [{ do: hop, line: 0, word: { en: Two out of two, hi: दो में से दो }, amt: 5 }],
+                  tall: { x: 22, y: 92, h: 32 }, square: { x: 14, y: 98, h: 32 } }
+              - { art: phone-big, x: 76, y: 98, h: 42, line: 1, word: { en: enquiries, hi: पूछताछ }, after: -0.4, enter: drop, acts: [{ do: hop, line: 1, word: { en: name the creator, hi: क्रिएटर का नाम }, amt: 4 }],
+                  tall: { x: 72, y: 96, h: 30 }, square: { x: 78, y: 99, h: 32 } }
+            words:
+              - { kind: count, line: 0, word: { en: Two out of two, hi: दो में से दो }, after: -0.3, to: 2, dur: 0.6, label: { en: "of 2 picks: checked or proven", hi: "2 में से: जाँचे या साबित" }, x: 50, y: 32, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28 }, square: { x: 50, y: 26 } }
+              - { kind: line, line: 0, word: { en: proof in hand, hi: सबूत आपके }, after: 0.05, text: { en: "Proof in hand", hi: "सबूत हाथ में" }, accent: { en: "Proof in hand", hi: "सबूत हाथ में" }, x: 50, y: 56, size: 6.6, w: 84, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 46, size: 5.3 , w: 84}, square: { x: 50, y: 52, size: 4.7 , w: 84} }
+              - { kind: bubble, line: 1, word: { en: name the creator, hi: क्रिएटर का नाम }, after: -0.3, side: right, text: { en: "“Saw you on Kerala Travels With Kids!”", hi: "“Kerala Travels With Kids पर देखा!”" }, x: 50, y: 32, w: 58, size: 5.4, dur: 0.7, dots: 0.1,
+                  tall: { x: 50, y: 28, w: 84, size: 5 }, square: { x: 50, y: 28, w: 62, size: 4.6 } }
+              - { kind: count, line: 1, word: { en: ten thousand, hi: दस हज़ार }, after: -0.3, prefix: "₹", to: 10000, dur: 1.0, label: { en: "set against the enquiries", hi: "पूछताछ के सामने" }, x: 44, y: 60,
+                  tall: { x: 50, y: 50 }, square: { x: 44, y: 58 } }
+            fx:
+              - { fx: coins, line: 1, word: { en: ten thousand, hi: दस हज़ार }, after: 0.2, from: [44, 70], to: [76, 80], n: 12, dur: 0.9, arc: 10, tall: { from: [50, 60], to: [72, 80] } }
+            shade:
+              - { side: top, amt: 0.5, reach: 60 }
         say:
           - en: Here is your measure. Every pick has every point checked, or proof in hand. Two out of two.
             hi: यह रहा आपका पैमाना। हर नाम का हर पॉइंट जाँचा हुआ है, या सबूत आपके हाथ में है। दो में से दो।
@@ -313,15 +438,31 @@ chapters:
       - id: next
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Proof before payment", hi: "पैसे से पहले सबूत" }
-            lines:
-              - { text: { en: "A full check beats a high score.", hi: "पूरी जाँच, ऊँचे स्कोर से बड़ी है।" }, accent: { en: "full check", hi: "पूरी जाँच" }, line: 0 }
-              - { text: { en: "Next: one sentence that picks your whole Google campaign", hi: "आगे: एक वाक्य, जो आपका पूरा गूगल कैंपेन तय करता है" }, small: true, line: 1 }
+            set: road
+            tag: { en: "Remember", hi: "याद रखिए" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-badge-check, x: 30, y: 82, h: 24, enter: pop, acts: [{ do: hop, line: 0, word: { en: full check, hi: पूरी जाँच }, amt: 6 }, { do: leave, line: 1, after: -0.3, to: left }],
+                  tall: { x: 34, y: 74, h: 17 }, square: { x: 30, y: 84, h: 18 } }
+              - { art: icon-star, x: 70, y: 86, h: 16, enter: pop, acts: [{ do: dim, line: 0, word: { en: high score, hi: ऊँचे स्कोर }, to: 0.4 }, { do: leave, line: 1, after: -0.3, to: right }],
+                  tall: { x: 66, y: 76, h: 12 }, square: { x: 70, y: 88, h: 12 } }
+              - { art: icon-target, x: 50, y: 82, h: 26, line: 1, after: -0.2, enter: drop, acts: [{ do: hop, line: 1, word: { en: One sentence, hi: एक वाक्य }, amt: 6 }],
+                  tall: { x: 50, y: 74, h: 18 }, square: { x: 50, y: 84, h: 20 } }
+            words:
+              - { kind: line, line: 0, after: -0.1, text: { en: "A full check beats a high score.", hi: "पूरी जाँच, ऊँचे स्कोर से बड़ी।" }, accent: { en: full check, hi: पूरी जाँच }, x: 50, y: 36, w: 84, size: 9,
+                  tall: { x: 50, y: 30, w: 86, size: 8 }, square: { x: 50, y: 30, w: 86, size: 7 }, until: { line: 1, after: -0.3 } }
+              - { kind: line, line: 1, after: -0.1, text: { en: "Next: Google Ads", hi: "आगे: Google Ads" }, accent: { en: Google Ads, hi: Google Ads }, x: 50, y: 30, w: 84, size: 9,
+                  tall: { x: 50, y: 28, w: 86, size: 8 }, square: { x: 50, y: 26, w: 86, size: 7 } }
+              - { kind: line, line: 1, word: { en: One sentence, hi: एक वाक्य }, after: 0.05, text: { en: "One sentence decides the campaign", hi: "एक वाक्य, पूरा कैंपेन" }, accent: { en: "One sentence decides the campaign", hi: "एक वाक्य, पूरा कैंपेन" }, x: 50, y: 52, size: 5.9, w: 84,
+                  tall: { x: 50, y: 46, size: 3.7 , w: 84}, square: { x: 50, y: 48, size: 3.5 , w: 84} }
+            shade:
+              - { side: top, amt: 0.55, reach: 60 }
         say:
           - en: A full check beats a high score. That is how a director spends creator money.
             hi: पूरी जाँच, ऊँचे स्कोर से बड़ी है। डायरेक्टर क्रिएटर पर पैसा ऐसे ही लगाता है।
           - en: Next, Google Ads. One sentence about your goal decides the whole kind of campaign you should run.
-            hi: अगले पाठ में, Google Ads। आपके लक्ष्य के बारे में एक वाक्य तय करता है कि आपको किस तरह का कैंपेन चलाना चाहिए।
             speak: { hi: "अगले पाठ में, गूगल ऐड्स। आपके लक्ष्य के बारे में एक वाक्य तय करता है कि आपको किस तरह का कैंपेन चलाना चाहिए।" }
+            hi: अगले पाठ में, Google Ads। आपके लक्ष्य के बारे में एक वाक्य तय करता है कि आपको किस तरह का कैंपेन चलाना चाहिए।

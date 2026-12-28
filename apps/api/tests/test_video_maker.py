@@ -895,13 +895,16 @@ async def test_you_star_only_as_yourself_with_spoken_consent_and_can_erase_it(
     )
     assert problem(
         await t.call(
-            "marketer", "POST", "/starring-you",
+            "marketer",
+            "POST",
+            "/starring-you",
             {**body, "consent": True, "recording_version_id": short},
         )  # fmt: skip
     ) == (422, "recording_unusable")
-    assert problem(await t.call("viewer", "POST", "/starring-you", {**body, "consent": True}))[
-        0
-    ] == 403
+    assert (
+        problem(await t.call("viewer", "POST", "/starring-you", {**body, "consent": True}))[0]
+        == 403
+    )
     made = await t.call("marketer", "POST", "/starring-you", {**body, "consent": True})
     assert made.status_code == 201, made.text
     me = made.json()
@@ -952,9 +955,15 @@ async def test_a_video_starring_you_speaks_in_your_voice_with_your_lips_in_time(
     voice = await kept_recording(t, test_db, s3_store)
     me = (
         await t.call(
-            "marketer", "POST", "/starring-you",
-            {"name": "Asha", "photo_version_ids": [face], "recording_version_id": voice,
-             "consent": True},
+            "marketer",
+            "POST",
+            "/starring-you",
+            {
+                "name": "Asha",
+                "photo_version_ids": [face],
+                "recording_version_id": voice,
+                "consent": True,
+            },
         )  # fmt: skip
     ).json()
     board = {

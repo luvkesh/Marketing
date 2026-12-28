@@ -512,3 +512,37 @@ async def next_calls(
         .group_by(LeadBooking.lead_id)
     )
     return {lead_id: at for lead_id, at in rows}
+
+
+MAX_RANGE: Final = timedelta(days=62)
+
+
+async def between(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: datetime,
+    end: datetime,
+    *,
+    with_cancelled: bool = False,
+    limit: int = 500,
+) -> list[tuple[LeadBooking, str]]:
+    """The brand's calls starting in [start, end), soonest first, with each lead's name.
+    422 ``invalid_range`` for an end before the start or more than 62 days."""
+    if start.tzinfo is None or end.tzinfo is None:
+        raise ProblemError(422, "time_zone_required", "from and to need their time zone")
+    if end <= start or end - start > MAX_RANGE:
+        raise ProblemError(422, "invalid_range", "to comes after from, at most 62 days later")
+    stmt = (
+        select(LeadBooking, Lead.display_name)
+        .join(Lead, Lead.id == LeadBooking.lead_id)
+        .where(
+            LeadBooking.brand_id == brand_id,
+            LeadBooking.starts_at >= start,
+            LeadBooking.starts_at < end,
+        )
+        .order_by(LeadBooking.starts_at, LeadBooking.id)
+        .limit(limit)
+    )
+    if not with_cancelled:
+        stmt = stmt.where(LeadBooking.status == "booked")
+    return [(row, name) for row, name in await session.execute(stmt)]

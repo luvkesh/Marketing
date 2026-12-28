@@ -113,9 +113,7 @@ async def test_only_own_voices_are_read_and_a_gone_voice_is_not_retried() -> Non
     with pytest.raises(ProviderRejectedError):
         await fake.provider().speak(ROUTE, SpeechRequest(("Hi.",), "kajal", "en-IN"))
     with pytest.raises(ProviderRejectedError) as gone:
-        await fake.provider().speak(
-            ROUTE, SpeechRequest(("Hi.",), "own", "en-IN", own_voice=VOICE)
-        )
+        await fake.provider().speak(ROUTE, SpeechRequest(("Hi.",), "own", "en-IN", own_voice=VOICE))
     assert gone.value.kind == "voice_gone"
     # Deleting a voice ElevenLabs no longer has is not an error.
     await fake.provider().delete_voice(ROUTE, VOICE)

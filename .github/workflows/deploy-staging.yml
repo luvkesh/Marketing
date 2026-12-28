@@ -20,12 +20,17 @@ concurrency:
 jobs:
   deploy:
     name: Build, scan, migrate, roll out
-    runs-on: ubuntu-latest
+    # Images are built natively for the CPU the tasks run on (repository variable
+    # CPU_ARCHITECTURE, default ARM64 = Graviton; the infra workflow reads the same variable).
+    runs-on: ${{ vars.CPU_ARCHITECTURE == 'X86_64' && 'ubuntu-latest' || 'ubuntu-24.04-arm' }}
     environment: staging
     env:
       AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
       NAME: mos-staging
-      TAG: ${{ github.sha }}
+      # An ARM image gets its own tag, so a re-run never reuses an x86 image of the same commit.
+      TAG: ${{ vars.CPU_ARCHITECTURE == 'X86_64' && github.sha || format('{0}-arm64', github.sha) }}
+      ARCH: ${{ vars.CPU_ARCHITECTURE == 'X86_64' && 'X86_64' || 'ARM64' }}
+      PLATFORM: ${{ vars.CPU_ARCHITECTURE == 'X86_64' && 'linux/amd64' || 'linux/arm64' }}
     steps:
       - uses: actions/checkout@v7
       - uses: aws-actions/configure-aws-credentials@v6
@@ -51,13 +56,13 @@ jobs:
               continue
             fi
             # One plain image manifest, no attestations: ECR basic scanning refuses an
-            # image index (UnsupportedImageTypeException), and ECS runs X86_64.
+            # image index (UnsupportedImageTypeException). One platform: the tasks' ($ARCH).
             # The web image's form-action key (GitHub secret NEXT_SERVER_ACTIONS_ENCRYPTION_KEY,
             # 32 random bytes in base64) stays the same on every deploy, so pages opened before
             # a deploy still save (apps/web/Dockerfile).
             secret=()
             if [ "$app" = web ] && [ -n "$ACTIONS_KEY" ]; then secret=(--secret id=actions_key,env=ACTIONS_KEY); fi
-            docker buildx build --platform linux/amd64 --provenance=false --sbom=false \
+            docker buildx build --platform "$PLATFORM" --provenance=false --sbom=false \
               "${secret[@]}" -f "apps/$app/Dockerfile" -t "$image" --push .
           done
       - name: Stop on critical vulnerabilities (ECR scan on push)
@@ -91,8 +96,9 @@ jobs:
         run: |
           register() {  # family, repository
             aws ecs describe-task-definition --task-definition "$NAME-$1" --query taskDefinition \
-              | jq --arg image "$REGISTRY/$NAME/$2:$TAG" '
+              | jq --arg image "$REGISTRY/$NAME/$2:$TAG" --arg arch "$ARCH" '
                   .containerDefinitions[0].image = $image
+                  | .runtimePlatform = {cpuArchitecture: $arch, operatingSystemFamily: "LINUX"}
                   | {family, taskRoleArn, executionRoleArn, networkMode, containerDefinitions,
                      volumes, requiresCompatibilities, cpu, memory, runtimePlatform}
                   | with_entries(select(.value != null))' > "/tmp/$1.json"

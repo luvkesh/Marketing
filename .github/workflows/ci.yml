@@ -252,7 +252,9 @@ jobs:
 
   images:
     name: Container images (build, migrate, run)
-    runs-on: ubuntu-latest
+    # The CPU staging runs on (repository variable CPU_ARCHITECTURE, default ARM64), so the
+    # images the deploy builds are proven here first.
+    runs-on: ${{ vars.CPU_ARCHITECTURE == 'X86_64' && 'ubuntu-latest' || 'ubuntu-24.04-arm' }}
     services:
       postgres:
         image: pgvector/pgvector:pg16

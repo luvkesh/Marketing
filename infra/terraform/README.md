@@ -65,6 +65,16 @@ The services start before any image exists. Their tasks keep failing until the f
 ## 4. Deploy
 Run the **Deploy staging** workflow once by hand, or merge to `main`. It builds the images, stops on critical vulnerabilities, migrates the database and creates every database login role and the Temporal schedules, then rolls out the API, the workers and the relay, then the web app.
 
+## Running costs (sizes chosen 2026-12-28, before launch)
+- Tasks run on Graviton (`CPU_ARCHITECTURE`, a repository variable read by both workflows; default `ARM64`, or `X86_64`). ClamAV stays x86 (its official image has no ARM build).
+- One API copy (`api_desired_count = 1`); set 2 again before launch.
+- Worker pools and the relay on Fargate Spot (`workers_on_spot`); Temporal retries work when AWS takes a task back.
+- All app secrets are keys of one Secrets Manager secret, `mos-staging/app`.
+- Container Insights off (`container_insights`).
+- Database `db.t4g.small` (changes apply at once, 5-10 minutes down; run the apply with `snapshot` ticked first).
+- A `t4g.micro` NAT instance instead of a NAT gateway (`nat_instance_type`, network.tf). If it fails, EC2 recovers it; outgoing calls pause until then.
+- **Changing any of these: run `step=apply`, then Deploy staging straight away.** Services keep the task definitions the last deploy registered (`ignore_changes`); a worker service that Terraform re-creates, or a task started from an older definition after the secrets moved, fails until the deploy registers new ones.
+
 ## What runs
 | Service | Command | Notes |
 |---|---|---|

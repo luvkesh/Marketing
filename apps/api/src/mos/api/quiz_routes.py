@@ -7,7 +7,7 @@ quiz and grants nothing but reading it and answering it, and the token of one fi
 quiz grants leaving details for that one only.
 """
 
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -20,6 +20,7 @@ from mos.api.http_security import public_key, within_request_limit
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
+from mos.leads import api as leads
 from mos.paylinks import service as paylinks
 from mos.paylinks import tokens
 from mos.quizzes import service
@@ -406,7 +407,7 @@ async def leave_quiz_details(
     await _limited(request, "quiz-details", str(quiz_id))
     async with tenant_session(_system(org_id), maker) as session:
         quiz = await _public_quiz(session, org_id, quiz_id)
-        await service.leave_details(
+        row = await service.leave_details(
             session,
             _system(org_id),
             quiz,
@@ -419,4 +420,18 @@ async def leave_quiz_details(
                 whatsapp_ok=body.whatsapp_ok,
             ),
         )
+        # Lead Hunter: a finished quiz with details is a buying sign on that contact.
+        if row.contact_id is not None:
+            result = next((o for o in quiz.outcomes if o.get("key") == row.outcome_key), None)
+            title = str(result.get("title")) if result else row.outcome_key
+            await leads.note_contact_signal(
+                session,
+                _system(org_id),
+                quiz.brand_id,
+                contact_id=row.contact_id,
+                kind="quiz_completed",
+                source_id=row.id,
+                reason=f"Finished the quiz “{quiz.title}”: {title}"[:300],
+                now=row.details_at or datetime.now(UTC),
+            )
         return QuizDetailsOut(kept=True)

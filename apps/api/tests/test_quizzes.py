@@ -14,6 +14,7 @@ from mos.contacts.models import ConsentEvent, Contact
 from mos.core.config import get_settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
+from mos.leads.hunter_models import Lead, LeadSignal
 from mos.paylinks import tokens
 from mos.quizzes import service
 from tests.conftest import DbHandles
@@ -174,6 +175,16 @@ async def test_a_quiz_goes_live_gives_a_result_and_keeps_details_with_each_box_i
     assert (again.status_code, again.json()["code"]) == (409, "details_given")
 
     [asha] = await contacts_of(test_db, t)
+    # Lead Hunter has the finished quiz as a buying sign on that contact, once.
+    async with tenant_session(OrgContext(UUID(t.org), "system", None), test_db.app_maker) as s:
+        signals = (
+            await s.execute(
+                select(LeadSignal.kind, LeadSignal.source_id, Lead.contact_id)
+                .join(Lead, Lead.id == LeadSignal.lead_id)
+                .where(LeadSignal.brand_id == UUID(t.brand))
+            )
+        ).all()
+    assert [(k, c) for k, _, c in signals] == [("quiz_completed", asha.id)]
     assert (asha.email, asha.phone, asha.source, asha.name) == (
         "asha@example.com",
         "+919876543210",

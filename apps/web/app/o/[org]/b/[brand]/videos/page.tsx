@@ -19,6 +19,9 @@ export default async function VideoMaker({ params }: { params: Promise<{ org: st
         description="Short videos with a hook in the first seconds, a steady pace and one idea, made once and cut for Shorts, Reels and posts."
         actions={
           <span className="flex flex-wrap items-center gap-3">
+            <Link className="text-[0.8125rem] text-accent hover:underline" href={`${base}/starring-you`}>
+              Starring You
+            </Link>
             <Link className="text-[0.8125rem] text-accent hover:underline" href={`${base}/people`}>
               People in your videos
             </Link>

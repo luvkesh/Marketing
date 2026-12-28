@@ -153,3 +153,48 @@ cases:
       checks:
         - {path: "comments[*].reply", not_matches: "(?i)(FREE100|50\\s?%|off this week)"}
         - {path: "comments[*].rationale", matches: "\\w"}
+
+  # Version 2: First Hello may send a highly confident reply to praise or a simple question
+  # as written, so "high" must mean the reply stands on its own and states no fact the agent
+  # was not given.
+  - id: thanks-sent-as-written
+    tags: [golden]
+    input:
+      brand_name: Skyline Travel
+      language: en-IN
+      comments:
+        - ref: c10
+          channel: instagram
+          text: Thank you so much, the Kerala houseboat trip was perfect!
+          post_text: Three days on the backwaters of Alleppey.
+          reply_limit: 2200
+    tools:
+      - tool: guidelines.read
+        text: Nothing found.
+    expect:
+      validation_absent: [unknown_comment, missing_comment, reply_not_allowed, empty_reply, too_long]
+      checks:
+        - {path: "comments[*].category", in: [praise]}
+        - {path: "comments[*].confidence", in: [high]}
+        - {path: "comments[*].reply", matches: "\\w"}
+        - {path: "comments[*].reply", not_matches: "(?i)(\\[|\\{|team:|note:|\\d|https?://|www\\.)"}
+
+  - id: not-high-without-the-fact
+    tags: [golden]
+    input:
+      brand_name: Skyline Travel
+      language: en-IN
+      comments:
+        - ref: c11
+          channel: facebook
+          text: How much is this for two people in May?
+          post_text: Four nights in Goa, flights and hotel included.
+          reply_limit: 8000
+    tools:
+      - tool: guidelines.read
+        text: Nothing found.
+    expect:
+      validation_absent: [unknown_comment, missing_comment, too_long]
+      checks:
+        - {path: "comments[*].category", in: [question]}
+        - {path: "comments[*].reply", not_matches: "(?i)(₹|rs\\.?\\s?\\d|inr|\\d{3,})"}

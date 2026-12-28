@@ -26,6 +26,7 @@ from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.measurement.values import MetricValue
 from mos.recovery import service as recovery
+from mos.review_asks import service as review_asks
 from mos.tenancy.models import Brand, Organization
 from mos.vault.secrets import Keyring, SecretStatus
 
@@ -376,6 +377,7 @@ async def import_orders(body: SalesImportIn, scope: Manage, request: Request, ma
         if body.kind == "orders":
             # The same steps as the signed orders API: referrals, points, finished checkouts.
             await recovery.orders_arrived(session, scope.ctx, scope.brand_id)
+            await review_asks.orders_arrived(session, scope.ctx, scope.brand_id, keyring)
         await audit.record(
             session,
             scope.ctx,

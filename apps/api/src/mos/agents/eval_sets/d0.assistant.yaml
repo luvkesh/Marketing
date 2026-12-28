@@ -134,6 +134,9 @@ cases:
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'
       record: false
+    - key: radar
+      description: 'Spark Radar: what is taking off in your field, and why, with opening lines to build your next videos on.'
+      record: false
     - key: competitors
       description: 'Competitors: their prices, pages, posts and ads you watch, and what changed.'
       record: false
@@ -145,6 +148,12 @@ cases:
       record: false
     - key: reviews
       description: 'Reviews: what customers say on Google and the app stores, and your replies.'
+      record: false
+    - key: review-magnet
+      description: 'Review Magnet: after every order, each customer is asked for a Google review with a one-tap link, the same way for everyone.'
+      record: false
+    - key: praise-posts
+      description: 'Praise Posts: happy customers'' reviews, with their yes, as post pictures and a wall of love for your website.'
       record: false
     - key: listing
       description: 'Google listing: offers, opening hours and photos on your Google Business Profile.'
@@ -174,7 +183,7 @@ cases:
         hear from you.'
       record: true
     - key: leads
-      description: 'Leads: the contacts most likely to buy, from what they did, with the reasons.'
+      description: 'Lead Hunter: finds people who may buy among those already talking to you, sorts them from just watching to ready to buy, with scores and reasons.'
       record: false
     - key: email
       description: 'Email: email campaigns and how they did.'
@@ -719,6 +728,9 @@ cases:
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'
       record: false
+    - key: radar
+      description: 'Spark Radar: what is taking off in your field, and why, with opening lines to build your next videos on.'
+      record: false
     - key: competitors
       description: 'Competitors: their prices, pages, posts and ads you watch, and what changed.'
       record: false
@@ -730,6 +742,12 @@ cases:
       record: false
     - key: reviews
       description: 'Reviews: what customers say on Google and the app stores, and your replies.'
+      record: false
+    - key: review-magnet
+      description: 'Review Magnet: after every order, each customer is asked for a Google review with a one-tap link, the same way for everyone.'
+      record: false
+    - key: praise-posts
+      description: 'Praise Posts: happy customers'' reviews, with their yes, as post pictures and a wall of love for your website.'
       record: false
     - key: listing
       description: 'Google listing: offers, opening hours and photos on your Google Business Profile.'
@@ -759,7 +777,7 @@ cases:
         hear from you.'
       record: true
     - key: leads
-      description: 'Leads: the contacts most likely to buy, from what they did, with the reasons.'
+      description: 'Lead Hunter: finds people who may buy among those already talking to you, sorts them from just watching to ready to buy, with scores and reasons.'
       record: false
     - key: email
       description: 'Email: email campaigns and how they did.'

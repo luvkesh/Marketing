@@ -1,13 +1,31 @@
 "use client";
 
-import { AdPreview, CurrencyPicker, Field, InlineAlert, Input, Select, Textarea } from "@mos/ui";
+import { AdPreview, CurrencyPicker, Field, InlineAlert, Input, OptionTiles, Select, Textarea } from "@mos/ui";
 import { useState } from "react";
 
+import { Art } from "@/components/art";
 import { LanguageChips } from "@/components/language-chips";
 import { MoreFields } from "@/components/more-fields";
 import { PlacePicker } from "@/components/place-picker";
 import { countryName } from "@/lib/countries";
-import { type AdRules, adGaps, defaultObjective, linkHost, madeHere, OBJECTIVE_WORDS, objectiveName, objectiveOrder, suggestedKpi } from "@/lib/ads";
+import {
+  type AdRules,
+  adGaps,
+  DESTINATION_WORDS,
+  type Destination,
+  defaultObjective,
+  destinationObjective,
+  destinationsOffered,
+  FORM_BUTTON_WORDS,
+  FORM_FIELD_WORDS,
+  linkHost,
+  madeHere,
+  OBJECTIVE_WORDS,
+  objectiveName,
+  objectiveOrder,
+  objectivesFor,
+  suggestedKpi,
+} from "@/lib/ads";
 import { KPI_WORDS, kpiName } from "@/lib/kpi-names";
 
 import { DecisionFields } from "./decision-fields";
@@ -45,6 +63,7 @@ export function DraftFields({
   country = "IN",
   firstDay,
   fromHero,
+  hasWhatsApp = false,
 }: {
   accounts: DraftAccount[];
   creatives: DraftCreative[];
@@ -55,6 +74,8 @@ export function DraftFields({
   country?: string;
   firstDay: string;
   fromHero: boolean;
+  /** Whether the brand has a WhatsApp number connected (a chat ad opens it). */
+  hasWhatsApp?: boolean;
 }) {
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? "");
   const account = accounts.find((a) => a.id === accountId) ?? accounts[0];
@@ -67,25 +88,44 @@ export function DraftFields({
   const [kpi, setKpi] = useState(suggestedKpi(objective, kpis));
   const [kpiPicked, setKpiPicked] = useState(false);
 
+  const [destination, setDestination] = useState<Destination>("website");
+  const offered = rules ? destinationsOffered(rules) : (["website"] as Destination[]);
+
   const pickAccount = (id: string) => {
     setAccountId(id);
     const next = accounts.find((a) => a.id === id)?.rules;
     if (!next) return;
+    // Keep where the ads send people when the new platform makes such ads; else a website.
+    const where = destinationsOffered(next).includes(destination) ? destination : "website";
+    setDestination(where);
     // Keep the aim when the new platform takes it too; else start on its default.
-    const aim = next.objectives.includes(objective) ? objective : defaultObjective(next);
+    const takes = where === "website" ? next.objectives : objectivesFor(next, where);
+    const aim = takes.includes(objective) ? objective : destinationObjective(next, where);
     setObjective(aim);
     if (!kpiPicked || !next.kpis.includes(kpi)) setKpi(suggestedKpi(aim, next.kpis));
+  };
+  const pickDestination = (where: Destination) => {
+    setDestination(where);
+    if (!rules || where === "website") return;
+    if (objectivesFor(rules, where).includes(objective)) return;
+    const aim = destinationObjective(rules, where);
+    setObjective(aim);
+    if (!kpiPicked) setKpi(suggestedKpi(aim, kpis));
   };
   const pickObjective = (aim: string) => {
     setObjective(aim);
     if (!kpiPicked) setKpi(suggestedKpi(aim, kpis));
   };
 
-  const makesAd = rules?.ad_objectives.includes(objective) ?? false;
+  const makesAd = rules ? objectivesFor(rules, destination).includes(objective) : false;
+  const aims = destination === "website" ? (rules?.objectives ?? []) : rules ? objectivesFor(rules, destination) : [];
+  const [formButton, setFormButton] = useState("SIGN_UP");
   // Languages are offered only where the platform takes them (Google ad groups do not).
   const takesLanguages = rules?.audience_fields.includes("languages") ?? true;
-  const gaps = makesAd ? adGaps(creative, link) : [];
-  const host = linkHost(link);
+  const gaps = makesAd ? adGaps(creative, destination === "website" ? link : "https://chat.example") : [];
+  if (makesAd && destination === "whatsapp" && !hasWhatsApp) gaps.push("Connect your WhatsApp number first: the ad opens a chat with it.");
+  const host = destination === "whatsapp" ? "WhatsApp" : destination === "lead_form" ? "Form on Facebook and Instagram" : linkHost(link);
+  const action = destination === "whatsapp" ? "Send message" : destination === "lead_form" ? FORM_BUTTON_WORDS[formButton] : null;
   const aimWords = OBJECTIVE_WORDS[objective];
 
   return (
@@ -127,7 +167,7 @@ export function DraftFields({
               hint={aimWords?.explanation}
             >
               <Select id="objective" name="objective" value={objective} onChange={(e) => pickObjective(e.target.value)}>
-                {objectiveOrder(rules?.objectives ?? []).map((o) => (
+                {objectiveOrder(aims).map((o) => (
                   <option key={o} value={o}>
                     {objectiveName(o)}
                   </option>
@@ -157,24 +197,44 @@ export function DraftFields({
             </Field>
           </div>
           <p className="text-[0.8125rem] text-fg-muted" data-testid="made-here">
-            {rules ? madeHere(rules, objective) : null}
+            {rules ? madeHere(rules, objective, destination) : null}
           </p>
-          <Field
-            id="destination_url"
-            label="Where the ad links to"
-            hint={makesAd ? "An https:// address: the ad needs one." : "An https:// address (optional for this aim)."}
-          >
-            <Input
-              id="destination_url"
-              name="destination_url"
-              type="url"
-              maxLength={2000}
-              placeholder="https://"
-              value={link}
-              onChange={(e) => setLink(e.target.value)}
-              required={makesAd}
+          {offered.length > 1 ? (
+            <OptionTiles
+              name="destination"
+              legend="Where the ad takes people"
+              value={destination}
+              onValueChange={(v) => pickDestination(v as Destination)}
+              options={offered.map((d) => ({
+                value: d,
+                label: DESTINATION_WORDS[d].label,
+                hint: DESTINATION_WORDS[d].hint,
+                icon: <Art name={DESTINATION_WORDS[d].art} size={40} />,
+              }))}
             />
-          </Field>
+          ) : (
+            <input type="hidden" name="destination" value="website" />
+          )}
+          {destination === "website" ? (
+            <Field
+              id="destination_url"
+              label="Where the ad links to"
+              hint={makesAd ? "An https:// address: the ad needs one." : "An https:// address (optional for this aim)."}
+            >
+              <Input
+                id="destination_url"
+                name="destination_url"
+                type="url"
+                maxLength={2000}
+                placeholder="https://"
+                value={link}
+                onChange={(e) => setLink(e.target.value)}
+                required={makesAd}
+              />
+            </Field>
+          ) : null}
+          {destination === "whatsapp" ? <ChatFields hasWhatsApp={hasWhatsApp} /> : null}
+          {destination === "lead_form" ? <FormFields button={formButton} onButton={setFormButton} /> : null}
           <Field id="hypothesis" label="The idea behind it" hint="What you expect these ads to do, in a sentence or two.">
             <Textarea
               id="hypothesis"
@@ -192,7 +252,7 @@ export function DraftFields({
           </h3>
           {makesAd ? (
             <>
-              <AdPreview name={brandName} text={creative?.text ?? ""} image={creative?.images[0]} host={host} />
+              <AdPreview name={brandName} text={creative?.text ?? ""} image={creative?.images[0]} host={host} action={action} />
               {gaps.length ? (
                 <InlineAlert tone="warning" title="Before it can launch">
                   <ul className="list-disc pl-4" data-testid="ad-gaps">
@@ -279,5 +339,102 @@ export function DraftFields({
       ) : null}
       <DecisionFields prefix="launch_" kpi={kpi} refs={`kpi:${kpi}`} kpis={kpis} />
     </>
+  );
+}
+
+/** A chat ad's opening: the brand's greeting and up to three questions people can tap. */
+function ChatFields({ hasWhatsApp }: { hasWhatsApp: boolean }) {
+  return (
+    <div className="flex flex-col gap-3" data-testid="chat-fields">
+      {hasWhatsApp ? null : (
+        <InlineAlert tone="warning" title="Connect your WhatsApp number">
+          The ad opens a chat with your WhatsApp number, so connect it in Connected accounts before the ad can launch. You
+          can save the draft now.
+        </InlineAlert>
+      )}
+      <Field id="chat_greeting" label="Greeting" hint="The first words people see in the chat, from you.">
+        <Textarea
+          id="chat_greeting"
+          name="chat_greeting"
+          required
+          maxLength={300}
+          rows={2}
+          placeholder="Hi! Ask us anything about this offer."
+        />
+      </Field>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="text-sm font-medium">Questions people can tap (optional)</legend>
+        <p className="text-[0.8125rem] text-fg-muted">Up to three. The chat starts with the one they tap.</p>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {[1, 2, 3].map((n) => (
+            <Input key={n} name="chat_question" aria-label={`Question ${n}`} maxLength={80} placeholder={n === 1 ? "What does it cost?" : ""} />
+          ))}
+        </div>
+      </fieldset>
+    </div>
+  );
+}
+
+/** The form inside a form ad: what it asks, the brand's privacy page and what people see after. */
+function FormFields({ button, onButton }: { button: string; onButton: (b: string) => void }) {
+  return (
+    <div className="flex flex-col gap-3" data-testid="form-fields">
+      <OptionTiles
+        multiple
+        name="form_field"
+        legend="What the form asks for"
+        defaultValue={["full_name", "phone"]}
+        options={Object.entries(FORM_FIELD_WORDS).map(([value, label]) => ({
+          value,
+          label,
+          hint: value === "phone" || value === "email" ? "Filled in from their profile." : undefined,
+        }))}
+      />
+      <p className="text-[0.8125rem] text-fg-muted">A phone number or an email address is needed, so you can reach them.</p>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="text-sm font-medium">Your own questions (optional)</legend>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {[1, 2, 3].map((n) => (
+            <Input
+              key={n}
+              name="form_question"
+              aria-label={`Your question ${n}`}
+              maxLength={80}
+              placeholder={n === 1 ? "When do you want to travel?" : ""}
+            />
+          ))}
+        </div>
+      </fieldset>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field id="form_privacy_url" label="Your privacy policy" hint="Every form links to one: an https:// address.">
+          <Input id="form_privacy_url" name="form_privacy_url" type="url" required maxLength={2000} placeholder="https://" />
+        </Field>
+        <Field id="form_button" label="The ad's button">
+          <Select id="form_button" name="form_button" value={button} onChange={(e) => onButton(e.target.value)}>
+            {Object.entries(FORM_BUTTON_WORDS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      </div>
+      <Field id="form_thank_you" label="After they send it" hint="What people see once the form is sent.">
+        <Input id="form_thank_you" name="form_thank_you" required maxLength={500} placeholder="Thanks! We will call you today." />
+      </Field>
+      <Field
+        id="form_consent"
+        label="Ask to send offers (optional)"
+        hint="Shown as a box people may tick. It is never ticked for them, and only a ticked box counts as a yes."
+      >
+        <Input id="form_consent" name="form_consent" maxLength={500} placeholder="Send me offers on WhatsApp" />
+      </Field>
+      <Field id="form_consent_channel" label="Offers go by" hint="A tick is a yes for this one way of reaching them only.">
+        <Select id="form_consent_channel" name="form_consent_channel" defaultValue="whatsapp">
+          <option value="whatsapp">WhatsApp, to the phone number they give</option>
+          <option value="email">Email, to the address they give</option>
+        </Select>
+      </Field>
+    </div>
   );
 }

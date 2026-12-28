@@ -26,6 +26,9 @@ QUIZ_PURPOSE: Final = b"mos-quiz-v1"
 QUIZ_ANSWER_PURPOSE: Final = b"mos-quiz-answer-v1"
 # A giveaway's public record (Lucky Draw).
 DRAW_PURPOSE: Final = b"mos-giveaway-draw-v1"
+WALL_PURPOSE: Final = b"mos-praise-wall-v1"
+# A lead's booking page (Lead Hunter): names the organization and the lead.
+BOOK_PURPOSE: Final = b"mos-lead-booking-v1"
 
 
 def _sign(key: bytes, body: bytes, purpose: bytes = PURPOSE) -> bytes:

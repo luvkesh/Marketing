@@ -98,3 +98,23 @@ export async function setSalesAssistant(
   revalidatePath(root);
   return { ok: enabled ? "The sales assistant is on." : "The sales assistant is off." };
 }
+
+/** Turn First Hello (instant replies to comments) on or off. What it may send without a
+ * person is the brand's AI permission for comment replies on each channel, never this switch. */
+export async function setFirstHello(
+  org: string,
+  brand: string,
+  enabled: boolean,
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  const root = `/o/${org}/b/${brand}/community`;
+  const client = await api(root);
+  const result = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello/{kind}", {
+    params: { path: { org_id: org, brand_id: brand, kind: "comments" } },
+    body: { enabled },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root);
+  return { ok: enabled ? "First Hello is on." : "First Hello is off." };
+}

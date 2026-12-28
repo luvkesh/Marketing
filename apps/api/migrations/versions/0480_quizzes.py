@@ -6,7 +6,7 @@ finished quiz with the answers given and the result shown, and, once the person 
 details, the contact made or found for them and the boxes they ticked.
 
 Revision ID: 0480
-Revises: 0426
+Revises: 0461
 """
 
 import sqlalchemy as sa
@@ -16,7 +16,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0480"
-down_revision = "0426"
+down_revision = "0461"
 branch_labels = None
 depends_on = None
 

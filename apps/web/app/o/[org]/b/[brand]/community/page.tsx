@@ -26,6 +26,9 @@ import {
   commentReplyLimit,
   commentStatus,
   escalationReason,
+  firstHelloByComment,
+  firstHelloLine,
+  firstHelloSummary,
   replyBlockedText,
   replyWindow,
   repliesByComment,
@@ -37,11 +40,12 @@ import { inZone } from "@/lib/publishing";
 import { zoneLabel } from "@/lib/when";
 import { can, rightsIn } from "@/lib/roles";
 
-import { askForTriage, decideComment, replyToComment, setSalesAssistant } from "./actions";
+import { askForTriage, decideComment, replyToComment, setFirstHello, setSalesAssistant } from "./actions";
 
 type Comment = components["schemas"]["CommentOut"];
 type Reply = components["schemas"]["ReplyOut"];
 type AssistantAnswer = components["schemas"]["SalesAssistantAnswerOut"];
+type FirstHelloAnswer = components["schemas"]["FirstHelloAnswerOut"];
 type Status = Comment["status"];
 
 /** Comments on one page (speed hunt 3: 200 at once, each with its forms, was 2.8 MB). */
@@ -65,7 +69,7 @@ export default async function Community({
   const client = await api(`${base}/community`);
   const path = { org_id: org, brand_id: brand };
   const status = (filter || undefined) as Status | undefined;
-  const [brandRow, me, listed, waiting, accounts, publications, replies, triages, assistant, assisted] = await Promise.all([
+  const [brandRow, me, listed, waiting, accounts, publications, replies, triages, assistant, assisted, hello, greeted] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then(data),
     client.GET("/api/v1/me").then(data),
     client
@@ -80,6 +84,10 @@ export default async function Community({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comment-triages", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-assistant", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-assistant/answers", { params: { path } }).then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello/{kind}", { params: { path: { ...path, kind: "comments" } } })
+      .then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello-answers", { params: { path } }).then(data),
   ]);
   // Never more than a page, even from an API that does not page yet.
   const comments = listed.slice(0, COMMENTS_PER_PAGE);
@@ -90,6 +98,8 @@ export default async function Community({
   const answers = repliesByComment(replies);
   const assistantAnswers = answersByComment(assisted);
   const assistantNow = assistantSummary(assistant);
+  const helloAnswers = firstHelloByComment(greeted);
+  const helloNow = firstHelloSummary(hello);
   const zone = brandRow.timezone;
   const latest = triages[0];
   const latestText = latest ? triageText(latest) : null;
@@ -104,7 +114,7 @@ export default async function Community({
       <HashHighlight />
       <PageHeader
         title="Comments & messages"
-        description={`Comments on your posts and messages to your WhatsApp number, in one place. Replies are written by people and go out as the person who wrote them, unless you turn the WhatsApp sales assistant on. Times are in ${zoneLabel(zone)}.`}
+        description={`Comments on your posts and messages to your WhatsApp number, in one place. Replies are written by people and go out as the person who wrote them, unless you turn First Hello or the WhatsApp sales assistant on. Times are in ${zoneLabel(zone)}.`}
       />
       <Disclosure label="How comments are sorted" openLabel="Hide how comments are sorted" className="mb-4">
         <p className="max-w-2xl text-[0.8125rem] text-fg-muted">
@@ -155,6 +165,56 @@ export default async function Community({
           <ActionForm action={askForTriage.bind(null, org, brand)} submitLabel="Suggest categories and replies" />
         ) : null}
       </Card>
+      {hello.ready ? (
+        <Card className="mb-4 flex flex-col gap-2" data-testid="first-hello">
+          <div className="flex items-start gap-4">
+            <Art name="message-circle" size={72} className="size-14 shrink-0 drop-shadow-md sm:size-18" />
+            <div className="flex min-w-0 flex-col gap-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[0.9375rem] font-semibold">First Hello</span>
+                <Badge tone={hello.enabled ? "success" : "neutral"}>{hello.enabled ? "On" : "Off"}</Badge>
+                <Badge tone="accent">AI</Badge>
+              </div>
+              <p className="text-[0.8125rem] text-fg-muted">
+                Replies to comments on your posts as soon as they come in. It thanks people and answers simple
+                questions in your brand&apos;s voice, and leaves complaints and anything risky to you.
+              </p>
+            </div>
+          </div>
+          <InlineAlert tone={helloNow.tone} title={helloNow.text}>
+            {hello.enabled && hello.channels.some((c) => !c.sends_alone) ? (
+              <>
+                To let it reply on its own, raise comment replies in{" "}
+                <Link className="text-accent hover:underline" href={`${base}/autonomy`}>
+                  AI permissions
+                </Link>
+                .
+              </>
+            ) : null}
+          </InlineAlert>
+          {hello.enabled ? (
+            <p className="text-[0.8125rem] text-fg-muted" data-testid="first-hello-today">
+              Last 24 hours: {hello.today.replied} replied, {hello.today.suggested} suggested, {hello.today.handed_off}{" "}
+              left to you, {hello.today.skipped} needed nothing.
+            </p>
+          ) : null}
+          <Disclosure label="What First Hello may say and do" openLabel="Hide what First Hello may say and do">
+            <p className="text-[0.8125rem] text-fg-muted">
+              Only thanks and simple questions can go out on their own, and only when the AI was fully sure. A reply
+              with a price, a number, a link or a promise comes to you, and so does every complaint, every legal, press,
+              safety or refund topic, and anyone who asks for a person. It sends at most 50 replies a day on each
+              channel by itself. If you answer a comment first, its reply is stopped.
+            </p>
+          </Disclosure>
+          {canDecide ? (
+            hello.enabled ? (
+              <ActionForm action={setFirstHello.bind(null, org, brand, false)} submitLabel="Turn First Hello off" variant="secondary" />
+            ) : (
+              <ActionForm action={setFirstHello.bind(null, org, brand, true)} submitLabel="Turn First Hello on" />
+            )
+          ) : null}
+        </Card>
+      ) : null}
       {assistant.ready ? (
         <Card className="mb-4 flex flex-col gap-2" data-testid="sales-assistant">
           <div className="flex items-start gap-4">
@@ -238,6 +298,7 @@ export default async function Community({
               adaptation={c.publication_id ? adaptationOf.get(c.publication_id) : undefined}
               replies={answers.get(c.id) ?? []}
               assistant={assistantAnswers.get(c.id)}
+              hello={helloAnswers.get(c.id)}
               canDecide={canDecide}
               canSeeContacts={can(rights, "contacts.read")}
               window={replyWindow(c, now)}
@@ -260,6 +321,7 @@ function CommentItem({
   adaptation,
   replies,
   assistant,
+  hello,
   canDecide,
   canSeeContacts,
   window,
@@ -272,6 +334,7 @@ function CommentItem({
   adaptation: string | undefined;
   replies: Reply[];
   assistant: AssistantAnswer | undefined;
+  hello: FirstHelloAnswer | undefined;
   canDecide: boolean;
   /** Contacts are opened only with contacts.read: others get no link that ends in "not found". */
   canSeeContacts: boolean;
@@ -284,6 +347,7 @@ function CommentItem({
   const drafted = replies.length === 0 ? assistantDraft(assistant) : null;
   const suggested = replies.length === 0 ? (drafted?.text ?? c.suggested_reply) : null;
   const said = assistant ? assistantLine(assistant, replies) : null;
+  const greeted = hello ? firstHelloLine(hello, replies) : null;
   const blocked = replyBlockedText(c.reply_blocked);
   const canReply = canDecide && blocked === null && (window === null || window.kind === "open");
   const limit = commentReplyLimit(c.channel);
@@ -333,6 +397,12 @@ function CommentItem({
           <p className="flex flex-wrap items-center gap-2 text-[0.8125rem]" data-testid="assistant-line">
             <Badge tone={said.tone}>Sales assistant</Badge>
             <span className="text-fg-muted">{said.text}</span>
+          </p>
+        ) : null}
+        {greeted ? (
+          <p className="flex flex-wrap items-center gap-2 text-[0.8125rem]" data-testid="first-hello-line">
+            <Badge tone={greeted.tone}>First Hello</Badge>
+            <span className="text-fg-muted">{greeted.text}</span>
           </p>
         ) : null}
         {replies.length ? (

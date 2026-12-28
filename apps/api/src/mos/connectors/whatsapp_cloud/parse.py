@@ -266,6 +266,8 @@ def inbound(raw: bytes) -> tuple[InboundMessage, ...]:
                         if wa_id is None and user_id is None:
                             raise ValueError("a message names no sender")
                         kind, text = _described(m)
+                        referral = m.get("referral") or {}
+                        from_ad = referral.get("source_type") == "ad" and referral.get("source_id")
                         out.append(
                             InboundMessage(
                                 platform_message_id=str(m["id"]),
@@ -275,6 +277,14 @@ def inbound(raw: bytes) -> tuple[InboundMessage, ...]:
                                 kind=kind,
                                 text=text,
                                 sent_at=datetime.fromtimestamp(int(m["timestamp"]), UTC),
+                                # Messages sent through a click-to-WhatsApp ad carry the
+                                # ad's id (``referral.source_id``, source_type "ad").
+                                ad_ref=str(referral["source_id"]) if from_ad else None,
+                                ad_click_ref=(
+                                    str(referral["ctwa_clid"])[:200]
+                                    if from_ad and referral.get("ctwa_clid")
+                                    else None
+                                ),
                             )
                         )
         return tuple(out)

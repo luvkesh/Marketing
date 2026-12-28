@@ -52,10 +52,14 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Google listing. Post offers, set your opening hours and add photos on your Google Business Profile. It also tells you what needs attention next.",
   reviews:
     "This is Reviews. What customers say about you on Google and the app stores, and your replies, in one place.",
+  "review-magnet":
+    "This is Review Magnet. After every order, each customer is asked for a Google review with a one-tap link, the same way for everyone, only where they agreed to hear from you.",
+  "praise-posts":
+    "This is Praise Posts. Once a happy customer says yes, their own words become a ready post picture and a quote on your wall of love.",
   creators:
     "This is Creators. Find creators who fit your brand, see how engaged their followers are, and write to them yourself.",
   leads:
-    "This is Leads. The people most likely to buy, ranked by what they did lately. You can send them to your sales system once you confirm.",
+    "This is Lead Hunter. It finds the people who may buy among those already talking to you, sorts them from just watching to ready to buy, and lets you check each one.",
   voice:
     "This is What customers say. Comments, messages and reviews, counted by themes you choose, such as praise or complaints. Add your own themes to watch.",
   alerts:
@@ -70,6 +74,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is the Video maker. Plan a short video with a strong hook in the first seconds, a calm pace and one idea, then get it cut for Shorts, Reels and posts.",
   trends:
     "This is Trends. Searches that are rising on your site right now, and the pages made from them. Use them to pick timely topics.",
+  radar:
+    "This is Spark Radar. See which videos took off far above their usual views in your field, what was different about them, and save the opening lines to build your next seven videos on.",
   assets:
     "This is the Media library. Your pictures, videos, logos and templates, ready for your content. Upload a file to add it.",
   research:

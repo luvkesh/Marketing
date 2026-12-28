@@ -5,9 +5,9 @@ import Link from "next/link";
 import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
-import { usablePhotos } from "@/lib/photo-shoot";
+import { PHOTO_SIDES, personPhotos } from "@/lib/video-maker";
 
-import { addAiPerson, addOwnPerson, archivePerson } from "../actions";
+import { addAiPerson, addOwnPerson, archivePerson, erasePerson } from "../actions";
 
 export default async function VideoPeople({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
@@ -23,7 +23,7 @@ export default async function VideoPeople({ params }: { params: Promise<{ org: s
       .then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/video-maker/options", { params: { path } }).then((r) => data(r)),
   ]);
-  const photos = usablePhotos(assets);
+  const photos = personPhotos(assets);
   const files = `/o/${org}/b/${brand}/assets/versions`;
   return (
     <>
@@ -31,9 +31,14 @@ export default async function VideoPeople({ params }: { params: Promise<{ org: s
         title="People in your videos"
         description="Use your own model from their photos, or have the AI make a new person. The same face is kept in every shot."
         actions={
-          <BackLink className="text-[0.8125rem] text-accent hover:underline" href={base}>
-            Video maker
-          </BackLink>
+          <span className="flex flex-wrap items-center gap-3">
+            <Link className="text-[0.8125rem] text-accent hover:underline" href={`${base}/starring-you`}>
+              Star in your videos yourself
+            </Link>
+            <BackLink className="text-[0.8125rem] text-accent hover:underline" href={base}>
+              Video maker
+            </BackLink>
+          </span>
         }
       />
       <div className="flex flex-col gap-5">
@@ -61,7 +66,7 @@ export default async function VideoPeople({ params }: { params: Promise<{ org: s
                   <span className="flex items-center justify-between gap-2">
                     <span className="font-medium">{p.name}</span>
                     <Badge tone={p.kind === "ai_made" ? "accent" : "neutral"}>
-                      {p.kind === "ai_made" ? "AI-made" : "Own photos"}
+                      {p.kind === "ai_made" ? "AI-made" : p.own_voice ? "Own face and voice" : "Own photos"}
                     </Badge>
                   </span>
                   {p.description ? <p className="text-[0.8125rem] text-fg-muted">{p.description}</p> : null}
@@ -76,6 +81,14 @@ export default async function VideoPeople({ params }: { params: Promise<{ org: s
                     variant="danger-quiet"
                     pendingLabel="Removing…"
                   />
+                  {p.kind === "own_photos" ? (
+                    <ActionForm
+                      action={erasePerson.bind(null, org, brand, p.id)}
+                      submitLabel="Delete their face and voice for good"
+                      variant="danger-quiet"
+                      pendingLabel="Deleting…"
+                    />
+                  ) : null}
                 </Card>
               </li>
             ))}
@@ -92,7 +105,7 @@ export default async function VideoPeople({ params }: { params: Promise<{ org: s
               <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/assets`}>
                 Media library
               </Link>{" "}
-              first, with the right to use them.
+              first, with the right to use them: JPEG or PNG photos at least {PHOTO_SIDES.min} pixels on the short side.
             </p>
           ) : (
             <ActionForm action={addOwnPerson.bind(null, org, brand)} submitLabel="Add this person" resetOnSuccess>

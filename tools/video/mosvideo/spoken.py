@@ -47,7 +47,7 @@ Audio = np.ndarray[Any, Any]
 
 # Raise it when takes are cut or finished differently: what is kept is then cut and heard again
 # (`mosvideo speak`), and the films are drawn again.
-VERSION = 2
+VERSION = 3
 HERE = Path(__file__).resolve().parents[1]
 FEEL = HERE / "feel"
 KEPT = HERE / ".cache/spoken"
@@ -487,6 +487,8 @@ def ask(p: Passage) -> dict[str, Any]:
         if note is None:
             continue
         note["takes"] = turn + 1
+        if note["wrong"]:
+            print(f"{p.film}/{p.lang} take {turn + 1}: {'; '.join(note['wrong'])}", flush=True)
         if best is None or len(note["wrong"]) < len(best[1]["wrong"]):
             best = (x, note)
         if not note["wrong"]:

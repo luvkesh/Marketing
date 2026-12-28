@@ -177,6 +177,10 @@ def transcribe(x: np.ndarray, rate: int, lang: str = "en") -> str:
     n = int(len(x) * 16_000 / rate)
     y = np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x).astype(np.float32)
     s = rec.create_stream()
+    if lang == "hi":
+        # A Devanagari letter is a token or two: at the six a second meant for English, every
+        # line was broken off in its middle, or went round in circles (28 Dec 2026).
+        s.set_option("max_tokens_per_second", "30")
     s.accept_waveform(16_000, y)
     rec.decode_stream(s)
     return str(s.result.text).strip()

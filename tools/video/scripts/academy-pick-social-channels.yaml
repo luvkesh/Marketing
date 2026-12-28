@@ -545,6 +545,8 @@ chapters:
         steps:
           - { do: zoom, target: { text: "Instagram and Facebook, to be discovered" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "Instagram and Facebook, to be discovered" }, line: 0 }
+          - { do: zoom, scale: 1, line: 0, word: { en: Priya has written, hi: प्रिया ने मई } }
+          - { do: ring, target: { text: "Instagram and Facebook, to be discovered" }, line: 0, word: { en: what you are skipping, hi: क्या छोड़ा } }
           - { do: ring, target: { text: "In review", exact: true }, line: 1 }
           - { do: zoom, target: { text: "Someone other than its writer approves each version" }, scale: 1.3, line: 1 }
           - { do: ring, target: { text: "Someone other than its writer approves each version" }, line: 1 }

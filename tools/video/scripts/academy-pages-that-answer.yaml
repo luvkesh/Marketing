@@ -331,6 +331,7 @@ chapters:
         steps:
           - { do: ring, target: { role: heading, name: Website }, line: 0 }
           - { do: zoom, target: { role: heading, name: Add a site }, scale: 1.5, line: 0 }
+          - { do: ring, target: { role: heading, name: Add a site }, line: 0, word: { en: draft a new page, hi: नया पेज } }
           - { do: zoom, scale: 1, line: 1 }
           - { do: ring, target: { text: Every change is drafted }, line: 1 }
       - id: this-week

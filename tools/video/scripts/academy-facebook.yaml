@@ -358,5 +358,6 @@ chapters:
             speak: { hi: "अभी यह ख़ाली है। ख़ुद एक एंट्री प्लान कीजिए, या अपनी ए आई टीम से एक मंथली प्लान बनवाइए, जिसे आप मंज़ूर करें।" }
         steps:
           - { do: ring, target: { role: heading, name: Calendar, exact: true }, line: 0 }
+          - { do: zoom, target: { role: heading, name: Calendar, exact: true }, scale: 1.3, line: 0, word: { en: Every entry, hi: हर एंट्री } }
           - { do: ring, target: { role: heading, name: Monthly plans }, line: 1 }
           - { do: zoom, target: { role: heading, name: Plan an entry }, scale: 1.5, line: 1 }

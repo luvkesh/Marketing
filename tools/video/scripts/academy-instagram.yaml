@@ -326,6 +326,8 @@ chapters:
           - { do: ring, target: { role: heading, name: Studio, exact: true }, line: 0 }
           - { do: ring, target: { role: heading, name: Make something }, line: 1 }
           - { do: zoom, target: { label: "What do you want?" }, scale: 1.4, line: 1 }
+          - { do: ring, target: { label: "What do you want?" }, line: 1, word: { en: such as, hi: जैसे } }
           - { do: zoom, scale: 1, line: 2 }
           - { do: scroll, target: { role: heading, name: Inspirations, exact: true }, line: 2 }
           - { do: ring, target: { role: heading, name: Inspirations, exact: true }, line: 2 }
+          - { do: zoom, target: { role: heading, name: Inspirations, exact: true }, scale: 1.4, line: 2, word: { en: in your own voice, hi: अपनी आवाज़ } }

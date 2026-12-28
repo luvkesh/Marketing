@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { Badge, Card, Disclosure, EmptyState, Field, Input, InlineAlert, PageHeader, Select, Textarea, Term } from "@mos/ui";
 import { HashHighlight } from "@/components/hash-highlight";
-import { CircleCheck, Hand, Lightbulb, Send, Timer } from "lucide-react";
+import { Timer } from "lucide-react";
 import Link from "next/link";
 
 import type { components } from "@mos/api-client";
@@ -10,10 +10,10 @@ import type { components } from "@mos/api-client";
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { ChannelLogo } from "@/components/channel-logo";
+import { FirstHelloToday, replyTime } from "@/components/first-hello-today";
 import { channelBrand } from "@/lib/channel-brands";
 import { PageLinks } from "@/components/page-links";
 import { api, data } from "@/lib/api";
-import { count } from "@/lib/numbers";
 import { GLOSSARY } from "@/lib/glossary";
 import {
   CATEGORY_LABEL,
@@ -113,7 +113,7 @@ export default async function Community({
   const helloLatest = [...greeted]
     .sort((x, y) => y.created_at.localeCompare(x.created_at))
     .flatMap((answer) => {
-      const comment = byId.get(answer.comment_id);
+      const comment = answer.comment_id ? byId.get(answer.comment_id) : undefined;
       const line = firstHelloLine(answer, replies);
       return comment && line ? [{ answer, comment, line }] : [];
     })
@@ -223,46 +223,7 @@ export default async function Community({
               </>
             ) : null}
           </InlineAlert>
-          {hello.enabled ? (
-            <div className="flex flex-col gap-2" data-testid="first-hello-today" aria-label="First Hello in the last 24 hours">
-              <span className="mos-figure-label">Last 24 hours</span>
-              <div className="mos-figures">
-                {(
-                  [
-                    ["replied", hello.today.replied, "Replied on its own", Send],
-                    ["suggested", hello.today.suggested, "Suggested to you", Lightbulb],
-                    ["handed_off", hello.today.handed_off, "Left to you", Hand],
-                    ["skipped", hello.today.skipped, "Needed nothing", CircleCheck],
-                  ] as const
-                ).map(([key, n, label, Icon]) => (
-                  <div key={key} className="mos-figure">
-                    <span className="mos-figure-label">
-                      <Icon className="mos-figure-icon" aria-hidden="true" />
-                      {label}
-                    </span>
-                    <span className="mos-figure-value">{count(n)}</span>
-                    <span className="sr-only">
-                      {count(n)} {key.replace("_", " ")}
-                    </span>
-                  </div>
-                ))}
-                <div className="mos-figure" data-testid="first-hello-speed">
-                  <span className="mos-figure-label">
-                    <Timer className="mos-figure-icon" aria-hidden="true" />
-                    Typical reply time
-                  </span>
-                  {hello.today.median_reply_seconds.status === "ok" && hello.today.median_reply_seconds.value !== null ? (
-                    <span className="mos-figure-value">{replyTime(Number(hello.today.median_reply_seconds.value))}</span>
-                  ) : (
-                    <span className="mos-figure-value text-fg-muted" title={hello.today.median_reply_seconds.reason ?? "Not known yet"}>
-                      <span aria-hidden="true">—</span>
-                      <span className="sr-only">Not known yet{hello.today.median_reply_seconds.reason ? `: ${hello.today.median_reply_seconds.reason}` : ""}</span>
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-          ) : null}
+          {hello.enabled ? <FirstHelloToday today={hello.today} testId="first-hello-today" /> : null}
           {helloLatest.length ? (
             <div className="flex flex-col gap-2">
               <span className="mos-figure-label">Latest from First Hello</span>
@@ -605,11 +566,4 @@ function windowText(window: ReplyWindow, zone: string): string {
   if (window.kind === "no_number") return NO_NUMBER_ADVICE;
   const when = window.closes ? ` at ${inZone(window.closes, zone)}` : "";
   return `The 24-hour reply window closed${when}. ${CLOSED_WINDOW_ADVICE}`;
-}
-
-/** A reply's speed in plain words: "40 s", "3 min", "2 h". */
-function replyTime(seconds: number): string {
-  if (seconds < 90) return `${Math.max(1, Math.round(seconds))} s`;
-  if (seconds < 90 * 60) return `${Math.round(seconds / 60)} min`;
-  return `${Math.round(seconds / 3600)} h`;
 }

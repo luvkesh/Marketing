@@ -47,7 +47,7 @@ Audio = np.ndarray[Any, Any]
 
 # Raise it when takes are cut or finished differently: what is kept is then cut and heard again
 # (`mosvideo speak`), and the films are drawn again.
-VERSION = 3
+VERSION = 4
 HERE = Path(__file__).resolve().parents[1]
 FEEL = HERE / "feel"
 KEPT = HERE / ".cache/spoken"
@@ -57,7 +57,7 @@ LISTENER = "gemini-3.8-flash"
 WOMAN, MAN = "Sulafat", "Puck"
 # The films that have changed to these voices, and in which languages: every passage of theirs in
 # that language is in the bucket. The others keep the voice they have.
-READY: dict[str, tuple[str, ...]] = {"academy-director-mindset": ("en",)}
+READY: dict[str, tuple[str, ...]] = {"academy-director-mindset": ("en", "hi")}
 PASSAGE = 1000  # letters, about 75 seconds: a longer take can drift from its voice
 MEN = {"michael", "fenrir"}
 WORKERS = 4  # passages asked for at once
@@ -447,13 +447,60 @@ def wrong(p: Passage, heard: list[str]) -> list[str]:
     return out
 
 
+def _heard(lang: str, recorded: list[Audio]) -> list[str]:
+    return [hear.transcribe(t, RATE) for t in recorded] if lang == "en" else write_down(recorded)
+
+
+def _sounds(text: str, lang: str) -> str:
+    text = re.sub(r"\[[^\]]*\]|\([^)]*\)", "", text)  # Whisper's "[buzzer]" over a silence
+    return "".join(hear._words(text)) if lang == "en" else _by_ear(text)
+
+
+def _near(a: str, b: str) -> float:
+    return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
+
+
+EDGE = 6  # sounds at a line's start and end that tell whether it is whole
+
+
+def mended(
+    p: Passage, x: Audio, cuts: list[tuple[float, float]], heard: list[str]
+) -> tuple[list[tuple[float, float]], list[str]]:
+    """The cuts, with those moved that stand a sentence too early or too late.
+
+    "In every direction!" was cut after the next line's "How many?" (28 Dec 2026): a sentence of
+    one word is as easily said with the line before. Where the words heard at a line's end, or
+    at the start of the next one, are not the ones written there, the cut is tried at the rests
+    around it, and stays where both lines are heard best."""
+    gaps = rests(x, RATE)
+    cuts, heard = list(cuts), list(heard)
+    tried: set[Any] = set()
+    for i in [*range(len(cuts) - 1)] * 3:  # a cut put right shows what is wrong with the one before
+        want = [_sounds(s.text, p.lang) for s in p.lines[i : i + 2]]
+        got = [_sounds(h, p.lang) for h in heard[i : i + 2]]
+        fits = _near(want[0][-EDGE:], got[0][-EDGE:]) > 0.6 and _near(want[1][:EDGE], got[1][:EDGE]) > 0.6
+        if fits or tuple(cuts[i : i + 2]) in tried:
+            continue
+        (start, now), (_, stop) = cuts[i : i + 2]
+        around = sorted((g for g in gaps if start + 0.3 < g[0] < stop - 0.3), key=lambda g: abs(g[0] - now))
+        best = (sum(map(_near, want, got)), cuts[i : i + 2], heard[i : i + 2])
+        for end, begin in around[1:7]:  # the first is where the cut stands
+            pair = [(start, end), (begin, stop)]
+            said = _heard(p.lang, pieces(x, pair))
+            score = sum(map(_near, want, [_sounds(h, p.lang) for h in said]))
+            if score > best[0] + 0.02:
+                best = (score, pair, said)
+        cuts[i : i + 2], heard[i : i + 2] = best[1], best[2]
+        tried.add(tuple(best[1]))
+    return cuts, heard
+
+
 def listened(p: Passage, x: Audio) -> dict[str, Any] | None:
     """A take cut into its lines, and what is heard in each; None when it cannot be cut."""
     cuts = cut([s.text for s in p.lines], x, RATE)
     if cuts is None:
         return None
-    cutout = pieces(x, cuts)
-    heard = [hear.transcribe(t, RATE) for t in cutout] if p.lang == "en" else write_down(cutout)
+    cuts, heard = mended(p, x, cuts, _heard(p.lang, pieces(x, cuts)))
     return {
         "film": p.film,
         "seconds": round(len(x) / RATE, 2),

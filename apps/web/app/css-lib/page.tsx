@@ -1850,7 +1850,7 @@ export default function CssLibrary() {
               </li>
             </ol>
 
-            <span className="mos-figure-label">mos-figure-icon (a small picture before a big number's label)</span>
+            <span className="mos-figure-label">mos-figure-icon (a small picture before a big number&apos;s label)</span>
             <div className="mos-figure">
               <span className="mos-figure-label">
                 <Check className="mos-figure-icon" aria-hidden="true" />

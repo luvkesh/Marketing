@@ -44,6 +44,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Festivals and seasons. The holidays, seasons and sales worth planning around, and when to start. Add the dates that matter to your business.",
   "ai-search":
     "This is AI search. See if ChatGPT, Gemini, Perplexity, Claude and DeepSeek name your business when customers ask, and what to fix so they do. Each answer is a sample.",
+  "map-grid":
+    "This is Map Grid. See where your business comes on Google Maps, street by street around your shop, for the words customers search. Each square is an estimate from Google's own search.",
   "page-tests":
     "This is Page tests. Try a new version of a page against the one you have, and see which brings more enquiries or bookings.",
   academy:
@@ -60,6 +62,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Praise Posts. Once a happy customer says yes, their own words become a ready post picture and a quote on your wall of love.",
   creators:
     "This is Creators. Find creators who fit your brand, see how engaged their followers are, and write to them yourself.",
+  "team-sharing":
+    "This is Team Megaphone. Your team can share your approved posts from their own accounts, if they choose to. Each person gets their own link, so you can see who brought in clicks.",
   leads:
     "This is Lead Hunter. It finds the people who may buy among those already talking to you, sorts them from just watching to ready to buy, and lets you check each one.",
   voice:
@@ -78,6 +82,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Trends. Searches that are rising on your site right now, and the pages made from them. Use them to pick timely topics.",
   radar:
     "This is Spark Radar. See which videos took off far above their usual views in your field, what was different about them, and save the opening lines to build your next seven videos on.",
+  "fan-photos":
+    "This is Fan photos. Customers' own posts about you. Ask the person who posted one, and share it only once they say yes. If they change their mind, it stops at once.",
   assets:
     "This is the Media library. Your pictures, videos, logos and templates, ready for your content. Upload a file to add it.",
   research:

@@ -112,6 +112,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   trends: "flame",
   radar: "rocket",
   assets: "images",
+  "fan-photos": "star",
   research: "search",
   knowledge: "library",
 
@@ -128,10 +129,12 @@ export const PAGE_ART: Record<string, ArtName> = {
   "review-magnet": "magnet",
   "praise-posts": "message-quote",
   listing: "building", // PAGE_BRAND shows Google's logo instead
+  "map-grid": "target",
   email: "mail",
   // Shown only where the brand's logo cannot be (PAGE_BRAND below gives WhatsApp its own logo).
   whatsapp: "messages-square",
   creators: "clapperboard",
+  "team-sharing": "megaphone",
   ads: "megaphone",
   contacts: "contact",
   leads: "magnet",

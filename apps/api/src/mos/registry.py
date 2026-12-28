@@ -2,6 +2,7 @@
 
 from mos.academy import models as academy_models
 from mos.ads import models as ads_models
+from mos.advocacy import models as advocacy_models
 from mos.agents import models as agents_models
 from mos.ai_search import models as ai_search_models
 from mos.alerts import models as alerts_models
@@ -16,6 +17,7 @@ from mos.budget_planner import models as budget_planner_models
 from mos.catalog import models as catalog_models
 from mos.commerce import models as commerce_models
 from mos.community import assistant_models as community_assistant_models
+from mos.community import fan_photo_models as community_fan_photo_models
 from mos.community import first_hello_models as community_first_hello_models
 from mos.community import mention_models as community_mention_models
 from mos.community import models as community_models
@@ -40,6 +42,7 @@ from mos.leads import hunter_models as leads_hunter_models
 from mos.leads import models as leads_models
 from mos.learnings import models as learnings_models
 from mos.listing import models as listing_models
+from mos.map_grid import models as map_grid_models
 from mos.marketing_review import models as marketing_review_models
 from mos.measurement import models as measurement_models
 from mos.model_gateway import models as model_gateway_models
@@ -74,6 +77,7 @@ from mos.workflow import models as workflow_models
 __all__ = [
     "academy_models",
     "ads_models",
+    "advocacy_models",
     "agents_models",
     "ai_search_models",
     "alerts_models",
@@ -88,6 +92,7 @@ __all__ = [
     "catalog_models",
     "commerce_models",
     "community_assistant_models",
+    "community_fan_photo_models",
     "community_first_hello_models",
     "community_mention_models",
     "community_models",
@@ -112,6 +117,7 @@ __all__ = [
     "leads_models",
     "learnings_models",
     "listing_models",
+    "map_grid_models",
     "marketing_review_models",
     "measurement_models",
     "model_gateway_models",

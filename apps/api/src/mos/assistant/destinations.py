@@ -248,10 +248,24 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Google listing: offers, opening hours and photos on your Google Business Profile.",
         ),
         _d(
+            "map-grid",
+            "Map Grid: where you come on Google Maps, street by street around your shop, for the "
+            "words customers search.",
+        ),
+        _d(
             "conversations",
             "Community threads: forum and group threads that mention you, with suggested replies.",
         ),
         _d("creators", "Creators: influencers who fit your brand, and messages for you to send."),
+        _d(
+            "fan-photos",
+            "Fan photos: customers' own posts about you, shared only once the person says yes.",
+        ),
+        _d(
+            "team-sharing",
+            "Team Megaphone: approved posts your team can share from their own accounts, each "
+            "with their own link, and who brought in clicks.",
+        ),
         _d(
             "website",
             "Website: your sites and the changes waiting to go live.",

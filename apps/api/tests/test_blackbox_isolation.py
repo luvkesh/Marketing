@@ -132,6 +132,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "campaigns/": "campaign",
     "claims/": "approved_claim",
     "brand-mentions/": "brand_mention",
+    "fan-photos/": "fan_photo",
     "comment-triages/": "community_triage",
     "comments/": "community_comment",
     "community-sources/": "community_source",
@@ -142,6 +143,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "competitor-watches/": "competitor_watch",
     "ai-search-questions/": "ai_search_question",
     "ai-search-checks/": "ai_search_check",
+    "map-grid-checks/": "map_grid_check",
+    "map-grid-points/": "map_grid_point",
     "voc-themes/": "voc_theme",
     "competitor-changes/": "competitor_change",
     "community-drafts/": "community_draft",
@@ -164,6 +167,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "payment-links/": "payment_link",
     "payments/": "payment_link_payment",
     "tracked-links/": "tracked_link",
+    "share-packs/": "share_pack",
     "quizzes/": "quiz",
     "giveaways/": "giveaway",
     "picks/": "giveaway_pick",
@@ -654,6 +658,10 @@ SEED: dict[str, dict[str, Any]] = {
     "POST /creators": {"platform": "instagram", "handle": "b_creator", "realm": "demo"},
     "POST /radar-accounts": {"platform": "instagram", "handle": "b_radar", "realm": "demo"},
     "POST /radar-hooks": {"text": "Tenant B opening line"},
+    "POST /fan-photos": {
+        "post_url": "https://www.instagram.com/p/b-fan/",
+        "author_handle": "b_fan",
+    },
     "POST /presenters": {"kind": "ai_made", "name": "B", "description": "a calm woman, thirties"},
     "POST /suppressions": {"address": "b-suppressed@example.test"},
     "POST /quizzes": quiz_body(),
@@ -795,6 +803,11 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     await t.made("marketer", "POST", "/brand-safety/rules", {"names": ["Tenantbee"]})
     await t.made("marketer", "POST", "/ai-search-questions", {"text": f"{MARKER} best agent"})
     await t.made("marketer", "POST", "/ai-search-checks", {"realm": "demo"})
+    grid_word = {"keywords": [f"{MARKER} agent"], "size": 3, "spacing_m": 500}
+    await t.made("marketer", "PUT", "/map-grid/setup", grid_word)
+    await t.made(
+        "marketer", "POST", "/map-grid-checks", {"keyword": f"{MARKER} agent", "realm": "demo"}
+    )
     safety_source = str((await watch_source(t, "refund"))["id"])
     await lookalike_thread(t, test_db, safety_source, "tenantbee_support")
     assert (await t.call("marketer", "POST", "/brand-safety/scans")).json()["new_alerts"] == 1
@@ -812,6 +825,11 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     await t.made("owner", "POST", f"/payment-links/{pay_link['id']}/payments", paid)
     tracked = {"name": MARKER, "placement": "instagram", "url": "https://tenantbee.example/offers"}
     await t.made("marketer", "POST", "/tracked-links", {**tracked, "on_bio": True})
+    # A post offered to the team, and one person's own link for it (Team Megaphone).
+    offered = {"adaptation_id": post["id"], "url": "https://tenantbee.example/offers"}
+    pack = await t.made("marketer", "POST", "/share-packs", {**offered, "title": MARKER})
+    await t.made("viewer", "PUT", "/team-sharing/me", {"joined": True})
+    await t.made("viewer", "POST", f"/share-packs/{pack['id']}/my-link", None)
     b_quiz = await t.made("marketer", "POST", "/quizzes", quiz_body(title=f"Quiz {MARKER}"))
     await t.made("marketer", "POST", f"/quizzes/{b_quiz['id']}/status", {"status": "live"})
     quiz_page = "/api/v1/pay/quiz/" + b_quiz["url"].rsplit("/", 1)[1]

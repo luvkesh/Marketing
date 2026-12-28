@@ -4491,6 +4491,63 @@
         "title": "AnomalyOut",
         "type": "object"
       },
+      "AnswerIn": {
+        "additionalProperties": false,
+        "properties": {
+          "from_owner": {
+            "default": false,
+            "description": "The answer came from who posted it.",
+            "title": "From Owner",
+            "type": "boolean"
+          },
+          "proof_url": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof Url"
+          },
+          "via": {
+            "enum": [
+              "comment",
+              "message",
+              "email",
+              "in_person",
+              "other"
+            ],
+            "title": "Via",
+            "type": "string"
+          },
+          "words": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Their own words.",
+            "title": "Words"
+          },
+          "yes": {
+            "title": "Yes",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "yes",
+          "via"
+        ],
+        "title": "AnswerIn",
+        "type": "object"
+      },
       "AppliedOut": {
         "properties": {
           "notes": {
@@ -4652,6 +4709,19 @@
           "payload_hash": {
             "title": "Payload Hash",
             "type": "string"
+          },
+          "picture_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The first picture of what it would post (an asset version, shown as a thumbnail through its download link). Null when it posts no picture.",
+            "title": "Picture Version Id"
           },
           "required_permission": {
             "title": "Required Permission",
@@ -5129,6 +5199,19 @@
         "title": "AskMessageOut",
         "type": "object"
       },
+      "AskOut": {
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "AskOut",
+        "type": "object"
+      },
       "AskRuleStatusIn": {
         "additionalProperties": false,
         "properties": {
@@ -5168,6 +5251,44 @@
           "counts"
         ],
         "title": "AskSummaryOut",
+        "type": "object"
+      },
+      "AskedIn": {
+        "additionalProperties": false,
+        "properties": {
+          "request": {
+            "description": "As you sent it.",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Request",
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "posts",
+              "posts_and_ads"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "via": {
+            "enum": [
+              "comment",
+              "message",
+              "email",
+              "in_person",
+              "other"
+            ],
+            "title": "Via",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request",
+          "via",
+          "scope"
+        ],
+        "title": "AskedIn",
         "type": "object"
       },
       "AskedPlanOut": {
@@ -7685,6 +7806,93 @@
           "links"
         ],
         "title": "BioPageOut",
+        "type": "object"
+      },
+      "BoardOut": {
+        "properties": {
+          "classification": {
+            "default": "measured",
+            "description": "Counted by us when each address is opened.",
+            "title": "Classification",
+            "type": "string"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/BoardRowOut"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "since": {
+            "format": "date",
+            "title": "Since",
+            "type": "string"
+          },
+          "total_clicks": {
+            "title": "Total Clicks",
+            "type": "integer"
+          },
+          "total_taps": {
+            "title": "Total Taps",
+            "type": "integer"
+          },
+          "until": {
+            "format": "date",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "since",
+          "until",
+          "total_clicks",
+          "total_taps",
+          "people"
+        ],
+        "title": "BoardOut",
+        "type": "object"
+      },
+      "BoardRowOut": {
+        "properties": {
+          "clicks": {
+            "description": "Times the link's address was asked for. Link previews made by messaging apps count too, so this is a ceiling, not a count of people.",
+            "title": "Clicks",
+            "type": "integer"
+          },
+          "joined": {
+            "description": "False once the person left Team Megaphone.",
+            "title": "Joined",
+            "type": "boolean"
+          },
+          "links": {
+            "description": "Posts this person took their own link for (all time).",
+            "title": "Links",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "taps": {
+            "description": "Times this person opened a platform's share screen, their phone's share sheet or copied the words. Opening is not posting: we never learn whether they posted.",
+            "title": "Taps",
+            "type": "integer"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "joined",
+          "links",
+          "taps",
+          "clicks"
+        ],
+        "title": "BoardRowOut",
         "type": "object"
       },
       "BookIn": {
@@ -20798,7 +21006,7 @@
             "type": "string"
           },
           "numbers": {
-            "description": "KPIs, ad spend and orders: each with key, kind, label and its numbers for yesterday and day_before (and the change) as MetricValue envelopes.",
+            "description": "KPIs, ad spend and orders: each with key, kind, label and its numbers for yesterday and day_before (and the change) as MetricValue envelopes. Orders' change is their value's; count_change is the number of orders'.",
             "items": {
               "additionalProperties": true,
               "type": "object"
@@ -20806,8 +21014,14 @@
             "title": "Numbers",
             "type": "array"
           },
+          "post_sales": {
+            "additionalProperties": true,
+            "description": "What each post brought in yesterday: orders whose last visit came through a tracked link made for that planned post, with posts_with_links (how many posts have such a link; the others cannot be credited).",
+            "title": "Post Sales",
+            "type": "object"
+          },
           "posts": {
-            "description": "Yesterday's published posts, most seen first, each with its impressions as a MetricValue (unavailable until the platform sends them).",
+            "description": "Yesterday's published posts, most seen first, each with its impressions as a MetricValue (unavailable until the platform sends them) and its first picture_version_id (null for a video or text post).",
             "items": {
               "additionalProperties": true,
               "type": "object"
@@ -20851,6 +21065,7 @@
           "numbers",
           "posts",
           "sales_by_channel",
+          "post_sales",
           "waiting",
           "actions",
           "made_at"
@@ -25035,6 +25250,626 @@
           "proposals"
         ],
         "title": "FactsOverview",
+        "type": "object"
+      },
+      "FanPhotoCountsOut": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Fan photos in each state, zero included.",
+            "title": "Counts",
+            "type": "object"
+          }
+        },
+        "required": [
+          "counts"
+        ],
+        "title": "FanPhotoCountsOut",
+        "type": "object"
+      },
+      "FanPhotoDetailOut": {
+        "properties": {
+          "agree_tag": {
+            "description": "The words the owner replies with to say yes.",
+            "title": "Agree Tag",
+            "type": "string"
+          },
+          "asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The photo in Files, kept after the yes.",
+            "title": "Asset Id"
+          },
+          "author_handle": {
+            "title": "Author Handle",
+            "type": "string"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "found_by": {
+            "enum": [
+              "person",
+              "instagram_tag",
+              "instagram_mention"
+            ],
+            "title": "Found By",
+            "type": "string"
+          },
+          "history": {
+            "description": "Every step, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/FanPhotoEventOut"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "media_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Url"
+          },
+          "photo_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "That version's type, such as image/jpeg.",
+            "title": "Photo Type"
+          },
+          "photo_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The file's newest stored version, to show the photo; none without a file.",
+            "title": "Photo Version Id"
+          },
+          "platform": {
+            "enum": [
+              "instagram",
+              "facebook",
+              "tiktok",
+              "youtube",
+              "x",
+              "threads",
+              "other"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "post_url": {
+            "title": "Post Url",
+            "type": "string"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ask as sent: what a yes agrees to.",
+            "title": "Request"
+          },
+          "scope": {
+            "enum": [
+              "posts",
+              "posts_and_ads"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "found",
+              "asked",
+              "agreed",
+              "declined",
+              "withdrawn",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "uses": {
+            "description": "Posts that show the photo: scheduled, waiting or live.",
+            "items": {
+              "$ref": "#/components/schemas/FanPhotoUseOut"
+            },
+            "title": "Uses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "post_url",
+          "author_handle",
+          "caption",
+          "media_url",
+          "found_by",
+          "status",
+          "agree_tag",
+          "scope",
+          "request",
+          "asset_id",
+          "photo_version_id",
+          "photo_type",
+          "data_realm",
+          "created_by",
+          "created_at",
+          "updated_at",
+          "history",
+          "uses"
+        ],
+        "title": "FanPhotoDetailOut",
+        "type": "object"
+      },
+      "FanPhotoEventOut": {
+        "properties": {
+          "asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Id"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "by_user": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By User"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "added",
+              "asked",
+              "agreed",
+              "declined",
+              "withdrawn",
+              "dismissed",
+              "reopened",
+              "photo_kept"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "proof_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof Url"
+          },
+          "via": {
+            "anyOf": [
+              {
+                "enum": [
+                  "comment",
+                  "message",
+                  "email",
+                  "in_person",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Via"
+          },
+          "words": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ask as sent, or the owner's own words.",
+            "title": "Words"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "words",
+          "via",
+          "proof_url",
+          "asset_id",
+          "by_user",
+          "at"
+        ],
+        "title": "FanPhotoEventOut",
+        "type": "object"
+      },
+      "FanPhotoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "author_handle": {
+            "maxLength": 101,
+            "minLength": 1,
+            "title": "Author Handle",
+            "type": "string"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "maxLength": 2200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption"
+          },
+          "post_url": {
+            "description": "The post's link.",
+            "maxLength": 1000,
+            "minLength": 9,
+            "title": "Post Url",
+            "type": "string"
+          },
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Realm",
+            "type": "string"
+          },
+          "scope": {
+            "default": "posts",
+            "enum": [
+              "posts",
+              "posts_and_ads"
+            ],
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "post_url",
+          "author_handle"
+        ],
+        "title": "FanPhotoIn",
+        "type": "object"
+      },
+      "FanPhotoOut": {
+        "properties": {
+          "agree_tag": {
+            "description": "The words the owner replies with to say yes.",
+            "title": "Agree Tag",
+            "type": "string"
+          },
+          "asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The photo in Files, kept after the yes.",
+            "title": "Asset Id"
+          },
+          "author_handle": {
+            "title": "Author Handle",
+            "type": "string"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "found_by": {
+            "enum": [
+              "person",
+              "instagram_tag",
+              "instagram_mention"
+            ],
+            "title": "Found By",
+            "type": "string"
+          },
+          "history": {
+            "description": "Every step, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/FanPhotoEventOut"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "media_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Url"
+          },
+          "photo_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "That version's type, such as image/jpeg.",
+            "title": "Photo Type"
+          },
+          "photo_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The file's newest stored version, to show the photo; none without a file.",
+            "title": "Photo Version Id"
+          },
+          "platform": {
+            "enum": [
+              "instagram",
+              "facebook",
+              "tiktok",
+              "youtube",
+              "x",
+              "threads",
+              "other"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "post_url": {
+            "title": "Post Url",
+            "type": "string"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ask as sent: what a yes agrees to.",
+            "title": "Request"
+          },
+          "scope": {
+            "enum": [
+              "posts",
+              "posts_and_ads"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "found",
+              "asked",
+              "agreed",
+              "declined",
+              "withdrawn",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "post_url",
+          "author_handle",
+          "caption",
+          "media_url",
+          "found_by",
+          "status",
+          "agree_tag",
+          "scope",
+          "request",
+          "asset_id",
+          "photo_version_id",
+          "photo_type",
+          "data_realm",
+          "created_by",
+          "created_at",
+          "updated_at",
+          "history"
+        ],
+        "title": "FanPhotoOut",
+        "type": "object"
+      },
+      "FanPhotoUseOut": {
+        "properties": {
+          "adaptation_id": {
+            "description": "Its post page, where it can be taken down.",
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "publication_id": {
+            "format": "uuid",
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "scheduled_at": {
+            "format": "date-time",
+            "title": "Scheduled At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "publication_id",
+          "adaptation_id",
+          "channel",
+          "status",
+          "url",
+          "scheduled_at"
+        ],
+        "title": "FanPhotoUseOut",
         "type": "object"
       },
       "FatigueOut": {
@@ -29313,6 +30148,20 @@
         "title": "ItemOut",
         "type": "object"
       },
+      "JoinIn": {
+        "additionalProperties": false,
+        "properties": {
+          "joined": {
+            "title": "Joined",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "joined"
+        ],
+        "title": "JoinIn",
+        "type": "object"
+      },
       "JsonValue": {},
       "KitIdeaOut": {
         "properties": {
@@ -31386,7 +32235,7 @@
               "mapping": {
                 "hours": "#/components/schemas/HoursIn",
                 "offer": "#/components/schemas/OfferIn",
-                "photo": "#/components/schemas/PhotoIn",
+                "photo": "#/components/schemas/mos__listing__service__PhotoIn",
                 "special_hours": "#/components/schemas/SpecialHoursIn",
                 "update": "#/components/schemas/UpdateIn"
               },
@@ -31406,7 +32255,7 @@
                 "$ref": "#/components/schemas/SpecialHoursIn"
               },
               {
-                "$ref": "#/components/schemas/PhotoIn"
+                "$ref": "#/components/schemas/mos__listing__service__PhotoIn"
               }
             ],
             "title": "Change"
@@ -31949,6 +32798,667 @@
           }
         },
         "title": "MakeIn",
+        "type": "object"
+      },
+      "MapGridAheadListOut": {
+        "properties": {
+          "attribution": {
+            "default": "Google Maps",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/MapGridAheadOut"
+            },
+            "title": "Places",
+            "type": "array"
+          },
+          "point_id": {
+            "format": "uuid",
+            "title": "Point Id",
+            "type": "string"
+          },
+          "stored": {
+            "default": false,
+            "description": "These names are read from Google now, not stored.",
+            "title": "Stored",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "point_id",
+          "places"
+        ],
+        "title": "MapGridAheadListOut",
+        "type": "object"
+      },
+      "MapGridAheadOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "own": {
+            "title": "Own",
+            "type": "boolean"
+          },
+          "place_id": {
+            "title": "Place Id",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "place_id",
+          "name",
+          "own",
+          "position"
+        ],
+        "title": "MapGridAheadOut",
+        "type": "object"
+      },
+      "MapGridCandidateOut": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "place_id": {
+            "title": "Place Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "place_id",
+          "name",
+          "address"
+        ],
+        "title": "MapGridCandidateOut",
+        "type": "object"
+      },
+      "MapGridCheckDetailOut": {
+        "properties": {
+          "attribution": {
+            "default": "Google Maps",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "cells": {
+            "description": "Row by row from the north-west corner.",
+            "items": {
+              "$ref": "#/components/schemas/MapGridPointOut"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "checked_on": {
+            "format": "date",
+            "title": "Checked On",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "keyword": {
+            "title": "Keyword",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "method": {
+            "default": "map_grid@1",
+            "title": "Method",
+            "type": "string"
+          },
+          "place_id": {
+            "title": "Place Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "spacing_m": {
+            "title": "Spacing M",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/MapGridSummaryOut"
+          }
+        },
+        "required": [
+          "id",
+          "keyword",
+          "checked_on",
+          "status",
+          "place_id",
+          "size",
+          "spacing_m",
+          "region",
+          "language",
+          "reason",
+          "requested_by",
+          "finished_at",
+          "data_realm",
+          "created_at",
+          "summary",
+          "cells"
+        ],
+        "title": "MapGridCheckDetailOut",
+        "type": "object"
+      },
+      "MapGridCheckIn": {
+        "additionalProperties": false,
+        "properties": {
+          "keyword": {
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Keyword",
+            "type": "string"
+          },
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Realm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "keyword"
+        ],
+        "title": "MapGridCheckIn",
+        "type": "object"
+      },
+      "MapGridCheckOut": {
+        "properties": {
+          "attribution": {
+            "default": "Google Maps",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "checked_on": {
+            "format": "date",
+            "title": "Checked On",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "keyword": {
+            "title": "Keyword",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "method": {
+            "default": "map_grid@1",
+            "title": "Method",
+            "type": "string"
+          },
+          "place_id": {
+            "title": "Place Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "spacing_m": {
+            "title": "Spacing M",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/MapGridSummaryOut"
+          }
+        },
+        "required": [
+          "id",
+          "keyword",
+          "checked_on",
+          "status",
+          "place_id",
+          "size",
+          "spacing_m",
+          "region",
+          "language",
+          "reason",
+          "requested_by",
+          "finished_at",
+          "data_realm",
+          "created_at",
+          "summary"
+        ],
+        "title": "MapGridCheckOut",
+        "type": "object"
+      },
+      "MapGridFindIn": {
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "description": "The business's name and town.",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Query",
+            "type": "string"
+          },
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Realm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "MapGridFindIn",
+        "type": "object"
+      },
+      "MapGridFindOut": {
+        "properties": {
+          "attribution": {
+            "default": "Google Maps",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/MapGridCandidateOut"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "stored": {
+            "default": false,
+            "description": "Names and addresses here are never stored.",
+            "title": "Stored",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "candidates"
+        ],
+        "title": "MapGridFindOut",
+        "type": "object"
+      },
+      "MapGridPointOut": {
+        "properties": {
+          "col": {
+            "title": "Col",
+            "type": "integer"
+          },
+          "east_m": {
+            "description": "Metres east of the business (negative: west).",
+            "title": "East M",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "north_m": {
+            "description": "Metres north of the business (negative: south).",
+            "title": "North M",
+            "type": "integer"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "1 is first. Null when ranked: not among `seen`.",
+            "title": "Position"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          },
+          "seen": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many places Google listed there.",
+            "title": "Seen"
+          },
+          "status": {
+            "enum": [
+              "waiting",
+              "ranked",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "top_place_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Top Place Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "row",
+          "col",
+          "north_m",
+          "east_m",
+          "status",
+          "position",
+          "seen",
+          "top_place_ids",
+          "reason"
+        ],
+        "title": "MapGridPointOut",
+        "type": "object"
+      },
+      "MapGridSetupIn": {
+        "additionalProperties": false,
+        "properties": {
+          "keywords": {
+            "description": "Search words customers use, without the business's name.",
+            "items": {
+              "maxLength": 80,
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Keywords",
+            "type": "array"
+          },
+          "language": {
+            "default": "en",
+            "maxLength": 10,
+            "minLength": 2,
+            "title": "Language",
+            "type": "string"
+          },
+          "place_id": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The business's own place.",
+            "title": "Place Id"
+          },
+          "region": {
+            "default": "IN",
+            "description": "ISO 3166-1 alpha-2.",
+            "maxLength": 2,
+            "minLength": 2,
+            "title": "Region",
+            "type": "string"
+          },
+          "size": {
+            "default": 7,
+            "enum": [
+              3,
+              5,
+              7,
+              9
+            ],
+            "title": "Size",
+            "type": "integer"
+          },
+          "spacing_m": {
+            "default": 1000,
+            "maximum": 5000.0,
+            "minimum": 100.0,
+            "title": "Spacing M",
+            "type": "integer"
+          }
+        },
+        "title": "MapGridSetupIn",
+        "type": "object"
+      },
+      "MapGridSetupOut": {
+        "properties": {
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Keywords",
+            "type": "array"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "live": {
+            "description": "The platform has a Places API key, so live checks can run.",
+            "title": "Live",
+            "type": "boolean"
+          },
+          "needs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a live check needs, when it cannot run.",
+            "title": "Needs"
+          },
+          "place_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place Id"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "spacing_m": {
+            "title": "Spacing M",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "place_id",
+          "keywords",
+          "size",
+          "spacing_m",
+          "region",
+          "language",
+          "live",
+          "needs"
+        ],
+        "title": "MapGridSetupOut",
+        "type": "object"
+      },
+      "MapGridSummaryOut": {
+        "properties": {
+          "average_position": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Over the points where it was found."
+          },
+          "found": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Points where the business was in Google's list."
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          },
+          "ranked": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Points Google answered."
+          },
+          "top3": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Points where the business was in the first three."
+          },
+          "top3_share": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Percent of the points Google answered."
+          }
+        },
+        "required": [
+          "points",
+          "ranked",
+          "found",
+          "top3",
+          "top3_share",
+          "average_position"
+        ],
+        "title": "MapGridSummaryOut",
         "type": "object"
       },
       "MarginOut": {
@@ -32535,44 +34045,6 @@
           "cancelled"
         ],
         "title": "MatchedOut",
-        "type": "object"
-      },
-      "MeOut": {
-        "properties": {
-          "email": {
-            "title": "Email",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "memberships": {
-            "items": {
-              "$ref": "#/components/schemas/MyMembership"
-            },
-            "title": "Memberships",
-            "type": "array"
-          },
-          "name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name"
-          }
-        },
-        "required": [
-          "id",
-          "email",
-          "memberships"
-        ],
-        "title": "MeOut",
         "type": "object"
       },
       "MediaModelOut": {
@@ -34072,6 +35544,26 @@
           "amount_minor"
         ],
         "title": "MoveIn",
+        "type": "object"
+      },
+      "MyLinkOut": {
+        "properties": {
+          "code": {
+            "description": "Sent on as utm_content (utm_source is staff).",
+            "title": "Code",
+            "type": "string"
+          },
+          "go_url": {
+            "description": "The person's own address to share: it counts clicks.",
+            "title": "Go Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "go_url"
+        ],
+        "title": "MyLinkOut",
         "type": "object"
       },
       "MyMembership": {
@@ -37458,6 +38950,215 @@
         "title": "PaceOut",
         "type": "object"
       },
+      "PackCountOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "title": "PackCountOut",
+        "type": "object"
+      },
+      "PackIn": {
+        "additionalProperties": false,
+        "properties": {
+          "adaptation_id": {
+            "description": "An approved post (channel adaptation).",
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "maxLength": 1500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Words suggested to the team; defaults to the post's own words.",
+            "title": "Message"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Defaults from the post's words.",
+            "title": "Title"
+          },
+          "url": {
+            "description": "The business's own page, https://.",
+            "maxLength": 2000,
+            "minLength": 12,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "adaptation_id",
+          "url"
+        ],
+        "title": "PackIn",
+        "type": "object"
+      },
+      "PackOut": {
+        "properties": {
+          "adaptation_id": {
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "asset_version_ids": {
+            "description": "The post's pictures, in order.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Asset Version Ids",
+            "type": "array"
+          },
+          "channel": {
+            "description": "The channel the approved post was made for.",
+            "title": "Channel",
+            "type": "string"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "message": {
+            "description": "Words suggested; each person may change them.",
+            "title": "Message",
+            "type": "string"
+          },
+          "my_clicks": {
+            "description": "Times the link's address was asked for. Link previews made by messaging apps count too, so this is a ceiling, not a count of people.",
+            "title": "My Clicks",
+            "type": "integer"
+          },
+          "my_link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyLinkOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The asking person's own link, if taken."
+          },
+          "my_taps": {
+            "description": "Times this person opened a platform's share screen, their phone's share sheet or copied the words. Opening is not posting: we never learn whether they posted.",
+            "title": "My Taps",
+            "type": "integer"
+          },
+          "post_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The business's own post, once it went out.",
+            "title": "Post Url"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "team_clicks": {
+            "description": "Times the link's address was asked for. Link previews made by messaging apps count too, so this is a ceiling, not a count of people.",
+            "title": "Team Clicks",
+            "type": "integer"
+          },
+          "team_sharers": {
+            "description": "People who took their own link for this post.",
+            "title": "Team Sharers",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "description": "The business's own page the links lead to.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "adaptation_id",
+          "title",
+          "message",
+          "url",
+          "channel",
+          "format",
+          "asset_version_ids",
+          "post_url",
+          "status",
+          "data_realm",
+          "created_by",
+          "created_at",
+          "closed_at",
+          "my_link",
+          "my_clicks",
+          "my_taps",
+          "team_clicks",
+          "team_sharers"
+        ],
+        "title": "PackOut",
+        "type": "object"
+      },
       "PageAccountOut": {
         "properties": {
           "channel": {
@@ -38710,46 +40411,6 @@
           "channel"
         ],
         "title": "PhoneIn",
-        "type": "object"
-      },
-      "PhotoIn": {
-        "additionalProperties": false,
-        "properties": {
-          "asset_version_id": {
-            "format": "uuid",
-            "title": "Asset Version Id",
-            "type": "string"
-          },
-          "category": {
-            "default": "ADDITIONAL",
-            "enum": [
-              "COVER",
-              "PROFILE",
-              "EXTERIOR",
-              "INTERIOR",
-              "PRODUCT",
-              "AT_WORK",
-              "FOOD_AND_DRINK",
-              "MENU",
-              "COMMON_AREA",
-              "ROOMS",
-              "TEAMS",
-              "ADDITIONAL"
-            ],
-            "title": "Category",
-            "type": "string"
-          },
-          "kind": {
-            "const": "photo",
-            "title": "Kind",
-            "type": "string"
-          }
-        },
-        "required": [
-          "kind",
-          "asset_version_id"
-        ],
-        "title": "PhotoIn",
         "type": "object"
       },
       "PhotoLookOut": {
@@ -52519,7 +54180,8 @@
               "research_question",
               "weekly_review",
               "ai_search_check",
-              "approval_digest"
+              "approval_digest",
+              "daily_grow"
             ],
             "title": "Kind",
             "type": "string"
@@ -52711,7 +54373,8 @@
               "research_question",
               "weekly_review",
               "ai_search_check",
-              "approval_digest"
+              "approval_digest",
+              "daily_grow"
             ],
             "title": "Kind",
             "type": "string"
@@ -52822,7 +54485,8 @@
               "research_question",
               "weekly_review",
               "ai_search_check",
-              "approval_digest"
+              "approval_digest",
+              "daily_grow"
             ],
             "title": "Key",
             "type": "string"
@@ -52915,7 +54579,8 @@
               "research_question",
               "weekly_review",
               "ai_search_check",
-              "approval_digest"
+              "approval_digest",
+              "daily_grow"
             ],
             "title": "Kind",
             "type": "string"
@@ -58522,6 +60187,32 @@
         "title": "TagOut",
         "type": "object"
       },
+      "TapIn": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "enum": [
+              "whatsapp",
+              "x",
+              "threads",
+              "telegram",
+              "bluesky",
+              "facebook",
+              "linkedin",
+              "instagram",
+              "phone",
+              "copy"
+            ],
+            "title": "Channel",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel"
+        ],
+        "title": "TapIn",
+        "type": "object"
+      },
       "TaskOut": {
         "properties": {
           "agent_key": {
@@ -59873,6 +61564,19 @@
             ],
             "title": "Archived At"
           },
+          "calendar_entry_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The planned post it was made for.",
+            "title": "Calendar Entry Id"
+          },
           "campaign_id": {
             "anyOf": [
               {
@@ -59971,6 +61675,7 @@
           "destination",
           "go_url",
           "campaign_id",
+          "calendar_entry_id",
           "on_bio",
           "status",
           "clicks",
@@ -65517,6 +67222,51 @@
         "title": "WindowOut",
         "type": "object"
       },
+      "WithdrawnIn": {
+        "additionalProperties": false,
+        "properties": {
+          "proof_url": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof Url"
+          },
+          "via": {
+            "enum": [
+              "comment",
+              "message",
+              "email",
+              "in_person",
+              "other"
+            ],
+            "title": "Via",
+            "type": "string"
+          },
+          "words": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Words"
+          }
+        },
+        "required": [
+          "via"
+        ],
+        "title": "WithdrawnIn",
+        "type": "object"
+      },
       "WorkbookOut": {
         "properties": {
           "brief": {
@@ -67317,6 +69067,34 @@
         "title": "ReasonOut",
         "type": "object"
       },
+      "mos__api__fan_photo_routes__DismissIn": {
+        "additionalProperties": false,
+        "properties": {
+          "back": {
+            "default": false,
+            "description": "Put a dismissed one back to found.",
+            "title": "Back",
+            "type": "boolean"
+          }
+        },
+        "title": "DismissIn",
+        "type": "object"
+      },
+      "mos__api__fan_photo_routes__PhotoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "format": "uuid",
+            "title": "Asset Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset_id"
+        ],
+        "title": "PhotoIn",
+        "type": "object"
+      },
       "mos__api__fatigue_routes__CheckOut": {
         "properties": {
           "data_realm": {
@@ -68675,6 +70453,44 @@
         "title": "DecisionIn",
         "type": "object"
       },
+      "mos__api__schemas__MeOut": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "memberships": {
+            "items": {
+              "$ref": "#/components/schemas/MyMembership"
+            },
+            "title": "Memberships",
+            "type": "array"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "memberships"
+        ],
+        "title": "MeOut",
+        "type": "object"
+      },
       "mos__api__search_routes__SearchOut": {
         "properties": {
           "query": {
@@ -68769,6 +70585,45 @@
           "default"
         ],
         "title": "ThresholdsOut",
+        "type": "object"
+      },
+      "mos__api__team_sharing_routes__MeOut": {
+        "properties": {
+          "joined": {
+            "title": "Joined",
+            "type": "boolean"
+          },
+          "joined_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Joined At"
+          },
+          "left_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Left At"
+          }
+        },
+        "required": [
+          "joined",
+          "joined_at",
+          "left_at"
+        ],
+        "title": "MeOut",
         "type": "object"
       },
       "mos__api__trend_routes__DetectIn": {
@@ -69101,9 +70956,62 @@
         "title": "DecisionIn",
         "type": "object"
       },
+      "mos__listing__service__PhotoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_version_id": {
+            "format": "uuid",
+            "title": "Asset Version Id",
+            "type": "string"
+          },
+          "category": {
+            "default": "ADDITIONAL",
+            "enum": [
+              "COVER",
+              "PROFILE",
+              "EXTERIOR",
+              "INTERIOR",
+              "PRODUCT",
+              "AT_WORK",
+              "FOOD_AND_DRINK",
+              "MENU",
+              "COMMON_AREA",
+              "ROOMS",
+              "TEAMS",
+              "ADDITIONAL"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "kind": {
+            "const": "photo",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "asset_version_id"
+        ],
+        "title": "PhotoIn",
+        "type": "object"
+      },
       "mos__paylinks__links__LinkIn": {
         "additionalProperties": false,
         "properties": {
+          "calendar_entry_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The planned post it is for: orders that come through it are that post's (the morning page's \"what each post brought in\").",
+            "title": "Calendar Entry Id"
+          },
           "campaign_id": {
             "anyOf": [
               {
@@ -70622,7 +72530,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MeOut"
+                  "$ref": "#/components/schemas/mos__api__schemas__MeOut"
                 }
               }
             },
@@ -70657,7 +72565,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MeOut"
+                  "$ref": "#/components/schemas/mos__api__schemas__MeOut"
                 }
               }
             },
@@ -92683,6 +94591,792 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos": {
+      "get": {
+        "description": "Newest first, each with its record.",
+        "operationId": "list_fan_photos_api_v1_orgs__org_id__brands__brand_id__fan_photos_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "found",
+                    "asked",
+                    "agreed",
+                    "declined",
+                    "withdrawn",
+                    "dismissed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FanPhotoOut"
+                  },
+                  "title": "Response List Fan Photos Api V1 Orgs  Org Id  Brands  Brand Id  Fan Photos Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Fan Photos",
+        "tags": [
+          "fan photos"
+        ]
+      },
+      "post": {
+        "description": "Add a customer's post by its link. 409 ``already_added`` names the one on the list.",
+        "operationId": "add_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FanPhotoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FanPhotoDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Fan Photo",
+        "tags": [
+          "fan photos"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/counts": {
+      "get": {
+        "operationId": "count_fan_photos_api_v1_orgs__org_id__brands__brand_id__fan_photos_counts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FanPhotoCountsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count Fan Photos",
+        "tags": [
+          "fan photos"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}": {
+      "get": {
+        "operationId": "get_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fan_photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fan Photo Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FanPhotoDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Fan Photo",
+        "tags": [
+          "fan photos"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/answer": {
+      "post": {
+        "description": "Record the owner's answer in their own words. A yes needs their words and must come\nfrom who posted it; a yes in a comment must hold the yes words.",
+        "operationId": "fan_photo_answer_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__answer_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fan_photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fan Photo Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FanPhotoDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fan Photo Answer",
+        "tags": [
+          "fan photos"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/ask": {
+      "get": {
+        "description": "The ask, written in code, for a person to edit and send from their own account.",
+        "operationId": "draft_fan_photo_ask_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__ask_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fan_photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fan Photo Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "posts",
+                    "posts_and_ads"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scope"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Draft Fan Photo Ask",
+        "tags": [
+          "fan photos"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/asked": {
+      "post": {
+        "description": "You sent the ask yourself: the words are kept, and must hold the yes words.",
+        "operationId": "fan_photo_asked_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__asked_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fan_photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fan Photo Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskedIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FanPhotoDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fan Photo Asked",
+        "tags": [
+          "fan photos"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/dismiss": {
+      "post": {
+        "operationId": "dismiss_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__dismiss_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fan_photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fan Photo Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__api__fan_photo_routes__DismissIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FanPhotoDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dismiss Fan Photo",
+        "tags": [
+          "fan photos"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/photo": {
+      "post": {
+        "description": "After a yes: the file in Files that holds the photo. Its licence is recorded.",
+        "operationId": "keep_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__photo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fan_photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fan Photo Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__api__fan_photo_routes__PhotoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FanPhotoDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Keep Fan Photo",
+        "tags": [
+          "fan photos"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/withdrawn": {
+      "post": {
+        "description": "The owner changed their mind: the licence ends and the file is archived, so no new\npost can show it. ``uses`` lists the posts to take down.",
+        "operationId": "fan_photo_withdrawn_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__withdrawn_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fan_photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fan Photo Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawnIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FanPhotoDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fan Photo Withdrawn",
+        "tags": [
+          "fan photos"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/fatigue": {
       "get": {
         "description": "Newest last day first. Demo notes carry ``data_realm='demo'``.",
@@ -98609,6 +101303,516 @@
         "summary": "Programme Summary",
         "tags": [
           "loyalty"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid-checks": {
+      "get": {
+        "description": "Checks newest first, each with its summary (for the trend over weeks).",
+        "operationId": "list_checks_api_v1_orgs__org_id__brands__brand_id__map_grid_checks_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "live",
+                    "demo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Realm"
+            }
+          },
+          {
+            "in": "query",
+            "name": "keyword",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Keyword"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MapGridCheckOut"
+                  },
+                  "title": "Response List Checks Api V1 Orgs  Org Id  Brands  Brand Id  Map Grid Checks Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Checks",
+        "tags": [
+          "map grid"
+        ]
+      },
+      "post": {
+        "description": "Checks one search word over the grid. One a day per word. A live check is\n``running`` until the worker has ranked each point.",
+        "operationId": "start_check_api_v1_orgs__org_id__brands__brand_id__map_grid_checks_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapGridCheckIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapGridCheckDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Check",
+        "tags": [
+          "map grid"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid-checks/{check_id}": {
+      "get": {
+        "operationId": "get_check_api_v1_orgs__org_id__brands__brand_id__map_grid_checks__check_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "check_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Check Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapGridCheckDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Check",
+        "tags": [
+          "map grid"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid-points/{point_id}/ahead": {
+      "get": {
+        "description": "The first three places at one point, by name, read from Google now (Place Details;\nbilled per place) and never stored.",
+        "operationId": "who_is_ahead_api_v1_orgs__org_id__brands__brand_id__map_grid_points__point_id__ahead_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "point_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Point Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapGridAheadListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Who Is Ahead",
+        "tags": [
+          "map grid"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid/find": {
+      "post": {
+        "description": "Google's matches for the business's name, to pick one. Nothing here is stored.",
+        "operationId": "find_place_api_v1_orgs__org_id__brands__brand_id__map_grid_find_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapGridFindIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapGridFindOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Find Place",
+        "tags": [
+          "map grid"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid/setup": {
+      "get": {
+        "description": "The business's place, its search words and the grid's shape.",
+        "operationId": "get_setup_api_v1_orgs__org_id__brands__brand_id__map_grid_setup_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapGridSetupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Setup",
+        "tags": [
+          "map grid"
+        ]
+      },
+      "put": {
+        "operationId": "put_setup_api_v1_orgs__org_id__brands__brand_id__map_grid_setup_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapGridSetupIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapGridSetupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Setup",
+        "tags": [
+          "map grid"
         ]
       }
     },
@@ -117293,6 +120497,535 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs": {
+      "get": {
+        "description": "Newest first, each with the asking person's own link and numbers.",
+        "operationId": "list_share_packs_api_v1_orgs__org_id__brands__brand_id__share_packs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "active",
+                    "closed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PackOut"
+                  },
+                  "title": "Response List Share Packs Api V1 Orgs  Org Id  Brands  Brand Id  Share Packs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Share Packs",
+        "tags": [
+          "team sharing"
+        ]
+      },
+      "post": {
+        "description": "Offer one approved post to the team. 404 unknown post; 409 ``not_approved``,\n``already_offered``; 422 ``invalid_url``.",
+        "operationId": "create_share_pack_api_v1_orgs__org_id__brands__brand_id__share_packs_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Share Pack",
+        "tags": [
+          "team sharing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/count": {
+      "get": {
+        "operationId": "count_share_packs_api_v1_orgs__org_id__brands__brand_id__share_packs_count_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "active",
+                    "closed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackCountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count Share Packs",
+        "tags": [
+          "team sharing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/{pack_id}": {
+      "get": {
+        "operationId": "get_share_pack_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pack Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Share Pack",
+        "tags": [
+          "team sharing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/{pack_id}/close": {
+      "post": {
+        "description": "No longer offered to the team; links already shared keep working.",
+        "operationId": "close_share_pack_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pack Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Share Pack",
+        "tags": [
+          "team sharing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/{pack_id}/my-link": {
+      "post": {
+        "description": "The asking person's own link for this post, made the first time (the same after).\n409 ``not_joined``, ``pack_closed``.",
+        "operationId": "take_my_share_link_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__my_link_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pack Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Take My Share Link",
+        "tags": [
+          "team sharing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/{pack_id}/taps": {
+      "post": {
+        "description": "Counts the asking person opening a share screen (or copying the words) for this post.\n409 ``not_joined``, ``pack_closed``.",
+        "operationId": "count_share_tap_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__taps_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pack Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TapIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count Share Tap",
+        "tags": [
+          "team sharing"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites": {
       "get": {
         "description": "Active sites first.",
@@ -121757,6 +125490,203 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/team-sharing/board": {
+      "get": {
+        "description": "Who brought in clicks in the last ``days`` days (UTC, today included), most first.\nOnly people who took a link are listed: not taking part is never shown.",
+        "operationId": "team_sharing_board_api_v1_orgs__org_id__brands__brand_id__team_sharing_board_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Team Sharing Board",
+        "tags": [
+          "team sharing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/team-sharing/me": {
+      "get": {
+        "description": "Whether the asking person takes part (for the whole account, not one brand).",
+        "operationId": "get_my_team_sharing_api_v1_orgs__org_id__brands__brand_id__team_sharing_me_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__team_sharing_routes__MeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get My Team Sharing",
+        "tags": [
+          "team sharing"
+        ]
+      },
+      "put": {
+        "description": "Join or leave, only for oneself. Leaving keeps the links already shared working.",
+        "operationId": "set_my_team_sharing_api_v1_orgs__org_id__brands__brand_id__team_sharing_me_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__team_sharing_routes__MeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set My Team Sharing",
+        "tags": [
+          "team sharing"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links": {
       "get": {
         "description": "Newest first; ``/tracked-links/count`` says how many there are.",
@@ -121863,7 +125793,7 @@
         ]
       },
       "post": {
-        "description": "Make a link. 422 ``invalid_url`` (HTTPS only), ``unknown_campaign``; 409\n``bio_full``.",
+        "description": "Make a link. 422 ``invalid_url`` (HTTPS only), ``unknown_campaign``,\n``unknown_calendar_entry``; 409\n``bio_full``.",
         "operationId": "create_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links_post",
         "parameters": [
           {

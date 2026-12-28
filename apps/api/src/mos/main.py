@@ -49,6 +49,7 @@ from mos.api.dip_routes import router as dip_router
 from mos.api.draft_note_routes import router as draft_note_router
 from mos.api.email_routes import router as email_router
 from mos.api.experiment_routes import router as experiment_router
+from mos.api.fan_photo_routes import router as fan_photo_router
 from mos.api.fatigue_routes import router as fatigue_router
 from mos.api.first_hello_routes import router as first_hello_router
 from mos.api.format_routes import router as format_router
@@ -67,6 +68,7 @@ from mos.api.lead_routes import router as lead_router
 from mos.api.learning_routes import router as learning_router
 from mos.api.listing_routes import router as listing_router
 from mos.api.loyalty_routes import router as loyalty_router
+from mos.api.map_grid_routes import router as map_grid_router
 from mos.api.marketing_review_routes import router as marketing_review_router
 from mos.api.master_content_routes import router as master_content_router
 from mos.api.measurement_routes import router as measurement_router
@@ -114,6 +116,7 @@ from mos.api.spend_check_routes import router as spend_check_router
 from mos.api.stock_routes import keys_from as stock_keys_from
 from mos.api.stock_routes import router as stock_router
 from mos.api.strategy_routes import router as strategy_router
+from mos.api.team_sharing_routes import router as team_sharing_router
 from mos.api.tracked_link_routes import public_router as tracked_link_page_router
 from mos.api.tracked_link_routes import router as tracked_link_router
 from mos.api.trend_page_routes import router as trend_page_router
@@ -190,6 +193,7 @@ def create_app(
     company_directory: CompanyDirectory | None = None,
     code_senders: Mapping[Channel, CodeSender] | None = None,
     stock_http: httpx.AsyncClient | None = None,
+    places_http: httpx.AsyncClient | None = None,
     stock_libraries: Mapping[str, Library] | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
@@ -280,6 +284,8 @@ def create_app(
         stock_libraries if stock_libraries is not None else libraries(stock_keys_from(settings))
     )
     app.state.stock_http = stock_http or httpx.AsyncClient(follow_redirects=False)
+    # Map Grid's Google Places reads (find your business, who is ahead at a point).
+    app.state.places_http = places_http or httpx.AsyncClient(follow_redirects=False)
     install_handlers(app)
     app.include_router(build_router(settings, checks))
     app.include_router(api_router)
@@ -308,9 +314,11 @@ def create_app(
     app.include_router(listing_router)
     app.include_router(competitor_router)
     app.include_router(ai_search_router)
+    app.include_router(map_grid_router)
     app.include_router(voc_router)
     app.include_router(conversation_router)
     app.include_router(mention_router)
+    app.include_router(fan_photo_router)
     app.include_router(sales_assistant_router)
     app.include_router(first_hello_router)
     app.include_router(contacts_router)
@@ -349,6 +357,7 @@ def create_app(
     app.include_router(booking_page_router)
     app.include_router(tracked_link_router)
     app.include_router(tracked_link_page_router)
+    app.include_router(team_sharing_router)
     app.include_router(quiz_router)
     app.include_router(quiz_page_router)
     app.include_router(giveaway_router)

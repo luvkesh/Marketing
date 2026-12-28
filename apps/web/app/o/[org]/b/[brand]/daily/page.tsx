@@ -1,4 +1,4 @@
-import { Badge, InlineAlert } from "@mos/ui";
+import { Badge, Field, InlineAlert, Input } from "@mos/ui";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 
@@ -36,6 +36,7 @@ import { kpiName } from "@/lib/kpi-names";
 import { actionName } from "@/lib/names";
 import { count } from "@/lib/numbers";
 import { can, rightsIn } from "@/lib/roles";
+import { MORNING_TIME, myMorning } from "@/lib/scheduled-tasks";
 import { soft } from "@/lib/soft-read";
 import { sparkPaths } from "@/lib/spark-line";
 import { trendKind } from "@/lib/trend-pages";
@@ -43,6 +44,7 @@ import { readWaiting } from "@/lib/waiting";
 import { dateTime, zoneName } from "@/lib/when";
 
 import { decideApproval } from "../approvals/actions";
+import { emailMeTheDailyGrow } from "./actions";
 
 const TRENDS_SHOWN = 3;
 const DELTA = {
@@ -217,7 +219,7 @@ export default async function DailyGrow({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ sample?: string; decided?: string; closed?: string }>;
+  searchParams: Promise<{ sample?: string; decided?: string; closed?: string; email?: string }>;
 }) {
   const { org, brand } = await params;
   const query = await searchParams;
@@ -238,7 +240,7 @@ export default async function DailyGrow({
   ]);
   const rights = rightsIn(me, org);
   const today = page?.today ?? null;
-  const [waiting, trends, entries] = await Promise.all([
+  const [waiting, trends, entries, kinds, tasks] = await Promise.all([
     readWaiting(client, org, brand, me, rights).catch(() => null),
     can(rights, "knowledge.read")
       ? soft(
@@ -258,6 +260,9 @@ export default async function DailyGrow({
             .then(data),
         )
       : Promise.resolve(null),
+    // The morning email is a person's own schedule, offered where this site can send email.
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds", { params: { path } }).then(data)),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks", { params: { path } }).then(data)),
   ]);
   // The last two weeks of the KPI that moved most (or the first KPI), for the lead's
   // trend line (a day with no number breaks it).
@@ -296,6 +301,9 @@ export default async function DailyGrow({
       : null,
   );
   const trendPaths = sparkPaths(trendValues);
+  const morningKind = (kinds ?? []).find((k) => k.key === "daily_grow");
+  const offerEmail = Boolean(morningKind?.available && morningKind.can_manage) && tasks !== undefined && tasks !== null;
+  const morning = offerEmail ? myMorning(tasks ?? [], me.id) : null;
   const approvals = waiting?.approvals ?? null;
   const drafts = waiting?.drafts ?? null;
   const waitingTotal = waiting ? waiting.counts.total : null;
@@ -318,6 +326,12 @@ export default async function DailyGrow({
     url: string | null;
     impressions: Envelope;
   }[];
+  const postSales = page?.post_sales as
+    | {
+        posts_with_links: number;
+        posts: { calendar_entry_id: string; topic: string | null; channel: string | null; url: string | null; orders: number; sales: Envelope }[];
+      }
+    | undefined;
   const planned = (entries ?? []).filter((e) => e.status !== "cancelled");
   const sampleHref =
     realm === "demo" ? `${base}/daily` : `${base}/daily?sample=1`;
@@ -403,6 +417,17 @@ export default async function DailyGrow({
       art: "shopping-bag",
       more: { href: `${base}/sales`, label: "Sales" },
     });
+  if (postSales && postSales.posts.length === 0)
+    quietRows.push({
+      id: "post-sales",
+      kicker: "What posts brought in",
+      head: postSales.posts_with_links ? "No sale came through a post's link" : "Give your posts their own links",
+      body: postSales.posts_with_links
+        ? `${postSales.posts_with_links} post${postSales.posts_with_links === 1 ? " has" : "s have"} its own link; none led to an order yesterday.`
+        : "Make a link for a post on Links & bio page, and the orders it brings in show here, post by post.",
+      art: "coins",
+      more: { href: `${base}/tracked-links`, label: "Links & bio page" },
+    });
   if (page && posts.length === 0)
     quietRows.push({
       id: "posted",
@@ -436,6 +461,7 @@ export default async function DailyGrow({
     1 +
     (quiet.has("came-from") ? 0 : 1) +
     (quiet.has("posted") ? 0 : 1) +
+    (postSales && !quiet.has("post-sales") ? 1 : 0) +
     (trends !== undefined && !quiet.has("trending") ? 1 : 0) +
     (quiet.has("calendar") ? 0 : 1);
 
@@ -768,6 +794,45 @@ export default async function DailyGrow({
           </Panel>
         )}
 
+        {postSales && !quiet.has("post-sales") ? (
+          <Panel
+            id="post-sales"
+            kicker="What posts brought in"
+            head={`${postSales.posts.length} post${postSales.posts.length === 1 ? "" : "s"} brought in sales`}
+            art="coins"
+            more={{ href: `${base}/tracked-links`, label: "Links & bio page" }}
+          >
+            <ul className="mos-lines">
+              {postSales.posts.map((p) => (
+                <li key={`${p.calendar_entry_id}-${p.sales.currency}`} className="mos-thumb-row">
+                  <span className="mos-thumb" data-channel={p.channel ?? undefined}>
+                    <ChannelIcon channel={p.channel ?? ""} />
+                  </span>
+                  <span className="min-w-0">
+                    {p.url ? (
+                      <a className="mos-thumb-title hover:underline" href={p.url} target="_blank" rel="noreferrer">
+                        {p.topic ?? "A post"}
+                      </a>
+                    ) : (
+                      <Link className="mos-thumb-title hover:underline" href={`${base}/calendar/${p.calendar_entry_id}`}>
+                        {p.topic ?? "A post"}
+                      </Link>
+                    )}
+                    <span className="mos-thumb-meta">
+                      {p.channel ? `${channelName(p.channel)} · ` : ""}
+                      {p.orders} order{p.orders === 1 ? "" : "s"}
+                    </span>
+                  </span>
+                  <span className="mos-lines-num">
+                    <Value v={p.sales} badge={badge} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="text-[0.8125rem] text-fg-muted">Orders whose last visit came through the post&apos;s own link.</p>
+          </Panel>
+        ) : null}
+
         {quiet.has("posted") ? null : (
           <Panel
             id="posted"
@@ -895,6 +960,33 @@ export default async function DailyGrow({
             )}
           </Panel>
         )}
+        {offerEmail ? (
+        <Panel
+          id="by-email"
+          kicker="By email"
+          art="mail"
+          wide
+          head={morning ? `${DAILY_NAME} comes by email at ${morning.time_of_day.slice(0, 5)}` : `Get ${DAILY_NAME} by email each morning`}
+        >
+          {query.email === "on" ? <InlineAlert tone="success" title="Done. Tomorrow morning's page comes to your inbox." /> : null}
+          <p className="text-[0.8125rem] text-fg-muted">
+            {morning
+              ? `It goes to ${me.email}${morning.status === "paused" ? ", and it is paused now" : ""}. It holds real numbers only, never sample ones.`
+              : `This page in your inbox, sent to ${me.email} with yesterday's real numbers. A number not known yet is said so, never shown as zero.`}
+          </p>
+          {morning ? (
+            <Link className="text-sm font-medium text-accent hover:text-accent-strong" href={`${base}/schedules`}>
+              Change the time or turn it off ›
+            </Link>
+          ) : (
+            <ActionForm action={emailMeTheDailyGrow.bind(null, org, brand)} submitLabel="Email it to me" className="flex flex-wrap items-end gap-3">
+              <Field id="morning-time" label="At what time">
+                <Input id="morning-time" type="time" name="time_of_day" defaultValue={MORNING_TIME} required className="w-32" />
+              </Field>
+            </ActionForm>
+          )}
+        </Panel>
+      ) : null}
         {quietRows.length ? (
           <section
             className="mos-panel"
@@ -909,6 +1001,8 @@ export default async function DailyGrow({
           </section>
         ) : null}
       </div>
+
+
     </div>
   );
 }

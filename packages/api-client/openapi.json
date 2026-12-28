@@ -47548,7 +47548,8 @@
               "research_question",
               "weekly_review",
               "ai_search_check",
-              "approval_digest"
+              "approval_digest",
+              "daily_grow"
             ],
             "title": "Kind",
             "type": "string"
@@ -47740,7 +47741,8 @@
               "research_question",
               "weekly_review",
               "ai_search_check",
-              "approval_digest"
+              "approval_digest",
+              "daily_grow"
             ],
             "title": "Kind",
             "type": "string"
@@ -47851,7 +47853,8 @@
               "research_question",
               "weekly_review",
               "ai_search_check",
-              "approval_digest"
+              "approval_digest",
+              "daily_grow"
             ],
             "title": "Key",
             "type": "string"
@@ -47944,7 +47947,8 @@
               "research_question",
               "weekly_review",
               "ai_search_check",
-              "approval_digest"
+              "approval_digest",
+              "daily_grow"
             ],
             "title": "Kind",
             "type": "string"

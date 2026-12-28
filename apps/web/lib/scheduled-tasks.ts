@@ -36,8 +36,8 @@ export const DEFAULT_TIME = "09:00";
 
 /**
  * The plain choices that start a new task. A results summary is saved under Saved reports,
- * not emailed, so its label says "get", not "send". Only the approval digest is emailed, and
- * it is turned on from the Approvals page.
+ * not emailed, so its label says "get", not "send". Only the approval digest and The Daily
+ * Grow are emailed, each turned on from its own page (Approvals, The Daily Grow).
  */
 export const CHOICE: Record<KindKey, { title: string; detail: string }> = {
   results_report: {
@@ -64,6 +64,10 @@ export const CHOICE: Record<KindKey, { title: string; detail: string }> = {
     title: "Email me what waits for my approval",
     detail: "An email on each day that something waits for your yes, with a link to each request.",
   },
+  daily_grow: {
+    title: "Email me The Daily Grow each morning",
+    detail: "Yesterday's numbers, money and sales, what waits for you and what to do today, in your inbox.",
+  },
 };
 
 /** What each kind is called on a task card. */
@@ -74,6 +78,7 @@ export const KIND_LABEL: Record<KindKey, string> = {
   weekly_review: "Weekly marketing review",
   ai_search_check: "AI search check",
   approval_digest: "Approval digest",
+  daily_grow: "The Daily Grow by email",
 };
 
 /** The permission each kind needs, in words ("Needs permission to …"). */
@@ -94,6 +99,9 @@ export function cantChangeText(task: Pick<Task, "permission" | "kind">, rights: 
   }
   if (task.kind === "approval_digest") {
     return "This is someone\u2019s own approval digest: only they, or a person who may change the team\u2019s rights, can change it.";
+  }
+  if (task.kind === "daily_grow") {
+    return "This is someone\u2019s own morning email: only they, or a person who may change the team\u2019s rights, can change it.";
   }
   return "Someone else set this up: only they, or a person who may make and change reports, can change it.";
 }
@@ -485,6 +493,9 @@ export function taskSettings(
   }
   if (task.kind === "weekly_review") return [["Covers", "The last whole week, Monday to Sunday"]];
   if (task.kind === "ai_search_check") return [["Asks", "Every question on your AI search list"]];
+  if (task.kind === "daily_grow") {
+    return [["Sends", "The Daily Grow by email to the person it runs as, each morning, with yesterday's live numbers"]];
+  }
   if (task.kind === "approval_digest") {
     return [
       [
@@ -525,4 +536,19 @@ export function myDigest<T extends { kind: string; created_by: string; params?: 
   return (
     tasks.find((t) => t.kind === "approval_digest" && t.created_by === me && digestChannel(t.params) === channel) ?? null
   );
+}
+
+/** The Daily Grow's morning email is best at 8 in the morning. */
+export const MORNING_TIME = "08:00";
+
+/** The body that turns on a person's own morning email of The Daily Grow, or why not. */
+export function morningPayload(form: FormData): { body: TaskIn } | { error: string } {
+  const time = field(form, "time_of_day") || MORNING_TIME;
+  if (!TIME.test(time)) return { error: "Choose a time of day, such as 08:00." };
+  return { body: { kind: "daily_grow", cadence: "daily", time_of_day: time, timezone: null, params: {} } };
+}
+
+/** The signed-in person's own morning email schedule among a brand's tasks, if they have one. */
+export function myMorning<T extends { kind: string; created_by: string }>(tasks: readonly T[], me: string): T | null {
+  return tasks.find((t) => t.kind === "daily_grow" && t.created_by === me) ?? null;
 }

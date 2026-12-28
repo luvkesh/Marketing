@@ -1,4 +1,4 @@
-import { Badge, InlineAlert } from "@mos/ui";
+import { Badge, Field, InlineAlert, Input } from "@mos/ui";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -26,12 +26,14 @@ import { channelName } from "@/lib/integrations";
 import { kpiName } from "@/lib/kpi-names";
 import { actionName } from "@/lib/names";
 import { can, rightsIn } from "@/lib/roles";
+import { MORNING_TIME, myMorning } from "@/lib/scheduled-tasks";
 import { soft } from "@/lib/soft-read";
 import { trendKind } from "@/lib/trend-pages";
 import { readWaiting } from "@/lib/waiting";
 import { dateTime, zoneName } from "@/lib/when";
 
 import { decideApproval } from "../approvals/actions";
+import { emailMeTheDailyGrow } from "./actions";
 
 const TRENDS_SHOWN = 3;
 const TONE = { up: "success", down: "danger", flat: "neutral", none: "neutral" } as const;
@@ -107,7 +109,7 @@ export default async function DailyGrow({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ sample?: string; decided?: string; closed?: string }>;
+  searchParams: Promise<{ sample?: string; decided?: string; closed?: string; email?: string }>;
 }) {
   const { org, brand } = await params;
   const query = await searchParams;
@@ -122,7 +124,7 @@ export default async function DailyGrow({
   ]);
   const rights = rightsIn(me, org);
   const today = page?.today ?? null;
-  const [waiting, trends, entries] = await Promise.all([
+  const [waiting, trends, entries, kinds, tasks] = await Promise.all([
     readWaiting(client, org, brand, me, rights).catch(() => null),
     can(rights, "knowledge.read")
       ? soft(
@@ -140,7 +142,13 @@ export default async function DailyGrow({
             .then(data),
         )
       : Promise.resolve(null),
+    // The morning email is a person's own schedule, offered where this site can send email.
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds", { params: { path } }).then(data)),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks", { params: { path } }).then(data)),
   ]);
+  const morningKind = (kinds ?? []).find((k) => k.key === "daily_grow");
+  const offerEmail = Boolean(morningKind?.available && morningKind.can_manage) && tasks !== undefined && tasks !== null;
+  const morning = offerEmail ? myMorning(tasks ?? [], me.id) : null;
   const approvals = waiting?.approvals ?? null;
   const drafts = waiting?.drafts ?? null;
   const waitingTotal = waiting ? waiting.counts.total : null;
@@ -460,6 +468,32 @@ export default async function DailyGrow({
           )}
         </Story>
       </div>
+
+      {offerEmail ? (
+        <Story
+          id="by-email"
+          kicker="By email"
+          head={morning ? `${DAILY_NAME} comes by email at ${morning.time_of_day.slice(0, 5)}` : `Get ${DAILY_NAME} by email each morning`}
+        >
+          {query.email === "on" ? <InlineAlert tone="success" title="Done. Tomorrow morning's page comes to your inbox." /> : null}
+          <p className="mos-story-body">
+            {morning
+              ? `It goes to ${me.email}${morning.status === "paused" ? ", and it is paused now" : ""}. It holds real numbers only, never sample ones.`
+              : `This page in your inbox, sent to ${me.email} with yesterday's real numbers. A number not known yet is said so, never shown as zero.`}
+          </p>
+          {morning ? (
+            <Link className="text-sm font-medium text-accent hover:text-accent-strong" href={`${base}/schedules`}>
+              Change the time or turn it off ›
+            </Link>
+          ) : (
+            <ActionForm action={emailMeTheDailyGrow.bind(null, org, brand)} submitLabel="Email it to me" className="flex flex-wrap items-end gap-3">
+              <Field id="morning-time" label="At what time">
+                <Input id="morning-time" type="time" name="time_of_day" defaultValue={MORNING_TIME} required className="w-32" />
+              </Field>
+            </ActionForm>
+          )}
+        </Story>
+      ) : null}
     </div>
   );
 }

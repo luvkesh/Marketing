@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard, openPage } from "./helpers";
+import { hydrated, onboard, openPage } from "./helpers";
 
 const day = (offset: number) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(Date.now() + offset * 86_400_000));
@@ -25,6 +25,14 @@ test("The Daily Grow: the morning page says what is missing, then shows yesterda
   await expect(page.getByRole("heading", { name: "No post went out" })).toBeVisible();
   // No post has its own link yet: the page says how to get sales post by post.
   await expect(page.locator("#post-sales").getByRole("heading", { name: "Give your posts their own links" })).toBeVisible();
+  // The page by email each morning, to the person who asks for it.
+  const byEmail = page.locator("#by-email");
+  await expect(byEmail.getByRole("heading", { name: "Get The Daily Grow by email each morning" })).toBeVisible();
+  const emailMe = byEmail.getByRole("button", { name: "Email it to me" });
+  await hydrated(emailMe);
+  await emailMe.click();
+  await expect(byEmail.getByText("Done. Tomorrow morning's page comes to your inbox.")).toBeVisible();
+  await expect(byEmail.getByRole("heading", { name: "The Daily Grow comes by email at 08:00" })).toBeVisible();
   await openPage(page, "Links & bio page");
   await expect(page.getByLabel("For a post (optional)")).toBeVisible();
 

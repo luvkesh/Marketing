@@ -101,6 +101,8 @@ def test_catalogue_is_consistent() -> None:
         "email.approval_digest",
         # The same list on WhatsApp (backlog I.1.4).
         "whatsapp.approval_digest",
+        # A person's own morning email of The Daily Grow.
+        "email.daily_grow",
     }
     assert ACTION_TYPES["ads.create_campaign"].never_routine
     assert ACTION_TYPES["strategy.revise"].allow_from_level == 5

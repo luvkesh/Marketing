@@ -85,6 +85,8 @@ turned into Temporal calls:
   email to the person who asked, through the gateway and the email connector;
 - ``notices.digest.queued`` starts ``ApprovalDigest``, which sends one person's daily
   approval digest through the gateway and the platform's notice sender (once);
+- ``notices.daily_grow.queued`` starts ``DailyGrowNotice``, which sends one person's morning
+  email of The Daily Grow the same way (once);
 - ``whatsapp.template.queued`` starts ``WhatsAppTemplate``, which submits a message template
   for Meta's review through the gateway and the WhatsApp connector (once, found before any
   resend);
@@ -147,7 +149,12 @@ from mos.core.observability import configure_logging
 from mos.orchestration import client as temporal
 from mos.orchestration import task_graph
 from mos.orchestration.ai_search import AiSearchCheckRequest, AiSearchCheckWorkflow
-from mos.orchestration.approval_digest import ApprovalDigestRequest, ApprovalDigestWorkflow
+from mos.orchestration.approval_digest import (
+    ApprovalDigestRequest,
+    ApprovalDigestWorkflow,
+    DailyGrowNoticeRequest,
+    DailyGrowNoticeWorkflow,
+)
 from mos.orchestration.queues import task_queue
 from mos.orchestration.site_media import BrandScanMediaRequest, BrandScanMediaWorkflow
 from mos.orchestration.types import (
@@ -315,6 +322,7 @@ class Relay:
             "creative.video_requested": self._start_video_generation,
             "creative.video_project_make_requested": self._start_video_maker,
             "notices.digest.queued": self._start_approval_digest,
+            "notices.daily_grow.queued": self._start_daily_grow_notice,
             "research.brand_scan_media_requested": self._start_brand_scan_media,
             "ai_search.check_requested": self._start_ai_search_check,
             "research.question_asked": self._start_research_question,
@@ -599,6 +607,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # sent, or settled, once already
             await self._client.start_workflow(
                 ApprovalDigestWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_daily_grow_notice(self, event: OutboxEvent) -> None:
+        request = DailyGrowNoticeRequest(org_id=event.organization_id, notice_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # sent, or settled, once already
+            await self._client.start_workflow(
+                DailyGrowNoticeWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

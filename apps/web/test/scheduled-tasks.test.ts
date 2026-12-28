@@ -8,6 +8,8 @@ import {
   CHOICE,
   chosenKpis,
   digestPayload,
+  morningPayload,
+  myMorning,
   isTimeZone,
   kpiLabel,
   myDigest,
@@ -350,5 +352,25 @@ describe("zoneGroups: each place once (R1-12)", () => {
 describe("CHOICE (bug sweep T1-25)", () => {
   it("does not say every week for a task that may run every day or month", () => {
     expect(CHOICE.research_question.title).toBe("Ask research a question on a schedule");
+  });
+});
+
+describe("The Daily Grow by email", () => {
+  it("is a daily schedule at the chosen time, 08:00 when none is given", () => {
+    const f = new FormData();
+    expect(morningPayload(f)).toEqual({
+      body: { kind: "daily_grow", cadence: "daily", time_of_day: "08:00", timezone: null, params: {} },
+    });
+    f.set("time_of_day", "7am");
+    expect(morningPayload(f)).toEqual({ error: "Choose a time of day, such as 08:00." });
+  });
+
+  it("is the person's own: someone else's does not count", () => {
+    const tasks = [
+      { kind: "daily_grow", created_by: "other" },
+      { kind: "approval_digest", created_by: "me" },
+    ];
+    expect(myMorning(tasks, "me")).toBeNull();
+    expect(myMorning([...tasks, { kind: "daily_grow", created_by: "me" }], "me")).toEqual({ kind: "daily_grow", created_by: "me" });
   });
 });

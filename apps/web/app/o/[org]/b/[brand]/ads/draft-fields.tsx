@@ -429,6 +429,12 @@ function FormFields({ button, onButton }: { button: string; onButton: (b: string
       >
         <Input id="form_consent" name="form_consent" maxLength={500} placeholder="Send me offers on WhatsApp" />
       </Field>
+      <Field id="form_consent_channel" label="Offers go by" hint="A tick is a yes for this one way of reaching them only.">
+        <Select id="form_consent_channel" name="form_consent_channel" defaultValue="whatsapp">
+          <option value="whatsapp">WhatsApp, to the phone number they give</option>
+          <option value="email">Email, to the address they give</option>
+        </Select>
+      </Field>
     </div>
   );
 }

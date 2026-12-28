@@ -507,6 +507,25 @@ class InboundMessage:
     kind: str
     text: str
     sent_at: datetime
+    # The ad the customer tapped to start the chat (Meta's ``referral``, on messages sent
+    # through a click-to-WhatsApp ad): its id, and the click id when Meta gives one.
+    ad_ref: str | None = None
+    ad_click_ref: str | None = None
+
+
+@dataclass(frozen=True)
+class LeadRead:
+    """One person's answers to a form inside an ad (Meta: a lead), as the platform gave
+    them: the lead's own id, the form and ad it came through, when it was sent, each
+    answer by its question (``full_name``, ``email``, ``phone``, ``city`` or the form's own
+    key) and whether the consent box was ticked (None: the form had none)."""
+
+    platform_lead_id: str
+    form_ref: str
+    ad_ref: str | None
+    created_at: datetime
+    answers: Mapping[str, str]
+    consented: bool | None = None
 
 
 # What became of a message the business sent, as Meta's status webhooks say (``played`` is
@@ -577,6 +596,8 @@ class SyncResult:
     # An ad account's spend per campaign and day (resource ``campaign_spend``), for the
     # budget ledger; the same numbers go to measurement as observations.
     ad_spend: AdSpendRead | None = None
+    # Leads from the forms in the account's ads (resource ``ad_leads``).
+    ad_leads: tuple[LeadRead, ...] = ()
     # Called once what the sync returned is committed, for sources that hand each item over
     # once (Amazon SES events from an SQS queue are deleted here). Not called when storing
     # failed, so the source gives the items again; their ids make the second time a no-op.

@@ -1037,6 +1037,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ad Leads
+         * @description Who the campaign's form and chat ads brought (Form Funnel, Chat-Click Ads), newest
+         *     first. Needs the right to read contacts; 404 for a campaign not of this brand.
+         */
+        get: operations["list_ad_leads_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__leads_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/optimization-decisions": {
         parameters: {
             query?: never;
@@ -13310,6 +13331,79 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** AdLeadDayOut */
+        AdLeadDayOut: {
+            /** Count */
+            count: number;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "form" | "chat";
+        };
+        /**
+         * AdLeadOut
+         * @description One person the campaign's ads brought: a form they sent (``form``) or a WhatsApp chat
+         *     they started from the ad (``chat``). Their details are on the contact (``contact_id``;
+         *     None for a chat from someone Meta names only by its user id); ``answers`` are the
+         *     form's other answers; ``consented`` whether they ticked the form's consent box (None:
+         *     no box, or a chat).
+         */
+        AdLeadOut: {
+            /** Answers */
+            answers: {
+                [key: string]: string;
+            };
+            /** Consented */
+            consented: boolean | null;
+            /** Contact Id */
+            contact_id: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Has Email */
+            has_email: boolean;
+            /** Has Phone */
+            has_phone: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "form" | "chat";
+            /** Name */
+            name: string | null;
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+        };
+        /**
+         * AdLeadsOut
+         * @description The people the campaign's ads brought, as kept here (rows, not a platform number:
+         *     the platform's lead count and cost per lead come through Results). ``forms`` and
+         *     ``chats`` count every one; ``days`` counts them by day in the campaign's time zone
+         *     (a day with none is left out); ``leads`` are the newest 50.
+         */
+        AdLeadsOut: {
+            /** Chats */
+            chats: number;
+            /** Days */
+            days: components["schemas"]["AdLeadDayOut"][];
+            /** Forms */
+            forms: number;
+            /** Leads */
+            leads: components["schemas"]["AdLeadOut"][];
+        };
         /** AdMediaOut */
         AdMediaOut: {
             /**
@@ -23779,6 +23873,13 @@ export interface components {
             button: "SIGN_UP" | "GET_QUOTE" | "LEARN_MORE" | "APPLY_NOW" | "SUBSCRIBE";
             /** Consent */
             consent?: string | null;
+            /**
+             * Consent Channel
+             * @description What a ticked consent box agrees to: offers on it.
+             * @default whatsapp
+             * @enum {string}
+             */
+            consent_channel: "whatsapp" | "email";
             /** Fields */
             fields: ("full_name" | "email" | "phone" | "city")[];
             /**
@@ -40350,6 +40451,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ad_leads_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__leads_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdLeadsOut"];
                 };
             };
             /** @description Validation Error */

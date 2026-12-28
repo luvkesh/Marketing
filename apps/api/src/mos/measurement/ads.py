@@ -103,8 +103,9 @@ async def campaign_kpi(
     return CampaignValue(value, reported, days, sorted(used))
 
 
-# What an ad account's sync stores per campaign and day (the twins and connectors).
-CAMPAIGN_METRICS = frozenset({"spend", "impressions", "clicks"})
+# What an ad account's sync stores per campaign and day (the twins and connectors; leads
+# only for form ads).
+CAMPAIGN_METRICS = frozenset({"spend", "impressions", "clicks", "leads"})
 
 
 def campaign_kpis() -> list[str]:

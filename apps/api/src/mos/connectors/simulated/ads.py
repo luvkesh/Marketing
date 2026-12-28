@@ -30,6 +30,7 @@ loses the answer (a transient error), so the worker must find it before making a
 ``discrepancy`` (tests) adds to what the platform reports for a campaign's day.
 """
 
+import dataclasses
 import hashlib
 import json
 from collections.abc import Callable
@@ -757,6 +758,58 @@ def reads_as_sent(made: AdRead, sent: ads.AdIn) -> bool:
     return made.destination == kind and (made.form_ref is not None) == (kind == ads.FORM)
 
 
+# Practice people who send a form ad's form (names only; numbers and addresses are made up
+# from the lead's id and never reach anyone: the realm is demo).
+_LEAD_NAMES: Final = (
+    "Asha Rao",
+    "Ravi Kumar",
+    "Meera Shah",
+    "Imran Khan",
+    "Priya Nair",
+    "Vikram Singh",
+    "Neha Gupta",
+    "Arjun Mehta",
+)
+_LEAD_CITIES: Final = ("Mumbai", "Pune", "Delhi", "Bengaluru", "Chennai", "Kolkata")
+
+
+def _leads_on(c: _Campaign, ad: _Ad, day: date) -> int:
+    """0 to 3 leads a day the ad's campaign was on, the same on every read."""
+    return _basis(ad.ref, day.isoformat(), "leads") % 4
+
+
+def _lead_item(a: _AdAccount, ad: _Ad, form: ads.LeadForm, day: date, n: int) -> dict[str, Any]:
+    """A lead as ``/{form_id}/leads`` gives it: ``field_data`` and, when the form has a
+    consent box, ``custom_disclaimer_responses`` (ticked for about half of them)."""
+    ref = str(120_400_000_000_000_000 + _basis(ad.ref, day.isoformat(), str(n)) * 100 + n)
+    who = _basis(ref, "who")
+    name = _LEAD_NAMES[who % len(_LEAD_NAMES)]
+    values = {
+        "full_name": name,
+        "phone_number": f"+9198{_basis(ref, 'phone'):04d}{who % 10_000:04d}",
+        "email": f"{name.split()[0].lower()}.{who % 1000}@example.com",
+        "city": _LEAD_CITIES[who % len(_LEAD_CITIES)],
+    }
+    asked = {"phone": "phone_number"}
+    data = [{"name": asked.get(f, f), "values": [values[asked.get(f, f)]]} for f in form.fields]
+    data += [{"name": q.key, "values": [f"Answer {n + 1}"]} for q in form.questions]
+    moment = datetime.combine(day, datetime.min.time()).replace(
+        hour=9 + (n * 3) % 12, tzinfo=ZoneInfo(a.time_zone)
+    )
+    item: dict[str, Any] = {
+        "id": ref,
+        "created_time": moment.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "ad_id": ad.ref,
+        "form_id": ad.form_ref,
+        "field_data": data,
+    }
+    if form.consent:
+        item["custom_disclaimer_responses"] = [
+            {"checkbox_key": meta.CONSENT_BOX, "is_checked": _basis(ref, "yes") % 2 == 0}
+        ]
+    return item
+
+
 def _impressions(c: _Campaign, day: date, amount: int, currency: str) -> tuple[int, int]:
     """A plausible audience for the spend: CPM 150 to 350 currency units, CTR 0.8 to 2.5%."""
     cpm = 150 + 200 * _basis(c.ref, day.isoformat(), "cpm") // 10_000
@@ -784,6 +837,59 @@ class SimulatedMetaAds(_SimulatedAds):
         form_objectives=meta.FORM_OBJECTIVES,
     )
     _sample_objective = "OUTCOME_TRAFFIC"
+
+    def __init__(self) -> None:
+        super().__init__()
+        # Leads come from the forms in its ads (resource ``ad_leads``).
+        self.profile = dataclasses.replace(
+            self.profile,
+            sync_resources=(ads.SPEND, ads.LEADS),
+            metrics=(*self.profile.metrics, "leads"),
+        )
+
+    async def sync(self, account: Account, resource: str, window: SyncWindow) -> SyncResult:
+        if resource != ads.LEADS:
+            return await super().sync(account, resource, window)
+        a = self._open(account)
+        today = self.today(a.time_zone)
+        items: list[dict[str, Any]] = []
+        counts: dict[tuple[str, date], int] = {}
+        for c in a.campaigns:
+            for g in c.groups:
+                for ad in g.ads:
+                    if ad.form_ref is None or ad.destination.form is None:
+                        continue
+                    day = window.start
+                    while day <= min(window.end, today):
+                        n = _leads_on(c, ad, day) if c.was_on(day) else 0
+                        if c.was_on(day):
+                            counts[(c.ref, day)] = counts.get((c.ref, day), 0) + n
+                        items += [_lead_item(a, ad, ad.destination.form, day, i) for i in range(n)]
+                        day += timedelta(days=1)
+        raw = _dump({"data": items, "paging": {}})
+        by_form: dict[str, list[dict[str, Any]]] = {}
+        for item in items:
+            by_form.setdefault(item["form_id"], []).append(item)
+        read = tuple(
+            lead
+            for form_ref, listed in by_form.items()
+            for lead in meta.leads(_dump({"data": listed}), form_ref)
+        )
+        # Every day a form ad ran, its leads counted (0 is a day it ran and none came).
+        drafts = tuple(
+            ObservationDraft(
+                "leads",
+                value=n,
+                period_start=day,
+                period_end=day,
+                grain="day",
+                channel=self.channel,
+                entity_type="ad_campaign",
+                entity_id=ref,
+            )
+            for (ref, day), n in sorted(counts.items())
+        )
+        return SyncResult(raw, "application/json", drafts, ad_leads=read)
 
     def _new_id(self, account: _AdAccount, kind: str) -> str:
         seed = int(hashlib.sha256(f"{account.ref}|{kind}".encode()).hexdigest()[:8], 16)

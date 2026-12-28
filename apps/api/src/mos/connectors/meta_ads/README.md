@@ -169,5 +169,43 @@ form's key is `<campaign_key>:f1`), and reads its id back from the creative's ca
 action (`AdRead.form_ref`, kept as `advertisement.lead_form_ref`). Not stated on the pages
 read: how long greeting and ice-breaker texts may be (the product takes 300 and 80
 characters) and whether a lead form can be changed once made (the product never changes
-one; a new form needs a new campaign). Reading leads in (webhook `leadgen` and
-`/{form_id}/leads`) is the next part.
+one; a new form needs a new campaign).
+
+### Reading the people ads bring (part 2)
+
+Docs read on 2026-12-28:
+
+- Retrieving Leads: https://developers.facebook.com/docs/marketing-api/guides/lead-ads/retrieving/
+  (`GET /{form_id}/leads` with `fields=created_time,id,ad_id,form_id,field_data` and
+  `filtering` on `time_created`; `GET /{leadgen_id}` for one; `field_data` is a list of
+  `{name, values}`; the answers to a form's own checkboxes come only when
+  `custom_disclaimer_responses` is asked for, as `{checkbox_key, is_checked}`; needs
+  leads_retrieval, pages_manage_metadata, pages_read_engagement, pages_show_list,
+  ads_management and a Page token of someone who can ADVERTISE on the Page).
+- Webhooks for Lead Ads: https://developers.facebook.com/docs/marketing-api/guides/lead-ads/quickstart/webhooks-integration/
+  (object `page`, field `leadgen`, value `{leadgen_id, page_id, form_id, adgroup_id,
+  ad_id, created_time}`; the Page is subscribed with `POST /{page_id}/subscribed_apps`
+  `subscribed_fields=leadgen`; the body names the lead only, so it is read by its id).
+- WhatsApp Cloud API messages webhook: https://developers.facebook.com/docs/whatsapp/cloud-api/webhooks/reference/messages/
+  (a message sent through a click-to-WhatsApp ad carries `referral` with `source_type`
+  "ad", `source_id` the ad's id, `source_url`, `headline`, `body`, `media_type` and
+  `ctwa_clid`).
+
+`parse.lead`, `parse.leads` (refuses a lead of another form), `parse.leadgen_ids` (the
+webhook's ids) and the sync resource `ad_leads` (`connectors.ads.LEADS`). The practice
+account serves it: 0 to 3 made-up leads a day for each form ad on the days its campaign
+was on, `example.com` addresses and made-up numbers, the consent box ticked for about
+half, and a `leads` count per campaign and day (0 counted on a day it ran). Not built
+yet: the live connector's webhook route and its `/{form_id}/leads` read, which wait for
+the owner's Meta app (see "What the owner sets up at Meta" below).
+
+### What the owner sets up at Meta (live, not needed for the practice account)
+
+1. A Meta app (type Business) with App Review passed for ads_management, ads_read,
+   pages_manage_ads, pages_read_engagement, pages_show_list, leads_retrieval and
+   pages_manage_metadata, and business verification done.
+2. The app in Live mode: an app in Development mode cannot retrieve leads.
+3. The Facebook Page linked to the WhatsApp Business number the chat ads open.
+4. The Page subscribed to the app's `leadgen` webhook (the product will do this with
+   `POST /{page_id}/subscribed_apps` once the live connector is built).
+5. A system user token for the ad account and Page, kept in the vault (never in code).

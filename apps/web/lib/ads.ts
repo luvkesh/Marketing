@@ -346,6 +346,13 @@ export function destinationOf(form: FormData, where: Destination): DestinationPa
         return { key, label: label.slice(0, 80) };
       });
     const consent = text(form, "form_consent").trim();
+    const channel = text(form, "form_consent_channel") === "email" ? "email" : "whatsapp";
+    if (consent && channel === "whatsapp" && !fields.includes("phone")) {
+      return { error: "Offers on WhatsApp go to a phone number: ask for one in the form, or send offers by email." };
+    }
+    if (consent && channel === "email" && !fields.includes("email")) {
+      return { error: "Offers by email go to an email address: ask for one in the form, or send offers on WhatsApp." };
+    }
     const picked = text(form, "form_button");
     const button = (["SIGN_UP", "GET_QUOTE", "LEARN_MORE", "APPLY_NOW", "SUBSCRIBE"] as const).find((b) => b === picked) ?? "SIGN_UP";
     return {
@@ -357,6 +364,7 @@ export function destinationOf(form: FormData, where: Destination): DestinationPa
         privacy_text: "Privacy policy",
         thank_you: thanks,
         ...(consent ? { consent } : {}),
+        consent_channel: channel,
         button,
       },
     };
@@ -791,6 +799,7 @@ const SUGGESTED_KPI: Record<string, string> = {
   OUTCOME_TRAFFIC: "cpc",
   OUTCOME_AWARENESS: "cpm",
   OUTCOME_ENGAGEMENT: "ctr",
+  OUTCOME_LEADS: "cpl",
   SEARCH: "cpc",
   DISPLAY: "cpm",
   VIDEO: "cpm",
@@ -957,4 +966,46 @@ export function campaignAccounts(
     out.push({ id: c.integration_account_id, label: a ? `${label(a.platform)}: ${a.display_name}` : "An ad account" });
   }
   return out;
+}
+
+export type AdLeads = Schemas["AdLeadsOut"];
+export type AdLead = Schemas["AdLeadOut"];
+
+/** The last ``days`` days up to ``today`` (YYYY-MM-DD, the campaign's zone), oldest first,
+ * each with its forms and chats; a day with none counts 0 here because every lead the
+ * campaign brought is a row we keep (these are our own records, not a platform number). */
+export function leadDays(leads: AdLeads, today: string, days = 14): { day: string; forms: number; chats: number }[] {
+  const by = new Map<string, { forms: number; chats: number }>();
+  for (const d of leads.days) {
+    const row = by.get(d.day) ?? { forms: 0, chats: 0 };
+    if (d.kind === "form") row.forms += d.count;
+    else row.chats += d.count;
+    by.set(d.day, row);
+  }
+  const end = new Date(`${today}T00:00:00Z`);
+  return Array.from({ length: days }, (_, n) => {
+    const at = new Date(end);
+    at.setUTCDate(end.getUTCDate() - (days - 1 - n));
+    const day = at.toISOString().slice(0, 10);
+    return { day, ...(by.get(day) ?? { forms: 0, chats: 0 }) };
+  });
+}
+
+/** What a lead's row says under the name: how they came, and what they gave. */
+export function leadNote(lead: AdLead): string {
+  const how = lead.kind === "form" ? "Sent the form" : "Started a WhatsApp chat";
+  const reach = [lead.has_phone ? "phone" : null, lead.has_email ? "email" : null].filter(Boolean);
+  const gave = reach.length ? ` · gave ${reach.join(" and ")}` : "";
+  const yes = lead.consented === true ? " · said yes to offers" : "";
+  return `${how}${gave}${yes}`;
+}
+
+/** A name's initials for the round mark ("AR"), or a mark for a chat with no name. */
+export function initials(name: string | null | undefined): string {
+  const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "?";
+  return parts
+    .slice(0, 2)
+    .map((p) => p[0]!.toUpperCase())
+    .join("");
 }

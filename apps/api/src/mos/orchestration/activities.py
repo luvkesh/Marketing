@@ -2,12 +2,13 @@
 and calls the owning module's service, exactly as an API request would."""
 
 import asyncio
+import importlib
 import logging
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, time, timedelta
-from typing import Final, Literal
+from typing import Final, Literal, cast
 from uuid import UUID
 
 from redis.asyncio import Redis
@@ -19,6 +20,7 @@ from temporalio.exceptions import ApplicationError
 from mos.ads import budget_stops, spend_checks
 from mos.ads import decisions as ad_decisions
 from mos.ads import launch as ad_launch
+from mos.ads import leads as ad_leads
 from mos.ads import outcomes as ad_outcomes
 from mos.ads import pausing as ad_pausing
 from mos.audit import service as audit
@@ -212,6 +214,17 @@ def as_application_error(problem: ProblemError) -> ApplicationError:
     )
 
 
+def lead_hunter_signal() -> ad_leads.Note | None:
+    """Lead Hunter's hand-over for people ads bring (``mos.leads.api.note_contact_signal``),
+    looked up by name: it lands in its own change, and until then nobody is told."""
+    try:
+        module = importlib.import_module("mos.leads.api")
+    except ModuleNotFoundError:
+        return None
+    found = getattr(module, "note_contact_signal", None)
+    return cast(ad_leads.Note, found) if callable(found) else None
+
+
 async def sync_and_keep(
     maker: async_sessionmaker[AsyncSession],
     store: ObjectStore,
@@ -242,6 +255,14 @@ async def sync_and_keep(
                 await whatsapp_inbox.ingest(
                     session, ctx, row, outcome.ingest.run.id, outcome.whatsapp_messages
                 )
+                # After the ingest, which made each sender's contact.
+                chats = await ad_leads.keep_chat_starts(
+                    session, ctx, row, outcome.whatsapp_messages
+                )
+                await ad_leads.hand_over(session, ctx, chats, lead_hunter_signal())
+            if outcome.ingest is not None and outcome.ad_leads:
+                forms = await ad_leads.keep_form_leads(session, ctx, row, outcome.ad_leads)
+                await ad_leads.hand_over(session, ctx, forms, lead_hunter_signal())
             if outcome.ingest is not None and outcome.whatsapp_statuses:
                 await whatsapp_statuses.ingest(session, ctx, row, outcome.whatsapp_statuses)
             if outcome.ingest is not None and request.resource == SEARCH_QUERY_PAGES:

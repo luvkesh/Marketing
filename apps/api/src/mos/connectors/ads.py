@@ -106,6 +106,8 @@ FORM_BUTTONS: Final = ("SIGN_UP", "GET_QUOTE", "LEARN_MORE", "APPLY_NOW", "SUBSC
 MAX_QUESTIONS: Final = 3
 MAX_LABEL: Final = 80
 MAX_PRIVACY_TEXT: Final = 70  # leadgen_forms privacy_policy.link_text
+# A form's consent box agrees to offers on one channel, whose address the form asks for.
+CONSENT_CHANNELS: Final = {"whatsapp": "phone", "email": "email"}
 
 CREATE: Final = "ads.create_campaign"
 BUDGET: Final = "ads.budget_change"
@@ -115,6 +117,8 @@ CREATIVE: Final = "ads.creative_swap"
 AUDIENCE: Final = "ads.audience_change"
 ACTIONS: Final = (CREATE, BUDGET, PAUSE, RESUME, CREATIVE, AUDIENCE)
 SPEND: Final = "campaign_spend"
+# Leads from the forms in the account's ads (Meta: ``/{form_id}/leads``), by day sent.
+LEADS: Final = "ad_leads"
 MAX_NAME: Final = 200
 MAX_DAYS: Final = 366
 _TAG = re.compile(r" \[mos ([0-9a-f]{10})\]$")
@@ -471,6 +475,9 @@ class LeadForm:
     privacy_text: str
     thank_you: str
     consent: str | None = None
+    # The channel a ticked consent box agrees to (``mos.contacts`` channels): its address
+    # must be one the form asks for.
+    consent_channel: str = "whatsapp"
 
     def stored(self) -> dict[str, Any]:
         return {
@@ -482,6 +489,7 @@ class LeadForm:
             "privacy_text": self.privacy_text,
             "thank_you": self.thank_you,
             "consent": self.consent,
+            "consent_channel": self.consent_channel,
         }
 
 
@@ -552,6 +560,12 @@ def read_form(raw: Any) -> LeadForm:
     if {q.key for q in questions} & set(FORM_FIELDS):
         raise PermanentError("a question's key is not one of the contact details")
     consent = raw.get("consent")
+    channel = str(raw.get("consent_channel") or "whatsapp")
+    if channel not in CONSENT_CHANNELS:
+        raise PermanentError("a form's consent is for whatsapp or email")
+    if consent not in (None, "") and CONSENT_CHANNELS[channel] not in fields:
+        words = "phone number" if channel == "whatsapp" else "email address"
+        raise PermanentError(f"a form that asks to send offers by {channel} asks for a {words}")
     return LeadForm(
         _text(raw, "key", 160),
         _text(raw, "name", MAX_NAME - 20),
@@ -561,6 +575,7 @@ def read_form(raw: Any) -> LeadForm:
         _text(raw, "privacy_text", MAX_PRIVACY_TEXT),
         _text(raw, "thank_you", 500),
         None if consent in (None, "") else _text(raw, "consent", 500),
+        channel,
     )
 
 

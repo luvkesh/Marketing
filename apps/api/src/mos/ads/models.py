@@ -30,6 +30,8 @@
   makes is an ``ad_decision`` ``proposed`` by the agent (``review_id``), which a person
   approves (it is then asked of the Action Gateway as that person) or rejects; the agent
   never asks for anything itself. Rows are kept.
+- ``ad_lead`` (Form Funnel and Chat-Click Ads): a person who sent a form ad's form or
+  started a WhatsApp chat from a chat ad, as the brand's contact (``mos.ads.leads``).
 """
 
 from datetime import date, datetime
@@ -584,4 +586,62 @@ class AdReview(IdMixin, TimestampMixin, Base):
     dropped: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
     reason: Mapped[str | None] = mapped_column(String(1000))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    data_realm: Mapped[str] = mapped_column(String(10))
+
+
+LEAD_KINDS = ("form", "chat")
+
+
+class AdLead(IdMixin, TimestampMixin, Base):
+    """A person an ad brought (Form Funnel and Chat-Click Ads): one who sent the form in a
+    form ad (``form``: Meta's lead, by its id) or started a WhatsApp chat by tapping a chat
+    ad (``chat``: the first message, which carries the ad's id). The person is the brand's
+    contact (``contact_id``; a chat from someone Meta names only by its user id has none);
+    their contact details live on the contact, so ``answers`` keeps only the rest (the
+    form's own questions and the city). ``ad_campaign_id`` is the campaign the ad is in when
+    the product made it, else None (an ad made in Ads Manager). ``consented``: the form's
+    consent box was ticked (None: it had none, or a chat). Rows are kept; one per platform
+    id per account (``integration_account_id``: the ad account for a form, the WhatsApp
+    account for a chat), so a lead read twice is kept once."""
+
+    __tablename__ = "ad_lead"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "integration_account_id"],
+            [
+                "integration_account.organization_id",
+                "integration_account.brand_id",
+                "integration_account.id",
+            ],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "ad_campaign_id"],
+            ["ad_campaign.organization_id", "ad_campaign.brand_id", "ad_campaign.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "contact_id"],
+            ["contact.organization_id", "contact.brand_id", "contact.id"],
+        ),
+        UniqueConstraint("integration_account_id", "platform_lead_id"),
+        CheckConstraint(_in("kind", LEAD_KINDS), name="kind_valid"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint("jsonb_typeof(answers) = 'object'", name="answers_object"),
+        CheckConstraint("kind = 'form' OR consented IS NULL", name="consent_from_form"),
+        Index("ix_ad_lead_campaign", "organization_id", "ad_campaign_id", "received_at"),
+        Index("ix_ad_lead_brand", "organization_id", "brand_id", "received_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    integration_account_id: Mapped[UUID]
+    kind: Mapped[str] = mapped_column(String(8))
+    platform_lead_id: Mapped[str] = mapped_column(String(200))
+    ad_campaign_id: Mapped[UUID | None]
+    ad_ref: Mapped[str | None] = mapped_column(String(300))
+    form_ref: Mapped[str | None] = mapped_column(String(300))
+    contact_id: Mapped[UUID | None]
+    answers: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    consented: Mapped[bool | None]
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     data_realm: Mapped[str] = mapped_column(String(10))

@@ -191,6 +191,9 @@ class LeadFormIn(BaseModel):
     )
     thank_you: str = Field(min_length=1, max_length=500)
     consent: str | None = Field(default=None, max_length=500)
+    consent_channel: Literal["whatsapp", "email"] = Field(
+        default="whatsapp", description="What a ticked consent box agrees to: offers on it."
+    )
     button: Literal["SIGN_UP", "GET_QUOTE", "LEARN_MORE", "APPLY_NOW", "SUBSCRIBE"] = "SIGN_UP"
 
 

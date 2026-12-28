@@ -9,7 +9,7 @@ PYG, TWD and VND), while Insights report ``spend`` as a decimal string in curren
 
 import json
 from collections.abc import Mapping
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Final
 
 from mos.connectors import ads
@@ -24,6 +24,7 @@ from mos.connectors.sdk import (
     AdRead,
     AuthExpiredError,
     ConnectorError,
+    LeadRead,
     PermanentError,
     RateLimitedError,
     SpendDay,
@@ -526,3 +527,92 @@ def ad_sets(
         return tuple(out)
     except (KeyError, TypeError, ValueError):
         raise PermanentError("Meta returned an ad set or ad without its fields") from None
+
+
+# Leads from forms in ads (Retrieving Leads and Webhooks for Lead Ads, read 2026-12-28).
+
+# Profile questions as the lead's ``field_data`` names them; a form's own questions keep
+# their key.
+LEAD_FIELDS: Final[Mapping[str, str]] = {
+    "full_name": "full_name",
+    "email": "email",
+    "phone_number": "phone",
+    "phone": "phone",
+    "city": "city",
+}
+LEAD_FIELDS_ASKED: Final = "created_time,id,ad_id,form_id,field_data,custom_disclaimer_responses"
+
+
+def _lead_time(value: Any) -> datetime:
+    """``created_time`` is "2026-12-28T07:12:09+0000" when read, a Unix time in webhooks."""
+    if isinstance(value, int) or (isinstance(value, str) and value.isdigit()):
+        return datetime.fromtimestamp(int(value), UTC)
+    moment = _moment(value)
+    if moment is None:
+        raise ValueError("a lead without its time")
+    return moment.astimezone(UTC)
+
+
+def lead(item: Mapping[str, Any], form_ref: str | None = None) -> LeadRead:
+    """One lead (``GET /{lead_id}`` or an item of ``/{form_id}/leads``): ``field_data`` as
+    ``{name, values}``, and ``custom_disclaimer_responses`` as ``{checkbox_key,
+    is_checked}`` (asked for by its own field)."""
+    try:
+        answers: dict[str, str] = {}
+        for field in item.get("field_data") or []:
+            name = str(field["name"])
+            values = [str(v) for v in field.get("values") or [] if str(v).strip()]
+            if values:
+                answers[LEAD_FIELDS.get(name, name)] = ", ".join(values)[:1000]
+        boxes = item.get("custom_disclaimer_responses")
+        consented = None
+        if isinstance(boxes, list):
+            consented = any(
+                str(b.get("checkbox_key")) == CONSENT_BOX and _ticked(b.get("is_checked"))
+                for b in boxes
+            )
+        return LeadRead(
+            platform_lead_id=str(item["id"]),
+            form_ref=str(item.get("form_id") or form_ref or ""),
+            ad_ref=str(item["ad_id"]) if item.get("ad_id") else None,
+            created_at=_lead_time(item["created_time"]),
+            answers=answers,
+            consented=consented,
+        )
+    except (KeyError, TypeError, ValueError, AttributeError):
+        raise PermanentError("Meta returned a lead without its fields") from None
+
+
+def _ticked(value: Any) -> bool:
+    return value is True or str(value).lower() in ("true", "1")
+
+
+def leads(raw: bytes, form_ref: str) -> tuple[LeadRead, ...]:
+    """``GET /{form_id}/leads`` (``filtering`` by ``time_created`` GREATER_THAN the window's
+    start); a lead whose form is not this one is refused."""
+    body = _json(raw)
+    if not isinstance(body, Mapping) or not isinstance(body.get("data"), list):
+        raise PermanentError("Meta returned leads without data")
+    out = tuple(lead(item, form_ref) for item in body["data"])
+    if any(x.form_ref != form_ref for x in out):
+        raise PermanentError("Meta returned a lead of another form")
+    return out
+
+
+def leadgen_ids(raw: bytes) -> tuple[tuple[str, str, str], ...]:
+    """A ``leadgen`` webhook body (``object`` page): each change's (``leadgen_id``,
+    ``page_id``, ``form_id``), to read the lead by its id."""
+    body = _json(raw)
+    try:
+        if body.get("object") != "page":
+            return ()
+        out = []
+        for entry in body.get("entry") or []:
+            for change in entry.get("changes") or []:
+                if change.get("field") != "leadgen":
+                    continue
+                value = change["value"]
+                out.append((str(value["leadgen_id"]), str(value["page_id"]), str(value["form_id"])))
+        return tuple(out)
+    except (KeyError, TypeError, AttributeError):
+        raise PermanentError("the leadgen webhook body is not readable") from None

@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from mos.ads import budget_stops, campaigns, decisions, groups, launch, pausing
+from mos.ads import budget_stops, campaigns, decisions, groups, launch, leads, pausing
 from mos.ads.models import AdCampaign, AdDecision, AdGroup, Advertisement
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
@@ -22,6 +22,8 @@ router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["ads"])
 
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 Manage = Annotated[BrandScope, Depends(brand_scope("ads.manage"))]
+# The people a campaign brought are the brand's contacts: read with the contacts right.
+People = Annotated[BrandScope, Depends(brand_scope("contacts.read"))]
 # The same as mos.ads.models.CAMPAIGN_STATUSES (a test keeps them equal).
 CampaignStatus = Literal["draft", "launching", "active", "paused", "ended", "failed", "cancelled"]
 # The same as mos.ads.models.LAUNCH_STATES.
@@ -424,6 +426,75 @@ async def list_ad_groups(campaign_id: UUID, s: Read, maker: Maker) -> list[AdGro
     async with tenant_session(s.ctx, maker) as session:
         c = await campaigns.get(session, s.brand_id, campaign_id)
         return [_group(g, ads) for g, ads in await groups.of_campaign(session, c.id)]
+
+
+class AdLeadOut(BaseModel):
+    """One person the campaign's ads brought: a form they sent (``form``) or a WhatsApp chat
+    they started from the ad (``chat``). Their details are on the contact (``contact_id``;
+    None for a chat from someone Meta names only by its user id); ``answers`` are the
+    form's other answers; ``consented`` whether they ticked the form's consent box (None:
+    no box, or a chat)."""
+
+    id: UUID
+    kind: Literal["form", "chat"]
+    received_at: datetime
+    contact_id: UUID | None
+    name: str | None
+    has_phone: bool
+    has_email: bool
+    answers: dict[str, str]
+    consented: bool | None
+    data_realm: str
+
+
+class AdLeadDayOut(BaseModel):
+    day: date
+    kind: Literal["form", "chat"]
+    count: int
+
+
+class AdLeadsOut(BaseModel):
+    """The people the campaign's ads brought, as kept here (rows, not a platform number:
+    the platform's lead count and cost per lead come through Results). ``forms`` and
+    ``chats`` count every one; ``days`` counts them by day in the campaign's time zone
+    (a day with none is left out); ``leads`` are the newest 50."""
+
+    forms: int
+    chats: int
+    days: list[AdLeadDayOut]
+    leads: list[AdLeadOut]
+
+
+@router.get("/brands/{brand_id}/ad-campaigns/{campaign_id}/leads", response_model=AdLeadsOut)
+async def list_ad_leads(campaign_id: UUID, s: People, maker: Maker) -> AdLeadsOut:
+    """Who the campaign's form and chat ads brought (Form Funnel, Chat-Click Ads), newest
+    first. Needs the right to read contacts; 404 for a campaign not of this brand."""
+    async with tenant_session(s.ctx, maker) as session:
+        c = await campaigns.get(session, s.brand_id, campaign_id)
+        found = await leads.of_campaign(session, c)
+        return AdLeadsOut(
+            forms=found.counts.get(leads.FORM, 0),
+            chats=found.counts.get(leads.CHAT, 0),
+            days=[
+                AdLeadDayOut(day=d, kind=cast(Literal["form", "chat"], k), count=n)
+                for d, k, n in found.days
+            ],
+            leads=[
+                AdLeadOut(
+                    id=x.lead.id,
+                    kind=cast(Literal["form", "chat"], x.lead.kind),
+                    received_at=x.lead.received_at,
+                    contact_id=x.lead.contact_id,
+                    name=x.name,
+                    has_phone=x.has_phone,
+                    has_email=x.has_email,
+                    answers={str(k): str(v) for k, v in x.lead.answers.items()},
+                    consented=x.lead.consented,
+                    data_realm=x.lead.data_realm,
+                )
+                for x in found.shown
+            ],
+        )
 
 
 @router.get("/brands/{brand_id}/ad-campaigns/{campaign_id}/spend", response_model=AdSpendOut)

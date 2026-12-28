@@ -16,6 +16,7 @@ from mos.core.config import Settings
 from mos.model_gateway.media import (
     Keyframe,
     MediaRoute,
+    SpeechTrack,
     VideoRequest,
     build_media_gateway,
 )
@@ -270,3 +271,144 @@ def test_kling_goes_in_front_of_luma_when_a_key_is_set() -> None:
     only = build_media_gateway(no_bucket)
     assert only is not None
     assert only.video_routes == (KLING,)
+
+
+# --- talking clips (Higgsfield Speak v2, ADR-045) -------------------------------------------
+
+SPEAK = MediaRoute("higgsfield", "higgsfield-speak-v2")
+JOB_SET = "9b2e4c1a-7d3f-4e6b-a1c2-5f8e0d9b3a71"
+WAV = b"RIFF\x24\x00\x00\x00WAVEfmt " + b"\x00" * 40
+
+
+def _talking_fake(statuses: list[dict[str, Any]]) -> Fake:
+    uploads: dict[str, str] = {}
+
+    def upload_url(request: httpx.Request) -> httpx.Response:
+        kind = json.loads(request.content)["content_type"]
+        name = "voice.wav" if kind == "audio/wav" else "face.jpg"
+        uploads[kind] = name
+        return httpx.Response(
+            200,
+            json={
+                "upload_url": f"https://uploads.example-cdn.com/put/{name}",
+                "public_url": f"https://files.example-cdn.com/{name}",
+            },
+        )
+
+    answers = iter(statuses)
+    return Fake(
+        {
+            ("POST", f"{API}/files/generate-upload-url"): upload_url,
+            ("PUT", "https://uploads.example-cdn.com/put/face.jpg"): (200, b""),
+            ("PUT", "https://uploads.example-cdn.com/put/voice.wav"): (200, b""),
+            ("POST", f"{API}/v1/speak/higgsfield"): (200, {"id": JOB_SET, "jobs": []}),
+            ("GET", f"{API}/v1/job-sets/{JOB_SET}"): lambda r: httpx.Response(
+                200, json=next(answers)
+            ),
+            ("GET", "https://files.example-cdn.com/out.mp4"): (200, MP4),
+        }
+    )
+
+
+async def test_a_talking_clip_sends_the_face_and_the_voice_as_the_sdk_does() -> None:
+    fake = _talking_fake(
+        [
+            {"id": JOB_SET, "jobs": [{"status": "in_progress"}]},
+            {
+                "id": JOB_SET,
+                "jobs": [
+                    {
+                        "status": "completed",
+                        "results": {"raw": {"url": "https://files.example-cdn.com/out.mp4"}},
+                    }
+                ],
+            },
+            {
+                "id": JOB_SET,
+                "jobs": [
+                    {
+                        "status": "completed",
+                        "results": {"raw": {"url": "https://files.example-cdn.com/out.mp4"}},
+                    }
+                ],
+            },
+        ]
+    )
+    provider = fake.provider()
+    request = VideoRequest(
+        "She speaks to the camera, warm and calm",
+        aspect_ratio="9:16",
+        seconds=10,
+        start_frame=Keyframe(jpeg(), "image/jpeg", 720, 1280),
+        speech=SpeechTrack(WAV),
+    )
+    job = await provider.start_video(SPEAK, request, "tok-talk")
+    assert job == f"speak-{JOB_SET}"
+    sent = fake.sent("POST", f"{API}/v1/speak/higgsfield")
+    # The v1 endpoints take the key in two headers, not the Authorization one.
+    assert (sent.headers["hf-api-key"], sent.headers["hf-secret"]) == ("kid", "ksecret")
+    assert "Authorization" not in sent.headers
+    assert json.loads(sent.content) == {
+        "params": {
+            "input_image": {
+                "type": "image_url",
+                "image_url": "https://files.example-cdn.com/face.jpg",
+            },
+            "input_audio": {
+                "type": "audio_url",
+                "audio_url": "https://files.example-cdn.com/voice.wav",
+            },
+            "prompt": "She speaks to the camera, warm and calm",
+            "quality": "mid",
+            "duration": 10,
+        }
+    }
+    assert (await provider.video_state(SPEAK, job)).state == "running"
+    assert (await provider.video_state(SPEAK, job)).state == "succeeded"
+    made = await provider.fetch_video(SPEAK, job, 1_000_000)
+    assert made.content == MP4
+    calls = len(fake.requests)
+    await provider.discard_video(SPEAK, job)  # a v1 job set has no delete call
+    assert len(fake.requests) == calls
+
+
+async def test_a_talking_clip_needs_its_voice_and_a_refused_one_says_so() -> None:
+    with pytest.raises(ValueError, match="5, 10 or 15"):
+        VideoRequest("x", seconds=9, speech=SpeechTrack(WAV))
+    with pytest.raises(ValueError, match="WAV"):
+        SpeechTrack(b"ID3", "audio/mpeg")
+    with pytest.raises(ProviderRejectedError):
+        await (
+            _talking_fake([])
+            .provider()
+            .start_video(SPEAK, VideoRequest("x", seconds=5, speech=SpeechTrack(WAV)), "t")
+        )
+    fake = _talking_fake([{"id": JOB_SET, "jobs": [{"status": "nsfw"}]}])
+    state = await fake.provider().video_state(SPEAK, f"speak-{JOB_SET}")
+    assert (state.state, state.error_kind) == ("failed", "content_filtered")
+
+
+def test_talking_clips_and_own_voices_are_on_with_their_keys() -> None:
+    hosted = Settings(
+        environment="staging",
+        av_scanner="clamd",
+        embedding_provider="bedrock_cohere",
+        execution_token_secret=SecretStr("s" * 40),
+        media_provider="bedrock",
+    )
+    plain = build_media_gateway(hosted)
+    assert plain is not None
+    assert (plain.talking_routes, plain.own_voice_routes) == ((), ())
+    gateway = build_media_gateway(
+        hosted.model_copy(
+            update={
+                "media_higgsfield_api_key": SecretStr(KEY),
+                "media_elevenlabs_api_key": SecretStr("xi-key"),
+            }
+        )
+    )
+    assert gateway is not None
+    assert gateway.talking_routes == (SPEAK,)
+    assert gateway.own_voice_routes == (MediaRoute("elevenlabs", "eleven_multilingual_v2"),)
+    # Polly still reads every voice that is not a person's own.
+    assert gateway.speech_routes == (MediaRoute("polly", "generative"),)

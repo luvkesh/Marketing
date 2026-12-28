@@ -438,6 +438,84 @@ async def of_whatsapp_sender(
     return found
 
 
+async def of_ad_lead(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    *,
+    email: str | None,
+    phone: str | None,
+    name: str | None,
+    realm: str,
+) -> Contact | None:
+    """The brand's contact with an address a person gave in a form inside an ad, made when
+    there is none (``source`` ad_form, no consent: sending the form is not consent to
+    marketing; a ticked consent box is recorded by the caller). An existing contact is
+    found by phone first, then email, and keeps its own details. None when neither address
+    can be read. The system makes it, so nobody is its creator."""
+    try:
+        read_email = addresses.email(email) if email else None
+    except addresses.AddressError:
+        read_email = None
+    try:
+        read_phone = addresses.phone(phone) if phone else None
+    except addresses.AddressError:
+        read_phone = None
+    if read_email is None and read_phone is None:
+        return None
+    email_hash = addresses.address_hash(ctx.org_id, "email", read_email) if read_email else None
+    phone_hash = addresses.address_hash(ctx.org_id, "phone", read_phone) if read_phone else None
+
+    async def found() -> Contact | None:
+        for column, value in ((Contact.phone_hash, phone_hash), (Contact.email_hash, email_hash)):
+            if value is None:
+                continue
+            row: Contact | None = await session.scalar(
+                select(Contact).where(Contact.brand_id == brand_id, column == value)
+            )
+            if row is not None:
+                return row
+        return None
+
+    known = await found()
+    if known is not None:
+        return known
+    made = await session.scalar(
+        insert(Contact)
+        .values(
+            id=uuid7(),
+            organization_id=ctx.org_id,
+            brand_id=brand_id,
+            email=read_email,
+            email_hash=email_hash,
+            phone=read_phone,
+            phone_hash=phone_hash,
+            name=(nfc(" ".join((name or "").split()))[:MAX_NAME] or None),
+            tags=[],
+            source="ad_form",
+            data_realm=realm,
+        )
+        # Made by another read at the same moment: found below.
+        .on_conflict_do_nothing()
+        .returning(Contact.id)
+    )
+    if made is not None:
+        await audit.record(
+            session,
+            ctx,
+            "contacts.contact_added",
+            "contact",
+            made,
+            {
+                "email": read_email is not None,
+                "phone": read_phone is not None,
+                "tags": 0,
+                "source": "ad_form",
+            },
+        )
+    return await found()
+
+
 async def get(session: AsyncSession, brand_id: UUID, contact_id: UUID) -> Contact:
     contact = await session.get(Contact, contact_id)
     if contact is None or contact.brand_id != brand_id:

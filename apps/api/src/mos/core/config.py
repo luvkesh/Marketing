@@ -56,6 +56,9 @@ class Settings(BaseSettings):
     # How often comments are read between scheduled rounds while a brand has First Hello on
     # (AccountSync fast reads): the most a new comment waits before First Hello sees it.
     first_hello_read_seconds: int = Field(default=120, ge=30, le=3_600)
+    # How often Lead Hunter reads new comments, messages and sign-ups and sends follow-up
+    # alerts that are due.
+    lead_hunts_interval_minutes: int = Field(default=15, ge=1, le=60)
     # Decision scoring (backlog 8.2.2): how much a candidate must beat keeping a campaign as
     # it is by (in weighted standard errors), in two evaluations in a row, to be proposed.
     optimization_switch_margin: Decimal = Field(default=Decimal("1.0"), ge=0, le=100)
@@ -332,6 +335,11 @@ class Settings(BaseSettings):
     # Kling 3.0 video through the Higgsfield API ("<key id>:<key secret>"), routed before
     # Luma Ray2 when the chosen provider is Bedrock (owner, 2026-12-20).
     media_higgsfield_api_key: SecretStr | None = None
+    # "Starring You" (ADR-045): a person's own cloned voice through ElevenLabs Instant Voice
+    # Cloning. The key's plan must be Starter or higher: the free plan has no voice cloning
+    # and no commercial licence (elevenlabs.io/pricing, read 2026-12-28). None turns own
+    # voices off. Talking clips use the Higgsfield key above (Speak v2).
+    media_elevenlabs_api_key: SecretStr | None = None
     # Web page capture for research (backlog 3.1.3) refuses private addresses. Local and CI
     # runs serve their test pages on this machine, so they may turn the check off; refused
     # in staging and production.

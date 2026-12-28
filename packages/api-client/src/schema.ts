@@ -310,6 +310,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/book/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Booking Page
+         * @description What a lead's booking page shows. Changes nothing.
+         */
+        get: operations["read_booking_page_api_v1_book__token__get"];
+        put?: never;
+        /**
+         * Book On Page
+         * @description The lead books one of the free times (a call already booked moves to it). 409
+         *     ``time_taken`` when someone took it first; 429 past the request limit.
+         */
+        post: operations["book_on_page_api_v1_book__token__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ingest/orgs/{org_id}/brands/{brand_id}/checkouts": {
         parameters: {
             query?: never;
@@ -1031,6 +1056,27 @@ export interface paths {
          *     ``integration_not_connected``, ``checks_failed``.
          */
         post: operations["launch_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__launch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ad Leads
+         * @description Who the campaign's form and chat ads brought (Form Funnel, Chat-Click Ads), newest
+         *     first. Needs the right to read contacts; 404 for a campaign not of this brand.
+         */
+        get: operations["list_ad_leads_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__leads_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5767,6 +5813,181 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/booking-times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Booking Times
+         * @description When the brand takes calls (or the starting values when nothing is saved).
+         */
+        get: operations["get_booking_times_api_v1_orgs__org_id__brands__brand_id__lead_hunter_booking_times_get"];
+        /**
+         * Save Booking Times
+         * @description Saves what is sent over what is kept. Turning calls on needs some hours.
+         */
+        put: operations["save_booking_times_api_v1_orgs__org_id__brands__brand_id__lead_hunter_booking_times_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Bookings
+         * @description The brand's calls starting from ``from`` up to ``to`` (at most 62 days), soonest
+         *     first; cancelled ones only with ``cancelled=true``.
+         */
+        get: operations["list_bookings_api_v1_orgs__org_id__brands__brand_id__lead_hunter_bookings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/bookings/{booking_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Booking
+         * @description Cancels a booked call; the lead's stage is worked out again.
+         */
+        post: operations["cancel_booking_api_v1_orgs__org_id__brands__brand_id__lead_hunter_bookings__booking_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/hunts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Hunt
+         * @description Read the comments, messages and sign-ups stored since the last hunt and keep the
+         *     people who showed a buying signal as leads. Reads only; nothing is sent.
+         */
+        post: operations["run_hunt_api_v1_orgs__org_id__brands__brand_id__lead_hunter_hunts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Hunted Leads
+         * @description The brand's leads in one stage (or all), newest signal first, with the count in each
+         *     stage; ``due=true`` lists only follow-ups whose time has come, soonest first. Demo leads
+         *     are listed only with ``realm=demo``.
+         */
+        get: operations["list_hunted_leads_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads_get"];
+        put?: never;
+        /**
+         * Add Hunted Lead
+         * @description Add one of the brand's contacts as a lead by hand; an existing lead is kept.
+         */
+        post: operations["add_hunted_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads/{lead_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Hunted Lead */
+        get: operations["get_hunted_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Hunted Lead
+         * @description A person's check (what they need, when, whether the budget fits), note, owner or
+         *     stage. A stage a person sets stays until they hand it back with ``auto``.
+         */
+        patch: operations["update_hunted_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads/{lead_id}/booking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Booking Link
+         * @description The lead's booking page address and their calls, newest first.
+         */
+        get: operations["get_booking_link_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__booking_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads/{lead_id}/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Book For Lead
+         * @description A team member books a free time for the lead (after a call or a chat). 409
+         *     ``time_taken`` when the time is no longer free.
+         */
+        post: operations["book_for_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__bookings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/leads": {
         parameters: {
             query?: never;
@@ -7767,6 +7988,29 @@ export interface paths {
         put?: never;
         /** Archive Presenter */
         post: operations["archive_presenter_api_v1_orgs__org_id__brands__brand_id__presenters__presenter_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/presenters/{presenter_id}/erase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Erase Presenter
+         * @description Deletes the person's face and voice for good: their own voice at the provider, their
+         *     photos and recording. Videos already made stay until deleted. 409 ``presenter_in_use``
+         *     while a video with them is being made; 503 ``voice_lab_unavailable`` when the voice
+         *     cannot be deleted just now (nothing is deleted then).
+         */
+        post: operations["erase_presenter_api_v1_orgs__org_id__brands__brand_id__presenters__presenter_id__erase_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10425,6 +10669,51 @@ export interface paths {
          *     409 ``not_alerted``, ``already_acknowledged``.
          */
         post: operations["acknowledge_spend_check_api_v1_orgs__org_id__brands__brand_id__spend_checks__check_id__acknowledge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/starring-you": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Starring You */
+        get: operations["starring_you_api_v1_orgs__org_id__brands__brand_id__starring_you_get"];
+        put?: never;
+        /**
+         * Add Starring You
+         * @description The signed-in member stars in the brand's videos: their photos and their own voice,
+         *     cloned from a recording that starts with the consent script read aloud. 422
+         *     ``consent_required``, ``photo_unusable``, ``recording_unusable``, ``voice_refused``;
+         *     409 ``already_starring``; 503 ``no_own_voice_provider``, ``voice_lab_unavailable``.
+         */
+        post: operations["add_starring_you_api_v1_orgs__org_id__brands__brand_id__starring_you_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/starring-you/recording": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Recording Upload
+         * @description An upload ticket for the member's own voice recording (Starring You, ADR-045): one
+         *     WAV file, checked like any upload, then used by ``POST .../starring-you``.
+         */
+        post: operations["start_recording_upload_api_v1_orgs__org_id__brands__brand_id__starring_you_recording_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13362,6 +13651,19 @@ export interface components {
             /** Data Realm */
             data_realm: string;
             /**
+             * Destination
+             * @description Where its ads send people: a website, a WhatsApp chat or a form in the ad.
+             * @enum {string}
+             */
+            destination: "website" | "whatsapp" | "lead_form";
+            /**
+             * Destination Detail
+             * @description A chat ad's greeting and ready questions, or a form ad's form and button.
+             */
+            destination_detail: {
+                [key: string]: unknown;
+            } | null;
+            /**
              * Destination Url
              * @description Where its ads link to.
              */
@@ -13561,6 +13863,79 @@ export interface components {
             status: "active" | "paused" | "removed";
             /** Version */
             version: number;
+        };
+        /** AdLeadDayOut */
+        AdLeadDayOut: {
+            /** Count */
+            count: number;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "form" | "chat";
+        };
+        /**
+         * AdLeadOut
+         * @description One person the campaign's ads brought: a form they sent (``form``) or a WhatsApp chat
+         *     they started from the ad (``chat``). Their details are on the contact (``contact_id``;
+         *     None for a chat from someone Meta names only by its user id); ``answers`` are the
+         *     form's other answers; ``consented`` whether they ticked the form's consent box (None:
+         *     no box, or a chat).
+         */
+        AdLeadOut: {
+            /** Answers */
+            answers: {
+                [key: string]: string;
+            };
+            /** Consented */
+            consented: boolean | null;
+            /** Contact Id */
+            contact_id: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Has Email */
+            has_email: boolean;
+            /** Has Phone */
+            has_phone: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "form" | "chat";
+            /** Name */
+            name: string | null;
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+        };
+        /**
+         * AdLeadsOut
+         * @description The people the campaign's ads brought, as kept here (rows, not a platform number:
+         *     the platform's lead count and cost per lead come through Results). ``forms`` and
+         *     ``chats`` count every one; ``days`` counts them by day in the campaign's time zone
+         *     (a day with none is left out); ``leads`` are the newest 50.
+         */
+        AdLeadsOut: {
+            /** Chats */
+            chats: number;
+            /** Days */
+            days: components["schemas"]["AdLeadDayOut"][];
+            /** Forms */
+            forms: number;
+            /** Leads */
+            leads: components["schemas"]["AdLeadOut"][];
         };
         /** AdMediaOut */
         AdMediaOut: {
@@ -14154,6 +14529,11 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Lead Form Ref
+             * @description The platform's id of the form in the ad.
+             */
+            lead_form_ref: string | null;
             /** Media */
             media: components["schemas"]["AdMediaOut"][];
             /** Name */
@@ -16025,6 +16405,218 @@ export interface components {
              */
             url: string;
         };
+        /** BookIn */
+        BookIn: {
+            /** Email */
+            email?: string | null;
+            /** Name */
+            name: string;
+            /** Note */
+            note?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /**
+             * Starts At
+             * Format: date-time
+             * @description One of the free times, with its time zone.
+             */
+            starts_at: string;
+        };
+        /** BookedCallOut */
+        BookedCallOut: {
+            /** Booked By */
+            booked_by: string | null;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Email */
+            email: string | null;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Lead Id
+             * Format: uuid
+             */
+            lead_id: string;
+            /**
+             * Lead Name
+             * @description The lead's name as the brand knows it.
+             */
+            lead_name: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+            /** Phone */
+            phone: string | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "booked" | "cancelled";
+            /**
+             * Via
+             * @enum {string}
+             */
+            via: "page" | "team";
+        };
+        /** BookedCallsOut */
+        BookedCallsOut: {
+            /** Calls */
+            calls: components["schemas"]["BookedCallOut"][];
+            /**
+             * Time Zone
+             * @description The brand's time zone, to draw the calls in.
+             */
+            time_zone: string;
+        };
+        /** BookingLinkOut */
+        BookingLinkOut: {
+            /** Bookings */
+            bookings: components["schemas"]["BookingOut"][];
+            /**
+             * Taking
+             * @description False: the page answers 404 until calls are turned on.
+             */
+            taking: boolean;
+            /**
+             * Url
+             * @description The lead's booking page. Send it in a reply to them.
+             */
+            url: string;
+        };
+        /** BookingOut */
+        BookingOut: {
+            /** Booked By */
+            booked_by: string | null;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Email */
+            email: string | null;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Lead Id
+             * Format: uuid
+             */
+            lead_id: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+            /** Phone */
+            phone: string | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "booked" | "cancelled";
+            /**
+             * Via
+             * @enum {string}
+             */
+            via: "page" | "team";
+        };
+        /** BookingTimesIn */
+        BookingTimesIn: {
+            /** Call Minutes */
+            call_minutes?: (15 | 20 | 30 | 45 | 60) | null;
+            /** Days Ahead */
+            days_ahead?: number | null;
+            /** Gap Minutes */
+            gap_minutes?: (0 | 5 | 10 | 15 | 30) | null;
+            /** Hours */
+            hours?: {
+                [key: string]: string[][];
+            } | null;
+            /** Notice Hours */
+            notice_hours?: number | null;
+            /** Taking */
+            taking?: boolean | null;
+            /** Title */
+            title?: string | null;
+            /** Where */
+            where?: string | null;
+        };
+        /** BookingTimesOut */
+        BookingTimesOut: {
+            /** Call Minutes */
+            call_minutes: number;
+            /** Days Ahead */
+            days_ahead: number;
+            /** Gap Minutes */
+            gap_minutes: number;
+            /**
+             * Hours
+             * @description ISO weekday ("1" Monday to "7" Sunday) to ["HH:MM", "HH:MM"] spans.
+             */
+            hours: {
+                [key: string]: string[][];
+            };
+            /** Notice Hours */
+            notice_hours: number;
+            /**
+             * Saved
+             * @description False: nothing saved yet; these are the starting values.
+             */
+            saved: boolean;
+            /**
+             * Taking
+             * @description Whether leads can book calls on their booking page.
+             */
+            taking: boolean;
+            /**
+             * Time Zone
+             * @description The brand's time zone, which the hours are in.
+             */
+            time_zone: string;
+            /** Title */
+            title: string;
+            /**
+             * Where
+             * @description How the call happens, as the lead reads it.
+             */
+            where: string;
+        };
         /** BrandCreate */
         BrandCreate: {
             /**
@@ -17718,6 +18310,9 @@ export interface components {
             budget_kind?: ("daily" | "lifetime") | null;
             /** Budget Minor */
             budget_minor?: number | null;
+            chat?: components["schemas"]["ChatIn"] | null;
+            /** Destination */
+            destination?: ("website" | "whatsapp" | "lead_form") | null;
             /** Destination Url */
             destination_url?: string | null;
             /** First Day */
@@ -17726,6 +18321,7 @@ export interface components {
             hypothesis?: string | null;
             /** Last Day */
             last_day?: string | null;
+            lead_form?: components["schemas"]["LeadFormIn"] | null;
             /** Name */
             name?: string | null;
             /** Objective */
@@ -18124,6 +18720,11 @@ export interface components {
              */
             waiting_launch: boolean;
         };
+        /** CancelIn */
+        CancelIn: {
+            /** Reason */
+            reason?: string | null;
+        };
         /** Candidate */
         Candidate: {
             /**
@@ -18430,6 +19031,19 @@ export interface components {
             number: number;
             /** Title */
             title: string;
+        };
+        /**
+         * ChatIn
+         * @description A chat ad's opening: the brand's greeting, up to three questions the person taps,
+         *     and the words filled in for them when there are none.
+         */
+        ChatIn: {
+            /** Greeting */
+            greeting: string;
+            /** Ice Breakers */
+            ice_breakers?: string[];
+            /** Prefill */
+            prefill?: string | null;
         };
         /** CheckDay */
         CheckDay: {
@@ -19627,10 +20241,20 @@ export interface components {
             /** Budget Kinds */
             budget_kinds: string[];
             /**
+             * Chat Objectives
+             * @description Objectives whose ads made here open a chat with the brand's WhatsApp number (Meta: click-to-WhatsApp ads); empty when not offered.
+             */
+            chat_objectives: string[];
+            /**
              * Day Most
              * @description The most one day may spend, as a fraction [numerator, denominator] of a daily budget (Meta 5/4, Google 2/1).
              */
             day_most?: number[];
+            /**
+             * Form Objectives
+             * @description Objectives whose ads made here carry a form (Meta: lead ads); empty when not offered.
+             */
+            form_objectives: string[];
             /**
              * Kpis
              * @description Registry KPIs a campaign's own numbers give, so it can be judged on them.
@@ -23416,6 +24040,259 @@ export interface components {
             /** Periods */
             periods: components["schemas"]["Period"][];
         };
+        /** HuntedLeadDetailOut */
+        HuntedLeadDetailOut: {
+            /**
+             * Booking Url
+             * @description Their booking page, while the brand takes calls; send it in a reply.
+             */
+            booking_url?: string | null;
+            /**
+             * Budget
+             * @enum {string}
+             */
+            budget: "fits" | "too_low" | "unknown";
+            /** Channel */
+            channel: string;
+            /** Checked At */
+            checked_at: string | null;
+            /** Contact Id */
+            contact_id: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Display Name */
+            display_name: string;
+            /**
+             * First Publication Id
+             * @description The brand's post that brought them (the first signal's post).
+             */
+            first_publication_id: string | null;
+            /**
+             * First Seen At
+             * Format: date-time
+             */
+            first_seen_at: string;
+            /**
+             * Follow Up At
+             * @description When to get back to them.
+             */
+            follow_up_at: string | null;
+            /** Follow Up Note */
+            follow_up_note: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Last Excerpt
+             * @description A piece of the newest thing they wrote that counted.
+             */
+            last_excerpt?: string | null;
+            /**
+             * Last Signal At
+             * Format: date-time
+             */
+            last_signal_at: string;
+            /** Need */
+            need: string | null;
+            /**
+             * Next Call At
+             * @description Their next booked call that has not ended.
+             */
+            next_call_at?: string | null;
+            /** Note */
+            note: string | null;
+            /** Owner Id */
+            owner_id: string | null;
+            /** Person Ref */
+            person_ref: string;
+            /** Recent Signals */
+            recent_signals: components["schemas"]["LeadSignalOut"][];
+            /** Signals */
+            signals: number;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "watching" | "checking" | "ready" | "booked" | "won" | "lost";
+            /**
+             * Stage By
+             * @enum {string}
+             */
+            stage_by: "rule" | "person";
+            /** Stage Reason */
+            stage_reason: string;
+            /**
+             * Staged At
+             * Format: date-time
+             */
+            staged_at: string;
+            /**
+             * Timing
+             * @enum {string}
+             */
+            timing: "now" | "this_month" | "later" | "unknown";
+        };
+        /** HuntedLeadIn */
+        HuntedLeadIn: {
+            /**
+             * Contact Id
+             * Format: uuid
+             */
+            contact_id: string;
+            /** Note */
+            note?: string | null;
+        };
+        /** HuntedLeadOut */
+        HuntedLeadOut: {
+            /**
+             * Booking Url
+             * @description Their booking page, while the brand takes calls; send it in a reply.
+             */
+            booking_url?: string | null;
+            /**
+             * Budget
+             * @enum {string}
+             */
+            budget: "fits" | "too_low" | "unknown";
+            /** Channel */
+            channel: string;
+            /** Checked At */
+            checked_at: string | null;
+            /** Contact Id */
+            contact_id: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Display Name */
+            display_name: string;
+            /**
+             * First Publication Id
+             * @description The brand's post that brought them (the first signal's post).
+             */
+            first_publication_id: string | null;
+            /**
+             * First Seen At
+             * Format: date-time
+             */
+            first_seen_at: string;
+            /**
+             * Follow Up At
+             * @description When to get back to them.
+             */
+            follow_up_at: string | null;
+            /** Follow Up Note */
+            follow_up_note: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Last Excerpt
+             * @description A piece of the newest thing they wrote that counted.
+             */
+            last_excerpt?: string | null;
+            /**
+             * Last Signal At
+             * Format: date-time
+             */
+            last_signal_at: string;
+            /** Need */
+            need: string | null;
+            /**
+             * Next Call At
+             * @description Their next booked call that has not ended.
+             */
+            next_call_at?: string | null;
+            /** Note */
+            note: string | null;
+            /** Owner Id */
+            owner_id: string | null;
+            /** Person Ref */
+            person_ref: string;
+            /** Signals */
+            signals: number;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "watching" | "checking" | "ready" | "booked" | "won" | "lost";
+            /**
+             * Stage By
+             * @enum {string}
+             */
+            stage_by: "rule" | "person";
+            /** Stage Reason */
+            stage_reason: string;
+            /**
+             * Staged At
+             * Format: date-time
+             */
+            staged_at: string;
+            /**
+             * Timing
+             * @enum {string}
+             */
+            timing: "now" | "this_month" | "later" | "unknown";
+        };
+        /** HuntedLeadPatch */
+        HuntedLeadPatch: {
+            /** Budget */
+            budget?: ("fits" | "too_low" | "unknown") | null;
+            /**
+             * Follow Up At
+             * @description When to get back to them, with its time zone; null clears it.
+             */
+            follow_up_at?: string | null;
+            /** Follow Up Note */
+            follow_up_note?: string | null;
+            /** Need */
+            need?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Owner Id */
+            owner_id?: string | null;
+            /**
+             * Stage
+             * @description A person's stage; auto hands it back to the stage rule.
+             */
+            stage?: ("watching" | "checking" | "ready" | "won" | "lost" | "auto") | null;
+            /** Stage Note */
+            stage_note?: string | null;
+            /** Timing */
+            timing?: ("now" | "this_month" | "later" | "unknown") | null;
+        };
+        /** HuntedLeadsOut */
+        HuntedLeadsOut: {
+            /**
+             * Counts
+             * @description Leads in each stage, by data realm (live and demo never mix).
+             */
+            counts: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            /**
+             * Due
+             * @description Follow-ups whose time has come, by data realm.
+             */
+            due?: {
+                [key: string]: number;
+            };
+            last_hunt: components["schemas"]["LeadHuntOut"] | null;
+            /** Leads */
+            leads: components["schemas"]["HuntedLeadOut"][];
+            /**
+             * Rules
+             * @default [
+             *       "buying-signal@1",
+             *       "lead-stage@1"
+             *     ]
+             */
+            rules: string[];
+        };
         /**
          * ImageGenerationIn
          * @description A new version of the image asset ``asset_id``, or the first of a new asset named
@@ -24183,6 +25060,64 @@ export interface components {
             /** Width */
             width: number;
         };
+        /**
+         * LeadFormIn
+         * @description The form inside a form ad: the contact details it asks for (a phone number or an
+         *     email address at least), up to three questions of the brand's own, the brand's privacy
+         *     policy, the thank-you words, an optional box to agree to marketing (never ticked for
+         *     the person) and the button that opens it.
+         */
+        LeadFormIn: {
+            /**
+             * Button
+             * @default SIGN_UP
+             * @enum {string}
+             */
+            button: "SIGN_UP" | "GET_QUOTE" | "LEARN_MORE" | "APPLY_NOW" | "SUBSCRIBE";
+            /** Consent */
+            consent?: string | null;
+            /**
+             * Consent Channel
+             * @description What a ticked consent box agrees to: offers on it.
+             * @default whatsapp
+             * @enum {string}
+             */
+            consent_channel: "whatsapp" | "email";
+            /** Fields */
+            fields: ("full_name" | "email" | "phone" | "city")[];
+            /**
+             * Privacy Text
+             * @default Privacy policy
+             */
+            privacy_text: string;
+            /** Privacy Url */
+            privacy_url: string;
+            /** Questions */
+            questions?: components["schemas"]["QuestionIn"][];
+            /** Thank You */
+            thank_you: string;
+        };
+        /** LeadHuntOut */
+        LeadHuntOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Found */
+            found: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Read */
+            read: number;
+            /** Rule */
+            rule: string;
+            /** Updated */
+            updated: number;
+        };
         /** LeadOut */
         LeadOut: {
             /** Band */
@@ -24246,6 +25181,32 @@ export interface components {
              * @description Why the channel cannot reach them now; none when it can.
              */
             why: ("no_address" | "no_consent" | "opted_out" | "suppressed") | null;
+        };
+        /** LeadSignalOut */
+        LeadSignalOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Excerpt
+             * @description A short piece of what they wrote.
+             */
+            excerpt: string | null;
+            /** Kind */
+            kind: string;
+            /** Matched */
+            matched: string[];
+            /**
+             * Publication Id
+             * @description The brand's post the signal was on.
+             */
+            publication_id: string | null;
+            /** Rule */
+            rule: string;
+            /** Source */
+            source: string;
         };
         /** LearningIn */
         LearningIn: {
@@ -28500,6 +29461,8 @@ export interface components {
             created_at: string;
             /** Description */
             description: string | null;
+            /** Erased At */
+            erased_at?: string | null;
             /**
              * Id
              * Format: uuid
@@ -28512,13 +29475,26 @@ export interface components {
             kind: "own_photos" | "ai_made";
             /** Name */
             name: string;
+            /**
+             * Own Voice
+             * @description Videos with them speak in their voice.
+             * @default false
+             */
+            own_voice: boolean;
+            /**
+             * Person User Id
+             * @description The member who is this person (Starring You).
+             */
+            person_user_id?: string | null;
             /** Photo Version Ids */
             photo_version_ids: string[];
             /**
              * Status
              * @enum {string}
              */
-            status: "active" | "archived";
+            status: "active" | "archived" | "erased";
+            /** Voice Consent At */
+            voice_consent_at?: string | null;
         };
         /** PriceOut */
         PriceOut: {
@@ -29056,6 +30032,50 @@ export interface components {
             brand: string;
             /** Links */
             links: components["schemas"]["PublicBioLinkOut"][];
+        };
+        /** PublicBookedOut */
+        PublicBookedOut: {
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+        };
+        /** PublicBookingOut */
+        PublicBookingOut: {
+            /** @description Their call already booked, if any. Booking again moves it. */
+            booked: components["schemas"]["PublicBookedOut"] | null;
+            /**
+             * Brand
+             * @description The business's public name.
+             */
+            brand: string;
+            /** Call Minutes */
+            call_minutes: number;
+            /**
+             * Free
+             * @description Start times that are free, soonest first.
+             */
+            free: string[];
+            /**
+             * Name
+             * @description The lead's name as the brand knows it, to greet them.
+             */
+            name: string;
+            /**
+             * Time Zone
+             * @description The brand's time zone; the page shows both zones.
+             */
+            time_zone: string;
+            /** Title */
+            title: string;
+            /** Where */
+            where: string;
         };
         /** PublicLinkOut */
         PublicLinkOut: {
@@ -29683,6 +30703,13 @@ export interface components {
              */
             window_start: string;
         };
+        /** QuestionIn */
+        QuestionIn: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
         /** QuotaIn */
         QuotaIn: {
             /**
@@ -29986,6 +31013,13 @@ export interface components {
             rejected: number;
             /** Updated */
             updated: number;
+        };
+        /** RecordingUploadIn */
+        RecordingUploadIn: {
+            /** Filename */
+            filename: string;
+            /** Size Bytes */
+            size_bytes: number;
         };
         /** RecoveryMessageOut */
         RecoveryMessageOut: {
@@ -34084,6 +35118,51 @@ export interface components {
             estimated_minor: number;
             value: components["schemas"]["MetricValue"];
         };
+        /** StarringYouIn */
+        StarringYouIn: {
+            /**
+             * Consent
+             * @description This is me, and I read the consent aloud.
+             */
+            consent: boolean;
+            /** Name */
+            name: string;
+            /** Photo Version Ids */
+            photo_version_ids: string[];
+            /**
+             * Recording Version Id
+             * Format: uuid
+             */
+            recording_version_id: string;
+        };
+        /**
+         * StarringYouOut
+         * @description What the member needs to star in the brand's videos, and their twin if made.
+         */
+        StarringYouOut: {
+            /**
+             * Consent Script
+             * @description What to read aloud at the start of the recording.
+             */
+            consent_script: string;
+            /** Max Photos */
+            max_photos: number;
+            /** Max Seconds */
+            max_seconds: number;
+            /** Min Seconds */
+            min_seconds: number;
+            mine: components["schemas"]["PresenterOut"] | null;
+            /**
+             * Talking
+             * @description The person can say their lines on camera here.
+             */
+            talking: boolean;
+            /**
+             * Turned On
+             * @description Own voices can be cloned and read here.
+             */
+            turned_on: boolean;
+        };
         /** StartIn */
         StartIn: {
             /**
@@ -37624,11 +38703,19 @@ export interface components {
              * @description The planning campaign.
              */
             campaign_id?: string | null;
+            chat?: components["schemas"]["ChatIn"] | null;
             /**
              * Currency
              * @description The ad account's currency.
              */
             currency: string;
+            /**
+             * Destination
+             * @description Where its ads send people: a website (destination_url), a chat with the brand's WhatsApp number (chat) or a form inside the ad (lead_form).
+             * @default website
+             * @enum {string}
+             */
+            destination: "website" | "whatsapp" | "lead_form";
             /**
              * Destination Url
              * @description Where its ads link.
@@ -37655,6 +38742,7 @@ export interface components {
             last_day: string;
             /** @description Why launch it, on what data, expecting what. */
             launch: components["schemas"]["mos__ads__campaigns__DecisionIn"];
+            lead_form?: components["schemas"]["LeadFormIn"] | null;
             /** Name */
             name: string;
             /**
@@ -39428,6 +40516,72 @@ export interface operations {
             };
         };
     };
+    read_booking_page_api_v1_book__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicBookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    book_on_page_api_v1_book__token__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicBookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     receive_checkouts_api_v1_ingest_orgs__org_id__brands__brand_id__checkouts_post: {
         parameters: {
             query?: never;
@@ -40926,6 +42080,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ad_leads_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__leads_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdLeadsOut"];
                 };
             };
             /** @description Validation Error */
@@ -51055,6 +52242,392 @@ export interface operations {
             };
         };
     };
+    get_booking_times_api_v1_orgs__org_id__brands__brand_id__lead_hunter_booking_times_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingTimesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_booking_times_api_v1_orgs__org_id__brands__brand_id__lead_hunter_booking_times_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingTimesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingTimesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_bookings_api_v1_orgs__org_id__brands__brand_id__lead_hunter_bookings_get: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                cancelled?: boolean;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookedCallsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_booking_api_v1_orgs__org_id__brands__brand_id__lead_hunter_bookings__booking_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_hunt_api_v1_orgs__org_id__brands__brand_id__lead_hunter_hunts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadHuntOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_hunted_leads_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads_get: {
+        parameters: {
+            query?: {
+                stage?: ("watching" | "checking" | "ready" | "booked" | "won" | "lost") | null;
+                realm?: "live" | "demo" | "test";
+                limit?: number;
+                due?: boolean;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HuntedLeadsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_hunted_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HuntedLeadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HuntedLeadDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_hunted_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HuntedLeadDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_hunted_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HuntedLeadPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HuntedLeadDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_booking_link_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__booking_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    book_for_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__bookings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_leads_api_v1_orgs__org_id__brands__brand_id__leads_get: {
         parameters: {
             query?: {
@@ -55404,6 +56977,39 @@ export interface operations {
         };
     };
     archive_presenter_api_v1_orgs__org_id__brands__brand_id__presenters__presenter_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presenter_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresenterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    erase_presenter_api_v1_orgs__org_id__brands__brand_id__presenters__presenter_id__erase_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -61026,6 +62632,110 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SpendCheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    starring_you_api_v1_orgs__org_id__brands__brand_id__starring_you_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StarringYouOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_starring_you_api_v1_orgs__org_id__brands__brand_id__starring_you_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StarringYouIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresenterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_recording_upload_api_v1_orgs__org_id__brands__brand_id__starring_you_recording_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordingUploadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetUploadStarted"];
                 };
             };
             /** @description Validation Error */

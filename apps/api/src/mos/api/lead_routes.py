@@ -1,18 +1,22 @@
 """Lead scores (backlog EG.5): a brand's contacts ranked by ``lead-score@3``, computed on
 read from what they did. Reading needs ``contacts.read``, as contacts do."""
 
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.core.config import Settings
 from mos.core.db import tenant_session
-from mos.leads import crm, scoring, service
+from mos.leads import booking, crm, hunter, hunter_models, scoring, service, signals, stages
 from mos.leads.models import CrmSync
 from mos.measurement.values import MetricValue
+from mos.paylinks import tokens
 from mos.vault.secrets import Keyring, opened
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["leads"])
@@ -226,3 +230,220 @@ async def get_crm_sync(s: Read, maker: Maker, sync_id: UUID) -> Any:
             **sync_out(row).model_dump(),
             contacts=[CrmRecordOut.model_validate(r, from_attributes=True) for r in found],
         )
+
+
+# --- Lead Hunter (owner, 2026-12-28) ------------------------------------------------------
+
+Stage = Literal["watching", "checking", "ready", "booked", "won", "lost"]
+Timing = Literal["now", "this_month", "later", "unknown"]
+Budget = Literal["fits", "too_low", "unknown"]
+
+
+class LeadSignalOut(BaseModel):
+    kind: str
+    source: str
+    at: datetime
+    rule: str
+    matched: list[str]
+    excerpt: str | None = Field(description="A short piece of what they wrote.")
+    publication_id: UUID | None = Field(description="The brand's post the signal was on.")
+
+
+class HuntedLeadOut(BaseModel):
+    id: UUID
+    person_ref: str
+    contact_id: UUID | None
+    channel: str
+    display_name: str
+    first_publication_id: UUID | None = Field(
+        description="The brand's post that brought them (the first signal's post)."
+    )
+    first_seen_at: datetime
+    last_signal_at: datetime
+    signals: int
+    stage: Stage
+    stage_by: Literal["rule", "person"]
+    stage_reason: str
+    staged_at: datetime
+    need: str | None
+    timing: Timing
+    budget: Budget
+    checked_at: datetime | None
+    owner_id: UUID | None
+    note: str | None
+    follow_up_at: datetime | None = Field(description="When to get back to them.")
+    follow_up_note: str | None
+    data_realm: str
+    next_call_at: datetime | None = Field(
+        default=None, description="Their next booked call that has not ended."
+    )
+    last_excerpt: str | None = Field(
+        default=None, description="A piece of the newest thing they wrote that counted."
+    )
+    booking_url: str | None = Field(
+        default=None,
+        description="Their booking page, while the brand takes calls; send it in a reply.",
+    )
+
+
+class HuntedLeadDetailOut(HuntedLeadOut):
+    recent_signals: list[LeadSignalOut]
+
+
+class LeadHuntOut(BaseModel):
+    id: UUID
+    rule: str
+    read: int
+    found: int
+    updated: int
+    created_at: datetime
+
+
+class HuntedLeadsOut(BaseModel):
+    leads: list[HuntedLeadOut]
+    counts: dict[str, dict[Stage, int]] = Field(
+        description="Leads in each stage, by data realm (live and demo never mix)."
+    )
+    last_hunt: LeadHuntOut | None
+    due: dict[str, int] = Field(
+        description="Follow-ups whose time has come, by data realm.", default_factory=dict
+    )
+    rules: list[str] = [signals.RULE, stages.RULE]
+
+
+class HuntedLeadIn(BaseModel):
+    contact_id: UUID
+    note: str | None = Field(default=None, max_length=hunter_models.MAX_NOTE)
+
+
+class HuntedLeadPatch(BaseModel):
+    need: str | None = Field(default=None, max_length=hunter_models.MAX_NEED)
+    timing: Timing | None = None
+    budget: Budget | None = None
+    note: str | None = Field(default=None, max_length=hunter_models.MAX_NOTE)
+    owner_id: UUID | None = None
+    follow_up_at: datetime | None = Field(
+        default=None, description="When to get back to them, with its time zone; null clears it."
+    )
+    follow_up_note: str | None = Field(default=None, max_length=hunter_models.MAX_FOLLOW_UP)
+    stage: Literal["watching", "checking", "ready", "won", "lost", "auto"] | None = Field(
+        default=None, description="A person's stage; auto hands it back to the stage rule."
+    )
+    stage_note: str | None = Field(default=None, max_length=hunter_models.MAX_NOTE)
+
+
+def booking_url(settings: Settings, lead: hunter_models.Lead) -> str:
+    token = tokens.token(
+        settings.payment_link_token_key, lead.organization_id, lead.id, tokens.BOOK_PURPOSE
+    )
+    return f"{settings.web_base}/book/{token}"
+
+
+async def _hunted(
+    session: AsyncSession,
+    settings: Settings,
+    brand_id: UUID,
+    leads: Sequence[hunter_models.Lead],
+) -> list[HuntedLeadOut]:
+    _, times = await booking.times_of(session, brand_id)
+    ids = [lead.id for lead in leads]
+    calls = await booking.next_calls(session, ids, datetime.now(UTC))
+    quotes = await hunter.last_excerpts(session, ids)
+    out = []
+    for lead in leads:
+        row = HuntedLeadOut.model_validate(lead, from_attributes=True)
+        row.next_call_at = calls.get(lead.id)
+        row.last_excerpt = quotes.get(lead.id)
+        open_ = times.taking and lead.stage not in {"won", "lost"}
+        row.booking_url = booking_url(settings, lead) if open_ else None
+        out.append(row)
+    return out
+
+
+async def _detail(
+    session: AsyncSession, lead: hunter_models.Lead, settings: Settings
+) -> HuntedLeadDetailOut:
+    recent = await hunter.signals_of(session, lead.id)
+    (shown,) = await _hunted(session, settings, lead.brand_id, [lead])
+    return HuntedLeadDetailOut(
+        **shown.model_dump(),
+        recent_signals=[LeadSignalOut.model_validate(s, from_attributes=True) for s in recent],
+    )
+
+
+@router.get("/lead-hunter/leads", response_model=HuntedLeadsOut)
+async def list_hunted_leads(
+    s: Read,
+    maker: Maker,
+    request: Request,
+    stage: Stage | None = None,
+    realm: Literal["live", "demo", "test"] = "live",
+    limit: Annotated[int, Query(ge=1, le=hunter.MAX_LISTED)] = 50,
+    due: bool = False,
+) -> Any:
+    """The brand's leads in one stage (or all), newest signal first, with the count in each
+    stage; ``due=true`` lists only follow-ups whose time has come, soonest first. Demo leads
+    are listed only with ``realm=demo``."""
+    async with tenant_session(s.ctx, maker) as session:
+        found = await hunter.listed(
+            session, s.brand_id, stage=stage, realm=realm, limit=limit, due_only=due
+        )
+        return HuntedLeadsOut(
+            leads=await _hunted(session, request.app.state.settings, s.brand_id, found.leads),
+            counts=found.counts,
+            last_hunt=(
+                LeadHuntOut.model_validate(found.last_hunt, from_attributes=True)
+                if found.last_hunt
+                else None
+            ),
+            due=found.due,
+        )
+
+
+@router.post("/lead-hunter/hunts", response_model=LeadHuntOut, status_code=201)
+async def run_hunt(s: Manage, maker: Maker, request: Request) -> Any:
+    """Read the comments, messages and sign-ups stored since the last hunt and keep the
+    people who showed a buying signal as leads. Reads only; nothing is sent."""
+    keyring: Keyring = request.app.state.secret_keyring
+    async with tenant_session(s.ctx, maker) as session:
+        key = await opened(session, keyring, "customer_ref_key")
+        run = await hunter.hunt(session, s.ctx, s.brand_id, datetime.now(UTC), order_key=key)
+        return LeadHuntOut.model_validate(run, from_attributes=True)
+
+
+@router.post("/lead-hunter/leads", response_model=HuntedLeadDetailOut, status_code=201)
+async def add_hunted_lead(s: Manage, maker: Maker, request: Request, body: HuntedLeadIn) -> Any:
+    """Add one of the brand's contacts as a lead by hand; an existing lead is kept."""
+    async with tenant_session(s.ctx, maker) as session:
+        lead = await hunter.add_contact(
+            session, s.ctx, s.brand_id, body.contact_id, datetime.now(UTC), body.note
+        )
+        return await _detail(session, lead, request.app.state.settings)
+
+
+@router.get("/lead-hunter/leads/{lead_id}", response_model=HuntedLeadDetailOut)
+async def get_hunted_lead(s: Read, maker: Maker, request: Request, lead_id: UUID) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        lead = await hunter.get(session, s.brand_id, lead_id)
+        return await _detail(session, lead, request.app.state.settings)
+
+
+@router.patch("/lead-hunter/leads/{lead_id}", response_model=HuntedLeadDetailOut)
+async def update_hunted_lead(
+    s: Manage, maker: Maker, request: Request, lead_id: UUID, body: HuntedLeadPatch
+) -> Any:
+    """A person's check (what they need, when, whether the budget fits), note, owner or
+    stage. A stage a person sets stays until they hand it back with ``auto``."""
+    keyring: Keyring = request.app.state.secret_keyring
+    async with tenant_session(s.ctx, maker) as session:
+        key = await opened(session, keyring, "customer_ref_key")
+        lead = await hunter.get(session, s.brand_id, lead_id)
+        lead = await hunter.update(
+            session,
+            s.ctx,
+            lead,
+            datetime.now(UTC),
+            changes=body.model_dump(exclude_unset=True),
+            order_key=key,
+        )
+        return await _detail(session, lead, request.app.state.settings)

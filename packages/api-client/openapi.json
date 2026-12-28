@@ -784,6 +784,29 @@
             "title": "Data Realm",
             "type": "string"
           },
+          "destination": {
+            "description": "Where its ads send people: a website, a WhatsApp chat or a form in the ad.",
+            "enum": [
+              "website",
+              "whatsapp",
+              "lead_form"
+            ],
+            "title": "Destination",
+            "type": "string"
+          },
+          "destination_detail": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A chat ad's greeting and ready questions, or a form ad's form and button.",
+            "title": "Destination Detail"
+          },
           "destination_url": {
             "anyOf": [
               {
@@ -955,6 +978,8 @@
           "kpi_key",
           "audience",
           "destination_url",
+          "destination",
+          "destination_detail",
           "budget_kind",
           "budget_minor",
           "currency",
@@ -1255,6 +1280,159 @@
           "ads"
         ],
         "title": "AdGroupOut",
+        "type": "object"
+      },
+      "AdLeadDayOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "form",
+              "chat"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "kind",
+          "count"
+        ],
+        "title": "AdLeadDayOut",
+        "type": "object"
+      },
+      "AdLeadOut": {
+        "description": "One person the campaign's ads brought: a form they sent (``form``) or a WhatsApp chat\nthey started from the ad (``chat``). Their details are on the contact (``contact_id``;\nNone for a chat from someone Meta names only by its user id); ``answers`` are the\nform's other answers; ``consented`` whether they ticked the form's consent box (None:\nno box, or a chat).",
+        "properties": {
+          "answers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Answers",
+            "type": "object"
+          },
+          "consented": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consented"
+          },
+          "contact_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Id"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "has_email": {
+            "title": "Has Email",
+            "type": "boolean"
+          },
+          "has_phone": {
+            "title": "Has Phone",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "form",
+              "chat"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "received_at",
+          "contact_id",
+          "name",
+          "has_phone",
+          "has_email",
+          "answers",
+          "consented",
+          "data_realm"
+        ],
+        "title": "AdLeadOut",
+        "type": "object"
+      },
+      "AdLeadsOut": {
+        "description": "The people the campaign's ads brought, as kept here (rows, not a platform number:\nthe platform's lead count and cost per lead come through Results). ``forms`` and\n``chats`` count every one; ``days`` counts them by day in the campaign's time zone\n(a day with none is left out); ``leads`` are the newest 50.",
+        "properties": {
+          "chats": {
+            "title": "Chats",
+            "type": "integer"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/AdLeadDayOut"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "forms": {
+            "title": "Forms",
+            "type": "integer"
+          },
+          "leads": {
+            "items": {
+              "$ref": "#/components/schemas/AdLeadOut"
+            },
+            "title": "Leads",
+            "type": "array"
+          }
+        },
+        "required": [
+          "forms",
+          "chats",
+          "days",
+          "leads"
+        ],
+        "title": "AdLeadsOut",
         "type": "object"
       },
       "AdMediaOut": {
@@ -2668,6 +2846,18 @@
             "title": "Id",
             "type": "string"
           },
+          "lead_form_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The platform's id of the form in the ad.",
+            "title": "Lead Form Ref"
+          },
           "media": {
             "items": {
               "$ref": "#/components/schemas/AdMediaOut"
@@ -2732,6 +2922,7 @@
           "status",
           "platform_status",
           "creative_ref",
+          "lead_form_ref",
           "media",
           "decision_id",
           "replaced_by_id",
@@ -7319,6 +7510,589 @@
         "title": "BioPageOut",
         "type": "object"
       },
+      "BookIn": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "starts_at": {
+            "description": "One of the free times, with its time zone.",
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "starts_at",
+          "name"
+        ],
+        "title": "BookIn",
+        "type": "object"
+      },
+      "BookedCallOut": {
+        "properties": {
+          "booked_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booked By"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lead_id": {
+            "format": "uuid",
+            "title": "Lead Id",
+            "type": "string"
+          },
+          "lead_name": {
+            "description": "The lead's name as the brand knows it.",
+            "title": "Lead Name",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "booked",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "via": {
+            "enum": [
+              "page",
+              "team"
+            ],
+            "title": "Via",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "lead_id",
+          "starts_at",
+          "ends_at",
+          "status",
+          "via",
+          "booked_by",
+          "name",
+          "email",
+          "phone",
+          "note",
+          "cancelled_at",
+          "cancel_reason",
+          "created_at",
+          "lead_name"
+        ],
+        "title": "BookedCallOut",
+        "type": "object"
+      },
+      "BookedCallsOut": {
+        "properties": {
+          "calls": {
+            "items": {
+              "$ref": "#/components/schemas/BookedCallOut"
+            },
+            "title": "Calls",
+            "type": "array"
+          },
+          "time_zone": {
+            "description": "The brand's time zone, to draw the calls in.",
+            "title": "Time Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "calls",
+          "time_zone"
+        ],
+        "title": "BookedCallsOut",
+        "type": "object"
+      },
+      "BookingLinkOut": {
+        "properties": {
+          "bookings": {
+            "items": {
+              "$ref": "#/components/schemas/BookingOut"
+            },
+            "title": "Bookings",
+            "type": "array"
+          },
+          "taking": {
+            "description": "False: the page answers 404 until calls are turned on.",
+            "title": "Taking",
+            "type": "boolean"
+          },
+          "url": {
+            "description": "The lead's booking page. Send it in a reply to them.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "taking",
+          "bookings"
+        ],
+        "title": "BookingLinkOut",
+        "type": "object"
+      },
+      "BookingOut": {
+        "properties": {
+          "booked_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booked By"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lead_id": {
+            "format": "uuid",
+            "title": "Lead Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "booked",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "via": {
+            "enum": [
+              "page",
+              "team"
+            ],
+            "title": "Via",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "lead_id",
+          "starts_at",
+          "ends_at",
+          "status",
+          "via",
+          "booked_by",
+          "name",
+          "email",
+          "phone",
+          "note",
+          "cancelled_at",
+          "cancel_reason",
+          "created_at"
+        ],
+        "title": "BookingOut",
+        "type": "object"
+      },
+      "BookingTimesIn": {
+        "properties": {
+          "call_minutes": {
+            "anyOf": [
+              {
+                "enum": [
+                  15,
+                  20,
+                  30,
+                  45,
+                  60
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Call Minutes"
+          },
+          "days_ahead": {
+            "anyOf": [
+              {
+                "maximum": 30.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Ahead"
+          },
+          "gap_minutes": {
+            "anyOf": [
+              {
+                "enum": [
+                  0,
+                  5,
+                  10,
+                  15,
+                  30
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gap Minutes"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "items": {
+                      "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                      "type": "string"
+                    },
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "maxItems": 4,
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          },
+          "notice_hours": {
+            "anyOf": [
+              {
+                "maximum": 72.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Hours"
+          },
+          "taking": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taking"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "where": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Where"
+          }
+        },
+        "title": "BookingTimesIn",
+        "type": "object"
+      },
+      "BookingTimesOut": {
+        "properties": {
+          "call_minutes": {
+            "title": "Call Minutes",
+            "type": "integer"
+          },
+          "days_ahead": {
+            "title": "Days Ahead",
+            "type": "integer"
+          },
+          "gap_minutes": {
+            "title": "Gap Minutes",
+            "type": "integer"
+          },
+          "hours": {
+            "additionalProperties": {
+              "items": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "description": "ISO weekday (\"1\" Monday to \"7\" Sunday) to [\"HH:MM\", \"HH:MM\"] spans.",
+            "title": "Hours",
+            "type": "object"
+          },
+          "notice_hours": {
+            "title": "Notice Hours",
+            "type": "integer"
+          },
+          "saved": {
+            "description": "False: nothing saved yet; these are the starting values.",
+            "title": "Saved",
+            "type": "boolean"
+          },
+          "taking": {
+            "description": "Whether leads can book calls on their booking page.",
+            "title": "Taking",
+            "type": "boolean"
+          },
+          "time_zone": {
+            "description": "The brand's time zone, which the hours are in.",
+            "title": "Time Zone",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "where": {
+            "description": "How the call happens, as the lead reads it.",
+            "title": "Where",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taking",
+          "title",
+          "where",
+          "call_minutes",
+          "gap_minutes",
+          "days_ahead",
+          "notice_hours",
+          "hours",
+          "time_zone",
+          "saved"
+        ],
+        "title": "BookingTimesOut",
+        "type": "object"
+      },
       "BrandCreate": {
         "properties": {
           "default_language": {
@@ -11615,6 +12389,32 @@
             ],
             "title": "Budget Minor"
           },
+          "chat": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "enum": [
+                  "website",
+                  "whatsapp",
+                  "lead_form"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination"
+          },
           "destination_url": {
             "anyOf": [
               {
@@ -11664,6 +12464,16 @@
               }
             ],
             "title": "Last Day"
+          },
+          "lead_form": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeadFormIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "name": {
             "anyOf": [
@@ -12763,6 +13573,24 @@
         "title": "CampaignSpendOut",
         "type": "object"
       },
+      "CancelIn": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "CancelIn",
+        "type": "object"
+      },
       "Candidate": {
         "properties": {
           "adaptation_id": {
@@ -13565,6 +14393,42 @@
           "icon"
         ],
         "title": "ChapterRef",
+        "type": "object"
+      },
+      "ChatIn": {
+        "description": "A chat ad's opening: the brand's greeting, up to three questions the person taps,\nand the words filled in for them when there are none.",
+        "properties": {
+          "greeting": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Greeting",
+            "type": "string"
+          },
+          "ice_breakers": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Ice Breakers",
+            "type": "array"
+          },
+          "prefill": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prefill"
+          }
+        },
+        "required": [
+          "greeting"
+        ],
+        "title": "ChatIn",
         "type": "object"
       },
       "CheckDay": {
@@ -16614,12 +17478,28 @@
             "title": "Budget Kinds",
             "type": "array"
           },
+          "chat_objectives": {
+            "description": "Objectives whose ads made here open a chat with the brand's WhatsApp number (Meta: click-to-WhatsApp ads); empty when not offered.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Chat Objectives",
+            "type": "array"
+          },
           "day_most": {
             "description": "The most one day may spend, as a fraction [numerator, denominator] of a daily budget (Meta 5/4, Google 2/1).",
             "items": {
               "type": "integer"
             },
             "title": "Day Most",
+            "type": "array"
+          },
+          "form_objectives": {
+            "description": "Objectives whose ads made here carry a form (Meta: lead ads); empty when not offered.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Form Objectives",
             "type": "array"
           },
           "kpis": {
@@ -16654,6 +17534,8 @@
           "objectives",
           "ad_objectives",
           "ad_group_objectives",
+          "chat_objectives",
+          "form_objectives",
           "budget_kinds",
           "audience_fields",
           "age_steps",
@@ -25788,6 +26670,730 @@
         "title": "HoursIn",
         "type": "object"
       },
+      "HuntedLeadDetailOut": {
+        "properties": {
+          "booking_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Their booking page, while the brand takes calls; send it in a reply.",
+            "title": "Booking Url"
+          },
+          "budget": {
+            "enum": [
+              "fits",
+              "too_low",
+              "unknown"
+            ],
+            "title": "Budget",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At"
+          },
+          "contact_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Id"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "first_publication_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand's post that brought them (the first signal's post).",
+            "title": "First Publication Id"
+          },
+          "first_seen_at": {
+            "format": "date-time",
+            "title": "First Seen At",
+            "type": "string"
+          },
+          "follow_up_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When to get back to them.",
+            "title": "Follow Up At"
+          },
+          "follow_up_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up Note"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_excerpt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A piece of the newest thing they wrote that counted.",
+            "title": "Last Excerpt"
+          },
+          "last_signal_at": {
+            "format": "date-time",
+            "title": "Last Signal At",
+            "type": "string"
+          },
+          "need": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Need"
+          },
+          "next_call_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Their next booked call that has not ended.",
+            "title": "Next Call At"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "person_ref": {
+            "title": "Person Ref",
+            "type": "string"
+          },
+          "recent_signals": {
+            "items": {
+              "$ref": "#/components/schemas/LeadSignalOut"
+            },
+            "title": "Recent Signals",
+            "type": "array"
+          },
+          "signals": {
+            "title": "Signals",
+            "type": "integer"
+          },
+          "stage": {
+            "enum": [
+              "watching",
+              "checking",
+              "ready",
+              "booked",
+              "won",
+              "lost"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "stage_by": {
+            "enum": [
+              "rule",
+              "person"
+            ],
+            "title": "Stage By",
+            "type": "string"
+          },
+          "stage_reason": {
+            "title": "Stage Reason",
+            "type": "string"
+          },
+          "staged_at": {
+            "format": "date-time",
+            "title": "Staged At",
+            "type": "string"
+          },
+          "timing": {
+            "enum": [
+              "now",
+              "this_month",
+              "later",
+              "unknown"
+            ],
+            "title": "Timing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "person_ref",
+          "contact_id",
+          "channel",
+          "display_name",
+          "first_publication_id",
+          "first_seen_at",
+          "last_signal_at",
+          "signals",
+          "stage",
+          "stage_by",
+          "stage_reason",
+          "staged_at",
+          "need",
+          "timing",
+          "budget",
+          "checked_at",
+          "owner_id",
+          "note",
+          "follow_up_at",
+          "follow_up_note",
+          "data_realm",
+          "recent_signals"
+        ],
+        "title": "HuntedLeadDetailOut",
+        "type": "object"
+      },
+      "HuntedLeadIn": {
+        "properties": {
+          "contact_id": {
+            "format": "uuid",
+            "title": "Contact Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "contact_id"
+        ],
+        "title": "HuntedLeadIn",
+        "type": "object"
+      },
+      "HuntedLeadOut": {
+        "properties": {
+          "booking_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Their booking page, while the brand takes calls; send it in a reply.",
+            "title": "Booking Url"
+          },
+          "budget": {
+            "enum": [
+              "fits",
+              "too_low",
+              "unknown"
+            ],
+            "title": "Budget",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At"
+          },
+          "contact_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Id"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "first_publication_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand's post that brought them (the first signal's post).",
+            "title": "First Publication Id"
+          },
+          "first_seen_at": {
+            "format": "date-time",
+            "title": "First Seen At",
+            "type": "string"
+          },
+          "follow_up_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When to get back to them.",
+            "title": "Follow Up At"
+          },
+          "follow_up_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up Note"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_excerpt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A piece of the newest thing they wrote that counted.",
+            "title": "Last Excerpt"
+          },
+          "last_signal_at": {
+            "format": "date-time",
+            "title": "Last Signal At",
+            "type": "string"
+          },
+          "need": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Need"
+          },
+          "next_call_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Their next booked call that has not ended.",
+            "title": "Next Call At"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "person_ref": {
+            "title": "Person Ref",
+            "type": "string"
+          },
+          "signals": {
+            "title": "Signals",
+            "type": "integer"
+          },
+          "stage": {
+            "enum": [
+              "watching",
+              "checking",
+              "ready",
+              "booked",
+              "won",
+              "lost"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "stage_by": {
+            "enum": [
+              "rule",
+              "person"
+            ],
+            "title": "Stage By",
+            "type": "string"
+          },
+          "stage_reason": {
+            "title": "Stage Reason",
+            "type": "string"
+          },
+          "staged_at": {
+            "format": "date-time",
+            "title": "Staged At",
+            "type": "string"
+          },
+          "timing": {
+            "enum": [
+              "now",
+              "this_month",
+              "later",
+              "unknown"
+            ],
+            "title": "Timing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "person_ref",
+          "contact_id",
+          "channel",
+          "display_name",
+          "first_publication_id",
+          "first_seen_at",
+          "last_signal_at",
+          "signals",
+          "stage",
+          "stage_by",
+          "stage_reason",
+          "staged_at",
+          "need",
+          "timing",
+          "budget",
+          "checked_at",
+          "owner_id",
+          "note",
+          "follow_up_at",
+          "follow_up_note",
+          "data_realm"
+        ],
+        "title": "HuntedLeadOut",
+        "type": "object"
+      },
+      "HuntedLeadPatch": {
+        "properties": {
+          "budget": {
+            "anyOf": [
+              {
+                "enum": [
+                  "fits",
+                  "too_low",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget"
+          },
+          "follow_up_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When to get back to them, with its time zone; null clears it.",
+            "title": "Follow Up At"
+          },
+          "follow_up_note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up Note"
+          },
+          "need": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Need"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "enum": [
+                  "watching",
+                  "checking",
+                  "ready",
+                  "won",
+                  "lost",
+                  "auto"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A person's stage; auto hands it back to the stage rule.",
+            "title": "Stage"
+          },
+          "stage_note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Note"
+          },
+          "timing": {
+            "anyOf": [
+              {
+                "enum": [
+                  "now",
+                  "this_month",
+                  "later",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timing"
+          }
+        },
+        "title": "HuntedLeadPatch",
+        "type": "object"
+      },
+      "HuntedLeadsOut": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "propertyNames": {
+                "enum": [
+                  "watching",
+                  "checking",
+                  "ready",
+                  "booked",
+                  "won",
+                  "lost"
+                ]
+              },
+              "type": "object"
+            },
+            "description": "Leads in each stage, by data realm (live and demo never mix).",
+            "title": "Counts",
+            "type": "object"
+          },
+          "due": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Follow-ups whose time has come, by data realm.",
+            "title": "Due",
+            "type": "object"
+          },
+          "last_hunt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeadHuntOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "leads": {
+            "items": {
+              "$ref": "#/components/schemas/HuntedLeadOut"
+            },
+            "title": "Leads",
+            "type": "array"
+          },
+          "rules": {
+            "default": [
+              "buying-signal@1",
+              "lead-stage@1"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Rules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "leads",
+          "counts",
+          "last_hunt"
+        ],
+        "title": "HuntedLeadsOut",
+        "type": "object"
+      },
       "ImageGenerationIn": {
         "additionalProperties": false,
         "description": "A new version of the image asset ``asset_id``, or the first of a new asset named\n``title``. The same request (prompts, ratio, seed, format) on the same model returns\nthe version already made, at no cost; give another seed for another take.",
@@ -27760,6 +29366,133 @@
         "title": "Layout",
         "type": "object"
       },
+      "LeadFormIn": {
+        "description": "The form inside a form ad: the contact details it asks for (a phone number or an\nemail address at least), up to three questions of the brand's own, the brand's privacy\npolicy, the thank-you words, an optional box to agree to marketing (never ticked for\nthe person) and the button that opens it.",
+        "properties": {
+          "button": {
+            "default": "SIGN_UP",
+            "enum": [
+              "SIGN_UP",
+              "GET_QUOTE",
+              "LEARN_MORE",
+              "APPLY_NOW",
+              "SUBSCRIBE"
+            ],
+            "title": "Button",
+            "type": "string"
+          },
+          "consent": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent"
+          },
+          "consent_channel": {
+            "default": "whatsapp",
+            "description": "What a ticked consent box agrees to: offers on it.",
+            "enum": [
+              "whatsapp",
+              "email"
+            ],
+            "title": "Consent Channel",
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "enum": [
+                "full_name",
+                "email",
+                "phone",
+                "city"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Fields",
+            "type": "array"
+          },
+          "privacy_text": {
+            "default": "Privacy policy",
+            "maxLength": 70,
+            "minLength": 1,
+            "title": "Privacy Text",
+            "type": "string"
+          },
+          "privacy_url": {
+            "maxLength": 2000,
+            "pattern": "^https://\\S+$",
+            "title": "Privacy Url",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionIn"
+            },
+            "maxItems": 3,
+            "title": "Questions",
+            "type": "array"
+          },
+          "thank_you": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Thank You",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fields",
+          "privacy_url",
+          "thank_you"
+        ],
+        "title": "LeadFormIn",
+        "type": "object"
+      },
+      "LeadHuntOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "found": {
+            "title": "Found",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "read": {
+            "title": "Read",
+            "type": "integer"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "updated": {
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "rule",
+          "read",
+          "found",
+          "updated",
+          "created_at"
+        ],
+        "title": "LeadHuntOut",
+        "type": "object"
+      },
       "LeadOut": {
         "properties": {
           "band": {
@@ -27923,6 +29656,70 @@
           "suppressed"
         ],
         "title": "LeadReachOut",
+        "type": "object"
+      },
+      "LeadSignalOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "excerpt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A short piece of what they wrote.",
+            "title": "Excerpt"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "matched": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Matched",
+            "type": "array"
+          },
+          "publication_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand's post the signal was on.",
+            "title": "Publication Id"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "source",
+          "at",
+          "rule",
+          "matched",
+          "excerpt",
+          "publication_id"
+        ],
+        "title": "LeadSignalOut",
         "type": "object"
       },
       "LearningIn": {
@@ -38603,6 +40400,18 @@
             ],
             "title": "Description"
           },
+          "erased_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erased At"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -38620,6 +40429,25 @@
             "title": "Name",
             "type": "string"
           },
+          "own_voice": {
+            "default": false,
+            "description": "Videos with them speak in their voice.",
+            "title": "Own Voice",
+            "type": "boolean"
+          },
+          "person_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The member who is this person (Starring You).",
+            "title": "Person User Id"
+          },
           "photo_version_ids": {
             "items": {
               "format": "uuid",
@@ -38631,10 +40459,23 @@
           "status": {
             "enum": [
               "active",
-              "archived"
+              "archived",
+              "erased"
             ],
             "title": "Status",
             "type": "string"
+          },
+          "voice_consent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Consent At"
           }
         },
         "required": [
@@ -40050,6 +41891,89 @@
           "links"
         ],
         "title": "PublicBioOut",
+        "type": "object"
+      },
+      "PublicBookedOut": {
+        "properties": {
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "PublicBookedOut",
+        "type": "object"
+      },
+      "PublicBookingOut": {
+        "properties": {
+          "booked": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicBookedOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Their call already booked, if any. Booking again moves it."
+          },
+          "brand": {
+            "description": "The business's public name.",
+            "title": "Brand",
+            "type": "string"
+          },
+          "call_minutes": {
+            "title": "Call Minutes",
+            "type": "integer"
+          },
+          "free": {
+            "description": "Start times that are free, soonest first.",
+            "items": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "title": "Free",
+            "type": "array"
+          },
+          "name": {
+            "description": "The lead's name as the brand knows it, to greet them.",
+            "title": "Name",
+            "type": "string"
+          },
+          "time_zone": {
+            "description": "The brand's time zone; the page shows both zones.",
+            "title": "Time Zone",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "where": {
+            "title": "Where",
+            "type": "string"
+          }
+        },
+        "required": [
+          "brand",
+          "name",
+          "title",
+          "where",
+          "call_minutes",
+          "time_zone",
+          "free",
+          "booked"
+        ],
+        "title": "PublicBookingOut",
         "type": "object"
       },
       "PublicLinkOut": {
@@ -41546,6 +43470,27 @@
         "title": "QuerySignalOut",
         "type": "object"
       },
+      "QuestionIn": {
+        "properties": {
+          "key": {
+            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "QuestionIn",
+        "type": "object"
+      },
       "QuotaIn": {
         "additionalProperties": false,
         "properties": {
@@ -42290,6 +44235,29 @@
           "items"
         ],
         "title": "ReceivedOut",
+        "type": "object"
+      },
+      "RecordingUploadIn": {
+        "additionalProperties": false,
+        "properties": {
+          "filename": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          },
+          "size_bytes": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 20971520.0,
+            "title": "Size Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filename",
+          "size_bytes"
+        ],
+        "title": "RecordingUploadIn",
         "type": "object"
       },
       "RecoveryMessageOut": {
@@ -52313,6 +54281,98 @@
         "title": "SpendLineOut",
         "type": "object"
       },
+      "StarringYouIn": {
+        "additionalProperties": false,
+        "properties": {
+          "consent": {
+            "description": "This is me, and I read the consent aloud.",
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "photo_version_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Photo Version Ids",
+            "type": "array"
+          },
+          "recording_version_id": {
+            "format": "uuid",
+            "title": "Recording Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "photo_version_ids",
+          "recording_version_id",
+          "consent"
+        ],
+        "title": "StarringYouIn",
+        "type": "object"
+      },
+      "StarringYouOut": {
+        "description": "What the member needs to star in the brand's videos, and their twin if made.",
+        "properties": {
+          "consent_script": {
+            "description": "What to read aloud at the start of the recording.",
+            "title": "Consent Script",
+            "type": "string"
+          },
+          "max_photos": {
+            "title": "Max Photos",
+            "type": "integer"
+          },
+          "max_seconds": {
+            "title": "Max Seconds",
+            "type": "integer"
+          },
+          "min_seconds": {
+            "title": "Min Seconds",
+            "type": "integer"
+          },
+          "mine": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PresenterOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "talking": {
+            "description": "The person can say their lines on camera here.",
+            "title": "Talking",
+            "type": "boolean"
+          },
+          "turned_on": {
+            "description": "Own voices can be cloned and read here.",
+            "title": "Turned On",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "turned_on",
+          "talking",
+          "consent_script",
+          "min_seconds",
+          "max_seconds",
+          "max_photos",
+          "mine"
+        ],
+        "title": "StarringYouOut",
+        "type": "object"
+      },
       "StartIn": {
         "properties": {
           "method": {
@@ -61240,10 +63300,31 @@
             "description": "The planning campaign.",
             "title": "Campaign Id"
           },
+          "chat": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "currency": {
             "description": "The ad account's currency.",
             "pattern": "^[A-Z]{3}$",
             "title": "Currency",
+            "type": "string"
+          },
+          "destination": {
+            "default": "website",
+            "description": "Where its ads send people: a website (destination_url), a chat with the brand's WhatsApp number (chat) or a form inside the ad (lead_form).",
+            "enum": [
+              "website",
+              "whatsapp",
+              "lead_form"
+            ],
+            "title": "Destination",
             "type": "string"
           },
           "destination_url": {
@@ -61290,6 +63371,16 @@
           "launch": {
             "$ref": "#/components/schemas/mos__ads__campaigns__DecisionIn",
             "description": "Why launch it, on what data, expecting what."
+          },
+          "lead_form": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeadFormIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "name": {
             "maxLength": 180,
@@ -65478,6 +67569,106 @@
         ]
       }
     },
+    "/api/v1/book/{token}": {
+      "get": {
+        "description": "What a lead's booking page shows. Changes nothing.",
+        "operationId": "read_booking_page_api_v1_book__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicBookingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Booking Page",
+        "tags": [
+          "leads"
+        ]
+      },
+      "post": {
+        "description": "The lead books one of the free times (a call already booked moves to it). 409\n``time_taken`` when someone took it first; 429 past the request limit.",
+        "operationId": "book_on_page_api_v1_book__token__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicBookingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Book On Page",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
     "/api/v1/ingest/orgs/{org_id}/brands/{brand_id}/checkouts": {
       "post": {
         "description": "Checkouts or bookings someone started (backlog H.3.1), each once by its external id.\nAn order from the same customer afterwards marks it recovered.",
@@ -68464,6 +70655,75 @@
           }
         ],
         "summary": "Launch Ad Campaign",
+        "tags": [
+          "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/leads": {
+      "get": {
+        "description": "Who the campaign's form and chat ads brought (Form Funnel, Chat-Click Ads), newest\nfirst. Needs the right to read contacts; 404 for a campaign not of this brand.",
+        "operationId": "list_ad_leads_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__leads_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdLeadsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Ad Leads",
         "tags": [
           "ads"
         ]
@@ -91052,6 +93312,839 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/booking-times": {
+      "get": {
+        "description": "When the brand takes calls (or the starting values when nothing is saved).",
+        "operationId": "get_booking_times_api_v1_orgs__org_id__brands__brand_id__lead_hunter_booking_times_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingTimesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Booking Times",
+        "tags": [
+          "leads"
+        ]
+      },
+      "put": {
+        "description": "Saves what is sent over what is kept. Turning calls on needs some hours.",
+        "operationId": "save_booking_times_api_v1_orgs__org_id__brands__brand_id__lead_hunter_booking_times_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingTimesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingTimesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Booking Times",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/bookings": {
+      "get": {
+        "description": "The brand's calls starting from ``from`` up to ``to`` (at most 62 days), soonest\nfirst; cancelled ones only with ``cancelled=true``.",
+        "operationId": "list_bookings_api_v1_orgs__org_id__brands__brand_id__lead_hunter_bookings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "To",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cancelled",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Cancelled",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookedCallsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Bookings",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/bookings/{booking_id}/cancel": {
+      "post": {
+        "description": "Cancels a booked call; the lead's stage is worked out again.",
+        "operationId": "cancel_booking_api_v1_orgs__org_id__brands__brand_id__lead_hunter_bookings__booking_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Booking",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/hunts": {
+      "post": {
+        "description": "Read the comments, messages and sign-ups stored since the last hunt and keep the\npeople who showed a buying signal as leads. Reads only; nothing is sent.",
+        "operationId": "run_hunt_api_v1_orgs__org_id__brands__brand_id__lead_hunter_hunts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadHuntOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Run Hunt",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads": {
+      "get": {
+        "description": "The brand's leads in one stage (or all), newest signal first, with the count in each\nstage; ``due=true`` lists only follow-ups whose time has come, soonest first. Demo leads\nare listed only with ``realm=demo``.",
+        "operationId": "list_hunted_leads_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "stage",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "watching",
+                    "checking",
+                    "ready",
+                    "booked",
+                    "won",
+                    "lost"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stage"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo",
+                "test"
+              ],
+              "title": "Realm",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "due",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Due",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HuntedLeadsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Hunted Leads",
+        "tags": [
+          "leads"
+        ]
+      },
+      "post": {
+        "description": "Add one of the brand's contacts as a lead by hand; an existing lead is kept.",
+        "operationId": "add_hunted_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HuntedLeadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HuntedLeadDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Hunted Lead",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads/{lead_id}": {
+      "get": {
+        "operationId": "get_hunted_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lead_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lead Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HuntedLeadDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Hunted Lead",
+        "tags": [
+          "leads"
+        ]
+      },
+      "patch": {
+        "description": "A person's check (what they need, when, whether the budget fits), note, owner or\nstage. A stage a person sets stays until they hand it back with ``auto``.",
+        "operationId": "update_hunted_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lead_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lead Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HuntedLeadPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HuntedLeadDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Hunted Lead",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads/{lead_id}/booking": {
+      "get": {
+        "description": "The lead's booking page address and their calls, newest first.",
+        "operationId": "get_booking_link_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__booking_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lead_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lead Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Booking Link",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads/{lead_id}/bookings": {
+      "post": {
+        "description": "A team member books a free time for the lead (after a call or a chat). 409\n``time_taken`` when the time is no longer free.",
+        "operationId": "book_for_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__bookings_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lead_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lead Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Book For Lead",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/leads": {
       "get": {
         "description": "Contacts with a score, highest first. Contacts with no activity are left out.",
@@ -100622,6 +103715,75 @@
           }
         ],
         "summary": "Archive Presenter",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/presenters/{presenter_id}/erase": {
+      "post": {
+        "description": "Deletes the person's face and voice for good: their own voice at the provider, their\nphotos and recording. Videos already made stay until deleted. 409 ``presenter_in_use``\nwhile a video with them is being made; 503 ``voice_lab_unavailable`` when the voice\ncannot be deleted just now (nothing is deleted then).",
+        "operationId": "erase_presenter_api_v1_orgs__org_id__brands__brand_id__presenters__presenter_id__erase_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "presenter_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Presenter Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresenterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Erase Presenter",
         "tags": [
           "video maker"
         ]
@@ -113061,6 +116223,200 @@
         "summary": "Acknowledge Spend Check",
         "tags": [
           "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/starring-you": {
+      "get": {
+        "operationId": "starring_you_api_v1_orgs__org_id__brands__brand_id__starring_you_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StarringYouOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Starring You",
+        "tags": [
+          "video maker"
+        ]
+      },
+      "post": {
+        "description": "The signed-in member stars in the brand's videos: their photos and their own voice,\ncloned from a recording that starts with the consent script read aloud. 422\n``consent_required``, ``photo_unusable``, ``recording_unusable``, ``voice_refused``;\n409 ``already_starring``; 503 ``no_own_voice_provider``, ``voice_lab_unavailable``.",
+        "operationId": "add_starring_you_api_v1_orgs__org_id__brands__brand_id__starring_you_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StarringYouIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresenterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Starring You",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/starring-you/recording": {
+      "post": {
+        "description": "An upload ticket for the member's own voice recording (Starring You, ADR-045): one\nWAV file, checked like any upload, then used by ``POST .../starring-you``.",
+        "operationId": "start_recording_upload_api_v1_orgs__org_id__brands__brand_id__starring_you_recording_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordingUploadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetUploadStarted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Recording Upload",
+        "tags": [
+          "assets"
         ]
       }
     },

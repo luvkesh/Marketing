@@ -252,6 +252,20 @@ class Ads:
     # and those whose ad groups carry ads made from approved creative.
     ad_group_objectives: frozenset[str] = frozenset()
     ad_objectives: frozenset[str] = frozenset()
+    # Ads that open a chat with the brand's WhatsApp number instead of a website (Meta:
+    # click-to-WhatsApp ads), and ads with a form inside them (Meta: lead ads): the
+    # objectives whose campaigns carry such an ad group and ad. Empty: not offered.
+    chat_objectives: frozenset[str] = frozenset()
+    form_objectives: frozenset[str] = frozenset()
+
+    def objectives_for(self, destination: str) -> frozenset[str]:
+        """The objectives whose ads made here send people to ``destination``
+        (``mos.connectors.ads.DESTINATIONS``)."""
+        if destination == "whatsapp":
+            return self.chat_objectives
+        if destination == "lead_form":
+            return self.form_objectives
+        return self.ad_objectives
 
 
 @dataclass(frozen=True)
@@ -497,6 +511,25 @@ class InboundMessage:
     kind: str
     text: str
     sent_at: datetime
+    # The ad the customer tapped to start the chat (Meta's ``referral``, on messages sent
+    # through a click-to-WhatsApp ad): its id, and the click id when Meta gives one.
+    ad_ref: str | None = None
+    ad_click_ref: str | None = None
+
+
+@dataclass(frozen=True)
+class LeadRead:
+    """One person's answers to a form inside an ad (Meta: a lead), as the platform gave
+    them: the lead's own id, the form and ad it came through, when it was sent, each
+    answer by its question (``full_name``, ``email``, ``phone``, ``city`` or the form's own
+    key) and whether the consent box was ticked (None: the form had none)."""
+
+    platform_lead_id: str
+    form_ref: str
+    ad_ref: str | None
+    created_at: datetime
+    answers: Mapping[str, str]
+    consented: bool | None = None
 
 
 # What became of a message the business sent, as Meta's status webhooks say (``played`` is
@@ -567,6 +600,8 @@ class SyncResult:
     # An ad account's spend per campaign and day (resource ``campaign_spend``), for the
     # budget ledger; the same numbers go to measurement as observations.
     ad_spend: AdSpendRead | None = None
+    # Leads from the forms in the account's ads (resource ``ad_leads``).
+    ad_leads: tuple[LeadRead, ...] = ()
     # Called once what the sync returned is committed, for sources that hand each item over
     # once (Amazon SES events from an SQS queue are deleted here). Not called when storing
     # failed, so the source gives the items again; their ids make the second time a no-op.
@@ -937,6 +972,10 @@ class AdRead:
     tag: str | None = None
     # The platform's own state, as it reports it (Meta's effective_status, say).
     detail: str = ""
+    # Where it sends people (``mos.connectors.ads.DESTINATIONS``), as read back, and the
+    # platform's id of the form inside it (Meta: the lead form).
+    destination: str = "website"
+    form_ref: str | None = None
 
 
 @dataclass(frozen=True)

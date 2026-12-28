@@ -30,10 +30,13 @@ import {
   judgedLine,
   learning,
   interestsValue,
+  destinationLine,
+  FORM_BUTTON_WORDS,
   linkHost,
   OBJECTIVE_WORDS,
   objectiveName,
   notOffered,
+  objectivesFor,
   observedLine,
   platformTerms,
   refsLine,
@@ -41,12 +44,17 @@ import {
   spendTotalLine,
   historyOf,
   type AutomaticPause,
+  type AdLeads,
+  answerLabels,
+  initials,
+  leadDays,
+  leadNote,
   stillLearningNote,
 } from "@/lib/ads";
 import { api, data } from "@/lib/api";
 import { recordMetadata } from "@/lib/record-title";
 import { brandTimeZone } from "@/lib/brand-time";
-import { dateTime } from "@/lib/when";
+import { dateTime, todayIn } from "@/lib/when";
 import { formatDay } from "@/lib/budgets";
 import { GLOSSARY } from "@/lib/glossary";
 import { platformLabel } from "@/lib/integrations";
@@ -117,6 +125,115 @@ function Spend({ spend, c, when }: { spend: AdSpend; c: AdCampaign; when: When }
         </Disclosure>
       )}
       {spend.last_read_at ? <p className="text-[0.75rem] text-fg-muted">Last read {when(spend.last_read_at)}.</p> : null}
+    </Card>
+  );
+}
+
+/** The people the campaign's form or chat ads brought (Form Funnel, Chat-Click Ads): how many,
+ * day by day, and the newest of them, each opening their contact. Our own records of who came,
+ * read from the platform every few hours; the platform's own count and cost per lead are on
+ * Results. */
+function People({ leads, c, base, when }: { leads: AdLeads; c: AdCampaign; base: string; when: When }) {
+  const forms = c.destination === "lead_form";
+  const total = leads.forms + leads.chats;
+  const yes = leads.leads.filter((l) => l.consented === true).length;
+  // From the day it launched to today (or its newest lead's day), at most the last 14 days.
+  const newest = leads.days.reduce((m, d) => (d.day > m ? d.day : m), todayIn(c.time_zone));
+  const started = c.launched_at ? todayIn(c.time_zone, new Date(c.launched_at)) : newest;
+  const start = started < newest ? started : newest;
+  const span = Math.min(14, Math.max(1, Math.round((Date.parse(`${newest}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86_400_000) + 1));
+  const days = leadDays(leads, newest, span);
+  const week = days.slice(-7).reduce((n, d) => n + d.forms + d.chats, 0);
+  const asked = answerLabels(c);
+  const most = Math.max(1, ...days.map((d) => d.forms + d.chats));
+  const demo = leads.leads.some((l) => l.data_realm === "demo");
+  return (
+    <Card role="region" aria-labelledby="ad-people" className="mb-4 flex flex-col gap-4" data-testid="ad-people">
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 id="ad-people" className="font-medium">
+          {forms ? "People who sent the form" : "People who started a chat"}
+        </h2>
+        {demo ? <Badge tone="warning">Demo data: practice people, made up</Badge> : null}
+      </div>
+      {total > 0 ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="mos-figure">
+          <span className="mos-figure-label">{forms ? "Forms sent" : "Chats started"}</span>
+          <span className="mos-figure-value" data-testid="ad-people-total">
+            {total}
+          </span>
+        </div>
+        {forms ? (
+          <div className="mos-figure">
+            <span className="mos-figure-label">Yes to offers</span>
+            <span className="mos-figure-value">{yes}</span>
+            {leads.leads.length ? <span className="mos-figure-foot">of the newest {leads.leads.length}</span> : null}
+          </div>
+        ) : null}
+        <div className={forms ? "mos-figure col-span-2 sm:col-span-1" : "mos-figure"}>
+          <span className="mos-figure-label">Last 7 days</span>
+          <span className="mos-figure-value">{week}</span>
+        </div>
+      </div>
+      ) : null}
+      {total > 0 ? (
+        <figure className="flex flex-col gap-1.5" aria-labelledby="ad-people-days">
+          <figcaption id="ad-people-days" className="text-[0.8125rem] text-fg-muted">
+            Day by day ({c.time_zone})
+          </figcaption>
+          <ul className="flex flex-col gap-1" data-testid="ad-people-days">
+            {days.map((d) => {
+              const n = d.forms + d.chats;
+              return (
+                <li key={d.day} className="grid grid-cols-[5.5rem_minmax(0,1fr)_2rem] items-center gap-2 text-[0.8125rem]">
+                  <span className="text-fg-muted">{formatDay(d.day)}</span>
+                  <span className="mos-pair-now" style={{ "--share": `${Math.round((100 * n) / most)}%` } as React.CSSProperties} aria-hidden="true" />
+                  <span className="text-right tabular-nums">{n}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </figure>
+      ) : (
+        <EmptyState title="Nobody yet">
+          {forms
+            ? "Each person who sends the form shows here within a few hours, and joins your contacts."
+            : "Each person who taps the ad and writes to your WhatsApp number shows here, and joins your contacts."}
+        </EmptyState>
+      )}
+      {leads.leads.length ? (
+        <ul className="mos-ledger" data-testid="ad-people-list">
+          {leads.leads.slice(0, 10).map((l, n) => (
+            <li key={l.id} className="mos-ledger-row">
+              <span className="mos-ledger-mark" data-hue={String((n % 5) + 1)} aria-hidden="true">
+                {initials(l.name)}
+              </span>
+              <span className="flex min-w-0 flex-col">
+                {l.contact_id ? (
+                  <Link className="mos-ledger-name hover:underline" href={`${base}/contacts/${l.contact_id}`}>
+                    {l.name ?? "Someone"}
+                  </Link>
+                ) : (
+                  <span className="mos-ledger-name">{l.name ?? "Someone on WhatsApp"}</span>
+                )}
+                <span className="mos-ledger-note">{leadNote(l)}</span>
+                {Object.keys(l.answers).length ? (
+                  <span className="mos-ledger-note">
+                    {Object.entries(l.answers)
+                      .map(([k, v]) => `${asked[k] ?? (k === "city" ? "City" : k.replace(/_/g, " "))} ${v}`)
+                      .join(" · ")}
+                  </span>
+                ) : null}
+              </span>
+              <span className="text-[0.8125rem] text-fg-muted">{when(l.received_at)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <p className="text-[0.75rem] text-fg-muted">
+        Read from Meta every few hours, so the newest may not be here yet. Each joins your contacts and Lead Hunter
+        {forms ? "; only a ticked box counts as a yes to offers." : "; writing to you is not a yes to offers."}
+      </p>
     </Card>
   );
 }
@@ -345,6 +462,13 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
   ]);
   const rights = rightsIn(me, org);
   const manager = can(rights, "ads.manage");
+  // The people a form or chat ad brought are contacts: shown to those who may read contacts.
+  const leads =
+    c.destination !== "website" && can(rights, "contacts.read")
+      ? await client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/leads", { params: { path } })
+          .then((r) => r.data ?? null)
+      : null;
   const status = CAMPAIGN_STATUS[c.status];
   const account = accounts.find((a) => a.id === c.integration_account_id);
   const inFlight = c.status === "launching" || decisions.some((d) => d.status === "requested");
@@ -388,7 +512,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
   const rules = connectors.find((x) => x.platform === account?.platform)?.ads ?? null;
   // Before launch, the ad as it may look, made from the draft's post (when an ad is made here).
   const previewed =
-    c.status === "draft" && rules?.ad_objectives.includes(c.objective)
+    c.status === "draft" && rules && objectivesFor(rules, c.destination).includes(c.objective)
       ? (creatives.get(c.adaptation_id) ??
         (await client
           .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}", {
@@ -486,10 +610,16 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
               </Term>
             </dt>
             <dd>{audienceLine(c.audience as Audience)}</dd>
-            {c.destination_url ? (
+            {c.destination_url && c.destination === "website" ? (
               <>
                 <dt className="text-fg-muted">Ads link to</dt>
                 <dd className="break-all">{c.destination_url}</dd>
+              </>
+            ) : null}
+            {c.destination !== "website" ? (
+              <>
+                <dt className="text-fg-muted">Ads take people to</dt>
+                <dd data-testid="destination">{destinationLine(c)}</dd>
               </>
             ) : null}
             {c.launched_at ? (
@@ -517,7 +647,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
             name={brandRow?.name ?? "Your brand"}
             text={previewText}
             image={previewImages[0] ? `${base}/assets/versions/${previewImages[0]}/file` : null}
-            host={linkHost(c.destination_url ?? "")}
+            host={c.destination === "whatsapp" ? "WhatsApp" : c.destination === "lead_form" ? "Form on Facebook and Instagram" : linkHost(c.destination_url ?? "")}
+            action={c.destination === "whatsapp" ? "Send message" : c.destination === "lead_form" ? FORM_BUTTON_WORDS[String(c.destination_detail?.button ?? "SIGN_UP")] : null}
           />
           <p className="text-[0.75rem] text-fg-muted">
             Made from{" "}
@@ -616,6 +747,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
       ) : null}
 
       <Groups groups={groups} base={base} c={c} creatives={creatives} terms={terms} />
+
+      {leads && (c.platform_ref || leads.leads.length) ? <People leads={leads} c={c} base={base} when={when} /> : null}
 
       <Spend spend={spend} c={c} when={when} />
 

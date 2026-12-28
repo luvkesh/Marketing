@@ -138,7 +138,7 @@ export default async function Radar({
             action={watchAccount.bind(null, org, brand)}
             submitLabel="Watch"
             resetOnSuccess
-            className="flex flex-col gap-3"
+            className="mos-inline-form"
           >
             <Field
               id="rd-handle"
@@ -217,8 +217,6 @@ export default async function Radar({
       />
 
       <div className="mos-panels">
-        {/* With nothing watched yet, adding an account comes first. */}
-        {accounts.length ? null : accountsPanel}
         <section aria-labelledby="rd-sparks" className="mos-panel" data-wide>
           <div className="mos-panel-head">
             <h2 id="rd-sparks" className="mos-panel-title">
@@ -255,6 +253,11 @@ export default async function Radar({
                   ? "Watch a few accounts in your field to see which of their videos break out."
                   : "None of the accounts you watch has a video far above its usual views right now."}
               </p>
+              {accounts.length === 0 && canWrite ? (
+                <a className="text-sm font-medium text-accent hover:text-accent-strong" href="#rd-accounts">
+                  Watch your first account ›
+                </a>
+              ) : null}
             </div>
           ) : (
             <ul className="mos-vtiles" aria-label="Videos taking off">
@@ -335,7 +338,7 @@ export default async function Radar({
           ) : null}
         </section>
 
-        {accounts.length ? accountsPanel : null}
+        {accountsPanel}
         <div data-wide>
           <Disclosure
             label={`How ${RADAR_NAME} works`}

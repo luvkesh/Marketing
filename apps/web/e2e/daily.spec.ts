@@ -41,7 +41,8 @@ test("The Daily Grow: the morning page says what is missing, then shows yesterda
   await page.waitForURL(/\/daily\?sample=1/);
   await expect(page.getByText("Sample numbers", { exact: true })).toBeVisible();
   await expect(yesterday.getByRole("heading", { name: "How the day went" })).toBeVisible();
-  await expect(yesterday.getByText("Demo data", { exact: true }).first()).toBeVisible();
+  // One "Sample numbers" label at the top stands for every number on the page.
+  await expect(yesterday.getByText("Demo data", { exact: true })).toHaveCount(0);
   await expect(yesterday.getByText(/Up [\d.,]+% on the day before|Down [\d.,]+% on the day before|Same as the day before/).first()).toBeVisible();
   await page.getByRole("link", { name: "Show real numbers" }).click();
   await expect(yesterday.getByRole("heading", { name: "No numbers came in yet" })).toBeVisible();

@@ -1565,6 +1565,28 @@ export default function CssLibrary() {
               </figure>
             </div>
 
+            <span className="mos-figure-label">mos-front · mos-front-number</span>
+            <div className="mos-front">
+              <div className="mos-story mos-story-lead">
+                <span className="mos-story-kicker">Yesterday&apos;s big story</span>
+                <h3 className="mos-story-head">Times shown up 247.6% on the day before</h3>
+              </div>
+              <span className="mos-front-number">17,809</span>
+            </div>
+
+            <span className="mos-figure-label">mos-inline-form (an ActionForm with one field: field and button on one line)</span>
+            <form className="mos-inline-form" action="#kit">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[0.8125rem] font-medium" htmlFor="kit-handle">
+                  Handle
+                </label>
+                <Input id="kit-handle" />
+              </div>
+              <div>
+                <Button type="button">Watch</Button>
+              </div>
+            </form>
+
             <span className="mos-figure-label">mos-lines · mos-lines-row (data-chosen) · mos-lines-text · mos-lines-meta · mos-lines-num</span>
             <ul className="mos-lines">
               <li className="mos-lines-row" data-chosen="">

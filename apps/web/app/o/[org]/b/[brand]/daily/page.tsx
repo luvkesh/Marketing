@@ -145,7 +145,9 @@ function QuietRow({
   );
 }
 
-function Value({ v }: { v: Envelope }) {
+/** A number; on the sample page the one label at the top says they are samples, so each
+ * number leaves out its own badge (`badge`). */
+function Value({ v, badge = true }: { v: Envelope; badge?: boolean }) {
   return (
     <MetricValue
       value={v.value}
@@ -155,7 +157,7 @@ function Value({ v }: { v: Envelope }) {
       classification={v.classification}
       reason={v.reason}
       provisional={v.provisional}
-      realm={v.data_realm}
+      realm={badge ? v.data_realm : null}
     />
   );
 }
@@ -165,20 +167,32 @@ function Figure({
   n,
   label,
   now,
+  before,
+  badge,
 }: {
   n: DailyNumber;
   label: string;
   now: Envelope;
+  /** Given when the API's change is not this number's own (an order count shares its
+   * change with the orders' value): the day before's number is shown instead. */
+  before?: Envelope;
+  badge: boolean;
 }) {
   const change = changeWords(n.change, n.higher_is_better ?? true);
   return (
     <div className="mos-figure">
       <span className="mos-figure-label">{label}</span>
       <span className="mos-figure-value">
-        <Value v={now} />
+        <Value v={now} badge={badge} />
       </span>
       {/* With no number for yesterday the "—" carries the reason; a change would only repeat it. */}
-      {now.status === "ok" ? (
+      {now.status === "ok" && before ? (
+        <span className="mos-figure-foot">
+          <span>
+            <Value v={before} badge={false} /> the day before
+          </span>
+        </span>
+      ) : now.status === "ok" ? (
         <span className="mos-figure-foot">
           <span className="mos-delta" data-tone={DELTA[change.tone]}>
             {change.tone === "up" ? "↑" : change.tone === "down" ? "↓" : null}{" "}
@@ -245,10 +259,18 @@ export default async function DailyGrow({
         )
       : Promise.resolve(null),
   ]);
-  // The first KPI's last two weeks, for the trend line (a day with no number breaks it).
-  const firstKpi = page
-    ? split(page.numbers as unknown as DailyNumber[]).kpis[0]
-    : undefined;
+  // The last two weeks of the KPI that moved most (or the first KPI), for the lead's
+  // trend line (a day with no number breaks it).
+  const kpis = page ? split(page.numbers as unknown as DailyNumber[]).kpis : [];
+  const firstKpi = kpis.reduce<DailyNumber | undefined>(
+    (best, n) =>
+      n.yesterday.status === "ok" &&
+      n.change.status === "ok" &&
+      (best === undefined || best.change.status !== "ok" || Math.abs(Number(n.change.value)) > Math.abs(Number(best.change.value)))
+        ? n
+        : best,
+    kpis[0],
+  );
   const trend =
     page && firstKpi
       ? await soft(
@@ -325,6 +347,8 @@ export default async function DailyGrow({
             n,
             label: numbers.orders.length > 1 ? n.label : "Orders",
             now: n.yesterday,
+            // The orders' change is their value's; the count shows the day before instead.
+            before: n.day_before,
           },
           ...(n.value_yesterday
             ? [
@@ -348,6 +372,18 @@ export default async function DailyGrow({
         })),
       ]
     : [];
+
+  // The lead story: the day's biggest move among numbers with their own change.
+  const moves = figures.filter(
+    (f) => !("before" in f) && f.now.status === "ok" && f.n.change.status === "ok" && f.n.change.value !== null,
+  );
+  const lead = moves.reduce<(typeof moves)[number] | null>(
+    (best, f) => (best === null || Math.abs(Number(f.n.change.value)) > Math.abs(Number(best.n.change.value)) ? f : best),
+    null,
+  );
+  const leadChange = lead ? changeWords(lead.n.change, lead.n.higher_is_better ?? true) : null;
+  const leadBefore = lead ? (lead.now === lead.n.value_yesterday ? lead.n.value_day_before : lead.n.day_before) : undefined;
+  const badge = realm !== "demo";
 
   // Sections with nothing to show today fold into one short panel at the end.
   const quietRows: {
@@ -397,7 +433,6 @@ export default async function DailyGrow({
   const quiet = new Set(quietRows.map((q) => q.id));
   // The panels shown in full; with an odd number, the quiet panel takes the last half row.
   const fullPanels =
-    (firstKpi && trendPaths.known > 1 ? 1 : 0) +
     1 +
     (quiet.has("came-from") ? 0 : 1) +
     (quiet.has("posted") ? 0 : 1) +
@@ -430,42 +465,89 @@ export default async function DailyGrow({
             These come from practice accounts and are never added to real ones.
           </p>
         ) : null}
-        <section
-          id="today"
-          aria-labelledby="today-head"
-          className="mos-story mos-story-lead"
-        >
-          <span className="mos-story-kicker">Today</span>
-          <h2 id="today-head" className="mos-story-head">
-            {page
-              ? leadHeadline(page.actions, waitingTotal)
-              : "Today's first thing could not be worked out"}
-          </h2>
-          {page?.actions.length ? (
-            <ol className="mos-lines">
-              {page.actions.map((a, i) => (
-                <li key={a.key} className="mos-lines-row">
-                  <span className="mos-week-name">{i + 1}</span>
-                  <span className="min-w-0">
-                    <span className="mos-lines-text">{a.title}</span>
-                    <span className="mos-lines-meta">{a.why}</span>
-                  </span>
-                  <Link
-                    className="text-sm font-medium text-accent hover:text-accent-strong"
-                    href={`${base}/${a.page}`}
-                  >
-                    Open ›
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className="mos-story-body">
-              {page
-                ? "Your AI team has nothing for you to start on. Here is how yesterday went."
-                : "Try again in a minute."}
-            </p>
-          )}
+        <section id="today" aria-labelledby="today-head" className="mos-front">
+          <div className="mos-story mos-story-lead">
+            <span className="mos-story-kicker">{lead ? `Yesterday's big story` : "Today"}</span>
+            <h2 id="today-head" className="mos-story-head">
+              {lead && leadChange
+                ? `${lead.label} ${leadChange.text.charAt(0).toLowerCase()}${leadChange.text.slice(1)}`
+                : page
+                  ? leadHeadline(page.actions, waitingTotal)
+                  : "Today's first thing could not be worked out"}
+            </h2>
+            {lead ? (
+              <p className="mos-story-body">
+                <Value v={lead.now} badge={false} /> on {page ? shortDate(page.day) : "yesterday"}
+                {leadBefore ? (
+                  <>
+                    , against <Value v={leadBefore} badge={false} /> the day before.
+                  </>
+                ) : (
+                  "."
+                )}
+              </p>
+            ) : null}
+            {page?.actions.length ? (
+              <>
+                {lead ? <span className="mos-story-kicker">First things today</span> : null}
+                <ol className="mos-lines">
+                  {page.actions.map((a, i) => (
+                    <li key={a.key} className="mos-lines-row">
+                      <span className="mos-week-name">{i + 1}</span>
+                      <span className="min-w-0">
+                        <span className="mos-lines-text">{a.title}</span>
+                        <span className="mos-lines-meta">{a.why}</span>
+                      </span>
+                      <Link className="text-sm font-medium text-accent hover:text-accent-strong" href={`${base}/${a.page}`}>
+                        Open ›
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            ) : (
+              <p className="mos-story-body">
+                {!page
+                  ? "Try again in a minute."
+                  : lead
+                    ? "Your AI team has nothing waiting for you to start on."
+                    : "Your AI team has nothing for you to start on. Here is how yesterday went."}
+              </p>
+            )}
+          </div>
+          {firstKpi && trendPaths.known > 1 ? (
+            <figure className="flex flex-col gap-2" id="trend">
+              <span className="mos-figure-label">
+                {kpiName(firstKpi.key.replace(/^kpi:/, ""), firstKpi.label)}, last {TREND_DAYS} days
+              </span>
+              <span className="mos-front-number">
+                <Value v={firstKpi.yesterday} badge={false} />
+              </span>
+              <div className="mos-spark-box">
+                <svg
+                  className="mos-spark"
+                  viewBox="0 0 100 40"
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label={`${kpiName(firstKpi.key.replace(/^kpi:/, ""), firstKpi.label)} each day for the last ${TREND_DAYS} days: ${trendValues.map((v) => (v === null ? "no number" : count(v))).join(", ")}.`}
+                >
+                  <path className="mos-spark-fill" d={trendPaths.fill} />
+                  <path className="mos-spark-line" d={trendPaths.line} />
+                </svg>
+                {trendPaths.last ? (
+                  <span
+                    className="mos-spark-pin"
+                    aria-hidden="true"
+                    style={{ "--x": `${trendPaths.last.x}%`, "--y": `${(trendPaths.last.y / 40) * 100}%` } as CSSProperties}
+                  />
+                ) : null}
+              </div>
+              <figcaption className="mos-bars-axis">
+                <span>{trend?.points[0] ? shortDate(trend.points[0].period_start) : ""}</span>
+                <span>Yesterday</span>
+              </figcaption>
+            </figure>
+          ) : null}
         </section>
       </header>
 
@@ -497,7 +579,14 @@ export default async function DailyGrow({
         {figures.length ? (
           <div className="mos-figures">
             {figures.map((f) => (
-              <Figure key={f.key} n={f.n} label={f.label} now={f.now} />
+              <Figure
+                key={f.key}
+                n={f.n}
+                label={f.label}
+                now={f.now}
+                before={"before" in f ? (f.before as Envelope) : undefined}
+                badge={badge}
+              />
             ))}
           </div>
         ) : null}
@@ -510,51 +599,6 @@ export default async function DailyGrow({
       </section>
 
       <div className="mos-panels">
-        {firstKpi && trendPaths.known > 1 ? (
-          <Panel
-            id="trend"
-            kicker={`Last ${TREND_DAYS} days`}
-            head={kpiName(firstKpi.key.replace(/^kpi:/, ""), firstKpi.label)}
-            art="trending-up"
-            more={{ href: `${base}/analytics`, label: "See the full chart" }}
-          >
-            <figure className="flex flex-col gap-2">
-              <div className="mos-spark-box">
-                <svg
-                  className="mos-spark"
-                  viewBox="0 0 100 40"
-                  preserveAspectRatio="none"
-                  role="img"
-                  aria-label={`${kpiName(firstKpi.key.replace(/^kpi:/, ""), firstKpi.label)} each day for the last ${TREND_DAYS} days: ${trendValues.map((v) => (v === null ? "no number" : count(v))).join(", ")}.`}
-                >
-                  <path className="mos-spark-fill" d={trendPaths.fill} />
-                  <path className="mos-spark-line" d={trendPaths.line} />
-                </svg>
-                {trendPaths.last ? (
-                  <span
-                    className="mos-spark-pin"
-                    aria-hidden="true"
-                    style={
-                      {
-                        "--x": `${trendPaths.last.x}%`,
-                        "--y": `${(trendPaths.last.y / 40) * 100}%`,
-                      } as CSSProperties
-                    }
-                  />
-                ) : null}
-              </div>
-              <figcaption className="mos-bars-axis">
-                <span>
-                  {trend?.points[0]
-                    ? shortDate(trend.points[0].period_start)
-                    : ""}
-                </span>
-                <span>Yesterday</span>
-              </figcaption>
-            </figure>
-          </Panel>
-        ) : null}
-
         <Panel
           id="waiting"
           kicker="Waiting on you"
@@ -694,7 +738,7 @@ export default async function DailyGrow({
                         {c.orders === 1 ? "" : "s"}
                       </span>
                       <span className="mos-hbar-num">
-                        <Value v={c.sales} />
+                        <Value v={c.sales} badge={badge} />
                       </span>
                     </div>
                   ))}
@@ -710,7 +754,7 @@ export default async function DailyGrow({
                         {u.orders === 1 ? "" : "s"}
                       </span>
                       <span className="mos-hbar-num">
-                        <Value v={u.sales} />
+                        <Value v={u.sales} badge={badge} />
                       </span>
                     </div>
                   ))}
@@ -763,7 +807,7 @@ export default async function DailyGrow({
                       </span>
                     </span>
                     <span className="mos-lines-num">
-                      <Value v={p.impressions} />
+                      <Value v={p.impressions} badge={badge} />
                     </span>
                   </li>
                 ))}

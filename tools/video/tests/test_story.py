@@ -3,6 +3,8 @@ picture and stay soft, and a film that opens in the middle of its story."""
 
 import json
 import re
+import subprocess
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -233,3 +235,172 @@ def test_a_shadow_never_lies_on_a_gold_word() -> None:
     clear = {s for s, body in rules if "text-shadow: none" in body or "background: none" in body}
     assert shadowed >= {".hud.big", ".hud.count"}
     assert {f"{part} em" for part in shadowed} <= clear
+
+
+def node(code: str) -> Any:
+    """What a piece of the drawing code answers (motion/story.js is run by the film's browser)."""
+    done = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True)
+    return json.loads(done.stdout)
+
+
+def test_the_posts_on_a_wall_stand_evenly() -> None:
+    """Owner, 2026-12-27: "here the spacing is inconsistent". Each post leans, none is out of line,
+    a last row that is not full stands in the middle, and a big wall picks its own number of posts
+    in a row: the script asked for 3 in this wide one, which left holes three posts wide."""
+    js = (HERE / "motion/story.js").read_text(encoding="utf-8")
+    found = re.search(
+        r"const grid = \(f\) => \{.*?\n    \};\n    const onWall = \(f, i\) => \{.*?\n    \};",
+        js,
+        flags=re.DOTALL,
+    )
+    assert found
+    places = node(
+        'const SHAPE = "wide", W = 1920, H = 1080;'
+        + found.group(0)
+        + "const wall = { n: 23, cols: 3, wall: [4, 46, 46, 34] };"
+        "console.log(JSON.stringify([...Array(23).keys()].map((i) => onWall(wall, i))));"
+    )
+    rows = [[p["x"] for p in places if p["y"] == y] for y in sorted({p["y"] for p in places})]
+    assert [len(r) for r in rows] == [8, 8, 7]
+    gaps = [b - a for r in rows for a, b in pairwise(r)]
+    assert max(gaps) - min(gaps) < 0.01
+    middles = [(r[0] + r[-1]) / 2 for r in rows]
+    assert max(middles) - min(middles) < 0.01
+    wide = places[0]["size"]
+    down = sorted({p["y"] for p in places})
+    beside, below = gaps[0] - wide, down[1] - down[0] - wide * 1.25
+    assert 0.25 * wide < below < 0.65 * wide
+    assert 0.25 * wide < beside < 0.65 * wide
+
+
+def test_cards_in_a_column_stand_evenly_for_themselves() -> None:
+    """Three cards came in the place that another, higher card had left. The first of them was
+    made as high as the one that was gone, so the space under it was smaller (45 and 55 px)."""
+    js = (HERE / "motion/story.js").read_text(encoding="utf-8")
+    found = re.search(r"function column\(cards\) \{.*?\n    \}\n", js, flags=re.DOTALL)
+    assert found
+    cards = node(
+        "const H = 1920, U = 10.8;"
+        + found.group(0)
+        + """
+        const card = (y, t, out, h) => [{ x: 50, y, size: 4.4, t, out }, {
+          style: {},
+          get offsetHeight() { return Math.max(h, parseFloat(this.style.minHeight ?? 0)); },
+        }];
+        const beside = card(46, 5, 9, 170); // to the right of the third, so as high as it
+        beside[0].x = 90;
+        const all = [card(22, 0, 4, 210), card(22, 5, 9, 145), card(34, 6, 9, 170),
+                     card(46, 7, 9, 145), beside];
+        column(all);
+        console.log(JSON.stringify(all.map(([, e]) => [parseFloat(e.style.top), e.offsetHeight])));
+        """
+    )
+    first, second, third = cards[1:4]
+    assert (first[1], second[1], third[1]) == (145, 170, 170)
+    above = (second[0] - second[1] / 2) - (first[0] + first[1] / 2)
+    below = (third[0] - third[1] / 2) - (second[0] + second[1] / 2)
+    assert abs(above - below) < 0.5
+
+
+def test_a_tilted_ribbon_stands_where_the_script_says() -> None:
+    """A tilted ribbon takes more room than a straight one. That room was counted as its size, so
+    it stood higher than the straight ribbon beside it (38 px in a wide film, 198 ribbons)."""
+    js = (HERE / "motion/motion.js").read_text(encoding="utf-8")
+    found = re.search(r"  function fitStory\(\) \{.*?\n  \}\n", js, flags=re.DOTALL)
+    assert found
+    straight, tilted = node(
+        """
+        const ribbon = (more) => ({
+          style: { left: "960px", top: "400px" }, dataset: { at: "center" },
+          offsetWidth: 700, offsetHeight: 90,
+          getBoundingClientRect() {
+            return { left: 960, top: 400 - more / 2, width: 700, height: 90 + more };
+          },
+        });
+        const all = [ribbon(0), ribbon(37)];
+        const root = { querySelectorAll: () => all };
+        """
+        + found.group(0)
+        + "fitStory(); console.log(JSON.stringify(all.map((e) => [e.style.left, e.style.top])));"
+    )
+    assert straight == tilted == ["610px", "355px"]
+
+
+def test_the_source_line_keeps_off_what_stands_there() -> None:
+    """A source printed on somebody's shoes looks like a mistake: it goes to the other end or the
+    middle of the same line, or to the widest free place, and stays where it is when it is free
+    or when no other place is better."""
+    js = (HERE / "motion/story.js").read_text(encoding="utf-8")
+    found = re.search(r"function sourceAside\(all\) \{.*?\n    \}\n", js, flags=re.DOTALL)
+    assert found
+    code = (
+        """
+        const SHAPE = "wide", W = 1920, H = 1080, U = 10.8, S = { dur: 4 };
+        const spot = (b) => b, getComputedStyle = () => ({ fontSize: "22px" });
+        const stand = (left, w) => ({ left, top: 700, w, h: 350, on: (x, y) => x > 0 && x < 1 && y > 0 && y < 1 });
+        let here = [];
+        const M = { pictures: () => here }, line = { style: {} };
+        const root = { querySelector: () => line };
+        const rect = { left: 1436, width: 400, top: 1014, height: 26 };
+        const document = { createRange: () => ({ selectNodeContents() {}, getBoundingClientRect: () => rect }) };
+        """
+        + found.group(0)
+        + """
+        const at = (people, words = []) => {
+          line.style = { cssText: "" }; here = people.map(([x, w]) => stand(x, w)); sourceAside(words);
+          const left = /left: (\\d+)px/.exec(line.style.cssText);
+          return left ? Number(left[1]) : null;
+        };
+        const label = { left: 60, right: 500, top: 980, bottom: 1040 };
+        console.log(JSON.stringify([
+          at([[100, 300]]), at([[1500, 300]]), at([[100, 300], [1500, 300]]), at([[1500, 300]], [[{}, label]]),
+          at([[0, 900], [1500, 420]]), at([[0, 1920]]),
+        ]));
+        """
+    )
+    free, other_end, middle, beside_words, gap, nowhere = node(code)
+    assert free is None and nowhere is None
+    assert other_end == 84
+    assert middle == beside_words == 760
+    assert abs(gap - 1000) < 12
+
+
+def test_words_one_above_the_other_keep_the_same_air() -> None:
+    """Owner, 2026-12-27: "here the spacing is inconsistent". A label that touches the card under
+    it moves apart from it, half each way; what has its room already stays where it is, and so
+    does the scene's label at the top."""
+    js = (HERE / "motion/story.js").read_text(encoding="utf-8")
+    found = re.search(r"function breathe\(all\) \{.*?\n    \}\n", js, flags=re.DOTALL)
+    assert found
+    tops = node(
+        """
+        const SHAPE = "wide", W = 1920, H = 1080, U = 10.8, S = { dur: 9 }, M = { heads: () => [] };
+        const tag = { offsetLeft: 80, offsetTop: 60, offsetWidth: 300, offsetHeight: 40 };
+        const root = { querySelector: () => tag };
+        const word = (top, h) => ({ style: { top: `${top}` }, h });
+        const spot = (e) => {
+          const top = parseFloat(e.style.top);
+          return { left: 100, right: 600, top, bottom: top + e.h };
+        };
+        """
+        + found.group(0)
+        + """
+        const words = [word(103, 80), word(400, 100), word(504, 90), word(800, 60)];
+        breathe(words.map((e) => [{}, e]));
+        console.log(JSON.stringify(words.map((e) => parseFloat(e.style.top))));
+        """
+    )
+    air = 1.9 * 10.8
+    assert abs(tops[0] - (100 + air)) < 1  # clear of the label, which has not moved
+    assert abs(tops[2] - (tops[1] + 100) - air) < 1
+    assert abs((400 - tops[1]) - (tops[2] - 504)) < 1  # half each way
+    assert tops[3] == 800
+
+
+def test_words_get_their_shade_under_all_words() -> None:
+    """The shade behind words on a light picture lies under every word: a number's shade once
+    dimmed the words above it."""
+    js = (HERE / "motion/story.js").read_text(encoding="utf-8")
+    assert "first.parentNode.insertBefore(pool, first)" in js
+    assert '.querySelector(".source")' in js  # small print too
+    assert "makeRoom(" in js.split("legible(said")[0].rsplit("M.ready", 1)[1]  # once they stand

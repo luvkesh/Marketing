@@ -39,9 +39,9 @@ chapters:
               - { kind: line, line: 0, after: -0.1, text: { en: "What will you watch next?", hi: "आप अगली बार क्या देखेंगे?" }, accent: { en: watch next, hi: क्या देखेंगे }, x: 62, y: 22, w: 80, size: 5.6,
                   tall: { x: 50, y: 22, w: 86, size: 5.4 }, square: { x: 60, y: 20, w: 70, size: 4.6 } }
               - { kind: bubble, line: 1, word: { en: age, hi: उम्र }, after: -0.1, text: { en: "Your age?", hi: "आपकी उम्र?" }, x: 44, y: 38, w: 26, size: 4.6,
-                  tall: { x: 30, y: 38, w: 40 }, square: { x: 50, y: 38, w: 30, size: 4 } }
+                  tall: { x: 27, y: 38, w: 38 }, square: { x: 50, y: 38, w: 30, size: 4 } }
               - { kind: bubble, line: 1, word: { en: city, hi: शहर }, after: -0.1, text: { en: "Your city?", hi: "आपका शहर?" }, x: 82, y: 40, w: 26, size: 4.6,
-                  tall: { x: 70, y: 38, w: 40 }, square: { x: 82, y: 38, w: 30, size: 4 } }
+                  tall: { x: 73, y: 38, w: 38 }, square: { x: 82, y: 38, w: 30, size: 4 } }
               - { kind: bubble, line: 2, after: -0.1, text: { en: "Man or woman?", hi: "पुरुष या महिला?" }, x: 74, y: 60, w: 32, size: 4.6,
                   tall: { x: 50, y: 50, w: 46 }, square: { x: 64, y: 56, w: 36, size: 4 } }
             fx:
@@ -198,14 +198,14 @@ chapters:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
               - { art: hero-researcher, x: 14, y: 97, h: 66, enter: pop, acts: [{ do: hop, line: 0, word: { en: real, hi: असली }, amt: 3 }, { do: hop, line: 1, word: { en: own message, hi: अलग संदेश }, amt: 3 }, { do: shake, line: 2, word: { en: census, hi: जनगणना }, amt: 1 }],
-                  tall: { x: 22, y: 92, h: 44 }, square: { x: 12, y: 98, h: 48 } }
+                  tall: { x: 16, y: 90, h: 27 }, square: { x: 12, y: 98, h: 48 } }
               - { art: icon-chart-column, x: 38, y: 60, h: 27, line: 0, word: { en: real, hi: असली }, after: -0.2, enter: drop, idle: none, tall: { x: 50, y: 34, h: 17 }, square: { x: 36, y: 58, h: 20 } }
               - { art: icon-lightbulb, x: 60, y: 60, h: 27, line: 1, word: { en: own message, hi: अलग संदेश }, after: -0.2, enter: drop, idle: none, tall: { x: 50, y: 52, h: 17 }, square: { x: 58, y: 58, h: 20 } }
               - { art: icon-smartphone, x: 82, y: 60, h: 27, line: 2, word: { en: reach it, hi: पहुँच सकें }, after: -0.2, enter: drop, idle: none, tall: { x: 50, y: 70, h: 17 }, square: { x: 80, y: 58, h: 20 } }
             words:
-              - { kind: line, line: 0, word: { en: real, hi: असली }, after: 0.1, text: { en: "Real: seen in your evidence", hi: "असली: सबूत में दिखा" }, accent: { en: Real, hi: असली }, x: 38, y: 74, w: 30, size: 3.6, tall: { x: 50, y: 42, w: 70 }, square: { x: 36, y: 72, w: 28, size: 3.2 } }
-              - { kind: line, line: 1, word: { en: own message, hi: अलग संदेश }, after: 0.1, text: { en: "Different: its own message", hi: "अलग: अपना संदेश" }, accent: { en: Different, hi: अलग }, x: 60, y: 74, w: 30, size: 3.6, tall: { x: 50, y: 60, w: 70 }, square: { x: 58, y: 82, w: 28, size: 3.2 } }
-              - { kind: line, line: 2, word: { en: reach it, hi: पहुँच सकें }, after: 0.1, text: { en: "Reachable: you know where", hi: "पहुँच में: पता है कहाँ" }, accent: { en: Reachable, hi: पहुँच में }, x: 82, y: 74, w: 30, size: 3.6, tall: { x: 50, y: 78, w: 70 }, square: { x: 80, y: 72, w: 28, size: 3.2 } }
+              - { kind: line, line: 0, word: { en: real, hi: असली }, after: 0.1, text: { en: "Real: seen in your evidence", hi: "असली: सबूत में दिखा" }, accent: { en: Real, hi: असली }, x: 38, y: 74, w: 30, size: 3.6, tall: { x: 50, y: 37.5, w: 70 }, square: { x: 36, y: 72, w: 28, size: 3.2 } }
+              - { kind: line, line: 1, word: { en: own message, hi: अलग संदेश }, after: 0.1, text: { en: "Different: its own message", hi: "अलग: अपना संदेश" }, accent: { en: Different, hi: अलग }, x: 60, y: 74, w: 30, size: 3.6, tall: { x: 50, y: 55.5, w: 70 }, square: { x: 58, y: 82, w: 28, size: 3.2 } }
+              - { kind: line, line: 2, word: { en: reach it, hi: पहुँच सकें }, after: 0.1, text: { en: "Reachable: you know where", hi: "पहुँच में: पता है कहाँ" }, accent: { en: Reachable, hi: पहुँच में }, x: 82, y: 74, w: 30, size: 3.6, tall: { x: 50, y: 73.5, w: 70 }, square: { x: 80, y: 72, w: 28, size: 3.2 } }
               - { kind: stamp, style: ribbon, tone: bad, line: 2, word: { en: Age and city, hi: जनगणना }, after: 0.1, text: { en: "Age and city alone: a census", hi: "सिर्फ़ उम्र और शहर: जनगणना" }, x: 58, y: 30, size: 4.9, rot: -3,
                   tall: { x: 50, y: 20, size: 4.0 }, square: { x: 56, y: 30, size: 3.8 } }
             shade:
@@ -264,7 +264,7 @@ chapters:
                   tall: { x: 72, y: 30, size: 4.3 }, square: { x: 54, y: 44, size: 3.6 } }
               - { kind: line, line: 0, word: { en: Both grade C, hi: दोनों ग्रेड }, after: 0.1, text: { en: "Both from your notes", hi: "दोनों आपके नोट्स से" }, x: 34, y: 22, w: 60, size: 4.6, until: { line: 1, after: -0.15 },
                   tall: { x: 50, y: 20, w: 80 }, square: { x: 40, y: 22, w: 60, size: 4 } }
-              - { kind: bubble, line: 1, after: 0.2, text: { en: "Couples?", hi: "जोड़े?" }, x: 80, y: 40, w: 24, size: 4.6, until: { line: 1, word: { en: still a guess, hi: अंदाज़ा है }, after: -0.15 },
+              - { kind: bubble, line: 1, after: 0.2, text: { en: "Couples?", hi: "जोड़े?" }, x: 80, y: 40, w: 32, size: 4.6, until: { line: 1, word: { en: still a guess, hi: अंदाज़ा है }, after: -0.15 },
                   tall: { x: 50, y: 70, w: 36 }, square: { x: 78, y: 44, w: 28, size: 4 } }
               - { kind: stamp, style: luggage, tone: bad, line: 1, word: { en: still a guess, hi: अंदाज़ा है }, text: { en: "Not in the sources: a guess", hi: "स्रोतों में नहीं: अंदाज़ा" }, x: 78, y: 20, size: 3.8, rot: -3,
                   tall: { x: 50, y: 76, size: 3.8 }, square: { x: 56, y: 30, size: 3.3 } }

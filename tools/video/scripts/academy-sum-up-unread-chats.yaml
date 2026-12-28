@@ -39,7 +39,7 @@ chapters:
               - { kind: count, line: 0, word: { en: Forty, hi: चालीस }, after: -0.2, to: 40, dur: 1.2, label: { en: "messages waiting", hi: "मैसेज इंतज़ार में" }, x: 22, y: 30, until: { line: 0, word: { en: One of them, hi: उनमें से एक }, after: -0.2 },
                   tall: { x: 30, y: 24 }, square: { x: 22, y: 26 } }
               - { kind: line, line: 0, word: { en: Find it, hi: उसे ढूँढिए }, after: -0.2, text: { en: "Find it before nine.", hi: "नौ बजे से पहले उसे ढूँढिए।" }, accent: { en: before nine, hi: नौ बजे से पहले }, x: 34, y: 30, w: 64, size: 8.4,
-                  tall: { x: 50, y: 24, w: 86, size: 8.4 }, square: { x: 34, y: 24, w: 62, size: 6.4 } }
+                  tall: { x: 50, y: 24, w: 86, size: 8.4 }, square: { x: 50, y: 21, w: 62, size: 6.4 } }
             fx:
               - { fx: posts, line: 0, word: { en: Forty, hi: चालीस }, after: -0.1, n: 20, cols: 5, dur: 1.6, from: [84, 60], wall: [4, 46, 66, 34], keep: 14, choose: { line: 0, word: { en: One of them, hi: उनमें से एक }, after: -0.1 }, hold: [36, 64], big: 20,
                   post: { art: set-airport, with: family, text: { en: "Stuck at Goa\nairport", hi: "गोवा एयरपोर्ट\nपर फँसे" }, size: 96 },
@@ -165,7 +165,7 @@ chapters:
               - { kind: stamp, line: 0, after: 0.6, text: { en: "Not a summary", hi: "यह सार नहीं" }, x: 38, y: 66, size: 8, rot: -6, until: { line: 1, after: -0.2 },
                   tall: { x: 50, y: 52, size: 7 }, square: { x: 38, y: 64, size: 6 } }
               - { kind: line, line: 1, word: { en: own words, hi: अपने शब्दों }, after: 0.3, text: { en: "Urgent first, in their words.", hi: "ज़रूरी सबसे ऊपर, उन्हीं के शब्दों में।" }, accent: { en: in their words, hi: उन्हीं के शब्दों में }, x: 38, y: 24, w: 70, size: 6.4,
-                  tall: { x: 50, y: 26, w: 86, size: 6 }, square: { x: 38, y: 22, w: 66, size: 5.2 } }
+                  tall: { x: 50, y: 26, w: 86, size: 6 }, square: { x: 55, y: 22, w: 66, size: 5.2 } }
             fx:
               - { fx: quake, line: 0, after: 0.65, amt: 0.6 }
               - { fx: posts, line: 1, after: -0.1, n: 20, cols: 5, dur: 1.4, from: [84, 60], wall: [4, 36, 66, 44], keep: 6, choose: { line: 1, word: { en: the urgent, hi: ज़रूरी मैसेज }, after: -0.1 }, hold: [36, 60], big: 22,

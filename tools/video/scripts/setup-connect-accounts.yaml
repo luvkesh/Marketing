@@ -64,9 +64,9 @@ chapters:
               - { art: icon-shield-check, x: 50, y: 90, h: 28, line: 1, word: { en: permission, hi: अनुमति }, after: -0.3, enter: drop, idle: none, shadow: 1 }
               - { art: icon-key, x: 78, y: 90, h: 28, line: 2, word: { en: own pages, hi: अपने पेज }, after: -0.3, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 2, word: { en: own pages, hi: अपने पेज }, after: 0.3 }] }
             words:
-              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: reads them, hi: पढ़ती है }, after: 0.0, text: { en: "Reads your numbers", hi: "आपके आँकड़े पढ़ती है" }, x: 21, y: 56, size: 5, rot: -2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: reads them, hi: पढ़ती है }, after: 0.0, text: { en: "Reads your numbers", hi: "आपके आँकड़े पढ़ती है" }, x: 21, y: 57, size: 5, rot: -2 }
               - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: permission, hi: अनुमति }, after: 0.0, text: { en: "Posts with your yes", hi: "आपकी हाँ से पोस्ट" }, x: 50, y: 40, size: 5, rot: 2 }
-              - { kind: stamp, style: luggage, tone: good, line: 2, word: { en: own pages, hi: अपने पेज }, after: 0.0, text: { en: "Their own pages", hi: "उन्हीं के पेज" }, x: 79, y: 58, size: 5, rot: -2 }
+              - { kind: stamp, style: luggage, tone: good, line: 2, word: { en: own pages, hi: अपने पेज }, after: 0.0, text: { en: "Their own pages", hi: "उन्हीं के पेज" }, x: 79, y: 57, size: 5, rot: -2 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:

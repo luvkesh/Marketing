@@ -31,9 +31,9 @@ chapters:
             source: "WhatsApp monthly report, via Business Today, 1 April 2025"
             camera:
               - { x: 50, y: 50, zoom: 1.0 }
-              - { line: 1, after: -0.2, x: 60, y: 52, zoom: 1.08, dur: 1.0 }
+              - { line: 1, after: -0.2, x: 54, y: 52, zoom: 1.06, dur: 1.0 }
             cast:
-              - { art: chatbot-worried, x: 22, y: 97, h: 74, enter: fade, acts: [{ do: shake, line: 0, word: { en: bans, hi: बैन }, amt: 1.6 }, { do: hop, line: 1, word: { en: complained, hi: शिकायत }, amt: 4 }] }
+              - { art: chatbot-worried, x: 24, y: 97, h: 70, enter: fade, acts: [{ do: shake, line: 0, word: { en: bans, hi: बैन }, amt: 1.6 }, { do: hop, line: 1, word: { en: complained, hi: शिकायत }, amt: 4 }] }
               - { art: icon-smartphone, x: 70, y: 92, h: 34, enter: fade, idle: none, shadow: 1, acts: [{ do: shake, line: 0, word: { en: bans, hi: बैन }, amt: 2.4 }, { do: dim, line: 0, word: { en: bans, hi: बैन }, after: 0.5 }] }
             words:
               - { kind: line, line: 0, word: { en: single month, hi: एक महीने }, after: -0.2, text: { en: "One month. One country.", hi: "एक महीना। एक देश।" }, accent: { en: One country, hi: एक देश }, x: 66, y: 26, w: 90, size: 8.2, until: { line: 0, word: { en: ninety seven lakh, hi: सत्तानबे लाख }, after: -0.3 } }
@@ -81,15 +81,15 @@ chapters:
               - { x: 50, y: 54, zoom: 1.08 }
               - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
-              - { art: director-chair, x: 12, y: 96, h: 48, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: set up WhatsApp, hi: सेट करेंगे }, amt: 5 }] }
-              - { art: icon-smartphone, x: 34, y: 92, h: 36, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: live on WhatsApp, hi: पर ही रहते }, amt: 6 }] }
-              - { art: icon-badge-check, x: 58, y: 92, h: 34, line: 1, word: { en: approved, hi: मंज़ूर }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: templates, hi: टेम्पलेट कहता }, amt: 5 }] }
-              - { art: icon-users, x: 82, y: 92, h: 34, line: 2, word: { en: agreed, hi: सहमति }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: director-chair, x: 13, y: 96, h: 32, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: set up WhatsApp, hi: सेट करेंगे }, amt: 5 }] }
+              - { art: icon-smartphone, x: 35, y: 92, h: 31, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: live on WhatsApp, hi: पर ही रहते }, amt: 6 }] }
+              - { art: icon-badge-check, x: 59, y: 92, h: 30, line: 1, word: { en: approved, hi: मंज़ूर }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: templates, hi: टेम्पलेट कहता }, amt: 5 }] }
+              - { art: icon-users, x: 83, y: 92, h: 30, line: 2, word: { en: agreed, hi: सहमति }, after: -0.2, enter: drop, idle: none, shadow: 1 }
             words:
               - { kind: line, line: 0, after: 0.0, text: { en: "WhatsApp, the right way", hi: "WhatsApp, सही तरीके से" }, accent: { en: the right way, hi: सही तरीके से }, x: 50, y: 22, w: 150, size: 9.6, until: { line: 1, after: -0.2 } }
-              - { kind: card, line: 0, word: { en: offers and news, hi: ऑफ़र और ख़बरें }, after: 0.0, icon: smartphone, text: { en: "Your account", hi: "आपका खाता" }, x: 34, y: 42, w: 40, size: 4.8 }
-              - { kind: card, line: 1, word: { en: approved, hi: मंज़ूर }, after: 0.0, icon: badge-check, text: { en: "Meta approves first", hi: "पहले Meta की मंज़ूरी" }, x: 58, y: 42, w: 40, size: 4.8 }
-              - { kind: card, line: 2, word: { en: agreed, hi: सहमति }, after: 0.0, icon: users, text: { en: "People who agreed", hi: "सहमति वाले लोग" }, x: 82, y: 42, w: 40, size: 4.8 }
+              - { kind: card, line: 0, word: { en: offers and news, hi: ऑफ़र और ख़बरें }, after: 0.0, icon: smartphone, text: { en: "Your account", hi: "आपका खाता" }, x: 35, y: 42, w: 41, size: 4.8 }
+              - { kind: card, line: 1, word: { en: approved, hi: मंज़ूर }, after: 0.0, icon: badge-check, text: { en: "Meta approves first", hi: "पहले Meta की मंज़ूरी" }, x: 59, y: 42, w: 41, size: 4.8 }
+              - { kind: card, line: 2, word: { en: agreed, hi: सहमति }, after: 0.0, icon: users, text: { en: "People who agreed", hi: "सहमति वाले लोग" }, x: 83, y: 42, w: 41, size: 4.8 }
             fx:
               - { fx: dust, line: 1, word: { en: approved, hi: मंज़ूर }, after: 0.3, at: [58, 93] }
         say:

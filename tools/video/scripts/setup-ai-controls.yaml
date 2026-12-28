@@ -67,8 +67,8 @@ chapters:
               - { art: icon-shield-check, x: 81, y: 93, h: 46, line: 1, word: { en: A permission, hi: अनुमति }, after: 0.0, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: A permission, hi: अनुमति }, after: 0.5, to: 0.8 }] }
             words:
               - { kind: line, line: 0, word: { en: being told is, hi: कह देना }, after: 0.0, text: { en: "Told is not stopped", hi: "कहना, रोकना नहीं" }, accent: { en: not stopped, hi: रोकना नहीं }, x: 66, y: 28, w: 104, size: 9.4, until: { line: 1, after: -0.1 } }
-              - { kind: line, line: 1, after: 0.0, text: { en: "A wish", hi: "एक इच्छा" }, x: 55, y: 44, w: 60, size: 7 }
-              - { kind: line, line: 1, word: { en: A permission, hi: अनुमति }, after: 0.1, text: { en: "A wall", hi: "एक दीवार" }, accent: { en: A wall, hi: एक दीवार }, x: 81, y: 38, w: 60, size: 8 }
+              - { kind: line, line: 1, after: 0.0, text: { en: "A wish", hi: "एक इच्छा" }, x: 55, y: 39, w: 60, size: 8 }
+              - { kind: line, line: 1, word: { en: A permission, hi: अनुमति }, after: 0.1, text: { en: "A wall", hi: "एक दीवार" }, accent: { en: A wall, hi: एक दीवार }, x: 81, y: 39, w: 60, size: 8 }
             fx:
               - { fx: dust, line: 1, word: { en: A permission, hi: अनुमति }, after: 0.32, at: [81, 94] }
             shade:
@@ -364,7 +364,7 @@ chapters:
               - { kind: line, line: 0, word: { en: Is anything, hi: क्या कुछ }, after: 0.1, text: { en: "Paused?", hi: "रोका हुआ है?" }, x: 20, y: 43, w: 54, size: 6.6, until: { line: 2, word: { en: how you stay, hi: इसी तरह }, after: -0.3 } }
               - { kind: line, line: 1, after: 0.1, text: { en: "Allowed?", hi: "अनुमति है?" }, x: 50, y: 43, w: 54, size: 6.6, until: { line: 2, word: { en: how you stay, hi: इसी तरह }, after: -0.3 } }
               - { kind: line, line: 2, after: 0.1, text: { en: "In the rules?", hi: "नियम में है?" }, x: 80, y: 43, w: 60, size: 6.6, until: { line: 2, word: { en: how you stay, hi: इसी तरह }, after: -0.3 } }
-              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: how you stay, hi: इसी तरह }, after: 0.0, text: { en: "You stay in charge", hi: "नियंत्रण आपके पास" }, x: 50, y: 22, size: 8.6, rot: -2 }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: how you stay, hi: इसी तरह }, after: 0.0, text: { en: "You stay in charge", hi: "नियंत्रण आपके पास" }, x: 50, y: 17, size: 8.6, rot: -2 }
             fx:
               - { fx: confetti, line: 2, word: { en: how you stay, hi: इसी तरह }, after: 0.1, at: [50, 34], n: 90, over: true }
             shade:

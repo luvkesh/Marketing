@@ -46,7 +46,7 @@ chapters:
                   tall: { y: 58, size: 4.9 }, square: { y: 62, size: 4.4 } }
             fx:
               - { fx: posts, line: 0, word: { en: forty, hi: चालीस }, n: 40, dur: 1.6, from: [50, 70], gone: { line: 1, after: -0.6 } }
-              - { fx: dial, line: 1, word: { en: two hours, hi: दो घंटे }, at: [20, 40], size: 18, from: 1, color: "#ff7a5c", steps: [{ line: 2, after: 0, to: 0.3 }], tall: { at: [50, 74], size: 22 }, square: { at: [20, 40], size: 16 } }
+              - { fx: dial, line: 1, word: { en: two hours, hi: दो घंटे }, at: [20, 40], size: 18, from: 1, color: "#ff7a5c", steps: [{ line: 2, after: 0, to: 0.3 }], tall: { at: [50, 74], size: 22 }, square: { at: [17, 83], size: 13 } }
               - { fx: quake, line: 2, word: { en: first call, hi: पहला कॉल }, after: 0.1, amt: 0.7 }
             shade:
               - { side: top, amt: 0.4, reach: 45 }
@@ -103,14 +103,14 @@ chapters:
               - { art: kid-sad, x: 80, y: 98, h: 44, line: 2, after: -0.2, enter: right, acts: [{ do: tilt, line: 2, word: { en: thirty, hi: तीस }, rot: -6 }],
                   tall: { x: 78, y: 96, h: 26 }, square: { x: 82, y: 98, h: 34 } }
             words:
-              - { kind: card, line: 0, word: { en: order they arrived, hi: जिस क्रम }, icon: list-checks, text: { en: "First come, first called", hi: "जो पहले आया, उसे पहले कॉल" }, x: 50, y: 30, w: 60, size: 4.8,
+              - { kind: card, line: 0, word: { en: order they arrived, hi: जिस क्रम }, icon: list-checks, text: { en: "First come, first called", hi: "जो पहले आया, उसे पहले कॉल" }, x: 50, y: 25, w: 60, size: 4.8,
                   tall: { y: 24, w: 84, size: 4.4 }, square: { y: 22, w: 60, size: 4 } }
-              - { kind: count, line: 1, word: { en: Twelve, hi: बारह }, to: 12, dur: 1, label: { en: "called back the same day", hi: "उसी दिन कॉल बैक" }, x: 32, y: 50,
-                  tall: { x: 50, y: 38 }, square: { x: 30, y: 44 } }
-              - { kind: count, line: 1, word: { en: Three book, hi: सिर्फ़ तीन }, to: 3, dur: 0.8, label: { en: "bookings", hi: "बुकिंग" }, x: 68, y: 50,
-                  tall: { x: 50, y: 52 }, square: { x: 70, y: 44 } }
-              - { kind: stamp, style: luggage, line: 2, word: { en: thirty, hi: तीस }, text: { en: "3 of 30", hi: "30 में से 3" }, x: 50, y: 78, size: 6.8, rot: -3,
-                  tall: { y: 66, size: 6.9 }, square: { y: 76, size: 5.7 } }
+              - { kind: count, line: 1, word: { en: Twelve, hi: बारह }, to: 12, dur: 1, label: { en: "called back the same day", hi: "उसी दिन कॉल बैक" }, x: 32, y: 53,
+                  tall: { x: 50, y: 37 }, square: { x: 35, y: 44 } }
+              - { kind: count, line: 1, word: { en: Three book, hi: सिर्फ़ तीन }, to: 3, dur: 0.8, label: { en: "bookings", hi: "बुकिंग" }, x: 65, y: 53,
+                  tall: { x: 50, y: 51 }, square: { x: 81, y: 44 } }
+              - { kind: stamp, style: luggage, line: 2, word: { en: thirty, hi: तीस }, text: { en: "3 of 30", hi: "30 में से 3" }, x: 48.5, y: 81, size: 6.4, rot: -3,
+                  tall: { y: 69, size: 6.4 }, square: { y: 76, size: 5.7 } }
             fx:
               - { fx: quake, line: 2, word: { en: thirty, hi: तीस }, after: 0.1, amt: 0.8 }
               - { fx: burst, line: 2, word: { en: thirty, hi: तीस }, after: 0.1, at: [50, 70], size: 40, color: "#ff8a70", over: true, tall: { at: [50, 66] }, square: { at: [50, 66] } }
@@ -428,9 +428,9 @@ chapters:
                   tall: { x: 50, y: 32, size: 6.4, w: 86 }, square: { x: 50, y: 32, size: 5.6, w: 62 } }
               - { kind: line, line: 1, word: { en: nothing extra, hi: फ़ालतू }, text: { en: Nothing extra asked, hi: कुछ फ़ालतू नहीं माँगा }, x: 62, y: 34, w: 90, size: 7,
                   tall: { x: 50, y: 42, size: 6.4, w: 86 }, square: { x: 50, y: 46, size: 5.6, w: 62 } }
-              - { kind: count, line: 2, word: { en: high score, hi: ऊँचे स्कोर }, to: 95, dur: 1, label: { en: "a high score", hi: "ऊँचा स्कोर" }, x: 50, y: 58,
+              - { kind: count, line: 2, word: { en: high score, hi: ऊँचे स्कोर }, to: 95, dur: 1, label: { en: "a high score", hi: "ऊँचा स्कोर" }, x: 50, y: 55,
                   tall: { y: 58 }, square: { y: 68 } }
-              - { kind: stamp, style: board, line: 2, word: { en: your definition, hi: परिभाषा }, text: { en: "Not your definition", hi: "आपकी परिभाषा नहीं" }, x: 50, y: 74, size: 4.4,
+              - { kind: stamp, style: board, line: 2, word: { en: your definition, hi: परिभाषा }, text: { en: "Not your definition", hi: "आपकी परिभाषा नहीं" }, x: 50, y: 76, size: 4.4,
                   tall: { y: 70, size: 3.7 }, square: { y: 86, size: 3 } }
             fx:
               - { fx: quake, line: 2, word: { en: your definition, hi: परिभाषा }, after: 0.1, amt: 0.6 }

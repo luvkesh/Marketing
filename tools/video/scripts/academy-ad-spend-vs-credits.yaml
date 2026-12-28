@@ -35,9 +35,9 @@ chapters:
               - { line: 0, word: { en: Zero, hi: एक पैसा }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
               - { art: hero-brand, x: 22, y: 97, h: 58, acts: [{ do: hop, line: 0, after: 0.3, amt: 5 }, { do: tilt, line: 0, word: { en: How much, hi: कितना लेता }, rot: -6 }, { do: tilt, line: 0, word: { en: Zero, hi: एक पैसा }, rot: 0 }, { do: move, line: 2, word: { en: Work, hi: काम के }, x: 34, dur: 0.8 }],
-                  tall: { x: 30, y: 86, h: 40 }, square: { x: 20, y: 98, h: 44 } }
+                  tall: { x: 30, y: 86, h: 40 }, square: { x: 15, y: 98, h: 42, acts: [{ do: hop, line: 0, after: 0.3, amt: 5 }, { do: tilt, line: 0, word: { en: How much, hi: कितना लेता }, rot: -6 }, { do: tilt, line: 0, word: { en: Zero, hi: एक पैसा }, rot: 0 }] } }
               - { art: billboard, x: 70, y: 97, h: 50, acts: [{ do: hop, line: 0, word: { en: hundred rupees, hi: सौ रुपये }, after: 0.9, amt: 3 }, { do: shake, line: 2, word: { en: numbers lie, hi: आँकड़े झूठ }, amt: 0.8 }],
-                  tall: { x: 72, y: 86, h: 46 }, square: { x: 80, y: 98, h: 50 } }
+                  tall: { x: 72, y: 86, h: 46 }, square: { x: 65, y: 98, h: 41 } }
             words:
               - { kind: count, line: 0, after: 0.3, to: 100, prefix: "₹", dur: 0.7, label: { en: "into ads", hi: "विज्ञापन में" }, x: 70, y: 60, until: { line: 0, word: { en: How much, hi: कितना लेता }, after: -0.15 },
                   tall: { x: 50, y: 30 }, square: { x: 50, y: 28 } }
@@ -50,11 +50,11 @@ chapters:
               - { kind: card, line: 2, word: { en: Work, hi: काम के }, icon: sparkles, text: { en: "Work is counted in credits", hi: "काम क्रेडिट में गिना जाता है" }, accent: { en: credits, hi: क्रेडिट }, x: 70, y: 62, w: 66, size: 4.6, until: { line: 2, word: { en: Two meters, hi: दो मीटर }, after: -0.15 },
                   tall: { x: 50, y: 30, w: 84, size: 4.6 }, square: { x: 52, y: 28, w: 60, size: 4.2 } }
               - { kind: sign, line: 2, word: { en: Two meters, hi: दो मीटर }, text: { en: "Two meters.", hi: "दो मीटर।" }, x: 70, y: 58, size: 8,
-                  tall: { x: 50, y: 30, w: 84, size: 9 }, square: { x: 52, y: 28, w: 60, size: 7 } }
+                  tall: { x: 50, y: 30, w: 84, size: 9 }, square: { x: 65, y: 68, size: 6.6 } }
               - { kind: stamp, line: 2, word: { en: numbers lie, hi: आँकड़े झूठ }, text: { en: "Mixed up, they lie", hi: "मिलाए, तो झूठ" }, x: 70, y: 72, size: 5, rot: 6,
-                  tall: { x: 50, y: 50, size: 5.4 }, square: { x: 52, y: 52, size: 4.8 } }
+                  tall: { x: 50, y: 50, size: 5.4 }, square: { x: 65, y: 81, size: 3.6 } }
             fx:
-              - { fx: coins, line: 0, word: { en: hundred rupees, hi: सौ रुपये }, after: 0.1, from: [24, 60], to: [70, 60], n: 16, dur: 1.2, tall: { from: [30, 66], to: [72, 60] }, square: { from: [22, 64], to: [80, 58] } }
+              - { fx: coins, line: 0, word: { en: hundred rupees, hi: सौ रुपये }, after: 0.1, from: [24, 60], to: [70, 60], n: 16, dur: 1.2, tall: { from: [30, 66], to: [72, 60] }, square: { from: [22, 64], to: [65, 62] } }
               - { fx: burst, line: 0, word: { en: Zero, hi: एक पैसा }, after: 0.2, at: [70, 62], size: 30, over: true, tall: { at: [50, 38] }, square: { at: [50, 38] } }
               - { fx: quake, line: 2, word: { en: numbers lie, hi: आँकड़े झूठ }, after: 0.3, amt: 0.8 }
             shade:
@@ -131,16 +131,16 @@ chapters:
               - { art: minibus, x: -12, y: 97, h: 30, idle: none, acts: [{ do: move, line: 0, word: { en: attention, hi: ध्यान }, x: 26, dur: 1.4 }, { do: hop, line: 0, word: { en: Views and clicks, hi: व्यू और क्लिक }, amt: 3 }],
                   tall: { x: -20, y: 84, h: 26 }, square: { x: -14, y: 97, h: 30 } }
               - { art: hero-copywriter, x: 88, y: 98, h: 40, line: 1, after: -0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: pay for work, hi: काम के लिए }, amt: 5 }],
-                  tall: { x: 72, y: 86, h: 36 }, square: { x: 80, y: 98, h: 40 } }
+                  tall: { x: 72, y: 86, h: 36 }, square: { x: 82, y: 98, h: 32 } }
             words:
               - { kind: card, line: 0, word: { en: ad spend, hi: विज्ञापन का ख़र्च }, icon: megaphone, text: { en: "Meter 1: ad spend", hi: "मीटर 1: विज्ञापन का ख़र्च" }, note: { en: "Rupees to Google and Meta. Buys views and clicks.", hi: "गूगल और मेटा को रुपये। व्यू और क्लिक ख़रीदता है।" }, x: 30, y: 30, w: 46, size: 4.8,
                   tall: { x: 50, y: 26, w: 84, size: 4.4 }, square: { x: 50, y: 20, w: 80, size: 3.8 } }
               - { kind: card, line: 1, word: { en: credits, hi: क्रेडिट }, icon: sparkles, text: { en: "Meter 2: credits", hi: "मीटर 2: क्रेडिट" }, note: { en: "With your plan. Pays for posts, pictures, plans, answers.", hi: "आपके प्लान के साथ। पोस्ट, तस्वीरें, योजनाएँ, जवाब।" }, x: 70, y: 30, w: 46, size: 4.8,
                   tall: { x: 50, y: 44, w: 84, size: 4.4 }, square: { x: 50, y: 42, w: 80, size: 3.8 } }
               - { kind: stamp, style: board, line: 2, word: { en: guarded on Budgets, hi: रखवाली Budgets }, text: { en: "Budgets", hi: "Budgets" }, tone: good, x: 30, y: 56, size: 4.4,
-                  tall: { x: 50, y: 54, size: 4.6 }, square: { x: 30, y: 56, size: 3.8 } }
+                  tall: { x: 50, y: 54, size: 4.6 }, square: { x: 27, y: 59, size: 3.8 } }
               - { kind: stamp, style: board, line: 2, word: { en: Plan and usage, hi: Plan & usage }, text: { en: "Plan & usage", hi: "Plan & usage" }, tone: good, x: 70, y: 56, size: 4.4,
-                  tall: { x: 50, y: 68, size: 4.6 }, square: { x: 68, y: 72, size: 3.8 } }
+                  tall: { x: 50, y: 68, size: 4.6 }, square: { x: 69, y: 59, size: 3.8 } }
             fx:
               - { fx: dust, line: 0, word: { en: attention, hi: ध्यान }, after: 1.2, at: [26, 86], amt: 0.7, tall: { at: [24, 80] }, square: { at: [24, 86] } }
               - {fx: posts, line: 1, word: {en: pay for work, hi: काम के लिए}, from: [80, 64], n: 8, dur: 1.2, wall: [36, 52, 30, 30], cols: 4, gone: {line: 2, after: -0.1}, tall: {from: [72, 72], wall: [8.5, 28, 42, 60], cols: 2}, square: {from: [80, 66], wall: [7.5, 38.0, 58.0, 42], cols: 4}}
@@ -166,19 +166,19 @@ chapters:
             camera:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
-              - { art: hero-brand, x: 50, y: 97, h: 48, acts: [{ do: hop, line: 0, word: { en: Growth plan, hi: Growth प्लान }, amt: 5 }, { do: move, line: 1, x: 66, dur: 0.7, square: { x: 72 } }, { do: glow, line: 1, word: { en: under a rupee, hi: एक रुपये से }, to: 0.7 }],
-                  tall: { x: 50, y: 86, h: 38 }, square: { x: 80, y: 98, h: 40 } }
+              - { art: hero-brand, x: 50, y: 97, h: 48, acts: [{ do: hop, line: 0, word: { en: Growth plan, hi: Growth प्लान }, amt: 5 }, { do: move, line: 1, x: 66, dur: 0.7, square: { x: 84 } }, { do: glow, line: 1, word: { en: under a rupee, hi: एक रुपये से }, to: 0.7 }],
+                  tall: { x: 50, y: 86, h: 38 }, square: { x: 84, y: 98, h: 35 } }
             words:
               - { kind: count, line: 0, word: { en: Six thousand five hundred, hi: साढ़े छह हज़ार }, to: 6500, dur: 0.9, label: { en: "credits a month, Growth plan", hi: "क्रेडिट हर महीने, Growth प्लान" }, x: 26, y: 38,
-                  tall: { x: 50, y: 40 }, square: { x: 44, y: 36 } }
+                  tall: { x: 50, y: 40 }, square: { x: 40, y: 36 } }
               - { kind: count, line: 0, word: { en: six thousand rupees, hi: छह हज़ार रुपये }, to: 5999, prefix: "₹", dur: 0.9, label: { en: "a month, before GST", hi: "हर महीने, GST से पहले" }, x: 74, y: 38,
-                  tall: { x: 50, y: 56 }, square: { x: 44, y: 62 } }
+                  tall: { x: 50, y: 56 }, square: { x: 40, y: 61 } }
               - { kind: card, line: 1, word: { en: under a rupee, hi: एक रुपये से }, icon: coins, text: { en: "1 credit < ₹1", hi: "1 क्रेडिट < ₹1" }, tone: good, x: 30, y: 66, w: 40, size: 5,
-                  tall: { x: 50, y: 68, w: 80, size: 4.6 }, square: { x: 44, y: 84, w: 46, size: 3.4 } }
+                  tall: { x: 50, y: 68, w: 80, size: 4.6 }, square: { x: 40, y: 84, w: 46, size: 3.4 } }
             fx:
               - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "AutoGrow X plans", hi: "AutoGrow X plans" }, tall: { w: 29 } }
-              - { fx: coins, line: 0, word: { en: six thousand rupees, hi: छह हज़ार रुपये }, after: 0.1, from: [52, 70], to: [74, 38], n: 12, dur: 1.0, tall: { from: [50, 74], to: [50, 56] }, square: { from: [80, 72], to: [44, 64] } }
-              - { fx: spot, line: 1, at: [30, 64], size: 30, tall: { at: [50, 68] }, square: { at: [44, 84] } }
+              - { fx: coins, line: 0, word: { en: six thousand rupees, hi: छह हज़ार रुपये }, after: 0.1, from: [52, 70], to: [74, 38], n: 12, dur: 1.0, tall: { from: [50, 74], to: [50, 56] }, square: { from: [84, 74], to: [40, 62] } }
+              - { fx: spot, line: 1, at: [30, 64], size: 30, tall: { at: [50, 68] }, square: { at: [40, 84] } }
         say:
           - en: Sunrise Holidays is on the Growth plan. Six thousand five hundred credits a month, for about six thousand rupees before GST.
             hi: Sunrise Holidays Growth प्लान पर है। हर महीने साढ़े छह हज़ार क्रेडिट, GST से पहले क़रीब छह हज़ार रुपये में।
@@ -230,12 +230,12 @@ chapters:
               - { art: chatbot-worried, x: 86, y: 97, h: 38, line: 1, after: -0.3, enter: right, acts: [{ do: shake, line: 1, word: { en: fails, hi: पूरा न }, amt: 0.6 }, { do: swap, line: 1, word: { en: credits back, hi: वापस मिल }, art: chatbot-happy }],
                   tall: { x: 70, y: 86, h: 28 }, square: { x: 78, y: 98, h: 30 } }
             words:
-              - { kind: stamp, style: ribbon, line: 0, word: { en: Publishing, hi: पब्लिश करना }, text: { en: "Publishing: free", hi: "पब्लिश करना: मुफ़्त" }, tone: good, x: 34, y: 34, size: 5.0, rot: -3,
-                  tall: { x: 50, y: 26, size: 4.6 }, square: { x: 32, y: 30, size: 4.0 } }
-              - { kind: stamp, style: ribbon, line: 0, word: { en: your results, hi: अपने नतीजे }, text: { en: "Results: free", hi: "नतीजे पढ़ना: मुफ़्त" }, tone: good, x: 60, y: 46, size: 5.0, rot: 3,
-                  tall: { x: 50, y: 38, size: 4.6 }, square: { x: 60, y: 42, size: 4.0 } }
-              - { kind: card, line: 1, word: { en: credits back, hi: वापस मिल }, icon: gift, tone: good, text: { en: "Failed work? Credits back.", hi: "काम पूरा न हुआ? क्रेडिट वापस।" }, x: 62, y: 64, w: 44, size: 4.6,
-                  tall: { x: 50, y: 54, w: 80, size: 4.4 }, square: { x: 56, y: 62, w: 54, size: 3.8 } }
+              - { kind: stamp, style: ribbon, line: 0, word: { en: Publishing, hi: पब्लिश करना }, text: { en: "Publishing: free", hi: "पब्लिश करना: मुफ़्त" }, tone: good, x: 34, y: 25, size: 5.0, rot: -3,
+                  tall: { x: 50, y: 26, size: 4.6 }, square: { x: 32, y: 22, size: 4.0 } }
+              - { kind: stamp, style: ribbon, line: 0, word: { en: your results, hi: अपने नतीजे }, text: { en: "Results: free", hi: "नतीजे पढ़ना: मुफ़्त" }, tone: good, x: 62, y: 35, size: 5.0, rot: 3,
+                  tall: { x: 50, y: 38, size: 4.6 }, square: { x: 60, y: 33, size: 4.0 } }
+              - { kind: card, line: 1, word: { en: credits back, hi: वापस मिल }, icon: gift, tone: good, text: { en: "Failed work? Credits back.", hi: "काम पूरा न हुआ? क्रेडिट वापस।" }, x: 62, y: 53, w: 54, size: 4.6,
+                  tall: { x: 50, y: 54, w: 80, size: 4.4 }, square: { x: 56, y: 47, w: 54, size: 3.8 } }
             fx:
               - { fx: confetti, line: 0, word: { en: are free, hi: मुफ़्त है }, at: [46, 40], n: 30, tall: { at: [50, 32] }, square: { at: [46, 36] } }
               - { fx: coins, line: 1, word: { en: credits back, hi: वापस मिल }, after: 0.2, from: [78, 58], to: [32, 70], n: 10, dur: 1.0, tall: { from: [70, 70], to: [34, 72] }, square: { from: [78, 62], to: [28, 72] } }

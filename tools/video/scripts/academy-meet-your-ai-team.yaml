@@ -120,10 +120,10 @@ chapters:
                   tall: { x: 50, y: 32, w: 74 }, square: { x: 26, y: 70, w: 44, size: 3.6 } }
               - { kind: card, line: 0, word: { en: and Priya, hi: प्रिया }, icon: users, text: { en: "Priya, the marketer", hi: "प्रिया, मार्केटर" }, accent: { en: Priya, hi: प्रिया }, x: 65, y: 78, w: 70, size: 5, until: { line: 2, after: -0.45 },
                   tall: { x: 50, y: 40.5, w: 74 }, square: { x: 73.5, y: 70, w: 45, size: 3.6 } }
-              - { kind: stamp, style: luggage, tone: gold, line: 1, after: 0.0, text: { en: Planning, hi: योजना }, x: 24, y: 40, size: 6.0, rot: -3, until: { line: 2, after: -0.45 }, tall: { x: 30, y: 49.5, size: 5.4 }, square: { x: 26, y: 33, size: 4.8 } }
-              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: research, hi: रिसर्च }, text: { en: Research, hi: रिसर्च }, x: 66, y: 38, size: 6.0, rot: 2, until: { line: 2, after: -0.45 }, tall: { x: 72, y: 57.5, size: 5.4 }, square: { x: 72, y: 31, size: 4.8 } }
-              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: writing, hi: लिखना }, text: { en: Writing, hi: लिखना }, x: 38, y: 58, size: 6.0, rot: 2, until: { line: 2, after: -0.45 }, tall: { x: 30, y: 65, size: 5.4 }, square: { x: 30, y: 51, size: 4.8 } }
-              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: checking, hi: जाँचना }, text: { en: Checking, hi: जाँचना }, x: 78, y: 57, size: 6.0, rot: -2, until: { line: 2, after: -0.45 }, tall: { x: 72, y: 73, size: 5.4 }, square: { x: 74, y: 49, size: 4.8 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, after: 0.0, text: { en: Planning, hi: योजना }, x: 24, y: 40, size: 6.0, rot: -3, until: { line: 2, after: -0.45 }, tall: { x: 30, y: 49.5, size: 5.4 }, square: { x: 26, y: 32, size: 4.8 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: research, hi: रिसर्च }, text: { en: Research, hi: रिसर्च }, x: 66, y: 40, size: 6.0, rot: 2, until: { line: 2, after: -0.45 }, tall: { x: 72, y: 57.5, size: 5.4 }, square: { x: 72, y: 32, size: 4.8 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: writing, hi: लिखना }, text: { en: Writing, hi: लिखना }, x: 38, y: 58, size: 6.0, rot: 2, until: { line: 2, after: -0.45 }, tall: { x: 30, y: 65, size: 5.4 }, square: { x: 30, y: 50, size: 4.8 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: checking, hi: जाँचना }, text: { en: Checking, hi: जाँचना }, x: 78, y: 58, size: 6.0, rot: -2, until: { line: 2, after: -0.45 }, tall: { x: 72, y: 73, size: 5.4 }, square: { x: 74, y: 50, size: 4.8 } }
               - { kind: line, line: 2, after: 0.1, text: { en: "They will.", hi: "ये करेंगे।" }, accent: { en: "They will.", hi: "ये करेंगे।" }, x: 50, y: 42, size: 14,
                   tall: { x: 50, y: 34, size: 15 }, square: { x: 50, y: 32, size: 11 } }
             fx:
@@ -417,7 +417,7 @@ chapters:
               - { kind: stamp, style: board, tone: good, line: 2, word: { en: full, hi: भर }, after: 0.05, text: { en: Full, hi: पूरी भरी }, x: 80, y: 62, size: 8.1,
                   tall: { x: 74, y: 56, size: 7.0 }, square: { x: 78, y: 61, size: 5.9 } }
             fx:
-              - { fx: dial, line: 0, word: { en: Twelve, hi: बारह }, at: [74, 30], size: 15, parts: 12, from: 0, steps: [{ line: 2, after: 0.1, to: 1, dur: 1.5 }], tall: { at: [26, 55.5], size: 12 }, square: { at: [80, 38], size: 12 } }
+              - { fx: dial, line: 0, word: { en: Twelve, hi: बारह }, at: [78, 21.5], size: 11, parts: 12, from: 0, steps: [{ line: 2, after: 0.1, to: 1, dur: 1.5 }], tall: { at: [26, 55.5], size: 12 }, square: { at: [80, 38], size: 12 } }
               - { fx: dust, line: 0, after: 0.4, at: [80, 95], size: 24, tall: { at: [72, 82] }, square: { at: [79, 96] } }
               - { fx: quake, line: 2, word: { en: full, hi: भर }, after: 0.2, amt: 1 }
               - { fx: confetti, line: 2, word: { en: full, hi: भर }, after: 0.3, at: [78, 70], n: 110, over: true, tall: { at: [70, 66] } }
@@ -497,7 +497,7 @@ chapters:
               - { kind: line, style: small, line: 1, word: { en: AI permissions, hi: AI अनुमतियों }, text: { en: "AI permissions", hi: "AI अनुमतियाँ" }, x: 71, y: 50, size: 4.4, until: { line: 2, after: -0.1 }, tall: { x: 52, y: 42, w: 24, size: 4.2 }, square: { x: 71, y: 65, w: 17, size: 3.2 } }
               - { kind: line, style: small, line: 1, word: { en: and rules, hi: और नियमों }, text: { en: "Your rules", hi: "आपके नियम" }, x: 89, y: 50, size: 4.4, until: { line: 2, after: -0.1 }, tall: { x: 77, y: 42, w: 24, size: 4.2 }, square: { x: 88, y: 65, w: 17, size: 3.2 } }
               - { kind: stamp, style: luggage, line: 2, word: { en: Nothing, hi: कुछ नहीं }, text: { en: "Stays here", hi: "यहीं रहेगी" }, x: 35, y: 78, size: 4.8, rot: -3,
-                  tall: { x: 42, y: 74, size: 6.9 }, square: { x: 38, y: 82, size: 3.8 } }
+                  tall: { x: 42, y: 74, size: 6.9 }, square: { x: 35, y: 82, size: 3.2 } }
               - { kind: line, line: 2, after: 0.1, text: { en: "A draft surprises you? Nothing is lost.", hi: "ड्राफ़्ट चौंका दे? कुछ नहीं बिगड़ा।" }, accent: { en: Nothing is lost., hi: कुछ नहीं बिगड़ा। }, x: 64, y: 24, w: 110, size: 8,
                   tall: { x: 50, y: 25, w: 86, size: 8.4 }, square: { x: 52, y: 22, w: 84, size: 7 } }
             fx:
@@ -588,7 +588,7 @@ chapters:
               - { kind: bubble, line: 1, word: { en: How do I, hi: ज़्यादा बुकिंग }, after: -0.4, side: left, text: { en: "How do I get more bookings?", hi: "ज़्यादा बुकिंग कैसे मिलें?" }, x: 64, y: 32, w: 84, size: 6.6, dur: 1.0, dots: 0.2,
                   tall: { x: 50, y: 28, w: 78, size: 6.6 }, square: { x: 60, y: 30, w: 70, size: 5.6 } }
               - { kind: stamp, line: 1, word: { en: the wrong, hi: ग़लत }, text: { en: "Wrong question", hi: "ग़लत सवाल" }, x: 66, y: 60, size: 8.6, rot: -7,
-                  tall: { x: 50, y: 41, size: 8 }, square: { x: 62, y: 53, size: 5.8 } }
+                  tall: { x: 50, y: 41, size: 7 }, square: { x: 62, y: 53, size: 5.8 } }
             fx:
               - { fx: spot, line: 0, at: [24, 66], size: 60, until: { line: 1, after: -0.2 }, tall: { at: [50, 66] }, square: { at: [23, 74] } }
               - { fx: dust, line: 1, after: 0.42, at: [26, 95], size: 28, tall: { at: [50, 82] }, square: { at: [27, 97] } }

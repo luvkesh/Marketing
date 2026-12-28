@@ -225,22 +225,22 @@ chapters:
               - { art: postman, x: 14, y: 97, h: 66, enter: fade, acts: [{ do: hop, line: 0, word: { en: how much it matters, hi: कितना ज़रूरी }, amt: 4 }, { do: tilt, line: 0, word: { en: can wait, hi: रुक सकते }, rot: -6 }, { do: tilt, line: 1, rot: 6 }, { do: shake, line: 1, word: { en: found at all, hi: मिलने ही नहीं }, amt: 1.2 }],
                   tall: { x: 24, y: 96, h: 28 }, square: { x: 12, y: 98, h: 46 } }
             words:
-              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: how much it matters, hi: कितना ज़रूरी }, text: { en: "Can wait", hi: "रुक सकता है" }, x: 24, y: 18, size: 4.3, rot: -3,
-                  tall: { x: 28, y: 20, size: 3.6 }, square: { x: 22, y: 14, size: 2.9 } }
+              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: how much it matters, hi: कितना ज़रूरी }, text: { en: "Can wait", hi: "रुक सकता है" }, x: 40, y: 18, size: 4.3, rot: -3,
+                  tall: { x: 28, y: 21.5, size: 3.6 }, square: { x: 24, y: 17.5, size: 3.2 } }
               - { kind: stamp, style: luggage, line: 0, word: { en: how much it matters, hi: कितना ज़रूरी }, after: 0.3, text: { en: "Fix now", hi: "अभी ठीक करें" }, x: 76, y: 18, size: 4.3, rot: 3,
-                  tall: { x: 72, y: 20, size: 3.6 }, square: { x: 78, y: 14, size: 2.9 } }
+                  tall: { x: 72, y: 21.5, size: 3.6 }, square: { x: 77, y: 17.5, size: 3.2 } }
               - { kind: card, line: 0, word: { en: sitemap, hi: साइटमैप }, icon: scroll-text, text: { en: "Not in the sitemap · Low", hi: "साइटमैप में नहीं · कम" }, x: 40, y: 34, w: 58, size: 4.4,
-                  tall: { x: 28, y: 40, w: 40, size: 3.8 }, square: { x: 20, y: 36, w: 28, size: 3.2 } }
+                  tall: { x: 31, y: 40, w: 48, size: 3.8 }, square: { x: 26, y: 34, w: 42, size: 3.2 } }
               - { kind: line, line: 1, word: { en: answers an error, hi: एरर देता }, text: { en: Error page · High, hi: एरर पेज · ज़्यादा }, x: 68, y: 30, w: 64, size: 7, until: { line: 1, word: { en: broken link, hi: टूटा हुआ लिंक }, after: -0.1 },
-                  tall: { x: 72, y: 30, size: 6.4, w: 50 }, square: { x: 80, y: 24, size: 5.6, w: 36 } }
+                  tall: { x: 69, y: 30, size: 5.2, w: 56 }, square: { x: 77, y: 27, size: 4.4, w: 40 } }
               - { kind: line, line: 1, word: { en: kept out of Google, hi: गूगल से बाहर }, text: { en: Kept out of Google · High, hi: गूगल से बाहर · ज़्यादा }, x: 68, y: 48, w: 64, size: 7, until: { line: 1, word: { en: found at all, hi: मिलने ही नहीं }, after: -0.15 },
-                  tall: { x: 72, y: 40, size: 6.4, w: 50 }, square: { x: 80, y: 44, size: 5.6, w: 36 } }
+                  tall: { x: 69, y: 40, size: 5.2, w: 56 }, square: { x: 77, y: 46, size: 4.4, w: 40 } }
               - { kind: line, line: 1, word: { en: broken link, hi: टूटा हुआ लिंक }, text: { en: Broken link · High, hi: टूटा लिंक · ज़्यादा }, x: 68, y: 66, w: 64, size: 7,
-                  tall: { x: 72, y: 50, size: 6.4, w: 50 }, square: { x: 80, y: 64, size: 5.6, w: 36 } }
+                  tall: { x: 69, y: 50, size: 5.2, w: 56 }, square: { x: 77, y: 64, size: 4.4, w: 40 } }
               - { kind: stamp, line: 1, word: { en: found at all, hi: मिलने ही नहीं }, text: { en: "Never found", hi: "कभी नहीं मिलता" }, x: 68, y: 48, size: 6, rot: -6,
-                  tall: { x: 50, y: 62, size: 5.4 }, square: { x: 44, y: 62, size: 4.4 } }
+                  tall: { x: 50, y: 62, size: 5.4 }, square: { x: 66, y: 79, size: 4.4 } }
             fx:
-              - { fx: burst, line: 1, word: { en: found at all, hi: मिलने ही नहीं }, after: 0.1, at: [50, 46], size: 30, color: "#ff8a70", over: true, tall: { at: [50, 60] }, square: { at: [50, 46] } }
+              - { fx: burst, line: 1, word: { en: found at all, hi: मिलने ही नहीं }, after: 0.1, at: [50, 46], size: 30, color: "#ff8a70", over: true, tall: { at: [50, 60] }, square: { at: [66, 77] } }
               - { fx: quake, line: 1, word: { en: found at all, hi: मिलने ही नहीं }, after: 0.1, amt: 0.9 }
             shade:
               - { side: top, amt: 0.5, reach: 60 }

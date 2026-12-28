@@ -155,7 +155,7 @@ chapters:
               - { kind: stamp, line: 0, word: { en: hello, hi: नमस्ते }, after: 0.0, text: { en: "Window gone", hi: "खिड़की ख़त्म" }, x: 50, y: 62, size: 5.4, rot: -6, until: { line: 1, after: -0.2 } }
               - { kind: bubble, side: left, line: 1, word: { en: specific promise, hi: पक्का वादा }, after: -0.2, text: { en: "Munnar's best view is at 6:10 am.", hi: "मुन्नार का सबसे अच्छा नज़ारा सुबह 6:10 बजे है।" }, accent: { en: 6:10 am, hi: सुबह 6:10 बजे }, x: 44, y: 36, w: 74, size: 6 }
               - { kind: line, line: 1, word: { en: Where to stand, hi: कहाँ खड़े }, after: -0.1, text: { en: "Where to stand: coming up", hi: "कहाँ खड़े हों: आगे" }, x: 46, y: 60, w: 70, size: 5 }
-              - { kind: line, line: 2, word: { en: That gap, hi: दूरी }, after: -0.1, text: { en: "Promise → gap → answer", hi: "वादा → दूरी → जवाब" }, accent: { en: gap, hi: दूरी }, x: 46, y: 80, w: 90, size: 6 }
+              - { kind: line, line: 2, word: { en: That gap, hi: दूरी }, after: -0.1, text: { en: "Promise → gap → answer", hi: "वादा → दूरी → जवाब" }, accent: { en: gap, hi: दूरी }, x: 44, y: 80, w: 90, size: 5.6 }
         say:
           - en: Compare two openings. The usual one spends the whole window on hello.
             hi: दो शुरुआतें देखिए। आम शुरुआत पूरी खिड़की नमस्ते में ख़र्च कर देती है।

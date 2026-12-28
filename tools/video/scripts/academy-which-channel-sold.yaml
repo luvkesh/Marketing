@@ -124,7 +124,7 @@ chapters:
               - { x: 50, y: 52, zoom: 1.04 }
             cast:
               - { art: judge, on_set: true, x: 22, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: removed, hi: हटा दिए }, amt: 4 }, { do: shake, line: 2, word: { en: Notice the words, hi: शब्दों पर }, amt: 1.2 }] }
-              - { art: gavel, x: 40, y: 92, h: 22, line: 0, word: { en: removed, hi: हटा दिए }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+              - { art: gavel, x: 56, y: 92, h: 22, line: 0, word: { en: removed, hi: हटा दिए }, after: -0.3, enter: drop, idle: none, shadow: 1 }
             words:
               - { kind: line, line: 0, word: { en: First click, hi: फ़र्स्ट क्लिक }, after: -0.1, text: { en: "First click", hi: "फ़र्स्ट क्लिक" }, tone: bad, x: 56, y: 24, w: 40, size: 5, until: { line: 1, after: -0.2 } }
               - { kind: line, line: 0, word: { en: linear, hi: लीनियर }, after: -0.1, text: { en: "Linear", hi: "लीनियर" }, tone: bad, x: 80, y: 24, w: 40, size: 5, until: { line: 1, after: -0.2 } }
@@ -186,14 +186,14 @@ chapters:
               - { x: 50, y: 52, zoom: 1.04 }
             cast:
               - { art: hero-assistant, x: 16, y: 97, h: 68, enter: fade, acts: [{ do: hop, line: 1, word: { en: Three tags, hi: तीन टैग }, amt: 5 }, { do: shake, line: 2, word: { en: split in two, hi: दो हिस्सों }, after: 0.2, amt: 1.2 }] }
-              - { art: icon-message-circle, x: 42, y: 90, h: 26, line: 0, word: { en: WhatsApp broadcasts, hi: व्हाट्सऐप ब्रॉडकास्ट }, after: -0.3, enter: drop, idle: none, shadow: 1 }
-              - { art: icon-mail, x: 62, y: 90, h: 26, line: 0, word: { en: emails, hi: ईमेल }, after: -0.3, enter: drop, idle: none, shadow: 1 }
-              - { art: icon-images, x: 82, y: 90, h: 26, line: 0, word: { en: Instagram, hi: इंस्टाग्राम }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-message-circle, x: 42, y: 90, h: 24, line: 0, word: { en: WhatsApp broadcasts, hi: व्हाट्सऐप ब्रॉडकास्ट }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-mail, x: 62, y: 90, h: 24, line: 0, word: { en: emails, hi: ईमेल }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-images, x: 82, y: 90, h: 24, line: 0, word: { en: Instagram, hi: इंस्टाग्राम }, after: -0.3, enter: drop, idle: none, shadow: 1 }
             words:
               - { kind: line, line: 0, word: { en: stay invisible, hi: दिखते ही नहीं }, after: 0.0, text: { en: "Invisible without tags", hi: "टैग बिना, दिखते नहीं" }, tone: bad, x: 62, y: 26, w: 100, size: 6, until: { line: 1, after: -0.2 } }
-              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: The source, hi: सोर्स }, after: 0.0, text: { en: "source", hi: "source" }, x: 42, y: 58, size: 5, rot: -3 }
-              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: the medium, hi: मीडियम }, after: 0.0, text: { en: "medium", hi: "medium" }, x: 62, y: 58, size: 5, rot: 2 }
-              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: the campaign, hi: कैंपेन }, after: 0.0, text: { en: "campaign", hi: "campaign" }, x: 82, y: 58, size: 5, rot: -2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: The source, hi: सोर्स }, after: 0.0, text: { en: "source", hi: "source" }, x: 42, y: 53, size: 5, rot: -3 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: the medium, hi: मीडियम }, after: 0.0, text: { en: "medium", hi: "medium" }, x: 62, y: 53, size: 5, rot: 2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: the campaign, hi: कैंपेन }, after: 0.0, text: { en: "campaign", hi: "campaign" }, x: 82, y: 53, size: 5, rot: -2 }
               - { kind: line, line: 2, word: { en: capital letter, hi: बड़े अक्षर }, after: 0.0, text: { en: "WhatsApp, whatsapp: split in two", hi: "WhatsApp, whatsapp: दो हिस्से" }, tone: bad, x: 62, y: 26, w: 100, size: 7 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
@@ -245,8 +245,8 @@ chapters:
             camera:
               - { x: 50, y: 52, zoom: 1.04 }
             cast:
-              - { art: family, x: 26, y: 97, h: 56, line: 0, word: { en: two groups, hi: दो ग्रुप }, after: -0.2, enter: left, acts: [{ do: hop, line: 2, word: { en: compared, hi: तुलना }, amt: 5 }] }
-              - { art: traveller, x: 76, y: 97, h: 58, line: 0, word: { en: two groups, hi: दो ग्रुप }, after: 0.0, enter: right, flip: true }
+              - { art: family, x: 26, y: 97, h: 54, line: 0, word: { en: two groups, hi: दो ग्रुप }, after: -0.2, enter: left, acts: [{ do: hop, line: 2, word: { en: compared, hi: तुलना }, amt: 5 }] }
+              - { art: traveller, x: 76, y: 97, h: 53, line: 0, word: { en: two groups, hi: दो ग्रुप }, after: 0.0, enter: right, flip: true }
               - { art: icon-megaphone, x: 51, y: 80, h: 22, line: 1, word: { en: test group, hi: टेस्ट ग्रुप }, after: -0.2, enter: pop, idle: none, shadow: 1 }
             words:
               - { kind: line, line: 0, after: 0.2, text: { en: "A conversion lift study", hi: "कन्वर्ज़न लिफ़्ट स्टडी" }, accent: { en: lift, hi: लिफ़्ट }, x: 50, y: 30, w: 80, size: 6.4, until: { line: 1, after: -0.2 } }
@@ -282,8 +282,8 @@ chapters:
               - { kind: line, line: 1, word: { en: a thousand conversions, hi: एक हज़ार कन्वर्ज़न }, after: 0.0, text: { en: "1,000+ conversions a month", hi: "हर महीने 1,000+ कन्वर्ज़न" }, x: 60, y: 34, w: 100, size: 5.4, until: { line: 3, after: -0.2 } }
               - { kind: line, line: 1, word: { en: five thousand dollars, hi: पाँच हज़ार डॉलर }, after: 0.0, text: { en: "$5,000+ campaign budget", hi: "$5,000+ कैंपेन बजट" }, x: 60, y: 46, w: 100, size: 5.4, until: { line: 3, after: -0.2 } }
               - { kind: line, line: 2, word: { en: fourteen days, hi: चौदह दिन }, after: 0.0, text: { en: "14+ days, 90% power", hi: "14+ दिन, 90% पावर" }, x: 60, y: 58, w: 100, size: 5.4, until: { line: 3, after: -0.2 } }
-              - { kind: stamp, style: board, tone: gold, line: 3, word: { en: Pause one channel, hi: एक चैनल रोकिए }, after: 0.0, text: { en: "Small? Pause one channel", hi: "छोटे हैं? एक चैनल रोकिए" }, x: 58, y: 30, size: 5 }
-              - { kind: line, line: 3, word: { en: same weeks, hi: उन्हीं हफ़्तों }, after: 0.0, text: { en: "Compare with the same weeks last year", hi: "पिछले साल के उन्हीं हफ़्तों से तुलना" }, x: 58, y: 48, w: 100, size: 5 }
+              - { kind: stamp, style: board, tone: gold, line: 3, word: { en: Pause one channel, hi: एक चैनल रोकिए }, after: 0.0, text: { en: "Small? Pause one channel", hi: "छोटे हैं? एक चैनल रोकिए" }, x: 61, y: 30, size: 5 }
+              - { kind: line, line: 3, word: { en: same weeks, hi: उन्हीं हफ़्तों }, after: 0.0, text: { en: "Compare with the same weeks last year", hi: "पिछले साल के उन्हीं हफ़्तों से तुलना" }, x: 61, y: 48, w: 104, size: 5 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:

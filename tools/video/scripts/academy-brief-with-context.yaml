@@ -450,14 +450,14 @@ chapters:
               - { art: billboard, x: 60, y: 82, h: 66, idle: none, tall: { x: 56, y: 62, h: 40 }, square: { x: 60, y: 82, h: 58 } }
             words:
               - { kind: sign, line: 0, word: { en: We are, hi: हम यह हैं }, text: { en: "We are… and this just happened…", hi: "हम… हैं, और अभी यह हुआ…" }, accent: { en: "We are…", hi: "हम… हैं," }, x: 60, y: 30, w: 92, size: 4.6,
-                  tall: { x: 56, y: 36, w: 62, size: 3.6 }, square: { x: 60, y: 30, w: 62, size: 3.6 } }
+                  tall: { x: 56, y: 42.3, w: 58, size: 3.4 }, square: { x: 60, y: 30, w: 62, size: 3.6 } }
               - { kind: sign, line: 0, word: { en: We want, hi: हमें यह }, text: { en: "We want… by this date…", hi: "हमें… चाहिए, इस तारीख़ तक…" }, accent: { en: "We want…", hi: "हमें… चाहिए," }, x: 60, y: 39, w: 92, size: 4.6,
-                  tall: { x: 56, y: 42, w: 62, size: 3.6 }, square: { x: 60, y: 39, w: 62, size: 3.6 } }
+                  tall: { x: 56, y: 46.7, w: 58, size: 3.4 }, square: { x: 60, y: 39, w: 62, size: 3.6 } }
               - { kind: sign, line: 1, text: { en: "Do not… Use only…", hi: "… मत कीजिए। सिर्फ़ … लीजिए।" }, accent: { en: "Do not…", hi: "… मत कीजिए।" }, x: 60, y: 48, w: 92, size: 4.6,
-                  tall: { x: 56, y: 48, w: 62, size: 3.6 }, square: { x: 60, y: 48, w: 62, size: 3.6 } }
+                  tall: { x: 56, y: 51.1, w: 58, size: 3.4 }, square: { x: 60, y: 48, w: 62, size: 3.6 } }
               - { kind: sign, line: 2, text: { en: "Give me… with a source for each.", hi: "मुझे… दीजिए, हर एक के स्रोत के साथ।" }, accent: { en: "Give me…", hi: "मुझे… दीजिए," }, x: 60, y: 57, w: 92, size: 4.6,
-                  tall: { x: 56, y: 54, w: 62, size: 3.6 }, square: { x: 60, y: 57, w: 62, size: 3.6 } }
-              - { kind: stamp, style: ribbon, tone: good, line: 4, word: { en: Save that brief, hi: सँभालकर }, text: { en: "Saved", hi: "सँभाल लिया" }, x: 82, y: 22, size: 6.3, rot: 3,
+                  tall: { x: 56, y: 55.5, w: 58, size: 3.4 }, square: { x: 60, y: 57, w: 62, size: 3.6 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 4, word: { en: Save that brief, hi: सँभालकर }, text: { en: "Saved", hi: "सँभाल लिया" }, x: 83, y: 16, size: 6, rot: 3,
                   tall: { x: 74, y: 24, size: 5.8 }, square: { x: 80, y: 18, size: 5.0 } }
             fx:
               - { fx: burst, line: 4, word: { en: Save that brief, hi: सँभालकर }, after: 0.18, at: [82, 22], size: 30, over: true, tall: { at: [74, 24] }, square: { at: [80, 18] } }

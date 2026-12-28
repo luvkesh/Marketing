@@ -254,7 +254,7 @@ chapters:
               - { kind: bubble, line: 2, word: { en: lunch, hi: खाना }, after: -0.3, side: left, text: { en: "And the homestay aunty packed lunch for our drive back!", hi: "और होमस्टे वाली आंटी ने वापसी के सफ़र के लिए खाना भी बाँध दिया!" }, accent: { en: packed lunch, hi: खाना भी बाँध दिया }, x: 58, y: 54, w: 38, size: 3.8, dur: 1.2,
                   tall: { x: 54, y: 42, w: 62, size: 4 }, square: { x: 58, y: 54, w: 34, size: 2.7 } }
               - { kind: card, tone: gold, line: 2, word: { en: never, hi: कभी }, after: -0.1, icon: lightbulb, text: { en: "A benefit you never listed", hi: "वह फ़ायदा, जो आपने गिना ही नहीं" }, x: 85, y: 30, w: 40, size: 3.8,
-                  tall: { x: 56, y: 64, w: 31, size: 3.4 }, square: { x: 58, y: 72, w: 34, size: 2.7 } }
+                  tall: { x: 54, y: 56, w: 62, size: 4 }, square: { x: 58, y: 72, w: 34, size: 2.7 } }
               - { kind: stamp, style: luggage, tone: good, line: 3, word: { en: ask before, hi: पूछिए }, after: -0.2, text: { en: "Ask before you quote", hi: "लिखने से पहले पूछिए" }, x: 87, y: 84, size: 3.4, rot: 3,
                   tall: { x: 42, y: 75, size: 3.6 }, square: { x: 60, y: 86, size: 2.8 } }
             fx:

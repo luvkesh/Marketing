@@ -121,13 +121,13 @@ chapters:
               - { line: 2, after: -0.3, x: 58, y: 50, zoom: 1.1, dur: 1.0 }
             cast:
               - { art: hero-researcher, x: 22, y: 97, h: 68, enter: fade, acts: [{ do: hop, line: 0, word: { en: five in a hundred, hi: करीब पाँच }, amt: 5 }, { do: hop, line: 2, word: { en: how few, hi: बस इतने }, amt: 4 }] }
-              - { art: icon-building, x: 64, y: 92, h: 30, line: 1, word: { en: business banking, hi: बिज़नेस बैंकिंग }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: switch banks, hi: बैंक बदलती }, amt: 5 }] }
-              - { art: icon-calendar, x: 84, y: 92, h: 26, line: 1, word: { en: five years, hi: पाँच साल }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-building, x: 60, y: 86, h: 25, line: 1, word: { en: business banking, hi: बिज़नेस बैंकिंग }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: switch banks, hi: बैंक बदलती }, amt: 5 }] }
+              - { art: icon-calendar, x: 77, y: 86, h: 22, line: 1, word: { en: five years, hi: पाँच साल }, after: -0.2, enter: pop, idle: none, shadow: 1 }
             words:
               - { kind: count, line: 0, word: { en: five in a hundred, hi: करीब पाँच }, after: -0.3, to: 5, suffix: "%", dur: 0.9, label: { en: "of business buyers are in the market at once", hi: "बिज़नेस खरीदार ही एक समय पर बाज़ार में" }, accent: { en: at once, hi: एक समय पर }, x: 62, y: 34, until: { line: 1, after: -0.2 } }
-              - { kind: line, line: 1, word: { en: in a year, hi: साल भर में }, after: 0.0, text: { en: "A year: 1 in 5", hi: "साल भर: 5 में 1" }, x: 58, y: 30, w: 60, size: 5.6 }
-              - { kind: line, line: 1, word: { en: in a month, hi: महीने में }, after: 0.0, text: { en: "A month: 2 in 100", hi: "महीना: 100 में 2" }, x: 78, y: 42, w: 60, size: 5.6 }
-              - { kind: stamp, style: board, tone: bad, line: 2, word: { en: one in a hundred, hi: सौ में से करीब एक }, after: 0.0, text: { en: "Two weeks: 1 in 100", hi: "दो हफ़्ते: 100 में 1" }, x: 66, y: 58, size: 5.6 }
+              - { kind: line, line: 1, word: { en: in a year, hi: साल भर में }, after: 0.0, text: { en: "A year: 1 in 5", hi: "साल भर: 5 में 1" }, x: 68, y: 24, w: 60, size: 5.6 }
+              - { kind: line, line: 1, word: { en: in a month, hi: महीने में }, after: 0.0, text: { en: "A month: 2 in 100", hi: "महीना: 100 में 2" }, x: 68, y: 36, w: 60, size: 5.6 }
+              - { kind: stamp, style: board, tone: bad, line: 2, word: { en: one in a hundred, hi: सौ में से करीब एक }, after: 0.0, text: { en: "Two weeks: 1 in 100", hi: "दो हफ़्ते: 100 में 1" }, x: 68, y: 49, size: 5.4 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
@@ -147,17 +147,17 @@ chapters:
             camera:
               - { x: 50, y: 52, zoom: 1.04 }
             cast:
-              - { art: icon-users, x: 18, y: 84, h: 34, line: 0, after: 0.0, enter: rise, idle: none, shadow: 1, acts: [{ do: glow, line: 0, word: { en: remembered, hi: याद रहना }, to: 0.8 }] }
-              - { art: icon-shopping-bag, x: 66, y: 84, h: 30, line: 1, after: 0.0, enter: rise, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: easiest, hi: सबसे आसानी }, amt: 6 }] }
-              - { art: icon-hourglass, x: 34, y: 84, h: 26, line: 2, word: { en: over months, hi: महीनों में }, after: -0.2, enter: drop, idle: none, shadow: 1, front: true }
-              - { art: icon-alarm-clock, x: 82, y: 84, h: 26, line: 2, word: { en: over weeks, hi: हफ़्तों में }, after: -0.2, enter: drop, idle: none, shadow: 1, front: true }
+              - { art: icon-users, x: 18, y: 80, h: 32, line: 0, after: 0.0, enter: rise, idle: none, shadow: 1, acts: [{ do: glow, line: 0, word: { en: remembered, hi: याद रहना }, to: 0.8 }] }
+              - { art: icon-shopping-bag, x: 66, y: 80, h: 30, line: 1, after: 0.0, enter: rise, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: easiest, hi: सबसे आसानी }, amt: 6 }] }
+              - { art: icon-hourglass, x: 34, y: 80, h: 26, line: 2, word: { en: over months, hi: महीनों में }, after: -0.2, enter: drop, idle: none, shadow: 1, front: true }
+              - { art: icon-alarm-clock, x: 82, y: 80, h: 26, line: 2, word: { en: over weeks, hi: हफ़्तों में }, after: -0.2, enter: drop, idle: none, shadow: 1, front: true }
             words:
-              - { kind: line, line: 0, after: 0.1, text: { en: "The 95: be remembered", hi: "वे 95: याद रहें" }, accent: { en: be remembered, hi: याद रहें }, x: 26, y: 30, w: 80, size: 6 }
-              - { kind: line, line: 0, word: { en: new people, hi: नए लोगों }, after: 0.0, text: { en: "Count: new people reached", hi: "गिनिए: नए लोग" }, x: 26, y: 40, w: 80, size: 4.6 }
-              - { kind: line, line: 1, after: 0.1, text: { en: "The 5: easiest to choose", hi: "वे 5: चुनने में आसान" }, accent: { en: easiest to choose, hi: चुनने में आसान }, x: 74, y: 30, w: 80, size: 6 }
-              - { kind: line, line: 1, word: { en: enquiries, hi: पूछताछ }, after: 0.0, text: { en: "Count: enquiries, bookings", hi: "गिनिए: पूछताछ, बुकिंग" }, x: 74, y: 40, w: 80, size: 4.6 }
-              - { kind: stamp, style: ribbon, tone: gold, line: 2, word: { en: over months, hi: महीनों में }, after: 0.0, text: { en: "Months", hi: "महीने" }, x: 26, y: 92, size: 5.4 }
-              - { kind: stamp, style: ribbon, tone: gold, line: 2, word: { en: over weeks, hi: हफ़्तों में }, after: 0.0, text: { en: "Weeks", hi: "हफ़्ते" }, x: 74, y: 92, size: 5.4 }
+              - { kind: line, line: 0, after: 0.1, text: { en: "The 95: be remembered", hi: "वे 95: याद रहें" }, accent: { en: be remembered, hi: याद रहें }, x: 26, y: 26, w: 80, size: 6 }
+              - { kind: line, line: 0, word: { en: new people, hi: नए लोगों }, after: 0.0, text: { en: "Count: new people reached", hi: "गिनिए: नए लोग" }, x: 26, y: 36, w: 80, size: 4.6 }
+              - { kind: line, line: 1, after: 0.1, text: { en: "The 5: easiest to choose", hi: "वे 5: चुनने में आसान" }, accent: { en: easiest to choose, hi: चुनने में आसान }, x: 74, y: 26, w: 80, size: 6 }
+              - { kind: line, line: 1, word: { en: enquiries, hi: पूछताछ }, after: 0.0, text: { en: "Count: enquiries, bookings", hi: "गिनिए: पूछताछ, बुकिंग" }, x: 74, y: 36, w: 80, size: 4.6 }
+              - { kind: stamp, style: ribbon, tone: gold, line: 2, word: { en: over months, hi: महीनों में }, after: 0.0, text: { en: "Months", hi: "महीने" }, x: 26, y: 88, size: 5.4 }
+              - { kind: stamp, style: ribbon, tone: gold, line: 2, word: { en: over weeks, hi: हफ़्तों में }, after: 0.0, text: { en: "Weeks", hi: "हफ़्ते" }, x: 74, y: 88, size: 5.4 }
         say:
           - en: For the many who are not buying yet, the goal is to be remembered. You count how many new people in your market you reach.
             hi: जो बहुत सारे लोग अभी नहीं खरीद रहे, उनके लिए लक्ष्य है याद रहना। आप गिनते हैं कि अपने बाज़ार में कितने नए लोगों तक पहुँचे।
@@ -290,12 +290,12 @@ chapters:
             cast:
               - { art: traveller, x: 80, y: 97, h: 62, flip: true, enter: fade, acts: [{ do: hop, line: 1, word: { en: test enquiry, hi: टेस्ट पूछताछ }, amt: 4 }, { do: shake, line: 2, word: { en: never replied, hi: कभी जवाब }, after: 0.3, amt: 1.4 }, { do: dim, line: 2, word: { en: money already, hi: पैसा पहले }, after: 0.0 }] }
               - { art: icon-hourglass, x: 22, y: 92, h: 30, line: 0, word: { en: within an hour, hi: एक घंटे के }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: more than a day, hi: एक दिन }, amt: 2 }] }
-              - { art: icon-smartphone, x: 64, y: 90, h: 24, line: 1, word: { en: test enquiry, hi: टेस्ट पूछताछ }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 2, word: { en: never replied, hi: कभी जवाब }, after: 0.2 }] }
+              - { art: icon-smartphone, x: 64, y: 93, h: 21, line: 1, word: { en: test enquiry, hi: टेस्ट पूछताछ }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 2, word: { en: never replied, hi: कभी जवाब }, after: 0.2 }] }
             words:
               - { kind: count, line: 0, word: { en: seven times, hi: सात गुना }, after: -0.3, to: 7, prefix: "~", suffix: "×", dur: 0.9, label: { en: "as likely to qualify the lead, replying within an hour", hi: "बढ़त, घंटे भर में जवाब देने पर" }, accent: { en: within an hour, hi: घंटे भर }, x: 44, y: 34, until: { line: 1, after: -0.2 } }
               - { kind: count, line: 1, word: { en: thirty-seven, hi: सैंतीस }, after: -0.3, to: 37, suffix: "%", dur: 0.9, label: { en: "replied within an hour", hi: "ने घंटे भर में जवाब दिया" }, x: 40, y: 34, until: { line: 2, after: -0.2 } }
               - { kind: count, line: 2, word: { en: twenty-three, hi: तेईस }, after: -0.3, to: 23, suffix: "%", dur: 0.9, label: { en: "never replied at all", hi: "ने कभी जवाब नहीं दिया" }, accent: { en: never, hi: कभी }, x: 40, y: 34 }
-              - { kind: stamp, style: board, tone: bad, line: 2, word: { en: money already, hi: पैसा पहले }, after: 0.0, text: { en: "Money spent, lost", hi: "पैसा खर्च, ग्राहक गया" }, x: 42, y: 60, size: 5.4 }
+              - { kind: stamp, style: board, tone: bad, line: 2, word: { en: money already, hi: पैसा पहले }, after: 0.0, text: { en: "Money spent, lost", hi: "पैसा खर्च, ग्राहक गया" }, x: 40, y: 56, size: 5.2 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
@@ -320,12 +320,12 @@ chapters:
               - { art: icon-alarm-clock, x: 50, y: 92, h: 26, line: 0, word: { en: within an hour, hi: एक घंटे }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: leave, line: 1, after: -0.3, to: down }] }
             words:
               - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: Sundays, hi: रविवार }, after: 0.0, text: { en: "Within 1 hour, Sundays too", hi: "1 घंटे में, रविवार भी" }, x: 50, y: 60, size: 5, rot: -2, until: { line: 1, after: -0.2 } }
-              - { kind: bubble, line: 1, word: { en: real price, hi: असली कीमत }, after: -0.2, side: left, text: { en: "“₹42,000 for four, example price.”", hi: "“चार लोगों के ₹42,000, उदाहरण।”" }, x: 47, y: 38, w: 86, size: 4.2 }
-              - { kind: bubble, line: 1, word: { en: includes, hi: शामिल }, after: -0.2, side: left, text: { en: "“Hotel, transfers and breakfast.”", hi: "“होटल, आना-जाना और नाश्ता।”" }, x: 47, y: 55, w: 86, size: 4.2 }
-              - { kind: bubble, line: 1, word: { en: next step, hi: अगला कदम }, after: -0.2, side: left, text: { en: "“Shall I hold the dates?”", hi: "“तारीखें रोक लूँ?”" }, x: 47, y: 72, w: 86, size: 4.2 }
+              - { kind: bubble, line: 1, word: { en: real price, hi: असली कीमत }, after: -0.2, side: left, text: { en: "“₹42,000 for four, example price.”", hi: "“चार लोगों के ₹42,000, उदाहरण।”" }, x: 46.3, y: 38, w: 81, size: 3.9 }
+              - { kind: bubble, line: 1, word: { en: includes, hi: शामिल }, after: -0.2, side: left, text: { en: "“Hotel, transfers and breakfast.”", hi: "“होटल, आना-जाना और नाश्ता।”" }, x: 46.3, y: 55, w: 81, size: 3.9 }
+              - { kind: bubble, line: 1, word: { en: next step, hi: अगला कदम }, after: -0.2, side: left, text: { en: "“Shall I hold the dates?”", hi: "“तारीखें रोक लूँ?”" }, x: 46.3, y: 72, w: 81, size: 3.9 }
               - { kind: bubble, line: 2, word: { en: keeps going, hi: आगे बढ़ती }, after: 0.0, side: right, text: { en: "“Yes, please!”", hi: "“हाँ, ज़रूर!”" }, x: 86, y: 24, w: 26, size: 4.6 }
             fx:
-              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "सनराइज़ हॉलिडेज़" } }
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" } }
         say:
           - en: So make reply time a goal of its own. Count the share of enquiries you answer within an hour, including evenings and Sundays.
             hi: इसलिए जवाब के समय को अपना अलग लक्ष्य बनाइए। गिनिए कि कितने प्रतिशत पूछताछ का जवाब आप एक घंटे में देते हैं, शाम और रविवार को भी।

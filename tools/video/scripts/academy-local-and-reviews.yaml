@@ -111,13 +111,13 @@ chapters:
             camera:
               - { x: 50, y: 52, zoom: 1.04 }
             cast:
-              - { art: icon-target, x: 22, y: 92, h: 32, line: 0, after: -0.2, enter: drop, idle: none, shadow: 1 }
-              - { art: icon-compass, x: 50, y: 92, h: 32, line: 1, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: dim, line: 1, word: { en: cannot change, hi: नहीं बदल }, after: 0.1 }] }
-              - { art: icon-star, x: 78, y: 92, h: 32, line: 2, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 2, word: { en: more reviews, hi: ज़्यादा रिव्यू }, amt: 6 }] }
+              - { art: icon-target, x: 22, y: 89, h: 29, line: 0, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-compass, x: 50, y: 89, h: 29, line: 1, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: dim, line: 1, word: { en: cannot change, hi: नहीं बदल }, after: 0.1 }] }
+              - { art: icon-star, x: 78, y: 89, h: 29, line: 2, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 2, word: { en: more reviews, hi: ज़्यादा रिव्यू }, amt: 6 }] }
             words:
-              - { kind: card, line: 0, after: 0.0, text: { en: "Relevance", hi: "प्रासंगिकता" }, note: { en: "matches the search", hi: "खोज से मेल" }, x: 22, y: 48, w: 40, size: 5.4 }
-              - { kind: card, line: 1, after: 0.0, text: { en: "Distance", hi: "दूरी" }, note: { en: "fixed for you", hi: "आपके हाथ में नहीं" }, x: 50, y: 48, w: 40, size: 5.4 }
-              - { kind: card, line: 2, after: 0.0, text: { en: "Prominence", hi: "पहचान" }, note: { en: "reviews help", hi: "रिव्यू मदद करते हैं" }, x: 78, y: 48, w: 40, size: 5.4 }
+              - { kind: card, line: 0, after: 0.0, text: { en: "Relevance", hi: "प्रासंगिकता" }, note: { en: "matches the search", hi: "खोज से मेल" }, x: 22, y: 44, w: 40, size: 5.4 }
+              - { kind: card, line: 1, after: 0.0, text: { en: "Distance", hi: "दूरी" }, note: { en: "fixed for you", hi: "आपके हाथ में नहीं" }, x: 50, y: 44, w: 40, size: 5.4 }
+              - { kind: card, line: 2, after: 0.0, text: { en: "Prominence", hi: "पहचान" }, note: { en: "reviews help", hi: "रिव्यू मदद करते हैं" }, x: 78, y: 44, w: 40, size: 5.4 }
         say:
           - en: Relevance, how well your profile matches what someone is searching for.
             hi: पहला, प्रासंगिकता। आपकी प्रोफ़ाइल किसी की खोज से कितना मेल खाती है।

@@ -62,7 +62,9 @@
   .hud.ribbon i.l { left: -.72em; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 34% 50%); }
   .hud.ribbon i.r { right: -.72em; clip-path: polygon(0 0, 100% 0, 66% 50%, 100% 100%, 0 100%); }
   :lang(hi) .hud.ribbon .satin { line-height: 1.3; padding: .16em .62em .2em; }
-  :lang(hi) .hud.luggage { line-height: 1.3; }`;
+  :lang(hi) .hud.luggage { line-height: 1.3; }
+  /* The soft shade behind words that stand on a light picture (function legible). */
+  .pool { position: absolute; margin: -24px -34px; padding: 24px 34px; border-radius: 70px; background: rgba(2, 12, 8, var(--need)); filter: blur(38px); }`;
   document.head.appendChild(LOOK);
   const GLYPHS = "ACEFHKLNPRSTXZ0234567";
   const LANDS = {
@@ -357,8 +359,16 @@
       k.fillStyle = "#fbfaf4"; k.beginPath(); k.roundRect(0, 0, 960, 1200, 80); k.fill();
       k.save(); k.beginPath(); k.roundRect(40, 40, 880, 720, 56); k.clip(); k.drawImage(img, 40 - (w - 880) * ((f.post.x ?? 50) / 100), 40 - (h - 720) * ((f.post.y ?? 50) / 100), w, h); k.restore();
       if (f.post.with) { const { img: i } = load(f.post.with), hh = 560, ww = (hh * i.naturalWidth) / i.naturalHeight; k.drawImage(i, 480 - ww / 2, 752 - hh, ww, hh); }
-      k.fillStyle = "#0b4a30"; k.font = `750 ${f.post.size ?? 92}px ${getComputedStyle(root).fontFamily}`; k.textBaseline = "top";
-      String(f.post.text).split("\n").forEach((line, i) => k.fillText(line, 64, 822 + i * (f.post.size ?? 92) * 1.24, 832));
+      // A line too long for the post goes on two lines; past that its letters get smaller. They are never squeezed.
+      const write = (size) => { k.font = `750 ${size}px ${getComputedStyle(root).fontFamily}`; return size; }, wide = (l) => k.measureText(l).width;
+      let size = write(f.post.size ?? 92), lines = String(f.post.text).split("\n");
+      if (lines.length === 1 && wide(lines[0]) > 832) {
+        const parts = lines[0].split(" "), cuts = parts.slice(1).map((_, i) => [parts.slice(0, i + 1).join(" "), parts.slice(i + 1).join(" ")]);
+        lines = cuts.sort((p, q) => Math.max(...p.map(wide)) - Math.max(...q.map(wide)))[0] ?? lines;
+      }
+      size = write(Math.min(size, Math.floor((size * 832) / Math.max(...lines.map(wide)))));
+      k.fillStyle = "#0b4a30"; k.textBaseline = "top";
+      lines.forEach((l, i) => k.fillText(l, 64, 822 + i * size * 1.24));
       k.fillStyle = "#e9a92e"; k.beginPath(); k.roundRect(64, 1090, 250, 44, 22); k.fill(); k.fillStyle = "#cfd8d1"; k.beginPath(); k.roundRect(340, 1090, 380, 44, 22); k.fill();
       return (f.made = c);
     };
@@ -381,6 +391,22 @@
       // The place steps back a little, so the words and the people stand out without a shade.
       g.fillStyle = `rgba(2,12,8,${(f.dim ?? 0.45) * ease((t - f.t) / 0.4) * there})`; g.fillRect(0, 0, W, H);
       g.save(); g.globalAlpha = there; g.beginPath(); g.rect(x, y, w, h); g.clip(); g.drawImage(f.made, x, k >= 1 ? y : y + (1 - k) * h, w, h); g.restore();
+    };
+    /** The place of post `i` on its wall. Each leans a little there, but the gaps are even
+     * (owner, 2026-12-27: "here the spacing is inconsistent"), and a last row that is not full
+     * stands in the middle. */
+    // A big wall picks the number of cards in a row itself: the one that makes the cards largest
+    // with the same air on all sides, a full last row before a short one. A few cards keep `cols`.
+    const grid = (f) => {
+      const n = f.n ?? 60, [a, b, w, h] = f.wall ?? [6, 8, 88, 56], wide = (w / 100) * W, high = (h / 100) * H;
+      const size = (c) => Math.min((wide / c) * 0.8, (high / Math.ceil(n / c)) * 0.62), given = f.cols ?? (SHAPE === "tall" ? 6 : SHAPE === "square" ? 8 : 12);
+      const worth = (c) => size(c) * (n % c ? 0.9 : 1), cols = n > 12 ? [...Array(n).keys()].map((c) => c + 1).reduce((p, c) => (worth(c) > worth(p) + 0.01 ? c : p), 1) : given;
+      const rows = Math.ceil(n / cols), s = size(cols), most = n > 12 ? [1.6 * s, 1.85 * s] : [1e9, 1e9];
+      return { cols, rows, size: s, dx: Math.min(wide / cols, most[0]), dy: Math.min(high / rows, most[1]), x: (a / 100) * W + wide / 2, y: (b / 100) * H + high / 2, short: (rows * cols - n) / 2 };
+    };
+    const onWall = (f, i) => {
+      const m = (f.grid ??= grid(f)), row = Math.floor(i / m.cols);
+      return { x: m.x + ((i % m.cols) + (row === m.rows - 1 ? m.short : 0) - (m.cols - 1) / 2) * m.dx, y: m.y + (row - (m.rows - 1) / 2) * m.dy, size: m.size };
     };
     const FX = {
       // Words painted on something in the picture, as with a brush, from left to right.
@@ -457,8 +483,7 @@
       // A flood of small posts from one place, each to its own place on a wall in the air.
       // Behind the cast unless `over`; the chosen one always comes to the front.
       posts: { split: true, dur: (f) => (f.dur ?? 2.6) + 1, f: (f, t, c, pass) => {
-        const n = f.n ?? 60, dur = f.dur ?? 2.6, cols = f.cols ?? (SHAPE === "tall" ? 6 : SHAPE === "square" ? 8 : 12), rows = Math.ceil(n / cols);
-        const [x0, y0] = P(f.from), [a, b, w, h] = f.wall ?? [6, 8, 88, 56], pick1 = f.keep ?? -1;
+        const n = f.n ?? 60, dur = f.dur ?? 2.6, [x0, y0] = P(f.from), pick1 = f.keep ?? -1;
         const out = f.out ?? 1e9, chosen = f.choose ?? 1e9;
         const order = [...Array(n).keys()].sort((p, q) => (p === pick1) - (q === pick1));
         for (const i of order) {
@@ -466,10 +491,8 @@
           if (k <= 0) continue;
           const front = f.over || (i === pick1 && t > chosen);
           if (front !== (pass === "chosen")) continue;
-          const e = out3(k), col = i % cols, row = Math.floor(i / cols), odd = (rnd(i) - 0.5) * 0.35;
-          let x = ((a + ((col + 0.5 + odd * 0.5) / cols) * w) / 100) * W, y = ((b + ((row + 0.5) / rows) * h) / 100) * H + odd * 2 * U;
-          const cw = ((w / 100) * W) / cols, size0 = Math.min(cw * 0.8, ((h / 100) * H) / rows * 0.62);
-          let size = size0, al = clamp(k * 5), rot = odd * 0.5, turn = 1;
+          const e = out3(k), odd = (rnd(i) - 0.5) * 0.35;
+          let { x, y, size } = onWall(f, i), al = clamp(k * 5), rot = odd * 0.5, turn = 1;
           y += Math.sin(t * 0.9 + i) * 0.35 * U * clamp(k - 1);
           x = mix(x0, x, e); y = mix(y0, y, e) - 4 * e * (1 - e) * 16 * U * (0.4 + rnd(i + 2)); size *= mix(0.3, 1, e); turn = k < 1 ? Math.cos((1 - e) * 5) : 1; rot += (1 - e) * 2 * odd * 6;
           let gold = 0;
@@ -480,6 +503,7 @@
           }
           if (t > out && i !== pick1) al *= 1 - ease((t - out) / 0.5);
           if (t > (f.gone ?? 1e9)) al *= 1 - ease((t - f.gone) / 0.5);
+          for (const [from, to] of f.leaves?.get(i) ?? []) al *= 1 - ease((t - from) / 0.4) * (1 - ease((t - to) / 0.5));
           if (al <= 0.01) continue;
           const [sx, sy, z] = onto(c, x, y, 0.95), pw = size * z, ph = pw * 1.25;
           if (gold) add(glowSprite, sx, sy, pw * 3.2, pw * 3.2, gold * 0.7);
@@ -560,7 +584,7 @@
     };
     tick((t) => M.draw(t));
     // With the pictures there, it is known where everybody's head is.
-    M.ready = () => Promise.all(Object.values(pictures).map((p) => p.img.decode())).then(() => { cast.forEach((a) => lit(a.art)); labelAside(said.filter(([w]) => w.x != null)); makeRoom(said.filter(([w]) => w.x != null && w.kind !== "sign" && !w.over)); });
+    M.ready = () => Promise.all(Object.values(pictures).map((p) => p.img.decode())).then(() => { cast.forEach((a) => lit(a.art)); labelAside(said.filter(([w]) => w.x != null)); makeRoom(said.filter(([w]) => w.x != null && w.kind !== "sign" && !w.over)); breathe(said.filter(([w]) => w.x != null && !["sign", "stamp"].includes(w.kind) && !w.over)); sourceAside(said.filter(([w]) => w.x != null)); clearWalls(said.filter(([w]) => w.x != null && (w.kind !== "stamp" || w.style === "board") && w.kind !== "sign")); legible(said.filter(([w, e]) => w.x != null && /\b(big|count)\b/.test(e.className))); });
 
     // ---------- the words ----------
     if (d.tag) words({ kind: "tag", text: d.tag, t: 0.25 });
@@ -573,13 +597,15 @@
      * holds: a card with a second line is taller, so places written for one line drift (owner,
      * 2026-12-27: "here the spacing is inconsistent"). The column stays where it was written. */
     function column(cards) {
-      // Cards side by side are as high as each other, so both columns keep the same places.
+      const meet = (a, b) => (a.t ?? 0) < (b.out ?? 1e9) && (b.t ?? 0) < (a.out ?? 1e9);
+      // Cards side by side are as high as each other, so both columns keep the same places. A card
+      // that stood in the same place earlier and has left does not count.
       for (const [w, e] of cards) {
-        const row = cards.filter(([o]) => o !== w && o.y === w.y && o.size === w.size);
+        const row = cards.filter(([o]) => o !== w && o.y === w.y && o.size === w.size && meet(o, w));
         if (row.length) e.style.minHeight = `${Math.max(e.offsetHeight, ...row.map(([, o]) => o.offsetHeight))}px`;
       }
       const rows = cards.map(([w, e]) => ({ w, e, h: e.offsetHeight, y: (w.y / 100) * H })).sort((a, b) => a.y - b.y);
-      const together = (a, b) => Math.abs(a.w.x - b.w.x) < 1.5 && (a.w.t ?? 0) < (b.w.out ?? 1e9) && (b.w.t ?? 0) < (a.w.out ?? 1e9);
+      const together = (a, b) => Math.abs(a.w.x - b.w.x) < 1.5 && meet(a.w, b.w);
       const near = (a, b) => b.y - b.h / 2 - (a.y + a.h / 2) < 0.115 * H;
       const cols = [];
       while (rows.length) {
@@ -587,13 +613,15 @@
         for (let i = 0; i < rows.length; ) { const last = col[col.length - 1]; if (together(last, rows[i]) && near(last, rows[i])) col.push(...rows.splice(i, 1)); else i++; }
         if (col.length > 1) cols.push(col);
       }
-      const places = new Map(); // of the rows of a longer column, for the one beside it
+      const done = []; // the longer columns, for the one beside them
       for (const col of cols.sort((a, b) => b.length - a.length)) {
-        if (col.every((c) => places.has(c.w.y))) { for (const c of col) c.e.style.top = places.get(c.w.y); continue; }
+        const beside = done.find((long) => col.every((c) => long.some((o) => o.w.y === c.w.y && meet(o.w, c.w))));
+        done.push(col);
+        if (beside) { for (const c of col) c.e.style.top = beside.find((o) => o.w.y === c.w.y).e.style.top; continue; }
         const top = col[0].y - col[0].h / 2, end = col[col.length - 1].y + col[col.length - 1].h / 2;
         const full = col.reduce((n, c) => n + c.h, 0), gap = Math.max(2 * U, (end - top - full) / (col.length - 1));
         let y = (top + end - full - gap * (col.length - 1)) / 2;
-        for (const c of col) { c.e.style.top = `${Math.round((y + c.h / 2) * 10) / 10}px`; places.set(c.w.y, c.e.style.top); y += c.h + gap; }
+        for (const c of col) { c.e.style.top = `${Math.round((y + c.h / 2) * 10) / 10}px`; y += c.h + gap; }
       }
     }
 
@@ -615,6 +643,40 @@
       const covered = (x) => { let n = 0; for (let t = 0.5; t < S.dur; t += 0.25) n += covers(x, t) ? 0.25 : 0; return n; };
       const written = all.map(([, e]) => spot(e)).some((b) => b.right > right - U && b.left < right + w + U && b.bottom > top - U && b.top < top + h + U);
       if (covered(left) >= 0.5 && !written && covered(right) < 0.5) tag.style.left = `${right}px`;
+    }
+
+    /** The source stands where the frame has it, or somewhere else on the same line when
+     * somebody's shoes (or any other picture) are under it there: a name printed on a shoe looks
+     * like a mistake. The other end and the middle come first, then the widest free place. */
+    function sourceAside(all) {
+      const line = root.querySelector(".source"), print = line && document.createRange();
+      if (!print || SHAPE === "tall") return;
+      print.selectNodeContents(line);
+      const { left, width: w, top, height: h } = print.getBoundingClientRect(), edge = Math.min(left, W - left - w);
+      if (h > 1.8 * parseFloat(getComputedStyle(line).fontSize) || edge < 0) return;
+      // How much of the time each place along the line has a picture (1) or words (more) on it.
+      const N = 160, over = new Float32Array(N), seen = [];
+      for (let t = 1; t < S.dur; t += 0.3) seen.push(M.pictures(t));
+      for (const ps of seen) for (let i = 0; i < N; i++) for (let j = 0; j < 3; j++) {
+        const px = ((i + 0.5) / N) * W, py = top + ((j + 0.5) / 3) * h;
+        if (ps.some((p) => p.on((px - p.left) / p.w, (py - p.top) / p.h))) over[i] += 1 / (3 * seen.length);
+      }
+      for (const [, e] of all) {
+        const b = spot(e);
+        if (b.bottom > top - U && b.top < top + h + U) for (let i = Math.max(0, Math.floor((b.left / W) * N)); i < Math.min(N, (b.right / W) * N); i++) over[i] += 9;
+      }
+      const covered = (x) => { const a = Math.max(0, Math.floor(((x - U) / W) * N)), b = Math.min(N, Math.ceil(((x + w + U) / W) * N)); let n = 0; for (let i = a; i < b; i++) n += over[i]; return n / (b - a); };
+      const now = covered(left), go = (x) => { line.style.cssText += `left: ${Math.round(x)}px; right: auto; width: max-content;`; };
+      if (now < 0.03) return;
+      const known = [W - edge - w, edge, (W - w) / 2].find((x) => covered(x) < 0.03);
+      if (known != null) return go(known);
+      const at = [];
+      for (let x = edge; x <= W - edge - w; x += U) at.push([x, covered(x)]);
+      const least = Math.min(...at.map(([, c]) => c));
+      if (least > 0.6 * now) return;
+      let best = [], run = [];
+      for (const [x, c] of at) { run = c <= least + 0.01 ? [...run, x] : []; if (run.length > best.length) best = run; }
+      go((best[0] + best[best.length - 1]) / 2);
     }
 
     /** Words keep off people's faces and off each other (owner, 2026-12-27: a card stood on a
@@ -665,6 +727,100 @@
           w.e.style.left = `${Math.round(parseFloat(w.e.style.left) + best[1])}px`; w.e.style.top = `${Math.round((parseFloat(w.e.style.top) + best[2]) * 10) / 10}px`;
           w.box = spot(w.e);
         }
+      }
+    }
+
+    /** Between words that stand one above the other there is always a little air, whatever they
+     * say in either language: places written for one line left a number's label touching the
+     * next card. What is too close moves apart, half each way, and words side by side go
+     * together. The scene's label stays where it is. */
+    function breathe(all) {
+      const [lo, hi] = { tall: [226, 336] }[SHAPE] ?? [H * 0.045, H * 0.045], AIR = 1.9 * U;
+      const tag = root.querySelector(".hud.tag");
+      const items = all.map(([w, e]) => ({ e, box: spot(e), dy: 0, from: (w.t ?? 0.3) + 0.35, to: Math.min(w.out ?? 1e9, S.dur) - 0.05 }));
+      if (tag) items.push({ box: { left: tag.offsetLeft, right: tag.offsetLeft + tag.offsetWidth, top: tag.offsetTop, bottom: tag.offsetTop + tag.offsetHeight }, dy: 0, from: 0, to: 1e9 });
+      const during = (a, b) => a.from < b.to && b.from < a.to;
+      const rows = [];
+      for (const m of items) {
+        const row = rows.find((r) => r.every((o) => o.e && m.e) && r.some((o) => during(o, m) && Math.abs(o.box.top - m.box.top) < 2));
+        if (row) row.push(m); else rows.push([m]);
+      }
+      const onFace = (m, dy) => { let n = 0; for (let t = m.from; t <= m.to; t += 0.6) for (const h of M.heads(t)) n = Math.max(n, Math.min(m.box.right, h.right) - Math.max(m.box.left, h.left) > 0 ? Math.min(m.box.bottom + dy, h.bottom) - Math.max(m.box.top + dy, h.top) : 0); return n; };
+      const may = (row, dy) => row.every((m) => m.e && m.box.top + m.dy + dy >= Math.min(lo, m.box.top) && m.box.bottom + m.dy + dy <= Math.max(H - hi, m.box.bottom) && Math.abs(m.dy + dy) < 0.06 * H && onFace(m, m.dy + dy) <= Math.max(2, onFace(m, 0)));
+      for (let round = 0; round < 40; round++) {
+        let still = true;
+        for (const up of rows) for (const low of rows) {
+          if (up === low) continue;
+          let need = 0;
+          for (const a of up) for (const b of low) {
+            const gap = b.box.top + b.dy - (a.box.bottom + a.dy);
+            if (during(a, b) && Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left) > 4 && gap > -2.6 * U && gap < AIR - 0.5 && a.box.top + a.dy < b.box.top + b.dy) need = Math.max(need, AIR - gap);
+          }
+          if (!need) continue;
+          const u = may(up, -need / 2), d = may(low, need / 2);
+          if (u && d) { for (const m of up) m.dy -= need / 2; for (const m of low) m.dy += need / 2; still = false; }
+          else if (may(low, need)) { for (const m of low) m.dy += need; still = false; }
+          else if (may(up, -need)) { for (const m of up) m.dy -= need; still = false; }
+        }
+        if (still) break;
+      }
+      for (const m of items) if (Math.abs(m.dy) > 0.5) m.e.style.top = `${Math.round((parseFloat(m.e.style.top) + m.dy) * 10) / 10}px`;
+    }
+
+    /** A wall of many posts makes way for words: those that would lie under them go just before
+     * the words come, and come back after them. A stamp or a label is put on the posts on
+     * purpose. */
+    function clearWalls(all) {
+      const tag = root.querySelector(".hud.tag");
+      const boxes = all.map(([w, e]) => ({ ...spot(e), from: w.t ?? 0.3, to: w.out ?? 1e9 }));
+      if (tag) boxes.push({ left: tag.offsetLeft, right: tag.offsetLeft + tag.offsetWidth, top: tag.offsetTop, bottom: tag.offsetTop + tag.offsetHeight, from: 0, to: 1e9 });
+      for (const f of fxs.filter((q) => q.fx === "posts" && !q.over && (q.n ?? 60) > 12)) {
+        f.leaves = new Map(); // post -> while which words are there
+        const start = f.t + (f.dur ?? 2.6) * 0.5, end = Math.min(f.gone ?? 1e9, f.out ?? 1e9, f.choose ?? 1e9, S.dur);
+        for (let i = 0; i < (f.n ?? 60); i++) {
+          if (i === f.keep) continue;
+          const at = onWall(f, i);
+          for (const b of boxes) for (let t = Math.max(start, b.from); t < Math.min(end, b.to); t += 0.5) {
+            const [x, y, z] = onto(camera(t), at.x, at.y, 0.95), r = at.size * z * 0.5 + 0.6 * U;
+            if (x + r > b.left && x - r < b.right && y + r * 1.25 > b.top && y - r * 1.25 < b.bottom) { f.leaves.set(i, [...(f.leaves.get(i) ?? []), [b.from - 0.35, b.to]]); break; }
+          }
+        }
+      }
+    }
+
+    /** Words that stand straight on the picture, with no card behind them, get a soft shade of
+     * their own where the picture is light: "10% off 30 bookings" could hardly be read in front
+     * of a bank's bright windows. It is as strong as the lightest place under them needs, and
+     * nothing at all where the picture is dark. */
+    function legible(all) {
+      const N = 8, small = canvas(W / N, H / N), k = small.getContext("2d", { willReadFrequently: true });
+      const line = (v) => (v <= 10 ? v / 3295 : Math.pow((v / 255 + 0.055) / 1.055, 2.4));
+      const sourced = root.querySelector(".source"), print = sourced && document.createRange();
+      if (print) print.selectNodeContents(sourced);
+      const mine = [...all, ...(print ? [[{ t: 0.9 }, null]] : [])].map(([w, e]) => { const from = (w.t ?? 0.3) + 0.5, to = Math.max(from, Math.min(w.out ?? 1e9, S.dur) - 0.3); return { t: w.t ?? 0.3, out: w.out ?? 1e9, box: e ? spot(e) : print.getBoundingClientRect(), at: Array.from({ length: Math.floor((to - from) / 1.2) + 2 }, (_, i) => Math.min(to, from + i * 1.2)), light: 0 }; });
+      const behind = (b) => { // the light of each place about a word wide; one lamp among them does not count
+        const x0 = clamp(b.left / W) * small.width, x1 = clamp(b.right / W) * small.width, y0 = clamp(b.top / H) * small.height, y1 = clamp(b.bottom / H) * small.height;
+        const nx = Math.max(1, Math.round((x1 - x0) / ((9 * U) / N))), ny = Math.max(1, Math.round((y1 - y0) / ((6 * U) / N))), out = [];
+        for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+          const w = Math.max(1, Math.floor((x1 - x0) / nx)), h = Math.max(1, Math.floor((y1 - y0) / ny)), d = k.getImageData(Math.floor(x0 + (i * (x1 - x0)) / nx), Math.floor(y0 + (j * (y1 - y0)) / ny), w, h).data;
+          let sum = 0; for (let q = 0; q < d.length; q += 4) sum += 0.2126 * line(d[q]) + 0.7152 * line(d[q + 1]) + 0.0722 * line(d[q + 2]);
+          out.push(sum / (d.length / 4));
+        }
+        out.sort((p, q) => q - p);
+        return out[Math.floor(out.length * 0.12)];
+      };
+      for (const t of [...new Set(mine.flatMap((m) => m.at))].sort((p, q) => p - q)) {
+        M.draw(t); k.drawImage(cv, 0, 0, small.width, small.height);
+        for (const m of mine) if (m.at.includes(t)) m.light = Math.max(m.light, behind(m.box));
+      }
+      for (const m of mine) {
+        const need = clamp(1 - Math.pow(0.1 / Math.max(0.1, m.light), 1 / 2.2), 0, 0.62);
+        if (need < 0.06) continue;
+        // Under all the words, not only its own: two numbers one above the other do not shade each other.
+        const pool = document.createElement("i"), b = m.box, first = root.querySelector(".hud");
+        pool.className = "pool"; pool.style.cssText = `left: ${b.left}px; top: ${b.top}px; width: ${b.right - b.left}px; height: ${b.bottom - b.top}px; --need: ${need.toFixed(3)}`;
+        first.parentNode.insertBefore(pool, first);
+        tick((x) => { pool.style.opacity = `${clamp((x - m.t) / 0.45) * (1 - clamp((x - m.out + 0.22) / 0.22))}`; }, m.t, m.t + 0.5);
       }
     }
 

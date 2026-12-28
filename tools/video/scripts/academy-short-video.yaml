@@ -70,11 +70,11 @@ chapters:
               - { line: 1, x: 47, y: 52, zoom: 1.08, dur: 1.2 }
             cast:
               - { art: traveller, x: 24, y: 99, h: 56, line: 1, word: { en: swiped away, hi: स्वाइप }, after: -0.8, enter: left, acts: [{ do: leave, line: 1, word: { en: So it tells you, hi: इसलिए यह }, after: -0.2, to: right }] }
-              - { art: icon-smartphone, x: 50, y: 88, h: 26, enter: pop, idle: float, acts: [{ do: hop, line: 0, word: { en: plays again, hi: दोबारा चलता }, amt: 5 }] }
+              - { art: icon-smartphone, x: 50, y: 91, h: 24, enter: pop, idle: float, acts: [{ do: hop, line: 0, word: { en: plays again, hi: दोबारा चलता }, amt: 5 }] }
             words:
               - { kind: line, line: 0, word: { en: starts to play, hi: चलना शुरू }, after: -0.1, text: { en: "Every start = 1 view", hi: "हर बार चलना = 1 व्यू" }, x: 50, y: 52, w: 80, size: 5.4, until: { line: 1, after: -0.3 } }
               - { kind: count, line: 0, word: { en: two hundred billion, hi: दो सौ अरब }, after: -0.3, to: 200, dur: 1.2, suffix: { en: " billion", hi: " अरब" }, label: { en: Shorts views a day, hi: शॉर्ट्स व्यूज़ हर दिन }, x: 50, y: 26 }
-              - { kind: stamp, style: luggage, tone: bad, line: 1, word: { en: swiped away, hi: स्वाइप }, after: -0.1, text: { en: "Even a swipe away", hi: "स्वाइप करने वाला भी" }, x: 56, y: 48, size: 4.6, rot: 2 }
+              - { kind: stamp, style: luggage, tone: bad, line: 1, word: { en: swiped away, hi: स्वाइप }, after: -0.1, text: { en: "Even a swipe away", hi: "स्वाइप करने वाला भी" }, x: 50, y: 53, size: 4.8, rot: 2 }
             shade:
               - { side: all, amt: 0.2 }
         say:
@@ -179,9 +179,9 @@ chapters:
             cast:
               - { art: hero-social, x: 84, y: 99, h: 52, acts: [{ do: hop, line: 0, word: { en: three layers, hi: तीन परतों }, amt: 4 }, { do: hop, line: 2, word: { en: out loud, hi: बोलते }, amt: 6 }] }
             words:
-              - { kind: line, line: 0, word: { en: First, hi: पहली }, after: 0.0, text: { en: "1 · It moves", hi: "1 · चलती तस्वीर" }, x: 16, y: 30, w: 30, size: 5 }
-              - { kind: line, line: 1, word: { en: Second, hi: दूसरी }, after: 0.0, text: { en: "2 · Words on screen", hi: "2 · स्क्रीन पर शब्द" }, x: 16, y: 46, w: 30, size: 5 }
-              - { kind: line, line: 2, word: { en: Third, hi: तीसरी }, after: 0.0, text: { en: "3 · Said aloud", hi: "3 · बोलकर" }, x: 16, y: 62, w: 30, size: 5 }
+              - { kind: line, line: 0, word: { en: First, hi: पहली }, after: 0.0, text: { en: "1 · It moves", hi: "1 · चलती तस्वीर" }, x: 16, y: 30, w: 54, size: 5 }
+              - { kind: line, line: 1, word: { en: Second, hi: दूसरी }, after: 0.0, text: { en: "2 · Words on screen", hi: "2 · स्क्रीन पर शब्द" }, x: 16, y: 46, w: 54, size: 5 }
+              - { kind: line, line: 2, word: { en: Third, hi: तीसरी }, after: 0.0, text: { en: "3 · Said aloud", hi: "3 · बोलकर" }, x: 16, y: 62, w: 54, size: 5 }
             fx:
               - { fx: posts, line: 0, word: { en: frame one, hi: पहले फ़्रेम }, after: -0.5, n: 1, dur: 0.4, from: [46, 110], wall: [40, 40, 12, 22], cols: 1, keep: 0,
                   choose: { line: 0, word: { en: frame one, hi: पहले फ़्रेम }, after: -0.2 }, hold: [48, 48], big: 54,
@@ -202,17 +202,17 @@ chapters:
             camera:
               - { x: 44, y: 50, zoom: 1.08 }
               - { line: 1, x: 50, y: 50, zoom: 1.08, dur: 1.2 }
-              - { line: 2, x: 56, y: 50, zoom: 1.08, dur: 1.2 }
+              - { line: 2, x: 52, y: 50, zoom: 1.06, dur: 1.2 }
             cast:
-              - { art: hero-copywriter, x: 12, y: 99, h: 52, acts: [{ do: hop, line: 0, word: { en: what to fix, hi: क्या ठीक }, amt: 4 }, { do: hop, line: 2, word: { en: best moment, hi: सबसे अच्छा पल }, amt: 6 }] }
-              - { art: icon-clapperboard, x: 30, y: 79, h: 24, line: 0, word: { en: high skip rate, hi: स्किप रेट }, after: -0.3, enter: drop, idle: none, acts: [{ do: shake, line: 0, word: { en: opening failed, hi: नाकाम }, amt: 3 }] }
-              - { art: icon-hourglass, x: 52, y: 79, h: 24, line: 1, word: { en: sharp drop, hi: तेज़ गिरावट }, after: -0.3, enter: drop, idle: float }
-              - { art: icon-star, x: 74, y: 79, h: 24, line: 2, word: { en: goes up, hi: ऊपर जाती }, after: -0.3, enter: drop, idle: float, acts: [{ do: glow, line: 2, word: { en: best moment, hi: सबसे अच्छा पल }, after: 0.0 }] }
+              - { art: hero-copywriter, x: 17, y: 99, h: 46, acts: [{ do: hop, line: 0, word: { en: what to fix, hi: क्या ठीक }, amt: 4 }, { do: hop, line: 2, word: { en: best moment, hi: सबसे अच्छा पल }, amt: 6 }] }
+              - { art: icon-clapperboard, x: 36, y: 79, h: 24, line: 0, word: { en: high skip rate, hi: स्किप रेट }, after: -0.3, enter: drop, idle: none, acts: [{ do: shake, line: 0, word: { en: opening failed, hi: नाकाम }, amt: 3 }] }
+              - { art: icon-hourglass, x: 57, y: 79, h: 24, line: 1, word: { en: sharp drop, hi: तेज़ गिरावट }, after: -0.3, enter: drop, idle: float }
+              - { art: icon-star, x: 78, y: 79, h: 24, line: 2, word: { en: goes up, hi: ऊपर जाती }, after: -0.3, enter: drop, idle: float, acts: [{ do: glow, line: 2, word: { en: best moment, hi: सबसे अच्छा पल }, after: 0.0 }] }
             words:
-              - { kind: line, line: 0, word: { en: high skip rate, hi: स्किप रेट }, after: 0.0, text: { en: "Fix the first 3 s", hi: "पहले 3 सेकंड ठीक" }, x: 30, y: 89, w: 36, size: 4.4 }
-              - { kind: line, line: 1, word: { en: sharp drop, hi: तेज़ गिरावट }, after: 0.0, text: { en: "Cut it shorter", hi: "छोटा कीजिए" }, x: 52, y: 89, w: 36, size: 4.4 }
-              - { kind: line, line: 2, word: { en: goes up, hi: ऊपर जाती }, after: 0.0, text: { en: "Open with it", hi: "वहीं से शुरू" }, x: 74, y: 89, w: 36, size: 4.4 }
-              - { kind: stamp, style: board, tone: gold, line: 2, word: { en: open with it, hi: वहीं से शुरू }, after: -0.2, text: { en: "Best part first", hi: "अच्छा हिस्सा पहले" }, x: 52, y: 22, size: 5.2 }
+              - { kind: line, line: 0, word: { en: high skip rate, hi: स्किप रेट }, after: 0.0, text: { en: "Fix the first 3 s", hi: "पहले 3 सेकंड ठीक" }, x: 36, y: 89, w: 36, size: 4.4 }
+              - { kind: line, line: 1, word: { en: sharp drop, hi: तेज़ गिरावट }, after: 0.0, text: { en: "Cut it shorter", hi: "छोटा कीजिए" }, x: 57, y: 89, w: 36, size: 4.4 }
+              - { kind: line, line: 2, word: { en: goes up, hi: ऊपर जाती }, after: 0.0, text: { en: "Open with it", hi: "वहीं से शुरू" }, x: 78, y: 89, w: 36, size: 4.4 }
+              - { kind: stamp, style: board, tone: gold, line: 2, word: { en: open with it, hi: वहीं से शुरू }, after: -0.2, text: { en: "Best part first", hi: "अच्छा हिस्सा पहले" }, x: 57, y: 22, size: 5.2 }
             shade:
               - { side: all, amt: 0.2 }
         say:

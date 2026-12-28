@@ -48,7 +48,7 @@ chapters:
               - { kind: card, line: 0, word: { en: own rule, hi: अपना नियम }, icon: message-quote, text: { en: "“Up to twice your average daily budget”", hi: "“Up to twice your average daily budget”" }, note: { en: "Google's own rule", hi: "गूगल का अपना नियम: औसत रोज़ के बजट का दोगुना तक" }, accent: { en: twice, hi: twice }, x: 36, y: 80, w: 78, size: 5,
                   tall: { x: 50, y: 60, w: 86, size: 4.6 }, square: { x: 40, y: 68, w: 66, size: 4 } }
             fx:
-              - { fx: dial, line: 0, after: 0.2, at: [36, 38], size: 22, from: 0, steps: [{ line: 0, after: 0.4, to: 0.5, dur: 0.8 }, { line: 0, word: { en: two thousand, hi: दो हज़ार }, to: 1, dur: 0.8 }], under: true, tall: { at: [50, 30], size: 20 }, square: { at: [38, 32], size: 18 } }
+              - { fx: dial, line: 0, after: 0.2, at: [36, 38], size: 19.5, color: "#1b7a50", from: 0, steps: [{ line: 0, after: 0.4, to: 0.5, dur: 0.8 }, { line: 0, word: { en: two thousand, hi: दो हज़ार }, to: 1, dur: 0.8 }], under: true, tall: { at: [50, 30], size: 20 }, square: { at: [38, 32], size: 16.5 } }
               - { fx: coins, line: 0, word: { en: two thousand, hi: दो हज़ार }, after: 0.2, from: [36, 44], to: [104, 70], n: 20, dur: 1.4, tall: { from: [50, 32], to: [104, 60] }, square: { from: [38, 32], to: [104, 66] } }
               - { fx: quake, line: 0, word: { en: two thousand, hi: दो हज़ार }, after: 0.8, amt: 0.8 }
             shade:

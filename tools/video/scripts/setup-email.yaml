@@ -83,17 +83,17 @@ chapters:
               - { x: 50, y: 54, zoom: 1.08 }
               - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
-              - { art: director-chair, x: 7, y: 96, h: 40, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: your first, hi: अपना पहला }, amt: 5 }] }
-              - { art: icon-plug, x: 34, y: 92, h: 34, line: 1, word: { en: email provider, hi: ईमेल प्रदाता }, after: -0.2, enter: drop, idle: none, shadow: 1 }
-              - { art: icon-users, x: 58, y: 92, h: 34, line: 2, word: { en: agreed, hi: सहमति }, after: -0.2, enter: drop, idle: none, shadow: 1 }
-              - { art: icon-badge-check, x: 82, y: 92, h: 34, line: 3, word: { en: approved, hi: मंज़ूर }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 3, word: { en: start with, hi: शुरू }, amt: 5 }] }
+              - { art: director-chair, x: 13, y: 96, h: 32, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: your first, hi: अपना पहला }, amt: 5 }] }
+              - { art: icon-plug, x: 35, y: 92, h: 30, line: 1, word: { en: email provider, hi: ईमेल प्रदाता }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-users, x: 59, y: 92, h: 30, line: 2, word: { en: agreed, hi: सहमति }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-badge-check, x: 83, y: 92, h: 30, line: 3, word: { en: approved, hi: मंज़ूर }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 3, word: { en: start with, hi: शुरू }, amt: 5 }] }
             words:
               - { kind: line, line: 0, after: 0.0, text: { en: "Email that people want", hi: "ऐसा ईमेल जो लोग चाहते हैं" }, accent: { en: people want, hi: लोग चाहते }, x: 50, y: 22, w: 150, size: 9.6, until: { line: 1, after: -0.2 } }
-              - { kind: card, line: 1, word: { en: email provider, hi: ईमेल प्रदाता }, after: 0.0, icon: plug, text: { en: "A provider", hi: "एक प्रदाता" }, x: 34, y: 42, w: 40, size: 4.8 }
-              - { kind: card, line: 2, word: { en: agreed, hi: सहमति }, after: 0.0, icon: users, text: { en: "People who agreed", hi: "सहमति वाले लोग" }, x: 58, y: 42, w: 40, size: 4.8 }
-              - { kind: card, line: 3, word: { en: approved, hi: मंज़ूर }, after: 0.0, icon: badge-check, text: { en: "Approved email", hi: "मंज़ूर ईमेल" }, x: 82, y: 42, w: 40, size: 4.8 }
+              - { kind: card, line: 1, word: { en: email provider, hi: ईमेल प्रदाता }, after: 0.0, icon: plug, text: { en: "A provider", hi: "एक प्रदाता" }, x: 35, y: 42, w: 40, size: 4.4 }
+              - { kind: card, line: 2, word: { en: agreed, hi: सहमति }, after: 0.0, icon: users, text: { en: "People who agreed", hi: "सहमति वाले लोग" }, x: 59, y: 42, w: 40, size: 4.4 }
+              - { kind: card, line: 3, word: { en: approved, hi: मंज़ूर }, after: 0.0, icon: badge-check, text: { en: "Approved email", hi: "मंज़ूर ईमेल" }, x: 83, y: 42, w: 40, size: 4.4 }
             fx:
-              - { fx: dust, line: 1, word: { en: email provider, hi: ईमेल प्रदाता }, after: 0.3, at: [34, 93] }
+              - { fx: dust, line: 1, word: { en: email provider, hi: ईमेल प्रदाता }, after: 0.3, at: [35, 93] }
         say:
           - en: Email is still one of the best ways to bring customers back! In this video, you'll set up your first email campaign.
             hi: ग्राहकों को वापस लाने के लिए ईमेल आज भी सबसे अच्छे तरीकों में से एक है! इस वीडियो में, आप अपना पहला ईमेल अभियान सेट करेंगे।

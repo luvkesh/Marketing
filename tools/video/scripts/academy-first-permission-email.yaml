@@ -43,7 +43,7 @@ chapters:
               - { kind: line, line: 0, word: { en: How many, hi: कितनों }, after: -0.1, text: { en: "How many may you email?", hi: "ईमेल कितनों को भेज सकते हैं?" }, accent: { en: "may you", hi: "भेज सकते हैं?" }, x: 68, y: 62, w: 92, size: 8.6,
                   tall: { x: 50, y: 42, w: 86, size: 8.4 }, square: { x: 66, y: 58, w: 62, size: 6.6 } }
             fx:
-              - { fx: posts, line: 0, word: { en: twelve hundred, hi: बारह सौ }, after: -0.1, n: 30, dur: 1.4, from: [26, 70], wall: [44, 6, 52, 22], tall: { wall: [6, 6, 88, 10] }, square: { wall: [44, 6, 52, 14] } }
+              - { fx: posts, line: 0, word: { en: twelve hundred, hi: बारह सौ }, after: -0.1, n: 24, dur: 1.4, from: [26, 70], wall: [35, 76, 53, 18], tall: { wall: [4, 53, 92, 24] }, square: { wall: [44, 74, 52, 21] } }
             shade:
               - { side: right, amt: 0.5, reach: 70, tall: { side: top, reach: 55 } }
         say:
@@ -105,13 +105,13 @@ chapters:
               - { art: lawyer, x: 20, y: 97, h: 76, enter: fade, acts: [{ do: hop, line: 0, word: { en: the law, hi: क़ानून }, amt: 3 }, { do: tilt, line: 0, word: { en: specific, hi: विशिष्ट }, rot: 4 }, { do: tilt, line: 0, word: { en: affirmative, hi: साफ़ क़दम }, rot: 0 }],
                   tall: { x: 50, y: 98, h: 52 }, square: { x: 20, y: 98, h: 58 } }
             words:
-              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: free, hi: स्वतंत्र }, text: { en: Free, hi: स्वतंत्र }, x: 52, y: 26, size: 5.0, rot: -3, tall: { x: 50, y: 22, size: 4.3 }, square: { x: 52, y: 20, size: 4.0 } }
-              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: specific, hi: विशिष्ट }, text: { en: Specific, hi: विशिष्ट }, x: 78, y: 26, size: 5.0, rot: 3, tall: { x: 50, y: 29, size: 4.3 }, square: { x: 80, y: 20, size: 4.0 } }
-              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: informed, hi: सूचित }, text: { en: Informed, hi: सूचित }, x: 46, y: 42, size: 4.6, rot: 3, tall: { x: 50, y: 36, size: 4.3 }, square: { x: 52, y: 34, size: 4.0 } }
-              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: unconditional, hi: बिना शर्त }, text: { en: Unconditional, hi: बिना शर्त }, x: 80, y: 42, size: 4.6, rot: -3, tall: { x: 50, y: 43, size: 4.1 }, square: { x: 74, y: 46, size: 3.4 } }
-              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: unambiguous, hi: स्पष्ट }, text: { en: Unambiguous, hi: स्पष्ट }, x: 65, y: 58, size: 5.0, rot: -3, tall: { x: 50, y: 50, size: 4.3 }, square: { x: 66, y: 58, size: 4.0 } }
+              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: free, hi: स्वतंत्र }, text: { en: Free, hi: स्वतंत्र }, x: 52, y: 26, size: 5.0, rot: -3, tall: { x: 50, y: 22, size: 4.3 }, square: { x: 50, y: 19, size: 4.0 } }
+              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: specific, hi: विशिष्ट }, text: { en: Specific, hi: विशिष्ट }, x: 78, y: 26, size: 5.0, rot: 3, tall: { x: 50, y: 29, size: 4.3 }, square: { x: 80, y: 19, size: 4.0 } }
+              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: informed, hi: सूचित }, text: { en: Informed, hi: सूचित }, x: 46, y: 42, size: 4.6, rot: 3, tall: { x: 50, y: 36, size: 4.3 }, square: { x: 50, y: 35, size: 4.0 } }
+              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: unconditional, hi: बिना शर्त }, text: { en: Unconditional, hi: बिना शर्त }, x: 80, y: 42, size: 4.6, rot: -3, tall: { x: 50, y: 43, size: 4.1 }, square: { x: 80, y: 35, size: 3.4 } }
+              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: unambiguous, hi: स्पष्ट }, text: { en: Unambiguous, hi: स्पष्ट }, x: 65, y: 58, size: 5.0, rot: -3, tall: { x: 50, y: 50, size: 4.3 }, square: { x: 66, y: 51, size: 4.0 } }
               - { kind: card, line: 0, word: { en: affirmative, hi: साफ़ क़दम }, icon: badge-check, text: { en: "A clear affirmative action", hi: "एक साफ़ सकारात्मक क़दम" }, accent: { en: clear, hi: साफ़ }, x: 65, y: 76, w: 76, size: 5,
-                  tall: { x: 50, y: 57, w: 84, size: 4.6 }, square: { x: 66, y: 78, w: 62, size: 4 } }
+                  tall: { x: 50, y: 57, w: 84, size: 4.6 }, square: { x: 66, y: 72, w: 62, size: 4 } }
             fx:
               - { fx: quake, line: 0, word: { en: specific, hi: विशिष्ट }, after: 0.08, amt: 0.6 }
               - { fx: burst, line: 0, word: { en: affirmative, hi: साफ़ क़दम }, after: 0.2, at: [65, 76], size: 30, tall: { at: [50, 57] }, square: { at: [66, 72] } }
@@ -163,13 +163,13 @@ chapters:
             words:
               - { kind: card, line: 0, after: 0.2, icon: scroll-text, text: { en: "November 2025", hi: "नवंबर 2025" }, note: { en: "The Rules are notified", hi: "नियम जारी हुए" }, x: 66, y: 24, w: 62, size: 5, until: { line: 2, after: -0.2 },
                   tall: { x: 50, y: 22, w: 76, size: 4.6 }, square: { x: 64, y: 20, w: 56, size: 4.2 } }
-              - { kind: count, line: 1, word: { en: eighteen, hi: अठारह }, after: -0.2, to: 18, dur: 1.0, label: { en: "months to comply, in phases", hi: "महीने, चरणों में लागू करने को" }, x: 66, y: 66, until: { line: 2, after: -0.2 },
+              - { kind: count, line: 1, word: { en: eighteen, hi: अठारह }, after: -0.2, to: 18, dur: 1.0, label: { en: "months to comply, in phases", hi: "महीने, चरणों में लागू करने को" }, x: 66, y: 70, until: { line: 2, after: -0.2 },
                   tall: { x: 50, y: 62 }, square: { x: 64, y: 70 } }
               - { kind: line, line: 2, after: 0.1, text: { en: "May 2027", hi: "मई 2027" }, accent: { en: "May 2027", hi: "मई 2027" }, x: 62, y: 44, size: 13.2, w: 70,
                   tall: { x: 50, y: 40, size: 12.1 , w: 84}, square: { x: 62, y: 44, size: 9.9 , w: 70} }
             fx:
-              - { fx: dial, line: 1, word: { en: eighteen, hi: अठारह }, after: -0.3, at: [66, 44], size: 14, from: 0, parts: 18, steps: [{ line: 1, word: { en: eighteen, hi: अठारह }, to: 1, dur: 1.2 }, { line: 2, after: -0.6, to: 0.02, dur: 1.2 }], until: { line: 2, after: 0.05 },
-                  tall: { at: [50, 42], size: 14 }, square: { at: [64, 46], size: 12 } }
+              - { fx: dial, line: 1, word: { en: eighteen, hi: अठारह }, after: -0.3, at: [66, 46.5], size: 10.5, from: 0, parts: 18, steps: [{ line: 1, word: { en: eighteen, hi: अठारह }, to: 1, dur: 1.2 }, { line: 2, after: -0.6, to: 0.02, dur: 1.2 }], until: { line: 2, after: 0.05 },
+                  tall: { at: [50, 42], size: 14 }, square: { at: [64, 43.5], size: 10.5 } }
               - { fx: quake, line: 2, after: 0.15, amt: 1.1 }
               - { fx: burst, line: 2, after: 0.15, at: [62, 44], color: "#ff8a70", size: 34, over: true, tall: { at: [50, 40] }, square: { at: [62, 44] } }
             shade:
@@ -200,7 +200,7 @@ chapters:
               - { kind: card, line: 0, word: { en: three complaints, hi: तीन शिकायतें }, icon: message-circle, text: { en: "3 complaints in 1,000 emails", hi: "1,000 ईमेल में 3 शिकायतें" }, accent: { en: "3 complaints", hi: "3 शिकायतें" }, x: 36, y: 66, w: 64, size: 5,
                   tall: { x: 50, y: 46, w: 80, size: 4.8 }, square: { x: 36, y: 62, w: 56, size: 4.2 } }
             fx:
-              - { fx: posts, line: 0, word: { en: three complaints, hi: तीन शिकायतें }, after: -0.5, n: 20, cols: 5, dur: 0.8, from: [80, 70], wall: [4, 78, 62, 18], tall: { cols: 5, wall: [4, 56, 92, 10] }, square: { cols: 5, wall: [4, 76, 60, 14] } }
+              - { fx: posts, line: 0, word: { en: three complaints, hi: तीन शिकायतें }, after: -0.5, n: 20, cols: 10, dur: 0.8, from: [80, 70], wall: [4, 77, 62, 19], tall: { cols: 10, wall: [4, 56, 92, 9] }, square: { cols: 10, wall: [4, 76, 62, 16] } }
               - { fx: burst, line: 0, word: { en: three complaints, hi: तीन शिकायतें }, after: 0.3, at: [36, 66], color: "#ff8a70", size: 28, tall: { at: [50, 46] }, square: { at: [36, 62] } }
             shade:
               - { side: left, amt: 0.55, reach: 70, tall: { side: top, reach: 60 } }
@@ -260,17 +260,17 @@ chapters:
               - { art: friends, x: 86, y: 97, h: 42, line: 3, after: -0.3, enter: rise, acts: [{ do: dim, line: 3, word: { en: not a yes, hi: हाँ नहीं }, to: 0.45 }],
                   tall: { x: 85, y: 95, h: 28 }, square: { x: 86, y: 98, h: 36 } }
             words:
-              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: purpose, hi: इसी काम }, text: { en: "Yes", hi: "हाँ" }, x: 14, y: 24, size: 4.6, rot: -3, tall: { x: 15, y: 67, size: 3.6 }, square: { x: 14, y: 34, size: 4.1 } }
-              - { kind: bubble, line: 0, after: -0.1, side: left, text: { en: "“Yes, send me trip ideas and offers!”", hi: "“हाँ, मुझे ट्रिप आइडिया और ऑफ़र भेजिए!”" }, x: 14, y: 45, w: 22, size: 3.6, dur: 0.5, dots: 0.1, until: { line: 1, after: -0.3 },
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: purpose, hi: इसी काम }, text: { en: "Yes", hi: "हाँ" }, x: 14, y: 26, size: 4.6, rot: -3, tall: { x: 15, y: 67, size: 3.6 }, square: { x: 14, y: 34, size: 4.1 } }
+              - { kind: bubble, line: 0, after: -0.1, side: left, text: { en: "“Yes, send me trip ideas and offers!”", hi: "“हाँ, मुझे ट्रिप आइडिया और ऑफ़र भेजिए!”" }, x: 14, y: 45, w: 34, size: 3.6, dur: 0.5, dots: 0.1, until: { line: 1, after: -0.3 },
                   tall: { x: 30, y: 48, w: 50, size: 3.6 }, square: { x: 15, y: 48, w: 24, size: 2.8 } }
               - { kind: stamp, style: ribbon, line: 1, word: { en: not for offers, hi: ऑफ़र के लिए }, text: { en: "Not a yes", hi: "हाँ नहीं" }, x: 38, y: 26, size: 4.5, rot: 3, tall: { x: 38, y: 62, size: 3.6 }, square: { x: 36, y: 24, size: 3.1 } }
-              - { kind: bubble, line: 1, after: -0.1, side: left, text: { en: "“Here is my email, for the booking.”", hi: "“यह रहा मेरा ईमेल, बुकिंग के लिए।”" }, x: 38, y: 45, w: 22, size: 3.6, dur: 0.5, dots: 0.1, until: { line: 2, after: -0.3 },
+              - { kind: bubble, line: 1, after: -0.1, side: left, text: { en: "“Here is my email, for the booking.”", hi: "“यह रहा मेरा ईमेल, बुकिंग के लिए।”" }, x: 38, y: 45, w: 34, size: 3.6, dur: 0.5, dots: 0.1, until: { line: 2, after: -0.3 },
                   tall: { x: 40, y: 48, w: 50, size: 3.6 }, square: { x: 38, y: 48, w: 24, size: 2.8 } }
               - { kind: stamp, style: ribbon, line: 2, word: { en: not a newsletter, hi: न्यूज़लेटर }, text: { en: "Not a yes", hi: "हाँ नहीं" }, x: 62, y: 26, size: 4.5, rot: -3, tall: { x: 62, y: 67, size: 3.6 }, square: { x: 62, y: 34, size: 3.1 } }
-              - { kind: bubble, line: 2, after: -0.1, side: right, text: { en: "“Is breakfast included?”", hi: "“नाश्ता शामिल है?”" }, x: 62, y: 45, w: 22, size: 3.6, dur: 0.5, dots: 0.1, until: { line: 3, after: -0.3 },
+              - { kind: bubble, line: 2, after: -0.1, side: right, text: { en: "“Is breakfast included?”", hi: "“नाश्ता शामिल है?”" }, x: 62, y: 45, w: 34, size: 3.6, dur: 0.5, dots: 0.1, until: { line: 3, after: -0.3 },
                   tall: { x: 60, y: 48, w: 50, size: 3.6 }, square: { x: 62, y: 48, w: 24, size: 2.8 } }
               - { kind: stamp, style: ribbon, line: 3, word: { en: not a yes, hi: हाँ नहीं }, text: { en: "Not a yes", hi: "हाँ नहीं" }, x: 86, y: 26, size: 4.5, rot: 3, tall: { x: 85, y: 62, size: 3.6 }, square: { x: 85, y: 24, size: 3.1 } }
-              - { kind: bubble, line: 3, after: -0.1, side: right, text: { en: "“Here is my card.”", hi: "“यह रहा मेरा कार्ड।”" }, x: 86, y: 45, w: 22, size: 3.6, dur: 0.5, dots: 0.1,
+              - { kind: bubble, line: 3, after: -0.1, side: right, text: { en: "“Here is my card.”", hi: "“यह रहा मेरा कार्ड।”" }, x: 86, y: 45, w: 34, size: 3.6, dur: 0.5, dots: 0.1,
                   tall: { x: 70, y: 48, w: 50, size: 3.6 }, square: { x: 85, y: 48, w: 24, size: 2.8 } }
             fx:
               - { fx: burst, line: 0, word: { en: purpose, hi: इसी काम }, after: 0.1, at: [14, 30], size: 26, tall: { at: [15, 67] }, square: { at: [14, 34] } }
@@ -333,7 +333,7 @@ chapters:
               - { kind: bubble, line: 0, after: -0.2, side: left, text: { en: "Email our whole list about the Goa trip.", hi: "हमारी पूरी लिस्ट को गोवा ट्रिप का ईमेल भेजो।" }, accent: { en: whole list, hi: पूरी लिस्ट }, x: 64, y: 26, w: 80, size: 5.6, dur: 1.4, dots: 0.25,
                   tall: { x: 50, y: 24, w: 82, size: 5.4 }, square: { x: 62, y: 22, w: 64, size: 4.6 } }
               - { kind: stamp, line: 0, word: { en: trouble, hi: मुसीबत }, text: { en: "Who agreed? To what?", hi: "हाँ किसने? किस बात की?" }, x: 64, y: 70, size: 6.6, rot: -6,
-                  tall: { x: 50, y: 50, size: 6 }, square: { x: 64, y: 70, size: 4.2 } }
+                  tall: { x: 50, y: 50, size: 5.3 }, square: { x: 64, y: 70, size: 4.2 } }
             fx:
               - { fx: posts, line: 0, word: { en: whole list, hi: पूरी लिस्ट }, after: 0.1, n: 36, dur: 1.4, from: [24, 70], wall: [36, 38, 60, 22], tall: { wall: [4, 34, 92, 12] }, square: { wall: [40, 36, 56, 22] } }
               - { fx: quake, line: 0, word: { en: trouble, hi: मुसीबत }, after: 0.1, amt: 1.0 }
@@ -591,7 +591,7 @@ chapters:
               - { kind: line, line: 1, word: { en: cannot wait, hi: इंतज़ार नहीं }, text: { en: "1 cannot wait", hi: "1 रुक नहीं सकता" }, accent: { en: "1 cannot wait", hi: "1 रुक नहीं सकता" }, x: 34, y: 62, size: 7.2, w: 62,
                   tall: { x: 50, y: 44, size: 6.6 , w: 84}, square: { x: 34, y: 60, size: 5.5 , w: 62} }
             fx:
-              - { fx: posts, line: 1, word: { en: Forty messages, hi: चालीस }, after: -0.1, n: 20, cols: 5, dur: 1.2, from: [80, 70], wall: [4, 74, 60, 20], tall: { wall: [4, 54, 92, 12] }, square: { wall: [4, 74, 60, 20] } }
+              - { fx: posts, line: 1, word: { en: Forty messages, hi: चालीस }, after: -0.1, n: 20, cols: 10, dur: 1.2, from: [80, 70], wall: [4, 74, 60, 20], tall: { cols: 10, wall: [4, 54, 92, 9] }, square: { cols: 10, wall: [4, 74, 62, 18] } }
               - { fx: quake, line: 1, word: { en: cannot wait, hi: इंतज़ार नहीं }, after: 0.05, amt: 1.0 }
             shade:
               - { side: top, amt: 0.5, reach: 60 }

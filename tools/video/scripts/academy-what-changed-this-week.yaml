@@ -125,12 +125,12 @@ chapters:
             words:
               - { kind: card, line: 0, word: { en: says so itself, hi: ख़ुद यह कहता }, icon: message-quote, text: { en: "“Data processing can take 24-48 hours.”", hi: "“Data processing can take 24-48 hours.”" }, note: { en: "Google Analytics Help", hi: "Google Analytics Help: डेटा प्रोसेस होने में 24-48 घंटे लग सकते हैं" }, accent: { en: 24-48 hours, hi: 24-48 hours }, x: 40, y: 25, w: 62, size: 5,
                   tall: { x: 50, y: 26, w: 86, size: 4.6 }, square: { x: 40, y: 26, w: 66, size: 4 } }
-              - { kind: count, line: 0, word: { en: twenty four, hi: चौबीस }, from: 24, to: 48, dur: 1.6, suffix: " h", x: 40, y: 59,
+              - { kind: count, line: 0, word: { en: twenty four, hi: चौबीस }, from: 24, to: 48, dur: 1.6, suffix: " h", x: 40, y: 61.5,
                   tall: { x: 50, y: 52 }, square: { x: 40, y: 60 } }
               - { kind: line, line: 0, word: { en: twenty four, hi: चौबीस }, text: { en: "before a day is settled", hi: "जब तक दिन पक्का न हो" }, x: 40, y: 81, w: 50, size: 4.2,
                   tall: { x: 50, y: 67, w: 80, size: 4.2 }, square: { x: 40, y: 81, w: 56, size: 3.6 } }
             fx:
-              - { fx: dial, line: 0, word: { en: twenty four, hi: चौबीस }, at: [40, 59], size: 17, from: 0.5, steps: [{ line: 0, word: { en: twenty four, hi: चौबीस }, to: 1, dur: 1.6 }], under: true, tall: { at: [50, 52], size: 18 }, square: { at: [40, 60], size: 16 } }
+              - { fx: dial, line: 0, word: { en: twenty four, hi: चौबीस }, at: [40, 61.5], size: 15.5, color: "#1b7a50", from: 0.5, steps: [{ line: 0, word: { en: twenty four, hi: चौबीस }, to: 1, dur: 1.6 }], under: true, tall: { at: [50, 52], size: 18 }, square: { at: [40, 60], size: 16 } }
               - { fx: lamp, line: 0, at: [78, 40], size: 24, amt: 0.5, tall: { at: [70, 62] }, square: { at: [80, 50] } }
             shade:
               - { side: left, line: 0, amt: 0.4, reach: 60, tall: { side: top, reach: 60 } }
@@ -148,14 +148,14 @@ chapters:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
               - { art: postman, x: 78, y: 97, h: 66, acts: [{ do: hop, line: 0, word: { en: may change, hi: बदल सकता }, amt: 5 }, { do: move, line: 1, x: 66, dur: 0.6 }],
-                  tall: { x: 70, y: 86, h: 44 }, square: { x: 80, y: 98, h: 46 } }
+                  tall: { x: 70, y: 86, h: 44 }, square: { x: 80, y: 98, h: 39 } }
             words:
               - { kind: card, line: 0, word: { en: may change, hi: बदल सकता }, icon: mail, text: { en: "Still arriving", hi: "अभी आ रहा है" }, tone: good, x: 32, y: 84, w: 40, size: 4.8,
-                  tall: { x: 50, y: 56, w: 76, size: 4.2 }, square: { x: 32, y: 60, w: 46, size: 3.7 } }
+                  tall: { x: 50, y: 56, w: 76, size: 4.2 }, square: { x: 32, y: 72, w: 46, size: 3.7 } }
               - { kind: line, line: 1, word: { en: newest days, hi: सबसे ताज़ा }, text: { en: "The newest days look like a drop.", hi: "सबसे ताज़ा दिन गिरावट जैसे दिखते हैं।" }, accent: { en: look like a drop, hi: गिरावट जैसे }, x: 44, y: 28, w: 70, size: 7,
                   tall: { x: 50, y: 26, w: 86, size: 7 }, square: { x: 46, y: 24, w: 72, size: 5.6 } }
             fx:
-              - {fx: posts, line: 0, after: 0.1, from: [78, 60], n: 12, dur: 1.8, wall: [6, 36, 54, 40], cols: 6, tall: {from: [70, 66], wall: [4.0, 23.4, 45.4, 43.3], cols: 3}, square: {from: [80, 64], wall: [6.5, 10.3, 87.0, 42], cols: 6}}
+              - {fx: posts, line: 0, after: 0.1, from: [78, 60], n: 12, dur: 1.8, wall: [6, 36, 54, 40], cols: 6, tall: {from: [70, 66], wall: [6, 34, 88, 16], cols: 6}, square: {from: [80, 64], wall: [6, 33, 88, 25], cols: 6}}
               - { fx: burst, line: 1, word: { en: look like a drop, hi: गिरावट जैसे }, after: 0.2, at: [44, 30], size: 26, tall: { at: [50, 28] }, square: { at: [46, 26] } }
             shade:
               - { side: top, line: 0, amt: 0.4, reach: 50 }
@@ -253,14 +253,14 @@ chapters:
                   tall: { x: 64, y: 52, size: 4.6 }, square: { x: 50, y: 66, size: 3.8 } }
               - { kind: card, line: 1, word: { en: strong brief, hi: अच्छा ब्रीफ़ }, icon: notebook-pen, tone: good, text: { en: "Last whole week vs the week before. Visits, clicks, leads. Which may still change?", hi: "पिछला पूरा हफ़्ता, उससे पहले वाले के सामने। विज़िट, क्लिक, लीड। कौन-से अभी बदल सकते हैं?" }, accent: { en: "may still change?", hi: "अभी बदल सकते हैं?" }, x: 62, y: 34, w: 60, size: 4.6, until: { line: 2, after: -0.15 },
                   tall: { x: 50, y: 30, w: 86, size: 4.4 }, square: { x: 62, y: 30, w: 66, size: 3.8 } }
-              - { kind: stamp, style: board, line: 2, word: { en: Period, hi: अवधि }, text: { en: "Period", hi: "अवधि" }, tone: good, x: 52, y: 26, size: 5.0,
+              - { kind: stamp, style: board, line: 2, word: { en: Period, hi: अवधि }, text: { en: "Period", hi: "अवधि" }, tone: good, x: 52, y: 28, size: 5.0,
                   tall: { x: 34, y: 24, size: 4.6 }, square: { x: 52, y: 22, size: 3.8 } }
-              - { kind: stamp, style: board, line: 2, word: { en: comparison, hi: तुलना }, text: { en: "Comparison", hi: "तुलना" }, tone: good, x: 78, y: 34, size: 5.0,
-                  tall: { x: 66, y: 32, size: 4.6 }, square: { x: 78, y: 32, size: 3.8 } }
-              - { kind: stamp, style: board, line: 2, word: { en: numbers, hi: आँकड़े }, text: { en: "Numbers", hi: "आँकड़े" }, tone: good, x: 56, y: 50, size: 5.0,
+              - { kind: stamp, style: board, line: 2, word: { en: comparison, hi: तुलना }, text: { en: "Comparison", hi: "तुलना" }, tone: good, x: 79, y: 28, size: 5.0,
+                  tall: { x: 66, y: 33, size: 4.6 }, square: { x: 78, y: 33, size: 3.8 } }
+              - { kind: stamp, style: board, line: 2, word: { en: numbers, hi: आँकड़े }, text: { en: "Numbers", hi: "आँकड़े" }, tone: good, x: 52, y: 52, size: 5.0,
                   tall: { x: 34, y: 42, size: 4.6 }, square: { x: 54, y: 44, size: 3.8 } }
-              - { kind: stamp, style: board, line: 2, word: { en: proof, hi: सबूत }, text: { en: "Proof", hi: "सबूत" }, tone: good, x: 80, y: 58, size: 5.0,
-                  tall: { x: 66, y: 50, size: 4.6 }, square: { x: 78, y: 54, size: 3.8 } }
+              - { kind: stamp, style: board, line: 2, word: { en: proof, hi: सबूत }, text: { en: "Proof", hi: "सबूत" }, tone: good, x: 79, y: 52, size: 5.0,
+                  tall: { x: 66, y: 51, size: 4.6 }, square: { x: 78, y: 55, size: 3.8 } }
             fx:
               - { fx: burst, line: 1, word: { en: strong brief, hi: अच्छा ब्रीफ़ }, after: 0.2, at: [62, 36], size: 30, tall: { at: [50, 32] }, square: { at: [62, 32] } }
               - { fx: confetti, line: 2, word: { en: Four things, hi: चार बातें }, at: [30, 50], n: 30, tall: { at: [50, 60] }, square: { at: [28, 50] } }

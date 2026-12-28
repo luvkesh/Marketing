@@ -35,13 +35,13 @@ chapters:
               - { line: 0, word: { en: did nothing, hi: कोई फ़र्क }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
               - { art: hero-strategist, x: 20, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: It asked, hi: उसने अपने }, amt: 4 }, { do: shake, line: 0, word: { en: did nothing, hi: कोई फ़र्क }, after: 0.2, amt: 1.6 }] }
-              - { art: family, x: 72, y: 97, h: 62, enter: fade, flip: true, acts: [{ do: hop, line: 0, word: { en: ideal shake, hi: सबसे अच्छा }, amt: 5 }] }
+              - { art: family, x: 80, y: 97, h: 58, enter: fade, flip: true, acts: [{ do: hop, line: 0, word: { en: ideal shake, hi: सबसे अच्छा }, amt: 5 }] }
               - { art: icon-clipboard-list, x: 41, y: 92, h: 28, line: 0, word: { en: It asked, hi: उसने अपने }, after: 0.0, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 0, word: { en: did nothing, hi: कोई फ़र्क }, after: 0.3 }] }
             words:
               - { kind: bubble, line: 0, word: { en: target customers, hi: सबसे अच्छा }, after: -0.2, side: right, text: { en: "“Thicker! Sweeter! Cheaper!”", hi: "“गाढ़ा! मीठा! सस्ता!”" }, x: 70, y: 40, w: 56, size: 5, until: { line: 0, word: { en: did nothing, hi: कोई फ़र्क }, after: -0.2 } }
-              - { kind: stamp, style: board, tone: bad, line: 0, word: { en: did nothing, hi: कोई फ़र्क }, after: 0.0, text: { en: "Sales: no change", hi: "बिक्री: वैसी ही" }, x: 56, y: 35, size: 6.4 }
+              - { kind: stamp, style: board, tone: bad, line: 0, word: { en: did nothing, hi: कोई फ़र्क }, after: 0.0, text: { en: "Sales: no change", hi: "बिक्री: वैसी ही" }, x: 50, y: 33, size: 5 }
             fx:
-              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Milkshakes", hi: "मिल्कशेक" } }
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 24, line: 0, after: -2.5, dur: 0.1, text: { en: "Milkshakes", hi: "मिल्कशेक" } }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }
         say:
@@ -88,12 +88,12 @@ chapters:
               - { line: 0, word: { en: bagel, hi: बेगल }, after: -0.3, x: 58, y: 56, zoom: 1.1, dur: 1.0 }
             cast:
               - { art: minibus, on_set: true, x: 30, y: 99, h: 34, enter: fade, idle: none, flip: true, acts: [{ do: move, line: 0, after: 0.2, x: 18, y: 82, h: 22, dur: 6, steps: 12 }] }
-              - { art: icon-hourglass, x: 50, y: 90, h: 26, line: 0, word: { en: boring drive, hi: उबाऊ ड्राइव }, after: -0.2, enter: drop, idle: none, shadow: 1 }
-              - { art: icon-alarm-clock, x: 82, y: 90, h: 26, line: 0, word: { en: by ten, hi: दस बजे }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-hourglass, x: 50, y: 93, h: 24, line: 0, word: { en: boring drive, hi: उबाऊ ड्राइव }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-alarm-clock, x: 82, y: 93, h: 24, line: 0, word: { en: by ten, hi: दस बजे }, after: -0.2, enter: pop, idle: none, shadow: 1 }
             words:
-              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: one hand free, hi: एक हाथ खाली }, after: -0.1, text: { en: "One hand free", hi: "एक हाथ खाली" }, x: 50, y: 66, size: 5, rot: -2 }
-              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: by ten, hi: दस बजे }, after: 0.1, text: { en: "Full till lunch", hi: "दोपहर तक पेट भरा" }, x: 82, y: 66, size: 5, rot: 2 }
-              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: bagel, hi: बेगल }, after: 0.2, text: { en: "Hired for the drive", hi: "ड्राइव के लिए रखा" }, x: 66, y: 32, size: 7 }
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: one hand free, hi: एक हाथ खाली }, after: -0.1, text: { en: "One hand free", hi: "एक हाथ खाली" }, x: 50, y: 58, size: 5, rot: -2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: by ten, hi: दस बजे }, after: 0.1, text: { en: "Full till lunch", hi: "दोपहर तक पेट भरा" }, x: 82, y: 58, size: 5, rot: 2 }
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: bagel, hi: बेगल }, after: 0.2, text: { en: "Hired for the drive", hi: "ड्राइव के लिए रखा" }, x: 66, y: 28, size: 7 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
@@ -111,9 +111,9 @@ chapters:
               - { art: hero-ideas, x: 22, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: even better, hi: और अच्छे }, amt: 6 }] }
               - { art: icon-sparkles, x: 60, y: 90, h: 30, line: 0, word: { en: thicker, hi: गाढ़ा }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: glow, line: 0, word: { en: fruit, hi: फल }, to: 0.8 }] }
             words:
-              - { kind: stamp, style: board, tone: good, line: 0, word: { en: thicker, hi: गाढ़ा }, after: 0.0, text: { en: "Thicker, with fruit", hi: "गाढ़ा, फल के साथ" }, x: 62, y: 46, size: 6.4 }
+              - { kind: stamp, style: board, tone: good, line: 0, word: { en: thicker, hi: गाढ़ा }, after: 0.0, text: { en: "Thicker, with fruit", hi: "गाढ़ा, फल के साथ" }, x: 64, y: 46, size: 6.4 }
             fx:
-              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Morning shakes", hi: "सुबह के शेक" } }
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 28, line: 0, after: -2.5, dur: 0.1, text: { en: "Morning shakes", hi: "सुबह के शेक" } }
               - { fx: burst, line: 0, word: { en: thicker, hi: गाढ़ा }, after: 0.1, at: [60, 86], size: 30 }
         say:
           - en: Now the way to sell more is clear. Do that job even better, for example with a thicker morning shake that has pieces of fruit in it.
@@ -187,13 +187,13 @@ chapters:
               - { x: 50, y: 52, zoom: 1.04 }
             cast:
               - { art: traveller, x: 50, y: 97, h: 62, enter: fade, acts: [{ do: move, line: 0, word: { en: the pull, hi: खिंचाव }, after: 0.2, x: 58, dur: 1.2 }, { do: move, line: 1, word: { en: anxiety, hi: चिंता }, after: 0.2, x: 50, dur: 1.2 }, { do: move, line: 2, word: { en: habit, hi: आदत }, after: 0.2, x: 44, dur: 1.2 }] }
-              - { art: icon-flame, x: 22, y: 44, h: 24, line: 0, word: { en: push, hi: धक्का }, after: -0.2, enter: pop, idle: none, shadow: 1 }
-              - { art: icon-magnet, x: 82, y: 44, h: 24, line: 0, word: { en: the pull, hi: खिंचाव }, after: -0.2, enter: pop, idle: none, shadow: 1 }
-              - { art: icon-shield-check, x: 22, y: 80, h: 24, line: 1, word: { en: anxiety, hi: चिंता }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 2, word: { en: take away, hi: दूर कर }, to: 0.9 }] }
-              - { art: icon-history, x: 82, y: 80, h: 24, line: 2, word: { en: habit, hi: आदत }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-flame, x: 22, y: 42, h: 24, line: 0, word: { en: push, hi: धक्का }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-magnet, x: 82, y: 42, h: 24, line: 0, word: { en: the pull, hi: खिंचाव }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-shield-check, x: 22, y: 82, h: 24, line: 1, word: { en: anxiety, hi: चिंता }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 2, word: { en: take away, hi: दूर कर }, to: 0.9 }] }
+              - { art: icon-history, x: 82, y: 82, h: 24, line: 2, word: { en: habit, hi: आदत }, after: -0.2, enter: drop, idle: none, shadow: 1 }
             words:
-              - { kind: line, line: 0, word: { en: push, hi: धक्का }, after: 0.0, text: { en: "Push →", hi: "धक्का →" }, tone: good, x: 22, y: 50, w: 40, size: 5.2 }
-              - { kind: line, line: 0, word: { en: the pull, hi: खिंचाव }, after: 0.0, text: { en: "← Pull", hi: "← खिंचाव" }, tone: good, x: 82, y: 50, w: 40, size: 5.2 }
+              - { kind: line, line: 0, word: { en: push, hi: धक्का }, after: 0.0, text: { en: "Push →", hi: "धक्का →" }, tone: good, x: 22, y: 47, w: 40, size: 5.2 }
+              - { kind: line, line: 0, word: { en: the pull, hi: खिंचाव }, after: 0.0, text: { en: "← Pull", hi: "← खिंचाव" }, tone: good, x: 82, y: 47, w: 40, size: 5.2 }
               - { kind: line, line: 1, word: { en: anxiety, hi: चिंता }, after: 0.0, text: { en: "Anxiety", hi: "चिंता" }, x: 22, y: 87, w: 40, size: 5.2 }
               - { kind: line, line: 2, word: { en: habit, hi: आदत }, after: 0.0, text: { en: "Habit", hi: "आदत" }, x: 82, y: 87, w: 40, size: 5.2 }
               - { kind: stamp, style: ribbon, tone: gold, line: 2, word: { en: take away, hi: दूर कर }, after: 0.0, text: { en: "Take one away", hi: "एक चिंता हटाइए" }, x: 50, y: 22, size: 7 }
@@ -254,10 +254,10 @@ chapters:
               - { x: 50, y: 52, zoom: 1.06 }
             cast:
               - { art: hero-researcher, x: 20, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: one line, hi: एक लाइन }, amt: 5 }] }
-              - { art: icon-lightbulb, x: 70, y: 90, h: 30, line: 0, word: { en: mental availability, hi: मेंटल अवेलेबिलिटी }, after: -0.2, enter: rise, idle: none, shadow: 1, acts: [{ do: glow, line: 0, word: { en: come to mind, hi: याद आने }, to: 0.9 }] }
+              - { art: icon-lightbulb, x: 70, y: 92, h: 26, line: 0, word: { en: mental availability, hi: मेंटल अवेलेबिलिटी }, after: -0.2, enter: rise, idle: none, shadow: 1, acts: [{ do: glow, line: 0, word: { en: come to mind, hi: याद आने }, to: 0.9 }] }
             words:
               - { kind: line, line: 0, word: { en: To be bought, hi: ख़रीदे जाने }, after: -0.2, text: { en: "“To be bought, a brand must first be thought of.”", hi: "“ख़रीदे जाने के लिए, ब्रांड को पहले याद आना होगा।”" }, accent: { en: first be thought of, hi: पहले याद आना }, x: 62, y: 28, w: 110, size: 6.4 }
-              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: mental availability, hi: मेंटल अवेलेबिलिटी }, after: 0.0, text: { en: "Mental availability", hi: "मेंटल अवेलेबिलिटी" }, x: 70, y: 58, size: 5.4, rot: -2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: mental availability, hi: मेंटल अवेलेबिलिटी }, after: 0.0, text: { en: "Mental availability", hi: "मेंटल अवेलेबिलिटी" }, x: 70, y: 54, size: 5.4, rot: -2 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
@@ -274,7 +274,7 @@ chapters:
             camera:
               - { x: 50, y: 52, zoom: 1.04 }
             cast:
-              - { art: family, x: 11, y: 97, h: 44, enter: fade, acts: [{ do: hop, line: 2, word: { en: win, hi: ज़्यादा ग्राहक }, amt: 6 }] }
+              - { art: family, x: 13, y: 97, h: 44, enter: fade, acts: [{ do: hop, line: 2, word: { en: win, hi: ज़्यादा ग्राहक }, amt: 6 }] }
               - { art: icon-calendar, x: 32, y: 74, h: 22, line: 1, word: { en: When, hi: कब }, after: -0.1, enter: drop, idle: none, shadow: 1 }
               - { art: icon-party-popper, x: 46, y: 74, h: 22, line: 1, word: { en: why, hi: क्यों }, after: -0.1, enter: drop, idle: none, shadow: 1 }
               - { art: icon-users, x: 60, y: 74, h: 22, line: 2, word: { en: With whom, hi: किसके साथ }, after: -0.1, enter: drop, idle: none, shadow: 1 }
@@ -282,11 +282,11 @@ chapters:
               - { art: icon-coins, x: 87, y: 74, h: 22, line: 2, word: { en: what money, hi: किस पैसे }, after: -0.1, enter: drop, idle: none, shadow: 1 }
             words:
               - { kind: line, line: 0, word: { en: category entry points, hi: कैटेगरी एंट्री }, after: -0.2, text: { en: "Buying moments", hi: "ख़रीद के पल" }, accent: { en: moments, hi: पल }, x: 58, y: 20, w: 120, size: 8.6 }
-              - { kind: line, line: 1, word: { en: When, hi: कब }, after: 0.1, text: { en: "Long weekend", hi: "लंबा वीकेंड" }, x: 32, y: 82, w: 15, size: 4.2 }
-              - { kind: line, line: 1, word: { en: why, hi: क्यों }, after: 0.1, text: { en: "Anniversary", hi: "सालगिरह" }, x: 46, y: 82, w: 15, size: 3.6 }
-              - { kind: line, line: 2, word: { en: With whom, hi: किसके साथ }, after: 0.1, text: { en: "The kids", hi: "बच्चे" }, x: 60, y: 82, w: 15, size: 4.2 }
-              - { kind: line, line: 2, word: { en: from where, hi: कहाँ से }, after: 0.1, text: { en: "Delhi heat", hi: "दिल्ली की गर्मी" }, x: 74, y: 82, w: 15, size: 4.2 }
-              - { kind: line, line: 2, word: { en: what money, hi: किस पैसे }, after: 0.1, text: { en: "Diwali bonus", hi: "दिवाली बोनस" }, x: 87, y: 82, w: 15, size: 4.2 }
+              - { kind: line, line: 1, word: { en: When, hi: कब }, after: 0.1, text: { en: "Long weekend", hi: "लंबा वीकेंड" }, x: 32, y: 82, w: 15, size: 4 }
+              - { kind: line, line: 1, word: { en: why, hi: क्यों }, after: 0.1, text: { en: "Anniversary", hi: "सालगिरह" }, x: 46, y: 82, w: 22, size: 4 }
+              - { kind: line, line: 2, word: { en: With whom, hi: किसके साथ }, after: 0.1, text: { en: "The kids", hi: "बच्चे" }, x: 60, y: 82, w: 15, size: 4 }
+              - { kind: line, line: 2, word: { en: from where, hi: कहाँ से }, after: 0.1, text: { en: "Delhi heat", hi: "दिल्ली की गर्मी" }, x: 74, y: 82, w: 15, size: 4 }
+              - { kind: line, line: 2, word: { en: what money, hi: किस पैसे }, after: 0.1, text: { en: "Diwali bonus", hi: "दिवाली बोनस" }, x: 87, y: 82, w: 15, size: 4 }
               - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: win, hi: ज़्यादा ग्राहक }, after: 0.0, text: { en: "More moments, more customers", hi: "ज़्यादा पल, ज़्यादा ग्राहक" }, x: 62, y: 42, size: 6 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }

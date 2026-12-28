@@ -61,11 +61,11 @@ chapters:
               - { x: 50, y: 50, zoom: 1.0 }
               - { line: 0, word: { en: never be seen, hi: कभी न दिखे }, after: -0.4, x: 58, y: 56, zoom: 1.1, dur: 1.0, narrow: { x: 50, y: 56, zoom: 1.05 } }
             cast:
-              - { art: icon-badge-check, x: 46, y: 41, h: 26, line: 0, word: { en: honest, hi: सच्चा }, enter: pop, idle: float,
+              - { art: icon-badge-check, x: 50, y: 41, h: 20, line: 0, word: { en: honest, hi: सच्चा }, enter: pop, idle: float,
                   tall: { x: 50, y: 34, h: 20 }, square: { x: 40, y: 40, h: 22 } }
-              - { art: icon-lightbulb, x: 62, y: 40, h: 26, line: 0, word: { en: useful, hi: काम का }, enter: pop, idle: float,
+              - { art: icon-lightbulb, x: 66, y: 41, h: 20, line: 0, word: { en: useful, hi: काम का }, enter: pop, idle: float,
                   tall: { x: 50, y: 42, h: 20 }, square: { x: 55, y: 32, h: 22 } }
-              - { art: icon-sparkles, x: 86, y: 40, h: 26, line: 0, word: { en: beautiful, hi: ख़ूबसूरत }, enter: pop, idle: float,
+              - { art: icon-sparkles, x: 82, y: 41, h: 20, line: 0, word: { en: beautiful, hi: ख़ूबसूरत }, enter: pop, idle: float,
                   tall: { x: 50, y: 50, h: 20 }, square: { x: 80, y: 32, h: 22 } }
               - { art: hero-seo, x: 28, y: 97, h: 70, acts: [{ do: hop, line: 0, word: { en: own guide, hi: अपनी गाइड }, amt: 5 }, { do: dim, line: 0, word: { en: never be seen, hi: कभी न दिखे }, to: 0.6 }],
                   tall: { x: 30, y: 86, h: 40 }, square: { x: 25, y: 98, h: 52 } }

@@ -36,11 +36,11 @@ chapters:
               - { x: 50, y: 52, zoom: 1.04 }
             cast:
               - { art: hero-researcher, x: 22, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 0, word: { en: one simple question, hi: सीधा सा सवाल }, amt: 5 }, { do: shake, line: 1, word: { en: never reply, hi: कभी जवाब }, amt: 1.4 }] }
-              - { art: icon-mail, x: 42, y: 90, h: 26, line: 0, word: { en: one simple question, hi: सीधा सा सवाल }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: move, line: 0, word: { en: one simple question, hi: सीधा सा सवाल }, after: 0.4, x: 58, y: 90, h: 24, dur: 1.6, steps: 6 }] }
+              - { art: icon-mail, x: 42, y: 90, h: 26, line: 0, word: { en: one simple question, hi: सीधा सा सवाल }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: move, line: 0, word: { en: one simple question, hi: सीधा सा सवाल }, after: 0.4, x: 60, y: 92, h: 20, dur: 1.6, steps: 6 }] }
             words:
               - { kind: count, line: 0, word: { en: two thousand, hi: दो हज़ार }, after: -0.2, to: 2241, dur: 1.2, label: { en: "companies, one question each", hi: "कंपनियाँ, हर एक को एक सवाल" }, x: 66, y: 32, until: { line: 1, after: -0.2 } }
               - { kind: count, line: 1, word: { en: forty-two hours, hi: बयालीस घंटे }, after: -0.2, to: 42, dur: 0.9, label: { en: "hours to reply, on average", hi: "घंटे जवाब में, औसतन" }, x: 66, y: 32 }
-              - { kind: stamp, style: board, line: 1, word: { en: never reply, hi: कभी जवाब }, after: 0.0, text: { en: "23% no reply", hi: "23% का जवाब नहीं" }, x: 70, y: 58, size: 6.6 }
+              - { kind: stamp, style: board, line: 1, word: { en: never reply, hi: कभी जवाब }, after: 0.0, text: { en: "23% no reply", hi: "23% का जवाब नहीं" }, x: 68, y: 57, size: 6 }
             shade:
               - { side: right, line: 0, after: -2, amt: 0.45, reach: 70 }
         say:
@@ -111,7 +111,7 @@ chapters:
             words:
               - { kind: bubble, line: 0, word: { en: asks the price, hi: दाम पूछता }, after: -0.3, side: left, text: { en: "Saw your Munnar ad. Price for 2?", hi: "मुन्नार का ऐड देखा। 2 लोगों का दाम?" }, x: 46, y: 26, w: 56, size: 6, until: { line: 1, word: { en: reply is free, hi: जवाब मुफ़्त }, after: -0.2 } }
               - { kind: bubble, line: 1, word: { en: reply is free, hi: जवाब मुफ़्त }, after: -0.2, side: right, text: { en: "₹18,400 for two, breakfast included. Which dates?", hi: "दो लोगों के लिए ₹18,400, नाश्ते के साथ। कौन सी तारीख़ें?" }, x: 50, y: 24, w: 56, size: 6, until: { line: 2, after: -0.2 } }
-              - { kind: stamp, style: board, line: 2, word: { en: seven days, hi: सात दिन }, after: 0.0, text: { en: "Up to 7 days free", hi: "7 दिन तक मुफ़्त" }, x: 50, y: 26, size: 7.2 }
+              - { kind: stamp, style: board, line: 2, word: { en: seven days, hi: सात दिन }, after: 0.0, text: { en: "Up to 7 days free", hi: "7 दिन तक मुफ़्त" }, x: 55, y: 23, size: 6.8 }
         say:
           - en: Say a traveller taps your Munnar ad on their phone and asks the price. That message comes in through the ad.
             hi: मान लीजिए कोई यात्री फ़ोन पर आपके मुन्नार ऐड पर टैप करके दाम पूछता है। यह मैसेज ऐड के रास्ते आता है।

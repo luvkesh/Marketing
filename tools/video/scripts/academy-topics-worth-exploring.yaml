@@ -40,9 +40,9 @@ chapters:
               - { kind: bubble, line: 0, word: { en: Since the, hi: चर्चा शुरू }, after: -0.1, text: { en: "Did you see the news?", hi: "ख़बर देखी?" }, x: 24, y: 34, w: 40, size: 4.6, until: { line: 0, word: { en: already on a hoarding, hi: पहले से होर्डिंग }, after: -0.2 },
                   tall: { x: 34, y: 66, w: 56 }, square: { x: 24, y: 34, w: 40, size: 4 } }
               - { kind: sign, line: 0, word: { en: already on a hoarding, hi: पहले से होर्डिंग }, after: -0.1, text: { en: "A line about today's news", hi: "आज की ख़बर पर एक लाइन" }, accent: { en: "today's news", hi: "आज की ख़बर" }, x: 66, y: 39, size: 5.2,
-                  tall: { x: 56, y: 42, size: 4.2 }, square: { x: 68, y: 40, size: 4 } }
+                  tall: { x: 56, y: 44.8, size: 4.2 }, square: { x: 68, y: 40, size: 4 } }
               - { kind: stamp, style: board, tone: gold, line: 1, word: { en: being early, hi: जल्दी पहुँचने }, after: 0.1, text: { en: "Already there", hi: "पहले से वहाँ" }, x: 66, y: 56, size: 5.9,
-                  tall: { x: 56, y: 52, size: 4.7 }, square: { x: 68, y: 56, size: 4.0 } }
+                  tall: { x: 56, y: 53, size: 4.4 }, square: { x: 68, y: 56, size: 4.0 } }
             fx:
               - { fx: spot, line: 0, word: { en: already on a hoarding, hi: पहले से होर्डिंग }, after: 0.1, at: [66, 40], size: 46, tall: { at: [56, 42] } }
               - { fx: confetti, line: 1, word: { en: being early, hi: जल्दी पहुँचने }, after: 0.2, at: [66, 40], n: 30 }

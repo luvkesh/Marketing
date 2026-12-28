@@ -62,9 +62,9 @@ chapters:
               - { art: icon-globe, x: 83, y: 90, h: 24, line: 1, word: { en: country code, hi: कंट्री कोड }, after: -0.3, enter: drop, idle: none, shadow: 1 }
             words:
               - { kind: line, line: 0, after: 0.0, text: { en: "Since 1 July 2025", hi: "1 जुलाई 2025 से" }, accent: { en: 1 July 2025, hi: 1 जुलाई 2025 }, x: 66, y: 34, w: 80, size: 8, until: { line: 0, word: { en: each message delivered, hi: डिलीवर हुए }, after: -0.3 } }
-              - { kind: card, line: 0, word: { en: each message delivered, hi: डिलीवर हुए }, after: -0.1, icon: coins, text: { en: "Yours: a meter running", hi: "आपका: मीटर चालू" }, x: 66, y: 26, w: 88, size: 5.8 }
-              - { kind: card, line: 0, word: { en: cost nothing, hi: कोई पैसा नहीं }, after: -0.1, icon: message-circle, text: { en: "Theirs to you: free", hi: "उनका आपको: मुफ़्त" }, accent: { en: free, hi: मुफ़्त }, x: 66, y: 42, w: 88, size: 5.8 }
-              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: why you are writing, hi: क्यों लिख }, after: 0.0, text: { en: "Why, and to where", hi: "क्यों, और कहाँ" }, x: 60, y: 62, size: 7, rot: -3 }
+              - { kind: card, line: 0, word: { en: each message delivered, hi: डिलीवर हुए }, after: -0.1, icon: coins, text: { en: "Yours: a meter running", hi: "आपका: मीटर चालू" }, x: 66, y: 22, w: 88, size: 5.8 }
+              - { kind: card, line: 0, word: { en: cost nothing, hi: कोई पैसा नहीं }, after: -0.1, icon: message-circle, text: { en: "Theirs to you: free", hi: "उनका आपको: मुफ़्त" }, accent: { en: free, hi: मुफ़्त }, x: 66, y: 38, w: 88, size: 5.8 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: why you are writing, hi: क्यों लिख }, after: 0.0, text: { en: "Why, and to where", hi: "क्यों, और कहाँ" }, x: 60, y: 65, size: 6.4, rot: -3 }
             shade:
               - { side: right, line: 0, after: -2, amt: 0.45, reach: 70 }
         say:

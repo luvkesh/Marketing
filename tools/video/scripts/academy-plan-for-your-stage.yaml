@@ -82,7 +82,7 @@ chapters:
               - { kind: stamp, style: ribbon, tone: bad, line: 2, word: { en: cannot approve, hi: मंज़ूरी भी नहीं }, after: 0.1, text: { en: "Can't check it, can't approve it", hi: "जाँच नहीं, तो मंज़ूरी नहीं" }, x: 60, y: 52, size: 4.9, rot: -3,
                   tall: { x: 50, y: 50, size: 3.8 }, square: { x: 54, y: 52, size: 3.4 } }
             fx:
-              - { fx: posts, line: 0, word: { en: Five channels, hi: पाँच चैनल }, after: 0.2, n: 60, cols: 8, dur: 2.6, from: [24, 70], wall: [40, 36, 56, 54], gone: { line: 1, word: { en: twenty-five hours, hi: पच्चीस घंटे }, after: -0.5 }, tall: { from: [28, 76], wall: [6, 34, 88, 36] }, square: { wall: [36, 36, 60, 50] } }
+              - { fx: posts, line: 0, word: { en: Five channels, hi: पाँच चैनल }, after: 0.2, n: 56, cols: 8, dur: 2.6, from: [24, 70], wall: [40, 36, 56, 54], gone: { line: 1, word: { en: twenty-five hours, hi: पच्चीस घंटे }, after: -0.5 }, tall: { from: [28, 76], wall: [6, 34, 88, 36] }, square: { wall: [36, 36, 60, 50] } }
               - { fx: dial, line: 1, word: { en: two hours, hi: दो घंटे }, after: 0.1, at: [24, 50], size: 9, from: 1, color: "#ff7a5c", steps: [{ line: 1, word: { en: Example numbers, hi: उदाहरण के }, after: -0.3, to: 0.08, dur: 1.2 }], until: { line: 2, after: -0.15 }, over: true,
                   tall: { at: [28, 60] }, square: { at: [22, 54], size: 8 } }
             shade:
@@ -115,7 +115,7 @@ chapters:
               - { kind: count, line: 1, word: { en: twenty-three reviews, hi: सिर्फ़ तेईस }, after: -0.3, to: 23, dur: 1.0, label: { en: "reviews: loved, but barely known", hi: "रिव्यू: पसंद सबको, पता कम को" }, accent: { en: barely known, hi: पता कम को }, x: 54, y: 46, until: { line: 2, after: -0.15 },
                   tall: { x: 50, y: 42 }, square: { x: 54, y: 46 } }
               - { kind: stamp, style: board, tone: gold, line: 2, word: { en: That is its stage, hi: यही इसका }, text: { en: "Year two: get known", hi: "दूसरा साल: पहचान बनाइए" }, x: 56, y: 52, size: 5.2,
-                  tall: { x: 50, y: 46, size: 4.4 }, square: { x: 55, y: 50, size: 4.0 } }
+                  tall: { x: 50, y: 46, size: 4.4 }, square: { x: 50, y: 38, size: 4.0 } }
             fx:
               - { fx: lamp, on_set: true, line: 1, after: -0.2, at: [30.4, 11.5], size: 13 }
               - { fx: lamp, on_set: true, line: 1, after: 0.05, at: [49.8, 11.5], size: 13 }
@@ -278,7 +278,7 @@ chapters:
               - { kind: line, line: 0, after: -0.1, text: { en: "“Checked against your rules, then approved by you, unless you let it act alone (level 5).”", hi: "“आपके नियमों से जाँचा जाता है, फिर आप मंज़ूरी देते हैं, जब तक आप उसे अकेले काम न करने दें (लेवल 5)।”" }, accent: { en: approved by you, hi: आप मंज़ूरी देते हैं }, x: 54, y: 20, w: 120, size: 4.6,
                   tall: { x: 50, y: 24, w: 88, size: 4.6 }, square: { x: 54, y: 22, w: 80, size: 4 } }
               - { kind: stamp, style: board, tone: good, line: 0, word: { en: approved by you, hi: मंज़ूरी देते }, after: 0.4, text: { en: "Approved by you", hi: "मंज़ूरी आपकी" }, x: 82, y: 46, size: 4.2,
-                  tall: { x: 66, y: 52, size: 3.7 }, square: { x: 78, y: 60, size: 3.0 } }
+                  tall: { x: 66, y: 52, size: 3.7 }, square: { x: 80, y: 60, size: 2.6 } }
               - { kind: card, line: 1, word: { en: act alone, hi: अकेले काम }, after: -0.2, icon: circle-pause, text: { en: "Level 5, acts alone: off", hi: "लेवल 5, अकेले काम: बंद" }, x: 50, y: 42, w: 52, size: 4.4,
                   tall: { x: 50, y: 64, w: 80 }, square: { x: 50, y: 41, w: 56, size: 3.8 } }
             fx:

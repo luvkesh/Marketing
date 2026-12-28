@@ -224,9 +224,9 @@ chapters:
               - { kind: bubble, line: 1, after: -0.1, side: right, text: { en: "“We will refund you if anything goes wrong.”", hi: "“कुछ गड़बड़ हुई तो हम पैसे लौटा देंगे।”" }, x: 40, y: 64, w: 58, size: 4.6, dur: 1.0, dots: 0.15,
                   tall: { x: 50, y: 56, w: 84, size: 5 }, square: { x: 40, y: 56, w: 62, size: 4.4 } }
               - { kind: stamp, style: ribbon, line: 2, word: { en: nobody checked, hi: जाँची नहीं }, after: 0.05, text: { en: "Nobody checked", hi: "किसी ने जाँचा नहीं" }, x: 24, y: 87, size: 5.0, rot: -3,
-                  tall: { x: 36, y: 66, size: 4.5 }, square: { x: 26, y: 78, size: 3.4 } }
+                  tall: { x: 34, y: 68, size: 4.3 }, square: { x: 26, y: 78, size: 3.4 } }
               - { kind: stamp, style: ribbon, line: 2, word: { en: nobody approved, hi: मंज़ूर नहीं }, after: 0.05, text: { en: "Nobody approved", hi: "किसी ने मंज़ूर नहीं किया" }, x: 58, y: 87, size: 5.0, rot: 3,
-                  tall: { x: 34, y: 75, size: 4.5 }, square: { x: 50, y: 90, size: 3.4 } }
+                  tall: { x: 34, y: 76, size: 4.3 }, square: { x: 50, y: 90, size: 3.4 } }
             fx:
               - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
               - { fx: quake, line: 2, word: { en: nobody checked, hi: जाँची नहीं }, after: 0.08, amt: 0.8 }
@@ -388,13 +388,13 @@ chapters:
                   tall: { x: 30, y: 74, h: 18 }, square: { x: 22, y: 92, h: 20 } }
             words:
               - { kind: count, line: 0, word: { en: twenty-four, hi: चौबीस }, after: -0.2, to: 24, dur: 1.0, label: { en: "hours to send an ordinary reply", hi: "घंटे, आम जवाब भेजने के लिए" }, accent: { en: ordinary reply, hi: आम जवाब }, x: 40, y: 34,
-                  tall: { x: 50, y: 28 }, square: { x: 40, y: 28 } }
+                  tall: { x: 50, y: 28 }, square: { x: 44, y: 28 } }
               - { kind: card, line: 0, word: { en: Each new, hi: हर नया }, after: -0.2, icon: history, text: { en: "Each new message resets it", hi: "हर नया मैसेज इसे फिर शुरू करता है" }, x: 40, y: 61, w: 64, size: 4.6,
-                  tall: { x: 50, y: 56, w: 84, size: 4.4 }, square: { x: 40, y: 62, w: 56, size: 4 } }
+                  tall: { x: 50, y: 56, w: 84, size: 4.4 }, square: { x: 44, y: 54, w: 62, size: 4 } }
             fx:
               - { fx: dial, line: 0, word: { en: twenty-four, hi: चौबीस }, after: -0.3, at: [74, 50], size: 18, from: 0, parts: 24, steps: [{ line: 0, word: { en: opens, hi: खुलती }, to: 1, dur: 1.0 }, { line: 0, word: { en: Each new, hi: उसका हर }, to: 0.6, dur: 0.6 }, { line: 0, word: { en: resets, hi: फिर से }, to: 1, dur: 0.5 }],
-                  tall: { at: [50, 46], size: 16 }, square: { at: [74, 46], size: 16 } }
-              - { fx: burst, line: 0, word: { en: resets, hi: फिर से }, after: 0.4, at: [74, 50], size: 30, tall: { at: [50, 46] }, square: { at: [74, 46] } }
+                  tall: { at: [50, 46], size: 16 }, square: { at: [76, 79], size: 14 } }
+              - { fx: burst, line: 0, word: { en: resets, hi: फिर से }, after: 0.4, at: [74, 50], size: 30, tall: { at: [50, 46] }, square: { at: [76, 79] } }
             shade:
               - { side: top, amt: 0.5, reach: 60 }
         say:

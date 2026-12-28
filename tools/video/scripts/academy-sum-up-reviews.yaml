@@ -137,27 +137,27 @@ chapters:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
               - { art: scales, x: 50, y: 97, h: 32, enter: fade, acts: [{ do: tilt, line: 1, word: { en: hundred and sixty, hi: एक सौ साठ }, after: 0.2, rot: 8 }],
-                  tall: { x: 36, y: 90, h: 32 }, square: { x: 50, y: 99, h: 22 } }
-              - { art: hero-data, x: 86, y: 97, h: 52, enter: fade, acts: [{ do: hop, line: 0, word: { en: Nearly four, hi: लगभग चार }, amt: 4 }, { do: shake, line: 1, word: { en: three point four four, hi: चार चार }, after: 0.1 }],
-                  tall: { x: 80, y: 97, h: 34 }, square: { x: 88, y: 98, h: 40 } }
+                  tall: { x: 36, y: 90, h: 32 }, square: { x: 40, y: 99, h: 20 } }
+              - { art: hero-data, x: 8, y: 98, h: 46, enter: fade, acts: [{ do: hop, line: 0, word: { en: Nearly four, hi: लगभग चार }, amt: 4 }, { do: shake, line: 1, word: { en: three point four four, hi: चार चार }, after: 0.1 }],
+                  tall: { x: 80, y: 97, h: 34 }, square: { x: 12, y: 99, h: 33 } }
             words:
               - { kind: count, line: 0, word: { en: Three point nine five, hi: नौ पाँच }, after: -0.3, to: 3.95, decimals: 2, dur: 1.0, label: { en: "the average of two averages", hi: "दो औसतों का औसत" }, x: 50, y: 30, until: { line: 1, after: -0.3 },
                   tall: { x: 50, y: 28 }, square: { x: 50, y: 26 } }
               - { kind: stamp, style: board, line: 0, word: { en: Nearly four, hi: लगभग चार }, after: 0.05, text: { en: "Nearly four?", hi: "लगभग चार?" }, x: 50, y: 52, size: 4.7, until: { line: 1, after: -0.3 },
                   tall: { x: 50, y: 44, size: 4.1 }, square: { x: 50, y: 48, size: 3.7 } }
-              - { kind: count, line: 1, word: { en: forty reviews, hi: चालीस रिव्यू }, after: -0.2, to: 40, dur: 0.8, label: { en: "listing reviews", hi: "लिस्टिंग के रिव्यू" }, x: 20, y: 32, until: { line: 2, after: -0.3 },
+              - { kind: count, line: 1, word: { en: forty reviews, hi: चालीस रिव्यू }, after: -0.2, to: 40, dur: 0.8, label: { en: "listing reviews", hi: "लिस्टिंग के रिव्यू" }, x: 24, y: 32, until: { line: 2, after: -0.3 },
                   tall: { x: 30, y: 28 }, square: { x: 20, y: 28 } }
               - { kind: count, line: 1, word: { en: hundred and sixty, hi: एक सौ साठ }, after: -0.3, to: 160, dur: 0.8, label: { en: "app reviews", hi: "ऐप के रिव्यू" }, x: 80, y: 32, until: { line: 2, after: -0.3 },
-                  tall: { x: 70, y: 28 }, square: { x: 80, y: 28 } }
+                  tall: { x: 72, y: 28 }, square: { x: 76, y: 28 } }
               - { kind: count, line: 1, word: { en: three point four four, hi: चार चार }, after: -0.4, to: 3.44, decimals: 2, dur: 0.8, label: { en: "every review counted once", hi: "हर रिव्यू एक बार गिना" }, accent: { en: once, hi: एक बार }, x: 50, y: 42,
-                  tall: { x: 50, y: 46 }, square: { x: 50, y: 53 } }
+                  tall: { x: 50, y: 46 }, square: { x: 50, y: 50 } }
               - { kind: stamp, style: board, line: 2, word: { en: hiding, hi: छिपा }, after: 0.05, text: { en: "Hiding a problem", hi: "दिक़्क़त छिपी थी" }, x: 50, y: 61, size: 5.2,
-                  tall: { x: 50, y: 62, size: 4.4 }, square: { x: 50, y: 70, size: 3.6 } }
+                  tall: { x: 50, y: 62, size: 4.4 }, square: { x: 50, y: 71, size: 3.6 } }
             fx:
-              - { fx: posts, line: 1, word: { en: forty reviews, hi: चालीस रिव्यू }, after: -0.1, n: 20, cols: 4, dur: 1.0, from: [20, 60], wall: [4, 48, 30, 30], gone: { line: 2, after: -0.3 },
-                  tall: { cols: 3, wall: [4, 38, 44, 20] }, square: { cols: 3, wall: [4, 44, 32, 30] } }
-              - { fx: posts, line: 1, word: { en: hundred and sixty, hi: एक सौ साठ }, after: -0.1, n: 80, cols: 8, dur: 1.4, from: [80, 60], wall: [64, 48, 32, 30], gone: { line: 2, after: -0.3 },
-                  tall: { cols: 5, wall: [52, 38, 44, 20] }, square: { cols: 6, wall: [64, 44, 32, 30] } }
+              - { fx: posts, line: 1, word: { en: forty reviews, hi: चालीस रिव्यू }, after: -0.1, n: 20, cols: 4, dur: 1.0, from: [20, 60], wall: [18, 48, 12, 19.7], gone: { line: 2, after: -0.3 },
+                  tall: { wall: [19, 38, 22, 11] }, square: { wall: [9, 44, 22, 18] } }
+              - { fx: posts, line: 1, word: { en: hundred and sixty, hi: एक सौ साठ }, after: -0.1, n: 80, cols: 8, dur: 1.4, from: [80, 60], wall: [68, 48, 24, 39.4], gone: { line: 2, after: -0.3 },
+                  tall: { wall: [50, 38, 44, 22] }, square: { wall: [54, 44, 44, 36] } }
               - { fx: quake, line: 2, word: { en: hiding, hi: छिपा }, after: 0.08, amt: 0.8 }
             shade:
               - { side: all, amt: 0.4 }

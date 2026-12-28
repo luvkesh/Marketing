@@ -212,9 +212,9 @@ chapters:
               - { art: icon-smartphone, x: 68, y: 78, h: 22, line: 1, word: { en: YouTube Shorts, hi: यूट्यूब शॉर्ट्स }, after: -0.3, enter: pop, idle: float }
             words:
               - { kind: line, line: 0, word: { en: two speeds, hi: दो रफ़्तार }, after: 0.0, text: { en: "Two speeds", hi: "दो रफ़्तार" }, x: 50, y: 18, w: 40, size: 5.4, until: { line: 1, word: { en: Sixty-one percent, hi: इकसठ प्रतिशत }, after: -0.3 } }
-              - { kind: line, line: 0, word: { en: Planners, hi: योजना बनाने वाले }, after: 0.2, text: { en: "Planners: 2 weeks before", hi: "योजना वाले: 2 हफ़्ते पहले" }, x: 30, y: 36, w: 44, size: 4.4 }
+              - { kind: line, line: 0, word: { en: Planners, hi: योजना बनाने वाले }, after: 0.2, text: { en: "Planners: 2 weeks before", hi: "योजना वाले: 2 हफ़्ते पहले" }, x: 30, y: 34, w: 60, size: 4.4 }
               - { kind: count, line: 1, word: { en: Sixty-one percent, hi: इकसठ प्रतिशत }, after: -0.3, to: 61, dur: 0.8, suffix: "%", label: { en: "of quick buyers used Shorts", hi: "जल्दी ख़रीदारों ने शॉर्ट्स देखे" }, x: 70, y: 26 }
-              - { kind: line, line: 2, word: { en: two waves, hi: दो लहरों }, after: 0.0, text: { en: "Wave 1: guides · Wave 2: short video", hi: "लहर 1: गाइड · लहर 2: छोटा वीडियो" }, x: 50, y: 52, w: 80, size: 4.6 }
+              - { kind: line, line: 2, word: { en: two waves, hi: दो लहरों }, after: 0.0, text: { en: "Wave 1: guides · Wave 2: short video", hi: "लहर 1: गाइड · लहर 2: छोटा वीडियो" }, x: 50, y: 52, w: 110, size: 4.6 }
             shade:
               - { side: all, amt: 0.15 }
         say:

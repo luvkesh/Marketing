@@ -42,7 +42,7 @@ chapters:
               - { kind: line, line: 0, word: { en: made to rank, hi: रैंक के लिए }, after: -0.3, text: { en: "Made to rank, not to help", hi: "मदद नहीं, रैंक के लिए बने" }, accent: { en: not to help, hi: मदद नहीं }, x: 62, y: 22, w: 120, size: 8, until: { line: 0, word: { en: promise to answer, hi: वादा }, after: -0.6 } }
               - { kind: count, line: 1, word: { en: forty-five, hi: पैंतालीस }, after: -0.4, to: 45, suffix: "%", dur: 1.0, label: { en: "less low-quality content", hi: "कम घटिया सामग्री" }, accent: { en: less, hi: कम }, x: 66, y: 32, size: 12 }
             fx:
-              - { fx: posts, line: 0, word: { en: promise to answer, hi: वादा }, after: -0.4, n: 40, dur: 1.4, from: [60, 70], gone: { line: 1, word: { en: clean-up, hi: सफ़ाई }, after: -0.2 } }
+              - { fx: posts, line: 0, word: { en: promise to answer, hi: वादा }, after: -0.4, n: 48, dur: 1.4, from: [60, 70], gone: { line: 1, word: { en: clean-up, hi: सफ़ाई }, after: -0.2 } }
               - { fx: quake, line: 1, word: { en: clean-up, hi: सफ़ाई }, after: 0.2, amt: 1 }
               - { fx: dust, line: 1, word: { en: clean-up, hi: सफ़ाई }, after: 0.3, at: [70, 92] }
             shade:
@@ -159,7 +159,7 @@ chapters:
               - { kind: line, line: 1, word: { en: long-tail, hi: लॉन्ग-टेल }, after: -0.3, text: { en: "A page per variation? No.", hi: "हर बदलाव का पेज? नहीं।" }, x: 64, y: 38, w: 100, size: 7, until: { line: 2, after: -0.2 } }
               - { kind: line, line: 2, word: { en: One complete page, hi: एक पूरा पेज }, after: -0.3, text: { en: "One complete page a topic", hi: "हर विषय पर एक पूरा पेज" }, accent: { en: One complete page, hi: एक पूरा पेज }, x: 64, y: 40, w: 100, size: 7.6 }
             fx:
-              - { fx: paint, on_set: true, line: 0, after: -2.5, dur: 0.1, at: [49.8, 19.7], w: 20, text: { en: "Skip it", hi: "छोड़िए" } }
+              - { fx: paint, on_set: true, line: 0, after: -2.5, dur: 0.1, at: [49.8, 19.7], w: 16, text: { en: "Skip it", hi: "छोड़िए" } }
             shade:
               - { side: right, line: 0, after: -2, amt: 0.4, reach: 70 }
         say:
@@ -191,7 +191,7 @@ chapters:
               - { kind: line, line: 1, word: { en: truly different, hi: सच में अलग }, after: -0.3, text: { en: "One page a real trip", hi: "हर असली ट्रिप का एक पेज" }, accent: { en: real trip, hi: असली ट्रिप }, x: 64, y: 24, w: 110, size: 7.4 }
               - { kind: line, line: 1, word: { en: floods in July, hi: जुलाई में पानी }, after: -0.3, text: { en: "The road that floods in July", hi: "जुलाई में भरने वाली सड़क" }, x: 64, y: 44, w: 110, size: 6 }
             fx:
-              - { fx: posts, line: 0, word: { en: fifty copies, hi: पचास नकलें }, after: -0.2, n: 50, dur: 1.4, from: [20, 70], gone: { line: 0, word: { en: spam policies, hi: स्पैम नीतियों }, after: -0.6 } }
+              - { fx: posts, line: 0, word: { en: fifty copies, hi: पचास नकलें }, after: -0.2, n: 50, cols: 10, dur: 1.4, from: [20, 70], gone: { line: 0, word: { en: spam policies, hi: स्पैम नीतियों }, after: -0.6 }, tall: { cols: 5 } }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:

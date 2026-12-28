@@ -186,12 +186,12 @@ chapters:
                   tall: { x: 32, y: 86, h: 14, acts: [{ do: move, line: 0, word: { en: checks it, hi: उसे जाँचती }, after: -0.4, x: 62, dur: 0.8, steps: 3 }, { do: move, line: 0, word: { en: the final yes, hi: हाँ आप }, after: -0.4, x: 70, dur: 0.6, steps: 2 }, { do: glow, line: 0, word: { en: the final yes, hi: हाँ आप }, after: 0.2, to: 0.8 }] },
                   square: { x: 31, y: 98, h: 16, acts: [{ do: move, line: 0, word: { en: checks it, hi: उसे जाँचती }, after: -0.4, x: 63, dur: 0.8, steps: 3 }, { do: move, line: 0, word: { en: the final yes, hi: हाँ आप }, after: -0.4, x: 71, dur: 0.6, steps: 2 }, { do: glow, line: 0, word: { en: the final yes, hi: हाँ आप }, after: 0.2, to: 0.8 }] } }
             words:
-              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: Priya makes, hi: प्रिया बनाती }, after: 0.0, text: { en: "Makes", hi: "बनाती हैं" }, x: 17, y: 24, size: 7.2, rot: -2, until: { line: 1, after: -0.1 },
-                  tall: { x: 19, y: 37, size: 4.6 }, square: { x: 17, y: 46, size: 4.3 } }
-              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: checks it, hi: उसे जाँचती }, after: 0.0, text: { en: "Checks", hi: "जाँचती है" }, x: 50, y: 20, size: 7.2, rot: 1, until: { line: 1, after: -0.1 },
-                  tall: { x: 50, y: 33, size: 5.5 }, square: { x: 47, y: 36, size: 4.3 } }
-              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: the final yes, hi: हाँ आप }, after: 0.0, text: { en: "Final yes", hi: "आख़िरी हाँ" }, x: 83, y: 24, size: 7.2, rot: -1, until: { line: 1, after: -0.1 },
-                  tall: { x: 80, y: 41, size: 4.6 }, square: { x: 80, y: 49, size: 4.3 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: Priya makes, hi: प्रिया बनाती }, after: 0.0, text: { en: "Makes", hi: "बनाती हैं" }, x: 17, y: 26, size: 6.4, rot: -2, until: { line: 1, after: -0.1 },
+                  tall: { x: 19, y: 40, size: 4.6 }, square: { x: 17, y: 45, size: 4.3 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: checks it, hi: उसे जाँचती }, after: 0.0, text: { en: "Checks", hi: "जाँचती है" }, x: 50, y: 26, size: 6.4, rot: 1, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 40, size: 4.6 }, square: { x: 49, y: 45, size: 4.3 } }
+              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: the final yes, hi: हाँ आप }, after: 0.0, text: { en: "Final yes", hi: "आख़िरी हाँ" }, x: 83, y: 26, size: 6.4, rot: -1, until: { line: 1, after: -0.1 },
+                  tall: { x: 80, y: 40, size: 4.6 }, square: { x: 81, y: 45, size: 4.3 } }
               - { kind: line, line: 1, word: { en: Three jobs, hi: तीन काम }, after: -0.1, text: { en: "3 jobs. Never 1 pair of hands.", hi: "3 काम। कभी एक ही हाथ में नहीं।" }, accent: { en: Never, hi: कभी }, x: 50, y: 19, w: 160, size: 8.4,
                   tall: { x: 50, y: 26, w: 86, size: 8.8 }, square: { x: 50, y: 25, w: 90, size: 7.6 } }
             fx:
@@ -534,11 +534,11 @@ chapters:
               - { art: icon-calendar, x: 50, y: 96, h: 42, line: 2, after: 0.0, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 2, word: { en: ask what, hi: पूछिए कि }, to: 0.7 }],
                   tall: { x: 50, y: 84, h: 28 }, square: { x: 50, y: 98, h: 30 } }
             words:
-              - { kind: stamp, style: board, tone: gold, line: 0, word: { en: Who makes, hi: कौन बनाता }, after: 0.0, text: { en: "Makes?", hi: "बनाता?" }, x: 24, y: 42, size: 5.5, until: { line: 1, after: -0.1 },
+              - { kind: stamp, style: board, tone: gold, line: 0, word: { en: Who makes, hi: कौन बनाता }, after: 0.0, text: { en: "Makes?", hi: "बनाता?" }, x: 24, y: 40, size: 5.5, until: { line: 1, after: -0.1 },
                   tall: { x: 22, y: 36, size: 4.0 }, square: { x: 21, y: 40, size: 3.7 } }
-              - { kind: stamp, style: board, tone: gold, line: 0, word: { en: who checks, hi: कौन जाँचता }, after: 0.0, text: { en: "Checks?", hi: "जाँचता?" }, x: 50, y: 38, size: 5.5, until: { line: 1, after: -0.1 },
+              - { kind: stamp, style: board, tone: gold, line: 0, word: { en: who checks, hi: कौन जाँचता }, after: 0.0, text: { en: "Checks?", hi: "जाँचता?" }, x: 50, y: 40, size: 5.5, until: { line: 1, after: -0.1 },
                   tall: { x: 50, y: 43, size: 4.0 }, square: { x: 50, y: 52, size: 3.7 } }
-              - { kind: stamp, style: board, tone: gold, line: 0, word: { en: who decides, hi: कौन फ़ैसला }, after: 0.0, text: { en: "Decides?", hi: "फ़ैसला?" }, x: 76, y: 42, size: 5.5, until: { line: 1, after: -0.1 },
+              - { kind: stamp, style: board, tone: gold, line: 0, word: { en: who decides, hi: कौन फ़ैसला }, after: 0.0, text: { en: "Decides?", hi: "फ़ैसला?" }, x: 76, y: 40, size: 5.5, until: { line: 1, after: -0.1 },
                   tall: { x: 78, y: 36, size: 4.0 }, square: { x: 78, y: 40, size: 3.7 } }
               - { kind: line, line: 1, word: { en: invite one, hi: एक ऐसे }, after: -0.1, text: { en: "1 approver, not your writer", hi: "1 मंज़ूरी देने वाला, जो लिखता न हो" }, accent: { en: not your writer, hi: जो लिखता न हो }, x: 50, y: 42, w: 120, size: 8, until: { line: 2, after: -0.1 },
                   tall: { x: 50, y: 39, w: 86, size: 8 }, square: { x: 50, y: 43, w: 88, size: 7 } }

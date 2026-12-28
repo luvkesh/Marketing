@@ -88,11 +88,11 @@ chapters:
             camera:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
-              - { art: judge, on_set: true, x: 26, y: 70, h: 56, enter: fade, acts: [{ do: tilt, line: 0, word: { en: how long, hi: कितना समय }, rot: 4 }, { do: tilt, line: 1, rot: 0 }, { do: tilt, line: 3, word: { en: works against you, hi: ख़िलाफ़ }, rot: -4 }] }
-              - { art: icon-hourglass, x: 56, y: 92, h: 22, line: 0, word: { en: how long, hi: कितना समय }, after: -0.3, enter: pop, idle: none, shadow: 1 }
-              - { art: icon-message-circle, x: 68, y: 92, h: 22, line: 1, word: { en: share it, hi: शेयर करेंगे }, after: -0.3, enter: pop, idle: none, shadow: 1 }
-              - { art: icon-users, x: 80, y: 92, h: 22, line: 2, word: { en: join a group, hi: ग्रुप जॉइन }, after: -0.3, enter: pop, idle: none, shadow: 1 }
-              - { art: icon-circle-pause, x: 92, y: 92, h: 22, line: 3, word: { en: hide your post, hi: छिपा दें }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 3, word: { en: limits posts like it, hi: कम दिखती }, amt: 1.6 }] }
+              - { art: judge, on_set: true, x: 29, y: 70, h: 56, enter: fade, acts: [{ do: tilt, line: 0, word: { en: how long, hi: कितना समय }, rot: 4 }, { do: tilt, line: 1, rot: 0 }, { do: tilt, line: 3, word: { en: works against you, hi: ख़िलाफ़ }, rot: -4 }] }
+              - { art: icon-hourglass, x: 55, y: 92, h: 20, line: 0, word: { en: how long, hi: कितना समय }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-message-circle, x: 66.5, y: 92, h: 20, line: 1, word: { en: share it, hi: शेयर करेंगे }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-users, x: 78, y: 92, h: 20, line: 2, word: { en: join a group, hi: ग्रुप जॉइन }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-circle-pause, x: 89.5, y: 92, h: 20, line: 3, word: { en: hide your post, hi: छिपा दें }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 3, word: { en: limits posts like it, hi: कम दिखती }, amt: 1.6 }] }
             words:
               - { kind: line, line: 0, word: { en: how long, hi: कितना समय }, after: -0.3, text: { en: "1 · Time spent looking", hi: "1 · देखने में लगा समय" }, x: 62, y: 26, w: 110, size: 7.6, until: { line: 1, after: -0.2 } }
               - { kind: line, line: 1, word: { en: share it, hi: शेयर करेंगे }, after: -0.3, text: { en: "2 · Shared, even screenshotted", hi: "2 · शेयर, स्क्रीनशॉट भी" }, x: 62, y: 26, w: 110, size: 7.6, until: { line: 2, after: -0.2 } }

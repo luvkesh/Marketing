@@ -256,12 +256,12 @@ chapters:
                   tall: { x: 40, y: 58, size: 6.2, w: 51 }, square: { x: 40, y: 64, size: 5.2, w: 26 } }
               - { kind: line, line: 1, word: { en: like a director, hi: डायरेक्टर }, after: -0.2, text: { en: "Ask like a director.", hi: "डायरेक्टर की तरह पूछिए।" }, accent: { en: a director., hi: डायरेक्टर }, x: 40, y: 22, w: 100, size: 6.4, until: { line: 2, after: -0.2 },
                   tall: { x: 50, y: 22, w: 86, size: 6.4 }, square: { x: 44, y: 20, w: 76, size: 5 } }
-              - { kind: line, line: 2, word: { en: Goal, hi: लक्ष्य }, after: -0.1, text: { en: "Goal, viewer, step, why", hi: "लक्ष्य, दर्शक, क़दम, क्यों" }, x: 40, y: 30, size: 7.0, w: 58,
-                  tall: { x: 50, y: 28, size: 6.5, w: 86 }, square: { x: 42, y: 28, size: 5.5, w: 55 } }
-              - { kind: line, line: 2, word: { en: reason, hi: सोचकर }, after: -0.1, text: { en: "Reasons, not guesses", hi: "अंदाज़ा नहीं, वजह" }, x: 40, y: 52, size: 7.0, w: 45,
-                  tall: { x: 50, y: 44, size: 6.5, w: 86 }, square: { x: 42, y: 50, size: 5.5, w: 43 } }
+              - { kind: line, line: 2, word: { en: Goal, hi: लक्ष्य }, after: -0.1, text: { en: "Goal, viewer, step, why", hi: "लक्ष्य, दर्शक, क़दम, क्यों" }, x: 40, y: 39, size: 7.0, w: 90,
+                  tall: { x: 50, y: 38, size: 6.5, w: 86 }, square: { x: 42, y: 40, size: 5.5, w: 55 } }
+              - { kind: line, line: 2, word: { en: reason, hi: सोचकर }, after: -0.1, text: { en: "Reasons, not guesses", hi: "अंदाज़ा नहीं, वजह" }, x: 40, y: 55, size: 7.0, w: 80,
+                  tall: { x: 50, y: 48, size: 6.5, w: 86 }, square: { x: 42, y: 58, size: 5.5, w: 43 } }
             fx:
-              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [50, 8], w: 40, text: { en: "Video brief", hi: "वीडियो ब्रीफ़" } }
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [50, 19], w: 21, text: { en: "Video brief", hi: "वीडियो ब्रीफ़" } }
               - { fx: quake, line: 0, word: { en: guess, hi: अंदाज़े }, after: 0.15, amt: 0.5 }
               - { fx: burst, line: 2, word: { en: reason, hi: सोचकर }, after: 0.15, at: [78, 70], size: 30, over: true, tall: { at: [74, 74] }, square: { at: [80, 72] } }
             shade:

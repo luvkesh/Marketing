@@ -174,7 +174,7 @@ chapters:
                   tall: { x: 50, y: 28 }, square: { x: 50, y: 28 } }
               - { kind: stamp, tone: bad, line: 1, word: { en: not in your ads, hi: विज्ञापनों में नहीं }, text: { en: "Not in your ads", hi: "विज्ञापनों में नहीं" }, x: 60, y: 34, size: 7, rot: -6, until: { line: 2, after: -0.15 },
                   tall: { x: 50, y: 34, size: 6 }, square: { x: 58, y: 34, size: 5.4 } }
-              - { kind: stamp, tone: gold, line: 2, word: { en: what customers say, hi: एक-दूसरे }, text: { en: "In what customers say", hi: "ग्राहकों की कही बातों में" }, x: 64, y: 26, size: 6, rot: -5,
+              - { kind: stamp, tone: gold, line: 2, word: { en: what customers say, hi: एक-दूसरे }, text: { en: "In what customers say", hi: "ग्राहकों की कही बातों में" }, x: 68, y: 25, size: 5.6, rot: -4,
                   tall: { x: 50, y: 34, size: 5 }, square: { x: 54, y: 34, size: 4.6 } }
             fx:
               - { fx: spot, line: 2, word: { en: each other, hi: एक-दूसरे }, at: [26, 70], size: 40, tall: { at: [30, 72] }, square: { at: [24, 72] } }

@@ -228,6 +228,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Google listing: offers, opening hours and photos on your Google Business Profile.",
         ),
         _d(
+            "map-grid",
+            "Map Grid: where you come on Google Maps, street by street around your shop, for the "
+            "words customers search.",
+        ),
+        _d(
             "conversations",
             "Community threads: forum and group threads that mention you, with suggested replies.",
         ),

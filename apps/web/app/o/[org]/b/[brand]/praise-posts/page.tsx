@@ -171,8 +171,10 @@ export default async function PraisePosts({ params }: { params: Promise<{ org: s
             Open the wall
           </a>
         </div>
-        <CopyField label="Link to the wall" value={praise.wall_url} />
-        <CopyField label="Code for your website" value={praise.embed_html} multiline />
+        <MoreFields label="Link and code for your website">
+          <CopyField label="Link to the wall" value={praise.wall_url} />
+          <CopyField label="Code for your website" value={praise.embed_html} multiline />
+        </MoreFields>
       </section>
 
       <section className="mos-panel mb-4" data-testid="praise-to-ask">

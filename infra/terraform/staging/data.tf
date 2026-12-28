@@ -274,14 +274,14 @@ locals {
   meta_sign_in   = var.meta_app_id != "" && nonsensitive(var.meta_app_secret != "")
 }
 
-resource "aws_secretsmanager_secret" "app" {
-  for_each   = local.secret_names
-  name       = "${var.name}/${each.key}"
+# One secret holds every value as a JSON key: Secrets Manager charges per secret, and the one
+# execution role read all of them anyway. Tasks name a key with "<arn>:<key>::" (local.secret).
+resource "aws_secretsmanager_secret" "bundle" {
+  name       = "${var.name}/app"
   kms_key_id = aws_kms_key.main.arn
 }
 
-resource "aws_secretsmanager_secret_version" "app" {
-  for_each      = local.secret_names
-  secret_id     = aws_secretsmanager_secret.app[each.key].id
-  secret_string = local.secrets[each.key]
+resource "aws_secretsmanager_secret_version" "bundle" {
+  secret_id     = aws_secretsmanager_secret.bundle.id
+  secret_string = jsonencode({ for k in local.secret_names : k => local.secrets[k] })
 }

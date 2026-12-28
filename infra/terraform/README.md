@@ -72,6 +72,14 @@ The web app's address is one setting, `DOMAIN_NAME`. Everything that names the a
 3. Run `step=certificate`, add the new validation record to the new host's DNS (the old host's record stays as it is), then `step=apply` and a deploy. Point a CNAME for the new host at the load balancer. Change `STAGING_URL` in `staging`.
 4. When the old host is no longer needed: set `PREVIOUS_DOMAIN_NAMES` to `[]`, apply, delete the old DNS records and remove the old redirect addresses at the providers. Everyone signs in again once, because a sign-in belongs to one address.
 
+## Running costs (sizes chosen 2026-12-28, before launch)
+- Tasks run on Graviton (`CPU_ARCHITECTURE`, a repository variable read by both workflows; default `ARM64`, or `X86_64`). ClamAV stays x86 (its official image has no ARM build).
+- One API copy (`api_desired_count = 1`); set 2 again before launch.
+- Worker pools and the relay on Fargate Spot (`workers_on_spot`); Temporal retries work when AWS takes a task back.
+- All app secrets are keys of one Secrets Manager secret, `mos-staging/app`.
+- Container Insights off (`container_insights`).
+- **Changing any of these: run `step=apply`, then Deploy staging straight away.** Services keep the task definitions the last deploy registered (`ignore_changes`); a worker service that Terraform re-creates, or a task started from an older definition after the secrets moved, fails until the deploy registers new ones.
+
 ## What runs
 | Service | Command | Notes |
 |---|---|---|

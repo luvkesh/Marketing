@@ -12,8 +12,10 @@
   "page-tests": "This is Page tests. Try a new version of a page against the one you have, and see which brings more enquiries or bookings.",
   "listing": "This is Google listing. Post offers, set your opening hours and add photos on your Google Business Profile. It also tells you what needs attention next.",
   "reviews": "This is Reviews. What customers say about you on Google and the app stores, and your replies, in one place.",
+  "review-magnet": "This is Review Magnet. After every order, each customer is asked for a Google review with a one-tap link, the same way for everyone, only where they agreed to hear from you.",
+  "praise-posts": "This is Praise Posts. Once a happy customer says yes, their own words become a ready post picture and a quote on your wall of love.",
   "creators": "This is Creators. Find creators who fit your brand, see how engaged their followers are, and write to them yourself.",
-  "leads": "This is Leads. The people most likely to buy, ranked by what they did lately. You can send them to your sales system once you confirm.",
+  "leads": "This is Lead Hunter. It finds the people who may buy among those already talking to you, sorts them from just watching to ready to buy, and lets you check each one.",
   "voice": "This is What customers say. Comments, messages and reviews, counted by themes you choose, such as praise or complaints. Add your own themes to watch.",
   "alerts": "This is Alerts. Everything that needs you, such as work waiting for your OK. Add the app to your phone's home screen to get alerts there.",
   "competitors": "This is Competitors. See what your competitors charge, post and advertise, and what changed. Add one to start watching.",
@@ -21,6 +23,7 @@
   "studio": "This is the Studio, where content is made. Start with a brief, then the main version, then a version for each channel. Nobody approves their own work.",
   "videos": "This is the Video maker. Plan a short video with a strong hook in the first seconds, a calm pace and one idea, then get it cut for Shorts, Reels and posts.",
   "trends": "This is Trends. Searches that are rising on your site right now, and the pages made from them. Use them to pick timely topics.",
+  "radar": "This is Spark Radar. See which videos took off far above their usual views in your field, what was different about them, and save the opening lines to build your next seven videos on.",
   "assets": "This is the Media library. Your pictures, videos, logos and templates, ready for your content. Upload a file to add it.",
   "research": "This is Research. What you know about your market, competitors and customers, each finding with its source. Keep what is useful and archive the rest.",
   "knowledge": "This is Knowledge. Upload your own documents and facts, so your AI team writes only from what is true. Search them any time.",
@@ -60,5 +63,6 @@
   "payment-links": "This is Payment links. Make a UPI link and QR code for each offer, post or poster, and see which one brought in money. Customers pay you directly.",
   "ai-search": "This is AI search. See if ChatGPT, Gemini, Perplexity, Claude and DeepSeek name your business when customers ask, and what to fix so they do. Each answer is a sample.",
   "how-it-works": "This is How it works. Every channel runs the same eight steps, from connecting an account to seeing results. Green means it works with your real account, blue a practice account, orange a step you do yourself. Tap a channel to see its journey.",
-  "academy": "This is the Academy. A short video course in digital marketing, one channel at a time, and videos on using AutoGrow X. Pick a lesson, choose your language, and mark it finished when you are done."
+  "academy": "This is the Academy. A short video course in digital marketing, one channel at a time, and videos on using AutoGrow X. Pick a lesson, choose your language, and mark it finished when you are done.",
+  "daily": "This is The Daily Grow, your business on one page each morning. Start with today's first thing, approve what waits, then see how yesterday went: numbers, sales, posts, trends and today's plan."
 }

@@ -69,6 +69,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
     for d in (
         _d("home", "Home: what needs your attention today and how the brand is doing."),
         _d(
+            "daily",
+            "The Daily Grow: the business on one page each morning: yesterday's numbers, "
+            "money, where sales came from, what waits for you and today's plan.",
+        ),
+        _d(
             "approvals",
             "Approvals: things the AI asked to do that wait for a person to say yes or no.",
         ),
@@ -207,6 +212,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         ),
         _d("trends", "Trends: searches rising on your site and the pages made from them."),
         _d(
+            "radar",
+            "Spark Radar: what is taking off in your field, and why, with opening lines to "
+            "build your next videos on.",
+        ),
+        _d(
             "competitors",
             "Competitors: their prices, pages, posts and ads you watch, and what changed.",
         ),
@@ -222,6 +232,16 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         _d(
             "reviews",
             "Reviews: what customers say on Google and the app stores, and your replies.",
+        ),
+        _d(
+            "review-magnet",
+            "Review Magnet: after every order, each customer is asked for a Google review "
+            "with a one-tap link, the same way for everyone.",
+        ),
+        _d(
+            "praise-posts",
+            "Praise Posts: happy customers' reviews, with their yes, as post pictures and a "
+            "wall of love for your website.",
         ),
         _d(
             "listing",
@@ -262,7 +282,8 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         ),
         _d(
             "leads",
-            "Leads: the contacts most likely to buy, from what they did, with the reasons.",
+            "Lead Hunter: finds people who may buy among those already talking to you, sorts "
+            "them from just watching to ready to buy, with scores and reasons.",
             permission=_PEOPLE_DATA,
         ),
         _d(

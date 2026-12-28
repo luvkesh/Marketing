@@ -19,12 +19,16 @@ the pipeline makes the video again. The format of a script is in [FORMAT.md](FOR
    Kokoro runs its sentences together with no silence between them, so it says each on its own
    and the line is put together with 0.55 s of rest after each. Every English line is then
    listened to; one that is slurred is said again a little slower.
-   The course's two new voices are being made ready beside them (`mosvideo/spoken.py`; owner,
+   The course's two new voices replace them film by film (`mosvideo/spoken.py`; owner,
    2026-12-27): a woman and a man, both Google's Gemini voices, who take direction and take
    turns by chapter. `feel/<id>.yaml` says how each line is meant, and `mosvideo speak` (the
    Speak workflow) has each passage said once, cuts it into its lines at their rests, listens
-   to them, and keeps it in the bucket under `_spoken/`, because each is paid for. No film uses
-   them yet. The key is the Actions secret `GEMINI_VOICE_API_KEY_2`.
+   to them, and keeps it in the bucket under `_spoken/`, because each is paid for. `READY`
+   (`mosvideo/spoken.py`) names the films that are drawn with them, and in which languages: a
+   language is added there once all the film's passages in it are in the bucket. The key is the
+   Actions secret `GEMINI_VOICE_API_KEY_2`, and only that one: a free key allows 10 requests a
+   day, about one film in two languages, and turning keys by turns to get past that breaks
+   Google's terms.
    Sounds: one soft 35 ms tap per click and quiet key taps for at most 1.2 s of typing.
 4. **Plan** (`mosvideo/plan.py`): when each line is said and each step happens, per language.
 5. **Titles** (`overlays.mjs`): title card, end card, chapter marks, captions and card points,

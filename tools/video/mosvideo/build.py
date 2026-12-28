@@ -103,8 +103,8 @@ def fingerprint(script: Script, rec_dir: Path | None) -> str:
             h.update(motion.photo_path(photo).read_bytes())
     for mod in ("film.py", "plan.py", "audio.py", "music.py", "voice.py", "motion.py"):
         h.update((HERE / "mosvideo" / mod).read_bytes())
-    if spoken.told(script.id):
-        said = [p.key for lang in script.languages for p in spoken.passages(script, lang)]
+    if in_new := [lang for lang in script.languages if spoken.told(script.id, lang)]:
+        said = [p.key for lang in in_new for p in spoken.passages(script, lang)]
         h.update(json.dumps([spoken.VERSION, said]).encode())
     for icon in script.icons():
         if icon.startswith(BRAND_PREFIX):
@@ -539,7 +539,7 @@ def _said(script: Script, lang: str) -> Said:
     Every other film is spoken here, a take being kept by its words."""
     who = narrator_for(script.id, script.narrator)
     title = _title_said(script, lang)
-    if spoken.told(script.id):
+    if spoken.told(script.id, lang):
         if takes := spoken.takes(script, lang):
             return Said(title, takes.title, takes.lines, takes.wrong)
         if polly_ready():
@@ -625,7 +625,7 @@ def voices(args: argparse.Namespace) -> int:
             except RuntimeError as exc:
                 log(f"{script.id}/{lang}: {exc}")
                 continue
-            if args.keep is None or spoken.told(script.id):
+            if args.keep is None or spoken.told(script.id, lang):
                 continue
             said = [_title_said(script, lang)] + [
                 line.spoken(lang) for s in script.scenes() for line in s.say
@@ -853,7 +853,7 @@ def rehearse(ids: list[str], langs: list[str], web: str, skip_record: bool) -> i
         rec = json.loads((rec_dir / "rec.json").read_text()) if rec_dir else None
         seen = screen_problems(rec, rec_dir) if rec is not None and rec_dir is not None else []
         for lang in [x for x in script.languages if x in langs]:
-            ready = spoken.told(script.id) and spoken.takes(script, lang) is not None
+            ready = spoken.told(script.id, lang) and spoken.takes(script, lang) is not None
             if lang != "en" and not polly_ready() and not ready:
                 # The stand-in voice's timings are not the real voice's either: guess them
                 # from the words, as `stills` does, and save the minutes of speaking.

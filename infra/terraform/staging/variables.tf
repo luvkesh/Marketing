@@ -215,6 +215,13 @@ variable "media_higgsfield_api_key" {
   default     = ""
 }
 
+variable "media_elevenlabs_api_key" {
+  description = "ElevenLabs API key for Starring You (a member's own cloned voice, ADR-045). Must be on a paid plan (Starter or higher): the free plan has no voice cloning and no commercial licence. Empty leaves own voices off. Stored in Secrets Manager."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 variable "api_desired_count" {
   description = "Copies of the API behind the load balancer. A deploy starts the new copy before it stops the old one, so one copy has no gap in a deploy; a crash means 1-2 minutes without the signed-in app. Two double what it can serve. The owner asked for two on 2026-12-20, then for one until launch on 2026-12-28 to save cost: set 2 again before launch."
   type        = number

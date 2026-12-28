@@ -74,6 +74,7 @@ export type ArtName = (typeof ART)[number];
 /** Menu icons; these alone also come in the 64 px menu size (public/art/icons/sm). */
 export const NAV_ART: Record<NavIcon, ArtName> = {
   home: "house",
+  daily: "scroll-text",
   approvals: "badge-check",
   ask: "sparkles",
   academy: "library",
@@ -89,6 +90,7 @@ export const NAV_ART: Record<NavIcon, ArtName> = {
 /** The icon beside each brand page's title and in its empty states, by first path segment. */
 export const PAGE_ART: Record<string, ArtName> = {
   home: "house",
+  daily: "scroll-text",
   approvals: "badge-check",
   ask: "sparkles",
   academy: "library",
@@ -108,6 +110,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   studio: "palette",
   videos: "clapperboard",
   trends: "flame",
+  radar: "rocket",
   assets: "images",
   research: "search",
   knowledge: "library",
@@ -120,6 +123,8 @@ export const PAGE_ART: Record<string, ArtName> = {
   community: "messages-square",
   conversations: "message-circle",
   reviews: "star",
+  "review-magnet": "magnet",
+  "praise-posts": "message-quote",
   listing: "building", // PAGE_BRAND shows Google's logo instead
   email: "mail",
   // Shown only where the brand's logo cannot be (PAGE_BRAND below gives WhatsApp its own logo).

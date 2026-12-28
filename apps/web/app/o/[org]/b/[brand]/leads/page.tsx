@@ -12,10 +12,13 @@ import { api, data, ownRoles } from "@/lib/api";
 import { dateOnly } from "@/lib/when";
 import { formatPhone } from "@/lib/contacts";
 import { platformLabel } from "@/lib/integrations";
+import { isStage } from "@/lib/lead-hunter";
 import { CRM_PLATFORMS, leadBand, leadReach, pointsText, splitByRealm, syncStatus } from "@/lib/leads";
 import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
 
 import { sendToCrm } from "./actions";
+import { BookingHours, type BookingTimes } from "./booking";
+import { HunterLeads, type HuntedList } from "./hunter";
 
 type LeadOut = components["schemas"]["LeadOut"];
 type MetricLike = Pick<
@@ -35,8 +38,15 @@ const syncsOf = (client: Client, path: Path) =>
 
 /** Lead scoring (growth backlog EG.5): the brand's contacts ranked by what they did, each
  * score with the facts behind it, worked out in code by rule lead-score@2. */
-export default async function Leads({ params }: { params: Promise<{ org: string; brand: string }> }) {
+export default async function Leads({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<{ stage?: string; data?: string; due?: string }>;
+}) {
   const { org, brand } = await params;
+  const query = await searchParams;
   const zone = await brandTimeZone(org, brand);
   const when = (iso: string) => dateOnly(iso, zone);
   const base = `/o/${org}/b/${brand}`;
@@ -49,18 +59,31 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
     const who = whoCan("contacts.read", { roles: await ownRoles(client, org), reader: roleIn(me, org) });
     return (
       <>
-        <PageHeader title="Leads" />
+        <PageHeader title="Lead Hunter" />
         <EmptyState title={`${who} see contacts and leads.`} />
       </>
     );
   }
   const path = { org_id: org, brand_id: brand };
-  const [leads, accounts, syncs]: [Lead[], Awaited<ReturnType<typeof accountsOf>>, Awaited<ReturnType<typeof syncsOf>>] =
-    await Promise.all([
-      client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/leads", { params: { path, query: { limit: 100 } } }).then(data),
-      accountsOf(client, path),
-      syncsOf(client, path),
-    ]);
+  const stage = isStage(query.stage) ? query.stage : undefined;
+  const realm = query.data === "demo" ? "demo" : "live";
+  const due = query.due === "1";
+  const [leads, accounts, syncs, hunted, bookingTimes]: [
+    Lead[],
+    Awaited<ReturnType<typeof accountsOf>>,
+    Awaited<ReturnType<typeof syncsOf>>,
+    HuntedList,
+    BookingTimes,
+  ] = await Promise.all([
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/leads", { params: { path, query: { limit: 100 } } }).then(data),
+    accountsOf(client, path),
+    syncsOf(client, path),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads", { params: { path, query: { stage, realm, limit: 100, due } } })
+      .then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/booking-times", { params: { path } }).then(data),
+  ]);
+  const canManage = can(rights, "contacts.manage");
   const crms = accounts.filter((a) => CRM_PLATFORMS.includes(a.platform) && a.status === "connected");
   // Sample (demo) contacts are ranked apart, never among live leads.
   const { live, demo } = splitByRealm(leads);
@@ -109,9 +132,26 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
   return (
     <>
       <PageHeader
-        title="Leads"
-        description="The people most likely to buy, ranked by what they did lately: signing up, messaging you on WhatsApp, reading your broadcasts, placing orders."
+        title="Lead Hunter"
+        description="Finds the people who may buy among those already talking to you, sorts them from just watching to ready to buy, and lets you check each one."
       />
+      <HunterLeads
+        org={org}
+        brand={brand}
+        base={base}
+        list={hunted}
+        stage={stage}
+        realm={realm}
+        due={due}
+        canManage={canManage}
+        when={when}
+        zone={zone}
+      />
+      <BookingHours org={org} brand={brand} times={bookingTimes} canManage={canManage} />
+      <h2 className="mb-1 mt-8 text-lg font-semibold">Scores from what they did</h2>
+      <p className="mb-3 max-w-2xl text-[0.8125rem] text-fg-muted">
+        Your contacts ranked by what they did lately: signing up, messaging you on WhatsApp, reading your broadcasts, placing orders.
+      </p>
       <Disclosure label="How the score works" openLabel="Hide how the score works" className="mb-4">
         <p className="max-w-2xl text-[0.8125rem] text-fg-muted">
           A sign-up through a form is worth 20 points, a sign-up confirmed by a link 30, each WhatsApp message they send 15
@@ -176,8 +216,8 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
       </Card>
       {live.length === 0 ? (
         <Card>
-          <EmptyState title="No leads yet">
-            Leads appear when contacts sign up, message you on WhatsApp, read a broadcast or place an order.{" "}
+          <EmptyState title="No scores yet">
+            Contacts get a score when they sign up, message you on WhatsApp, read a broadcast or place an order.{" "}
             <Link className="text-accent hover:underline" href={`${base}/contacts`}>
               Go to contacts
             </Link>

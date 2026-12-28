@@ -34,6 +34,20 @@ Videos are asked for without sound (``sound`` off), like Luma's. Kling 3.0 Stand
 one resolution, so 540p and 720p requests both get it. A start frame is uploaded to
 Higgsfield's storage and is reachable by its public URL until Higgsfield deletes it.
 Prompts leave India. Higgsfield's messages are never stored (they can quote the prompt).
+
+Talking clips ("Starring You", ADR-045, read 2026-12-28): Higgsfield Speak v2 makes the
+person in a picture say a voice-over, lips in time. The official SDK
+(https://github.com/higgsfield-ai/higgsfield-js, README and src/v2/types.ts) calls it
+``POST /v1/speak/higgsfield`` with ``{"params": {"input_image": {"type": "image_url",
+"image_url": ...}, "input_audio": {"type": "audio_url", "audio_url": ...}, "prompt",
+"quality": "mid" | "high", "duration": 5 | 10 | 15}}``, audio as WAV only, headers
+``hf-api-key`` and ``hf-secret``; the answer is a job set (``id``, ``jobs[].status``,
+``jobs[].results.raw.url``) checked at ``GET /v1/job-sets/{id}``. The picture and the voice
+are uploaded as above (``/files/generate-upload-url`` takes ``audio/wav``,
+docs.higgsfield.ai/docs/concepts/file-uploads). Price (docs.higgsfield.ai/pricing): mid
+quality $0.69 for 5 s, $1.38 for 10 s, $2.06 for 15 s; the table charges $0.138 a second.
+Higgsfield keeps inputs and outputs seven days and removes uploads within seven days
+(docs.higgsfield.ai/docs/enterprise/data-retention); a v1 job set has no delete call.
 """
 
 import ipaddress
@@ -58,6 +72,10 @@ from mos.model_gateway.types import ProviderRejectedError, ProviderUnavailableEr
 BASE_URL: Final = "https://api.higgsfield.ai"
 KLING_3_STD: Final = "kling-video/v3.0/std"
 VIDEO_MODELS: Final = (KLING_3_STD,)
+SPEAK_V2: Final = "higgsfield-speak-v2"
+TALKING_MODELS: Final = (SPEAK_V2,)
+SPEAK_PATH: Final = "/v1/speak/higgsfield"
+SPEAK_JOB: Final = "speak-"
 ASPECT_RATIOS: Final = frozenset({"16:9", "9:16", "1:1"})
 MAX_PROMPT: Final = 2_500
 # The price table's price per second (media_prices.v5.yaml and later); a higher estimate is refused.
@@ -99,6 +117,7 @@ class HiggsfieldMediaProvider:
         if not key_id or not secret:
             raise ValueError("the Higgsfield key is '<key id>:<key secret>'")
         self._auth = f"Key {key_id}:{secret}"
+        self._key_id, self._secret = key_id, secret
         self._client = client
 
     async def image(self, route: MediaRoute, request: ImageRequest) -> GeneratedImage:
@@ -108,6 +127,8 @@ class HiggsfieldMediaProvider:
     # --- video ---------------------------------------------------------------------------
 
     async def start_video(self, route: MediaRoute, request: VideoRequest, token: str) -> str:
+        if route.model in TALKING_MODELS:
+            return await self._start_talking(request)
         if route.model not in VIDEO_MODELS:
             raise ProviderRejectedError("unsupported_model", route.model)
         if len(request.prompt) > MAX_PROMPT:
@@ -137,8 +158,11 @@ class HiggsfieldMediaProvider:
         return request_id
 
     async def video_state(self, route: MediaRoute, job: str) -> VideoJobState:
-        answer = await self._call("GET", f"/requests/{_job(job)}/status")
-        status = str(answer.get("status") or "")
+        if job.startswith(SPEAK_JOB):
+            status, _ = await self._job_set(job)
+        else:
+            answer = await self._call("GET", f"/requests/{_job(job)}/status")
+            status = str(answer.get("status") or "")
         if status in RUNNING:
             return VideoJobState("running")
         if status == "completed":
@@ -150,11 +174,16 @@ class HiggsfieldMediaProvider:
         raise ProviderUnavailableError("bad_answer", f"unknown status {status[:40]}")
 
     async def fetch_video(self, route: MediaRoute, job: str, max_bytes: int) -> GeneratedVideo:
-        answer = await self._call("GET", f"/requests/{_job(job)}/status")
-        video = answer.get("video") or {}
-        url = video.get("url") if isinstance(video, dict) else None
-        if answer.get("status") != "completed" or not isinstance(url, str):
-            raise ProviderUnavailableError("no_output", "the video is not ready")
+        if job.startswith(SPEAK_JOB):
+            status, url = await self._job_set(job)
+            if status != "completed" or url is None:
+                raise ProviderUnavailableError("no_output", "the video is not ready")
+        else:
+            answer = await self._call("GET", f"/requests/{_job(job)}/status")
+            video = answer.get("video") or {}
+            url = video.get("url") if isinstance(video, dict) else None
+            if answer.get("status") != "completed" or not isinstance(url, str):
+                raise ProviderUnavailableError("no_output", "the video is not ready")
         if not _public_https(url):
             raise ProviderRejectedError("bad_output", "the video is not on a public https host")
         try:
@@ -175,10 +204,49 @@ class HiggsfieldMediaProvider:
             raise ProviderUnavailableError("timeout", "the download took too long") from None
         except httpx.HTTPError as exc:
             raise ProviderUnavailableError("network", type(exc).__name__) from None
-        return GeneratedVideo(b"".join(chunks), "video/mp4", _job(job))
+        return GeneratedVideo(b"".join(chunks), "video/mp4", job[:200])
 
     async def discard_video(self, route: MediaRoute, job: str) -> None:
+        if job.startswith(SPEAK_JOB):
+            return  # a v1 job set has no delete call; Higgsfield removes it within 7 days
         await self._call("DELETE", f"/requests/{_job(job)}", expect_body=False)
+
+    # --- talking clips -------------------------------------------------------------------
+
+    async def _start_talking(self, request: VideoRequest) -> str:
+        if request.speech is None or request.start_frame is None:
+            raise ProviderRejectedError(
+                "invalid_request", "a talking clip needs a face and a voice"
+            )
+        image = await self._upload(request.start_frame.content, request.start_frame.mime)
+        audio = await self._upload(request.speech.content, request.speech.mime)
+        params: dict[str, Any] = {
+            "input_image": {"type": "image_url", "image_url": image},
+            "input_audio": {"type": "audio_url", "audio_url": audio},
+            "prompt": request.prompt[:MAX_PROMPT],
+            "quality": "mid",
+            "duration": request.seconds,
+        }
+        answer = await self._call("POST", SPEAK_PATH, json_body={"params": params}, v1=True)
+        job_set = answer.get("id")
+        if not isinstance(job_set, str) or not job_set or len(job_set) > 190:
+            raise ProviderUnavailableError("bad_answer", "no job set id")
+        return SPEAK_JOB + _job(job_set)
+
+    async def _job_set(self, job: str) -> tuple[str, str | None]:
+        """The job set's status (completed, failed, nsfw, canceled, queued, in_progress)
+        and, once completed, the video's URL."""
+        job_set = _job(job.removeprefix(SPEAK_JOB))
+        answer = await self._call("GET", f"/v1/job-sets/{job_set}", v1=True)
+        jobs = answer.get("jobs")
+        if not isinstance(jobs, list) or not jobs or not isinstance(jobs[0], dict):
+            raise ProviderUnavailableError("bad_answer", "no jobs")
+        first = jobs[0]
+        status = str(first.get("status") or "")
+        results = first.get("results") or {}
+        raw = results.get("raw") if isinstance(results, dict) else None
+        url = raw.get("url") if isinstance(raw, dict) else None
+        return status, url if isinstance(url, str) else None
 
     # --- helpers -------------------------------------------------------------------------
 
@@ -225,8 +293,15 @@ class HiggsfieldMediaProvider:
         json_body: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
         expect_body: bool = True,
+        v1: bool = False,
     ) -> dict[str, Any]:
-        sent = {"Authorization": self._auth, "Accept": "application/json", **(headers or {})}
+        # The v1 endpoints (Speak) take the key in two headers, the newer ones in one.
+        auth = (
+            {"hf-api-key": self._key_id, "hf-secret": self._secret}
+            if v1
+            else {"Authorization": self._auth}
+        )
+        sent = {**auth, "Accept": "application/json", **(headers or {})}
         try:
             async with self._client(TIMEOUT) as client:
                 response = await client.request(

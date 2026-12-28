@@ -241,6 +241,7 @@ locals {
   media_secrets = concat(
     local.gemini_on ? [{ name = "MOS_MEDIA_GEMINI_API_KEY", valueFrom = local.secret["media-gemini-api-key"] }] : [],
     local.higgsfield_on ? [{ name = "MOS_MEDIA_HIGGSFIELD_API_KEY", valueFrom = local.secret["media-higgsfield-api-key"] }] : [],
+    local.elevenlabs_on ? [{ name = "MOS_MEDIA_ELEVENLABS_API_KEY", valueFrom = local.secret["media-elevenlabs-api-key"] }] : [],
   )
 
   # Background processes, all from the API image (ADR-019): three Temporal worker pools and

@@ -64,17 +64,22 @@ def test_a_take_that_rests_enough_is_left_alone() -> None:
 
 
 def test_a_film_keeps_its_voice_until_the_new_ones_are_ready(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(spoken, "READY", False)
+    monkeypatch.setattr(spoken, "READY", {})
     before = build.fingerprint(LESSON, None)
     monkeypatch.setattr(spoken, "feelings", lambda _: {"title": "sad"})
-    assert build.fingerprint(LESSON, None) == before and not spoken.told(LESSON.id)
-    monkeypatch.setattr(spoken, "READY", True)
-    assert build.fingerprint(LESSON, None) != before and spoken.told(LESSON.id)
-    assert not spoken.told("no-such-film")
+    assert build.fingerprint(LESSON, None) == before and not spoken.told(LESSON.id, "en")
+    monkeypatch.setattr(spoken, "READY", {LESSON.id: ("en", "hi")})
+    both = build.fingerprint(LESSON, None)
+    assert both != before and spoken.told(LESSON.id, "hi")
+    # One language may change before the other.
+    monkeypatch.setattr(spoken, "READY", {LESSON.id: ("en",)})
+    assert spoken.told(LESSON.id, "en") and not spoken.told(LESSON.id, "hi")
+    assert build.fingerprint(LESSON, None) not in (before, both)
+    assert not spoken.told("no-such-film", "en")
 
 
 def test_a_film_with_directions_waits_for_its_voice(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(spoken, "READY", True)
+    monkeypatch.setattr(spoken, "READY", {LESSON.id: ("en", "hi")})
     monkeypatch.setattr(spoken, "takes", lambda *_: None)
     monkeypatch.setattr(build, "polly_ready", lambda: True)
     with pytest.raises(RuntimeError, match="mosvideo speak academy-meet-your-ai-team"):
@@ -82,7 +87,7 @@ def test_a_film_with_directions_waits_for_its_voice(monkeypatch: pytest.MonkeyPa
 
 
 def test_a_film_with_directions_is_told_by_the_courses_voice(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(spoken, "READY", True)
+    monkeypatch.setattr(spoken, "READY", {LESSON.id: ("en", "hi")})
     lines = {s.id: [_tone(1.0) for _ in s.say] for s in LESSON.scenes()}
     monkeypatch.setattr(
         spoken, "takes", lambda *_: spoken.Takes(_tone(2.0), lines, ['hook line 0: heard "no" for "yes"'])
@@ -94,7 +99,7 @@ def test_a_film_with_directions_is_told_by_the_courses_voice(monkeypatch: pytest
 
 
 def test_a_new_direction_draws_the_film_again(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(spoken, "READY", True)
+    monkeypatch.setattr(spoken, "READY", {LESSON.id: ("en", "hi")})
     before = build.fingerprint(LESSON, None)
     assert before == build.fingerprint(LESSON, None)
     monkeypatch.setattr(spoken, "feelings", lambda _: {"title": "sad"})

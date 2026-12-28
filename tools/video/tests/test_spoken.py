@@ -91,6 +91,22 @@ def test_a_take_is_cut_at_the_rests_its_lines_end_at() -> None:
     assert spoken.cut([*texts, "And more.", "And more.", "And more."], _take(3.0), RATE) is None
 
 
+def test_a_rest_inside_a_line_is_not_taken_for_its_end(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The rests of the first take of 28 Dec 2026: "And it is wrong." was cut off its line and
+    # said with the next one, for the voice rests as long before it as after it.
+    texts = [
+        "The airline's chatbot is happy to help. Buy your ticket now, it says. Claim the discount within ninety days.",
+        "It sounds so sure. And it is wrong.",
+        "The customer asks for the money back. And the airline has an answer. The chatbot is responsible!",
+    ]
+    heard = [(1.11, 1.37), (1.64, 1.94), (2.58, 3.6), (4.45, 4.65), (5.12, 5.87), (6.84, 7.11), (8.16, 9.1)]
+    heard += [(10.24, 11.31), (11.63, 11.82), (11.96, 12.16), (12.72, 13.5), (15.03, 15.79), (16.59, 16.85)]
+    heard += [(17.45, 18.17), (18.47, 18.59), (18.84, 18.96), (20.08, 20.17)]
+    monkeypatch.setattr(spoken, "rests", lambda x, rate: heard)
+    cuts = spoken.cut(texts, np.zeros(int(21.12 * RATE), np.float32), RATE)
+    assert cuts == [(0.0, 8.16), (9.1, 12.72), (13.5, 21.12)]
+
+
 def test_a_line_rests_between_its_sentences_and_is_never_too_soft() -> None:
     x = _take(1.0, 0.4, 1.0, 0.2, 1.0, 2.0, 1.0)
     y = spoken.finished(x, spoken._speaks(x))
@@ -105,6 +121,26 @@ def test_a_line_rests_between_its_sentences_and_is_never_too_soft() -> None:
 def test_hindi_is_compared_by_its_letters() -> None:
     assert spoken.alike("हाँ, यह बड़ा है।", "हां यह बडा है") == 1.0
     assert spoken.alike("आप, और आपकी मार्केटर प्रिया।", "कल बारिश होगी") < spoken.HEARD
+
+
+def test_hindi_is_compared_by_its_sounds_across_two_alphabets() -> None:
+    # What Whisper wrote down of the voice's first Hindi, on 27 Dec 2026.
+    said = "अब, सनराइज़ हॉलिडेज़, पुणे की आपकी ट्रैवल एजेंसी। पूरी कंपनी में बस दो लोग।"
+    assert spoken.alike(said, "अब, Sunrise Holidays, पूने की आपकी Travel Agency. पूरी कंपनी में बस दो लोग.") > 0.9
+    assert spoken.alike("ये रहे वे। ए आई कंट्रोल्स में ए आई टीम खोलिए।", said) < spoken.HEARD
+
+
+def test_another_listener_steps_in_when_googles_does_not_answer(monkeypatch: pytest.MonkeyPatch) -> None:
+    def spent(ask: Any, turns: int = 10) -> dict[str, Any]:
+        raise spoken.Spent("today's 20 requests are used up")
+
+    monkeypatch.setattr(spoken, "patient", spent)
+    monkeypatch.setattr(spoken.hear, "ready", lambda lang="en": False)
+    with pytest.raises(spoken.Spent):
+        spoken.write_down([_tone(1.0)])
+    monkeypatch.setattr(spoken.hear, "ready", lambda lang="en": lang == "hi")
+    monkeypatch.setattr(spoken.hear, "transcribe", lambda x, rate, lang="en": f"{lang} {len(x) / rate:.0f} s")
+    assert spoken.write_down([_tone(1.0), _tone(2.0)]) == ["hi 1 s", "hi 2 s"]
 
 
 def test_a_pause_mark_read_aloud_is_wrong() -> None:
@@ -123,7 +159,8 @@ def _refusal(code: int, text: str) -> urllib.error.HTTPError:
 
 def test_a_busy_minute_is_waited_out_and_a_spent_day_is_not() -> None:
     naps: list[float] = []
-    answers: list[Any] = [_refusal(429, '{"retryDelay": "7s"}'), _refusal(503, "busy"), {"ok": 1}]
+    answers: list[Any] = [_refusal(429, '{"retryDelay": "7s"}'), _refusal(503, "busy")]
+    answers += [ConnectionResetError("cut off"), {"ok": 1}]
 
     def ask() -> dict[str, Any]:
         a = answers.pop(0)
@@ -132,7 +169,7 @@ def test_a_busy_minute_is_waited_out_and_a_spent_day_is_not() -> None:
         return dict(a)
 
     assert spoken.patient(ask, naps.append) == {"ok": 1}
-    assert naps[0] == 8 and len(naps) == 2
+    assert naps[0] == 8 and len(naps) == 3
     answers[:] = [_refusal(429, '{"quotaId": "RequestsPerDayPerProject", "quotaValue": "100"}')]
     with pytest.raises(spoken.Spent, match="100"):
         spoken.patient(ask, naps.append)
@@ -149,11 +186,12 @@ def test_a_film_is_spoken_kept_and_read_back(monkeypatch: pytest.MonkeyPatch, tm
         asked.append(body)
         parts = body["contents"][0]["parts"]
         x = [np.zeros(1200, np.float32)]
+        loud = 1.0 if len(asked) % 2 else 0.5  # passages come louder and softer
         for p in parts:
             words = p["text"].split(" <")[0]
             rest = 1.2 if "<long" in p["text"] else 0.5 if "<short" in p["text"] else 0.2
             x += [_tone(spoken.weight(words) / 15), np.zeros(int(rest * RATE), np.float32)]
-        sound = (np.concatenate(x) * 32767).astype("<i2").tobytes()
+        sound = (np.concatenate(x) * loud * 32767).astype("<i2").tobytes()
         inline = {"mimeType": "audio/L16;rate=24000", "data": __import__("base64").b64encode(sound).decode()}
         return {
             "candidates": [{"content": {"parts": [{"inlineData": inline}]}}],
@@ -174,8 +212,42 @@ def test_a_film_is_spoken_kept_and_read_back(monkeypatch: pytest.MonkeyPatch, tm
         for line, x in zip(scene.say, got.lines[scene.id], strict=True):
             speech = len(x) / RATE - sum(b - a for a, b in spoken.rests(x, RATE))
             assert speech == pytest.approx(spoken.weight(line.texts()["en"]) / 15, rel=0.25)
+            assert spoken._speaks(x) == pytest.approx(spoken.LEVEL, rel=0.05)
     note = json.loads(next(tmp_path.rglob("*.json")).read_text())
     assert note["takes"] == 1 and note["tokens"] == 10
+
+    # A take cut the way it was before is cut and heard again, and the voice is asked for nothing.
+    file = next(tmp_path.rglob("*.json"))
+    file.write_text(json.dumps({**note, "cut": 1, "cuts": [], "wrong": ["a line"]}))
+    before = len(asked)
+    assert spoken.speak([LESSON], ["en"]) == 0 and len(asked) == before
+    assert json.loads(file.read_text()) == note
+
+
+def test_a_take_nobody_could_listen_to_is_kept_and_heard_the_next_time(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(spoken, "KEPT", tmp_path)
+    p = spoken.passages(LESSON, "hi")[0]
+    asked: list[str] = []
+
+    def request(ask: Any) -> dict[str, Any]:
+        asked.append("a take")
+        return {}
+
+    monkeypatch.setattr(spoken, "patient", request)
+    monkeypatch.setattr(gemini, "heard", lambda answer: (_tone(3.0), RATE))
+
+    def silent(p: spoken.Passage, x: np.ndarray[Any, Any]) -> dict[str, Any]:
+        raise RuntimeError("no answer after ten tries")
+
+    monkeypatch.setattr(spoken, "listened", silent)
+    with pytest.raises(RuntimeError):
+        spoken.ask(p)
+    assert p in list(spoken.missing([LESSON], ["hi"])) and p.file.exists()
+    monkeypatch.setattr(spoken, "listened", lambda p, x: {"wrong": [], "cut": spoken.VERSION})
+    assert spoken.ask(p)["wrong"] == [] and asked == ["a take"]
+    assert p not in list(spoken.missing([LESSON], ["hi"]))
 
 
 def test_only_a_film_with_directions_is_spoken() -> None:

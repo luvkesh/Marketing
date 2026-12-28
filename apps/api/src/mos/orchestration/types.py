@@ -461,6 +461,25 @@ class VideoDirectorRunRequest(BaseModel):
         return f"video-director:{self.project_id}"
 
 
+class RadarReadRequest(BaseModel):
+    """Read one live Spark Radar account in the connector worker (``RadarRead``), with the
+    brand's own Instagram account. A running read is joined; a finished one may run again."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    account_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"radar-read:{self.account_id}"
+
+
+class RadarReadReport(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    read: bool
+    problem: str | None = None
+
+
 class PromptRefinementRunRequest(BaseModel):
     """Have the prompt writer rewrite a person's words (``PromptRefinement``); its steps and
     report have the profile draft's shapes."""
@@ -1310,6 +1329,11 @@ class RecoveryRound(BaseModel):
     failed: int = 0
     sent: int = 0
     paused: int = 0
+    # Review asks (mos.review_asks.sending), sent by the same customer follow-ups round.
+    ask_rules: int = 0
+    asks_requested: int = 0
+    asks_sent: int = 0
+    asks_paused: int = 0
 
 
 class RecoveryReport(BaseModel):
@@ -1334,4 +1358,23 @@ class OrderReadingsReport(BaseModel):
     organizations: int = 0
     brands: int = 0
     written: int = 0
+    failed_rounds: int = 0
+
+
+# --- Lead Hunter's scheduled hunt and follow-up alerts (mos.leads.hunter) -------------------
+
+LEAD_HUNTS_SCHEDULE_ID = "lead-hunts"
+
+
+class LeadHuntsRound(BaseModel):
+    brands: int = 0
+    found: int = 0
+    alerted: int = 0
+
+
+class LeadHuntsReport(BaseModel):
+    organizations: int = 0
+    brands: int = 0
+    found: int = 0
+    alerted: int = 0
     failed_rounds: int = 0

@@ -5,7 +5,7 @@ Lead Hunter part 3 (backlog L.3.1): ``booking_setting`` (when a brand takes call
 same time), and the alert kind ``lead_call_booked``. Expand only.
 
 Revision ID: 0452
-Revises: 0451
+Revises: 0440
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0452"
-down_revision = "0451"
+down_revision = "0440"
 branch_labels = None
 depends_on = None
 

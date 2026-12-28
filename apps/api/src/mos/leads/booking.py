@@ -23,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.alerts import service as alerts
 from mos.audit import service as audit
+from mos.core.config import Settings
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
@@ -42,6 +43,7 @@ from mos.leads.booking_models import (
     LeadBooking,
 )
 from mos.leads.hunter_models import MAX_NOTE, Lead
+from mos.paylinks import tokens
 from mos.tenancy.models import Brand
 
 RULE: Final = "booking-times@1"
@@ -546,3 +548,15 @@ async def between(
     if not with_cancelled:
         stmt = stmt.where(LeadBooking.status == "booked")
     return [(row, name) for row, name in await session.execute(stmt)]
+
+
+# Stages a booking link is offered in: they asked about buying, or are ready to buy.
+OFFER_STAGES: Final = frozenset({"checking", "ready"})
+
+
+def url_for(settings: Settings, lead: Lead) -> str:
+    """The lead's booking page (its signed token names the organization and the lead)."""
+    token = tokens.token(
+        settings.payment_link_token_key, lead.organization_id, lead.id, tokens.BOOK_PURPOSE
+    )
+    return f"{settings.web_base}/book/{token}"

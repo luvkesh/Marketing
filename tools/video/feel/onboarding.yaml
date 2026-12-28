@@ -1,7 +1,11 @@
 # How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
 title: "warm, a big welcome"
+open:
+  - ["a storyteller, it really happened", "light, a little ominous"]
+  - ["grave, it went wrong fast", "plain, a hard stop"]
 three-parts:
-  - ["delighted to see you", "easy, reassuring"]
+  - ["thoughtful, the lesson", "warm, reassuring"]
+  - ["delighted to see you", "easy, inviting", "reassuring"]
   - ["clear", "the first"]
   - "the second, inviting"
   - "the third"
@@ -45,6 +49,8 @@ competitors:
 ads:
   - ["a small reveal", "clear"]
   - ["firm, safe", "reassuring"]
+remember-tay:
+  - ["knowing, a callback", "plain", "reassuring, warm"]
 connect:
   - ["the last part, brisk", "clear, respectful"]
   - ["easy", "protective, firm"]

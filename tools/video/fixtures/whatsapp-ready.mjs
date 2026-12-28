@@ -16,7 +16,7 @@ export async function fixture(ctx) {
     headline: "Escape to the hills",
     message: "Hill stations are a short flight away",
     text: "Hill stations are a short flight away, and cool all monsoon.",
-    channelText: "Five hill stations within two hours of the city, from 2,499 rupees. Reply YES for the list.",
+    channelText: "Five hill stations within two hours of the city. Reply YES for the list.",
   });
   await writer.context().close();
   await page.goto(`/o/${ids.org}/b/${ids.brand}/home`);

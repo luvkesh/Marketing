@@ -36,6 +36,8 @@ review-post:
   - "curious, a first look"
   - ["relaxed", "generous"]
   - ["satisfied", "safe"]
+next-week:
+  - ["pleased, then a catch", "wry, it never stops"]
 month-form:
   - ["bigger, exciting", "easy"]
   - ["easy", "light"]
@@ -48,4 +50,5 @@ approvals-page:
   - "calm, all in one place"
   - ["quick", "relaxed, a cup of tea in hand"]
 end:
+  - "encouraging, a small first step"
   - "proud, a big finish"

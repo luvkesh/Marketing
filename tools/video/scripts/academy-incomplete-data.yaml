@@ -320,6 +320,7 @@ chapters:
           - { do: zoom, target: { role: region, name: Your result }, scale: 1.6, line: 0 }
           - { do: ring, target: { css: "[aria-label='Your result'] span:has(> span[aria-hidden='true']:text-is('—'))" }, line: 1 }
           - { do: ring, target: { css: "[aria-label='Your result'] [data-slot=alert]" }, line: 2 }
+          - { do: zoom, target: { css: "[aria-label='Your result'] [data-slot=alert]" }, scale: 2.2, line: 3 }
       - id: worked-out
         type: app
         setup:

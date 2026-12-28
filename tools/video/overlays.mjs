@@ -61,6 +61,7 @@ body { font-family: "Sora Variable", "Noto Sans Devanagari", "Noto Sans CJK JP",
 .pill.chapter { font-size: 28px; padding: 14px 26px; color: var(--green); }
 .pill .num { color: var(--gold); font-weight: 700; }
 .pill .bar { width: 8px; height: 34px; border-radius: 4px; background: linear-gradient(var(--green), var(--gold)); }
+.whole { white-space: nowrap; }
 /* A title card that comes after a film's opening scenes: the title alone, large. */
 .stage.brief .title { font-size: 118px; width: 1200px; text-wrap: balance; }
 .stage.brief .kicker { font-size: 36px; top: 232px; }
@@ -114,6 +115,9 @@ const SMOOTH = `<svg width="0" height="0" style="position:absolute"><filter id="
   <feGaussianBlur in="SourceAlpha" stdDeviation="1.6"/>
   <feComponentTransfer result="outline"><feFuncA type="linear" slope="3.2" intercept="-1.25"/></feComponentTransfer>
   <feComposite in="full" in2="outline" operator="in"/></filter></svg>`;
+/** Words of a title, escaped; one with a hyphen in it stays whole ("two-" at a line's end read
+ * as a mistake). */
+const whole = (text) => esc(text).replace(/[^\s-]+(?:-[^\s-]+)+/g, '<span class="whole">$&</span>');
 // A channel's logo is a drawing with clean edges already.
 const picture = (name) => `<img class="icon${name.startsWith("brand:") ? "" : " cutout"}" src="${icon(name)}">`;
 
@@ -124,15 +128,15 @@ function html(item, spec) {
       return `<div class="stage ${shape}${item.kicker ? " series" : ""}${item.summary ? "" : " brief"}"><img class="logo" src="${logo()}">
         ${item.icon ? picture(item.icon) : ""}
         ${item.kicker ? `<div class="kicker">${esc(item.kicker)}</div>` : ""}
-        <div class="title" id="t">${esc(item.title)}</div>
+        <div class="title" id="t">${whole(item.title)}</div>
         ${item.summary ? `<div class="summary" id="s">${esc(item.summary)}</div>` : ""}</div>`;
     case "end":
-      return `<div class="stage end ${shape}"><img class="logo" src="${logo()}"><div class="title" id="t">${esc(item.title)}</div>
-        ${item.next ? `<div class="next" id="n"><b>${esc(item.next.label)}</b>${esc(item.next.title)}</div>` : ""}</div>`;
+      return `<div class="stage end ${shape}"><img class="logo" src="${logo()}"><div class="title" id="t">${whole(item.title)}</div>
+        ${item.next ? `<div class="next" id="n"><b>${esc(item.next.label)}</b>${whole(item.next.title)}</div>` : ""}</div>`;
     case "card":
       return `<div class="stage card" id="stage">
         ${item.icon ? picture(item.icon) : ""}
-        <div class="title">${esc(item.title)}</div>
+        <div class="title">${whole(item.title)}</div>
         <div class="points">${item.points.map((p, i) => `<div class="point" id="p${i}"><span class="dot"></span>${esc(p)}</div>`).join("")}</div></div>`;
     case "caption":
       return `<div class="pill${shape === "wide" ? "" : ` block ${shape}`}" id="pill">${esc(item.text)}</div>`;

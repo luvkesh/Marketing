@@ -16,21 +16,71 @@ fixture: none
 music: bright
 narrator: heart
 icon: rocket
+title_after: open
+sources:
+  - { title: "Microsoft silences its new A.I. bot Tay, after Twitter users teach it racism (TechCrunch, 24 March 2016)", url: "https://techcrunch.com/2016/03/24/microsoft-silences-its-new-a-i-bot-tay-after-twitter-users-teach-it-racism" }
 
 chapters:
   - id: welcome
     title: { en: Welcome, hi: स्वागत है }
     scenes:
-      - id: three-parts
-        type: card
-        card:
-          title: { en: Get started in three parts, hi: तीन हिस्सों में शुरुआत }
-          points:
-            - { en: Sign up, hi: साइन अप करें, line: 1 }
-            - { en: Tell us about your business, hi: अपने व्यवसाय के बारे में बताएँ, line: 2 }
-            - { en: Connect your accounts, hi: अपने खाते जोड़ें, line: 3 }
-          icon: rocket
+      - id: open
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            tag: { en: "A true story · March 2016", hi: "एक सच्ची कहानी · मार्च 2016" }
+            source: "TechCrunch, 24 March 2016"
+            camera:
+              - { x: 44, y: 54, zoom: 1.1 }
+              - { line: 1, word: { en: Sixteen hours, hi: सोलह घंटे }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: chatbot-happy, x: 24, y: 97, h: 62, enter: fade, acts: [{ do: hop, line: 0, word: { en: Tay, hi: टे }, amt: 6 }, { do: swap, line: 1, word: { en: hateful, hi: नफ़रत }, after: 0.2, art: chatbot-worried }, { do: shake, line: 1, word: { en: hateful, hi: नफ़रत }, after: 0.4, amt: 1.6 }, { do: dim, line: 1, word: { en: took it offline, hi: बंद कर }, after: 0.2 }] }
+              - { art: icon-messages-square, x: 60, y: 90, h: 28, line: 0, word: { en: whoever talked, hi: जो भी }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: hateful, hi: नफ़रत }, amt: 2 }] }
+              - { art: icon-circle-pause, x: 80, y: 90, h: 28, line: 1, word: { en: took it offline, hi: बंद कर }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: learned from, hi: उसी से सीखता }, after: 0.0, text: { en: "It learned from anyone", hi: "वह किसी से भी सीखता" }, accent: { en: anyone, hi: किसी से भी }, x: 62, y: 26, w: 100, size: 6.4, until: { line: 1, after: -0.2 } }
+              - { kind: count, line: 1, word: { en: Sixteen hours, hi: सोलह घंटे }, after: -0.3, to: 16, dur: 0.8, label: { en: "hours, then offline", hi: "घंटे, फिर बंद" }, tone: bad, x: 62, y: 30 }
+              - { kind: stamp, style: board, tone: bad, line: 1, word: { en: took it offline, hi: बंद कर }, after: 0.1, text: { en: "Taken offline", hi: "बंद किया गया" }, x: 62, y: 56, size: 6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }
         say:
+          - en: In March 2016, Microsoft put a chatbot called Tay on Twitter. It learned from whoever talked to it.
+            speak: { en: "In March 2016, [Microsoft](/mˈIkɹəsˌɔft/) put a chatbot called [Tay](/tˈA/) on Twitter. It learned from whoever talked to it." }
+            hi: मार्च 2016 में, माइक्रोसॉफ़्ट ने टे नाम का एक चैटबॉट ट्विटर पर उतारा। जो भी उससे बात करता, वह उसी से सीखता।
+          - en: Some users set out to teach it hateful things. Sixteen hours later, Microsoft took it offline.
+            speak: { en: "Some users set out to teach it hateful things. Sixteen hours later, [Microsoft](/mˈIkɹəsˌɔft/) took it offline." }
+            hi: कुछ लोगों ने जान-बूझकर उसे नफ़रत भरी बातें सिखाईं। सोलह घंटे बाद, माइक्रोसॉफ़्ट ने उसे बंद कर दिया।
+      - id: three-parts
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 54, zoom: 1.06 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: icon-globe, x: 30, y: 90, h: 28, line: 0, word: { en: own website, hi: अपनी वेबसाइट }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: leave, line: 1, after: -0.3, to: down }] }
+              - { art: icon-messages-square, x: 70, y: 90, h: 28, line: 0, word: { en: own answers, hi: अपने जवाबों }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: leave, line: 1, after: -0.3, to: down }] }
+              - { art: icon-rocket, x: 50, y: 92, h: 34, line: 1, after: 0.0, enter: rise, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: few minutes, hi: कुछ ही मिनट }, amt: 8 }, { do: leave, line: 2, after: -0.3, to: up }] }
+              - { art: icon-key, x: 22, y: 90, h: 28, line: 2, after: 0.1, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-building, x: 50, y: 90, h: 30, line: 3, word: { en: your business, hi: व्यवसाय }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-plug, x: 78, y: 90, h: 28, line: 4, word: { en: connect, hi: जोड़ते }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, after: 0.3, text: { en: "It learns what you give it", hi: "वह वही सीखती है जो आप देते हैं" }, x: 50, y: 32, w: 90, size: 6, until: { line: 0, word: { en: own website, hi: अपनी वेबसाइट }, after: -0.3 } }
+              - { kind: line, line: 0, word: { en: own website, hi: अपनी वेबसाइट }, after: 0.0, text: { en: "Your website", hi: "आपकी वेबसाइट" }, x: 30, y: 50, w: 60, size: 5.4, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 0, word: { en: own answers, hi: अपने जवाबों }, after: 0.0, text: { en: "Your answers", hi: "आपके जवाब" }, x: 70, y: 50, w: 60, size: 5.4, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: Welcome, hi: स्वागत }, after: 0.0, text: { en: "Welcome to AutoGrow X", hi: "AutoGrow X में स्वागत है" }, x: 50, y: 30, size: 7, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 2, word: { en: sign up, hi: साइन अप }, after: 0.0, text: { en: "1 · Sign up", hi: "1 · साइन अप" }, x: 21, y: 55, size: 5.4, rot: -2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 3, word: { en: your business, hi: व्यवसाय }, after: 0.0, text: { en: "2 · Your business", hi: "2 · आपका व्यवसाय" }, x: 50, y: 38, size: 5.2, rot: 2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 4, word: { en: connect, hi: जोड़ते }, after: 0.0, text: { en: "3 · Your accounts", hi: "3 · आपके खाते" }, x: 79, y: 55, size: 5.2, rot: -2 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
+        say:
+          - en: An AI learns from what you give it. So your AI team here learns from your own website, and your own answers.
+            hi: एआई वही सीखती है जो आप उसे देते हैं। इसलिए यहाँ आपकी एआई टीम आपकी अपनी वेबसाइट, और आपके अपने जवाबों से सीखती है।
           - en: Welcome to AutoGrow X! Let's get your business set up together. It only takes a few minutes.
             hi: AutoGrow X में आपका स्वागत है! आइए, मिलकर आपका व्यवसाय सेट अप करें। इसमें बस कुछ ही मिनट लगते हैं।
             speak:
@@ -244,6 +294,30 @@ chapters:
           - { do: zoom, scale: 1, line: 1 }
           - { do: click, target: { role: link, name: Continue }, line: 1 }
           - { do: wait, target: { role: heading, name: Connect your accounts } }
+
+  - id: remember-tay
+    title: { en: Your permission, hi: आपकी इजाज़त }
+    scenes:
+      - id: remember-tay
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: chatbot-worried, x: 22, y: 97, h: 58, enter: fade, acts: [{ do: dim, line: 0, word: { en: Here, hi: यहाँ }, after: 0.0 }] }
+              - { art: director-chair, x: 66, y: 97, h: 50, line: 0, word: { en: Here, hi: यहाँ }, after: -0.2, enter: rise, idle: none }
+              - { art: stamp, x: 86, y: 94, h: 28, line: 0, word: { en: your permission, hi: आपकी इजाज़त }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, after: 0.3, text: { en: "Tay posted straight away", hi: "टे तुरंत पोस्ट करता था" }, tone: bad, x: 40, y: 26, w: 90, size: 6, until: { line: 0, word: { en: Here, hi: यहाँ }, after: -0.2 } }
+              - { kind: stamp, style: board, tone: good, line: 0, word: { en: your permission, hi: आपकी इजाज़त }, after: 0.0, text: { en: "Only with your yes", hi: "सिर्फ़ आपकी हाँ से" }, x: 66, y: 30, size: 6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
+        say:
+          - en: Remember Tay? It posted whatever it learned, straight away. Here, your AI team posts only with your permission.
+            hi: टे याद है? वह जो भी सीखता, तुरंत पोस्ट कर देता था। यहाँ, आपकी एआई टीम सिर्फ़ आपकी इजाज़त से पोस्ट करती है।
 
   - id: accounts
     title: { en: Connect your accounts, hi: अपने खाते जोड़ें }

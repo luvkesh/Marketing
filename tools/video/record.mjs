@@ -575,6 +575,7 @@ async function main() {
         const events = [];
         for (const [i, step] of (scene.steps ?? []).entries()) {
           const ev = { step: i, do: step.do, line: step.line ?? null, scale: step.scale ?? null, middle: step.middle ?? null };
+          if (step.word) ev.word = step.word; // the words of its line it waits for
           if (step.do === "type") ev.text = await expandText(step.text);
           await perform(page, step, ev, true);
           learnBase(page);

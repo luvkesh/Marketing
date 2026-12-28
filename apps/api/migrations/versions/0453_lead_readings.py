@@ -5,13 +5,13 @@ partial unique index). The counts are taken by Lead Hunter's scheduled round, wh
 runs per organization (migration 0451), so no new function is needed. Expand only.
 
 Revision ID: 0453
-Revises: 0461
+Revises: 0441
 """
 
 from alembic import op
 
 revision = "0453"
-down_revision = "0461"
+down_revision = "0441"
 branch_labels = None
 depends_on = None
 

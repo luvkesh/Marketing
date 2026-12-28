@@ -1,0 +1,58 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "bright and inviting, a challenge"
+open:
+  - ["playful, a race about to start", "quick and light", "sporty, announcing the task"]
+  - ["teasing, comparing", "surprised, the bigger number"]
+  - ["bland, a lazy answer", "impressed, a winner"]
+guide:
+  - ["sharing a discovery", "confident, landing the number"]
+  - ["curious, really asking", "amused, a little shocked", "exasperated, almost laughing"]
+  - ["reassuring, no magic", "warm, pointing at the listener"]
+quiet:
+  - ["storyteller, setting the scene", "quick aside, plain", "light and easy"]
+  - ["puzzled, a mystery", "determined, a mission"]
+  - ["lazy, typing fast", "dry, a small letdown", "leaning in, a real question"]
+five-parts:
+  - ["confident, a recipe", "naming the first part", "curious, asking it"]
+  - ["naming the second part", "clear and steady"]
+  - ["naming the third part", "firm, laying down rules"]
+  - ["naming the fourth part", "brisk, giving examples", "crisp and practical"]
+  - ["naming the last part, a little drumroll", "firm and sure", "knowing, a useful secret"]
+natural:
+  - ["relieved, good news", "warm and conversational"]
+what-ai-knows:
+  - "matter of fact"
+  - "pointed, the catch"
+  - ["light, waving it away", "clear and steady", "satisfied, the line to remember"]
+weak-strong:
+  - ["setting up a contrast", "vague and lazy, a hurried owner", "frustrated, all the guessing"]
+  - ["brightening, here comes the good one", "crisp and short", "firm, a clear target", "leaning in, the real question"]
+  - ["strict, setting limits", "precise, asking for proof"]
+  - ["impressed, adding it up", "crisp and short", "triumphant, nothing left to guess"]
+ask-page:
+  - "clear and helpful"
+  - ["clear and helpful", "a friendly test, really asking"]
+  - "clear and helpful, a small lift"
+  - "reassuring, you stay in charge"
+reply:
+  - "clear and helpful"
+  - ["clear and helpful", "careful, slowing down", "serious, this matters"]
+  - ["alert, catching a problem", "firm, stop", "calm and practical"]
+request-card:
+  - ["clear and helpful", "pleased, something good appears"]
+  - "clear and helpful"
+  - ["crisp and short", "crisp, a little faster", "reassuring, nothing happens without you"]
+review:
+  - ["focused, holding them up to the light", "sharp, really asking"]
+  - "sharp, really asking"
+  - ["sharp, really asking", "proud, the app plays fair"]
+  - ["blunt, the line to remember", "firm and calm"]
+template:
+  - ["generous, a gift", "filling in a form, steady", "filling in, looking ahead"]
+  - "firm, setting limits"
+  - "clear, asking for proof"
+  - "satisfied, how you know"
+  - ["practical, keep it", "cheerful, ready to go again"]
+next:
+  - ["proud, summing up for a friend", "light and easy", "delighted, a big difference"]
+  - ["low, a warning", "admiring, almost in awe", "ominous, the twist", "intriguing, a reason to press play"]

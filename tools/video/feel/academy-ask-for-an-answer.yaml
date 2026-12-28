@@ -1,0 +1,64 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "curious and inviting, a puzzle to solve"
+open:
+  - ["hushed, setting a trap", "innocent, a simple question"]
+  - ["cheerful, a confident machine", "ominous, slowing on the number"]
+brief:
+  - ["storyteller, setting the scene", "matter of fact", "wincing, almost amused"]
+  - ["easy, nothing wrong yet", "impressed, too good to be true"]
+  - ["leaning in, here it comes", "flat, a fatal yes", "disbelieving, it gets worse"]
+court:
+  - ["brisk, a search begins", "rising tension", "stunned, every word on its own"]
+  - "stern, reading out a sentence"
+  - ["fair and measured, the judge speaking", "firm, the turn", "serious, the line to remember"]
+sure:
+  - ["gentle, almost kind", "wry, shaking the head"]
+  - "knowing, a little warning"
+  - ["warm, turning to the listener", "bright, a clear promise"]
+brake:
+  - "proud, a reveal"
+  - "dramatic, the brake slamming down"
+held:
+  - ["confident, the other way", "clear and helpful"]
+  - ["careful, explaining", "pleased, it did the right thing"]
+  - ["firm, no nonsense", "warm and proud"]
+vague:
+  - ["thoughtful, a small turn", "mock cheerful, an eager adviser", "rattling it off", "rattling it off, faster", "rattling it off, a little smug"]
+  - "dry, deflating the list"
+  - ["shaking the head", "brightening, here is the answer", "firm, the line to remember"]
+worry:
+  - ["warm, inviting the listener in", "worried, slowing on the numbers", "quick aside, plain"]
+  - "urgent, the clock ticking"
+  - "tight, a little stressed"
+  - ["focused, cutting through", "firm, two words"]
+four-parts:
+  - ["confident, sharing a secret of good managers", "firm, counting the first"]
+  - "clear, a second point"
+  - ["practical, a third point", "quick and concrete"]
+  - ["landing the last point", "pointed, a gentle warning"]
+weak-strong:
+  - ["playful, setting up a contest", "vague and grumbling, a frustrated owner", "dismissive, it fails"]
+  - "brisk and sure, building it piece by piece"
+  - ["counting it off, crisp", "satisfied, a small triumph"]
+ask-page:
+  - ["clear and helpful", "light, pointing", "calm and reassuring"]
+  - "clear and helpful"
+  - ["friendly, a tip between colleagues", "crisp, naming the parts"]
+  - ["clear and helpful", "encouraging, a small lift"]
+reply:
+  - ["clear and helpful", "pleased, approving"]
+  - "clear and helpful, lifting at the end"
+  - ["impressed, honesty is rare", "firm, the line to remember"]
+  - ["clear and helpful", "reassuring, you stay in charge"]
+checks:
+  - ["brisk, a checklist begins", "pointed, really asking"]
+  - "curious, really asking"
+  - ["curious, really asking", "knowing, a useful secret"]
+  - ["stern warning, the most important rule", "calm and practical"]
+routine:
+  - ["energetic, a call to action", "clear, step one", "clear, building the steps"]
+  - ["brisk, moving on", "crisp, counting off"]
+  - ["looking ahead, practical", "satisfied, closing the loop"]
+next:
+  - "proud, summing up for a friend"
+  - ["teasing, a hint of what is coming", "intriguing, a promise to press play"]

@@ -9,6 +9,9 @@
    escalations and suggested replies, which people edit and send. The instance ends in
    ``qa_review``, or ``cancelled`` with the reason when the request failed.
 
+A request of kind ``reviews`` (First Hello on reviews) runs the same steps over reviews: its
+input and answer are ``mos.reputation.first_hello``'s.
+
 Every step is idempotent: Temporal may run an activity again after it committed.
 """
 
@@ -27,6 +30,7 @@ from mos.community.models import OPEN_TRIAGE, CommunityTriage
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.orchestration import agent_tasks
+from mos.reputation import first_hello as review_hello
 from mos.orchestration.types import CommunityTriageRequest, CommunityTriageStep
 from mos.workflow import service as workflow
 from mos.workflow.models import Task, WorkflowInstance
@@ -110,7 +114,11 @@ async def prepare(
     except ValueError:
         return await _fail(session, ctx, row, NO_ANALYST)
     try:
-        payload = await triage.agent_input(session, row)
+        payload = (
+            await review_hello.agent_input(session, row)
+            if row.kind == review_hello.KIND
+            else await triage.agent_input(session, row)
+        )
         task = await agent_tasks.add_agent_task(
             session, ctx, instance, key=TASK_KEY, agent_key=definition.ref, payload=payload
         )
@@ -144,9 +152,10 @@ async def record(
         return await _fail(session, ctx, row, f"The community manager could not answer. {why}")
     output = TriageAnswer.model_validate(execution.output)
     agent = f"{execution.agent_id}@{execution.agent_version}"
-    row = await triage.record_answer(
-        session, ctx, row.id, execution.id, agent, output, datetime.now(UTC)
+    record_answer = (
+        review_hello.record_answer if row.kind == review_hello.KIND else triage.record_answer
     )
+    row = await record_answer(session, ctx, row.id, execution.id, agent, output, datetime.now(UTC))
     return await _end(session, ctx, row)
 
 

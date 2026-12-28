@@ -148,3 +148,6 @@ class ReviewReply(IdMixin, TimestampMixin, Base):
     reason: Mapped[str | None] = mapped_column(String(1000))
     data_realm: Mapped[str] = mapped_column(String(10))
     requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    # The agent (``id@version``) that wrote it, asked in its own name: First Hello
+    # (``mos.reputation.first_hello``); ``requested_by`` is then the person who turned it on.
+    requested_by_agent: Mapped[str | None] = mapped_column(String(80))

@@ -5152,7 +5152,8 @@ export interface paths {
         };
         /**
          * List First Hello Answers
-         * @description What First Hello did with each comment, newest first (at most 200).
+         * @description What First Hello did with each comment, newest first (at most 200), with the
+         *     comment's words and how long the reply took.
          */
         get: operations["list_first_hello_answers_api_v1_orgs__org_id__brands__brand_id__first_hello_answers_get"];
         put?: never;
@@ -22605,10 +22606,20 @@ export interface components {
              */
             id: string;
             /**
+             * Post Text
+             * @description The copy of the brand's post the comment is on, when we published it.
+             */
+            post_text: string | null;
+            /**
              * Reason
              * @description Why a person answers, or why nothing was sent.
              */
             reason: string | null;
+            /**
+             * Replied In Seconds
+             * @description Seconds from the comment to the reply confirmed by the platform (with the wait for the next read of the comments); null until it was sent.
+             */
+            replied_in_seconds: number | null;
             /**
              * Reply Id
              * @description The reply asked of the Action Gateway, if any.
@@ -22619,6 +22630,11 @@ export interface components {
              * @enum {string}
              */
             status: "replied" | "suggested" | "handed_off" | "skipped";
+            /**
+             * Text
+             * @description The comment's words.
+             */
+            text: string;
         };
         /** FirstHelloChannelOut */
         FirstHelloChannelOut: {
@@ -22672,6 +22688,8 @@ export interface components {
              * @description Comments handed to a person.
              */
             handed_off: number;
+            /** @description The median time, in seconds, from a comment to First Hello's reply confirmed by the platform, over the replies confirmed in the last 24 hours. It includes the wait for the account's next read of its comments. Unavailable when none was sent. */
+            median_reply_seconds: components["schemas"]["MetricValue"];
             /**
              * Replied
              * @description Replies asked of the Action Gateway in the last 24 hours.

@@ -73,6 +73,7 @@ from mos.orchestration.activities import (
     ExportActivities,
     GaveUpActivities,
     GraphActivities,
+    LeadHuntActivities,
     ListingUpdateActivities,
     ListingUpdateCheckActivities,
     MonthKitActivities,
@@ -140,6 +141,7 @@ from mos.orchestration.workflows import (
     EmailCampaignWorkflow,
     EmailTestSendWorkflow,
     IntegrationSyncWorkflow,
+    LeadHuntsWorkflow,
     ListingUpdateWorkflow,
     MonthKitWorkflow,
     MonthlyPlanWorkflow,
@@ -269,6 +271,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         recovery = RecoveryActivities(deps.maker)
         gave_up = GaveUpActivities(deps.maker)
         order_readings = OrderReadingActivities(deps.maker, deps.store)
+        lead_hunts = LeadHuntActivities(deps.maker)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -324,6 +327,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             ScheduledTasksWorkflow,
             RecoveryWorkflow,
             OrderReadingsWorkflow,
+            LeadHuntsWorkflow,
             VideoGenerationWorkflow,
             VideoMakerWorkflow,
             ApprovalDigestWorkflow,
@@ -434,6 +438,8 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             gave_up.record,
             order_readings.due,
             order_readings.round,
+            lead_hunts.due,
+            lead_hunts.round,
         ]
     if pool == "agents":
         agent_activities: list[Any] = []

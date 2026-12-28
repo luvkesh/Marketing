@@ -42,7 +42,7 @@ export default async function Leads({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ stage?: string; data?: string }>;
+  searchParams: Promise<{ stage?: string; data?: string; due?: string }>;
 }) {
   const { org, brand } = await params;
   const query = await searchParams;
@@ -66,6 +66,7 @@ export default async function Leads({
   const path = { org_id: org, brand_id: brand };
   const stage = isStage(query.stage) ? query.stage : undefined;
   const realm = query.data === "demo" ? "demo" : "live";
+  const due = query.due === "1";
   const [leads, accounts, syncs, hunted]: [
     Lead[],
     Awaited<ReturnType<typeof accountsOf>>,
@@ -76,7 +77,7 @@ export default async function Leads({
     accountsOf(client, path),
     syncsOf(client, path),
     client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads", { params: { path, query: { stage, realm, limit: 100 } } })
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads", { params: { path, query: { stage, realm, limit: 100, due } } })
       .then(data),
   ]);
   const canManage = can(rights, "contacts.manage");
@@ -138,8 +139,10 @@ export default async function Leads({
         list={hunted}
         stage={stage}
         realm={realm}
+        due={due}
         canManage={canManage}
         when={when}
+        zone={zone}
       />
       <h2 className="mb-1 mt-8 text-lg font-semibold">Scores from what they did</h2>
       <p className="mb-3 max-w-2xl text-[0.8125rem] text-fg-muted">

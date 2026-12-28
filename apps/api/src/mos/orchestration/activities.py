@@ -52,6 +52,7 @@ from mos.integrations import service as integrations
 from mos.integrations.credentials import CredentialAccess
 from mos.integrations.service import TokenConfig
 from mos.leads import crm as crm_syncs
+from mos.leads import hunter as lead_hunter
 from mos.listing import service as listing_updates
 from mos.measurement import orders as order_readings
 from mos.measurement import service as measurement
@@ -113,6 +114,7 @@ from mos.orchestration.types import (
     FreshnessOutcome,
     GraphRequest,
     GraphStep,
+    LeadHuntsRound,
     MonthKitRunRequest,
     MonthKitStep,
     MonthlyPlanRunRequest,
@@ -2364,6 +2366,28 @@ class GaveUpActivities:
         ctx = _system(org_id)
         async with tenant_session(ctx, self.maker) as session:
             await mark(session, ctx, item_id)
+
+
+@dataclass
+class LeadHuntActivities:
+    """Lead Hunter's scheduled pass (``mos.leads.hunter``): database work only,
+    orchestration pool. ``due`` lists the organizations with something new or a follow-up
+    due; ``round`` hunts each of their brands and sends the follow-up alerts that are due.
+    Running it again finds nothing new and alerts nobody twice."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="lead_hunts_due")
+    async def due(self) -> DueOrganizations:
+        async with self.maker() as session, session.begin():
+            return DueOrganizations(org_ids=await lead_hunter.due_orgs(session))
+
+    @activity.defn(name="lead_hunts_round")
+    async def round(self, org_id: UUID) -> LeadHuntsRound:
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            done = await lead_hunter.round_(session, ctx, datetime.now(UTC))
+        return LeadHuntsRound(brands=done.brands, found=done.found, alerted=done.alerted)
 
 
 # The days each round brings up to date: the Money page's longest window and today.

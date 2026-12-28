@@ -5734,7 +5734,8 @@ export interface paths {
         /**
          * List Hunted Leads
          * @description The brand's leads in one stage (or all), newest signal first, with the count in each
-         *     stage. Demo leads are listed only with ``realm=demo``.
+         *     stage; ``due=true`` lists only follow-ups whose time has come, soonest first. Demo leads
+         *     are listed only with ``realm=demo``.
          */
         get: operations["list_hunted_leads_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads_get"];
         put?: never;
@@ -23047,6 +23048,13 @@ export interface components {
              */
             first_seen_at: string;
             /**
+             * Follow Up At
+             * @description When to get back to them.
+             */
+            follow_up_at: string | null;
+            /** Follow Up Note */
+            follow_up_note: string | null;
+            /**
              * Id
              * Format: uuid
              */
@@ -23129,6 +23137,13 @@ export interface components {
              */
             first_seen_at: string;
             /**
+             * Follow Up At
+             * @description When to get back to them.
+             */
+            follow_up_at: string | null;
+            /** Follow Up Note */
+            follow_up_note: string | null;
+            /**
              * Id
              * Format: uuid
              */
@@ -23175,6 +23190,13 @@ export interface components {
         HuntedLeadPatch: {
             /** Budget */
             budget?: ("fits" | "too_low" | "unknown") | null;
+            /**
+             * Follow Up At
+             * @description When to get back to them, with its time zone; null clears it.
+             */
+            follow_up_at?: string | null;
+            /** Follow Up Note */
+            follow_up_note?: string | null;
             /** Need */
             need?: string | null;
             /** Note */
@@ -23201,6 +23223,13 @@ export interface components {
                 [key: string]: {
                     [key: string]: number;
                 };
+            };
+            /**
+             * Due
+             * @description Follow-ups whose time has come, by data realm.
+             */
+            due?: {
+                [key: string]: number;
             };
             last_hunt: components["schemas"]["LeadHuntOut"] | null;
             /** Leads */
@@ -50598,6 +50627,7 @@ export interface operations {
                 stage?: ("watching" | "checking" | "ready" | "booked" | "won" | "lost") | null;
                 realm?: "live" | "demo" | "test";
                 limit?: number;
+                due?: boolean;
             };
             header?: never;
             path: {

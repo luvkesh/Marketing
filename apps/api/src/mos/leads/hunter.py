@@ -14,14 +14,15 @@ and booking calls do, in later parts. Every write is audited.
 
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from datetime import datetime, timedelta
-from typing import Final
+from datetime import UTC, datetime, timedelta
+from typing import Any, Final
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mos.alerts import service as alerts
 from mos.audit import service as audit
 from mos.community.models import CommunityComment
 from mos.community.whatsapp import CONTACT, STOPPED, STOPPED_NO_NUMBER
@@ -34,6 +35,7 @@ from mos.leads import signals, stages
 from mos.leads.hunter_models import (
     BUDGETS,
     CONTACT_NOTE_KINDS,
+    MAX_FOLLOW_UP,
     MAX_NEED,
     MAX_NOTE,
     STAGES,
@@ -43,6 +45,7 @@ from mos.leads.hunter_models import (
     LeadSignal,
 )
 from mos.leads.service import contact_orders
+from mos.tenancy.models import Brand
 
 # The first hunt looks this far back; later ones start where the last one stopped.
 FIRST_LOOK: Final = timedelta(days=30)
@@ -54,6 +57,8 @@ CHAT_CHANNELS: Final = frozenset({"whatsapp", "instagram_dm", "messenger"})
 PERSON_STAGES: Final = tuple(s for s in STAGES if s != "booked")
 AUTO: Final = "auto"
 MAX_LISTED: Final = 200
+# Follow-up alerts one scheduled pass sends at most, per organization.
+MAX_ALERTS: Final = 200
 
 
 @dataclass(frozen=True)
@@ -560,6 +565,23 @@ async def update(
             raise ProblemError(422, "not_a_member", "the lead's owner is an active team member")
         lead.owner_id = owner_id
         data["owner_id"] = str(lead.owner_id) if lead.owner_id else None
+    if "follow_up_at" in changes:
+        due = changes["follow_up_at"]
+        if due is not None and not isinstance(due, datetime):
+            due = datetime.fromisoformat(str(due))
+        if isinstance(due, datetime) and due.tzinfo is None:
+            raise ProblemError(422, "time_zone_required", "a follow-up time names its time zone")
+        lead.follow_up_at = due
+        if due is None:
+            lead.follow_up_note = None
+        data["follow_up_at"] = due.isoformat() if isinstance(due, datetime) else None
+    if "follow_up_note" in changes:
+        note = changes["follow_up_note"]
+        text = (str(note).strip()[:MAX_FOLLOW_UP] or None) if note is not None else None
+        if text is not None and lead.follow_up_at is None:
+            raise ProblemError(422, "follow_up_time_required", "a follow-up note needs a time")
+        lead.follow_up_note = text
+        data["follow_up_note"] = text is not None
     if "stage" in changes:
         stage = str(changes["stage"])
         reason = changes.get("stage_note")
@@ -587,6 +609,12 @@ class Listed:
     leads: list[Lead]
     counts: dict[str, dict[str, int]]
     last_hunt: LeadHunt | None
+    # Follow-ups whose time has come, per realm.
+    due: dict[str, int]
+
+
+def _due(now: datetime) -> Any:
+    return Lead.follow_up_at.is_not(None) & (Lead.follow_up_at <= now)
 
 
 async def listed(
@@ -596,17 +624,28 @@ async def listed(
     stage: str | None,
     realm: str,
     limit: int = 50,
+    due_only: bool = False,
+    now: datetime | None = None,
 ) -> Listed:
     """The brand's leads of one realm (demo leads never mix with live ones), newest signal
-    first, with the count in each stage of both realms."""
+    first (follow-ups due: soonest first), with the count in each stage of both realms."""
+    at = now or datetime.now(UTC)
     stmt = select(Lead).where(Lead.brand_id == brand_id, Lead.data_realm == realm)
     if stage is not None:
         stmt = stmt.where(Lead.stage == stage)
-    rows = list(
-        await session.scalars(
-            stmt.order_by(Lead.last_signal_at.desc(), Lead.id.desc()).limit(min(limit, MAX_LISTED))
+    order: tuple[Any, ...] = (Lead.last_signal_at.desc(), Lead.id.desc())
+    if due_only:
+        stmt = stmt.where(_due(at))
+        order = (Lead.follow_up_at, Lead.id)
+    rows = list(await session.scalars(stmt.order_by(*order).limit(min(limit, MAX_LISTED))))
+    due = {
+        r: n
+        for r, n in await session.execute(
+            select(Lead.data_realm, func.count())
+            .where(Lead.brand_id == brand_id, _due(at))
+            .group_by(Lead.data_realm)
         )
-    )
+    }
     counts: dict[str, dict[str, int]] = {}
     for r, s, n in await session.execute(
         select(Lead.data_realm, Lead.stage, func.count())
@@ -620,4 +659,78 @@ async def listed(
         .order_by(LeadHunt.created_at.desc(), LeadHunt.id.desc())
         .limit(1)
     )
-    return Listed(rows, counts, last)
+    return Listed(rows, counts, last, due)
+
+
+@dataclass(frozen=True)
+class Round:
+    brands: int
+    found: int
+    alerted: int
+
+
+async def round_(session: AsyncSession, ctx: OrgContext, now: datetime) -> Round:
+    """The scheduled pass for one organization (Lead Hunter part 2): a hunt for each brand
+    (without the orders key, so "won" is worked out at the next hunt a person runs or the
+    next check), then one alert per follow-up whose time has come, to the lead's owner or,
+    without one, to everyone who manages the brand's contacts. Alerts are kept once per lead
+    and follow-up time, so running it again sends nothing new."""
+    brands = list(
+        await session.scalars(select(Brand.id).where(Brand.organization_id == ctx.org_id))
+    )
+    found = 0
+    for brand_id in brands:
+        run = await hunt(session, ctx, brand_id, now)
+        found += run.found
+    alerted = 0
+    due = list(
+        await session.scalars(
+            select(Lead)
+            .where(
+                Lead.organization_id == ctx.org_id,
+                _due(now),
+                Lead.stage.not_in(("won", "lost")),
+            )
+            .order_by(Lead.follow_up_at, Lead.id)
+            .limit(MAX_ALERTS)
+        )
+    )
+    for lead in due:
+        if lead.follow_up_at is None:
+            continue
+        title = f"Follow up with {lead.display_name}"
+        body = lead.follow_up_note or f"Get back to {lead.display_name}."
+        link = f"/o/{ctx.org_id}/b/{lead.brand_id}/leads?due=1"
+        key = f"lead-follow-up:{lead.id}:{lead.follow_up_at.isoformat()}"
+        if lead.owner_id is not None:
+            alerted += await alerts.notify(
+                session,
+                ctx,
+                users=[lead.owner_id],
+                kind="lead_follow_up",
+                title=title,
+                body=body,
+                link_path=link,
+                source_key=key,
+                brand_id=lead.brand_id,
+            )
+        else:
+            alerted += await alerts.notify_permission(
+                session,
+                ctx,
+                "contacts.manage",
+                kind="lead_follow_up",
+                title=title,
+                body=body,
+                link_path=link,
+                source_key=key,
+                brand_id=lead.brand_id,
+            )
+    return Round(len(brands), found, alerted)
+
+
+async def due_orgs(session: AsyncSession, limit: int = 5_000) -> list[UUID]:
+    """Organizations with comments, messages or sign-ups in the last day, or a follow-up
+    due: their ids only, from a function that runs as its owner (migration 0451)."""
+    found = await session.scalars(text("SELECT mos_lead_hunt_orgs(:limit)"), {"limit": limit})
+    return list(found)

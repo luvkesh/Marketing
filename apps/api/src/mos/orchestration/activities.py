@@ -19,6 +19,7 @@ from temporalio.exceptions import ApplicationError
 from mos.ads import budget_stops, spend_checks
 from mos.ads import decisions as ad_decisions
 from mos.ads import launch as ad_launch
+from mos.ads import leads as ad_leads
 from mos.ads import outcomes as ad_outcomes
 from mos.ads import pausing as ad_pausing
 from mos.audit import service as audit
@@ -51,6 +52,7 @@ from mos.integrations import credentials as sign_ins
 from mos.integrations import service as integrations
 from mos.integrations.credentials import CredentialAccess
 from mos.integrations.service import TokenConfig
+from mos.leads import api as lead_signals
 from mos.leads import crm as crm_syncs
 from mos.leads import hunter as lead_hunter
 from mos.listing import service as listing_updates
@@ -247,6 +249,14 @@ async def sync_and_keep(
                 await whatsapp_inbox.ingest(
                     session, ctx, row, outcome.ingest.run.id, outcome.whatsapp_messages
                 )
+                # After the ingest, which made each sender's contact.
+                chats = await ad_leads.keep_chat_starts(
+                    session, ctx, row, outcome.whatsapp_messages
+                )
+                await ad_leads.hand_over(session, ctx, chats, lead_signals.note_contact_signal)
+            if outcome.ingest is not None and outcome.ad_leads:
+                forms = await ad_leads.keep_form_leads(session, ctx, row, outcome.ad_leads)
+                await ad_leads.hand_over(session, ctx, forms, lead_signals.note_contact_signal)
             if outcome.ingest is not None and outcome.whatsapp_statuses:
                 await whatsapp_statuses.ingest(session, ctx, row, outcome.whatsapp_statuses)
             if outcome.ingest is not None and request.resource == SEARCH_QUERY_PAGES:

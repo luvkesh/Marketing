@@ -1062,6 +1062,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ad Leads
+         * @description Who the campaign's form and chat ads brought (Form Funnel, Chat-Click Ads), newest
+         *     first. Needs the right to read contacts; 404 for a campaign not of this brand.
+         */
+        get: operations["list_ad_leads_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__leads_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/optimization-decisions": {
         parameters: {
             query?: never;
@@ -13630,6 +13651,19 @@ export interface components {
             /** Data Realm */
             data_realm: string;
             /**
+             * Destination
+             * @description Where its ads send people: a website, a WhatsApp chat or a form in the ad.
+             * @enum {string}
+             */
+            destination: "website" | "whatsapp" | "lead_form";
+            /**
+             * Destination Detail
+             * @description A chat ad's greeting and ready questions, or a form ad's form and button.
+             */
+            destination_detail: {
+                [key: string]: unknown;
+            } | null;
+            /**
              * Destination Url
              * @description Where its ads link to.
              */
@@ -13829,6 +13863,79 @@ export interface components {
             status: "active" | "paused" | "removed";
             /** Version */
             version: number;
+        };
+        /** AdLeadDayOut */
+        AdLeadDayOut: {
+            /** Count */
+            count: number;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "form" | "chat";
+        };
+        /**
+         * AdLeadOut
+         * @description One person the campaign's ads brought: a form they sent (``form``) or a WhatsApp chat
+         *     they started from the ad (``chat``). Their details are on the contact (``contact_id``;
+         *     None for a chat from someone Meta names only by its user id); ``answers`` are the
+         *     form's other answers; ``consented`` whether they ticked the form's consent box (None:
+         *     no box, or a chat).
+         */
+        AdLeadOut: {
+            /** Answers */
+            answers: {
+                [key: string]: string;
+            };
+            /** Consented */
+            consented: boolean | null;
+            /** Contact Id */
+            contact_id: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Has Email */
+            has_email: boolean;
+            /** Has Phone */
+            has_phone: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "form" | "chat";
+            /** Name */
+            name: string | null;
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+        };
+        /**
+         * AdLeadsOut
+         * @description The people the campaign's ads brought, as kept here (rows, not a platform number:
+         *     the platform's lead count and cost per lead come through Results). ``forms`` and
+         *     ``chats`` count every one; ``days`` counts them by day in the campaign's time zone
+         *     (a day with none is left out); ``leads`` are the newest 50.
+         */
+        AdLeadsOut: {
+            /** Chats */
+            chats: number;
+            /** Days */
+            days: components["schemas"]["AdLeadDayOut"][];
+            /** Forms */
+            forms: number;
+            /** Leads */
+            leads: components["schemas"]["AdLeadOut"][];
         };
         /** AdMediaOut */
         AdMediaOut: {
@@ -14422,6 +14529,11 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Lead Form Ref
+             * @description The platform's id of the form in the ad.
+             */
+            lead_form_ref: string | null;
             /** Media */
             media: components["schemas"]["AdMediaOut"][];
             /** Name */
@@ -18198,6 +18310,9 @@ export interface components {
             budget_kind?: ("daily" | "lifetime") | null;
             /** Budget Minor */
             budget_minor?: number | null;
+            chat?: components["schemas"]["ChatIn"] | null;
+            /** Destination */
+            destination?: ("website" | "whatsapp" | "lead_form") | null;
             /** Destination Url */
             destination_url?: string | null;
             /** First Day */
@@ -18206,6 +18321,7 @@ export interface components {
             hypothesis?: string | null;
             /** Last Day */
             last_day?: string | null;
+            lead_form?: components["schemas"]["LeadFormIn"] | null;
             /** Name */
             name?: string | null;
             /** Objective */
@@ -18915,6 +19031,19 @@ export interface components {
             number: number;
             /** Title */
             title: string;
+        };
+        /**
+         * ChatIn
+         * @description A chat ad's opening: the brand's greeting, up to three questions the person taps,
+         *     and the words filled in for them when there are none.
+         */
+        ChatIn: {
+            /** Greeting */
+            greeting: string;
+            /** Ice Breakers */
+            ice_breakers?: string[];
+            /** Prefill */
+            prefill?: string | null;
         };
         /** CheckDay */
         CheckDay: {
@@ -20112,10 +20241,20 @@ export interface components {
             /** Budget Kinds */
             budget_kinds: string[];
             /**
+             * Chat Objectives
+             * @description Objectives whose ads made here open a chat with the brand's WhatsApp number (Meta: click-to-WhatsApp ads); empty when not offered.
+             */
+            chat_objectives: string[];
+            /**
              * Day Most
              * @description The most one day may spend, as a fraction [numerator, denominator] of a daily budget (Meta 5/4, Google 2/1).
              */
             day_most?: number[];
+            /**
+             * Form Objectives
+             * @description Objectives whose ads made here carry a form (Meta: lead ads); empty when not offered.
+             */
+            form_objectives: string[];
             /**
              * Kpis
              * @description Registry KPIs a campaign's own numbers give, so it can be judged on them.
@@ -24920,6 +25059,43 @@ export interface components {
             slots: (components["schemas"]["TextSlot"] | components["schemas"]["ImageSlot"] | components["schemas"]["LogoSlot"] | components["schemas"]["ColourSlot"])[];
             /** Width */
             width: number;
+        };
+        /**
+         * LeadFormIn
+         * @description The form inside a form ad: the contact details it asks for (a phone number or an
+         *     email address at least), up to three questions of the brand's own, the brand's privacy
+         *     policy, the thank-you words, an optional box to agree to marketing (never ticked for
+         *     the person) and the button that opens it.
+         */
+        LeadFormIn: {
+            /**
+             * Button
+             * @default SIGN_UP
+             * @enum {string}
+             */
+            button: "SIGN_UP" | "GET_QUOTE" | "LEARN_MORE" | "APPLY_NOW" | "SUBSCRIBE";
+            /** Consent */
+            consent?: string | null;
+            /**
+             * Consent Channel
+             * @description What a ticked consent box agrees to: offers on it.
+             * @default whatsapp
+             * @enum {string}
+             */
+            consent_channel: "whatsapp" | "email";
+            /** Fields */
+            fields: ("full_name" | "email" | "phone" | "city")[];
+            /**
+             * Privacy Text
+             * @default Privacy policy
+             */
+            privacy_text: string;
+            /** Privacy Url */
+            privacy_url: string;
+            /** Questions */
+            questions?: components["schemas"]["QuestionIn"][];
+            /** Thank You */
+            thank_you: string;
         };
         /** LeadHuntOut */
         LeadHuntOut: {
@@ -30526,6 +30702,13 @@ export interface components {
              * Format: date
              */
             window_start: string;
+        };
+        /** QuestionIn */
+        QuestionIn: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
         };
         /** QuotaIn */
         QuotaIn: {
@@ -38520,11 +38703,19 @@ export interface components {
              * @description The planning campaign.
              */
             campaign_id?: string | null;
+            chat?: components["schemas"]["ChatIn"] | null;
             /**
              * Currency
              * @description The ad account's currency.
              */
             currency: string;
+            /**
+             * Destination
+             * @description Where its ads send people: a website (destination_url), a chat with the brand's WhatsApp number (chat) or a form inside the ad (lead_form).
+             * @default website
+             * @enum {string}
+             */
+            destination: "website" | "whatsapp" | "lead_form";
             /**
              * Destination Url
              * @description Where its ads link.
@@ -38551,6 +38742,7 @@ export interface components {
             last_day: string;
             /** @description Why launch it, on what data, expecting what. */
             launch: components["schemas"]["mos__ads__campaigns__DecisionIn"];
+            lead_form?: components["schemas"]["LeadFormIn"] | null;
             /** Name */
             name: string;
             /**
@@ -41888,6 +42080,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ad_leads_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__leads_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdLeadsOut"];
                 };
             };
             /** @description Validation Error */

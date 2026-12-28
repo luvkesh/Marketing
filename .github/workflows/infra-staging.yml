@@ -41,6 +41,8 @@ jobs:
       TF_INPUT: "0"
       TF_VAR_region: ${{ vars.AWS_REGION || 'ap-south-1' }}
       TF_VAR_domain_name: ${{ vars.DOMAIN_NAME }}
+      # Old host names while the app moves (a JSON list), redirected to DOMAIN_NAME.
+      TF_VAR_previous_domain_names: ${{ vars.PREVIOUS_DOMAIN_NAMES || '[]' }}
       TF_VAR_certificate_arn: ${{ vars.CERTIFICATE_ARN }}
       TF_VAR_oidc_issuer: ${{ vars.OIDC_ISSUER }}
       TF_VAR_oidc_client_id: ${{ vars.OIDC_CLIENT_ID }}

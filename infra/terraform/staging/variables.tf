@@ -14,6 +14,21 @@ variable "domain_name" {
   type        = string
 }
 
+variable "previous_domain_names" {
+  description = <<-EOT
+    Old host names of the web app while it moves to domain_name. The certificate covers them
+    too, and the load balancer sends every request for them on to the same path and query at
+    domain_name (a permanent redirect). Empty them, and delete their DNS records, once the
+    move is done. Only with a requested certificate (certificate_arn empty).
+  EOT
+  type        = list(string)
+  default     = []
+  validation {
+    condition     = !contains(var.previous_domain_names, var.domain_name)
+    error_message = "previous_domain_names must not hold domain_name."
+  }
+}
+
 variable "certificate_arn" {
   description = <<-EOT
     ACM certificate for domain_name in this region. Leave empty and Terraform requests one:

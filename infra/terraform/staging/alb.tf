@@ -34,6 +34,26 @@ resource "aws_lb_listener" "https" {
   }
 }
 
+# A request for an old host name (previous_domain_names) goes on to the same path and query at
+# domain_name. The default action above serves everything else.
+resource "aws_lb_listener_rule" "previous_domains" {
+  count        = length(var.previous_domain_names) > 0 ? 1 : 0
+  listener_arn = aws_lb_listener.https.arn
+  priority     = 10
+  condition {
+    host_header { values = var.previous_domain_names }
+  }
+  action {
+    type = "redirect"
+    redirect {
+      host        = var.domain_name
+      port        = "443"
+      protocol    = "HTTPS"
+      status_code = "HTTP_301"
+    }
+  }
+}
+
 resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.web.arn
   port              = 80
@@ -52,9 +72,10 @@ resource "aws_lb_listener" "http" {
 # Requested here unless certificate_arn is given. DNS validation: the records are an output;
 # the listener waits until ACM has issued the certificate.
 resource "aws_acm_certificate" "web" {
-  count             = var.certificate_arn == "" ? 1 : 0
-  domain_name       = var.domain_name
-  validation_method = "DNS"
+  count                     = var.certificate_arn == "" ? 1 : 0
+  domain_name               = var.domain_name
+  subject_alternative_names = var.previous_domain_names
+  validation_method         = "DNS"
   lifecycle { create_before_destroy = true }
 }
 

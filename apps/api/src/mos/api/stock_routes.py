@@ -41,7 +41,7 @@ def keys_from(settings: Settings) -> stock.StockKeys:
         openverse=settings.stock_openverse,
         openverse_token=value(settings.stock_openverse_token),
         wikimedia=settings.stock_wikimedia,
-        contact=settings.stock_contact,
+        contact=settings.stock_contact or settings.web_base,
     )
 
 

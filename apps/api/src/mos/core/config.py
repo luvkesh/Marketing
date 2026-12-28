@@ -309,7 +309,8 @@ class Settings(BaseSettings):
     # library without its key is off. Openverse and Wikimedia Commons need no key.
     # Freesound's API terms allow free use only for non-commercial purposes: set its key
     # only once Freesound has agreed to commercial use. stock_contact goes in the
-    # User-Agent Wikimedia asks for (a page or address that reaches the operator).
+    # User-Agent Wikimedia asks for (a page or address that reaches the operator); unset,
+    # it is the app's own address (web_base), so moving the app moves it too.
     stock_pexels_key: SecretStr | None = None
     stock_unsplash_key: SecretStr | None = None
     stock_unsplash_app: str = Field(default="autogrowx", pattern=r"^[a-z0-9_-]{1,50}$")
@@ -319,7 +320,7 @@ class Settings(BaseSettings):
     stock_openverse: bool = True
     stock_openverse_token: SecretStr | None = None
     stock_wikimedia: bool = True
-    stock_contact: str = Field(default="https://marketing.aertrip.com", max_length=200)
+    stock_contact: str | None = Field(default=None, max_length=200)
     # Local and CI only: answer every stock library from mos.creative.stock_twin instead.
     stock_twin: bool = False
     # Simulated (practice) platforms keep their state in Redis, so the API and every worker

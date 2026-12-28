@@ -65,6 +65,13 @@ The services start before any image exists. Their tasks keep failing until the f
 ## 4. Deploy
 Run the **Deploy staging** workflow once by hand, or merge to `main`. It builds the images, stops on critical vulnerabilities, migrates the database and creates every database login role and the Temporal schedules, then rolls out the API, the workers and the relay, then the web app.
 
+## Moving to a new address
+The web app's address is one setting, `DOMAIN_NAME`. Everything that names the address follows it: the certificate, `MOS_WEB_URL`, the sign-in and connected-account return addresses, the unsubscribe and pay page addresses, and the addresses the upload and video buckets accept. To move:
+1. Add the new redirect addresses at every sign-in provider first (WorkOS `https://<new>/auth/callback`; Google and Meta `https://<new>/integrations/callback`), keeping the old ones.
+2. Set `DOMAIN_NAME` to the new host and `PREVIOUS_DOMAIN_NAMES` to a JSON list of the old ones, e.g. `["marketing.example.com"]`. The certificate then covers both and the load balancer redirects (301) every request for an old host to the same path at the new one.
+3. Run `step=certificate`, add the new validation record to the new host's DNS (the old host's record stays as it is), then `step=apply` and a deploy. Point a CNAME for the new host at the load balancer. Change `STAGING_URL` in `staging`.
+4. When the old host is no longer needed: set `PREVIOUS_DOMAIN_NAMES` to `[]`, apply, delete the old DNS records and remove the old redirect addresses at the providers. Everyone signs in again once, because a sign-in belongs to one address.
+
 ## What runs
 | Service | Command | Notes |
 |---|---|---|

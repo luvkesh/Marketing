@@ -2,7 +2,6 @@ import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
-import { Art } from "@/components/art";
 import { MoreFields } from "@/components/more-fields";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
@@ -72,10 +71,7 @@ export default async function ReviewMagnet({ params }: { params: Promise<{ org: 
 
       <section className="mb-4 grid gap-3 sm:grid-cols-3" aria-label="The last 30 days" data-testid="review-magnet-numbers">
         <article className="mos-card-hero flex flex-col gap-3 sm:col-span-1">
-          <span className="flex items-center justify-between gap-2">
-            <span className="mos-figure-label">Customers asked, last 30 days</span>
-            <Art name="magnet" size={44} eager />
-          </span>
+          <span className="mos-figure-label">Customers asked, last 30 days</span>
           <span className="mos-figure-value">{numbers.asked}</span>
           <span className="mos-figure-foot">Each with a one-tap link to your Google reviews</span>
         </article>

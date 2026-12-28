@@ -131,9 +131,13 @@ async def test_a_giveaway_opens_draws_fairly_and_keeps_every_redraw_on_record(
     assert pub["id"] in [p["id"] for p in posts]
     # The post's own words, not the fields they are kept in.
     assert all(p["caption"] and "{" not in p["caption"] for p in posts), posts
+    # The post's picture comes along, for the page to show; the giveaway carries it too.
+    picture = next(p["picture_version_id"] for p in posts if p["id"] == pub["id"])
+    assert picture is not None
 
     g = await t.made("marketer", "POST", "/giveaways", body(pub))
     assert (g["status"], g["entries"], g["picks"]) == ("open", 0, [])
+    assert g["picture_version_id"] == picture
     rules = g["rules_text"]
     for words in (
         "No purchase or payment is needed",

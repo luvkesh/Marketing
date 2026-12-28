@@ -13,29 +13,80 @@ fixture: academy-research-sources
 music: upbeat
 narrator: aoede
 icon: notebook-pen
+title_after: guide
 sources:
-  - { title: "Prompting guide 101: a quick-start handbook for effective prompts (Google, Gemini for Google Workspace, April 2024 edition, read 22 Dec 2026)", url: "https://services.google.com/fh/files/misc/gemini-for-google-workspace-prompting-guide-101.pdf" }
+  - { title: "Prompting guide 101: a quick-start handbook for effective prompts (Google, Gemini for Google Workspace, April 2024 edition, read 27 Dec 2026)", url: "https://services.google.com/fh/files/misc/gemini-for-google-workspace-prompting-guide-101.pdf" }
 
 chapters:
   - id: challenge
     title: { en: "Nine words, or twenty-one", hi: "नौ शब्द, या इक्कीस" }
     scenes:
-      - id: hook
+      - id: open
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "From Google's prompting guide", hi: "गूगल की प्रॉम्प्टिंग गाइड से" }
-            title: { en: "How long the best prompts are", hi: "सबसे अच्छे प्रॉम्प्ट कितने लंबे होते हैं" }
-            value: 21
-            prefix: { en: "~", hi: "~" }
-            label: { en: "words, on average, in the most successful prompts", hi: "शब्द, औसतन, सबसे कामयाब प्रॉम्प्ट में" }
-            accent: { en: most successful, hi: सबसे कामयाब }
-            line: 0
-            bars:
-              - { label: { en: "The most successful prompts", hi: "सबसे कामयाब प्रॉम्प्ट" }, value: 21, text: { en: "~21 words", hi: "~21 शब्द" }, best: true, line: 0 }
-              - { label: { en: "What people usually type", hi: "लोग आमतौर पर जो लिखते हैं" }, value: 9, text: { en: "under 9", hi: "9 से कम" }, line: 1 }
-            source: "Google, Prompting guide 101 (Gemini for Google Workspace), April 2024"
+            set: beach
+            tag: { en: "A race · Example", hi: "एक दौड़ · उदाहरण" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.15, narrow: { x: 50, y: 56, zoom: 1.04 } }
+              - { line: 2, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 22, y: 97, h: 56, acts: [{ do: hop, line: 1, word: { en: nine words, hi: नौ शब्द }, amt: 4 }, { do: shake, line: 2, word: { en: Families love, hi: परिवारों को }, after: 0.6, amt: 1 }, { do: dim, line: 2, word: { en: three real, hi: तीन असली }, to: 0.55 }],
+                  tall: { x: 26, y: 97, h: 34 }, square: { x: 20, y: 98, h: 40 } }
+              - { art: hero-researcher, x: 88, y: 97, h: 56, mirror: true, acts: [{ do: hop, line: 1, word: { en: twenty-one, hi: इक्कीस }, amt: 4 }, { do: hop, line: 2, word: { en: three real, hi: तीन असली }, after: 0.3, amt: 8 }, { do: glow, line: 2, word: { en: with a source, hi: स्रोत }, to: 0.8 }],
+                  tall: { x: 74, y: 97, h: 34 }, square: { x: 84, y: 98, h: 40 } }
+            words:
+              - { kind: line, line: 0, word: { en: One job, hi: एक काम }, after: -0.2, text: { en: "Same AI. Same job.", hi: "वही AI। वही काम।" }, accent: { en: Same job., hi: वही काम। }, x: 50, y: 24, w: 150, size: 9.4, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 22, w: 86, size: 9 }, square: { x: 50, y: 20, w: 90, size: 7.4 } }
+              - { kind: count, line: 1, word: { en: nine words, hi: नौ शब्द }, after: -0.2, to: 9, dur: 0.6, label: { en: words, hi: शब्द }, x: 24, y: 24, until: { line: 2, after: -0.15 },
+                  tall: { x: 28, y: 30 }, square: { x: 24, y: 24 } }
+              - { kind: count, line: 1, word: { en: twenty-one, hi: इक्कीस }, after: -0.2, to: 21, dur: 0.9, label: { en: words, hi: शब्द }, accent: { en: words, hi: शब्द }, x: 76, y: 24, until: { line: 2, after: -0.15 },
+                  tall: { x: 72, y: 30 }, square: { x: 76, y: 24 } }
+              - { kind: bubble, line: 2, word: { en: Families love, hi: परिवारों को }, after: -0.3, side: left, text: { en: "Families love beaches!", hi: "परिवारों को बीच पसंद हैं!" }, x: 24, y: 26, w: 40, size: 5, dur: 0.9, until: { line: 2, word: { en: three real, hi: तीन असली }, after: -0.2 },
+                  tall: { x: 30, y: 26, w: 52, size: 4.8 }, square: { x: 25, y: 22, w: 44, size: 4.2 } }
+              - { kind: card, line: 2, word: { en: three real, hi: तीन असली }, after: 0.1, icon: search, text: { en: "Heat in May", hi: "मई की गर्मी" }, note: { en: "Source: 14 parents' messages", hi: "स्रोत: 14 माता-पिता के मैसेज" }, x: 58, y: 18, w: 66, size: 4.4,
+                  tall: { x: 50, y: 34, w: 84, size: 4 }, square: { x: 54, y: 16, w: 56, size: 3.4 } }
+              - { kind: card, line: 2, word: { en: three real, hi: तीन असली }, after: 0.4, icon: search, text: { en: "Is the hotel safe for kids?", hi: "होटल बच्चों के लिए सुरक्षित?" }, note: { en: "Source: 9 parents' messages", hi: "स्रोत: 9 माता-पिता के मैसेज" }, x: 58, y: 38, w: 66, size: 4.4,
+                  tall: { x: 50, y: 46, w: 84, size: 4 }, square: { x: 54, y: 34, w: 56, size: 3.4 } }
+              - { kind: card, line: 2, word: { en: three real, hi: तीन असली }, after: 0.7, icon: search, text: { en: "What does it cost in all?", hi: "कुल ख़र्च कितना?" }, note: { en: "Source: 6 phone calls", hi: "स्रोत: 6 फ़ोन कॉल" }, x: 58, y: 58, w: 66, size: 4.4,
+                  tall: { x: 50, y: 58, w: 84, size: 4 }, square: { x: 54, y: 52, w: 56, size: 3.4 } }
+            fx:
+              - { fx: confetti, line: 2, word: { en: with a source, hi: स्रोत }, at: [74, 40], n: 70, over: true }
+            shade:
+              - { side: top, amt: 0.5, reach: 60 }
+        say:
+          - en: Two copies of the same AI. One job. Find out why parents are not booking the Goa trip.
+            hi: एक ही AI की दो कॉपी। एक काम। पता लगाओ कि माता-पिता गोवा ट्रिप बुक क्यों नहीं कर रहे।
+            speak: { hi: "एक ही ए आई की दो कॉपी। एक काम। पता लगाओ कि माता-पिता गोवा ट्रिप बुक क्यों नहीं कर रहे।" }
+          - en: One gets a question of nine words. The other gets twenty-one.
+            hi: एक को नौ शब्द का सवाल मिलता है। दूसरे को इक्कीस शब्द का।
+          - en: Families love beaches, says the first. The second brings back three real worries, each with a source.
+            hi: परिवारों को बीच पसंद हैं, पहला कहता है। दूसरा तीन असली चिंताएँ लाता है, हर एक का स्रोत भी।
+      - id: guide
+        type: motion
+        motion:
+          template: story
+          data:
+            set: mailroom
+            tag: { en: "Google, Prompting guide 101, April 2024", hi: "Google, Prompting guide 101, अप्रैल 2024" }
+            camera:
+              - { x: 30, y: 56, zoom: 1.2, narrow: { x: 50, y: 56, zoom: 1.05 } }
+              - { line: 0, word: { en: most successful, hi: सबसे कामयाब }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: postman, x: 22, y: 97, h: 76, acts: [{ do: hop, line: 0, word: { en: twenty-one, hi: इक्कीस }, amt: 4 }, { do: shake, line: 1, word: { en: Fewer than nine, hi: नौ से भी कम }, after: 0.2, amt: 1 }, { do: tilt, line: 2, word: { en: only you know, hi: सिर्फ़ आप }, rot: 5 }],
+                  tall: { x: 50, y: 86, h: 46 }, square: { x: 20, y: 98, h: 54 } }
+            words:
+              - { kind: count, line: 0, word: { en: twenty-one, hi: इक्कीस }, after: -0.2, to: 21, prefix: "~", dur: 1.0, label: { en: "words: the most successful prompts", hi: "शब्द: सबसे कामयाब प्रॉम्प्ट" }, accent: { en: most successful, hi: सबसे कामयाब }, x: 64, y: 30,
+                  tall: { x: 50, y: 24 }, square: { x: 54, y: 24 } }
+              - { kind: card, line: 1, word: { en: Fewer than nine, hi: नौ से भी कम }, after: -0.1, icon: message-circle, text: { en: "What people usually type: under 9", hi: "लोग आमतौर पर लिखते हैं: 9 से कम" }, accent: { en: under 9, hi: 9 से कम }, x: 64, y: 56, w: 90, size: 5,
+                  tall: { x: 50, y: 40, w: 86, size: 4.6 }, square: { x: 64, y: 52, w: 62, size: 4 } }
+              - { kind: line, line: 2, word: { en: missing words, hi: सिर्फ़ आप }, after: -0.3, text: { en: "The missing words: what only you know.", hi: "छूटे शब्द: जो सिर्फ़ आप जानते हैं।" }, accent: { en: only you know, hi: सिर्फ़ आप जानते }, x: 64, y: 76, w: 90, size: 5.6,
+                  tall: { x: 50, y: 52, w: 86, size: 5.6 }, square: { x: 64, y: 74, w: 62, size: 4.4 } }
+            fx:
+              - { fx: burst, line: 0, word: { en: twenty-one, hi: इक्कीस }, after: 0.9, at: [64, 28], size: 34, over: true, tall: { at: [50, 22] }, square: { at: [64, 22] } }
+            shade:
+              - { side: right, amt: 0.45, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: Google's guide to prompting its AI at work says something simple. The most successful prompts average around twenty-one words.
             hi: ऑफ़िस के काम में AI को प्रॉम्प्ट देने पर गूगल की गाइड एक सीधी-सी बात कहती है। सबसे कामयाब प्रॉम्प्ट औसतन क़रीब इक्कीस शब्दों के होते हैं।
@@ -45,25 +96,36 @@ chapters:
             speak: { hi: "और लोग आमतौर पर कितना लिखते हैं? नौ से भी कम शब्द। हम ए आई को आधा वाक्य थमाते हैं, फिर अंदाज़ा लगाने का दोष उसी पर डालते हैं!" }
           - en: The missing words are not fancy ones. They are the things only you know about your business.
             hi: जो शब्द छूट जाते हैं, वे कोई भारी-भरकम शब्द नहीं हैं। वे वही बातें हैं जो आपके बिज़नेस के बारे में सिर्फ़ आप जानते हैं।
-      - id: sunrise-goa
+      - id: quiet
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: whatsapp
-            format: chat
-            side: right
-            kicker: { en: "Sunrise Holidays, this week", hi: "Sunrise Holidays, इस हफ़्ते" }
-            title: { en: "They ask. Then they go quiet.", hi: "वे पूछते हैं। फिर चुप हो जाते हैं।" }
-            handle: Sunrise Holidays
-            messages:
-              - { from: them, text: { en: "Hi, is the May Goa family trip still open?", hi: "नमस्ते, क्या मई वाली फ़ैमिली गोवा ट्रिप अभी खुली है?" }, time: "11:02", line: 0 }
-              - { from: us, text: { en: "Yes! 12 seats left. Four nights, one price, no hidden costs.", hi: "जी हाँ! 12 सीटें बाक़ी हैं। चार रातें, एक दाम, कोई छिपा ख़र्च नहीं।" }, time: "11:05", line: 0 }
-              - { from: them, text: { en: "Okay. Will check at home and tell you.", hi: "ठीक है। घर पर पूछकर बताती हूँ।" }, time: "11:09", line: 1 }
-            callouts:
-              - { icon: package, text: { en: "12 seats left on the May Goa trip", hi: "मई की गोवा ट्रिप में 12 सीटें बाक़ी" }, accent: { en: 12 seats left, hi: 12 सीटें बाक़ी }, line: 0 }
-              - { icon: hourglass, text: { en: "Three days later: still no reply", hi: "तीन दिन बाद: अब भी कोई जवाब नहीं" }, accent: { en: no reply, hi: कोई जवाब नहीं }, line: 1 }
-            source: "Example chat, example numbers"
+            set: home
+            tag: { en: "Sunrise Holidays, this week · example", hi: "Sunrise Holidays, इस हफ़्ते · उदाहरण" }
+            camera:
+              - { x: 30, y: 56, zoom: 1.15, narrow: { x: 50, y: 56, zoom: 1.04 } }
+              - { line: 1, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: customer-mum, x: 22, y: 97, h: 74, acts: [{ do: hop, line: 0, word: { en: Parents message, hi: मैसेज करते }, amt: 3 }, { do: tilt, line: 1, word: { en: go quiet, hi: चुप हो }, rot: -4 }, { do: dim, line: 1, word: { en: find out why, hi: पता लगाए }, to: 0.6 }],
+                  tall: { x: 30, y: 86, h: 50 }, square: { x: 20, y: 98, h: 54 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: Parents message, hi: मैसेज करते }, after: -0.2, side: left, text: { en: "Is the May Goa family trip still open?", hi: "क्या मई वाली फ़ैमिली गोवा ट्रिप अभी खुली है?" }, x: 62, y: 18, w: 76, size: 4.4, dur: 1.2, until: { line: 2, after: -0.15 }, 
+                  tall: { x: 50, y: 23, w: 84, size: 4.2 }, square: { x: 62, y: 19, w: 62, size: 3.6 } }
+              - { kind: bubble, line: 0, word: { en: a question or two, hi: एक-दो सवाल }, after: -0.2, side: right, text: { en: "Yes! 12 seats left. Four nights, one price, no hidden costs.", hi: "जी हाँ! 12 सीटें बाक़ी हैं। चार रातें, एक दाम, कोई छिपा ख़र्च नहीं।" }, accent: { en: 12 seats left, hi: 12 सीटें बाक़ी }, x: 62, y: 39, w: 76, size: 4.4, dur: 1.4, until: { line: 2, after: -0.15 }, 
+                  tall: { x: 50, y: 33, w: 84, size: 4.2 }, square: { x: 62, y: 37, w: 62, size: 3.6 } }
+              - { kind: bubble, line: 1, after: -0.1, side: left, text: { en: "Okay. Will check at home and tell you.", hi: "ठीक है। घर पर पूछकर बताती हूँ।" }, x: 62, y: 60, w: 76, size: 4.4, dur: 1.0, until: { line: 2, after: -0.15 }, 
+                  tall: { x: 50, y: 44, w: 84, size: 4.2 }, square: { x: 62, y: 55, w: 62, size: 3.6 } }
+              - { kind: card, line: 1, word: { en: find out why, hi: पता लगाए }, after: -0.6, icon: hourglass, text: { en: "Three days later: no reply", hi: "तीन दिन बाद: कोई जवाब नहीं" }, accent: { en: no reply, hi: कोई जवाब नहीं }, x: 62, y: 79, w: 76, size: 4.6, until: { line: 2, after: -0.15 }, 
+                  tall: { x: 50, y: 54, w: 84, size: 4.4 }, square: { x: 62, y: 72, w: 62, size: 3.8 } }
+              - { kind: bubble, line: 2, word: { en: why do parents, hi: माता-पिता चुप }, after: -0.3, side: left, text: { en: "“Why do parents go quiet?”", hi: "“माता-पिता चुप क्यों हो जाते हैं?”" }, x: 60, y: 28, w: 70, size: 5.6, dur: 1.0,
+                  tall: { x: 50, y: 24, w: 84, size: 5.2 }, square: { x: 60, y: 24, w: 62, size: 4.6 } }
+              - { kind: stamp, style: board, tone: gold, line: 2, word: { en: brief it properly, hi: ठीक से ब्रीफ़ }, text: { en: "Brief it properly", hi: "ठीक से ब्रीफ़ दीजिए" }, x: 60, y: 62, size: 5.9,
+                  tall: { x: 50, y: 44, size: 4.9 }, square: { x: 60, y: 58, size: 4.4 } }
+            fx:
+              - { fx: burst, line: 2, word: { en: brief it properly, hi: ठीक से ब्रीफ़ }, after: 0.18, at: [60, 62], size: 36, over: true, tall: { at: [50, 44] }, square: { at: [60, 58] } }
+            shade:
+              - { side: right, amt: 0.45, reach: 70, tall: { side: top, reach: 62 } }
         say:
           - en: At Sunrise Holidays, the May Goa trip has twelve seats left. That is an example figure. Parents message, and ask a question or two.
             hi: Sunrise Holidays की मई वाली गोवा ट्रिप में बारह सीटें बाक़ी हैं। यह उदाहरण का आँकड़ा है। माता-पिता मैसेज करते हैं, एक-दो सवाल पूछते हैं।
@@ -80,19 +142,47 @@ chapters:
       - id: five-parts
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "What a good brief always says", hi: "अच्छा ब्रीफ़ हमेशा क्या बताता है" }
-            steps:
-              - { icon: building, title: { en: Context, hi: संदर्भ }, note: { en: "Who we are, what happened", hi: "हम कौन हैं, क्या हुआ" }, line: 0 }
-              - { icon: target, title: { en: Goal, hi: लक्ष्य }, note: { en: "The outcome, with a date", hi: "नतीजा, तारीख़ के साथ" }, best: true, line: 1 }
-              - { icon: shield-check, title: { en: Limits, hi: सीमाएँ }, note: { en: "What it must not do or use", hi: "क्या नहीं करना या लेना है" }, line: 2 }
-              - { icon: clipboard-list, title: { en: Output, hi: नतीजे का रूप }, note: { en: "How many, what shape", hi: "कितने, किस रूप में" }, line: 3 }
-              - { icon: search, title: { en: Proof, hi: सबूत }, note: { en: "A source for every claim", hi: "हर दावे का स्रोत" }, line: 4 }
+            set: film-studio
+            tag: { en: "What a good brief always says", hi: "अच्छा ब्रीफ़ हमेशा क्या बताता है" }
+            camera:
+              - { x: 26, y: 58, zoom: 1.2, narrow: { x: 50, y: 58, zoom: 1.04 } }
+              - { line: 0, word: { en: Context, hi: संदर्भ }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: film-director, x: 18, y: 97, h: 72, acts: [{ do: hop, line: 1, amt: 3 }, { do: hop, line: 2, amt: 3 }, { do: hop, line: 3, amt: 3 }, { do: hop, line: 4, word: { en: the proof, hi: सबूत }, amt: 5 }],
+                  tall: { x: 26, y: 94, h: 38 }, square: { x: 16, y: 98, h: 50 } }
+              - { art: chest, x: 80, y: 96, h: 34, enter: rise, idle: none, acts: [{ do: glow, line: 4, word: { en: check the work, hi: काम जाँच }, to: 0.9 }],
+                  tall: { x: 74, y: 96, h: 20 }, square: { x: 80, y: 98, h: 28 } }
+              - { art: icon-building, x: 50, y: 74, h: 28, line: 0, word: { en: Context, hi: संदर्भ }, after: -0.2, enter: pop, idle: float, acts: [{ do: move, line: 1, after: 0.1, x: 80, y: 84, h: 8, dur: 0.8 }, { do: leave, line: 1, after: 0.9, to: down }],
+                  tall: { x: 50, y: 62, h: 16 }, square: { x: 50, y: 70, h: 24 } }
+              - { art: icon-target, x: 50, y: 74, h: 28, line: 1, after: 0.05, enter: pop, idle: float, acts: [{ do: move, line: 2, after: 0.1, x: 80, y: 84, h: 8, dur: 0.8 }, { do: leave, line: 2, after: 0.9, to: down }],
+                  tall: { x: 50, y: 62, h: 16 }, square: { x: 50, y: 70, h: 24 } }
+              - { art: icon-shield-check, x: 50, y: 74, h: 28, line: 2, after: 0.05, enter: pop, idle: float, acts: [{ do: move, line: 3, after: 0.1, x: 80, y: 84, h: 8, dur: 0.8 }, { do: leave, line: 3, after: 0.9, to: down }],
+                  tall: { x: 50, y: 62, h: 16 }, square: { x: 50, y: 70, h: 24 } }
+              - { art: icon-clipboard-list, x: 50, y: 74, h: 28, line: 3, after: 0.05, enter: pop, idle: float, acts: [{ do: move, line: 4, after: 0.1, x: 80, y: 84, h: 8, dur: 0.8 }, { do: leave, line: 4, after: 0.9, to: down }],
+                  tall: { x: 50, y: 62, h: 16 }, square: { x: 50, y: 70, h: 24 } }
+              - { art: icon-search, x: 50, y: 74, h: 28, line: 4, word: { en: the proof, hi: सबूत }, after: -0.2, enter: pop, idle: float, acts: [{ do: move, line: 4, word: { en: check the work, hi: काम जाँच }, after: -0.6, x: 80, y: 84, h: 8, dur: 0.8 }, { do: leave, line: 4, word: { en: check the work, hi: काम जाँच }, after: 0.2, to: down }],
+                  tall: { x: 50, y: 62, h: 16 }, square: { x: 50, y: 70, h: 24 } }
+            words:
+              - { kind: card, line: 0, word: { en: Context, hi: संदर्भ }, after: -0.2, icon: building, text: { en: "Context: who we are, what happened", hi: "संदर्भ: हम कौन हैं, क्या हुआ" }, accent: { en: "Context:", hi: "संदर्भ:" }, x: 56, y: 26, w: 80, size: 4.8, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 30, w: 86, size: 4.4 }, square: { x: 56, y: 24, w: 66, size: 4 } }
+              - { kind: card, line: 1, after: 0.05, icon: target, text: { en: "Goal: the outcome, with a date", hi: "लक्ष्य: नतीजा, तारीख़ के साथ" }, accent: { en: "Goal:", hi: "लक्ष्य:" }, x: 56, y: 26, w: 80, size: 4.8, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 30, w: 86, size: 4.4 }, square: { x: 56, y: 24, w: 66, size: 4 } }
+              - { kind: card, line: 2, after: 0.05, icon: shield-check, text: { en: "Limits: what it must not do or use", hi: "सीमाएँ: क्या नहीं करना या लेना" }, accent: { en: "Limits:", hi: "सीमाएँ:" }, x: 56, y: 26, w: 80, size: 4.8, until: { line: 3, after: -0.15 },
+                  tall: { x: 50, y: 30, w: 86, size: 4.4 }, square: { x: 56, y: 24, w: 66, size: 4 } }
+              - { kind: card, line: 3, after: 0.05, icon: clipboard-list, text: { en: "Output: how many, what shape", hi: "नतीजे का रूप: कितने, किस रूप में" }, accent: { en: "Output:", hi: "नतीजे का रूप:" }, x: 56, y: 26, w: 80, size: 4.8, until: { line: 4, after: -0.15 },
+                  tall: { x: 50, y: 30, w: 86, size: 4.4 }, square: { x: 56, y: 24, w: 66, size: 4 } }
+              - { kind: card, line: 4, word: { en: the proof, hi: सबूत }, after: -0.2, icon: search, text: { en: "Proof: a source for every claim", hi: "सबूत: हर दावे का स्रोत" }, accent: { en: "Proof:", hi: "सबूत:" }, x: 56, y: 26, w: 80, size: 4.8,
+                  tall: { x: 50, y: 30, w: 86, size: 4.4 }, square: { x: 56, y: 24, w: 66, size: 4 } }
+            fx:
+              - { fx: spot, line: 0, at: [18, 70], size: 44, tall: { at: [26, 76] }, square: { at: [16, 72] } }
+              - { fx: burst, line: 4, word: { en: check the work, hi: काम जाँच }, after: 0.3, at: [80, 80], size: 30, over: true, tall: { at: [74, 86] }, square: { at: [80, 84] } }
+            shade:
+              - { side: right, amt: 0.45, reach: 72, tall: { side: top, reach: 62 } }
         say:
-          - en: A good brief, to a person or to an AI, answers five questions. Context. Who are we, and what just happened?
-            hi: अच्छा ब्रीफ़, इंसान के लिए हो या AI के लिए, पाँच सवालों के जवाब देता है। संदर्भ। हम कौन हैं, और अभी क्या हुआ?
-            speak: { hi: "अच्छा ब्रीफ़, इंसान के लिए हो या ए आई के लिए, पाँच सवालों के जवाब देता है। संदर्भ। हम कौन हैं, और अभी क्या हुआ?" }
+          - en: A good brief answers five questions. Context. Who are we, and what just happened?
+            hi: अच्छा ब्रीफ़ पाँच सवालों के जवाब देता है। संदर्भ। हम कौन हैं, और अभी क्या हुआ?
           - en: The goal. The outcome you want, and by when.
             hi: लक्ष्य। आपको कौन-सा नतीजा चाहिए, और कब तक।
           - en: The limits. What it must not do, promise or use.
@@ -102,31 +192,54 @@ chapters:
             hi: नतीजे का रूप। तीन बातें, एक छोटी लिस्ट, एक पेज। बताइए कि जवाब किस रूप में चाहिए।
           - en: And the proof. A source for every claim. That last part is how you will check the work later.
             hi: और सबूत। हर दावे का एक स्रोत। इसी आख़िरी हिस्से से आप बाद में काम जाँच पाएँगे।
-      - id: guide-quote
+      - id: natural
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            brand: google
-            text: { en: "“Use natural language. Write as if you're speaking to another person.”", hi: "“आम बोलचाल की भाषा लिखिए। ऐसे लिखिए जैसे किसी इंसान से बात कर रहे हों।”" }
-            accent: { en: speaking to another person, hi: किसी इंसान से बात कर रहे हों }
-            who: Google
-            role: { en: "Prompting guide 101, quick tips", hi: "Prompting guide 101, छोटे सुझाव" }
-            source: "Google, Prompting guide 101 (Gemini for Google Workspace), April 2024"
-            line: 0
+            set: pub
+            tag: { en: "Google, Prompting guide 101, quick tips", hi: "Google, Prompting guide 101, छोटे सुझाव" }
+            camera:
+              - { x: 70, y: 56, zoom: 1.15, narrow: { x: 50, y: 56, zoom: 1.04 } }
+              - { line: 0, word: { en: Google's guide, hi: गूगल की गाइड }, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: publican, x: 78, y: 97, h: 76, acts: [{ do: tilt, line: 0, word: { en: another person, hi: इंसान से }, rot: -5 }, { do: hop, line: 0, word: { en: another person, hi: इंसान से }, after: 0.5, amt: 3 }],
+                  tall: { x: 50, y: 87, h: 44 }, square: { x: 80, y: 98, h: 54 } }
+            words:
+              - { kind: line, line: 0, word: { en: Google's guide, hi: गूगल की गाइड }, after: 0.2, text: { en: "“Use natural language. Write as if you're speaking to another person.”", hi: "“आम बोलचाल की भाषा लिखिए। ऐसे लिखिए जैसे किसी इंसान से बात कर रहे हों।”" }, accent: { en: speaking to another person, hi: किसी इंसान से बात कर रहे हों }, x: 5.5, y: 44, at: left, style: left, w: 96, size: 7,
+                  tall: { x: 50, y: 30, at: center, w: 84, size: 6 }, square: { x: 5, y: 34, w: 66, size: 5.6 } }
+            shade:
+              - { side: left, amt: 0.6, reach: 70, tall: { side: top, reach: 62 } }
         say:
           - en: You need no special words for any of this. Google's guide says, write as if you are speaking to another person.
             hi: इसके लिए किसी ख़ास शब्द की ज़रूरत नहीं। गूगल की गाइड कहती है, ऐसे लिखिए जैसे किसी इंसान से बात कर रहे हों।
       - id: what-ai-knows
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Why context matters", hi: "संदर्भ क्यों ज़रूरी है" }
-            lines:
-              - { text: { en: "AI knows marketing.", hi: "AI मार्केटिंग जानता है।" }, line: 0 }
-              - { text: { en: "Not your Goa trip.", hi: "आपकी गोवा ट्रिप नहीं।" }, accent: { en: your Goa trip, hi: आपकी गोवा ट्रिप }, line: 1 }
-              - { text: { en: "One honest sentence for each part.", hi: "हर हिस्से के लिए एक सच्चा वाक्य।" }, small: true, line: 2 }
+            set: beach
+            tag: { en: "Why context matters", hi: "संदर्भ क्यों ज़रूरी है" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: Goa trip, hi: गोवा ट्रिप }, after: -0.3, x: 40, y: 58, zoom: 1.1, dur: 0.8, narrow: { x: 50, y: 56, zoom: 1.04 } }
+              - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 50, y: 97, h: 62, acts: [{ do: hop, line: 0, word: { en: marketing, hi: मार्केटिंग }, amt: 4 }, { do: tilt, line: 1, word: { en: nothing, hi: कुछ नहीं }, rot: 6 }, { do: tilt, line: 2, rot: 0 }, { do: hop, line: 2, word: { en: complete, hi: पूरा }, amt: 6 }],
+                  tall: { x: 50, y: 88, h: 40 }, square: { x: 50, y: 98, h: 48 } }
+              - { art: icon-library, x: 22, y: 95, h: 20, line: 0, word: { en: marketing, hi: मार्केटिंग }, after: -0.2, enter: drop, idle: none, acts: [{ do: leave, line: 1, word: { en: nothing, hi: कुछ नहीं }, to: down }],
+                  tall: { x: 20, y: 88, h: 12 }, square: { x: 20, y: 96, h: 16 } }
+            words:
+              - { kind: card, line: 0, word: { en: marketing, hi: मार्केटिंग }, icon: library, text: { en: "Marketing in general: yes", hi: "आम मार्केटिंग: हाँ" }, x: 24, y: 40, w: 50, size: 5,
+                  tall: { x: 50, y: 30, w: 84, size: 4.8 }, square: { x: 24, y: 40, w: 44, size: 4 } }
+              - { kind: card, line: 1, word: { en: Goa trip, hi: गोवा ट्रिप }, icon: compass, text: { en: "Your Goa trip: no idea", hi: "आपकी गोवा ट्रिप: कुछ पता नहीं" }, accent: { en: no idea, hi: कुछ पता नहीं }, x: 76, y: 40, w: 50, size: 5,
+                  tall: { x: 50, y: 39, w: 84, size: 4.8 }, square: { x: 76, y: 40, w: 44, size: 4 } }
+              - { kind: line, line: 2, word: { en: One honest sentence, hi: एक सच्चा वाक्य }, after: -0.2, text: { en: "One honest sentence for each part.", hi: "हर हिस्से के लिए एक सच्चा वाक्य।" }, accent: { en: One honest sentence, hi: एक सच्चा वाक्य }, x: 50, y: 20, w: 150, size: 7.4,
+                  tall: { x: 50, y: 20, w: 86, size: 6.4 }, square: { x: 50, y: 18, w: 90, size: 5.6 } }
+            fx:
+              - { fx: burst, line: 2, word: { en: complete, hi: पूरा }, at: [50, 20], size: 34, over: true, tall: { at: [50, 20] }, square: { at: [50, 18] } }
+            shade:
+              - { side: top, amt: 0.5, reach: 62 }
         say:
           - en: AI already knows marketing in general.
             hi: मार्केटिंग की आम बातें AI पहले से जानता है।
@@ -142,29 +255,48 @@ chapters:
       - id: weak-strong
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Five words, or a brief", hi: "छोटा सवाल, या एक ब्रीफ़" }
-            left:
-              label: { en: Five words, hi: छोटा सवाल }
-              text: { en: "“Why aren't parents booking Goa?”", hi: "“माता-पिता गोवा बुक क्यों नहीं कर रहे?”" }
-              note: { en: "Which parents? Which trip? Says who?", hi: "कौन-से माता-पिता? कौन-सी ट्रिप? किसके हिसाब से?" }
-              line: 0
-            right:
-              label: { en: A brief, hi: एक ब्रीफ़ }
-              text: { en: "“We are a family travel agency in Pune. We want 12 more bookings for our May Goa trip by 15 April. What worries parents most about a May beach trip? Use only our sources. Give three findings, each with its source.”", hi: "“हम पुणे की एक फ़ैमिली ट्रैवल एजेंसी हैं। 15 अप्रैल तक मई की गोवा ट्रिप के लिए 12 और बुकिंग चाहिए। मई की बीच ट्रिप को लेकर माता-पिता को सबसे ज़्यादा किस बात की चिंता होती है? सिर्फ़ हमारे स्रोत लीजिए। तीन बातें बताइए, हर एक का स्रोत भी।”" }
-              accent: { en: "each with its source", hi: "हर एक का स्रोत भी" }
-              line: 1
-            verdict: { text: { en: "Context, goal, limit, output, proof", hi: "संदर्भ, लक्ष्य, सीमा, नतीजे का रूप, सबूत" }, line: 3 }
-            source: "Example brief, example number"
+            set: mailroom
+            tag: { en: "Five words, or a brief · Example", hi: "छोटा सवाल, या एक ब्रीफ़ · उदाहरण" }
+            camera:
+              - { x: 30, y: 52, zoom: 1.15, narrow: { x: 50, y: 50, zoom: 1.0 } }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: postman, x: 38, y: 97, h: 54, acts: [{ do: shake, line: 0, word: { en: must guess, hi: अंदाज़ा }, amt: 1 }, { do: hop, line: 3, word: { en: Nothing left, hi: कुछ नहीं बचा }, amt: 7 }],
+                  tall: { x: 80, y: 97, h: 30 }, square: { x: 12, y: 98, h: 30 } }
+              - { art: icon-mail, x: 24, y: 80, h: 10, line: 0, after: 0.2, enter: drop, idle: float, tall: { x: 20, y: 86, h: 8 }, square: { x: 92, y: 94, h: 7 } }
+              - { art: icon-mail, x: 12, y: 90, h: 14, line: 1, after: -0.2, enter: drop, idle: float, acts: [{ do: glow, line: 3, word: { en: Nothing left, hi: कुछ नहीं बचा }, to: 0.8 }], tall: { x: 22, y: 92, h: 14 }, square: { x: 30, y: 93, h: 9 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: Why aren't, hi: माता-पिता गोवा }, after: -0.3, side: left, text: { en: "“Why aren't parents booking Goa?”", hi: "“माता-पिता गोवा बुक क्यों नहीं कर रहे?”" }, x: 25, y: 34, w: 44, size: 5, dur: 1.0, until: { line: 1, after: -0.15 },
+                  tall: { x: 54, y: 24, w: 74, size: 4.6 }, square: { x: 25, y: 30, w: 44, size: 4 } }
+              - { kind: stamp, line: 0, word: { en: must guess, hi: अंदाज़ा }, text: { en: "Which? Says who?", hi: "कौन-से? किसके हिसाब से?" }, x: 25, y: 56, size: 5.6, rot: -8, until: { line: 1, after: -0.15 },
+                  tall: { x: 54, y: 33, size: 5 }, square: { x: 28, y: 52, size: 3.4 } }
+              - { kind: card, line: 1, word: { en: Who we are, hi: हम कौन हैं }, after: -0.2, icon: building, text: { en: "Family travel agency, Pune", hi: "पुणे की फ़ैमिली ट्रैवल एजेंसी" }, x: 70, y: 14, w: 72, size: 4,
+                  tall: { x: 50, y: 42, w: 90, size: 3.5 }, square: { x: 57, y: 20, w: 60, size: 3.2 } }
+              - { kind: card, line: 1, word: { en: Twelve more, hi: बारह और }, after: -0.2, icon: target, text: { en: "12 more May Goa bookings by 15 April", hi: "15 अप्रैल तक मई गोवा की 12 और बुकिंग" }, x: 70, y: 29, w: 72, size: 4,
+                  tall: { x: 50, y: 50, w: 90, size: 3.5 }, square: { x: 57, y: 34, w: 60, size: 3.2 } }
+              - { kind: card, line: 1, word: { en: what worries, hi: किस बात की चिंता }, after: -0.2, icon: message-circle, text: { en: "What worries parents most?", hi: "माता-पिता की सबसे बड़ी चिंता?" }, x: 70, y: 44, w: 72, size: 4,
+                  tall: { x: 50, y: 58, w: 90, size: 3.5 }, square: { x: 57, y: 48, w: 60, size: 3.2 } }
+              - { kind: card, line: 2, word: { en: Only our sources, hi: सिर्फ़ हमारे स्रोत }, after: -0.2, icon: shield-check, text: { en: "Only our sources", hi: "सिर्फ़ हमारे स्रोत" }, x: 70, y: 59, w: 72, size: 4,
+                  tall: { x: 50, y: 66, w: 90, size: 3.5 }, square: { x: 57, y: 62, w: 60, size: 3.2 } }
+              - { kind: card, line: 2, word: { en: Three findings, hi: तीन बातें }, after: -0.2, icon: scroll-text, text: { en: "Three findings, each with its source", hi: "तीन बातें, हर एक का स्रोत" }, x: 70, y: 74, w: 72, size: 4,
+                  tall: { x: 50, y: 74, w: 90, size: 3.5 }, square: { x: 57, y: 76, w: 60, size: 3.2 } }
+              - { kind: stamp, tone: good, line: 3, word: { en: Five parts, hi: पाँच हिस्से }, text: { en: "5 parts", hi: "5 हिस्से" }, x: 72, y: 90, size: 6.4, rot: 4,
+                  tall: { x: 50, y: 34, size: 6 }, square: { x: 62, y: 90, size: 4.6 } }
+            fx:
+              - { fx: burst, line: 3, word: { en: Five parts, hi: पाँच हिस्से }, after: 0.18, at: [72, 90], size: 34, over: true, tall: { at: [50, 34] }, square: { at: [62, 90] } }
+              - { fx: confetti, line: 3, word: { en: Nothing left, hi: कुछ नहीं बचा }, at: [72, 50], n: 70, over: true, tall: { at: [50, 60] } }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
-          - en: Here is the five-word version. Why aren't parents booking Goa? The AI must guess which parents, which trip, and on whose word.
-            hi: यह रहा छोटा-सा सवाल। माता-पिता गोवा बुक क्यों नहीं कर रहे? AI को अंदाज़ा लगाना पड़ेगा कि कौन-से माता-पिता, कौन-सी ट्रिप, और किसके कहने पर।
-            speak: { hi: "यह रहा छोटा-सा सवाल। माता-पिता गोवा बुक क्यों नहीं कर रहे? ए आई को अंदाज़ा लगाना पड़ेगा कि कौन-से माता-पिता, कौन-सी ट्रिप, और किसके कहने पर।" }
+          - en: The five-word version. Why aren't parents booking Goa? The AI must guess which parents, which trip, and on whose word.
+            hi: पहले छोटा-सा सवाल। माता-पिता गोवा बुक क्यों नहीं कर रहे? AI को अंदाज़ा लगाना पड़ेगा कि कौन-से माता-पिता, कौन-सी ट्रिप, और किसके कहने पर।
+            speak: { hi: "पहले छोटा-सा सवाल। माता-पिता गोवा बुक क्यों नहीं कर रहे? ए आई को अंदाज़ा लगाना पड़ेगा कि कौन-से माता-पिता, कौन-सी ट्रिप, और किसके कहने पर।" }
           - en: Now the brief. Who we are. Twelve more bookings by the fifteenth of April. And the real question, what worries parents.
             hi: अब ब्रीफ़। हम कौन हैं। पंद्रह अप्रैल तक बारह और बुकिंग। और असली सवाल, माता-पिता को किस बात की चिंता है।
-          - en: Then the limit, only our sources. And the output, three findings, each with its source.
-            hi: फिर सीमा, सिर्फ़ हमारे स्रोत। और नतीजे का रूप, तीन बातें, हर एक का स्रोत भी।
+          - en: Only our sources. Three findings, each with its source.
+            hi: सिर्फ़ हमारे स्रोत। तीन बातें, हर एक का स्रोत भी।
           - en: About forty words. Five parts. Nothing left to guess.
             hi: क़रीब पचास शब्द। पाँच हिस्से। अंदाज़े के लिए कुछ नहीं बचा।
       - id: ask-page
@@ -196,22 +328,32 @@ chapters:
       - id: reply
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: autogrowx
-            format: chat
-            side: right
-            kicker: { en: Example, hi: उदाहरण }
-            title: { en: "Your brief, turned into a request", hi: "आपका ब्रीफ़, एक रिक्वेस्ट बनकर" }
-            handle: AutoGrow X
-            messages:
-              - { from: them, text: { en: "I can pass this to the research agent. It reads only your research sources, and each finding waits for you to accept it.", hi: "मैं यह रिसर्च एजेंट को दे सकता हूँ। वह सिर्फ़ आपके रिसर्च स्रोत पढ़ता है, और हर बात आपके मानने तक रुकी रहती है।" }, time: "10:31", line: 0 }
-              - { from: them, text: { en: "For you to confirm. Ask the research agent: “What worries parents most about a May beach trip? Three findings, each with its source.”", hi: "For you to confirm. Ask the research agent: “मई की बीच ट्रिप को लेकर माता-पिता को सबसे ज़्यादा किस बात की चिंता है? तीन बातें, हर एक का स्रोत भी।”" }, button: { en: Confirm, hi: Confirm }, time: "10:31", line: 1 }
-            callouts:
-              - { icon: binoculars, text: { en: "The right helper for the job", hi: "काम के लिए सही हेल्पर" }, line: 0 }
-              - { icon: search, text: { en: "Read the request, word by word", hi: "रिक्वेस्ट को शब्द-दर-शब्द पढ़िए" }, accent: { en: word by word, hi: शब्द-दर-शब्द }, line: 1 }
-              - { icon: lightbulb, text: { en: "A part is missing? Not now, and ask again", hi: "कोई हिस्सा छूटा? Not now, और फिर पूछिए" }, line: 2 }
-            source: "Example chat"
+            set: vault
+            tag: { en: "Example: your brief, turned into a request", hi: "उदाहरण: आपका ब्रीफ़, एक रिक्वेस्ट बनकर" }
+            camera:
+              - { x: 26, y: 56, zoom: 1.2, narrow: { x: 50, y: 56, zoom: 1.04 } }
+              - { line: 0, after: 1.2, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: hero-assistant, x: 22, y: 97, h: 72, acts: [{ do: hop, line: 0, word: { en: pass your brief, hi: रिसर्चर को देने }, amt: 3 }, { do: tilt, line: 1, word: { en: word by word, hi: शब्द-दर-शब्द }, rot: 4 }, { do: tilt, line: 2, rot: 0 }],
+                  tall: { x: 28, y: 87, h: 42 }, square: { x: 20, y: 98, h: 52 } }
+              - { art: hero-researcher, x: 86, y: 97, h: 54, line: 0, word: { en: AI researcher, hi: AI रिसर्चर }, after: -0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: really get, hi: असल में }, amt: 4 }],
+                  tall: { x: 76, y: 88, h: 34 }, square: { x: 86, y: 98, h: 40 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: pass your brief, hi: रिसर्चर को देने }, after: -0.4, side: left, text: { en: "I can pass this to the research agent. It reads only your sources.", hi: "मैं यह रिसर्च एजेंट को दे सकता हूँ। वह सिर्फ़ आपके स्रोत पढ़ता है।" }, x: 56, y: 26, w: 76, size: 5, dur: 2.0, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 26, w: 84, size: 4.6 }, square: { x: 58, y: 20, w: 64, size: 4 } }
+              - { kind: card, line: 1, after: -0.1, icon: badge-check, text: { en: "For you to confirm", hi: "For you to confirm" }, note: { en: "“What worries parents most about a May beach trip? Three findings, each with its source.”", hi: "“मई की बीच ट्रिप को लेकर माता-पिता को सबसे ज़्यादा किस बात की चिंता है? तीन बातें, हर एक का स्रोत भी।”" }, x: 56, y: 32, w: 76, size: 5,
+                  tall: { x: 50, y: 26, w: 84, size: 4.6 }, square: { x: 58, y: 26, w: 64, size: 4 } }
+              - { kind: stamp, line: 2, word: { en: do not confirm, hi: Confirm मत }, text: { en: "Part missing?", hi: "कुछ छूटा?" }, x: 56, y: 60, size: 7.4, rot: -6,
+                  tall: { x: 50, y: 50, size: 6.6 }, square: { x: 58, y: 56, size: 5.6 } }
+              - { kind: card, line: 2, word: { en: Not now, hi: Not now }, after: -0.2, icon: circle-pause, text: { en: "Not now, then ask again", hi: "Not now, फिर दोबारा पूछिए" }, accent: { en: ask again, hi: दोबारा पूछिए }, x: 56, y: 78, w: 60, size: 4.8,
+                  tall: { x: 50, y: 62, w: 76, size: 4.6 }, square: { x: 56, y: 76, w: 46, size: 3.6 } }
+            fx:
+              - { fx: beam, line: 1, word: { en: really get, hi: असल में }, after: -0.3, path: [[56, 44], [86, 60]], tall: { path: [[50, 36], [76, 62]] }, square: { path: [[58, 38], [86, 64]] } }
+              - { fx: quake, line: 2, word: { en: do not confirm, hi: Confirm मत }, after: 0.18, amt: 0.6 }
+            shade:
+              - { side: top, amt: 0.5, reach: 62 }
         say:
           - en: For example, Ask can offer to pass your brief to the AI researcher, and tell you how that works.
             hi: उदाहरण के लिए, Ask आपका ब्रीफ़ AI रिसर्चर को देने की पेशकश कर सकता है, और बता सकता है कि यह कैसे काम करता है।
@@ -252,15 +394,33 @@ chapters:
       - id: review
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Hold the findings against your brief", hi: "जो बातें लौटें, उन्हें ब्रीफ़ से मिलाइए" }
-            items:
-              - { icon: building, text: { en: "About your business, not travel in general", hi: "आपके बिज़नेस के बारे में, आम ट्रैवल पर नहीं" }, tone: do, line: 0 }
-              - { icon: target, text: { en: "Serves your goal and date", hi: "आपके लक्ष्य और तारीख़ के काम की" }, tone: do, line: 1 }
-              - { icon: shield-check, text: { en: "Kept your limits", hi: "आपकी सीमाएँ मानीं" }, tone: do, line: 1 }
-              - { icon: search, text: { en: "Every finding cites a source you can open", hi: "हर बात का स्रोत है, जिसे आप खोल सकें" }, accent: { en: a source you can open, hi: स्रोत }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "Accepting a finding you cannot trace", hi: "ऐसी बात मानना जिसका स्रोत न मिले" }, tone: dont, line: 3 }
+            set: lab
+            tag: { en: "Hold the findings against your brief", hi: "जो बातें लौटें, उन्हें ब्रीफ़ से मिलाइए" }
+            camera:
+              - { x: 74, y: 56, zoom: 1.15, narrow: { x: 50, y: 56, zoom: 1.04 } }
+              - { line: 0, after: 0.6, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: inspector, x: 80, y: 97, h: 76, acts: [{ do: tilt, line: 0, word: { en: your business, hi: आपके बिज़नेस }, rot: -4 }, { do: hop, line: 1, word: { en: keep your limits, hi: सीमाएँ मानती }, amt: 3 }, { do: tilt, line: 2, word: { en: a source, hi: स्रोत }, rot: 4 }, { do: shake, line: 3, word: { en: only an opinion, hi: सिर्फ़ एक राय }, after: 0.2 }],
+                  tall: { x: 76, y: 92, h: 36 }, square: { x: 82, y: 98, h: 54 } }
+            words:
+              - { kind: card, line: 0, word: { en: your business, hi: आपके बिज़नेस }, after: -0.2, icon: search, text: { en: "“Parents worry about the heat in May.”", hi: "“माता-पिता को मई की गर्मी की चिंता है।”" }, note: { en: "Source: 14 parents' messages · example", hi: "स्रोत: 14 माता-पिता के मैसेज · उदाहरण" }, x: 36, y: 30, w: 80, size: 5, until: { line: 3, after: -0.15 },
+                  tall: { x: 50, y: 22, w: 86, size: 4.6 }, square: { x: 36, y: 24, w: 62, size: 4 } }
+              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: travel in general, hi: आम ट्रैवल }, after: 0.1, text: { en: "Our business", hi: "हमारा बिज़नेस" }, x: 24, y: 53, size: 5, rot: -2, until: { line: 3, after: -0.15 },
+                  tall: { x: 36, y: 36, size: 4.4 }, square: { x: 32, y: 44, size: 4.2 } }
+              - { kind: stamp, style: luggage, tone: good, line: 1, word: { en: keep your limits, hi: सीमाएँ मानती }, text: { en: "Goal, date, limits", hi: "लक्ष्य, तारीख़, सीमाएँ" }, x: 34, y: 68, size: 5, rot: -2, until: { line: 3, after: -0.15 },
+                  tall: { x: 36, y: 46, size: 4.4 }, square: { x: 32, y: 57, size: 4.2 } }
+              - { kind: stamp, style: luggage, tone: good, line: 2, word: { en: a source, hi: स्रोत }, after: 0.2, text: { en: "Source opens", hi: "स्रोत खुलता है" }, x: 26, y: 83, size: 5, rot: -2, until: { line: 3, after: -0.15 },
+                  tall: { x: 36, y: 56, size: 4.4 }, square: { x: 32, y: 70, size: 4.2 } }
+              - { kind: card, line: 3, after: -0.1, icon: message-quote, text: { en: "“Parents prefer hill stations.”", hi: "“माता-पिता को हिल स्टेशन ज़्यादा पसंद हैं।”" }, note: { en: "Source: none", hi: "स्रोत: कोई नहीं" }, x: 36, y: 30, w: 80, size: 5,
+                  tall: { x: 50, y: 22, w: 86, size: 4.6 }, square: { x: 36, y: 24, w: 62, size: 4 } }
+              - { kind: stamp, style: board, line: 3, word: { en: only an opinion, hi: सिर्फ़ एक राय }, text: { en: "Only an opinion", hi: "सिर्फ़ एक राय" }, x: 36, y: 56, size: 5.9,
+                  tall: { x: 50, y: 38, size: 5.2 }, square: { x: 36, y: 50, size: 4.4 } }
+            fx:
+              - { fx: quake, line: 3, word: { en: only an opinion, hi: सिर्फ़ एक राय }, after: 0.18, amt: 0.8 }
+            shade:
+              - { side: left, amt: 0.5, reach: 70, tall: { side: top, reach: 62 } }
         say:
           - en: When findings come back, hold them against your brief. Are they about your business, or about travel in general?
             hi: जब बातें लौटकर आएँ, तो उन्हें अपने ब्रीफ़ से मिलाइए। वे आपके बिज़नेस के बारे में हैं, या आम ट्रैवल के बारे में?
@@ -278,14 +438,32 @@ chapters:
       - id: template
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Copy this, fill the blanks", hi: "इसे कॉपी कीजिए, ख़ाली जगह भरिए" }
-            steps:
-              - { icon: building, title: { en: "We are…", hi: "हम… हैं" }, note: { en: "and this just happened…", hi: "और अभी यह हुआ…" }, line: 0 }
-              - { icon: target, title: { en: "We want…", hi: "हमें… चाहिए" }, note: { en: "by this date…", hi: "इस तारीख़ तक…" }, line: 0 }
-              - { icon: shield-check, title: { en: "Do not…", hi: "… मत कीजिए" }, note: { en: "Use only…", hi: "सिर्फ़ … लीजिए" }, line: 1 }
-              - { icon: clipboard-list, title: { en: "Give me…", hi: "मुझे… दीजिए" }, note: { en: "with a source for each", hi: "हर एक के स्रोत के साथ" }, best: true, line: 2 }
+            set: hills
+            tag: { en: "Copy this, fill the blanks", hi: "इसे कॉपी कीजिए, ख़ाली जगह भरिए" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya, x: 16, y: 97, h: 62, acts: [{ do: hop, line: 3, word: { en: no follow-up, hi: कुछ और }, amt: 4 }, { do: swap, line: 4, word: { en: ready to go, hi: फिर से तैयार }, art: priya-happy }, { do: hop, line: 4, word: { en: ready to go, hi: फिर से तैयार }, after: 0.1, amt: 7 }],
+                  tall: { x: 22, y: 88, h: 36 }, square: { x: 14, y: 98, h: 46 } }
+              - { art: billboard, x: 60, y: 82, h: 66, idle: none, tall: { x: 56, y: 62, h: 40 }, square: { x: 60, y: 82, h: 58 } }
+            words:
+              - { kind: sign, line: 0, word: { en: We are, hi: हम यह हैं }, text: { en: "We are… and this just happened…", hi: "हम… हैं, और अभी यह हुआ…" }, accent: { en: "We are…", hi: "हम… हैं," }, x: 60, y: 30, w: 92, size: 4.6,
+                  tall: { x: 56, y: 36, w: 62, size: 3.6 }, square: { x: 60, y: 30, w: 62, size: 3.6 } }
+              - { kind: sign, line: 0, word: { en: We want, hi: हमें यह }, text: { en: "We want… by this date…", hi: "हमें… चाहिए, इस तारीख़ तक…" }, accent: { en: "We want…", hi: "हमें… चाहिए," }, x: 60, y: 39, w: 92, size: 4.6,
+                  tall: { x: 56, y: 42, w: 62, size: 3.6 }, square: { x: 60, y: 39, w: 62, size: 3.6 } }
+              - { kind: sign, line: 1, text: { en: "Do not… Use only…", hi: "… मत कीजिए। सिर्फ़ … लीजिए।" }, accent: { en: "Do not…", hi: "… मत कीजिए।" }, x: 60, y: 48, w: 92, size: 4.6,
+                  tall: { x: 56, y: 48, w: 62, size: 3.6 }, square: { x: 60, y: 48, w: 62, size: 3.6 } }
+              - { kind: sign, line: 2, text: { en: "Give me… with a source for each.", hi: "मुझे… दीजिए, हर एक के स्रोत के साथ।" }, accent: { en: "Give me…", hi: "मुझे… दीजिए," }, x: 60, y: 57, w: 92, size: 4.6,
+                  tall: { x: 56, y: 54, w: 62, size: 3.6 }, square: { x: 60, y: 57, w: 62, size: 3.6 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 4, word: { en: Save that brief, hi: सँभालकर }, text: { en: "Saved", hi: "सँभाल लिया" }, x: 82, y: 22, size: 6.3, rot: 3,
+                  tall: { x: 74, y: 24, size: 5.8 }, square: { x: 80, y: 18, size: 5.0 } }
+            fx:
+              - { fx: burst, line: 4, word: { en: Save that brief, hi: सँभालकर }, after: 0.18, at: [82, 22], size: 30, over: true, tall: { at: [74, 24] }, square: { at: [80, 18] } }
+              - { fx: confetti, line: 4, word: { en: ready to go, hi: फिर से तैयार }, at: [50, 50], n: 90, over: true }
+            shade:
+              - { side: top, amt: 0.4, reach: 50 }
         say:
           - en: Here is a brief you can reuse for anything. We are, and this just happened. We want this, by this date.
             hi: यह रहा एक ब्रीफ़ जो हर काम में चलेगा। हम यह हैं, और अभी यह हुआ। हमें यह चाहिए, इस तारीख़ तक।
@@ -301,13 +479,29 @@ chapters:
       - id: next
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "You can now", hi: "अब आप यह कर सकते हैं" }
-            lines:
-              - { text: { en: "Brief the AI in five short parts.", hi: "AI को पाँच छोटे हिस्सों में ब्रीफ़ देना।" }, accent: { en: five short parts, hi: पाँच छोटे हिस्सों }, line: 0 }
-              - { text: { en: "Check it heard all five.", hi: "जाँचना कि उसने पाँचों सुने।" }, line: 0 }
-              - { text: { en: "Next: AI hits targets. Even the wrong ones.", hi: "आगे: AI निशाना लगा देता है। ग़लत वाला भी।" }, small: true, line: 1 }
+            set: stage
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: Even the wrong, hi: ग़लत निशाना }, after: -0.3, x: 70, y: 56, zoom: 1.15, dur: 0.6, narrow: { x: 50, y: 52, zoom: 1.04 } }
+            cast:
+              - { art: hero-copywriter, x: 22, y: 97, h: 62, acts: [{ do: hop, line: 0, word: { en: five short parts, hi: पाँच छोटे }, amt: 4 }],
+                  tall: { x: 24, y: 88, h: 38 }, square: { x: 20, y: 98, h: 46 } }
+              - { art: target, x: 80, y: 95, h: 50, line: 1, word: { en: hitting targets, hi: निशाना लगाने }, after: -0.4, enter: fade, idle: none, acts: [{ do: hop, line: 1, word: { en: Even the wrong, hi: ग़लत निशाना }, after: 0.3, amt: 1, dur: 0.25 }],
+                  tall: { x: 74, y: 86, h: 34 }, square: { x: 80, y: 96, h: 40 } }
+            words:
+              - { kind: line, line: 0, word: { en: five short parts, hi: पाँच छोटे }, after: -0.3, text: { en: "Five short parts. A different answer.", hi: "पाँच छोटे हिस्से। जवाब बिल्कुल अलग।" }, accent: { en: A different answer., hi: जवाब बिल्कुल अलग। }, x: 50, y: 26, w: 150, size: 8.4, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 26, w: 86, size: 8.4 }, square: { x: 50, y: 22, w: 90, size: 6.6 } }
+              - { kind: stamp, style: board, line: 1, word: { en: Even the wrong, hi: ग़लत निशाना }, after: 0.3, text: { en: "Wrong target", hi: "ग़लत निशाना" }, x: 66, y: 40, size: 5.9,
+                  tall: { x: 60, y: 46, size: 5.2 }, square: { x: 64, y: 40, size: 4.4 } }
+              - { kind: line, line: 1, word: { en: which outcomes, hi: कौन-से नतीजे }, after: -0.2, text: { en: "Next: which outcomes to ask for.", hi: "आगे: कौन-से नतीजे माँगें।" }, accent: { en: which outcomes, hi: कौन-से नतीजे }, x: 50, y: 20, w: 150, size: 7.4,
+                  tall: { x: 50, y: 26, w: 86, size: 7.4 }, square: { x: 50, y: 18, w: 90, size: 5.8 } }
+            fx:
+              - { fx: arrow, line: 1, word: { en: hitting targets, hi: निशाना लगाने }, after: 0.1, from: [26, 60], to: [79, 47], size: 24, arc: 6, tall: { from: [26, 72], to: [73.5, 76] }, square: { from: [24, 66], to: [79, 56] } }
+              - { fx: burst, line: 1, word: { en: Even the wrong, hi: ग़लत निशाना }, after: 0.3, at: [66, 40], size: 30, over: true, tall: { at: [60, 46] }, square: { at: [64, 40] } }
+            shade:
+              - { side: top, amt: 0.5, reach: 55 }
         say:
           - en: You can now brief the AI team in five short parts, and check that it heard all five. A few more words. A very different answer.
             hi: अब आप AI टीम को पाँच छोटे हिस्सों में ब्रीफ़ दे सकते हैं, और जाँच सकते हैं कि उसने पाँचों सुने। बस कुछ और शब्द। और जवाब बिल्कुल अलग।

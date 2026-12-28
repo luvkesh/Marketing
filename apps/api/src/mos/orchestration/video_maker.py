@@ -72,6 +72,7 @@ class CutStep(BaseModel):
     model_config = ConfigDict(frozen=True)
     status: str
     version_id: UUID | None = None
+    cover_version_id: UUID | None = None
 
 
 class VideoMakerReport(BaseModel):
@@ -172,7 +173,9 @@ class VideoMakerActivities:
                 )
         except ProblemError as problem:
             raise _problem(problem) from None
-        return CutStep(status=made.status, version_id=made.version_id)
+        return CutStep(
+            status=made.status, version_id=made.version_id, cover_version_id=made.cover_version_id
+        )
 
     @activity.defn(name="video_maker_cut_kept")
     async def cut_kept(self, request: VideoMakerRequest, format_id: str, version_id: UUID) -> str:
@@ -317,6 +320,14 @@ class VideoMakerWorkflow:
                     start_to_close_timeout=timedelta(minutes=5),
                     retry_policy=_DB_RETRY,
                 )
+                if made.cover_version_id is not None and workflow.patched("video-maker-covers"):
+                    await workflow.execute_activity_method(
+                        A.verify,
+                        args=[request, made.cover_version_id],
+                        task_queue=agents,
+                        start_to_close_timeout=timedelta(minutes=5),
+                        retry_policy=_DB_RETRY,
+                    )
                 await workflow.execute_activity_method(
                     A.cut_kept,
                     args=[request, size, made.version_id],

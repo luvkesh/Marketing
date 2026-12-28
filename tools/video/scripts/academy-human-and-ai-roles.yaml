@@ -13,6 +13,7 @@ fixture: academy-team-roles
 music: upbeat
 narrator: aoede
 icon: users
+title_after: oldest-rule
 sources:
   - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
   - { title: "Implications of the Barings collapse for bank supervisors (Reserve Bank of Australia Bulletin, November 1995, read 22 Dec 2026)", url: "https://www.rba.gov.au/publications/bulletin/1995/nov/1.html" }
@@ -25,13 +26,40 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "26 February 1995", hi: "26 फ़रवरी 1995" }
-            lines:
-              - { text: { en: "A bank, more than 230 years old.", hi: "एक बैंक, 230 साल से ज़्यादा पुराना।" }, line: 0 }
-              - { text: { en: "£927 million lost.", hi: "92.7 करोड़ पाउंड डूबे।" }, accent: { en: "£927 million", hi: "92.7 करोड़ पाउंड" }, line: 1 }
-              - { text: { en: "One trader held both sides.", hi: "एक ट्रेडर, दोनों तरफ़।" }, small: true, line: 2 }
+            set: bank
+            tag: { en: "Barings Bank · A true story", hi: "बेरिंग्स बैंक · सच्ची कहानी" }
+            source: "Reserve Bank of Australia Bulletin, November 1995"
+            camera:
+              - { x: 50, y: 56, zoom: 1.12, narrow: { x: 50, y: 56, zoom: 1.04 } }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+              - { line: 2, after: -0.2, x: 50, y: 58, zoom: 1.1, dur: 1.2, narrow: { x: 50, y: 56, zoom: 1.04 } }
+            cast:
+              - { art: banker, x: 50, y: 94, h: 62, enter: fade, acts: [{ do: hop, line: 0, word: { en: more than two, hi: दो सौ }, amt: 3 }, { do: shake, line: 0, word: { en: collapses, hi: ढह जाता }, amt: 2.6, dur: 1.0 }, { do: tilt, line: 0, word: { en: collapses, hi: ढह जाता }, after: 0.4, rot: 5 }, { do: leave, line: 2, after: -0.4, to: down }],
+                  tall: { x: 50, y: 85, h: 46 }, square: { x: 50, y: 98, h: 41 } }
+              - { art: trader, x: 50, y: 94, h: 62, line: 2, after: 0.0, enter: rise, acts: [{ do: hop, line: 2, word: { en: one trader, hi: एक ट्रेडर }, amt: 5 }, { do: shake, line: 2, word: { en: both sides, hi: दोनों सिरे }, amt: 1.6 }],
+                  tall: { x: 50, y: 85, h: 46 }, square: { x: 50, y: 98, h: 46 } }
+            words:
+              - { kind: count, line: 0, word: { en: more than two, hi: दो सौ }, after: -0.2, to: 230, suffix: "+", dur: 1.2, label: { en: "years in business", hi: "साल पुराना बैंक" }, x: 50, y: 21, until: { line: 0, word: { en: collapses, hi: ढह जाता }, after: -0.15 },
+                  tall: { x: 50, y: 28 }, square: { x: 50, y: 22 } }
+              - { kind: count, line: 1, word: { en: nine hundred, hi: बानवे }, after: -0.4, prefix: "£", to: 927, suffix: { en: " million", hi: " मिलियन" }, dur: 1.4, label: { en: "lost", hi: "यानी 92.7 करोड़ पाउंड डूबे" }, accent: { en: lost, hi: डूबे }, x: 50, y: 26, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 31 }, square: { x: 50, y: 25 } }
+              - { kind: card, line: 2, word: { en: who controlled, hi: जिसके हाथ }, after: 0.0, icon: coins, text: { en: "Makes the deals", hi: "सौदे करता है" }, x: 20, y: 36, w: 58, size: 5.2,
+                  tall: { x: 50, y: 23, w: 74, size: 5 }, square: { x: 26, y: 24, w: 47, size: 4.2 } }
+              - { kind: card, line: 2, word: { en: both sides, hi: दोनों सिरे }, after: 0.0, icon: search, text: { en: "Checks the deals", hi: "सौदे जाँचता है" }, x: 80, y: 36, w: 58, size: 5.2,
+                  tall: { x: 50, y: 31.5, w: 74, size: 5 }, square: { x: 75, y: 24, w: 47, size: 4.2 } }
+            fx:
+              - { fx: paint, style: wall, line: 0, word: { en: collapses, hi: ढह जाता }, after: 0.0, text: { en: "Collapsed", hi: "ढह गया" }, tone: bad, at: [50, 19.5], w: 92, size: 38, until: { line: 1, after: -0.1 },
+                  tall: { at: [50, 30], w: 88, size: 24 }, square: { at: [50, 27], w: 90, size: 26 } }
+              - { fx: quake, line: 0, word: { en: collapses, hi: ढह जाता }, after: 0.16, amt: 1.6 }
+              - { fx: dust, line: 0, word: { en: collapses, hi: ढह जाता }, after: 0.2, at: [50, 94], size: 60, tall: { at: [50, 85] }, square: { at: [50, 98] } }
+              - { fx: coins, line: 1, word: { en: nine hundred, hi: बानवे }, after: -0.2, from: [46, 62], to: [4, 98], n: 30, dur: 2.2, tall: { from: [46, 66], to: [2, 90] } }
+              - { fx: coins, line: 1, word: { en: nine hundred, hi: बानवे }, after: 0.0, from: [54, 62], to: [96, 98], n: 30, dur: 2.2, tall: { from: [54, 66], to: [98, 90] } }
+              - { fx: beam, line: 2, word: { en: who controlled, hi: जिसके हाथ }, after: 0.2, path: [[20, 44], [30, 60], [44, 62]], tall: { path: [[50, 35], [50, 42], [50, 48]] }, square: { path: [[26, 31], [32, 50], [42, 62]] } }
+              - { fx: beam, line: 2, word: { en: both sides, hi: दोनों सिरे }, after: 0.2, path: [[80, 44], [70, 60], [56, 62]], tall: { path: [[50, 35], [50, 42], [50, 48]] }, square: { path: [[75, 31], [68, 50], [58, 62]] } }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }
         say:
           - en: February, nineteen ninety five. Barings, a bank with more than two hundred and thirty years behind it, collapses.
             hi: फ़रवरी, उन्नीस सौ पचानवे। बेरिंग्स, दो सौ तीस साल से ज़्यादा पुराना एक बैंक, ढह जाता है।
@@ -42,58 +70,135 @@ chapters:
       - id: barings
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "Barings · 1995", hi: "बेरिंग्स · 1995" }
-            title: { en: "The price of one pair of hands", hi: "सब कुछ एक ही हाथ में: उसकी क़ीमत" }
-            prefix: { en: "£", hi: "£" }
-            value: 927
-            suffix: { en: " million", hi: " मिलियन" }
-            label: { en: "lost by a bank more than 230 years old: “a lack of separation”", hi: "यानी 92.7 करोड़ पाउंड। 230 साल से ज़्यादा पुराना बैंक डूब गया: काम का बँटवारा नहीं था" }
-            accent: { en: "a lack of separation", hi: "काम का बँटवारा नहीं था" }
-            line: 0
+            set: library
+            tag: { en: "What the study said", hi: "रिपोर्ट ने क्या कहा" }
             source: "Reserve Bank of Australia Bulletin, November 1995"
+            camera:
+              - { x: 50, y: 56, zoom: 1.1, narrow: { x: 50, y: 56, zoom: 1.04 } }
+            cast:
+              - { art: trader, x: 50, y: 95, h: 58, enter: fade, acts: [{ do: shake, line: 0, word: { en: named the fault, hi: ग़लती साफ़ }, amt: 1.6 }, { do: move, line: 0, word: { en: A lack of, hi: काम का बँटवारा }, after: 0.3, x: 23, dur: 0.8, steps: 3 }],
+                  tall: { x: 50, y: 85, h: 44, acts: [{ do: shake, line: 0, word: { en: named the fault, hi: ग़लती साफ़ }, amt: 1.6 }, { do: move, line: 0, word: { en: A lack of, hi: काम का बँटवारा }, after: 0.3, x: 27, dur: 0.8, steps: 3 }] },
+                  square: { x: 50, y: 98, h: 46, acts: [{ do: shake, line: 0, word: { en: named the fault, hi: ग़लती साफ़ }, amt: 1.6 }, { do: move, line: 0, word: { en: A lack of, hi: काम का बँटवारा }, after: 0.3, x: 26, dur: 0.8, steps: 3 }] } }
+              - { art: inspector, x: 77, y: 95, h: 58, line: 0, word: { en: named the fault, hi: ग़लती साफ़ }, after: 0.0, enter: right, acts: [{ do: hop, line: 0, word: { en: A lack of, hi: काम का बँटवारा }, after: 0.1, amt: 6 }],
+                  tall: { x: 75, y: 85, h: 44 }, square: { x: 76, y: 98, h: 46 } }
+              - { art: icon-shield-check, x: 50, y: 95, h: 40, line: 0, word: { en: A lack of, hi: काम का बँटवारा }, after: 0.7, enter: drop, front: true, idle: none, shadow: 1,
+                  tall: { x: 51, y: 85, h: 27 }, square: { x: 51, y: 97, h: 28 } }
+            words:
+              - { kind: stamp, style: luggage, line: 0, word: { en: A lack of, hi: काम का बँटवारा }, after: 0.0, text: { en: "“A lack of separation”", hi: "काम का बँटवारा नहीं" }, x: 50, y: 17.5, size: 6.6, rot: -2,
+                  tall: { x: 50, y: 28, size: 5.9 }, square: { x: 50, y: 24, size: 4.9 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: A lack of, hi: काम का बँटवारा }, after: 0.18, amt: 0.8 }
+              - { fx: dust, line: 0, word: { en: A lack of, hi: काम का बँटवारा }, after: 1.0, at: [50, 95], size: 30, tall: { at: [51, 85] }, square: { at: [51, 97] } }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.42, reach: 58 }
         say:
           - en: A central bank's study of the collapse named the fault plainly. A lack of separation.
             hi: इस बैंक के डूबने पर एक केंद्रीय बैंक की रिपोर्ट ने ग़लती साफ़ शब्दों में बताई। काम का बँटवारा नहीं था।
       - id: oldest-rule
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "The oldest rule in business", hi: "कारोबार का सबसे पुराना नियम" }
-            lines:
-              - { text: { en: "Whoever makes it", hi: "जो बनाता है," }, line: 0 }
-              - { text: { en: "never gives the final yes.", hi: "आख़िरी हाँ वह कभी नहीं देता।" }, accent: { en: final yes, hi: आख़िरी हाँ }, line: 0 }
-              - { text: { en: "In a bank, or in a travel agency.", hi: "बैंक में भी, ट्रैवल एजेंसी में भी।" }, small: true, line: 1 }
+            set: stage
+            camera:
+              - { x: 50, y: 54, zoom: 1.08, narrow: { x: 50, y: 54, zoom: 1.03 } }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: icon-notebook-pen, x: 26, y: 95, h: 50, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: The one who, hi: जो बनाता }, amt: 8 }, { do: leave, line: 1, after: -0.3, to: left }],
+                  tall: { x: 25, y: 84, h: 32 }, square: { x: 24, y: 97, h: 36 } }
+              - { art: stamp, x: 74, y: 95, h: 50, line: 0, word: { en: the final yes, hi: आख़िरी हाँ }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 0, word: { en: the final yes, hi: आख़िरी हाँ }, after: 0.3, to: 0.8 }, { do: leave, line: 1, after: -0.3, to: right }],
+                  tall: { x: 74, y: 84, h: 32 }, square: { x: 76, y: 97, h: 36 } }
+              - { art: icon-shield-check, x: 50, y: 95, h: 46, line: 0, word: { en: is never, hi: आख़िरी हाँ }, after: 0.1, enter: drop, front: true, idle: none, shadow: 1, acts: [{ do: leave, line: 1, after: -0.3, to: down }],
+                  tall: { x: 50, y: 84, h: 30 }, square: { x: 50, y: 97, h: 32 } }
+              - { art: banker, x: 24, y: 95, h: 58, line: 1, after: 0.0, enter: left, acts: [{ do: hop, line: 1, word: { en: the trap, hi: पर जाल }, amt: 5 }],
+                  tall: { x: 24, y: 84, h: 42 }, square: { x: 22, y: 98, h: 44 } }
+              - { art: minibus, x: 72, y: 95, h: 44, line: 1, word: { en: travel agency, hi: ट्रैवल }, after: 0.0, enter: right, mirror: true, idle: none, acts: [{ do: hop, line: 1, word: { en: the trap, hi: पर जाल }, after: 0.15, amt: 5 }],
+                  tall: { x: 68, y: 84, h: 26 }, square: { x: 70, y: 97, h: 30 } }
+            words:
+              - { kind: line, line: 0, word: { en: The one who, hi: जो बनाता }, after: -0.1, text: { en: "Whoever makes it", hi: "जो बनाता है" }, x: 50, y: 18, w: 150, size: 9.4, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 23, w: 86, size: 9.6 }, square: { x: 50, y: 18, w: 88, size: 8 } }
+              - { kind: line, line: 0, word: { en: is never, hi: आख़िरी हाँ }, after: -0.1, text: { en: "never gives the final yes", hi: "आख़िरी हाँ वह नहीं देता" }, accent: { en: final yes, hi: आख़िरी हाँ }, x: 50, y: 32, w: 160, size: 9.4, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 34, w: 86, size: 8.6 }, square: { x: 50, y: 31, w: 92, size: 7.4 } }
+              - { kind: stamp, line: 1, word: { en: the trap, hi: पर जाल }, after: 0.0, text: { en: "The same trap", hi: "वही जाल" }, x: 62, y: 24, size: 9.4, rot: -5,
+                  tall: { x: 50, y: 29, size: 8.6 }, square: { x: 50, y: 25, size: 8.4 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: is never, hi: आख़िरी हाँ }, after: 0.4, amt: 0.8 }
+              - { fx: quake, line: 1, word: { en: the trap, hi: पर जाल }, after: 0.18, amt: 0.8 }
         say:
           - en: It is the oldest rule in business. The one who makes is never the one who gives the final yes!
             hi: यह कारोबार का सबसे पुराना नियम है। जो बनाता है, आख़िरी हाँ वह कभी नहीं देता!
           - en: A travel agency is not a bank. But the trap is the same.
             hi: ट्रैवल एजेंसी कोई बैंक नहीं है। पर जाल वही है।
-      - id: your-eyes
+      - id: five-times
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Who holds the pen, who holds the stamp", hi: "क़लम किसके हाथ, मुहर किसके हाथ" }
-            left:
-              label: { en: One pair of hands, hi: सब एक ही हाथ में }
-              text: { en: "You write it, check it and approve it", hi: "आप ही लिखें, जाँचें और मंज़ूर करें" }
-              note: { en: "Fast, until the first big mistake", hi: "तेज़, पहली बड़ी ग़लती तक" }
-              line: 0
-            right:
-              label: { en: "Make, check, decide", hi: "बनाना, जाँचना, फ़ैसला" }
-              text: { en: "Priya makes it. The AI team checks it. You say yes.", hi: "प्रिया बनाती हैं। AI टीम जाँचती है। हाँ आप कहते हैं।" }
-              accent: { en: You say yes, hi: हाँ आप कहते हैं }
-              note: { en: "Every mistake gets two chances to be caught", hi: "हर ग़लती के पकड़े जाने के दो मौक़े" }
-              line: 1
-            verdict: { text: { en: "Three jobs. Never all in one pair of hands.", hi: "तीन काम। तीनों कभी एक ही हाथ में नहीं।" }, line: 2 }
-            source: "Example team: Sunrise Holidays"
+            set: office
+            tag: { en: "Your own post · An example", hi: "आपकी अपनी पोस्ट · एक उदाहरण" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.04, narrow: { x: 50, y: 56, zoom: 1.04 } }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 17, y: 96, h: 56, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: read it, hi: पाँच बार }, amt: 4 }, { do: shake, line: 1, word: { en: not what, hi: वह नहीं }, amt: 1.8 }],
+                  tall: { x: 24, y: 85, h: 36 }, square: { x: 20, y: 98, h: 38 } }
+              - { art: icon-badge-check, x: 40, y: 95, h: 26, line: 0, word: { en: read it, hi: पाँच बार }, after: 0.0, enter: pop, front: true, idle: none, acts: [{ do: dim, line: 1, word: { en: not what, hi: वह नहीं } }], tall: { x: 44, y: 73, h: 16 }, square: { x: 40, y: 84, h: 17 } }
+              - { art: icon-badge-check, x: 52, y: 95, h: 26, line: 0, word: { en: read it, hi: पाँच बार }, after: 0.25, enter: pop, front: true, idle: none, acts: [{ do: dim, line: 1, word: { en: not what, hi: वह नहीं } }], tall: { x: 62, y: 73, h: 16 }, square: { x: 58, y: 84, h: 17 } }
+              - { art: icon-badge-check, x: 64, y: 95, h: 26, line: 0, word: { en: read it, hi: पाँच बार }, after: 0.5, enter: pop, front: true, idle: none, acts: [{ do: dim, line: 1, word: { en: not what, hi: वह नहीं } }], tall: { x: 80, y: 73, h: 16 }, square: { x: 76, y: 84, h: 17 } }
+              - { art: icon-badge-check, x: 76, y: 95, h: 26, line: 0, word: { en: read it, hi: पाँच बार }, after: 0.75, enter: pop, front: true, idle: none, acts: [{ do: dim, line: 1, word: { en: not what, hi: वह नहीं } }], tall: { x: 58, y: 85, h: 16 }, square: { x: 52, y: 97, h: 17 } }
+              - { art: icon-badge-check, x: 88, y: 95, h: 26, line: 0, word: { en: read it, hi: पाँच बार }, after: 1.0, enter: pop, front: true, idle: none, acts: [{ do: dim, line: 1, word: { en: not what, hi: वह नहीं } }], tall: { x: 76, y: 85, h: 16 }, square: { x: 72, y: 97, h: 17 } }
+            words:
+              - { kind: bubble, line: 0, after: 0.2, side: left, text: { en: "Kerala this May! Book by 51 April.", hi: "इस मई, केरल! 51 अप्रैल तक बुक कीजिए।" }, accent: { en: "Kerala this May!", hi: "इस मई, केरल!" }, x: 56, y: 28, w: 88, size: 8, dur: 1.4, dots: 0.1,
+                  tall: { x: 50, y: 25, w: 80, size: 7 }, square: { x: 52, y: 25, w: 78, size: 6.4 } }
+              - { kind: stamp, style: board, line: 1, word: { en: not what, hi: वह नहीं }, after: 0.0, text: { en: "51 April?!", hi: "51 अप्रैल?!" }, x: 64, y: 57, size: 8.1,
+                  tall: { x: 50, y: 41, size: 6.7 }, square: { x: 52, y: 49, size: 6.2 } }
+            fx:
+              - { fx: quake, line: 1, word: { en: not what, hi: वह नहीं }, after: 0.18, amt: 1 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 58 }
         say:
-          - en: You write a post and read it five times. Your eyes read what you meant, not what you wrote.
-            hi: आप एक पोस्ट लिखते हैं और उसे पाँच बार पढ़ते हैं। आपकी आँखें वह पढ़ती हैं जो आप कहना चाहते थे, वह नहीं जो आपने लिखा।
+          - en: You write a post and read it five times.
+            hi: आप एक पोस्ट लिखते हैं और उसे पाँच बार पढ़ते हैं।
             say_as: { read: present }
+          - en: Your eyes read what you meant, not what you wrote.
+            hi: आपकी आँखें वह पढ़ती हैं जो आप कहना चाहते थे, वह नहीं जो आपने लिखा।
+            say_as: { read: present }
+      - id: three-jobs
+        type: motion
+        motion:
+          template: story
+          data:
+            set: office
+            tag: { en: "Sunrise Holidays · An example team", hi: "Sunrise Holidays · एक उदाहरण टीम" }
+            camera:
+              - { x: 30, y: 58, zoom: 1.14, narrow: { x: 50, y: 56, zoom: 1.04 } }
+              - { line: 0, word: { en: The AI team, hi: AI टीम }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: priya, x: 16, y: 95, h: 50, enter: fade, acts: [{ do: hop, line: 0, word: { en: Priya makes, hi: प्रिया बनाती }, amt: 6 }, { do: hop, line: 1, word: { en: Three jobs, hi: तीन काम }, amt: 5 }],
+                  tall: { x: 18, y: 85, h: 40 }, square: { x: 17, y: 98, h: 42 } }
+              - { art: hero-brand, x: 50, y: 95, h: 62, line: 0, word: { en: The AI team, hi: AI टीम }, after: -0.2, enter: pop, acts: [{ do: hop, line: 0, word: { en: checks it, hi: उसे जाँचती }, amt: 5 }, { do: hop, line: 1, word: { en: Three jobs, hi: तीन काम }, after: 0.15, amt: 5 }],
+                  tall: { x: 50, y: 85, h: 42 }, square: { x: 50, y: 98, h: 44 } }
+              - { art: director-chair, x: 84, y: 95, h: 56, line: 0, word: { en: And you, hi: और आख़िरी }, after: -0.2, enter: pop, idle: none, acts: [{ do: hop, line: 1, word: { en: Three jobs, hi: तीन काम }, after: 0.3, amt: 5 }],
+                  tall: { x: 82, y: 85, h: 32 }, square: { x: 83, y: 98, h: 34 } }
+              - { art: icon-scroll-text, x: 27, y: 96, h: 24, line: 0, word: { en: Priya makes, hi: प्रिया बनाती }, after: 0.1, enter: pop, front: true, idle: none, acts: [{ do: move, line: 0, word: { en: checks it, hi: उसे जाँचती }, after: -0.4, x: 63, dur: 0.8, steps: 3 }, { do: move, line: 0, word: { en: the final yes, hi: हाँ आप }, after: -0.4, x: 73, dur: 0.6, steps: 2 }, { do: glow, line: 0, word: { en: the final yes, hi: हाँ आप }, after: 0.2, to: 0.8 }],
+                  tall: { x: 32, y: 86, h: 14, acts: [{ do: move, line: 0, word: { en: checks it, hi: उसे जाँचती }, after: -0.4, x: 62, dur: 0.8, steps: 3 }, { do: move, line: 0, word: { en: the final yes, hi: हाँ आप }, after: -0.4, x: 70, dur: 0.6, steps: 2 }, { do: glow, line: 0, word: { en: the final yes, hi: हाँ आप }, after: 0.2, to: 0.8 }] },
+                  square: { x: 31, y: 98, h: 16, acts: [{ do: move, line: 0, word: { en: checks it, hi: उसे जाँचती }, after: -0.4, x: 63, dur: 0.8, steps: 3 }, { do: move, line: 0, word: { en: the final yes, hi: हाँ आप }, after: -0.4, x: 71, dur: 0.6, steps: 2 }, { do: glow, line: 0, word: { en: the final yes, hi: हाँ आप }, after: 0.2, to: 0.8 }] } }
+            words:
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: Priya makes, hi: प्रिया बनाती }, after: 0.0, text: { en: "Makes", hi: "बनाती हैं" }, x: 17, y: 24, size: 7.2, rot: -2, until: { line: 1, after: -0.1 },
+                  tall: { x: 19, y: 37, size: 4.6 }, square: { x: 17, y: 46, size: 4.3 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: checks it, hi: उसे जाँचती }, after: 0.0, text: { en: "Checks", hi: "जाँचती है" }, x: 50, y: 20, size: 7.2, rot: 1, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 33, size: 5.5 }, square: { x: 47, y: 36, size: 4.3 } }
+              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: the final yes, hi: हाँ आप }, after: 0.0, text: { en: "Final yes", hi: "आख़िरी हाँ" }, x: 83, y: 24, size: 7.2, rot: -1, until: { line: 1, after: -0.1 },
+                  tall: { x: 80, y: 41, size: 4.6 }, square: { x: 80, y: 49, size: 4.3 } }
+              - { kind: line, line: 1, word: { en: Three jobs, hi: तीन काम }, after: -0.1, text: { en: "3 jobs. Never 1 pair of hands.", hi: "3 काम। कभी एक ही हाथ में नहीं।" }, accent: { en: Never, hi: कभी }, x: 50, y: 19, w: 160, size: 8.4,
+                  tall: { x: 50, y: 26, w: 86, size: 8.8 }, square: { x: 50, y: 25, w: 90, size: 7.6 } }
+            fx:
+              - { fx: burst, line: 0, word: { en: the final yes, hi: हाँ आप }, after: 0.1, at: [83, 70], size: 44, tall: { at: [82, 74] }, square: { at: [83, 84] } }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 58 }
+        say:
           - en: So split three jobs. At Sunrise Holidays, Priya makes the work. The AI team checks it. And you give the final yes.
             hi: इसलिए तीन काम बाँटिए। Sunrise Holidays में पोस्ट प्रिया बनाती हैं। AI टीम उसे जाँचती है। और आख़िरी हाँ आप देते हैं।
             speak: { en: "So split three jobs. At Sunrise Holidays, [Priya](/pɹˈiə/) makes the work. The AI team checks it. And you give the final yes.", hi: "इसलिए तीन काम बाँटिए। सनराइज़ हॉलिडेज़ में पोस्ट प्रिया बनाती हैं। ए आई टीम उसे जाँचती है। और आख़िरी हाँ आप देते हैं।" }
@@ -146,16 +251,46 @@ chapters:
       - id: roles
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "The roles, in the app's own words", hi: "रोल, ऐप के अपने शब्दों में" }
-            items:
-              - { icon: compass, text: { en: "Super Admin: every right, including budgets and payments", hi: "Super Admin: हर अधिकार, बजट और पेमेंट भी" }, accent: { en: Super Admin, hi: Super Admin }, tone: do, line: 0 }
-              - { icon: key, text: { en: "Admin: everything except budgets and payments", hi: "Admin: सब कुछ, बजट और पेमेंट छोड़कर" }, tone: do, line: 1 }
-              - { icon: notebook-pen, text: { en: "Marketer: edits content, runs publishing and ads", hi: "Marketer: कंटेंट लिखता-बदलता है, पब्लिशिंग और विज्ञापन चलाता है" }, accent: { en: Marketer, hi: Marketer }, tone: do, line: 2 }
-              - { icon: badge-check, text: { en: "Approver: decides approvals, approves statements and facts", hi: "Approver: मंज़ूरी देता है, बयान और तथ्य मंज़ूर करता है" }, accent: { en: Approver, hi: Approver }, tone: do, line: 3 }
-              - { icon: chart-column, text: { en: "Analyst: data sources. Viewer: reads, changes nothing", hi: "Analyst: डेटा के स्रोत। Viewer: देखता है, बदलता कुछ नहीं" }, tone: do, line: 4 }
-            source: "AutoGrow X, Team"
+            set: film-studio
+            tag: { en: "People get roles too", hi: "लोगों के भी रोल" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.08, narrow: { x: 50, y: 56, zoom: 1.03 } }
+            cast:
+              - { art: director-chair, x: 24, y: 95, h: 58, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: every right, hi: हर अधिकार }, amt: 6 }, { do: leave, line: 1, after: -0.3, to: left }],
+                  tall: { x: 32, y: 85, h: 40 }, square: { x: 26, y: 98, h: 40 } }
+              - { art: icon-wallet, x: 52, y: 95, h: 34, line: 0, word: { en: including budgets, hi: बजट और पेमेंट भी }, after: 0.0, enter: drop, front: true, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: except budgets, hi: बजट और पेमेंट }, amt: 1.6 }, { do: leave, line: 1, word: { en: except budgets, hi: बजट और पेमेंट }, after: 0.5, to: down }],
+                  tall: { x: 72, y: 85, h: 22 }, square: { x: 66, y: 97, h: 24 } }
+              - { art: film-director, x: 24, y: 95, h: 56, line: 1, after: 0.0, enter: left, acts: [{ do: hop, line: 1, word: { en: everything, hi: सब कुछ }, amt: 5 }, { do: leave, line: 2, after: -0.3, to: left }],
+                  tall: { x: 32, y: 85, h: 44 }, square: { x: 26, y: 98, h: 46 } }
+              - { art: priya, x: 24, y: 95, h: 56, line: 2, after: 0.0, enter: left, acts: [{ do: hop, line: 2, word: { en: She edits, hi: वे कंपनी }, amt: 5 }, { do: shake, line: 2, word: { en: She cannot, hi: मंज़ूरी नहीं }, amt: 1.4 }, { do: hop, line: 3, word: { en: mirror, hi: ठीक उलटा }, amt: 4 }, { do: leave, line: 4, after: -0.3, to: left }],
+                  tall: { x: 28, y: 85, h: 44 }, square: { x: 25, y: 98, h: 46 } }
+              - { art: icon-notebook-pen, x: 40, y: 95, h: 26, line: 2, word: { en: She edits, hi: वे कंपनी }, after: 0.0, enter: pop, front: true, idle: none, acts: [{ do: leave, line: 4, after: -0.3, to: left }],
+                  tall: { x: 46, y: 86, h: 17 }, square: { x: 42, y: 98, h: 19 } }
+              - { art: inspector, x: 78, y: 95, h: 53, line: 3, after: 0.0, enter: right, acts: [{ do: hop, line: 3, word: { en: Decides, hi: मंज़ूरी के फ़ैसले }, amt: 6 }, { do: leave, line: 4, after: -0.3, to: right }],
+                  tall: { x: 78, y: 85, h: 44 }, square: { x: 80, y: 98, h: 46 } }
+              - { art: stamp, x: 63, y: 95, h: 24, line: 3, word: { en: Decides, hi: मंज़ूरी के फ़ैसले }, after: 0.0, enter: pop, front: true, idle: none, acts: [{ do: leave, line: 4, after: -0.3, to: right }],
+                  tall: { x: 62, y: 86, h: 16 }, square: { x: 63, y: 98, h: 18 } }
+              - { art: scientist, x: 26, y: 95, h: 52, line: 4, after: 0.0, enter: left, acts: [{ do: hop, line: 4, word: { en: data sources, hi: डेटा के }, amt: 5 }],
+                  tall: { x: 28, y: 85, h: 44 }, square: { x: 25, y: 98, h: 46 } }
+              - { art: icon-binoculars, x: 76, y: 95, h: 40, line: 4, word: { en: A Viewer, hi: Viewer }, after: 0.0, enter: drop, front: true, idle: none, shadow: 1, acts: [{ do: hop, line: 4, word: { en: reads everything, hi: सब कुछ देख }, amt: 5 }],
+                  tall: { x: 74, y: 85, h: 28 }, square: { x: 76, y: 97, h: 30 } }
+            words:
+              - { kind: card, line: 0, word: { en: You are, hi: आप Super }, after: 0.0, icon: compass, text: { en: "You: Super Admin", hi: "आप: Super Admin" }, note: { en: "Every right, budgets and payments too", hi: "हर अधिकार, बजट और पेमेंट भी" }, x: 50, y: 21, w: 96, size: 6, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 25, w: 84, size: 5.2 }, square: { x: 50, y: 22, w: 80, size: 5 } }
+              - { kind: card, line: 1, after: 0.1, icon: key, text: { en: "Admin", hi: "Admin" }, note: { en: "Everything except budgets and payments", hi: "सब कुछ, बजट और पेमेंट छोड़कर" }, x: 50, y: 21, w: 96, size: 6, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 25, w: 84, size: 5.2 }, square: { x: 50, y: 22, w: 80, size: 5 } }
+              - { kind: card, line: 2, after: 0.1, icon: notebook-pen, text: { en: "Marketer", hi: "Marketer" }, note: { en: "Writes. Cannot approve", hi: "लिखती हैं। मंज़ूरी नहीं" }, x: 26, y: 21, w: 74, size: 5.4, until: { line: 4, after: -0.1 },
+                  tall: { x: 50, y: 21.5, w: 80, size: 5 }, square: { x: 50, y: 20, w: 78, size: 4.6 } }
+              - { kind: card, line: 3, after: 0.1, icon: badge-check, text: { en: "Approver", hi: "Approver" }, note: { en: "Approves. Cannot write", hi: "मंज़ूरी देता है। लिखता नहीं" }, x: 74, y: 21, w: 74, size: 5.4, until: { line: 4, after: -0.1 },
+                  tall: { x: 50, y: 32.5, w: 80, size: 5 }, square: { x: 50, y: 34.5, w: 78, size: 4.6 } }
+              - { kind: card, line: 4, after: 0.1, icon: chart-column, text: { en: "Analyst", hi: "Analyst" }, note: { en: "Manages data sources", hi: "डेटा के स्रोत सँभालता है" }, x: 26, y: 21, w: 74, size: 5.4,
+                  tall: { x: 50, y: 21.5, w: 80, size: 5 }, square: { x: 50, y: 20, w: 78, size: 4.6 } }
+              - { kind: card, line: 4, word: { en: A Viewer, hi: Viewer }, after: 0.1, icon: binoculars, text: { en: "Viewer", hi: "Viewer" }, note: { en: "Reads all, changes nothing", hi: "सब देखे, कुछ न बदले" }, x: 74, y: 21, w: 74, size: 5.4,
+                  tall: { x: 50, y: 32.5, w: 80, size: 5 }, square: { x: 50, y: 34.5, w: 78, size: 4.6 } }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 58 }
         say:
           - en: People get roles too. You are the Super Admin, with every right, including budgets and payments.
             hi: लोगों को भी रोल मिलते हैं। आप Super Admin हैं, हर अधिकार के साथ, बजट और पेमेंट भी।
@@ -292,14 +427,50 @@ chapters:
       - id: check-split
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Is your split working?", hi: "क्या आपका बँटवारा काम कर रहा है?" }
-            items:
-              - { icon: inbox, text: { en: "Approvals don't wait days for one person", hi: "मंज़ूरी किसी एक के इंतज़ार में दिनों नहीं रुकती" }, tone: do, line: 0 }
-              - { icon: search, text: { en: "Approvers send work back, sometimes", hi: "मंज़ूरी देने वाले कभी-कभी काम लौटाते हैं" }, accent: { en: sometimes, hi: कभी-कभी }, tone: do, line: 1 }
-              - { icon: key, text: { en: "Everyone has only the rights they need", hi: "हर किसी के पास सिर्फ़ ज़रूरी अधिकार" }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "An approver who approves everything unread", hi: "जो बिना पढ़े सब मंज़ूर कर दे" }, tone: dont, line: 3 }
+            set: mailroom
+            tag: { en: "Is your split working?", hi: "क्या आपका बँटवारा काम कर रहा है?" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.1, narrow: { x: 50, y: 56, zoom: 1.04 } }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+              - { line: 3, after: -0.2, x: 50, y: 56, zoom: 1.1, dur: 1.0, narrow: { x: 50, y: 56, zoom: 1.04 } }
+            cast:
+              - { art: icon-inbox, x: 36, y: 95, h: 48, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: Approvals do, hi: मंज़ूरी किसी }, amt: 5 }, { do: leave, line: 1, after: -0.3, to: left }],
+                  tall: { x: 34, y: 85, h: 32 }, square: { x: 32, y: 97, h: 34 } }
+              - { art: icon-alarm-clock, x: 68, y: 95, h: 44, line: 0, word: { en: sit for days, hi: दिनों तक }, after: -0.2, enter: drop, front: true, idle: none, shadow: 1, acts: [{ do: shake, line: 0, word: { en: sit for days, hi: दिनों तक }, after: 0.3, amt: 2 }, { do: leave, line: 1, after: -0.3, to: right }],
+                  tall: { x: 70, y: 85, h: 30 }, square: { x: 72, y: 97, h: 32 } }
+              - { art: stamp, x: 50, y: 95, h: 54, line: 1, after: 0.0, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: A yes to, hi: हर चीज़ }, after: 0.0, amt: 12, dur: 0.35 }, { do: hop, line: 1, word: { en: A yes to, hi: हर चीज़ }, after: 0.4, amt: 12, dur: 0.35 }, { do: hop, line: 1, word: { en: A yes to, hi: हर चीज़ }, after: 0.8, amt: 12, dur: 0.35 }, { do: leave, line: 2, after: -0.3, to: down }],
+                  tall: { x: 50, y: 85, h: 36 }, square: { x: 50, y: 97, h: 38 } }
+              - { art: icon-key, x: 28, y: 95, h: 40, line: 2, after: 0.0, enter: drop, idle: none, shadow: 1, rot: -8, acts: [{ do: glow, line: 2, word: { en: they need, hi: जितने ज़रूरी }, to: 0.7 }, { do: leave, line: 3, after: -0.3, to: left }],
+                  tall: { x: 22, y: 85, h: 26 }, square: { x: 22, y: 97, h: 28 } }
+              - { art: icon-key, x: 50, y: 95, h: 40, line: 2, after: 0.15, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 2, word: { en: they need, hi: जितने ज़रूरी }, after: 0.15, to: 0.7 }, { do: leave, line: 3, after: -0.2, to: down }],
+                  tall: { x: 50, y: 85, h: 26 }, square: { x: 50, y: 97, h: 28 } }
+              - { art: icon-key, x: 72, y: 95, h: 40, line: 2, after: 0.3, enter: drop, idle: none, shadow: 1, rot: 8, acts: [{ do: glow, line: 2, word: { en: they need, hi: जितने ज़रूरी }, after: 0.3, to: 0.7 }, { do: leave, line: 3, after: -0.1, to: right }],
+                  tall: { x: 78, y: 85, h: 26 }, square: { x: 78, y: 97, h: 28 } }
+              - { art: inspector, x: 34, y: 95, h: 62, line: 3, after: 0.0, enter: left, acts: [{ do: hop, line: 3, word: { en: approves unread, hi: बिना पढ़े }, amt: 5 }, { do: move, line: 3, word: { en: to be two, hi: दिखावा }, after: 0.8, x: 50, dur: 0.8, steps: 3 }],
+                  tall: { x: 30, y: 85, h: 44, acts: [{ do: hop, line: 3, word: { en: approves unread, hi: बिना पढ़े }, amt: 5 }, { do: move, line: 3, word: { en: to be two, hi: दिखावा }, after: 0.8, x: 50, dur: 0.8, steps: 3 }] }, square: { x: 28, y: 98, h: 46, acts: [{ do: hop, line: 3, word: { en: approves unread, hi: बिना पढ़े }, amt: 5 }, { do: move, line: 3, word: { en: to be two, hi: दिखावा }, after: 0.8, x: 50, dur: 0.8, steps: 3 }] } }
+              - { art: inspector, x: 66, y: 95, h: 62, line: 3, after: 0.2, enter: right, mirror: true, acts: [{ do: hop, line: 3, word: { en: approves unread, hi: बिना पढ़े }, amt: 5 }, { do: dim, line: 3, word: { en: pretending, hi: दिखावा }, after: -0.1 }, { do: leave, line: 3, word: { en: to be two, hi: दिखावा }, after: 0.4, to: down }],
+                  tall: { x: 70, y: 85, h: 44 }, square: { x: 72, y: 98, h: 46 } }
+            words:
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: Approvals do, hi: मंज़ूरी किसी }, after: 0.2, text: { en: "Nothing waits for days", hi: "कुछ दिनों तक नहीं रुकता" }, x: 50, y: 24, size: 7.6, rot: -1, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 28, size: 5.9 }, square: { x: 50, y: 24, size: 4.9 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "Some work comes back", hi: "कुछ काम लौटता है" }, accent: { en: comes back, hi: लौटता }, x: 50, y: 22, w: 150, size: 9.4, until: { line: 1, word: { en: A yes to, hi: हर चीज़ }, after: -0.1 },
+                  tall: { x: 50, y: 27, w: 86, size: 9.4 }, square: { x: 50, y: 23, w: 88, size: 8 } }
+              - { kind: stamp, line: 1, word: { en: A yes to, hi: हर चीज़ }, after: 0.1, text: { en: "Yes, yes, yes?", hi: "हाँ, हाँ, हाँ?" }, x: 50, y: 24, size: 10.4, rot: 4, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 29, size: 8.4 }, square: { x: 50, y: 25, size: 8.4 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "Only the rights they need", hi: "सिर्फ़ उतने अधिकार, जितने ज़रूरी" }, accent: { en: they need, hi: जितने ज़रूरी }, x: 50, y: 22, w: 160, size: 9, until: { line: 3, after: -0.1 },
+                  tall: { x: 50, y: 27, w: 86, size: 9 }, square: { x: 50, y: 23, w: 90, size: 7.6 } }
+              - { kind: stamp, line: 3, word: { en: approves unread, hi: बिना पढ़े }, after: 0.0, text: { en: "Approved, unread", hi: "बिना पढ़े मंज़ूर" }, x: 50, y: 22, size: 9, rot: -4, until: { line: 3, word: { en: That is, hi: वहाँ नज़र }, after: -0.1 },
+                  tall: { x: 50, y: 28, size: 7 }, square: { x: 50, y: 24, size: 7 } }
+              - { kind: line, line: 3, word: { en: That is, hi: वहाँ नज़र }, after: 0.0, text: { en: "One pair of eyes, not two", hi: "नज़र एक ही है, दो नहीं" }, accent: { en: not two, hi: दो नहीं }, x: 50, y: 22, w: 160, size: 9,
+                  tall: { x: 50, y: 27, w: 86, size: 9.2 }, square: { x: 50, y: 23, w: 90, size: 7.8 } }
+            fx:
+              - { fx: quake, line: 1, word: { en: A yes to, hi: हर चीज़ }, after: 0.35, amt: 0.6 }
+              - { fx: quake, line: 1, word: { en: A yes to, hi: हर चीज़ }, after: 1.15, amt: 0.9 }
+              - { fx: quake, line: 3, word: { en: approves unread, hi: बिना पढ़े }, after: 0.18, amt: 0.6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.42, reach: 58 }
         say:
           - en: How do you know the split works? Approvals do not sit for days, waiting on one person.
             hi: कैसे पता चले कि बँटवारा काम कर रहा है? मंज़ूरी किसी एक व्यक्ति के इंतज़ार में दिनों तक नहीं पड़ी रहती।
@@ -309,26 +480,34 @@ chapters:
             hi: हर किसी के पास सिर्फ़ उतने अधिकार हैं, जितने ज़रूरी हैं।
           - en: And watch for the approver who approves unread. That is one pair of eyes, pretending to be two.
             hi: और उस पर नज़र रखिए जो बिना पढ़े मंज़ूर कर देता है। वहाँ नज़र एक ही है, बस दो होने का दिखावा है।
-
       - id: ask-waiting
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: autogrowx
-            format: chat
-            side: right
-            kicker: { en: Example, hi: उदाहरण }
-            title: { en: "One question that keeps you honest", hi: "एक सवाल, जो आपको चौकन्ना रखता है" }
-            handle: AutoGrow X
-            messages:
-              - { from: us, text: { en: "What is waiting for approval right now? For each one: who asked, the AI team or a person, since when, and when does it expire? Can I decide approvals? Change nothing.", hi: "अभी मंज़ूरी के इंतज़ार में क्या है? हर एक के लिए: किसने माँगा, AI टीम ने या किसी व्यक्ति ने, कब से, और इसकी मियाद कब ख़त्म होगी? क्या मैं मंज़ूरी के फ़ैसले कर सकता हूँ? कुछ बदलना मत।" }, time: "9:10 am", line: 0 }
-              - { from: them, text: { en: "Two requests are waiting. A WhatsApp reply, asked by the AI team yesterday at 6:10 pm. A Facebook post, asked by a person today at 9:02 am. Each expires 48 hours after it was asked. You can decide approvals.", hi: "दो रिक्वेस्ट इंतज़ार में हैं। एक WhatsApp जवाब, AI टीम ने कल शाम 6:10 पर माँगा। एक Facebook पोस्ट, एक व्यक्ति ने आज सुबह 9:02 पर माँगी। हर रिक्वेस्ट की मियाद माँगे जाने के 48 घंटे बाद ख़त्म हो जाती है। आप मंज़ूरी के फ़ैसले कर सकते हैं।" }, time: "9:10 am", line: 1 }
-            callouts:
-              - { icon: users, text: { en: "Who asked?", hi: "किसने माँगा?" }, line: 0 }
-              - { icon: history, text: { en: "Since when?", hi: "कब से?" }, line: 0 }
-              - { icon: badge-check, text: { en: "If you asked, someone else decides", hi: "आपने माँगा हो, तो फ़ैसला कोई और करेगा" }, accent: { en: someone else, hi: कोई और }, line: 1 }
-            source: "Example chat"
+            set: office
+            tag: { en: "Example chat on Ask · Monday, 9:10 am", hi: "Ask पर एक उदाहरण · सोमवार, सुबह 9:10" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.06, narrow: { x: 50, y: 54, zoom: 1.04 } }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: director-chair, x: 16, y: 96, h: 48, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: Ask what, hi: Ask से }, amt: 5 }],
+                  tall: { x: 22, y: 85, h: 34 }, square: { x: 18, y: 98, h: 36 } }
+              - { art: tea, x: 35, y: 95, h: 18, enter: fade, idle: none, shadow: 0.7, tall: { x: 44, y: 85, h: 13 }, square: { x: 40, y: 97, h: 13 } }
+              - { art: hero-assistant, x: 86, y: 96, h: 58, line: 0, after: 0.4, enter: pop, acts: [{ do: hop, line: 1, amt: 6 }, { do: shake, line: 1, word: { en: still needs, hi: अब भी कोई }, amt: 1.4 }],
+                  tall: { x: 78, y: 85, h: 40 }, square: { x: 82, y: 98, h: 42 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: Ask what, hi: Ask से }, after: -0.2, side: left, text: { en: "What waits for approval? Who asked, and since when? Change nothing.", hi: "मंज़ूरी के लिए क्या रुका है? किसने माँगा, और कब से? कुछ बदलो मत।" }, accent: { en: Change nothing, hi: कुछ बदलो मत }, x: 43, y: 28, w: 98, size: 5.4, dur: 2.6, dots: 0.05,
+                  tall: { x: 45, y: 23, w: 78, size: 5.2 }, square: { x: 43, y: 23, w: 76, size: 4.6 } }
+              - { kind: bubble, line: 0, word: { en: who asked, hi: किसने माँगा }, after: 0.0, side: right, text: { en: "Two: a WhatsApp reply, AI team, 6:10 pm. A Facebook post, a person, 9:02 am.", hi: "दो चीज़ें: WhatsApp जवाब, AI टीम ने, कल 6:10। Facebook पोस्ट, एक व्यक्ति ने, आज 9:02।" }, accent: { en: Two, hi: दो चीज़ें }, x: 53, y: 56, w: 90, size: 5.2, dur: 2.4, dots: 0.3, until: { line: 1, word: { en: And anything, hi: और जो }, after: 0.0 },
+                  tall: { x: 50, y: 41, w: 80, size: 5 }, square: { x: 50, y: 46, w: 76, size: 4.4 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: still needs, hi: अब भी कोई }, after: 0.0, text: { en: "Yours? Someone else decides", hi: "आपका है? फ़ैसला कोई और करे" }, x: 52, y: 57, size: 5.7, rot: -1,
+                  tall: { x: 50, y: 41, size: 4.7 }, square: { x: 50, y: 46, size: 3.9 } }
+            fx:
+              - { fx: steam, line: 0, after: -2, at: [35, 77], tall: { at: [44, 73] }, square: { at: [40, 85] } }
+              - { fx: quake, line: 1, word: { en: still needs, hi: अब भी कोई }, after: 0.18, amt: 0.6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 62 }
         say:
           - en: One question keeps you honest. Ask what is waiting for approval, who asked for it, and since when.
             hi: एक सवाल आपको चौकन्ना रखता है। Ask से पूछिए कि मंज़ूरी के इंतज़ार में क्या है, किसने माँगा, और कब से।
@@ -338,13 +517,37 @@ chapters:
       - id: this-week
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "This week", hi: "इस हफ़्ते" }
-            steps:
-              - { icon: notebook-pen, title: { en: Write your split, hi: अपना बँटवारा लिखिए }, note: { en: "Who makes, who checks, who decides", hi: "कौन बनाता है, कौन जाँचता है, कौन फ़ैसला करता है" }, line: 0 }
-              - { icon: users, title: { en: Invite one approver, hi: मंज़ूरी देने वाला एक व्यक्ति जोड़िए }, note: { en: "Not your main writer", hi: "जो आपके लिए लिखता न हो" }, best: true, line: 1 }
-              - { icon: inbox, title: { en: Ask what is waiting, hi: "पूछिए, क्या रुका है" }, note: { en: "Every Monday", hi: "हर सोमवार" }, line: 2 }
+            set: shop
+            set_at: { y: 30 }
+            camera:
+              - { x: 50, y: 54, zoom: 1.06, narrow: { x: 50, y: 50, zoom: 1.0 } }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 16, y: 97, h: 46, enter: fade, idle: none, acts: [{ do: hop, line: 1, word: { en: invite one, hi: एक ऐसे }, amt: 5 }],
+                  tall: { x: 20, y: 84, h: 28 }, square: { x: 18, y: 98, h: 32 } }
+              - { art: icon-scroll-text, x: 50, y: 96, h: 42, line: 0, word: { en: write your, hi: अपना बँटवारा }, after: 0.0, enter: pop, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: who decides, hi: कौन फ़ैसला }, amt: 4 }, { do: leave, line: 1, after: -0.3, to: down }],
+                  tall: { x: 52, y: 84, h: 28 }, square: { x: 52, y: 98, h: 30 } }
+              - { art: inspector, x: 82, y: 97, h: 56, line: 1, word: { en: invite one, hi: एक ऐसे }, after: -0.2, enter: right, acts: [{ do: hop, line: 1, word: { en: who is not, hi: जो आपके }, amt: 5 }],
+                  tall: { x: 80, y: 84, h: 40 }, square: { x: 82, y: 98, h: 42 } }
+              - { art: icon-calendar, x: 50, y: 96, h: 42, line: 2, after: 0.0, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 2, word: { en: ask what, hi: पूछिए कि }, to: 0.7 }],
+                  tall: { x: 50, y: 84, h: 28 }, square: { x: 50, y: 98, h: 30 } }
+            words:
+              - { kind: stamp, style: board, tone: gold, line: 0, word: { en: Who makes, hi: कौन बनाता }, after: 0.0, text: { en: "Makes?", hi: "बनाता?" }, x: 24, y: 42, size: 5.5, until: { line: 1, after: -0.1 },
+                  tall: { x: 22, y: 36, size: 4.0 }, square: { x: 21, y: 40, size: 3.7 } }
+              - { kind: stamp, style: board, tone: gold, line: 0, word: { en: who checks, hi: कौन जाँचता }, after: 0.0, text: { en: "Checks?", hi: "जाँचता?" }, x: 50, y: 38, size: 5.5, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 43, size: 4.0 }, square: { x: 50, y: 52, size: 3.7 } }
+              - { kind: stamp, style: board, tone: gold, line: 0, word: { en: who decides, hi: कौन फ़ैसला }, after: 0.0, text: { en: "Decides?", hi: "फ़ैसला?" }, x: 76, y: 42, size: 5.5, until: { line: 1, after: -0.1 },
+                  tall: { x: 78, y: 36, size: 4.0 }, square: { x: 78, y: 40, size: 3.7 } }
+              - { kind: line, line: 1, word: { en: invite one, hi: एक ऐसे }, after: -0.1, text: { en: "1 approver, not your writer", hi: "1 मंज़ूरी देने वाला, जो लिखता न हो" }, accent: { en: not your writer, hi: जो लिखता न हो }, x: 50, y: 42, w: 120, size: 8, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 39, w: 86, size: 8 }, square: { x: 50, y: 43, w: 88, size: 7 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "Every Monday: what is waiting?", hi: "हर सोमवार: क्या रुका है?" }, accent: { en: Every Monday, hi: हर सोमवार }, x: 50, y: 42, w: 120, size: 8,
+                  tall: { x: 50, y: 39, w: 86, size: 8 }, square: { x: 50, y: 43, w: 88, size: 7 } }
+            fx:
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, tall: { w: 29 }, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" } }
+            shade:
+              - { side: all, line: 0, after: -3, amt: 0.36 }
         say:
           - en: This week, write your split on one page. Who makes, who checks, who decides.
             hi: इस हफ़्ते, अपना बँटवारा एक पन्ने पर लिखिए। कौन बनाता है, कौन जाँचता है, कौन फ़ैसला करता है।
@@ -359,14 +562,33 @@ chapters:
       - id: next
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Next: the final lesson · England, 2020", hi: "आगे: आख़िरी पाठ · इंग्लैंड, 2020" }
-            lines:
-              - { text: { en: "One thing can still fool your team: the data.", hi: "एक चीज़ अब भी पूरी टीम को धोखा दे सकती है: डेटा।" }, accent: { en: the data, hi: डेटा }, small: true, line: 0 }
-              - { text: { en: "15,841 cases went missing.", hi: "15,841 मामले ग़ायब हो गए।" }, accent: { en: "15,841", hi: "15,841" }, line: 1 }
-              - { text: { en: "A spreadsheet ran out of rows.", hi: "एक स्प्रेडशीट में लाइनें ख़त्म हो गईं।" }, line: 1 }
-              - { text: { en: "What is your data hiding?", hi: "आपका डेटा क्या छिपा रहा है?" }, small: true, line: 2 }
+            set: control-room
+            tag: { en: "Next: the final lesson · England, 2020", hi: "आगे: आख़िरी पाठ · इंग्लैंड, 2020" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.1, narrow: { x: 50, y: 56, zoom: 1.04 } }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: hero-data, x: 24, y: 96, h: 58, enter: fade, acts: [{ do: hop, line: 0, word: { en: The data, hi: डेटा }, amt: 6 }, { do: shake, line: 1, word: { en: left out, hi: छूट गए }, amt: 2 }, { do: hop, line: 2, word: { en: how to catch, hi: कैसे पकड़ें }, amt: 7 }],
+                  tall: { x: 25, y: 85, h: 40 }, square: { x: 22, y: 98, h: 42 } }
+              - { art: laptop-big, x: 66, y: 95, h: 46, enter: fade, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: ran out of, hi: लाइनें ख़त्म }, amt: 2.4 }],
+                  tall: { x: 68, y: 85, h: 26 }, square: { x: 67, y: 98, h: 30 } }
+            words:
+              - { kind: line, line: 0, word: { en: can still, hi: अब भी }, after: -0.1, text: { en: "One thing can fool them all", hi: "एक चीज़ सबको धोखा दे सकती है" }, accent: { en: fool them all, hi: धोखा }, x: 50, y: 22, w: 160, size: 9, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 27, w: 86, size: 9 }, square: { x: 50, y: 23, w: 90, size: 7.6 } }
+              - { kind: count, line: 1, word: { en: nearly sixteen, hi: सोलह हज़ार }, after: -0.4, to: 15841, dur: 1.4, label: { en: "cases missing", hi: "मामले ग़ायब" }, accent: { en: missing, hi: ग़ायब }, x: 50, y: 26, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 27 }, square: { x: 50, y: 25 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: ran out of, hi: लाइनें ख़त्म }, after: 0.0, text: { en: "Out of rows", hi: "लाइनें ख़त्म" }, x: 66, y: 58, size: 6.9, until: { line: 2, after: -0.1 },
+                  tall: { x: 66, y: 49, size: 5.1 }, square: { x: 66, y: 55, size: 5.1 } }
+              - { kind: line, line: 2, after: 0.0, text: { en: "What is your data hiding?", hi: "आपका डेटा क्या छिपा रहा है?" }, accent: { en: hiding, hi: छिपा }, x: 50, y: 22, w: 160, size: 9.4,
+                  tall: { x: 50, y: 27, w: 86, size: 9.6 }, square: { x: 50, y: 23, w: 90, size: 8 } }
+            fx:
+              - { fx: quake, line: 1, word: { en: ran out of, hi: लाइनें ख़त्म }, after: 0.18, amt: 0.9 }
+              - { fx: spot, line: 2, after: 0.0, at: [66, 72], size: 60, tall: { at: [66, 74], size: 70 }, square: { at: [67, 82], size: 66 } }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.42, reach: 58 }
+            source: "The Register, 5 October 2020"
         say:
           - en: You have split the work. One thing can still fool the whole team. The data.
             hi: आपने काम बाँट लिया। एक चीज़ अब भी पूरी टीम को धोखा दे सकती है। डेटा।

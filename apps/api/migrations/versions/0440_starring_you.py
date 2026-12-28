@@ -10,14 +10,14 @@ only the row stays, so videos made before still say who was in them. Expand only
 checks are replaced by wider ones; the downgrade drops the columns and needs no erased row.
 
 Revision ID: 0440
-Revises: 0426
+Revises: 0451
 """
 
 import sqlalchemy as sa
 from alembic import op
 
 revision = "0440"
-down_revision = "0426"
+down_revision = "0451"
 branch_labels = None
 depends_on = None
 

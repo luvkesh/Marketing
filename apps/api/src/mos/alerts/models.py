@@ -8,7 +8,14 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin
 
-KINDS = ("approval_waiting", "budget_limit", "competitor_change", "complaint_review", "summary")
+KINDS = (
+    "approval_waiting",
+    "budget_limit",
+    "competitor_change",
+    "complaint_review",
+    "summary",
+    "lead_follow_up",
+)
 MAX_TITLE = 120
 MAX_BODY = 300
 

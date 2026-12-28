@@ -8344,6 +8344,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/quizzes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Quizzes */
+        get: operations["list_quizzes_api_v1_orgs__org_id__brands__brand_id__quizzes_get"];
+        put?: never;
+        /**
+         * Create Quiz
+         * @description Saves a draft quiz. It is on its page only once it is put live.
+         */
+        post: operations["create_quiz_api_v1_orgs__org_id__brands__brand_id__quizzes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/quizzes/{quiz_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Quiz */
+        get: operations["read_quiz_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__get"];
+        /**
+         * Update Quiz
+         * @description Changes the quiz. Once it has been live, a change is a new version; answers given
+         *     before keep the version they were given under.
+         */
+        put: operations["update_quiz_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/quizzes/{quiz_id}/responses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Quiz Responses
+         * @description The newest 50 finished quizzes, with who left details. Addresses are not shown here:
+         *     the contact's own page has them.
+         */
+        get: operations["list_quiz_responses_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__responses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/quizzes/{quiz_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Quiz Status
+         * @description ``live`` puts it on its page (again); ``closed`` ends it (the page says so).
+         */
+        post: operations["set_quiz_status_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/recovery-rule": {
         parameters: {
             query?: never;
@@ -12510,6 +12594,91 @@ export interface paths {
         get: operations["read_link_page_api_v1_pay_links__token__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pay/quiz/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Public Quiz
+         * @description What the quiz's page shows. Changes nothing. 404 for a quiz that is not ours, a
+         *     draft, or one of an organization that is not active.
+         */
+        get: operations["read_public_quiz_api_v1_pay_quiz__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pay/quiz/{token}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer Public Quiz
+         * @description Works out the result of one answer per question and keeps it. 409 ``quiz_closed``
+         *     once the quiz has ended; 422 ``invalid_answers`` for answers that do not fit.
+         */
+        post: operations["answer_public_quiz_api_v1_pay_quiz__token__answers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pay/quiz/{token}/answers/{answer_token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Public Result
+         * @description The result of one finished quiz, to show it again (the page after answering).
+         *     Changes nothing. 404 for an answer that is not this quiz's.
+         */
+        get: operations["read_public_result_api_v1_pay_quiz__token__answers__answer_token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pay/quiz/{token}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Leave Quiz Details
+         * @description The person's name and address for one finished quiz (once, within a day), and the
+         *     boxes they ticked. 409 ``details_given`` the second time; 422 ``invalid_email`` or
+         *     ``invalid_phone`` for an address that cannot be read.
+         */
+        post: operations["leave_quiz_details_api_v1_pay_quiz__token__details_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -28619,6 +28788,69 @@ export interface components {
             /** Upi Uri */
             upi_uri: string;
         };
+        /** PublicQuizAnswerOut */
+        PublicQuizAnswerOut: {
+            /** Key */
+            key: string;
+            /** Text */
+            text: string;
+        };
+        /** PublicQuizOut */
+        PublicQuizOut: {
+            /** Asks Email */
+            asks_email: boolean;
+            /** Asks Phone */
+            asks_phone: boolean;
+            /** Brand */
+            brand: string;
+            /** Intro */
+            intro: string | null;
+            /**
+             * Notice
+             * @description What the page says beside the details form.
+             */
+            notice: string;
+            /**
+             * Questions
+             * @description Empty once the quiz has ended.
+             */
+            questions: components["schemas"]["PublicQuizQuestionOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "live" | "closed";
+            /** Title */
+            title: string;
+        };
+        /** PublicQuizQuestionOut */
+        PublicQuizQuestionOut: {
+            /** Answers */
+            answers: components["schemas"]["PublicQuizAnswerOut"][];
+            /** Key */
+            key: string;
+            /** Text */
+            text: string;
+        };
+        /** PublicQuizResultOut */
+        PublicQuizResultOut: {
+            /**
+             * Details Given
+             * @description The person has left their details already.
+             */
+            details_given: boolean;
+            /**
+             * Details Open
+             * @description Details can still be left (within a day).
+             */
+            details_open: boolean;
+            /** Link Url */
+            link_url: string | null;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
         /** PublicationChangeOut */
         PublicationChangeOut: {
             /**
@@ -29217,6 +29449,249 @@ export interface components {
              * Format: date
              */
             window_start: string;
+        };
+        /** QuizAnswerIn */
+        QuizAnswerIn: {
+            /** Key */
+            key: string;
+            /**
+             * Points
+             * @description Points this answer gives each result it leans towards (1 to 5).
+             */
+            points: {
+                [key: string]: number;
+            };
+            /** Text */
+            text: string;
+        };
+        /** QuizAnswerOut */
+        QuizAnswerOut: {
+            /** Key */
+            key: string;
+            /** Points */
+            points: {
+                [key: string]: number;
+            };
+            /** Text */
+            text: string;
+        };
+        /** QuizAnswersIn */
+        QuizAnswersIn: {
+            /** Answers */
+            answers: string[];
+        };
+        /** QuizDetailsBody */
+        QuizDetailsBody: {
+            /** Answer Token */
+            answer_token: string;
+            /** Email */
+            email?: string | null;
+            /**
+             * Email Ok
+             * @description Ticked: offers by email.
+             * @default false
+             */
+            email_ok: boolean;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /**
+             * Whatsapp Ok
+             * @description Ticked: offers on WhatsApp.
+             * @default false
+             */
+            whatsapp_ok: boolean;
+        };
+        /** QuizDetailsOut */
+        QuizDetailsOut: {
+            /** Kept */
+            kept: boolean;
+        };
+        /** QuizIn */
+        QuizIn: {
+            /**
+             * Asks Email
+             * @default true
+             */
+            asks_email: boolean;
+            /**
+             * Asks Phone
+             * @default true
+             */
+            asks_phone: boolean;
+            /** Intro */
+            intro?: string | null;
+            /** Outcomes */
+            outcomes: components["schemas"]["QuizOutcomeIn"][];
+            /** Questions */
+            questions: components["schemas"]["QuizQuestionIn"][];
+            /** Title */
+            title: string;
+        };
+        /** QuizOut */
+        QuizOut: {
+            /** Asks Email */
+            asks_email: boolean;
+            /** Asks Phone */
+            asks_phone: boolean;
+            /** Closed At */
+            closed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Email Ok
+             * @description Of those, how many ticked offers by email.
+             */
+            email_ok: number;
+            /**
+             * Finished
+             * @description Times the quiz was finished (a result was shown).
+             */
+            finished: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Intro */
+            intro: string | null;
+            /**
+             * Left Details
+             * @description Finished quizzes where the person left details.
+             */
+            left_details: number;
+            /** Outcomes */
+            outcomes: components["schemas"]["QuizOutcomeOut"][];
+            /** Published At */
+            published_at: string | null;
+            /** Questions */
+            questions: components["schemas"]["QuizQuestionOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "live" | "closed";
+            /** Title */
+            title: string;
+            /**
+             * Url
+             * @description The quiz's public page, to share once it is live.
+             */
+            url: string;
+            /** Version */
+            version: number;
+            /**
+             * Whatsapp Ok
+             * @description Of those, how many ticked offers on WhatsApp.
+             */
+            whatsapp_ok: number;
+        };
+        /** QuizOutcomeIn */
+        QuizOutcomeIn: {
+            /** Key */
+            key: string;
+            /**
+             * Link Url
+             * @description A page of the business's own to send them to (HTTPS).
+             */
+            link_url?: string | null;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
+        /** QuizOutcomeOut */
+        QuizOutcomeOut: {
+            /**
+             * Finished
+             * @description Finished quizzes that gave this result.
+             */
+            finished: number;
+            /** Key */
+            key: string;
+            /** Link Url */
+            link_url: string | null;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
+        /** QuizQuestionIn */
+        QuizQuestionIn: {
+            /** Answers */
+            answers: components["schemas"]["QuizAnswerIn"][];
+            /** Key */
+            key: string;
+            /** Text */
+            text: string;
+        };
+        /** QuizQuestionOut */
+        QuizQuestionOut: {
+            /** Answers */
+            answers: components["schemas"]["QuizAnswerOut"][];
+            /** Key */
+            key: string;
+            /** Text */
+            text: string;
+        };
+        /** QuizResponseOut */
+        QuizResponseOut: {
+            /** Contact Id */
+            contact_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Details At */
+            details_at: string | null;
+            /** Email Ok */
+            email_ok: boolean;
+            /** Has Email */
+            has_email: boolean;
+            /** Has Phone */
+            has_phone: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string | null;
+            /** Outcome Key */
+            outcome_key: string;
+            /** Quiz Version */
+            quiz_version: number;
+            /** Whatsapp Ok */
+            whatsapp_ok: boolean;
+        };
+        /** QuizResultOut */
+        QuizResultOut: {
+            /**
+             * Answer Token
+             * @description To leave details for this result, within a day.
+             */
+            answer_token: string;
+            /** Link Url */
+            link_url: string | null;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
+        /** QuizStatusIn */
+        QuizStatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "live" | "closed";
         };
         /** QuotaIn */
         QuotaIn: {
@@ -55976,6 +56451,214 @@ export interface operations {
             };
         };
     };
+    list_quizzes_api_v1_orgs__org_id__brands__brand_id__quizzes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_quiz_api_v1_orgs__org_id__brands__brand_id__quizzes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_quiz_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quiz_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_quiz_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quiz_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_quiz_responses_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__responses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quiz_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizResponseOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_quiz_status_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quiz_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_rule_api_v1_orgs__org_id__brands__brand_id__recovery_rule_get: {
         parameters: {
             query?: never;
@@ -64814,6 +65497,139 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicBioOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_public_quiz_api_v1_pay_quiz__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicQuizOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_public_quiz_api_v1_pay_quiz__token__answers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizAnswersIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_public_result_api_v1_pay_quiz__token__answers__answer_token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+                answer_token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicQuizResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leave_quiz_details_api_v1_pay_quiz__token__details_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizDetailsBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizDetailsOut"];
                 };
             };
             /** @description Validation Error */

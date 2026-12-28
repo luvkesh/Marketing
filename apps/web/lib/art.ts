@@ -114,6 +114,7 @@ export const PAGE_ART: Record<string, ArtName> = {
 
   website: "palette",
   "tracked-links": "compass",
+  quizzes: "clipboard-list",
   "ai-search": "bot",
   "page-tests": "flask-conical",
   inbox: "inbox",

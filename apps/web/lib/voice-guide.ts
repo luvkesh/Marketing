@@ -104,6 +104,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Payment links. Make a UPI link and QR code for each offer, post or poster, and see which one brought in money. Customers pay you directly.",
   "tracked-links":
     "This is Links and bio page. Make a link to your website for each post, message or printed poster, and see how many clicks each one got. Put your best links on one page for your Instagram bio.",
+  quizzes:
+    "This is Quizzes. A short quiz, such as which trip suits you, gives each person a result and asks for their email or number. Offers go only to people who tick a box.",
   budgets:
     "This is Budgets. Set how much may be spent, on what, and for how long. Your AI team can never spend past these limits.",
   costs:

@@ -49,6 +49,7 @@ from mos.paylinks import models as paylinks_models
 from mos.planning import models as planning_models
 from mos.plans import models as plans_models
 from mos.publishing import models as publishing_models
+from mos.quizzes import models as quizzes_models
 from mos.recovery import models as recovery_models
 from mos.reports import models as reports_models
 from mos.reputation import models as reputation_models
@@ -113,6 +114,7 @@ __all__ = [
     "planning_models",
     "plans_models",
     "publishing_models",
+    "quizzes_models",
     "recovery_models",
     "reports_models",
     "reputation_models",

@@ -77,6 +77,7 @@ from tests.test_metric_anomalies import history as anomaly_history
 from tests.test_page_refreshes import page_rows
 from tests.test_publications import approved_adaptation, connect, schedule
 from tests.test_query_pages import query_page_rows
+from tests.test_quizzes import quiz as quiz_body
 from tests.test_scheduled_tasks import WEEKLY_REPORT
 from tests.test_search_query_reports import synced as search_rows
 from tests.test_site_changes import page_at
@@ -154,6 +155,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "payment-links/": "payment_link",
     "payments/": "payment_link_payment",
     "tracked-links/": "tracked_link",
+    "quizzes/": "quiz",
     "checkouts/": "checkout",
     "budget-scenarios/": "budget_scenario",
     "weekly-reviews/": "marketing_review",
@@ -294,6 +296,11 @@ UNSCOPED = {
     "POST /api/v1/pay/go/{token}",
     "POST /api/v1/pay/short/{code}",
     "GET /api/v1/pay/links/{token}",
+    # A quiz's public page (mos.quizzes): its signed token names the organization and the quiz.
+    "GET /api/v1/pay/quiz/{token}",
+    "POST /api/v1/pay/quiz/{token}/answers",
+    "GET /api/v1/pay/quiz/{token}/answers/{answer_token}",
+    "POST /api/v1/pay/quiz/{token}/details",
     "GET /admin/v1/tenants",
     "GET /admin/v1/plans",
     "POST /admin/v1/plans",
@@ -630,6 +637,8 @@ SEED: dict[str, dict[str, Any]] = {
     "POST /creators": {"platform": "instagram", "handle": "b_creator", "realm": "demo"},
     "POST /presenters": {"kind": "ai_made", "name": "B", "description": "a calm woman, thirties"},
     "POST /suppressions": {"address": "b-suppressed@example.test"},
+    "POST /quizzes": quiz_body(),
+    "PUT /quizzes/{quiz_id}": quiz_body(),
 }
 
 
@@ -784,6 +793,15 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     await t.made("owner", "POST", f"/payment-links/{pay_link['id']}/payments", paid)
     tracked = {"name": MARKER, "placement": "instagram", "url": "https://tenantbee.example/offers"}
     await t.made("marketer", "POST", "/tracked-links", {**tracked, "on_bio": True})
+    b_quiz = await t.made("marketer", "POST", "/quizzes", quiz_body(title=f"Quiz {MARKER}"))
+    await t.made("marketer", "POST", f"/quizzes/{b_quiz['id']}/status", {"status": "live"})
+    quiz_page = "/api/v1/pay/quiz/" + b_quiz["url"].rsplit("/", 1)[1]
+    answered = await client.post(f"{quiz_page}/answers", json={"answers": ["slow", "fish"]})
+    left = await client.post(
+        f"{quiz_page}/details",
+        json={"answer_token": answered.json()["answer_token"], "email": "b-quiz@example.test"},
+    )
+    assert left.status_code == 200, left.text
     live_post = await video_post(t, test_db, store)
     await t.made("marketer", "POST", "/video-plans", {"publication_id": live_post["id"]})
 

@@ -39731,6 +39731,156 @@
         "title": "PublicLinkOut",
         "type": "object"
       },
+      "PublicQuizAnswerOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text"
+        ],
+        "title": "PublicQuizAnswerOut",
+        "type": "object"
+      },
+      "PublicQuizOut": {
+        "properties": {
+          "asks_email": {
+            "title": "Asks Email",
+            "type": "boolean"
+          },
+          "asks_phone": {
+            "title": "Asks Phone",
+            "type": "boolean"
+          },
+          "brand": {
+            "title": "Brand",
+            "type": "string"
+          },
+          "intro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intro"
+          },
+          "notice": {
+            "description": "What the page says beside the details form.",
+            "title": "Notice",
+            "type": "string"
+          },
+          "questions": {
+            "description": "Empty once the quiz has ended.",
+            "items": {
+              "$ref": "#/components/schemas/PublicQuizQuestionOut"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "live",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "brand",
+          "title",
+          "intro",
+          "status",
+          "questions",
+          "asks_email",
+          "asks_phone",
+          "notice"
+        ],
+        "title": "PublicQuizOut",
+        "type": "object"
+      },
+      "PublicQuizQuestionOut": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/PublicQuizAnswerOut"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text",
+          "answers"
+        ],
+        "title": "PublicQuizQuestionOut",
+        "type": "object"
+      },
+      "PublicQuizResultOut": {
+        "properties": {
+          "details_given": {
+            "description": "The person has left their details already.",
+            "title": "Details Given",
+            "type": "boolean"
+          },
+          "details_open": {
+            "description": "Details can still be left (within a day).",
+            "title": "Details Open",
+            "type": "boolean"
+          },
+          "link_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Url"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "text",
+          "link_url",
+          "details_given",
+          "details_open"
+        ],
+        "title": "PublicQuizResultOut",
+        "type": "object"
+      },
       "PublicationChangeOut": {
         "properties": {
           "action_request_id": {
@@ -41154,6 +41304,623 @@
           "evidence"
         ],
         "title": "QuerySignalOut",
+        "type": "object"
+      },
+      "QuizAnswerIn": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "points": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Points this answer gives each result it leans towards (1 to 5).",
+            "title": "Points",
+            "type": "object"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text",
+          "points"
+        ],
+        "title": "QuizAnswerIn",
+        "type": "object"
+      },
+      "QuizAnswerOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "points": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Points",
+            "type": "object"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text",
+          "points"
+        ],
+        "title": "QuizAnswerOut",
+        "type": "object"
+      },
+      "QuizAnswersIn": {
+        "properties": {
+          "answers": {
+            "items": {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Answers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "answers"
+        ],
+        "title": "QuizAnswersIn",
+        "type": "object"
+      },
+      "QuizDetailsBody": {
+        "properties": {
+          "answer_token": {
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Answer Token",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "email_ok": {
+            "default": false,
+            "description": "Ticked: offers by email.",
+            "title": "Email Ok",
+            "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "whatsapp_ok": {
+            "default": false,
+            "description": "Ticked: offers on WhatsApp.",
+            "title": "Whatsapp Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "answer_token"
+        ],
+        "title": "QuizDetailsBody",
+        "type": "object"
+      },
+      "QuizDetailsOut": {
+        "properties": {
+          "kept": {
+            "title": "Kept",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kept"
+        ],
+        "title": "QuizDetailsOut",
+        "type": "object"
+      },
+      "QuizIn": {
+        "additionalProperties": false,
+        "properties": {
+          "asks_email": {
+            "default": true,
+            "title": "Asks Email",
+            "type": "boolean"
+          },
+          "asks_phone": {
+            "default": true,
+            "title": "Asks Phone",
+            "type": "boolean"
+          },
+          "intro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intro"
+          },
+          "outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/QuizOutcomeIn"
+            },
+            "maxItems": 6,
+            "minItems": 2,
+            "title": "Outcomes",
+            "type": "array"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuizQuestionIn"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Questions",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "questions",
+          "outcomes"
+        ],
+        "title": "QuizIn",
+        "type": "object"
+      },
+      "QuizOut": {
+        "properties": {
+          "asks_email": {
+            "title": "Asks Email",
+            "type": "boolean"
+          },
+          "asks_phone": {
+            "title": "Asks Phone",
+            "type": "boolean"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "email_ok": {
+            "description": "Of those, how many ticked offers by email.",
+            "title": "Email Ok",
+            "type": "integer"
+          },
+          "finished": {
+            "description": "Times the quiz was finished (a result was shown).",
+            "title": "Finished",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "intro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intro"
+          },
+          "left_details": {
+            "description": "Finished quizzes where the person left details.",
+            "title": "Left Details",
+            "type": "integer"
+          },
+          "outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/QuizOutcomeOut"
+            },
+            "title": "Outcomes",
+            "type": "array"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuizQuestionOut"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "live",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "description": "The quiz's public page, to share once it is live.",
+            "title": "Url",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "whatsapp_ok": {
+            "description": "Of those, how many ticked offers on WhatsApp.",
+            "title": "Whatsapp Ok",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "intro",
+          "questions",
+          "outcomes",
+          "asks_email",
+          "asks_phone",
+          "status",
+          "version",
+          "url",
+          "finished",
+          "left_details",
+          "email_ok",
+          "whatsapp_ok",
+          "data_realm",
+          "created_at",
+          "published_at",
+          "closed_at"
+        ],
+        "title": "QuizOut",
+        "type": "object"
+      },
+      "QuizOutcomeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "link_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A page of the business's own to send them to (HTTPS).",
+            "title": "Link Url"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "text"
+        ],
+        "title": "QuizOutcomeIn",
+        "type": "object"
+      },
+      "QuizOutcomeOut": {
+        "properties": {
+          "finished": {
+            "description": "Finished quizzes that gave this result.",
+            "title": "Finished",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "link_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Url"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "text",
+          "link_url",
+          "finished"
+        ],
+        "title": "QuizOutcomeOut",
+        "type": "object"
+      },
+      "QuizQuestionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/QuizAnswerIn"
+            },
+            "maxItems": 6,
+            "minItems": 2,
+            "title": "Answers",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text",
+          "answers"
+        ],
+        "title": "QuizQuestionIn",
+        "type": "object"
+      },
+      "QuizQuestionOut": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/QuizAnswerOut"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text",
+          "answers"
+        ],
+        "title": "QuizQuestionOut",
+        "type": "object"
+      },
+      "QuizResponseOut": {
+        "properties": {
+          "contact_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "details_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details At"
+          },
+          "email_ok": {
+            "title": "Email Ok",
+            "type": "boolean"
+          },
+          "has_email": {
+            "title": "Has Email",
+            "type": "boolean"
+          },
+          "has_phone": {
+            "title": "Has Phone",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "outcome_key": {
+            "title": "Outcome Key",
+            "type": "string"
+          },
+          "quiz_version": {
+            "title": "Quiz Version",
+            "type": "integer"
+          },
+          "whatsapp_ok": {
+            "title": "Whatsapp Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "outcome_key",
+          "quiz_version",
+          "contact_id",
+          "name",
+          "has_email",
+          "has_phone",
+          "email_ok",
+          "whatsapp_ok",
+          "details_at",
+          "created_at"
+        ],
+        "title": "QuizResponseOut",
+        "type": "object"
+      },
+      "QuizResultOut": {
+        "properties": {
+          "answer_token": {
+            "description": "To leave details for this result, within a day.",
+            "title": "Answer Token",
+            "type": "string"
+          },
+          "link_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Url"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "text",
+          "link_url",
+          "answer_token"
+        ],
+        "title": "QuizResultOut",
+        "type": "object"
+      },
+      "QuizStatusIn": {
+        "properties": {
+          "status": {
+            "enum": [
+              "live",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "QuizStatusIn",
         "type": "object"
       },
       "QuotaIn": {
@@ -102352,6 +103119,432 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/quizzes": {
+      "get": {
+        "operationId": "list_quizzes_api_v1_orgs__org_id__brands__brand_id__quizzes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QuizOut"
+                  },
+                  "title": "Response List Quizzes Api V1 Orgs  Org Id  Brands  Brand Id  Quizzes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Quizzes",
+        "tags": [
+          "quizzes"
+        ]
+      },
+      "post": {
+        "description": "Saves a draft quiz. It is on its page only once it is put live.",
+        "operationId": "create_quiz_api_v1_orgs__org_id__brands__brand_id__quizzes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuizIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Quiz",
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/quizzes/{quiz_id}": {
+      "get": {
+        "operationId": "read_quiz_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quiz_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quiz Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Quiz",
+        "tags": [
+          "quizzes"
+        ]
+      },
+      "put": {
+        "description": "Changes the quiz. Once it has been live, a change is a new version; answers given\nbefore keep the version they were given under.",
+        "operationId": "update_quiz_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quiz_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quiz Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuizIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Quiz",
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/quizzes/{quiz_id}/responses": {
+      "get": {
+        "description": "The newest 50 finished quizzes, with who left details. Addresses are not shown here:\nthe contact's own page has them.",
+        "operationId": "list_quiz_responses_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__responses_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quiz_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quiz Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QuizResponseOut"
+                  },
+                  "title": "Response List Quiz Responses Api V1 Orgs  Org Id  Brands  Brand Id  Quizzes  Quiz Id  Responses Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Quiz Responses",
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/quizzes/{quiz_id}/status": {
+      "post": {
+        "description": "``live`` puts it on its page (again); ``closed`` ends it (the page says so).",
+        "operationId": "set_quiz_status_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quiz_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quiz Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuizStatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Quiz Status",
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/recovery-rule": {
       "get": {
         "operationId": "get_rule_api_v1_orgs__org_id__brands__brand_id__recovery_rule_get",
@@ -121036,6 +122229,222 @@
         "summary": "Read Link Page",
         "tags": [
           "tracked links"
+        ]
+      }
+    },
+    "/api/v1/pay/quiz/{token}": {
+      "get": {
+        "description": "What the quiz's page shows. Changes nothing. 404 for a quiz that is not ours, a\ndraft, or one of an organization that is not active.",
+        "operationId": "read_public_quiz_api_v1_pay_quiz__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicQuizOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Public Quiz",
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
+    "/api/v1/pay/quiz/{token}/answers": {
+      "post": {
+        "description": "Works out the result of one answer per question and keeps it. 409 ``quiz_closed``\nonce the quiz has ended; 422 ``invalid_answers`` for answers that do not fit.",
+        "operationId": "answer_public_quiz_api_v1_pay_quiz__token__answers_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuizAnswersIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer Public Quiz",
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
+    "/api/v1/pay/quiz/{token}/answers/{answer_token}": {
+      "get": {
+        "description": "The result of one finished quiz, to show it again (the page after answering).\nChanges nothing. 404 for an answer that is not this quiz's.",
+        "operationId": "read_public_result_api_v1_pay_quiz__token__answers__answer_token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "answer_token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Answer Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicQuizResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Public Result",
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
+    "/api/v1/pay/quiz/{token}/details": {
+      "post": {
+        "description": "The person's name and address for one finished quiz (once, within a day), and the\nboxes they ticked. 409 ``details_given`` the second time; 422 ``invalid_email`` or\n``invalid_phone`` for an address that cannot be read.",
+        "operationId": "leave_quiz_details_api_v1_pay_quiz__token__details_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuizDetailsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizDetailsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Leave Quiz Details",
+        "tags": [
+          "quizzes"
         ]
       }
     },

@@ -136,6 +136,7 @@ export default async function VideoProjectPage({
                         controls
                         playsInline
                         preload="metadata"
+                        poster={c.cover_version_id ? `${files}/${c.cover_version_id}/file` : undefined}
                         aria-label={`${p.title}, ${FORMAT_LABEL[c.format]}`}
                         className="max-h-[28rem] w-full rounded-xl bg-surface-muted object-contain"
                       />
@@ -149,9 +150,21 @@ export default async function VideoProjectPage({
                       </p>
                     )}
                     {c.status === "ready" ? (
-                      <Link className="text-[0.8125rem] text-accent hover:underline" href={`/o/${org}/b/${brand}/assets/${c.asset_id}`}>
-                        Open in Media library
-                      </Link>
+                      <span className="flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem]">
+                        <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/assets/${c.asset_id}`}>
+                          Open in Media library
+                        </Link>
+                        {c.cover_version_id ? (
+                          <a className="text-accent hover:underline" href={`${files}/${c.cover_version_id}/file`} download>
+                            Cover picture
+                          </a>
+                        ) : null}
+                        {c.has_captions ? (
+                          <a className="text-accent hover:underline" href={`/o/${org}/b/${brand}/videos/${project}/captions/${c.format}`} download>
+                            Captions file (.srt)
+                          </a>
+                        ) : null}
+                      </span>
                     ) : null}
                   </Card>
                 </li>

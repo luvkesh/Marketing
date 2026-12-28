@@ -8,6 +8,13 @@ shorter size takes the middle of the frame; the words are laid out again for eac
 never cropped. The hook's words are on screen from the first frame; other words fade in at
 the pace's speed.
 
+Captions (``cues.captions``): each spoken line is split into short phrases shown in time with
+its voice-over, each phrase on screen for its share of the line's letters (the providers
+give no word times for these voices). They sit low in the safe area, or in the middle when
+the shot's own words are low, and the same timings come back as caption cues (SRT/VTT for
+YouTube and LinkedIn uploads). The cover is the hook's frame once its words are in, at the
+size's own width and height (LinkedIn wants a thumbnail of the video's size).
+
 Decoding and encoding run as in ``mos.creative.render``: ``python -I -m
 mos.creative.video_cut`` with an empty environment and capped memory, CPU time and file
 size, reading its job as JSON on stdin (file paths in a temporary folder the parent owns)
@@ -21,7 +28,7 @@ import json
 import os
 import sys
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Final
 
@@ -68,9 +75,83 @@ class Cut:
     width: int
     height: int
     duration_ms: int
+    # Caption cues: {"start": s, "end": s, "text": ...} in seconds, in order.
+    captions: list[dict[str, Any]] = field(default_factory=list)
+    cover: bytes | None = None
 
 
 MOTION: Final = {"minimal": "drift", "clean": "rise", "bold": "pop"}
+# A caption shows at most this many words or letters; it ends early after a full stop.
+CAPTION_WORDS: Final = 5
+CAPTION_CHARS: Final = 32
+CAPTION_SCALE: Final = 0.05  # the caption's letters, as a share of the frame's width
+CAPTION_STOPS: Final = tuple(".,!?;:\u0964")  # \u0964: the Devanagari full stop
+COVER_QUALITY: Final = 90
+
+
+def caption_phrases(text: str) -> list[str]:
+    """A spoken line in short phrases a viewer reads at a glance. A phrase ends at a full
+    stop or comma; one word more is let in when it ends the sentence, so no word is left
+    alone on screen."""
+    phrases: list[str] = []
+    current: list[str] = []
+    for word in text.split():
+        joined = " ".join([*current, word])
+        full = len(current) >= CAPTION_WORDS or len(joined) > CAPTION_CHARS
+        closing = (
+            word.endswith(CAPTION_STOPS)
+            and len(current) <= CAPTION_WORDS
+            and len(joined) <= CAPTION_CHARS + 8
+        )
+        if current and full and not closing:
+            phrases.append(" ".join(current))
+            current = []
+        current.append(word)
+        if word.endswith(CAPTION_STOPS):
+            phrases.append(" ".join(current))
+            current = []
+    if current:
+        phrases.append(" ".join(current))
+    return phrases
+
+
+# A spoken line to caption: its shot, where it starts and how long it lasts (seconds), the line.
+Span = tuple[int, float, float, str]
+
+
+def caption_cues(spans: list[Span]) -> list[dict[str, Any]]:
+    """Each spoken span (shot, start, seconds, line) as timed phrases, each lasting its share
+    of the line's letters."""
+    cues: list[dict[str, Any]] = []
+    for shot, begin, length, line in spans:
+        phrases = caption_phrases(line)
+        weights = [max(1, len(p)) for p in phrases]
+        total, at = sum(weights), begin
+        for phrase, weight in zip(phrases, weights, strict=True):
+            end = at + length * weight / total
+            cues.append({"shot": shot, "start": round(at, 3), "end": round(end, 3), "text": phrase})
+            at = end
+    return cues
+
+
+def _clock(seconds: float, comma: bool) -> str:
+    ms = max(0, round(seconds * 1000))
+    h, rest = divmod(ms, 3_600_000)
+    m, rest = divmod(rest, 60_000)
+    sec, ms = divmod(rest, 1000)
+    return f"{h:02d}:{m:02d}:{sec:02d}{',' if comma else '.'}{ms:03d}"
+
+
+def captions_file(cues: list[dict[str, Any]], kind: str) -> str:
+    """The cues as an SRT (YouTube, LinkedIn) or WebVTT file."""
+    if kind == "srt":
+        return "".join(
+            f"{i}\n{_clock(c['start'], True)} --> {_clock(c['end'], True)}\n{c['text']}\n\n"
+            for i, c in enumerate(cues, start=1)
+        )
+    return "WEBVTT\n\n" + "".join(
+        f"{_clock(c['start'], False)} --> {_clock(c['end'], False)}\n{c['text']}\n\n" for c in cues
+    )
 
 
 def job_for(
@@ -110,6 +191,7 @@ def job_for(
                 "place": s.text_place,
                 "logo": s.role == "ending" and board.ending.logo_reveal,
                 "voice": str(voices[s.where]) if s.where in voices else None,
+                "said": s.voice if board.cues.captions and s.where in voices else None,
                 "lead": 0.0 if s.where in talking else VOICE_LEAD,
             }
             for s in shots(board)
@@ -133,6 +215,7 @@ def job_for(
         "music": str(music) if music else None,
         "music_gain": MUSIC_GAIN,
         "out": str(out),
+        "cover": str(out.parent / "out.cover.jpg"),
     }
 
 
@@ -174,7 +257,20 @@ async def cut(
                 str(answer.get("error") or "cut_failed"), str(answer.get("detail") or "")
             )
         content = out.read_bytes()
-        return Cut(content, int(answer["width"]), int(answer["height"]), int(answer["duration_ms"]))
+        cover_file = base / "out.cover.jpg"
+        cover = cover_file.read_bytes() if answer.get("cover") else None
+        captions = [
+            {"start": c["start"], "end": c["end"], "text": c["text"]}
+            for c in answer.get("captions") or []
+        ]
+        return Cut(
+            content,
+            int(answer["width"]),
+            int(answer["height"]),
+            int(answer["duration_ms"]),
+            captions,
+            cover,
+        )
 
 
 async def _run_child(job: dict[str, Any]) -> dict[str, Any]:
@@ -334,6 +430,24 @@ def text_layer(job: dict[str, Any], text: str, place: str) -> tuple[Any, tuple[i
         _draw_line(draw, (x, y), ln, font, colour, tracking)
     bbox = layer.getbbox() or (0, 0, 1, 1)
     return layer, bbox
+
+
+def caption_layer(job: dict[str, Any], text: str, place: str) -> "Overlay":
+    """A caption: plain white words on a dark band, smaller than the shot's own words."""
+    look = {
+        **job["look"],
+        "uppercase": False,
+        "band": True,
+        "accent": None,
+        "colour": "#FFFFFF",
+        "scale": CAPTION_SCALE,
+    }
+    picture, bbox = text_layer({**job, "look": look}, text, place)
+    return Overlay.of(picture, bbox)
+
+
+def _caption_place(shot: dict[str, Any]) -> str:
+    return "middle" if shot.get("text") and shot.get("place") == "lower" else "lower"
 
 
 def _cover(image: Any, w: int, h: int) -> Any:
@@ -550,16 +664,18 @@ def _music(path: str, total: float, gain: float) -> Any:
     return np.clip(samples, -1.0, 1.0)
 
 
-def _voices(job: dict[str, Any], total: float) -> tuple[Any, Any]:
-    """The voice track over the whole video and where a voice speaks (0 to 1, ramped),
-    each shot's voice from its start plus ``VOICE_LEAD``."""
+def _voices(job: dict[str, Any], total: float) -> tuple[Any, Any, list[Span]]:
+    """The voice track over the whole video, where a voice speaks (0 to 1, ramped), each
+    shot's voice from its start plus ``VOICE_LEAD``, and the spans of the lines to caption
+    (shot, start, seconds, line)."""
     import numpy as np
 
     need = int(total * SAMPLE_RATE)
     track = np.zeros((2, need), np.float32)
     speaking = np.zeros(need, np.float32)
+    spans: list[Span] = []
     start = 0.0
-    for shot in job["shots"]:
+    for i, shot in enumerate(job["shots"]):
         if shot.get("voice"):
             begin = int((start + float(shot.get("lead", VOICE_LEAD))) * SAMPLE_RATE)
             if begin < need:
@@ -567,13 +683,16 @@ def _voices(job: dict[str, Any], total: float) -> tuple[Any, Any]:
                 end = begin + said.shape[1]
                 track[:, begin:end] += said
                 speaking[begin:end] = 1.0
+                if shot.get("said"):
+                    seconds = said.shape[1] / SAMPLE_RATE
+                    spans.append((i, begin / SAMPLE_RATE, seconds, str(shot["said"])))
         start += float(shot["seconds"])
     ramp = max(1, int(DUCK_RAMP * SAMPLE_RATE))
     # A moving average spreads each edge over the ramp, so the music eases down and up.
     padded = np.pad(speaking, (ramp // 2, ramp - ramp // 2), mode="edge").astype(np.float64)
     sums = np.concatenate(([0.0], np.cumsum(padded)))
     eased = (sums[ramp : ramp + need] - sums[:need]) / ramp
-    return track, np.clip(eased, 0.0, 1.0).astype(np.float32)
+    return track, np.clip(eased, 0.0, 1.0).astype(np.float32), spans
 
 
 def run(job: dict[str, Any]) -> dict[str, Any]:
@@ -588,6 +707,7 @@ def run(job: dict[str, Any]) -> dict[str, Any]:
     except (av.error.FFmpegError, ValueError):
         return {"ok": False, "error": "music_unreadable"}
     voiced = None
+    cues: list[dict[str, Any]] = []
     if any(shot.get("voice") for shot in job["shots"]):
         try:
             voiced = _voices(job, total)
@@ -599,7 +719,13 @@ def run(job: dict[str, Any]) -> dict[str, Any]:
     cctx.width, cctx.height, cctx.pix_fmt = w, h, "yuv420p"
     cctx.options = {"crf": "20", "preset": "veryfast", "profile": "high"}
     audio = out.add_stream("aac", rate=SAMPLE_RATE, layout="stereo")
+    if voiced is not None:
+        cues = caption_cues(voiced[2])
+    shown: dict[int, Overlay] = {}
+    cue_at = 0
+    cover_path = job.get("cover")
     count = 0
+    started = 0.0
     last: Any = None
     for i, shot in enumerate(job["shots"]):
         seconds = float(shot["seconds"])
@@ -616,6 +742,8 @@ def run(job: dict[str, Any]) -> dict[str, Any]:
             except (OSError, ValueError):
                 return {"ok": False, "error": "logo_unreadable"}
         fade = float(look["fade"])
+        # The cover: the first shot's frame once its words are fully in.
+        cover_frame = min(wanted - 1, round(min(seconds * 0.6, fade + 0.4) * fps)) if i == 0 else -1
         held = not shot["clip"]
         if shot["clip"]:
             source = _frames(shot["clip"], seconds, fps, w, h)
@@ -637,6 +765,19 @@ def run(job: dict[str, Any]) -> dict[str, Any]:
                 if words is not None:
                     alpha, dy, scale = motion(look["motion"], shot["role"], t, fade, h)
                     frame = _blend(frame, words, alpha, dy, scale)
+                if k == cover_frame and cover_path:
+                    _keep_cover(frame, str(cover_path))
+                now = started + t
+                while cue_at < len(cues) and cues[cue_at]["end"] <= now:
+                    shown.pop(cue_at, None)
+                    cue_at += 1
+                if cue_at < len(cues) and cues[cue_at]["start"] <= now:
+                    if cue_at not in shown:
+                        owner = job["shots"][int(cues[cue_at]["shot"])]
+                        shown[cue_at] = caption_layer(
+                            job, str(cues[cue_at]["text"]), _caption_place(owner)
+                        )
+                    frame = _blend(frame, shown[cue_at], 1.0)
                 vf = av.VideoFrame.from_ndarray(frame, format="rgb24")
                 vf.pts = count
                 count += 1
@@ -644,11 +785,12 @@ def run(job: dict[str, Any]) -> dict[str, Any]:
                     out.mux(packet)
         except (av.error.FFmpegError, ValueError):
             return {"ok": False, "error": "clip_unreadable", "detail": f"shot {i}"}
+        started += wanted / fps
     for packet in video.encode():
         out.mux(packet)
     samples = music if music is not None else np.zeros((2, int(total * SAMPLE_RATE)), np.float32)
     if voiced is not None:
-        voice, speaking = voiced
+        voice, speaking, _ = voiced
         duck = 1.0 - (1.0 - MUSIC_UNDER_VOICE) * speaking[: samples.shape[1]]
         samples = np.clip(samples * duck + voice[:, : samples.shape[1]], -1.0, 1.0)
     step = 1024
@@ -662,7 +804,20 @@ def run(job: dict[str, Any]) -> dict[str, Any]:
     for packet in audio.encode():
         out.mux(packet)
     out.close()
-    return {"ok": True, "width": w, "height": h, "duration_ms": round(count * 1000 / fps)}
+    return {
+        "ok": True,
+        "width": w,
+        "height": h,
+        "duration_ms": round(count * 1000 / fps),
+        "captions": cues,
+        "cover": bool(cover_path) and os.path.exists(str(cover_path)),
+    }
+
+
+def _keep_cover(frame: Any, path: str) -> None:
+    from PIL import Image
+
+    Image.fromarray(frame, "RGB").save(path, "JPEG", quality=COVER_QUALITY)
 
 
 def main() -> None:

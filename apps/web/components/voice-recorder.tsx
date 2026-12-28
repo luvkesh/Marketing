@@ -99,8 +99,22 @@ export function VoiceRecorder({ actions, minSeconds, maxSeconds }: { actions: Ac
 
   async function finish(blob: Blob) {
     let waiting: string | null = null;
+    let decoded: Awaited<ReturnType<typeof toWav>>;
     try {
-      const { wav, seconds: length } = await toWav(blob);
+      decoded = await toWav(blob);
+    } catch {
+      // A recording stopped at once holds no sound the browser can read: say so, not
+      // that the server is out of reach (nothing was sent yet).
+      setStep("idle");
+      const spoken = (Date.now() - started.current) / 1000;
+      return setError(
+        spoken < minSeconds
+          ? `That was ${lengthWords(spoken)}. Keep talking for at least ${lengthWords(minSeconds)}, a minute or two is best.`
+          : "The recording could not be read. Record it again.",
+      );
+    }
+    try {
+      const { wav, seconds: length } = decoded;
       if (length < minSeconds) {
         setStep("idle");
         return setError(`That was ${lengthWords(length)}. Keep talking for at least ${lengthWords(minSeconds)}, a minute or two is best.`);

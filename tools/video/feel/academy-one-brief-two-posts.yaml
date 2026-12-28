@@ -1,0 +1,53 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "bright, a promise of a trick"
+hook:
+  - ["leaning in, showing a find", "playful, a puzzle"]
+  - ["catching the mistake, amused", "groaning, too much"]
+pasted:
+  - ["knowing, the culprit named", "dry, everyone sees it"]
+  - "rousing, a big finish"
+sunrise:
+  - ["warm, back to our story", "clear, the plan"]
+  - ["simple, one line", "bright, a happy picture", "honest, the squeeze", "decided, here is the way"]
+master-and-versions:
+  - ["confident, an insider tip", "firm, step one", "clear, counting three"]
+  - ["steady, step two", "careful", "solid, a promise"]
+  - "bright, it opens up"
+what-changes:
+  - ["matter of fact", "precise, quoting the rules"]
+  - ["thoughtful", "light, a list", "firm, the line holds", "ringing, the motto"]
+wish:
+  - ["setting the scene", "knowing, a confession", "mocking, a hopeful boss", "flat, the verdict", "wry, a shrug"]
+brief:
+  - ["energetic, take charge", "clear, dictating", "clear", "warm, the promise"]
+  - ["firm, one step", "simple", "brisk, ticking them off"]
+studio:
+  - ["clear and helpful", "easy", "light", "reassuring", "firm, your call"]
+  - ["clear and helpful", "light"]
+  - ["clear and helpful", "quiet, an aside", "reassuring"]
+brief-to-versions:
+  - ["clear and helpful", "light", "satisfied"]
+  - ["clear and helpful", "steady"]
+  - ["clear, a little lift", "pleased", "inviting, your turn"]
+counted:
+  - "clear and helpful"
+  - "pleased, it does the counting"
+  - ["clear", "clear", "curious, look here", "pleased, the proof"]
+two-tellings:
+  - ["brisk, the judge", "relaxed, an easy scroll", "dreamy", "dreamy, a breath", "smiling, a relief"]
+  - ["warm, one parent to another", "a friendly question", "helpful, the answer"]
+  - ["light", "firm, the point lands"]
+review:
+  - ["careful, a checklist", "clear, the first"]
+  - ["watchful, the second", "firm, a rule"]
+  - "clear, the third, it adds up"
+  - ["serious, a warning", "helpful, the right way"]
+facebook-version:
+  - ["clear and helpful", "light"]
+  - ["clear and helpful", "ticking off", "ticking off", "proud, no guessing"]
+  - ["warm, your call", "decisive"]
+measure:
+  - ["sly, one more gift", "explaining, it all fits", "curious, a fair contest"]
+remember:
+  - ["slowing down", "warm, the heart of it", "ringing, the motto"]
+  - ["intrigued, a teaser", "a worried question", "mysterious, come and see"]

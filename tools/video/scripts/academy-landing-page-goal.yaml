@@ -14,8 +14,9 @@ fixture: academy-landing-goal
 music: bright
 narrator: fenrir
 icon: target
+title_after: opportunity
 sources:
-  - { title: "How Obama Raised $60 Million by Running a Simple Experiment (Dan Siroker, Optimizely blog, 29 Nov 2010, read 22 Dec 2026)", url: "https://www.optimizely.com/insights/blog/how-obama-raised-60-million-by-running-a-simple-experiment/" }
+  - { title: "How Obama Raised $60 Million by Running a Simple Experiment (Dan Siroker, Optimizely blog, 29 Nov 2010, read 27 Dec 2026)", url: "https://www.optimizely.com/insights/blog/how-obama-raised-60-million-by-running-a-simple-experiment/" }
 
 chapters:
   - id: challenge
@@ -24,37 +25,79 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "Obama 2008 campaign", hi: "ओबामा 2008 चुनाव अभियान" }
-            title: { en: "One sign-up page. A new picture and a new button.", hi: "साइन-अप का एक पेज। एक नई तस्वीर और एक नया बटन।" }
-            value: 40.6
-            decimals: 1
-            suffix: { en: "%", hi: "%" }
-            label: { en: "more sign-ups, from the same visitors", hi: "ज़्यादा साइन-अप, उन्हीं विज़िटरों से" }
-            accent: { en: more sign-ups, hi: ज़्यादा साइन-अप }
-            bars:
-              - { label: { en: "The page as it was: sign-up rate", hi: "पेज जैसा था: साइन-अप दर" }, value: 8.26, text: { en: "8.26%", hi: "8.26%" }, line: 1 }
-              - { label: { en: "The winning version: sign-up rate", hi: "जीतने वाला वर्शन: साइन-अप दर" }, value: 11.6, text: { en: "11.6%", hi: "11.6%" }, best: true, line: 1 }
-            source: "Dan Siroker, Optimizely blog, 29 November 2010"
-            line: 0
+            set: control-room
+            tag: { en: "Obama 2008 campaign · Optimizely blog, 29 Nov 2010", hi: "ओबामा 2008 अभियान · Optimizely ब्लॉग, 29 नवंबर 2010" }
+            camera:
+              - { x: 50, y: 60, zoom: 1.35, narrow: { x: 50, y: 60, zoom: 1.1 } }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
+            cast:
+              - { art: laptop-big, x: 50, y: 98, h: 60, line: 0, after: 0.1, enter: pop, acts: [{ do: hop, line: 1, word: { en: picture, hi: तस्वीर }, amt: 3 }, { do: hop, line: 1, word: { en: button, hi: बटन }, amt: 3 }, { do: glow, line: 3, after: 0.1 }],
+                  tall: { x: 50, y: 90, h: 34 }, square: { x: 50, y: 98, h: 50 } }
+              - { art: icon-users, x: 14, y: 96, h: 16, line: 1, word: { en: Same visitors, hi: विज़िटर वही }, enter: left, idle: float, acts: [{ do: move, line: 2, after: 0.2, x: 24, dur: 1.2 }],
+                  tall: { x: 16, y: 96, h: 10 }, square: { x: 12, y: 97, h: 12 } }
+              - { art: icon-users, x: 86, y: 96, h: 16, line: 1, word: { en: Same visitors, hi: विज़िटर वही }, after: 0.15, enter: right, idle: float, acts: [{ do: move, line: 2, after: 0.2, x: 76, dur: 1.2 }],
+                  tall: { x: 84, y: 96, h: 10 }, square: { x: 88, y: 97, h: 12 } }
+            words:
+              - { kind: line, line: 0, word: { en: sign up, hi: साइन-अप करवाना }, after: -0.2, text: { en: Sign up, hi: साइन-अप }, x: 50, y: 52, size: 6.4, until: { line: 1, after: -0.2 },
+                  tall: { y: 60, size: 6 }, square: { y: 58, size: 5.6 } }
+              - { kind: card, line: 1, word: { en: picture, hi: तस्वीर }, icon: images, text: { en: "A new picture", hi: "एक नई तस्वीर" }, x: 39, y: 56, w: 36, size: 4.2, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 30, w: 70 }, square: { x: 28, y: 30, w: 44, size: 4 } }
+              - { kind: card, line: 1, word: { en: button, hi: बटन }, icon: sparkles, text: { en: "A new button", hi: "एक नया बटन" }, x: 61, y: 56, w: 36, size: 4.2, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 40, w: 70 }, square: { x: 72, y: 30, w: 44, size: 4 } }
+              - { kind: count, line: 2, after: 0.1, from: 8.3, to: 11.6, decimals: 1, suffix: "%", dur: 2.4, label: { en: "sign up, same visitors", hi: "साइन-अप करते हैं, वही विज़िटर" }, x: 50, y: 50,
+                  tall: { y: 56 }, square: { y: 54 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 3, after: -0.1, text: { en: "+40.6%", hi: "+40.6%" }, x: 50, y: 27, size: 7.5, rot: -3,
+                  tall: { y: 32, size: 8 }, square: { y: 27, size: 6.5 } }
+            fx:
+              - { fx: burst, line: 3, after: 0.1, at: [50, 28], size: 44, over: true, tall: { at: [50, 34] }, square: { at: [50, 28] } }
+              - { fx: confetti, line: 3, after: 0.3, at: [50, 40], n: 90, over: true }
+              - { fx: quake, line: 3, after: 0.1, amt: 0.8 }
+            shade:
+              - { side: top, amt: 0.4, reach: 40 }
         say:
           - en: Barack Obama's two thousand eight campaign had a page with one job. Get each visitor to sign up.
             hi: बराक ओबामा के दो हज़ार आठ के चुनाव अभियान के पास एक ऐसा पेज था जिसका बस एक काम था। हर विज़िटर से साइन-अप करवाना।
             speak: { en: "[Barack](/bəɹˈɑːk/) Obama's two thousand eight campaign had a page with one job. Get each visitor to sign up." }
-          - en: The team tested a new picture and a new button on it. Same visitors. Sign-ups rose from about eight in a hundred to almost twelve. That is forty point six percent more!
-            hi: टीम ने उस पर एक नई तस्वीर और एक नया बटन आज़माया। विज़िटर वही थे। साइन-अप सौ में क़रीब आठ से बढ़कर लगभग बारह हो गए। यानी चालीस पॉइंट छह प्रतिशत ज़्यादा!
+          - en: The team tested a new picture and a new button on it. Same visitors.
+            hi: टीम ने उस पर एक नई तस्वीर और एक नया बटन आज़माया। विज़िटर वही थे।
+          - en: Sign-ups rose from about eight of every hundred visitors to almost twelve.
+            hi: साइन-अप सौ में क़रीब आठ से बढ़कर लगभग बारह हो गए।
+          - en: That is forty point six percent more, from the same page!
+            hi: यानी उसी पेज से चालीस पॉइंट छह प्रतिशत ज़्यादा!
       - id: opportunity
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            text: { en: "“Every visitor to your website is an opportunity.”", hi: "“आपकी वेबसाइट पर आने वाला हर विज़िटर एक मौक़ा है।”" }
-            accent: { en: "an opportunity", hi: "एक मौक़ा" }
-            who: Dan Siroker
-            role: { en: "Director of Analytics, Obama 2008 campaign", hi: "डायरेक्टर ऑफ़ एनालिटिक्स, ओबामा 2008 अभियान" }
-            source: "Dan Siroker, Optimizely blog, 29 November 2010"
-            line: 0
+            set: stage
+            tag: { en: "Dan Siroker, the campaign's director of analytics", hi: "डैन सिरोकर, अभियान के डायरेक्टर ऑफ़ एनालिटिक्स" }
+            camera:
+              - { x: 50, y: 55, zoom: 1.1 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: icon-users, x: 22, y: 96, h: 16, line: 0, word: { en: Every visitor, hi: हर विज़िटर }, enter: pop, idle: float, acts: [{ do: glow, line: 0, word: { en: opportunity, hi: मौक़ा }, after: 0.1 }],
+                  tall: { x: 22, y: 92, h: 10 }, square: { x: 22, y: 96, h: 12 } }
+              - { art: icon-users, x: 50, y: 96, h: 16, line: 0, word: { en: Every visitor, hi: हर विज़िटर }, after: 0.2, enter: pop, idle: float, acts: [{ do: glow, line: 0, word: { en: opportunity, hi: मौक़ा }, after: 0.25 }],
+                  tall: { x: 50, y: 92, h: 10 }, square: { x: 50, y: 96, h: 12 } }
+              - { art: icon-users, x: 78, y: 96, h: 16, line: 0, word: { en: Every visitor, hi: हर विज़िटर }, after: 0.4, enter: pop, idle: float, acts: [{ do: glow, line: 0, word: { en: opportunity, hi: मौक़ा }, after: 0.4 }],
+                  tall: { x: 78, y: 92, h: 10 }, square: { x: 78, y: 96, h: 12 } }
+            words:
+              - { kind: line, line: 0, word: { en: ran that test, hi: टेस्ट डैन }, text: { en: He ran the test, hi: टेस्ट उन्होंने चलाया }, x: 50, y: 40, size: 5.8, until: { line: 0, word: { en: first lesson, hi: पहली सीख }, after: -0.2 },
+                  tall: { size: 5.6 }, square: { size: 5.0 } }
+              - { kind: line, line: 0, word: { en: first lesson, hi: पहली सीख }, text: { en: Lesson one, hi: पहली सीख }, x: 50, y: 40, size: 6.4, until: { line: 0, word: { en: Every visitor, hi: आपकी वेबसाइट }, after: -0.3 },
+                  tall: { size: 6 }, square: { size: 6 } }
+              - { kind: line, line: 0, word: { en: Every visitor, hi: आपकी वेबसाइट }, after: -0.2, text: { en: "“Every visitor to your website is an opportunity.”", hi: "“आपकी वेबसाइट पर आने वाला हर विज़िटर एक मौक़ा है।”" }, accent: { en: an opportunity, hi: एक मौक़ा }, x: 50, y: 34, w: 130, size: 7, until: { line: 1, after: -0.2 },
+                  tall: { y: 34, w: 86, size: 7 }, square: { y: 34, w: 86, size: 6 } }
+              - { kind: card, line: 1, word: { en: one job, hi: एक ही काम }, icon: target, text: { en: "One job: sign up", hi: "एक काम: साइन-अप" }, x: 30, y: 40, w: 50, size: 4.6,
+                  tall: { x: 50, y: 32, w: 76 }, square: { x: 28, y: 38, w: 40, size: 3.6 } }
+              - { kind: card, line: 1, word: { en: one number, hi: एक ही आँकड़ा }, icon: chart-column, text: { en: "One number: sign-ups", hi: "एक आँकड़ा: साइन-अप" }, x: 70, y: 40, w: 50, size: 4.6,
+                  tall: { x: 50, y: 44, w: 76 }, square: { x: 72, y: 38, w: 40, size: 3.6 } }
+              - { kind: line, line: 1, word: { en: was done, hi: हुआ या नहीं }, after: -0.1, text: { en: Countable, hi: गिनती हो सकी }, x: 50, y: 60, size: 6.4,
+                  tall: { y: 58, size: 6 }, square: { y: 58, size: 6 } }
+            fx:
+              - { fx: spot, line: 0, word: { en: Every visitor, hi: हर विज़िटर }, at: [50, 80], size: 60, tall: { size: 70 } }
         say:
           - en: The man who ran that test was Dan Siroker, the campaign's director of analytics. Here is the first lesson he took from it. Every visitor to your website is an opportunity.
             hi: वह टेस्ट डैन सिरोकर ने चलाया था, जो अभियान के डायरेक्टर ऑफ़ एनालिटिक्स थे। उससे उन्होंने जो पहली सीख ली, वह यह रही। आपकी वेबसाइट पर आने वाला हर विज़िटर एक मौक़ा है।
@@ -64,14 +107,35 @@ chapters:
       - id: sunrise
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Sunrise Holidays, this week", hi: "Sunrise Holidays, इस हफ़्ते" }
-            lines:
-              - { text: { en: "Parents find you on Google.", hi: "माता-पिता आपको गूगल पर ढूँढ लेते हैं।" }, line: 0 }
-              - { text: { en: "They land on the home page.", hi: "वे होम पेज पर पहुँचते हैं।" }, accent: { en: home page, hi: होम पेज }, line: 0 }
-              - { text: { en: "Nothing tells them what to do next.", hi: "आगे क्या करना है, कोई नहीं बताता।" }, line: 1 }
-              - { text: { en: "30 bookings to win by 15 April.", hi: "15 अप्रैल तक 30 बुकिंग चाहिए।" }, small: true, line: 1 }
+            set: home
+            tag: { en: "Sunrise Holidays, this week", hi: "Sunrise Holidays, इस हफ़्ते" }
+            camera:
+              - { x: 40, y: 55, zoom: 1.2, narrow: { x: 50, y: 55, zoom: 1.05 } }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: icon-compass, x: 46, y: 66, h: 22, line: 1, word: { en: Goa, hi: गोवा }, enter: pop, idle: float, acts: [{ do: leave, line: 1, word: { en: just leave, hi: लौट जाते } }],
+                  tall: { x: 30, y: 60, h: 16 }, square: { x: 46, y: 66, h: 16 } }
+              - { art: icon-sprout, x: 60, y: 66, h: 22, line: 1, word: { en: Kerala, hi: केरल }, enter: pop, idle: float, acts: [{ do: leave, line: 1, word: { en: just leave, hi: लौट जाते } }],
+                  tall: { x: 50, y: 60, h: 16 }, square: { x: 60, y: 66, h: 16 } }
+              - { art: icon-compass, x: 74, y: 66, h: 22, line: 1, word: { en: hill stations, hi: हिल स्टेशन }, enter: pop, idle: float, acts: [{ do: leave, line: 1, word: { en: just leave, hi: लौट जाते } }],
+                  tall: { x: 70, y: 60, h: 16 }, square: { x: 74, y: 66, h: 16 } }
+              - { art: icon-notebook-pen, x: 88, y: 66, h: 22, line: 1, word: { en: the blog, hi: ब्लॉग }, enter: pop, idle: float, acts: [{ do: leave, line: 1, word: { en: just leave, hi: लौट जाते } }],
+                  tall: { x: 88, y: 60, h: 16 }, square: { x: 88, y: 66, h: 16 } }
+              - { art: customer-mum, x: 22, y: 98, h: 64, enter: fade, acts: [{ do: hop, line: 0, word: { en: They tap, hi: टैप करते }, amt: 3 }, { do: tilt, line: 1, word: { en: Nothing tells, hi: कोई नहीं बताता }, rot: -5 }, { do: leave, line: 1, word: { en: just leave, hi: लौट जाते }, to: left }],
+                  tall: { x: 30, y: 96, h: 40 }, square: { x: 20, y: 98, h: 50 } }
+            words:
+              - { kind: card, line: 0, word: { en: Parents in Pune, hi: पुणे और मुंबई }, after: -0.2, icon: search, text: { en: "Sunrise Holidays, on Google", hi: "Sunrise Holidays, गूगल पर" }, x: 64, y: 36, w: 62, size: 4.8, until: { line: 0, word: { en: home page, hi: होम पेज }, after: -0.2 },
+                  tall: { x: 50, y: 30, w: 80 }, square: { x: 62, y: 34, w: 60, size: 4.2 } }
+              - { kind: line, line: 0, word: { en: home page, hi: होम पेज }, after: -0.1, text: { en: "Your home page", hi: "आपका होम पेज" }, accent: { en: home page, hi: होम पेज }, x: 64, y: 26, size: 7, until: { line: 1, word: { en: just leave, hi: लौट जाते } },
+                  tall: { x: 50, y: 24, size: 7 }, square: { x: 62, y: 22, size: 6 } }
+              - { kind: count, line: 1, word: { en: thirty, hi: तीस }, to: 30, dur: 1.2, label: { en: "family bookings to win by 15 April", hi: "फ़ैमिली बुकिंग, 15 अप्रैल तक" }, x: 62, y: 48,
+                  tall: { x: 50, y: 42 }, square: { x: 62, y: 46 } }
+            fx:
+              - { fx: dust, line: 1, word: { en: just leave, hi: लौट जाते }, after: 0.2, at: [22, 95], tall: { at: [30, 94] }, square: { at: [20, 96] } }
+            shade:
+              - { side: right, amt: 0.45, reach: 66, tall: { side: top, reach: 55 } }
         say:
           - en: Now your business. Parents in Pune and Mumbai can find Sunrise Holidays on Google now. They tap, and they land on your home page.
             hi: अब आपका कारोबार। पुणे और मुंबई के माता-पिता अब Sunrise Holidays को गूगल पर ढूँढ सकते हैं। वे टैप करते हैं, और आपके होम पेज पर पहुँचते हैं।
@@ -85,22 +149,41 @@ chapters:
       - id: home-vs-landing
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Where your visitor lands", hi: "आपका विज़िटर कहाँ पहुँचता है" }
-            left:
-              label: { en: "The home page", hi: "होम पेज" }
-              text: { en: "Goa. Munnar. Kerala. Hill stations. About us. Blog. Contact.", hi: "गोवा। मुन्नार। केरल। हिल स्टेशन। हमारे बारे में। ब्लॉग। संपर्क।" }
-              note: { en: "Built for everyone", hi: "सबके लिए बना" }
-              line: 0
-            right:
-              label: { en: "A landing page", hi: "लैंडिंग पेज" }
-              text: { en: "Munnar with the kids: one clear price. One button: Message us on WhatsApp.", hi: "बच्चों के साथ मुन्नार: एक साफ़ दाम। एक बटन: हमें व्हाट्सऐप पर मैसेज कीजिए।" }
-              accent: { en: "One button", hi: "एक बटन" }
-              note: { en: "Built for one visitor, one job", hi: "एक विज़िटर, एक काम के लिए बना" }
-              line: 1
-            verdict: { text: { en: "One page. One job.", hi: "एक पेज। एक काम।" }, line: 2 }
-            source: "Example"
+            set: shop
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: Munnar sees, hi: मुन्नार दिखता }, after: -0.3, x: 62, y: 56, zoom: 1.2, dur: 1.2, narrow: { x: 50, y: 56, zoom: 1.08 } }
+              - { line: 2, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: icon-compass, x: 22, y: 56, h: 26, line: 0, word: { en: Every trip, hi: हर ट्रिप }, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.2 }],
+                  tall: { x: 30, y: 48, h: 20 }, square: { x: 22, y: 50, h: 22 } }
+              - { art: icon-users, x: 50, y: 56, h: 26, line: 0, word: { en: the team, hi: टीम }, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.2 }],
+                  tall: { x: 70, y: 48, h: 20 }, square: { x: 50, y: 50, h: 22 } }
+              - { art: icon-notebook-pen, x: 78, y: 56, h: 26, line: 0, word: { en: the blog, hi: ब्लॉग }, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.2 }],
+                  tall: { x: 30, y: 58, h: 20 }, square: { x: 78, y: 50, h: 22 } }
+              - { art: customer-mum, x: 14, y: 98, h: 60, line: 1, after: 0.1, enter: left, acts: [{ do: move, line: 1, word: { en: Munnar sees, hi: मुन्नार दिखता }, x: 30, dur: 1.0 }, { do: hop, line: 1, word: { en: one thing, hi: आगे करने }, amt: 4 }],
+                  tall: { x: 22, y: 96, h: 38 }, square: { x: 14, y: 98, h: 46 } }
+              - { art: director-chair, x: 84, y: 98, h: 34, line: 2, word: { en: That part is yours, hi: यह हिस्सा आपका }, after: -0.2, enter: pop,
+                  tall: { x: 80, y: 96, h: 20 }, square: { x: 86, y: 98, h: 26 } }
+            words:
+              - { kind: stamp, style: board, line: 0, word: { en: Many doors, hi: दरवाज़े बहुत }, text: { en: "Many doors", hi: "दरवाज़े बहुत" }, x: 50, y: 66, size: 5.9, until: { line: 1, after: -0.2 },
+                  tall: { y: 66, size: 5.5 }, square: { y: 56, size: 4.7 } }
+              - { kind: card, line: 1, word: { en: Munnar sees, hi: मुन्नार दिखता }, icon: compass, text: { en: "Munnar with the kids: one clear price", hi: "बच्चों के साथ मुन्नार: एक साफ़ दाम" }, x: 64, y: 38, w: 62, size: 4.6, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 36, w: 80 }, square: { x: 62, y: 32, w: 58, size: 3.8 } }
+              - { kind: card, line: 1, word: { en: one thing, hi: आगे करने }, tone: gold, icon: message-circle, text: { en: "Message us on WhatsApp", hi: "व्हाट्सऐप पर मैसेज कीजिए" }, x: 64, y: 58, w: 62, size: 4.6, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 50, w: 80 }, square: { x: 62, y: 54, w: 58, size: 3.8 } }
+              - { kind: line, line: 2, after: -0.1, text: { en: "One page. One job.", hi: "एक पेज। एक काम।" }, accent: { en: One job, hi: एक काम }, x: 46, y: 40, size: 9, w: 120,
+                  tall: { x: 50, y: 38, w: 86, size: 8 }, square: { x: 46, y: 38, w: 86, size: 7 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 2, word: { en: That part is yours, hi: यह हिस्सा आपका }, text: { en: "The job is yours", hi: "काम आपका तय होगा" }, x: 46, y: 58, size: 7.2, rot: -3,
+                  tall: { x: 50, y: 56, size: 6.3 }, square: { x: 62, y: 56, size: 5.4 } }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2.5, dur: 0.1, at: [49.8, 19.7], w: 30, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
+              - { fx: quake, line: 0, word: { en: Many doors, hi: दरवाज़े बहुत }, after: 0.1, amt: 0.6 }
+              - { fx: burst, line: 2, word: { en: That part is yours, hi: यह हिस्सा आपका }, after: 0.1, at: [46, 58], size: 36, over: true, tall: { at: [50, 56] }, square: { at: [46, 56] } }
+            shade:
+              - { side: all, amt: 0.3 }
         say:
           - en: A home page is built for everyone. Every trip, the team, the blog. Many doors, and no clear way forward.
             hi: होम पेज सबके लिए बनता है। हर ट्रिप, टीम, ब्लॉग। दरवाज़े बहुत, पर आगे का रास्ता साफ़ नहीं।
@@ -112,15 +195,33 @@ chapters:
       - id: four-parts
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "The page's job, in four parts", hi: "पेज का काम, चार हिस्सों में" }
-            steps:
-              - { title: { en: "Who arrives", hi: "कौन आता है" }, note: { en: "Parents who tapped on Munnar", hi: "मुन्नार पर टैप करने वाले माता-पिता" }, line: 0 }
-              - { title: { en: "What they must believe", hi: "किस बात का भरोसा हो" }, note: { en: "No hidden costs", hi: "कोई छिपा ख़र्च नहीं" }, line: 1 }
-              - { title: { en: "One action", hi: "एक क़दम" }, note: { en: "Message us on WhatsApp", hi: "व्हाट्सऐप पर मैसेज कीजिए" }, best: true, line: 2 }
-              - { title: { en: "One number", hi: "एक आँकड़ा" }, note: { en: "Qualified leads", hi: "Qualified leads" }, line: 3 }
-            source: "Example"
+            set: road
+            tag: { en: "The page's job, in four parts", hi: "पेज का काम, चार हिस्सों में" }
+            camera:
+              - { x: 30, y: 60, zoom: 1.2, narrow: { x: 50, y: 60, zoom: 1.05 } }
+              - { line: 2, after: -0.3, x: 60, y: 55, zoom: 1.1, dur: 1.4, narrow: { x: 50, y: 55, zoom: 1.0 } }
+              - { line: 3, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: minibus, x: 6, y: 94, h: 22, enter: left, acts: [{ do: move, line: 0, word: { en: who arrives, hi: कौन आता }, x: 16, dur: 1.0 }, { do: move, line: 1, after: 0.1, x: 40, dur: 1.4 }, { do: move, line: 2, after: 0.1, x: 64, dur: 1.4 }, { do: move, line: 3, after: 0.1, x: 86, dur: 1.4 }],
+                  tall: { y: 94, h: 12 }, square: { y: 95, h: 16 } }
+            words:
+              - { kind: card, line: 0, word: { en: who arrives, hi: कौन आता }, icon: users, text: { en: "1 · Who arrives", hi: "1 · कौन आता है" }, note: { en: "Parents who tapped on Munnar", hi: "मुन्नार पर टैप करने वाले माता-पिता" }, x: 14, y: 40, w: 40, size: 3.6,
+                  tall: { x: 50, y: 24, w: 80, size: 4 }, square: { x: 50, y: 16, w: 70, size: 3.6 } }
+              - { kind: card, line: 1, word: { en: believe, hi: भरोसा }, icon: shield-check, text: { en: "2 · What they must believe", hi: "2 · किस बात का भरोसा हो" }, note: { en: "No hidden costs", hi: "कोई छिपा ख़र्च नहीं" }, x: 38, y: 40, w: 40, size: 3.6,
+                  tall: { x: 50, y: 39, w: 80, size: 4 }, square: { x: 50, y: 31, w: 70, size: 3.6 } }
+              - { kind: card, line: 2, word: { en: one action, hi: एक ही क़दम }, tone: gold, icon: message-circle, text: { en: "3 · One action", hi: "3 · एक क़दम" }, note: { en: "Message us on WhatsApp", hi: "व्हाट्सऐप पर मैसेज कीजिए" }, x: 62, y: 40, w: 40, size: 3.6,
+                  tall: { x: 50, y: 54, w: 80, size: 4 }, square: { x: 50, y: 46, w: 70, size: 3.6 } }
+              - { kind: card, line: 3, word: { en: one number, hi: एक आँकड़ा }, icon: chart-column, text: { en: "4 · One number", hi: "4 · एक आँकड़ा" }, note: { en: "Qualified leads", hi: "Qualified leads" }, x: 86, y: 40, w: 40, size: 3.6,
+                  tall: { x: 50, y: 69, w: 80, size: 4 }, square: { x: 50, y: 61, w: 70, size: 3.6 } }
+              - { kind: line, line: 2, word: { en: Not call, hi: तीनों नहीं }, text: { en: Not three. One., hi: तीन नहीं। एक। }, x: 62, y: 60, size: 6.4, until: { line: 3, after: -0.2 },
+                  tall: { x: 50, y: 76, size: 5.0 }, square: { x: 50, y: 74, size: 4.8 } }
+            fx:
+              - { fx: dust, line: 1, after: 0.2, at: [30, 94], tall: { at: [30, 94] } }
+              - { fx: dust, line: 3, after: 0.2, at: [76, 94], tall: { at: [70, 94] } }
+            shade:
+              - { side: top, amt: 0.4, reach: 50 }
         say:
           - en: The job has four parts. First, who arrives. Parents planning the summer school holidays, who just tapped on Munnar.
             hi: इस काम के चार हिस्से हैं। पहला, कौन आता है। गर्मी की छुट्टियों की योजना बना रहे माता-पिता, जिन्होंने अभी-अभी मुन्नार पर टैप किया।
@@ -132,6 +233,49 @@ chapters:
             say_as: { leads: to-lead }
             hi: और चौथा, वह एक आँकड़ा जो साबित करे कि काम हुआ। यहाँ, Qualified leads। यानी वे पूछताछ जिन पर आगे बात करना बनता है।
             speak: { hi: "और चौथा, वह एक आँकड़ा जो साबित करे कि काम हुआ। यहाँ, क्वालिफ़ाइड लीड्स। यानी वे पूछताछ जिन पर आगे बात करना बनता है।" }
+      - id: no-job
+        type: motion
+        motion:
+          template: story
+          data:
+            set: bazaar
+            tag: { en: "What can happen without the four parts", hi: "चार हिस्सों के बिना क्या हो सकता है" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: fifteen, hi: पंद्रह }, after: -0.3, x: 50, y: 46, zoom: 1.15, dur: 0.8 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: icon-smartphone, x: 20, y: 50, h: 26, line: 1, word: { en: three buttons, hi: तीन बटन }, enter: pop, idle: float,
+                  tall: { x: 50, y: 34, h: 20 }, square: { x: 22, y: 34, h: 22 } }
+              - { art: icon-mail, x: 20, y: 64, h: 26, line: 1, word: { en: three buttons, hi: तीन बटन }, after: 0.2, enter: pop, idle: float,
+                  tall: { x: 50, y: 43, h: 20 }, square: { x: 22, y: 48, h: 22 } }
+              - { art: icon-archive, x: 20, y: 78, h: 26, line: 1, word: { en: three buttons, hi: तीन बटन }, after: 0.4, enter: pop, idle: float,
+                  tall: { x: 50, y: 52, h: 20 }, square: { x: 22, y: 62, h: 22 } }
+              - { art: hero-copywriter, x: 50, y: 98, h: 52, enter: pop, acts: [{ do: hop, line: 0, word: { en: just ask, hi: बस एक }, amt: 4 }, { do: shake, line: 1, word: { en: guesses, hi: अंदाज़ों }, amt: 3 }, { do: swap, line: 2, after: 0.1, art: chatbot-worried }],
+                  tall: { y: 94, h: 34 }, square: { y: 98, h: 42 } }
+              - { art: customer-mum, x: 86, y: 98, h: 56, line: 1, after: 0.1, enter: right, acts: [{ do: tilt, line: 1, word: { en: fifteen, hi: पंद्रह }, rot: 6 }, { do: leave, line: 2, word: { en: home page, hi: होम पेज }, to: right }],
+                  tall: { x: 84, y: 96, h: 34 }, square: { x: 86, y: 98, h: 42 } }
+            words:
+              - { kind: bubble, line: 0, after: 0.3, side: left, text: { en: "“Write us a landing page.”", hi: "“हमारे लिए एक लैंडिंग पेज लिख दो।”" }, x: 30, y: 30, w: 60, size: 5, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 30, w: 80, size: 5 }, square: { x: 34, y: 28, w: 56, size: 4.4 } }
+              - { kind: stamp, line: 1, word: { en: fifteen, hi: पंद्रह }, text: { en: "15% off? Nobody approved it", hi: "15% छूट? किसी ने मंज़ूरी नहीं दी" }, x: 66, y: 40, size: 5.4, rot: -6, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 61, size: 4.6 }, square: { x: 62, y: 40, size: 3.4 } }
+              - { kind: line, line: 2, after: 0.2, text: { en: "Fast. And still a home page.", hi: "तेज़। फिर भी होम पेज।" }, accent: { en: still a home page, hi: फिर भी होम पेज }, x: 68, y: 40, size: 6.4,
+                  tall: { x: 50, y: 62, size: 6.4 }, square: { x: 70, y: 30, w: 50, size: 4.6 } }
+            fx:
+              - { fx: posts, line: 1, word: { en: guesses, hi: अंदाज़ों }, n: 18, dur: 1.4, from: [50, 70], gone: { line: 2, after: -0.7 } }
+              - { fx: quake, line: 1, word: { en: fifteen, hi: पंद्रह }, after: 0.1, amt: 1 }
+              - { fx: burst, line: 1, word: { en: fifteen, hi: पंद्रह }, after: 0.1, at: [66, 40], size: 36, color: "#ff8a70", over: true, tall: { at: [50, 52] }, square: { at: [66, 40] } }
+            shade:
+              - { side: top, amt: 0.4, reach: 45 }
+        say:
+          - en: Now skip the four parts, and just ask AI for a landing page.
+            hi: अब ये चार हिस्से छोड़ दीजिए, और AI से बस एक लैंडिंग पेज माँग लीजिए।
+            speak: { hi: "अब ये चार हिस्से छोड़ दीजिए, और ए आई से बस एक लैंडिंग पेज माँग लीजिए।" }
+          - en: It fills the gaps with guesses. Every trip, three buttons, and maybe fifteen percent off, which nobody approved.
+            hi: वह ख़ाली जगहें अंदाज़ों से भर देता है। हर ट्रिप, तीन बटन, और शायद पंद्रह प्रतिशत की छूट, जिसे किसी ने मंज़ूरी नहीं दी।
+          - en: A fast page with no job is just a faster home page.
+            hi: बिना काम का पेज, जल्दी बन जाए तो भी, बस एक और होम पेज है।
 
   - id: direct
     title: { en: "Write the job where your AI team reads it", hi: "काम वहाँ लिखिए जहाँ आपकी AI टीम पढ़ती है" }
@@ -160,6 +304,7 @@ chapters:
           - { do: select, target: { css: "#new-objective" }, option: "30 family bookings for May trips", line: 1 }
           - { do: zoom, target: { css: "#new-kpi" }, scale: 1.5, line: 2 }
           - { do: select, target: { css: "#new-kpi" }, option: Good leads, line: 2 }
+          - { do: ring, target: { css: "#new-kpi" }, line: 2, word: { en: Your one number, hi: आपका एक आँकड़ा } }
       - id: calendar-brief
         type: app
         caption: { en: "The rest of the job goes in the brief", hi: "काम का बाक़ी हिस्सा ब्रीफ़ में जाता है" }
@@ -181,21 +326,35 @@ chapters:
       - id: playback
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: autogrowx
-            format: chat
-            side: right
-            kicker: { en: Example, hi: उदाहरण }
-            title: { en: "Ask it to say the job back", hi: "उससे काम दोहरवाइए" }
-            handle: AutoGrow X
-            messages:
-              - { from: us, text: { en: "Munnar landing page, for parents who tapped our post. One action: message us on WhatsApp. Say the job back, and tell me what is missing.", hi: "मुन्नार का लैंडिंग पेज, उन माता-पिता के लिए जिन्होंने हमारी पोस्ट पर टैप किया। एक क़दम: व्हाट्सऐप पर मैसेज। काम दोहराइए, और बताइए क्या कमी है।" }, time: "12:05", line: 0 }
-              - { from: them, text: { en: "The job: turn parents from the Munnar post into WhatsApp messages. Missing: I find no confirmed fact that says what the price covers. Add it, and the page can say it.", hi: "काम: मुन्नार पोस्ट से आए माता-पिता से व्हाट्सऐप पर मैसेज करवाना। कमी: दाम में क्या-क्या शामिल है, इसका कोई पक्का तथ्य मुझे नहीं मिला। उसे जोड़िए, तो पेज यह कह सकेगा।" }, button: { en: Open Business facts, hi: Open Business facts }, time: "12:05", line: 1 }
-            callouts:
-              - { icon: target, text: { en: "The job, in its own words", hi: "काम, उसके अपने शब्दों में" }, line: 1 }
-              - { icon: search, text: { en: "It asks. It does not invent.", hi: "पूछता है। गढ़ता नहीं।" }, accent: { en: does not invent, hi: गढ़ता नहीं }, line: 2 }
-            source: "Example chat"
+            set: office
+            tag: { en: "An example answer", hi: "जवाब का एक उदाहरण" }
+            camera:
+              - { x: 40, y: 55, zoom: 1.2, narrow: { x: 50, y: 55, zoom: 1.05 } }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: director-chair, x: 14, y: 98, h: 32, enter: fade, acts: [{ do: hop, line: 0, word: { en: director's habit, hi: डायरेक्टर वाली }, amt: 3 }],
+                  tall: { x: 18, y: 97, h: 18 }, square: { x: 12, y: 98, h: 24 } }
+              - { art: hero-assistant, x: 74, y: 98, h: 58, line: 0, word: { en: say the job back, hi: काम दोहराकर }, after: -0.2, enter: right, acts: [{ do: hop, line: 1, after: 0.1, amt: 4 }, { do: tilt, line: 2, word: { en: no confirmed fact, hi: पक्का तथ्य }, rot: -6 }, { do: glow, line: 2, word: { en: answer to trust, hi: भरोसे लायक }, after: 0.1 }],
+                  tall: { x: 72, y: 96, h: 36 }, square: { x: 76, y: 98, h: 44 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: say the job back, hi: काम दोहराकर }, side: left, text: { en: "“Say the job back. What is missing?”", hi: "“काम दोहराइए। क्या कमी है?”" }, x: 34, y: 32, w: 56, size: 5, until: { line: 1, after: -0.2 },
+                  tall: { x: 44, y: 34, w: 76, size: 5 }, square: { x: 34, y: 30, w: 52, size: 4.4 } }
+              - { kind: bubble, line: 1, after: 0.1, side: right, text: { en: "“The job: parents from the Munnar post, turned into WhatsApp messages.”", hi: "“काम: मुन्नार पोस्ट से आए माता-पिता, जो व्हाट्सऐप पर मैसेज करें।”" }, accent: { en: WhatsApp messages, hi: व्हाट्सऐप }, x: 40, y: 30, w: 66, size: 4.6, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 30, w: 82, size: 4.6 }, square: { x: 40, y: 28, w: 62, size: 4 } }
+              - { kind: line, line: 1, after: 0.2, text: { en: "Job: right", hi: "काम: ठीक" }, x: 40, y: 56, size: 6.4, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 52, size: 6 }, square: { x: 40, y: 54, size: 6 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "Now, what it does not do", hi: "अब देखिए, क्या नहीं किया" }, accent: { en: does not do, hi: क्या नहीं }, x: 40, y: 34, size: 6.4, until: { line: 2, word: { en: no confirmed fact, hi: पक्का तथ्य }, after: -0.3 },
+                  tall: { x: 50, y: 32, size: 6 }, square: { x: 40, y: 32, size: 5.4 } }
+              - { kind: bubble, line: 2, word: { en: no confirmed fact, hi: पक्का तथ्य }, after: -0.2, side: right, text: { en: "“Missing: what the price covers. Please add a confirmed fact.”", hi: "“कमी: दाम में क्या शामिल है। मेरे पास पक्का तथ्य नहीं। कृपया जोड़िए।”" }, accent: { en: no confirmed fact, hi: पक्का तथ्य नहीं }, x: 40, y: 30, w: 66, size: 4.6,
+                  tall: { x: 50, y: 30, w: 82, size: 4.6 }, square: { x: 40, y: 28, w: 62, size: 4 } }
+              - { kind: line, line: 2, word: { en: it asks, hi: तथ्य माँगा }, text: { en: It asks. It does not invent., hi: पूछता है। गढ़ता नहीं। }, x: 40, y: 56, size: 6.4,
+                  tall: { x: 50, y: 54, size: 5.0 }, square: { x: 40, y: 54, size: 4.6 } }
+            fx:
+              - { fx: confetti, line: 2, word: { en: answer to trust, hi: भरोसे लायक }, at: [60, 40], n: 60, over: true }
+            shade:
+              - { side: top, amt: 0.4, reach: 45 }
         say:
           - en: Here is a director's habit. Before anything is written, ask the AI to say the job back, and to tell you what is missing. This is an example.
             hi: यह रही एक डायरेक्टर वाली आदत। कुछ भी लिखे जाने से पहले, AI से कहिए कि वह काम दोहराकर सुनाए, और बताए कि क्या कमी है। यह एक उदाहरण है।
@@ -207,14 +366,42 @@ chapters:
       - id: review
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Before any page is written", hi: "कोई भी पेज लिखे जाने से पहले" }
-            items:
-              - { icon: users, text: { en: "It names who arrives, and from where", hi: "लिखा है कि कौन आता है, और कहाँ से" }, line: 0 }
-              - { icon: target, text: { en: "One action, not three", hi: "क़दम एक, तीन नहीं" }, accent: { en: One action, hi: क़दम एक }, line: 1 }
-              - { icon: chart-column, text: { en: "The number counts that action", hi: "आँकड़ा उसी क़दम को गिनता है" }, line: 2 }
-              - { icon: shield-check, text: { en: "What it must never say is written down", hi: "क्या कभी नहीं कहना, यह लिखा है" }, line: 3 }
+            set: tribunal
+            tag: { en: "Before any page is written", hi: "कोई भी पेज लिखे जाने से पहले" }
+            camera:
+              - { x: 40, y: 50, zoom: 1.1, narrow: { x: 50, y: 50, zoom: 1.0 } }
+            cast:
+              - { art: icon-users, x: 50, y: 86, h: 18, line: 0, word: { en: who arrives, hi: कौन आता }, enter: pop, idle: float,
+                  tall: { x: 20, y: 44, h: 16 }, square: { x: 52, y: 62, h: 16 } }
+              - { art: icon-target, x: 60, y: 86, h: 18, line: 1, after: 0.1, enter: pop, idle: float,
+                  tall: { x: 40, y: 44, h: 16 }, square: { x: 64, y: 62, h: 16 } }
+              - { art: icon-chart-column, x: 70, y: 86, h: 18, line: 2, after: 0.1, enter: pop, idle: float,
+                  tall: { x: 60, y: 44, h: 16 }, square: { x: 76, y: 62, h: 16 } }
+              - { art: icon-shield-check, x: 80, y: 86, h: 18, line: 3, word: { en: limit, hi: सीमा }, enter: pop, idle: float, acts: [{ do: glow, line: 3, word: { en: can break, hi: तोड़ सकता } }],
+                  tall: { x: 80, y: 44, h: 16 }, square: { x: 88, y: 62, h: 16 } }
+              - { art: judge, on_set: true, x: 26, y: 70, h: 56, enter: fade, acts: [{ do: tilt, line: 0, word: { en: from where, hi: कहाँ से }, rot: -4 }, { do: hop, line: 2, word: { en: Qualified leads do, hi: नहीं गिनता }, amt: 3 }, { do: tilt, line: 3, word: { en: never told, hi: बताया ही नहीं }, rot: 5 }],
+                  tall: { x: 50, y: 80, h: 34 }, square: { x: 24, y: 76, h: 44 } }
+              - { art: gavel, x: 30, y: 98, h: 16, line: 3, word: { en: can break, hi: तोड़ सकता }, after: -0.3, enter: pop, acts: [{ do: swing, line: 3, word: { en: can break, hi: तोड़ सकता } }],
+                  tall: { x: 50, y: 98, h: 10 }, square: { x: 28, y: 98, h: 12 } }
+            words:
+              - { kind: line, line: 0, word: { en: who arrives, hi: कौन आता }, text: { en: "Who arrives, and from where?", hi: "कौन आता है, और कहाँ से?" }, x: 70, y: 30, size: 5.2, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 24, size: 5 }, square: { x: 64, y: 28, size: 3.8 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "One action, not three?", hi: "क़दम एक, तीन नहीं?" }, x: 70, y: 30, size: 5.2, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 24, size: 5 }, square: { x: 64, y: 28, size: 3.8 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "Does the number count that action?", hi: "क्या आँकड़ा उसी क़दम को गिनता है?" }, x: 70, y: 30, size: 5.2, until: { line: 3, after: -0.1 },
+                  tall: { x: 50, y: 24, size: 5 }, square: { x: 64, y: 28, size: 3.8 } }
+              - { kind: stamp, line: 2, word: { en: Page views would not, hi: कितनी बार खुला }, text: { en: "Page views? No", hi: "पेज व्यू? नहीं" }, x: 76, y: 44, size: 5, rot: -8, until: { line: 3, after: -0.2 },
+                  tall: { x: 50, y: 54, size: 4 }, square: { x: 76, y: 42, size: 4 } }
+              - { kind: line, line: 3, word: { en: limit, hi: सीमा }, text: { en: "The limit, written down?", hi: "सीमा लिखी हुई है?" }, x: 70, y: 30, size: 5.2,
+                  tall: { x: 50, y: 24, size: 5 }, square: { x: 64, y: 28, size: 3.8 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 3, word: { en: never told, hi: बताया ही नहीं }, text: { en: "Untold rules get broken", hi: "बिन बताया नियम टूटता है" }, x: 70, y: 46, size: 4.5, rot: -3,
+                  tall: { x: 50, y: 34, size: 3.6 }, square: { x: 64, y: 44, size: 3.1 } }
+            fx:
+              - { fx: quake, line: 3, word: { en: can break, hi: तोड़ सकता }, after: 0.25, amt: 0.6 }
+            shade:
+              - { side: right, amt: 0.45, reach: 66, tall: { side: top, reach: 58 } }
         say:
           - en: So before any page is written, check the job. Does it name who arrives, and from where?
             hi: तो कोई भी पेज लिखे जाने से पहले, काम जाँच लीजिए। क्या इसमें लिखा है कि कौन आता है, और कहाँ से?
@@ -247,22 +434,81 @@ chapters:
         steps:
           - { do: zoom, target: { text: "Pit a new version of a page against the one you have" }, scale: 1.4, line: 0 }
           - { do: ring, target: { text: "Pit a new version of a page against the one you have" }, line: 0 }
+          - { do: ring, target: { text: "Pit a new version of a page against the one you have" }, line: 0, word: { en: which brings more, hi: किससे ज़्यादा } }
           - { do: zoom, target: { css: "#pt-name" }, scale: 1.4, line: 1 }
           - { do: type, target: { css: "#pt-name" }, text: "Price promise in the headline", line: 1 }
           - { do: type, target: { css: "#pt-hypothesis" }, text: "A headline that repeats “one clear price” brings more enquiries than “Welcome to Sunrise Holidays”.", line: 1 }
           - { do: click, target: { text: "How a page test works" }, line: 2 }
           - { do: zoom, target: { text: "Google Analytics counts sessions and key events per page." }, scale: 1.4, line: 2 }
           - { do: ring, target: { text: "Google Analytics counts sessions and key events per page." }, line: 2 }
+      - id: the-number
+        type: motion
+        motion:
+          template: story
+          data:
+            set: airport
+            tag: { en: "An example test", hi: "टेस्ट का एक उदाहरण" }
+            camera:
+              - { x: 50, y: 55, zoom: 1.15, narrow: { x: 50, y: 55, zoom: 1.0 } }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: scales, x: 50, y: 98, h: 46, enter: pop, acts: [{ do: tilt, line: 1, word: { en: wins, hi: जीतता }, rot: -7 }],
+                  tall: { y: 94, h: 30 }, square: { y: 98, h: 30 } }
+            words:
+              - { kind: card, line: 0, word: { en: Two versions, hi: दो वर्शन }, icon: scroll-text, text: { en: "Version A: “Welcome to Sunrise Holidays”", hi: "वर्शन A: “Sunrise Holidays में स्वागत है”" }, x: 24, y: 34, w: 52, size: 3.8,
+                  tall: { x: 50, y: 30, w: 84, size: 3.8 }, square: { x: 26, y: 26, w: 48, size: 3.4 } }
+              - { kind: card, line: 0, word: { en: Two versions, hi: दो वर्शन }, after: 0.3, icon: scroll-text, text: { en: "Version B: “One clear price”", hi: "वर्शन B: “एक साफ़ दाम”" }, x: 76, y: 34, w: 52, size: 3.8,
+                  tall: { x: 50, y: 41, w: 84, size: 3.8 }, square: { x: 74, y: 26, w: 48, size: 3.4 } }
+              - { kind: count, line: 0, word: { en: one number, hi: एक आँकड़ा }, to: 9, dur: 1.4, label: { en: "WhatsApp messages", hi: "व्हाट्सऐप मैसेज" }, x: 24, y: 58,
+                  tall: { x: 26, y: 54 }, square: { x: 26, y: 50 } }
+              - { kind: count, line: 0, word: { en: one number, hi: एक आँकड़ा }, after: 0.3, to: 16, dur: 1.8, label: { en: "WhatsApp messages", hi: "व्हाट्सऐप मैसेज" }, x: 76, y: 58,
+                  tall: { x: 74, y: 54 }, square: { x: 74, y: 50 } }
+              - { kind: stamp, style: board, tone: gold, line: 1, word: { en: wins, hi: जीतता }, text: { en: "B wins", hi: "B जीता" }, x: 76, y: 82, size: 5.9,
+                  tall: { x: 74, y: 72, size: 4.4 }, square: { x: 74, y: 74, size: 4.4 } }
+              - { kind: line, line: 1, word: { en: liked the other, hi: दूसरा ज़्यादा }, text: { en: "Your taste does not vote", hi: "आपकी पसंद वोट नहीं करती" }, x: 50, y: 16, size: 5.4,
+                  tall: { y: 19, size: 4.6 }, square: { y: 12, size: 4.6 } }
+            fx:
+              - { fx: burst, line: 1, word: { en: wins, hi: जीतता }, after: 0.1, at: [76, 70], size: 36, over: true, tall: { at: [74, 62] }, square: { at: [74, 62] } }
+              - { fx: confetti, line: 1, word: { en: wins, hi: जीतता }, after: 0.3, at: [70, 40], n: 60, over: true }
+            shade:
+              - { side: top, amt: 0.4, reach: 45 }
+        say:
+          - en: Here is what that can look like. Two versions of the Munnar page, the same visitors, one number.
+            hi: यह कुछ ऐसा दिख सकता है। मुन्नार पेज के दो वर्शन, विज़िटर वही, और एक आँकड़ा।
+          - en: Whichever brings more WhatsApp messages wins. Even if you liked the other one better.
+            hi: जो ज़्यादा व्हाट्सऐप मैसेज लाए, वही जीतता है। चाहे आपको दूसरा ज़्यादा पसंद हो।
       - id: next
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Remember", hi: "याद रखिए" }
-            lines:
-              - { text: { en: "Who arrives. What they must believe.", hi: "कौन आता है। किस बात का भरोसा हो।" }, line: 0 }
-              - { text: { en: "One action. One number.", hi: "एक क़दम। एक आँकड़ा।" }, accent: { en: One action. One number., hi: एक क़दम। एक आँकड़ा। }, line: 0 }
-              - { text: { en: "Next: your AI team drafts the whole page.", hi: "आगे: आपकी AI टीम पूरा पेज लिखती है।" }, small: true, line: 1 }
+            set: night-desk
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-users, x: 14, y: 50, h: 26, line: 0, word: { en: Who arrives, hi: कौन आता }, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.2 }],
+                  tall: { x: 50, y: 34, h: 20 }, square: { x: 28, y: 36, h: 22 } }
+              - { art: icon-shield-check, x: 38, y: 50, h: 26, line: 0, word: { en: What they must believe, hi: किस बात }, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.2 }],
+                  tall: { x: 50, y: 43, h: 20 }, square: { x: 72, y: 36, h: 22 } }
+              - { art: icon-message-circle, x: 62, y: 50, h: 26, line: 0, word: { en: One action, hi: एक क़दम }, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.2 }],
+                  tall: { x: 50, y: 52, h: 20 }, square: { x: 28, y: 50, h: 22 } }
+              - { art: icon-chart-column, x: 86, y: 50, h: 26, line: 0, word: { en: One number, hi: एक आँकड़ा }, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.2 }],
+                  tall: { x: 50, y: 61, h: 20 }, square: { x: 72, y: 50, h: 22 } }
+              - { art: director-chair, x: 16, y: 98, h: 32, enter: fade, acts: [{ do: hop, line: 0, word: { en: Give AI those four, hi: ये चार बातें }, amt: 3 }],
+                  tall: { x: 18, y: 97, h: 18 }, square: { x: 14, y: 98, h: 24 } }
+              - { art: hero-copywriter, x: 80, y: 98, h: 54, line: 1, after: 0.1, enter: right, acts: [{ do: hop, line: 1, word: { en: whole landing page, hi: पूरा लैंडिंग पेज }, amt: 4 }, { do: glow, line: 1, word: { en: three checks, hi: तीन जाँचें } }],
+                  tall: { x: 76, y: 96, h: 34 }, square: { x: 80, y: 98, h: 42 } }
+            words:
+              - { kind: line, line: 0, word: { en: every word, hi: हर शब्द }, text: { en: Every word has a job, hi: हर शब्द का एक काम }, x: 50, y: 56, size: 6.4, until: { line: 1, after: -0.2 },
+                  tall: { y: 62, size: 6 }, square: { y: 56, size: 5.6 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "Next: your AI team drafts the whole page", hi: "आगे: आपकी AI टीम पूरा पेज लिखती है" }, accent: { en: the whole page, hi: पूरा पेज }, x: 46, y: 34, size: 6.4, w: 110,
+                  tall: { x: 50, y: 30, w: 86, size: 6 }, square: { x: 46, y: 30, w: 80, size: 5.4 } }
+              - { kind: line, line: 1, word: { en: three checks, hi: तीन जाँचें }, text: { en: Then three checks, hi: फिर तीन जाँचें }, x: 46, y: 64, size: 6.4,
+                  tall: { x: 50, y: 50, size: 6 }, square: { x: 46, y: 50, size: 5.6 } }
+            fx:
+              - { fx: lamp, line: 1, word: { en: whole landing page, hi: पूरा लैंडिंग पेज }, after: 0.2, at: [80, 60], size: 26, tall: { at: [50, 64] }, square: { at: [76, 60] } }
+            shade:
+              - { side: top, amt: 0.4, reach: 45 }
         say:
           - en: Who arrives. What they must believe. One action. One number. Give AI those four, and every word it writes has a job.
             hi: कौन आता है। उसे किस बात का भरोसा हो। एक क़दम। एक आँकड़ा। AI को ये चार बातें दीजिए, और उसके लिखे हर शब्द का एक काम होगा।

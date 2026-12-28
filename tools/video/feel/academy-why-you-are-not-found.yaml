@@ -1,0 +1,42 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "curious, a puzzle to solve"
+hook:
+  - ["hushed, a secret", "slow, quoting the fine print"]
+own-guide:
+  - ["firm, no gossip", "weighty, the source", "frustrated, so unfair"]
+sunrise:
+  - ["sympathetic", "proud, a fresh start", "deflated, nowhere"]
+one-answer:
+  - ["honest, the squeeze", "reassuring", "simple, one thing", "pointed, the real question"]
+three-stages:
+  - ["calm, a guide", "clear, step one", "explaining, patient"]
+  - ["clear, step two", "explaining"]
+  - ["clear, step three", "bright, the payoff"]
+three-questions:
+  - ["practical, let us turn it", "asking, the first", "warning, a closed door"]
+  - ["asking, the second", "sly, a hidden switch"]
+  - ["asking, the third", "logical, a simple reason"]
+  - ["knowing, look closer", "amused, crossed out"]
+vague:
+  - ["brisk", "bored, a long list", "flat, the verdict"]
+directed:
+  - ["energetic, take charge", "clear, dictating it", "firm"]
+  - ["leaning in", "sharp, asking out loud", "pleased, a real answer"]
+ask-page:
+  - ["clear and helpful", "inviting"]
+  - ["clear and helpful", "ticking them off"]
+answer:
+  - ["bright, look at this", "pleased", "asking", "asking", "asking"]
+  - ["approving, modest", "satisfied"]
+  - ["warm, a good sign", "admiring, it knows its limits"]
+review:
+  - ["firm, a rule", "dismissive"]
+  - ["firm", "dry, a warning"]
+  - ["stern, a red flag", "weighty, quoting the guide"]
+website-page:
+  - ["purposeful", "clear and helpful", "light, an aside"]
+  - ["clear, a small lift", "explaining", "plain, a count"]
+  - ["focused", "clear", "knowing, found it", "simple logic"]
+measure:
+  - ["steady, in order", "asking", "asking", "asking", "rising, the real prize"]
+  - "intrigued, a teaser"

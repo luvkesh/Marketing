@@ -1,0 +1,52 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "confident, a clear promise"
+hook:
+  - ["a storyteller, setting the scene", "simple, the one job"]
+  - ["curious, an experiment", "pointed, nothing else changed"]
+  - "rising, the numbers climb"
+  - "thrilled, a big number"
+opportunity:
+  - ["respectful, introducing him", "leaning in", "warm, quoting him"]
+  - ["thoughtful", "clear, the reason"]
+sunrise:
+  - ["turning to the listener", "bright, good news", "slower, watch them"]
+  - ["a cluttered list", "disappointed, they leave", "urgent, it matters"]
+home-vs-landing:
+  - ["plain, explaining", "a crowded list", "lost, too many doors"]
+  - ["warm, a contrast", "bright, one clear path"]
+  - ["firm, the rule", "impressed, so fast", "the catch", "firm, your part"]
+four-parts:
+  - ["clear, a plan", "the first", "warm, picture them"]
+  - ["the second", "sincere", "firm, a promise"]
+  - ["the third", "simple", "dismissive, too many", "firm, just one"]
+  - ["the fourth", "clear", "explaining"]
+no-job:
+  - "a little mischievous, try it"
+  - ["warning", "piling up, a mess"]
+  - "dry, the verdict"
+calendar-entry:
+  - ["clear and helpful", "clear and helpful"]
+  - ["clear and helpful", "easy", "clear, the target"]
+  - ["clear and helpful", "explaining", "satisfied, all in view"]
+calendar-brief:
+  - ["clear and helpful", "ticking them off"]
+  - ["reassuring", "light, an aside"]
+playback:
+  - ["leaning in, a habit", "clear, the trick", "light, an aside"]
+  - ["pleased", "clear"]
+  - ["sharp, look closer", "careful", "approving", "warm, the answer to trust"]
+review:
+  - ["brisk, a checklist", "asking, the first"]
+  - "asking, the second"
+  - ["asking, the third", "dismissive", "firm, yes"]
+  - ["asking, the last", "firm, the rule", "weighty, a warning"]
+page-tests:
+  - ["energised, like that campaign", "clear and helpful", "explaining"]
+  - ["clear and helpful", "light, an example"]
+  - ["firm, a clean result", "steady, no opinions"]
+the-number:
+  - ["inviting, picture it", "clear, a fair race"]
+  - ["firm, the rule", "playful, a wink"]
+next:
+  - ["the first, slow", "the second", "the third", "the fourth", "ringing, the takeaway"]
+  - ["excited, a teaser", "intrigued, one more step"]

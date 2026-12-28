@@ -15,8 +15,10 @@ fixture: academy-site-health
 music: bright
 narrator: aoede
 icon: shield-check
+title_after: wrong-order
 sources:
-  - { title: "In-depth guide to how Google Search works (Google Search Central, last updated 18 Dec 2025, read 22 Dec 2026)", url: "https://developers.google.com/search/docs/fundamentals/how-search-works" }
+  - { title: "In-depth guide to how Google Search works (Google Search Central, last updated 18 Dec 2025, read 27 Dec 2026)", url: "https://developers.google.com/search/docs/fundamentals/how-search-works" }
+
 
 chapters:
   - id: challenge
@@ -25,34 +27,123 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Sunrise Holidays, this week", hi: "Sunrise Holidays, इस हफ़्ते" }
-            lines:
-              - { text: { en: "3 problems.", hi: "3 दिक़्क़तें।" }, line: 0 }
-              - { text: { en: "1 hour.", hi: "1 घंटा।" }, accent: { en: 1 hour, hi: 1 घंटा }, line: 0 }
-              - { text: { en: "Which one first?", hi: "पहले कौन-सी?" }, line: 1 }
+            set: warehouse
+            tag: { en: "Sunrise Holidays · its website", hi: "Sunrise Holidays · उसकी वेबसाइट" }
+            camera:
+              - { x: 50, y: 62, zoom: 1.3, narrow: { x: 40, y: 58, zoom: 1.06 } }
+              - { line: 0, word: { en: Three problems, hi: तीन दिक़्क़तें }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.1 }
+            cast:
+              - { art: icon-flame, x: 20, y: 50, h: 26, line: 0, word: { en: Three problems, hi: तीन दिक़्क़तें }, after: 0.1, enter: pop, idle: float,
+                  tall: { x: 50, y: 34, h: 20 }, square: { x: 64, y: 30, h: 22 } }
+              - { art: icon-flame, x: 50, y: 50, h: 26, line: 0, word: { en: Three problems, hi: तीन दिक़्क़तें }, after: 0.5, enter: pop, idle: float,
+                  tall: { x: 50, y: 42, h: 20 }, square: { x: 64, y: 44, h: 22 } }
+              - { art: icon-flame, x: 80, y: 50, h: 26, line: 0, word: { en: Three problems, hi: तीन दिक़्क़तें }, after: 0.9, enter: pop, idle: float,
+                  tall: { x: 50, y: 50, h: 20 }, square: { x: 64, y: 58, h: 22 } }
+              - { art: hero-seo, x: 50, y: 97, h: 50, enter: rise, acts: [{ do: hop, line: 0, word: { en: Three problems, hi: तीन दिक़्क़तें }, amt: 4 }, { do: tilt, line: 0, word: { en: one hour, hi: एक घंटा }, rot: -5 }],
+                  tall: { x: 30, y: 87, h: 42 }, square: { x: 25, y: 98, h: 52 } }
+            words:
+              - { kind: count, line: 0, word: { en: one hour, hi: एक घंटा }, to: 1, dur: 0.4, label: { en: "hour this week", hi: "घंटा इस हफ़्ते" }, x: 80, y: 64,
+                  tall: { x: 64, y: 62 }, square: { x: 64, y: 68 } }
+            fx:
+              - { fx: burst, line: 0, word: { en: Three problems, hi: तीन दिक़्क़तें }, after: 0.2, at: [20, 34], size: 22, color: "#ff8a70", over: true, tall: { at: [50, 22] }, square: { at: [64, 18] } }
+              - { fx: burst, line: 0, word: { en: Three problems, hi: तीन दिक़्क़तें }, after: 0.6, at: [50, 34], size: 22, color: "#ff8a70", over: true, tall: { at: [50, 30] }, square: { at: [64, 32] } }
+              - { fx: burst, line: 0, word: { en: Three problems, hi: तीन दिक़्क़तें }, after: 1.0, at: [80, 34], size: 22, color: "#ff8a70", over: true, tall: { at: [50, 38] }, square: { at: [64, 46] } }
+              - { fx: lamp, line: 0, word: { en: one hour, hi: एक घंटा }, at: [80, 64], size: 22, tall: { at: [50, 52] }, square: { at: [64, 68] } }
+            shade:
+              - { side: top, amt: 0.5, reach: 55 }
         say:
           - en: Three problems stand between Sunrise Holidays and Google right now. And you have one hour for the website this week.
             hi: इस वक़्त Sunrise Holidays और गूगल के बीच तीन दिक़्क़तें खड़ी हैं। और इस हफ़्ते वेबसाइट के लिए आपके पास एक घंटा है।
             speak: { hi: "इस वक़्त सनराइज़ हॉलिडेज़ और गूगल के बीच तीन दिक़्क़तें खड़ी हैं। और इस हफ़्ते वेबसाइट के लिए आपके पास एक घंटा है।" }
+      - id: wrong-order
+        type: motion
+        motion:
+          template: story
+          data:
+            set: warehouse
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 0, word: { en: which one comes first, hi: पहले कौन-सी }, after: -0.4, x: 50, y: 44, zoom: 1.1, dur: 0.9, narrow: { x: 50, y: 46, zoom: 1.0 } }
+            cast:
+              - { art: hero-seo, x: 20, y: 97, h: 70, acts: [{ do: strain, line: 0, word: { en: wrong order, hi: ग़लत क्रम }, after: 0.2, dur: 2.0 }, { do: shake, line: 0, word: { en: nothing to show, hi: हाथ कुछ नहीं }, amt: 1.4 }, { do: dim, line: 0, word: { en: which one comes first, hi: पहले कौन-सी }, to: 0.6 }],
+                  tall: { x: 30, y: 87, h: 42 }, square: { x: 25, y: 98, h: 52 } }
+            words:
+              - { kind: card, line: 0, word: { en: wrong order, hi: ग़लत क्रम }, icon: settings, text: { en: "Fixing the small one first…", hi: "पहले छोटी वाली ठीक…" }, x: 64, y: 22, w: 86, size: 4.8, until: { line: 0, word: { en: which one comes first, hi: पहले कौन-सी }, after: -0.3 },
+                  tall: { x: 50, y: 22, w: 86, size: 4.4 }, square: { x: 64, y: 18, w: 62, size: 3.6 } }
+              - { kind: stamp, style: board, line: 0, word: { en: nothing to show, hi: हाथ कुछ नहीं }, text: { en: "Hour gone", hi: "घंटा ख़त्म" }, x: 64, y: 72, size: 5.2, until: { line: 0, word: { en: which one comes first, hi: पहले कौन-सी }, after: -0.3 },
+                  tall: { x: 50, y: 54, size: 4.4 }, square: { x: 64, y: 70, size: 3.6 } }
+              - { kind: line, line: 0, word: { en: which one comes first, hi: पहले कौन-सी }, after: -0.3, text: { en: "Which one comes first?", hi: "पहले कौन-सी?" }, accent: { en: first, hi: पहले }, x: 50, y: 30, w: 150, size: 9,
+                  tall: { x: 50, y: 30, w: 86, size: 9.4 }, square: { x: 50, y: 26, w: 86, size: 7 } }
+            fx:
+              - { fx: dial, line: 0, after: -0.3, at: [64, 50], size: 26, from: 1, color: "#ff7a5c", steps: [{ line: 0, word: { en: wrong order, hi: ग़लत क्रम }, to: 0, dur: 2.6 }], until: { line: 0, word: { en: which one comes first, hi: पहले कौन-सी }, after: -0.3 }, over: true,
+                  tall: { at: [50, 40], size: 30 }, square: { at: [64, 46], size: 22 } }
+              - { fx: quake, line: 0, word: { en: nothing to show, hi: हाथ कुछ नहीं }, after: 0.15, amt: 1.0 }
+              - { fx: burst, line: 0, word: { en: which one comes first, hi: पहले कौन-सी }, after: 0.2, at: [50, 30], size: 44, over: true, tall: { at: [50, 30] }, square: { at: [50, 26] } }
+            shade:
+              - { side: all, amt: 0.42 }
+        say:
           - en: Fix them in the wrong order, and the hour is gone with nothing to show for it. So which one comes first?
             hi: इन्हें ग़लत क्रम में ठीक कीजिए, तो घंटा निकल जाएगा और हाथ कुछ नहीं आएगा। तो पहले कौन-सी?
       - id: no-payment
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            brand: google
-            text: { en: "“Google doesn't accept payment to crawl a site more frequently, or rank it higher.”", hi: "“गूगल किसी साइट को ज़्यादा बार क्रॉल करने या उसे ऊपर दिखाने के लिए पैसे नहीं लेता।”" }
-            accent: { en: "doesn't accept payment", hi: "पैसे नहीं लेता" }
-            who: Google Search Central
-            role: { en: "In-depth guide to how Google Search works", hi: "गूगल सर्च कैसे काम करता है: विस्तृत गाइड" }
-            source: "Google Search Central, last updated 18 December 2025"
-            line: 0
+            set: vault
+            tag: { en: "Google Search Central · How Search works", hi: "Google Search Central · How Search works" }
+            camera:
+              - { x: 30, y: 58, zoom: 1.25, narrow: { x: 40, y: 56, zoom: 1.05 } }
+              - { line: 0, word: { en: "doesn't accept payment", hi: पैसे नहीं लेता }, after: -0.5, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: trader, x: 22, y: 97, h: 74, enter: left, acts: [{ do: hop, line: 0, word: { en: good news, hi: अच्छी ख़बर }, amt: 4 }, { do: shake, line: 0, word: { en: "doesn't accept payment", hi: पैसे नहीं लेता }, after: 0.4, amt: 1.6 }, { do: leave, line: 0, word: { en: rank it higher, hi: ऊपर दिखाने }, after: 0.6, to: left }],
+                  tall: { x: 28, y: 87, h: 44 }, square: { x: 20, y: 98, h: 54 } }
+            words:
+              - { kind: line, line: 0, word: { en: "doesn't accept payment", hi: पैसे नहीं लेता }, after: -0.6, text: { en: "“Google doesn't accept payment to crawl a site more frequently, or rank it higher.”", hi: "“गूगल किसी साइट को ज़्यादा बार क्रॉल करने या ऊपर दिखाने के पैसे नहीं लेता।”" }, accent: { en: "doesn't accept payment", hi: पैसे नहीं लेता }, x: 62, y: 34, w: 110, size: 7,
+                  tall: { x: 50, y: 30, w: 86, size: 7 }, square: { x: 60, y: 30, w: 72, size: 5.2 } }
+              - { kind: stamp, style: ribbon, line: 0, word: { en: rank it higher, hi: ऊपर दिखाने }, after: 0.3, text: { en: "Not for sale", hi: "बिकाऊ नहीं" }, x: 62, y: 64, size: 6.7, rot: -3,
+                  tall: { x: 50, y: 50, size: 5.8 }, square: { x: 60, y: 62, size: 4.5 } }
+            fx:
+              - { fx: coins, line: 0, word: { en: good news, hi: अच्छी ख़बर }, after: 0.3, from: [26, 62], to: [62, 40], n: 16, dur: 1.2, arc: 14, tall: { from: [30, 72], to: [50, 40] }, square: { from: [24, 70], to: [60, 40] } }
+              - { fx: burst, line: 0, word: { en: rank it higher, hi: ऊपर दिखाने }, after: 0.35, at: [62, 64], size: 34, over: true, tall: { at: [50, 50] }, square: { at: [60, 62] } }
+              - { fx: quake, line: 0, word: { en: rank it higher, hi: ऊपर दिखाने }, after: 0.35, amt: 0.9 }
+            shade:
+              - { side: right, amt: 0.55, reach: 72, tall: { side: top, reach: 58 } }
         say:
           - en: First, some good news, in Google's own words. Google doesn't accept payment to crawl a site more frequently, or rank it higher.
             hi: सबसे पहले एक अच्छी ख़बर, गूगल के अपने शब्दों में। गूगल किसी साइट को ज़्यादा बार क्रॉल करने या उसे ऊपर दिखाने के लिए पैसे नहीं लेता।
+      - id: own-way
+        type: motion
+        motion:
+          template: story
+          data:
+            set: hills
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 0, word: { en: health check is for, hi: इसी काम }, after: -0.3, x: 40, y: 56, zoom: 1.12, dur: 1.0, narrow: { x: 50, y: 54, zoom: 1.0 } }
+            cast:
+              - { art: icon-flame, x: 30, y: 46, h: 26, line: 0, word: { en: your own way, hi: अपने ही रास्ते }, enter: pop, idle: float, acts: [{ do: leave, line: 0, word: { en: health check is for, hi: इसी काम }, after: 0.3 }],
+                  tall: { x: 28, y: 42, h: 20 }, square: { x: 26, y: 38, h: 22 } }
+              - { art: icon-flame, x: 50, y: 46, h: 26, line: 0, word: { en: your own way, hi: अपने ही रास्ते }, after: 0.3, enter: pop, idle: float, acts: [{ do: leave, line: 0, word: { en: health check is for, hi: इसी काम }, after: 0.5 }],
+                  tall: { x: 72, y: 42, h: 20 }, square: { x: 50, y: 38, h: 22 } }
+              - { art: icon-flame, x: 70, y: 46, h: 26, line: 0, word: { en: your own way, hi: अपने ही रास्ते }, after: 0.6, enter: pop, idle: float, acts: [{ do: leave, line: 0, word: { en: health check is for, hi: इसी काम }, after: 0.7 }],
+                  tall: { x: 50, y: 52, h: 20 }, square: { x: 74, y: 38, h: 22 } }
+              - { art: minibus, x: 14, y: 90, h: 26, enter: left, acts: [{ do: move, line: 0, word: { en: health check is for, hi: इसी काम }, after: 0.3, x: 70, dur: 1.6, steps: 3 }],
+                  tall: { x: 18, y: 88, h: 14 }, square: { x: 14, y: 92, h: 20 } }
+              - { art: hero-seo, x: 78, y: 97, h: 62, line: 0, word: { en: your own way, hi: अपने ही रास्ते }, after: -0.4, enter: rise, acts: [{ do: hop, line: 0, word: { en: health check is for, hi: इसी काम }, amt: 6 }],
+                  tall: { x: 76, y: 87, h: 38 }, square: { x: 76, y: 98, h: 46 } }
+            words:
+              - { kind: line, line: 0, word: { en: buy their way, hi: पैसे देकर }, text: { en: Nobody buys past you, hi: कोई पैसे देकर आगे नहीं }, x: 50, y: 22, size: 6.4, until: { line: 0, word: { en: your own way, hi: अपने ही रास्ते }, after: -0.2 },
+                  tall: { x: 50, y: 24, size: 6 }, square: { x: 50, y: 18, size: 5.2 } }
+              - { kind: line, line: 0, word: { en: health check is for, hi: इसी काम }, after: 0.8, text: { en: Road clear, hi: रास्ता साफ़ }, x: 50, y: 40, size: 6.4,
+                  tall: { x: 50, y: 32, size: 6 }, square: { x: 50, y: 34, size: 6 } }
+            fx:
+              - { fx: dust, line: 0, word: { en: health check is for, hi: इसी काम }, after: 0.4, at: [30, 90], size: 26, tall: { at: [30, 88] }, square: { at: [30, 92] } }
+              - { fx: confetti, line: 0, word: { en: health check is for, hi: इसी काम }, after: 0.9, at: [50, 40], n: 80, over: true }
+            shade:
+              - { side: top, amt: 0.5, reach: 50 }
+        say:
           - en: So nobody can buy their way past you. What you can do is clear what stands in your own way. That is what a health check is for!
             hi: यानी कोई पैसे देकर आपसे आगे नहीं निकल सकता। आप बस इतना कर सकते हैं कि अपने ही रास्ते की रुकावटें हटा दें। Health check इसी काम के लिए है!
             speak: { hi: "यानी कोई पैसे देकर आपसे आगे नहीं निकल सकता। आप बस इतना कर सकते हैं कि अपने ही रास्ते की रुकावटें हटा दें। हेल्थ चेक इसी काम के लिए है!" }
@@ -63,48 +154,126 @@ chapters:
       - id: fifteen
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "The AutoGrow X health check", hi: "AutoGrow X का Health check" }
-            title: { en: "On every page it reads, it looks for", hi: "जो भी पेज यह पढ़ता है, उसमें ढूँढता है" }
-            value: 15
-            label: { en: "kinds of problem. Checked by code, the same way every time.", hi: "तरह की दिक़्क़तें। जाँच कोड से, हर बार एक ही तरह।" }
-            accent: { en: "by code", hi: "कोड से" }
-            source: "AutoGrow X, Website health check"
-            line: 0
+            set: lab
+            tag: { en: "AutoGrow X · Health check", hi: "AutoGrow X · Health check" }
+            camera:
+              - { x: 28, y: 58, zoom: 1.25, narrow: { x: 40, y: 56, zoom: 1.05 } }
+              - { line: 0, word: { en: fifteen kinds, hi: पंद्रह तरह }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: scientist, x: 22, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 0, word: { en: fifteen kinds, hi: पंद्रह तरह }, amt: 4 }, { do: hop, line: 0, word: { en: same way, hi: एक ही तरह }, amt: 3 }],
+                  tall: { x: 28, y: 87, h: 44 }, square: { x: 20, y: 98, h: 54 } }
+            words:
+              - { kind: count, line: 0, word: { en: fifteen kinds, hi: पंद्रह तरह }, to: 15, dur: 1.0, label: { en: "kinds of problem, on every page", hi: "तरह की दिक़्क़तें, हर पेज पर" }, x: 66, y: 30,
+                  tall: { x: 50, y: 26 }, square: { x: 58, y: 26 } }
+              - { kind: line, line: 0, word: { en: No AI guesses, hi: AI कोई अंदाज़ा नहीं }, text: { en: No AI guesses, hi: AI का अंदाज़ा नहीं }, x: 66, y: 56, size: 6.4,
+                  tall: { x: 50, y: 42, size: 6 }, square: { x: 66, y: 52, size: 5.4 } }
+              - { kind: card, line: 0, word: { en: same way, hi: एक ही तरह }, icon: list-checks, text: { en: "Code checks: same way, every time", hi: "कोड जाँचता है: हर बार एक ही तरह" }, x: 66, y: 74, w: 86, size: 4.6,
+                  tall: { x: 50, y: 52, w: 86, size: 4.2 }, square: { x: 66, y: 72, w: 60, size: 3.4 } }
+            fx:
+              - { fx: spot, line: 0, word: { en: same way, hi: एक ही तरह }, at: [22, 70], size: 40 }
+            shade:
+              - { side: right, amt: 0.55, reach: 72, tall: { side: top, reach: 60 } }
         say:
           - en: In AutoGrow X, the health check looks for fifteen kinds of problem on every page it reads. No AI guesses here. Code checks each page the same way, every time.
             hi: AutoGrow X में Health check हर उस पेज पर पंद्रह तरह की दिक़्क़तें ढूँढता है जिसे वह पढ़ता है। यहाँ AI कोई अंदाज़ा नहीं लगाता। कोड हर पेज को हर बार एक ही तरह जाँचता है।
             speak: { hi: "ऑटोग्रो एक्स में हेल्थ चेक हर उस पेज पर पंद्रह तरह की दिक़्क़तें ढूँढता है जिसे वह पढ़ता है। यहाँ ए आई कोई अंदाज़ा नहीं लगाता। कोड हर पेज को हर बार एक ही तरह जाँचता है।" }
+      - id: five-kinds
+        type: motion
+        motion:
+          template: story
+          data:
+            set: shelves
+            tag: { en: "Five of the fifteen", hi: "पंद्रह में से पाँच" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 0, word: { en: sitemap, hi: साइटमैप में नहीं }, after: -0.3, x: 56, y: 52, zoom: 1.08, dur: 1.0, narrow: { x: 50, y: 50, zoom: 1.0 } }
+            cast:
+              - { art: inspector, x: 18, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 0, word: { en: answers an error, hi: एरर देता }, amt: 3 }, { do: hop, line: 0, word: { en: kept out of Google, hi: गूगल से बाहर }, amt: 3 }, { do: hop, line: 0, word: { en: missing title, hi: टाइटल या डिस्क्रिप्शन }, amt: 3 }, { do: hop, line: 0, word: { en: broken link, hi: टूटा हुआ लिंक }, amt: 3 }, { do: hop, line: 0, word: { en: sitemap, hi: साइटमैप में नहीं }, amt: 3 }],
+                  tall: { x: 50, y: 87, h: 42 }, square: { x: 16, y: 98, h: 52 } }
+            words:
+              - { kind: card, line: 0, word: { en: answers an error, hi: एरर देता }, icon: flame, text: { en: "Answers an error", hi: "एरर देता है" }, x: 64, y: 20, w: 80, size: 4.6,
+                  tall: { x: 50, y: 22, w: 80, size: 4.2 }, square: { x: 64, y: 16, w: 58, size: 3.4 } }
+              - { kind: card, line: 0, word: { en: kept out of Google, hi: गूगल से बाहर }, icon: key, text: { en: "Kept out of Google", hi: "गूगल से बाहर रखा" }, x: 64, y: 34, w: 80, size: 4.6,
+                  tall: { x: 50, y: 30, w: 80, size: 4.2 }, square: { x: 64, y: 30, w: 58, size: 3.4 } }
+              - { kind: card, line: 0, word: { en: missing title, hi: टाइटल या डिस्क्रिप्शन }, icon: notebook-pen, text: { en: "No title or description", hi: "टाइटल या डिस्क्रिप्शन नहीं" }, x: 64, y: 48, w: 80, size: 4.6,
+                  tall: { x: 50, y: 38, w: 80, size: 4.2 }, square: { x: 64, y: 44, w: 58, size: 3.4 } }
+              - { kind: card, line: 0, word: { en: broken link, hi: टूटा हुआ लिंक }, icon: plug, text: { en: "A broken link", hi: "टूटा हुआ लिंक" }, x: 64, y: 62, w: 80, size: 4.6,
+                  tall: { x: 50, y: 46, w: 80, size: 4.2 }, square: { x: 64, y: 58, w: 58, size: 3.4 } }
+              - { kind: card, line: 0, word: { en: sitemap, hi: साइटमैप में नहीं }, icon: scroll-text, text: { en: "Not in the sitemap", hi: "साइटमैप में नहीं" }, x: 64, y: 76, w: 80, size: 4.6,
+                  tall: { x: 50, y: 54, w: 80, size: 4.2 }, square: { x: 64, y: 72, w: 58, size: 3.4 } }
+            fx:
+              - { fx: spot, line: 0, word: { en: answers an error, hi: एरर देता }, at: [20, 70], size: 40 }
+            shade:
+              - { side: right, amt: 0.55, reach: 72, tall: { side: top, reach: 62 } }
+        say:
           - en: A page that answers an error. A page kept out of Google. A missing title or description. A broken link. A page missing from your sitemap.
             hi: कोई पेज जो एरर देता है। कोई पेज जो गूगल से बाहर रखा गया है। टाइटल या डिस्क्रिप्शन का न होना। टूटा हुआ लिंक। कोई पेज जो आपके साइटमैप में नहीं है।
             speak: { en: "A page that answers an error. A page kept out of Google. A missing title or description. A broken link. A page missing from your site map." }
       - id: what-first
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            equal: true
-            title: { en: "How much it matters", hi: "कितना ज़रूरी है" }
-            left:
-              label: { en: Low, hi: कम }
-              text: { en: "A page missing from the sitemap. No main address (canonical).", hi: "साइटमैप में पेज का न होना। मुख्य पता (canonical) न होना।" }
-              note: { en: "Fix when you have time", hi: "समय मिलने पर ठीक कीजिए" }
-              line: 0
-            right:
-              label: { en: High, hi: ज़्यादा }
-              text: { en: "A page answers an error. Kept out of Google (noindex). No title. A broken link.", hi: "पेज एरर देता है। गूगल से बाहर रखा गया (noindex)। टाइटल नहीं। टूटा लिंक।" }
-              accent: { en: "Kept out of Google", hi: "गूगल से बाहर रखा गया" }
-              note: { en: "Fix these first", hi: "इन्हें पहले ठीक कीजिए" }
-              line: 1
-            verdict: { text: { en: "High first, on the pages that bring enquiries", hi: "ज़्यादा ज़रूरी पहले, और उन पेजों पर जो पूछताछ लाते हैं" }, line: 2 }
-            source: "AutoGrow X, Website health check"
+            set: mailroom
+            tag: { en: "Sort by how much it matters", hi: "गंभीरता से छाँटिए" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, after: -0.3, x: 50, y: 46, zoom: 1.08, dur: 1.0, narrow: { x: 50, y: 48, zoom: 1.0 } }
+            cast:
+              - { art: postman, x: 14, y: 97, h: 66, enter: fade, acts: [{ do: hop, line: 0, word: { en: how much it matters, hi: कितना ज़रूरी }, amt: 4 }, { do: tilt, line: 0, word: { en: can wait, hi: रुक सकते }, rot: -6 }, { do: tilt, line: 1, rot: 6 }, { do: shake, line: 1, word: { en: found at all, hi: मिलने ही नहीं }, amt: 1.2 }],
+                  tall: { x: 24, y: 96, h: 28 }, square: { x: 12, y: 98, h: 46 } }
+            words:
+              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: how much it matters, hi: कितना ज़रूरी }, text: { en: "Can wait", hi: "रुक सकता है" }, x: 24, y: 18, size: 4.3, rot: -3,
+                  tall: { x: 28, y: 20, size: 3.6 }, square: { x: 22, y: 14, size: 2.9 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: how much it matters, hi: कितना ज़रूरी }, after: 0.3, text: { en: "Fix now", hi: "अभी ठीक करें" }, x: 76, y: 18, size: 4.3, rot: 3,
+                  tall: { x: 72, y: 20, size: 3.6 }, square: { x: 78, y: 14, size: 2.9 } }
+              - { kind: card, line: 0, word: { en: sitemap, hi: साइटमैप }, icon: scroll-text, text: { en: "Not in the sitemap · Low", hi: "साइटमैप में नहीं · कम" }, x: 27, y: 36, w: 46, size: 4.4,
+                  tall: { x: 28, y: 40, w: 40, size: 3.8 }, square: { x: 20, y: 36, w: 28, size: 3.2 } }
+              - { kind: line, line: 1, word: { en: answers an error, hi: एरर देता }, text: { en: Error page · High, hi: एरर पेज · ज़्यादा }, x: 68, y: 30, w: 64, size: 7, until: { line: 1, word: { en: broken link, hi: टूटा हुआ लिंक }, after: -0.1 },
+                  tall: { x: 72, y: 30, size: 6.4, w: 50 }, square: { x: 80, y: 24, size: 5.6, w: 36 } }
+              - { kind: line, line: 1, word: { en: kept out of Google, hi: गूगल से बाहर }, text: { en: Kept out of Google · High, hi: गूगल से बाहर · ज़्यादा }, x: 68, y: 48, w: 64, size: 7, until: { line: 1, word: { en: found at all, hi: मिलने ही नहीं }, after: -0.15 },
+                  tall: { x: 72, y: 40, size: 6.4, w: 50 }, square: { x: 80, y: 44, size: 5.6, w: 36 } }
+              - { kind: line, line: 1, word: { en: broken link, hi: टूटा हुआ लिंक }, text: { en: Broken link · High, hi: टूटा लिंक · ज़्यादा }, x: 68, y: 66, w: 64, size: 7,
+                  tall: { x: 72, y: 50, size: 6.4, w: 50 }, square: { x: 80, y: 64, size: 5.6, w: 36 } }
+              - { kind: stamp, line: 1, word: { en: found at all, hi: मिलने ही नहीं }, text: { en: "Never found", hi: "कभी नहीं मिलता" }, x: 68, y: 48, size: 6, rot: -6,
+                  tall: { x: 50, y: 62, size: 5.4 }, square: { x: 44, y: 62, size: 4.4 } }
+            fx:
+              - { fx: burst, line: 1, word: { en: found at all, hi: मिलने ही नहीं }, after: 0.1, at: [50, 46], size: 30, color: "#ff8a70", over: true, tall: { at: [50, 60] }, square: { at: [50, 46] } }
+              - { fx: quake, line: 1, word: { en: found at all, hi: मिलने ही नहीं }, after: 0.1, amt: 0.9 }
+            shade:
+              - { side: top, amt: 0.5, reach: 60 }
         say:
           - en: Every finding says how much it matters. Low ones can wait. A page missing from the sitemap, for example.
             hi: हर नतीजे के साथ लिखा होता है कि वह कितना ज़रूरी है। कम ज़रूरी वाले रुक सकते हैं। जैसे, किसी पेज का साइटमैप में न होना।
             speak: { en: "Every finding says how much it matters. Low ones can wait. A page missing from the site map, for example." }
           - en: High ones cannot. A page that answers an error. A page kept out of Google. A broken link. These stop a page from being found at all.
             hi: ज़्यादा ज़रूरी वाले नहीं रुक सकते। पेज जो एरर देता है। पेज जो गूगल से बाहर रखा गया है। टूटा हुआ लिंक। ये पेज को मिलने ही नहीं देते।
+      - id: directors-rule
+        type: motion
+        motion:
+          template: story
+          data:
+            set: film-studio
+            camera:
+              - { x: 50, y: 56, zoom: 1.15, narrow: { x: 50, y: 56, zoom: 1.04 } }
+              - { line: 0, word: { en: High first, hi: ज़्यादा ज़रूरी पहले }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 0.9 }
+            cast:
+              - { art: director-chair, x: 50, y: 97, h: 42, enter: fade, idle: none, acts: [{ do: glow, line: 0, word: { en: "director's rule", hi: डायरेक्टर का नियम }, to: 0.8 }],
+                  tall: { x: 50, y: 86, h: 34 }, square: { x: 50, y: 98, h: 40 } }
+            words:
+              - { kind: line, line: 0, word: { en: "director's rule", hi: डायरेक्टर का नियम }, text: { en: "The director's rule", hi: डायरेक्टर का नियम }, x: 50, y: 18, size: 6.4,
+                  tall: { x: 50, y: 20, size: 6 }, square: { x: 50, y: 14, size: 5.4 } }
+              - { kind: card, line: 0, word: { en: High first, hi: ज़्यादा ज़रूरी पहले }, icon: flame, text: { en: "1 · High first", hi: "1 · ज़्यादा ज़रूरी पहले" }, x: 50, y: 34, w: 80, size: 5.2,
+                  tall: { x: 50, y: 30, w: 80, size: 4.8 }, square: { x: 50, y: 30, w: 60, size: 3.8 } }
+              - { kind: card, line: 0, word: { en: bring enquiries, hi: पूछताछ लाते }, icon: message-circle, text: { en: "2 · On the pages that bring enquiries", hi: "2 · उन पेजों पर जो पूछताछ लाते हैं" }, accent: { en: enquiries, hi: पूछताछ }, x: 50, y: 50, w: 96, size: 5.2,
+                  tall: { x: 50, y: 39, w: 86, size: 4.8 }, square: { x: 50, y: 46, w: 70, size: 3.8 } }
+            fx:
+              - { fx: spot, line: 0, word: { en: "director's rule", hi: डायरेक्टर का नियम }, at: [50, 72], size: 46 }
+            shade:
+              - { side: all, amt: 0.42 }
+        say:
           - en: So here is the director's rule. High first, and on the pages that bring enquiries before any other.
             hi: तो डायरेक्टर का नियम यह है। ज़्यादा ज़रूरी पहले, और सबसे पहले उन पेजों पर जो पूछताछ लाते हैं।
 
@@ -134,6 +303,7 @@ chapters:
           - { do: ring, target: { label: Most pages }, line: 1 }
           - { do: click, target: { label: "This is the brand" }, line: 1 }
           - { do: ring, target: { text: "The home page first, then the shallowest pages" }, line: 2 }
+          - { do: zoom, target: { role: region, name: Read our website }, scale: 1.7, line: 2, word: { en: Nothing on your site, hi: आपकी साइट पर कुछ } }
           - { do: ring, target: { role: button, name: Read the website }, line: 3 }
 
   - id: evaluate
@@ -164,21 +334,69 @@ chapters:
           - { do: ring, target: { text: "The page answered 404." }, line: 1 }
           - { do: ring, target: { css: "tr:has-text('Broken link')" }, line: 2 }
           - { do: ring, target: { text: "The page has no meta description." }, line: 3 }
+          - { do: zoom, target: { role: region, name: Health check }, scale: 1.1, line: 4 }
+          - { do: ring, target: { text: "3 open: 2 high, 1 medium, 0 low." }, line: 4, word: { en: decide, hi: तय करना } }
       - id: one-cause
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Three findings, two causes", hi: "तीन दिक़्क़तें, दो वजहें" }
-            steps:
-              - { icon: search, title: { en: "A dead page", hi: "एक बंद पेज" }, note: { en: "And a link that still points to it", hi: "और एक लिंक जो अब भी वहीं ले जाता है" }, line: 0 }
-              - { icon: badge-check, title: { en: "One fix, two findings", hi: "एक सुधार, दो दिक़्क़तें" }, note: { en: "Restore the page, or remove the link", hi: "पेज वापस लाइए, या लिंक हटाइए" }, best: true, line: 0 }
-              - { icon: notebook-pen, title: { en: "Then the description", hi: "फिर डिस्क्रिप्शन" }, note: { en: "Two minutes of writing", hi: "दो मिनट की लिखाई" }, line: 1 }
-            source: "Example, from the practice site's health check"
+            set: library
+            tag: { en: "Two findings, one cause", hi: "दो दिक़्क़तें, एक वजह" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 0, word: { en: both findings close, hi: दोनों दिक़्क़तें बंद }, after: -0.4, x: 56, y: 48, zoom: 1.1, dur: 0.9, narrow: { x: 50, y: 48, zoom: 1.0 } }
+            cast:
+              - { art: hero-seo, x: 24, y: 97, h: 52, enter: rise, acts: [{ do: tilt, line: 0, word: { en: one problem, hi: एक ही हैं }, rot: 5 }, { do: tilt, line: 0, word: { en: is gone, hi: हट चुका }, rot: 0 }, { do: hop, line: 0, word: { en: both findings close, hi: दोनों दिक़्क़तें बंद }, amt: 7 }],
+                  tall: { x: 50, y: 92, h: 32 }, square: { x: 25, y: 98, h: 52 } }
+            words:
+              - { kind: card, line: 0, word: { en: first two findings, hi: पहली दो }, icon: flame, text: { en: "High · A page answers an error", hi: "ज़्यादा · एक पेज एरर देता है" }, x: 26, y: 28, w: 60, size: 4.2, until: { line: 0, word: { en: both findings close, hi: दोनों दिक़्क़तें बंद }, after: 0.4 },
+                  tall: { x: 50, y: 22, w: 86, size: 4.2 }, square: { x: 64, y: 18, w: 62, size: 3.4 } }
+              - { kind: card, line: 0, word: { en: first two findings, hi: पहली दो }, after: 0.4, icon: plug, text: { en: "High · The home page links to it", hi: "ज़्यादा · होम पेज उसका लिंक देता है" }, x: 74, y: 28, w: 60, size: 4.2, until: { line: 0, word: { en: both findings close, hi: दोनों दिक़्क़तें बंद }, after: 0.4 },
+                  tall: { x: 50, y: 30, w: 86, size: 4.2 }, square: { x: 64, y: 34, w: 62, size: 3.4 } }
+              - { kind: stamp, line: 0, word: { en: one problem, hi: एक ही हैं }, text: { en: "One problem", hi: "एक ही दिक़्क़त" }, x: 62, y: 46, size: 5.6, rot: -6, until: { line: 0, word: { en: both findings close, hi: दोनों दिक़्क़तें बंद }, after: 0.4 },
+                  tall: { x: 50, y: 42, size: 5.6 }, square: { x: 64, y: 54, size: 4.4 } }
+              - { kind: line, line: 0, word: { en: Bring the page back, hi: पेज वापस }, text: { en: "Bring the page back, or remove the link", hi: "पेज वापस लाइए, या लिंक हटाइए" }, x: 64, y: 64, w: 72, size: 5.2, until: { line: 0, word: { en: both findings close, hi: दोनों दिक़्क़तें बंद }, after: 0.4 },
+                  tall: { x: 50, y: 48, size: 4.8, w: 86 }, square: { x: 64, y: 72, size: 4.0, w: 62 } }
+              - { kind: stamp, style: board, tone: good, line: 0, word: { en: both findings close, hi: दोनों दिक़्क़तें बंद }, after: 0.5, text: { en: "Both closed", hi: "दोनों बंद" }, x: 50, y: 26, size: 5.9,
+                  tall: { x: 50, y: 28, size: 5.9 }, square: { x: 64, y: 38, size: 4.7 } }
+            fx:
+              - { fx: burst, line: 0, word: { en: one problem, hi: एक ही हैं }, after: 0.1, at: [50, 46], size: 28, over: true, tall: { at: [50, 42] }, square: { at: [64, 54] } }
+              - { fx: confetti, line: 0, word: { en: both findings close, hi: दोनों दिक़्क़तें बंद }, after: 0.6, at: [50, 36], n: 80, over: true }
+              - { fx: arrow, line: 0, word: { en: still points, hi: अब भी उसी }, after: -0.1, from: [62, 34], to: [40, 34], size: 18, arc: 10, until: { line: 0, word: { en: both findings close, hi: दोनों दिक़्क़तें बंद }, after: 0.4 }, tall: { from: [8, 30], to: [8, 24] }, square: { from: [40, 32], to: [40, 24] } }
+            shade:
+              - { side: top, amt: 0.5, reach: 62 }
         say:
           - en: Now think like a director. The first two findings are one problem. A page is gone, and the home page still points to it. Bring the page back, or remove the link, and both findings close.
             say_as: { close: to-close }
             hi: अब डायरेक्टर की तरह सोचिए। पहली दो दिक़्क़तें असल में एक ही हैं। एक पेज हट चुका है, और होम पेज अब भी उसी का लिंक देता है। पेज वापस लाइए, या लिंक हटाइए, और दोनों दिक़्क़तें बंद।
+      - id: order
+        type: motion
+        motion:
+          template: story
+          data:
+            set: library
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 0, word: { en: One real fix, hi: असली सुधार }, after: -0.3, x: 58, y: 50, zoom: 1.1, dur: 0.9, narrow: { x: 50, y: 50, zoom: 1.0 } }
+            cast:
+              - { art: hero-copywriter, x: 50, y: 97, h: 50, enter: rise, acts: [{ do: hop, line: 0, word: { en: two minutes, hi: दो मिनट }, amt: 5 }],
+                  tall: { x: 50, y: 87, h: 40 }, square: { x: 16, y: 98, h: 50 } }
+            words:
+              - { kind: line, line: 0, word: { en: medium one, hi: मध्यम वाली }, text: { en: Medium · About page has no description, hi: मध्यम · About पेज पर डिस्क्रिप्शन नहीं }, x: 36, y: 26, w: 90, size: 5.2, until: { line: 0, word: { en: One real fix, hi: असली सुधार }, after: -0.3 },
+                  tall: { x: 50, y: 22, size: 4.8, w: 86 }, square: { x: 64, y: 18, size: 4.0, w: 62 } }
+              - { kind: count, line: 0, word: { en: two minutes, hi: दो मिनट }, to: 2, dur: 0.5, label: { en: "minutes of writing", hi: "मिनट की लिखाई" }, x: 80, y: 24, until: { line: 0, word: { en: One real fix, hi: असली सुधार }, after: -0.3 },
+                  tall: { x: 50, y: 36 }, square: { x: 64, y: 46 } }
+              - { kind: card, line: 0, word: { en: One real fix, hi: असली सुधार }, icon: flame, text: { en: "1 · One real fix: the dead page", hi: "1 · एक असली सुधार: बंद पेज" }, x: 26, y: 30, w: 60, size: 4.4,
+                  tall: { x: 50, y: 26, w: 86, size: 4.6 }, square: { x: 64, y: 26, w: 62, size: 3.6 } }
+              - { kind: card, line: 0, word: { en: quick one, hi: झटपट }, icon: alarm-clock, text: { en: "2 · One quick one: the description", hi: "2 · एक झटपट: डिस्क्रिप्शन" }, x: 74, y: 30, w: 60, size: 4.4,
+                  tall: { x: 50, y: 36, w: 86, size: 4.6 }, square: { x: 64, y: 44, w: 62, size: 3.6 } }
+              - { kind: line, line: 0, word: { en: quick one, hi: झटपट }, after: 0.5, text: { en: The order is clear, hi: क्रम साफ़ है }, x: 50, y: 46, w: 90, size: 6.4,
+                  tall: { x: 50, y: 50, size: 6, w: 86 }, square: { x: 64, y: 64, size: 5.2, w: 62 } }
+            fx:
+            shade:
+              - { side: top, amt: 0.5, reach: 60 }
+        say:
           - en: Then the medium one. A description is two minutes of writing. So your order is clear. One real fix, then one quick one.
             hi: फिर मध्यम वाली। डिस्क्रिप्शन दो मिनट की लिखाई है। तो आपका क्रम साफ़ है। पहले एक असली सुधार, फिर एक झटपट वाला।
       - id: draft-fix
@@ -234,17 +452,40 @@ chapters:
           - { do: zoom, target: { role: region, name: Health check }, scale: 1.25, line: 0 }
           - { do: ring, target: { text: "No open issues." }, line: 1 }
           - { do: ring, target: { testid: audit-fixed }, line: 2 }
+          - { do: zoom, target: { testid: audit-fixed }, scale: 1.6, line: 2, word: { en: That list, hi: यह सूची } }
+          - { do: ring, target: { text: "No open issues." }, line: 3, word: { en: would still be open, hi: खुली ही रहती } }
       - id: remember
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Remember", hi: "याद रखिए" }
-            lines:
-              - { text: { en: "The check finds.", hi: "जाँच ढूँढती है।" }, line: 0 }
-              - { text: { en: "You decide the order.", hi: "क्रम आप तय करते हैं।" }, accent: { en: You decide, hi: आप तय करते हैं }, line: 0 }
-              - { text: { en: "The next read proves it.", hi: "अगली बार पढ़ना उसे साबित करता है।" }, line: 0 }
-              - { text: { en: "Next: the one job your landing page must do.", hi: "आगे: आपके लैंडिंग पेज का वह एक काम।" }, small: true, line: 1 }
+            set: beach
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, after: -0.3, x: 40, y: 56, zoom: 1.12, dur: 1.1, narrow: { x: 50, y: 54, zoom: 1.0 } }
+            cast:
+              - { art: hero-seo, x: 50, y: 97, h: 50, enter: rise, acts: [{ do: hop, line: 0, word: { en: finds the problems, hi: दिक़्क़तें ढूँढती }, amt: 3 }, { do: hop, line: 0, word: { en: You decide, hi: क्रम आप तय }, amt: 3 }, { do: hop, line: 0, word: { en: proves the fix, hi: साबित करता }, amt: 3 }, { do: hop, line: 0, word: { en: well spent, hi: सही जगह लगा }, amt: 6 }, { do: leave, line: 1, after: 0.2, to: left }],
+                  tall: { x: 50, y: 87, h: 40 }, square: { x: 25, y: 98, h: 50 } }
+              - { art: customer-mum, x: 22, y: 97, h: 72, line: 1, after: 0.4, enter: fade, acts: [{ do: hop, line: 1, word: { en: find your page, hi: पेज ढूँढ सकते }, amt: 4 }, { do: tilt, line: 1, word: { en: make them do, hi: करवाए क्या }, rot: -5 }],
+                  tall: { x: 30, y: 87, h: 42 }, square: { x: 20, y: 98, h: 52 } }
+            words:
+              - { kind: line, line: 0, word: { en: finds the problems, hi: दिक़्क़तें ढूँढती }, text: { en: The check finds, hi: जाँच ढूँढती है }, x: 50, y: 26, w: 90, size: 7, until: { line: 0, word: { en: You decide, hi: क्रम आप तय }, after: -0.1 },
+                  tall: { x: 50, y: 22, size: 6.4, w: 86 }, square: { x: 64, y: 18, size: 5.6, w: 62 } }
+              - { kind: line, line: 0, word: { en: You decide, hi: क्रम आप तय }, text: { en: You decide the order, hi: क्रम आप तय करते हैं }, x: 50, y: 26, w: 90, size: 7, until: { line: 0, word: { en: proves the fix, hi: साबित करता }, after: -0.1 },
+                  tall: { x: 50, y: 31, size: 6.4, w: 86 }, square: { x: 64, y: 34, size: 5.6, w: 62 } }
+              - { kind: line, line: 0, word: { en: proves the fix, hi: साबित करता }, text: { en: The next read proves it, hi: अगली बार पढ़ना साबित करता है }, x: 50, y: 26, w: 90, size: 7, until: { line: 1, after: 0.6 },
+                  tall: { x: 50, y: 40, size: 6.4, w: 86 }, square: { x: 64, y: 50, size: 5.6, w: 62 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 0, word: { en: One hour, hi: एक घंटा }, text: { en: "One hour, well spent", hi: "एक घंटा, सही जगह" }, x: 50, y: 37, size: 5.4, rot: -3, until: { line: 1, after: 0.6 },
+                  tall: { x: 50, y: 54, size: 5.0 }, square: { x: 64, y: 68, size: 4.1 } }
+              - { kind: bubble, line: 1, word: { en: make them do, hi: करवाए क्या }, after: -0.3, side: left, text: { en: "Found it. Now what?", hi: "मिल गया। अब क्या करूँ?" }, x: 62, y: 24, w: 60, size: 6, dur: 0.8,
+                  tall: { x: 50, y: 24, w: 70, size: 6 }, square: { x: 60, y: 20, w: 52, size: 4.8 } }
+              - { kind: line, line: 1, word: { en: one job, hi: एक काम }, after: -0.3, text: { en: "Next: the one job of your landing page", hi: "आगे: आपके लैंडिंग पेज का एक काम" }, accent: { en: one job, hi: एक काम }, x: 62, y: 50, w: 96, size: 6.6,
+                  tall: { x: 50, y: 42, w: 86, size: 6.6 }, square: { x: 60, y: 48, w: 66, size: 5 } }
+            fx:
+              - { fx: confetti, line: 0, word: { en: well spent, hi: सही जगह लगा }, after: 0.2, at: [50, 50], n: 80, over: true }
+              - { fx: burst, line: 1, word: { en: one job, hi: एक काम }, after: 0.1, at: [62, 50], size: 38, over: true, tall: { at: [50, 42] }, square: { at: [60, 48] } }
+            shade:
+              - { side: right, amt: 0.55, reach: 72, tall: { side: top, reach: 58 } }
         say:
           - en: The check finds the problems. You decide the order. And the next read proves the fix. One hour, well spent.
             hi: जाँच दिक़्क़तें ढूँढती है। क्रम आप तय करते हैं। और अगली बार पढ़ना सुधार को साबित करता है। एक घंटा, सही जगह लगा।

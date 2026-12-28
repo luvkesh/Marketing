@@ -84,3 +84,30 @@ class NoticePhone(IdMixin, Base):
     phone: Mapped[str] = mapped_column(String(16))
     consented_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class DailyGrowNotice(IdMixin, Base):
+    """One morning email of The Daily Grow for one person, brand and day: the gateway
+    request that allowed it and how the send ended. The words are in the request's payload;
+    the person's address is stored nowhere here."""
+
+    __tablename__ = "daily_grow_notice"
+    __table_args__ = (
+        brand_fk(),
+        # One a day per person and brand (constraint 10).
+        UniqueConstraint("brand_id", "user_id", "day"),
+        CheckConstraint(_in("status", STATUSES), name="status_valid"),
+        Index("ix_daily_grow_notice_org_created", "organization_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    # The morning it is for, in the brand's time zone; its numbers are the day before's.
+    day: Mapped[date] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(String(20))
+    action_request_id: Mapped[UUID]
+    reason: Mapped[str | None] = mapped_column(String(500))
+    provider_ref: Mapped[str | None] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

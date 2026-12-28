@@ -509,3 +509,80 @@ def _campaign_credits(
         CampaignCredit(ref, currency, v[0], v[1], v[2], v[3])
         for (ref, currency), v in sorted(sums.items(), key=lambda kv: (str(kv[0][0]), kv[0][1]))
     ]
+
+
+@dataclass(frozen=True)
+class ContentCredit:
+    """What one touchpoint value (``utm_content``, such as a tracked link's code) was
+    credited under one model, in one currency: its share of each order's net value (after
+    refunds), and the orders it had a share of."""
+
+    content: str
+    currency: str
+    credited_minor: int
+    orders: int
+
+
+async def by_content(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: datetime,
+    end: datetime,
+    model: Model,
+    contents: Sequence[str],
+    *,
+    realm: str = "live",
+    refunds_before: datetime | None = None,
+) -> list[ContentCredit]:
+    """Sales credited to the touchpoints whose ``utm_content`` is one of ``contents``, for
+    orders placed in ``[start, end)``, split by the same shares as ``report`` (each order's
+    whole set of shares is split, so the amounts add up as they do there). A value with no
+    credited order is not listed."""
+    wanted = set(contents)
+    if not wanted:
+        return []
+    orders = {
+        oid: (currency, net)
+        for oid, currency, net, _ in await _orders(
+            session, brand_id, start, end, realm, refunds_before
+        )
+    }
+    if not orders:
+        return []
+    rows = await session.execute(
+        select(
+            AttributionRecord.order_id,
+            AttributionRecord.share_num,
+            AttributionRecord.share_den,
+            OrderTouchpoint.utm_content,
+        )
+        .join(OrderTouchpoint, OrderTouchpoint.id == AttributionRecord.touchpoint_id)
+        .where(
+            AttributionRecord.brand_id == brand_id,
+            AttributionRecord.model == model,
+            AttributionRecord.order_id.in_(list(orders)),
+        )
+        .order_by(AttributionRecord.order_id, OrderTouchpoint.position)
+    )
+    parts: dict[UUID, list[tuple[int, int, str | None]]] = defaultdict(list)
+    for order_id, num, den, content in rows.all():
+        parts[order_id].append((num, den, content))
+    sums: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0])
+    for order_id, shares in parts.items():
+        if not any(c in wanted for _, _, c in shares):
+            continue
+        currency, net = orders[order_id]
+        amounts = split(net, [(n, d) for n, d, _ in shares])
+        seen: set[str] = set()
+        for amount, (_, _, content) in zip(amounts, shares, strict=True):
+            if content not in wanted or content is None:
+                continue
+            line = sums[(content, currency)]
+            line[0] += amount
+            if content not in seen:
+                seen.add(content)
+                line[1] += 1
+    return [
+        ContentCredit(content, currency, v[0], v[1])
+        for (content, currency), v in sorted(sums.items())
+    ]

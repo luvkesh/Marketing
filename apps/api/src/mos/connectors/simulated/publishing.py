@@ -253,6 +253,7 @@ class SimulatedPublisher:
             channel=channel,
             simulated=True,
             sync_resources=(POST_METRICS, POST_COMMENTS),
+            fast_resources=(POST_COMMENTS,),
             metrics=REPORTED[channel],
             actions=tuple(
                 a

@@ -13,6 +13,10 @@ when both days have a value and the day before is not zero.
   them (most seen first);
 - yesterday's sales by where the customer came from (last visit before the order,
   ``attribution@1``), or why that cannot be said;
+- what each post brought in yesterday: the orders whose last visit came through a tracked
+  link made for that planned post (``tracked_link.calendar_entry_id``), by the same shares,
+  whenever the post went out; posts without such a link cannot be credited and are not
+  guessed at;
 - the approvals waiting, open booking checkouts and new ideas, counted now;
 - at most three things to do today, from the weekly review's rules without its "look into a
   KPI that fell" (a single day swings too much to call a fall).
@@ -35,6 +39,7 @@ from mos.core.db import OrgContext
 from mos.core.errors import not_found
 from mos.core.money import exponent
 from mos.customers.groups import brand_zone
+from mos.governance import approvals
 from mos.integrations.models import IntegrationAccount
 from mos.marketing_review.service import (
     Week,
@@ -51,6 +56,8 @@ from mos.marketing_review.service import (
 from mos.measurement import posts as post_numbers
 from mos.measurement import service as measurement
 from mos.measurement.registry import registry
+from mos.paylinks.models import TrackedLink
+from mos.planning.models import CalendarEntry
 from mos.publishing.models import Publication
 from mos.tenancy.models import Brand, Organization
 
@@ -107,6 +114,11 @@ async def _kpi_facts(
             }
         )
     return out
+
+
+def _picture(content: dict[str, Any] | None) -> str | None:
+    found = approvals.picture_of(content or {})
+    return None if found is None else str(found)
 
 
 async def _posts(
@@ -167,6 +179,8 @@ async def _posts(
                     "url": post.url,
                     "published_at": post.published_at.isoformat() if post.published_at else None,
                     "impressions": impressions,
+                    # Its first picture, for a thumbnail (None: a video or text post).
+                    "picture_version_id": _picture(post.content),
                 },
             )
         )
@@ -210,6 +224,84 @@ async def _sales_by_channel(
     }
 
 
+async def _post_sales(
+    session: AsyncSession, brand_id: UUID, day: Week, zone: ZoneInfo, realm: str
+) -> dict[str, Any]:
+    links = (
+        await session.execute(
+            select(TrackedLink.code, TrackedLink.calendar_entry_id).where(
+                TrackedLink.brand_id == brand_id, TrackedLink.calendar_entry_id.is_not(None)
+            )
+        )
+    ).all()
+    entry_of = {code: entry for code, entry in links}
+    start, end = _bounds(day, zone)
+    credits = await attribution.by_content(
+        session, brand_id, start, end, MODEL, list(entry_of), realm=realm
+    )
+    by_entry: dict[UUID, dict[str, list[int]]] = {}
+    for c in credits:
+        entry = entry_of[c.content]
+        assert entry is not None  # noqa: S101 (only links made for a post)
+        sums = by_entry.setdefault(entry, {}).setdefault(c.currency, [0, 0])
+        sums[0] += c.credited_minor
+        sums[1] += c.orders
+    entries = {
+        e.id: e
+        for e in (
+            await session.scalars(
+                select(CalendarEntry).where(
+                    CalendarEntry.brand_id == brand_id, CalendarEntry.id.in_(list(by_entry))
+                )
+            )
+        ).all()
+    }
+    published = {
+        p.calendar_entry_id: p
+        for p in (
+            await session.scalars(
+                select(Publication)
+                .where(
+                    Publication.brand_id == brand_id,
+                    Publication.calendar_entry_id.in_(list(by_entry)),
+                    Publication.status == "published",
+                )
+                .order_by(Publication.published_at)
+            )
+        ).all()
+    }
+    posts: list[dict[str, Any]] = []
+    for entry_id, per_currency in by_entry.items():
+        planned = entries.get(entry_id)
+        post = published.get(entry_id)
+        for currency, (minor, orders) in sorted(per_currency.items()):
+            posts.append(
+                {
+                    "calendar_entry_id": str(entry_id),
+                    "topic": None if planned is None else planned.topic,
+                    "channel": None if planned is None else planned.channel,
+                    "publication_id": None if post is None else str(post.id),
+                    "url": None if post is None else post.url,
+                    "orders": orders,
+                    "sales": _mv(
+                        "attributed_sales",
+                        Decimal(minor).scaleb(-exponent(currency)),
+                        "currency",
+                        day,
+                        realm,
+                        classification="calculated",
+                        currency=currency,
+                    ),
+                }
+            )
+    posts.sort(key=lambda p: (-Decimal(p["sales"]["value"]), p["calendar_entry_id"]))
+    return {
+        "model": MODEL,
+        "posts_with_links": len({e for e in entry_of.values()}),
+        "posts": posts,
+    }
+
+
 async def edition(
     session: AsyncSession,
     ctx: OrgContext,
@@ -235,6 +327,14 @@ async def edition(
             session, brand_id, day, zone, realm, currency, labels=LABELS, span="day"
         ),
     ]
+    for fact in numbers:
+        if fact["kind"] == "orders":
+            # The money's change is "change"; the number of orders moves on its own (fewer,
+            # larger orders can raise the value).
+            pct, why = change_pct(fact[LABELS[0]], fact[LABELS[1]], "day")
+            fact["count_change"] = _mv(
+                "orders_change", pct, "percent", day, realm, classification="calculated", reason=why
+            )
     counts = await _now_facts(session, brand_id, day, realm, moment)
     found = candidates(counts, await _best_idea(session, brand_id, realm))
     actions = top_three([a for a in found if not a.key.startswith("look_into:")])
@@ -248,6 +348,7 @@ async def edition(
         "numbers": numbers,
         "posts": await _posts(session, brand_id, day, zone, realm, today),
         "sales_by_channel": await _sales_by_channel(session, brand_id, day, zone, realm),
+        "post_sales": await _post_sales(session, brand_id, day, zone, realm),
         "waiting": counts,
         "actions": [a.as_json() for a in actions],
         "made_at": moment,

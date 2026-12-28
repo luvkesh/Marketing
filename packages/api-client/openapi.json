@@ -4653,6 +4653,19 @@
             "title": "Payload Hash",
             "type": "string"
           },
+          "picture_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The first picture of what it would post (an asset version, shown as a thumbnail through its download link). Null when it posts no picture.",
+            "title": "Picture Version Id"
+          },
           "required_permission": {
             "title": "Required Permission",
             "type": "string"
@@ -13750,24 +13763,6 @@
         "title": "CampaignSpendOut",
         "type": "object"
       },
-      "CancelIn": {
-        "properties": {
-          "reason": {
-            "anyOf": [
-              {
-                "maxLength": 500,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
-          }
-        },
-        "title": "CancelIn",
-        "type": "object"
-      },
       "Candidate": {
         "properties": {
           "adaptation_id": {
@@ -20816,7 +20811,7 @@
             "type": "string"
           },
           "numbers": {
-            "description": "KPIs, ad spend and orders: each with key, kind, label and its numbers for yesterday and day_before (and the change) as MetricValue envelopes.",
+            "description": "KPIs, ad spend and orders: each with key, kind, label and its numbers for yesterday and day_before (and the change) as MetricValue envelopes. Orders' change is their value's; count_change is the number of orders'.",
             "items": {
               "additionalProperties": true,
               "type": "object"
@@ -20824,8 +20819,14 @@
             "title": "Numbers",
             "type": "array"
           },
+          "post_sales": {
+            "additionalProperties": true,
+            "description": "What each post brought in yesterday: orders whose last visit came through a tracked link made for that planned post, with posts_with_links (how many posts have such a link; the others cannot be credited).",
+            "title": "Post Sales",
+            "type": "object"
+          },
           "posts": {
-            "description": "Yesterday's published posts, most seen first, each with its impressions as a MetricValue (unavailable until the platform sends them).",
+            "description": "Yesterday's published posts, most seen first, each with its impressions as a MetricValue (unavailable until the platform sends them) and its first picture_version_id (null for a video or text post).",
             "items": {
               "additionalProperties": true,
               "type": "object"
@@ -20869,6 +20870,7 @@
           "numbers",
           "posts",
           "sales_by_channel",
+          "post_sales",
           "waiting",
           "actions",
           "made_at"
@@ -26182,6 +26184,561 @@
         "title": "GatewayReasonOut",
         "type": "object"
       },
+      "GiveawayEntryOut": {
+        "properties": {
+          "commented_at": {
+            "format": "date-time",
+            "title": "Commented At",
+            "type": "string"
+          },
+          "entry_hash": {
+            "title": "Entry Hash",
+            "type": "string"
+          },
+          "name": {
+            "description": "Shortened, as on the public record.",
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "position",
+          "name",
+          "entry_hash",
+          "commented_at"
+        ],
+        "title": "GiveawayEntryOut",
+        "type": "object"
+      },
+      "GiveawayIn": {
+        "additionalProperties": false,
+        "properties": {
+          "claim_days": {
+            "default": 7,
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Claim Days",
+            "type": "integer"
+          },
+          "closes_at": {
+            "format": "date-time",
+            "title": "Closes At",
+            "type": "string"
+          },
+          "currency": {
+            "default": "INR",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "excluded": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Excluded",
+            "type": "array"
+          },
+          "keyword": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keyword"
+          },
+          "min_age": {
+            "default": 18,
+            "maximum": 25.0,
+            "minimum": 13.0,
+            "title": "Min Age",
+            "type": "integer"
+          },
+          "min_mentions": {
+            "default": 0,
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Min Mentions",
+            "type": "integer"
+          },
+          "opens_at": {
+            "format": "date-time",
+            "title": "Opens At",
+            "type": "string"
+          },
+          "prize": {
+            "description": "What the winner gets.",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Prize",
+            "type": "string"
+          },
+          "prize_value_minor": {
+            "anyOf": [
+              {
+                "maximum": 1000000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the prize is worth (market value).",
+            "title": "Prize Value Minor"
+          },
+          "publication_id": {
+            "format": "uuid",
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "residency": {
+            "default": "India",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Residency",
+            "type": "string"
+          },
+          "tax_paid_by": {
+            "default": "brand",
+            "enum": [
+              "brand",
+              "winner"
+            ],
+            "title": "Tax Paid By",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "winners": {
+            "default": 1,
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Winners",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title",
+          "prize",
+          "publication_id",
+          "opens_at",
+          "closes_at"
+        ],
+        "title": "GiveawayIn",
+        "type": "object"
+      },
+      "GiveawayOut": {
+        "properties": {
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "claim_days": {
+            "title": "Claim Days",
+            "type": "integer"
+          },
+          "closes_at": {
+            "format": "date-time",
+            "title": "Closes At",
+            "type": "string"
+          },
+          "comments_read_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the post's comments were last read; the draw needs a read after close.",
+            "title": "Comments Read At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "drawn_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drawn At"
+          },
+          "entries": {
+            "description": "Entries counted at the draw; 0 before it.",
+            "title": "Entries",
+            "type": "integer"
+          },
+          "excluded": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Excluded",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "keyword": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keyword"
+          },
+          "min_age": {
+            "title": "Min Age",
+            "type": "integer"
+          },
+          "min_mentions": {
+            "title": "Min Mentions",
+            "type": "integer"
+          },
+          "opens_at": {
+            "format": "date-time",
+            "title": "Opens At",
+            "type": "string"
+          },
+          "picks": {
+            "items": {
+              "$ref": "#/components/schemas/GiveawayPickOut"
+            },
+            "title": "Picks",
+            "type": "array"
+          },
+          "picture_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The post's first picture (an asset version), if it has one.",
+            "title": "Picture Version Id"
+          },
+          "post_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Url"
+          },
+          "prize": {
+            "title": "Prize",
+            "type": "string"
+          },
+          "prize_value_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Value Minor"
+          },
+          "publication_id": {
+            "format": "uuid",
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "record_url": {
+            "description": "The public record: rules now, the result after the draw.",
+            "title": "Record Url",
+            "type": "string"
+          },
+          "residency": {
+            "title": "Residency",
+            "type": "string"
+          },
+          "rules_text": {
+            "title": "Rules Text",
+            "type": "string"
+          },
+          "seed_hash": {
+            "title": "Seed Hash",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "drawn",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tax_paid_by": {
+            "enum": [
+              "brand",
+              "winner"
+            ],
+            "title": "Tax Paid By",
+            "type": "string"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "winners": {
+            "title": "Winners",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "prize",
+          "prize_value_minor",
+          "currency",
+          "winners",
+          "publication_id",
+          "channel",
+          "post_url",
+          "picture_version_id",
+          "opens_at",
+          "closes_at",
+          "timezone",
+          "keyword",
+          "min_mentions",
+          "excluded",
+          "min_age",
+          "residency",
+          "claim_days",
+          "tax_paid_by",
+          "rules_text",
+          "seed_hash",
+          "status",
+          "record_url",
+          "entries",
+          "picks",
+          "comments_read_at",
+          "drawn_at",
+          "cancelled_at",
+          "cancel_reason",
+          "data_realm",
+          "created_at"
+        ],
+        "title": "GiveawayOut",
+        "type": "object"
+      },
+      "GiveawayPickOut": {
+        "properties": {
+          "author_ref": {
+            "title": "Author Ref",
+            "type": "string"
+          },
+          "comment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment Id"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "description": "The winner's name as their comment shows it.",
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "set_aside_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Aside Reason"
+          },
+          "status": {
+            "enum": [
+              "picked",
+              "confirmed",
+              "set_aside"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "round",
+          "position",
+          "name",
+          "author_ref",
+          "comment_id",
+          "status",
+          "set_aside_reason",
+          "decided_at"
+        ],
+        "title": "GiveawayPickOut",
+        "type": "object"
+      },
+      "GiveawayPostOut": {
+        "properties": {
+          "caption": {
+            "description": "The start of the post's words.",
+            "title": "Caption",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "picture_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The post's first picture (an asset version), if it has one.",
+            "title": "Picture Version Id"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "url",
+          "published_at",
+          "caption",
+          "picture_version_id"
+        ],
+        "title": "GiveawayPostOut",
+        "type": "object"
+      },
       "GrantOut": {
         "properties": {
           "credits": {
@@ -31477,6 +32034,667 @@
           }
         },
         "title": "MakeIn",
+        "type": "object"
+      },
+      "MapGridAheadListOut": {
+        "properties": {
+          "attribution": {
+            "default": "Google Maps",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/MapGridAheadOut"
+            },
+            "title": "Places",
+            "type": "array"
+          },
+          "point_id": {
+            "format": "uuid",
+            "title": "Point Id",
+            "type": "string"
+          },
+          "stored": {
+            "default": false,
+            "description": "These names are read from Google now, not stored.",
+            "title": "Stored",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "point_id",
+          "places"
+        ],
+        "title": "MapGridAheadListOut",
+        "type": "object"
+      },
+      "MapGridAheadOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "own": {
+            "title": "Own",
+            "type": "boolean"
+          },
+          "place_id": {
+            "title": "Place Id",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "place_id",
+          "name",
+          "own",
+          "position"
+        ],
+        "title": "MapGridAheadOut",
+        "type": "object"
+      },
+      "MapGridCandidateOut": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "place_id": {
+            "title": "Place Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "place_id",
+          "name",
+          "address"
+        ],
+        "title": "MapGridCandidateOut",
+        "type": "object"
+      },
+      "MapGridCheckDetailOut": {
+        "properties": {
+          "attribution": {
+            "default": "Google Maps",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "cells": {
+            "description": "Row by row from the north-west corner.",
+            "items": {
+              "$ref": "#/components/schemas/MapGridPointOut"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "checked_on": {
+            "format": "date",
+            "title": "Checked On",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "keyword": {
+            "title": "Keyword",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "method": {
+            "default": "map_grid@1",
+            "title": "Method",
+            "type": "string"
+          },
+          "place_id": {
+            "title": "Place Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "spacing_m": {
+            "title": "Spacing M",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/MapGridSummaryOut"
+          }
+        },
+        "required": [
+          "id",
+          "keyword",
+          "checked_on",
+          "status",
+          "place_id",
+          "size",
+          "spacing_m",
+          "region",
+          "language",
+          "reason",
+          "requested_by",
+          "finished_at",
+          "data_realm",
+          "created_at",
+          "summary",
+          "cells"
+        ],
+        "title": "MapGridCheckDetailOut",
+        "type": "object"
+      },
+      "MapGridCheckIn": {
+        "additionalProperties": false,
+        "properties": {
+          "keyword": {
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Keyword",
+            "type": "string"
+          },
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Realm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "keyword"
+        ],
+        "title": "MapGridCheckIn",
+        "type": "object"
+      },
+      "MapGridCheckOut": {
+        "properties": {
+          "attribution": {
+            "default": "Google Maps",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "checked_on": {
+            "format": "date",
+            "title": "Checked On",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "keyword": {
+            "title": "Keyword",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "method": {
+            "default": "map_grid@1",
+            "title": "Method",
+            "type": "string"
+          },
+          "place_id": {
+            "title": "Place Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "spacing_m": {
+            "title": "Spacing M",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/MapGridSummaryOut"
+          }
+        },
+        "required": [
+          "id",
+          "keyword",
+          "checked_on",
+          "status",
+          "place_id",
+          "size",
+          "spacing_m",
+          "region",
+          "language",
+          "reason",
+          "requested_by",
+          "finished_at",
+          "data_realm",
+          "created_at",
+          "summary"
+        ],
+        "title": "MapGridCheckOut",
+        "type": "object"
+      },
+      "MapGridFindIn": {
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "description": "The business's name and town.",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Query",
+            "type": "string"
+          },
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Realm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "MapGridFindIn",
+        "type": "object"
+      },
+      "MapGridFindOut": {
+        "properties": {
+          "attribution": {
+            "default": "Google Maps",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/MapGridCandidateOut"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "stored": {
+            "default": false,
+            "description": "Names and addresses here are never stored.",
+            "title": "Stored",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "candidates"
+        ],
+        "title": "MapGridFindOut",
+        "type": "object"
+      },
+      "MapGridPointOut": {
+        "properties": {
+          "col": {
+            "title": "Col",
+            "type": "integer"
+          },
+          "east_m": {
+            "description": "Metres east of the business (negative: west).",
+            "title": "East M",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "north_m": {
+            "description": "Metres north of the business (negative: south).",
+            "title": "North M",
+            "type": "integer"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "1 is first. Null when ranked: not among `seen`.",
+            "title": "Position"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          },
+          "seen": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many places Google listed there.",
+            "title": "Seen"
+          },
+          "status": {
+            "enum": [
+              "waiting",
+              "ranked",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "top_place_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Top Place Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "row",
+          "col",
+          "north_m",
+          "east_m",
+          "status",
+          "position",
+          "seen",
+          "top_place_ids",
+          "reason"
+        ],
+        "title": "MapGridPointOut",
+        "type": "object"
+      },
+      "MapGridSetupIn": {
+        "additionalProperties": false,
+        "properties": {
+          "keywords": {
+            "description": "Search words customers use, without the business's name.",
+            "items": {
+              "maxLength": 80,
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Keywords",
+            "type": "array"
+          },
+          "language": {
+            "default": "en",
+            "maxLength": 10,
+            "minLength": 2,
+            "title": "Language",
+            "type": "string"
+          },
+          "place_id": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The business's own place.",
+            "title": "Place Id"
+          },
+          "region": {
+            "default": "IN",
+            "description": "ISO 3166-1 alpha-2.",
+            "maxLength": 2,
+            "minLength": 2,
+            "title": "Region",
+            "type": "string"
+          },
+          "size": {
+            "default": 7,
+            "enum": [
+              3,
+              5,
+              7,
+              9
+            ],
+            "title": "Size",
+            "type": "integer"
+          },
+          "spacing_m": {
+            "default": 1000,
+            "maximum": 5000.0,
+            "minimum": 100.0,
+            "title": "Spacing M",
+            "type": "integer"
+          }
+        },
+        "title": "MapGridSetupIn",
+        "type": "object"
+      },
+      "MapGridSetupOut": {
+        "properties": {
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Keywords",
+            "type": "array"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "live": {
+            "description": "The platform has a Places API key, so live checks can run.",
+            "title": "Live",
+            "type": "boolean"
+          },
+          "needs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a live check needs, when it cannot run.",
+            "title": "Needs"
+          },
+          "place_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place Id"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "spacing_m": {
+            "title": "Spacing M",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "place_id",
+          "keywords",
+          "size",
+          "spacing_m",
+          "region",
+          "language",
+          "live",
+          "needs"
+        ],
+        "title": "MapGridSetupOut",
+        "type": "object"
+      },
+      "MapGridSummaryOut": {
+        "properties": {
+          "average_position": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Over the points where it was found."
+          },
+          "found": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Points where the business was in Google's list."
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          },
+          "ranked": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Points Google answered."
+          },
+          "top3": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Points where the business was in the first three."
+          },
+          "top3_share": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Percent of the points Google answered."
+          }
+        },
+        "required": [
+          "points",
+          "ranked",
+          "found",
+          "top3",
+          "top3_share",
+          "average_position"
+        ],
+        "title": "MapGridSummaryOut",
         "type": "object"
       },
       "MarginOut": {
@@ -38871,6 +40089,32 @@
         "title": "PhotoShootOut",
         "type": "object"
       },
+      "PickDecisionIn": {
+        "properties": {
+          "confirm": {
+            "description": "true: the winner is confirmed; false: set aside.",
+            "title": "Confirm",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "confirm"
+        ],
+        "title": "PickDecisionIn",
+        "type": "object"
+      },
       "PillarIn": {
         "additionalProperties": false,
         "properties": {
@@ -42595,6 +43839,144 @@
         "title": "PublicBookingOut",
         "type": "object"
       },
+      "PublicDrawOut": {
+        "properties": {
+          "brand": {
+            "title": "Brand",
+            "type": "string"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "closes_at": {
+            "format": "date-time",
+            "title": "Closes At",
+            "type": "string"
+          },
+          "drawn_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drawn At"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/GiveawayEntryOut"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "entries_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entries Hash"
+          },
+          "opens_at": {
+            "format": "date-time",
+            "title": "Opens At",
+            "type": "string"
+          },
+          "picks": {
+            "items": {
+              "$ref": "#/components/schemas/PublicPickOut"
+            },
+            "title": "Picks",
+            "type": "array"
+          },
+          "post_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Url"
+          },
+          "prize": {
+            "title": "Prize",
+            "type": "string"
+          },
+          "rules_text": {
+            "title": "Rules Text",
+            "type": "string"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Revealed at the draw; null before it.",
+            "title": "Seed"
+          },
+          "seed_hash": {
+            "title": "Seed Hash",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "drawn",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "brand",
+          "title",
+          "prize",
+          "channel",
+          "post_url",
+          "opens_at",
+          "closes_at",
+          "rules_text",
+          "status",
+          "cancel_reason",
+          "seed_hash",
+          "seed",
+          "entries_hash",
+          "entries",
+          "picks",
+          "drawn_at"
+        ],
+        "title": "PublicDrawOut",
+        "type": "object"
+      },
       "PublicLinkOut": {
         "properties": {
           "active": {
@@ -42662,6 +44044,52 @@
           "upi_uri"
         ],
         "title": "PublicLinkOut",
+        "type": "object"
+      },
+      "PublicPickOut": {
+        "properties": {
+          "name": {
+            "description": "In full for a winner; shortened once set aside.",
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "set_aside_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Aside Reason"
+          },
+          "status": {
+            "enum": [
+              "picked",
+              "confirmed",
+              "set_aside"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "round",
+          "position",
+          "name",
+          "status",
+          "set_aside_reason"
+        ],
+        "title": "PublicPickOut",
         "type": "object"
       },
       "PublicPraiseQuoteOut": {
@@ -42749,6 +44177,156 @@
           "as_of"
         ],
         "title": "PublicPraiseWallOut",
+        "type": "object"
+      },
+      "PublicQuizAnswerOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text"
+        ],
+        "title": "PublicQuizAnswerOut",
+        "type": "object"
+      },
+      "PublicQuizOut": {
+        "properties": {
+          "asks_email": {
+            "title": "Asks Email",
+            "type": "boolean"
+          },
+          "asks_phone": {
+            "title": "Asks Phone",
+            "type": "boolean"
+          },
+          "brand": {
+            "title": "Brand",
+            "type": "string"
+          },
+          "intro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intro"
+          },
+          "notice": {
+            "description": "What the page says beside the details form.",
+            "title": "Notice",
+            "type": "string"
+          },
+          "questions": {
+            "description": "Empty once the quiz has ended.",
+            "items": {
+              "$ref": "#/components/schemas/PublicQuizQuestionOut"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "live",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "brand",
+          "title",
+          "intro",
+          "status",
+          "questions",
+          "asks_email",
+          "asks_phone",
+          "notice"
+        ],
+        "title": "PublicQuizOut",
+        "type": "object"
+      },
+      "PublicQuizQuestionOut": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/PublicQuizAnswerOut"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text",
+          "answers"
+        ],
+        "title": "PublicQuizQuestionOut",
+        "type": "object"
+      },
+      "PublicQuizResultOut": {
+        "properties": {
+          "details_given": {
+            "description": "The person has left their details already.",
+            "title": "Details Given",
+            "type": "boolean"
+          },
+          "details_open": {
+            "description": "Details can still be left (within a day).",
+            "title": "Details Open",
+            "type": "boolean"
+          },
+          "link_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Url"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "text",
+          "link_url",
+          "details_given",
+          "details_open"
+        ],
+        "title": "PublicQuizResultOut",
         "type": "object"
       },
       "PublicationChangeOut": {
@@ -44195,6 +45773,623 @@
           "label"
         ],
         "title": "QuestionIn",
+        "type": "object"
+      },
+      "QuizAnswerIn": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "points": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Points this answer gives each result it leans towards (1 to 5).",
+            "title": "Points",
+            "type": "object"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text",
+          "points"
+        ],
+        "title": "QuizAnswerIn",
+        "type": "object"
+      },
+      "QuizAnswerOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "points": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Points",
+            "type": "object"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text",
+          "points"
+        ],
+        "title": "QuizAnswerOut",
+        "type": "object"
+      },
+      "QuizAnswersIn": {
+        "properties": {
+          "answers": {
+            "items": {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Answers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "answers"
+        ],
+        "title": "QuizAnswersIn",
+        "type": "object"
+      },
+      "QuizDetailsBody": {
+        "properties": {
+          "answer_token": {
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Answer Token",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "email_ok": {
+            "default": false,
+            "description": "Ticked: offers by email.",
+            "title": "Email Ok",
+            "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "whatsapp_ok": {
+            "default": false,
+            "description": "Ticked: offers on WhatsApp.",
+            "title": "Whatsapp Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "answer_token"
+        ],
+        "title": "QuizDetailsBody",
+        "type": "object"
+      },
+      "QuizDetailsOut": {
+        "properties": {
+          "kept": {
+            "title": "Kept",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kept"
+        ],
+        "title": "QuizDetailsOut",
+        "type": "object"
+      },
+      "QuizIn": {
+        "additionalProperties": false,
+        "properties": {
+          "asks_email": {
+            "default": true,
+            "title": "Asks Email",
+            "type": "boolean"
+          },
+          "asks_phone": {
+            "default": true,
+            "title": "Asks Phone",
+            "type": "boolean"
+          },
+          "intro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intro"
+          },
+          "outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/QuizOutcomeIn"
+            },
+            "maxItems": 6,
+            "minItems": 2,
+            "title": "Outcomes",
+            "type": "array"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuizQuestionIn"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Questions",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "questions",
+          "outcomes"
+        ],
+        "title": "QuizIn",
+        "type": "object"
+      },
+      "QuizOut": {
+        "properties": {
+          "asks_email": {
+            "title": "Asks Email",
+            "type": "boolean"
+          },
+          "asks_phone": {
+            "title": "Asks Phone",
+            "type": "boolean"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "email_ok": {
+            "description": "Of those, how many ticked offers by email.",
+            "title": "Email Ok",
+            "type": "integer"
+          },
+          "finished": {
+            "description": "Times the quiz was finished (a result was shown).",
+            "title": "Finished",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "intro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intro"
+          },
+          "left_details": {
+            "description": "Finished quizzes where the person left details.",
+            "title": "Left Details",
+            "type": "integer"
+          },
+          "outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/QuizOutcomeOut"
+            },
+            "title": "Outcomes",
+            "type": "array"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuizQuestionOut"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "live",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "description": "The quiz's public page, to share once it is live.",
+            "title": "Url",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "whatsapp_ok": {
+            "description": "Of those, how many ticked offers on WhatsApp.",
+            "title": "Whatsapp Ok",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "intro",
+          "questions",
+          "outcomes",
+          "asks_email",
+          "asks_phone",
+          "status",
+          "version",
+          "url",
+          "finished",
+          "left_details",
+          "email_ok",
+          "whatsapp_ok",
+          "data_realm",
+          "created_at",
+          "published_at",
+          "closed_at"
+        ],
+        "title": "QuizOut",
+        "type": "object"
+      },
+      "QuizOutcomeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "link_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A page of the business's own to send them to (HTTPS).",
+            "title": "Link Url"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "text"
+        ],
+        "title": "QuizOutcomeIn",
+        "type": "object"
+      },
+      "QuizOutcomeOut": {
+        "properties": {
+          "finished": {
+            "description": "Finished quizzes that gave this result.",
+            "title": "Finished",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "link_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Url"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "text",
+          "link_url",
+          "finished"
+        ],
+        "title": "QuizOutcomeOut",
+        "type": "object"
+      },
+      "QuizQuestionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/QuizAnswerIn"
+            },
+            "maxItems": 6,
+            "minItems": 2,
+            "title": "Answers",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text",
+          "answers"
+        ],
+        "title": "QuizQuestionIn",
+        "type": "object"
+      },
+      "QuizQuestionOut": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/QuizAnswerOut"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text",
+          "answers"
+        ],
+        "title": "QuizQuestionOut",
+        "type": "object"
+      },
+      "QuizResponseOut": {
+        "properties": {
+          "contact_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "details_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details At"
+          },
+          "email_ok": {
+            "title": "Email Ok",
+            "type": "boolean"
+          },
+          "has_email": {
+            "title": "Has Email",
+            "type": "boolean"
+          },
+          "has_phone": {
+            "title": "Has Phone",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "outcome_key": {
+            "title": "Outcome Key",
+            "type": "string"
+          },
+          "quiz_version": {
+            "title": "Quiz Version",
+            "type": "integer"
+          },
+          "whatsapp_ok": {
+            "title": "Whatsapp Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "outcome_key",
+          "quiz_version",
+          "contact_id",
+          "name",
+          "has_email",
+          "has_phone",
+          "email_ok",
+          "whatsapp_ok",
+          "details_at",
+          "created_at"
+        ],
+        "title": "QuizResponseOut",
+        "type": "object"
+      },
+      "QuizResultOut": {
+        "properties": {
+          "answer_token": {
+            "description": "To leave details for this result, within a day.",
+            "title": "Answer Token",
+            "type": "string"
+          },
+          "link_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Url"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "text",
+          "link_url",
+          "answer_token"
+        ],
+        "title": "QuizResultOut",
+        "type": "object"
+      },
+      "QuizStatusIn": {
+        "properties": {
+          "status": {
+            "enum": [
+              "live",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "QuizStatusIn",
         "type": "object"
       },
       "QuotaIn": {
@@ -51070,7 +53265,8 @@
               "research_question",
               "weekly_review",
               "ai_search_check",
-              "approval_digest"
+              "approval_digest",
+              "daily_grow"
             ],
             "title": "Kind",
             "type": "string"
@@ -51262,7 +53458,8 @@
               "research_question",
               "weekly_review",
               "ai_search_check",
-              "approval_digest"
+              "approval_digest",
+              "daily_grow"
             ],
             "title": "Kind",
             "type": "string"
@@ -51373,7 +53570,8 @@
               "research_question",
               "weekly_review",
               "ai_search_check",
-              "approval_digest"
+              "approval_digest",
+              "daily_grow"
             ],
             "title": "Key",
             "type": "string"
@@ -51466,7 +53664,8 @@
               "research_question",
               "weekly_review",
               "ai_search_check",
-              "approval_digest"
+              "approval_digest",
+              "daily_grow"
             ],
             "title": "Kind",
             "type": "string"
@@ -58424,6 +60623,19 @@
             ],
             "title": "Archived At"
           },
+          "calendar_entry_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The planned post it was made for.",
+            "title": "Calendar Entry Id"
+          },
           "campaign_id": {
             "anyOf": [
               {
@@ -58522,6 +60734,7 @@
           "destination",
           "go_url",
           "campaign_id",
+          "calendar_entry_id",
           "on_bio",
           "status",
           "clicks",
@@ -65113,6 +67326,24 @@
         "title": "ImportOut",
         "type": "object"
       },
+      "mos__api__booking_routes__CancelIn": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "CancelIn",
+        "type": "object"
+      },
       "mos__api__brand_safety_routes__AlertOut": {
         "properties": {
           "data_realm": {
@@ -66030,6 +68261,21 @@
           "note"
         ],
         "title": "DismissIn",
+        "type": "object"
+      },
+      "mos__api__giveaway_routes__CancelIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "CancelIn",
         "type": "object"
       },
       "mos__api__governance_routes__DecisionIn": {
@@ -67622,6 +69868,19 @@
       "mos__paylinks__links__LinkIn": {
         "additionalProperties": false,
         "properties": {
+          "calendar_entry_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The planned post it is for: orders that come through it are that post's (the morning page's \"what each post brought in\").",
+            "title": "Calendar Entry Id"
+          },
           "campaign_id": {
             "anyOf": [
               {
@@ -91881,6 +94140,503 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaway-posts": {
+      "get": {
+        "description": "The brand's published Instagram and Facebook posts a giveaway can run on.",
+        "operationId": "list_giveaway_posts_api_v1_orgs__org_id__brands__brand_id__giveaway_posts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GiveawayPostOut"
+                  },
+                  "title": "Response List Giveaway Posts Api V1 Orgs  Org Id  Brands  Brand Id  Giveaway Posts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Giveaway Posts",
+        "tags": [
+          "giveaways"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways": {
+      "get": {
+        "operationId": "list_giveaways_api_v1_orgs__org_id__brands__brand_id__giveaways_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GiveawayOut"
+                  },
+                  "title": "Response List Giveaways Api V1 Orgs  Org Id  Brands  Brand Id  Giveaways Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Giveaways",
+        "tags": [
+          "giveaways"
+        ]
+      },
+      "post": {
+        "description": "Opens a giveaway on a published post. Its rules and the fingerprint of the draw's\nsecret are fixed from now on. 422 ``unknown_post``, ``mentions_not_allowed`` (Facebook).",
+        "operationId": "open_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GiveawayIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiveawayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open Giveaway",
+        "tags": [
+          "giveaways"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways/{giveaway_id}": {
+      "get": {
+        "operationId": "read_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "giveaway_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Giveaway Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiveawayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Giveaway",
+        "tags": [
+          "giveaways"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways/{giveaway_id}/cancel": {
+      "post": {
+        "description": "Calls it off before the draw, with the reason (shown on the public record).",
+        "operationId": "cancel_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "giveaway_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Giveaway Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__api__giveaway_routes__CancelIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiveawayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Giveaway",
+        "tags": [
+          "giveaways"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways/{giveaway_id}/draw": {
+      "post": {
+        "description": "Freezes the entries, reveals the secret and picks the winners, once. 409\n``entries_still_open``, ``comments_not_read`` (read the post's comments after close).",
+        "operationId": "draw_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__draw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "giveaway_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Giveaway Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiveawayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Draw Giveaway",
+        "tags": [
+          "giveaways"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways/{giveaway_id}/picks/{pick_id}": {
+      "post": {
+        "description": "Confirms a winner, or sets one aside with the reason, which draws the next one.",
+        "operationId": "decide_giveaway_pick_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__picks__pick_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "giveaway_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Giveaway Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "pick_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pick Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PickDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiveawayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decide Giveaway Pick",
+        "tags": [
+          "giveaways"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/guidelines": {
       "get": {
         "operationId": "get_guidelines_api_v1_orgs__org_id__brands__brand_id__guidelines_get",
@@ -94601,7 +97357,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CancelIn"
+                "$ref": "#/components/schemas/mos__api__booking_routes__CancelIn"
               }
             }
           },
@@ -96630,6 +99386,516 @@
         "summary": "Programme Summary",
         "tags": [
           "loyalty"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid-checks": {
+      "get": {
+        "description": "Checks newest first, each with its summary (for the trend over weeks).",
+        "operationId": "list_checks_api_v1_orgs__org_id__brands__brand_id__map_grid_checks_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "live",
+                    "demo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Realm"
+            }
+          },
+          {
+            "in": "query",
+            "name": "keyword",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Keyword"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MapGridCheckOut"
+                  },
+                  "title": "Response List Checks Api V1 Orgs  Org Id  Brands  Brand Id  Map Grid Checks Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Checks",
+        "tags": [
+          "map grid"
+        ]
+      },
+      "post": {
+        "description": "Checks one search word over the grid. One a day per word. A live check is\n``running`` until the worker has ranked each point.",
+        "operationId": "start_check_api_v1_orgs__org_id__brands__brand_id__map_grid_checks_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapGridCheckIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapGridCheckDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Check",
+        "tags": [
+          "map grid"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid-checks/{check_id}": {
+      "get": {
+        "operationId": "get_check_api_v1_orgs__org_id__brands__brand_id__map_grid_checks__check_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "check_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Check Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapGridCheckDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Check",
+        "tags": [
+          "map grid"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid-points/{point_id}/ahead": {
+      "get": {
+        "description": "The first three places at one point, by name, read from Google now (Place Details;\nbilled per place) and never stored.",
+        "operationId": "who_is_ahead_api_v1_orgs__org_id__brands__brand_id__map_grid_points__point_id__ahead_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "point_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Point Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapGridAheadListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Who Is Ahead",
+        "tags": [
+          "map grid"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid/find": {
+      "post": {
+        "description": "Google's matches for the business's name, to pick one. Nothing here is stored.",
+        "operationId": "find_place_api_v1_orgs__org_id__brands__brand_id__map_grid_find_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapGridFindIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapGridFindOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Find Place",
+        "tags": [
+          "map grid"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid/setup": {
+      "get": {
+        "description": "The business's place, its search words and the grid's shape.",
+        "operationId": "get_setup_api_v1_orgs__org_id__brands__brand_id__map_grid_setup_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapGridSetupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Setup",
+        "tags": [
+          "map grid"
+        ]
+      },
+      "put": {
+        "operationId": "put_setup_api_v1_orgs__org_id__brands__brand_id__map_grid_setup_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapGridSetupIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapGridSetupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Setup",
+        "tags": [
+          "map grid"
         ]
       }
     },
@@ -108092,6 +111358,432 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/quizzes": {
+      "get": {
+        "operationId": "list_quizzes_api_v1_orgs__org_id__brands__brand_id__quizzes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QuizOut"
+                  },
+                  "title": "Response List Quizzes Api V1 Orgs  Org Id  Brands  Brand Id  Quizzes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Quizzes",
+        "tags": [
+          "quizzes"
+        ]
+      },
+      "post": {
+        "description": "Saves a draft quiz. It is on its page only once it is put live.",
+        "operationId": "create_quiz_api_v1_orgs__org_id__brands__brand_id__quizzes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuizIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Quiz",
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/quizzes/{quiz_id}": {
+      "get": {
+        "operationId": "read_quiz_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quiz_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quiz Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Quiz",
+        "tags": [
+          "quizzes"
+        ]
+      },
+      "put": {
+        "description": "Changes the quiz. Once it has been live, a change is a new version; answers given\nbefore keep the version they were given under.",
+        "operationId": "update_quiz_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quiz_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quiz Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuizIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Quiz",
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/quizzes/{quiz_id}/responses": {
+      "get": {
+        "description": "The newest 50 finished quizzes, with who left details. Addresses are not shown here:\nthe contact's own page has them.",
+        "operationId": "list_quiz_responses_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__responses_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quiz_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quiz Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QuizResponseOut"
+                  },
+                  "title": "Response List Quiz Responses Api V1 Orgs  Org Id  Brands  Brand Id  Quizzes  Quiz Id  Responses Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Quiz Responses",
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/quizzes/{quiz_id}/status": {
+      "post": {
+        "description": "``live`` puts it on its page (again); ``closed`` ends it (the page says so).",
+        "operationId": "set_quiz_status_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quiz_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quiz Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuizStatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Quiz Status",
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/radar-accounts": {
       "get": {
         "operationId": "list_accounts_api_v1_orgs__org_id__brands__brand_id__radar_accounts_get",
@@ -119458,7 +123150,7 @@
         ]
       },
       "post": {
-        "description": "Make a link. 422 ``invalid_url`` (HTTPS only), ``unknown_campaign``; 409\n``bio_full``.",
+        "description": "Make a link. 422 ``invalid_url`` (HTTPS only), ``unknown_campaign``,\n``unknown_calendar_entry``; 409\n``bio_full``.",
         "operationId": "create_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links_post",
         "parameters": [
           {
@@ -128047,6 +131739,52 @@
         ]
       }
     },
+    "/api/v1/pay/draw/{token}": {
+      "get": {
+        "description": "A giveaway's public record. Changes nothing. 404 for one that is not ours or of an\norganization that is not active.",
+        "operationId": "read_draw_record_api_v1_pay_draw__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicDrawOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Draw Record",
+        "tags": [
+          "giveaways"
+        ]
+      }
+    },
     "/api/v1/pay/go/{token}": {
       "post": {
         "description": "Counts one click and says where the link leads (the web app then sends the visitor\nthere). ``count=false`` for a request that is not a person's click (a HEAD request, a\nlink-preview bot): nothing is counted. 404 for a link that is not ours or is archived,\nor whose organization is not active (suspended or being deleted).",
@@ -128240,6 +131978,222 @@
         "summary": "Read Wall",
         "tags": [
           "praise"
+        ]
+      }
+    },
+    "/api/v1/pay/quiz/{token}": {
+      "get": {
+        "description": "What the quiz's page shows. Changes nothing. 404 for a quiz that is not ours, a\ndraft, or one of an organization that is not active.",
+        "operationId": "read_public_quiz_api_v1_pay_quiz__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicQuizOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Public Quiz",
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
+    "/api/v1/pay/quiz/{token}/answers": {
+      "post": {
+        "description": "Works out the result of one answer per question and keeps it. 409 ``quiz_closed``\nonce the quiz has ended; 422 ``invalid_answers`` for answers that do not fit.",
+        "operationId": "answer_public_quiz_api_v1_pay_quiz__token__answers_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuizAnswersIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer Public Quiz",
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
+    "/api/v1/pay/quiz/{token}/answers/{answer_token}": {
+      "get": {
+        "description": "The result of one finished quiz, to show it again (the page after answering).\nChanges nothing. 404 for an answer that is not this quiz's.",
+        "operationId": "read_public_result_api_v1_pay_quiz__token__answers__answer_token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "answer_token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Answer Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicQuizResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Public Result",
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
+    "/api/v1/pay/quiz/{token}/details": {
+      "post": {
+        "description": "The person's name and address for one finished quiz (once, within a day), and the\nboxes they ticked. 409 ``details_given`` the second time; 422 ``invalid_email`` or\n``invalid_phone`` for an address that cannot be read.",
+        "operationId": "leave_quiz_details_api_v1_pay_quiz__token__details_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuizDetailsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizDetailsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Leave Quiz Details",
+        "tags": [
+          "quizzes"
         ]
       }
     },

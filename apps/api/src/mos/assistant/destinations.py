@@ -248,6 +248,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Google listing: offers, opening hours and photos on your Google Business Profile.",
         ),
         _d(
+            "map-grid",
+            "Map Grid: where you come on Google Maps, street by street around your shop, for the "
+            "words customers search.",
+        ),
+        _d(
             "conversations",
             "Community threads: forum and group threads that mention you, with suggested replies.",
         ),
@@ -331,6 +336,16 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "tracked-links",
             "Links and bio page: a tracked link to your website for each post or poster, the "
             "clicks each one got, and one page of links for an Instagram bio.",
+        ),
+        _d(
+            "quizzes",
+            'Quizzes: a short quiz such as "Which trip suits you?" that gives each person a '
+            "result and asks for their email or number, with offers only if they tick a box.",
+        ),
+        _d(
+            "giveaways",
+            "Lucky Draw: a giveaway on a post where people enter free by commenting, the entry "
+            "rules checked in code and a fair winner anyone can check.",
         ),
         _d(
             "voice",

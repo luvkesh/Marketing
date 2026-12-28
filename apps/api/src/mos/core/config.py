@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     recovery_interval_minutes: int = Field(default=15, ge=1, le=60)
     # How often Results' daily readings of the brand's orders are brought up to date.
     order_readings_interval_hours: int = Field(default=3, ge=1, le=24)
+    # How often comments are read between scheduled rounds while a brand has First Hello on
+    # (AccountSync fast reads): the most a new comment waits before First Hello sees it.
+    first_hello_read_seconds: int = Field(default=120, ge=30, le=3_600)
     # How often Lead Hunter reads new comments, messages and sign-ups and sends follow-up
     # alerts that are due.
     lead_hunts_interval_minutes: int = Field(default=15, ge=1, le=60)
@@ -271,6 +274,9 @@ class Settings(BaseSettings):
     # Claude is asked with the Claude API key above (``anthropic_api_key``).
     deepseek_api_key: SecretStr | None = None
     ai_search_claude_model: str = "claude-opus-5-5"
+    # Map Grid (backlog "Map Grid"): the platform's Google Maps Platform key with Places API
+    # (New) on. Without it only demo checks run.
+    google_places_api_key: SecretStr | None = None
     ai_search_deepseek_model: str = "deepseek-flash"
     ai_search_openai_model: str = "gpt-6.3-astra"
     ai_search_gemini_model: str = Field(default="gemini-3.8-flash", pattern=r"^[a-z0-9.\-]+$")

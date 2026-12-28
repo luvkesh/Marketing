@@ -173,6 +173,13 @@ variable "anthropic_api_key" {
 
 # AI search visibility (backlog AS.2): each key is optional. An assistant without a key shows
 # as "not connected yet" and is never asked.
+variable "google_places_api_key" {
+  description = "Google Maps Platform API key with Places API (New) on, for Map Grid. Empty: test data only."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 variable "openai_api_key" {
   description = "OpenAI API key for the AI search check (ChatGPT). Empty: not connected."
   type        = string

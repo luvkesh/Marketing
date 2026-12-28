@@ -53,6 +53,8 @@ from mos.api.fatigue_routes import router as fatigue_router
 from mos.api.first_hello_routes import router as first_hello_router
 from mos.api.format_routes import router as format_router
 from mos.api.generated_video_routes import router as generated_video_router
+from mos.api.giveaway_routes import public_router as giveaway_record_router
+from mos.api.giveaway_routes import router as giveaway_router
 from mos.api.governance_routes import router as governance_router
 from mos.api.http_security import BodyLimitMiddleware, SecurityHeadersMiddleware
 from mos.api.inbox_routes import router as inbox_router
@@ -65,6 +67,7 @@ from mos.api.lead_routes import router as lead_router
 from mos.api.learning_routes import router as learning_router
 from mos.api.listing_routes import router as listing_router
 from mos.api.loyalty_routes import router as loyalty_router
+from mos.api.map_grid_routes import router as map_grid_router
 from mos.api.marketing_review_routes import router as marketing_review_router
 from mos.api.master_content_routes import router as master_content_router
 from mos.api.measurement_routes import router as measurement_router
@@ -90,6 +93,8 @@ from mos.api.prompt_refinement_routes import router as prompt_refinement_router
 from mos.api.publishing_routes import router as publishing_router
 from mos.api.qa_routes import router as qa_router
 from mos.api.query_page_routes import router as query_page_router
+from mos.api.quiz_routes import public_router as quiz_page_router
+from mos.api.quiz_routes import router as quiz_router
 from mos.api.radar_routes import router as radar_router
 from mos.api.recovery_routes import router as recovery_router
 from mos.api.referral_routes import router as referral_router
@@ -186,6 +191,7 @@ def create_app(
     company_directory: CompanyDirectory | None = None,
     code_senders: Mapping[Channel, CodeSender] | None = None,
     stock_http: httpx.AsyncClient | None = None,
+    places_http: httpx.AsyncClient | None = None,
     stock_libraries: Mapping[str, Library] | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
@@ -276,6 +282,8 @@ def create_app(
         stock_libraries if stock_libraries is not None else libraries(stock_keys_from(settings))
     )
     app.state.stock_http = stock_http or httpx.AsyncClient(follow_redirects=False)
+    # Map Grid's Google Places reads (find your business, who is ahead at a point).
+    app.state.places_http = places_http or httpx.AsyncClient(follow_redirects=False)
     install_handlers(app)
     app.include_router(build_router(settings, checks))
     app.include_router(api_router)
@@ -304,6 +312,7 @@ def create_app(
     app.include_router(listing_router)
     app.include_router(competitor_router)
     app.include_router(ai_search_router)
+    app.include_router(map_grid_router)
     app.include_router(voc_router)
     app.include_router(conversation_router)
     app.include_router(mention_router)
@@ -345,6 +354,10 @@ def create_app(
     app.include_router(booking_page_router)
     app.include_router(tracked_link_router)
     app.include_router(tracked_link_page_router)
+    app.include_router(quiz_router)
+    app.include_router(quiz_page_router)
+    app.include_router(giveaway_router)
+    app.include_router(giveaway_record_router)
     app.include_router(loyalty_router)
     app.include_router(recovery_router)
     app.include_router(review_ask_router)

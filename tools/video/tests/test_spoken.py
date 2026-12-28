@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 import urllib.error
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -107,6 +108,28 @@ def test_a_rest_inside_a_line_is_not_taken_for_its_end(monkeypatch: pytest.Monke
     assert cuts == [(0.0, 8.16), (9.1, 12.72), (13.5, 21.12)]
 
 
+def test_a_cut_a_word_too_late_is_moved_to_where_both_lines_are_whole(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # 28 Dec 2026: "How many?" was said with "In every direction!", the line before it.
+    lines = ("And off they go. In every direction!", "How many? By when? For whom?", "Now with direction.")
+    said = [(0.0, 1.0, "And off they go."), (1.6, 2.6, "In every direction!"), (3.2, 3.7, "How many?")]
+    said += [(4.3, 4.8, "By when?"), (5.4, 6.0, "For whom?"), (7.0, 8.0, "Now with direction.")]
+    x = np.arange(int(8.2 * RATE), dtype=np.float32) / RATE  # a take whose samples are their own time
+    monkeypatch.setattr(spoken, "rests", lambda x, rate: [(a[1], b[0]) for a, b in pairwise(said)])
+
+    def hear(piece: np.ndarray[Any, Any], rate: int, lang: str = "en") -> str:
+        return " ".join(text for a, b, text in said if piece[0] <= a + 0.05 and piece[-1] >= b - 0.05)
+
+    monkeypatch.setattr(spoken.hear, "transcribe", hear)
+    p = spoken.Passage(
+        "a-film", "en", "Sulafat", tuple(spoken.Said("s", i, t, ("",)) for i, t in enumerate(lines))
+    )
+    wrongly = [(0.0, 3.7), (4.3, 6.0), (7.0, 8.0)]
+    cuts, heard = spoken.mended(p, x, wrongly, [hear(q, RATE) for q in spoken.pieces(x, wrongly)])
+    assert cuts == [(0.0, 2.6), (3.2, 6.0), (7.0, 8.0)] and heard == list(lines)
+
+
 def test_a_line_rests_between_its_sentences_and_is_never_too_soft() -> None:
     x = _take(1.0, 0.4, 1.0, 0.2, 1.0, 2.0, 1.0)
     y = spoken.finished(x, spoken._speaks(x))
@@ -130,17 +153,19 @@ def test_hindi_is_compared_by_its_sounds_across_two_alphabets() -> None:
     assert spoken.alike("ये रहे वे। ए आई कंट्रोल्स में ए आई टीम खोलिए।", said) < spoken.HEARD
 
 
-def test_another_listener_steps_in_when_googles_does_not_answer(monkeypatch: pytest.MonkeyPatch) -> None:
-    def spent(ask: Any, turns: int = 10) -> dict[str, Any]:
-        raise spoken.Spent("today's 20 requests are used up")
-
-    monkeypatch.setattr(spoken, "patient", spent)
-    monkeypatch.setattr(spoken.hear, "ready", lambda lang="en": False)
-    with pytest.raises(spoken.Spent):
-        spoken.write_down([_tone(1.0)])
-    monkeypatch.setattr(spoken.hear, "ready", lambda lang="en": lang == "hi")
+def test_every_line_is_heard_by_itself_in_its_language(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Given two pieces at once, a language model wrote "Now the marketing director is you" for a
+    # piece that says "Now" and nothing else: the wrong cut passed (28 Dec 2026).
     monkeypatch.setattr(spoken.hear, "transcribe", lambda x, rate, lang="en": f"{lang} {len(x) / rate:.0f} s")
-    assert spoken.write_down([_tone(1.0), _tone(2.0)]) == ["hi 1 s", "hi 2 s"]
+    assert spoken._heard("hi", [_tone(1.0), _tone(2.0)]) == ["hi 1 s", "hi 2 s"]
+    assert spoken._heard("en", [_tone(1.0)]) == ["en 1 s"]
+
+
+def test_the_hindi_listener_is_fetched_in_the_form_it_is_loaded_in() -> None:
+    # The int8 files mishear on processors without VNNI: the script keeps unsigned ones.
+    fetch = (Path(spoken.HERE) / "get-models.sh").read_text()
+    assert '"$dir/whisper-turbo/turbo-$part.uint8.onnx"' in fetch
+    assert "encoder.uint8.onnx" in (Path(spoken.HERE) / "mosvideo/hear.py").read_text()
 
 
 def test_a_pause_mark_read_aloud_is_wrong() -> None:
@@ -199,7 +224,7 @@ def test_a_film_is_spoken_kept_and_read_back(monkeypatch: pytest.MonkeyPatch, tm
         }
 
     monkeypatch.setattr(gemini, "post", post)
-    monkeypatch.setattr(spoken.hear, "transcribe", lambda x, rate: "")
+    monkeypatch.setattr(spoken.hear, "transcribe", lambda x, rate, lang="en": "")
     monkeypatch.setattr(spoken, "wrong", lambda p, heard: [])
     assert spoken.takes(LESSON, "en") is None
     assert spoken.speak([LESSON], ["en"]) == 0

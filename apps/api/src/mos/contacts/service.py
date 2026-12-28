@@ -438,6 +438,101 @@ async def of_whatsapp_sender(
     return found
 
 
+async def of_form(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    *,
+    email: str | None,
+    phone: str | None,
+    name: str | None,
+    realm: str,
+    tag: str | None = None,
+) -> Contact:
+    """The brand's contact for addresses a person typed into one of the brand's public
+    forms (a quiz), made when there is none (``source`` form). ``email`` and ``phone`` are
+    already in their one form (``addresses.parse``). The contact found by its email address
+    comes first, then by its phone number; an address it lacks is added only when no other
+    contact holds it, and a name it has is never replaced: a stranger could type anyone's
+    address. Consent is the caller's to record. The system makes it, so nobody is its
+    creator."""
+    if email is None and phone is None:
+        raise ProblemError(422, "address_required", "give an email address or a phone number")
+    email_hash = addresses.address_hash(ctx.org_id, "email", email) if email else None
+    phone_hash = addresses.address_hash(ctx.org_id, "phone", phone) if phone else None
+    found: Contact | None = None
+    for column, value in ((Contact.email_hash, email_hash), (Contact.phone_hash, phone_hash)):
+        if value is not None and found is None:
+            found = await session.scalar(
+                select(Contact)
+                .where(Contact.brand_id == brand_id, column == value)
+                .with_for_update()
+            )
+    clean_name = nfc(" ".join((name or "").split()))[:MAX_NAME] or None
+    if found is None:
+        contact = Contact(
+            organization_id=ctx.org_id,
+            brand_id=brand_id,
+            email=email,
+            email_hash=email_hash,
+            phone=phone,
+            phone_hash=phone_hash,
+            name=clean_name,
+            tags=tags_of([tag] if tag else []),
+            source="form",
+            data_realm=realm,
+        )
+        try:
+            async with session.begin_nested():
+                session.add(contact)
+                await session.flush()
+        except IntegrityError:
+            # Made by another request a moment ago: use theirs.
+            return await of_form(
+                session, ctx, brand_id, email=email, phone=phone, name=name, realm=realm, tag=tag
+            )
+        await audit.record(
+            session,
+            ctx,
+            "contacts.contact_added",
+            "contact",
+            contact.id,
+            {"email": email is not None, "phone": phone is not None, "source": "form"},
+        )
+        return contact
+    changed: list[str] = []
+    for field_name, value, hashed, column in (
+        ("email", email, email_hash, Contact.email_hash),
+        ("phone", phone, phone_hash, Contact.phone_hash),
+    ):
+        if value is None or getattr(found, field_name) is not None:
+            continue
+        taken = await session.scalar(
+            select(Contact.id).where(Contact.brand_id == brand_id, column == hashed)
+        )
+        if taken is None:
+            setattr(found, field_name, value)
+            setattr(found, f"{field_name}_hash", hashed)
+            changed.append(field_name)
+    if found.name is None and clean_name is not None:
+        found.name = clean_name
+        changed.append("name")
+    if tag and tag_text(tag) not in found.tags and len(found.tags) < MAX_TAGS:
+        found.tags = tags_of([*found.tags, tag])
+        changed.append("tags")
+    if changed:
+        await session.flush()
+        await audit.record(
+            session,
+            ctx,
+            "contacts.contact_updated",
+            "contact",
+            found.id,
+            {"fields": changed, "source": "form"},
+        )
+    return found
+
+
 async def of_ad_lead(
     session: AsyncSession,
     ctx: OrgContext,

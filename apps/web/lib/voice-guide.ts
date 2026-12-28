@@ -44,6 +44,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Festivals and seasons. The holidays, seasons and sales worth planning around, and when to start. Add the dates that matter to your business.",
   "ai-search":
     "This is AI search. See if ChatGPT, Gemini, Perplexity, Claude and DeepSeek name your business when customers ask, and what to fix so they do. Each answer is a sample.",
+  "map-grid":
+    "This is Map Grid. See where your business comes on Google Maps, street by street around your shop, for the words customers search. Each square is an estimate from Google's own search.",
   "page-tests":
     "This is Page tests. Try a new version of a page against the one you have, and see which brings more enquiries or bookings.",
   academy:
@@ -112,6 +114,10 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Payment links. Make a UPI link and QR code for each offer, post or poster, and see which one brought in money. Customers pay you directly.",
   "tracked-links":
     "This is Links and bio page. Make a link to your website for each post, message or printed poster, and see how many clicks each one got. Put your best links on one page for your Instagram bio.",
+  quizzes:
+    "This is Quizzes. A short quiz, such as which trip suits you, gives each person a result and asks for their email or number. Offers go only to people who tick a box.",
+  giveaways:
+    "This is Lucky Draw. Run a giveaway on one of your posts. People enter free by commenting, the rules are checked for you, and the winner is picked in a way anyone can check.",
   budgets:
     "This is Budgets. Set how much may be spent, on what, and for how long. Your AI team can never spend past these limits.",
   costs:

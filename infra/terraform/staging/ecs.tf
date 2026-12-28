@@ -561,6 +561,8 @@ resource "aws_ecs_service" "worker" {
     capacity_provider = var.workers_on_spot ? "FARGATE_SPOT" : "FARGATE"
     weight            = 1
   }
+  # AWS needs a new deployment to move a service to another capacity provider.
+  force_new_deployment = true
   deployment_circuit_breaker {
     enable   = true
     rollback = true

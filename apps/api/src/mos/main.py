@@ -86,6 +86,7 @@ from mos.api.prompt_refinement_routes import router as prompt_refinement_router
 from mos.api.publishing_routes import router as publishing_router
 from mos.api.qa_routes import router as qa_router
 from mos.api.query_page_routes import router as query_page_router
+from mos.api.radar_routes import router as radar_router
 from mos.api.recovery_routes import router as recovery_router
 from mos.api.referral_routes import router as referral_router
 from mos.api.report_routes import router as report_router
@@ -329,6 +330,7 @@ def create_app(
     app.include_router(experiment_router)
     app.include_router(page_test_router)
     app.include_router(creator_router)
+    app.include_router(radar_router)
     app.include_router(learning_router)
     app.include_router(customer_group_router)
     app.include_router(referral_router)

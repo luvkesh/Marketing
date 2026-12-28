@@ -8407,6 +8407,207 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/radar-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Accounts */
+        get: operations["list_accounts_api_v1_orgs__org_id__brands__brand_id__radar_accounts_get"];
+        put?: never;
+        /**
+         * Watch Account
+         * @description Watches a public account and reads its videos: a demo account at once, a live
+         *     Instagram account in the connector worker (``read_asked_at`` is set until it finishes).
+         *     422 ``no_read_connector`` for a live account without the brand's Instagram connected, or
+         *     a live YouTube channel; 409 ``account_watched``, ``too_many_accounts``.
+         */
+        post: operations["watch_account_api_v1_orgs__org_id__brands__brand_id__radar_accounts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/radar-accounts/from-lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Watch From Lists
+         * @description Watches the brand's creators and competitors' Instagram accounts; returns the new
+         *     ones, not read yet.
+         */
+        post: operations["watch_from_lists_api_v1_orgs__org_id__brands__brand_id__radar_accounts_from_lists_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/radar-accounts/{account_id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause Account */
+        post: operations["pause_account_api_v1_orgs__org_id__brands__brand_id__radar_accounts__account_id__pause_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/radar-accounts/{account_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Account
+         * @description Reads the account again: a demo account at once; a live one is asked of the connector
+         *     worker (``read_asked_at``), and asking while a read is under way changes nothing.
+         */
+        post: operations["read_account_api_v1_orgs__org_id__brands__brand_id__radar_accounts__account_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/radar-accounts/{account_id}/videos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Account Videos
+         * @description Every kept video of one watched account, newest first, each with its views and lift
+         *     (``standout`` marks the ones taking off).
+         */
+        get: operations["list_account_videos_api_v1_orgs__org_id__brands__brand_id__radar_accounts__account_id__videos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/radar-hooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Hooks */
+        get: operations["list_hooks_api_v1_orgs__org_id__brands__brand_id__radar_hooks_get"];
+        put?: never;
+        /**
+         * Save Hook
+         * @description Saves an opening line to build on. 409 ``hook_saved``.
+         */
+        post: operations["save_hook_api_v1_orgs__org_id__brands__brand_id__radar_hooks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/radar-hooks/{hook_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Hook */
+        delete: operations["delete_hook_api_v1_orgs__org_id__brands__brand_id__radar_hooks__hook_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/radar-sparks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Sparks
+         * @description Standout videos of active accounts, biggest lift first (dismissed ones only when
+         *     asked for).
+         */
+        get: operations["list_sparks_api_v1_orgs__org_id__brands__brand_id__radar_sparks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/radar-sparks/{video_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Spark */
+        post: operations["decide_spark_api_v1_orgs__org_id__brands__brand_id__radar_sparks__video_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/radar-week": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Week
+         * @description Seven new videos the AI director plans, each opening on one of the chosen lines in
+         *     turn; they appear under Videos in a minute or so. 409 ``director_unavailable``.
+         */
+        post: operations["plan_week_api_v1_orgs__org_id__brands__brand_id__radar_week_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/recovery-rule": {
         parameters: {
             query?: never;
@@ -29527,6 +29728,208 @@ export interface components {
              * @description Model spend since starts_at in billionths of the currency (ADR-018).
              */
             used_nanos: number;
+        };
+        /** RadarAccountOut */
+        RadarAccountOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Display Name */
+            display_name: string;
+            /**
+             * Followers
+             * @description None when the platform returned no count.
+             */
+            followers: number | null;
+            /** Handle */
+            handle: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Platform */
+            platform: string;
+            /**
+             * Read Asked At
+             * @description Set while a live account's read is under way in the connector worker.
+             */
+            read_asked_at: string | null;
+            /** Read At */
+            read_at: string | null;
+            /** Read Problem */
+            read_problem: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "person" | "creator" | "competitor";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+        };
+        /** RadarDecisionIn */
+        RadarDecisionIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "kept" | "dismissed";
+        };
+        /** RadarHookIn */
+        RadarHookIn: {
+            /** Text */
+            text: string;
+            /** Video Id */
+            video_id?: string | null;
+        };
+        /** RadarHookOut */
+        RadarHookOut: {
+            /** Came From */
+            came_from: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Pattern */
+            pattern: string;
+            /** Pattern Rule */
+            pattern_rule: string;
+            /** Text */
+            text: string;
+            /** Uses */
+            uses: number;
+            /** Video Id */
+            video_id: string | null;
+        };
+        /** RadarPausedIn */
+        RadarPausedIn: {
+            /** Paused */
+            paused: boolean;
+        };
+        /** RadarPlannedOut */
+        RadarPlannedOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+        };
+        /** RadarSparkOut */
+        RadarSparkOut: {
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /** Comments */
+            comments: number | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Duration Seconds */
+            duration_seconds: number | null;
+            /** Handle */
+            handle: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            lift: components["schemas"]["MetricValue"];
+            /** Likes */
+            likes: number | null;
+            /** Opening Line */
+            opening_line: string;
+            /** Permalink */
+            permalink: string | null;
+            /** Platform */
+            platform: string;
+            /**
+             * Posted At
+             * Format: date-time
+             */
+            posted_at: string;
+            /**
+             * Read At
+             * Format: date-time
+             */
+            read_at: string;
+            /** Standout */
+            standout: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "kept" | "dismissed";
+            /**
+             * Thumbnail Url
+             * @description A still of the video from the platform; None when it gave none (demo videos, Instagram images). Instagram's addresses expire: read the account again.
+             */
+            thumbnail_url: string | null;
+            /** Views */
+            views: number | null;
+            /** Why */
+            why: components["schemas"]["RadarWhyOut"][];
+            /** Why Rule */
+            why_rule: string;
+        };
+        /** RadarWatchIn */
+        RadarWatchIn: {
+            /** Handle */
+            handle: string;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "instagram" | "youtube";
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+        };
+        /** RadarWeekIn */
+        RadarWeekIn: {
+            /** Formats */
+            formats?: ("shorts" | "reel" | "post" | "square")[];
+            /** Hook Ids */
+            hook_ids: string[];
+            /**
+             * Target Seconds
+             * @default 20
+             */
+            target_seconds: number;
+            /**
+             * Topic
+             * @description What the videos are about.
+             */
+            topic: string;
+        };
+        /** RadarWhyOut */
+        RadarWhyOut: {
+            /** Text */
+            text: string;
+            /** Trait */
+            trait: string;
         };
         /** RazorpayQrIn */
         RazorpayQrIn: {
@@ -56347,6 +56750,417 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OpportunityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_accounts_api_v1_orgs__org_id__brands__brand_id__radar_accounts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarAccountOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    watch_account_api_v1_orgs__org_id__brands__brand_id__radar_accounts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RadarWatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarAccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    watch_from_lists_api_v1_orgs__org_id__brands__brand_id__radar_accounts_from_lists_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarAccountOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pause_account_api_v1_orgs__org_id__brands__brand_id__radar_accounts__account_id__pause_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RadarPausedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarAccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_account_api_v1_orgs__org_id__brands__brand_id__radar_accounts__account_id__read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarAccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_account_videos_api_v1_orgs__org_id__brands__brand_id__radar_accounts__account_id__videos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarSparkOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_hooks_api_v1_orgs__org_id__brands__brand_id__radar_hooks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarHookOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_hook_api_v1_orgs__org_id__brands__brand_id__radar_hooks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RadarHookIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarHookOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_hook_api_v1_orgs__org_id__brands__brand_id__radar_hooks__hook_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                hook_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sparks_api_v1_orgs__org_id__brands__brand_id__radar_sparks_get: {
+        parameters: {
+            query?: {
+                status?: ("new" | "kept" | "dismissed") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarSparkOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_spark_api_v1_orgs__org_id__brands__brand_id__radar_sparks__video_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                video_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RadarDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarSparkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_week_api_v1_orgs__org_id__brands__brand_id__radar_week_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RadarWeekIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarPlannedOut"][];
                 };
             };
             /** @description Validation Error */

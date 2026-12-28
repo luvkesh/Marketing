@@ -137,6 +137,9 @@ cases:
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'
       record: false
+    - key: radar
+      description: 'Spark Radar: what is taking off in your field, and why, with opening lines to build your next videos on.'
+      record: false
     - key: competitors
       description: 'Competitors: their prices, pages, posts and ads you watch, and what changed.'
       record: false
@@ -718,6 +721,9 @@ cases:
       record: false
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'
+      record: false
+    - key: radar
+      description: 'Spark Radar: what is taking off in your field, and why, with opening lines to build your next videos on.'
       record: false
     - key: competitors
       description: 'Competitors: their prices, pages, posts and ads you watch, and what changed.'

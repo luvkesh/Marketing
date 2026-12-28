@@ -273,7 +273,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         recovery = RecoveryActivities(deps.maker)
         gave_up = GaveUpActivities(deps.maker)
         order_readings = OrderReadingActivities(deps.maker, deps.store)
-        lead_hunts = LeadHuntActivities(deps.maker)
+        lead_hunts = LeadHuntActivities(deps.maker, deps.store)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,

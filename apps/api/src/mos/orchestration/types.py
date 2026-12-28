@@ -1370,6 +1370,8 @@ class LeadHuntsRound(BaseModel):
     brands: int = 0
     found: int = 0
     alerted: int = 0
+    # Funnel readings written for Results (mos.measurement.lead_readings).
+    readings: int = 0
 
 
 class LeadHuntsReport(BaseModel):
@@ -1377,4 +1379,5 @@ class LeadHuntsReport(BaseModel):
     brands: int = 0
     found: int = 0
     alerted: int = 0
+    readings: int = 0
     failed_rounds: int = 0

@@ -2727,4 +2727,5 @@ class LeadHuntsWorkflow:
             report.brands += done.brands
             report.found += done.found
             report.alerted += done.alerted
+            report.readings += done.readings
         return report

@@ -94,6 +94,8 @@ from mos.agents.contracts import (
     BusinessProfileProposal,
     BusinessProfileRequest,
     CalculationSummary,
+    ClipFinderPicks,
+    ClipFinderRequest,
     CommunityTriage,
     CopyRequest,
     CriticRequest,
@@ -1447,6 +1449,41 @@ def _prompt_rewrite(output: BaseModel, given: BaseModel, read: frozenset[str]) -
     return issues
 
 
+# The clip finder's picks (Clip Mine): mirrors mos.creative.clip_moments.check_picks, which
+# keeps only the picks that hold; here a pick that breaks a rule fails the answer, so the
+# evaluation sees it.
+_CLIP_SLACK: Final = 0.5
+
+
+def _clip_finder(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """Each pick is whole sentences that exist, first before last, lasting within the band
+    asked for; picks do not overlap; no more picks than asked for; opening lines short."""
+    del read
+    assert isinstance(output, ClipFinderPicks)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, ClipFinderRequest)  # noqa: S101
+    issues: list[Issue] = []
+    by_index = {s.i: s for s in given.sentences}
+    if len(output.clips) > given.clips_wanted:
+        issues.append(Issue("too_many_clips", "block", "clips", str(len(output.clips))))
+    kept: list[tuple[float, float]] = []
+    for n, pick in enumerate(output.clips):
+        path = f"clips[{n}]"
+        first, last = by_index.get(pick.first_sentence), by_index.get(pick.last_sentence)
+        if first is None or last is None or pick.last_sentence < pick.first_sentence:
+            issues.append(Issue("no_such_sentence", "block", path, f"{pick.first_sentence}"))
+            continue
+        seconds = last.end - first.start
+        if not given.min_seconds - _CLIP_SLACK <= seconds <= given.max_seconds + _CLIP_SLACK:
+            issues.append(Issue("clip_length", "block", path, f"{seconds:.1f} s"))
+        if any(min(last.end, b) - max(first.start, a) > 0 for a, b in kept):
+            issues.append(Issue("clips_overlap", "block", path, f"{first.start:.1f} s"))
+        kept.append((first.start, last.end))
+        words = pick.hook.split()
+        if len(words) > given.max_hook_words + 3 or len(pick.hook) > 80:
+            issues.append(Issue("hook_too_long", "block", f"{path}.hook", str(len(words))))
+    return issues
+
+
 CHECKS: Final[dict[str, Check]] = {
     "data_analyst.narrative@1": _narrative,
     "cmo.task_graph@1": _task_graph,
@@ -1458,6 +1495,7 @@ CHECKS: Final[dict[str, Check]] = {
     "keyword.clusters@1": _keywords,
     "trend_scout.findings@1": _trend_scout,
     "video_director.plan@1": _video_director,
+    "clip_finder.picks@1": _clip_finder,
     "prompt.rewrite@1": _prompt_rewrite,
     "creative.master_copy@1": _master_copy,
     "creative.adaptations@1": _adaptations,

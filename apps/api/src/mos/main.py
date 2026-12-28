@@ -34,6 +34,7 @@ from mos.api.budget_planner_routes import router as budget_planner_router
 from mos.api.budget_routes import router as budget_router
 from mos.api.calendar_routes import router as calendar_router
 from mos.api.campaign_routes import router as campaign_router
+from mos.api.clip_mine_routes import router as clip_mine_router
 from mos.api.commerce_routes import router as commerce_router
 from mos.api.community_routes import router as community_router
 from mos.api.company_sign_in_routes import router as company_sign_in_router
@@ -49,6 +50,7 @@ from mos.api.dip_routes import router as dip_router
 from mos.api.draft_note_routes import router as draft_note_router
 from mos.api.email_routes import router as email_router
 from mos.api.experiment_routes import router as experiment_router
+from mos.api.fan_photo_routes import router as fan_photo_router
 from mos.api.fatigue_routes import router as fatigue_router
 from mos.api.first_hello_routes import router as first_hello_router
 from mos.api.format_routes import router as format_router
@@ -115,6 +117,7 @@ from mos.api.spend_check_routes import router as spend_check_router
 from mos.api.stock_routes import keys_from as stock_keys_from
 from mos.api.stock_routes import router as stock_router
 from mos.api.strategy_routes import router as strategy_router
+from mos.api.team_sharing_routes import router as team_sharing_router
 from mos.api.tracked_link_routes import public_router as tracked_link_page_router
 from mos.api.tracked_link_routes import router as tracked_link_router
 from mos.api.trend_page_routes import router as trend_page_router
@@ -295,6 +298,7 @@ def create_app(
     app.include_router(stock_router)
     app.include_router(generated_video_router)
     app.include_router(video_maker_router)
+    app.include_router(clip_mine_router)
     app.include_router(photoshoot_router)
     app.include_router(photo_post_router)
     app.include_router(inspiration_router)
@@ -316,6 +320,7 @@ def create_app(
     app.include_router(voc_router)
     app.include_router(conversation_router)
     app.include_router(mention_router)
+    app.include_router(fan_photo_router)
     app.include_router(sales_assistant_router)
     app.include_router(first_hello_router)
     app.include_router(contacts_router)
@@ -354,6 +359,7 @@ def create_app(
     app.include_router(booking_page_router)
     app.include_router(tracked_link_router)
     app.include_router(tracked_link_page_router)
+    app.include_router(team_sharing_router)
     app.include_router(quiz_router)
     app.include_router(quiz_page_router)
     app.include_router(giveaway_router)

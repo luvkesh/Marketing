@@ -109,6 +109,12 @@ export const NAV: readonly NavItem[] = [
     group: "create",
     aliases: ["video", "reels", "shorts", "make a video", "presenter", "model", "human video"],
   },
+  {
+    segment: "clips",
+    label: "Clip Mine",
+    group: "create",
+    aliases: ["long video", "podcast clips", "webinar clips", "cut clips", "repurpose video", "highlights"],
+  },
   { segment: "trends", label: "Trends", group: "create", aliases: ["trending searches", "rising searches"] },
   {
     segment: "radar",
@@ -117,6 +123,12 @@ export const NAV: readonly NavItem[] = [
     aliases: ["viral radar", "viral videos", "trending videos", "hooks", "opening lines", "what is taking off"],
   },
   { segment: "assets", label: "Media library", group: "create", aliases: ["assets", "images", "videos", "files"] },
+  {
+    segment: "fan-photos",
+    label: "Fan photos",
+    group: "create",
+    aliases: ["ugc", "user generated content", "customer photos", "tagged posts", "reposts", "photo permission"],
+  },
   { segment: "research", label: "Research", group: "create", aliases: ["findings", "market", "competitor research"] },
   { segment: "knowledge", label: "Knowledge", group: "create", aliases: ["documents", "facts"] },
 
@@ -187,6 +199,12 @@ export const NAV: readonly NavItem[] = [
   { segment: "email", label: "Email", group: "reach", aliases: ["newsletter", "campaign email"] },
   { segment: "whatsapp", label: "WhatsApp", group: "reach", aliases: ["broadcast", "templates"] },
   { segment: "creators", label: "Creators", group: "reach", aliases: ["influencers", "influencer finder", "collaborations"] },
+  {
+    segment: "team-sharing",
+    label: "Team Megaphone",
+    group: "reach",
+    aliases: ["team sharing", "employee advocacy", "staff sharing", "share posts", "advocates", "share from my account"],
+  },
   { segment: "ads", label: "Ads", group: "reach", aliases: ["google ads", "meta ads", "paid"] },
   { segment: "contacts", label: "Contacts", group: "reach", aliases: ["customers", "consent", "subscribers"], permission: "contacts.read" },
   { segment: "leads", label: "Lead Hunter", group: "reach", aliases: ["leads", "lead scoring", "hot leads", "likely buyers", "ready to buy", "qualify leads"], permission: "contacts.read" },

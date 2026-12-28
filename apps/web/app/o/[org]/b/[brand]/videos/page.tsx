@@ -2,7 +2,7 @@ import { Badge, Card, EmptyState, PageHeader, buttonVariants } from "@mos/ui";
 import Link from "next/link";
 
 import { api, data } from "@/lib/api";
-import { FORMAT_LABEL, STATUS_LABEL, STATUS_TONE } from "@/lib/video-maker";
+import { FORMAT_LABEL, STATUS_LABEL, STATUS_TONE, plannedDay } from "@/lib/video-maker";
 
 export default async function VideoMaker({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
@@ -21,6 +21,9 @@ export default async function VideoMaker({ params }: { params: Promise<{ org: st
           <span className="flex flex-wrap items-center gap-3">
             <Link className="text-[0.8125rem] text-accent hover:underline" href={`${base}/starring-you`}>
               Starring You
+            </Link>
+            <Link className="text-[0.8125rem] text-accent hover:underline" href={`${base}/week`}>
+              A week of videos
             </Link>
             <Link className="text-[0.8125rem] text-accent hover:underline" href={`${base}/people`}>
               People in your videos
@@ -48,6 +51,7 @@ export default async function VideoMaker({ params }: { params: Promise<{ org: st
                   </Link>
                   <span className="text-[0.8125rem] text-fg-muted">
                     {p.seconds} s · {p.formats.map((f) => FORMAT_LABEL[f]).join(", ")}
+                    {p.planned_for ? ` · for ${plannedDay(p.planned_for)}` : ""}
                   </span>
                 </span>
                 <Badge tone={STATUS_TONE[p.status]}>{STATUS_LABEL[p.status]}</Badge>

@@ -102,6 +102,10 @@ actions:
   video_5s_540p: 700
   video_5s_720p: 1400
   video_5s_kling: 150
+  # Clip Mine (2026-12-28): each started minute of a long video heard and searched for
+  # moments, then each short clip cut from it.
+  clip_find_minute: 5
+  clip_cut: 25
 trial:
   plan: growth
   days: 14

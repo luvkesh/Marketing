@@ -1,0 +1,79 @@
+/* --- Photo wall: customers' own photos, each with its credit --------------------------------
+ * Fan photos (owner, 2026-12-28: pages lead with pictures, not forms). mos-photo-wall is a grid
+ * of square tiles; each mos-photo-wall-item holds the picture (an <img> or next/image, filled)
+ * and a mos-photo-wall-credit strip over its foot naming who took it. A tile without a picture
+ * yet shows mos-photo-wall-empty: the handle in large type on a soft tint, so the wall still
+ * reads as people, not blanks. data-state="stopped" greys a photo whose owner changed their mind.
+ */
+.mos-photo-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(11rem, calc(50% - 0.5rem)), 1fr));
+  gap: 0.9rem;
+}
+.mos-photo-wall-item {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 20px;
+  background: var(--mos-surface-muted);
+  box-shadow: var(--mos-lift);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.mos-photo-wall-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--mos-shadow-md);
+}
+.mos-photo-wall-item > a {
+  display: block;
+  height: 100%;
+}
+.mos-photo-wall-item :is(img, video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mos-photo-wall-item[data-state="stopped"] :is(img, video) {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.mos-photo-wall-credit {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 1.75rem 0.75rem 0.6rem;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0));
+}
+.mos-photo-wall-credit small {
+  font-size: 0.75rem;
+  font-weight: 500;
+  opacity: 0.85;
+}
+.mos-photo-wall-empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 1rem;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: var(--mos-accent);
+  background: color-mix(in srgb, var(--mos-accent) 12%, var(--mos-surface-raised));
+}
+@media (prefers-reduced-motion: reduce) {
+  .mos-photo-wall-item,
+  .mos-photo-wall-item:hover {
+    transform: none;
+    transition: none;
+  }
+}

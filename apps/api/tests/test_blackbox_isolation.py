@@ -112,6 +112,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "video-jobs/": "video_job",
     "video-projects/": "video_project",
     "presenters/": "presenter",
+    "clip-sources/": "clip_source",
+    "clips/": "mined_clip",
     "photo-posts/": "photo_post",
     "prompt-refinements/": "prompt_refinement",
     "auto-posts/": "auto_post",
@@ -132,6 +134,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "campaigns/": "campaign",
     "claims/": "approved_claim",
     "brand-mentions/": "brand_mention",
+    "fan-photos/": "fan_photo",
     "comment-triages/": "community_triage",
     "comments/": "community_comment",
     "community-sources/": "community_source",
@@ -166,6 +169,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "payment-links/": "payment_link",
     "payments/": "payment_link_payment",
     "tracked-links/": "tracked_link",
+    "share-packs/": "share_pack",
     "quizzes/": "quiz",
     "giveaways/": "giveaway",
     "picks/": "giveaway_pick",
@@ -243,6 +247,7 @@ UNSEEDED: dict[str, str] = {
     "adaptation_production": "started by the producer agent's run (Temporal workflow)",
     "approval": "made when the Action Gateway holds an action for a person",
     "calendar_change_proposal": "proposed by the planning agent",
+    "mined_clip": "cut from an uploaded long video by the ClipMine workflow",
     "integration_sign_in": "an OAuth sign-in with the provider's authorization server",
     "research_profile_draft": "written once a site read has finished (workflow)",
     "search_query_report": "needs Search Console query rows from a sync",
@@ -268,6 +273,7 @@ NATURAL_KEYS: dict[str, str] = {
     "item": "goals-and-funnel",
     "lesson_id": "goals-and-funnel",
     "kpi": "impressions",
+    "format_id": "reel",
     "kind": "comments",
 }
 
@@ -656,8 +662,18 @@ SEED: dict[str, dict[str, Any]] = {
     "POST /creators": {"platform": "instagram", "handle": "b_creator", "realm": "demo"},
     "POST /radar-accounts": {"platform": "instagram", "handle": "b_radar", "realm": "demo"},
     "POST /radar-hooks": {"text": "Tenant B opening line"},
+    "POST /fan-photos": {
+        "post_url": "https://www.instagram.com/p/b-fan/",
+        "author_handle": "b_fan",
+    },
     "POST /presenters": {"kind": "ai_made", "name": "B", "description": "a calm woman, thirties"},
     "POST /suppressions": {"address": "b-suppressed@example.test"},
+    "POST /clip-sources": {
+        "filename": "b-talk.mp4",
+        "size_bytes": 1_000_000,
+        "rights": True,
+        "language": "auto",
+    },
     "POST /quizzes": quiz_body(),
     "PUT /quizzes/{quiz_id}": quiz_body(),
 }
@@ -819,6 +835,11 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     await t.made("owner", "POST", f"/payment-links/{pay_link['id']}/payments", paid)
     tracked = {"name": MARKER, "placement": "instagram", "url": "https://tenantbee.example/offers"}
     await t.made("marketer", "POST", "/tracked-links", {**tracked, "on_bio": True})
+    # A post offered to the team, and one person's own link for it (Team Megaphone).
+    offered = {"adaptation_id": post["id"], "url": "https://tenantbee.example/offers"}
+    pack = await t.made("marketer", "POST", "/share-packs", {**offered, "title": MARKER})
+    await t.made("viewer", "PUT", "/team-sharing/me", {"joined": True})
+    await t.made("viewer", "POST", f"/share-packs/{pack['id']}/my-link", None)
     b_quiz = await t.made("marketer", "POST", "/quizzes", quiz_body(title=f"Quiz {MARKER}"))
     await t.made("marketer", "POST", f"/quizzes/{b_quiz['id']}/status", {"status": "live"})
     quiz_page = "/api/v1/pay/quiz/" + b_quiz["url"].rsplit("/", 1)[1]

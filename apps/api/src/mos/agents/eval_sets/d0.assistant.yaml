@@ -134,6 +134,10 @@ cases:
       description: 'Video maker: plan short videos with a hook first, people in them, and cuts for
         Shorts, Reels and posts.'
       record: false
+    - key: clips
+      description: 'Clip Mine: upload one long video (a talk, podcast or webinar) and get short
+        vertical clips with an opening line and captions.'
+      record: false
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'
       record: false
@@ -169,6 +173,11 @@ cases:
       record: false
     - key: creators
       description: 'Creators: influencers who fit your brand, and messages for you to send.'
+      record: false
+    - key: fan-photos
+      description: 'Fan photos: customers'' own posts about you, shared only once the person says yes.'
+    - key: team-sharing
+      description: 'Team Megaphone: approved posts your team can share from their own accounts, each with their own link, and who brought in clicks.'
       record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'
@@ -734,6 +743,10 @@ cases:
       description: 'Video maker: plan short videos with a hook first, people in them, and cuts for
         Shorts, Reels and posts.'
       record: false
+    - key: clips
+      description: 'Clip Mine: upload one long video (a talk, podcast or webinar) and get short
+        vertical clips with an opening line and captions.'
+      record: false
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'
       record: false
@@ -769,6 +782,11 @@ cases:
       record: false
     - key: creators
       description: 'Creators: influencers who fit your brand, and messages for you to send.'
+      record: false
+    - key: fan-photos
+      description: 'Fan photos: customers'' own posts about you, shared only once the person says yes.'
+    - key: team-sharing
+      description: 'Team Megaphone: approved posts your team can share from their own accounts, each with their own link, and who brought in clicks.'
       record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'

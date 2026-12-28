@@ -210,6 +210,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Video maker: plan short videos with a hook first, people in them, and cuts for "
             "Shorts, Reels and posts.",
         ),
+        _d(
+            "clips",
+            "Clip Mine: upload one long video (a talk, podcast or webinar) and get short "
+            "vertical clips with an opening line and captions.",
+        ),
         _d("trends", "Trends: searches rising on your site and the pages made from them."),
         _d(
             "radar",
@@ -257,6 +262,15 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Community threads: forum and group threads that mention you, with suggested replies.",
         ),
         _d("creators", "Creators: influencers who fit your brand, and messages for you to send."),
+        _d(
+            "fan-photos",
+            "Fan photos: customers' own posts about you, shared only once the person says yes.",
+        ),
+        _d(
+            "team-sharing",
+            "Team Megaphone: approved posts your team can share from their own accounts, each "
+            "with their own link, and who brought in clicks.",
+        ),
         _d(
             "website",
             "Website: your sites and the changes waiting to go live.",

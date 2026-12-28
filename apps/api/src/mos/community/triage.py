@@ -46,6 +46,7 @@ REQUESTED: Final = "community.triage_requested"
 # Requests a brand may have waiting or being analysed at once (each one costs a run).
 MAX_OPEN: Final = 1
 REPLIED: Final = ("question", "praise", "complaint")
+KIND: Final = "comments"
 MAX_POST_TEXT: Final = 5_000
 
 
@@ -68,7 +69,11 @@ async def ask(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -> Communi
     waiting = await session.scalar(
         select(func.count())
         .select_from(CommunityTriage)
-        .where(CommunityTriage.brand_id == brand_id, CommunityTriage.status.in_(OPEN_TRIAGE))
+        .where(
+            CommunityTriage.brand_id == brand_id,
+            CommunityTriage.kind == KIND,
+            CommunityTriage.status.in_(OPEN_TRIAGE),
+        )
     )
     if (waiting or 0) >= MAX_OPEN:
         raise ProblemError(
@@ -99,21 +104,46 @@ async def record_request(
     """Keeps a request for the community manager over ``comments`` and starts its workflow.
     ``auto``: First Hello asked (``mos.community.first_hello``), ``who`` is the person who
     turned it on."""
-    realms = {c.data_realm for c in comments}
+    return await record_items(
+        session,
+        ctx,
+        brand_id,
+        kind=KIND,
+        ids=[c.id for c in comments],
+        realms={c.data_realm for c in comments},
+        who=who,
+        auto=auto,
+    )
+
+
+async def record_items(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    *,
+    kind: str,
+    ids: list[UUID],
+    realms: set[str],
+    who: UUID,
+    auto: bool,
+) -> CommunityTriage:
+    """Keeps a request for the community manager over the comments or (``kind`` reviews,
+    ``mos.reputation.first_hello``) the reviews ``ids`` and starts its workflow."""
     row = CommunityTriage(
         organization_id=ctx.org_id,
         brand_id=brand_id,
         status="requested",
         requested_by=who,
         auto=auto,
-        comment_ids=[c.id for c in comments],
+        kind=kind,
+        comment_ids=ids,
         results=[],
-        # Demo comments are badged wherever they are shown, mixed or not.
+        # Demo items are badged wherever they are shown, mixed or not.
         data_realm=realms.pop() if len(realms) == 1 else "demo",
     )
     session.add(row)
     await session.flush()
-    data = {"brand_id": str(brand_id), "comments": len(comments), "auto": auto}
+    data = {"brand_id": str(brand_id), "comments": len(ids), "auto": auto, "kind": kind}
     await audit.record(session, ctx, "community_triage.requested", "community_triage", row.id, data)
     await outbox.emit(session, ctx, REQUESTED, "community_triage", row.id, data, brand_id=brand_id)
     return row
@@ -121,7 +151,7 @@ async def record_request(
 
 async def get(session: AsyncSession, brand_id: UUID, triage_id: UUID) -> CommunityTriage:
     row = await session.get(CommunityTriage, triage_id)
-    if row is None or row.brand_id != brand_id:
+    if row is None or row.brand_id != brand_id or row.kind != KIND:
         raise not_found("triage")
     return row
 
@@ -132,7 +162,7 @@ async def listed(
     """Newest first."""
     rows = await session.scalars(
         select(CommunityTriage)
-        .where(CommunityTriage.brand_id == brand_id)
+        .where(CommunityTriage.brand_id == brand_id, CommunityTriage.kind == KIND)
         .order_by(CommunityTriage.created_at.desc(), CommunityTriage.id.desc())
         .limit(limit)
     )
@@ -300,6 +330,27 @@ async def record_answer(
         result["applied"] = True
         changed.append(str(comment.id))
         applied.append((comment, item.category, item.confidence))
+    await finish(session, ctx, row, execution_id, agent_ref, results, changed, now)
+    if row.auto:
+        from mos.community import first_hello  # here: it imports this module
+
+        await first_hello.after_triage(session, ctx, row, agent_ref, applied)
+        await first_hello.consider(session, ctx, row.brand_id)
+    return row
+
+
+async def finish(
+    session: AsyncSession,
+    ctx: OrgContext,
+    row: CommunityTriage,
+    execution_id: UUID,
+    agent_ref: str,
+    results: list[dict[str, Any]],
+    applied: list[str],
+    now: datetime,
+) -> None:
+    """Keeps the agent's answer on the request (``results``: one item per comment or review
+    it answered) and audits it."""
     row.status = "answered"
     row.agent_execution_id = execution_id
     row.results = results
@@ -313,20 +364,20 @@ async def record_answer(
         row.id,
         {
             "brand_id": str(row.brand_id),
+            "kind": row.kind,
             "agent_execution_id": str(execution_id),
             "agent": agent_ref,
             "answered": len(results),
-            "applied": changed,
+            "applied": applied,
             "escalated": sum(1 for r in results if r["applied"] and r["category"] == "escalate"),
             "replies": sum(1 for r in results if r["reply"]),
         },
     )
-    if row.auto:
-        from mos.community import first_hello  # here: it imports this module
 
-        await first_hello.after_triage(session, ctx, row, agent_ref, applied)
-        await first_hello.consider(session, ctx, row.brand_id)
-    return row
+
+async def locked(session: AsyncSession, triage_id: UUID) -> CommunityTriage:
+    """The request, locked for its answer."""
+    return await _locked(session, triage_id)
 
 
 async def mark_failed(

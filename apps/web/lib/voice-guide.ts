@@ -62,6 +62,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Praise Posts. Once a happy customer says yes, their own words become a ready post picture and a quote on your wall of love.",
   creators:
     "This is Creators. Find creators who fit your brand, see how engaged their followers are, and write to them yourself.",
+  "team-sharing":
+    "This is Team Megaphone. Your team can share your approved posts from their own accounts, if they choose to. Each person gets their own link, so you can see who brought in clicks.",
   leads:
     "This is Lead Hunter. It finds the people who may buy among those already talking to you, sorts them from just watching to ready to buy, and lets you check each one.",
   voice:
@@ -76,10 +78,14 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is the Studio, where content is made. Start with a brief, then the main version, then a version for each channel. Nobody approves their own work.",
   videos:
     "This is the Video maker. Plan a short video with a strong hook in the first seconds, a calm pace and one idea, then get it cut for Shorts, Reels and posts.",
+  clips:
+    "This is Clip Mine. Upload one long video, such as a talk, a podcast or a webinar, and get about ten short clips, each with an opening line and captions. Use only videos your business has the right to use.",
   trends:
     "This is Trends. Searches that are rising on your site right now, and the pages made from them. Use them to pick timely topics.",
   radar:
     "This is Spark Radar. See which videos took off far above their usual views in your field, what was different about them, and save the opening lines to build your next seven videos on.",
+  "fan-photos":
+    "This is Fan photos. Customers' own posts about you. Ask the person who posted one, and share it only once they say yes. If they change their mind, it stops at once.",
   assets:
     "This is the Media library. Your pictures, videos, logos and templates, ready for your content. Upload a file to add it.",
   research:

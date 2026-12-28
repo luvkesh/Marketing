@@ -345,6 +345,14 @@ export function PlanFields({
                 ))}
               </Select>
             </Field>
+            <input type="hidden" name="captions_asked" value="1" />
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" name="captions" defaultChecked={cues.captions ?? true} className="mt-1" />
+              <span>
+                Captions: the spoken words on screen, in time with the voice
+                <span className="block text-[0.8125rem] text-fg-muted">Most people watch without sound. A captions file comes with each size too.</span>
+              </span>
+            </label>
             <Field id="music_mood" label="Music mood" hint="For example: soft piano, slow.">
               <Input id="music_mood" name="music_mood" defaultValue={cues.music_mood ?? ""} maxLength={120} />
             </Field>

@@ -25,6 +25,8 @@ export const ACTION_LABEL: Record<string, string> = {
   video_5s_540p: "5 seconds of video",
   video_5s_720p: "5 seconds of video in HD",
   video_5s_kling: "5 seconds of video, Best",
+  clip_find_minute: "A minute of a long video heard (Clip Mine)",
+  clip_cut: "A short clip cut from a long video",
 };
 
 export const GRANT_LABEL: Record<Grant["source"], string> = {

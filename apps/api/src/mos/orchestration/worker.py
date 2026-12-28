@@ -39,6 +39,7 @@ from mos.knowledge.documents import UploadLimits
 from mos.knowledge.embeddings import embedder_from_settings
 from mos.model_gateway.media import MediaGateway, build_media_gateway
 from mos.model_gateway.service import build_gateway
+from mos.model_gateway.transcription import Transcriber, build_transcriber
 from mos.orchestration import client as temporal
 from mos.orchestration.activities import (
     AccountSyncActivities,
@@ -119,6 +120,7 @@ from mos.orchestration.approval_digest import (
     ApprovalDigestWorkflow,
     DailyGrowNoticeWorkflow,
 )
+from mos.orchestration.clip_mine import ClipMineActivities, ClipMineWorkflow
 from mos.orchestration.map_grid import MapGridActivities, MapGridCheckWorkflow
 from mos.orchestration.queues import POOLS, Pool, task_queue
 from mos.orchestration.site_media import BrandScanMediaActivities, BrandScanMediaWorkflow
@@ -222,6 +224,10 @@ class Dependencies:
     media: MediaGateway | None = None
     scanner: Scanner | None = None
     video_limits: UploadLimits | None = None
+    # The agents pool only: hears a long video's words for Clip Mine, and the asset bucket
+    # it reads them from.
+    listener: Transcriber | None = None
+    bucket: str = ""
     # The connectors pool only: the platform's keys for the AI assistants it asks.
     ai_search_keys: assistants.Keys | None = None
     ai_search_http: httpx.AsyncClient | None = None
@@ -341,6 +347,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             LeadHuntsWorkflow,
             VideoGenerationWorkflow,
             VideoMakerWorkflow,
+            ClipMineWorkflow,
             ApprovalDigestWorkflow,
             DailyGrowNoticeWorkflow,
             BrandScanMediaWorkflow,
@@ -479,6 +486,14 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             deps.scanner,
             deps.video_limits or UploadLimits(videos.MAX_VIDEO_BYTES, 600),
         )
+        mined = ClipMineActivities(
+            deps.maker,
+            deps.store,
+            deps.scanner,
+            deps.listener,
+            deps.bucket,
+            deps.video_limits or UploadLimits(videos.MAX_VIDEO_BYTES, 600),
+        )
         pictures = BrandScanMediaActivities(
             deps.maker,
             deps.store,
@@ -504,6 +519,17 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             maker.cut_kept,
             maker.finish,
             maker.fail,
+            mined.check,
+            mined.listen,
+            mined.heard,
+            mined.prepare,
+            mined.record,
+            mined.to_cut,
+            mined.cut,
+            mined.verify,
+            mined.kept,
+            mined.finish,
+            mined.fail,
         ]
     sync = SyncActivities(deps.maker, deps.store, deps.limiter, deps.credentials)
     release = ReleaseActivities(deps.maker, deps.credentials)
@@ -616,6 +642,7 @@ async def run(settings: Settings, pool: Pool) -> None:
     store = S3ObjectStore.from_settings(settings)
     agents = None
     media = None
+    listener = None
     scanner = None
     if pool == "agents":
         embedder = embedder_from_settings(
@@ -623,6 +650,7 @@ async def run(settings: Settings, pool: Pool) -> None:
         )
         agents = AgentServices(build_gateway(settings, ledger=maker), embedder, store)
         media = build_media_gateway(settings, ledger=maker)
+        listener = build_transcriber(settings)
     if pool in ("agents", "connectors"):
         scanner = scanner_from_settings(
             settings.av_scanner, settings.clamd_host, settings.clamd_port
@@ -667,6 +695,8 @@ async def run(settings: Settings, pool: Pool) -> None:
         notices=_notice_sender(settings) if pool == "connectors" else None,
         whatsapp_notices=_whatsapp_notice_sender(settings) if pool == "connectors" else None,
         media=media,
+        listener=listener,
+        bucket=settings.s3_bucket,
         scanner=scanner,
         video_limits=UploadLimits(
             max(settings.upload_max_bytes, videos.MAX_VIDEO_BYTES), settings.upload_url_ttl_seconds

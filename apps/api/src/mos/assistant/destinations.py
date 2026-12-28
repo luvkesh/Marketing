@@ -229,6 +229,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "with a one-tap link, the same way for everyone.",
         ),
         _d(
+            "praise-posts",
+            "Praise Posts: happy customers' reviews, with their yes, as post pictures and a "
+            "wall of love for your website.",
+        ),
+        _d(
             "listing",
             "Google listing: offers, opening hours and photos on your Google Business Profile.",
         ),

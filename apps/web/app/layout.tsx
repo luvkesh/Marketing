@@ -8,6 +8,7 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 
+import { PageArrival } from "@/components/page-arrival";
 import { ServiceWorker } from "@/components/service-worker";
 import { EARLY_PRESS_SCRIPT } from "@/lib/early-press";
 import { documentLang } from "@/lib/i18n";
@@ -58,6 +59,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="min-h-screen font-sans antialiased">
         {/* Before anything else: presses made before the page is ready (lib/early-press.ts). */}
         {EARLY_PRESS}
+        <PageArrival />
         <ServiceWorker />
         {children}
       </body>

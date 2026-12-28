@@ -26,6 +26,7 @@ import {
   type ResumeEntry,
   type ResumeReason,
 } from "./form-resume";
+import { arrivedAt } from "./page-arrival";
 
 /** Said while the page reloads into the new version, with what was typed kept. */
 export const UPDATED_RELOADING_KEPT = "The app was just updated. Reloading the page…";
@@ -39,9 +40,24 @@ export const SIGN_IN_AGAIN = "Your sign-in ended. Taking you to sign in again…
  */
 export const ARRIVAL_MS = 20_000;
 
-/** Whether the page arrived just now (ms since the document started loading). */
-export function onArrival(sinceLoad: number = typeof performance === "undefined" ? 0 : performance.now()): boolean {
-  return sinceLoad <= ARRIVAL_MS;
+/**
+ * Ms since the page was there: loaded to its end, and its scripts running. 0 until both. Not
+ * since the document started: a page that itself needs longer than ARRIVAL_MS (a slow phone, a
+ * busy server) still has to give the form back, or a save that went to "Confirm it's you" is
+ * dropped without a word. The load event alone is not enough: the app's scripts do not hold it up.
+ */
+export function sinceArrival(
+  clock: Pick<Performance, "now" | "getEntriesByType"> | undefined = globalThis.performance,
+  arrived: number | null = arrivedAt(),
+): number {
+  const page = clock?.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
+  if (!clock || !page?.loadEventEnd || arrived === null) return 0;
+  return clock.now() - Math.max(page.loadEventEnd, arrived);
+}
+
+/** Whether the page arrived just now (ms since it was there, see `sinceArrival`). */
+export function onArrival(sinceThere: number = sinceArrival()): boolean {
+  return sinceThere <= ARRIVAL_MS;
 }
 
 /** Has the web server keep what was typed (sealed cookies, never the browser's storage); true when kept. */

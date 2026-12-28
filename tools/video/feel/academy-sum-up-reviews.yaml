@@ -1,0 +1,51 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "a riddle, a little sly"
+hook:
+  - ["playful, a quiz", "proud, a great score"]
+  - ["a small frown", "puzzled, which one"]
+  - ["confident, a guess", "plain"]
+  - ["surprised, a turn", "plain, honest", "firm"]
+stakes:
+  - ["curious", "serious, a number"]
+  - ["thoughtful", "a warning, rising"]
+which-side:
+  - ["fair, a caveat", "warm, think of yourself"]
+  - "serious, it decides"
+trap:
+  - ["leaning in, the slip", "easy, too easy", "slow, a number", "cheerful, nearly there"]
+  - ["careful, a closer look", "shocked, much lower"]
+  - ["quiet", "grave, hidden trouble"]
+rule:
+  - ["simple", "firm, half a number", "firm, a line to keep"]
+  - "clear, step one"
+  - "clear, step two"
+in-code:
+  - "clear and helpful"
+  - ["clear", "firm, no guess"]
+weak-strong:
+  - ["confident, take charge", "breezy, a vague ask", "dry, nothing in it"]
+  - "clear, building piece by piece"
+  - ["clear", "curious, what is missing", "firm, missing is not zero"]
+reviews-page:
+  - ["clear and helpful", "clear"]
+  - ["inviting, look", "clear", "pleased, side by side"]
+  - ["clear", "clear and helpful", "firm, a rule not a mood"]
+answer:
+  - "clear and helpful"
+  - "clear, what good looks like"
+  - ["helpful", "knowing, there it is"]
+checks:
+  - ["brisk, four checks", "counting", "wise"]
+  - ["counting", "a warning, old praise"]
+  - ["counting", "plain", "firm, only the reviews"]
+  - ["counting, wary", "wry, back to the start"]
+complaints:
+  - ["clear and helpful", "serious, their words"]
+  - ["clear", "careful, your promise"]
+next-steps:
+  - ["brisk, a routine", "clear and helpful"]
+  - ["clear", "steady"]
+  - ["leaning in", "proud, the real win"]
+teaser:
+  - ["warm, a line to remember", "firm and kind", "proud, you can"]
+  - ["bright, what comes next", "curious, the real question", "sly, too sure", "teasing, a different answer"]

@@ -1,0 +1,53 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "a gripping catch, read the small print"
+hook:
+  - ["impressed, a perfect score", "excited, full marks", "easy, too easy"]
+  - ["slowing, a catch", "uneasy, something missing"]
+  - ["curious", "alarmed, the important ones"]
+the-card:
+  - ["clear and helpful", "clear", "impressed, a big number"]
+  - ["clear", "counting", "counting", "careful, left out", "plain, no data"]
+  - ["breezy, in a hurry", "serious, money at stake", "firm, not yet"]
+two-full-scores:
+  - ["leaning in, the reveal", "firm, never zero", "clear", "plain"]
+  - ["warm, the other one", "approving, all checked"]
+  - ["thoughtful", "firm, only one", "firm, a line to keep", "punchy, not a yes"]
+fake-star:
+  - ["curious", "storyteller, a true case", "sly, all stock photos"]
+  - "wry, cheap followers"
+  - "astonished, so fast"
+  - ["incredulous, it worked", "punchy, so cheap to fake"]
+proof:
+  - ["curious", "firm, from the platform", "strict, never a slide"]
+  - ["counting", "clear"]
+  - "careful, only when shared"
+  - ["a warning", "firm, never a yes"]
+rule:
+  - ["breezy, sounds fine", "careful, only what is checked", "alarmed, right at the top"]
+  - ["confident, a director's rule", "clear, building piece by piece"]
+  - ["clear", "clear"]
+  - "steady, fair for all"
+ask-page:
+  - ["confident, what AI is good at", "clear and helpful"]
+answer:
+  - ["inviting, look", "counting", "clear", "clear", "clear"]
+  - ["clear", "reassuring, you pick"]
+read-cards:
+  - ["clear and helpful", "clear", "pleased, checked", "a small frown", "plain, far away", "firm, a clear no"]
+  - ["clear", "impressed, a big local name", "tempted", "deflating, barely anyone", "plain, low"]
+flags:
+  - ["firm, three signs", "counting"]
+  - "counting"
+  - "counting, thin"
+  - ["leaning in", "clear", "firm, never pay"]
+shortlist:
+  - ["pleased, the shortlist", "warm, two names", "satisfied"]
+  - ["patient, it waits", "clear", "firm, a line to keep"]
+  - ["clear and helpful", "reassuring, labelled"]
+  - ["clear", "reassuring, never for you"]
+measure:
+  - ["steady", "clear", "proud, all of them"]
+  - "practical, the real count"
+next:
+  - ["firm, a line to remember", "warm and proud"]
+  - ["bright, what comes next", "teasing, one sentence decides"]

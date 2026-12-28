@@ -13,6 +13,7 @@ fixture: academy-creators
 music: upbeat
 narrator: bella
 icon: magnet
+title_after: hook
 sources:
   - { title: "Instagram star reportedly couldn't sell 36 t-shirts to 2.6 million followers (Fox News, 29 May 2019, citing BuzzFeed News; read 22 Dec 2026)", url: "https://www.foxnews.com/lifestyle/instagram-star-tshirts-followers-bubble-bursting-report" }
   - { title: "AutoGrow X, Creators page: How creators are found and scored (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
@@ -21,24 +22,33 @@ chapters:
   - id: challenge
     title: { en: "2.6 million followers, 36 T-shirts", hi: "26 लाख फ़ॉलोअर, 36 टी-शर्ट" }
     scenes:
+      # The hook: a true story. A huge count, a tiny target, and a miss.
       - id: hook
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "A true story, May 2019", hi: "एक सच्ची घटना, मई 2019" }
-            title: { en: "An Instagram star launches her own T-shirts", hi: "एक इंस्टाग्राम स्टार अपनी टी-शर्ट लॉन्च करती है" }
-            value: 2.6
-            decimals: 1
-            suffix: { en: "M", hi: "M" }
-            label: { en: "followers. To get started, she had to sell just 36 T-shirts", hi: "फ़ॉलोअर, यानी 26 लाख। शुरुआत के लिए उसे बस 36 टी-शर्ट बेचनी थीं" }
-            accent: { en: "36 T-shirts", hi: "36 टी-शर्ट" }
-            line: 0
-            # The second bar is drawn as the smallest dot that shows: 36 against 2.6 million would be invisible.
-            bars:
-              - { label: { en: "Followers", hi: "फ़ॉलोअर" }, value: 2600000, text: { en: "2.6 million", hi: "26 लाख" }, line: 0 }
-              - { label: { en: "T-shirts she had to sell", hi: "जितनी टी-शर्ट बेचनी थीं" }, value: 65000, text: { en: "36. Reportedly, she could not", hi: "36। ख़बरों के मुताबिक़, नहीं बिकीं" }, best: true, line: 1 }
-            source: "Fox News, 29 May 2019, citing BuzzFeed News"
+            set: film-studio
+            tag: { en: "A true story, May 2019", hi: "एक सच्ची घटना, मई 2019" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, after: -0.2, x: 50, y: 56, zoom: 1.12, dur: 1.2 }
+            cast:
+              - { art: star-creator, x: 76, y: 97, h: 62, enter: fade, acts: [{ do: hop, line: 0, word: { en: two point six million, hi: छब्बीस लाख }, amt: 6 }, { do: hop, line: 0, word: { en: T-shirts, hi: टी-शर्ट }, amt: 4 }, { do: shake, line: 1, word: { en: could not, hi: नहीं बेच }, after: 0.1 }, { do: dim, line: 1, word: { en: not even, hi: ख़रीदार भी }, to: 0.55 }],
+                  tall: { x: 70, y: 92, h: 48 }, square: { x: 76, y: 98, h: 50 } }
+            words:
+              - { kind: count, line: 0, word: { en: two point six million, hi: छब्बीस लाख }, after: -0.3, to: 2600000, dur: 1.4, label: { en: "followers", hi: "फ़ॉलोअर" }, x: 34, y: 30, until: { line: 0, word: { en: just thirty six, hi: बस छत्तीस }, after: -0.3 },
+                  tall: { x: 50, y: 26 }, square: { x: 44, y: 24 } }
+              - { kind: count, line: 0, word: { en: just thirty six, hi: बस छत्तीस }, after: -0.2, to: 36, dur: 0.8, label: { en: "T-shirts to sell, to get started", hi: "टी-शर्ट बेचनी थीं, शुरुआत के लिए" }, x: 34, y: 30,
+                  tall: { x: 50, y: 26 }, square: { x: 44, y: 24 } }
+              - { kind: stamp, line: 1, word: { en: could not, hi: नहीं बेच }, after: 0.05, text: { en: "Reportedly could not", hi: "ख़बरों के मुताबिक़: नहीं बिकीं" }, x: 38, y: 58, size: 6, rot: -5,
+                  tall: { x: 50, y: 46, size: 4.6 }, square: { x: 36, y: 54, size: 4 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: two point six million, hi: छब्बीस लाख }, after: -0.2, n: 30, cols: 6, dur: 1.4, from: [76, 60], wall: [4, 48, 56, 40], gone: { line: 0, word: { en: just thirty six, hi: बस छत्तीस }, after: -0.4 },
+                  tall: { cols: 5, wall: [4, 42, 64, 30] }, square: { cols: 5, wall: [4, 44, 56, 40] } }
+              - { fx: quake, line: 1, word: { en: could not, hi: नहीं बेच }, after: 0.08, amt: 0.9 }
+            shade:
+              - { side: left, amt: 0.5, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: In twenty nineteen, an Instagram star with two point six million followers launched her own T-shirts. To get started, she had to sell just thirty six.
             hi: साल दो हज़ार उन्नीस में, छब्बीस लाख फ़ॉलोअर वाली एक इंस्टाग्राम स्टार ने अपनी टी-शर्ट लॉन्च कीं। शुरुआत के लिए उसे बस छत्तीस बेचनी थीं।
@@ -47,24 +57,39 @@ chapters:
       - id: priya
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Sunrise Holidays: Priya has found a star", hi: "Sunrise Holidays: प्रिया को एक स्टार मिला है" }
-            steps:
-              - { icon: target, title: { en: "30 family bookings", hi: "30 फ़ैमिली बुकिंग" }, note: { en: "May trips, by 15 April", hi: "मई की ट्रिप, 15 अप्रैल तक" }, line: 0 }
-              - { icon: wallet, title: { en: "₹10,000 for creators", hi: "क्रिएटर के लिए ₹10,000" }, note: { en: "Of the ₹60,000 (example split)", hi: "₹60,000 में से (उदाहरण)" }, line: 1 }
-              - { icon: star, title: { en: "4.5 lakh followers", hi: "4.5 लाख फ़ॉलोअर" }, note: { en: "Priya's pick", hi: "प्रिया की पसंद" }, line: 2 }
-              - { icon: hourglass, title: { en: "Yes or no?", hi: "हाँ या ना?" }, note: { en: "You decide", hi: "फ़ैसला आपका" }, best: true, line: 2 }
-            source: "Example business, example numbers"
+            set: home
+            tag: { en: "Sunrise Holidays · example budget", hi: "Sunrise Holidays · उदाहरण का बजट" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-calendar, x: 24, y: 86, h: 26, enter: pop, acts: [{ do: hop, line: 0, word: { en: fifteenth of April, hi: पंद्रह अप्रैल }, amt: 5 }, { do: leave, line: 2, after: -0.4, to: left }],
+                  tall: { x: 30, y: 76, h: 18 }, square: { x: 24, y: 90, h: 20 } }
+              - { art: priya-happy, x: 80, y: 97, h: 64, line: 2, after: -0.3, enter: right, acts: [{ do: hop, line: 2, word: { en: will post, hi: पोस्ट करने }, amt: 6 }],
+                  tall: { x: 72, y: 92, h: 48 }, square: { x: 80, y: 98, h: 52 } }
+            words:
+              - { kind: count, line: 0, word: { en: thirty family bookings, hi: तीस फ़ैमिली }, after: -0.3, to: 30, dur: 1.0, label: { en: "family bookings for May, by 15 April", hi: "मई के लिए फ़ैमिली बुकिंग, 15 अप्रैल तक" }, x: 50, y: 32, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28 }, square: { x: 50, y: 26 } }
+              - { kind: count, line: 1, word: { en: ten thousand, hi: दस हज़ार }, after: -0.3, prefix: "₹", to: 10000, dur: 1.0, label: { en: "of ₹60,000, for creators (our example)", hi: "₹60,000 में से, क्रिएटर के लिए (उदाहरण)" }, x: 50, y: 32, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 28 }, square: { x: 50, y: 26 } }
+              - { kind: bubble, line: 2, word: { en: travel creator, hi: ट्रैवल क्रिएटर }, after: -0.2, side: right, text: { en: "“4.5 lakh followers! And a post about us!”", hi: "“साढ़े चार लाख फ़ॉलोअर! और हमारे बारे में एक पोस्ट!”" }, accent: { en: 4.5 lakh, hi: साढ़े चार लाख }, x: 38, y: 33, w: 68, size: 5.4, dur: 0.9, dots: 0.15,
+                  tall: { x: 50, y: 28, w: 84, size: 5.4 }, square: { x: 38, y: 28, w: 62, size: 4.6 } }
+              - { kind: line, line: 2, word: { en: Do you say yes, hi: क्या आप }, after: -0.1, text: { en: "Do you say yes?", hi: "क्या आप हाँ कहेंगे?" }, accent: { en: "yes", hi: हाँ }, x: 38, y: 68, w: 72, size: 8.4,
+                  tall: { x: 50, y: 52, w: 86, size: 8 }, square: { x: 38, y: 58, w: 62, size: 7 } }
+            fx:
+              - { fx: coins, line: 1, word: { en: ten thousand, hi: दस हज़ार }, after: 0.2, from: [50, 52], to: [80, 86], n: 14, dur: 1.0, arc: 12, tall: { from: [50, 46], to: [70, 80] } }
+            shade:
+              - { side: top, amt: 0.45, reach: 55 }
         say:
           - en: Now your own business, Sunrise Holidays. You need thirty family bookings for May trips, by the fifteenth of April.
-            hi: अब आपका अपना बिज़नेस, Sunrise Holidays। आपको मई की ट्रिप के लिए तीस फ़ैमिली बुकिंग चाहिए, पंद्रह अप्रैल तक।
             speak: { hi: "अब आपका अपना बिज़नेस, सनराइज़ हॉलिडेज़। आपको मई की ट्रिप के लिए तीस फ़ैमिली बुकिंग चाहिए, पंद्रह अप्रैल तक।" }
+            hi: अब आपका अपना बिज़नेस, Sunrise Holidays। आपको मई की ट्रिप के लिए तीस फ़ैमिली बुकिंग चाहिए, पंद्रह अप्रैल तक।
           - en: Of your sixty thousand rupees, ten thousand is planned for creators. That split is our example.
             hi: आपके साठ हज़ार रुपये के बजट में से दस हज़ार क्रिएटर के लिए रखे हैं। यह बँटवारा हमारा उदाहरण है।
           - en: Priya walks in excited. A travel creator with four and a half lakh followers will post about you. Do you say yes?
-            hi: प्रिया ख़ुश होकर आती है। साढ़े चार लाख फ़ॉलोअर वाला एक ट्रैवल क्रिएटर आपके बारे में पोस्ट करने को तैयार है। क्या आप हाँ कहेंगे?
             speak: { en: "[Priya](/pɹˈiə/) walks in excited. A travel creator with four and a half lakh followers will post about you. Do you say yes?" }
+            hi: प्रिया ख़ुश होकर आती है। साढ़े चार लाख फ़ॉलोअर वाला एक ट्रैवल क्रिएटर आपके बारे में पोस्ट करने को तैयार है। क्या आप हाँ कहेंगे?
 
   - id: concept
     title: { en: "What makes a creator fit", hi: "क्रिएटर सही कब होता है" }
@@ -72,21 +97,28 @@ chapters:
       - id: fame-fit
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two ways to pick a creator", hi: "क्रिएटर चुनने के दो तरीक़े" }
-            left:
-              label: { en: "Picked for fame", hi: "शोहरत देखकर" }
-              text: { en: "Most followers, prettiest videos, a name everyone knows.", hi: "सबसे ज़्यादा फ़ॉलोअर, सबसे सुंदर वीडियो, जाना-माना नाम।" }
-              note: { en: "Looks great in a report", hi: "रिपोर्ट में अच्छा दिखता है" }
-              line: 0
-            right:
-              label: { en: "Picked for fit", hi: "फ़िट देखकर" }
-              text: { en: "Talks about your kind of trip, to followers who react, where your customers are.", hi: "आपकी जैसी ट्रिप की बात करता है, फ़ॉलोअर लाइक-कमेंट करते हैं, और वहीं के हैं जहाँ आपके ग्राहक हैं।" }
-              accent: { en: "where your customers are", hi: "जहाँ आपके ग्राहक हैं" }
-              note: { en: "Can bring bookings", hi: "बुकिंग ला सकता है" }
-              line: 1
-            verdict: { text: { en: "Topic, engagement, place", hi: "विषय, एंगेजमेंट, जगह" }, line: 2 }
+            set: bazaar
+            tag: { en: "Fame, or fit?", hi: "शोहरत, या फ़िट?" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: star-creator, x: 14, y: 97, h: 52, enter: fade, acts: [{ do: hop, line: 0, word: { en: fame, hi: शोहरत }, amt: 5 }, { do: dim, line: 1, after: -0.2, to: 0.5 }],
+                  tall: { x: 28, y: 92, h: 40 }, square: { x: 22, y: 98, h: 44 } }
+              - { art: mum-creator, x: 86, y: 97, h: 52, line: 1, after: -0.4, enter: right, acts: [{ do: hop, line: 1, word: { en: picks for fit, hi: फ़िट देखकर }, amt: 6 }, { do: glow, line: 2, word: { en: bookings, hi: बुकिंग }, to: 0.9 }],
+                  tall: { x: 72, y: 92, h: 40 }, square: { x: 78, y: 98, h: 44 } }
+            words:
+              - { kind: line, line: 0, after: -0.1, text: { en: "Fame: followers, pretty videos, a famous name", hi: "शोहरत: फ़ॉलोअर, सुंदर वीडियो, मशहूर नाम" }, accent: { en: "Fame:", hi: "शोहरत:" }, x: 50, y: 32, w: 86, size: 7, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 50, y: 26, w: 88, size: 5.6 } }
+              - { kind: line, line: 1, after: 0.0, text: { en: "Fit: your kind of trip, real reactions, your cities", hi: "फ़िट: आपकी जैसी ट्रिप, सच्चे रिएक्शन, आपके शहर" }, accent: { en: "Fit:", hi: "फ़िट:" }, x: 50, y: 32, w: 86, size: 7, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 50, y: 26, w: 88, size: 5.6 } }
+              - { kind: line, line: 2, after: -0.1, text: { en: "Topic · Engagement · Place", hi: "विषय · एंगेजमेंट · जगह" }, accent: { en: "Engagement", hi: "एंगेजमेंट" }, x: 50, y: 32, w: 90, size: 7.2,
+                  tall: { x: 50, y: 28, w: 86, size: 7 }, square: { x: 50, y: 26, w: 88, size: 6.4 } }
+              - { kind: line, line: 2, word: { en: bookings, hi: बुकिंग }, after: 0.05, text: { en: "This turns into bookings", hi: "यही बुकिंग में बदलता है" }, accent: { en: "This turns into bookings", hi: "यही बुकिंग में बदलता है" }, x: 50, y: 56, size: 6.4, w: 84,
+                  tall: { x: 50, y: 46, size: 5.0 , w: 84}, square: { x: 50, y: 50, size: 4.7 , w: 84} }
+            shade:
+              - { side: top, amt: 0.5, reach: 55 }
         say:
           - en: Most people pick a creator for fame. The most followers, the prettiest videos, a name everyone knows.
             hi: ज़्यादातर लोग क्रिएटर को शोहरत देखकर चुनते हैं। सबसे ज़्यादा फ़ॉलोअर, सबसे सुंदर वीडियो, ऐसा नाम जिसे सब जानते हैं।
@@ -97,23 +129,36 @@ chapters:
       - id: fit-points
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "How AutoGrow X scores fit", hi: "AutoGrow X फ़िट कैसे गिनता है" }
-            title: { en: "A fit score out of 100", hi: "100 में से फ़िट स्कोर" }
-            value: 100
-            label: { en: "points, from a fixed rule, not from the AI", hi: "पॉइंट, एक तय नियम से, AI से नहीं" }
-            accent: { en: "not from the AI", hi: "AI से नहीं" }
-            source: "AutoGrow X, Creators page: How creators are found and scored"
-            line: 0
-            bars:
-              - { label: { en: "Topics in common", hi: "मिलते-जुलते विषय" }, value: 50, text: { en: "up to 50", hi: "50 तक" }, best: true, line: 1 }
-              - { label: { en: "Engagement", hi: "एंगेजमेंट" }, value: 30, text: { en: "up to 30", hi: "30 तक" }, line: 2 }
-              - { label: { en: "Followers in your markets", hi: "आपके बाज़ारों में फ़ॉलोअर" }, value: 20, text: { en: "up to 20", hi: "20 तक" }, line: 3 }
+            set: lab
+            tag: { en: "AutoGrow X fit score, out of 100", hi: "AutoGrow X फ़िट स्कोर, 100 में से" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: scales, x: 80, y: 94, h: 40, enter: fade, acts: [{ do: tilt, line: 0, word: { en: fixed rule, hi: तय नियम }, amt: 4 }],
+                  tall: { x: 72, y: 88, h: 28 }, square: { x: 80, y: 96, h: 30 } }
+              - { art: icon-users, x: 80, y: 68, h: 16, line: 3, word: { en: follower count, hi: फ़ॉलोअर कितने }, after: -0.4, enter: drop, acts: [{ do: shake, line: 3, word: { en: earns nothing, hi: एक भी }, after: 0.05 }, { do: leave, line: 3, word: { en: earns nothing, hi: एक भी }, after: 0.7, to: down }],
+                  tall: { x: 26, y: 70, h: 12 }, square: { x: 86, y: 82, h: 12 } }
+            words:
+              - { kind: line, line: 0, word: { en: fixed rule, hi: तय नियम }, after: 0.05, text: { en: "A fixed rule, not the AI", hi: "तय नियम, AI नहीं" }, accent: { en: "A fixed rule, not the AI", hi: "तय नियम, AI नहीं" }, x: 40, y: 34, size: 6.3, w: 74, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 30, size: 5.0 , w: 84}, square: { x: 40, y: 30, size: 4.7 , w: 74} }
+              - { kind: count, line: 1, after: -0.2, to: 50, dur: 1.0, label: { en: "topics in common", hi: "मिलते-जुलते विषय" }, x: 20, y: 34,
+                  tall: { x: 28, y: 28 }, square: { x: 26, y: 28 } }
+              - { kind: count, line: 2, word: { en: up to thirty, hi: तीस पॉइंट }, after: -0.3, to: 30, dur: 0.8, label: { en: "engagement", hi: "एंगेजमेंट" }, x: 46, y: 34,
+                  tall: { x: 72, y: 28 }, square: { x: 70, y: 28 } }
+              - { kind: count, line: 3, after: -0.2, to: 20, dur: 0.6, label: { en: "followers in your markets", hi: "आपके बाज़ारों में फ़ॉलोअर" }, x: 72, y: 34,
+                  tall: { x: 50, y: 44 }, square: { x: 48, y: 58 } }
+              - { kind: line, line: 3, word: { en: earns nothing, hi: एक भी }, after: 0.05, text: { en: "Follower count: 0 points", hi: "फ़ॉलोअर की गिनती: 0 पॉइंट" }, accent: { en: "Follower count: 0 points", hi: "फ़ॉलोअर की गिनती: 0 पॉइंट" }, x: 40, y: 62, size: 6.3, w: 74,
+                  tall: { x: 50, y: 60, size: 5.0 , w: 84}, square: { x: 40, y: 84, size: 4.4 , w: 64} }
+            fx:
+              - { fx: quake, line: 3, word: { en: earns nothing, hi: एक भी }, after: 0.08, amt: 0.8 }
+            shade:
+              - { side: top, amt: 0.5, reach: 60 }
         say:
           - en: AutoGrow X turns those three into a fit score out of a hundred. And the AI does not give this score. A fixed rule does, the same way every time.
-            hi: AutoGrow X इन तीनों को सौ में से एक फ़िट स्कोर में बदलता है। और यह स्कोर AI नहीं देता। एक तय नियम देता है, हर बार एक ही तरह से।
             speak: { hi: "ऑटोग्रो एक्स इन तीनों को सौ में से एक फ़िट स्कोर में बदलता है। और यह स्कोर ए आई नहीं देता। एक तय नियम देता है, हर बार एक ही तरह से।" }
+            hi: AutoGrow X इन तीनों को सौ में से एक फ़िट स्कोर में बदलता है। और यह स्कोर AI नहीं देता। एक तय नियम देता है, हर बार एक ही तरह से।
           - en: Topics in common give up to fifty points.
             hi: मिलते-जुलते विषय पचास पॉइंट तक देते हैं।
           - en: Engagement, the likes and comments per post for every hundred followers, gives up to thirty.
@@ -127,25 +172,34 @@ chapters:
       - id: weak-strong
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Same need, two briefs", hi: "एक ज़रूरत, दो ब्रीफ़" }
-            left:
-              label: { en: "Vague", hi: "गोलमोल" }
-              text: { en: "“Find me some travel influencers.”", hi: "“मुझे कुछ ट्रैवल इन्फ़्लुएंसर ढूँढ दो।”" }
-              note: { en: "You get famous names", hi: "बस मशहूर नाम मिलेंगे" }
-              line: 0
-            right:
-              label: { en: "Directed", hi: "साफ़ दिशा" }
-              text: { en: "“Goal: 30 family bookings for May trips by 15 April. Customers: parents in Pune and Mumbai. What kind of creator do they trust, which topics, and what proof should I ask for?”", hi: "“लक्ष्य: 15 अप्रैल तक मई की ट्रिप की 30 फ़ैमिली बुकिंग। ग्राहक: पुणे और मुंबई के माता-पिता। वे किस तरह के क्रिएटर पर भरोसा करते हैं, कौन-से विषय, और मैं कौन-सा सबूत माँगूँ?”" }
-              accent: { en: "what proof should I ask for", hi: "मैं कौन-सा सबूत माँगूँ" }
-              line: 1
-            verdict: { text: { en: "Goal, customers, topics, proof", hi: "लक्ष्य, ग्राहक, विषय, सबूत" }, line: 2 }
-            source: "Example brief"
+            set: night-desk
+            tag: { en: "Two ways to ask", hi: "पूछने के दो तरीक़े" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya, x: 84, y: 97, h: 64, enter: fade, acts: [{ do: shake, line: 0, word: { en: famous names, hi: मशहूर नाम }, after: 0.1 }, { do: swap, line: 1, after: -0.1, art: priya-happy }, { do: hop, line: 2, word: { en: Four parts, hi: चार हिस्से }, amt: 4 }],
+                  tall: { x: 74, y: 90, h: 46 }, square: { x: 84, y: 98, h: 50 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: find some, hi: ढूँढने }, after: -0.2, side: right, text: { en: "“Find some travel influencers.”", hi: "“कुछ ट्रैवल इन्फ़्लुएंसर ढूँढो।”" }, x: 38, y: 32, w: 58, size: 5.6, dur: 0.8, dots: 0.1, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 84, size: 5.2 }, square: { x: 38, y: 28, w: 62, size: 4.6 } }
+              - { kind: line, line: 0, word: { en: famous names, hi: मशहूर नाम }, after: 0.05, text: { en: "Famous names", hi: "बस मशहूर नाम" }, accent: { en: "Famous names", hi: "बस मशहूर नाम" }, x: 38, y: 58, size: 6.9, w: 70, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 48, size: 5.5 , w: 84}, square: { x: 38, y: 54, size: 5.0 , w: 70} }
+              - { kind: card, line: 1, word: { en: your goal, hi: लक्ष्य }, icon: target, text: { en: "Goal: 30 family bookings", hi: "लक्ष्य: 30 फ़ैमिली बुकिंग" }, x: 38, y: 20, w: 66, size: 3.8, tall: { x: 50, y: 24, w: 84, size: 4.4 }, square: { x: 38, y: 20, w: 62, size: 3.8 } }
+              - { kind: card, line: 1, word: { en: your customers, hi: अपने ग्राहक }, icon: users, text: { en: "Customers: parents in Pune and Mumbai", hi: "ग्राहक: पुणे और मुंबई के माता-पिता" }, x: 38, y: 37, w: 66, size: 3.8, tall: { x: 50, y: 34, w: 84, size: 4.4 }, square: { x: 38, y: 34, w: 62, size: 3.8 } }
+              - { kind: card, line: 1, word: { en: which topics, hi: कौन-से विषय }, icon: lightbulb, text: { en: "Which topics they follow", hi: "वे कौन-से विषय देखते हैं" }, x: 38, y: 54, w: 66, size: 3.8, tall: { x: 50, y: 44, w: 84, size: 4.4 }, square: { x: 38, y: 48, w: 62, size: 3.8 } }
+              - { kind: card, line: 1, word: { en: what proof, hi: कौन-सा सबूत }, icon: search, text: { en: "What proof to ask for", hi: "कौन-सा सबूत माँगें" }, x: 38, y: 71, w: 66, size: 3.8, tall: { x: 50, y: 54, w: 84, size: 4.4 }, square: { x: 38, y: 62, w: 62, size: 3.8 } }
+              - { kind: line, line: 2, word: { en: plain words, hi: सीधे शब्दों }, after: 0.05, text: { en: "A profile, not a name", hi: "नाम नहीं, प्रोफ़ाइल" }, accent: { en: "A profile, not a name", hi: "नाम नहीं, प्रोफ़ाइल" }, x: 38, y: 88, size: 5.4, w: 70,
+                  tall: { x: 34, y: 66, size: 4.7 , w: 56}, square: { x: 38, y: 78, size: 4.4 , w: 70} }
+            fx:
+              - { fx: quake, line: 0, word: { en: famous names, hi: मशहूर नाम }, after: 0.08, amt: 0.7 }
+            shade:
+              - { side: left, amt: 0.6, reach: 80, tall: { side: top, reach: 66 } }
         say:
           - en: So where does AI help? Before the search. Ask it to find some travel influencers, and you get famous names.
-            hi: तो AI कहाँ काम आता है? खोज से पहले। उससे बस कुछ ट्रैवल इन्फ़्लुएंसर ढूँढने को कहेंगे, तो मशहूर नाम ही मिलेंगे।
             speak: { hi: "तो ए आई कहाँ काम आता है? खोज से पहले। उससे बस कुछ ट्रैवल इन्फ़्लुएंसर ढूँढने को कहेंगे, तो मशहूर नाम ही मिलेंगे।" }
+            hi: तो AI कहाँ काम आता है? खोज से पहले। उससे बस कुछ ट्रैवल इन्फ़्लुएंसर ढूँढने को कहेंगे, तो मशहूर नाम ही मिलेंगे।
           - en: Ask for a profile instead. Give your goal and your customers, then ask what kind of creator these parents trust, which topics they follow, and what proof to ask for.
             hi: इसके बजाय एक प्रोफ़ाइल माँगिए। अपना लक्ष्य और अपने ग्राहक बताइए, फिर पूछिए कि ये माता-पिता किस तरह के क्रिएटर पर भरोसा करते हैं, कौन-से विषय देखते हैं, और क्रिएटर से कौन-सा सबूत माँगना चाहिए।
           - en: Goal, customers, topics, proof. Four parts, in plain words.
@@ -168,21 +222,30 @@ chapters:
       - id: answer
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: autogrowx
-            format: chat
-            side: right
-            kicker: { en: "Example", hi: "उदाहरण" }
-            title: { en: "It asks before it acts", hi: "यह करने से पहले पूछता है" }
-            handle: AutoGrow X
-            messages:
-              - { from: us, text: { en: "What kind of creator do parents in Pune and Mumbai trust for family trips?", hi: "फ़ैमिली ट्रिप के लिए पुणे और मुंबई के माता-पिता किस तरह के क्रिएटर पर भरोसा करते हैं?" }, time: "11:20", line: 0 }
-              - { from: them, text: { en: "I can pass this to your research agent. It reads your research sources and suggests findings for you to accept.", hi: "मैं यह सवाल आपके रिसर्च एजेंट को दे सकता हूँ। वह आपके रिसर्च स्रोत पढ़कर नतीजे सुझाता है, जिन्हें आप मंज़ूर करते हैं।" }, button: { en: "Confirm", hi: "Confirm" }, time: "11:20", line: 1 }
-            callouts:
-              - { icon: search, text: { en: "Findings with sources, not a list of names", hi: "स्रोत वाले नतीजे, नामों की सूची नहीं" }, line: 1 }
-              - { icon: badge-check, text: { en: "Nothing runs until you confirm", hi: "आपकी हाँ के बिना कुछ नहीं चलता" }, accent: { en: "until you confirm", hi: "आपकी हाँ के बिना" }, line: 2 }
-            source: "Example chat"
+            set: control-room
+            tag: { en: "Example answer", hi: "उदाहरण जवाब" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-assistant, x: 82, y: 97, h: 58, enter: fade, acts: [{ do: hop, line: 1, word: { en: research agent, hi: रिसर्च एजेंट }, amt: 5 }, { do: glow, line: 2, word: { en: nothing runs, hi: कुछ नहीं चलता }, to: 0.9 }],
+                  tall: { x: 72, y: 90, h: 44 }, square: { x: 82, y: 98, h: 46 } }
+              - { art: hero-researcher, x: 66, y: 97, h: 44, line: 1, word: { en: research agent, hi: रिसर्च एजेंट }, after: -0.3, enter: left, acts: [{ do: hop, line: 1, word: { en: findings, hi: नतीजे }, amt: 4 }],
+                  tall: { x: 34, y: 90, h: 34 }, square: { x: 60, y: 98, h: 36 } }
+            words:
+              - { kind: bubble, line: 0, after: -0.1, side: left, text: { en: "“What kind of creator do parents in Pune and Mumbai trust?”", hi: "“पुणे और मुंबई के माता-पिता किस तरह के क्रिएटर पर भरोसा करते हैं?”" }, x: 36, y: 30, w: 56, size: 5, dur: 0.9, dots: 0.1, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 84, size: 4.8 }, square: { x: 38, y: 26, w: 64, size: 4.2 } }
+              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: does not invent, hi: मनगढ़ंत }, after: 0.05, text: { en: "No made-up names", hi: "कोई मनगढ़ंत नाम नहीं" }, x: 36, y: 60, size: 5.5, rot: -3, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 50, size: 4.3 }, square: { x: 38, y: 56, size: 4.0 } }
+              - { kind: bubble, line: 1, after: -0.1, side: right, text: { en: "“I can pass this to your research agent. It reads your sources.”", hi: "“मैं यह सवाल आपके रिसर्च एजेंट को दे सकता हूँ। वह आपके स्रोत पढ़ता है।”" }, x: 40, y: 30, w: 64, size: 4.8, dur: 1.0, dots: 0.2, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 84, size: 4.6 }, square: { x: 40, y: 26, w: 66, size: 4 } }
+              - { kind: card, line: 2, after: -0.2, icon: badge-check, text: { en: "Confirm", hi: "Confirm" }, x: 36, y: 40, w: 26, size: 6,
+                  tall: { x: 50, y: 34, w: 50, size: 5.6 }, square: { x: 38, y: 36, w: 32, size: 5 } }
+              - { kind: stamp, style: luggage, tone: good, line: 2, word: { en: nothing runs, hi: कुछ नहीं चलता }, after: 0.05, text: { en: "Nothing runs until you confirm", hi: "आपकी हाँ के बिना कुछ नहीं चलता" }, x: 36, y: 62, size: 4.8, rot: -3,
+                  tall: { x: 50, y: 52, size: 3.3 }, square: { x: 44, y: 58, size: 2.9 } }
+            shade:
+              - { side: left, amt: 0.55, reach: 75, tall: { side: top, reach: 62 } }
         say:
           - en: Here is an example of what comes back. The assistant does not invent a list of names.
             hi: यह रहा एक उदाहरण कि जवाब कैसा आता है। असिस्टेंट नामों की कोई मनगढ़ंत सूची नहीं बनाता।
@@ -198,14 +261,38 @@ chapters:
       - id: checks
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Before you trust a creator profile", hi: "क्रिएटर प्रोफ़ाइल पर भरोसा करने से पहले" }
-            items:
-              - { icon: target, text: { en: "It names your customers and your cities", hi: "इसमें आपके ग्राहक और आपके शहर हैं" }, tone: do, line: 0 }
-              - { icon: search, text: { en: "Each finding shows its source", hi: "हर नतीजा अपना स्रोत दिखाता है" }, accent: { en: "its source", hi: "अपना स्रोत" }, tone: do, line: 1 }
-              - { icon: lightbulb, text: { en: "It says what is still unknown", hi: "यह बताता है कि अभी क्या पता नहीं" }, tone: do, line: 2 }
-              - { icon: star, text: { en: "“Big follower count” as the only reason", hi: "वजह सिर्फ़ “बहुत फ़ॉलोअर हैं”" }, tone: dont, line: 3 }
+            set: bank
+            tag: { en: "Before you trust a creator profile", hi: "क्रिएटर प्रोफ़ाइल पर भरोसा करने से पहले" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: inspector, x: 82, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: like a director, hi: डायरेक्टर की }, amt: 4 }, { do: tilt, line: 1, word: { en: only a guess, hi: अंदाज़ा }, amt: 5 }, { do: shake, line: 3, word: { en: send it back, hi: लौटा दीजिए }, after: 0.05 }],
+                  tall: { x: 74, y: 90, h: 44 }, square: { x: 82, y: 98, h: 46 } }
+              - { art: icon-target, x: 18, y: 86, h: 22, line: 0, word: { en: your customers, hi: आपके ग्राहक }, after: -0.3, enter: pop, acts: [{ do: leave, line: 1, after: -0.3, to: down }],
+                  tall: { x: 26, y: 76, h: 16 }, square: { x: 18, y: 90, h: 16 } }
+              - { art: icon-search, x: 18, y: 86, h: 22, line: 1, after: -0.2, enter: pop, acts: [{ do: leave, line: 2, after: -0.3, to: down }],
+                  tall: { x: 26, y: 76, h: 16 }, square: { x: 18, y: 90, h: 16 } }
+              - { art: icon-lightbulb, x: 18, y: 86, h: 22, line: 2, after: -0.2, enter: pop, acts: [{ do: leave, line: 3, after: -0.3, to: down }],
+                  tall: { x: 26, y: 76, h: 16 }, square: { x: 18, y: 90, h: 16 } }
+            words:
+              - { kind: line, line: 0, word: { en: your customers, hi: आपके ग्राहक }, after: -0.2, text: { en: "Does it name your customers and cities?", hi: "क्या इसमें आपके ग्राहक और शहर हैं?" }, accent: { en: your customers and cities, hi: आपके ग्राहक और शहर }, x: 42, y: 34, w: 72, size: 7.2, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 42, y: 28, w: 76, size: 5.8 } }
+              - { kind: line, line: 1, after: -0.1, text: { en: "Does each finding show its source?", hi: "क्या हर नतीजा अपना स्रोत दिखाता है?" }, accent: { en: its source, hi: अपना स्रोत }, x: 42, y: 34, w: 72, size: 7.2, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 42, y: 28, w: 76, size: 5.8 } }
+              - { kind: stamp, style: board, line: 1, word: { en: only a guess, hi: अंदाज़ा }, after: 0.05, text: { en: "No source? A guess", hi: "स्रोत नहीं? अंदाज़ा" }, x: 42, y: 60, size: 4.7, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 50, size: 3.8 }, square: { x: 42, y: 56, size: 3.6 } }
+              - { kind: line, line: 2, after: -0.1, text: { en: "Does it say what is still unknown?", hi: "क्या यह बताता है कि अभी क्या पता नहीं?" }, accent: { en: still unknown, hi: पता नहीं }, x: 42, y: 34, w: 72, size: 7.2, until: { line: 3, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 42, y: 28, w: 76, size: 5.8 } }
+              - { kind: bubble, line: 3, word: { en: big follower count, hi: फ़ॉलोअर बहुत }, after: -0.3, side: right, text: { en: "“Pick this one: 4.5 lakh followers!”", hi: "“इसे चुनिए: साढ़े चार लाख फ़ॉलोअर!”" }, x: 40, y: 34, w: 56, size: 5.8, dur: 0.6, dots: 0.1,
+                  tall: { x: 50, y: 30, w: 84, size: 5.4 }, square: { x: 40, y: 28, w: 62, size: 4.6 } }
+              - { kind: stamp, style: board, line: 3, word: { en: send it back, hi: लौटा दीजिए }, after: 0.05, text: { en: "Send it back", hi: "लौटा दीजिए" }, x: 40, y: 62, size: 6.2,
+                  tall: { x: 50, y: 52, size: 4.7 }, square: { x: 40, y: 58, size: 4.4 } }
+            fx:
+              - { fx: quake, line: 3, word: { en: send it back, hi: लौटा दीजिए }, after: 0.08, amt: 0.9 }
+            shade:
+              - { side: top, amt: 0.5, reach: 60 }
         say:
           - en: When the findings arrive, check them like a director. Does the profile name your customers and your cities, not just people who love travel?
             hi: जब नतीजे आएँ, तो उन्हें डायरेक्टर की तरह जाँचिए। क्या प्रोफ़ाइल में आपके ग्राहक और आपके शहर हैं, या बस घूमने के शौक़ीन लोग?
@@ -272,19 +359,34 @@ chapters:
       - id: measure
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Your creator routine", hi: "क्रिएटर चुनने का आपका तरीक़ा" }
-            steps:
-              - { icon: message-circle, title: { en: "Ask AI for a profile", hi: "AI से प्रोफ़ाइल माँगिए" }, note: { en: "Goal and customers", hi: "लक्ष्य और ग्राहक" }, line: 0 }
-              - { icon: search, title: { en: "Check its sources", hi: "उसके स्रोत जाँचिए" }, note: { en: "Accept or send back", hi: "मानिए या वापस भेजिए" }, line: 0 }
-              - { icon: list-checks, title: { en: "Turn it into topics", hi: "उसे विषयों में बदलिए" }, note: { en: "Creators page", hi: "Creators पेज" }, line: 0 }
-              - { icon: magnet, title: { en: "Fit first", hi: "पहले फ़िट" }, note: { en: "Followers last", hi: "फ़ॉलोअर बाद में" }, best: true, line: 1 }
-              - { icon: trending-up, title: { en: "Count enquiries", hi: "पूछताछ गिनिए" }, note: { en: "That name the creator", hi: "जिनमें क्रिएटर का नाम हो" }, line: 2 }
+            set: hills
+            tag: { en: "Your creator routine", hi: "क्रिएटर चुनने का आपका तरीक़ा" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-sparkles, x: 13, y: 78, h: 20, line: 0, word: { en: Ask AI, hi: प्रोफ़ाइल माँगिए }, after: -0.3, enter: pop, acts: [{ do: leave, line: 2, word: { en: enquiries, hi: पूछताछ }, after: -0.8, to: down }], tall: { x: 26, y: 50, h: 15 }, square: { x: 13, y: 78, h: 16 } }
+              - { art: icon-search, x: 37, y: 78, h: 20, line: 0, word: { en: Check its sources, hi: स्रोत जाँचिए }, after: -0.3, enter: pop, acts: [{ do: leave, line: 2, word: { en: enquiries, hi: पूछताछ }, after: -0.8, to: down }], tall: { x: 74, y: 50, h: 15 }, square: { x: 37, y: 78, h: 16 } }
+              - { art: icon-notebook-pen, x: 62, y: 78, h: 20, line: 0, word: { en: into topics, hi: विषयों में }, after: -0.3, enter: pop, acts: [{ do: leave, line: 2, word: { en: enquiries, hi: पूछताछ }, after: -0.8, to: down }], tall: { x: 26, y: 70, h: 15 }, square: { x: 62, y: 78, h: 16 } }
+              - { art: icon-target, x: 87, y: 78, h: 20, line: 1, after: -0.3, enter: pop, acts: [{ do: hop, line: 1, word: { en: fit score, hi: फ़िट स्कोर }, amt: 5 }, { do: leave, line: 2, word: { en: enquiries, hi: पूछताछ }, after: -0.8, to: down }], tall: { x: 74, y: 70, h: 15 }, square: { x: 87, y: 78, h: 16 } }
+              - { art: phone-big, x: 50, y: 98, h: 40, line: 2, word: { en: enquiries, hi: पूछताछ }, after: -0.4, enter: drop, front: true, acts: [{ do: hop, line: 2, word: { en: name the creator, hi: क्रिएटर का नाम }, amt: 4 }],
+                  tall: { x: 50, y: 96, h: 30 }, square: { x: 50, y: 99, h: 32 } }
+            words:
+              - { kind: line, line: 0, after: -0.1, text: { en: "Ask. Check sources. Make topics.", hi: "पूछिए। स्रोत जाँचिए। विषय बनाइए।" }, accent: { en: Check sources., hi: स्रोत जाँचिए। }, x: 50, y: 32, w: 90, size: 7.2, until: { line: 1, after: -0.25 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 50, y: 30, w: 90, size: 5.8 } }
+              - { kind: line, line: 1, after: -0.1, text: { en: "The fit score decides who comes first", hi: "पहले किसे देखें, यह फ़िट स्कोर तय करे" }, accent: { en: fit score, hi: फ़िट स्कोर }, x: 50, y: 32, w: 90, size: 7.2, until: { line: 2, after: -0.25 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 50, y: 30, w: 90, size: 5.8 } }
+              - { kind: line, line: 2, after: -0.1, text: { en: "Explain every score on your list", hi: "सूची के हर स्कोर को समझा सकें" }, accent: { en: every score, hi: हर स्कोर }, x: 50, y: 32, w: 90, size: 7.2, until: { line: 2, word: { en: enquiries, hi: पूछताछ }, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 50, y: 30, w: 90, size: 5.8 } }
+              - { kind: bubble, line: 2, word: { en: name the creator, hi: क्रिएटर का नाम }, after: -0.4, side: left, text: { en: "“Saw you on Slow Miles With Kids. Pune, family of four.”", hi: "“Slow Miles With Kids पर देखा। पुणे से, चार लोगों का परिवार।”" }, x: 50, y: 34, w: 60, size: 5.2, dur: 0.8, dots: 0.1,
+                  tall: { x: 50, y: 30, w: 84, size: 5 }, square: { x: 50, y: 30, w: 66, size: 4.4 } }
+            shade:
+              - { side: top, amt: 0.55, reach: 55 }
         say:
           - en: So here is your routine. Ask AI for a profile. Check its sources. Turn it into topics.
-            hi: तो यह रहा आपका तरीक़ा। AI से प्रोफ़ाइल माँगिए। उसके स्रोत जाँचिए। उसे विषयों में बदलिए।
             speak: { hi: "तो यह रहा आपका तरीक़ा। ए आई से प्रोफ़ाइल माँगिए। उसके स्रोत जाँचिए। उसे विषयों में बदलिए।" }
+            hi: तो यह रहा आपका तरीक़ा। AI से प्रोफ़ाइल माँगिए। उसके स्रोत जाँचिए। उसे विषयों में बदलिए।
           - en: Then let the fit score, not the follower count, decide who you look at first.
             hi: फिर फ़िट स्कोर को तय करने दीजिए कि आप पहले किसे देखेंगे, फ़ॉलोअर की गिनती को नहीं।
           - en: You will know it worked when you can explain the score of every creator on your list. And later, when enquiries from Pune and Mumbai name the creator who sent them.
@@ -292,13 +394,28 @@ chapters:
       - id: next
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Fit beats fame", hi: "शोहरत से बड़ा फ़िट" }
-            lines:
-              - { text: { en: "4.5 lakh followers. Fit: 0.", hi: "4.5 लाख फ़ॉलोअर। फ़िट: 0।" }, accent: { en: "Fit: 0.", hi: "फ़िट: 0।" }, line: 0 }
-              - { text: { en: "Your ₹10,000 stays safe.", hi: "आपके ₹10,000 सुरक्षित हैं।" }, line: 0 }
-              - { text: { en: "Next: full marks, with 20 points unchecked", hi: "आगे: पूरे अंक, पर 20 पॉइंट जाँचे नहीं गए" }, small: true, line: 1 }
+            set: beach
+            tag: { en: "Remember", hi: "याद रखिए" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: mum-creator, x: 80, y: 97, h: 58, enter: fade, acts: [{ do: hop, line: 0, word: { en: Fit beats fame, hi: शोहरत से बड़ा }, amt: 6 }, { do: tilt, line: 1, word: { en: could not be checked, hi: जाँचे ही नहीं }, amt: 5 }],
+                  tall: { x: 72, y: 90, h: 44 }, square: { x: 80, y: 98, h: 46 } }
+            words:
+              - { kind: count, line: 0, word: { en: ten thousand, hi: दस हज़ार }, after: -0.3, prefix: "₹", to: 10000, dur: 1.0, label: { en: "kept from the wrong creator", hi: "ग़लत क्रिएटर से बचाए" }, x: 40, y: 32, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28 }, square: { x: 40, y: 26 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: Fit beats fame, hi: शोहरत से बड़ा }, after: 0.05, text: { en: "Fit beats fame", hi: "शोहरत से बड़ा फ़िट" }, x: 40, y: 58, size: 7.2, rot: -3, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 48, size: 5.6 }, square: { x: 40, y: 54, size: 5.2 } }
+              - { kind: count, line: 1, word: { en: full marks, hi: पूरे अंक }, after: -0.3, to: 100, dur: 0.9, label: { en: "fit score", hi: "फ़िट स्कोर" }, x: 40, y: 32,
+                  tall: { x: 50, y: 28 }, square: { x: 40, y: 26 } }
+              - { kind: stamp, style: ribbon, line: 1, word: { en: could not be checked, hi: जाँचे ही नहीं }, after: 0.05, text: { en: "20 points not checked", hi: "20 पॉइंट जाँचे नहीं गए" }, x: 40, y: 58, size: 5.9, rot: -3,
+                  tall: { x: 50, y: 48, size: 4.7 }, square: { x: 40, y: 54, size: 4.3 } }
+            fx:
+              - { fx: coins, line: 0, word: { en: ten thousand, hi: दस हज़ार }, after: 0.2, from: [96, 70], to: [40, 46], n: 16, dur: 1.0, arc: 12, tall: { from: [96, 70], to: [50, 40] } }
+            shade:
+              - { side: left, amt: 0.45, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: You just kept ten thousand rupees away from the wrong creator, in a few minutes. Fit beats fame.
             hi: आपने अभी कुछ ही मिनटों में दस हज़ार रुपये ग़लत क्रिएटर के पास जाने से बचा लिए। शोहरत से बड़ा है फ़िट।

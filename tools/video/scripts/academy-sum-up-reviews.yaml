@@ -14,25 +14,47 @@ fixture: academy-inbox
 music: bright
 narrator: aoede
 icon: star
+title_after: which-side
 sources:
-  - { title: "Local Consumer Review Survey 2026 (BrightLocal, published 11 Feb 2026, 1,002 US adult consumers, read 22 Dec 2026): 'Seven in ten (68%) will only use a business with four or more stars, up from 55% in 2025.'", url: "https://www.brightlocal.com/research/local-consumer-review-survey/" }
+  - { title: "Local Consumer Review Survey 2026 (BrightLocal, published 11 Feb 2026, 1,002 US adult consumers, read again 27 Dec 2026): 'Seven in ten (68%) will only use a business with four or more stars, up from 55% in 2025.'", url: "https://www.brightlocal.com/research/local-consumer-review-survey/" }
   - { title: "AutoGrow X product behaviour: Reviews page (Last 28 days per source, How reviews arrive and are sorted, Complaints filter); each source's average rating is that source's stars divided by its number of reviews, worked out in code (mos/reputation/service.py)", url: "https://marketing.aertrip.com/" }
 
 chapters:
   - id: challenge
     title: { en: "About four, or not?", hi: "क़रीब चार, या नहीं?" }
     scenes:
+      # The hook, a quick sum the viewer gets wrong: two screens, two ratings, one friendly guess.
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "A quick sum (example)", hi: "झटपट हिसाब (उदाहरण)" }
-            lines:
-              - { text: { en: "Google listing: 4.8 stars", hi: "गूगल लिस्टिंग: 4.8 स्टार" }, line: 0 }
-              - { text: { en: "Booking app: 3.1 stars", hi: "बुकिंग ऐप: 3.1 स्टार" }, line: 1 }
-              - { text: { en: "“So we are about four.”", hi: "“तो हम क़रीब चार पर हैं।”" }, line: 2 }
-              - { text: { en: "Wrong, by over half a star.", hi: "ग़लत, आधे स्टार से ज़्यादा।" }, accent: { en: Wrong, hi: ग़लत }, line: 3 }
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "Example numbers · a real mistake", hi: "उदाहरण के आँकड़े · असली ग़लती" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: phone-big, x: 20, y: 96, h: 50, enter: fade, acts: [{ do: glow, line: 0, word: { en: four point eight, hi: चार पॉइंट आठ }, to: 0.7 }],
+                  tall: { x: 28, y: 76, h: 34 }, square: { x: 20, y: 98, h: 40 } }
+              - { art: laptop-big, x: 50, y: 96, h: 40, line: 1, after: -0.4, enter: drop, acts: [{ do: shake, line: 1, word: { en: three point one, hi: तीन पॉइंट एक }, after: 0.1, amt: 0.8 }],
+                  tall: { x: 72, y: 76, h: 26 }, square: { x: 52, y: 98, h: 30 } }
+              - { art: chatbot-happy, x: 84, y: 97, h: 56, line: 2, after: -0.4, enter: pop, front: true, acts: [{ do: hop, line: 2, word: { en: About four, hi: क़रीब चार }, amt: 5 }, { do: swap, line: 3, word: { en: Both are wrong, hi: दोनों ग़लत }, art: chatbot-worried }, { do: shake, line: 3, word: { en: Both are wrong, hi: दोनों ग़लत }, after: 0.1 }],
+                  tall: { x: 50, y: 92, h: 30 }, square: { x: 84, y: 98, h: 44 } }
+            words:
+              - { kind: count, line: 0, word: { en: four point eight, hi: चार पॉइंट आठ }, after: -0.3, to: 4.8, decimals: 1, dur: 1.0, label: { en: "on your Google listing", hi: "आपकी गूगल लिस्टिंग पर" }, x: 20, y: 34,
+                  tall: { x: 50, y: 22 }, square: { x: 32, y: 19 } }
+              - { kind: count, line: 1, word: { en: three point one, hi: तीन पॉइंट एक }, after: -0.3, to: 3.1, decimals: 1, dur: 1.0, label: { en: "on your booking app", hi: "आपके बुकिंग ऐप पर" }, x: 50, y: 34,
+                  tall: { x: 50, y: 36 }, square: { x: 32, y: 47 } }
+              - { kind: bubble, line: 2, word: { en: About four, hi: क़रीब चार }, after: -0.3, side: right, text: { en: "“About four!”", hi: "“क़रीब चार!”" }, x: 80, y: 30, w: 30, size: 6, dur: 0.6, dots: 0.1,
+                  tall: { x: 50, y: 48, w: 50, size: 6 }, square: { x: 76, y: 34, w: 34, size: 5 } }
+              - { kind: stamp, line: 3, word: { en: Both are wrong, hi: दोनों ग़लत }, after: 0.05, text: { en: "Both wrong", hi: "दोनों ग़लत" }, x: 36, y: 62, size: 8, rot: -6,
+                  tall: { x: 50, y: 66, size: 7.0 }, square: { x: 38, y: 64, size: 6.0 } }
+            fx:
+              - { fx: quake, line: 3, word: { en: Both are wrong, hi: दोनों ग़लत }, after: 0.08, amt: 1.0 }
+              - { fx: steam, line: 0, after: -3, at: [97, 60], amt: 0.4 }
+            shade:
+              - { side: top, amt: 0.45, reach: 55 }
         say:
           - en: Quick sum. Your Google listing shows four point eight stars.
             hi: झटपट हिसाब लगाइए। आपकी गूगल लिस्टिंग पर चार पॉइंट आठ स्टार हैं।
@@ -46,19 +68,28 @@ chapters:
       - id: stakes
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "Why half a star matters", hi: "आधा स्टार क्यों मायने रखता है" }
-            title: { en: "The four-star line", hi: "चार स्टार की लकीर" }
-            value: 68
-            suffix: { en: "%", hi: "%" }
-            label: { en: "of US consumers will only use a business with four or more stars", hi: "अमेरिकी ग्राहक सिर्फ़ चार या ज़्यादा स्टार वाला बिज़नेस चुनते हैं" }
-            accent: { en: four or more stars, hi: चार या ज़्यादा स्टार }
-            line: 0
-            bars:
-              - { label: { en: "2026", hi: "2026" }, value: 68, text: { en: "68%", hi: "68%" }, best: true, line: 0 }
-              - { label: { en: "A year earlier", hi: "एक साल पहले" }, value: 55, text: { en: "55%", hi: "55%" }, line: 1 }
-            source: "BrightLocal, Local Consumer Review Survey 2026 (1,002 US adults)"
+            set: bazaar
+            tag: { en: "BrightLocal survey, 2026 · 1,002 US adults", hi: "BrightLocal सर्वे, 2026 · अमेरिका के 1,002 लोग" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: couple, x: 18, y: 97, h: 52, enter: left, acts: [{ do: hop, line: 0, word: { en: four or more, hi: चार या ज़्यादा }, amt: 4 }],
+                  tall: { x: 28, y: 88, h: 40 }, square: { x: 18, y: 98, h: 42 } }
+              - { art: grandparents, x: 82, y: 97, h: 52, line: 1, after: -0.3, enter: right, acts: [{ do: tilt, line: 1, word: { en: rising, hi: बढ़ रही }, rot: 4 }],
+                  tall: { x: 72, y: 88, h: 40 }, square: { x: 82, y: 98, h: 42 } }
+            words:
+              - { kind: count, line: 0, word: { en: sixty-eight, hi: अड़सठ }, after: -0.3, to: 68, suffix: "%", dur: 1.2, label: { en: "use only a business with 4 stars or more", hi: "सिर्फ़ 4 या ज़्यादा स्टार वाला बिज़नेस चुनेंगे" }, accent: { en: "4 stars or more", hi: "4 या ज़्यादा स्टार" }, x: 50, y: 34,
+                  tall: { x: 50, y: 28 }, square: { x: 50, y: 28 } }
+              - { kind: count, line: 1, after: -0.2, to: 55, suffix: "%", dur: 0.8, label: { en: "a year earlier", hi: "एक साल पहले" }, x: 50, y: 58,
+                  tall: { x: 50, y: 50 }, square: { x: 50, y: 58 } }
+              - { kind: line, line: 1, word: { en: The bar, hi: लोगों की उम्मीद }, after: -0.1, text: { en: "The bar is rising", hi: "उम्मीद बढ़ रही है" }, accent: { en: "The bar is rising", hi: "उम्मीद बढ़ रही है" }, x: 50, y: 84, size: 5.7, w: 84,
+                  tall: { x: 50, y: 66, size: 5.4 , w: 84}, square: { x: 50, y: 80, size: 5.0 , w: 84} }
+            fx:
+              - { fx: burst, line: 1, word: { en: rising, hi: बढ़ रही }, after: 0.1, at: [50, 40], size: 30, tall: { at: [50, 34] }, square: { at: [50, 34] } }
+            shade:
+              - { side: all, amt: 0.35 }
         say:
           - en: Why does half a star matter? In a 2026 survey in the United States, sixty-eight percent said they will only use a business with four or more stars.
             say_as: { use: verb }
@@ -68,21 +99,24 @@ chapters:
       - id: which-side
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Which side of four are you on?", hi: "आप चार के किस तरफ़ हैं?" }
-            left:
-              label: { en: Below four, hi: चार से नीचे }
-              text: { en: "“3.4 stars? Next.”", hi: "“3.4 स्टार? आगे देखो।”" }
-              note: { en: "No call", hi: "कॉल नहीं आती" }
-              line: 0
-            right:
-              label: { en: Above four, hi: चार से ऊपर }
-              text: { en: "“4.3 stars. Call them.”", hi: "“4.3 स्टार। इन्हें कॉल करो।”" }
-              note: { en: "A chance to win the booking", hi: "बुकिंग जीतने का मौक़ा" }
-              accent: { en: Call them, hi: कॉल करो }
-              line: 1
-            source: "Example"
+            set: hills
+            tag: { en: "Choosing a hotel · an example", hi: "होटल चुनते हुए · एक उदाहरण" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: family, x: 30, y: 97, h: 62, enter: fade, acts: [{ do: tilt, line: 0, word: { en: pick a hotel, hi: होटल कैसे }, rot: -4 }, { do: hop, line: 1, word: { en: even calls, hi: कॉल करेगा }, amt: 4 }, { do: leave, line: 1, word: { en: even calls, hi: कॉल करेगा }, after: 0.6, to: right }],
+                  tall: { x: 50, y: 90, h: 48 }, square: { x: 30, y: 98, h: 48 } }
+            words:
+              - { kind: line, line: 1, word: { en: Which side, hi: किस तरफ़ }, after: -0.2, text: { en: "Which side of four are you on?", hi: "आप चार के किस तरफ़ हैं?" }, accent: { en: "side of four", hi: "चार के किस तरफ़" }, x: 62, y: 30, w: 66, size: 7.6,
+                  tall: { x: 50, y: 28, w: 86, size: 7 }, square: { x: 60, y: 26, w: 70, size: 6 } }
+              - { kind: stamp, style: luggage, tone: good, line: 1, word: { en: decide, hi: तय हो सकता }, after: -0.1, text: { en: "4.0 · they call", hi: "4.0 · कॉल करेंगे" }, x: 66, y: 54, size: 5.3, rot: -3,
+                  tall: { x: 50, y: 42, size: 4.8 }, square: { x: 68, y: 50, size: 4.2 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: even calls, hi: कॉल करेगा }, after: 0.1, text: { en: "3.9 · they scroll on", hi: "3.9 · आगे बढ़ जाएँगे" }, x: 66, y: 74, size: 5.3, rot: 3,
+                  tall: { x: 50, y: 52, size: 4.8 }, square: { x: 68, y: 70, size: 4.2 } }
+            shade:
+              - { side: right, amt: 0.5, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: That survey is American. But think how you pick a hotel yourself.
             hi: वह सर्वे अमेरिका का है। पर सोचिए, आप ख़ुद होटल कैसे चुनते हैं।
@@ -95,21 +129,38 @@ chapters:
       - id: trap
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two ways to combine the stars", hi: "स्टार जोड़ने के दो तरीक़े" }
-            left:
-              label: { en: Average of averages, hi: औसतों का औसत }
-              text: { en: "(4.8 + 3.1) ÷ 2 = 3.95", hi: "(4.8 + 3.1) ÷ 2 = 3.95" }
-              note: { en: "40 reviews count as much as 160", hi: "40 रिव्यू का वज़न 160 जितना" }
-              line: 0
-            right:
-              label: { en: Every review counted once, hi: हर रिव्यू एक बार }
-              text: { en: "(4.8 × 40 + 3.1 × 160) ÷ 200 = 3.44", hi: "(4.8 × 40 + 3.1 × 160) ÷ 200 = 3.44" }
-              accent: { en: "3.44", hi: "3.44" }
-              line: 1
-            verdict: { text: { en: "Below the four-star line, by a long way", hi: "चार स्टार की लकीर से काफ़ी नीचे" }, line: 2 }
-            source: "Example numbers, worked out"
+            set: lab
+            tag: { en: "Example numbers", hi: "उदाहरण के आँकड़े" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: scales, x: 50, y: 97, h: 32, enter: fade, acts: [{ do: tilt, line: 1, word: { en: hundred and sixty, hi: एक सौ साठ }, after: 0.2, rot: 8 }],
+                  tall: { x: 36, y: 90, h: 32 }, square: { x: 50, y: 99, h: 22 } }
+              - { art: hero-data, x: 86, y: 97, h: 52, enter: fade, acts: [{ do: hop, line: 0, word: { en: Nearly four, hi: लगभग चार }, amt: 4 }, { do: shake, line: 1, word: { en: three point four four, hi: चार चार }, after: 0.1 }],
+                  tall: { x: 80, y: 97, h: 34 }, square: { x: 88, y: 98, h: 40 } }
+            words:
+              - { kind: count, line: 0, word: { en: Three point nine five, hi: नौ पाँच }, after: -0.3, to: 3.95, decimals: 2, dur: 1.0, label: { en: "the average of two averages", hi: "दो औसतों का औसत" }, x: 50, y: 30, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28 }, square: { x: 50, y: 26 } }
+              - { kind: stamp, style: board, line: 0, word: { en: Nearly four, hi: लगभग चार }, after: 0.05, text: { en: "Nearly four?", hi: "लगभग चार?" }, x: 50, y: 52, size: 4.7, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 44, size: 4.1 }, square: { x: 50, y: 48, size: 3.7 } }
+              - { kind: count, line: 1, word: { en: forty reviews, hi: चालीस रिव्यू }, after: -0.2, to: 40, dur: 0.8, label: { en: "listing reviews", hi: "लिस्टिंग के रिव्यू" }, x: 20, y: 32, until: { line: 2, after: -0.3 },
+                  tall: { x: 30, y: 28 }, square: { x: 20, y: 28 } }
+              - { kind: count, line: 1, word: { en: hundred and sixty, hi: एक सौ साठ }, after: -0.3, to: 160, dur: 0.8, label: { en: "app reviews", hi: "ऐप के रिव्यू" }, x: 80, y: 32, until: { line: 2, after: -0.3 },
+                  tall: { x: 70, y: 28 }, square: { x: 80, y: 28 } }
+              - { kind: count, line: 1, word: { en: three point four four, hi: चार चार }, after: -0.4, to: 3.44, decimals: 2, dur: 0.8, label: { en: "every review counted once", hi: "हर रिव्यू एक बार गिना" }, accent: { en: once, hi: एक बार }, x: 50, y: 42,
+                  tall: { x: 50, y: 46 }, square: { x: 50, y: 53 } }
+              - { kind: stamp, style: board, line: 2, word: { en: hiding, hi: छिपा }, after: 0.05, text: { en: "Hiding a problem", hi: "दिक़्क़त छिपी थी" }, x: 50, y: 61, size: 5.2,
+                  tall: { x: 50, y: 62, size: 4.4 }, square: { x: 50, y: 70, size: 3.6 } }
+            fx:
+              - { fx: posts, line: 1, word: { en: forty reviews, hi: चालीस रिव्यू }, after: -0.1, n: 20, cols: 4, dur: 1.0, from: [20, 60], wall: [4, 48, 30, 30], gone: { line: 2, after: -0.3 },
+                  tall: { cols: 3, wall: [4, 38, 44, 20] }, square: { cols: 3, wall: [4, 44, 32, 30] } }
+              - { fx: posts, line: 1, word: { en: hundred and sixty, hi: एक सौ साठ }, after: -0.1, n: 80, cols: 8, dur: 1.4, from: [80, 60], wall: [64, 48, 32, 30], gone: { line: 2, after: -0.3 },
+                  tall: { cols: 5, wall: [52, 38, 44, 20] }, square: { cols: 6, wall: [64, 44, 32, 30] } }
+              - { fx: quake, line: 2, word: { en: hiding, hi: छिपा }, after: 0.08, amt: 0.8 }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
           - en: Here is the slip. Add the two averages and halve them. Three point nine five. Nearly four.
             hi: ग़लती यहाँ है। दोनों औसत जोड़िए और आधा कर दीजिए। तीन पॉइंट नौ पाँच। लगभग चार।
@@ -120,15 +171,29 @@ chapters:
       - id: rule
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "All the stars, divided by all the reviews", hi: "सारे स्टार, भाग सारे रिव्यू" }
-            steps:
-              - { icon: star, title: { en: "Google listing", hi: "गूगल लिस्टिंग" }, value: "192", note: { en: "4.8 × 40 reviews", hi: "4.8 × 40 रिव्यू" }, line: 0 }
-              - { icon: smartphone, title: { en: "Booking app", hi: "बुकिंग ऐप" }, value: "496", note: { en: "3.1 × 160 reviews", hi: "3.1 × 160 रिव्यू" }, line: 0 }
-              - { icon: list-checks, title: { en: "All the stars", hi: "सारे स्टार" }, value: "688", note: { en: "192 + 496", hi: "192 + 496" }, line: 1 }
-              - { icon: chart-column, title: { en: "Real rating", hi: "असली रेटिंग" }, value: "3.44", note: { en: "688 ÷ 200 reviews", hi: "688 ÷ 200 रिव्यू" }, best: true, line: 2 }
-            source: "Example numbers, worked out"
+            set: lab
+            tag: { en: "The rule", hi: "नियम" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-data, x: 84, y: 97, h: 56, enter: fade, acts: [{ do: hop, line: 1, after: 0.1, amt: 4 }, { do: glow, line: 2, after: 0.3, to: 0.8 }],
+                  tall: { x: 74, y: 88, h: 44 }, square: { x: 84, y: 98, h: 44 } }
+              - { art: icon-star, x: 22, y: 90, h: 26, line: 1, after: -0.3, enter: drop, acts: [{ do: move, line: 2, after: -0.2, x: 44, dur: 0.8, steps: 2 }],
+                  tall: { x: 30, y: 74, h: 18, acts: [{ do: move, line: 2, after: -0.2, x: 50, dur: 0.8, steps: 2 }] }, square: { x: 22, y: 94, h: 20 } }
+            words:
+              - { kind: line, line: 0, word: { en: needs its count, hi: अपनी गिनती }, after: -0.4, text: { en: "An average needs its count.", hi: "औसत को अपनी गिनती चाहिए।" }, accent: { en: its count, hi: अपनी गिनती }, x: 42, y: 34, w: 76, size: 8.6, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 28, w: 86, size: 7.6 }, square: { x: 42, y: 28, w: 76, size: 6.6 } }
+              - { kind: line, line: 1, after: -0.1, text: { en: "Add up all the stars…", hi: "सारे स्टार जोड़िए…" }, accent: { en: all the stars, hi: सारे स्टार }, x: 42, y: 34, w: 76, size: 8.6, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 28, w: 86, size: 7.6 }, square: { x: 42, y: 28, w: 76, size: 6.6 } }
+              - { kind: line, line: 2, after: -0.1, text: { en: "…divide by all the reviews.", hi: "…सारे रिव्यू की संख्या से भाग दीजिए।" }, accent: { en: all the reviews, hi: सारे रिव्यू }, x: 42, y: 34, w: 76, size: 8.6,
+                  tall: { x: 50, y: 28, w: 86, size: 7.6 }, square: { x: 42, y: 28, w: 76, size: 6.6 } }
+            fx:
+              - { fx: coins, line: 1, after: 0.2, from: [22, 70], to: [22, 82], n: 18, dur: 1.0, arc: 10, tall: { from: [30, 60], to: [30, 70] }, square: { from: [22, 72], to: [22, 84] } }
+              - { fx: burst, line: 2, after: 0.6, at: [44, 76], size: 28, tall: { at: [50, 64] }, square: { at: [44, 80] } }
+            shade:
+              - { side: left, amt: 0.45, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: The rule is simple. An average is only half a number. It needs its count.
             hi: नियम सीधा है। अकेला औसत अधूरा आँकड़ा है। उसे अपनी गिनती चाहिए।
@@ -139,12 +204,26 @@ chapters:
       - id: in-code
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "AutoGrow X, on its Reviews page", hi: "AutoGrow X, अपने Reviews पेज पर" }
-            lines:
-              - { text: { en: "Each source: stars ÷ reviews.", hi: "हर स्रोत: स्टार ÷ रिव्यू।" }, line: 0 }
-              - { text: { en: "No AI does the sum.", hi: "यह हिसाब AI नहीं करता।" }, accent: { en: No AI, hi: AI नहीं }, line: 1 }
+            set: vault
+            tag: { en: "AutoGrow X, Reviews page", hi: "AutoGrow X, Reviews पेज" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-star, x: 30, y: 84, h: 28, enter: pop, acts: [{ do: move, line: 1, after: 0.1, x: 16, dur: 0.8, steps: 2 }],
+                  tall: { x: 30, y: 82, h: 18, acts: [{ do: move, line: 1, after: 0.1, x: 50, dur: 0.8, steps: 2 }] }, square: { x: 16, y: 93, h: 16 } }
+              - { art: chatbot-happy, x: 84, y: 97, h: 50, line: 1, word: { en: No AI, hi: हिसाब }, after: -0.4, enter: right, acts: [{ do: swap, line: 1, word: { en: No AI, hi: हिसाब }, after: 0.3, art: chatbot-worried }, { do: leave, line: 1, word: { en: No AI, hi: हिसाब }, after: 1.0, to: right }],
+                  tall: { x: 74, y: 88, h: 36 }, square: { x: 84, y: 98, h: 40 } }
+            words:
+              - { kind: line, line: 0, word: { en: in code, hi: कोड में }, after: -0.4, text: { en: "Worked out in code", hi: "कोड में निकाला गया" }, accent: { en: in code, hi: कोड में }, x: 50, y: 26, w: 80, size: 8.6,
+                  tall: { x: 50, y: 28, w: 86, size: 7.6 }, square: { x: 50, y: 28, w: 80, size: 6.6 } }
+              - { kind: card, line: 1, after: -0.1, icon: star, text: { en: "That source's stars ÷ that source's reviews", hi: "उस स्रोत के स्टार ÷ उस स्रोत के रिव्यू" }, x: 50, y: 52, w: 70, size: 5,
+                  tall: { x: 50, y: 46, w: 86, size: 4.6 }, square: { x: 50, y: 48, w: 80, size: 4.2 } }
+              - { kind: line, line: 1, word: { en: No AI, hi: हिसाब }, after: 0.05, text: { en: "No AI does the sum", hi: "हिसाब AI नहीं करता" }, accent: { en: "No AI does the sum", hi: "हिसाब AI नहीं करता" }, x: 58, y: 78, size: 6.9, w: 78,
+                  tall: { x: 50, y: 60, size: 5.9 , w: 84}, square: { x: 44, y: 78, size: 5.2 , w: 58} }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
           - en: On its Reviews page, AutoGrow X works out each source's average exactly this way, in code.
             speak: { hi: "ऑटोग्रो एक्स अपने रिव्यूज़ पेज पर हर स्रोत का औसत ठीक इसी तरह निकालता है, कोड में।" }
@@ -159,21 +238,26 @@ chapters:
       - id: weak-strong
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two ways to ask", hi: "पूछने के दो तरीक़े" }
-            left:
-              label: { en: Vague, hi: अधूरा }
-              text: { en: "“How are our reviews?”", hi: "“हमारे रिव्यू कैसे हैं?”" }
-              note: { en: "No period, no split, no proof", hi: "न अवधि, न बँटवारा, न सबूत" }
-              line: 0
-            right:
-              label: { en: Directed, hi: साफ़ दिशा }
-              text: { en: "“For the last 28 days, per source: number of reviews, average rating and share of complaints. Then one overall rating, counting every review once. Say which sources are missing.”", hi: "“पिछले 28 दिनों के लिए, हर स्रोत का: रिव्यू की गिनती, औसत रेटिंग और शिकायतों का हिस्सा। फिर एक कुल रेटिंग, हर रिव्यू को एक बार गिनकर। बताओ कौन-से स्रोत छूट गए हैं।”" }
-              accent: { en: counting every review once, hi: हर रिव्यू को एक बार गिनकर }
-              line: 1
-            verdict: { text: { en: "Period, per source, counted once, gaps", hi: "अवधि, हर स्रोत, एक बार गिनती, कमियाँ" }, line: 2 }
-            source: "Example brief"
+            set: office
+            tag: { en: "Two briefs", hi: "दो ब्रीफ़" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya, x: 84, y: 97, h: 64, enter: fade, acts: [{ do: shake, line: 0, word: { en: No period, hi: न अवधि }, after: 0.1 }, { do: swap, line: 1, after: -0.1, art: priya-happy }],
+                  tall: { x: 74, y: 88, h: 46 }, square: { x: 84, y: 98, h: 50 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: cheerful, hi: ख़ुशनुमा }, after: -0.3, side: right, text: { en: "“Customers love us! Reviews are great overall.”", hi: "“ग्राहक हमें पसंद करते हैं! रिव्यू कुल मिलाकर बढ़िया हैं।”" }, x: 38, y: 34, w: 60, size: 5.2, dur: 1.0, dots: 0.1, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 30, w: 84, size: 5 }, square: { x: 38, y: 30, w: 62, size: 4.4 } }
+              - { kind: stamp, line: 0, word: { en: No period, hi: न अवधि }, after: 0.4, text: { en: "No period, no split, no proof", hi: "न अवधि, न बँटवारा, न सबूत" }, x: 38, y: 60, size: 5.6, rot: -5, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 50, size: 4.4 }, square: { x: 40, y: 56, size: 3.6 } }
+              - { kind: card, line: 1, word: { en: twenty-eight days, hi: अट्ठाईस दिन }, icon: calendar, text: { en: "The last 28 days", hi: "पिछले 28 दिन" }, x: 38, y: 21, w: 64, size: 4, tall: { x: 50, y: 24, w: 84, size: 4.2 }, square: { x: 38, y: 20, w: 62, size: 3.4 } }
+              - { kind: card, line: 1, word: { en: own line, hi: अपनी लाइन }, icon: list-checks, text: { en: "Each source on its own line", hi: "हर स्रोत अपनी लाइन में" }, note: { en: "its count, its average, its complaints", hi: "गिनती, औसत, शिकायतें" }, x: 38, y: 39, w: 64, size: 4, tall: { x: 50, y: 36, w: 84, size: 4.2 }, square: { x: 38, y: 36, w: 62, size: 3.4 } }
+              - { kind: card, line: 2, word: { en: counts every review, hi: एक बार गिना }, icon: star, text: { en: "One rating, every review once", hi: "एक रेटिंग, हर रिव्यू एक बार" }, x: 38, y: 61, w: 64, size: 4, tall: { x: 50, y: 50, w: 84, size: 4.2 }, square: { x: 38, y: 54, w: 62, size: 3.4 } }
+              - { kind: card, line: 2, word: { en: asks which, hi: वह पूछता }, after: -0.2, icon: search, text: { en: "Which sources are missing?", hi: "कौन-से स्रोत छूट गए?" }, accent: { en: missing, hi: छूट गए }, x: 38, y: 77, w: 64, size: 4, tall: { x: 50, y: 61, w: 84, size: 4.2 }, square: { x: 38, y: 70, w: 62, size: 3.4 } }
+            shade:
+              - { side: left, amt: 0.6, reach: 80, tall: { side: top, reach: 66 } }
         say:
           - en: Now direct the AI. How are our reviews, invites a cheerful paragraph. No period, no split, no proof.
             speak: { hi: "अब ए आई को दिशा दीजिए। हमारे रिव्यू कैसे हैं, यह पूछेंगे तो एक ख़ुशनुमा पैराग्राफ़ मिलेगा। न अवधि, न बँटवारा, न सबूत।" }
@@ -199,8 +283,9 @@ chapters:
           - { do: zoom, target: { text: Last 28 days, exact: true }, scale: 1.3, line: 0 }
           - { do: ring, target: { text: Last 28 days, exact: true }, line: 0 }
           - { do: hover, target: { text: Waiting for a reply, exact: true, nth: 0 }, line: 0 }
-          - { do: ring, target: { text: "Average rating:", nth: 0 }, line: 1 }
-          - { do: ring, target: { text: "Average rating:", nth: 1 }, line: 1 }
+          - { do: ring, target: { text: "Average rating:", nth: 0 }, line: 1, word: { en: then the average, hi: फिर औसत } }
+          - { do: ring, target: { text: "Average rating:", nth: 1 }, line: 1, word: { en: share of complaints, hi: शिकायतों का } }
+          - { do: ring, target: { text: "Average rating:", nth: 0 }, line: 1, word: { en: sits right beside, hi: बगल में } }
           - { do: click, target: { text: How reviews arrive and are sorted, exact: true }, line: 2 }
           - { do: zoom, target: { text: "A review of 1 or 2 stars, or one that complains, is marked" }, scale: 1.5, line: 2 }
           - { do: ring, target: { text: "A review of 1 or 2 stars, or one that complains, is marked" }, line: 2 }
@@ -211,21 +296,24 @@ chapters:
       - id: answer
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: autogrowx
-            format: chat
-            side: right
-            kicker: { en: Example, hi: उदाहरण }
-            title: { en: "A summary worth reading", hi: "पढ़ने लायक़ सार" }
-            handle: AutoGrow X
-            messages:
-              - { from: us, text: { en: "How did our review rating do last month?", hi: "पिछले महीने हमारी रिव्यू रेटिंग कैसी रही?" }, time: "10:12", line: 0 }
-              - { from: them, text: { en: "Your average review rating last month was 3.44, from the reviews in your connected accounts. Open Reviews to see each source.", hi: "पिछले महीने आपकी average review rating 3.44 रही, आपके जुड़े खातों के रिव्यू से। हर स्रोत देखने के लिए Reviews खोलिए।" }, time: "10:12", line: 1 }
-            callouts:
-              - { icon: chart-column, text: { en: "One number, with its period", hi: "एक आँकड़ा, अपनी अवधि के साथ" }, line: 1 }
-              - { icon: search, text: { en: "Sends you to the split by source", hi: "स्रोत के बँटवारे तक भेजता है" }, accent: { en: split by source, hi: बँटवारे }, line: 2 }
-            source: "Example chat, example number"
+            set: airport
+            tag: { en: "An example answer on Ask", hi: "Ask पर एक उदाहरण जवाब" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-assistant, x: 84, y: 97, h: 54, enter: fade, acts: [{ do: hop, line: 1, after: -0.1, amt: 4 }, { do: hop, line: 2, word: { en: app problem, hi: ऐप की }, amt: 5 }],
+                  tall: { x: 74, y: 88, h: 42 }, square: { x: 84, y: 98, h: 42 } }
+            words:
+              - { kind: bubble, line: 0, after: 0.1, side: left, text: { en: "“How did our review rating do last month?”", hi: "“पिछले महीने हमारी रिव्यू रेटिंग कैसी रही?”" }, x: 34, y: 28, w: 56, size: 5, dur: 1.0, dots: 0.15,
+                  tall: { x: 50, y: 26, w: 84, size: 4.8 }, square: { x: 36, y: 22, w: 62, size: 4.2 } }
+              - { kind: bubble, line: 1, after: -0.1, side: right, text: { en: "“3.44 from 200 reviews in November, counted on Reviews.”", hi: "“नवंबर में 200 रिव्यू से 3.44, Reviews पर गिना हुआ।”" }, accent: { en: "3.44 from 200 reviews", hi: "200 रिव्यू से 3.44" }, x: 52, y: 60, w: 60, size: 5, dur: 1.4, dots: 0.2,
+                  tall: { x: 50, y: 44, w: 84, size: 4.8 }, square: { x: 48, y: 46, w: 66, size: 4.2 } }
+              - { kind: line, line: 2, word: { en: split by source, hi: बँटवारे }, after: 0.05, text: { en: "Then: Reviews, by source", hi: "फिर: Reviews, स्रोत के हिसाब से" }, accent: { en: "Then: Reviews, by source", hi: "फिर: Reviews, स्रोत के हिसाब से" }, x: 40, y: 84, size: 4.7, w: 74,
+                  tall: { x: 50, y: 64, size: 4.4 , w: 84}, square: { x: 44, y: 72, size: 4.2 , w: 82} }
+            shade:
+              - { side: left, amt: 0.5, reach: 75, tall: { side: top, reach: 62 } }
         say:
           - en: On Ask, for example, ask how your review rating did last month.
             speak: { hi: "जैसे आस्क पर पूछिए कि पिछले महीने आपकी रिव्यू रेटिंग कैसी रही।" }
@@ -238,14 +326,39 @@ chapters:
       - id: checks
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Before you act on a review summary", hi: "रिव्यू के सार पर काम करने से पहले" }
-            items:
-              - { icon: list-checks, text: { en: "Each source on its own line", hi: "हर स्रोत अपनी लाइन में" }, tone: do, line: 0 }
-              - { icon: calendar, text: { en: "Recent: the last weeks, not all time", hi: "ताज़ा: पिछले कुछ हफ़्ते, शुरू से अब तक नहीं" }, accent: { en: Recent, hi: ताज़ा }, tone: do, line: 1 }
-              - { icon: search, text: { en: "Read every one- and two-star review yourself", hi: "एक और दो स्टार वाला हर रिव्यू ख़ुद पढ़िए" }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "One number for every source together", hi: "सब स्रोतों के लिए बस एक आँकड़ा" }, tone: dont, line: 3 }
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "Before you act on a summary", hi: "सार पर काम करने से पहले" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: phone-big, x: 18, y: 96, h: 40, enter: fade, acts: [{ do: dim, line: 0, word: { en: one place, hi: एक ही जगह }, to: 0.4 }],
+                  tall: { x: 26, y: 80, h: 26 }, square: { x: 18, y: 98, h: 30 } }
+              - { art: laptop-big, x: 44, y: 96, h: 32, enter: fade, acts: [{ do: shake, line: 0, word: { en: one place, hi: एक ही जगह }, after: 0.1 }, { do: glow, line: 0, word: { en: one place, hi: एक ही जगह }, after: 0.1, to: 0.8 }],
+                  tall: { x: 70, y: 80, h: 20 }, square: { x: 46, y: 98, h: 24 } }
+              - { art: dad-angry, x: 82, y: 97, h: 56, line: 2, after: -0.3, enter: right, acts: [{ do: shake, line: 2, word: { en: why, hi: क्यों }, after: 0.1 }, { do: leave, line: 3, after: -0.4, to: right }],
+                  tall: { x: 74, y: 92, h: 40 }, square: { x: 84, y: 98, h: 44 } }
+            words:
+              - { kind: line, line: 0, word: { en: four checks, hi: चार जाँच }, after: -0.2, text: { en: "1 Each source on its own line", hi: "1 हर स्रोत अपनी लाइन में" }, accent: { en: its own line, hi: अपनी लाइन }, x: 50, y: 32, w: 84, size: 7.4, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.6 }, square: { x: 50, y: 26, w: 86, size: 6 } }
+              - { kind: line, line: 1, after: -0.1, text: { en: "2 Recent, not all time", hi: "2 ताज़ा, शुरू से अब तक का नहीं" }, accent: { en: Recent, hi: ताज़ा }, x: 50, y: 32, w: 84, size: 7.4, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.6 }, square: { x: 50, y: 26, w: 86, size: 6 } }
+              - { kind: stamp, line: 1, word: { en: Old praise, hi: पुरानी तारीफ़ }, after: 0.05, text: { en: "Old praise does not protect you", hi: "पुरानी तारीफ़ नहीं बचाती" }, x: 50, y: 51, size: 5.2, rot: -4, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 46, size: 3.8 }, square: { x: 50, y: 50, size: 4.0 } }
+              - { kind: line, line: 2, after: -0.1, text: { en: "3 Read every 1 and 2 star review yourself", hi: "3 एक और दो स्टार वाला हर रिव्यू ख़ुद पढ़िए" }, accent: { en: yourself, hi: ख़ुद }, x: 42, y: 32, w: 70, size: 7, until: { line: 3, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 42, y: 26, w: 72, size: 5.6 } }
+              - { kind: bubble, line: 2, word: { en: why, hi: क्यों }, after: -0.3, side: right, text: { en: "“The app lost our booking. Twice.”", hi: "“ऐप ने हमारी बुकिंग दो बार गँवा दी।”" }, x: 46, y: 56, w: 46, size: 5, dur: 0.8, dots: 0.1, until: { line: 3, after: -0.3 },
+                  tall: { x: 50, y: 48, w: 80, size: 4.8 }, square: { x: 44, y: 52, w: 52, size: 4.2 } }
+              - { kind: line, line: 3, after: -0.1, text: { en: "4 Distrust one number for everything", hi: "4 सब कुछ समेटने वाले एक आँकड़े पर शक" }, accent: { en: one number, hi: एक आँकड़े }, x: 50, y: 32, w: 84, size: 7.4,
+                  tall: { x: 50, y: 28, w: 86, size: 6.6 }, square: { x: 50, y: 26, w: 86, size: 6 } }
+              - { kind: count, line: 3, word: { en: three point four four, hi: चार चार }, after: -0.3, to: 3.44, decimals: 2, dur: 0.8, label: { en: "became “almost four”", hi: "बन गया “लगभग चार”" }, x: 50, y: 55,
+                  tall: { x: 50, y: 48 }, square: { x: 50, y: 50 } }
+            fx:
+              - { fx: burst, line: 0, word: { en: one place, hi: एक ही जगह }, after: 0.15, at: [44, 80], size: 28, tall: { at: [70, 70] }, square: { at: [46, 84] } }
+            shade:
+              - { side: top, amt: 0.45, reach: 55 }
         say:
           - en: Before you act on any review summary, four checks. Each source on its own line. The trouble is usually in one place.
             hi: रिव्यू के किसी भी सार पर काम करने से पहले, चार जाँच। हर स्रोत अपनी लाइन में। गड़बड़ अक्सर एक ही जगह होती है।
@@ -282,21 +395,39 @@ chapters:
       - id: next-steps
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Your monthly review check", hi: "आपकी हर महीने की रिव्यू जाँच" }
-            steps:
-              - { icon: plug, title: { en: "Connect every source", hi: "हर स्रोत जोड़िए" }, note: { en: "Connected accounts", hi: "Connected accounts" }, line: 0 }
-              - { icon: star, title: { en: "Last 28 days", hi: "Last 28 days" }, note: { en: "Source by source", hi: "हर स्रोत अलग" }, line: 1 }
-              - { icon: search, title: { en: "Read the complaints", hi: "शिकायतें पढ़िए" }, note: { en: "The filter on Reviews", hi: "Reviews का फ़िल्टर" }, line: 1 }
-              - { icon: trending-up, title: { en: "Watch the weak source", hi: "कमज़ोर स्रोत देखिए" }, note: { en: "Is its rating climbing?", hi: "क्या रेटिंग चढ़ रही है?" }, best: true, line: 2 }
+            set: hills
+            tag: { en: "Your monthly check", hi: "आपकी हर महीने की जाँच" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-plug, x: 16, y: 86, h: 26, enter: pop, acts: [{ do: hop, line: 0, word: { en: Connect, hi: जोड़िए }, amt: 5 }],
+                  tall: { x: 26, y: 72, h: 18 }, square: { x: 16, y: 90, h: 20 } }
+              - { art: icon-list-checks, x: 44, y: 86, h: 26, line: 1, after: -0.3, enter: pop, tall: { x: 74, y: 72, h: 18 }, square: { x: 44, y: 90, h: 20 } }
+              - { art: icon-trending-up, x: 72, y: 86, h: 26, line: 2, word: { en: weak source, hi: कमज़ोर स्रोत }, after: -0.3, enter: pop, acts: [{ do: hop, line: 2, word: { en: climbing, hi: चढ़ना }, amt: 7 }, { do: glow, line: 2, word: { en: climbing, hi: चढ़ना }, to: 0.8 }],
+                  tall: { x: 50, y: 86, h: 18 }, square: { x: 72, y: 90, h: 20 } }
+            words:
+              - { kind: line, line: 0, word: { en: Connect, hi: जोड़िए }, after: -0.3, text: { en: "Connect every review source", hi: "रिव्यू का हर स्रोत जोड़िए" }, accent: { en: every, hi: हर }, x: 50, y: 32, w: 84, size: 7.6, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.8 }, square: { x: 50, y: 26, w: 86, size: 6.2 } }
+              - { kind: line, line: 1, after: -0.1, text: { en: "Read Last 28 days, source by source", hi: "Last 28 days, हर स्रोत अलग से" }, accent: { en: source by source, hi: हर स्रोत अलग से }, x: 50, y: 32, w: 84, size: 7.6, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.8 }, square: { x: 50, y: 26, w: 86, size: 6.2 } }
+              - { kind: line, line: 2, after: -0.1, text: { en: "Watch the weak source climb", hi: "कमज़ोर स्रोत का चढ़ना देखिए" }, accent: { en: weak source, hi: कमज़ोर स्रोत }, x: 50, y: 32, w: 84, size: 7.6,
+                  tall: { x: 50, y: 28, w: 86, size: 6.8 }, square: { x: 50, y: 26, w: 86, size: 6.2 } }
+              - { kind: line, line: 2, word: { en: not the listing, hi: लिस्टिंग की नहीं }, after: 0.05, text: { en: "The app, not the listing", hi: "ऐप, लिस्टिंग नहीं" }, accent: { en: "The app, not the listing", hi: "ऐप, लिस्टिंग नहीं" }, x: 50, y: 46, size: 6.4, w: 84,
+                  tall: { x: 50, y: 48, size: 5.4 , w: 84}, square: { x: 50, y: 48, size: 5.0 , w: 84} }
+            fx:
+              - { fx: beam, line: 1, after: -0.3, path: [[22, 78], [38, 78]], dur: 0.4, tall: { path: [[34, 66], [66, 66]] }, square: { path: [[22, 82], [38, 82]] } }
+              - { fx: beam, line: 2, word: { en: weak source, hi: कमज़ोर स्रोत }, after: -0.3, path: [[50, 78], [66, 78]], dur: 0.4, tall: { path: [[74, 74], [56, 82]] }, square: { path: [[50, 82], [66, 82]] } }
+            shade:
+              - { side: top, amt: 0.5, reach: 60 }
         say:
           - en: So here is your monthly check. Connect every review source under Connected accounts, so none is missing from the count.
             speak: { hi: "तो यह रही आपकी हर महीने की जाँच। कनेक्टेड अकाउंट्स में रिव्यू का हर स्रोत जोड़िए, ताकि गिनती से कोई छूटे नहीं।" }
             hi: तो यह रही आपकी हर महीने की जाँच। Connected accounts में रिव्यू का हर स्रोत जोड़िए, ताकि गिनती से कोई छूटे नहीं।
           - en: Read Last 28 days, source by source. Then read the complaints.
-            say_as: { read: present }
             speak: { hi: "लास्ट ट्वेंटी एट डेज़ को हर स्रोत के लिए अलग पढ़िए। फिर शिकायतें पढ़िए।" }
+            say_as: { read: present }
             hi: Last 28 days को हर स्रोत के लिए अलग पढ़िए। फिर शिकायतें पढ़िए।
           - en: And to know your fixes worked, watch the weak source. For Sunrise, success is the app's rating climbing, not the listing's.
             speak: { hi: "और सुधार काम आया या नहीं, यह जानने के लिए कमज़ोर स्रोत पर नज़र रखिए। सनराइज़ के लिए कामयाबी है ऐप की रेटिंग का चढ़ना, लिस्टिंग की नहीं।" }
@@ -304,13 +435,27 @@ chapters:
       - id: teaser
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Remember", hi: "याद रखिए" }
-            lines:
-              - { text: { en: "Count every review once.", hi: "हर रिव्यू एक बार गिनिए।" }, accent: { en: once, hi: एक बार }, line: 0 }
-              - { text: { en: "Read the low ones yourself.", hi: "कम स्टार वाले ख़ुद पढ़िए।" }, line: 0 }
-              - { text: { en: "Next: the AI says “price”. The reviews say something else", hi: "आगे: AI कहता है “दाम”। रिव्यू कुछ और कहते हैं" }, small: true, line: 1 }
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "Remember", hi: "याद रखिए" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: chatbot-happy, x: 82, y: 97, h: 56, line: 1, word: { en: confident answer, hi: यक़ीन से }, after: -0.4, enter: pop, front: true, acts: [{ do: hop, line: 1, word: { en: confident answer, hi: यक़ीन से }, amt: 5 }, { do: swap, line: 1, word: { en: different one, hi: कुछ और }, art: chatbot-worried }],
+                  tall: { x: 70, y: 90, h: 40 }, square: { x: 84, y: 98, h: 44 } }
+            words:
+              - { kind: line, line: 0, after: -0.1, text: { en: "Count every review once. Read the low ones yourself.", hi: "हर रिव्यू एक बार गिनिए। कम स्टार वाले ख़ुद पढ़िए।" }, accent: { en: once, hi: एक बार }, x: 50, y: 38, w: 84, size: 8, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 30, w: 86, size: 7.2 }, square: { x: 50, y: 32, w: 86, size: 6.4 } }
+              - { kind: count, line: 1, word: { en: three point four four, hi: चार चार }, after: -0.3, to: 3.44, decimals: 2, dur: 0.8, label: { en: "but complaints about what?", hi: "पर शिकायत किस बात की?" }, accent: { en: "what?", hi: "किस बात की?" }, x: 40, y: 32,
+                  tall: { x: 50, y: 28 }, square: { x: 40, y: 26 } }
+              - { kind: line, line: 1, word: { en: different one, hi: कुछ और }, after: 0.05, text: { en: "The reviews say otherwise", hi: "रिव्यू कुछ और कहते हैं" }, accent: { en: "The reviews say otherwise", hi: "रिव्यू कुछ और कहते हैं" }, x: 40, y: 60, size: 6.1, w: 74,
+                  tall: { x: 50, y: 52, size: 4.7 , w: 84}, square: { x: 44, y: 56, size: 4.0 , w: 82} }
+            fx:
+              - { fx: quake, line: 1, word: { en: different one, hi: कुछ और }, after: 0.08, amt: 0.8 }
+            shade:
+              - { side: top, amt: 0.45, reach: 55 }
         say:
           - en: Count every review once, source by source. And read the low ones yourself. Now no average can fool you.
             say_as: { read: present }

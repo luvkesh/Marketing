@@ -1,0 +1,49 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "a surprising choice, fit over fame"
+hook:
+  - ["storyteller, a famous star", "light, such a small goal"]
+  - ["slow, a let-down", "astonished, not even that"]
+priya:
+  - ["warm, back home", "clear, a goal"]
+  - ["clear, a budget", "plain, an example"]
+  - ["bright, excited", "thrilled, a big name", "leaning in, a choice"]
+fame-fit:
+  - ["knowing, the usual way", "dazzled, listing"]
+  - ["firm, the director's way", "clear, building piece by piece"]
+  - ["counting, three", "serious, what decides"]
+fit-points:
+  - ["proud, a score", "firm, not the AI", "steady, the same every time"]
+  - "clear, the biggest part"
+  - "clear, a careful measure"
+  - ["clear", "leaning in, notice", "surprised, nothing at all"]
+weak-strong:
+  - ["curious", "simple, the turn", "dry, famous names"]
+  - ["confident, a better way", "clear, building piece by piece"]
+  - ["counting", "plain"]
+ask-page:
+  - ["clear and helpful", "reassuring"]
+  - ["clear and helpful", "clear"]
+answer:
+  - ["inviting, look", "approving, no made-up names"]
+  - "clear and helpful"
+  - "reassuring, you decide"
+checks:
+  - ["firm, like a director", "probing"]
+  - ["probing", "firm, only a guess"]
+  - "probing, honest"
+  - "strict, back it goes"
+creators-page:
+  - "clear and helpful"
+  - ["clear", "simple"]
+  - ["dazzled, a big star", "deadpan, zero"]
+  - ["warm, a small one", "plain, small", "delighted, a perfect score"]
+why-fit:
+  - ["firm, do not trust it", "clear and helpful", "clear"]
+  - ["wry, the star", "plain, no match"]
+measure:
+  - ["steady, a routine", "clear", "clear", "clear"]
+  - "firm, fit not fame"
+  - ["confident, you can explain", "warm, the real proof"]
+next:
+  - ["proud, money saved", "firm, a line to remember"]
+  - ["bright, what comes next", "teasing, a choice"]

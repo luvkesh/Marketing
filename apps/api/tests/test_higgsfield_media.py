@@ -314,8 +314,24 @@ async def test_a_talking_clip_sends_the_face_and_the_voice_as_the_sdk_does() -> 
     fake = _talking_fake(
         [
             {"id": JOB_SET, "jobs": [{"status": "in_progress"}]},
-            {"id": JOB_SET, "jobs": [{"status": "completed", "results": {"raw": {"url": "https://files.example-cdn.com/out.mp4"}}}]},  # noqa: E501
-            {"id": JOB_SET, "jobs": [{"status": "completed", "results": {"raw": {"url": "https://files.example-cdn.com/out.mp4"}}}]},  # noqa: E501
+            {
+                "id": JOB_SET,
+                "jobs": [
+                    {
+                        "status": "completed",
+                        "results": {"raw": {"url": "https://files.example-cdn.com/out.mp4"}},
+                    }
+                ],
+            },
+            {
+                "id": JOB_SET,
+                "jobs": [
+                    {
+                        "status": "completed",
+                        "results": {"raw": {"url": "https://files.example-cdn.com/out.mp4"}},
+                    }
+                ],
+            },
         ]
     )
     provider = fake.provider()
@@ -362,8 +378,10 @@ async def test_a_talking_clip_needs_its_voice_and_a_refused_one_says_so() -> Non
     with pytest.raises(ValueError, match="WAV"):
         SpeechTrack(b"ID3", "audio/mpeg")
     with pytest.raises(ProviderRejectedError):
-        await _talking_fake([]).provider().start_video(
-            SPEAK, VideoRequest("x", seconds=5, speech=SpeechTrack(WAV)), "t"
+        await (
+            _talking_fake([])
+            .provider()
+            .start_video(SPEAK, VideoRequest("x", seconds=5, speech=SpeechTrack(WAV)), "t")
         )
     fake = _talking_fake([{"id": JOB_SET, "jobs": [{"status": "nsfw"}]}])
     state = await fake.provider().video_state(SPEAK, f"speak-{JOB_SET}")

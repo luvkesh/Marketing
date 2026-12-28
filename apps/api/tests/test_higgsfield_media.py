@@ -322,7 +322,7 @@ async def test_a_talking_clip_sends_the_face_and_the_voice_as_the_sdk_does() -> 
                         "results": {"raw": {"url": "https://files.example-cdn.com/out.mp4"}},
                     }
                 ],
-            },  # noqa: E501
+            },
             {
                 "id": JOB_SET,
                 "jobs": [
@@ -331,7 +331,7 @@ async def test_a_talking_clip_sends_the_face_and_the_voice_as_the_sdk_does() -> 
                         "results": {"raw": {"url": "https://files.example-cdn.com/out.mp4"}},
                     }
                 ],
-            },  # noqa: E501
+            },
         ]
     )
     provider = fake.provider()

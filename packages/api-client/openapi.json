@@ -38213,6 +38213,18 @@
             ],
             "title": "Description"
           },
+          "erased_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erased At"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -38230,6 +38242,25 @@
             "title": "Name",
             "type": "string"
           },
+          "own_voice": {
+            "default": false,
+            "description": "Videos with them speak in their voice.",
+            "title": "Own Voice",
+            "type": "boolean"
+          },
+          "person_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The member who is this person (Starring You).",
+            "title": "Person User Id"
+          },
           "photo_version_ids": {
             "items": {
               "format": "uuid",
@@ -38241,10 +38272,23 @@
           "status": {
             "enum": [
               "active",
-              "archived"
+              "archived",
+              "erased"
             ],
             "title": "Status",
             "type": "string"
+          },
+          "voice_consent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Consent At"
           }
         },
         "required": [
@@ -41387,6 +41431,29 @@
           "items"
         ],
         "title": "ReceivedOut",
+        "type": "object"
+      },
+      "RecordingUploadIn": {
+        "additionalProperties": false,
+        "properties": {
+          "filename": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          },
+          "size_bytes": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 20971520.0,
+            "title": "Size Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filename",
+          "size_bytes"
+        ],
+        "title": "RecordingUploadIn",
         "type": "object"
       },
       "RecoveryMessageOut": {
@@ -51408,6 +51475,98 @@
           "by_channel"
         ],
         "title": "SpendLineOut",
+        "type": "object"
+      },
+      "StarringYouIn": {
+        "additionalProperties": false,
+        "properties": {
+          "consent": {
+            "description": "This is me, and I read the consent aloud.",
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "photo_version_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Photo Version Ids",
+            "type": "array"
+          },
+          "recording_version_id": {
+            "format": "uuid",
+            "title": "Recording Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "photo_version_ids",
+          "recording_version_id",
+          "consent"
+        ],
+        "title": "StarringYouIn",
+        "type": "object"
+      },
+      "StarringYouOut": {
+        "description": "What the member needs to star in the brand's videos, and their twin if made.",
+        "properties": {
+          "consent_script": {
+            "description": "What to read aloud at the start of the recording.",
+            "title": "Consent Script",
+            "type": "string"
+          },
+          "max_photos": {
+            "title": "Max Photos",
+            "type": "integer"
+          },
+          "max_seconds": {
+            "title": "Max Seconds",
+            "type": "integer"
+          },
+          "min_seconds": {
+            "title": "Min Seconds",
+            "type": "integer"
+          },
+          "mine": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PresenterOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "talking": {
+            "description": "The person can say their lines on camera here.",
+            "title": "Talking",
+            "type": "boolean"
+          },
+          "turned_on": {
+            "description": "Own voices can be cloned and read here.",
+            "title": "Turned On",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "turned_on",
+          "talking",
+          "consent_script",
+          "min_seconds",
+          "max_seconds",
+          "max_photos",
+          "mine"
+        ],
+        "title": "StarringYouOut",
         "type": "object"
       },
       "StartIn": {
@@ -99426,6 +99585,75 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/presenters/{presenter_id}/erase": {
+      "post": {
+        "description": "Deletes the person's face and voice for good: their own voice at the provider, their\nphotos and recording. Videos already made stay until deleted. 409 ``presenter_in_use``\nwhile a video with them is being made; 503 ``voice_lab_unavailable`` when the voice\ncannot be deleted just now (nothing is deleted then).",
+        "operationId": "erase_presenter_api_v1_orgs__org_id__brands__brand_id__presenters__presenter_id__erase_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "presenter_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Presenter Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresenterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Erase Presenter",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/products": {
       "get": {
         "description": "By product code; one page at a time (``limit``, ``offset``), and ``/products/count``\nsays how many the same filters cover.",
@@ -110999,6 +111227,200 @@
         "summary": "Acknowledge Spend Check",
         "tags": [
           "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/starring-you": {
+      "get": {
+        "operationId": "starring_you_api_v1_orgs__org_id__brands__brand_id__starring_you_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StarringYouOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Starring You",
+        "tags": [
+          "video maker"
+        ]
+      },
+      "post": {
+        "description": "The signed-in member stars in the brand's videos: their photos and their own voice,\ncloned from a recording that starts with the consent script read aloud. 422\n``consent_required``, ``photo_unusable``, ``recording_unusable``, ``voice_refused``;\n409 ``already_starring``; 503 ``no_own_voice_provider``, ``voice_lab_unavailable``.",
+        "operationId": "add_starring_you_api_v1_orgs__org_id__brands__brand_id__starring_you_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StarringYouIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresenterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Starring You",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/starring-you/recording": {
+      "post": {
+        "description": "An upload ticket for the member's own voice recording (Starring You, ADR-045): one\nWAV file, checked like any upload, then used by ``POST .../starring-you``.",
+        "operationId": "start_recording_upload_api_v1_orgs__org_id__brands__brand_id__starring_you_recording_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordingUploadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetUploadStarted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Recording Upload",
+        "tags": [
+          "assets"
         ]
       }
     },

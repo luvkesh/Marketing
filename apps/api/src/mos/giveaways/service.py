@@ -39,6 +39,7 @@ from mos.community.models import CommunityComment
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.money import CurrencyCode, format_minor
+from mos.creative.models import AssetVersion, ChannelAdaptation
 from mos.giveaways import draw
 from mos.giveaways.models import MAX_EXCLUDED, MAX_WINNERS, Giveaway, GiveawayEntry, GiveawayPick
 from mos.integrations.models import IntegrationAccount
@@ -198,6 +199,41 @@ async def posts(session: AsyncSession, brand_id: UUID) -> list[Publication]:
             .limit(50)
         )
     )
+
+
+async def pictures(session: AsyncSession, publication_ids: list[UUID]) -> dict[UUID, UUID]:
+    """Each post's first picture: the first image among its adaptation's files, by the
+    type the file was found to be. A post with no picture is left out."""
+    if not publication_ids:
+        return {}
+    rows = (
+        await session.execute(
+            select(Publication.id, ChannelAdaptation.asset_version_ids)
+            .join(ChannelAdaptation, ChannelAdaptation.id == Publication.adaptation_id)
+            .where(Publication.id.in_(publication_ids))
+        )
+    ).all()
+    wanted = {v for _, ids in rows for v in ids}
+    images = (
+        set(
+            await session.scalars(
+                select(AssetVersion.id).where(
+                    AssetVersion.id.in_(wanted),
+                    func.coalesce(AssetVersion.detected_type, AssetVersion.declared_type).like(
+                        "image/%"
+                    ),
+                )
+            )
+        )
+        if wanted
+        else set()
+    )
+    out: dict[UUID, UUID] = {}
+    for pub_id, ids in rows:
+        first = next((v for v in ids if v in images), None)
+        if first is not None:
+            out[pub_id] = first
+    return out
 
 
 async def create(

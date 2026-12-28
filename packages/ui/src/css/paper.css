@@ -1,0 +1,165 @@
+/*
+ * The morning page, "The Daily Grow" (owner, 2026-12-28: "Morning page (Can be called the
+ * newspaper)"): a newspaper's front page in the app's own look. A masthead with the paper's
+ * name in the premium serif between two rules and the date line under it; stories in columns
+ * with a thin rule between them when the page column has room; each story a kicker (a small
+ * capital label), a serif headline and its body. One surface: stories are plain columns on
+ * the page's card, never boxes in a box (owner rule). Part of the library (styles.css imports
+ * it); shown on /css-lib under "Newspaper".
+ */
+
+@layer components {
+  /* The front page: one raised surface with the card lift. */
+  .mos-paper {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.25rem;
+    border-radius: 24px;
+    background: var(--mos-surface-raised);
+    box-shadow: var(--mos-lift);
+    color: var(--mos-text);
+  }
+  @media (min-width: 640px) {
+    .mos-paper {
+      padding: 1.75rem 2rem;
+    }
+  }
+
+  /* The masthead: the name between a heavy rule and a double rule, the date line under it. */
+  .mos-masthead {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 0 0.625rem;
+    border-top: 3px solid var(--mos-text);
+    border-bottom: 3px double var(--mos-text);
+    text-align: center;
+  }
+  .mos-masthead-name {
+    font-family: var(--font-premium);
+    font-weight: 400;
+    font-size: clamp(2.25rem, 7vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .mos-masthead-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1rem;
+    font-size: 0.8125rem;
+    color: var(--mos-text-muted);
+  }
+  /* Small rules between the parts of the date line, drawn, so a screen reader reads words only.
+     On a phone the parts stack, one to a line, with no rule. */
+  @media (max-width: 639.98px) {
+    .mos-masthead-line {
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+  @media (min-width: 640px) {
+    .mos-masthead-line > * + *::before {
+      content: "";
+      display: inline-block;
+      width: 1px;
+      height: 0.75em;
+      margin-right: 1rem;
+      vertical-align: -0.05em;
+      background: var(--mos-border);
+    }
+  }
+
+  /* Stories side by side when the page column has room, with a thin rule between them. */
+  .mos-paper-columns {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @container main (min-width: 44rem) {
+    .mos-paper-columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem 0;
+    }
+    .mos-paper-columns > .mos-story {
+      padding: 0 1.5rem;
+    }
+    .mos-paper-columns > .mos-story:nth-child(odd) {
+      padding-left: 0;
+    }
+    .mos-paper-columns > .mos-story:nth-child(even) {
+      padding-right: 0;
+      border-left: 1px solid var(--mos-border);
+    }
+  }
+  @container main (min-width: 64rem) {
+    .mos-paper-columns-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .mos-paper-columns-3 > .mos-story:nth-child(n) {
+      padding: 0 1.5rem;
+      border-left: 1px solid var(--mos-border);
+    }
+    .mos-paper-columns-3 > .mos-story:nth-child(3n + 1) {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .mos-paper-columns-3 > .mos-story:nth-child(3n) {
+      padding-right: 0;
+    }
+  }
+
+  /* One story: kicker, headline, body. A plain column, not a box. */
+  .mos-story {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+  /* The lead story spans the page, with a rule under it. */
+  .mos-story-lead {
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--mos-border);
+  }
+  .mos-story-kicker {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mos-accent-strong);
+  }
+  .mos-story-head {
+    font-family: var(--font-premium);
+    font-weight: 400;
+    font-size: 1.625rem;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .mos-story-lead .mos-story-head {
+    font-size: clamp(1.75rem, 4.5vw, 2.5rem);
+  }
+  .mos-story-body {
+    font-size: 0.9375rem;
+    color: var(--mos-text-muted);
+  }
+
+  /* A list of lines in a story: a thin rule under each, square ends. */
+  .mos-story-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .mos-story-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid
+      color-mix(in srgb, var(--mos-border) 70%, transparent);
+  }
+  .mos-story-row:last-child {
+    border-bottom: 0;
+  }
+}

@@ -291,6 +291,8 @@ jobs:
           for id in $IDS; do
             aws s3 sync "s3://$BUCKET/_takes/$id/" tools/video/.cache/voice/ --only-show-errors
           done
+          # What the Speak workflow had said in the course's two voices (mosvideo/spoken.py).
+          aws s3 sync "s3://$BUCKET/_spoken/" tools/video/.cache/spoken/ --only-show-errors
       - name: Speak every line first
         working-directory: tools/video
         # The sign-in above lasts one hour and the drawing takes longer: a line spoken now is

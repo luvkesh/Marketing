@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
+import { MoreFields } from "@/components/more-fields";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { GRID_SIZES, SPACINGS, band, failure, sentence, short, spacingLabel, where } from "@/lib/map-grid";
@@ -105,6 +106,81 @@ export default async function MapGrid({
   const demo = detail?.data_realm === "demo";
   const ready = setup.keywords.length > 0;
 
+  const settings = (
+        <section aria-label="Settings" className="grid gap-4 @[52rem]/main:grid-cols-2">
+          <Card className="flex flex-col gap-3" data-testid="map-grid-place">
+            <h2 className="font-semibold">Your business on Google</h2>
+            <p className="text-[0.875rem] text-fg-muted">
+              {setup.place_id ? "Picked. Search again to change it." : "Search for your business by name and town, then pick it."}
+            </p>
+            <form method="get" action={here} className="flex flex-wrap items-end gap-2">
+              {word ? <input type="hidden" name="word" value={word} /> : null}
+              <Field id="map-grid-find" label="Business name and town">
+                <Input id="map-grid-find" name="find" defaultValue={query.find ?? ""} minLength={2} maxLength={200} required />
+              </Field>
+              <Button type="submit" variant="secondary">
+                Search Google
+              </Button>
+            </form>
+            {found ? (
+              found.candidates.length ? (
+                <ul className="flex flex-col gap-2" data-testid="map-grid-candidates">
+                  {found.candidates.map((c) => (
+                    <li key={c.place_id} className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[0.875rem]">
+                        <span className="font-medium">{c.name}</span>
+                        <span className="block text-fg-muted">{c.address}</span>
+                      </span>
+                      <ActionForm
+                        action={pickPlace.bind(null, org, brand, c.place_id)}
+                        submitLabel={setup.place_id === c.place_id ? "Picked" : "This is us"}
+                        variant="secondary"
+                      />
+                    </li>
+                  ))}
+                  <li>
+                    <Credit />
+                  </li>
+                </ul>
+              ) : (
+                <p className="text-[0.875rem] text-fg-muted">Google found nothing by that name. Try the name on your shop sign.</p>
+              )
+            ) : null}
+          </Card>
+          <Card className="flex flex-col gap-3">
+            <h2 className="font-semibold">Words and grid</h2>
+            <ActionForm action={saveSetup.bind(null, org, brand)} submitLabel="Save">
+              <Field id="map-grid-keywords" label="Words customers search" hint="One per line, up to five. Leave your own name out.">
+                <Textarea id="map-grid-keywords" name="keywords" rows={4} defaultValue={setup.keywords.join("\n")} />
+              </Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field id="map-grid-size" label="Grid size">
+                  <Select id="map-grid-size" name="size" defaultValue={String(setup.size)}>
+                    {GRID_SIZES.map((n) => (
+                      <option key={n} value={n}>
+                        {n} by {n} ({n * n} points)
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field id="map-grid-spacing" label="Distance between points">
+                  <Select id="map-grid-spacing" name="spacing_m" defaultValue={String(setup.spacing_m)}>
+                    {SPACINGS.map((m) => (
+                      <option key={m} value={m}>
+                        {spacingLabel(m)}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              </div>
+              <p className="text-[0.8125rem] text-fg-muted">
+                The grid reaches {where(Math.floor(setup.size / 2) * setup.spacing_m, 0).replace(" north", "")} from your shop
+                each way.
+              </p>
+            </ActionForm>
+          </Card>
+        </section>
+  );
   return (
     <>
       <PageHeader
@@ -290,79 +366,13 @@ export default async function MapGrid({
       ) : null}
 
       {canWrite ? (
-        <section aria-label="Settings" className="mt-6 grid gap-4 @[52rem]/main:grid-cols-2">
-          <Card className="flex flex-col gap-3" data-testid="map-grid-place">
-            <h2 className="font-semibold">Your business on Google</h2>
-            <p className="text-[0.875rem] text-fg-muted">
-              {setup.place_id ? "Picked. Search again to change it." : "Search for your business by name and town, then pick it."}
-            </p>
-            <form method="get" action={here} className="flex flex-wrap items-end gap-2">
-              {word ? <input type="hidden" name="word" value={word} /> : null}
-              <Field id="map-grid-find" label="Business name and town">
-                <Input id="map-grid-find" name="find" defaultValue={query.find ?? ""} minLength={2} maxLength={200} required />
-              </Field>
-              <Button type="submit" variant="secondary">
-                Search Google
-              </Button>
-            </form>
-            {found ? (
-              found.candidates.length ? (
-                <ul className="flex flex-col gap-2" data-testid="map-grid-candidates">
-                  {found.candidates.map((c) => (
-                    <li key={c.place_id} className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[0.875rem]">
-                        <span className="font-medium">{c.name}</span>
-                        <span className="block text-fg-muted">{c.address}</span>
-                      </span>
-                      <ActionForm
-                        action={pickPlace.bind(null, org, brand, c.place_id)}
-                        submitLabel={setup.place_id === c.place_id ? "Picked" : "This is us"}
-                        variant="secondary"
-                      />
-                    </li>
-                  ))}
-                  <li>
-                    <Credit />
-                  </li>
-                </ul>
-              ) : (
-                <p className="text-[0.875rem] text-fg-muted">Google found nothing by that name. Try the name on your shop sign.</p>
-              )
-            ) : null}
-          </Card>
-          <Card className="flex flex-col gap-3">
-            <h2 className="font-semibold">Words and grid</h2>
-            <ActionForm action={saveSetup.bind(null, org, brand)} submitLabel="Save">
-              <Field id="map-grid-keywords" label="Words customers search" hint="One per line, up to five. Leave your own name out.">
-                <Textarea id="map-grid-keywords" name="keywords" rows={4} defaultValue={setup.keywords.join("\n")} />
-              </Field>
-              <div className="grid grid-cols-2 gap-3">
-                <Field id="map-grid-size" label="Grid size">
-                  <Select id="map-grid-size" name="size" defaultValue={String(setup.size)}>
-                    {GRID_SIZES.map((n) => (
-                      <option key={n} value={n}>
-                        {n} by {n} ({n * n} points)
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field id="map-grid-spacing" label="Distance between points">
-                  <Select id="map-grid-spacing" name="spacing_m" defaultValue={String(setup.spacing_m)}>
-                    {SPACINGS.map((m) => (
-                      <option key={m} value={m}>
-                        {spacingLabel(m)}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-              </div>
-              <p className="text-[0.8125rem] text-fg-muted">
-                The grid reaches {where(Math.floor(setup.size / 2) * setup.spacing_m, 0).replace(" north", "")} from your shop
-                each way.
-              </p>
-            </ActionForm>
-          </Card>
-        </section>
+        ready ? (
+          <MoreFields label="Change the business or words" className="mt-6">
+            {settings}
+          </MoreFields>
+        ) : (
+          <div className="mt-6">{settings}</div>
+        )
       ) : null}
 
       <div className="mt-6">

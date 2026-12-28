@@ -117,12 +117,14 @@ export default async function ClipMine({ params }: { params: Promise<{ org: stri
             </div>
             <ul className="mos-reel" aria-label="How a clip looks">
               {[
-                ["Why do small hotels lose money in the monsoon?", "Opens on a question"],
-                ["Never post your prices first", "Opens on a rule"],
-                ["Thirty days, one video a day", "Opens on a number"],
-              ].map(([hook, why]) => (
+                ["Why do small hotels lose money in the monsoon?", "Opens on a question", "/landing/plan/hotel-season.webp"],
+                ["Never post your prices first", "Opens on a rule", "/landing/plan/travel-team.webp"],
+                ["Thirty days, one video a day", "Opens on a number", "/landing/plan/travel-ad.webp"],
+              ].map(([hook, why, still]) => (
                 <li key={hook} className="mos-clip">
                   <span className="mos-clip-screen">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a small sample still from the app's own files */}
+                    <img src={still} alt="" width={560} height={560} loading="lazy" />
                     <span className="mos-clip-wait">
                       {hook}
                       <small>Captions follow each word</small>

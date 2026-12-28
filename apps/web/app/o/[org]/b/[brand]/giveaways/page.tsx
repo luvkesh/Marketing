@@ -40,95 +40,8 @@ export default async function Giveaways({ params }: { params: Promise<{ org: str
   const winners = drawn.reduce((n, g) => n + g.picks.filter((p) => p.status === "confirmed").length, 0);
   const entered = drawn.reduce((n, g) => n + g.entries, 0);
   const inAWeek = new Date(now.getTime() + 7 * 86_400_000).toISOString();
-  return (
+  const opener = (
     <>
-      <PageHeader
-        title="Lucky Draw"
-        description="Run a giveaway on one of your posts: people enter by commenting, the rules are checked for you, and the winner is picked in a way anyone can check."
-      />
-
-      <div role="region" aria-label="Your giveaways in numbers" className="mos-figures mb-4">
-        {(
-          [
-            ["Open now", open.length, Gift],
-            ["Drawn", drawn.length, Shuffle],
-            ["People who entered", entered, Users],
-            ["Winners confirmed", winners, Trophy],
-          ] as const
-        ).map(([label, value, Icon]) => (
-          <div key={label} className="mos-figure">
-            <span className="mos-figure-label">
-              <Icon className="mos-figure-icon" aria-hidden="true" />
-              {label}
-            </span>
-            <span className="mos-figure-value">{count(value)}</span>
-          </div>
-        ))}
-      </div>
-
-      <Card role="region" aria-labelledby="your-giveaways" className="mb-4 flex flex-col gap-3">
-        <h2 id="your-giveaways" className="font-medium">
-          Your giveaways
-        </h2>
-        {giveaways.length === 0 ? (
-          canMake ? (
-            <p className="mos-quiet">None yet. Open one below on a post you have published.</p>
-          ) : (
-            <EmptyState title="No giveaways yet">Giveaways your team opens appear here.</EmptyState>
-          )
-        ) : (
-          <ul className="grid gap-3 sm:grid-cols-2" data-testid="giveaways">
-            {giveaways.map((g) => {
-              const left = g.status === "open" ? timeLeft(g.closes_at, now) : null;
-              const winner = g.picks.find((p) => p.status === "confirmed") ?? g.picks.find((p) => p.status === "picked");
-              return (
-                <li key={g.id} data-testid="giveaway">
-                  <Link href={`${base}/${g.id}`} className="tile flex h-full gap-3 p-4">
-                    <span className="mos-cover w-24 shrink-0 self-start">
-                      <span className="mos-cover-art">
-                        <Art name={g.status === "drawn" ? "party-popper" : "gift"} size={40} />
-                      </span>
-                    </span>
-                    <span className="flex min-w-0 flex-col gap-1">
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium wrap-anywhere">{g.title}</span>
-                        <Badge tone={g.status === "open" ? "success" : "neutral"}>{GIVEAWAY_STATUS_LABEL[g.status]}</Badge>
-                        {g.data_realm === "demo" ? <Badge tone="warning">practice</Badge> : null}
-                      </span>
-                      <span className="text-sm wrap-anywhere">
-                        {g.prize}
-                        {g.prize_value_minor ? ` · worth ${prizeWorth(g.prize_value_minor, g.currency)}` : ""}
-                      </span>
-                      <span className="text-[0.8125rem] text-fg-muted">
-                        {CHANNEL[g.channel] ?? g.channel} ·{" "}
-                        {g.status === "open"
-                          ? (left ?? "Closed, ready to draw")
-                          : g.status === "drawn"
-                            ? `${count(g.entries)} entries${winner ? ` · ${winner.name}` : ""}`
-                            : "Called off"}
-                      </span>
-                      {g.status === "open" ? (
-                        <span
-                          className="mos-meter mt-1"
-                          style={{ "--at": windowDone(g.opens_at, g.closes_at, now) } as CSSProperties}
-                          role="img"
-                          aria-label={`Entries close ${dateOnly(g.closes_at, zone)}`}
-                        />
-                      ) : null}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </Card>
-
-      {canMake ? (
-        <Card role="region" aria-labelledby="new-giveaway" className="flex flex-col gap-3">
-          <h2 id="new-giveaway" className="font-medium">
-            Open a giveaway
-          </h2>
           <ul className="mos-quiet-rows">
             {(
               [
@@ -218,6 +131,98 @@ export default async function Giveaways({ params }: { params: Promise<{ org: str
               </MoreFields>
             </ActionForm>
           )}
+    </>
+  );
+  return (
+    <>
+      <PageHeader
+        title="Lucky Draw"
+        description="Run a giveaway on one of your posts: people enter by commenting, the rules are checked for you, and the winner is picked in a way anyone can check."
+      />
+
+      <div role="region" aria-label="Your giveaways in numbers" className="mos-figures mb-4">
+        {(
+          [
+            ["Open now", open.length, Gift],
+            ["Drawn", drawn.length, Shuffle],
+            ["People who entered", entered, Users],
+            ["Winners confirmed", winners, Trophy],
+          ] as const
+        ).map(([label, value, Icon]) => (
+          <div key={label} className="mos-figure">
+            <span className="mos-figure-label">
+              <Icon className="mos-figure-icon" aria-hidden="true" />
+              {label}
+            </span>
+            <span className="mos-figure-value">{count(value)}</span>
+          </div>
+        ))}
+      </div>
+
+      <Card role="region" aria-labelledby="your-giveaways" className="mb-4 flex flex-col gap-3">
+        <h2 id="your-giveaways" className="font-medium">
+          Your giveaways
+        </h2>
+        {giveaways.length === 0 ? (
+          canMake ? (
+            <p className="mos-quiet">None yet. Open one below on a post you have published.</p>
+          ) : (
+            <EmptyState title="No giveaways yet">Giveaways your team opens appear here.</EmptyState>
+          )
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2" data-testid="giveaways">
+            {giveaways.map((g) => {
+              const left = g.status === "open" ? timeLeft(g.closes_at, now) : null;
+              const winner = g.picks.find((p) => p.status === "confirmed") ?? g.picks.find((p) => p.status === "picked");
+              return (
+                <li key={g.id} data-testid="giveaway">
+                  <Link href={`${base}/${g.id}`} className="tile flex h-full gap-3 p-4">
+                    <span className="mos-cover w-24 shrink-0 self-start">
+                      <span className="mos-cover-art">
+                        <Art name={g.status === "drawn" ? "party-popper" : "gift"} size={40} />
+                      </span>
+                    </span>
+                    <span className="flex min-w-0 flex-col gap-1">
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium wrap-anywhere">{g.title}</span>
+                        <Badge tone={g.status === "open" ? "success" : "neutral"}>{GIVEAWAY_STATUS_LABEL[g.status]}</Badge>
+                        {g.data_realm === "demo" ? <Badge tone="warning">practice</Badge> : null}
+                      </span>
+                      <span className="text-sm wrap-anywhere">
+                        {g.prize}
+                        {g.prize_value_minor ? ` · worth ${prizeWorth(g.prize_value_minor, g.currency)}` : ""}
+                      </span>
+                      <span className="text-[0.8125rem] text-fg-muted">
+                        {CHANNEL[g.channel] ?? g.channel} ·{" "}
+                        {g.status === "open"
+                          ? (left ?? "Closed, ready to draw")
+                          : g.status === "drawn"
+                            ? `${count(g.entries)} entries${winner ? ` · ${winner.name}` : ""}`
+                            : "Called off"}
+                      </span>
+                      {g.status === "open" ? (
+                        <span
+                          className="mos-meter mt-1"
+                          style={{ "--at": windowDone(g.opens_at, g.closes_at, now) } as CSSProperties}
+                          role="img"
+                          aria-label={`Entries close ${dateOnly(g.closes_at, zone)}`}
+                        />
+                      ) : null}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Card>
+
+      {canMake ? (
+        <Card role="region" aria-labelledby="new-giveaway" className="flex flex-col gap-3">
+          <h2 id="new-giveaway" className="font-medium">
+            Open a giveaway
+          </h2>
+          {giveaways.length ? <MoreFields label="Open another giveaway">{opener}</MoreFields> : opener}
         </Card>
       ) : null}
     </>

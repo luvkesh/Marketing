@@ -1,5 +1,5 @@
 import { Field, Input, PageHeader, Select } from "@mos/ui";
-import { CircleSlash, Clock, Send } from "lucide-react";
+import { CircleCheck, CircleSlash, CircleX, Clock, type LucideIcon, Send, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -294,6 +294,22 @@ export default async function ReviewMagnet({ params }: { params: Promise<{ org: 
           {asks.length === 0 ? (
             <Quiet title="No asks yet">Once it is on, each order that arrives shows here with what happened.</Quiet>
           ) : (
+            <>
+            <div className="mos-figures" aria-label="The latest orders by what happened">
+              {ASK_ORDER.filter((st) => asks.some((a) => a.status === st)).map((st) => {
+                const Icon = ASK_ICON[st];
+                return (
+                  <div key={st} className="mos-figure">
+                    <span className="mos-figure-label">
+                      <Icon className="mos-figure-icon" aria-hidden="true" />
+                      {ASK_STATUS[st].label}
+                    </span>
+                    <span className="mos-figure-value">{asks.filter((a) => a.status === st).length}</span>
+                  </div>
+                );
+              })}
+            </div>
+            <MoreFields label="See each order">
             <ul className="mos-quiet-rows" data-testid="review-asks">
               {asks.map((a) => {
                 const s = ASK_STATUS[a.status];
@@ -314,12 +330,25 @@ export default async function ReviewMagnet({ params }: { params: Promise<{ org: 
                 );
               })}
             </ul>
+            </MoreFields>
+            </>
           )}
         </section>
       </div>
     </>
   );
 }
+
+/** The order outcomes are counted in, and the icon of each. */
+const ASK_ORDER = ["sent", "planned", "sending", "skipped", "cancelled", "failed"] as const;
+const ASK_ICON: Record<(typeof ASK_ORDER)[number], LucideIcon> = {
+  sent: CircleCheck,
+  planned: Clock,
+  sending: Send,
+  skipped: CircleSlash,
+  cancelled: CircleX,
+  failed: TriangleAlert,
+};
 
 /** Ask outcomes as small tags: only the ones that need a look are coloured. */
 const TAG_TONE: Record<string, "good" | "warning" | undefined> = { success: "good", danger: "warning", warning: "warning" };

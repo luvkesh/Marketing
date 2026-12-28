@@ -64,6 +64,7 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
   const offered = new Set(packs.map((p) => p.adaptation_id));
   const choosable = approved.filter((a) => !offered.has(a.id));
 
+  const allDemo = packs.length > 0 && packs.every((p) => p.data_realm === "demo");
   return (
     <>
       <PageHeader
@@ -101,6 +102,7 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
         <h2 id="your-choice" className="font-medium">
           {me.joined ? "You are sharing" : "Share posts from your own accounts?"}
         </h2>
+        {me.joined ? null : (
         <ul className="mos-quiet-rows">
           {(
             [
@@ -118,6 +120,7 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
             </li>
           ))}
         </ul>
+        )}
         <div>
           {me.joined ? (
             <ActionForm action={setJoined.bind(null, org, brand, false)} submitLabel="Stop sharing" pendingLabel="Leaving…" variant="secondary" />
@@ -129,9 +132,16 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
       </Card>
 
       <Card role="region" aria-labelledby="posts" className="mb-4 flex flex-col gap-3">
-        <h2 id="posts" className="font-medium">
-          Posts to share
-        </h2>
+        <div className="flex items-center gap-2">
+          <h2 id="posts" className="font-medium">
+            Posts to share
+          </h2>
+          {allDemo ? (
+            <span className="mos-tag" data-tone="demo">
+              Sample posts
+            </span>
+          ) : null}
+        </div>
         {canOffer ? (
           <Disclosure label="Offer a post to the team" openLabel="Hide the offer form" keepMounted defaultOpen={packs.length === 0}>
             <div className="flex flex-col gap-3 pt-2">
@@ -175,7 +185,7 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
         {packs.length === 0 ? (
           <p className="mos-quiet">{canOffer ? "No posts to share yet. Offer an approved post above." : "No posts to share yet. Posts your team offers appear here."}</p>
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-testid="share-packs">
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="share-packs">
             {packs.map((p) => {
               const picture = p.asset_version_ids[0] ? `/o/${org}/b/${brand}/assets/versions/${p.asset_version_ids[0]}/file` : null;
               return (
@@ -199,9 +209,9 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <ChannelTile channel={p.channel} size={20} />
                     <span className="min-w-0 font-medium wrap-anywhere">{p.title}</span>
-                    {p.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+                    {p.data_realm === "demo" && !allDemo ? <Badge tone="warning">Demo data</Badge> : null}
                   </div>
-                  <p className="line-clamp-4 text-sm whitespace-pre-line wrap-anywhere">{p.message || "No words suggested."}</p>
+                  <p className="line-clamp-2 text-sm text-fg-muted wrap-anywhere">{wordsAfterTitle(p.message, p.title) || "No words suggested."}</p>
                   <p className="flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem] text-fg-muted">
                     <span className="inline-flex items-center">
                       <MousePointerClick className="mos-figure-icon" aria-hidden="true" />
@@ -218,16 +228,16 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
                       </span>
                     ) : null}
                   </p>
-                  <p className="text-[0.8125rem] text-fg-muted wrap-anywhere">
-                    Links lead to {shortAddress(p.url)}.
+                  <p className="flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem] text-fg-muted wrap-anywhere">
+                    <span className="inline-flex items-center">
+                      <Link2 className="mos-figure-icon" aria-hidden="true" />
+                      <span className="sr-only">Links lead to </span>
+                      {shortAddress(p.url)}
+                    </span>
                     {p.post_url ? (
-                      <>
-                        {" "}
-                        <a className="text-accent hover:underline" href={p.post_url} target="_blank" rel="noreferrer">
-                          See the post on {p.channel}
-                        </a>
-                        .
-                      </>
+                      <a className="text-accent hover:underline" href={p.post_url} target="_blank" rel="noreferrer">
+                        See the post
+                      </a>
                     ) : null}
                   </p>
                   {!me.joined ? null : p.my_link ? (
@@ -302,4 +312,10 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
       ) : null}
     </>
   );
+}
+
+/** A post's words without its first line when that line is already the card's name. */
+function wordsAfterTitle(message: string, title: string): string {
+  const [first, ...rest] = message.trim().split("\n");
+  return first?.trim() === title.trim() ? rest.join(" ").trim() : message;
 }

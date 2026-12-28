@@ -18,6 +18,9 @@ cases:
     - key: home
       description: 'Home: what needs your attention today and how the brand is doing.'
       record: false
+    - key: daily
+      description: 'The Daily Grow: the business on one page each morning: yesterday''s numbers, money, where sales came from, what waits for you and today''s plan.'
+      record: false
     - key: approvals
       description: 'Approvals: things the AI asked to do that wait for a person to say yes or no.'
       record: false
@@ -605,6 +608,9 @@ cases:
     pages: &marketer_pages
     - key: home
       description: 'Home: what needs your attention today and how the brand is doing.'
+      record: false
+    - key: daily
+      description: 'The Daily Grow: the business on one page each morning: yesterday''s numbers, money, where sales came from, what waits for you and today''s plan.'
       record: false
     - key: approvals
       description: 'Approvals: things the AI asked to do that wait for a person to say yes or no.'

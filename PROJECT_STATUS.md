@@ -2721,6 +2721,11 @@ Last updated: 2026-12-20 · Current phase: **P8 Optimization (planned 2026-12-17
 - Owner must supply: a Google Maps Platform API key with Places API (New) on and billing set up, as GitHub secret `GOOGLE_PLACES_API_KEY`, then "Apply staging infrastructure". Until then only test data runs.
 - Left: MG.4 weekly check, MG.5 competitors on the grid. Not yet run against Google.
 
+### Redesign of the 15 new feature pages (2026-12-28, thread "Redesign the new feature pages", PR 656, no migration)
+- Owner 07:52Z "the designs are not as they should be"; 09:04Z "Nothing should be text-heavy"; 13:23Z "proceed." to the 15 pictures. One shared library part, the Feature kit (`packages/ui/src/css/kit.css`, shown on /css-lib): panels, live dot, picture tiles, bars with the usual line, figures with icons, quiet icon rows, lead board, week of calls, quiz phone preview, tags (one "Sample" per list). Pages: Spark Radar, The Daily Grow, Lead Hunter, First Hello (comments and reviews; channel logo on every row, typical reply time with "—" when unknown), Starring You (incl. A week of videos), Clip Mine, Review Magnet, Chat-Click Ads, Form Funnel, Praise Posts, Team Megaphone, Fan Photos, Quiz Hook, Lucky Draw, Map Grid. Every testid and block the feature threads asked to keep is kept.
+- Verified: web vitest 241 files / 2298 tests, typecheck, lint on changed files, local e2e for daily, radar, lead-hunter, first-hello, review-magnet, praise-posts, map-grid, fan-photos, starring-you, video-week. Pictures: project files feature-redesign/all-15/.
+- Not done: Reviews' "Last 28 days" card and the per-review First Hello line keep their older look.
+
 ## Outstanding
 - P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`).
 - P0-05 register developer apps and start business verification with Meta, Google (Google Ads API Explorer or Basic access on the sign-in Cloud project, since developer tokens were sunset on 2026-09-09; OAuth consent), LinkedIn and X. These reviews are the longest external lead time.

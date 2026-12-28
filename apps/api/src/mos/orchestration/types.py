@@ -1354,3 +1354,22 @@ class OrderReadingsReport(BaseModel):
     brands: int = 0
     written: int = 0
     failed_rounds: int = 0
+
+
+# --- Lead Hunter's scheduled hunt and follow-up alerts (mos.leads.hunter) -------------------
+
+LEAD_HUNTS_SCHEDULE_ID = "lead-hunts"
+
+
+class LeadHuntsRound(BaseModel):
+    brands: int = 0
+    found: int = 0
+    alerted: int = 0
+
+
+class LeadHuntsReport(BaseModel):
+    organizations: int = 0
+    brands: int = 0
+    found: int = 0
+    alerted: int = 0
+    failed_rounds: int = 0

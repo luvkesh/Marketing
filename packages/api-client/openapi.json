@@ -25853,6 +25853,30 @@
             "title": "First Seen At",
             "type": "string"
           },
+          "follow_up_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When to get back to them.",
+            "title": "Follow Up At"
+          },
+          "follow_up_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up Note"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -25972,6 +25996,8 @@
           "checked_at",
           "owner_id",
           "note",
+          "follow_up_at",
+          "follow_up_note",
           "data_realm",
           "recent_signals"
         ],
@@ -26068,6 +26094,30 @@
             "format": "date-time",
             "title": "First Seen At",
             "type": "string"
+          },
+          "follow_up_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When to get back to them.",
+            "title": "Follow Up At"
+          },
+          "follow_up_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up Note"
           },
           "id": {
             "format": "uuid",
@@ -26181,6 +26231,8 @@
           "checked_at",
           "owner_id",
           "note",
+          "follow_up_at",
+          "follow_up_note",
           "data_realm"
         ],
         "title": "HuntedLeadOut",
@@ -26203,6 +26255,31 @@
               }
             ],
             "title": "Budget"
+          },
+          "follow_up_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When to get back to them, with its time zone; null clears it.",
+            "title": "Follow Up At"
+          },
+          "follow_up_note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up Note"
           },
           "need": {
             "anyOf": [
@@ -26314,6 +26391,14 @@
             },
             "description": "Leads in each stage, by data realm (live and demo never mix).",
             "title": "Counts",
+            "type": "object"
+          },
+          "due": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Follow-ups whose time has come, by data realm.",
+            "title": "Due",
             "type": "object"
           },
           "last_hunt": {
@@ -91782,7 +91867,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads": {
       "get": {
-        "description": "The brand's leads in one stage (or all), newest signal first, with the count in each\nstage. Demo leads are listed only with ``realm=demo``.",
+        "description": "The brand's leads in one stage (or all), newest signal first, with the count in each\nstage; ``due=true`` lists only follow-ups whose time has come, soonest first. Demo leads\nare listed only with ``realm=demo``.",
         "operationId": "list_hunted_leads_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads_get",
         "parameters": [
           {
@@ -91854,6 +91939,16 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "due",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Due",
+              "type": "boolean"
             }
           }
         ],

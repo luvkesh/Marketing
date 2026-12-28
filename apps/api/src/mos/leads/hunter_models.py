@@ -57,6 +57,7 @@ SIGNAL_SOURCES = ("comment", "consent", "note", "person")
 MAX_NOTE = 1_000
 MAX_NEED = 500
 MAX_EXCERPT = 300
+MAX_FOLLOW_UP = 300
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -91,6 +92,15 @@ class Lead(IdMixin, TimestampMixin, Base):
             "(stage_by = 'person') = (staged_by IS NOT NULL)", name="person_stage_has_person"
         ),
         CheckConstraint("signals >= 1", name="has_signal"),
+        CheckConstraint("follow_up_note IS NULL OR follow_up_at IS NOT NULL", name="note_has_time"),
+        # Follow-ups that are due, soonest first.
+        Index(
+            "ix_lead_follow_up",
+            "organization_id",
+            "brand_id",
+            "follow_up_at",
+            postgresql_where=sql_text("follow_up_at IS NOT NULL"),
+        ),
         # The list by stage, newest signal first.
         Index(
             "ix_lead_stage",
@@ -126,8 +136,11 @@ class Lead(IdMixin, TimestampMixin, Base):
     budget: Mapped[str] = mapped_column(String(10))
     checked_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
     checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    # The team member who follows them up.
+    # The team member who follows them up, when, and what to do (Lead Hunter part 2). The
+    # owner (or everyone who manages contacts) is alerted once the time has come.
     owner_id: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    follow_up_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    follow_up_note: Mapped[str | None] = mapped_column(String(MAX_FOLLOW_UP))
     note: Mapped[str | None] = mapped_column(String(MAX_NOTE))
     data_realm: Mapped[str] = mapped_column(String(10))
 

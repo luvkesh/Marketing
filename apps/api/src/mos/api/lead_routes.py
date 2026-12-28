@@ -268,6 +268,8 @@ class HuntedLeadOut(BaseModel):
     checked_at: datetime | None
     owner_id: UUID | None
     note: str | None
+    follow_up_at: datetime | None = Field(description="When to get back to them.")
+    follow_up_note: str | None
     data_realm: str
 
 
@@ -290,6 +292,9 @@ class HuntedLeadsOut(BaseModel):
         description="Leads in each stage, by data realm (live and demo never mix)."
     )
     last_hunt: LeadHuntOut | None
+    due: dict[str, int] = Field(
+        description="Follow-ups whose time has come, by data realm.", default_factory=dict
+    )
     rules: list[str] = [signals.RULE, stages.RULE]
 
 
@@ -304,6 +309,10 @@ class HuntedLeadPatch(BaseModel):
     budget: Budget | None = None
     note: str | None = Field(default=None, max_length=hunter_models.MAX_NOTE)
     owner_id: UUID | None = None
+    follow_up_at: datetime | None = Field(
+        default=None, description="When to get back to them, with its time zone; null clears it."
+    )
+    follow_up_note: str | None = Field(default=None, max_length=hunter_models.MAX_FOLLOW_UP)
     stage: Literal["watching", "checking", "ready", "won", "lost", "auto"] | None = Field(
         default=None, description="A person's stage; auto hands it back to the stage rule."
     )
@@ -329,11 +338,15 @@ async def list_hunted_leads(
     stage: Stage | None = None,
     realm: Literal["live", "demo", "test"] = "live",
     limit: Annotated[int, Query(ge=1, le=hunter.MAX_LISTED)] = 50,
+    due: bool = False,
 ) -> Any:
     """The brand's leads in one stage (or all), newest signal first, with the count in each
-    stage. Demo leads are listed only with ``realm=demo``."""
+    stage; ``due=true`` lists only follow-ups whose time has come, soonest first. Demo leads
+    are listed only with ``realm=demo``."""
     async with tenant_session(s.ctx, maker) as session:
-        found = await hunter.listed(session, s.brand_id, stage=stage, realm=realm, limit=limit)
+        found = await hunter.listed(
+            session, s.brand_id, stage=stage, realm=realm, limit=limit, due_only=due
+        )
         return HuntedLeadsOut(
             leads=[hunted_out(lead) for lead in found.leads],
             counts=found.counts,
@@ -342,6 +355,7 @@ async def list_hunted_leads(
                 if found.last_hunt
                 else None
             ),
+            due=found.due,
         )
 
 

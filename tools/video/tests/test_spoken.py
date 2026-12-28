@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import threading
 import urllib.error
 from itertools import pairwise
 from pathlib import Path
@@ -158,12 +159,16 @@ def test_another_listener_steps_in_when_googles_does_not_answer(monkeypatch: pyt
         raise spoken.Spent("today's 20 requests are used up")
 
     monkeypatch.setattr(spoken, "patient", spent)
+    monkeypatch.setattr(spoken, "_away", threading.Event())
     monkeypatch.setattr(spoken.hear, "ready", lambda lang="en": False)
     with pytest.raises(spoken.Spent):
         spoken.write_down([_tone(1.0)])
     monkeypatch.setattr(spoken.hear, "ready", lambda lang="en": lang == "hi")
     monkeypatch.setattr(spoken.hear, "transcribe", lambda x, rate, lang="en": f"{lang} {len(x) / rate:.0f} s")
     assert spoken.write_down([_tone(1.0), _tone(2.0)]) == ["hi 1 s", "hi 2 s"]
+    # It is not asked again in this run: every try would be waited for, line by line.
+    monkeypatch.setattr(spoken, "patient", lambda *_, **__: pytest.fail("asked again"))
+    assert spoken.write_down([_tone(3.0)]) == ["hi 3 s"]
 
 
 def test_a_pause_mark_read_aloud_is_wrong() -> None:

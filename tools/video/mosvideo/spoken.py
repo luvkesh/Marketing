@@ -23,6 +23,7 @@ import io
 import json
 import re
 import subprocess
+import threading
 import time
 import unicodedata
 import urllib.error
@@ -399,8 +400,13 @@ def alike(said: str, heard: str) -> float:
     return max(difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() if a else 1.0 for a, b in pairs)
 
 
+_away = threading.Event()  # Google's listener did not answer: this run does not ask it again
+
+
 def write_down(recorded: list[Audio]) -> list[str]:
-    """What a Gemini model hears in each of some Hindi takes."""
+    """What a Gemini model hears in each of some Hindi takes, or Whisper when it is away."""
+    if _away.is_set():
+        return [hear.transcribe(x, RATE, "hi") for x in recorded]
     ask: list[dict[str, Any]] = [
         {
             "text": f"Here are {len(recorded)} short recordings in Hindi. Write down exactly what is said in each, "
@@ -428,7 +434,8 @@ def write_down(recorded: list[Audio]) -> list[str]:
         if not hear.ready("hi"):
             raise
         print(f"{LISTENER} does not listen ({e}): Whisper does", flush=True)
-        return [hear.transcribe(x, RATE, "hi") for x in recorded]
+        _away.set()
+        return write_down(recorded)
     text = "".join(p.get("text", "") for p in answer["candidates"][0]["content"]["parts"])
     out = [str(t) for t in json.loads(text)]
     return [*out, *[""] * len(recorded)][: len(recorded)]

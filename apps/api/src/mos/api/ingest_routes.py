@@ -24,6 +24,7 @@ from mos.commerce.customers import CustomerIn, org_calling_code
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.recovery import service as recovery
+from mos.review_asks import service as review_asks
 from mos.tenancy.models import Organization
 from mos.vault.secrets import Keyring
 
@@ -290,6 +291,8 @@ async def receive_orders(body: OrdersIn, caller: Caller, request: Request, maker
         await _audit(caller, received, "orders", session)
         # Referrals, loyalty points (backlog H.2.2, H.2.3) and finished checkouts.
         await recovery.orders_arrived(session, caller.ctx, caller.brand_id)
+        # One review ask per order (Review Magnet), the same way for every customer.
+        await review_asks.orders_arrived(session, caller.ctx, caller.brand_id, keyring)
     return _out(received)
 
 

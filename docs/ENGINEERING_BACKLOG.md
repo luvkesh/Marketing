@@ -1056,6 +1056,17 @@ Owner 2026-12-20: "Add an option to create multi lingual and multi currency cont
 | L.5 | Ads from a market: a draft for a market version starts with the market's places and language | S | L.1, L.3 | browser test |
 | L.6 | Landing page and story video show the local reach (landing and film threads) | S | L.1–L.5 merged | owner's review |
 
+## Review Magnet and Praise Posts (task level, 2026-12-28)
+
+Owner 2026-12-28 ("All 10 are good", on the second ranked list of ideas): **Review Magnet** asks every customer for a Google review after an order, with a one-tap link; **Praise Posts** turns 5-star reviews into post pictures and a "wall of love" for the business's website.
+
+Google's rules (support.google.com/contributionpolicy/answer/7400114, read 2026-12-28): no incentives for reviews (payment, discounts, free goods or services), no discouraging negative reviews or "selectively solicit positive reviews", no pressure. The review link comes from the Business Profile's "Get more reviews" (support.google.com/business/answer/16816815). Showing reviews (partnermarketinghub.withgoogle.com, customer reviews): a review belongs to its writer and needs their permission before use in ads, websites or print (ask by replying to the review); say "on Google", never "Google rating"; an "as of" date with an overall rating; no stars beside Google's name or logo. Meta (template categorization): a feedback request about a specific order may be a utility template; a generic one, or one with promotion, is marketing.
+
+| ID | Task | Size | Depends on | Acceptance |
+|---|---|---|---|---|
+| RM.1 | Review Magnet: `mos.review_asks`, one rule per brand (channel, approved WhatsApp template or email, review link on a Google host, delay 1 h to 60 days, quiet hours, gap 0 to 365 days), no audience field; one ask per order after the rule first started, planned when orders arrive (API holds the customer reference key); the message must contain the link and no incentive or "good review" words (checked on save, turn on and each send); sent as one email campaign or WhatsApp broadcast per round through the gateway by the customer follow-ups worker; page `/review-magnet` | M | H.3.3, 6.5.3, 6.6.2 | every order is asked the same way; no consent, no contact or asked within the gap is skipped with the reason. **Built** (migration 0460) |
+| RM.2 | Praise Posts: permission per review recorded by a person (asked by reply, given how), 4–5 star reviews drawn as post pictures from a built-in layout (exact words or a trimmed excerpt, name as the reviewer allows), "wall of love" public page and embed for the website showing permitted reviews only | M | EG.2, 4.2.3 | a review without permission is never drawn or shown. Built (migration 0461): `mos.praise`, page `/praise-posts`, public wall `/pay/love/<token>` (the one page that may be framed). The yes is recorded by a person only (agents refused), with how it was given; words must be a part of the review word for word; pictures draw Latin and Devanagari letters and emoji (Hind + Noto Emoji, `hind` text slots; `picture_letters` otherwise; the API image installs libfribidi0 for Raqm shaping) and say "on Google"; demo reviews never reach the wall; withdrawn quotes leave the wall at once. Not built: asking by reply from this page (the Reviews page replies), a wall switch-off or new token, logos on pictures |
+
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |
 |---|---|---|

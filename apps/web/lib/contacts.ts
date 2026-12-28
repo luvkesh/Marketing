@@ -147,6 +147,7 @@ export const SOURCE_LABEL: Record<string, string> = {
   import: "imported",
   form: "sign-up form",
   whatsapp: "wrote to the brand on WhatsApp",
+  ad_form: "sent the form in an ad",
 };
 
 export const sourceLabel = (source: string): string => SOURCE_LABEL[source] ?? source;

@@ -149,6 +149,12 @@ cases:
     - key: reviews
       description: 'Reviews: what customers say on Google and the app stores, and your replies.'
       record: false
+    - key: review-magnet
+      description: 'Review Magnet: after every order, each customer is asked for a Google review with a one-tap link, the same way for everyone.'
+      record: false
+    - key: praise-posts
+      description: 'Praise Posts: happy customers'' reviews, with their yes, as post pictures and a wall of love for your website.'
+      record: false
     - key: listing
       description: 'Google listing: offers, opening hours and photos on your Google Business Profile.'
       record: false
@@ -730,6 +736,12 @@ cases:
       record: false
     - key: reviews
       description: 'Reviews: what customers say on Google and the app stores, and your replies.'
+      record: false
+    - key: review-magnet
+      description: 'Review Magnet: after every order, each customer is asked for a Google review with a one-tap link, the same way for everyone.'
+      record: false
+    - key: praise-posts
+      description: 'Praise Posts: happy customers'' reviews, with their yes, as post pictures and a wall of love for your website.'
       record: false
     - key: listing
       description: 'Google listing: offers, opening hours and photos on your Google Business Profile.'

@@ -299,8 +299,9 @@ async def test_lead_hunter_notes_each_lead_and_a_refusal_keeps_it(
         raise ProblemError(404, "not_found", "no such contact")
 
     monkeypatch.setattr(lead_signals, "note_contact_signal", refuses)
-    monkeypatch.setattr(twin(), "clock", lambda: noon(first + timedelta(days=10)))
-    await read_leads(t, account, first + timedelta(days=5), first + timedelta(days=9))
+    # 0 to 3 leads a day: nine more days so a run of empty days can't hide the check.
+    monkeypatch.setattr(twin(), "clock", lambda: noon(first + timedelta(days=14)))
+    await read_leads(t, account, first + timedelta(days=5), first + timedelta(days=13))
     assert len(await rows(test_db, t)) > len(kept)
 
 

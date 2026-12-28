@@ -61,12 +61,11 @@ resource "aws_security_group" "nat" {
 # Amazon Linux with IP forwarding and masquerading; no SSH key, IMDSv2 only. EC2 automatic
 # recovery restarts it on another host (same ENI, same address) if the hardware fails.
 resource "aws_instance" "nat" {
-  ami                         = data.aws_ssm_parameter.nat_ami.value
-  instance_type               = var.nat_instance_type
-  subnet_id                   = aws_subnet.public[0].id
-  vpc_security_group_ids      = [aws_security_group.nat.id]
-  associate_public_ip_address = true
-  source_dest_check           = false
+  ami                    = data.aws_ssm_parameter.nat_ami.value
+  instance_type          = var.nat_instance_type
+  subnet_id              = aws_subnet.public[0].id
+  vpc_security_group_ids = [aws_security_group.nat.id]
+  source_dest_check      = false
   metadata_options {
     http_tokens = "required"
   }
@@ -82,7 +81,10 @@ resource "aws_instance" "nat" {
   user_data                   = <<-EOT
     #!/bin/bash
     set -euo pipefail
-    dnf install -y iptables-services
+    # The Elastic IP (aws_eip.nat_instance) is its only public address, attached just after
+    # launch: wait for it before reaching the package mirror.
+    for _ in $(seq 1 60); do dnf install -y iptables-services && break; sleep 10; done
+    rpm -q iptables-services
     echo "net.ipv4.ip_forward = 1" > /etc/sysctl.d/90-nat.conf
     sysctl -p /etc/sysctl.d/90-nat.conf
     iface=$(ip route show default | awk '{print $5; exit}')

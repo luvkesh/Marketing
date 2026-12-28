@@ -13,6 +13,7 @@ fixture: academy-inbox
 music: bright
 narrator: heart
 icon: inbox
+title_after: airport
 sources:
   - { title: "AutoGrow X product behaviour: Inbox sorting (How the inbox is sorted, Why a person), Comments & messages community manager (AI suggestions, What the AI may see and do)", url: "https://marketing.aertrip.com/" }
 
@@ -20,41 +21,122 @@ chapters:
   - id: challenge
     title: { en: "The one message in forty", hi: "चालीस में वह एक मैसेज" }
     scenes:
+      # The hook: a race. Forty messages, and one family that cannot wait.
+      - id: open
+        type: motion
+        motion:
+          template: story
+          data:
+            set: helpdesk
+            tag: { en: "Sunrise Holidays, Monday 9 a.m. · an example", hi: "Sunrise Holidays, सोमवार सुबह 9 बजे · एक उदाहरण" }
+            camera:
+              - { x: 50, y: 46, zoom: 1.16, narrow: { x: 50, y: 50, zoom: 1.0 } }
+              - { line: 0, word: { en: One of them, hi: उनमें से एक }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: priya-worried, x: 84, y: 97, h: 66, enter: fade, acts: [{ do: shake, line: 0, word: { en: Forty, hi: चालीस }, after: 0.6, amt: 1.0 }, { do: hop, line: 0, word: { en: Find it, hi: उसे ढूँढिए }, amt: 4 }],
+                  tall: { x: 74, y: 86, h: 44 }, square: { x: 84, y: 98, h: 52 } }
+            words:
+              - { kind: count, line: 0, word: { en: Forty, hi: चालीस }, after: -0.2, to: 40, dur: 1.2, label: { en: "messages waiting", hi: "मैसेज इंतज़ार में" }, x: 22, y: 30, until: { line: 0, word: { en: One of them, hi: उनमें से एक }, after: -0.2 },
+                  tall: { x: 30, y: 24 }, square: { x: 22, y: 26 } }
+              - { kind: line, line: 0, word: { en: Find it, hi: उसे ढूँढिए }, after: -0.2, text: { en: "Find it before nine.", hi: "नौ बजे से पहले उसे ढूँढिए।" }, accent: { en: before nine, hi: नौ बजे से पहले }, x: 34, y: 30, w: 64, size: 8.4,
+                  tall: { x: 50, y: 24, w: 86, size: 8.4 }, square: { x: 34, y: 24, w: 62, size: 6.4 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: Forty, hi: चालीस }, after: -0.1, n: 20, cols: 5, dur: 1.6, from: [84, 60], wall: [4, 46, 66, 34], keep: 14, choose: { line: 0, word: { en: One of them, hi: उनमें से एक }, after: -0.1 }, hold: [36, 64], big: 20,
+                  post: { art: set-airport, with: family, text: { en: "Stuck at Goa\nairport", hi: "गोवा एयरपोर्ट\nपर फँसे" }, size: 96 },
+                  tall: { cols: 4, wall: [4, 36, 92, 24], hold: [34, 56], big: 26 }, square: { cols: 4, wall: [4, 40, 66, 32], hold: [36, 64], big: 22 } }
+              - { fx: quake, line: 0, word: { en: One of them, hi: उनमें से एक }, after: 0.6, amt: 0.8 }
+            shade:
+              - { side: left, amt: 0.4, reach: 70, tall: { side: top, reach: 55 } }
+        say:
+          - en: Forty messages came in over the weekend. One of them is from a family stranded at an airport. Find it before nine.
+            hi: वीकेंड में चालीस मैसेज आए। उनमें से एक एयरपोर्ट पर फँसे एक परिवार का है। नौ बजे से पहले उसे ढूँढिए।
       - id: hook
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "Sunrise Holidays, Monday 9 a.m. (example)", hi: "Sunrise Holidays, सोमवार सुबह 9 बजे (उदाहरण)" }
-            title: { en: "Waiting since Friday's email", hi: "शुक्रवार के ईमेल के बाद से इंतज़ार में" }
-            value: 40
-            label: { en: "comments, WhatsApp messages and reviews", hi: "कमेंट, WhatsApp मैसेज और रिव्यू" }
-            line: 0
-            bars:
-              - { label: { en: "Thanks and praise", hi: "धन्यवाद और तारीफ़" }, value: 22, text: { en: "22", hi: "22" }, line: 1 }
-              - { label: { en: "Questions", hi: "सवाल" }, value: 14, text: { en: "14", hi: "14" }, line: 1 }
-              - { label: { en: "Complaints", hi: "शिकायतें" }, value: 3, text: { en: "3", hi: "3" }, line: 1 }
-              - { label: { en: "A family stuck at Goa airport", hi: "गोवा एयरपोर्ट पर अटका एक परिवार" }, value: 1, text: { en: "1", hi: "1" }, best: true, line: 2 }
-            source: "Example numbers"
+            set: helpdesk
+            tag: { en: "Sunrise Holidays, Monday 9 a.m. · example numbers", hi: "Sunrise Holidays, सोमवार सुबह 9 बजे · उदाहरण के आँकड़े" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-mail, x: 14, y: 90, h: 18, enter: fade, acts: [{ do: hop, line: 0, word: { en: went out, hi: गया }, amt: 5 }], tall: { x: 22, y: 84, h: 14 }, square: { x: 14, y: 94, h: 14 } }
+              - { art: icon-message-circle, x: 30, y: 90, h: 18, line: 0, word: { en: forty comments, hi: चालीस कमेंट }, enter: drop, tall: { x: 40, y: 84, h: 14 }, square: { x: 30, y: 94, h: 14 } }
+              - { art: icon-smartphone, x: 46, y: 90, h: 18, line: 0, word: { en: WhatsApp, hi: मैसेज और }, enter: drop, tall: { x: 58, y: 84, h: 14 }, square: { x: 46, y: 94, h: 14 } }
+              - { art: icon-star, x: 62, y: 90, h: 18, line: 0, word: { en: reviews, hi: रिव्यू }, enter: drop, tall: { x: 76, y: 84, h: 14 }, square: { x: 62, y: 94, h: 14 } }
+              - { art: support-agent, x: 84, y: 97, h: 62, enter: fade, acts: [{ do: tilt, line: 1, word: { en: Three are, hi: तीन शिकायतें }, rot: -4 }, { do: tilt, line: 1, word: { en: you know, hi: पहचानते }, rot: 0 }],
+                  tall: { x: 80, y: 72, h: 44 }, square: { x: 84, y: 98, h: 48 } }
+            words:
+              - { kind: count, line: 0, word: { en: forty comments, hi: चालीस कमेंट }, after: -0.2, to: 40, dur: 1.2, label: { en: "comments, messages and reviews", hi: "कमेंट, मैसेज और रिव्यू" }, x: 40, y: 34, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 30 }, square: { x: 46, y: 30 } }
+              - { kind: count, line: 1, after: 0.0, to: 22, dur: 0.8, label: { en: "thanks and praise", hi: "धन्यवाद और तारीफ़" }, x: 16, y: 40, tall: { x: 38, y: 28 }, square: { x: 24, y: 28 } }
+              - { kind: count, line: 1, word: { en: simple questions, hi: आसान सवाल }, to: 14, dur: 0.8, label: { en: "questions", hi: "सवाल" }, x: 40, y: 40, tall: { x: 38, y: 44 }, square: { x: 62, y: 28 } }
+              - { kind: count, line: 1, word: { en: Three are, hi: तीन शिकायतें }, to: 3, dur: 0.5, label: { en: "complaints", hi: "शिकायतें" }, accent: { en: complaints, hi: शिकायतें }, x: 64, y: 40, tall: { x: 38, y: 60 }, square: { x: 24, y: 58 } }
+              - { kind: card, line: 1, word: { en: example numbers, hi: उदाहरण }, icon: lightbulb, text: { en: "Example numbers", hi: "आँकड़े उदाहरण के" }, x: 40, y: 64, w: 40, size: 4.4, tall: { x: 36, y: 72, w: 54, size: 4.0 }, square: { x: 62, y: 58, w: 40, size: 3.6 } }
+            fx:
+              - { fx: dust, line: 0, word: { en: reviews, hi: रिव्यू }, after: 0.3, at: [46, 90], tall: { at: [58, 84] }, square: { at: [46, 94] } }
+            shade:
+              - { side: left, amt: 0.5, reach: 75, tall: { side: top, reach: 60 } }
         say:
           - en: Your May email went out on Friday. It is Monday, nine in the morning, and forty comments, WhatsApp messages and reviews are waiting.
             speak: { hi: "आपका मई वाला ईमेल शुक्रवार को गया। आज सोमवार है, सुबह के नौ बजे हैं, और चालीस कमेंट, व्हाट्सऐप मैसेज और रिव्यू इंतज़ार में हैं।" }
             hi: आपका मई वाला ईमेल शुक्रवार को गया। आज सोमवार है, सुबह के नौ बजे हैं, और चालीस कमेंट, WhatsApp मैसेज और रिव्यू इंतज़ार में हैं।
           - en: Most are thanks and simple questions. Three are complaints. These are example numbers, but you know this morning.
             hi: ज़्यादातर धन्यवाद और आसान सवाल हैं। तीन शिकायतें हैं। आँकड़े उदाहरण के हैं, पर ऐसी सुबह आप पहचानते हैं।
+      - id: airport
+        type: motion
+        motion:
+          template: story
+          data:
+            set: airport
+            tag: { en: "An example · Goa airport, 8:40 a.m.", hi: "एक उदाहरण · गोवा एयरपोर्ट, सुबह 8:40" }
+            camera:
+              - { x: 30, y: 56, zoom: 1.24, narrow: { x: 50, y: 58, zoom: 1.08 } }
+              - { line: 0, word: { en: Miss that, hi: वह एक छूट }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: family, x: 26, y: 97, h: 66, enter: fade, acts: [{ do: shake, line: 0, word: { en: never came, hi: आया ही नहीं }, after: 0.1, amt: 1.2 }, { do: dim, line: 0, word: { en: nothing else, hi: बाक़ी सारे }, to: 0.2 }],
+                  tall: { x: 50, y: 86, h: 50 }, square: { x: 22, y: 98, h: 50 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: Goa airport, hi: गोवा एयरपोर्ट }, after: -0.5, side: left, text: { en: "At Goa airport. Driver never came. Two kids.", hi: "गोवा एयरपोर्ट पर हैं। ड्राइवर आया ही नहीं। दो बच्चे हैं।" }, accent: { en: Driver never came., hi: ड्राइवर आया ही नहीं। }, x: 70, y: 32, w: 66, size: 6, dur: 1.6, dots: 0.25,
+                  tall: { x: 50, y: 26, w: 84, size: 5.6 }, square: { x: 64, y: 26, w: 62, size: 4.8 } }
+              - { kind: stamp, line: 0, word: { en: nothing else, hi: बाक़ी सारे }, after: -0.1, text: { en: "Cannot wait", hi: "रुक नहीं सकता" }, x: 66, y: 66, size: 9, rot: -6,
+                  tall: { x: 50, y: 48, size: 7.6 }, square: { x: 70, y: 64, size: 6 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: nothing else, hi: बाक़ी सारे }, after: 0.05, amt: 1.1 }
+              - { fx: burst, line: 0, word: { en: nothing else, hi: बाक़ी सारे }, after: 0.08, at: [66, 66], color: "#ff8a70", size: 32, over: true, tall: { at: [50, 48] }, square: { at: [70, 64] } }
+            shade:
+              - { side: right, amt: 0.5, reach: 70, tall: { side: top, reach: 60 } }
+        say:
           - en: And one is from a family at Goa airport, whose driver never came. Miss that one, and nothing else you answer today will matter.
             hi: और एक मैसेज गोवा एयरपोर्ट पर खड़े एक परिवार का है, जिनका ड्राइवर आया ही नहीं। वह एक छूट गया, तो आज के बाक़ी सारे जवाब बेमानी हैं।
       - id: summary-trap
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "What the AI sends back (example)", hi: "AI क्या लौटाता है (उदाहरण)" }
-            lines:
-              - { text: { en: "You ask: “Sum these up for me.”", hi: "आप कहते हैं: “इनका सार बता दो।”" }, line: 0 }
-              - { text: { en: "“Customers are mostly happy…", hi: "“ग्राहक ज़्यादातर ख़ुश हैं…" }, line: 1 }
-              - { text: { en: "…one had a transfer issue.”", hi: "…एक को गाड़ी की दिक़्क़त हुई।”" }, accent: { en: a transfer issue, hi: गाड़ी की दिक़्क़त }, line: 2 }
-              - { text: { en: "That was the family at Goa airport", hi: "यह वही गोवा एयरपोर्ट वाला परिवार था" }, small: true, line: 3 }
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "What the AI sends back · an example", hi: "AI क्या लौटाता है · एक उदाहरण" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 3, after: -0.3, x: 46, y: 48, zoom: 1.06, dur: 1.0, narrow: { x: 50, y: 48, zoom: 1.06 } }
+            cast:
+              - { art: chatbot-happy, x: 80, y: 98, h: 72, enter: fade, front: true, shadow: false, acts: [{ do: hop, line: 1, after: -0.1, amt: 4 }, { do: swap, line: 3, word: { en: stranded, hi: अटका }, art: chatbot-worried }, { do: shake, line: 3, word: { en: stranded, hi: अटका }, after: 0.1 }],
+                  tall: { x: 70, y: 94, h: 44 }, square: { x: 84, y: 99, h: 46 } }
+            words:
+              - { kind: bubble, line: 0, after: 0.1, side: right, text: { en: "Sum these up for me.", hi: "इनका सार बता दो।" }, x: 32, y: 30, w: 56, size: 5.4, dur: 1.0, dots: 0.15, until: { line: 1, after: -0.2 },
+                  tall: { x: 40, y: 24, w: 66, size: 5.2 }, square: { x: 34, y: 20, w: 50, size: 4.4 } }
+              - { kind: bubble, line: 1, after: -0.1, side: right, text: { en: "Customers are mostly happy. A few asked about prices…", hi: "ग्राहक ज़्यादातर ख़ुश हैं। कुछ ने दाम पूछे…" }, x: 38, y: 28, w: 68, size: 5.2, dur: 1.6, dots: 0.2,
+                  tall: { x: 50, y: 38, w: 84, size: 5 }, square: { x: 36, y: 42, w: 56, size: 4.4 } }
+              - { kind: bubble, line: 2, after: -0.1, side: right, text: { en: "…and one had a transfer issue.", hi: "…और एक को गाड़ी की दिक़्क़त हुई।" }, accent: { en: a transfer issue, hi: गाड़ी की दिक़्क़त }, x: 38, y: 54, w: 68, size: 5.2, dur: 1.2, dots: 0.2,
+                  tall: { x: 50, y: 52, w: 84, size: 5 }, square: { x: 36, y: 62, w: 56, size: 4.4 } }
+              - { kind: line, line: 3, word: { en: transfer issue, hi: दिक़्क़त बन }, text: { en: "That was the family", hi: "यही वह परिवार था" }, accent: { en: "That was the family", hi: "यही वह परिवार था" }, x: 38, y: 78, size: 6.5, w: 70,
+                  tall: { x: 50, y: 64, size: 5.7 , w: 84}, square: { x: 38, y: 82, size: 5.2 , w: 70} }
+            fx:
+              - { fx: quake, line: 3, word: { en: transfer issue, hi: दिक़्क़त बन }, after: 0.05, amt: 1.0 }
+              - { fx: steam, line: 0, after: -3, at: [97, 60], amt: 0.4 }
+            shade:
+              - { side: left, amt: 0.55, reach: 75, tall: { side: top, reach: 65 } }
         say:
           - en: So you ask an AI to sum them up. And here is the trap.
             speak: { hi: "तो आप ए आई से कहते हैं, इनका सार बता दो। और यहीं जाल है।" }
@@ -68,21 +150,29 @@ chapters:
       - id: paragraph-vs-list
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two kinds of summary", hi: "दो तरह के सार" }
-            left:
-              label: { en: A paragraph, hi: एक पैराग्राफ़ }
-              text: { en: "“Customers are mostly happy. A few asked about prices, and one had a transfer issue.”", hi: "“ग्राहक ज़्यादातर ख़ुश हैं। कुछ ने दाम पूछे, और एक को गाड़ी की दिक़्क़त हुई।”" }
-              note: { en: "The emergency became “an issue”", hi: "इमरजेंसी बन गई “एक दिक़्क़त”" }
-              line: 0
-            right:
-              label: { en: A sorted list, hi: छँटी हुई लिस्ट }
-              text: { en: "Needs a person: 1, quoted in full. Complaints: 3. Questions: 14. Praise: 22.", hi: "इंसान चाहिए: 1, हूबहू। शिकायतें: 3। सवाल: 14। तारीफ़: 22।" }
-              accent: { en: quoted in full, hi: हूबहू }
-              line: 1
-            verdict: { text: { en: "Sort first. Summarise the rest.", hi: "पहले छाँटिए। सार बाक़ी का बनाइए।" }, line: 1 }
-            source: "Example summaries"
+            set: office
+            tag: { en: "Two kinds of summary", hi: "दो तरह के सार" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya, x: 84, y: 97, h: 64, enter: fade, acts: [{ do: shake, line: 0, after: 0.6 }, { do: swap, line: 1, word: { en: own words, hi: अपने शब्दों }, art: priya-happy }, { do: hop, line: 1, word: { en: own words, hi: अपने शब्दों }, after: 0.1, amt: 4 }],
+                  tall: { x: 74, y: 88, h: 46 }, square: { x: 84, y: 98, h: 50 } }
+            words:
+              - { kind: bubble, line: 0, after: -0.3, side: right, text: { en: "Mostly happy. A few asked about prices. One transfer issue.", hi: "ज़्यादातर ख़ुश। कुछ ने दाम पूछे। एक को गाड़ी की दिक़्क़त।" }, x: 38, y: 40, w: 66, size: 4.8, dur: 1.0, dots: 0.1, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 32, w: 84, size: 4.6 }, square: { x: 38, y: 38, w: 62, size: 4.2 } }
+              - { kind: stamp, line: 0, after: 0.6, text: { en: "Not a summary", hi: "यह सार नहीं" }, x: 38, y: 66, size: 8, rot: -6, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 52, size: 7 }, square: { x: 38, y: 64, size: 6 } }
+              - { kind: line, line: 1, word: { en: own words, hi: अपने शब्दों }, after: 0.3, text: { en: "Urgent first, in their words.", hi: "ज़रूरी सबसे ऊपर, उन्हीं के शब्दों में।" }, accent: { en: in their words, hi: उन्हीं के शब्दों में }, x: 38, y: 24, w: 70, size: 6.4,
+                  tall: { x: 50, y: 26, w: 86, size: 6 }, square: { x: 38, y: 22, w: 66, size: 5.2 } }
+            fx:
+              - { fx: quake, line: 0, after: 0.65, amt: 0.6 }
+              - { fx: posts, line: 1, after: -0.1, n: 20, cols: 5, dur: 1.4, from: [84, 60], wall: [4, 36, 66, 44], keep: 6, choose: { line: 1, word: { en: the urgent, hi: ज़रूरी मैसेज }, after: -0.1 }, hold: [36, 60], big: 22,
+                  post: { art: set-airport, with: family, text: { en: "“Driver never\ncame. Two kids.”", hi: "“ड्राइवर आया ही\nनहीं। दो बच्चे।”" }, size: 96 },
+                  tall: { cols: 4, wall: [4, 38, 92, 30], hold: [40, 56], big: 28 }, square: { cols: 4, wall: [4, 34, 66, 40], hold: [36, 60], big: 24 } }
+            shade:
+              - { side: left, amt: 0.5, reach: 75, tall: { side: top, reach: 60 } }
         say:
           - en: A good summary is not a paragraph.
             hi: अच्छा सार पैराग्राफ़ नहीं होता।
@@ -95,14 +185,30 @@ chapters:
       - id: order
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Most urgent first", hi: "सबसे ज़रूरी सबसे पहले" }
-            steps:
-              - { icon: bell, title: { en: Needs a person, hi: इंसान चाहिए }, note: { en: "Legal, press, safety, refunds", hi: "क़ानूनी, प्रेस, सुरक्षा, रिफ़ंड" }, best: true, line: 0 }
-              - { icon: message-circle, title: { en: Complaints, hi: शिकायतें }, note: { en: "Angrier by the hour", hi: "हर घंटे और नाराज़" }, line: 1 }
-              - { icon: lightbulb, title: { en: Questions, hi: सवाल }, note: { en: "A booking may wait", hi: "शायद बुकिंग इंतज़ार में" }, line: 2 }
-              - { icon: star, title: { en: The rest, hi: बाक़ी }, note: { en: "Thanks, praise", hi: "धन्यवाद, तारीफ़" }, line: 3 }
+            set: helpdesk
+            tag: { en: "Most urgent first", hi: "सबसे ज़रूरी सबसे पहले" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: family, x: 14, y: 97, h: 46, line: 0, word: { en: First, hi: सबसे पहले }, after: -0.2, enter: rise, acts: [{ do: glow, line: 0, word: { en: only a person, hi: सिर्फ़ कोई }, to: 0.7 }],
+                  tall: { x: 27, y: 74, h: 34 }, square: { x: 14, y: 98, h: 32 } }
+              - { art: dad-angry, x: 38, y: 97, h: 50, line: 1, after: -0.2, enter: rise, acts: [{ do: shake, line: 1, word: { en: angrier, hi: और नाराज़ }, amt: 1.6 }, { do: hop, line: 1, word: { en: by the hour, hi: हर घंटे }, amt: 4 }],
+                  tall: { x: 73, y: 74, h: 36 }, square: { x: 38, y: 98, h: 36 } }
+              - { art: customer-student, x: 62, y: 97, h: 50, line: 2, after: -0.2, enter: rise, acts: [{ do: hop, line: 2, word: { en: booking, hi: बुकिंग }, amt: 4 }],
+                  tall: { x: 27, y: 97, h: 36 }, square: { x: 62, y: 98, h: 36 } }
+              - { art: grandparents, x: 86, y: 97, h: 46, line: 3, after: -0.3, enter: rise, idle: breathe,
+                  tall: { x: 73, y: 97, h: 34 }, square: { x: 86, y: 98, h: 32 } }
+            words:
+              - { kind: stamp, style: luggage, tone: good, rot: -3, line: 0, word: { en: First, hi: सबसे पहले }, after: 0.1, text: { en: "1 Needs a person", hi: "1 इंसान चाहिए" }, accent: { en: Needs a person, hi: इंसान चाहिए }, x: 50, y: 30, size: 5.8, until: { line: 1, after: -0.2 }, tall: { x: 50, y: 28, size: 4.8 }, square: { x: 50, y: 26, size: 4.3 } }
+              - { kind: stamp, style: luggage, tone: good, rot: -3, line: 1, after: 0.1, text: { en: "2 Complaints", hi: "2 शिकायतें" }, x: 50, y: 30, size: 5.8, until: { line: 2, after: -0.2 }, tall: { x: 50, y: 28, size: 4.8 }, square: { x: 50, y: 26, size: 4.3 } }
+              - { kind: stamp, style: luggage, tone: good, rot: -3, line: 2, after: 0.1, text: { en: "3 Questions", hi: "3 सवाल" }, x: 50, y: 30, size: 5.8, until: { line: 3, after: -0.2 }, tall: { x: 50, y: 28, size: 4.8 }, square: { x: 50, y: 26, size: 4.3 } }
+              - { kind: stamp, style: luggage, tone: good, rot: -3, line: 3, after: 0.0, text: { en: "4 The rest", hi: "4 बाक़ी" }, x: 50, y: 30, size: 5.8, tall: { x: 50, y: 28, size: 4.8 }, square: { x: 50, y: 26, size: 4.3 } }
+            fx:
+              - { fx: burst, line: 0, word: { en: only a person, hi: सिर्फ़ कोई }, after: 0.1, at: [14, 70], size: 26, tall: { at: [27, 62] }, square: { at: [14, 80] } }
+            shade:
+              - { side: top, amt: 0.55, reach: 60 }
         say:
           - en: Sort the way an emergency room does. First, anything only a person may handle. Legal threats, the press, safety, refunds.
             hi: वैसे छाँटिए जैसे अस्पताल की इमरजेंसी में होता है। सबसे पहले वह सब, जो सिर्फ़ कोई इंसान सँभाल सकता है। क़ानूनी धमकी, प्रेस, सुरक्षा, रिफ़ंड।
@@ -137,14 +243,41 @@ chapters:
       - id: rule-misses
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "A rule reads words, not meaning", hi: "नियम शब्द पढ़ता है, मतलब नहीं" }
-            lines:
-              - { text: { en: "“…I want a refund…”  Caught.", hi: "“…मुझे रिफ़ंड चाहिए…”  पकड़ा गया।" }, line: 0 }
-              - { text: { en: "“…consumer court…”  Caught.", hi: "“…कंज़्यूमर कोर्ट…”  पकड़ा गया।" }, line: 0 }
-              - { text: { en: "“Driver never came. Two kids.”  Missed.", hi: "“ड्राइवर आया ही नहीं। दो बच्चे।”  छूट गया।" }, accent: { en: "Missed.", hi: "छूट गया।" }, line: 1 }
-              - { text: { en: "So meaning needs a second reader", hi: "इसलिए मतलब को चाहिए दूसरा पढ़ने वाला" }, small: true, line: 2 }
+            set: library
+            tag: { en: "A rule reads words, not meaning", hi: "नियम शब्द पढ़ता है, मतलब नहीं" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, after: -0.3, x: 58, y: 48, zoom: 1.1, dur: 1.0, narrow: { x: 50, y: 50, zoom: 1.0 } }
+              - { line: 2, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 0.9 }
+            cast:
+              - { art: inspector, x: 16, y: 97, h: 72, enter: fade, acts: [{ do: hop, line: 0, word: { en: refund, hi: रिफ़ंड }, amt: 4 }, { do: hop, line: 0, word: { en: court, hi: कोर्ट }, amt: 4 }, { do: tilt, line: 1, word: { en: not one, hi: एक भी }, rot: -8 }, { do: leave, line: 2, word: { en: second reader, hi: दूसरा पढ़ने }, after: -0.4, to: left }],
+                  tall: { x: 22, y: 86, h: 44 }, square: { x: 16, y: 98, h: 54 } }
+              - { art: hero-community, x: 30, y: 97, h: 56, line: 2, word: { en: An AI, hi: जिसे दिशा }, after: -0.3, enter: left, acts: [{ do: hop, line: 2, word: { en: you direct, hi: दिशा आप }, amt: 4 }],
+                  tall: { x: 26, y: 86, h: 36 }, square: { x: 22, y: 98, h: 44 } }
+              - { art: director-chair, x: 50, y: 97, h: 38, line: 2, word: { en: then you, hi: फिर आप }, after: -0.2, enter: drop, idle: none,
+                  tall: { x: 66, y: 86, h: 26 }, square: { x: 52, y: 98, h: 30 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: refund, hi: रिफ़ंड }, after: -0.4, side: right, text: { en: "…I want a refund…", hi: "…मुझे रिफ़ंड चाहिए…" }, accent: { en: refund, hi: रिफ़ंड }, x: 46, y: 24, w: 46, size: 5, dur: 0.8, dots: 0.1, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 22, w: 66, size: 4.8 }, square: { x: 46, y: 18, w: 40, size: 4 } }
+              - { kind: stamp, style: board, tone: good, line: 0, word: { en: refund, hi: रिफ़ंड }, after: 0.4, text: { en: Caught, hi: पकड़ा }, x: 80, y: 24, size: 4.4, until: { line: 1, after: -0.2 },
+                  tall: { x: 76, y: 30, size: 4.0 }, square: { x: 80, y: 18, size: 3.4 } }
+              - { kind: bubble, line: 0, word: { en: court, hi: कोर्ट }, after: -0.4, side: right, text: { en: "…consumer court…", hi: "…कंज़्यूमर कोर्ट…" }, accent: { en: court, hi: कोर्ट }, x: 46, y: 48, w: 46, size: 5, dur: 0.8, dots: 0.1, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 38, w: 66, size: 4.8 }, square: { x: 46, y: 36, w: 40, size: 4 } }
+              - { kind: stamp, style: board, tone: good, line: 0, word: { en: court, hi: कोर्ट }, after: 0.4, text: { en: Caught, hi: पकड़ा }, x: 80, y: 48, size: 4.4, until: { line: 1, after: -0.2 },
+                  tall: { x: 76, y: 46, size: 4.0 }, square: { x: 80, y: 36, size: 3.4 } }
+              - { kind: bubble, line: 1, word: { en: At Goa, hi: गोवा एयरपोर्ट }, after: -0.4, side: right, text: { en: "At Goa airport. Driver never came. Two kids.", hi: "गोवा एयरपोर्ट पर हैं। ड्राइवर आया ही नहीं। दो बच्चे।" }, x: 58, y: 30, w: 70, size: 5.6, dur: 1.6, dots: 0.15, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 26, w: 84, size: 5.2 }, square: { x: 56, y: 26, w: 62, size: 4.6 } }
+              - { kind: stamp, style: board, line: 1, word: { en: not one, hi: एक भी }, after: -0.1, text: { en: Missed, hi: छूट गया }, x: 62, y: 56, size: 7.4, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 50, size: 6.7 }, square: { x: 60, y: 54, size: 5.6 } }
+              - { kind: line, line: 2, word: { en: meaning needs, hi: मतलब समझने }, after: -0.2, text: { en: "Meaning needs a second reader.", hi: "मतलब को चाहिए दूसरा पढ़ने वाला।" }, accent: { en: second reader, hi: दूसरा पढ़ने वाला }, x: 70, y: 36, w: 70, size: 7,
+                  tall: { x: 50, y: 26, w: 84, size: 7 }, square: { x: 72, y: 32, w: 50, size: 5.4 } }
+            fx:
+              - { fx: quake, line: 1, word: { en: not one, hi: एक भी }, after: 0.05, amt: 1.0 }
+              - { fx: burst, line: 2, word: { en: then you, hi: फिर आप }, after: 0.2, at: [50, 80], size: 30, tall: { at: [66, 74] }, square: { at: [52, 84] } }
+            shade:
+              - { side: right, amt: 0.5, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: A rule is fast, and it never gets tired. The word refund, caught. The word court, caught.
             hi: नियम तेज़ है, और कभी थकता नहीं। रिफ़ंड शब्द आया, पकड़ा गया। कोर्ट शब्द आया, पकड़ा गया।
@@ -158,28 +291,61 @@ chapters:
   - id: direct
     title: { en: "Tell the AI what it must not touch", hi: "AI को बताइए कि किसे छूना नहीं है" }
     scenes:
-      - id: weak-strong
+      - id: vague
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two ways to ask for a summary", hi: "सार माँगने के दो तरीक़े" }
-            left:
-              label: { en: Vague, hi: अधूरा }
-              text: { en: "“Summarise my messages.”", hi: "“मेरे मैसेज का सार बताओ।”" }
-              note: { en: "The AI decides what matters", hi: "क्या ज़रूरी है, यह AI तय करता है" }
-              line: 0
-            right:
-              label: { en: Directed, hi: साफ़ दिशा }
-              text: { en: "“Sort what is waiting into: needs a person, complaint, question, praise, spam. Quote every needs-a-person message in full. Count the rest. Promise nothing.”", hi: "“जो इंतज़ार में है, उसे छाँटो: इंसान चाहिए, शिकायत, सवाल, तारीफ़, स्पैम। इंसान चाहिए वाला हर मैसेज हूबहू दिखाओ। बाक़ी गिन दो। कोई वादा मत करो।”" }
-              accent: { en: Quote every needs-a-person message in full, hi: हूबहू दिखाओ }
-              line: 1
-            verdict: { text: { en: "Groups, order, untouched, counts", hi: "समूह, क्रम, बिना छेड़े, गिनती" }, line: 2 }
-            source: "Example brief"
+            set: night-desk
+            set_at: { y: 78 }
+            tag: { en: "A vague brief", hi: "एक अधूरा ब्रीफ़" }
+            camera:
+              - { x: 60, y: 52, zoom: 1.1, narrow: { x: 50, y: 56, zoom: 1.04 } }
+            cast:
+              - { art: chatbot-happy, x: 78, y: 98, h: 72, front: true, shadow: false, acts: [{ do: hop, line: 0, word: { en: decide what, hi: तय करता }, amt: 5 }, { do: tilt, line: 0, word: { en: keep for yourself, hi: अपने पास }, rot: -6 }],
+                  tall: { x: 62, y: 86, h: 52 }, square: { x: 84, y: 99, h: 46 } }
+            words:
+              - { kind: bubble, line: 0, after: -0.2, side: right, text: { en: "Summarise my messages.", hi: "मेरे मैसेज का सार बताओ।" }, x: 34, y: 28, w: 64, size: 6, dur: 1.2, dots: 0.2,
+                  tall: { x: 50, y: 24, w: 80, size: 5.6 }, square: { x: 38, y: 22, w: 62, size: 4.8 } }
+              - { kind: card, line: 0, word: { en: decide what, hi: तय करता }, icon: bot, text: { en: "The AI decides what matters", hi: "क्या ज़रूरी है, AI तय करता है" }, x: 34, y: 54, w: 64, size: 5,
+                  tall: { x: 50, y: 40, w: 84, size: 4.6 }, square: { x: 36, y: 50, w: 56, size: 4 } }
+              - { kind: stamp, line: 0, word: { en: keep for yourself, hi: अपने पास }, text: { en: "Keep it yours", hi: "यह आपका फ़ैसला" }, x: 34, y: 76, size: 7, rot: -6,
+                  tall: { x: 50, y: 51, size: 5.6 }, square: { x: 36, y: 74, size: 5.2 } }
+            fx:
+              - { fx: steam, line: 0, after: -3, at: [97, 60], amt: 0.4 }
+              - { fx: quake, line: 0, word: { en: keep for yourself, hi: अपने पास }, after: 0.05, amt: 0.8 }
+            shade:
+              - { side: left, amt: 0.5, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: Summarise my messages, lets the AI decide what matters. That is the one decision to keep for yourself.
             speak: { hi: "मेरे मैसेज का सार बताओ, इतना कहने से यह ए आई तय करता है कि क्या ज़रूरी है। यही वह एक फ़ैसला है जो आपको अपने पास रखना है।" }
             hi: मेरे मैसेज का सार बताओ, इतना कहने से यह AI तय करता है कि क्या ज़रूरी है। यही वह एक फ़ैसला है जो आपको अपने पास रखना है।
+      - id: directed
+        type: motion
+        motion:
+          template: story
+          data:
+            set: office
+            tag: { en: "A directed brief", hi: "साफ़ दिशा वाला ब्रीफ़" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya, x: 84, y: 97, h: 66, enter: fade, acts: [{ do: hop, line: 0, word: { en: in full, hi: पूरा }, amt: 4 }, { do: shake, line: 1, word: { en: promise nothing, hi: वादा मत }, after: 0.1 }],
+                  tall: { x: 74, y: 86, h: 42 }, square: { x: 84, y: 98, h: 50 } }
+            words:
+              - { kind: card, line: 0, word: { en: the groups, hi: समूह }, icon: list-checks, text: { en: "Needs a person, complaint, question, praise, spam", hi: "इंसान चाहिए, शिकायत, सवाल, तारीफ़, स्पैम" }, note: { en: "in this order", hi: "इसी क्रम में" }, x: 38, y: 24, w: 86, size: 4.4,
+                  tall: { x: 50, y: 22, w: 86, size: 4 }, square: { x: 38, y: 20, w: 66, size: 3.5 } }
+              - { kind: card, line: 0, word: { en: in full, hi: पूरा }, icon: message-quote, text: { en: "Every needs-a-person message in full", hi: "इंसान चाहिए वाला हर मैसेज हूबहू" }, accent: { en: in full, hi: हूबहू }, x: 38, y: 42, w: 86, size: 4.4,
+                  tall: { x: 50, y: 34, w: 86, size: 4 }, square: { x: 38, y: 38, w: 66, size: 3.5 } }
+              - { kind: card, line: 0, word: { en: only a count, hi: सिर्फ़ गिनती }, icon: chart-column, text: { en: "A count of the rest", hi: "बाक़ी की सिर्फ़ गिनती" }, x: 38, y: 58, w: 86, size: 4.4,
+                  tall: { x: 50, y: 44, w: 86, size: 4 }, square: { x: 38, y: 54, w: 66, size: 3.5 } }
+              - { kind: line, line: 1, word: { en: promise nothing, hi: वादा मत }, after: -0.1, text: { en: "Promise nothing", hi: "कोई वादा नहीं" }, accent: { en: "Promise nothing", hi: "कोई वादा नहीं" }, x: 38, y: 78, size: 6.9, w: 70,
+                  tall: { x: 50, y: 58, size: 5.9 , w: 84}, square: { x: 38, y: 76, size: 5.4 , w: 70} }
+            fx:
+              - { fx: quake, line: 1, word: { en: promise nothing, hi: वादा मत }, after: 0.05, amt: 0.8 }
+            shade:
+              - { side: left, amt: 0.62, reach: 80, tall: { side: top, reach: 66 } }
+        say:
           - en: The directed brief names the groups and their order. It asks for every message that needs a person in full, untouched, and only a count of the rest.
             hi: साफ़ दिशा वाला ब्रीफ़ समूह और उनका क्रम बताता है। इंसान चाहिए वाला हर मैसेज वह पूरा और बिना छेड़े माँगता है, और बाक़ी की सिर्फ़ गिनती।
           - en: And it says, promise nothing. A summary is for you to read. It is not a reply.
@@ -213,14 +379,47 @@ chapters:
       - id: sorted
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Example: what the AI suggests", hi: "उदाहरण: AI क्या सुझाता है" }
-            items:
-              - { icon: bell, text: { en: "Escalate: “At Goa airport. Driver never came. Two kids.”", hi: "Escalate: “गोवा एयरपोर्ट पर हैं। ड्राइवर आया ही नहीं। दो बच्चे।”" }, accent: { en: Escalate, hi: Escalate }, tone: do, line: 0 }
-              - { icon: message-circle, text: { en: "Complaint: “The room was not as shown”", hi: "Complaint: “कमरा वैसा नहीं था जैसा दिखाया गया”" }, tone: do, line: 1 }
-              - { icon: lightbulb, text: { en: "Question: “Is breakfast included?”", hi: "Question: “क्या नाश्ता शामिल है?”" }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "Spam: “Follow back for follow back”", hi: "Spam: “Follow back for follow back”" }, tone: dont, line: 3 }
+            set: helpdesk
+            tag: { en: "An example of what the AI suggests", hi: "AI क्या सुझाता है, एक उदाहरण" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-community, x: 84, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: Escalate, hi: एयरपोर्ट वाले }, amt: 4 }, { do: hop, line: 1, word: { en: apology, hi: माफ़ी }, amt: 4 }, { do: hop, line: 2, word: { en: short answer, hi: छोटा-सा }, amt: 4 }, { do: hop, line: 3, word: { en: no reply, hi: कोई जवाब }, amt: 4 }],
+                  tall: { x: 76, y: 88, h: 42 }, square: { x: 86, y: 98, h: 46 } }
+              - { art: family, x: 24, y: 97, h: 50, line: 0, after: -0.3, enter: left, acts: [{ do: hop, line: 0, after: 0.2, amt: 3 }, { do: leave, line: 1, after: -0.45, to: left }],
+                  tall: { x: 30, y: 88, h: 40 }, square: { x: 22, y: 98, h: 40 } }
+              - { art: dad-angry, x: 24, y: 97, h: 50, line: 1, after: -0.3, enter: left, acts: [{ do: hop, line: 1, after: 0.2, amt: 3 }, { do: leave, line: 2, after: -0.45, to: left }],
+                  tall: { x: 30, y: 88, h: 40 }, square: { x: 22, y: 98, h: 40 } }
+              - { art: customer-student, x: 24, y: 97, h: 50, line: 2, after: -0.3, enter: left, acts: [{ do: hop, line: 2, after: 0.2, amt: 3 }, { do: leave, line: 3, after: -0.45, to: left }],
+                  tall: { x: 30, y: 88, h: 40 }, square: { x: 22, y: 98, h: 40 } }
+              - { art: icon-circle-pause, x: 24, y: 97, h: 24, line: 3, after: -0.3, enter: left, acts: [{ do: hop, line: 3, after: 0.2, amt: 3 }],
+                  tall: { x: 30, y: 88, h: 18 }, square: { x: 22, y: 98, h: 18 } }
+            words:
+              - { kind: bubble, line: 0, after: 0.1, side: left, text: { en: "“Driver never came. Two kids.”", hi: "“ड्राइवर आया ही नहीं। दो बच्चे।”" }, x: 40, y: 28, w: 52, size: 5, dur: 0.9, dots: 0.1, until: { line: 1, after: -0.45 },
+                  tall: { x: 50, y: 28, w: 84, size: 5 }, square: { x: 40, y: 24, w: 60, size: 4.2 } }
+              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: Escalate, hi: एयरपोर्ट वाले }, after: 0.05, text: { en: "Escalate", hi: "Escalate" }, x: 50, y: 56, size: 7.2, rot: -3, until: { line: 1, after: -0.45 },
+                  tall: { x: 50, y: 50, size: 6.4 }, square: { x: 46, y: 54, size: 5.2 } }
+              - { kind: bubble, line: 1, after: 0.1, side: left, text: { en: "“The room was not as shown.”", hi: "“कमरा वैसा नहीं था जैसा दिखाया गया।”" }, x: 40, y: 28, w: 52, size: 5, dur: 0.9, dots: 0.1, until: { line: 2, after: -0.45 },
+                  tall: { x: 50, y: 28, w: 84, size: 5 }, square: { x: 40, y: 24, w: 60, size: 4.2 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: apology, hi: माफ़ी }, after: 0.05, text: { en: "Complaint", hi: "Complaint" }, x: 50, y: 56, size: 7.2, rot: 3, until: { line: 2, after: -0.45 },
+                  tall: { x: 50, y: 50, size: 6.4 }, square: { x: 46, y: 54, size: 5.2 } }
+              - { kind: bubble, line: 2, after: 0.1, side: left, text: { en: "“Is breakfast included?”", hi: "“क्या नाश्ता शामिल है?”" }, x: 40, y: 28, w: 52, size: 5, dur: 0.9, dots: 0.1, until: { line: 3, after: -0.45 },
+                  tall: { x: 50, y: 28, w: 84, size: 5 }, square: { x: 40, y: 24, w: 60, size: 4.2 } }
+              - { kind: stamp, style: luggage, line: 2, word: { en: short answer, hi: छोटा-सा }, after: 0.05, text: { en: "Question", hi: "Question" }, x: 50, y: 56, size: 7.2, rot: -3, until: { line: 3, after: -0.45 },
+                  tall: { x: 50, y: 50, size: 6.4 }, square: { x: 46, y: 54, size: 5.2 } }
+              - { kind: bubble, line: 3, after: 0.1, side: left, text: { en: "“Follow back for follow back!”", hi: "“Follow back for follow back!”" }, x: 40, y: 28, w: 52, size: 5, dur: 0.9, dots: 0.1,
+                  tall: { x: 50, y: 28, w: 84, size: 5 }, square: { x: 40, y: 24, w: 60, size: 4.2 } }
+              - { kind: stamp, style: luggage, line: 3, word: { en: no reply, hi: कोई जवाब }, after: 0.05, text: { en: "Spam", hi: "Spam" }, x: 50, y: 56, size: 7.2, rot: 3,
+                  tall: { x: 50, y: 50, size: 6.4 }, square: { x: 46, y: 54, size: 5.2 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: Escalate, hi: एयरपोर्ट वाले }, after: 0.08, amt: 0.7 }
+              - { fx: quake, line: 1, word: { en: apology, hi: माफ़ी }, after: 0.08, amt: 0.7 }
+              - { fx: quake, line: 2, word: { en: short answer, hi: छोटा-सा }, after: 0.08, amt: 0.7 }
+              - { fx: quake, line: 3, word: { en: no reply, hi: कोई जवाब }, after: 0.08, amt: 0.7 }
+            shade:
+              - { side: top, amt: 0.4, reach: 55 }
         say:
           - en: Here is an example of what comes back. The airport family is marked Escalate. When the AI is in doubt, it is told to send the comment to a person.
             speak: { hi: "यह रहा उदाहरण कि क्या वापस आता है। एयरपोर्ट वाले परिवार पर एस्कलेट लगा है, यानी इंसान को भेजिए। ए आई को यही कहा गया है कि शक हो, तो कमेंट इंसान को भेज दे।" }
@@ -234,28 +433,60 @@ chapters:
       - id: never-sends
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            brand: autogrowx
-            text: { en: "It never sends anything: you edit a suggested reply and send it yourself.", hi: "यह कभी कुछ नहीं भेजता: आप सुझाए गए जवाब को बदलते हैं और ख़ुद भेजते हैं।" }
-            accent: { en: send it yourself, hi: ख़ुद भेजते हैं }
-            who: "AutoGrow X"
-            role: { en: "Comments & messages, the community manager", hi: "Comments & messages, कम्युनिटी मैनेजर" }
-            source: "AutoGrow X, Comments & messages page"
-            line: 0
+            set: office
+            tag: { en: "AutoGrow X, Comments & messages page", hi: "AutoGrow X, Comments & messages पेज" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-community, x: 22, y: 97, h: 62, enter: fade, acts: [{ do: hop, line: 0, word: { en: never sends, hi: कभी कुछ नहीं }, amt: 3 }],
+                  tall: { x: 26, y: 86, h: 40 }, square: { x: 22, y: 98, h: 48 } }
+              - { art: director-chair, x: 76, y: 97, h: 44, line: 0, word: { en: yourself, hi: ख़ुद भेजते }, after: -0.6, enter: drop, idle: none, acts: [{ do: glow, line: 0, word: { en: yourself, hi: ख़ुद भेजते }, to: 0.8 }],
+                  tall: { x: 72, y: 86, h: 30 }, square: { x: 76, y: 98, h: 34 } }
+            words:
+              - { kind: line, line: 0, word: { en: It never, hi: यह कभी }, text: { en: "“It never sends anything.”", hi: "“यह कभी कुछ नहीं भेजता।”" }, accent: { en: never sends, hi: कभी कुछ नहीं }, x: 50, y: 28, w: 110, size: 8,
+                  tall: { x: 50, y: 24, w: 86, size: 8 }, square: { x: 50, y: 24, w: 90, size: 6.4 } }
+              - { kind: line, line: 0, word: { en: yourself, hi: ख़ुद भेजते }, text: { en: "You send it", hi: "भेजते आप हैं" }, accent: { en: "You send it", hi: "भेजते आप हैं" }, x: 54, y: 52, size: 6.5, w: 84,
+                  tall: { x: 50, y: 46, size: 5.7 , w: 84}, square: { x: 52, y: 48, size: 5.2 , w: 84} }
+            fx:
+              - { fx: beam, line: 0, word: { en: You edit, hi: सुझाया गया }, after: 0.1, path: [[30, 70], [50, 64], [68, 72]], dur: 0.8, tall: { path: [[30, 66], [50, 60], [66, 70]] }, square: { path: [[30, 74], [50, 68], [68, 76]] } }
+              - { fx: burst, line: 0, word: { en: yourself, hi: ख़ुद भेजते }, after: 0.1, at: [54, 52], size: 30, over: true, tall: { at: [50, 46] }, square: { at: [52, 48] } }
+            shade:
+              - { side: top, amt: 0.5, reach: 60 }
         say:
           - en: And the page makes one promise in plain words. It never sends anything. You edit a suggested reply and send it yourself.
             hi: और पेज सीधे शब्दों में एक वादा करता है। यह कभी कुछ नहीं भेजता। सुझाया गया जवाब आप बदलते हैं, और ख़ुद भेजते हैं।
       - id: checks
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Three checks every morning", hi: "हर सुबह तीन जाँच" }
-            steps:
-              - { icon: search, title: { en: Read it yourself, hi: ख़ुद पढ़िए }, note: { en: "Every “needs a person”", hi: "हर “इंसान चाहिए” मैसेज" }, best: true, line: 0 }
-              - { icon: list-checks, title: { en: Skim the rest, hi: बाक़ी पर नज़र }, note: { en: "Trouble with no alarm word", hi: "बिना ख़तरे के शब्द वाली मुसीबत" }, line: 1 }
-              - { icon: chart-column, title: { en: Trust counted numbers, hi: गिने हुए आँकड़ों पर भरोसा }, note: { en: "Not a typed total", hi: "लिखे हुए टोटल पर नहीं" }, line: 2 }
+            set: helpdesk
+            tag: { en: "Three checks every morning", hi: "हर सुबह तीन जाँच" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: director-chair, x: 80, y: 97, h: 48, enter: fade, idle: none, acts: [{ do: glow, line: 0, word: { en: yourself, hi: ख़ुद पढ़िए }, to: 0.7 }, { do: dim, line: 1, after: -0.2, to: 0.4 }],
+                  tall: { x: 70, y: 88, h: 34 }, square: { x: 82, y: 98, h: 36 } }
+              - { art: couple, x: 22, y: 97, h: 50, line: 1, word: { en: Great trip, hi: ट्रिप शानदार }, after: -0.5, enter: left, acts: [{ do: shake, line: 1, word: { en: an emergency, hi: इमरजेंसी भी }, after: 0.1 }, { do: leave, line: 2, after: -0.4, to: left }],
+                  tall: { x: 30, y: 88, h: 40 }, square: { x: 22, y: 98, h: 40 } }
+            words:
+              - { kind: line, line: 0, word: { en: One., hi: एक। }, text: { en: "Read every “needs a person” yourself", hi: "हर “इंसान चाहिए” ख़ुद पढ़िए" }, accent: { en: yourself, hi: ख़ुद }, x: 40, y: 34, w: 72, size: 7, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 30, w: 86, size: 6.4 }, square: { x: 40, y: 30, w: 70, size: 5.6 } }
+              - { kind: line, line: 1, word: { en: Two., hi: दो। }, text: { en: "Skim the rest for trouble", hi: "बाक़ी में मुसीबत ढूँढिए" }, accent: { en: trouble, hi: मुसीबत }, x: 40, y: 34, w: 72, size: 7, until: { line: 1, word: { en: Great trip, hi: ट्रिप शानदार }, after: -0.5 },
+                  tall: { x: 50, y: 30, w: 86, size: 6.4 }, square: { x: 40, y: 30, w: 70, size: 5.6 } }
+              - { kind: bubble, line: 1, word: { en: Great trip, hi: ट्रिप शानदार }, after: -0.3, side: left, text: { en: "Great trip, but we were left at the airport!", hi: "ट्रिप शानदार थी, पर हमें एयरपोर्ट पर छोड़ दिया गया!" }, accent: { en: left at the airport, hi: एयरपोर्ट पर छोड़ दिया }, x: 50, y: 30, w: 62, size: 5.4, dur: 1.4, dots: 0.15, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 30, w: 84, size: 5.2 }, square: { x: 50, y: 26, w: 70, size: 4.6 } }
+              - { kind: line, line: 1, word: { en: an emergency, hi: इमरजेंसी भी }, text: { en: "Praise and an emergency", hi: "तारीफ़ भी, इमरजेंसी भी" }, accent: { en: "Praise and an emergency", hi: "तारीफ़ भी, इमरजेंसी भी" }, x: 52, y: 60, size: 6.5, w: 84, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 54, size: 5.2 , w: 84}, square: { x: 52, y: 58, size: 5.2 , w: 84} }
+              - { kind: line, line: 2, word: { en: Three., hi: तीन। }, text: { en: "Trust counted numbers, not typed ones", hi: "गिने हुए आँकड़ों पर भरोसा, लिखे हुए पर नहीं" }, accent: { en: counted, hi: गिने हुए }, x: 40, y: 34, w: 72, size: 7,
+                  tall: { x: 50, y: 30, w: 86, size: 6.4 }, square: { x: 40, y: 30, w: 70, size: 5.6 } }
+            fx:
+              - { fx: quake, line: 1, word: { en: an emergency, hi: इमरजेंसी भी }, after: 0.05, amt: 0.8 }
+              - { fx: burst, line: 0, word: { en: yourself, hi: ख़ुद पढ़िए }, after: 0.1, at: [80, 74], size: 26, tall: { at: [70, 72] }, square: { at: [82, 80] } }
+            shade:
+              - { side: top, amt: 0.45, reach: 55 }
         say:
           - en: So every morning, three checks. One. Read every needs-a-person item yourself, in full.
             say_as: { read: present }
@@ -285,16 +516,35 @@ chapters:
           - { do: scroll, target: { text: "Why a person:", nth: 1 }, line: 1 }
           - { do: zoom, target: { text: "Why a person:", nth: 1 }, scale: 1.4, line: 1 }
           - { do: ring, target: { text: "Why a person:", nth: 1 }, line: 1 }
-      - id: teaser
+      - id: remember
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Remember", hi: "याद रखिए" }
-            lines:
-              - { text: { en: "Sort first.", hi: "पहले छाँटिए।" }, line: 0 }
-              - { text: { en: "Never summarise the emergency.", hi: "इमरजेंसी का सार कभी नहीं।" }, accent: { en: Never, hi: कभी नहीं }, line: 0 }
-              - { text: { en: "Next: the reply an AI wrote in three seconds, and the support bot that invented a rule", hi: "आगे: तीन सेकंड में AI का लिखा जवाब, और वह सपोर्ट बॉट जिसने नियम ही गढ़ लिया" }, small: true, line: 1 }
+            set: airport
+            tag: { en: "Remember", hi: "याद रखिए" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: family, x: 22, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: still catch, hi: फिर भी }, amt: 6 }, { do: leave, line: 1, after: -0.4, to: left }],
+                  tall: { x: 50, y: 86, h: 46 }, square: { x: 22, y: 98, h: 50 } }
+              - { art: chatbot-worried, x: 78, y: 98, h: 66, line: 1, word: { en: support bot, hi: सपोर्ट बॉट }, after: -0.4, enter: right, acts: [{ do: shake, line: 1, word: { en: invented, hi: गढ़ लिया }, after: 0.1, amt: 1.4 }],
+                  tall: { x: 50, y: 86, h: 46 }, square: { x: 78, y: 99, h: 52 } }
+            words:
+              - { kind: line, line: 0, text: { en: "Sort first.", hi: "पहले छाँटिए।" }, x: 64, y: 28, size: 10, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 24, size: 10 }, square: { x: 64, y: 24, size: 7.6 } }
+              - { kind: line, line: 0, word: { en: Never summarise, hi: इमरजेंसी का }, text: { en: "Never summarise the emergency.", hi: "इमरजेंसी का सार कभी नहीं।" }, accent: { en: Never, hi: कभी नहीं }, x: 64, y: 46, w: 70, size: 7, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 38, w: 86, size: 7 }, square: { x: 64, y: 42, w: 60, size: 5.4 } }
+              - { kind: count, line: 1, word: { en: three seconds, hi: तीन सेकंड }, after: -0.2, to: 3, dur: 0.6, label: { en: "seconds to draft a reply", hi: "सेकंड में जवाब का ड्राफ़्ट" }, x: 32, y: 30,
+                  tall: { x: 50, y: 24 }, square: { x: 32, y: 26 } }
+              - { kind: line, line: 1, word: { en: invented, hi: गढ़ लिया }, text: { en: "An invented rule", hi: "गढ़ा हुआ नियम" }, accent: { en: "An invented rule", hi: "गढ़ा हुआ नियम" }, x: 32, y: 56, size: 7.2, w: 58,
+                  tall: { x: 50, y: 44, size: 6.3 , w: 84}, square: { x: 38, y: 54, size: 4.5 , w: 70} }
+            fx:
+              - { fx: burst, line: 0, word: { en: still catch, hi: फिर भी }, after: 0.2, at: [22, 60], size: 30, tall: { at: [50, 62] }, square: { at: [22, 66] } }
+              - { fx: quake, line: 1, word: { en: invented, hi: गढ़ लिया }, after: 0.05, amt: 0.9 }
+            shade:
+              - { side: right, amt: 0.5, reach: 70, until: { line: 1, after: -0.3 }, tall: { side: top, reach: 60 } }
+              - { side: left, line: 1, after: -0.3, amt: 0.5, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: Sort first. Never summarise the emergency. Now you can hand forty messages to any AI, and still catch the one that cannot wait.
             speak: { hi: "पहले छाँटिए। इमरजेंसी का सार कभी नहीं। अब आप चालीस मैसेज किसी भी ए आई को सौंप सकते हैं, और फिर भी वह एक मैसेज पकड़ लेंगे जो इंतज़ार नहीं कर सकता।" }

@@ -1,0 +1,56 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "warm, owning every word"
+open:
+  - ["storyteller, a true case", "annoyed, it keeps happening", "curious, a simple question"]
+  - ["matter of fact, a bot", "confident, too sure"]
+truth:
+  - ["shocked, it was not real", "grave, made up"]
+  - ["tense, trouble grows", "cheerful, a public answer", "flat, a denial"]
+  - "sober, a costly lesson"
+tribunal:
+  - ["curious, remember", "grave, it had to pay"]
+  - ["firm, own it", "punchy, the moment it is sent"]
+bedroom:
+  - ["calm, an evening", "quiet, a clock", "worried, something missing"]
+  - "light, so fast"
+  - ["firm, your part", "serious, it speaks as you"]
+three-parts:
+  - ["curious, a question", "simple", "counting", "warm, understood"]
+  - ["counting, careful", "wise, honest beats kind"]
+  - ["counting", "practical, who and when", "tender, a parent sleeps"]
+nice-draft:
+  - ["inviting, two drafts", "sweet, too sweet", "too smooth, a big promise"]
+  - "overpromising, cheerful"
+  - ["alarmed, nobody checked", "grave, the bot again"]
+two-drafts:
+  - ["calm, a contrast", "approving, honest", "steady, being checked"]
+  - ["pleased, a real step", "clear, a time"]
+brief:
+  - ["confident, a better way", "clear, all of it"]
+  - ["clear", "careful, only that"]
+  - "clear, who owns it"
+  - ["firm, a line to keep", "strict, listing"]
+ai-rules:
+  - ["pleased, it is built in", "clear and helpful"]
+  - ["clear", "reassuring, never", "reassuring, kept safe"]
+three-checks:
+  - ["firm, you are last", "brisk, a quick check", "counting", "probing", "firm, records not confidence"]
+  - ["counting", "probing", "listing", "firm, cut it"]
+  - ["counting", "warm, imagine saying it", "wry, a robot or lawyer"]
+window:
+  - ["clear, a rule of time", "clear", "simple"]
+window-closes:
+  - "clear, only then"
+  - "careful, a narrow gate"
+  - "punchy, too late"
+reply-box:
+  - ["clear and helpful", "clear"]
+  - ["clear and helpful", "warm, three parts"]
+  - ["clear", "clear", "calm, we stop here"]
+after:
+  - ["warm, back to them", "relieved, fixed fast"]
+  - ["pleased, it happened", "relieved, in time"]
+  - ["warm, thanks", "wise, the last line"]
+remember:
+  - ["warm, a line to remember", "proud, you can"]
+  - ["bright, what comes next", "teasing, a trap ahead"]

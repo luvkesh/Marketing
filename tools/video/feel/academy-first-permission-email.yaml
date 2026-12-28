@@ -1,0 +1,57 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "a sharp question, a little daring"
+open:
+  - ["proud, a big pile", "leaning in, a catch"]
+hook:
+  - "listing, warm"
+  - "careful, only that many"
+  - ["grave, never asked", "plain, honest", "ominous, two guards ahead"]
+law:
+  - ["stern, introducing a guard", "precise, word by word"]
+specific:
+  - ["leaning in, remember this", "firm, a line to keep"]
+deadline:
+  - "matter of fact"
+  - "calm, there is time"
+  - "a warning, the clock runs"
+inbox-gate:
+  - ["stern, the second guard", "serious, a number", "shocked, so few"]
+inbox-advice:
+  - "a quiet warning"
+  - ["relieved, simple", "warm, clear advice"]
+who-is-in:
+  - ["curious", "warm, a real yes", "pleased, this counts"]
+  - "gentle, not quite"
+  - "gentle, a fair point"
+  - ["firm, a smile", "patient, wise"]
+proof:
+  - ["clear and helpful", "clear", "pleased, almost all"]
+  - ["clear", "clear and helpful"]
+  - ["firm, this matters", "serious, the burden is yours"]
+risky:
+  - ["breezy, a careless boss", "worried", "firm, the problem"]
+permission-first:
+  - ["confident, a better way", "clear, building piece by piece"]
+  - ["clear", "brisk, three parts"]
+guard:
+  - ["confident", "reassuring", "calm, only the yeses"]
+  - "steady, checking twice"
+  - "reassuring, a stop is kept"
+draft:
+  - ["inviting, look closely", "clear", "warm, a friendly name"]
+  - ["clear", "warm, a friend remembering", "pleased, it works"]
+  - ["careful, check it", "proud, yours", "firm, not yours"]
+send-back:
+  - ["strict, back it goes", "wry, caught out"]
+  - ["strict", "firm, the rule"]
+  - ["strict, a sly trick", "dry, named too"]
+email-page:
+  - ["clear and helpful", "clear", "pleased, there is the count"]
+  - ["clear", "helpful, a small lift"]
+measure:
+  - ["clear, to the results", "clear", "simple question"]
+  - ["clear", "calm, far below"]
+  - ["leaning in, the real number", "triumphant, small beats big"]
+remember:
+  - ["warm, a line to remember", "firm and kind", "proud, you can"]
+  - ["bright, what comes next", "tense, one cannot wait"]

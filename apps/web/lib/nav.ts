@@ -99,6 +99,12 @@ export const NAV: readonly NavItem[] = [
     group: "create",
     aliases: ["video", "reels", "shorts", "make a video", "presenter", "model", "human video"],
   },
+  {
+    segment: "clips",
+    label: "Clip Mine",
+    group: "create",
+    aliases: ["long video", "podcast clips", "webinar clips", "cut clips", "repurpose video", "highlights"],
+  },
   { segment: "trends", label: "Trends", group: "create", aliases: ["trending searches", "rising searches"] },
   { segment: "assets", label: "Media library", group: "create", aliases: ["assets", "images", "videos", "files"] },
   { segment: "research", label: "Research", group: "create", aliases: ["findings", "market", "competitor research"] },

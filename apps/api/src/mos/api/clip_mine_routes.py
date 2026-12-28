@@ -113,6 +113,10 @@ class ClipSourceOut(BaseModel):
     created_at: datetime
     finished_at: datetime | None
     clips_ready: int = 0
+    cover_url: str | None = Field(
+        default=None, description="A link to watch the best ready clip (1 h), as the cover."
+    )
+    hooks: list[str] = Field(default_factory=list, description="Ready clips' opening lines.")
 
 
 class ClipSourceStarted(BaseModel):
@@ -149,14 +153,29 @@ def _out(row: ClipSource, ready: int = 0) -> ClipSourceOut:
     return out.model_copy(update={"problem": clip_mine.say(row.error_kind), "clips_ready": ready})
 
 
+async def _play_url(session: AsyncSession, store: Store, clip: MinedClip) -> str | None:
+    if clip.asset_version_id is None:
+        return None
+    version = await session.get(AssetVersion, clip.asset_version_id)
+    if version is None or version.status != "stored" or not version.detected_type:
+        return None
+    return await store.presign_download(
+        version.storage_key, version.filename, version.detected_type, PLAY_SECONDS
+    )
+
+
 @router.get("/clip-sources", response_model=list[ClipSourceOut])
-async def list_sources(s: Read, maker: Maker) -> list[ClipSourceOut]:
+async def list_sources(s: Read, maker: Maker, store: Store) -> list[ClipSourceOut]:
     async with tenant_session(s.ctx, maker) as session:
         rows = await clip_mine.list_sources(session, s.brand_id)
         out = []
         for row in rows:
-            ready = sum(1 for c in await clip_mine.clips(session, row.id) if c.status == "ready")
-            out.append(_out(row, ready))
+            ready = [c for c in await clip_mine.clips(session, row.id) if c.status == "ready"]
+            cover = await _play_url(session, store, ready[0]) if ready else None
+            shown = _out(row, len(ready))
+            out.append(
+                shown.model_copy(update={"cover_url": cover, "hooks": [c.hook for c in ready][:3]})
+            )
         return out
 
 
@@ -187,13 +206,7 @@ async def _detail(session: AsyncSession, store: Store, row: ClipSource) -> ClipS
         said = " ".join(
             w.text for w in moments.words_between(words, c.start_ms / 1000, c.end_ms / 1000)
         )
-        url = None
-        if c.asset_version_id is not None:
-            version = await session.get(AssetVersion, c.asset_version_id)
-            if version is not None and version.status == "stored" and version.detected_type:
-                url = await store.presign_download(
-                    version.storage_key, version.filename, version.detected_type, PLAY_SECONDS
-                )
+        url = await _play_url(session, store, c)
         shown.append(out.model_copy(update={"said": said[:4_000], "play_url": url}))
     ready = sum(1 for c in every if c.status == "ready")
     return ClipSourceDetailOut(**_out(row, ready).model_dump(), clips=shown)

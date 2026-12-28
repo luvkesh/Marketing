@@ -1,0 +1,265 @@
+/*
+ * Clip Mine (owner, 2026-12-28: one long video becomes about ten short clips): the clips as
+ * tall phone screens that play where they stand, the whole long video as one bar with a mark
+ * where each clip sits, the steps of a run, and the drop zone for a long file. Pictures first:
+ * the clip is the content, its opening line and numbers sit under it. Run-time values go in an
+ * inline style as custom properties: --at (where a clip starts, 0 to 1) and --w (its share of
+ * the video). Part of the library (styles.css imports it); shown on /css-lib under "Clips".
+ */
+
+:root {
+  --mos-clip-bg: linear-gradient(160deg, #1d2a24 0%, #0f1513 60%, #1c1a12 100%);
+  --mos-clip-on: #f7f7f5;
+  --mos-clip-glass: rgb(10 12 12 / 0.55);
+  --mos-moment: linear-gradient(180deg, #2fae7a 0%, #07704d 100%);
+  --mos-moment-now: linear-gradient(180deg, #f2c14e 0%, #d99a1e 100%);
+  --mos-moments-track: color-mix(in srgb, var(--mos-text-muted) 14%, transparent);
+}
+
+/* --- the clips, as phone screens ---------------------------------------------------------- */
+
+.mos-reel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 1.25rem 1rem;
+}
+.mos-clip {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+.mos-clip-screen {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 9 / 16;
+  border-radius: 22px;
+  background: var(--mos-clip-bg);
+  color: var(--mos-clip-on);
+  box-shadow: var(--mos-lift);
+}
+.mos-clip-screen > video,
+.mos-clip-screen > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A clip that is not made yet: its opening line on the dark screen, as it will open. */
+.mos-clip-wait {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.mos-clip-wait small {
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: none;
+  opacity: 0.75;
+}
+.mos-clip-wait[data-busy]::after {
+  content: "";
+  align-self: center;
+  width: 2.5rem;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--mos-clip-on), transparent);
+  background-size: 200% 100%;
+  animation: mos-clip-busy 1.4s linear infinite;
+}
+@keyframes mos-clip-busy {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mos-clip-wait[data-busy]::after {
+    animation: none;
+  }
+}
+/* Small pills on the screen: its place in the list (top left), how strong it is (top right). */
+.mos-clip-pin {
+  position: absolute;
+  top: 0.625rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1875rem 0.5rem;
+  border-radius: 999px;
+  background: var(--mos-clip-glass);
+  color: var(--mos-clip-on);
+  font-size: 0.75rem;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+.mos-clip-pin[data-side="start"] {
+  left: 0.625rem;
+}
+.mos-clip-pin[data-side="end"] {
+  right: 0.625rem;
+}
+.mos-clip-hook {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.mos-clip-meta {
+  font-size: 0.8125rem;
+  color: var(--mos-text-muted);
+}
+.mos-clip[data-state="dropped"] .mos-clip-screen {
+  opacity: 0.45;
+}
+
+/* --- the whole long video as one bar ------------------------------------------------------- */
+
+.mos-moments {
+  position: relative;
+  height: 2.75rem;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--mos-moments-track);
+}
+.mos-moment {
+  position: absolute;
+  top: 0.375rem;
+  bottom: 0.375rem;
+  left: calc(var(--at, 0) * 100%);
+  display: grid;
+  place-items: center;
+  width: max(0.5rem, calc(var(--w, 0) * 100%));
+  border-radius: 8px;
+  background: var(--mos-moment);
+  color: var(--mos-clip-on);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.mos-moment:hover,
+.mos-moment:focus-visible,
+.mos-moment[aria-current="true"] {
+  background: var(--mos-moment-now);
+}
+.mos-moment:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.mos-moments-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.375rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--mos-text-muted);
+}
+
+/* --- the steps of a run --------------------------------------------------------------------- */
+
+.mos-run {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mos-run-step {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  color: var(--mos-text-muted);
+}
+.mos-run-step::before {
+  content: "";
+  height: 6px;
+  border-radius: 3px;
+  background: var(--mos-moments-track);
+}
+.mos-run-step[data-state="done"]::before {
+  background: var(--mos-moment);
+}
+.mos-run-step[data-state="now"] {
+  font-weight: 600;
+  color: var(--mos-text);
+}
+.mos-run-step[data-state="now"]::before {
+  background: linear-gradient(90deg, #07704d, #2fae7a, #f2c14e, #2fae7a, #07704d);
+  background-size: 300% 100%;
+  animation: mos-run-now 2.4s linear infinite;
+}
+.mos-run-step[data-state="stopped"]::before {
+  background: var(--color-danger);
+}
+@keyframes mos-run-now {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 150% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mos-run-step[data-state="now"]::before {
+    animation: none;
+  }
+}
+
+/* --- the drop zone for a long video --------------------------------------------------------- */
+
+.mos-video-drop {
+  position: relative;
+  display: flex;
+  min-height: 11rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  border: 2px dashed color-mix(in srgb, var(--mos-text-muted) 40%, transparent);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--mos-surface-muted) 60%, transparent);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.mos-video-drop:hover,
+.mos-video-drop[data-over],
+.mos-video-drop:has(:focus-visible) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.mos-video-drop:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.mos-video-drop input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.mos-video-drop[data-chosen] {
+  border-style: solid;
+  border-color: var(--color-accent);
+}

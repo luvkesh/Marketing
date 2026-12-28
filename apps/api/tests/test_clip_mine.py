@@ -396,6 +396,8 @@ async def test_a_long_video_becomes_clips_in_the_library_paid_for_once(
     listed = (await t.call("viewer", "GET", "/clip-sources")).json()
     assert [x["id"] for x in listed] == [sid]
     assert listed[0]["clips_ready"] == len(page["clips"])
+    assert listed[0]["cover_url"]
+    assert listed[0]["hooks"][0] == page["clips"][0]["hook"]
 
     assert problem(await t.call("marketer", "PATCH", f"/clips/{first['id']}",
                                 {"hook": "word " * 20})) == (422, "hook_too_long")  # fmt: skip

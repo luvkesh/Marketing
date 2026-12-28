@@ -131,6 +131,10 @@ cases:
       description: 'Video maker: plan short videos with a hook first, people in them, and cuts for
         Shorts, Reels and posts.'
       record: false
+    - key: clips
+      description: 'Clip Mine: upload one long video (a talk, podcast or webinar) and get short
+        vertical clips with an opening line and captions.'
+      record: false
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'
       record: false
@@ -709,6 +713,10 @@ cases:
     - key: videos
       description: 'Video maker: plan short videos with a hook first, people in them, and cuts for
         Shorts, Reels and posts.'
+      record: false
+    - key: clips
+      description: 'Clip Mine: upload one long video (a talk, podcast or webinar) and get short
+        vertical clips with an opening line and captions.'
       record: false
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'

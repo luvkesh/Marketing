@@ -68,6 +68,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is the Studio, where content is made. Start with a brief, then the main version, then a version for each channel. Nobody approves their own work.",
   videos:
     "This is the Video maker. Plan a short video with a strong hook in the first seconds, a calm pace and one idea, then get it cut for Shorts, Reels and posts.",
+  clips:
+    "This is Clip Mine. Upload one long video, such as a talk, a podcast or a webinar, and get about ten short clips, each with an opening line and captions. Use only videos your business has the right to use.",
   trends:
     "This is Trends. Searches that are rising on your site right now, and the pages made from them. Use them to pick timely topics.",
   assets:

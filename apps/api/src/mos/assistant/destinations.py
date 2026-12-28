@@ -205,6 +205,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Video maker: plan short videos with a hook first, people in them, and cuts for "
             "Shorts, Reels and posts.",
         ),
+        _d(
+            "clips",
+            "Clip Mine: upload one long video (a talk, podcast or webinar) and get short "
+            "vertical clips with an opening line and captions.",
+        ),
         _d("trends", "Trends: searches rising on your site and the pages made from them."),
         _d(
             "competitors",

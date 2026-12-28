@@ -891,6 +891,9 @@ class TriageComment(_Contract):
     post_text: str | None = Field(default=None, max_length=5_000)
     # The longest reply the platform takes.
     reply_limit: int = Field(ge=1, le=10_000)
+    # The brand's booking page for this person, when they are a lead Lead Hunter would offer
+    # a call to and the brand takes calls: the only link a reply may hold without a person.
+    booking_link: str | None = Field(default=None, max_length=500)
 
 
 class TriageRequest(_Contract):

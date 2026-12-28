@@ -25,6 +25,7 @@ from mos.core.db import OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.governance.models import ActionRequest, Approval
 from mos.knowledge.embeddings import LocalHashingEmbedder
+from mos.leads import api as leads_api
 from mos.model_gateway.service import Gateway
 from mos.model_gateway.types import Completion, ModelRequest, Route
 from mos.orchestration import agent_tasks, community_triage
@@ -215,6 +216,37 @@ def test_only_checked_replies_to_praise_and_simple_questions_are_asked(
     )
     assert (found.status, found.code) == expected
     assert found.status == "ask" or found.reason
+
+
+BOOKING = "https://app.example.com/book/skyline/7Kq2xZ"
+
+
+@pytest.mark.parametrize(
+    ("reply", "expected"),
+    [
+        (f"Happy to help! Book a call here: {BOOKING}", "ask"),
+        (f"Book a call: {BOOKING}.", "ask"),
+        # Anything added to the link, another link or a number still goes to a person.
+        (f"Book a call: {BOOKING}?ref=1", "handed_off"),
+        (f"Book a call: {BOOKING}x", "handed_off"),
+        (f"Book a call: {BOOKING} or see skyline.example/kerala", "handed_off"),
+        (f"Book a call: {BOOKING}, from ₹4,999.", "handed_off"),
+    ],
+)
+def test_only_the_leads_own_booking_link_may_go_without_a_person(reply: str, expected: str) -> None:
+    found = first_hello.decide(
+        category="question",
+        confidence="high",
+        comment=QUESTION,
+        reply=reply,
+        allowed_links=[BOOKING],
+    )
+    assert found.status == expected
+    # Without the lead's link, the same reply waits for a person.
+    without = first_hello.decide(
+        category="question", confidence="high", comment=QUESTION, reply=reply
+    )
+    assert (without.status, without.code) == ("handed_off", "needs_check")
 
 
 # --- the setting -----------------------------------------------------------------------------
@@ -450,3 +482,49 @@ async def test_while_off_comments_wait_for_a_person_as_before(
     row = await open_triage(t, test_db)
     assert row is not None
     assert row.auto
+
+
+@pytest.mark.integration
+@pytest.mark.usefixtures("active_manager")
+async def test_a_lead_ready_for_a_call_is_offered_the_booking_page_alone(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Lead Hunter says which authors may be offered a call (mos.leads.api.booking_link_for,
+    tested there): the agent sees that author's link, and only a reply holding exactly it goes
+    without a person (any other link fails the agent's checks, test_agent_validation)."""
+    asked: list[tuple[str, str]] = []
+
+    async def booking_link_for(
+        session: Any, brand_id: UUID, *, channel: str, author_ref: str, settings: Any = None
+    ) -> str | None:
+        asked.append((channel, author_ref))
+        return BOOKING if author_ref == "u-0" else None
+
+    monkeypatch.setattr(leads_api, "booking_link_for", booking_link_for)
+    await level(t, test_db, 4)
+    assert (await turn(t, True)).status_code == 200
+    await commented(t, test_db, s3_store, "ig-fh-book", QUESTION, UNSURE)
+    row = await open_triage(t, test_db)
+    assert row is not None
+
+    def answer(text: str) -> tuple[str, str, str | None]:
+        if text == QUESTION:
+            return "question", "high", f"Let's talk! Book a call: {BOOKING}"
+        return "question", "high", "Yes, families love it."
+
+    manager = Manager(answer)
+    status = await sort(t, test_db, row, manager)
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        kept = await session.get(CommunityTriage, row.id)
+    assert status == "answered", kept and kept.reason
+    (given,) = manager.inputs
+    links = {c["text"]: c.get("booking_link") for c in given["comments"]}
+    assert links == {QUESTION: BOOKING, UNSURE: None}
+    # Read when the agent is asked, and again when its answer is kept.
+    assert sorted(set(asked)) == [("instagram", "u-0"), ("instagram", "u-1")]
+    assert len(asked) == 4
+    found = await answers(t)
+    assert found[QUESTION]["status"] == "replied"
+    reply = await reply_of(t, found[QUESTION]["reply_id"])
+    assert reply["text"] == f"Let's talk! Book a call: {BOOKING}"
+    assert found[UNSURE]["status"] == "replied"

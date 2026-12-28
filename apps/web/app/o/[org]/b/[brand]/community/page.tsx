@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { Badge, Card, Disclosure, EmptyState, Field, Input, InlineAlert, PageHeader, Select, Textarea, Term } from "@mos/ui";
 import { HashHighlight } from "@/components/hash-highlight";
-import { CircleCheck, Hand, Lightbulb, Send } from "lucide-react";
+import { CircleCheck, Hand, Lightbulb, Send, Timer } from "lucide-react";
 import Link from "next/link";
 
 import type { components } from "@mos/api-client";
@@ -246,6 +246,20 @@ export default async function Community({
                     </span>
                   </div>
                 ))}
+                <div className="mos-figure" data-testid="first-hello-speed">
+                  <span className="mos-figure-label">
+                    <Timer className="mos-figure-icon" aria-hidden="true" />
+                    Typical reply time
+                  </span>
+                  {hello.today.median_reply_seconds.status === "ok" && hello.today.median_reply_seconds.value !== null ? (
+                    <span className="mos-figure-value">{replyTime(Number(hello.today.median_reply_seconds.value))}</span>
+                  ) : (
+                    <span className="mos-figure-value text-fg-muted" title={hello.today.median_reply_seconds.reason ?? "Not known yet"}>
+                      <span aria-hidden="true">—</span>
+                      <span className="sr-only">Not known yet{hello.today.median_reply_seconds.reason ? `: ${hello.today.median_reply_seconds.reason}` : ""}</span>
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           ) : null}
@@ -261,7 +275,7 @@ export default async function Community({
                     </span>
                     <span className="min-w-0">
                       <span className="mos-quiet-row-head line-clamp-1">
-                        {comment.author_name ? `${comment.author_name}: ` : ""}“{comment.text}”
+                        {comment.author_name ? `${comment.author_name}: ` : ""}“{answer.text || comment.text}”
                       </span>
                       <span className="mos-quiet-row-body line-clamp-2">
                         <b className="font-semibold text-fg">{channelBrand(answer.channel)?.name ?? answer.channel}</b>
@@ -269,8 +283,16 @@ export default async function Community({
                         {answer.answer ? `“${answer.answer}”` : line.text}
                       </span>
                     </span>
-                    <span className="mos-tag" data-tone={HELLO_TONE[answer.status]}>
-                      {HELLO_TAG[answer.status]}
+                    <span className="flex flex-col items-end gap-1">
+                      <span className="mos-tag" data-tone={HELLO_TONE[answer.status]}>
+                        {HELLO_TAG[answer.status]}
+                      </span>
+                      {answer.replied_in_seconds !== null ? (
+                        <span className="inline-flex items-center text-[0.75rem] text-fg-muted tabular-nums">
+                          <Timer className="mos-figure-icon" aria-hidden="true" />
+                          in {replyTime(answer.replied_in_seconds)}
+                        </span>
+                      ) : null}
                     </span>
                   </li>
                 ))}
@@ -583,4 +605,11 @@ function windowText(window: ReplyWindow, zone: string): string {
   if (window.kind === "no_number") return NO_NUMBER_ADVICE;
   const when = window.closes ? ` at ${inZone(window.closes, zone)}` : "";
   return `The 24-hour reply window closed${when}. ${CLOSED_WINDOW_ADVICE}`;
+}
+
+/** A reply's speed in plain words: "40 s", "3 min", "2 h". */
+function replyTime(seconds: number): string {
+  if (seconds < 90) return `${Math.max(1, Math.round(seconds))} s`;
+  if (seconds < 90 * 60) return `${Math.round(seconds / 60)} min`;
+  return `${Math.round(seconds / 3600)} h`;
 }

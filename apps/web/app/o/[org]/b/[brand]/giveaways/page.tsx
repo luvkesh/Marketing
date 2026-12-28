@@ -177,11 +177,23 @@ export default async function Giveaways({ params }: { params: Promise<{ org: str
               return (
                 <li key={g.id} data-testid="giveaway">
                   <Link href={`${base}/${g.id}`} className="tile flex h-full gap-3 p-4">
-                    <span className="mos-cover w-24 shrink-0 self-start">
-                      <span className="mos-cover-art">
-                        <Art name={g.status === "drawn" ? "party-popper" : "gift"} size={40} />
+                    {g.picture_version_id ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- a signed file route, as the media library shows it
+                      <img
+                        src={`/o/${org}/b/${brand}/assets/versions/${g.picture_version_id}/file`}
+                        alt="The giveaway's post"
+                        width={112}
+                        height={112}
+                        loading="lazy"
+                        className="aspect-square w-28 shrink-0 self-start rounded-xl object-cover"
+                      />
+                    ) : (
+                      <span className="mos-cover w-24 shrink-0 self-start">
+                        <span className="mos-cover-art">
+                          <Art name={g.status === "drawn" ? "party-popper" : "gift"} size={40} />
+                        </span>
                       </span>
-                    </span>
+                    )}
                     <span className="flex min-w-0 flex-col gap-1">
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="font-medium wrap-anywhere">{g.title}</span>

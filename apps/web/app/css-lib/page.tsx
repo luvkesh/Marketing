@@ -1709,6 +1709,33 @@ export default function CssLibrary() {
               </li>
             </ol>
 
+            <span className="mos-figure-label">mos-script (words to read out loud)</span>
+            <blockquote className="mos-script">“I am the person in these photos and this recording.”</blockquote>
+            <span className="mos-figure-label">mos-photo-picks · mos-photo-pick · mos-photo-pick-face (lights up when ticked)</span>
+            <ul className="mos-photo-picks">
+              {["At the shop", "On the beach", "With a guest"].map((t, i) => (
+                <li key={t}>
+                  <label className="mos-photo-pick">
+                    <input type="checkbox" defaultChecked={i === 0} />
+                    <span className="mos-photo-pick-face mos-vtile" data-hue={i}>
+                      <span className="mos-vtile-face h-full" />
+                    </span>
+                    <span>{t}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <span className="mos-figure-label">mos-portrait · mos-portrait-face · mos-portrait-name</span>
+            <div className="mos-portrait">
+              <span className="mos-portrait-face mos-vtile" data-hue={2}>
+                <span className="mos-vtile-face h-full" />
+              </span>
+              <span className="flex flex-col gap-2">
+                <span className="mos-portrait-name">Asha</span>
+                <span className="mos-live">Your own voice</span>
+              </span>
+            </div>
+
             <span className="mos-figure-label">mos-lines · mos-lines-row (data-chosen) · mos-lines-text · mos-lines-meta · mos-lines-num</span>
             <ul className="mos-lines">
               <li className="mos-lines-row" data-chosen="">

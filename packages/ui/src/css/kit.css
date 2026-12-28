@@ -1020,4 +1020,77 @@
     transform: none;
     box-shadow: none;
   }
+
+  /* Photos to pick: square pictures that light up and show a tick when their box is ticked. */
+  .mos-photo-picks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: 0.625rem;
+  }
+  .mos-photo-pick {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  .mos-photo-pick-face {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--mos-surface-muted);
+    box-shadow: var(--mos-lift);
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .mos-photo-pick input {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 1;
+    width: 1.125rem;
+    height: 1.125rem;
+    accent-color: var(--mos-accent-fill);
+  }
+  .mos-photo-pick:has(input:checked) .mos-photo-pick-face {
+    box-shadow: 0 0 0 3px var(--mos-chosen-ring), var(--mos-lift);
+    transform: scale(0.97);
+  }
+  .mos-photo-pick:has(input:focus-visible) .mos-photo-pick-face {
+    outline: 2px solid var(--mos-focus, var(--mos-chosen-ring));
+    outline-offset: 2px;
+  }
+
+  /* Words to read out loud: large, in quotes, on a soft tint. */
+  .mos-script {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    border-radius: 16px;
+    background: var(--mos-chosen-tint);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  /* A person's portrait beside their name and what is on (Starring You). */
+  .mos-portrait {
+    display: grid;
+    grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .mos-portrait-face {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--mos-surface-muted);
+    box-shadow: var(--mos-shadow-md);
+  }
+  .mos-portrait-name {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
 }

@@ -24331,6 +24331,18 @@
             "title": "Id",
             "type": "string"
           },
+          "post_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The copy of the brand's post the comment is on, when we published it.",
+            "title": "Post Text"
+          },
           "reason": {
             "anyOf": [
               {
@@ -24342,6 +24354,18 @@
             ],
             "description": "Why a person answers, or why nothing was sent.",
             "title": "Reason"
+          },
+          "replied_in_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Seconds from the comment to the reply confirmed by the platform (with the wait for the next read of the comments); null until it was sent.",
+            "title": "Replied In Seconds"
           },
           "reply_id": {
             "anyOf": [
@@ -24365,6 +24389,11 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "text": {
+            "description": "The comment's words.",
+            "title": "Text",
+            "type": "string"
           }
         },
         "required": [
@@ -24374,11 +24403,14 @@
           "status",
           "category",
           "confidence",
+          "text",
+          "post_text",
           "answer",
           "handoff_code",
           "reason",
           "agent_ref",
           "reply_id",
+          "replied_in_seconds",
           "data_realm",
           "created_at"
         ],
@@ -24495,6 +24527,10 @@
             "title": "Handed Off",
             "type": "integer"
           },
+          "median_reply_seconds": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "The median time, in seconds, from a comment to First Hello's reply confirmed by the platform, over the replies confirmed in the last 24 hours. It includes the wait for the account's next read of its comments. Unavailable when none was sent."
+          },
           "replied": {
             "description": "Replies asked of the Action Gateway in the last 24 hours.",
             "title": "Replied",
@@ -24515,7 +24551,8 @@
           "replied",
           "suggested",
           "handed_off",
-          "skipped"
+          "skipped",
+          "median_reply_seconds"
         ],
         "title": "FirstHelloTodayOut",
         "type": "object"
@@ -89177,7 +89214,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello-answers": {
       "get": {
-        "description": "What First Hello did with each comment, newest first (at most 200).",
+        "description": "What First Hello did with each comment, newest first (at most 200), with the\ncomment's words and how long the reply took.",
         "operationId": "list_first_hello_answers_api_v1_orgs__org_id__brands__brand_id__first_hello_answers_get",
         "parameters": [
           {

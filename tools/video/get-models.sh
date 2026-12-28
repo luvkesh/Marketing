@@ -18,4 +18,13 @@ if [ ! -s "$asr/base.en-encoder.int8.onnx" ]; then
   cp "$tmp"/sherpa-onnx-whisper-base.en/base.en-{encoder.int8.onnx,decoder.int8.onnx,tokens.txt} "$asr/"
   rm -rf "$tmp"
 fi
+# Whisper large-v3 turbo (MIT) for listening to Hindi takes, only where it is asked for: 1 GB.
+if [ "${1:-}" = hindi ] && [ ! -s "$dir/whisper-turbo/turbo-encoder.int8.onnx" ]; then
+  tmp="$(mktemp -d)"
+  curl -fsSL -o "$tmp/w.tar.bz2" https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-turbo.tar.bz2
+  tar xjf "$tmp/w.tar.bz2" -C "$tmp"
+  mkdir -p "$dir/whisper-turbo"
+  mv "$tmp"/sherpa-onnx-whisper-turbo/turbo-{encoder.int8.onnx,decoder.int8.onnx,tokens.txt} "$dir/whisper-turbo/"
+  rm -rf "$tmp"
+fi
 echo "models in $dir"

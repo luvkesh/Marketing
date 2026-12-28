@@ -131,6 +131,8 @@ from mos.orchestration.types import (
     PublicationState,
     QaTeamRunRequest,
     QaTeamStep,
+    RadarReadReport,
+    RadarReadRequest,
     RecoveryRound,
     ReplyState,
     ResearchQuestionRunRequest,
@@ -164,6 +166,7 @@ from mos.orchestration.types import (
 from mos.outbox.stream import stream_key
 from mos.publishing import changes as post_changes
 from mos.publishing import engine as publishing
+from mos.radar import service as radar
 from mos.recovery import sending as recovery_sending
 from mos.reputation import replies as review_replies
 from mos.reputation import service as reputation
@@ -2301,6 +2304,31 @@ class ScheduledTaskActivities:
             return ScheduledRunReport(
                 run_id=done.id, status=done.status, reason_code=done.reason_code
             )
+
+
+@dataclass
+class RadarReadActivities:
+    """One live Spark Radar read (connectors pool): Business Discovery with the brand's own
+    Instagram token, which only this worker can get. A rate limit or an unreachable platform
+    is retried; any other refusal is kept on the account in words."""
+
+    maker: async_sessionmaker[AsyncSession]
+    limiter: RateLimiter | None = None
+    credentials: CredentialAccess | None = None
+
+    @activity.defn(name="radar_read")
+    async def read(self, request: RadarReadRequest) -> RadarReadReport:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                row = await radar.read_live(
+                    session, ctx, request.account_id, self.credentials, limiter=self.limiter
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+        if row is None:
+            return RadarReadReport(read=False)
+        return RadarReadReport(read=row.read_problem is None, problem=row.read_problem)
 
 
 @dataclass

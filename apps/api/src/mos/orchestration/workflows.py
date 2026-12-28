@@ -60,6 +60,7 @@ with workflow.unsafe.imports_passed_through():
         PublishActivities,
         PublishCheckActivities,
         QaTeamActivities,
+        RadarReadActivities,
         RecoveryActivities,
         ReleaseActivities,
         ReplyActivities,
@@ -180,6 +181,8 @@ with workflow.unsafe.imports_passed_through():
         QaTeamReport,
         QaTeamRunRequest,
         QaTeamStep,
+        RadarReadReport,
+        RadarReadRequest,
         RecoveryReport,
         RecoveryRound,
         ReplyReport,
@@ -274,6 +277,22 @@ class IntegrationSyncWorkflow:
             request,
             task_queue=sibling(workflow.info().task_queue, "connectors"),
             start_to_close_timeout=timedelta(minutes=10),
+            retry_policy=SYNC_RETRY,
+        )
+
+
+@workflow.defn(name="RadarRead")
+class RadarReadWorkflow:
+    """Reads one live Spark Radar account in the connector worker. The outbox relay starts
+    it on ``radar.read_requested``; a running read is joined."""
+
+    @workflow.run
+    async def run(self, request: RadarReadRequest) -> RadarReadReport:
+        return await workflow.execute_activity_method(
+            RadarReadActivities.read,
+            request,
+            task_queue=sibling(workflow.info().task_queue, "connectors"),
+            start_to_close_timeout=timedelta(minutes=5),
             retry_policy=SYNC_RETRY,
         )
 

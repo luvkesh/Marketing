@@ -12,20 +12,63 @@ fixture: demo-business
 narrator: aoede
 music: calm
 icon: plug
+title_after: open
+sources:
+  - { title: "AP Twitter hack preceded by a phishing attempt, news org says (TechCrunch, 23 April 2013)", url: "https://techcrunch.com/2013/04/23/ap-twitter-hack-preceded-by-a-phishing-attempt-news-org-says" }
+  - { title: "AP Twitter account hacked; tweet about Obama shakes market (NPR, 23 April 2013)", url: "https://www.npr.org/sections/thetwo-way/2013/04/23/178620410/ap-twitter-account-hacked-tweet-about-obama-shakes-market" }
 
 chapters:
   - id: intro
     title: { en: Why connect, hi: क्यों जोड़ें }
     scenes:
+      - id: open
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            tag: { en: "A true story · April 2013", hi: "एक सच्ची कहानी · अप्रैल 2013" }
+            source: "TechCrunch and NPR, 23 April 2013"
+            camera:
+              - { x: 46, y: 54, zoom: 1.1 }
+              - { line: 1, word: { en: false tweet, hi: झूठी खबर }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: icon-mail, x: 22, y: 90, h: 30, line: 0, after: 0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: a link, hi: लिंक }, amt: 6 }, { do: dim, line: 1, after: -0.2 }] }
+              - { art: icon-key, x: 44, y: 90, h: 28, line: 0, word: { en: sign in, hi: साइन इन }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 0, word: { en: sign in, hi: साइन इन }, after: 0.3, amt: 2 }, { do: dim, line: 1, after: -0.2 }] }
+              - { art: icon-messages-square, x: 64, y: 90, h: 28, line: 1, word: { en: false tweet, hi: झूठी खबर }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: false tweet, hi: झूठी खबर }, after: 0.2, amt: 2 }] }
+              - { art: icon-chart-column, x: 84, y: 90, h: 28, line: 1, word: { en: 130 points, hi: 130 अंक }, after: -0.4, enter: drop, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: 130 points, hi: 130 अंक }, after: 0.2, amt: 1.6 }] }
+            words:
+              - { kind: line, line: 0, after: 0.3, text: { en: "An email with a link", hi: "लिंक वाला एक ईमेल" }, x: 34, y: 34, w: 70, size: 6, until: { line: 0, word: { en: fake page, hi: नकली पेज }, after: -0.3 } }
+              - { kind: stamp, style: board, tone: bad, line: 0, word: { en: fake page, hi: नकली पेज }, after: 0.0, text: { en: "A fake sign-in page", hi: "नकली साइन-इन पेज" }, x: 34, y: 34, size: 6, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: false tweet, hi: झूठी खबर }, after: 0.0, text: { en: "One false tweet", hi: "एक झूठा ट्वीट" }, tone: bad, x: 34, y: 30, w: 70, size: 6.4 }
+              - { kind: count, line: 1, word: { en: 130 points, hi: 130 अंक }, after: -0.3, to: 130, dur: 0.9, prefix: "−", label: { en: "points on the Dow", hi: "डाउ पर अंक" }, tone: bad, x: 76, y: 32 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }
+        say:
+          - en: In April 2013, staff at the Associated Press got an email with a link. It took them to a fake page that asked them to sign in.
+            hi: अप्रैल 2013 में, एसोसिएटेड प्रेस के कर्मचारियों को लिंक वाला एक ईमेल मिला। वह उन्हें एक नकली पेज पर ले गया, जो साइन इन करने को कहता था।
+          - en: Within the hour, AP's Twitter account sent a false tweet about explosions at the White House. The Dow fell about 130 points before the truth came out.
+            hi: एक घंटे के अंदर, AP के ट्विटर खाते से व्हाइट हाउस में धमाकों की झूठी खबर गई। सच सामने आने से पहले डाउ लगभग 130 अंक गिर गया।
+            speak: { hi: "एक घंटे के अंदर, एपी के ट्विटर खाते से व्हाइट हाउस में धमाकों की झूठी खबर गई। सच सामने आने से पहले डाउ लगभग 130 अंक गिर गया।" }
       - id: intro-card
-        type: card
-        card:
-          title: { en: Connect the accounts you already use, hi: वे खाते जोड़ें जो आप पहले से इस्तेमाल करते हैं }
-          points:
-            - { en: Your AI team reads their numbers, hi: आपकी AI टीम उनके आँकड़े पढ़ती है }
-            - { en: It posts only with your permission, hi: यह सिर्फ़ आपकी अनुमति से पोस्ट करती है }
-            - { en: You sign in on their own pages, hi: आप उन्हीं के पेज पर साइन इन करते हैं }
-          icon: plug
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 54, zoom: 1.06 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: icon-chart-column, x: 22, y: 90, h: 28, line: 0, after: 0.3, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: reads them, hi: पढ़ती है }, amt: 6 }] }
+              - { art: icon-shield-check, x: 50, y: 90, h: 28, line: 1, word: { en: permission, hi: अनुमति }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-key, x: 78, y: 90, h: 28, line: 2, word: { en: own pages, hi: अपने पेज }, after: -0.3, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 2, word: { en: own pages, hi: अपने पेज }, after: 0.3 }] }
+            words:
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: reads them, hi: पढ़ती है }, after: 0.0, text: { en: "Reads your numbers", hi: "आपके आँकड़े पढ़ती है" }, x: 21, y: 56, size: 5, rot: -2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: permission, hi: अनुमति }, after: 0.0, text: { en: "Posts with your yes", hi: "आपकी हाँ से पोस्ट" }, x: 50, y: 40, size: 5, rot: 2 }
+              - { kind: stamp, style: luggage, tone: good, line: 2, word: { en: own pages, hi: अपने पेज }, after: 0.0, text: { en: "Their own pages", hi: "उन्हीं के पेज" }, x: 79, y: 58, size: 5, rot: -2 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
           - en: Your AI team works best when it can see your real numbers. Once an account is connected, it reads them.
             hi: आपकी AI टीम सबसे अच्छा तब काम करती है जब वह आपके असली आँकड़े देख सके। खाता जुड़ने के बाद, वह उन्हें पढ़ती है।
@@ -82,6 +125,33 @@ chapters:
           - { do: hover, target: { role: button, name: Connect Facebook Pages }, line: 1 }
           - { do: ring, target: { text: "Sign in with Google, then pick your website." }, line: 2 }
           - { do: zoom, scale: 1, line: 3 }
+
+  - id: check-address
+    title: { en: The real page, hi: असली पेज }
+    scenes:
+      - id: check-address
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: icon-mail, x: 20, y: 90, h: 28, enter: fade, idle: none, shadow: 1, acts: [{ do: dim, line: 0, word: { en: Here, hi: यहाँ }, after: 0.0 }] }
+              - { art: icon-globe, x: 50, y: 90, h: 30, line: 0, word: { en: Here, hi: यहाँ }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: glow, line: 0, word: { en: own page, hi: अपने पेज }, after: 0.2 }] }
+              - { art: icon-key, x: 78, y: 90, h: 28, line: 0, word: { en: address, hi: पता }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "AP: a fake page", hi: "एपी: नकली पेज" }, tone: bad, x: 24, y: 34, w: 60, size: 5.4, until: { line: 0, word: { en: Here, hi: यहाँ }, after: -0.2 } }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
+            fx:
+              - { fx: paint, style: wall, line: 0, word: { en: address, hi: पता }, after: -0.1, text: { en: "Check the address", hi: "पता देख लें" }, tone: good, at: [50, 24], w: 90, size: 13 }
+        say:
+          - en: The AP staff signed in on a fake page. Here, Connect always takes you to the platform's own page. Check its address before you sign in.
+            hi: एपी के कर्मचारियों ने एक नकली पेज पर साइन इन किया था। यहाँ, Connect आपको हमेशा प्लेटफ़ॉर्म के अपने पेज पर ले जाता है। साइन इन करने से पहले उसका पता देख लें।
+            speak: { hi: "एपी के कर्मचारियों ने एक नकली पेज पर साइन इन किया था। यहाँ, कनेक्ट आपको हमेशा प्लेटफ़ॉर्म के अपने पेज पर ले जाता है। साइन इन करने से पहले उसका पता देख लें।" }
+            say_as: { address: noun }
 
   - id: practice
     title: { en: Try a practice account, hi: एक अभ्यास खाता आज़माएँ }
@@ -174,14 +244,25 @@ chapters:
           - { do: ring, target: { role: button, name: Disconnect }, line: 0 }
           - { do: ring, target: { text: "Only a person connects or disconnects one" }, line: 1 }
       - id: wrap-card
-        type: card
-        card:
-          title: { en: "Connected. What's next?", hi: "जुड़ गया। अब आगे क्या?" }
-          points:
-            - { en: Your AI team reads the numbers, hi: आपकी AI टीम आँकड़े पढ़ती है }
-            - { en: Results shows what's growing, hi: नतीजे दिखाते हैं कि क्या बढ़ रहा है }
-            - { en: AI permissions decide what it may post, hi: AI अनुमतियाँ तय करती हैं कि वह क्या पोस्ट कर सकती है }
-          icon: trending-up
+        type: motion
+        motion:
+          template: story
+          data:
+            set: airport
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-data, x: 16, y: 97, h: 66, enter: fade, acts: [{ do: hop, line: 0, word: { en: "That's it", hi: बस इतना ही }, amt: 6 }] }
+              - { art: icon-chart-column, x: 40, y: 90, h: 28, line: 0, word: { en: reading the numbers, hi: आँकड़े पढ़ना }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-trending-up, x: 62, y: 90, h: 28, line: 1, word: { en: Results, hi: नतीजे }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-shield-check, x: 84, y: 90, h: 28, line: 2, after: 0.1, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: stamp, style: ribbon, tone: gold, line: 0, word: { en: connected, hi: जुड़ गए }, after: 0.0, text: { en: "Connected", hi: "जुड़ गया" }, x: 60, y: 28, size: 7, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: Results, hi: नतीजे }, after: 0.0, text: { en: "Next: Results", hi: "आगे: नतीजे" }, x: 62, y: 30, w: 60, size: 6, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "Then: AI permissions", hi: "फिर: AI अनुमतियाँ" }, x: 64, y: 30, w: 66, size: 6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: That's it! Your accounts are connected, and your AI team can start reading the numbers.
             hi: बस इतना ही! आपके खाते जुड़ गए हैं, और आपकी AI टीम आँकड़े पढ़ना शुरू कर सकती है।

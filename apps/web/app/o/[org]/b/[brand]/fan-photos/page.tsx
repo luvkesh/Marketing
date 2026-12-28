@@ -45,6 +45,14 @@ type Use = components["schemas"]["FanPhotoUseOut"];
 
 const PER_PAGE = 30;
 
+/** What a wall of fans' photos looks like, shown only while there are none: labelled Sample. */
+const SAMPLE_WALL = [
+  ["/landing/plan/travel-ad.webp", "riya.travels"],
+  ["/landing/plan/travel-deal.webp", "the_pool_days"],
+  ["/landing/plan/travel-season.webp", "arjun_on_roads"],
+  ["/landing/plan/hotel-season.webp", "nights_by_sea"],
+] as const;
+
 /** The big numbers at the top, one per step that needs someone. */
 const FIGURES: readonly {
   status: FanPhotoStatus;
@@ -304,13 +312,34 @@ export default async function FanPhotos({
           </EmptyState>
         </Card>
       ) : rows.length === 0 ? (
-        <Card>
+        <Card className="flex flex-col gap-4">
           <EmptyState
             title={filter ? "No fan photos here" : "No fan photos yet"}
           >
             When a customer posts about you, add the post here and ask if you
             may share it.
           </EmptyState>
+          {filter ? null : (
+            <div className="flex flex-col gap-2" aria-hidden="true">
+              <span className="mos-tag self-start" data-tone="demo">
+                Sample
+              </span>
+              <ul className="mos-photo-wall">
+                {SAMPLE_WALL.map(([src, handle]) => (
+                  <li key={handle} className="mos-photo-wall-item">
+                    <span className="block h-full">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- a sample still from the app's own files */}
+                      <img src={src} alt="" loading="lazy" />
+                      <span className="mos-photo-wall-credit">
+                        @{handle}
+                        <small>said yes, shared with credit</small>
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </Card>
       ) : (
         <>

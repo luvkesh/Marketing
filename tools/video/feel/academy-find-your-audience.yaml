@@ -1,0 +1,52 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "curious and playful, a secret about to come out"
+hook:
+  - "intrigued, a question to the viewer"
+  - ["guessing, a little unsure", "guessing again"]
+  - "doubtful, trailing off"
+garbage-heap:
+  - ["storyteller, setting it up", "mocking the old way, a tech boss", "blunt and cheeky, almost laughing"]
+  - ["clear, the real answer", "firm, landing it"]
+same-trip:
+  - ["playful, trying it out", "warm, a careful parent"]
+  - "dreamy and relaxed, a couple on holiday"
+  - ["firm, the catch", "knowing, the line to remember"]
+who-booked:
+  - ["pleased, a hidden treasure", "clear, an example", "impressed, a clear winner"]
+  - ["counting them off", "warm, fond of the small group"]
+age-situation:
+  - ["dry, the usual way", "flat and boring on purpose", "shrugging, nothing special", "deflating, a letdown"]
+  - ["brightening, a better idea", "warm and vivid, painting a picture", "delighted, you can hear them"]
+  - "firm and clear, the line to remember"
+good-group:
+  - ["clear, a first test", "firm, evidence not hunches"]
+  - ["clear, a second test", "practical, a quick rule"]
+  - ["clear, the last test", "dismissive, waving it off", "dry joke, almost laughing"]
+ask:
+  - ["energetic, handing over the work", "clear and helpful", "pleased, something waiting"]
+  - ["clear and helpful", "curious, really asking"]
+  - ["calm and reassuring", "warm and proud, your own customers"]
+answer:
+  - ["leaning in, here it comes", "clear, a real clue", "clear, a second clue", "quick, plain"]
+  - ["curious, really asking", "honest, an empty space", "firm and fair"]
+groups-page:
+  - ["decisive, your turn", "clear and helpful"]
+  - ["pleased, a good start", "clear and helpful", "clear, a small lift"]
+  - "clear and helpful"
+  - ["calm and practical", "relaxed and content"]
+  - ["leaning in, a promise", "firm and proud"]
+refused:
+  - ["alert, something is coming", "uh-oh, a mistake"]
+  - ["sharp, a door slamming", "serious, laying down the law"]
+  - ["fair, it helps", "earnest, your job", "firm, the line to remember"]
+main-niche:
+  - ["clear, one more choice", "crisp and short", "clear and helpful", "warm, naming them"]
+  - ["warm and welcoming", "fond, naming them"]
+  - "reassuring, the line to remember"
+routine:
+  - ["encouraging, a call to action", "clear, building the steps"]
+  - ["brisk, moving on", "crisp, counting off"]
+  - ["looking ahead, practical", "satisfied, closing the loop"]
+next:
+  - "proud, summing up for a friend"
+  - ["intriguing, picturing it", "teasing, a reason to press play"]

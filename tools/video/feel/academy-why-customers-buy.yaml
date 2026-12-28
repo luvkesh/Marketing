@@ -1,0 +1,50 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "curious, a mystery to crack"
+hook:
+  - ["frustrated, sharing a theory", "smug, sure of it", "eager, a quick fix"]
+  - ["cool, calling it out", "alarmed, the cost of it"]
+cost:
+  - ["brisk, rolling up the sleeves", "steady, an example", "shocked, slowing on the number"]
+  - ["astonished, almost laughing", "serious, a better way"]
+chats:
+  - ["warm, opening the messages", "a worried mother", "a caring daughter"]
+  - ["a cautious parent", "a little sore, remembering", "surprised and delighted, the reveal"]
+three-layers:
+  - ["clear, a lesson begins", "light and easy", "simple, nothing fancy", "shrugging, nothing special"]
+  - ["lower, digging deeper", "worried, a real fear", "tired, a long walk", "suspicious, hidden charges", "encouraging, the secret"]
+  - ["slow and warm, the deepest part", "tender and proud, picturing it"]
+trust:
+  - ["curious, really asking", "impressed, a big study", "striking, landing the number"]
+  - "knowing, a small surprise"
+  - "warm, the answer"
+weak-strong:
+  - ["encouraging, go on", "firm, a catch", "closed and leading, a bad question", "dry, a small letdown"]
+  - ["brightening, a better way", "open and curious, really asking"]
+  - ["clear, the line to remember", "dismissive, waving it off"]
+research-page:
+  - ["clear and helpful", "warm, explaining what it holds"]
+  - ["pleased, a good start", "clear and helpful", "clear, a small lift"]
+  - ["clear and helpful", "warm, explaining what it holds"]
+grades:
+  - ["clear, explaining", "careful, a limit"]
+  - "a little brighter"
+  - "proud, the best grade"
+  - "firm, the line to remember"
+ask-researcher:
+  - ["clear and helpful", "friendly, a tip between colleagues"]
+  - ["reassuring, kept safe", "clear and helpful", "firm and sure"]
+  - ["quick aside, plain", "warm, handing it over"]
+researcher-quote:
+  - ["clear and helpful", "calm and reassuring"]
+  - ["firm and sure", "warm, pointing at the listener"]
+findings:
+  - ["leaning in, here it comes", "fascinated, a real clue", "quick, plain"]
+  - ["clear and plain", "quick, plain"]
+  - ["leaning in, the best part", "triumphant, almost laughing"]
+loop:
+  - ["practical, a plan", "clear and steady"]
+  - ["firm, the line to remember", "careful and practical"]
+  - ["bright, the clever move", "warm, picturing the post", "delighted, a discovery"]
+next:
+  - "proud, summing up for a friend"
+  - ["thoughtful, a twist", "intriguing, a reason to press play"]

@@ -1,0 +1,52 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "intriguing, a secret hidden in plain sight"
+hook:
+  - ["amazed, opening on the numbers", "impressed, explaining", "quick and plain, the source"]
+listen:
+  - "warm and vivid, a revelation"
+  - "leaning in, really asking the viewer"
+sunrise:
+  - ["warm, picking up the story", "clear, the goal"]
+  - ["vivid, picturing it", "honest, a little worried"]
+  - ["confident, the AI steps in", "clear and plain", "firm, the line to remember"]
+four-intents:
+  - ["clear, a lesson begins", "naming the first, crisp", "light and easy", "curious, a typed search"]
+  - ["naming the second, crisp", "light and easy", "comparing, a typed search"]
+  - ["naming the third, crisp", "eager, ready to go", "eager, a typed search"]
+  - ["naming the last, crisp", "light and easy", "careful, a small warning"]
+the-gap:
+  - ["curious, really asking", "leaning in", "comparing, a typed search", "excited, close to the prize"]
+  - ["alert, look", "piling up", "dismayed, left out"]
+  - ["firm, the main idea", "sharp, stop counting", "bright, the line to remember"]
+weak-strong:
+  - ["energetic, taking charge", "dry, a lazy question", "pointed, really asking"]
+  - ["confident, a better way", "crisp and short", "crisp, a little faster", "pointed, the gap"]
+  - ["rhythmic, a mantra", "satisfied, something real"]
+search-queries-page:
+  - "clear and helpful"
+  - "fascinated, a real record"
+  - ["clear and helpful", "quick aside, plain"]
+  - ["clear and helpful", "pleased, neatly done"]
+ask-analyst:
+  - ["clear and helpful", "clear, a small lift"]
+  - ["clear and helpful", "rhythmic, the mantra again"]
+answer:
+  - ["clear and helpful", "clear, a small lift"]
+  - ["clear and helpful", "light and easy"]
+  - ["clear and helpful", "reassuring, the app counts", "firm and sure"]
+  - ["impressed, honesty", "plain and honest"]
+judge:
+  - ["firm, taking the judge's seat", "clear, the first check", "reading a search aloud", "sharp, catching it"]
+  - ["clear, the second check", "thinking it over", "satisfied, it fits"]
+  - ["clear, the third check", "pleased, a good sign", "practical, a real result"]
+  - ["careful warning", "knowing, a small nod"]
+decide:
+  - ["decisive, a split verdict", "firm and sure", "clear and helpful"]
+  - ["clear and helpful", "a firm owner, explaining", "practical, try again"]
+next-steps:
+  - ["energetic, a call to action", "clear and helpful"]
+  - ["clear, building the steps", "firm and sure"]
+  - ["bright and lively", "steady and calm", "satisfied, closing the loop"]
+teaser:
+  - ["warm, the line to remember", "proud, pointing at the listener"]
+  - ["teasing, a little secret", "intriguing, picturing it", "curious, a reason to press play"]

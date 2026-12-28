@@ -57,6 +57,8 @@ SOURCE_KINDS = (
     "email_provider",
     # The brand's own orders, read daily for Results (mos.measurement.orders).
     "first_party_orders",
+    # Lead Hunter's daily funnel counts (mos.measurement.lead_readings).
+    "first_party_leads",
 )
 SOURCE_STATUSES = ("active", "paused", "error", "revoked")
 RUN_STATUSES = ("running", "succeeded", "failed")
@@ -91,6 +93,15 @@ class DataSource(IdMixin, TimestampMixin, Base):
             "data_realm",
             unique=True,
             postgresql_where=text("kind = 'first_party_orders'"),
+        ),
+        # One Lead Hunter source per brand and realm (migration 0453).
+        Index(
+            "uq_data_source_leads_per_brand",
+            "organization_id",
+            "brand_id",
+            "data_realm",
+            unique=True,
+            postgresql_where=text("kind = 'first_party_leads'"),
         ),
     )
 

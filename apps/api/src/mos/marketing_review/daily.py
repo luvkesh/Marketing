@@ -7,7 +7,8 @@ no row is unavailable with the reason (missing is not zero), and a change is onl
 when both days have a value and the day before is not zero.
 
 - the KPIs the brand's goals target (else the review's defaults), read-only
-  (``measurement.kpi_total``: nothing is stored or audited, the page is read every morning);
+  (``measurement.kpi_total``: nothing is stored or audited, the page is read every morning),
+  and Lead Hunter's leads found, calls booked and leads won once the brand has leads;
 - ad spend, and orders and their value after refunds, per currency;
 - the posts that went out yesterday, each with its impressions when the platform has sent
   them (most seen first);
@@ -53,8 +54,10 @@ from mos.marketing_review.service import (
     change_pct,
     top_three,
 )
+from mos.measurement import lead_readings
 from mos.measurement import posts as post_numbers
 from mos.measurement import service as measurement
+from mos.measurement.models import DataSource
 from mos.measurement.registry import registry
 from mos.paylinks.models import TrackedLink
 from mos.planning.models import CalendarEntry
@@ -74,11 +77,32 @@ def yesterday(today: date) -> Week:
     return Week(day, day)
 
 
+async def _lead_kpis(
+    session: AsyncSession, brand_id: UUID, realm: str, shown: list[str]
+) -> list[str]:
+    """Lead Hunter's funnel (found, calls booked, won), for a brand that has it: its source
+    is made by the first round that finds a lead, so a brand without Lead Hunter's leads
+    gets no three unavailable rows. Numbers its goals already show are not shown twice."""
+    has = await session.scalar(
+        select(DataSource.id).where(
+            DataSource.brand_id == brand_id,
+            DataSource.kind == lead_readings.KIND,
+            DataSource.data_realm == realm,
+        )
+    )
+    return [] if has is None else [k for k in lead_readings.KEYS if k not in shown]
+
+
 async def _kpi_facts(
-    session: AsyncSession, brand_id: UUID, day: Week, realm: str, today: date
+    session: AsyncSession,
+    brand_id: UUID,
+    day: Week,
+    realm: str,
+    today: date,
+    keys: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     out = []
-    for key in await _kpis(session, brand_id):
+    for key in await _kpis(session, brand_id) if keys is None else keys:
         values = []
         for d in (day, day.before):
             total = await measurement.kpi_total(
@@ -321,8 +345,10 @@ async def edition(
     day = yesterday(today)
     org = await session.get(Organization, ctx.org_id)
     currency = org.default_currency if org is not None else "INR"
+    goals = await _kpis(session, brand_id)
+    leads = await _lead_kpis(session, brand_id, realm, goals)
     numbers = [
-        *await _kpi_facts(session, brand_id, day, realm, today),
+        *await _kpi_facts(session, brand_id, day, realm, today, [*goals, *leads]),
         *await _money_facts(
             session, brand_id, day, zone, realm, currency, labels=LABELS, span="day"
         ),

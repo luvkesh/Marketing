@@ -1,0 +1,15 @@
+key: hunted_leads
+version: 1
+name: Leads found
+category: leads
+unit: count
+direction: higher_is_better
+formula: hunted_leads
+inputs:
+  hunted_leads: count
+aggregation: sum
+cross_channel_sum_allowed: true
+classification: measured
+decimals: 0
+notes: >-
+  People Lead Hunter first saw as a lead that day, among those already talking to the brand. Per channel and the post that first brought them.

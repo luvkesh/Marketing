@@ -33,6 +33,7 @@ def upgrade() -> None:
         sa.Column("followers", sa.BigInteger(), nullable=True),
         sa.Column("reads", sa.Integer(), nullable=False),
         sa.Column("read_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("read_asked_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("read_problem", sa.String(length=300), nullable=True),
         sa.Column("created_by", sa.Uuid(), nullable=True),
         sa.Column("data_realm", sa.String(length=10), nullable=False),

@@ -71,6 +71,8 @@ class RadarAccount(IdMixin, TimestampMixin, Base):
     followers: Mapped[int | None] = mapped_column(BigInteger)
     reads: Mapped[int] = mapped_column(Integer, default=0)
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # When a read was asked of the connector worker and has not finished (live accounts).
+    read_asked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Why the last read returned nothing, in plain words; None after a good read.
     read_problem: Mapped[str | None] = mapped_column(String(300))
     created_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))

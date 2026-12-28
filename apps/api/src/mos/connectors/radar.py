@@ -17,9 +17,10 @@ What each platform allows (official pages read 2026-12-28; links and quotes in
 - TikTok: the Research API is closed to "creators, advertisers, and commercial users"; the
   Display API reads only the signed-in person's own videos. No TikTok reader is possible.
 
-No live reader exists yet: it needs the brand's Instagram token in the connector worker (and,
-for YouTube, the platform's API key with the amendment accepted). Until then a live account
-has no reader (``video_reader`` returns None) and the twin serves the demo realm. Nothing
+A live Instagram account is read in the connector worker with the brand's own Instagram
+token (``Instagram.discover``, a ``DiscoveryConnector``); there is no live reader in the API
+process (``video_reader`` returns None for live) and the twin serves the demo realm. YouTube
+has no live reader: it needs the platform's API key with the amendment accepted. Nothing
 here scrapes a page.
 """
 
@@ -27,6 +28,8 @@ import hashlib
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Final, Protocol
+
+from mos.connectors.sdk import Account
 
 PLATFORMS: Final = ("instagram", "youtube")
 # Text a platform says to refresh or delete (YouTube Developer Policies III.E.4.d), in days.
@@ -58,6 +61,13 @@ class AccountVideos:
     display_name: str
     followers: int | None
     videos: tuple[VideoReading, ...]
+
+
+class DiscoveryConnector(Protocol):
+    """A connector that reads another account's public videos with the brand's own account
+    (``mos.connectors.instagram.Instagram``)."""
+
+    async def discover(self, account: Account, handle: str, n: int) -> AccountVideos | None: ...
 
 
 class VideoReader(Protocol):
@@ -143,6 +153,6 @@ class SimulatedVideos:
 
 
 def video_reader(realm: str) -> VideoReader | None:
-    """The reader for a realm: the twin for demo; none for live until the connector worker
-    reads with the brand's Instagram token (see the module notes)."""
+    """The reader for a realm in this process: the twin for demo; none for live, which the
+    connector worker reads with the brand's Instagram token (see the module notes)."""
     return SimulatedVideos() if realm == "demo" else None

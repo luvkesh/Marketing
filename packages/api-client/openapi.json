@@ -41328,6 +41328,19 @@
             "title": "Platform",
             "type": "string"
           },
+          "read_asked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set while a live account's read is under way in the connector worker.",
+            "title": "Read Asked At"
+          },
           "read_at": {
             "anyOf": [
               {
@@ -41378,6 +41391,7 @@
           "status",
           "followers",
           "read_at",
+          "read_asked_at",
           "read_problem",
           "data_realm",
           "created_at"
@@ -102913,7 +102927,7 @@
         ]
       },
       "post": {
-        "description": "Watches a public account and reads its videos. 422 ``no_read_connector`` for a live\nbrand without the access; 409 ``account_watched``, ``too_many_accounts``.",
+        "description": "Watches a public account and reads its videos: a demo account at once, a live\nInstagram account in the connector worker (``read_asked_at`` is set until it finishes).\n422 ``no_read_connector`` for a live account without the brand's Instagram connected, or\na live YouTube channel; 409 ``account_watched``, ``too_many_accounts``.",
         "operationId": "watch_account_api_v1_orgs__org_id__brands__brand_id__radar_accounts_post",
         "parameters": [
           {
@@ -103123,6 +103137,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/radar-accounts/{account_id}/read": {
       "post": {
+        "description": "Reads the account again: a demo account at once; a live one is asked of the connector\nworker (``read_asked_at``), and asking while a read is under way changes nothing.",
         "operationId": "read_account_api_v1_orgs__org_id__brands__brand_id__radar_accounts__account_id__read_post",
         "parameters": [
           {

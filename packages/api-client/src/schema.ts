@@ -8356,8 +8356,10 @@ export interface paths {
         put?: never;
         /**
          * Watch Account
-         * @description Watches a public account and reads its videos. 422 ``no_read_connector`` for a live
-         *     brand without the access; 409 ``account_watched``, ``too_many_accounts``.
+         * @description Watches a public account and reads its videos: a demo account at once, a live
+         *     Instagram account in the connector worker (``read_asked_at`` is set until it finishes).
+         *     422 ``no_read_connector`` for a live account without the brand's Instagram connected, or
+         *     a live YouTube channel; 409 ``account_watched``, ``too_many_accounts``.
          */
         post: operations["watch_account_api_v1_orgs__org_id__brands__brand_id__radar_accounts_post"];
         delete?: never;
@@ -8413,7 +8415,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Read Account */
+        /**
+         * Read Account
+         * @description Reads the account again: a demo account at once; a live one is asked of the connector
+         *     worker (``read_asked_at``), and asking while a read is under way changes nothing.
+         */
         post: operations["read_account_api_v1_orgs__org_id__brands__brand_id__radar_accounts__account_id__read_post"];
         delete?: never;
         options?: never;
@@ -29502,6 +29508,11 @@ export interface components {
             id: string;
             /** Platform */
             platform: string;
+            /**
+             * Read Asked At
+             * @description Set while a live account's read is under way in the connector worker.
+             */
+            read_asked_at: string | null;
             /** Read At */
             read_at: string | null;
             /** Read Problem */

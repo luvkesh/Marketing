@@ -104,6 +104,12 @@ The Meta sign-in itself (dialog, long-lived token, granted permissions) is descr
   with the person's token (read from the vault for the call, never stored). The request and
   the answer are stored as the raw payload, without the `paging` links (they carry the
   token); a payload that would contain the token is refused.
+- **Other accounts' videos** (Spark Radar, read 2026-12-28; [Business Discovery](https://developers.facebook.com/docs/instagram-platform/instagram-api-with-facebook-login/business-discovery)):
+  `GET /v26.0/{ig-user-id}?fields=business_discovery.username(<handle>){username,name,followers_count,media.limit(50){id,caption,media_type,media_product_type,timestamp,permalink,thumbnail_url,like_count,comments_count,view_count}}`
+  with the brand's token, in the connector worker only (`discover`). The handle must be a
+  username (letters, numbers, `.`, `_`, at most 30) before it goes into the field list. Only
+  VIDEO media is kept; a count Meta leaves out (a hidden like count) is None. An answer
+  without `business_discovery` (age-gated) is None. Nothing is stored as a sync.
 - **Metric**: `reach` (accounts that saw the account's content that day), one per day.
 - **Days**: as on Page insights, a value's `end_time` is the end of the day it covers, so a
   value is for the date before its `end_time` (Meta's example `end_time` is

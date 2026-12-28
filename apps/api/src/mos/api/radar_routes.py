@@ -32,6 +32,9 @@ class RadarAccountOut(BaseModel):
     status: Literal["active", "paused"]
     followers: int | None = Field(description="None when the platform returned no count.")
     read_at: datetime | None
+    read_asked_at: datetime | None = Field(
+        description="Set while a live account's read is under way in the connector worker."
+    )
     read_problem: str | None
     data_realm: str
     created_at: datetime
@@ -162,8 +165,10 @@ async def list_accounts(s: Read, maker: Maker) -> Any:
 
 @router.post("/radar-accounts", response_model=RadarAccountOut, status_code=201)
 async def watch_account(body: service.RadarWatchIn, s: Write, maker: Maker) -> Any:
-    """Watches a public account and reads its videos. 422 ``no_read_connector`` for a live
-    brand without the access; 409 ``account_watched``, ``too_many_accounts``."""
+    """Watches a public account and reads its videos: a demo account at once, a live
+    Instagram account in the connector worker (``read_asked_at`` is set until it finishes).
+    422 ``no_read_connector`` for a live account without the brand's Instagram connected, or
+    a live YouTube channel; 409 ``account_watched``, ``too_many_accounts``."""
     async with tenant_session(s.ctx, maker) as session:
         return account_out(await service.watch(session, s.ctx, s.brand_id, body))
 
@@ -179,6 +184,8 @@ async def watch_from_lists(s: Write, maker: Maker) -> Any:
 
 @router.post("/radar-accounts/{account_id}/read", response_model=RadarAccountOut)
 async def read_account(account_id: UUID, s: Write, maker: Maker) -> Any:
+    """Reads the account again: a demo account at once; a live one is asked of the connector
+    worker (``read_asked_at``), and asking while a read is under way changes nothing."""
     async with tenant_session(s.ctx, maker) as session:
         return account_out(await service.read(session, s.ctx, s.brand_id, account_id))
 

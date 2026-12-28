@@ -169,6 +169,18 @@ async def _out(session: AsyncSession, settings: Settings, g: Giveaway) -> Giveaw
     )
 
 
+def _caption(copy: object) -> str:
+    """The start of a post's words: its copy is the adaptation's fields ({"text": ...})."""
+    if isinstance(copy, dict):
+        words = next(
+            (copy[k] for k in ("text", "caption", "body") if isinstance(copy.get(k), str)),
+            next((v for v in copy.values() if isinstance(v, str)), ""),
+        )
+    else:
+        words = copy if isinstance(copy, str) else ""
+    return " ".join(words.split())[:140]
+
+
 @router.get("/giveaway-posts", response_model=list[GiveawayPostOut])
 async def list_giveaway_posts(s: Read, maker: Maker) -> list[GiveawayPostOut]:
     """The brand's published Instagram and Facebook posts a giveaway can run on."""
@@ -179,7 +191,7 @@ async def list_giveaway_posts(s: Read, maker: Maker) -> list[GiveawayPostOut]:
                 channel=p.channel,
                 url=p.url,
                 published_at=p.published_at,
-                caption=" ".join(str(p.content.get("copy") or "").split())[:140],
+                caption=_caption(p.content.get("copy")),
             )
             for p in await service.posts(session, s.brand_id)
         ]

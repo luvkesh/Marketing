@@ -99,7 +99,8 @@ class GiveawayIn(BaseModel):
 
 def _when(at: datetime, zone: str) -> str:
     local = at.astimezone(ZoneInfo(zone))
-    return f"{local:%d %B %Y, %H:%M} ({zone})"
+    place = "India" if zone in ("Asia/Kolkata", "Asia/Calcutta") else zone.rsplit("/", 1)[-1]
+    return f"{local.day} {local:%B %Y, %H:%M} ({place.replace('_', ' ')} time)"
 
 
 def rules_text(g: Giveaway, brand: str, record_url: str) -> str:

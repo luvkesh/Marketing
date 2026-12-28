@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { HI_PAGES } from "@/lib/i18n/nav";
 import { NAV } from "@/lib/nav";
-import { checkDraw, checkProgram, entriesHash, giveawayFromForm, timeLeft, windowDone } from "@/lib/giveaways";
+import { checkDraw, checkProgram, entriesHash, giveawayFromForm, prizeWorth, timeLeft, windowDone } from "@/lib/giveaways";
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
@@ -119,5 +119,12 @@ describe("the page", () => {
   it("is in the menu, in Hindi too", () => {
     expect(NAV.some((n) => n.segment === "giveaways" && n.label === "Lucky Draw")).toBe(true);
     expect(HI_PAGES.giveaways).toBeTruthy();
+  });
+});
+
+describe("a prize's worth", () => {
+  it("leaves out paise on a whole amount only", () => {
+    expect(prizeWorth(2_500_000, "INR")).toBe("₹25,000");
+    expect(prizeWorth(129_950, "INR")).toBe("₹1,299.50");
   });
 });

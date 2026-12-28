@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { NAV } from "@/lib/nav";
 import { HI_PAGES } from "@/lib/i18n/nav";
-import { detailsShare, emptySlots, quizFromForm, slotsOf } from "@/lib/quizzes";
+import { detailsShare, emptySlots, quizFromForm, slotsOf, starterSlots } from "@/lib/quizzes";
 
 function form(values: Record<string, string>): FormData {
   const f = new FormData();
@@ -80,5 +80,20 @@ describe("Quiz Hook form", () => {
   it("gives the share of people who left details only when someone finished", () => {
     expect(detailsShare(0, 0)).toBeNull();
     expect(detailsShare(4, 1)).toBe("25% left their details");
+  });
+});
+
+describe("the ready quiz", () => {
+  it("is a whole quiz: every answer leads to one of its results", () => {
+    const slots = starterSlots();
+    const results = new Set(slots.results.filter((r) => r.title).map((r) => r.key));
+    const asked = slots.questions.filter((q) => q.text);
+    expect(results.size).toBe(3);
+    expect(asked).toHaveLength(3);
+    for (const q of asked) {
+      const answers = q.answers.filter((a) => a.text);
+      expect(answers.length).toBeGreaterThanOrEqual(2);
+      for (const a of answers) expect(results.has(a.to)).toBe(true);
+    }
   });
 });

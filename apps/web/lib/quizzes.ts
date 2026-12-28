@@ -45,6 +45,33 @@ export function emptySlots(): QuizSlots {
 }
 
 /**
+ * A ready quiz to change, so a new one starts from real words and not empty boxes. It fits
+ * any business: three results that point to what it sells, and three questions.
+ */
+export function starterSlots(): QuizSlots {
+  const slots = emptySlots();
+  slots.title = "Which of our picks suits you?";
+  slots.intro = "Three questions, one minute.";
+  const results = [
+    ["Our bestseller", "The one most people love. A safe, happy choice."],
+    ["Something new", "You like to be first. Try what just came in."],
+    ["Best value", "Smart and sorted: the most for what you spend."],
+  ] as const;
+  results.forEach(([title, text], i) => Object.assign(slots.results[i]!, { title, text }));
+  const questions = [
+    ["What matters most to you?", ["Quality", "Something different", "A good price"]],
+    ["Who is it for?", ["Me", "A gift", "The whole family"]],
+    ["When do you need it?", ["This week", "No rush, surprise me", "When there is a deal"]],
+  ] as const;
+  questions.forEach(([text, answers], i) => {
+    const q = slots.questions[i]!;
+    q.text = text;
+    answers.forEach((a, j) => Object.assign(q.answers[j]!, { text: a, to: `r${j + 1}` }));
+  });
+  return slots;
+}
+
+/**
  * A saved quiz in the form's slots. Each answer is shown going to the result it gives the
  * most points (the first listed of a tie); saving from the form then gives it to that one only.
  */

@@ -5,6 +5,7 @@ import { Badge, Card, EmptyState, InlineAlert, PageHeader } from "@mos/ui";
 import { ActionForm } from "@/components/action-form";
 import { ConfirmAction } from "@/components/confirm-action";
 import { CopyField } from "@/components/copy-field";
+import { MoreFields } from "@/components/more-fields";
 import { QuizFields } from "@/components/quiz-fields";
 import { api, data } from "@/lib/api";
 import { count } from "@/lib/numbers";
@@ -38,6 +39,11 @@ export default async function QuizPage({
   const answered = seesPeople
     ? await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/quizzes/{quiz_id}/responses", { params: { path } }).then((r) => data(r, base))
     : [];
+  const edit = (
+    <ActionForm action={saveQuiz.bind(null, org, brand, quiz.id)} submitLabel="Save changes" pendingLabel="Saving…" className="flex flex-col gap-3">
+      <QuizFields slots={slotsOf(quiz)} />
+    </ActionForm>
+  );
   const resultName = new Map(quiz.outcomes.map((o) => [o.key, o.title]));
   return (
     <>
@@ -166,9 +172,7 @@ export default async function QuizPage({
           {quiz.status !== "draft" ? (
             <p className="text-sm text-fg-muted">A change goes on the page at once as a new version. Answers given before keep the version they were given under.</p>
           ) : null}
-          <ActionForm action={saveQuiz.bind(null, org, brand, quiz.id)} submitLabel="Save changes" pendingLabel="Saving…" className="flex flex-col gap-3">
-            <QuizFields slots={slotsOf(quiz)} />
-          </ActionForm>
+          {quiz.status === "draft" ? edit : <MoreFields label="Change the questions and results">{edit}</MoreFields>}
         </Card>
       ) : null}
     </>

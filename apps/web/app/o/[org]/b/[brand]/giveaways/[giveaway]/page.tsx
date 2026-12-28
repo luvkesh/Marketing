@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { Badge, Card, EmptyState, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
@@ -8,11 +9,10 @@ import { CopyField } from "@/components/copy-field";
 import { MoreFields } from "@/components/more-fields";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
-import { GIVEAWAY_STATUS_LABEL, PICK_STATUS_LABEL, timeLeft } from "@/lib/giveaways";
-import { formatMinor } from "@/lib/money";
+import { GIVEAWAY_STATUS_LABEL, PICK_STATUS_LABEL, prizeWorth, timeLeft, windowDone } from "@/lib/giveaways";
 import { count } from "@/lib/numbers";
 import { can, rightsIn } from "@/lib/roles";
-import { dateTime } from "@/lib/when";
+import { dateOnly, dateTime } from "@/lib/when";
 
 import { cancelGiveaway, decidePick, drawGiveaway } from "../actions";
 
@@ -71,11 +71,11 @@ export default async function GiveawayPage({
       <div role="region" aria-label="The giveaway at a glance" className="mb-4 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap" data-testid="giveaway-glance">
         <div className="mos-glass-stat">
           <span className="glass-stat-label block">{g.status === "open" ? "Entries close" : "Entries closed"}</span>
-          <span className="glass-stat-value block">{g.status === "open" && left ? left : dateTime(g.closes_at, zone)}</span>
+          <span className="glass-stat-value block">{g.status === "open" && left ? left : dateOnly(g.closes_at, zone)}</span>
         </div>
         <div className="mos-glass-stat">
           <span className="glass-stat-label block">Entries</span>
-          <span className="glass-stat-value block">{g.status === "drawn" ? count(g.entries) : "Counted at the draw"}</span>
+          <span className="glass-stat-value block">{g.status === "drawn" ? count(g.entries) : "At the draw"}</span>
         </div>
         <div className="mos-glass-stat">
           <span className="glass-stat-label block">Winners</span>
@@ -86,7 +86,7 @@ export default async function GiveawayPage({
         {g.prize_value_minor ? (
           <div className="mos-glass-stat">
             <span className="glass-stat-label block">Prize worth</span>
-            <span className="glass-stat-value block">{formatMinor(g.prize_value_minor, g.currency)}</span>
+            <span className="glass-stat-value block">{prizeWorth(g.prize_value_minor, g.currency)}</span>
           </div>
         ) : null}
       </div>
@@ -100,10 +100,18 @@ export default async function GiveawayPage({
         </div>
         {g.status === "open" ? (
           left ? (
-            <p className="text-sm">
-              Entries are open until {dateTime(g.closes_at, zone)}. Each person counts once, by their first comment that follows the rules. The draw opens
-              when entries close.
-            </p>
+            <>
+              <p className="text-sm">
+                Entries are open until {dateTime(g.closes_at, zone)}. Each person counts once, by their first comment that follows the rules. The draw
+                opens when entries close.
+              </p>
+              <div
+                className="mos-meter"
+                style={{ "--at": windowDone(g.opens_at, g.closes_at, now) } as CSSProperties}
+                role="img"
+                aria-label={`${Math.round(windowDone(g.opens_at, g.closes_at, now) * 100)}% of the entry time has passed`}
+              />
+            </>
           ) : (
             <>
               <p className="text-sm">
@@ -196,15 +204,14 @@ export default async function GiveawayPage({
       </Card>
 
       {g.status === "open" && canMake ? (
-        <Card role="region" aria-labelledby="call-off" className="flex flex-col gap-3">
-          <h2 id="call-off" className="font-medium">
-            Call it off
-          </h2>
-          <ActionForm action={cancelGiveaway.bind(null, org, brand, g.id)} submitLabel="Call off the giveaway" pendingLabel="Calling it off…" className="flex flex-col gap-2">
-            <Field id="reason" label="Why" hint="Shown on the public record.">
-              <Input id="reason" name="reason" required maxLength={500} />
-            </Field>
-          </ActionForm>
+        <Card role="region" aria-label="Call it off" className="flex flex-col gap-3">
+          <MoreFields label="Call off the giveaway">
+            <ActionForm action={cancelGiveaway.bind(null, org, brand, g.id)} submitLabel="Call it off" pendingLabel="Calling it off…" className="flex flex-col gap-2">
+              <Field id="reason" label="Why" hint="Shown on the public record.">
+                <Input id="reason" name="reason" required maxLength={500} />
+              </Field>
+            </ActionForm>
+          </MoreFields>
         </Card>
       ) : null}
     </>

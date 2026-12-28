@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 import type { Schemas } from "@mos/api-client";
 
-import { toMinor } from "@/lib/money";
+import { exponent, formatMinor, moneyLocale, toMinor } from "@/lib/money";
 import { withOffset } from "@/lib/publishing";
 
 /** Lucky Draw: a giveaway on a post, its entry rules, and a draw anyone can check. */
@@ -64,6 +64,13 @@ export function giveawayFromForm(form: FormData, timeZone: string): { body: Give
       tax_paid_by: text(form, "tax_paid_by") === "winner" ? "winner" : "brand",
     },
   };
+}
+
+/** A prize's worth: "₹25,000" for a whole amount, "₹1,299.50" otherwise. */
+export function prizeWorth(minor: number, currency: string): string {
+  const unit = 10 ** exponent(currency);
+  if (minor % unit !== 0) return formatMinor(minor, currency);
+  return new Intl.NumberFormat(moneyLocale(currency), { style: "currency", currency, maximumFractionDigits: 0 }).format(minor / unit);
 }
 
 /** "2 days 4 hours left", "40 minutes left", or null once closed. */

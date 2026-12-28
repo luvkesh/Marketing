@@ -7,8 +7,7 @@ import { Art } from "@/components/art";
 import { MoreFields } from "@/components/more-fields";
 import { api, data } from "@/lib/api";
 import { brandTimeZone } from "@/lib/brand-time";
-import { GIVEAWAY_STATUS_LABEL, timeLeft, windowDone } from "@/lib/giveaways";
-import { formatMinor } from "@/lib/money";
+import { GIVEAWAY_STATUS_LABEL, prizeWorth, timeLeft, windowDone } from "@/lib/giveaways";
 import { count } from "@/lib/numbers";
 import { localInput } from "@/lib/publishing";
 import { can, rightsIn } from "@/lib/roles";
@@ -90,7 +89,7 @@ export default async function Giveaways({ params }: { params: Promise<{ org: str
                       </span>
                       <span className="text-sm wrap-anywhere">
                         {g.prize}
-                        {g.prize_value_minor ? ` · worth ${formatMinor(g.prize_value_minor, g.currency)}` : ""}
+                        {g.prize_value_minor ? ` · worth ${prizeWorth(g.prize_value_minor, g.currency)}` : ""}
                       </span>
                       <span className="text-[0.8125rem] text-fg-muted">
                         {CHANNEL[g.channel] ?? g.channel} ·{" "}

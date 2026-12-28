@@ -129,6 +129,8 @@ async def test_a_giveaway_opens_draws_fairly_and_keeps_every_redraw_on_record(
     assert (await t.call("viewer", "POST", "/giveaways", body(pub))).status_code == 403
     posts = (await t.call("viewer", "GET", "/giveaway-posts")).json()
     assert pub["id"] in [p["id"] for p in posts]
+    # The post's own words, not the fields they are kept in.
+    assert all(p["caption"] and "{" not in p["caption"] for p in posts), posts
 
     g = await t.made("marketer", "POST", "/giveaways", body(pub))
     assert (g["status"], g["entries"], g["picks"]) == ("open", 0, [])
@@ -139,6 +141,7 @@ async def test_a_giveaway_opens_draws_fairly_and_keeps_every_redraw_on_record(
         "release Instagram",
         "not sponsored, endorsed or administered by, or associated with, Instagram",
         "Income-tax Act, 2025",
+        "(India time)",
         g["seed_hash"],
         g["record_url"],
     ):

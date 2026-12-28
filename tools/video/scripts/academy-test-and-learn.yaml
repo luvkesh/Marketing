@@ -40,7 +40,7 @@ chapters:
             words:
               - { kind: stamp, style: ink, tone: bad, line: 0, word: { en: low priority, hi: कम ज़रूरी }, after: 0.0, text: { en: "Low priority", hi: "कम ज़रूरी" }, x: 44, y: 46, size: 6.4, rot: -4, until: { line: 1, after: -0.2 } }
               - { kind: line, line: 0, word: { en: six months, hi: छह महीने }, after: 0.0, text: { en: "6+ months untouched", hi: "6+ महीने यूँ ही पड़ा" }, x: 60, y: 26, w: 100, size: 6, until: { line: 1, after: -0.2 } }
-              - { kind: count, line: 2, word: { en: hundred million, hi: दस करोड़ }, after: -0.4, to: 100, prefix: "$", suffix: "M+", dur: 1.2, label: { en: "a year, in the US alone", hi: "हर साल, सिर्फ़ अमेरिका में" }, accent: { en: a year, hi: हर साल }, x: 48, y: 32 }
+              - { kind: count, line: 2, word: { en: hundred million, hi: दस करोड़ }, after: -0.4, to: 100, prefix: "$", suffix: "M+", dur: 1.2, label: { en: "a year, in the US alone", hi: "हर साल, सिर्फ़ अमेरिका में" }, accent: { en: a year, hi: हर साल }, x: 52, y: 31 }
             fx:
               - { fx: coins, line: 2, word: { en: hundred million, hi: दस करोड़ }, after: 0.2, from: [40, 80], to: [60, 90], n: 20 }
             shade:
@@ -119,15 +119,15 @@ chapters:
               - { x: 50, y: 52, zoom: 1.04 }
             cast:
               - { art: judge, on_set: true, x: 19, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: ten million, hi: एक करोड़ }, amt: 4 }, { do: shake, line: 2, word: { en: almost nothing, hi: कुछ नहीं }, amt: 1.2 }] }
-              - { art: icon-palette, x: 46, y: 80, h: 26, line: 0, word: { en: darker blues, hi: गहरे रंगों }, after: -0.3, enter: drop, idle: none, shadow: 1 }
-              - { art: icon-megaphone, x: 68, y: 80, h: 26, line: 1, word: { en: fewer ads, hi: कम विज्ञापन }, after: -0.3, enter: drop, idle: none, shadow: 1 }
-              - { art: icon-messages-square, x: 89, y: 92, h: 32, line: 2, word: { en: social media, hi: सोशल मीडिया }, after: -0.3, enter: rise, idle: none, shadow: 1, acts: [{ do: dim, line: 2, word: { en: almost nothing, hi: कुछ नहीं }, after: 0.0 }] }
+              - { art: icon-palette, x: 44, y: 80, h: 26, line: 0, word: { en: darker blues, hi: गहरे रंगों }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-megaphone, x: 70, y: 80, h: 26, line: 1, word: { en: fewer ads, hi: कम विज्ञापन }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-messages-square, x: 89, y: 90, h: 24, line: 2, word: { en: social media, hi: सोशल मीडिया }, after: -0.3, enter: rise, idle: none, shadow: 1, acts: [{ do: dim, line: 2, word: { en: almost nothing, hi: कुछ नहीं }, after: 0.0 }] }
             words:
-              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: ten million, hi: एक करोड़ }, after: 0.0, text: { en: "+$10M a year", hi: "+$1 करोड़ हर साल" }, x: 46, y: 46, size: 4.4, rot: -2 }
-              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: fifty million, hi: पाँच करोड़ }, after: 0.0, text: { en: "+$50M a year", hi: "+$5 करोड़ हर साल" }, x: 68, y: 46, size: 4.4, rot: 2 }
-              - { kind: line, line: 0, word: { en: darker blues, hi: गहरे रंगों }, after: 0.2, text: { en: "Darker blue", hi: "गहरा नीला" }, x: 46, y: 86, w: 30, size: 4.4 }
-              - { kind: line, line: 1, word: { en: fewer ads, hi: कम विज्ञापन }, after: 0.2, text: { en: "Fewer ads", hi: "कम विज्ञापन" }, x: 68, y: 86, w: 30, size: 4.4 }
-              - { kind: stamp, style: ink, tone: bad, line: 2, word: { en: almost nothing, hi: कुछ नहीं }, after: 0.0, text: { en: "$25M, almost nothing", hi: "$2.5 करोड़, लगभग कुछ नहीं" }, x: 74, y: 30, size: 5, rot: -4 }
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: ten million, hi: एक करोड़ }, after: 0.0, text: { en: "+$10M a year", hi: "+$1 करोड़ हर साल" }, x: 44, y: 46, size: 4.4, rot: -2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: fifty million, hi: पाँच करोड़ }, after: 0.0, text: { en: "+$50M a year", hi: "+$5 करोड़ हर साल" }, x: 70, y: 46, size: 4.4, rot: 2 }
+              - { kind: line, line: 0, word: { en: darker blues, hi: गहरे रंगों }, after: 0.2, text: { en: "Darker blue", hi: "गहरा नीला" }, x: 44, y: 86, w: 30, size: 4.4 }
+              - { kind: line, line: 1, word: { en: fewer ads, hi: कम विज्ञापन }, after: 0.2, text: { en: "Fewer ads", hi: "कम विज्ञापन" }, x: 70, y: 86, w: 30, size: 4.4 }
+              - { kind: stamp, style: ink, tone: bad, line: 2, word: { en: almost nothing, hi: कुछ नहीं }, after: 0.0, text: { en: "$25M, almost nothing", hi: "$2.5 करोड़, लगभग कुछ नहीं" }, x: 70, y: 27, size: 5, rot: -4 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
@@ -219,7 +219,7 @@ chapters:
               - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: airport pickup, hi: एयरपोर्ट }, after: 0.0, text: { en: "B: free pickup", hi: "B: मुफ़्त पिकअप" }, x: 80, y: 52, size: 5, rot: 2 }
               - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: bold tests, hi: बड़े टेस्ट }, after: 0.0, text: { en: "Small traffic, bold tests", hi: "कम ट्रैफ़िक, बड़े टेस्ट" }, x: 62, y: 38, size: 6 }
             fx:
-              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "सनराइज़ हॉलिडेज़" } }
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" } }
         say:
           - en: Bing can test a shade of blue, because millions of people search every day. With a few hundred visits a week, you would wait for months.
             hi: बिंग नीले रंग का एक शेड टेस्ट कर सकता है, क्योंकि हर दिन करोड़ों लोग सर्च करते हैं। हफ़्ते में कुछ सौ विज़िट के साथ, आप महीनों इंतज़ार करते रह जाएँगे।
@@ -242,7 +242,7 @@ chapters:
             cast:
               - { art: hero-researcher, x: 18, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: write down, hi: लिख लीजिए }, amt: 4 }, { do: hop, line: 3, word: { en: someone, hi: किसी ऐसे }, amt: 5 }] }
               - { art: icon-notebook-pen, x: 89, y: 92, h: 28, line: 0, word: { en: write down, hi: लिख लीजिए }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: leave, line: 3, after: -0.3, to: down }] }
-              - { art: director-chair, x: 89, y: 97, h: 40, line: 3, word: { en: someone, hi: किसी ऐसे }, after: -0.1, enter: rise, idle: none }
+              - { art: director-chair, x: 88, y: 97, h: 31, line: 3, word: { en: someone, hi: किसी ऐसे }, after: -0.1, enter: rise, idle: none }
             words:
               - { kind: stamp, style: board, line: 0, word: { en: write down, hi: लिख लीजिए }, after: 0.0, text: { en: "1 · Write it down first", hi: "1 · पहले लिखिए" }, x: 56, y: 18.5, size: 4.6 }
               - { kind: stamp, style: board, line: 1, word: { en: at random, hi: रैंडम }, after: 0.0, text: { en: "2 · Same weeks, at random", hi: "2 · वही हफ़्ते, रैंडम" }, x: 56, y: 35, size: 4.6 }

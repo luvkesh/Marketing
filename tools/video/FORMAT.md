@@ -287,7 +287,7 @@ the set's picture instead, so a thing stays on its desk or its road in every sha
 | --- | --- |
 | `cast` | `art` (`assets/story/<name>.webp`, or `icon-<name>` for one of the app's own 3D objects), `enter` (fade, rise, left, right, pop, drop), `idle` (breathe, float, none), `behind`, `mirror`, `acts` (`do`: move, hop, shake, tilt, swing, swap, flip, dim, light, glow, strain, leave) |
 | `words` | `kind`: line, bubble, stamp (`style`: board, luggage, ribbon), count (`to`), card (`icon`), sign; `text`, `accent`, `size`, `w`, `at`, `until` |
-| `fx` | coins (`style: pin` for pins), burst, dust, confetti, steam, spot, arrow, posts, beam, quake, dial, lamp, paint (words on a sign in the picture; `until` takes them off again; `style: wall`: giant words behind the people) |
+| `fx` | coins (`style: pin` for pins), burst, dust, confetti, steam, spot, arrow, posts, beam, quake, dial, lamp, paint (words on a sign in the picture, `w` wide: `w: 46` fits "Sunrise Holidays", a short word needs 24 to 30 or its letters stand higher than the board; `until` takes them off again; `style: wall`: giant words behind the people) |
 
 **Ways to land a point.** A stamp is one of five. `style:` on a `stamp` changes how it lands:
 `board` (a departures board whose letters turn over; good for a status, a time, a yes or no),

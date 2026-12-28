@@ -626,11 +626,11 @@ chapters:
               - { kind: stamp, line: 1, word: { en: the one rule, hi: वह एक नियम }, after: 0.3, text: { en: "One rule, broken", hi: "एक नियम, टूटा" }, x: 50, y: 18, size: 9, rot: -5, until: { line: 2, after: -0.1 },
                   tall: { x: 50, y: 26, size: 7.8 }, square: { x: 50, y: 20, size: 7.2 } }
               - { kind: card, line: 2, after: -0.1, icon: notebook-pen, text: { en: "Who writes?", hi: "कौन लिखता है?" }, x: 21, y: 38, w: 56, size: 5,
-                  tall: { x: 50, y: 21.5, w: 72, size: 4.6 }, square: { x: 27, y: 20, w: 48, size: 4 } }
+                  tall: { x: 50, y: 21.5, w: 72, size: 4.6 }, square: { x: 26, y: 20, w: 44, size: 3.8 } }
               - { kind: card, line: 2, word: { en: who checks, hi: कौन जाँचता }, after: -0.1, icon: search, text: { en: "Who checks?", hi: "कौन जाँचता है?" }, x: 79, y: 38, w: 56, size: 5,
-                  tall: { x: 50, y: 29, w: 72, size: 4.6 }, square: { x: 74, y: 20, w: 47, size: 4 } }
+                  tall: { x: 50, y: 29, w: 72, size: 4.6 }, square: { x: 74, y: 20, w: 44, size: 3.8 } }
               - { kind: card, line: 2, word: { en: who approves, hi: कौन मंज़ूर }, after: -0.1, icon: badge-check, text: { en: "Who approves?", hi: "कौन मंज़ूर करता है?" }, x: 50, y: 20, w: 60, size: 5,
-                  tall: { x: 50, y: 36.5, w: 72, size: 4.6 }, square: { x: 50, y: 34, w: 56, size: 4 } }
+                  tall: { x: 50, y: 36.5, w: 72, size: 4.6 }, square: { x: 50, y: 34, w: 56, size: 3.8 } }
             fx:
               - { fx: quake, line: 1, word: { en: the one rule, hi: वह एक नियम }, after: 0.46, amt: 1.2 }
             shade:

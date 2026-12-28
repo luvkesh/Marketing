@@ -75,7 +75,7 @@ chapters:
               - { kind: line, line: 0, word: { en: play on words, hi: शब्दों के खेल }, after: 0.0, text: { en: "A play on words", hi: "शब्दों का खेल" }, x: 78, y: 92, w: 40, size: 5, until: { line: 2, word: { en: That is the lesson, hi: यही सबक }, after: -0.4 } }
               - { kind: line, line: 1, word: { en: utterly, hi: अटरली }, after: -0.1, text: { en: "“Utterly butterly delicious”", hi: "“अटरली बटरली डिलीशियस”" }, accent: { en: Utterly butterly, hi: अटरली बटरली }, x: 50, y: 22, w: 120, size: 7.4, until: { line: 2, after: -0.2 } }
             fx:
-              - { fx: paint, style: wall, line: 2, word: { en: Change the topic, hi: विषय हर हफ़्ते }, after: -0.2, text: { en: "New topic.\nSame voice.", hi: "विषय नया।\nआवाज़ वही।" }, tone: gold, at: [56, 40], w: 84, size: 17 }
+              - { fx: paint, style: wall, line: 2, word: { en: Change the topic, hi: विषय हर हफ़्ते }, after: -0.2, text: { en: "New topic.\nSame voice.", hi: "विषय नया।\nआवाज़ वही।" }, tone: gold, at: [56, 35], w: 84, size: 16 }
               - { fx: spot, line: 1, at: [50, 50] }
             shade:
               - { side: all, amt: 0.2 }
@@ -198,10 +198,10 @@ chapters:
             words:
               - { kind: count, line: 0, word: { en: thirty-seven, hi: सैंतीस }, after: -0.2, to: 37, dur: 0.8, label: { en: tone words, hi: लहजे के शब्द }, x: 50, y: 22, until: { line: 0, word: { en: four dials, hi: चार डायल }, after: 0.4 } }
               - { kind: line, line: 0, word: { en: four dials, hi: चार डायल }, after: 0.3, text: { en: "Four dials", hi: "चार डायल" }, x: 54, y: 18, w: 60, size: 7, until: { line: 2, word: { en: Your voice, hi: आपकी आवाज़ }, after: -0.3 } }
-              - { kind: line, line: 0, word: { en: formal, hi: औपचारिक }, after: 0.0, text: { en: "Formal ↔ casual", hi: "औपचारिक ↔ सहज" }, x: 24, y: 76, w: 22, size: 4.6 }
-              - { kind: line, line: 1, word: { en: serious, hi: गंभीर }, after: 0.0, text: { en: "Serious ↔ funny", hi: "गंभीर ↔ मज़ेदार" }, x: 44, y: 76, w: 22, size: 4.6 }
-              - { kind: line, line: 1, word: { en: respectful, hi: आदर }, after: 0.0, text: { en: "Respectful ↔ irreverent", hi: "आदर भरा ↔ बेबाक" }, x: 64, y: 76, w: 22, size: 4.6 }
-              - { kind: line, line: 2, word: { en: matter-of-fact, hi: सीधे-सादे }, after: 0.0, text: { en: "Factual ↔ enthusiastic", hi: "सीधा-सादा ↔ जोशीला" }, x: 84, y: 76, w: 22, size: 4.6 }
+              - { kind: line, line: 0, word: { en: formal, hi: औपचारिक }, after: 0.0, text: { en: "Formal ↔ casual", hi: "औपचारिक ↔ सहज" }, x: 24, y: 76, w: 34, size: 4.6 }
+              - { kind: line, line: 1, word: { en: serious, hi: गंभीर }, after: 0.0, text: { en: "Serious ↔ funny", hi: "गंभीर ↔ मज़ेदार" }, x: 44, y: 76, w: 26, size: 4.6 }
+              - { kind: line, line: 1, word: { en: respectful, hi: आदर }, after: 0.0, text: { en: "Respectful ↔ irreverent", hi: "आदर भरा ↔ बेबाक" }, x: 64, y: 76, w: 34, size: 4.6 }
+              - { kind: line, line: 2, word: { en: matter-of-fact, hi: सीधे-सादे }, after: 0.0, text: { en: "Factual ↔ enthusiastic", hi: "सीधा-सादा ↔ जोशीला" }, x: 84, y: 76, w: 34, size: 4.6 }
               - { kind: line, line: 2, word: { en: Your voice, hi: आपकी आवाज़ }, after: -0.1, text: { en: "Your voice: where each dial sits", hi: "आपकी आवाज़: हर डायल कहाँ है" }, accent: { en: Your voice, hi: आपकी आवाज़ }, x: 54, y: 18, w: 120, size: 6.4 }
             fx:
               - { fx: dial, line: 0, word: { en: formal, hi: औपचारिक }, after: -0.4, at: [24, 50], size: 13, from: 0.5, steps: [{ line: 0, word: { en: casual, hi: सहज }, to: 0.7, dur: 0.6 }] }
@@ -256,10 +256,10 @@ chapters:
               - { art: icon-shield-check, x: 24, y: 88, h: 28, line: 0, word: { en: car insurance, hi: कार इंश्योरेंस }, after: -0.3, enter: drop, idle: none, acts: [{ do: dim, line: 1, after: -0.2, to: 0.5 }] }
               - { art: icon-wallet, x: 76, y: 88, h: 28, line: 1, word: { en: bank page, hi: बैंक का पेज }, after: -0.3, enter: drop, idle: none, acts: [{ do: glow, line: 1, word: { en: won on all three, hi: तीनों में जीता }, after: 0.0 }] }
             words:
-              - { kind: line, line: 0, word: { en: playful page, hi: मज़ाकिया पेज }, after: -0.1, text: { en: "Playful car insurance", hi: "मज़ाकिया कार इंश्योरेंस" }, x: 24, y: 58, w: 40, size: 4.6 }
-              - { kind: stamp, line: 0, word: { en: trusted less, hi: भरोसा कम }, after: -0.1, text: { en: "Trusted less", hi: "भरोसा कम" }, x: 24, y: 36, size: 5.6, rot: -6 }
-              - { kind: line, line: 1, word: { en: conversation, hi: बातचीत }, after: -0.1, text: { en: "A bank, as a conversation", hi: "बैंक, बातचीत की तरह" }, x: 76, y: 58, w: 40, size: 4.6 }
-              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: won on all three, hi: तीनों में जीता }, after: -0.1, text: { en: "Won all three", hi: "तीनों में जीता" }, x: 76, y: 36, size: 5, rot: 2 }
+              - { kind: line, line: 0, word: { en: playful page, hi: मज़ाकिया पेज }, after: -0.1, text: { en: "Playful car insurance", hi: "मज़ाकिया कार इंश्योरेंस" }, x: 24, y: 54, w: 40, size: 4.6 }
+              - { kind: stamp, line: 0, word: { en: trusted less, hi: भरोसा कम }, after: -0.1, text: { en: "Trusted less", hi: "भरोसा कम" }, x: 24, y: 34, size: 5.6, rot: -6 }
+              - { kind: line, line: 1, word: { en: conversation, hi: बातचीत }, after: -0.1, text: { en: "A bank, as a conversation", hi: "बैंक, बातचीत की तरह" }, x: 76, y: 54, w: 40, size: 4.6 }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: won on all three, hi: तीनों में जीता }, after: -0.1, text: { en: "Won all three", hi: "तीनों में जीता" }, x: 76, y: 34, size: 5, rot: 2 }
               - { kind: stamp, style: board, tone: bad, line: 2, word: { en: extremely risky, hi: बहुत जोखिम }, after: -0.2, text: { en: "Humour: risky", hi: "मज़ाक: जोखिम" }, x: 50, y: 84, size: 5 }
             shade:
               - { side: all, amt: 0.2 }

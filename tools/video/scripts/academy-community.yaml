@@ -36,11 +36,11 @@ chapters:
               - { x: 50, y: 52, zoom: 1.04 }
             cast:
               - { art: hero-researcher, x: 22, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 0, word: { en: began replying, hi: जवाब देना शुरू }, amt: 5 }, { do: hop, line: 1, word: { en: rose, hi: बढ़ी }, amt: 5 }] }
-              - { art: icon-star, x: 72, y: 94, h: 24, line: 1, word: { en: average rating, hi: औसत रेटिंग }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: rose, hi: बढ़ी }, to: 0.8 }] }
+              - { art: icon-star, x: 66, y: 91, h: 19, line: 1, word: { en: average rating, hi: औसत रेटिंग }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: rose, hi: बढ़ी }, to: 0.8 }] }
             words:
               - { kind: line, line: 0, word: { en: tens of thousands, hi: होटलों के }, after: -0.1, text: { en: "Tens of thousands of reviews", hi: "होटलों के हज़ारों रिव्यू" }, x: 66, y: 22, w: 92, size: 7.6, until: { line: 0, word: { en: twelve percent, hi: बारह प्रतिशत }, after: -0.3 } }
               - { kind: count, line: 0, word: { en: twelve percent, hi: बारह प्रतिशत }, after: -0.2, to: 12, prefix: "+", suffix: "%", dur: 0.8, label: { en: "more reviews, once they replied", hi: "ज़्यादा रिव्यू, जवाब देने पर" }, x: 66, y: 34 }
-              - { kind: line, line: 1, word: { en: a tenth of a star, hi: दसवाँ हिस्सा }, after: -0.2, text: { en: "And a tenth of a star higher", hi: "और एक स्टार का दसवाँ हिस्सा ऊपर" }, accent: { en: a tenth of a star, hi: दसवाँ हिस्सा }, x: 66, y: 60, w: 92, size: 7 }
+              - { kind: line, line: 1, word: { en: a tenth of a star, hi: दसवाँ हिस्सा }, after: -0.2, text: { en: "And a tenth of a star higher", hi: "और एक स्टार का दसवाँ हिस्सा ऊपर" }, accent: { en: a tenth of a star, hi: दसवाँ हिस्सा }, x: 66, y: 59, w: 92, size: 6.6 }
             shade:
               - { side: right, line: 0, after: -2, amt: 0.45, reach: 70 }
         say:
@@ -180,7 +180,7 @@ chapters:
               - { kind: bubble, line: 0, word: { en: asks a price, hi: दाम पूछता }, after: -0.2, side: left, text: { en: "Price for 4 of us in January?", hi: "जनवरी में हम 4 लोगों का दाम?" }, x: 46, y: 26, w: 56, size: 6, until: { line: 1, word: { en: Their name, hi: उनका नाम }, after: -0.2 } }
               - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: one private message, hi: एक प्राइवेट }, after: 0.0, text: { en: "One private reply", hi: "एक प्राइवेट जवाब" }, x: 55, y: 62, size: 5.6, rot: 3, until: { line: 1, after: -0.4 } }
               - { kind: bubble, line: 1, word: { en: Their name, hi: उनका नाम }, after: -0.2, side: right, text: { en: "Hi Anita! 3 days for 4 starts at ₹48,000. Day-by-day plan?", hi: "नमस्ते अनीता जी! 4 लोगों के लिए 3 दिन ₹48,000 से। दिन-ब-दिन का प्लान?" }, x: 54, y: 26, w: 60, size: 5.8, until: { line: 2, after: -0.2 } }
-              - { kind: bubble, line: 2, word: { en: they answer, hi: जवाब देते }, after: -0.2, side: left, text: { en: "Yes please! My parents are coming too.", hi: "हाँ ज़रूर! मेरे माता-पिता भी आ रहे हैं।" }, x: 46, y: 26, w: 56, size: 6 }
+              - { kind: bubble, line: 2, word: { en: they answer, hi: जवाब देते }, after: -0.2, side: left, text: { en: "Yes please! My parents are coming too.", hi: "हाँ ज़रूर! मेरे माता-पिता भी आ रहे हैं।" }, x: 48, y: 22, w: 56, size: 6 }
         say:
           - en: Someone asks a price in your comments. Meta's rules let your Page send one private message in reply to that comment, within seven days.
             hi: कोई आपके कमेंट में दाम पूछता है। मेटा के नियम आपके पेज को उस कमेंट के जवाब में एक प्राइवेट मैसेज भेजने देते हैं, सात दिन के अंदर।
@@ -204,7 +204,7 @@ chapters:
               - { kind: count, line: 0, word: { en: thirty seconds, hi: तीस सेकंड }, after: -0.2, to: 30, dur: 0.8, label: { en: "seconds for a bot to answer", hi: "सेकंड, बॉट के जवाब के लिए" }, x: 50, y: 30, until: { line: 1, after: -0.2 } }
               - { kind: bubble, line: 1, word: { en: automated at the start, hi: ऑटोमेटेड है }, after: -0.2, side: left, text: { en: "Hi! I'm an automated assistant.", hi: "नमस्ते! मैं एक ऑटोमेटेड सहायक हूँ।" }, x: 50, y: 30, w: 56, size: 6.2, until: { line: 2, after: -0.2 } }
               - { kind: line, line: 2, word: { en: restricted, hi: रोका }, after: -0.2, text: { en: "Misused tags? Sending restricted.", hi: "टैग का ग़लत इस्तेमाल? भेजना बंद।" }, accent: { en: restricted, hi: बंद }, x: 46, y: 30, w: 80, size: 7.4, until: { line: 3, after: -0.2 } }
-              - { kind: stamp, style: board, line: 3, word: { en: go to a person, hi: इंसान के पास }, after: 0.0, text: { en: "Refunds to a person", hi: "रिफ़ंड इंसान को" }, x: 46, y: 30, size: 6.8 }
+              - { kind: stamp, style: board, line: 3, word: { en: go to a person, hi: इंसान के पास }, after: 0.0, text: { en: "Refunds to a person", hi: "रिफ़ंड इंसान को" }, x: 43, y: 24, size: 6 }
         say:
           - en: If you automate, know the rules. A chat that Meta treats as fully automated must answer within thirty seconds.
             hi: अगर आप ऑटोमेट करते हैं, तो नियम जानिए। जिस चैट को मेटा पूरी तरह ऑटोमेटेड मानता है, उसे तीस सेकंड में जवाब देना होगा।

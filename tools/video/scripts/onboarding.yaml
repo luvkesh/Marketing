@@ -37,12 +37,12 @@ chapters:
               - { line: 1, word: { en: Sixteen hours, hi: सोलह घंटे }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
               - { art: chatbot-happy, x: 24, y: 97, h: 62, enter: fade, acts: [{ do: hop, line: 0, word: { en: Tay, hi: टे }, amt: 6 }, { do: swap, line: 1, word: { en: hateful, hi: नफ़रत }, after: 0.2, art: chatbot-worried }, { do: shake, line: 1, word: { en: hateful, hi: नफ़रत }, after: 0.4, amt: 1.6 }, { do: dim, line: 1, word: { en: took it offline, hi: बंद कर }, after: 0.2 }] }
-              - { art: icon-messages-square, x: 60, y: 90, h: 28, line: 0, word: { en: whoever talked, hi: जो भी }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: hateful, hi: नफ़रत }, amt: 2 }] }
-              - { art: icon-circle-pause, x: 80, y: 90, h: 28, line: 1, word: { en: took it offline, hi: बंद कर }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-messages-square, x: 60, y: 90, h: 23, line: 0, word: { en: whoever talked, hi: जो भी }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: hateful, hi: नफ़रत }, amt: 2 }] }
+              - { art: icon-circle-pause, x: 80, y: 90, h: 23, line: 1, word: { en: took it offline, hi: बंद कर }, after: -0.2, enter: drop, idle: none, shadow: 1 }
             words:
               - { kind: line, line: 0, word: { en: learned from, hi: उसी से सीखता }, after: 0.0, text: { en: "It learned from anyone", hi: "वह किसी से भी सीखता" }, accent: { en: anyone, hi: किसी से भी }, x: 62, y: 26, w: 100, size: 6.4, until: { line: 1, after: -0.2 } }
               - { kind: count, line: 1, word: { en: Sixteen hours, hi: सोलह घंटे }, after: -0.3, to: 16, dur: 0.8, label: { en: "hours, then offline", hi: "घंटे, फिर बंद" }, tone: bad, x: 62, y: 30 }
-              - { kind: stamp, style: board, tone: bad, line: 1, word: { en: took it offline, hi: बंद कर }, after: 0.1, text: { en: "Taken offline", hi: "बंद किया गया" }, x: 62, y: 56, size: 6 }
+              - { kind: stamp, style: board, tone: bad, line: 1, word: { en: took it offline, hi: बंद कर }, after: 0.1, text: { en: "Taken offline", hi: "बंद किया गया" }, x: 62, y: 55, size: 5.8 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }
         say:
@@ -308,8 +308,8 @@ chapters:
               - { x: 50, y: 52, zoom: 1.04 }
             cast:
               - { art: chatbot-worried, x: 22, y: 97, h: 58, enter: fade, acts: [{ do: dim, line: 0, word: { en: Here, hi: यहाँ }, after: 0.0 }] }
-              - { art: director-chair, x: 66, y: 97, h: 50, line: 0, word: { en: Here, hi: यहाँ }, after: -0.2, enter: rise, idle: none }
-              - { art: stamp, x: 86, y: 94, h: 28, line: 0, word: { en: your permission, hi: आपकी इजाज़त }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: director-chair, x: 62, y: 97, h: 46, line: 0, word: { en: Here, hi: यहाँ }, after: -0.2, enter: rise, idle: none }
+              - { art: stamp, x: 87, y: 95, h: 26, line: 0, word: { en: your permission, hi: आपकी इजाज़त }, after: -0.2, enter: drop, idle: none, shadow: 1 }
             words:
               - { kind: line, line: 0, after: 0.3, text: { en: "Tay posted straight away", hi: "टे तुरंत पोस्ट करता था" }, tone: bad, x: 40, y: 26, w: 90, size: 6, until: { line: 0, word: { en: Here, hi: यहाँ }, after: -0.2 } }
               - { kind: stamp, style: board, tone: good, line: 0, word: { en: your permission, hi: आपकी इजाज़त }, after: 0.0, text: { en: "Only with your yes", hi: "सिर्फ़ आपकी हाँ से" }, x: 66, y: 30, size: 6 }

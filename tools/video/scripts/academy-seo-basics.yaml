@@ -71,7 +71,7 @@ chapters:
               - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
               - { art: hero-copywriter, x: 22, y: 97, h: 68, enter: fade, acts: [{ do: strain, line: 0, word: { en: padded out, hi: खींचे }, dur: 1.6 }, { do: tilt, line: 1, word: { en: word count, hi: शब्द-संख्या }, rot: -5 }, { do: tilt, line: 1, word: { en: "no,", hi: "नहीं," }, rot: 0 }, { do: hop, line: 1, word: { en: "no,", hi: "नहीं," }, after: 0.2, amt: 5 }] }
-              - { art: icon-scroll-text, x: 50, y: 94, h: 22, line: 0, word: { en: padded out, hi: खींचे }, after: -0.3, enter: drop, idle: none, shadow: 1, acts: [{ do: move, line: 0, word: { en: two thousand, hi: दो हज़ार }, x: 50, y: 96, h: 46, dur: 1.4 }, { do: dim, line: 1, word: { en: "no,", hi: "नहीं," }, after: 0.1 }] }
+              - { art: icon-scroll-text, x: 50, y: 94, h: 22, line: 0, word: { en: padded out, hi: खींचे }, after: -0.3, enter: drop, idle: none, shadow: 1, acts: [{ do: move, line: 0, word: { en: two thousand, hi: दो हज़ार }, x: 52, y: 97, h: 38, dur: 1.4 }, { do: dim, line: 1, word: { en: "no,", hi: "नहीं," }, after: 0.1 }] }
             words:
               - { kind: count, line: 0, word: { en: two thousand, hi: दो हज़ार }, after: -0.2, to: 2000, dur: 1.4, label: { en: "words, padded", hi: "शब्द, खींचे हुए" }, x: 72, y: 30, size: 10, until: { line: 1, after: -0.2 } }
               - { kind: line, line: 1, word: { en: word count, hi: शब्द-संख्या }, after: -0.6, text: { en: "“Are you writing to a word count?”", hi: "“क्या आप तय शब्द-संख्या के लिए लिख रहे हैं?”" }, accent: { en: word count, hi: शब्द-संख्या }, x: 70, y: 24, w: 96, size: 7.4 }
@@ -184,13 +184,13 @@ chapters:
               - { line: 2, word: { en: slow visitors, hi: धीमे विज़िटर }, after: -0.3, x: 40, y: 56, zoom: 1.1, dur: 0.9 }
             cast:
               - { art: traveller, x: 22, y: 97, h: 68, enter: fade, acts: [{ do: hop, line: 1, word: { en: every tap, hi: हर टैप }, amt: 3 }, { do: hop, line: 1, word: { en: Two hundred, hi: दो सौ }, amt: 5 }, { do: shake, line: 2, word: { en: five hundred, hi: पाँच सौ }, amt: 1.6 }] }
-              - { art: icon-smartphone, x: 38, y: 82, h: 22, line: 1, word: { en: every tap, hi: हर टैप }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: Two hundred, hi: दो सौ }, to: 0.8 }, { do: shake, line: 2, word: { en: five hundred, hi: पाँच सौ }, amt: 2 }] }
+              - { art: icon-smartphone, x: 38, y: 90, h: 20, line: 1, word: { en: every tap, hi: हर टैप }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: Two hundred, hi: दो सौ }, to: 0.8 }, { do: shake, line: 2, word: { en: five hundred, hi: पाँच सौ }, amt: 2 }] }
             words:
               - { kind: line, line: 0, after: -0.2, text: { en: "A new speed test", hi: "रफ़्तार की नई जाँच" }, x: 66, y: 26, w: 100, size: 8, until: { line: 0, word: { en: took the place, hi: की जगह आया }, after: -0.4 } }
               - { kind: stamp, style: board, line: 0, word: { en: took the place, hi: की जगह आया }, after: -0.2, text: { en: "INP replaces FID", hi: "FID की जगह INP" }, x: 66, y: 36, size: 6.6, until: { line: 1, after: -0.2 } }
               - { kind: count, line: 1, word: { en: Two hundred, hi: दो सौ }, after: -0.3, to: 200, suffix: " ms", dur: 0.9, label: { en: "or less: good", hi: "या कम: अच्छा" }, accent: { en: good, hi: अच्छा }, x: 66, y: 32, size: 10, until: { line: 2, after: -0.2 } }
               - { kind: count, line: 2, word: { en: five hundred, hi: पाँच सौ }, after: -0.3, to: 500, prefix: "> ", suffix: " ms", dur: 0.9, label: { en: "poor", hi: "ख़राब" }, x: 66, y: 32, size: 10 }
-              - { kind: line, line: 2, word: { en: slow visitors, hi: धीमे विज़िटर }, after: -0.2, text: { en: "Your slow visitors count", hi: "धीमे विज़िटर भी गिने जाते हैं" }, accent: { en: slow visitors, hi: धीमे विज़िटर }, x: 70, y: 62, w: 80, size: 7 }
+              - { kind: line, line: 2, word: { en: slow visitors, hi: धीमे विज़िटर }, after: -0.2, text: { en: "Your slow visitors count", hi: "धीमे विज़िटर भी गिने जाते हैं" }, accent: { en: slow visitors, hi: धीमे विज़िटर }, x: 70, y: 57, w: 84, size: 6.6 }
             shade:
               - { side: right, line: 0, after: -2, amt: 0.45, reach: 70 }
         say:
@@ -213,12 +213,12 @@ chapters:
               - { x: 50, y: 52, zoom: 1.06 }
               - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
-              - { art: hero-data, x: 20, y: 97, h: 68, enter: fade, acts: [{ do: hop, line: 0, word: { en: under four hundred, hi: चार सौ से नीचे }, amt: 4 }, { do: hop, line: 1, word: { en: fifty-seven, hi: सत्तावन }, amt: 5 }, { do: hop, line: 2, word: { en: forty-three, hi: तैंतालीस }, amt: 7 }] }
+              - { art: hero-data, x: 16, y: 97, h: 68, enter: fade, acts: [{ do: hop, line: 0, word: { en: under four hundred, hi: चार सौ से नीचे }, amt: 4 }, { do: hop, line: 1, word: { en: fifty-seven, hi: सत्तावन }, amt: 5 }, { do: hop, line: 2, word: { en: forty-three, hi: तैंतालीस }, amt: 7 }] }
             words:
               - { kind: line, line: 0, word: { en: redBus, hi: redBus }, after: -0.2, text: { en: "redBus: 900 → under 400 ms", hi: "redBus: 900 → 400 ms से कम" }, accent: { en: under 400 ms, hi: 400 ms से कम }, x: 64, y: 30, w: 110, size: 7.6, until: { line: 1, after: -0.2 } }
               - { kind: count, line: 1, word: { en: fifty-seven, hi: सत्तावन }, after: -0.8, from: 1000, to: 257, suffix: " ms", dur: 1.2, label: { en: "INP", hi: "INP" }, x: 64, y: 32, size: 10, until: { line: 2, after: -0.2 } }
-              - { kind: count, line: 2, word: { en: fell by half, hi: आधा }, after: -0.3, to: 50, prefix: "−", suffix: "%", dur: 0.7, label: { en: "bounce rate", hi: "बाउंस रेट" }, x: 50, y: 32, size: 9 }
-              - { kind: count, line: 2, word: { en: forty-three, hi: तैंतालीस }, after: -0.3, to: 43, prefix: "+", suffix: "%", dur: 0.7, label: { en: "page views", hi: "पेज व्यूज़" }, x: 80, y: 32, size: 9 }
+              - { kind: count, line: 2, word: { en: fell by half, hi: आधा }, after: -0.3, to: 50, prefix: "−", suffix: "%", dur: 0.7, label: { en: "bounce rate", hi: "बाउंस रेट" }, x: 47, y: 32, size: 9 }
+              - { kind: count, line: 2, word: { en: forty-three, hi: तैंतालीस }, after: -0.3, to: 43, prefix: "+", suffix: "%", dur: 0.7, label: { en: "page views", hi: "पेज व्यूज़" }, x: 81, y: 32, size: 9 }
               - { kind: line, line: 2, word: { en: costing readers, hi: पाठक छीन }, after: -0.4, text: { en: "Slow taps cost readers", hi: "धीमे टैप, खोए पाठक" }, accent: { en: cost readers, hi: खोए पाठक }, x: 64, y: 62, w: 110, size: 7.4 }
             fx:
               - { fx: confetti, line: 2, word: { en: forty-three, hi: तैंतालीस }, after: 0.4, at: [64, 40], n: 60, over: true }
@@ -321,7 +321,7 @@ chapters:
               - { kind: line, line: 1, word: { en: a person, hi: वह इंसान }, after: -0.2, text: { en: "AI drafts. A person adds what they saw.", hi: "AI ड्राफ़्ट करे। इंसान अपना देखा जोड़े।" }, accent: { en: A person, hi: इंसान }, x: 50, y: 26, w: 120, size: 6.6, until: { line: 2, after: -0.2 } }
             fx:
               - { fx: posts, line: 0, word: { en: churn out, hi: भरमार }, after: -0.2, n: 48, dur: 1.4, from: [20, 70], gone: { line: 0, word: { en: main purpose, hi: मुख्य मक़सद }, after: -0.5 } }
-              - { fx: paint, style: wall, line: 2, word: { en: purpose is, hi: मक़सद है }, after: -0.3, text: { en: "Purpose", hi: "मक़सद" }, tone: gold, at: [50, 36], w: 70, size: 30 }
+              - { fx: paint, style: wall, line: 2, word: { en: purpose is, hi: मक़सद है }, after: -0.3, text: { en: "Purpose", hi: "मक़सद" }, tone: gold, at: [49, 27], w: 40, size: 25 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:

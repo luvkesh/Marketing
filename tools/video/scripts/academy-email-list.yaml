@@ -94,7 +94,7 @@ chapters:
               - { line: 1, word: { en: rejected outright, hi: सीधे लौटाया }, after: -0.3, x: 58, y: 56, zoom: 1.12, dur: 0.8 }
             cast:
               - { art: icon-mail, x: 16, y: 92, h: 30, enter: fade, idle: none, shadow: 1, acts: [{ do: move, line: 0, word: { en: firm rules, hi: पक्के नियम }, after: 0.2, x: 50, y: 90, h: 30, dur: 2.4, steps: 7 }, { do: shake, line: 1, word: { en: rejected outright, hi: सीधे लौटाया }, amt: 2.6 }, { do: leave, line: 1, word: { en: rejected outright, hi: सीधे लौटाया }, after: 0.7, to: left }] }
-              - { art: icon-shield-check, x: 74, y: 94, h: 52, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: enforcement, hi: सख़्ती }, amt: 5 }] }
+              - { art: icon-shield-check, x: 74, y: 95, h: 46, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: enforcement, hi: सख़्ती }, amt: 5 }] }
             words:
               - { kind: line, line: 0, word: { en: February 2024, hi: फ़रवरी 2024 }, after: -0.2, text: { en: "Gmail and Yahoo check first", hi: "जीमेल और याहू पहले जाँचते हैं" }, accent: { en: check first, hi: पहले जाँचते }, x: 50, y: 22, w: 150, size: 9.2, until: { line: 1, word: { en: rejected outright, hi: सीधे लौटाया }, after: -0.3 } }
               - { kind: stamp, style: board, line: 1, word: { en: rejected outright, hi: सीधे लौटाया }, after: 0.0, text: { en: "Rejected", hi: "लौटाया गया" }, x: 50, y: 24, size: 8.4 }

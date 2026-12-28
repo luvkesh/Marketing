@@ -135,10 +135,10 @@ chapters:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
               - { art: family, x: 18, y: 97, h: 56, enter: fade, acts: [{ do: hop, line: 0, word: { en: the two of them, hi: उन दोनों }, amt: 4 }, { do: hop, line: 2, word: { en: no crowds, hi: खाली बीच }, amt: 6 }, { do: hop, line: 3, word: { en: what they feel, hi: महसूस करते }, amt: 4 }] }
-              - { art: icon-users, x: 46, y: 92, h: 22, line: 0, word: { en: the two of them, hi: उन दोनों }, after: -0.3, enter: pop, idle: none, shadow: 1 }
-              - { art: icon-list-checks, x: 61, y: 92, h: 22, line: 1, word: { en: packing list, hi: पैकिंग की लिस्ट }, after: -0.3, enter: pop, idle: none, shadow: 1 }
-              - { art: icon-sparkles, x: 76, y: 92, h: 22, line: 2, word: { en: no crowds, hi: खाली बीच }, after: -0.3, enter: pop, idle: none, shadow: 1 }
-              - { art: icon-message-quote, x: 91, y: 92, h: 22, line: 3, word: { en: what they feel, hi: महसूस करते }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-users, x: 45, y: 92, h: 22, line: 0, word: { en: the two of them, hi: उन दोनों }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-list-checks, x: 59.5, y: 92, h: 22, line: 1, word: { en: packing list, hi: पैकिंग की लिस्ट }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-sparkles, x: 74, y: 92, h: 22, line: 2, word: { en: no crowds, hi: खाली बीच }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-message-quote, x: 88.5, y: 92, h: 22, line: 3, word: { en: what they feel, hi: महसूस करते }, after: -0.3, enter: pop, idle: none, shadow: 1 }
             words:
               - { kind: line, line: 0, after: 0.3, text: { en: "4 reasons people send a post", hi: "पोस्ट भेजने की 4 वजहें" }, x: 62, y: 22, w: 110, size: 7.6, until: { line: 0, word: { en: the two of them, hi: उन दोनों }, after: -0.4 } }
               - { kind: line, line: 0, word: { en: the two of them, hi: उन दोनों }, after: -0.3, text: { en: "1 · About the two of them", hi: "1 · उन दोनों के बारे में" }, x: 62, y: 22, w: 110, size: 7.4, until: { line: 1, after: -0.2 } }

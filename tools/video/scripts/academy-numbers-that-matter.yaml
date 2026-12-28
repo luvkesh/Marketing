@@ -34,12 +34,12 @@ chapters:
               - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
               - { art: hero-data, x: 20, y: 97, h: 66, enter: fade, acts: [{ do: hop, line: 0, word: { en: eleven hundred, hi: ग्यारह सौ }, amt: 8 }, { do: shake, line: 1, word: { en: five point four, hi: पाँच दशमलव }, after: 0.3, amt: 1.4 }] }
-              - { art: icon-megaphone, x: 76, y: 90, h: 28, enter: fade, idle: none, shadow: 1 }
-              - { art: icon-flask-conical, x: 76, y: 90, h: 28, line: 1, word: { en: controlled experiment, hi: कंट्रोल्ड एक्सपेरिमेंट }, after: -0.2, enter: drop, idle: none, shadow: 1, front: true }
+              - { art: icon-megaphone, x: 80, y: 91, h: 24, enter: fade, idle: none, shadow: 1, acts: [{ do: leave, line: 1, after: -0.3, to: right }] }
+              - { art: icon-flask-conical, x: 80, y: 91, h: 24, line: 1, word: { en: controlled experiment, hi: कंट्रोल्ड एक्सपेरिमेंट }, after: -0.2, enter: drop, idle: none, shadow: 1, front: true }
             words:
               - { kind: count, line: 0, word: { en: eleven hundred, hi: ग्यारह सौ }, after: -0.4, to: 1198, prefix: "+", suffix: "%", dur: 1.4, label: { en: "brand searches, it seemed", hi: "ब्रांड सर्च, ऐसा लगा" }, accent: { en: it seemed, hi: ऐसा लगा }, x: 58, y: 30, until: { line: 1, word: { en: five point four, hi: पाँच दशमलव }, after: -0.3 } }
               - { kind: count, line: 1, word: { en: five point four, hi: पाँच दशमलव }, after: -0.3, to: 5.4, decimals: 1, prefix: "+", suffix: "%", dur: 0.8, label: { en: "the real rise", hi: "असली बढ़त" }, accent: { en: real, hi: असली }, x: 58, y: 30 }
-              - { kind: stamp, style: board, tone: gold, line: 2, word: { en: two answers, hi: दो जवाब }, after: 0.0, text: { en: "Two answers, one true", hi: "दो जवाब, एक सच" }, x: 58, y: 58, size: 5.6 }
+              - { kind: stamp, style: board, tone: gold, line: 2, word: { en: two answers, hi: दो जवाब }, after: 0.0, text: { en: "Two answers, one true", hi: "दो जवाब, एक सच" }, x: 62, y: 57, size: 5.2 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }
         say:
@@ -118,7 +118,7 @@ chapters:
               - { art: icon-users, x: 20, y: 86, h: 26, line: 0, word: { en: Followers, hi: फ़ॉलोअर्स }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 1, after: -0.2 }] }
               - { art: icon-star, x: 36, y: 86, h: 26, line: 0, word: { en: likes, hi: लाइक्स }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 1, after: -0.2 }] }
               - { art: icon-images, x: 52, y: 86, h: 26, line: 0, word: { en: views, hi: व्यूज़ }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 1, after: -0.2 }] }
-              - { art: icon-trending-up, x: 80, y: 88, h: 32, line: 1, word: { en: a rate, hi: एक दर }, after: -0.2, enter: rise, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: can fall, hi: गिर भी }, amt: 1.6 }] }
+              - { art: icon-trending-up, x: 80, y: 88, h: 27, line: 1, word: { en: a rate, hi: एक दर }, after: -0.2, enter: rise, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: can fall, hi: गिर भी }, amt: 1.6 }] }
             words:
               - { kind: stamp, style: luggage, tone: bad, line: 0, word: { en: only grows, hi: बस बढ़ती }, after: 0.0, text: { en: "Vanity: only grows", hi: "दिखावा: बस बढ़ता" }, x: 36, y: 49, size: 5, rot: -2 }
               - { kind: stamp, style: luggage, tone: good, line: 1, word: { en: every hundred visits, hi: हर सौ विज़िट }, after: 0.0, text: { en: "Enquiries per 100 visits", hi: "हर 100 विज़िट पर पूछताछ" }, x: 80, y: 49, size: 4.8, rot: 2 }
@@ -145,15 +145,15 @@ chapters:
               - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
               - { art: minibus, on_set: true, x: 30, y: 99, h: 34, enter: fade, idle: none, flip: true, acts: [{ do: move, line: 0, after: 0.4, x: 18, y: 82, h: 22, dur: 5, steps: 10 }] }
-              - { art: icon-house, x: 60, y: 90, h: 28, line: 0, word: { en: visit the page, hi: पेज पर }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: the leak, hi: वह छेद }, amt: 2.4 }] }
-              - { art: icon-receipt, x: 82, y: 90, h: 26, line: 2, word: { en: Six people, hi: छह लोग }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-house, x: 60, y: 93, h: 24, line: 0, word: { en: visit the page, hi: पेज पर }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: shake, line: 1, word: { en: the leak, hi: वह छेद }, amt: 2.4 }] }
+              - { art: icon-receipt, x: 82, y: 93, h: 23, line: 2, word: { en: Six people, hi: छह लोग }, after: -0.2, enter: drop, idle: none, shadow: 1 }
             words:
-              - { kind: line, line: 0, word: { en: forty thousand, hi: चालीस हज़ार }, after: 0.0, text: { en: "40,000 saw it", hi: "40,000 ने देखा" }, x: 50, y: 16, w: 60, size: 5.4 }
-              - { kind: line, line: 0, word: { en: eight hundred, hi: आठ सौ }, after: 0.0, text: { en: "800 visited", hi: "800 आए" }, x: 50, y: 25, w: 60, size: 5.4 }
-              - { kind: line, line: 1, word: { en: Only forty, hi: सिर्फ़ चालीस }, after: 0.0, text: { en: "40 enquired", hi: "40 ने पूछा" }, tone: bad, x: 50, y: 34, w: 60, size: 5.4 }
+              - { kind: line, line: 0, word: { en: forty thousand, hi: चालीस हज़ार }, after: 0.0, text: { en: "40,000 saw it", hi: "40,000 ने देखा" }, x: 50, y: 13, w: 60, size: 5.4 }
+              - { kind: line, line: 0, word: { en: eight hundred, hi: आठ सौ }, after: 0.0, text: { en: "800 visited", hi: "800 आए" }, x: 50, y: 22, w: 60, size: 5.4 }
+              - { kind: line, line: 1, word: { en: Only forty, hi: सिर्फ़ चालीस }, after: 0.0, text: { en: "40 enquired", hi: "40 ने पूछा" }, tone: bad, x: 50, y: 31, w: 60, size: 5.4 }
               - { kind: stamp, style: ink, tone: bad, line: 1, word: { en: the leak, hi: वह छेद }, after: 0.0, text: { en: "Leak: the page", hi: "छेद: पेज में" }, x: 72, y: 58, size: 5.6, rot: -4, until: { line: 2, after: -0.2 } }
-              - { kind: line, line: 2, word: { en: Six people, hi: छह लोग }, after: 0.0, text: { en: "6 booked", hi: "6 ने बुक किया" }, x: 50, y: 43, w: 60, size: 5.4 }
-              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: Fix the page, hi: पहले पेज }, after: 0.0, text: { en: "Fix the page first", hi: "पहले पेज सुधारिए" }, x: 70, y: 60, size: 6 }
+              - { kind: line, line: 2, word: { en: Six people, hi: छह लोग }, after: 0.0, text: { en: "6 booked", hi: "6 ने बुक किया" }, x: 50, y: 40, w: 60, size: 5.4 }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: Fix the page, hi: पहले पेज }, after: 0.0, text: { en: "Fix the page first", hi: "पहले पेज सुधारिए" }, x: 70, y: 57, size: 5.8 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
@@ -203,7 +203,7 @@ chapters:
               - { x: 50, y: 52, zoom: 1.04 }
             cast:
               - { art: judge, on_set: true, x: 22, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: fifty-five, hi: पचपन }, amt: 4 }, { do: hop, line: 2, word: { en: count each sale once, hi: एक बार गिनिए }, amt: 5 }] }
-              - { art: icon-receipt, x: 90, y: 92, h: 26, line: 1, word: { en: forty, hi: चालीस }, after: -0.3, enter: rise, idle: none, shadow: 1 }
+              - { art: icon-receipt, x: 86, y: 89, h: 23, line: 1, word: { en: forty, hi: चालीस }, after: -0.3, enter: rise, idle: none, shadow: 1 }
             words:
               - { kind: line, line: 0, word: { en: thirty bookings, hi: तीस बुकिंग }, after: 0.0, text: { en: "Meta: 30", hi: "मेटा: 30" }, x: 52, y: 26, w: 36, size: 6 }
               - { kind: line, line: 0, word: { en: twenty-five, hi: पच्चीस }, after: 0.0, text: { en: "Google: 25", hi: "गूगल: 25" }, x: 72, y: 26, w: 36, size: 6 }

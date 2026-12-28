@@ -263,8 +263,8 @@ chapters:
               - { art: icon-users, x: 28, y: 92, h: 34, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: one reader, hi: एक पाठक }, amt: 5 }] }
               - { art: icon-shield-check, x: 72, y: 94, h: 46, enter: fade, idle: none, shadow: 1, acts: [{ do: shake, line: 0, word: { en: sender reputation, hi: सेंडर साख }, amt: 2 }, { do: glow, line: 1, word: { en: cheapest protection, hi: सबसे सस्ती }, to: 0.8 }] }
             words:
-              - { kind: card, line: 0, word: { en: unsubscribe removes, hi: अनसब्सक्राइब से }, after: -0.1, text: { en: "Unsubscribe: one reader goes", hi: "अनसब्सक्राइब: एक पाठक गया" }, x: 28, y: 44, w: 54, size: 5.2 }
-              - { kind: card, line: 0, word: { en: spam report, hi: स्पैम रिपोर्ट }, after: -0.1, text: { en: "Spam report: everyone pays", hi: "स्पैम रिपोर्ट: सबका नुकसान" }, accent: { en: everyone, hi: सबका }, x: 72, y: 34, w: 54, size: 5.2 }
+              - { kind: card, line: 0, word: { en: unsubscribe removes, hi: अनसब्सक्राइब से }, after: -0.1, text: { en: "Unsubscribe: one reader goes", hi: "अनसब्सक्राइब: एक पाठक गया" }, x: 28, y: 35, w: 54, size: 5.2 }
+              - { kind: card, line: 0, word: { en: spam report, hi: स्पैम रिपोर्ट }, after: -0.1, text: { en: "Spam report: everyone pays", hi: "स्पैम रिपोर्ट: सबका नुकसान" }, accent: { en: everyone, hi: सबका }, x: 72, y: 35, w: 54, size: 5.2 }
               - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: cheapest protection, hi: सबसे सस्ती }, after: 0.0, text: { en: "The cheapest protection", hi: "सबसे सस्ती सुरक्षा" }, x: 50, y: 15, size: 7.2, rot: -2 }
         say:
           - en: An unsubscribe removes one reader, and that is all. A spam report counts against your sender reputation, and that decides where your next email lands for everyone on the list.

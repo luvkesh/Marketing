@@ -172,12 +172,12 @@ chapters:
               - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
               - { art: hero-social, x: 18, y: 97, h: 62, enter: fade, acts: [{ do: hop, line: 0, word: { en: six posts, hi: छह पोस्ट }, amt: 4 }, { do: hop, line: 2, word: { en: their way, hi: अपने तरीके }, amt: 6 }] }
-              - { art: icon-messages-square, x: 42, y: 92, h: 18, line: 0, word: { en: four share, hi: चार आपके }, after: -0.3, enter: pop, idle: none, shadow: 1 }
-              - { art: icon-messages-square, x: 51, y: 92, h: 18, line: 0, word: { en: four share, hi: चार आपके }, after: -0.2, enter: pop, idle: none, shadow: 1 }
-              - { art: icon-messages-square, x: 60, y: 92, h: 18, line: 0, word: { en: four share, hi: चार आपके }, after: -0.1, enter: pop, idle: none, shadow: 1 }
-              - { art: icon-messages-square, x: 69, y: 92, h: 18, line: 0, word: { en: four share, hi: चार आपके }, after: 0.0, enter: pop, idle: none, shadow: 1 }
-              - { art: icon-building, x: 78, y: 92, h: 18, line: 1, word: { en: about the company, hi: कंपनी के बारे }, after: -0.3, enter: pop, idle: none, shadow: 1 }
-              - { art: icon-gift, x: 87, y: 92, h: 18, line: 1, word: { en: only one is an offer, hi: सिर्फ़ एक ऑफ़र }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: only one is an offer, hi: सिर्फ़ एक ऑफ़र }, after: 0.3, to: 0.8 }] }
+              - { art: icon-messages-square, x: 37, y: 90, h: 16, line: 0, word: { en: four share, hi: चार आपके }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-messages-square, x: 47.5, y: 90, h: 16, line: 0, word: { en: four share, hi: चार आपके }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-messages-square, x: 58, y: 90, h: 16, line: 0, word: { en: four share, hi: चार आपके }, after: -0.1, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-messages-square, x: 68.5, y: 90, h: 16, line: 0, word: { en: four share, hi: चार आपके }, after: 0.0, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-building, x: 79, y: 90, h: 16, line: 1, word: { en: about the company, hi: कंपनी के बारे }, after: -0.3, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-gift, x: 89, y: 90, h: 16, line: 1, word: { en: only one is an offer, hi: सिर्फ़ एक ऑफ़र }, after: -0.3, enter: pop, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: only one is an offer, hi: सिर्फ़ एक ऑफ़र }, after: 0.3, to: 0.8 }] }
             words:
               - { kind: line, line: 0, after: 0.3, text: { en: "Out of every 6 posts", hi: "हर 6 पोस्ट में" }, x: 62, y: 26, w: 110, size: 8, until: { line: 0, word: { en: four share, hi: चार आपके }, after: -0.4 } }
               - { kind: line, line: 0, word: { en: four share, hi: चार आपके }, after: -0.3, text: { en: "4 useful things from your field", hi: "4 आपके क्षेत्र की काम की बातें" }, x: 62, y: 26, w: 110, size: 7, until: { line: 1, after: -0.2 } }

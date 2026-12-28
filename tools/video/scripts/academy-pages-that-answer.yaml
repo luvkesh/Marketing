@@ -159,7 +159,7 @@ chapters:
               - { kind: line, line: 1, word: { en: long-tail, hi: लॉन्ग-टेल }, after: -0.3, text: { en: "A page per variation? No.", hi: "हर बदलाव का पेज? नहीं।" }, x: 64, y: 38, w: 100, size: 7, until: { line: 2, after: -0.2 } }
               - { kind: line, line: 2, word: { en: One complete page, hi: एक पूरा पेज }, after: -0.3, text: { en: "One complete page a topic", hi: "हर विषय पर एक पूरा पेज" }, accent: { en: One complete page, hi: एक पूरा पेज }, x: 64, y: 40, w: 100, size: 7.6 }
             fx:
-              - { fx: paint, on_set: true, line: 0, after: -2.5, dur: 0.1, at: [49.8, 19.7], w: 20, text: { en: "Skip it", hi: "छोड़िए" } }
+              - { fx: paint, on_set: true, line: 0, after: -2.5, dur: 0.1, at: [49.8, 19.7], w: 16, text: { en: "Skip it", hi: "छोड़िए" } }
             shade:
               - { side: right, line: 0, after: -2, amt: 0.4, reach: 70 }
         say:

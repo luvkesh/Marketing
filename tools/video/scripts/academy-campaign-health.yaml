@@ -37,12 +37,12 @@ chapters:
               - { art: priya, x: 26, y: 97, h: 76, acts: [{ do: hop, line: 0, word: { en: good news, hi: अच्छी ख़बर }, amt: 4 }, { do: swap, line: 0, word: { en: one hundred, hi: सौ प्रतिशत }, art: priya-happy }, { do: hop, line: 0, word: { en: optimised, hi: ऑप्टिमाइज़्ड }, amt: 7 }],
                   tall: { x: 50, y: 85, h: 58 }, square: { x: 25, y: 97, h: 52 } }
             words:
-              - { kind: count, line: 0, word: { en: one hundred, hi: सौ प्रतिशत }, after: -0.6, to: 100, suffix: "%", dur: 1.2, x: 68, y: 44,
+              - { kind: count, line: 0, word: { en: one hundred, hi: सौ प्रतिशत }, after: -0.6, to: 100, suffix: "%", dur: 1.2, x: 68, y: 43,
                   tall: { x: 50, y: 30 }, square: { x: 68, y: 40 } }
-              - { kind: line, line: 0, word: { en: one hundred, hi: सौ प्रतिशत }, after: -0.6, text: { en: "optimization score", hi: "ऑप्टिमाइज़ेशन स्कोर" }, x: 68, y: 66, w: 50, size: 4.2,
+              - { kind: line, line: 0, word: { en: one hundred, hi: सौ प्रतिशत }, after: -0.6, text: { en: "optimization score", hi: "ऑप्टिमाइज़ेशन स्कोर" }, x: 68, y: 79, w: 60, size: 5,
                   tall: { x: 50, y: 50, w: 80, size: 4.2 }, square: { x: 68, y: 58, w: 56, size: 3.6 } }
             fx:
-              - { fx: dial, line: 0, word: { en: Google says, hi: गूगल कहता }, at: [68, 44], size: 18.5, color: "#1b7a50", from: 0, steps: [{ line: 0, word: { en: one hundred, hi: सौ प्रतिशत }, after: -0.6, to: 1, dur: 1.2 }], under: true, tall: { at: [50, 30], size: 18 }, square: { at: [68, 40], size: 14.5 } }
+              - { fx: dial, line: 0, word: { en: Google says, hi: गूगल कहता }, at: [68, 43], size: 27, color: "#1b7a50", from: 0, steps: [{ line: 0, word: { en: one hundred, hi: सौ प्रतिशत }, after: -0.6, to: 1, dur: 1.2 }], under: true, tall: { at: [50, 30], size: 18 }, square: { at: [68, 40], size: 14.5 } }
               - { fx: confetti, line: 0, word: { en: optimised, hi: ऑप्टिमाइज़्ड }, after: 0.1, at: [50, 56], n: 120, over: true }
               - { fx: burst, line: 0, word: { en: optimised, hi: ऑप्टिमाइज़्ड }, at: [68, 44], size: 44, over: true, tall: { at: [50, 30] }, square: { at: [68, 40] } }
             shade:

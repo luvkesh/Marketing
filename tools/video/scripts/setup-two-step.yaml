@@ -134,7 +134,7 @@ chapters:
               - { kind: card, line: 0, word: { en: WhatsApp, hi: WhatsApp }, after: 0.0, icon: message-circle, text: { en: "WhatsApp", hi: "WhatsApp" }, x: 68, y: 61, w: 92, size: 6 }
               - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: more than one, hi: एक से ज़्यादा }, after: 0.0, text: { en: "Set up two", hi: "दो सेट कीजिए" }, x: 68, y: 82, size: 7.2, rot: -2 }
             fx:
-              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Your code comes from", hi: "आपका कोड आता है" } }
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 38, line: 0, after: -2.5, dur: 0.1, text: { en: "Your code comes from", hi: "आपका कोड आता है" } }
               - { fx: burst, line: 1, word: { en: more than one, hi: एक से ज़्यादा }, after: 0.05, at: [68, 82], size: 36 }
             shade:
               - { side: right, line: 0, after: -2, amt: 0.4, reach: 70 }

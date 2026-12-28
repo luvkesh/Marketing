@@ -234,7 +234,7 @@ chapters:
               - { kind: card, line: 1, word: { en: cannot prove, hi: साबित न }, icon: shield-check, tone: bad, text: { en: "No “best”, no “cheapest”", hi: "न “सबसे अच्छा”, न “सबसे सस्ता”" }, x: 60, y: 44, w: 60, size: 4.4, until: { line: 2, after: -0.15 } }
               - { kind: card, line: 2, after: 0.1, icon: badge-check, text: { en: "The label: its words, how long it stays", hi: "लेबल: उसके शब्द, कितनी देर" }, x: 60, y: 22, w: 66, size: 4.6, until: { line: 3, after: -0.15 } }
               - { kind: stamp, style: ribbon, tone: gold, line: 3, word: { en: usage rights, hi: इस्तेमाल के हक़ }, after: 0.1, text: { en: "Usage rights", hi: "इस्तेमाल के हक़" }, x: 60, y: 22, size: 6, rot: -2 }
-              - { kind: line, line: 3, word: { en: run it as an ad, hi: विज्ञापन के रूप में }, text: { en: "Where · how long · as an ad?", hi: "कहाँ · कितने समय · विज्ञापन में?" }, x: 60, y: 42, w: 60, size: 4.8 }
+              - { kind: line, line: 3, word: { en: run it as an ad, hi: विज्ञापन के रूप में }, text: { en: "Where · how long · as an ad?", hi: "कहाँ · कितने समय · विज्ञापन में?" }, x: 60, y: 42, w: 90, size: 4.8 }
             fx:
               - { fx: dust, line: 1, after: 0.3, at: [24, 92] }
               - { fx: burst, line: 3, word: { en: usage rights, hi: इस्तेमाल के हक़ }, after: 0.1, at: [60, 22], size: 28, over: true }
@@ -270,7 +270,7 @@ chapters:
               - { kind: card, line: 1, word: { en: six months, hi: छह महीने }, icon: calendar, tone: good, text: { en: "6-month repost", hi: "6 महीने रीपोस्ट" }, x: 50, y: 35, w: 60, size: 4.4, until: { line: 2, after: -0.15 } }
               - { kind: card, line: 1, word: { en: thirty days, hi: तीस दिन }, icon: megaphone, tone: good, text: { en: "30-day ad, up to ₹50,000", hi: "30 दिन विज्ञापन, ₹50,000 तक" }, x: 50, y: 55, w: 60, size: 4.4, until: { line: 2, after: -0.15 } }
               - { kind: card, line: 1, word: { en: face or voice, hi: चेहरे या आवाज़ }, icon: shield-check, tone: good, text: { en: "No face or voice edits", hi: "चेहरे या आवाज़ में एडिट नहीं" }, x: 50, y: 75, w: 60, size: 4.4, until: { line: 2, after: -0.15 } }
-              - { kind: stamp, style: board, line: 2, word: { en: worth more, hi: ज़्यादा कीमती }, text: { en: "Ad use? Price it", hi: "विज्ञापन? कीमत तय" }, x: 50, y: 38, size: 5.2 }
+              - { kind: stamp, style: board, line: 2, word: { en: worth more, hi: ज़्यादा कीमती }, text: { en: "Ad use? Price it", hi: "विज्ञापन? कीमत तय" }, x: 50, y: 44, size: 5.2 }
             fx:
               - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
               - { fx: coins, line: 2, word: { en: up front, hi: पहले ही }, after: 0.1, from: [20, 60], to: [80, 60], n: 12, dur: 1.0 }

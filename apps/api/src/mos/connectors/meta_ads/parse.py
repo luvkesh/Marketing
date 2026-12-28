@@ -9,7 +9,7 @@ PYG, TWD and VND), while Insights report ``spend`` as a decimal string in curren
 
 import json
 from collections.abc import Mapping
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Final
 
 from mos.connectors import ads
@@ -24,6 +24,7 @@ from mos.connectors.sdk import (
     AdRead,
     AuthExpiredError,
     ConnectorError,
+    LeadRead,
     PermanentError,
     RateLimitedError,
     SpendDay,
@@ -51,6 +52,34 @@ GENDER_CODES: Final[Mapping[str, int]] = {"male": 1, "female": 2}
 AD_SET_GOALS: Final[Mapping[str, str]] = {
     "OUTCOME_TRAFFIC": "LINK_CLICKS",
     "OUTCOME_AWARENESS": "REACH",
+}
+# Click-to-WhatsApp ads (Ads that click to WhatsApp, read 2026-12-28): objectives
+# OUTCOME_ENGAGEMENT, OUTCOME_LEADS, OUTCOME_SALES or OUTCOME_TRAFFIC; the ad set's
+# ``destination_type`` WHATSAPP, ``optimization_goal`` CONVERSATIONS (offered for all
+# four), billed by IMPRESSIONS, ``promoted_object.page_id``; the creative's call to action
+# WHATSAPP_MESSAGE with ``value.app_destination`` WHATSAPP and link
+# https://api.whatsapp.com/send, the greeting in ``page_welcome_message``.
+CHAT_OBJECTIVES: Final = frozenset(
+    {"OUTCOME_ENGAGEMENT", "OUTCOME_LEADS", "OUTCOME_SALES", "OUTCOME_TRAFFIC"}
+)
+CHAT_GOAL: Final = "CONVERSATIONS"
+CHAT_LINK: Final = "https://api.whatsapp.com/send"
+CHAT_CTA: Final = "WHATSAPP_MESSAGE"
+# Lead ads (Lead Forms for Ads, read 2026-12-28): OUTCOME_LEADS, the ad set's
+# ``destination_type`` ON_AD and ``optimization_goal`` LEAD_GENERATION, billed by
+# IMPRESSIONS, ``promoted_object`` the Page; the creative's call to action one of
+# APPLY_NOW, DOWNLOAD, GET_QUOTE, LEARN_MORE, SIGN_UP or SUBSCRIBE with
+# ``value.lead_gen_form_id``, link http://fb.me/ (as the page's own example writes it).
+FORM_OBJECTIVES: Final = frozenset({"OUTCOME_LEADS"})
+FORM_GOAL: Final = "LEAD_GENERATION"
+FORM_LINK: Final = "http://fb.me/"
+DESTINATION_TYPES: Final[Mapping[str, str]] = {ads.CHAT: "WHATSAPP", ads.FORM: "ON_AD"}
+# Questions filled in from the person's profile (leadgen_forms ``questions.type``).
+FORM_QUESTION_TYPES: Final[Mapping[str, str]] = {
+    "full_name": "FULL_NAME",
+    "email": "EMAIL",
+    "phone": "PHONE",
+    "city": "CITY",
 }
 BILLING_EVENT: Final = "IMPRESSIONS"
 BID_STRATEGY: Final = "LOWEST_COST_WITHOUT_CAP"
@@ -336,12 +365,121 @@ def image_hashes(raw: bytes) -> tuple[str, ...]:
 AD_STATUSES: Final = CAMPAIGN_STATUSES
 
 
+def ad_set_goal(objective: str, destination: str = ads.WEBSITE) -> str:
+    """The ad set's ``optimization_goal`` for where its ads send people."""
+    if destination == ads.CHAT:
+        return CHAT_GOAL
+    if destination == ads.FORM:
+        return FORM_GOAL
+    return AD_SET_GOALS.get(objective, "LINK_CLICKS")
+
+
+def ad_set_fields(page_id: str, destination: str) -> dict[str, Any]:
+    """What an ad set for chat or form ads adds: its ``destination_type`` and the Page it
+    promotes (nothing for website ads)."""
+    if destination not in DESTINATION_TYPES:
+        return {}
+    return {
+        "destination_type": DESTINATION_TYPES[destination],
+        "promoted_object": {"page_id": page_id},
+    }
+
+
+def link_data(
+    creative: ads.Creative, image_hash: str, form_ref: str | None = None
+) -> dict[str, Any]:
+    """The creative's ``object_story_spec.link_data`` for where it sends people."""
+    d = creative.destination
+    out: dict[str, Any] = {"message": creative.text, "image_hash": image_hash}
+    if d.kind == ads.CHAT:
+        out["link"] = CHAT_LINK
+        out["call_to_action"] = {"type": CHAT_CTA, "value": {"app_destination": "WHATSAPP"}}
+        if d.greeting or d.ice_breakers or d.prefill:
+            out["page_welcome_message"] = welcome_message(d)
+    elif d.kind == ads.FORM:
+        if form_ref is None:
+            raise PermanentError("a form ad is made after its form")
+        out["link"] = FORM_LINK
+        out["call_to_action"] = {"type": d.button, "value": {"lead_gen_form_id": form_ref}}
+    else:
+        out["link"] = creative.link
+    return out
+
+
+def welcome_message(d: ads.Destination) -> dict[str, Any]:
+    """``page_welcome_message`` as the click-to-WhatsApp page's examples write it: the
+    brand's greeting (``message.text``) and either up to three ice breakers the person taps
+    (``customer_action_type`` ice_breakers) or the words filled in for them to send
+    (autofill_message ``content``)."""
+    message: dict[str, Any] = {"text": d.greeting or ""}
+    if d.ice_breakers:
+        action = "ice_breakers"
+        message["ice_breakers"] = [{"title": x} for x in d.ice_breakers]
+    else:
+        action = "autofill_message"
+        message["autofill_message"] = {"content": d.prefill or ads.DEFAULT_PREFILL}
+    return {
+        "type": "VISUAL_EDITOR",
+        "version": 2,
+        "landing_screen_type": "welcome_message",
+        "media_type": "text",
+        "text_format": {"customer_action_type": action, "message": message},
+    }
+
+
+def lead_form_body(form: ads.LeadForm) -> dict[str, Any]:
+    """``POST /{page_id}/leadgen_forms`` (Page leadgen_forms reference, read 2026-12-28):
+    ``name``, ``questions`` (profile fields by ``type``, the brand's own as CUSTOM with a
+    ``key`` and ``label``), ``privacy_policy`` {url, link_text}, ``thank_you_page.title``
+    and, when the person may agree to marketing, ``custom_disclaimer`` with one checkbox
+    that is not ticked for them. ``block_display_for_non_targeted_viewer`` keeps the form
+    to people who saw the ad."""
+    questions: list[dict[str, Any]] = [{"type": FORM_QUESTION_TYPES[f]} for f in form.fields]
+    questions += [{"type": "CUSTOM", "key": q.key, "label": q.label} for q in form.questions]
+    body: dict[str, Any] = {
+        "name": ads.tagged(form.name, form.key),
+        "questions": questions,
+        "privacy_policy": {"url": form.privacy_url, "link_text": form.privacy_text},
+        "thank_you_page": {"title": form.thank_you[:60], "body": form.thank_you},
+        "block_display_for_non_targeted_viewer": True,
+    }
+    if form.consent:
+        body["custom_disclaimer"] = {
+            "title": "Before you send",
+            "body": {"text": form.consent},
+            "checkboxes": [
+                {
+                    "key": CONSENT_BOX,
+                    "text": form.consent,
+                    "is_required": False,
+                    "is_checked_by_default": False,
+                }
+            ],
+        }
+    return body
+
+
+# The key of the form's marketing consent box (``custom_disclaimer_responses``).
+CONSENT_BOX: Final = "marketing"
+
+
+def _destination(link: Mapping[str, Any]) -> tuple[str, str | None]:
+    cta = link.get("call_to_action") or {}
+    value = cta.get("value") or {}
+    if cta.get("type") == CHAT_CTA or value.get("app_destination") == "WHATSAPP":
+        return ads.CHAT, None
+    if value.get("lead_gen_form_id"):
+        return ads.FORM, str(value["lead_gen_form_id"])
+    return ads.WEBSITE, None
+
+
 def _ad(item: Mapping[str, Any]) -> tuple[str, AdRead]:
     creative = item.get("creative") or {}
     story = creative.get("object_story_spec") or {}
     link = story.get("link_data") or {}
     hashes = tuple(str(h) for h in [link.get("image_hash")] if h)
     name = str(item["name"])
+    destination, form_ref = _destination(link)
     read = AdRead(
         ref=str(item["id"]),
         name=ads.untagged(name),
@@ -350,6 +488,8 @@ def _ad(item: Mapping[str, Any]) -> tuple[str, AdRead]:
         image_refs=hashes,
         tag=ads.tag_of(name),
         detail=str(item.get("effective_status") or ""),
+        destination=destination,
+        form_ref=form_ref,
     )
     return str(item["adset_id"]), read
 
@@ -387,3 +527,92 @@ def ad_sets(
         return tuple(out)
     except (KeyError, TypeError, ValueError):
         raise PermanentError("Meta returned an ad set or ad without its fields") from None
+
+
+# Leads from forms in ads (Retrieving Leads and Webhooks for Lead Ads, read 2026-12-28).
+
+# Profile questions as the lead's ``field_data`` names them; a form's own questions keep
+# their key.
+LEAD_FIELDS: Final[Mapping[str, str]] = {
+    "full_name": "full_name",
+    "email": "email",
+    "phone_number": "phone",
+    "phone": "phone",
+    "city": "city",
+}
+LEAD_FIELDS_ASKED: Final = "created_time,id,ad_id,form_id,field_data,custom_disclaimer_responses"
+
+
+def _lead_time(value: Any) -> datetime:
+    """``created_time`` is "2026-12-28T07:12:09+0000" when read, a Unix time in webhooks."""
+    if isinstance(value, int) or (isinstance(value, str) and value.isdigit()):
+        return datetime.fromtimestamp(int(value), UTC)
+    moment = _moment(value)
+    if moment is None:
+        raise ValueError("a lead without its time")
+    return moment.astimezone(UTC)
+
+
+def lead(item: Mapping[str, Any], form_ref: str | None = None) -> LeadRead:
+    """One lead (``GET /{lead_id}`` or an item of ``/{form_id}/leads``): ``field_data`` as
+    ``{name, values}``, and ``custom_disclaimer_responses`` as ``{checkbox_key,
+    is_checked}`` (asked for by its own field)."""
+    try:
+        answers: dict[str, str] = {}
+        for field in item.get("field_data") or []:
+            name = str(field["name"])
+            values = [str(v) for v in field.get("values") or [] if str(v).strip()]
+            if values:
+                answers[LEAD_FIELDS.get(name, name)] = ", ".join(values)[:1000]
+        boxes = item.get("custom_disclaimer_responses")
+        consented = None
+        if isinstance(boxes, list):
+            consented = any(
+                str(b.get("checkbox_key")) == CONSENT_BOX and _ticked(b.get("is_checked"))
+                for b in boxes
+            )
+        return LeadRead(
+            platform_lead_id=str(item["id"]),
+            form_ref=str(item.get("form_id") or form_ref or ""),
+            ad_ref=str(item["ad_id"]) if item.get("ad_id") else None,
+            created_at=_lead_time(item["created_time"]),
+            answers=answers,
+            consented=consented,
+        )
+    except (KeyError, TypeError, ValueError, AttributeError):
+        raise PermanentError("Meta returned a lead without its fields") from None
+
+
+def _ticked(value: Any) -> bool:
+    return value is True or str(value).lower() in ("true", "1")
+
+
+def leads(raw: bytes, form_ref: str) -> tuple[LeadRead, ...]:
+    """``GET /{form_id}/leads`` (``filtering`` by ``time_created`` GREATER_THAN the window's
+    start); a lead whose form is not this one is refused."""
+    body = _json(raw)
+    if not isinstance(body, Mapping) or not isinstance(body.get("data"), list):
+        raise PermanentError("Meta returned leads without data")
+    out = tuple(lead(item, form_ref) for item in body["data"])
+    if any(x.form_ref != form_ref for x in out):
+        raise PermanentError("Meta returned a lead of another form")
+    return out
+
+
+def leadgen_ids(raw: bytes) -> tuple[tuple[str, str, str], ...]:
+    """A ``leadgen`` webhook body (``object`` page): each change's (``leadgen_id``,
+    ``page_id``, ``form_id``), to read the lead by its id."""
+    body = _json(raw)
+    try:
+        if body.get("object") != "page":
+            return ()
+        out = []
+        for entry in body.get("entry") or []:
+            for change in entry.get("changes") or []:
+                if change.get("field") != "leadgen":
+                    continue
+                value = change["value"]
+                out.append((str(value["leadgen_id"]), str(value["page_id"]), str(value["form_id"])))
+        return tuple(out)
+    except (KeyError, TypeError, AttributeError):
+        raise PermanentError("the leadgen webhook body is not readable") from None

@@ -67,7 +67,8 @@ def _child(
     return [(s, e) for k, s, e in _boxes(data, parent[0], parent[1], budget) if k == kind]
 
 
-def inspect(data: bytes) -> VideoFacts:
+def inspect(data: bytes, max_seconds: int = MAX_SECONDS) -> VideoFacts:
+    """``max_seconds``: a long video for Clip Mine may last longer than a made clip."""
     detect(data)
     budget = [MAX_BOXES]
     top = _boxes(data, 0, len(data), budget)
@@ -90,7 +91,7 @@ def inspect(data: bytes) -> VideoFacts:
     if timescale == 0:
         raise InspectError("unreadable_video")
     duration_ms = duration * 1000 // timescale
-    if not 0 < duration_ms <= MAX_SECONDS * 1000:
+    if not 0 < duration_ms <= max_seconds * 1000:
         raise InspectError("video_too_long" if duration_ms > 0 else "unreadable_video")
     for trak in _child(data, moovs[0], b"trak", budget):
         handlers = [

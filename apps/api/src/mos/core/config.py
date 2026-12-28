@@ -271,6 +271,9 @@ class Settings(BaseSettings):
     # Claude is asked with the Claude API key above (``anthropic_api_key``).
     deepseek_api_key: SecretStr | None = None
     ai_search_claude_model: str = "claude-opus-5-5"
+    # Map Grid (backlog "Map Grid"): the platform's Google Maps Platform key with Places API
+    # (New) on. Without it only demo checks run.
+    google_places_api_key: SecretStr | None = None
     ai_search_deepseek_model: str = "deepseek-flash"
     ai_search_openai_model: str = "gpt-6.3-astra"
     ai_search_gemini_model: str = Field(default="gemini-3.8-flash", pattern=r"^[a-z0-9.\-]+$")
@@ -308,6 +311,10 @@ class Settings(BaseSettings):
     # region when the chosen provider is Bedrock (ap-southeast-1 is the closest region that
     # has them). The task role needs polly:SynthesizeSpeech; None turns voice-overs off.
     media_speech_region: str | None = "ap-southeast-1"
+    # Clip Mine (2026-12-28): Amazon Transcribe hears a long video's words, in s3_region (the
+    # asset bucket's own region), when the chosen provider is Bedrock. The task role needs
+    # transcribe:StartTranscriptionJob, GetTranscriptionJob and DeleteTranscriptionJob.
+    media_transcribe: bool = True
     # Free stock libraries (backlog 4.3.4): the platform's own keys, never a tenant's. A
     # library without its key is off. Openverse and Wikimedia Commons need no key.
     # Freesound's API terms allow free use only for non-commercial purposes: set its key

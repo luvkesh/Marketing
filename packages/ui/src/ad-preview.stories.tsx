@@ -21,3 +21,7 @@ export const Full: Story = {
 export const NoPicture: Story = {
   args: { name: "Aertrip", text: "Short text, no picture yet.", host: null },
 };
+
+export const ChatAd: Story = {
+  args: { name: "Aertrip", text: "Goa this winter? Ask us on WhatsApp and get fares in a minute.", host: "WhatsApp", action: "Send message" },
+};

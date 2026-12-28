@@ -1,0 +1,124 @@
+/*
+ * Map Grid: where the business comes in Google's local results at each point round its shop.
+ * Plain squares, no map underneath: Google's terms do not allow Places results on another
+ * map, and a Google map would add a paid map load to every visit. The centre square is the
+ * shop. Each square says its position in words; the colour only repeats it (top three, top
+ * ten, further down, not in the list, not asked). Part of the library (styles.css imports it);
+ * shown on /css-lib under "Map Grid".
+ */
+
+@layer components {
+  /* The grid: --size squares a side, set on the element at run time. */
+  .mos-mapgrid {
+    display: grid;
+    grid-template-columns: repeat(var(--size, 7), minmax(0, 1fr));
+    gap: 0.375rem;
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.75rem;
+    border-radius: 24px;
+    background: var(--mos-surface-raised);
+    box-shadow: var(--mos-lift);
+  }
+  .mos-mapgrid-cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    min-width: 0;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--mos-border) 70%, transparent);
+    background: var(--mos-surface-muted);
+    color: var(--mos-text);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    transition: transform 120ms ease;
+  }
+  a.mos-mapgrid-cell:hover {
+    transform: translateY(-1px);
+  }
+  a.mos-mapgrid-cell:focus-visible {
+    outline: 2px solid var(--mos-focus);
+    outline-offset: 2px;
+  }
+  .mos-mapgrid-cell[data-band="top"] {
+    background: color-mix(in srgb, var(--mos-success) 30%, var(--mos-surface-raised));
+    border-color: color-mix(in srgb, var(--mos-success) 55%, transparent);
+  }
+  .mos-mapgrid-cell[data-band="mid"] {
+    background: color-mix(in srgb, var(--mos-warning) 28%, var(--mos-surface-raised));
+    border-color: color-mix(in srgb, var(--mos-warning) 55%, transparent);
+  }
+  .mos-mapgrid-cell[data-band="low"] {
+    background: color-mix(in srgb, var(--mos-danger) 22%, var(--mos-surface-raised));
+    border-color: color-mix(in srgb, var(--mos-danger) 50%, transparent);
+  }
+  .mos-mapgrid-cell[data-band="out"] {
+    color: var(--mos-text-muted);
+  }
+  /* Not asked: hatched, so it never reads as a bad position. */
+  .mos-mapgrid-cell[data-band="none"] {
+    color: var(--mos-text-muted);
+    background: repeating-linear-gradient(
+      135deg,
+      var(--mos-surface-muted) 0 6px,
+      var(--mos-surface-raised) 6px 12px
+    );
+  }
+  /* The shop itself: a ring round the middle square. */
+  .mos-mapgrid-cell[data-centre="true"] {
+    box-shadow: 0 0 0 2px var(--mos-accent);
+  }
+  .mos-mapgrid-cell[aria-current="true"] {
+    box-shadow: 0 0 0 3px var(--mos-focus);
+  }
+  @container main (max-width: 30rem) {
+    .mos-mapgrid {
+      gap: 0.25rem;
+      padding: 0.5rem;
+    }
+    .mos-mapgrid-cell {
+      border-radius: 8px;
+      font-size: 0.75rem;
+    }
+  }
+
+  /* The key under the grid: a small square per band and its words. */
+  .mos-mapgrid-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    color: var(--mos-text-muted);
+  }
+  .mos-mapgrid-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+  .mos-mapgrid-legend .mos-mapgrid-cell {
+    width: 1rem;
+    aspect-ratio: 1;
+    border-radius: 4px;
+    font-size: 0;
+  }
+
+  /* Google's credit for its results, as its Places policies ask when there is no map:
+     "Google Maps" in Roboto 400, #5E5E5E (or white on dark), 12 to 16 px, never translated. */
+  .mos-mapgrid-credit {
+    font-family: Roboto, Arial, sans-serif;
+    font-weight: 400;
+    font-size: 0.8125rem;
+    color: #5e5e5e;
+  }
+  :root[data-theme="dark"] .mos-mapgrid-credit {
+    color: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .mos-mapgrid-credit {
+      color: #ffffff;
+    }
+  }
+}

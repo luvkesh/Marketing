@@ -37,6 +37,8 @@ turned into Temporal calls:
   reads the brand's name, colours, fonts, logos, images and products from it (1.4.7) once;
 - ``ai_search.check_requested`` starts ``AiSearchCheck``, which asks the live assistants of
   an AI search visibility check;
+- ``map_grid.check_requested`` starts ``MapGridCheck``, which ranks the points of a live Map
+  Grid check with Google's Places API;
 - ``research.brand_scan_media_requested`` starts ``BrandScanMedia``, which copies the photos
   and logos a person kept from a website scan into the media library once per request;
 - ``planning.monthly_plan_requested`` starts ``MonthlyPlan``, which has the CMO monthly
@@ -53,6 +55,8 @@ turned into Temporal calls:
   make the requested video and keeps it as an asset version once (or records why not);
 - ``creative.video_project_make_requested`` starts ``VideoMaker`` once per run of a planned
   video, which makes its clips and cuts it to every size;
+- ``creative.clip_source_uploaded`` starts ``ClipMine`` once per run of a long video, which
+  checks it, hears its words, picks its moments and cuts each into a short vertical clip;
 - ``research.question_asked`` starts ``ResearchQuestion``, which has the research agent
   answer the question once (its findings then wait for people, or the question fails);
 - ``assistant.turn_requested`` starts ``AssistantTurn``, which has the assistant answer one
@@ -87,6 +91,8 @@ turned into Temporal calls:
   email to the person who asked, through the gateway and the email connector;
 - ``notices.digest.queued`` starts ``ApprovalDigest``, which sends one person's daily
   approval digest through the gateway and the platform's notice sender (once);
+- ``notices.daily_grow.queued`` starts ``DailyGrowNotice``, which sends one person's morning
+  email of The Daily Grow the same way (once);
 - ``whatsapp.template.queued`` starts ``WhatsAppTemplate``, which submits a message template
   for Meta's review through the gateway and the WhatsApp connector (once, found before any
   resend);
@@ -149,7 +155,14 @@ from mos.core.observability import configure_logging
 from mos.orchestration import client as temporal
 from mos.orchestration import task_graph
 from mos.orchestration.ai_search import AiSearchCheckRequest, AiSearchCheckWorkflow
-from mos.orchestration.approval_digest import ApprovalDigestRequest, ApprovalDigestWorkflow
+from mos.orchestration.approval_digest import (
+    ApprovalDigestRequest,
+    ApprovalDigestWorkflow,
+    DailyGrowNoticeRequest,
+    DailyGrowNoticeWorkflow,
+)
+from mos.orchestration.clip_mine import ClipMineRequest, ClipMineWorkflow
+from mos.orchestration.map_grid import MapGridCheckRequest, MapGridCheckWorkflow
 from mos.orchestration.queues import task_queue
 from mos.orchestration.site_media import BrandScanMediaRequest, BrandScanMediaWorkflow
 from mos.orchestration.types import (
@@ -319,9 +332,12 @@ class Relay:
             "creative.adaptation_production_requested": self._start_adaptation_production,
             "creative.video_requested": self._start_video_generation,
             "creative.video_project_make_requested": self._start_video_maker,
+            "creative.clip_source_uploaded": self._start_clip_mine,
             "notices.digest.queued": self._start_approval_digest,
+            "notices.daily_grow.queued": self._start_daily_grow_notice,
             "research.brand_scan_media_requested": self._start_brand_scan_media,
             "ai_search.check_requested": self._start_ai_search_check,
+            "map_grid.check_requested": self._start_map_grid_check,
             "research.question_asked": self._start_research_question,
             "assistant.turn_requested": self._start_assistant_turn,
             "opportunities.suggestions_requested": self._start_opportunity_suggestion,
@@ -612,11 +628,35 @@ class Relay:
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
+    async def _start_map_grid_check(self, event: OutboxEvent) -> None:
+        request = MapGridCheckRequest(org_id=event.organization_id, check_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # ranked once already
+            await self._client.start_workflow(
+                MapGridCheckWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
     async def _start_approval_digest(self, event: OutboxEvent) -> None:
         request = ApprovalDigestRequest(org_id=event.organization_id, digest_id=event.entity_id)
         with suppress(WorkflowAlreadyStartedError):  # sent, or settled, once already
             await self._client.start_workflow(
                 ApprovalDigestWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_daily_grow_notice(self, event: OutboxEvent) -> None:
+        request = DailyGrowNoticeRequest(org_id=event.organization_id, notice_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # sent, or settled, once already
+            await self._client.start_workflow(
+                DailyGrowNoticeWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,
@@ -645,6 +685,22 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # this run started already
             await self._client.start_workflow(
                 VideoMakerWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_clip_mine(self, event: OutboxEvent) -> None:
+        request = ClipMineRequest(
+            org_id=event.organization_id,
+            source_id=event.entity_id,
+            run=int((event.data or {}).get("run") or 1),
+        )
+        with suppress(WorkflowAlreadyStartedError):  # this run started already
+            await self._client.start_workflow(
+                ClipMineWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

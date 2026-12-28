@@ -79,15 +79,25 @@ def _usable(v: AssetVersion) -> bool:
     return v.status == "stored" and v.sha256 is not None and kind in IMAGE_TYPES
 
 
+def makes_ad(c: AdCampaign, rules: Ads) -> bool:
+    """Whether the launch makes the campaign's ad here, for its aim and where it sends
+    people."""
+    return c.objective in rules.objectives_for(c.destination_kind)
+
+
 async def ad_readiness(session: AsyncSession, c: AdCampaign, rules: Ads) -> Readiness:
     """Whether the campaign's ad can be made from its creative (the ``ad_ready`` check)."""
-    if c.objective not in rules.ad_objectives:
+    if c.destination_kind != ad_rules.WEBSITE:
+        problem = await _destination_problem(session, c, rules)
+        if problem is not None:
+            return Readiness(False, problem)
+    elif c.objective not in rules.ad_objectives:
         return Readiness(
             True,
             f"{rules.name} campaigns with this aim launch without an ad made here "
             "(not built for this aim yet)",
         )
-    if not c.destination_url:
+    elif not c.destination_url:
         return Readiness(False, "the ad needs a destination: where it links to")
     adaptation = await session.get(ChannelAdaptation, c.adaptation_id)
     problem = "the creative is missing" if adaptation is None else None
@@ -95,6 +105,47 @@ async def ad_readiness(session: AsyncSession, c: AdCampaign, rules: Ads) -> Read
     if problem is not None:
         return Readiness(False, problem)
     return Readiness(True, "the ad is made from the approved creative")
+
+
+async def _destination_problem(session: AsyncSession, c: AdCampaign, rules: Ads) -> str | None:
+    words = "chat" if c.destination_kind == ad_rules.CHAT else "form"
+    if not makes_ad(c, rules):
+        return f"{rules.name} {words} ads are not made for this aim: pick another aim"
+    try:
+        ad_rules.read_destination(destination_of(c))
+    except PermanentError as e:
+        return f"the {words} is not complete: {e}"
+    if c.destination_kind == ad_rules.CHAT and not await _has_whatsapp(session, c):
+        return "the ad opens a chat with your WhatsApp number: connect the number first"
+    return None
+
+
+async def _has_whatsapp(session: AsyncSession, c: AdCampaign) -> bool:
+    """The brand has a WhatsApp number connected, of the campaign's own realm (the chats a
+    practice ad opens go to a practice number)."""
+    found = await session.scalar(
+        select(IntegrationAccount.id)
+        .where(
+            IntegrationAccount.brand_id == c.brand_id,
+            IntegrationAccount.channel == ad_rules.CHAT,
+            IntegrationAccount.data_realm == c.data_realm,
+            IntegrationAccount.status == "connected",
+        )
+        .limit(1)
+    )
+    return found is not None
+
+
+def destination_of(c: AdCampaign) -> dict[str, Any]:
+    """The ad's ``creative.destination`` (``mos.connectors.ads``); a form is found again on
+    the platform by the campaign's key."""
+    detail = c.destination_detail
+    if c.destination_kind == ad_rules.WEBSITE or detail is None:
+        return {"kind": ad_rules.WEBSITE}
+    if c.destination_kind == ad_rules.CHAT:
+        return {"kind": ad_rules.CHAT} | detail
+    form = dict(detail.get("form") or {}) | {"key": f"{c.campaign_key}:f1"}
+    return {"kind": ad_rules.FORM, "button": detail.get("button"), "form": form}
 
 
 async def creative_problem(session: AsyncSession, adaptation: ChannelAdaptation) -> str | None:
@@ -117,7 +168,8 @@ async def creative_of(
     return {
         "adaptation_id": str(adaptation.id),
         "text": str(adaptation.copy.get("text") or "").strip(),
-        "link": c.destination_url,
+        "link": c.destination_url if c.destination_kind == ad_rules.WEBSITE else "",
+        "destination": destination_of(c),
         "images": [
             {
                 "asset_version_id": str(v.id),
@@ -130,13 +182,17 @@ async def creative_of(
 
 
 async def plan(session: AsyncSession, c: AdCampaign, rules: Ads) -> dict[str, Any]:
-    """The launch payload's ``ad_group`` and ``ad`` (empty where none is built)."""
-    if c.objective not in rules.ad_group_objectives:
+    """The launch payload's ``ad_group`` and ``ad`` (empty where none is built). A chat or
+    form ad is made with its ad group whenever its aim takes one."""
+    chat_or_form = c.destination_kind != ad_rules.WEBSITE
+    if chat_or_form and not makes_ad(c, rules):
+        return {}
+    if not chat_or_form and c.objective not in rules.ad_group_objectives:
         return {}
     out: dict[str, Any] = {
         "ad_group": {"key": group_key(c), "name": c.name, "audience": stored(c.audience)}
     }
-    if c.objective in rules.ad_objectives:
+    if makes_ad(c, rules):
         out["ad"] = {"key": ad_key(c), "name": c.name, "creative": await creative_of(session, c)}
     return out
 
@@ -248,6 +304,7 @@ async def record(
                 await _new_ad(session, ctx, c, g, ad, key_found, decision_id, adaptation_id, now)
             else:
                 row.status, row.platform_status, row.read_at = ad.status, ad.detail or None, now
+                row.lead_form_ref = ad.form_ref or row.lead_form_ref
     await session.flush()
     return out
 
@@ -284,6 +341,7 @@ async def _new_ad(
         name=ad.name,
         status=ad.status,
         creative_ref=ad.creative_ref,
+        lead_form_ref=ad.form_ref,
         media=media,
         platform_status=ad.detail or None,
         decision_id=decision_id,

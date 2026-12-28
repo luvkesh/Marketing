@@ -221,6 +221,8 @@ locals {
     "gemini-api-key"     = var.gemini_api_key
     "perplexity-api-key" = var.perplexity_api_key
     "deepseek-api-key"   = var.deepseek_api_key
+    # Map Grid (mos.map_grid): Google Maps Platform key with Places API (New) on.
+    "google-places-api-key" = var.google_places_api_key
   }
   ai_search_key_names = [for k, v in local.ai_search_keys : k if nonsensitive(v != "")]
   secrets = merge(local.role_secrets, { for k in local.ai_search_key_names : k => local.ai_search_keys[k] }, {

@@ -288,6 +288,17 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
             always_human=True,
             channels=_WHATSAPP,
         ),
+        # The Daily Grow, the brand's morning page, by email to one member of the team who
+        # asked for it, from the platform's own sender. Asked as that person by their own
+        # schedule; seen by no customer; it holds the brand's numbers from yesterday.
+        ActionType(
+            "email.daily_grow",
+            frozenset({"analytics"}),
+            "analytics.read",
+            needs_integration=False,
+            always_human=True,
+            channels=_EMAIL,
+        ),
         ActionType(
             "integration.connect",
             frozenset({"governance"}),

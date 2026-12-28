@@ -7,7 +7,7 @@ to a person; turning it off or a person answering first stops a reply that has n
 
 import json
 import re
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from typing import Any
 from uuid import UUID
 
@@ -54,8 +54,10 @@ class Manager:
 
     name = "scripted"
 
-    def __init__(self) -> None:
+    def __init__(self, answer: Callable[[str], tuple[str, str, str | None]] | None = None) -> None:
         self.inputs: list[dict[str, Any]] = []
+        # (category, confidence, reply) by the item's text, in place of the comments' script.
+        self.answer = answer
 
     async def complete(self, route: Route, request: ModelRequest) -> Completion:
         match = INPUT.search(request.messages[0].text)
@@ -79,6 +81,8 @@ class Manager:
                 category, reply = "question", "Sure, a teammate will message you."
             elif text == SPAM:
                 category, reply = "spam", None
+            if self.answer is not None:
+                category, confidence, reply = self.answer(text)
             answers.append(
                 {
                     "ref": c["ref"],

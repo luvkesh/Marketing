@@ -4,11 +4,15 @@ import Link from "next/link";
 import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
+import { CopyField } from "@/components/copy-field";
+import { clockLabel, dayLabel } from "@/lib/booking";
 import { BUDGETS, PERSON_STAGES, STAGES, TIMINGS, channelLabel, reasonText, stageInfo, type Stage } from "@/lib/lead-hunter";
 import { count } from "@/lib/numbers";
 import { localInput } from "@/lib/publishing";
 
 import { checkLead, findLeads } from "./hunter-actions";
+
+const callWhen = (iso: string, zone: string) => `${dayLabel(iso, zone)}, ${clockLabel(iso, zone)}`;
 
 export type HuntedList = components["schemas"]["HuntedLeadsOut"];
 type HuntedLead = HuntedList["leads"][number];
@@ -188,6 +192,22 @@ function LeadCard({
             </Badge>
             {lead.follow_up_note ?? ""}
           </p>
+        ) : null}
+        {lead.next_call_at ? (
+          <p className="text-[0.8125rem]" data-testid="lead-call">
+            <Badge tone="success">Call {callWhen(lead.next_call_at, zone)}</Badge>
+          </p>
+        ) : null}
+        {canManage && lead.booking_url ? (
+          <Disclosure label="Send a booking link" openLabel="Hide the booking link">
+            <div className="pt-2" data-testid="booking-link">
+              <CopyField
+                label="Booking link"
+                value={lead.booking_url}
+                hint="Send it in your reply. They pick a free time and leave a number; the call shows here."
+              />
+            </div>
+          </Disclosure>
         ) : null}
         {lead.need || lead.note ? (
           <p className="text-[0.8125rem] text-fg-muted">

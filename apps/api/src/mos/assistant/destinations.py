@@ -210,6 +210,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Video maker: plan short videos with a hook first, people in them, and cuts for "
             "Shorts, Reels and posts.",
         ),
+        _d(
+            "clips",
+            "Clip Mine: upload one long video (a talk, podcast or webinar) and get short "
+            "vertical clips with an opening line and captions.",
+        ),
         _d("trends", "Trends: searches rising on your site and the pages made from them."),
         _d(
             "radar",
@@ -234,14 +239,38 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Reviews: what customers say on Google and the app stores, and your replies.",
         ),
         _d(
+            "review-magnet",
+            "Review Magnet: after every order, each customer is asked for a Google review "
+            "with a one-tap link, the same way for everyone.",
+        ),
+        _d(
+            "praise-posts",
+            "Praise Posts: happy customers' reviews, with their yes, as post pictures and a "
+            "wall of love for your website.",
+        ),
+        _d(
             "listing",
             "Google listing: offers, opening hours and photos on your Google Business Profile.",
+        ),
+        _d(
+            "map-grid",
+            "Map Grid: where you come on Google Maps, street by street around your shop, for the "
+            "words customers search.",
         ),
         _d(
             "conversations",
             "Community threads: forum and group threads that mention you, with suggested replies.",
         ),
         _d("creators", "Creators: influencers who fit your brand, and messages for you to send."),
+        _d(
+            "fan-photos",
+            "Fan photos: customers' own posts about you, shared only once the person says yes.",
+        ),
+        _d(
+            "team-sharing",
+            "Team Megaphone: approved posts your team can share from their own accounts, each "
+            "with their own link, and who brought in clicks.",
+        ),
         _d(
             "website",
             "Website: your sites and the changes waiting to go live.",
@@ -321,6 +350,16 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "tracked-links",
             "Links and bio page: a tracked link to your website for each post or poster, the "
             "clicks each one got, and one page of links for an Instagram bio.",
+        ),
+        _d(
+            "quizzes",
+            'Quizzes: a short quiz such as "Which trip suits you?" that gives each person a '
+            "result and asks for their email or number, with offers only if they tick a box.",
+        ),
+        _d(
+            "giveaways",
+            "Lucky Draw: a giveaway on a post where people enter free by commenting, the entry "
+            "rules checked in code and a fair winner anyone can check.",
         ),
         _d(
             "voice",

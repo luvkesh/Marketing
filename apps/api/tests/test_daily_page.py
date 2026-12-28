@@ -5,6 +5,7 @@ the brand's own members."""
 
 from collections.abc import AsyncIterator
 from datetime import UTC, date, datetime, time
+from uuid import UUID
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -14,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit.models import AuditEvent
 from mos.core.storage import S3ObjectStore
+from mos.governance import approvals
 from mos.marketing_review import daily, service
 from mos.measurement.models import MetricCalculation
 from tests.conftest import DbHandles
@@ -41,6 +43,18 @@ def test_bounds_cover_the_whole_day_in_the_brand_zone() -> None:
         "2027-01-01T00:00:00+05:30",
         "2027-01-02T00:00:00+05:30",
     )
+
+
+def test_a_post_s_thumbnail_is_its_first_picture() -> None:
+    picture, video = str(UUID(int=7)), str(UUID(int=8))
+    media = [
+        {"asset_version_id": video, "mime": "video/mp4"},
+        {"asset_version_id": picture, "mime": "image/jpeg"},
+    ]
+    assert approvals.picture_of({"media": media}) == UUID(int=7)
+    assert approvals.picture_of({"media": media[:1]}) is None
+    assert approvals.picture_of({"text": "words only"}) is None
+    assert approvals.picture_of({"media": [{"asset_version_id": "x", "mime": "image/png"}]}) is None
 
 
 @pytest.fixture
@@ -97,6 +111,11 @@ async def test_the_page_sets_yesterday_against_the_day_before_and_stores_nothing
     assert (sales["yesterday"]["value"], sales["day_before"]["value"]) == ("2", "1")
     assert sales["value_yesterday"]["value"] == "2000.00"
     assert sales["change"]["value"] == "100.0"
+    # The number of orders has its own change (2 against 1).
+    assert (sales["count_change"]["value"], sales["count_change"]["kpi"]) == (
+        "100.0",
+        "orders_change",
+    )
     spent = numbers["spend:INR"]
     assert spent["yesterday"]["reason"] == "no spend was reported for this day"
     # Orders came with no visit we can trace: said so, not spread or zero.
@@ -154,3 +173,74 @@ async def test_yesterday_s_sales_say_where_they_came_from(client: AsyncClient, t
     )
     assert [u["sales"]["value"] for u in by["unattributed"]] == ["300.00"]
     assert by["limitations"]
+
+
+async def test_a_post_with_its_own_link_is_credited_with_the_sales_it_brought_in(
+    client: AsyncClient, test_db: DbHandles, t: Team
+) -> None:
+    brand = (await t.call("viewer", "GET", "")).json()
+    zone = ZoneInfo(brand["timezone"])
+    day = daily.yesterday(datetime.now(UTC).astimezone(zone).date())
+    planned = await t.plan()
+    assert planned.status_code == 201, planned.text
+    entry = planned.json()
+    site = "https://hillstays.example/offers"
+    body = {"name": "Monsoon post", "placement": "instagram", "url": site}
+    other = await team(client, test_db)
+    foreign = (await other.plan()).json()
+    refused = await t.call(
+        "marketer", "POST", "/tracked-links", {**body, "calendar_entry_id": foreign["id"]}
+    )
+    assert (refused.status_code, refused.json()["code"]) == (422, "unknown_calendar_entry")
+    made = await t.made(
+        "marketer", "POST", "/tracked-links", {**body, "calendar_entry_id": entry["id"]}
+    )
+    assert made["calendar_entry_id"] == entry["id"]
+    plain = await t.made("marketer", "POST", "/tracked-links", {**body, "name": "Bio"})
+
+    shop = Shop(client, t.org, t.brand, t.subs["owner"], t.subs["marketer"])
+    key = await shop.issue()
+    seen = at(day.start, 8, zone)
+
+    def via(code: str) -> list[dict[str, str]]:
+        return [{"occurred_at": seen, "utm_source": "instagram", "utm_content": code}]
+
+    orders = [
+        order(
+            "P1",
+            ordered_at=at(day.start, 10, zone),
+            value_minor=80_000,
+            touchpoints=via(made["code"]),
+        ),
+        order(
+            "P2",
+            ordered_at=at(day.start, 11, zone),
+            value_minor=20_000,
+            touchpoints=via(made["code"]),
+        ),
+        order(
+            "B1",
+            ordered_at=at(day.start, 12, zone),
+            value_minor=50_000,
+            touchpoints=via(plain["code"]),
+        ),
+        # The day before: not yesterday's.
+        order(
+            "O1",
+            ordered_at=at(day.before.start, 12, zone),
+            value_minor=90_000,
+            touchpoints=via(made["code"]),
+        ),
+    ]
+    assert (await shop.send(key, "orders", {"orders": orders})).status_code == 200
+    sold = (await t.call("viewer", "GET", "/daily-page")).json()["post_sales"]
+    assert (sold["model"], sold["posts_with_links"]) == ("last_touch", 1)
+    [post] = sold["posts"]
+    assert (post["calendar_entry_id"], post["topic"], post["orders"]) == (
+        entry["id"],
+        entry["topic"],
+        2,
+    )
+    assert (post["sales"]["value"], post["sales"]["classification"]) == ("1000.00", "calculated")
+    # Not published yet: no post address, the planned post still named.
+    assert post["publication_id"] is None

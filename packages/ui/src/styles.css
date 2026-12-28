@@ -22,9 +22,13 @@
 @import "./css/studio.css";
 @import "./css/prompt.css";
 @import "./css/ai-search.css";
+@import "./css/map-grid.css";
 @import "./css/currency.css";
 @import "./css/connect.css";
 @import "./css/ticked-bar.css";
+@import "./css/clips.css";
+@import "./css/photo-wall.css";
+@import "./css/praise.css";
 @import "./css/paper.css";
 
 :root {

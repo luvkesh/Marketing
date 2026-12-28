@@ -21,6 +21,7 @@ describe("content security policy", () => {
   it("ignores a storage origin that is not a bare origin", async () => {
     vi.stubEnv("MOS_UPLOAD_ORIGIN", "https://evil.test; script-src *");
     expect(await directive("img-src")).toBe("img-src 'self' data: blob:");
+    expect(await directive("media-src")).toBe("media-src 'self' blob:");
   });
 
   it("lets every app page show pictures from the business's own website, and no other page", async () => {
@@ -38,6 +39,19 @@ describe("content security policy", () => {
     const csp = (await proxy(new NextRequest("http://localhost:3000/o/acme/b/main/setup"))).headers.get("Content-Security-Policy") ?? "";
     expect(csp).toContain("connect-src 'self'");
     expect(csp).toContain("default-src 'self'");
+  });
+
+  it("lets only a wall of love be shown in a frame on another website", async () => {
+    const headers = async (path: string) => (await proxy(new NextRequest(`http://localhost:3000${path}`))).headers;
+    const ancestors = (h: Headers) => (h.get("Content-Security-Policy") ?? "").split("; ").find((d) => d.startsWith("frame-ancestors ")) ?? "";
+    const wall = await headers("/pay/love/abcDEF123_-x");
+    expect(ancestors(wall)).toBe("frame-ancestors *");
+    expect(wall.get("X-Frame-Options")).toBeNull();
+    for (const path of ["/pay/love/abc/x", "/pay/links/abc", "/o/1/b/2/praise-posts", "/"]) {
+      const other = await headers(path);
+      expect(ancestors(other)).toBe("frame-ancestors 'none'");
+      expect(other.get("X-Frame-Options")).toBe("DENY");
+    }
   });
 
   it("plays free library previews from their own addresses only on that page", async () => {

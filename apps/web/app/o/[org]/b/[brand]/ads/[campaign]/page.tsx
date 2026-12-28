@@ -36,6 +36,7 @@ import {
   OBJECTIVE_WORDS,
   objectiveName,
   notOffered,
+  objectivesFor,
   observedLine,
   platformTerms,
   refsLine,
@@ -44,6 +45,7 @@ import {
   historyOf,
   type AutomaticPause,
   type AdLeads,
+  answerLabels,
   initials,
   leadDays,
   leadNote,
@@ -135,11 +137,14 @@ function People({ leads, c, base, when }: { leads: AdLeads; c: AdCampaign; base:
   const forms = c.destination === "lead_form";
   const total = leads.forms + leads.chats;
   const yes = leads.leads.filter((l) => l.consented === true).length;
-  const today = todayIn(c.time_zone);
-  const started = c.launched_at ? todayIn(c.time_zone, new Date(c.launched_at)) : today;
-  const start = started < today ? started : today;
-  const span = Math.min(14, Math.max(1, Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86_400_000) + 1));
-  const days = leadDays(leads, today, span);
+  // From the day it launched to today (or its newest lead's day), at most the last 14 days.
+  const newest = leads.days.reduce((m, d) => (d.day > m ? d.day : m), todayIn(c.time_zone));
+  const started = c.launched_at ? todayIn(c.time_zone, new Date(c.launched_at)) : newest;
+  const start = started < newest ? started : newest;
+  const span = Math.min(14, Math.max(1, Math.round((Date.parse(`${newest}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86_400_000) + 1));
+  const days = leadDays(leads, newest, span);
+  const week = days.slice(-7).reduce((n, d) => n + d.forms + d.chats, 0);
+  const asked = answerLabels(c);
   const most = Math.max(1, ...days.map((d) => d.forms + d.chats));
   const demo = leads.leads.some((l) => l.data_realm === "demo");
   return (
@@ -150,7 +155,8 @@ function People({ leads, c, base, when }: { leads: AdLeads; c: AdCampaign; base:
         </h2>
         {demo ? <Badge tone="warning">Demo data: practice people, made up</Badge> : null}
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {total > 0 ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div className="mos-figure">
           <span className="mos-figure-label">{forms ? "Forms sent" : "Chats started"}</span>
           <span className="mos-figure-value" data-testid="ad-people-total">
@@ -159,20 +165,21 @@ function People({ leads, c, base, when }: { leads: AdLeads; c: AdCampaign; base:
         </div>
         {forms ? (
           <div className="mos-figure">
-            <span className="mos-figure-label">Said yes to offers</span>
+            <span className="mos-figure-label">Yes to offers</span>
             <span className="mos-figure-value">{yes}</span>
-            <span className="mos-figure-foot">of the newest {leads.leads.length}</span>
+            {leads.leads.length ? <span className="mos-figure-foot">of the newest {leads.leads.length}</span> : null}
           </div>
         ) : null}
-        <div className="mos-figure">
-          <span className="mos-figure-label">Today</span>
-          <span className="mos-figure-value">{(days.at(-1)?.forms ?? 0) + (days.at(-1)?.chats ?? 0)}</span>
+        <div className={forms ? "mos-figure col-span-2 sm:col-span-1" : "mos-figure"}>
+          <span className="mos-figure-label">Last 7 days</span>
+          <span className="mos-figure-value">{week}</span>
         </div>
       </div>
+      ) : null}
       {total > 0 ? (
         <figure className="flex flex-col gap-1.5" aria-labelledby="ad-people-days">
           <figcaption id="ad-people-days" className="text-[0.8125rem] text-fg-muted">
-            Day by day, since it started ({c.time_zone})
+            Day by day ({c.time_zone})
           </figcaption>
           <ul className="flex flex-col gap-1" data-testid="ad-people-days">
             {days.map((d) => {
@@ -188,7 +195,7 @@ function People({ leads, c, base, when }: { leads: AdLeads; c: AdCampaign; base:
           </ul>
         </figure>
       ) : (
-        <EmptyState title={c.platform_ref ? "Nobody yet" : "Nobody before it launches"}>
+        <EmptyState title="Nobody yet">
           {forms
             ? "Each person who sends the form shows here within a few hours, and joins your contacts."
             : "Each person who taps the ad and writes to your WhatsApp number shows here, and joins your contacts."}
@@ -213,7 +220,7 @@ function People({ leads, c, base, when }: { leads: AdLeads; c: AdCampaign; base:
                 {Object.keys(l.answers).length ? (
                   <span className="mos-ledger-note">
                     {Object.entries(l.answers)
-                      .map(([k, v]) => `${k === "city" ? "City" : k.replace(/_/g, " ")}: ${v}`)
+                      .map(([k, v]) => `${asked[k] ?? (k === "city" ? "City" : k.replace(/_/g, " "))} ${v}`)
                       .join(" · ")}
                   </span>
                 ) : null}
@@ -505,7 +512,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
   const rules = connectors.find((x) => x.platform === account?.platform)?.ads ?? null;
   // Before launch, the ad as it may look, made from the draft's post (when an ad is made here).
   const previewed =
-    c.status === "draft" && rules?.ad_objectives.includes(c.objective)
+    c.status === "draft" && rules && objectivesFor(rules, c.destination).includes(c.objective)
       ? (creatives.get(c.adaptation_id) ??
         (await client
           .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}", {
@@ -741,7 +748,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
 
       <Groups groups={groups} base={base} c={c} creatives={creatives} terms={terms} />
 
-      {leads ? <People leads={leads} c={c} base={base} when={when} /> : null}
+      {leads && (c.platform_ref || leads.leads.length) ? <People leads={leads} c={c} base={base} when={when} /> : null}
 
       <Spend spend={spend} c={c} when={when} />
 

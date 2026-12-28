@@ -26,8 +26,8 @@
 @import "./css/currency.css";
 @import "./css/connect.css";
 @import "./css/ticked-bar.css";
-@import "./css/paper.css";
 @import "./css/praise.css";
+@import "./css/paper.css";
 
 :root {
   /* iCloud-like (owner, 2026-12-20: "It should look like icloud.com"): Apple's greys and blue. */

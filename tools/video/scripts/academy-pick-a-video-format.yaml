@@ -14,8 +14,10 @@ fixture: demo-business
 music: upbeat
 narrator: aoede
 icon: clapperboard
+title_after: hook
 sources:
-  - { title: "Neal Mohan at Cannes Lions 2025: What 20 years of YouTube reveals about creativity's future (YouTube blog, 18 Jun 2025, read 22 Dec 2026)", url: "https://blog.youtube/news-and-events/neal-mohan-cannes-2025/" }
+  - { title: "Neal Mohan at Cannes Lions 2025: What 20 years of YouTube reveals about creativity's future (YouTube blog, 18 Jun 2025, read 22 Dec 2026, read again 27 Dec 2026: \"YouTube Shorts are now averaging over 200 billion daily views!\")", url: "https://blog.youtube/news-and-events/neal-mohan-cannes-2025/" }
+
 
 chapters:
   - id: challenge
@@ -24,38 +26,75 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "YouTube Shorts, every single day", hi: "यूट्यूब शॉर्ट्स, हर एक दिन" }
-            title: { en: "Making a video is the easy part", hi: "वीडियो बनाना तो आसान काम है" }
-            value: 200
-            suffix: { en: "\u00A0billion", hi: "\u00A0अरब" }
-            label: { en: "daily views, on average", hi: "रोज़ के व्यूज़, औसतन" }
-            accent: { en: daily views, hi: रोज़ के व्यूज़ }
-            source: "Neal Mohan, CEO of YouTube, YouTube blog, 18 June 2025"
-            line: 0
+            set: bazaar
+            tag: { en: "YouTube's own count · June 2025", hi: "यूट्यूब का अपना आँकड़ा · जून 2025" }
+            camera:
+              - { x: 50, y: 46, zoom: 1.2, narrow: { x: 50, y: 48, zoom: 1.08 } }
+              - { line: 0, word: { en: every single day, hi: हर एक दिन }, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
+            cast:
+              - { art: friends, x: 20, y: 99, h: 50, enter: left, acts: [{ do: hop, line: 0, word: { en: Two hundred billion, hi: दो सौ अरब }, after: 0.4, amt: 4 }],
+                  tall: { x: 30, y: 98, h: 40 }, square: { x: 18, y: 100, h: 42 } }
+              - { art: customer-student, x: 80, y: 99, h: 56, enter: right, acts: [{ do: hop, line: 0, word: { en: Shorts, hi: शॉर्ट्स }, amt: 4 }],
+                  tall: { x: 74, y: 98, h: 40 }, square: { x: 82, y: 100, h: 46 } }
+              - { art: icon-clapperboard, x: 50, y: 78, h: 22, line: 1, word: { en: tonight, hi: आज रात }, after: -0.3, enter: drop, idle: float, acts: [{ do: shake, line: 1, word: { en: choosing, hi: चुनना }, amt: 4 }],
+                  tall: { x: 50, y: 74, h: 14 }, square: { x: 50, y: 80, h: 18 } }
+            words:
+              - { kind: count, tone: gold, line: 0, word: { en: Two hundred billion, hi: दो सौ अरब }, after: -0.2, to: 200, dur: 1.2, label: { en: "billion Shorts views a day", hi: "अरब शॉर्ट्स व्यूज़, हर दिन" }, x: 50, y: 30, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 26 }, square: { x: 50, y: 28 } }
+              - { kind: line, line: 1, word: { en: easy part, hi: आसान }, after: -0.1, text: { en: "Making it: easy", hi: "बनाना: आसान" }, x: 50, y: 28, size: 7.0, w: 34,
+                  tall: { x: 50, y: 24, size: 6.5, w: 66 }, square: { x: 50, y: 24, size: 5.5, w: 32 } }
+              - { kind: stamp, line: 1, word: { en: choosing, hi: चुनना }, after: -0.1, text: { en: "Choosing it: hard", hi: "चुनना: मुश्किल" }, x: 50, y: 46, size: 6, rot: 4,
+                  tall: { x: 50, y: 40, size: 5.4 }, square: { x: 50, y: 42, size: 4.6 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: Two hundred billion, hi: दो सौ अरब }, after: -0.1, n: 24, dur: 2.4, from: [50, 110], wall: [26, 40, 48, 36], cols: 8, gone: { line: 1, after: -0.3 },
+                  tall: { wall: [10, 38, 80, 30], cols: 6 }, square: { wall: [22, 40, 56, 34] } }
+              - { fx: quake, line: 1, word: { en: choosing, hi: चुनना }, after: 0.15, amt: 0.6 }
+            shade:
+              - { side: all, amt: 0.35 }
         say:
           - en: Two hundred billion views, every single day. That is YouTube Shorts alone, by YouTube's own count.
-            hi: दो सौ अरब व्यूज़, हर एक दिन। और यह सिर्फ़ यूट्यूब शॉर्ट्स का आँकड़ा है, ख़ुद यूट्यूब का बताया हुआ।
+            hi: "दो सौ अरब व्यूज़, हर एक दिन। और यह सिर्फ़ यूट्यूब शॉर्ट्स का आँकड़ा है, ख़ुद यूट्यूब का बताया हुआ।"
           - en: So making a video is the easy part now. AI can make one tonight. The hard part is choosing which one to make!
-            hi: यानी वीडियो बनाना अब आसान काम है। AI आज रात ही बना देगा। मुश्किल है यह चुनना कि कौन-सा वीडियो बने!
-            speak: { hi: "यानी वीडियो बनाना अब आसान काम है। ए आई आज रात ही बना देगा। मुश्किल है यह चुनना कि कौन-सा वीडियो बने!" }
+            hi: "यानी वीडियो बनाना अब आसान काम है। AI आज रात ही बना देगा। मुश्किल है यह चुनना कि कौन-सा वीडियो बने!"
+            speak: {"hi": "यानी वीडियो बनाना अब आसान काम है। ए आई आज रात ही बना देगा। मुश्किल है यह चुनना कि कौन-सा वीडियो बने!"}
       - id: sunrise
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Sunrise Holidays: one video to start", hi: "Sunrise Holidays: शुरुआत एक वीडियो से" }
-            steps:
-              - { icon: target, title: { en: "30 family bookings", hi: "30 फ़ैमिली बुकिंग" }, note: { en: "May trips, by 15 April", hi: "मई की ट्रिप, 15 अप्रैल तक" }, best: true, line: 0 }
-              - { icon: users, title: { en: "Parents", hi: "माता-पिता" }, note: { en: "In Pune and Mumbai", hi: "पुणे और मुंबई के" }, line: 1 }
-              - { icon: hourglass, title: { en: "Two hours a week", hi: "हफ़्ते में दो घंटे" }, note: { en: "And no film crew", hi: "और कोई फ़िल्म टीम नहीं" }, line: 1 }
+            set: shop
+            set_at: { y: 12 }
+            camera:
+              - { x: 50, y: 24, zoom: 1.3, narrow: { x: 50, y: 40, zoom: 1.1 } }
+              - { line: 0, word: { en: Thirty, hi: तीस }, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
+            drift: 0
+            cast:
+              - { art: family, x: 16, y: 97, h: 52, line: 1, word: { en: parents, hi: माता-पिता }, after: -0.3, enter: left, acts: [{ do: hop, line: 1, word: { en: which video, hi: कौन-सा }, amt: 5 }],
+                  tall: { x: 26, y: 92, h: 44 }, square: { x: 18, y: 98, h: 42 } }
+              - { art: icon-hourglass, x: 60, y: 84, h: 24, line: 1, word: { en: two hours, hi: दो घंटे }, after: -0.2, enter: pop, idle: float,
+                  tall: { x: 60, y: 76, h: 16 }, square: { x: 60, y: 86, h: 20 } }
+              - { art: director-chair, x: 84, y: 97, h: 34, line: 1, word: { en: film crew, hi: फ़िल्म टीम }, after: -0.3, enter: right, idle: none, acts: [{ do: dim, line: 1, word: { en: film crew, hi: फ़िल्म टीम }, after: 0.4, to: 0.35 }],
+                  tall: { x: 80, y: 92, h: 24 }, square: { x: 84, y: 98, h: 28 } }
+            words:
+              - { kind: count, line: 0, word: { en: Thirty, hi: तीस }, after: -0.2, to: 30, dur: 0.9, label: { en: "family bookings by 15 April", hi: "फ़ैमिली बुकिंग, 15 अप्रैल तक" }, x: 52, y: 50, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 48 }, square: { x: 52, y: 50 } }
+              - { kind: line, line: 1, word: { en: film crew, hi: फ़िल्म टीम }, after: -0.1, text: { en: "No film crew", hi: "फ़िल्म टीम नहीं" }, x: 82, y: 56, size: 5.7, w: 27,
+                  tall: { x: 72, y: 62, size: 5.5, w: 51 }, square: { x: 80, y: 56, size: 4.7, w: 26 } }
+              - { kind: line, line: 1, word: { en: which video, hi: कौन-सा }, after: -0.2, text: { en: "So which video?", hi: "तो वीडियो कौन-सा?" }, accent: { en: "which video?", hi: "कौन-सा?" }, x: 48, y: 40, size: 8,
+                  tall: { x: 50, y: 40, size: 8 }, square: { x: 48, y: 40, size: 6.4 } }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
+              - { fx: burst, line: 1, word: { en: which video, hi: कौन-सा }, after: 0.15, at: [48, 40], size: 40, over: true, tall: { at: [50, 40] }, square: { at: [48, 40] } }
+            shade:
+              - { side: all, line: 0, word: { en: Thirty, hi: तीस }, amt: 0.45 }
         say:
           - en: Back at Sunrise Holidays, the goal has not moved. Thirty family bookings for May trips, by April fifteenth.
-            hi: Sunrise Holidays का लक्ष्य वही है। पंद्रह अप्रैल तक, मई की तीस फ़ैमिली बुकिंग।
-            speak: { hi: "सनराइज़ हॉलिडेज़ का लक्ष्य वही है। पंद्रह अप्रैल तक, मई की तीस फ़ैमिली बुकिंग।" }
+            hi: "Sunrise Holidays का लक्ष्य वही है। पंद्रह अप्रैल तक, मई की तीस फ़ैमिली बुकिंग।"
+            speak: {"hi": "सनराइज़ हॉलिडेज़ का लक्ष्य वही है। पंद्रह अप्रैल तक, मई की तीस फ़ैमिली बुकिंग।"}
           - en: Your pictures are ready. Now you want a video for parents in Pune and Mumbai, with two hours a week and no film crew. So which video should it be?
-            hi: तस्वीरें तैयार हैं। अब आपको पुणे और मुंबई के माता-पिता के लिए एक वीडियो चाहिए, और आपके पास हफ़्ते में दो घंटे हैं, फ़िल्म टीम कोई नहीं। तो वीडियो कौन-सा हो?
+            hi: "तस्वीरें तैयार हैं। अब आपको पुणे और मुंबई के माता-पिता के लिए एक वीडियो चाहिए, और आपके पास हफ़्ते में दो घंटे हैं, फ़िल्म टीम कोई नहीं। तो वीडियो कौन-सा हो?"
 
   - id: concept
     title: { en: "The job picks the format", hi: "काम तय करता है फ़ॉर्मैट" }
@@ -63,70 +102,123 @@ chapters:
       - id: one-job
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "What must this video do?", hi: "इस वीडियो को करना क्या है?" }
-            items:
-              - { icon: megaphone, text: { en: "Get noticed: stop the scroll in seconds", hi: "नज़र में आना: कुछ सेकंड में स्क्रॉल रोकना" }, accent: { en: Get noticed, hi: नज़र में आना }, tone: do, line: 0 }
-              - { icon: lightbulb, text: { en: "Be understood: show what the trip is like", hi: "समझ में आना: दिखाना कि ट्रिप कैसी है" }, accent: { en: Be understood, hi: समझ में आना }, tone: do, line: 1 }
-              - { icon: message-circle, text: { en: "Get a reply: end on one clear step", hi: "जवाब पाना: एक साफ़ क़दम पर ख़त्म होना" }, accent: { en: Get a reply, hi: जवाब पाना }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "All three jobs in one video", hi: "एक ही वीडियो में तीनों काम" }, tone: dont, line: 3 }
+            set: film-studio
+            camera:
+              - { x: 30, y: 56, zoom: 1.25, narrow: { x: 34, y: 56, zoom: 1.1 } }
+              - { line: 1, x: 48, y: 56, zoom: 1.1, dur: 1.2, narrow: { x: 50, y: 56, zoom: 1.06 } }
+              - { line: 2, x: 54, y: 56, zoom: 1.06, dur: 1.2, narrow: { x: 54, y: 56, zoom: 1.04 } }
+              - { line: 3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: film-director, x: 14, y: 99, h: 58, acts: [{ do: hop, line: 0, word: { en: noticed, hi: नज़र }, amt: 4 }, { do: hop, line: 1, word: { en: understood, hi: समझ }, amt: 4 }, { do: hop, line: 2, word: { en: reply, hi: जवाब }, amt: 4 }, { do: shake, line: 3, word: { en: does none, hi: एक भी }, amt: 3 }],
+                  tall: { x: 14, y: 99, h: 44 }, square: { x: 14, y: 100, h: 44 } }
+              - { art: icon-search, x: 22, y: 72, h: 26, line: 0, word: { en: noticed, hi: नज़र }, after: -0.3, enter: pop, idle: float, acts: [{ do: glow, line: 0, word: { en: noticed, hi: नज़र }, after: 0.1 }, { do: dim, line: 1, after: -0.2, to: 0.45 }, { do: hop, line: 3, word: { en: all three, hi: तीनों }, amt: 4 }],
+                  tall: { x: 24, y: 70, h: 20 }, square: { x: 20, y: 70, h: 16 } }
+              - { art: icon-images, x: 50, y: 72, h: 26, line: 1, word: { en: understood, hi: समझ }, after: -0.3, enter: pop, idle: float, acts: [{ do: glow, line: 1, word: { en: understood, hi: समझ }, after: 0.1 }, { do: dim, line: 2, after: -0.2, to: 0.45 }, { do: hop, line: 3, word: { en: all three, hi: तीनों }, after: 0.1, amt: 4 }],
+                  tall: { x: 50, y: 70, h: 20 }, square: { x: 50, y: 70, h: 16 } }
+              - { art: icon-message-circle, x: 78, y: 72, h: 26, line: 2, word: { en: reply, hi: जवाब }, after: -0.3, enter: pop, idle: float, acts: [{ do: glow, line: 2, word: { en: reply, hi: जवाब }, after: 0.1 }, { do: hop, line: 3, word: { en: all three, hi: तीनों }, after: 0.2, amt: 4 }],
+                  tall: { x: 76, y: 70, h: 20 }, square: { x: 80, y: 70, h: 16 } }
+              - { art: icon-target, x: 50, y: 96, h: 22, line: 3, word: { en: One video, hi: एक वीडियो }, after: -0.3, enter: drop, idle: none, acts: [{ do: hop, line: 3, word: { en: the job picks, hi: उसी काम }, amt: 5 }],
+                  tall: { x: 50, y: 90, h: 16 }, square: { x: 50, y: 97, h: 18 } }
+            words:
+              - { kind: line, line: 0, word: { en: What must this video do, hi: करना क्या }, after: -0.2, text: { en: "What must this video do?", hi: "इस वीडियो को करना क्या है?" }, accent: { en: "do?", hi: "क्या है?" }, x: 50, y: 26, w: 120, size: 7, until: { line: 3, after: -0.2 },
+                  tall: { x: 50, y: 24, w: 86, size: 7 }, square: { x: 50, y: 22, w: 80, size: 5.6 } }
+              - { kind: line, line: 0, word: { en: noticed, hi: नज़र }, after: 0.0, text: { en: "Get noticed", hi: "नज़र में आए" }, x: 22, y: 80, size: 6.6, w: 48, until: { line: 3, word: { en: One video, hi: एक वीडियो }, after: -0.4 },
+                  tall: { x: 24, y: 75, size: 4.4, w: 30 }, square: { x: 20, y: 78, size: 4.4, w: 30 } }
+              - { kind: line, line: 1, word: { en: understood, hi: समझ }, after: 0.0, text: { en: "Get understood", hi: "समझ में आए" }, x: 50, y: 80, size: 6.6, w: 48, until: { line: 3, word: { en: One video, hi: एक वीडियो }, after: -0.4 },
+                  tall: { x: 50, y: 75, size: 4.4, w: 30 }, square: { x: 50, y: 78, size: 4.4, w: 30 } }
+              - { kind: line, line: 2, word: { en: reply, hi: जवाब }, after: 0.0, text: { en: "Get a reply", hi: "जवाब मिले" }, x: 78, y: 80, size: 6.6, w: 48, until: { line: 3, word: { en: One video, hi: एक वीडियो }, after: -0.4 },
+                  tall: { x: 76, y: 75, size: 4.4, w: 30 }, square: { x: 80, y: 78, size: 4.4, w: 30 } }
+              - { kind: stamp, tone: gold, line: 3, word: { en: One video, hi: एक वीडियो }, after: 0.0, text: { en: "One video, one job", hi: "एक वीडियो, एक काम" }, x: 50, y: 28, size: 6.4, rot: -4,
+                  tall: { x: 50, y: 28, size: 6 }, square: { x: 50, y: 26, size: 5 } }
+            fx:
+              - { fx: arrow, line: 3, word: { en: the job picks, hi: उसी काम }, after: 0.0, from: [22, 82], to: [46, 90], size: 16, arc: 10, tall: { from: [24, 72], to: [46, 86] }, square: { from: [20, 78], to: [46, 92] } }
+              - { fx: quake, line: 3, word: { en: does none, hi: एक भी }, after: 0.1, amt: 0.6 }
+            shade:
+              - { side: all, amt: 0.45 }
         say:
           - en: Before any format, ask one question. What must this video do? If parents have never heard of you, it must get noticed, in seconds.
-            hi: फ़ॉर्मैट से पहले एक सवाल पूछिए। इस वीडियो को करना क्या है? अगर माता-पिता ने आपका नाम ही नहीं सुना, तो इसे नज़र में आना है, कुछ ही सेकंड में।
+            hi: "फ़ॉर्मैट से पहले एक सवाल पूछिए। इस वीडियो को करना क्या है? अगर माता-पिता ने आपका नाम ही नहीं सुना, तो इसे नज़र में आना है, कुछ ही सेकंड में।"
           - en: If they know you but are still comparing, it must be understood. Show them the trip.
-            hi: अगर वे आपको जानते हैं पर अभी तुलना कर रहे हैं, तो इसे समझ में आना है। उन्हें ट्रिप दिखाइए।
+            hi: "अगर वे आपको जानते हैं पर अभी तुलना कर रहे हैं, तो इसे समझ में आना है। उन्हें ट्रिप दिखाइए।"
           - en: And if they are ready, it must get a reply. So it ends on one clear step.
-            hi: और अगर वे तैयार हैं, तो इसे जवाब पाना है। इसलिए यह एक साफ़ क़दम पर ख़त्म होता है।
+            hi: "और अगर वे तैयार हैं, तो इसे जवाब पाना है। इसलिए यह एक साफ़ क़दम पर ख़त्म होता है।"
           - en: A video that tries all three does none well. One video, one job. And the job picks the format!
-            hi: जो वीडियो तीनों काम करने चलता है, वह एक भी ठीक से नहीं कर पाता। एक वीडियो, एक काम। और फ़ॉर्मैट उसी काम से तय होता है!
+            hi: "जो वीडियो तीनों काम करने चलता है, वह एक भी ठीक से नहीं कर पाता। एक वीडियो, एक काम। और फ़ॉर्मैट उसी काम से तय होता है!"
       - id: how-long
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "And how long?", hi: "और कितना लंबा?" }
-            lines:
-              - { text: { en: "The job sets the length.", hi: "लंबाई भी काम से तय होती है।" }, line: 0 }
-              - { text: { en: "The less they know you,", hi: "लोग आपको जितना कम जानते हैं," }, line: 1 }
-              - { text: { en: "the shorter the video.", hi: "वीडियो उतना ही छोटा।" }, accent: { en: shorter, hi: छोटा }, line: 1 }
+            set: airport
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: traveller, x: 104, y: 98, h: 60, idle: none, acts: [{ do: move, line: 0, word: { en: stranger, hi: अनजान }, after: -0.4, x: 60, dur: 1.4, steps: 4 }, { do: leave, line: 0, word: { en: next few, hi: अगले कुछ }, after: 0.4, to: left, dur: 1.4 }],
+                  tall: { x: 110, y: 96, h: 42 }, square: { x: 106, y: 99, h: 48 } }
+              - { art: family, x: 66, y: 97, h: 52, line: 1, word: { en: comparing, hi: तुलना }, after: -0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: stay longer, hi: ज़्यादा देर }, amt: 4 }],
+                  tall: { x: 62, y: 94, h: 44 }, square: { x: 68, y: 98, h: 42 } }
+            words:
+              - { kind: line, line: 0, word: { en: few seconds, hi: कुछ सेकंड }, after: -0.1, text: { en: "A few seconds", hi: "कुछ ही सेकंड" }, x: 26, y: 28, size: 6.5, w: 27, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 22, size: 6.2, w: 51 }, square: { x: 26, y: 24, size: 5.2, w: 26 } }
+              - { kind: line, line: 1, word: { en: stay longer, hi: ज़्यादा देर }, after: -0.1, text: { en: "Stays longer", hi: "ज़्यादा देर रुकता है" }, x: 26, y: 28, size: 6.5, w: 42, until: { line: 1, word: { en: remember, hi: याद }, after: -0.2 },
+                  tall: { x: 50, y: 22, size: 6.2, w: 80 }, square: { x: 26, y: 24, size: 5.2, w: 40 } }
+              - { kind: line, line: 1, word: { en: remember, hi: याद }, after: 0.0, text: { en: "The less they know you, the shorter the video.", hi: "जितना कम जानें, उतना छोटा वीडियो।" }, accent: { en: the shorter, hi: उतना छोटा }, x: 50, y: 26, w: 120, size: 6.4,
+                  tall: { x: 50, y: 22, w: 86, size: 6.4 }, square: { x: 50, y: 22, w: 80, size: 5 } }
+            fx:
+              - { fx: dial, line: 0, word: { en: few seconds, hi: कुछ सेकंड }, after: -0.3, at: [26, 56], size: 22, from: 0.0, color: "#ffb84d", steps: [{ line: 0, word: { en: next few, hi: अगले कुछ }, to: 0.15, dur: 0.8 }, { line: 1, word: { en: stay longer, hi: ज़्यादा देर }, to: 0.7, dur: 1.2 }], over: true,
+                  tall: { at: [50, 46], size: 26 }, square: { at: [26, 54], size: 20 } }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
           - en: The job sets the length too. A stranger owes you nothing. You get a few seconds to earn the next few.
-            hi: वीडियो की लंबाई भी उसी काम से तय होती है। अनजान दर्शक आप पर कोई एहसान नहीं करता। आपको कुछ सेकंड मिलते हैं, अगले कुछ सेकंड कमाने के लिए।
+            hi: "वीडियो की लंबाई भी उसी काम से तय होती है। अनजान दर्शक आप पर कोई एहसान नहीं करता। आपको कुछ सेकंड मिलते हैं, अगले कुछ सेकंड कमाने के लिए।"
           - en: Someone already comparing holidays will stay longer. So remember this. The less they know you, the shorter the video.
-            hi: जो पहले से छुट्टियों की तुलना कर रहा है, वह ज़्यादा देर रुकेगा। तो यह याद रखिए। लोग आपको जितना कम जानते हैं, वीडियो उतना ही छोटा।
+            hi: "जो पहले से छुट्टियों की तुलना कर रहा है, वह ज़्यादा देर रुकेगा। तो यह याद रखिए। लोग आपको जितना कम जानते हैं, वीडियो उतना ही छोटा।"
       - id: where-it-plays
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: instagram
-            format: reel
-            side: left
-            kicker: { en: "Example", hi: "उदाहरण" }
-            title: { en: "Where it plays decides its shape", hi: "कहाँ चलेगा, उसी से आकार तय होता है" }
-            handle: sunrise.holidays
-            image: beach
-            caption: { en: "Goa in May, for families", hi: "मई में गोवा, परिवारों के लिए" }
-            overlays:
-              - { text: { en: "Goa with the kids.", hi: "बच्चों के साथ गोवा।" }, big: true, top: 20, line: 0 }
-              - { text: { en: "One price.", hi: "एक ही दाम।" }, accent: { en: One price, hi: एक ही दाम }, big: true, top: 40, line: 0 }
-            likes: "2,140"
-            comments_count: "86"
-            shares: "412"
-            callouts:
-              - { icon: smartphone, text: { en: "Tall, 9:16, for Reels and Shorts", hi: "खड़ा, 9:16, रील्स और शॉर्ट्स के लिए" }, accent: { en: "9:16", hi: "9:16" }, line: 0 }
-              - { icon: images, text: { en: "Portrait 4:5 or square for the feed", hi: "फ़ीड के लिए पोर्ट्रेट 4:5 या स्क्वेयर" }, line: 1 }
-              - { icon: clapperboard, text: { en: "Made once, cut to each size", hi: "एक बार बना, हर साइज़ में कटा" }, accent: { en: Made once, hi: एक बार बना }, line: 2 }
-            source: "Example post; sizes as in AutoGrow X Video maker"
+            set: home
+            camera:
+              - { x: 30, y: 60, zoom: 1.25, narrow: { x: 50, y: 60, zoom: 1.08 } }
+              - { line: 1, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+              - { line: 2, word: { en: cuts it, hi: काट }, x: 50, y: 52, zoom: 1.12, dur: 1.0 }
+            cast:
+              - { art: customer-mum, x: 84, y: 99, h: 62, acts: [{ do: hop, line: 0, word: { en: held upright, hi: सीधे पकड़े }, amt: 4 }, { do: tilt, line: 1, word: { en: feed, hi: फ़ीड }, rot: 5 }, { do: hop, line: 2, word: { en: each size, hi: हर उस साइज़ }, amt: 6 }],
+                  tall: { x: 80, y: 99, h: 44 }, square: { x: 84, y: 100, h: 48 } }
+              - { art: phone-big, x: 26, y: 98, h: 72, enter: pop, idle: none, acts: [{ do: hop, line: 0, word: { en: nine by sixteen, hi: नौ बाय सोलह }, amt: 3 }, { do: leave, line: 1, after: -0.3, to: down }],
+                  tall: { x: 50, y: 98, h: 50 }, square: { x: 26, y: 99, h: 60 } }
+            words:
+              - { kind: line, line: 0, word: { en: nine by sixteen, hi: नौ बाय सोलह }, after: -0.1, text: { en: "Reels, Shorts: 9:16", hi: "रील्स, शॉर्ट्स: 9:16" }, x: 64, y: 40, size: 7.0, w: 45, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 26, size: 6.5, w: 86 }, square: { x: 64, y: 40, size: 5.5, w: 43 } }
+              - { kind: line, line: 1, word: { en: four by five, hi: चार बाय पाँच }, after: -0.1, text: { en: "Feed: 4:5 or square", hi: "फ़ीड: 4:5 या स्क्वेयर" }, x: 50, y: 22, size: 7.0, w: 47, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 22, size: 6.5, w: 86 }, square: { x: 50, y: 20, size: 5.5, w: 45 } }
+              - { kind: line, line: 2, word: { en: makes the video once, hi: एक बार }, after: -0.1, text: { en: "Made once", hi: "एक बार बना" }, x: 50, y: 22, size: 7.0, w: 22,
+                  tall: { x: 50, y: 22, size: 6.5, w: 42 }, square: { x: 50, y: 20, size: 5.5, w: 21 } }
+              - { kind: line, line: 2, word: { en: each size, hi: हर उस साइज़ }, after: -0.1, text: { en: "Cut to each size", hi: "हर साइज़ में कटा" }, x: 50, y: 78, size: 6.5, w: 33,
+                  tall: { x: 50, y: 70, size: 6.0, w: 64 }, square: { x: 50, y: 78, size: 5.2, w: 31 } }
+            fx:
+              - { fx: posts, line: 1, word: { en: feed, hi: फ़ीड }, after: -0.3, n: 6, dur: 1.0, from: [50, 110], wall: [26, 36, 48, 36], cols: 3, gone: { line: 2, after: -0.3 },
+                  tall: { wall: [12, 34, 76, 30] }, square: { wall: [22, 34, 56, 36] } }
+              - { fx: posts, line: 2, word: { en: makes the video once, hi: एक बार }, after: -0.2, n: 1, dur: 0.4, from: [50, 110], wall: [44, 40, 12, 20], cols: 1, keep: 0,
+                  choose: { line: 2, word: { en: makes the video once, hi: एक बार }, after: 0.0 }, hold: [50, 48], big: 30, gone: { line: 2, word: { en: cuts it, hi: काट }, after: -0.1 },
+                  post: { art: set-road, with: minibus, text: { en: "One video", hi: "एक वीडियो" } },
+                  tall: { wall: [40, 36, 20, 14], hold: [50, 44], big: 44 }, square: { wall: [42, 38, 16, 20], hold: [50, 48], big: 30 } }
+              - { fx: posts, line: 2, word: { en: cuts it, hi: काट }, after: 0.0, n: 3, dur: 0.6, from: [50, 48], wall: [22, 36, 56, 30], cols: 3,
+                  tall: { wall: [10, 36, 80, 22] }, square: { wall: [18, 36, 64, 30] } }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
           - en: The second question is where it plays. Reels and Shorts fill a phone held upright, so they are tall, nine by sixteen.
-            hi: दूसरा सवाल है, वीडियो चलेगा कहाँ। रील्स और शॉर्ट्स सीधे पकड़े फ़ोन की पूरी स्क्रीन भरते हैं, इसलिए वे खड़े होते हैं, नौ बाय सोलह।
+            hi: "दूसरा सवाल है, वीडियो चलेगा कहाँ। रील्स और शॉर्ट्स सीधे पकड़े फ़ोन की पूरी स्क्रीन भरते हैं, इसलिए वे खड़े होते हैं, नौ बाय सोलह।"
           - en: In the feed, a four by five portrait or a square sits among the photos.
-            hi: फ़ीड में, चार बाय पाँच का पोर्ट्रेट या स्क्वेयर वीडियो तस्वीरों के बीच दिखता है।
+            hi: "फ़ीड में, चार बाय पाँच का पोर्ट्रेट या स्क्वेयर वीडियो तस्वीरों के बीच दिखता है।"
           - en: And you do not have to choose just one. AutoGrow X's Video maker makes the video once, and cuts it to each size you tick.
-            hi: और आपको कोई एक ही नहीं चुनना पड़ता। AutoGrow X का Video maker वीडियो एक बार बनाता है, और उसे हर उस साइज़ में काट देता है जिस पर आप टिक करते हैं।
-            speak: { hi: "और आपको कोई एक ही नहीं चुनना पड़ता। ऑटोग्रो एक्स का वीडियो मेकर वीडियो एक बार बनाता है, और उसे हर उस साइज़ में काट देता है जिस पर आप टिक करते हैं।" }
+            hi: "और आपको कोई एक ही नहीं चुनना पड़ता। AutoGrow X का Video maker वीडियो एक बार बनाता है, और उसे हर उस साइज़ में काट देता है जिस पर आप टिक करते हैं।"
+            speak: {"hi": "और आपको कोई एक ही नहीं चुनना पड़ता। ऑटोग्रो एक्स का वीडियो मेकर वीडियो एक बार बनाता है, और उसे हर उस साइज़ में काट देता है जिस पर आप टिक करते हैं।"}
 
   - id: direct
     title: { en: "Ask like a director", hi: "डायरेक्टर की तरह पूछिए" }
@@ -134,30 +226,51 @@ chapters:
       - id: weak-strong
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two ways to ask", hi: "पूछने के दो तरीक़े" }
-            left:
-              label: { en: Vague, hi: अधूरा }
-              text: { en: "“Make us a cool travel video.”", hi: "“हमारे लिए एक बढ़िया ट्रैवल वीडियो बनाओ।”" }
-              note: { en: "Cool for whom? To do what?", hi: "किसके लिए बढ़िया? करना क्या है?" }
-              line: 0
-            right:
-              label: { en: Directed, hi: साफ़ दिशा }
-              text: { en: "“Goal: 30 family bookings for May, by 15 April. Viewers: parents in Pune and Mumbai who have never heard of us. Next step: message us. Which one video first, and why?”", hi: "“लक्ष्य: 15 अप्रैल तक मई की 30 फ़ैमिली बुकिंग। दर्शक: पुणे और मुंबई के माता-पिता, जिन्होंने हमारा नाम नहीं सुना। अगला क़दम: हमें मैसेज करें। पहले कौन-सा एक वीडियो, और क्यों?”" }
-              accent: { en: and why, hi: और क्यों }
-              line: 1
-            verdict: { text: { en: "Goal, viewer, next step, and why", hi: "लक्ष्य, दर्शक, अगला क़दम, और क्यों" }, line: 2 }
-            source: "Example brief"
+            set: helpdesk
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: chatbot-worried, x: 78, y: 98, h: 56, acts: [{ do: shake, line: 0, word: { en: guess, hi: अंदाज़े }, amt: 4 }, { do: swap, line: 2, word: { en: reason, hi: सोचकर }, art: chatbot-happy }, { do: hop, line: 2, word: { en: reason, hi: सोचकर }, after: 0.2, amt: 6 }],
+                  tall: { x: 74, y: 96, h: 44 }, square: { x: 80, y: 99, h: 46 } }
+              - { art: icon-calendar, x: 14, y: 58, h: 24, line: 1, word: { en: goal, hi: लक्ष्य }, after: -0.2, enter: pop, idle: none, front: true, acts: [{ do: move, line: 1, word: { en: request for reasons, hi: वजह }, after: 0.0, x: 76, y: 78, h: 6, dur: 0.7 }, { do: leave, line: 1, word: { en: request for reasons, hi: वजह }, after: 0.6, to: down, dur: 0.3 }],
+                  tall: { x: 18, y: 58, h: 16, acts: [{ do: move, line: 1, word: { en: request for reasons, hi: वजह }, after: 0.0, x: 74, y: 80, h: 4, dur: 0.7 }, { do: leave, line: 1, word: { en: request for reasons, hi: वजह }, after: 0.6, to: down, dur: 0.3 }] },
+                  square: { x: 14, y: 58, h: 16, acts: [{ do: move, line: 1, word: { en: request for reasons, hi: वजह }, after: 0.0, x: 78, y: 80, h: 5, dur: 0.7 }, { do: leave, line: 1, word: { en: request for reasons, hi: वजह }, after: 0.6, to: down, dur: 0.3 }] } }
+              - { art: icon-users, x: 30, y: 58, h: 24, line: 1, word: { en: Who is watching, hi: कौन देख }, after: -0.2, enter: pop, idle: none, front: true, acts: [{ do: move, line: 1, word: { en: request for reasons, hi: वजह }, after: 0.15, x: 76, y: 78, h: 6, dur: 0.7 }, { do: leave, line: 1, word: { en: request for reasons, hi: वजह }, after: 0.75, to: down, dur: 0.3 }],
+                  tall: { x: 38, y: 58, h: 16, acts: [{ do: move, line: 1, word: { en: request for reasons, hi: वजह }, after: 0.15, x: 74, y: 80, h: 4, dur: 0.7 }, { do: leave, line: 1, word: { en: request for reasons, hi: वजह }, after: 0.75, to: down, dur: 0.3 }] },
+                  square: { x: 30, y: 58, h: 16, acts: [{ do: move, line: 1, word: { en: request for reasons, hi: वजह }, after: 0.15, x: 78, y: 80, h: 5, dur: 0.7 }, { do: leave, line: 1, word: { en: request for reasons, hi: वजह }, after: 0.75, to: down, dur: 0.3 }] } }
+              - { art: icon-message-circle, x: 46, y: 58, h: 24, line: 1, word: { en: next step, hi: अगला क़दम }, after: -0.2, enter: pop, idle: none, front: true, acts: [{ do: move, line: 1, word: { en: request for reasons, hi: वजह }, after: 0.3, x: 76, y: 78, h: 6, dur: 0.7 }, { do: leave, line: 1, word: { en: request for reasons, hi: वजह }, after: 0.9, to: down, dur: 0.3 }],
+                  tall: { x: 58, y: 58, h: 16, acts: [{ do: move, line: 1, word: { en: request for reasons, hi: वजह }, after: 0.3, x: 74, y: 80, h: 4, dur: 0.7 }, { do: leave, line: 1, word: { en: request for reasons, hi: वजह }, after: 0.9, to: down, dur: 0.3 }] },
+                  square: { x: 46, y: 58, h: 16, acts: [{ do: move, line: 1, word: { en: request for reasons, hi: वजह }, after: 0.3, x: 78, y: 80, h: 5, dur: 0.7 }, { do: leave, line: 1, word: { en: request for reasons, hi: वजह }, after: 0.9, to: down, dur: 0.3 }] } }
+            words:
+              - { kind: bubble, line: 0, word: { en: Make us a cool, hi: बढ़िया ट्रैवल }, after: -0.2, side: left, text: { en: "Make us a cool travel video.", hi: "हमारे लिए एक बढ़िया ट्रैवल वीडियो बनाओ।" }, x: 40, y: 26, w: 60, size: 5.4, dur: 0.8, until: { line: 1, after: -0.2 },
+                  tall: { x: 44, y: 26, w: 74, size: 5.4 }, square: { x: 40, y: 24, w: 56, size: 4.4 } }
+              - { kind: line, line: 0, word: { en: for whom, hi: किसके लिए }, after: -0.1, text: { en: "Cool for whom?", hi: "किसके लिए?" }, x: 36, y: 50, size: 6.5, w: 29, until: { line: 1, after: -0.2 },
+                  tall: { x: 40, y: 46, size: 6.2, w: 56 }, square: { x: 36, y: 48, size: 5.2, w: 28 } }
+              - { kind: line, line: 0, word: { en: to do what, hi: करना क्या }, after: -0.1, text: { en: "To do what?", hi: "करना क्या है?" }, x: 40, y: 66, size: 6.5, w: 27, until: { line: 1, after: -0.2 },
+                  tall: { x: 40, y: 58, size: 6.2, w: 51 }, square: { x: 40, y: 64, size: 5.2, w: 26 } }
+              - { kind: line, line: 1, word: { en: like a director, hi: डायरेक्टर }, after: -0.2, text: { en: "Ask like a director.", hi: "डायरेक्टर की तरह पूछिए।" }, accent: { en: a director., hi: डायरेक्टर }, x: 40, y: 22, w: 100, size: 6.4, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 22, w: 86, size: 6.4 }, square: { x: 44, y: 20, w: 76, size: 5 } }
+              - { kind: line, line: 2, word: { en: Goal, hi: लक्ष्य }, after: -0.1, text: { en: "Goal, viewer, step, why", hi: "लक्ष्य, दर्शक, क़दम, क्यों" }, x: 40, y: 30, size: 7.0, w: 58,
+                  tall: { x: 50, y: 28, size: 6.5, w: 86 }, square: { x: 42, y: 28, size: 5.5, w: 55 } }
+              - { kind: line, line: 2, word: { en: reason, hi: सोचकर }, after: -0.1, text: { en: "Reasons, not guesses", hi: "अंदाज़ा नहीं, वजह" }, x: 40, y: 52, size: 7.0, w: 45,
+                  tall: { x: 50, y: 44, size: 6.5, w: 86 }, square: { x: 42, y: 50, size: 5.5, w: 43 } }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [50, 8], w: 40, text: { en: "Video brief", hi: "वीडियो ब्रीफ़" } }
+              - { fx: quake, line: 0, word: { en: guess, hi: अंदाज़े }, after: 0.15, amt: 0.5 }
+              - { fx: burst, line: 2, word: { en: reason, hi: सोचकर }, after: 0.15, at: [78, 70], size: 30, over: true, tall: { at: [74, 74] }, square: { at: [80, 72] } }
+            shade:
+              - { side: all, amt: 0.45 }
         say:
           - en: Here is how most people ask. Make us a cool travel video. The AI will happily make one. But cool for whom, and to do what? It has to guess.
-            hi: ज़्यादातर लोग ऐसे कहते हैं। हमारे लिए एक बढ़िया ट्रैवल वीडियो बनाओ। AI ख़ुशी-ख़ुशी बना देगा। पर बढ़िया किसके लिए, और करना क्या है? यह उसे अंदाज़े से तय करना पड़ेगा।
-            speak: { hi: "ज़्यादातर लोग ऐसे कहते हैं। हमारे लिए एक बढ़िया ट्रैवल वीडियो बनाओ। ए आई ख़ुशी-ख़ुशी बना देगा। पर बढ़िया किसके लिए, और करना क्या है? यह उसे अंदाज़े से तय करना पड़ेगा।" }
+            hi: "ज़्यादातर लोग ऐसे कहते हैं। हमारे लिए एक बढ़िया ट्रैवल वीडियो बनाओ। AI ख़ुशी-ख़ुशी बना देगा। पर बढ़िया किसके लिए, और करना क्या है? यह उसे अंदाज़े से तय करना पड़ेगा।"
+            speak: {"hi": "ज़्यादातर लोग ऐसे कहते हैं। हमारे लिए एक बढ़िया ट्रैवल वीडियो बनाओ। ए आई ख़ुशी-ख़ुशी बना देगा। पर बढ़िया किसके लिए, और करना क्या है? यह उसे अंदाज़े से तय करना पड़ेगा।"}
           - en: Now ask like a director. The goal and its date. Who is watching, and what they know about you. The one next step. And a request for reasons.
-            hi: अब डायरेक्टर की तरह पूछिए। लक्ष्य और उसकी तारीख़। कौन देख रहा है, और वह आपके बारे में क्या जानता है। एक अगला क़दम। और साथ में वजह की माँग।
+            hi: "अब डायरेक्टर की तरह पूछिए। लक्ष्य और उसकी तारीख़। कौन देख रहा है, और वह आपके बारे में क्या जानता है। एक अगला क़दम। और साथ में वजह की माँग।"
           - en: Goal, viewer, next step, and why. Now the AI can reason about the format, instead of guessing.
-            hi: लक्ष्य, दर्शक, अगला क़दम, और क्यों। अब AI अंदाज़ा नहीं लगाएगा, फ़ॉर्मैट के बारे में सोचकर जवाब देगा।
-            speak: { hi: "लक्ष्य, दर्शक, अगला क़दम, और क्यों। अब ए आई अंदाज़ा नहीं लगाएगा, फ़ॉर्मैट के बारे में सोचकर जवाब देगा।" }
+            hi: "लक्ष्य, दर्शक, अगला क़दम, और क्यों। अब AI अंदाज़ा नहीं लगाएगा, फ़ॉर्मैट के बारे में सोचकर जवाब देगा।"
+            speak: {"hi": "लक्ष्य, दर्शक, अगला क़दम, और क्यों। अब ए आई अंदाज़ा नहीं लगाएगा, फ़ॉर्मैट के बारे में सोचकर जवाब देगा।"}
       - id: ask-page
         type: app
         route: /ask
@@ -179,48 +292,89 @@ chapters:
       - id: answer
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: autogrowx
-            format: chat
-            side: right
-            kicker: { en: Example, hi: उदाहरण }
-            title: { en: "A suggestion with its reasons", hi: "वजहों के साथ एक सुझाव" }
-            handle: AutoGrow X
-            messages:
-              - { from: us, text: { en: "Which one video first, and why?", hi: "पहले कौन-सा एक वीडियो, और क्यों?" }, time: "11:40", line: 0 }
-              - { from: them, text: { en: "One short, tall video for Reels and Shorts. These parents do not know you yet, so the opening must stop the scroll. Show your promise, no hidden costs. End on one step: message us.", hi: "रील्स और शॉर्ट्स के लिए एक छोटा, खड़ा वीडियो। ये माता-पिता आपको अभी जानते नहीं, इसलिए शुरुआत ऐसी हो कि स्क्रॉल रुक जाए। अपना वादा दिखाइए, कोई छिपा ख़र्च नहीं। अंत में एक ही क़दम: हमें मैसेज करें।" }, time: "11:40", line: 0 }
-            callouts:
-              - { icon: target, text: { en: "Each choice has a reason from your brief", hi: "हर फ़ैसले की वजह आपके ब्रीफ़ से" }, accent: { en: a reason, hi: वजह }, line: 1 }
-              - { icon: search, text: { en: "No price or offer you never gave", hi: "कोई ऐसा दाम या ऑफ़र नहीं जो आपने नहीं दिया" }, accent: { en: never gave, hi: नहीं दिया }, line: 2 }
-            source: "Example chat"
+            set: lab
+            tag: { en: "Example answer", hi: "उदाहरण जवाब" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: scientist, x: 14, y: 98, h: 62, acts: [{ do: hop, line: 0, word: { en: one format, hi: एक ही }, amt: 4 }, { do: tilt, line: 2, word: { en: did not add, hi: नहीं जोड़ा }, rot: -5 }],
+                  tall: { x: 18, y: 96, h: 44 }, square: { x: 12, y: 99, h: 48 } }
+              - { art: icon-wallet, x: 86, y: 60, h: 24, line: 2, word: { en: No price, hi: दाम }, after: -0.2, enter: pop, idle: none, front: true, acts: [{ do: shake, line: 2, word: { en: No price, hi: दाम }, after: 0.2, amt: 4 }, { do: leave, line: 2, word: { en: never gave, hi: दिया ही }, after: 0.2, to: right, dur: 0.4 }],
+                  tall: { x: 22, y: 64, h: 16, acts: [{ do: shake, line: 2, word: { en: No price, hi: दाम }, after: 0.2, amt: 4 }, { do: leave, line: 2, word: { en: never gave, hi: दिया ही }, after: 0.2, to: left, dur: 0.4 }] },
+                  square: { x: 86, y: 60, h: 12 } }
+              - { art: icon-gift, x: 86, y: 76, h: 24, line: 2, word: { en: no discount, hi: छूट }, after: -0.2, enter: pop, idle: none, front: true, acts: [{ do: shake, line: 2, word: { en: no discount, hi: छूट }, after: 0.2, amt: 4 }, { do: leave, line: 2, word: { en: never gave, hi: दिया ही }, after: 0.3, to: right, dur: 0.4 }],
+                  tall: { x: 50, y: 64, h: 16, acts: [{ do: shake, line: 2, word: { en: no discount, hi: छूट }, after: 0.2, amt: 4 }, { do: leave, line: 2, word: { en: never gave, hi: दिया ही }, after: 0.3, to: down, dur: 0.4 }] },
+                  square: { x: 86, y: 76, h: 12 } }
+              - { art: icon-badge-check, x: 86, y: 92, h: 24, line: 2, word: { en: no promise, hi: वादा }, after: -0.2, enter: pop, idle: none, front: true, acts: [{ do: shake, line: 2, word: { en: no promise, hi: वादा }, after: 0.2, amt: 4 }, { do: leave, line: 2, word: { en: never gave, hi: दिया ही }, after: 0.4, to: right, dur: 0.4 }],
+                  tall: { x: 78, y: 64, h: 16, acts: [{ do: shake, line: 2, word: { en: no promise, hi: वादा }, after: 0.2, amt: 4 }, { do: leave, line: 2, word: { en: never gave, hi: दिया ही }, after: 0.4, to: right, dur: 0.4 }] },
+                  square: { x: 86, y: 92, h: 12 } }
+            words:
+              - { kind: line, line: 0, word: { en: tall video, hi: खड़ा वीडियो }, after: -0.1, text: { en: "15 s · tall · Reels + Shorts", hi: "15 सेकंड · खड़ा · रील्स + शॉर्ट्स" }, x: 50, y: 20, size: 6.0, w: 63,
+                  tall: { x: 50, y: 19.5, size: 5.2, w: 86 }, square: { x: 50, y: 16, size: 4.7, w: 60 } }
+              - { kind: line, line: 1, word: { en: stop the scroll, hi: स्क्रॉल }, after: -0.1, text: { en: "New viewers: stop the scroll", hi: "नए दर्शक: स्क्रॉल रोकिए" }, x: 74, y: 40, size: 5.2, w: 47, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 70, size: 4.7, w: 86 }, square: { x: 64, y: 32, size: 3.9, w: 45 } }
+              - { kind: line, line: 1, word: { en: ends on one step, hi: एक ही क़दम }, after: -0.1, text: { en: "Bookings: one step", hi: "बुकिंग: एक क़दम" }, x: 74, y: 62, size: 5.2, w: 30, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 78, size: 4.7, w: 58 }, square: { x: 74, y: 60, size: 4.2, w: 28 } }
+              - { kind: line, line: 2, word: { en: never gave, hi: दिया ही }, after: 0.6, text: { en: "Not added", hi: "नहीं जोड़ा" }, x: 74, y: 40, size: 6.5, w: 21,
+                  tall: { x: 50, y: 74, size: 6.0, w: 40 }, square: { x: 72, y: 40, size: 5.2, w: 20 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: example, hi: उदाहरण }, after: -0.2, n: 1, dur: 0.4, from: [46, 110], wall: [40, 40, 14, 26], cols: 1, keep: 0,
+                  choose: { line: 0, word: { en: one format, hi: एक ही }, after: -0.2 }, hold: [46, 54], big: 36,
+                  post: { art: set-road, with: minibus, text: { en: "LEAVE PUNE BY 6 AM", hi: "सुबह 6 बजे पुणे से निकलिए" } },
+                  tall: { wall: [40, 30, 20, 14], hold: [50, 40], big: 48 }, square: { wall: [40, 38, 16, 22], hold: [46, 54], big: 34 } }
+              - { fx: arrow, line: 1, word: { en: stop the scroll, hi: स्क्रॉल }, after: 0.1, from: [66, 42], to: [56, 36], size: 12, arc: -8, tall: { from: [40, 70], to: [44, 58] }, square: { from: [66, 38], to: [56, 36] } }
+              - { fx: arrow, line: 1, word: { en: ends on one step, hi: एक ही क़दम }, after: 0.1, from: [66, 62], to: [56, 70], size: 12, arc: 8, tall: { from: [60, 78], to: [56, 60] }, square: { from: [66, 60], to: [56, 70] } }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
           - en: Here is an example of a good answer. It picks one format, a short, tall video for Reels and Shorts.
-            hi: यह एक अच्छे जवाब का उदाहरण है। यह एक ही फ़ॉर्मैट चुनता है, रील्स और शॉर्ट्स के लिए एक छोटा, खड़ा वीडियो।
+            hi: "यह एक अच्छे जवाब का उदाहरण है। यह एक ही फ़ॉर्मैट चुनता है, रील्स और शॉर्ट्स के लिए एक छोटा, खड़ा वीडियो।"
           - en: And each choice has a reason from your brief. New viewers, so the opening must stop the scroll. Bookings, so it ends on one step.
-            hi: और हर फ़ैसले की वजह आपके ब्रीफ़ से आती है। दर्शक नए हैं, इसलिए शुरुआत में ही स्क्रॉल रुकना चाहिए। बुकिंग चाहिए, इसलिए अंत एक ही क़दम पर।
+            hi: "और हर फ़ैसले की वजह आपके ब्रीफ़ से आती है। दर्शक नए हैं, इसलिए शुरुआत में ही स्क्रॉल रुकना चाहिए। बुकिंग चाहिए, इसलिए अंत एक ही क़दम पर।"
           - en: Now check what it did not add. No price, no discount, no promise you never gave it.
-            hi: अब देखिए इसने क्या नहीं जोड़ा। कोई दाम नहीं, कोई छूट नहीं, कोई ऐसा वादा नहीं जो आपने दिया ही नहीं।
+            hi: "अब देखिए इसने क्या नहीं जोड़ा। कोई दाम नहीं, कोई छूट नहीं, कोई ऐसा वादा नहीं जो आपने दिया ही नहीं।"
       - id: review
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Before you say yes to a format", hi: "किसी फ़ॉर्मैट को हाँ कहने से पहले" }
-            items:
-              - { icon: target, text: { en: "Every choice has a reason tied to the goal", hi: "हर फ़ैसले की वजह लक्ष्य से जुड़ी है" }, tone: do, line: 0 }
-              - { icon: smartphone, text: { en: "The sizes match where you will post", hi: "साइज़ वहीं के हैं जहाँ आप पोस्ट करेंगे" }, tone: do, line: 1 }
-              - { icon: lightbulb, text: { en: "Ask why when a reason is missing", hi: "वजह न मिले तो पूछिए, क्यों" }, accent: { en: Ask why, hi: पूछिए }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "“It's trending” as the reason", hi: "“ट्रेंड में है” वाली वजह" }, tone: dont, line: 3 }
+            set: tribunal
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, enter: fade, shadow: false, acts: [{ do: hop, line: 3, word: { en: trending, hi: ट्रेंड }, after: 0.2, amt: 1.2, dur: 0.3 }] }
+              - { art: gavel, x: 74, y: 96, h: 18, line: 3, word: { en: trending, hi: ट्रेंड }, after: 0.0, enter: drop, idle: none, front: true,
+                  tall: { x: 70, y: 92, h: 12 }, square: { x: 74, y: 98, h: 15 } }
+            words:
+              - { kind: line, line: 0, word: { en: reason, hi: वजह }, after: -0.1, text: { en: "1. A reason for every choice", hi: "1. हर फ़ैसले की वजह" }, x: 50, y: 82, size: 7.3, w: 65, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 76, size: 4.9, w: 86 }, square: { x: 50, y: 82, size: 4.7, w: 62 } }
+              - { kind: line, line: 1, word: { en: sizes match, hi: साइज़ }, after: -0.1, text: { en: "2. Sizes where you post", hi: "2. साइज़ वहीं के" }, x: 50, y: 82, size: 7.3, w: 54, until: { line: 1, word: { en: wasted, hi: बेकार }, after: -0.2 },
+                  tall: { x: 50, y: 76, size: 4.9, w: 86 }, square: { x: 50, y: 82, size: 4.7, w: 51 } }
+              - { kind: line, line: 1, word: { en: wasted, hi: बेकार }, after: -0.1, text: { en: "Square, but only Reels?", hi: "स्क्वेयर, पर सिर्फ़ रील्स?" }, x: 50, y: 82, size: 7.3, w: 61, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 76, size: 4.9, w: 86 }, square: { x: 50, y: 82, size: 4.7, w: 58 } }
+              - { kind: line, line: 2, word: { en: ask why, hi: क्यों }, after: -0.1, text: { en: "3. Missing reason? Ask why", hi: "3. वजह नहीं? पूछिए क्यों" }, x: 50, y: 82, size: 7.3, w: 61, until: { line: 3, after: -0.2 },
+                  tall: { x: 50, y: 76, size: 4.7, w: 86 }, square: { x: 50, y: 82, size: 4.4, w: 58 } }
+              - { kind: stamp, line: 3, word: { en: trending, hi: ट्रेंड }, after: 0.1, text: { en: "\"It's trending\": refused", hi: "\"ट्रेंड में है\": नामंज़ूर" }, x: 40, y: 76, size: 5.2, rot: -5,
+                  tall: { x: 50, y: 76, size: 4 }, square: { x: 40, y: 76, size: 3.8 } }
+            fx:
+              - { fx: posts, line: 1, word: { en: square video, hi: स्क्वेयर }, after: -0.3, n: 1, dur: 0.4, from: [24, 110], wall: [18, 50, 12, 20], cols: 1, keep: 0,
+                  choose: { line: 1, word: { en: square video, hi: स्क्वेयर }, after: 0.0 }, hold: [22, 50], big: 22, gone: { line: 2, after: -0.3 },
+                  post: { art: set-road, text: { en: "Square cut", hi: "स्क्वेयर कट" } },
+                  tall: { wall: [14, 44, 20, 12], hold: [24, 50], big: 30 }, square: { wall: [14, 48, 14, 18], hold: [20, 50], big: 22 } }
+              - { fx: quake, line: 3, word: { en: trending, hi: ट्रेंड }, after: 0.2, amt: 0.7 }
+            shade:
+              - { side: all, amt: 0.3 }
         say:
           - en: So before you say yes, check three things. Does every choice have a reason tied to your goal?
-            hi: तो हाँ कहने से पहले तीन बातें जाँचिए। क्या हर फ़ैसले की वजह आपके लक्ष्य से जुड़ी है?
+            hi: "तो हाँ कहने से पहले तीन बातें जाँचिए। क्या हर फ़ैसले की वजह आपके लक्ष्य से जुड़ी है?"
           - en: Do the sizes match where you will really post? A square video is wasted if you only post Reels.
-            hi: क्या साइज़ वहीं के हैं जहाँ आप सच में पोस्ट करेंगे? अगर आप सिर्फ़ रील्स डालते हैं, तो स्क्वेयर वीडियो बेकार गया।
+            hi: "क्या साइज़ वहीं के हैं जहाँ आप सच में पोस्ट करेंगे? अगर आप सिर्फ़ रील्स डालते हैं, तो स्क्वेयर वीडियो बेकार गया।"
           - en: And when a reason is missing, ask why. A good answer gets better when you push.
-            hi: और जहाँ वजह न मिले, वहाँ पूछिए, क्यों। अच्छा जवाब टोकने पर और बेहतर होता है।
+            hi: "और जहाँ वजह न मिले, वहाँ पूछिए, क्यों। अच्छा जवाब टोकने पर और बेहतर होता है।"
           - en: One reason you never accept is, it is trending. Trends serve other people's goals, not yours.
-            hi: एक वजह कभी मत मानिए, कि यह ट्रेंड में है। ट्रेंड दूसरों के लक्ष्य पूरे करते हैं, आपके नहीं।
+            hi: "एक वजह कभी मत मानिए, कि यह ट्रेंड में है। ट्रेंड दूसरों के लक्ष्य पूरे करते हैं, आपके नहीं।"
 
   - id: apply
     title: { en: "Set it up, then judge it by its job", hi: "सेट कीजिए, फिर काम से परखिए" }
@@ -283,16 +437,34 @@ chapters:
       - id: measure
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "How you know it worked", hi: "कैसे पता चले कि काम हुआ" }
-            lines:
-              - { text: { en: "Views say it was seen.", hi: "व्यूज़ बताते हैं कि देखा गया।" }, line: 0 }
-              - { text: { en: "Bookings say it worked.", hi: "बुकिंग बताती है कि काम हुआ।" }, accent: { en: Bookings, hi: बुकिंग }, line: 0 }
-              - { text: { en: "Next: the brief your AI films from.", hi: "अगला: वह ब्रीफ़ जिससे AI फ़िल्म बनाता है।" }, small: true, line: 1 }
+            set: beach
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: family, x: 20, y: 98, h: 52, line: 0, word: { en: bookings, hi: बुकिंग }, after: -0.3, enter: left, acts: [{ do: hop, line: 0, word: { en: worked, hi: काम हुआ }, amt: 6 }],
+                  tall: { x: 28, y: 96, h: 44 }, square: { x: 18, y: 99, h: 42 } }
+              - { art: icon-notebook-pen, x: 70, y: 84, h: 24, line: 1, word: { en: the brief, hi: ब्रीफ़ }, after: -0.2, enter: drop, idle: float, acts: [{ do: shake, line: 1, word: { en: loose word, hi: ढीला शब्द }, amt: 4 }],
+                  tall: { x: 70, y: 82, h: 16 }, square: { x: 72, y: 86, h: 20 } }
+            words:
+              - { kind: line, line: 0, word: { en: Views, hi: व्यूज़ }, after: -0.1, text: { en: "Views: it was seen", hi: "व्यूज़: देखा गया" }, x: 66, y: 26, size: 6.5, w: 37, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 22, size: 6.0, w: 70 }, square: { x: 66, y: 24, size: 5.2, w: 35 } }
+              - { kind: line, line: 0, word: { en: Enquiries, hi: पूछताछ }, after: -0.1, text: { en: "Enquiries, bookings: it worked", hi: "पूछताछ, बुकिंग: काम हुआ" }, x: 60, y: 46, size: 6.5, w: 62, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 34, size: 5.3, w: 86 }, square: { x: 56, y: 42, size: 4.2, w: 59 } }
+              - { kind: line, line: 1, word: { en: on purpose, hi: सोच-समझकर }, after: -0.1, text: { en: "Pick the format on purpose.", hi: "फ़ॉर्मैट सोच-समझकर चुनिए।" }, accent: { en: on purpose., hi: सोच-समझकर }, x: 54, y: 26, w: 110, size: 6.4, until: { line: 1, word: { en: the brief, hi: ब्रीफ़ }, after: -0.2 },
+                  tall: { x: 50, y: 24, w: 86, size: 6.4 }, square: { x: 54, y: 22, w: 76, size: 5 } }
+              - { kind: line, line: 1, word: { en: the brief, hi: ब्रीफ़ }, after: 0.0, text: { en: "Next: one loose word ends up on screen.", hi: "आगे: एक ढीला शब्द भी स्क्रीन पर।" }, accent: { en: one loose word, hi: एक ढीला शब्द }, x: 54, y: 30, w: 110, size: 6,
+                  tall: { x: 50, y: 28, w: 86, size: 6 }, square: { x: 54, y: 26, w: 76, size: 4.8 } }
+            fx:
+              - { fx: dial, line: 0, word: { en: Views, hi: व्यूज़ }, after: -0.3, at: [36, 46], size: 20, from: 0.2, color: "#7aa7ff", steps: [{ line: 0, word: { en: seen, hi: देखा }, to: 0.9, dur: 0.8 }], until: { line: 1, after: -0.2 }, over: true,
+                  tall: { at: [50, 56], size: 22 }, square: { at: [34, 50], size: 18 } }
+              - { fx: confetti, line: 0, word: { en: worked, hi: काम हुआ }, at: [60, 46], n: 60, over: true }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
           - en: Then judge the video by its job. Views say it was seen. Enquiries and bookings say it worked.
-            hi: फिर वीडियो को उसके काम से परखिए। व्यूज़ बताते हैं कि वीडियो देखा गया। पूछताछ और बुकिंग बताती हैं कि काम हुआ।
+            hi: "फिर वीडियो को उसके काम से परखिए। व्यूज़ बताते हैं कि वीडियो देखा गया। पूछताछ और बुकिंग बताती हैं कि काम हुआ।"
           - en: You can now pick a format on purpose, and say why. Next comes the brief. AI films exactly what you write, so one loose word ends up on screen.
-            hi: अब आप फ़ॉर्मैट सोच-समझकर चुन सकते हैं, और वजह भी बता सकते हैं। आगे है ब्रीफ़। AI ठीक वही फ़िल्माता है जो आप लिखते हैं, इसलिए एक ढीला शब्द भी स्क्रीन पर पहुँच जाता है।
-            speak: { hi: "अब आप फ़ॉर्मैट सोच-समझकर चुन सकते हैं, और वजह भी बता सकते हैं। आगे है ब्रीफ़। ए आई ठीक वही फ़िल्माता है जो आप लिखते हैं, इसलिए एक ढीला शब्द भी स्क्रीन पर पहुँच जाता है।" }
+            hi: "अब आप फ़ॉर्मैट सोच-समझकर चुन सकते हैं, और वजह भी बता सकते हैं। आगे है ब्रीफ़। AI ठीक वही फ़िल्माता है जो आप लिखते हैं, इसलिए एक ढीला शब्द भी स्क्रीन पर पहुँच जाता है।"
+            speak: {"hi": "अब आप फ़ॉर्मैट सोच-समझकर चुन सकते हैं, और वजह भी बता सकते हैं। आगे है ब्रीफ़। ए आई ठीक वही फ़िल्माता है जो आप लिखते हैं, इसलिए एक ढीला शब्द भी स्क्रीन पर पहुँच जाता है।"}

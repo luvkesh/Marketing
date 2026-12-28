@@ -66,9 +66,9 @@ chapters:
               - { art: inspector, x: 22, y: 98, h: 76, line: 1, after: -0.3, enter: left, acts: [{ do: hop, line: 1, word: { en: Where, hi: सबूत }, amt: 3 }, { do: move, line: 2, x: 26, dur: 0.9, steps: 2 }],
                   tall: { x: 28, y: 88, h: 58, acts: [{ do: hop, line: 1, word: { en: Where, hi: सबूत }, amt: 3 }] }, square: { x: 22, y: 99, h: 62 } }
             words:
-              - { kind: bubble, line: 0, after: 0.1, side: right, text: { en: "World's No.1 sensitivity toothpaste. Recommended by dentists worldwide.", hi: "World's No.1 sensitivity toothpaste. Recommended by dentists worldwide." }, accent: { en: "World's No.1", hi: "World's No.1" }, x: 40, y: 22, w: 70, size: 5.2, dur: 2.6, until: { line: 1, word: { en: Where, hi: सबूत }, after: -0.3 },
-                  tall: { x: 50, y: 24, w: 84, size: 5 }, square: { x: 46, y: 20, w: 76, size: 4.4 } }
-              - { kind: bubble, line: 1, word: { en: Where, hi: सबूत }, after: -0.35, side: left, text: { en: "Where is the proof?", hi: "सबूत कहाँ है?" }, accent: { en: proof, hi: सबूत }, x: 50, y: 22, w: 56, size: 7, dur: 0.8,
+              - { kind: bubble, line: 0, after: 0.1, side: right, text: { en: "World's No.1 sensitivity toothpaste. Recommended by dentists worldwide.", hi: "World's No.1 sensitivity toothpaste. Recommended by dentists worldwide." }, accent: { en: "World's No.1", hi: "World's No.1" }, x: 40, y: 32, w: 64, size: 4.8, dur: 2.6, until: { line: 1, word: { en: Where, hi: सबूत }, after: -0.3 },
+                  tall: { x: 50, y: 24, w: 84, size: 5 }, square: { x: 46, y: 22, w: 76, size: 4.4 } }
+              - { kind: bubble, line: 1, word: { en: Where, hi: सबूत }, after: -0.35, side: left, text: { en: "Where is the proof?", hi: "सबूत कहाँ है?" }, accent: { en: proof, hi: सबूत }, x: 50, y: 25.5, w: 56, size: 7, dur: 0.8,
                   tall: { x: 44, y: 26, w: 70, size: 7.4 }, square: { x: 40, y: 22, w: 60, size: 5.8 } }
               - { kind: stamp, style: ribbon, line: 2, word: { en: dentists in India, hi: भारत के }, after: -0.2, rot: -3, text: { en: "Surveys: India only", hi: "सर्वे: सिर्फ़ भारत" }, x: 48, y: 58, w: 50, size: 4.1,
                   tall: { x: 50, y: 40, w: 82, size: 4.1 }, square: { x: 52, y: 44, w: 34, size: 2.6 } }
@@ -100,14 +100,14 @@ chapters:
               - { art: salesman, x: 76, y: 98, h: 76, acts: [{ do: move, line: 0, word: { en: ten lakh, hi: दस लाख }, after: -0.7, x: 93, dur: 0.6 }, { do: shake, line: 0, word: { en: Stop, hi: विज्ञापन बंद }, after: 0.2, amt: 1.6 }, { do: dim, line: 0, word: { en: ten lakh, hi: दस लाख }, to: 0.4 }],
                   tall: { x: 70, y: 98, h: 40 }, square: { x: 76, y: 99, h: 52, acts: [{ do: move, line: 0, word: { en: ten lakh, hi: दस लाख }, after: -0.7, x: 92, dur: 0.6 }, { do: shake, line: 0, word: { en: Stop, hi: विज्ञापन बंद }, after: 0.2, amt: 1.6 }, { do: dim, line: 0, word: { en: ten lakh, hi: दस लाख }, to: 0.4 }] } }
               - { art: inspector, x: 24, y: 98, h: 76, acts: [{ do: move, line: 0, word: { en: seven days, hi: सात दिन }, after: -0.6, x: 8, dur: 0.6 }, { do: hop, line: 0, word: { en: Stop, hi: विज्ञापन बंद }, amt: 3 }],
-                  tall: { x: 28, y: 98, h: 40 }, square: { x: 22, y: 99, h: 62 } }
+                  tall: { x: 28, y: 98, h: 40 }, square: { x: 20, y: 99, h: 54, acts: [{ do: move, line: 0, word: { en: seven days, hi: सात दिन }, after: -0.6, x: 7, dur: 0.6 }, { do: hop, line: 0, word: { en: Stop, hi: विज्ञापन बंद }, amt: 3 }] } }
             words:
               - { kind: stamp, style: board, tone: bad, line: 0, word: { en: Stop, hi: विज्ञापन बंद }, after: 0.1, text: { en: "Ads stopped", hi: "विज्ञापन बंद" }, x: 50, y: 30, size: 8,
                   tall: { x: 50, y: 30, size: 7 }, square: { x: 50, y: 28, size: 6 } }
               - { kind: count, line: 0, word: { en: seven days, hi: सात दिन }, after: -0.2, to: 7, dur: 0.6, label: { en: days to stop them, hi: दिन में बंद }, x: 30, y: 56,
-                  tall: { x: 50, y: 48 }, square: { x: 30, y: 50, size: 3.4 } }
+                  tall: { x: 50, y: 48 }, square: { x: 30, y: 52, size: 3.4 } }
               - { kind: count, line: 0, word: { en: ten lakh, hi: दस लाख }, after: -0.2, to: 10, prefix: "₹", dur: 1.0, label: { en: lakh penalty, hi: लाख जुर्माना }, accent: { en: penalty, hi: जुर्माना }, x: 70, y: 56,
-                  tall: { x: 50, y: 64 }, square: { x: 66, y: 50, size: 3.4 } }
+                  tall: { x: 50, y: 64 }, square: { x: 69, y: 52, size: 3.4 } }
               - { kind: line, line: 1, text: { en: "Confident words. No proof.", hi: "पक्के शब्द। सबूत नहीं।" }, accent: { en: No proof., hi: सबूत नहीं। }, x: 50, y: 78, w: 120, size: 7,
                   tall: { x: 50, y: 78, w: 86, size: 7.4 }, square: { x: 50, y: 74, w: 70, size: 5.8 } }
             fx:
@@ -282,14 +282,14 @@ chapters:
             words:
               - { kind: bubble, line: 0, side: left, text: { en: "Be careful with claims.", hi: "दावों में सावधानी रखो।" }, x: 34, y: 34, w: 50, size: 5.4, dur: 1.0, until: { line: 1, after: -0.2 },
                   tall: { x: 44, y: 30, w: 66, size: 5.2 }, square: { x: 36, y: 30, w: 50, size: 4.4 } }
-              - { kind: stamp, style: ribbon, line: 0, word: { en: does nothing, hi: किसी काम }, text: { en: "Nothing to check", hi: "जाँचने को कुछ नहीं" }, x: 58, y: 54, size: 5.4, rot: 3, until: { line: 1, after: -0.2 },
+              - { kind: stamp, style: ribbon, line: 0, word: { en: does nothing, hi: किसी काम }, text: { en: "Nothing to check", hi: "जाँचने को कुछ नहीं" }, x: 58, y: 57, size: 5.4, rot: 3, until: { line: 1, after: -0.2 },
                   tall: { x: 50, y: 44, size: 5.4 }, square: { x: 56, y: 52, size: 4.3 } }
               - { kind: stamp, style: ribbon, line: 1, word: { en: never list, hi: “कभी नहीं” }, after: 0.1, text: { en: "Never list", hi: "“कभी नहीं” लिस्ट" }, x: 38, y: 74, size: 4.0, rot: -3,
-                  tall: { x: 42, y: 76, size: 3.6 }, square: { x: 34, y: 76, size: 3.0 } }
+                  tall: { x: 42, y: 72, size: 3.6 }, square: { x: 34, y: 76, size: 2.7 } }
               - { kind: line, line: 1, word: { en: Cheapest, hi: सबसे सस्ता }, after: -0.1, text: { en: "Cheapest. Guaranteed. No. 1.", hi: "सबसे सस्ता। गारंटी। नंबर वन।" }, accent: { en: Cheapest. Guaranteed. No. 1., hi: सबसे सस्ता। गारंटी। नंबर वन। }, x: 50, y: 28, w: 110, size: 6, until: { line: 2, after: -0.2 },
                   tall: { x: 50, y: 28, w: 84, size: 6 }, square: { x: 50, y: 24, w: 84, size: 4.8 } }
               - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: proof list, hi: सबूत वाली }, after: 0.1, text: { en: "Proof list", hi: "सबूत वाली लिस्ट" }, x: 60, y: 74, size: 4.0, rot: 3,
-                  tall: { x: 60, y: 80, size: 3.6 }, square: { x: 58, y: 76, size: 3.0 } }
+                  tall: { x: 60, y: 80, size: 3.6 }, square: { x: 60, y: 76, size: 2.7 } }
               - { kind: line, line: 2, word: { en: word for word, hi: शब्द-दर-शब्द }, after: -0.2, text: { en: "Exact words, each with its evidence.", hi: "पक्के शब्द, हर एक सबूत के साथ।" }, accent: { en: its evidence, hi: सबूत के साथ }, x: 50, y: 28, w: 110, size: 6, until: { line: 3, after: -0.2 },
                   tall: { x: 50, y: 28, w: 84, size: 6 }, square: { x: 50, y: 24, w: 84, size: 4.8 } }
               - { kind: line, line: 3, word: { en: travels, hi: साथ चलती }, after: -0.1, text: { en: "The small print travels with it.", hi: "बारीक शर्त उसके साथ चलती है।" }, accent: { en: small print, hi: बारीक शर्त }, x: 50, y: 28, w: 110, size: 6,
@@ -536,7 +536,6 @@ chapters:
             set: bazaar
             camera:
               - { x: 50, y: 50, zoom: 1.0 }
-              - { line: 1, word: { en: headline, hi: हेडलाइन }, x: 56, y: 44, zoom: 1.1, dur: 1.2, narrow: { x: 50, y: 48, zoom: 1.04 } }
             cast:
               - { art: billboard, x: 60, y: 70, h: 52, line: 1, after: -0.3, enter: drop, idle: none,
                   tall: { x: 50, y: 64, h: 50 }, square: { x: 60, y: 72, h: 46 } }
@@ -545,8 +544,10 @@ chapters:
             words:
               - { kind: line, line: 0, text: { en: "No proof, no promise.", hi: "सबूत नहीं, तो वादा नहीं।" }, accent: { en: No proof, hi: सबूत नहीं }, x: 58, y: 34, w: 110, size: 9.4, until: { line: 1, after: -0.2 },
                   tall: { x: 50, y: 26, w: 88, size: 10 }, square: { x: 58, y: 30, w: 70, size: 7.6 } }
-              - { kind: line, line: 1, word: { en: headline, hi: हेडलाइन }, after: -0.1, text: { en: "Next: one headline, one goal.", hi: "आगे: एक हेडलाइन, एक लक्ष्य।" }, accent: { en: one goal, hi: एक लक्ष्य }, x: 54.5, y: 44, w: 70, size: 6,
-                  tall: { x: 50, y: 41, w: 70, size: 6.4 }, square: { x: 60, y: 46, w: 54, size: 4.8 } }
+              - { kind: sign, line: 1, word: { en: headline, hi: हेडलाइन }, after: -0.1, text: { en: "Next: one headline,", hi: "आगे: एक हेडलाइन," }, x: 60, y: 35, size: 6,
+                  tall: { x: 50, y: 44.5, size: 6 }, square: { x: 60, y: 41, size: 5.4 } }
+              - { kind: sign, line: 1, word: { en: headline, hi: हेडलाइन }, after: 0.2, text: { en: "one goal.", hi: "एक लक्ष्य।" }, x: 60, y: 45.5, size: 6,
+                  tall: { x: 50, y: 51.5, size: 6 }, square: { x: 60, y: 51, size: 5.4 } }
             fx:
               - { fx: dust, line: 1, after: 0.2, at: [60, 70], size: 30, tall: { at: [50, 64] } }
               - { fx: confetti, line: 0, word: { en: bold, hi: बेधड़क }, at: [58, 40], n: 70, over: true }

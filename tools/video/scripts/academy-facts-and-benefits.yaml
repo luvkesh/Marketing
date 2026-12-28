@@ -97,7 +97,7 @@ chapters:
                   tall: { x: 20, y: 92, h: 46 }, square: { x: 13, y: 99, h: 50 } }
             words:
               - { kind: card, line: 0, word: { en: fact, hi: तथ्य }, after: -0.2, icon: badge-check, text: { en: "A 5 GB hard drive", hi: "5 GB की हार्ड ड्राइव" }, note: { en: "The fact", hi: "तथ्य" }, x: 40, y: 20, w: 56, size: 4.6,
-                  tall: { x: 50, y: 22, w: 74, size: 4.8 }, square: { x: 40, y: 19, w: 44, size: 3.8 } }
+                  tall: { x: 50, y: 22, w: 74, size: 4.8 }, square: { x: 40, y: 20.5, w: 44, size: 3.8 } }
               - { kind: card, tone: gold, line: 1, word: { en: benefit, hi: फ़ायदा }, after: -0.2, icon: star, text: { en: "1,000 songs in your pocket", hi: "1,000 गाने, आपकी जेब में" }, note: { en: "The benefit", hi: "फ़ायदा" }, x: 40, y: 46, w: 56, size: 4.6,
                   tall: { x: 50, y: 40, w: 74, size: 4.8 }, square: { x: 40, y: 45, w: 44, size: 3.8 } }
               - { kind: bubble, line: 1, word: { en: repeat, hi: बताएँगे }, after: 0.2, side: right, text: { en: "A thousand songs. In a pocket!", hi: "हज़ार गाने। जेब में!" }, x: 36, y: 72, w: 44, size: 4.4, dur: 0.8,
@@ -255,7 +255,7 @@ chapters:
                   tall: { x: 54, y: 48, w: 62, size: 4 }, square: { x: 58, y: 46, w: 46, size: 3.2 } }
               - { kind: card, tone: gold, line: 2, word: { en: never, hi: कभी }, after: -0.1, icon: lightbulb, text: { en: "A benefit you never listed", hi: "वह फ़ायदा, जो आपने गिना ही नहीं" }, x: 82, y: 30, w: 40, size: 3.8,
                   tall: { x: 50, y: 64, w: 74, size: 4.4 }, square: { x: 54, y: 70, w: 56, size: 3.4 } }
-              - { kind: stamp, style: luggage, tone: good, line: 3, word: { en: ask before, hi: पूछिए }, after: -0.2, text: { en: "Ask before you quote", hi: "लिखने से पहले पूछिए" }, x: 80, y: 84, size: 3.4, rot: 3,
+              - { kind: stamp, style: luggage, tone: good, line: 3, word: { en: ask before, hi: पूछिए }, after: -0.2, text: { en: "Ask before you quote", hi: "लिखने से पहले पूछिए" }, x: 87, y: 84, size: 3.4, rot: 3,
                   tall: { x: 42, y: 75, size: 3.6 }, square: { x: 60, y: 86, size: 2.8 } }
             fx:
               - { fx: burst, line: 2, word: { en: never, hi: कभी }, after: 0.2, at: [82, 30], size: 22, over: true, tall: { at: [50, 65] }, square: { at: [54, 70] } }
@@ -301,11 +301,11 @@ chapters:
               - { kind: stamp, style: ribbon, line: 0, word: { en: gaps, hi: ख़ाली }, after: 0.1, text: { en: "Gaps filled by guesses", hi: "ख़ाली जगहें अंदाज़े से भरीं" }, x: 60, y: 52, size: 4.3, rot: -3, until: { line: 1, after: -0.3 },
                   tall: { x: 52, y: 44, size: 4.1 }, square: { x: 60, y: 50, size: 3.4 } }
               - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: facts, hi: तथ्य }, after: 0.1, text: { en: "Facts", hi: "तथ्य" }, x: 46, y: 70, size: 4.0, rot: -3, until: { line: 3, after: -0.6 },
-                  tall: { x: 24, y: 62, size: 3.8 }, square: { x: 44, y: 76, size: 3.1 } }
+                  tall: { x: 24, y: 62, size: 3.8 }, square: { x: 42, y: 76, size: 3.1 } }
               - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: benefits, hi: फ़ायदे }, after: 0.1, text: { en: "Benefits", hi: "फ़ायदे" }, x: 64, y: 70, size: 4.0, rot: 3, until: { line: 3, after: -0.45 },
                   tall: { x: 50, y: 72, size: 3.8 }, square: { x: 62, y: 76, size: 3.1 } }
               - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: one rule, hi: नियम }, after: 0.1, text: { en: "Ask me", hi: "मुझसे पूछिए" }, x: 82, y: 70, size: 4.0, rot: -3, until: { line: 3, after: -0.3 },
-                  tall: { x: 76, y: 62, size: 3.8 }, square: { x: 80, y: 76, size: 3.1 } }
+                  tall: { x: 76, y: 62, size: 3.8 }, square: { x: 82, y: 76, size: 3.1 } }
               - { kind: line, line: 3, word: { en: Facts keep, hi: तथ्य इसे }, after: -0.1, text: { en: "Facts keep it true. Benefits make people want it.", hi: "तथ्य इसे सच रखते हैं। फ़ायदे चाहत जगाते हैं।" }, accent: { en: want it, hi: चाहत जगाते }, x: 58, y: 34, w: 100, size: 6,
                   tall: { x: 50, y: 32, w: 80, size: 6.2 }, square: { x: 58, y: 34, w: 60, size: 4.8 } }
             fx:

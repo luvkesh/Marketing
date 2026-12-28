@@ -1,0 +1,46 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "curious, a smart question"
+hook:
+  - ["amazed, a huge number", "matter of fact, citing it"]
+  - ["easy, a shrug", "light, so simple", "leaning in, the real challenge"]
+sunrise:
+  - ["warm, back home", "firm, the number that matters"]
+  - ["pleased", "honest, the limits", "a real question"]
+one-job:
+  - ["serious, first things first", "asking, slow", "urgent, seconds count"]
+  - ["thoughtful", "clear, show them"]
+  - ["bright, ready to go", "simple, one step"]
+  - ["a warning", "crisp, the line to remember", "pleased, it decides"]
+how-long:
+  - ["clear", "dry, a stranger owes nothing", "urgent, earn it"]
+  - ["easy, they will stay", "leaning in", "firm, the line to remember"]
+where-it-plays:
+  - ["clear, the second question", "clear, picturing a phone"]
+  - "clear"
+  - ["relieved, good news", "a small lift, made once"]
+weak-strong:
+  - ["knowing, here is how", "breezy, a vague ask", "cheerful, it will try", "pointed, a real question", "sympathetic"]
+  - ["confident, a director now", "counting", "counting", "counting", "firm, ask for reasons"]
+  - ["counting, brisk", "satisfied, it can reason"]
+ask-page:
+  - ["clear and helpful", "reassuring, you are in charge"]
+  - ["clear", "counting, brisk"]
+answer:
+  - ["proud, a good example", "clear"]
+  - ["impressed", "clear, a reason", "clear, a reason"]
+  - ["sharp-eyed", "satisfied, nothing made up"]
+review:
+  - ["careful advice", "asking"]
+  - ["asking", "practical, a warning"]
+  - ["firm", "encouraging, push back"]
+  - ["stern, never this one", "firm, your goals"]
+video-maker:
+  - ["clear and helpful", "clear", "clear"]
+  - ["clear", "firm, only where you post", "pleased, both tall"]
+  - ["clear", "short", "easy"]
+  - ["a small lift, it plans for you", "inviting, next lesson"]
+saved-plan:
+  - ["clear, it waits", "reassuring, nothing yet"]
+measure:
+  - ["firm, judge it by its job", "fair", "proud, it worked"]
+  - ["proud, a new skill", "curious, next", "intriguing, a warning"]

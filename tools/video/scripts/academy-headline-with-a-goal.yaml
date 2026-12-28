@@ -31,15 +31,17 @@ chapters:
             tag: { en: "Written by an AI team", hi: "AI टीम की लिखी हेडलाइन" }
             camera:
               - { x: 50, y: 40, zoom: 1.25, narrow: { x: 50, y: 46, zoom: 1.1 } }
-              - { line: 0, word: { en: headline, hi: हेडलाइन }, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
+              - { line: 0, word: { en: AI team, hi: AI टीम }, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
             cast:
               - { art: billboard, x: 56, y: 76, h: 60, line: 0, word: { en: headline, hi: हेडलाइन }, after: -0.4, enter: drop, idle: none,
                   tall: { x: 50, y: 66, h: 56 }, square: { x: 56, y: 78, h: 54 } }
               - { art: hero-copywriter, x: 14, y: 98, h: 62, acts: [{ do: hop, line: 0, word: { en: Your cool, hi: Your cool }, amt: 5 }, { do: hop, line: 1, word: { en: every check, hi: हर जाँच }, amt: 6 }],
                   tall: { x: 20, y: 90, h: 46 }, square: { x: 13, y: 99, h: 48 } }
             words:
-              - { kind: line, line: 0, word: { en: Your cool, hi: Your cool }, after: -0.2, text: { en: "Your cool weekend is closer than you think.", hi: "Your cool weekend is closer than you think." }, accent: { en: closer than you think, hi: closer than you think }, x: 56, y: 44, w: 76, size: 6,
-                  tall: { x: 50, y: 42, w: 76, size: 6.2 }, square: { x: 56, y: 47, w: 60, size: 4.8 } }
+              - { kind: sign, line: 0, word: { en: Your cool, hi: Your cool }, after: -0.2, text: { en: "Your cool weekend", hi: "Your cool weekend" }, x: 56, y: 37, size: 5.4,
+                  tall: { x: 50, y: 45, size: 5 }, square: { x: 56, y: 42, size: 5 } }
+              - { kind: sign, line: 0, word: { en: Your cool, hi: Your cool }, after: 0.1, text: { en: "is closer than you think.", hi: "is closer than you think." }, x: 56, y: 47, size: 5.4,
+                  tall: { x: 50, y: 51, size: 5 }, square: { x: 56, y: 51.5, size: 5 } }
               - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: every check, hi: हर जाँच }, after: 0.1, text: { en: "Checks passed", hi: "जाँच में पास" }, x: 76, y: 22, size: 5.9, rot: 3,
                   tall: { x: 50, y: 22, size: 6.3 }, square: { x: 70, y: 18, size: 4.1 } }
             fx:
@@ -100,14 +102,14 @@ chapters:
               - { art: target, x: 50, y: 92, h: 34, line: 3, word: { en: one job, hi: एक ही काम }, after: -0.3, enter: pop, idle: none, front: true,
                   tall: { x: 50, y: 82, h: 28 }, square: { x: 50, y: 94, h: 28 } }
             words:
-              - { kind: bubble, line: 0, word: { en: The hill, hi: हिल स्टेशन }, after: -0.3, side: left, text: { en: "The hill stations post is ready. Shall we approve?", hi: "हिल स्टेशन वाली पोस्ट तैयार है। मंज़ूरी दे दें?" }, x: 44, y: 20, w: 50, size: 4.4, dur: 1.6, until: { line: 3, after: -0.2 },
-                  tall: { x: 44, y: 24, w: 66, size: 4.6 }, square: { x: 46, y: 20, w: 50, size: 3.9 } }
-              - { kind: bubble, line: 1, word: { en: What is, hi: यह पोस्ट }, after: -0.3, side: right, text: { en: "What is this post for?", hi: "यह पोस्ट किसलिए है?" }, accent: { en: "for?", hi: किसलिए }, x: 58, y: 40, w: 40, size: 4.4, dur: 0.8, until: { line: 3, after: -0.2 },
-                  tall: { x: 56, y: 36, w: 62, size: 4.6 }, square: { x: 56, y: 38, w: 44, size: 3.9 } }
-              - { kind: bubble, line: 2, word: { en: Thirty, hi: तीस }, after: -0.3, side: left, text: { en: "Our goal. 30 family bookings for May, by 15 April.", hi: "हमारे लक्ष्य के लिए। 15 अप्रैल तक, मई की 30 फ़ैमिली बुकिंग।" }, accent: { en: 30 family bookings, hi: 30 फ़ैमिली बुकिंग }, x: 44, y: 66, w: 50, size: 4.4, dur: 1.6, until: { line: 3, after: -0.2 },
-                  tall: { x: 44, y: 49, w: 66, size: 4.6 }, square: { x: 46, y: 56, w: 50, size: 3.9 } }
-              - { kind: line, line: 3, word: { en: one job, hi: एक ही काम }, after: -0.1, text: { en: "A headline has one job.", hi: "हेडलाइन का एक ही काम।" }, accent: { en: one job, hi: एक ही काम }, x: 50, y: 34, w: 60, size: 7,
-                  tall: { x: 50, y: 34, w: 70, size: 7.4 }, square: { x: 50, y: 32, w: 60, size: 5.8 } }
+              - { kind: bubble, line: 0, word: { en: The hill, hi: हिल स्टेशन }, after: -0.3, side: left, text: { en: "The hill stations post is ready. Shall we approve?", hi: "हिल स्टेशन वाली पोस्ट तैयार है। मंज़ूरी दे दें?" }, x: 44, y: 18, w: 50, size: 4.4, dur: 1.6, until: { line: 3, after: -0.2 },
+                  tall: { x: 44, y: 24, w: 66, size: 4.6 }, square: { x: 46, y: 21.5, w: 50, size: 3.9 } }
+              - { kind: bubble, line: 1, word: { en: What is, hi: यह पोस्ट }, after: -0.3, side: right, text: { en: "What is this post for?", hi: "यह पोस्ट किसलिए है?" }, accent: { en: "for?", hi: किसलिए }, x: 58, y: 43, w: 40, size: 4.4, dur: 0.8, until: { line: 3, after: -0.2 },
+                  tall: { x: 56, y: 36, w: 62, size: 4.6 }, square: { x: 56, y: 41.5, w: 44, size: 3.9 } }
+              - { kind: bubble, line: 2, word: { en: Thirty, hi: तीस }, after: -0.3, side: left, text: { en: "Our goal. 30 family bookings for May, by 15 April.", hi: "हमारे लक्ष्य के लिए। 15 अप्रैल तक, मई की 30 फ़ैमिली बुकिंग।" }, accent: { en: 30 family bookings, hi: 30 फ़ैमिली बुकिंग }, x: 44, y: 69, w: 50, size: 4.4, dur: 1.6, until: { line: 3, after: -0.2 },
+                  tall: { x: 44, y: 49, w: 66, size: 4.6 }, square: { x: 46, y: 61, w: 50, size: 3.9 } }
+              - { kind: line, line: 3, word: { en: one job, hi: एक ही काम }, after: -0.1, text: { en: "A headline has one job.", hi: "हेडलाइन का एक ही काम।" }, accent: { en: one job, hi: एक ही काम }, x: 50, y: 34, w: 32, size: 5.6,
+                  tall: { x: 50, y: 56, w: 31, size: 5.4 }, square: { x: 50, y: 40, w: 30, size: 4.8 } }
             fx:
               - { fx: burst, line: 3, word: { en: one job, hi: एक ही काम }, after: 0.15, at: [50, 80], size: 30, tall: { at: [50, 72] }, square: { at: [50, 84] } }
             shade:
@@ -196,7 +198,7 @@ chapters:
                   tall: { x: 34, y: 82, h: 20 }, square: { x: 70, y: 82, h: 18 } }
             words:
               - { kind: card, line: 0, word: { en: bookings, hi: बुकिंग }, after: -0.2, icon: target, text: { en: "Goal: to get bookings", hi: "लक्ष्य: बुकिंग पाना" }, accent: { en: bookings, hi: बुकिंग पाना }, x: 36, y: 22, w: 60, size: 5,
-                  tall: { x: 50, y: 20, w: 80, size: 4.8 }, square: { x: 38, y: 18, w: 56, size: 4 } }
+                  tall: { x: 50, y: 20, w: 80, size: 4.8 }, square: { x: 38, y: 19.5, w: 56, size: 4 } }
               - { kind: line, line: 1, after: -0.1, text: { en: "“Cool hill weekends for four, this May. Friday to Sunday.”", hi: "“इस मई, चार लोगों के लिए ठंडे पहाड़ी वीकेंड। शुक्रवार से रविवार।”" }, accent: { en: Friday to Sunday., hi: शुक्रवार से रविवार। }, x: 36, y: 46, w: 80, size: 6.4,
                   tall: { x: 50, y: 34, w: 86, size: 6.6 }, square: { x: 38, y: 42, w: 62, size: 5.2 } }
               - { kind: stamp, style: luggage, tone: gold, line: 2, word: { en: goal first, hi: पहले लक्ष्य }, after: -0.2, text: { en: "Goal first. Then the words.", hi: "पहले लक्ष्य। फिर शब्द।" }, x: 36, y: 74, size: 5.2, rot: -3,
@@ -363,7 +365,7 @@ chapters:
             words:
               - { kind: card, line: 0, after: 0.2, icon: circle-pause, text: { en: "“Hill stations for the summer.”", hi: "“गर्मियों के लिए हिल स्टेशन।”" }, note: { en: "For whom? To do what?", hi: "किसके लिए? क्या करवाने के लिए?" }, x: 50, y: 30, w: 70, size: 5.4,
                   tall: { x: 50, y: 24, w: 84, size: 5 }, square: { x: 50, y: 24, w: 66, size: 4.4 } }
-              - { kind: stamp, style: board, line: 0, word: { en: guess, hi: अंदाज़ा }, after: -0.1, text: { en: "Guesswork", hi: "अंदाज़ा" }, x: 50, y: 52, size: 6.7,
+              - { kind: stamp, style: board, line: 0, word: { en: guess, hi: अंदाज़ा }, after: -0.1, text: { en: "Guesswork", hi: "अंदाज़ा" }, x: 50, y: 55, size: 6.7,
                   tall: { x: 50, y: 38, size: 6.7 }, square: { x: 50, y: 46, size: 5.2 } }
             fx:
               - { fx: quake, line: 0, word: { en: guess, hi: अंदाज़ा }, after: 0.15, amt: 0.8 }
@@ -485,17 +487,20 @@ chapters:
             set: hills
             camera:
               - { x: 50, y: 50, zoom: 1.0 }
-              - { line: 1, word: { en: features, hi: ख़ूबियों }, x: 54, y: 46, zoom: 1.08, dur: 1.2, narrow: { x: 50, y: 50, zoom: 1.0 } }
             cast:
               - { art: billboard, x: 60, y: 76, h: 56, idle: none,
                   tall: { x: 50, y: 68, h: 54 }, square: { x: 60, y: 78, h: 50 } }
               - { art: hero-copywriter, x: 14, y: 98, h: 62, acts: [{ do: hop, line: 0, word: { en: One headline, hi: एक हेडलाइन }, amt: 5 }, { do: tilt, line: 1, word: { en: never sells, hi: नहीं बिकती }, rot: -6 }, { do: tilt, line: 1, word: { en: benefit, hi: फ़ायदा }, rot: 0 }],
                   tall: { x: 20, y: 90, h: 46 }, square: { x: 13, y: 99, h: 48 } }
             words:
-              - { kind: line, line: 0, word: { en: One headline, hi: एक हेडलाइन }, after: -0.1, text: { en: "One headline. One goal.", hi: "एक हेडलाइन। एक लक्ष्य।" }, accent: { en: One goal., hi: एक लक्ष्य। }, x: 60, y: 46, w: 70, size: 7.4, until: { line: 1, after: -0.15 },
-                  tall: { x: 50, y: 44, w: 76, size: 7.4 }, square: { x: 60, y: 49, w: 56, size: 5.8 } }
-              - { kind: line, line: 1, after: -0.1, text: { en: "Next: facts tell, benefits sell.", hi: "आगे: तथ्य बताते हैं, फ़ायदे बेचते हैं।" }, accent: { en: benefits sell., hi: फ़ायदे बेचते हैं। }, x: 60, y: 46, w: 70, size: 6.4,
-                  tall: { x: 50, y: 44, w: 76, size: 6.4 }, square: { x: 60, y: 49, w: 56, size: 5 } }
+              - { kind: sign, line: 0, word: { en: One headline, hi: एक हेडलाइन }, after: -0.1, text: { en: "One headline.", hi: "एक हेडलाइन।" }, x: 60, y: 36.5, size: 8, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 47, size: 7 }, square: { x: 60, y: 44, size: 6.4 } }
+              - { kind: sign, line: 0, word: { en: one goal, hi: एक लक्ष्य }, after: -0.1, text: { en: "One goal.", hi: "एक लक्ष्य।" }, x: 60, y: 50, size: 8, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 54, size: 7 }, square: { x: 60, y: 55, size: 6.4 } }
+              - { kind: sign, line: 1, after: -0.1, text: { en: "Next: facts tell,", hi: "आगे: तथ्य बताते हैं," }, x: 60, y: 38.5, size: 6.2,
+                  tall: { x: 50, y: 47.5, size: 5.6 }, square: { x: 60, y: 44, size: 5.4 } }
+              - { kind: sign, line: 1, after: 0.1, text: { en: "benefits sell.", hi: "फ़ायदे बेचते हैं।" }, x: 60, y: 49.5, size: 6.2,
+                  tall: { x: 50, y: 53.5, size: 5.6 }, square: { x: 60, y: 54, size: 5.4 } }
             fx:
               - { fx: confetti, line: 0, word: { en: One headline, hi: एक हेडलाइन }, after: 0.4, at: [60, 46], n: 70, over: true }
             shade:

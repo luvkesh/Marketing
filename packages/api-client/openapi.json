@@ -4300,6 +4300,63 @@
         "title": "AnomalyOut",
         "type": "object"
       },
+      "AnswerIn": {
+        "additionalProperties": false,
+        "properties": {
+          "from_owner": {
+            "default": false,
+            "description": "The answer came from who posted it.",
+            "title": "From Owner",
+            "type": "boolean"
+          },
+          "proof_url": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof Url"
+          },
+          "via": {
+            "enum": [
+              "comment",
+              "message",
+              "email",
+              "in_person",
+              "other"
+            ],
+            "title": "Via",
+            "type": "string"
+          },
+          "words": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Their own words.",
+            "title": "Words"
+          },
+          "yes": {
+            "title": "Yes",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "yes",
+          "via"
+        ],
+        "title": "AnswerIn",
+        "type": "object"
+      },
       "AppliedOut": {
         "properties": {
           "notes": {
@@ -4800,6 +4857,57 @@
           "adaptation_id"
         ],
         "title": "ArmOut",
+        "type": "object"
+      },
+      "AskOut": {
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "AskOut",
+        "type": "object"
+      },
+      "AskedIn": {
+        "additionalProperties": false,
+        "properties": {
+          "request": {
+            "description": "As you sent it.",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Request",
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "posts",
+              "posts_and_ads"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "via": {
+            "enum": [
+              "comment",
+              "message",
+              "email",
+              "in_person",
+              "other"
+            ],
+            "title": "Via",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request",
+          "via",
+          "scope"
+        ],
+        "title": "AskedIn",
         "type": "object"
       },
       "AskedPlanOut": {
@@ -23900,6 +24008,626 @@
         "title": "FactsOverview",
         "type": "object"
       },
+      "FanPhotoCountsOut": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Fan photos in each state, zero included.",
+            "title": "Counts",
+            "type": "object"
+          }
+        },
+        "required": [
+          "counts"
+        ],
+        "title": "FanPhotoCountsOut",
+        "type": "object"
+      },
+      "FanPhotoDetailOut": {
+        "properties": {
+          "agree_tag": {
+            "description": "The words the owner replies with to say yes.",
+            "title": "Agree Tag",
+            "type": "string"
+          },
+          "asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The photo in Files, kept after the yes.",
+            "title": "Asset Id"
+          },
+          "author_handle": {
+            "title": "Author Handle",
+            "type": "string"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "found_by": {
+            "enum": [
+              "person",
+              "instagram_tag",
+              "instagram_mention"
+            ],
+            "title": "Found By",
+            "type": "string"
+          },
+          "history": {
+            "description": "Every step, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/FanPhotoEventOut"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "media_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Url"
+          },
+          "photo_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "That version's type, such as image/jpeg.",
+            "title": "Photo Type"
+          },
+          "photo_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The file's newest stored version, to show the photo; none without a file.",
+            "title": "Photo Version Id"
+          },
+          "platform": {
+            "enum": [
+              "instagram",
+              "facebook",
+              "tiktok",
+              "youtube",
+              "x",
+              "threads",
+              "other"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "post_url": {
+            "title": "Post Url",
+            "type": "string"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ask as sent: what a yes agrees to.",
+            "title": "Request"
+          },
+          "scope": {
+            "enum": [
+              "posts",
+              "posts_and_ads"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "found",
+              "asked",
+              "agreed",
+              "declined",
+              "withdrawn",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "uses": {
+            "description": "Posts that show the photo: scheduled, waiting or live.",
+            "items": {
+              "$ref": "#/components/schemas/FanPhotoUseOut"
+            },
+            "title": "Uses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "post_url",
+          "author_handle",
+          "caption",
+          "media_url",
+          "found_by",
+          "status",
+          "agree_tag",
+          "scope",
+          "request",
+          "asset_id",
+          "photo_version_id",
+          "photo_type",
+          "data_realm",
+          "created_by",
+          "created_at",
+          "updated_at",
+          "history",
+          "uses"
+        ],
+        "title": "FanPhotoDetailOut",
+        "type": "object"
+      },
+      "FanPhotoEventOut": {
+        "properties": {
+          "asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Id"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "by_user": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By User"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "added",
+              "asked",
+              "agreed",
+              "declined",
+              "withdrawn",
+              "dismissed",
+              "reopened",
+              "photo_kept"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "proof_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof Url"
+          },
+          "via": {
+            "anyOf": [
+              {
+                "enum": [
+                  "comment",
+                  "message",
+                  "email",
+                  "in_person",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Via"
+          },
+          "words": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ask as sent, or the owner's own words.",
+            "title": "Words"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "words",
+          "via",
+          "proof_url",
+          "asset_id",
+          "by_user",
+          "at"
+        ],
+        "title": "FanPhotoEventOut",
+        "type": "object"
+      },
+      "FanPhotoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "author_handle": {
+            "maxLength": 101,
+            "minLength": 1,
+            "title": "Author Handle",
+            "type": "string"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "maxLength": 2200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption"
+          },
+          "post_url": {
+            "description": "The post's link.",
+            "maxLength": 1000,
+            "minLength": 9,
+            "title": "Post Url",
+            "type": "string"
+          },
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Realm",
+            "type": "string"
+          },
+          "scope": {
+            "default": "posts",
+            "enum": [
+              "posts",
+              "posts_and_ads"
+            ],
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "post_url",
+          "author_handle"
+        ],
+        "title": "FanPhotoIn",
+        "type": "object"
+      },
+      "FanPhotoOut": {
+        "properties": {
+          "agree_tag": {
+            "description": "The words the owner replies with to say yes.",
+            "title": "Agree Tag",
+            "type": "string"
+          },
+          "asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The photo in Files, kept after the yes.",
+            "title": "Asset Id"
+          },
+          "author_handle": {
+            "title": "Author Handle",
+            "type": "string"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "found_by": {
+            "enum": [
+              "person",
+              "instagram_tag",
+              "instagram_mention"
+            ],
+            "title": "Found By",
+            "type": "string"
+          },
+          "history": {
+            "description": "Every step, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/FanPhotoEventOut"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "media_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Url"
+          },
+          "photo_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "That version's type, such as image/jpeg.",
+            "title": "Photo Type"
+          },
+          "photo_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The file's newest stored version, to show the photo; none without a file.",
+            "title": "Photo Version Id"
+          },
+          "platform": {
+            "enum": [
+              "instagram",
+              "facebook",
+              "tiktok",
+              "youtube",
+              "x",
+              "threads",
+              "other"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "post_url": {
+            "title": "Post Url",
+            "type": "string"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ask as sent: what a yes agrees to.",
+            "title": "Request"
+          },
+          "scope": {
+            "enum": [
+              "posts",
+              "posts_and_ads"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "found",
+              "asked",
+              "agreed",
+              "declined",
+              "withdrawn",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "post_url",
+          "author_handle",
+          "caption",
+          "media_url",
+          "found_by",
+          "status",
+          "agree_tag",
+          "scope",
+          "request",
+          "asset_id",
+          "photo_version_id",
+          "photo_type",
+          "data_realm",
+          "created_by",
+          "created_at",
+          "updated_at",
+          "history"
+        ],
+        "title": "FanPhotoOut",
+        "type": "object"
+      },
+      "FanPhotoUseOut": {
+        "properties": {
+          "adaptation_id": {
+            "description": "Its post page, where it can be taken down.",
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "publication_id": {
+            "format": "uuid",
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "scheduled_at": {
+            "format": "date-time",
+            "title": "Scheduled At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "publication_id",
+          "adaptation_id",
+          "channel",
+          "status",
+          "url",
+          "scheduled_at"
+        ],
+        "title": "FanPhotoUseOut",
+        "type": "object"
+      },
       "FatigueOut": {
         "properties": {
           "acted_at": {
@@ -28550,7 +29278,7 @@
               "mapping": {
                 "hours": "#/components/schemas/HoursIn",
                 "offer": "#/components/schemas/OfferIn",
-                "photo": "#/components/schemas/PhotoIn",
+                "photo": "#/components/schemas/mos__listing__service__PhotoIn",
                 "special_hours": "#/components/schemas/SpecialHoursIn",
                 "update": "#/components/schemas/UpdateIn"
               },
@@ -28570,7 +29298,7 @@
                 "$ref": "#/components/schemas/SpecialHoursIn"
               },
               {
-                "$ref": "#/components/schemas/PhotoIn"
+                "$ref": "#/components/schemas/mos__listing__service__PhotoIn"
               }
             ],
             "title": "Change"
@@ -35874,46 +36602,6 @@
           "channel"
         ],
         "title": "PhoneIn",
-        "type": "object"
-      },
-      "PhotoIn": {
-        "additionalProperties": false,
-        "properties": {
-          "asset_version_id": {
-            "format": "uuid",
-            "title": "Asset Version Id",
-            "type": "string"
-          },
-          "category": {
-            "default": "ADDITIONAL",
-            "enum": [
-              "COVER",
-              "PROFILE",
-              "EXTERIOR",
-              "INTERIOR",
-              "PRODUCT",
-              "AT_WORK",
-              "FOOD_AND_DRINK",
-              "MENU",
-              "COMMON_AREA",
-              "ROOMS",
-              "TEAMS",
-              "ADDITIONAL"
-            ],
-            "title": "Category",
-            "type": "string"
-          },
-          "kind": {
-            "const": "photo",
-            "title": "Kind",
-            "type": "string"
-          }
-        },
-        "required": [
-          "kind",
-          "asset_version_id"
-        ],
-        "title": "PhotoIn",
         "type": "object"
       },
       "PhotoLookOut": {
@@ -60071,6 +60759,51 @@
         "title": "WindowOut",
         "type": "object"
       },
+      "WithdrawnIn": {
+        "additionalProperties": false,
+        "properties": {
+          "proof_url": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof Url"
+          },
+          "via": {
+            "enum": [
+              "comment",
+              "message",
+              "email",
+              "in_person",
+              "other"
+            ],
+            "title": "Via",
+            "type": "string"
+          },
+          "words": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Words"
+          }
+        },
+        "required": [
+          "via"
+        ],
+        "title": "WithdrawnIn",
+        "type": "object"
+      },
       "WorkbookOut": {
         "properties": {
           "brief": {
@@ -61820,6 +62553,34 @@
           "message"
         ],
         "title": "ReasonOut",
+        "type": "object"
+      },
+      "mos__api__fan_photo_routes__DismissIn": {
+        "additionalProperties": false,
+        "properties": {
+          "back": {
+            "default": false,
+            "description": "Put a dismissed one back to found.",
+            "title": "Back",
+            "type": "boolean"
+          }
+        },
+        "title": "DismissIn",
+        "type": "object"
+      },
+      "mos__api__fan_photo_routes__PhotoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "format": "uuid",
+            "title": "Asset Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset_id"
+        ],
+        "title": "PhotoIn",
         "type": "object"
       },
       "mos__api__fatigue_routes__CheckOut": {
@@ -63589,6 +64350,46 @@
           "decision"
         ],
         "title": "DecisionIn",
+        "type": "object"
+      },
+      "mos__listing__service__PhotoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_version_id": {
+            "format": "uuid",
+            "title": "Asset Version Id",
+            "type": "string"
+          },
+          "category": {
+            "default": "ADDITIONAL",
+            "enum": [
+              "COVER",
+              "PROFILE",
+              "EXTERIOR",
+              "INTERIOR",
+              "PRODUCT",
+              "AT_WORK",
+              "FOOD_AND_DRINK",
+              "MENU",
+              "COMMON_AREA",
+              "ROOMS",
+              "TEAMS",
+              "ADDITIONAL"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "kind": {
+            "const": "photo",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "asset_version_id"
+        ],
+        "title": "PhotoIn",
         "type": "object"
       },
       "mos__paylinks__links__LinkIn": {
@@ -86928,6 +87729,792 @@
         "summary": "Propose Fact",
         "tags": [
           "knowledge"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos": {
+      "get": {
+        "description": "Newest first, each with its record.",
+        "operationId": "list_fan_photos_api_v1_orgs__org_id__brands__brand_id__fan_photos_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "found",
+                    "asked",
+                    "agreed",
+                    "declined",
+                    "withdrawn",
+                    "dismissed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FanPhotoOut"
+                  },
+                  "title": "Response List Fan Photos Api V1 Orgs  Org Id  Brands  Brand Id  Fan Photos Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Fan Photos",
+        "tags": [
+          "fan photos"
+        ]
+      },
+      "post": {
+        "description": "Add a customer's post by its link. 409 ``already_added`` names the one on the list.",
+        "operationId": "add_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FanPhotoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FanPhotoDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Fan Photo",
+        "tags": [
+          "fan photos"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/counts": {
+      "get": {
+        "operationId": "count_fan_photos_api_v1_orgs__org_id__brands__brand_id__fan_photos_counts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FanPhotoCountsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count Fan Photos",
+        "tags": [
+          "fan photos"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}": {
+      "get": {
+        "operationId": "get_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fan_photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fan Photo Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FanPhotoDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Fan Photo",
+        "tags": [
+          "fan photos"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/answer": {
+      "post": {
+        "description": "Record the owner's answer in their own words. A yes needs their words and must come\nfrom who posted it; a yes in a comment must hold the yes words.",
+        "operationId": "fan_photo_answer_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__answer_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fan_photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fan Photo Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FanPhotoDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fan Photo Answer",
+        "tags": [
+          "fan photos"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/ask": {
+      "get": {
+        "description": "The ask, written in code, for a person to edit and send from their own account.",
+        "operationId": "draft_fan_photo_ask_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__ask_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fan_photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fan Photo Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "posts",
+                    "posts_and_ads"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scope"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Draft Fan Photo Ask",
+        "tags": [
+          "fan photos"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/asked": {
+      "post": {
+        "description": "You sent the ask yourself: the words are kept, and must hold the yes words.",
+        "operationId": "fan_photo_asked_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__asked_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fan_photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fan Photo Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskedIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FanPhotoDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fan Photo Asked",
+        "tags": [
+          "fan photos"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/dismiss": {
+      "post": {
+        "operationId": "dismiss_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__dismiss_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fan_photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fan Photo Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__api__fan_photo_routes__DismissIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FanPhotoDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dismiss Fan Photo",
+        "tags": [
+          "fan photos"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/photo": {
+      "post": {
+        "description": "After a yes: the file in Files that holds the photo. Its licence is recorded.",
+        "operationId": "keep_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__photo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fan_photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fan Photo Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__api__fan_photo_routes__PhotoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FanPhotoDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Keep Fan Photo",
+        "tags": [
+          "fan photos"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/withdrawn": {
+      "post": {
+        "description": "The owner changed their mind: the licence ends and the file is archived, so no new\npost can show it. ``uses`` lists the posts to take down.",
+        "operationId": "fan_photo_withdrawn_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__withdrawn_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fan_photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fan Photo Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawnIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FanPhotoDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fan Photo Withdrawn",
+        "tags": [
+          "fan photos"
         ]
       }
     },

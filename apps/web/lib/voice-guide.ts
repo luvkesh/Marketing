@@ -70,6 +70,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is the Video maker. Plan a short video with a strong hook in the first seconds, a calm pace and one idea, then get it cut for Shorts, Reels and posts.",
   trends:
     "This is Trends. Searches that are rising on your site right now, and the pages made from them. Use them to pick timely topics.",
+  "fan-photos":
+    "This is Fan photos. Customers' own posts about you. Ask the person who posted one, and share it only once they say yes. If they change their mind, it stops at once.",
   assets:
     "This is the Media library. Your pictures, videos, logos and templates, ready for your content. Upload a file to add it.",
   research:

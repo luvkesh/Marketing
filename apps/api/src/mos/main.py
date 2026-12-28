@@ -47,6 +47,7 @@ from mos.api.dip_routes import router as dip_router
 from mos.api.draft_note_routes import router as draft_note_router
 from mos.api.email_routes import router as email_router
 from mos.api.experiment_routes import router as experiment_router
+from mos.api.fan_photo_routes import router as fan_photo_router
 from mos.api.fatigue_routes import router as fatigue_router
 from mos.api.format_routes import router as format_router
 from mos.api.generated_video_routes import router as generated_video_router
@@ -300,6 +301,7 @@ def create_app(
     app.include_router(voc_router)
     app.include_router(conversation_router)
     app.include_router(mention_router)
+    app.include_router(fan_photo_router)
     app.include_router(sales_assistant_router)
     app.include_router(contacts_router)
     app.include_router(lead_router)

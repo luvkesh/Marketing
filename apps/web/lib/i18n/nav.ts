@@ -44,6 +44,7 @@ export const HI_PAGES: Record<string, string> = {
   videos: "वीडियो मेकर",
   trends: "ट्रेंड",
   assets: "मीडिया लाइब्रेरी",
+  "fan-photos": "फ़ैन फ़ोटो",
   research: "रिसर्च",
   knowledge: "जानकारी",
   website: "वेबसाइट",

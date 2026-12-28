@@ -49,9 +49,13 @@ ARTICLE: Final = {"image": "an image", "logo": "a logo"}
 
 
 def canonical(layout: templates.Layout) -> bytes:
-    return json.dumps(
-        layout.model_dump(mode="json"), sort_keys=True, separators=(",", ":")
-    ).encode()
+    data = layout.model_dump(mode="json")
+    # A text slot in the default font is kept as it was before slots had a font, so layouts
+    # saved earlier keep their bytes (and are found again when saved again).
+    for slot in data["slots"]:
+        if slot.get("kind") == "text" and slot.get("font") == "default":
+            del slot["font"]
+    return json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
 
 
 @dataclass(frozen=True)

@@ -34,7 +34,9 @@ from sqlalchemy import or_, select
 
 import mos.registry  # noqa: F401 (every model, so foreign keys resolve)
 from mos.ads import budget_stops, campaigns, decisions, launch, spend_checks
+from mos.ads import leads as ad_leads
 from mos.ads.models import AdCampaign, AdDecision
+from mos.connectors import ads as ad_rules
 from mos.connectors import registry
 from mos.connectors.sdk import ApprovedAction, SyncWindow
 from mos.connectors.simulated import shared as twin_state
@@ -46,6 +48,7 @@ from mos.governance.models import ActionExecution, ActionRequest
 from mos.integrations import service as integrations
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
+from mos.leads import api as lead_signals
 
 ATTEMPTS = 6
 
@@ -174,6 +177,34 @@ async def spent(org_id: UUID, campaign_id: UUID, days: int, extra_minor: int = 0
         return len(await campaigns.spend(session, c))
 
 
+async def leads(org_id: UUID, campaign_id: UUID, days: int) -> int:
+    """The form ad's leads read from its first day to ``days`` later, with the platform's
+    clock moved ahead, kept as the scheduled sync keeps them; how many the campaign has."""
+    c, account = await _replay(org_id, campaign_id)
+    twin = registry.get(account.platform)
+    assert isinstance(twin, _SimulatedAds)
+    day = c.first_day + timedelta(days=days)
+    noon = datetime.combine(day, time(12), ZoneInfo(TIME_ZONE)).astimezone(UTC)
+    twin.clock = lambda: noon
+    store, _ = _deps()
+    async with tenant_session(_system(org_id), get_sessionmaker()) as session:
+        row = await session.get(IntegrationAccount, account.id)
+        assert row is not None
+        result = await integrations.sync(
+            session,
+            _system(org_id),
+            store,
+            row,
+            resource=ad_rules.LEADS,
+            window=SyncWindow(c.first_day, day),
+        )
+        if result.problem is not None:
+            raise result.problem
+        kept = await ad_leads.keep_form_leads(session, _system(org_id), row, result.ad_leads)
+        await ad_leads.hand_over(session, _system(org_id), kept, lead_signals.note_contact_signal)
+        return len((await ad_leads.of_campaign(session, c)).shown)
+
+
 if __name__ == "__main__":
     command, org, target = sys.argv[1:4]
     out: object
@@ -183,6 +214,8 @@ if __name__ == "__main__":
         out = asyncio.run(decided(UUID(org), UUID(target)))
     elif command == "learned":
         out = asyncio.run(learned(UUID(org), UUID(target)))
+    elif command == "leads":
+        out = asyncio.run(leads(UUID(org), UUID(target), int(sys.argv[4])))
     else:
         extra = int(sys.argv[5]) if len(sys.argv) > 5 else 0
         out = asyncio.run(spent(UUID(org), UUID(target), int(sys.argv[4]), extra))

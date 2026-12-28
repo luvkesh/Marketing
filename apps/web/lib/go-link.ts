@@ -58,3 +58,17 @@ export async function readLinkPage(token: string): Promise<LinkPage | null> {
   if (result.response.status === 404 || result.response.status === 422) return null;
   throw new Error(`The link page could not be read (${result.response.status})`);
 }
+
+export type PraiseWall = Schemas["PublicPraiseWallOut"];
+
+/** What a brand's wall of love shows (backlog RM.2), or null for a wall that is not ours. */
+export async function readPraiseWall(token: string): Promise<PraiseWall | null> {
+  if (!isPayToken(token)) return null;
+  const result = await createPublicApiClient(config().apiUrl).GET("/api/v1/pay/love/{token}", {
+    params: { path: { token } },
+    cache: "no-store",
+  });
+  if (result.data) return result.data;
+  if (result.response.status === 404 || result.response.status === 422) return null;
+  throw new Error(`The wall could not be read (${result.response.status})`);
+}

@@ -459,7 +459,14 @@ def groups_as_asked(payload: dict[str, Any], reads: tuple[AdGroupRead, ...]) -> 
         return False
     if ad is None:
         return True
-    return any(x.tag == ad_rules.tag(ad.key) and x.status == "active" for x in found.ads)
+    kind = ad.creative.destination.kind
+    return any(
+        x.tag == ad_rules.tag(ad.key)
+        and x.status == "active"
+        and x.destination == kind
+        and (x.form_ref is not None) == (kind == ad_rules.FORM)
+        for x in found.ads
+    )
 
 
 async def _record_groups(

@@ -69,6 +69,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
     for d in (
         _d("home", "Home: what needs your attention today and how the brand is doing."),
         _d(
+            "daily",
+            "The Daily Grow: the business on one page each morning: yesterday's numbers, "
+            "money, where sales came from, what waits for you and today's plan.",
+        ),
+        _d(
             "approvals",
             "Approvals: things the AI asked to do that wait for a person to say yes or no.",
         ),

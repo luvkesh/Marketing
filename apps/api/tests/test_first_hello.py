@@ -26,6 +26,7 @@ from mos.core.storage import S3ObjectStore
 from mos.governance.models import ActionRequest, Approval
 from mos.knowledge.embeddings import LocalHashingEmbedder
 from mos.leads import api as leads_api
+from mos.leads.hunter_models import LeadSignal
 from mos.model_gateway.service import Gateway
 from mos.model_gateway.types import Completion, ModelRequest, Route
 from mos.orchestration import agent_tasks, community_triage
@@ -528,3 +529,23 @@ async def test_a_lead_ready_for_a_call_is_offered_the_booking_page_alone(
     reply = await reply_of(t, found[QUESTION]["reply_id"])
     assert reply["text"] == f"Let's talk! Book a call: {BOOKING}"
     assert found[UNSURE]["status"] == "replied"
+
+
+@pytest.mark.integration
+@pytest.mark.usefixtures("active_manager")
+async def test_a_question_first_hello_read_is_noted_to_lead_hunter(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    assert (await turn(t, True)).status_code == 200
+    await commented(t, test_db, s3_store, "ig-fh-lead", QUESTION, PRAISE)
+    row = await open_triage(t, test_db)
+    assert row is not None
+    assert await sort(t, test_db, row, Manager()) == "answered"
+    question = next(
+        c for c in (await t.call("viewer", "GET", "/comments")).json() if c["text"] == QUESTION
+    )
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        noted = list(await session.scalars(select(LeadSignal).where(LeadSignal.source == "note")))
+    # Only the question, once: praise is not a buying sign.
+    assert [s.source_id for s in noted] == [UUID(question["id"])]
+    assert noted[0].excerpt == "Asked a question that First Hello read on Instagram."

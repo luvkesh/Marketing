@@ -277,6 +277,9 @@ class HuntedLeadOut(BaseModel):
     next_call_at: datetime | None = Field(
         default=None, description="Their next booked call that has not ended."
     )
+    last_excerpt: str | None = Field(
+        default=None, description="A piece of the newest thing they wrote that counted."
+    )
     booking_url: str | None = Field(
         default=None,
         description="Their booking page, while the brand takes calls; send it in a reply.",
@@ -343,11 +346,14 @@ async def _hunted(
     leads: Sequence[hunter_models.Lead],
 ) -> list[HuntedLeadOut]:
     _, times = await booking.times_of(session, brand_id)
-    calls = await booking.next_calls(session, [lead.id for lead in leads], datetime.now(UTC))
+    ids = [lead.id for lead in leads]
+    calls = await booking.next_calls(session, ids, datetime.now(UTC))
+    quotes = await hunter.last_excerpts(session, ids)
     out = []
     for lead in leads:
         row = HuntedLeadOut.model_validate(lead, from_attributes=True)
         row.next_call_at = calls.get(lead.id)
+        row.last_excerpt = quotes.get(lead.id)
         open_ = times.taking and lead.stage not in {"won", "lost"}
         row.booking_url = booking_url(settings, lead) if open_ else None
         out.append(row)

@@ -5,12 +5,13 @@ finding is never made, and a made video is cut to every size from one set of cli
 import asyncio
 import io
 import os
-from pathlib import Path
 from collections.abc import AsyncIterator
+from pathlib import Path
 from typing import Any
 from uuid import UUID
 
 import av
+import botocore.exceptions
 import numpy as np
 import pytest
 from httpx import AsyncClient
@@ -893,15 +894,13 @@ async def test_you_star_only_as_yourself_with_spoken_consent_and_can_erase_it(
         422,
         "consent_required",
     )
-    assert problem(
-        await t.call(
-            "marketer", "POST", "/starring-you",
-            {**body, "consent": True, "recording_version_id": short},
-        )  # fmt: skip
-    ) == (422, "recording_unusable")
-    assert problem(await t.call("viewer", "POST", "/starring-you", {**body, "consent": True}))[
-        0
-    ] == 403
+    too_short = {**body, "consent": True, "recording_version_id": short}
+    refused = await t.call("marketer", "POST", "/starring-you", too_short)
+    assert problem(refused) == (422, "recording_unusable")
+    assert (
+        problem(await t.call("viewer", "POST", "/starring-you", {**body, "consent": True}))[0]
+        == 403
+    )
     made = await t.call("marketer", "POST", "/starring-you", {**body, "consent": True})
     assert made.status_code == 201, made.text
     me = made.json()
@@ -921,7 +920,8 @@ async def test_you_star_only_as_yourself_with_spoken_consent_and_can_erase_it(
         )
         row = await s.get(Presenter, UUID(me["id"]))
         assert row is not None
-        assert row.voice_ref and row.voice_consent_text == page["consent_script"]
+        assert row.voice_ref
+        assert row.voice_consent_text == page["consent_script"]
         sample = await s.get(AssetVersion, UUID(voice))
         assert sample is not None
         sample_key = sample.storage_key
@@ -934,7 +934,7 @@ async def test_you_star_only_as_yourself_with_spoken_consent_and_can_erase_it(
     for vid in (face, voice):
         version = (await t.call("viewer", "GET", f"/asset-versions/{vid}")).json()
         assert (version["status"], version["status_reason"]) == ("rejected", ERASED_REASON)
-    with pytest.raises(Exception):  # noqa: B017 (the store says the object is gone its own way)
+    with pytest.raises(botocore.exceptions.ClientError, match="NoSuchKey"):
         await s3_store.read(sample_key, 10)
     assert me["id"] not in {p["id"] for p in (await t.call("viewer", "GET", "/presenters")).json()}
     # Once erased, the member may star again with a new recording.
@@ -950,13 +950,9 @@ async def test_a_video_starring_you_speaks_in_your_voice_with_your_lips_in_time(
 ) -> None:  # fmt: skip
     face = await kept_picture(t, test_db, s3_store, _png((190, 150, 130), (720, 1280)))
     voice = await kept_recording(t, test_db, s3_store)
-    me = (
-        await t.call(
-            "marketer", "POST", "/starring-you",
-            {"name": "Asha", "photo_version_ids": [face], "recording_version_id": voice,
-             "consent": True},
-        )  # fmt: skip
-    ).json()
+    mine = {"name": "Asha", "photo_version_ids": [face], "recording_version_id": voice,
+            "consent": True}  # fmt: skip
+    me = (await t.call("marketer", "POST", "/starring-you", mine)).json()
     board = {
         **SHORT,
         "hook": {**SHORT["hook"], "voice": "Silence, made by hand."},
@@ -987,7 +983,8 @@ async def test_a_video_starring_you_speaks_in_your_voice_with_your_lips_in_time(
     # Every line is read in the person's own voice, never a stock one.
     assert {(u.provider, u.model) for u in speech} == {("fake", "fake-own-voice-1")}
     # The shot where they appear and speak is a talking clip of their line, lips in time.
-    assert row.shots["scene:1"]["talking"] is True and row.shots["hook"]["talking"] is False
+    assert row.shots["scene:1"]["talking"] is True
+    assert row.shots["hook"]["talking"] is False
     talking = jobs["fake-talk-1"]
     assert talking.request["speech_version_id"] == row.shots["scene:1"]["voice_version_id"]
     assert talking.request["seconds"] == 5

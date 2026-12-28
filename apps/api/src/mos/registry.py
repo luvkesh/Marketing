@@ -16,6 +16,7 @@ from mos.budget_planner import models as budget_planner_models
 from mos.catalog import models as catalog_models
 from mos.commerce import models as commerce_models
 from mos.community import assistant_models as community_assistant_models
+from mos.community import first_hello_models as community_first_hello_models
 from mos.community import mention_models as community_mention_models
 from mos.community import models as community_models
 from mos.competitors import models as competitors_models
@@ -50,6 +51,7 @@ from mos.paylinks import models as paylinks_models
 from mos.planning import models as planning_models
 from mos.plans import models as plans_models
 from mos.publishing import models as publishing_models
+from mos.radar import models as radar_models
 from mos.recovery import models as recovery_models
 from mos.reports import models as reports_models
 from mos.reputation import models as reputation_models
@@ -81,6 +83,7 @@ __all__ = [
     "catalog_models",
     "commerce_models",
     "community_assistant_models",
+    "community_first_hello_models",
     "community_mention_models",
     "community_models",
     "competitors_models",
@@ -115,6 +118,7 @@ __all__ = [
     "planning_models",
     "plans_models",
     "publishing_models",
+    "radar_models",
     "recovery_models",
     "reports_models",
     "reputation_models",

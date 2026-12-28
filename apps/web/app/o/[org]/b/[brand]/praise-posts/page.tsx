@@ -118,7 +118,7 @@ export default async function PraisePosts({ params }: { params: Promise<{ org: s
                         confirmOnSave={false}
                       />
                     ) : (
-                      <p className="text-[0.8125rem] text-fg-muted">The picture can only draw Latin letters; this one shows on your wall.</p>
+                      <p className="text-[0.8125rem] text-fg-muted">The picture draws English and Hindi letters and emoji, not these letters; this quote shows on your wall.</p>
                     )}
                     <ActionForm
                       action={changeQuote.bind(null, org, brand, q.id)}

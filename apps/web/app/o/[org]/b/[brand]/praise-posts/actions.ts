@@ -23,7 +23,7 @@ function problem(error: unknown): FormState {
   if (!isProblem(error)) return state;
   if (error.code === "picture_letters") {
     const letters = Array.isArray(error.detail) ? (error.detail as { letters?: string }[]).map((d) => d.letters ?? "").join("") : "";
-    return { ...state, error: `The picture can only draw Latin letters. Pick words without ${letters || "these letters"}. The quote still shows on your wall.` };
+    return { ...state, error: `The picture draws English and Hindi letters and emoji. Pick words without ${letters || "these letters"}. The quote still shows on your wall.` };
   }
   const message = MESSAGES[error.code];
   return message ? { ...state, error: message } : state;

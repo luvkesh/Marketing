@@ -14,7 +14,7 @@ from sqlalchemy import text
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
 from mos.core.storage import S3ObjectStore
-from mos.creative import render, templates
+from mos.creative import fonts, render, renders, templates
 from mos.praise import pictures, service
 from mos.praise.models import PraiseQuote
 from tests.conftest import DbHandles
@@ -80,18 +80,39 @@ def test_the_picture_says_on_google_and_draws_only_latin_letters() -> None:
     assert "Google rating" not in " ".join(words.values())
     assert "who" not in pictures.texts(_quote(shown_name=None), "Sunny Stays")
     assert pictures.texts(_quote(rating=4, channel="other"), "S")["rating"] == "4 out of 5"
-    assert pictures.drawable("Café? No: “Cafe”… 100% · ok") is False
-    assert pictures.not_drawable("Great 😀 trip, धन्यवाद") == sorted(set("😀धन्यवाद"))
-    assert pictures.drawable("“Great trip” - Asha K. · 5 out of 5")
+    # Hindi, emoji and accented Latin are drawn; scripts the fonts do not have are named.
+    assert pictures.drawable("“Great trip” - Asha K. · 5 out of 5, Café")
+    assert pictures.drawable("बहुत अच्छा अनुभव, धन्यवाद! 🙏👍🏽❤️")
+    assert "ன" in pictures.not_drawable("நன்றி great")
+    assert not pictures.drawable("நன்றி")
+
+
+async def test_hindi_and_emoji_are_drawn_shaped() -> None:
+    if not fonts.shaping():
+        pytest.skip("Pillow here has no Raqm layout")
+    words = pictures.texts(_quote(excerpt="बहुत अच्छा अनुभव, धन्यवाद! 🙏", shown_name="आशा क."), "B")
+    drawn = await templates.render(pictures.layout("night", False), words, {})
+    latin = await templates.render(
+        pictures.layout("night", False), pictures.texts(_quote(), "B"), {}
+    )
+    assert drawn.findings == ()
+    assert drawn.content != latin.content
+
+
+def test_a_layout_saved_before_slots_had_a_font_keeps_its_bytes() -> None:
+    slot = templates.TextSlot(name="t", x=0, y=0, w=10, h=10, size=8, colour="#000000")
+    layout = templates.Layout(width=64, height=64, background="#ffffff", slots=[slot])
+    assert b"font" not in renders.canonical(layout)
+    hind = layout.model_copy(update={"slots": [slot.model_copy(update={"font": "hind"})]})
+    assert b'"font":"hind"' in renders.canonical(hind)
 
 
 async def test_the_longest_quote_fits_every_look() -> None:
     longest = ("The staff were so kind and helpful " * 9)[:280].strip()
+    hindi = ("स्टाफ़ बहुत अच्छा और मददगार था, धन्यवाद 🙏 " * 9)[:280].strip()
     for style in pictures.LOOKS:
-        for long in (False, True):
-            words = pictures.texts(
-                _quote(excerpt=longest if long else "So kind!", style=style), "B"
-            )
+        for long, excerpt in ((False, "So kind!"), (True, longest), (True, hindi)):
+            words = pictures.texts(_quote(excerpt=excerpt, style=style), "B")
             drawn = await templates.render(pictures.layout(style, long), words, {})
             assert (drawn.width, drawn.height) == (1080, 1080)
             assert drawn.findings == (), (style, long, drawn.findings)

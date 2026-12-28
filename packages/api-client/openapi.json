@@ -54761,6 +54761,16 @@
             "title": "Colour",
             "type": "string"
           },
+          "font": {
+            "default": "default",
+            "description": "default: the renderer's Latin font. hind: Hind for Latin and Devanagari (Hindi, Marathi...) with emoji from Noto Emoji in the text's colour (mos.creative.fonts).",
+            "enum": [
+              "default",
+              "hind"
+            ],
+            "title": "Font",
+            "type": "string"
+          },
           "h": {
             "maximum": 4096.0,
             "minimum": 1.0,

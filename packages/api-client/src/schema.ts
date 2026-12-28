@@ -34964,6 +34964,13 @@ export interface components {
             align: "left" | "center" | "right";
             /** Colour */
             colour: string;
+            /**
+             * Font
+             * @description default: the renderer's Latin font. hind: Hind for Latin and Devanagari (Hindi, Marathi...) with emoji from Noto Emoji in the text's colour (mos.creative.fonts).
+             * @default default
+             * @enum {string}
+             */
+            font: "default" | "hind";
             /** H */
             h: number;
             /**

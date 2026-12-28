@@ -7,8 +7,10 @@ kept as the brand's ``template`` asset and the picture as an ``image`` asset thr
 ``mos.creative.renders``, so it goes through the upload checks, shows in the media library
 and can be used in any post. The same quote and style give the same picture.
 
-The picture font has Latin letters only: a quote with other letters or emoji is refused for
-a picture (``picture_letters``), naming them, and still shows on the wall.
+Words are drawn in Hind (Latin and Devanagari, so Hindi and Marathi quotes too) with emoji
+in Noto Emoji (``mos.creative.fonts``). A quote with letters neither has (Tamil, Bengali,
+Urdu...) is refused for a picture (``picture_letters``), naming them, and still shows on the
+wall.
 """
 
 from dataclasses import dataclass
@@ -21,14 +23,12 @@ from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError
 from mos.core.storage import ObjectStore
-from mos.creative import renders, templates
+from mos.creative import fonts, renders, templates
 from mos.praise.models import PraiseQuote
 from mos.reputation.replies import CHANNEL_NAMES
 
 SIDE: Final = 1080
 LONG: Final = 140
-# What the default picture font draws besides plain ASCII (checked 2026-12-28).
-EXTRA_LETTERS: Final = frozenset("©«°±´·»‘’“”…")  # noqa: RUF001
 
 
 @dataclass(frozen=True)
@@ -48,12 +48,12 @@ LOOKS: Final = {
 }
 
 
-def drawable(text: str) -> bool:
-    return all(" " <= c <= "~" or c in EXTRA_LETTERS for c in text)
-
-
 def not_drawable(text: str) -> list[str]:
-    return sorted({c for c in text if not (" " <= c <= "~" or c in EXTRA_LETTERS)})
+    return fonts.missing(text)
+
+
+def drawable(text: str) -> bool:
+    return not not_drawable(text)
 
 
 def layout(style: str, long: bool) -> templates.Layout:
@@ -67,7 +67,7 @@ def layout(style: str, long: bool) -> templates.Layout:
             templates.ColourSlot(x=60, y=60, w=960, h=960, colour=look.card),
             templates.ColourSlot(x=120, y=150, w=120, h=10, colour=look.accent),
             templates.TextSlot(
-                name="rating", x=120, y=190, w=840, h=50, size=36, colour=look.accent
+                name="rating", x=120, y=190, w=840, h=50, size=36, colour=look.accent, font="hind"
             ),
             templates.TextSlot(
                 name="quote",
@@ -78,13 +78,22 @@ def layout(style: str, long: bool) -> templates.Layout:
                 size=quote_size,
                 colour=look.text,
                 max_lines=quote_lines,
-                line_height=1.25,
+                line_height=1.3,
+                font="hind",
             ),
             templates.TextSlot(
-                name="who", x=120, y=830, w=840, h=50, size=36, colour=look.text, required=False
+                name="who",
+                x=120,
+                y=830,
+                w=840,
+                h=50,
+                size=36,
+                colour=look.text,
+                required=False,
+                font="hind",
             ),
             templates.TextSlot(
-                name="brand", x=120, y=900, w=840, h=50, size=30, colour=look.accent
+                name="brand", x=120, y=900, w=840, h=50, size=30, colour=look.accent, font="hind"
             ),
         ],
     )
@@ -125,7 +134,7 @@ async def make(
         raise ProblemError(
             422,
             "picture_letters",
-            "the picture font has Latin letters only; pick words without these",
+            "the picture draws Latin and Devanagari letters and emoji; pick words without these",
             [{"letters": "".join(odd)}],
         )
     long = len(quote.excerpt) > LONG

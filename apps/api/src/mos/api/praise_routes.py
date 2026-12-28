@@ -229,7 +229,9 @@ async def read_praise(s: Read, request: Request, maker: Maker, store: Store) -> 
 
 
 @router.post("/praise", response_model=PraiseQuoteOut, status_code=201)
-async def allow_quote(body: service.PraiseQuoteIn, s: Write, maker: Maker, store: Store) -> PraiseQuoteOut:
+async def allow_quote(
+    body: service.PraiseQuoteIn, s: Write, maker: Maker, store: Store
+) -> PraiseQuoteOut:
     """Records the writer's yes and makes the quote. 403 ``people_only``; 422 ``not_good``,
     ``not_their_words``, ``excerpt_length``; 409 ``already_made``."""
     async with tenant_session(s.ctx, maker) as session:

@@ -170,6 +170,7 @@ from mos.research import capture as captures
 from mos.research import query_pages, refreshes, scan_pictures, trends
 from mos.research import site as sites
 from mos.research.fetch import FetchUnavailableError, PageFetcher
+from mos.review_asks import sending as review_ask_sending
 from mos.scheduled_tasks import api as scheduled_tasks
 from mos.tenancy.models import Brand
 from mos.website import audit as site_audits
@@ -2303,11 +2304,12 @@ class ScheduledTaskActivities:
 
 @dataclass
 class RecoveryActivities:
-    """The booking recovery sender's steps. ``due`` is database work only (orchestration
-    pool); ``round`` runs in the connectors pool, because asking to send a WhatsApp
-    broadcast reads the number's limits and rates from the platform, which needs the
-    credentials only that worker holds. A round commits what it asked with the follow-ups
-    it marked, so running it again finds them sending."""
+    """The customer follow-ups sender's steps: booking follow-ups (``mos.recovery``) and
+    review asks (``mos.review_asks``). ``due`` is database work only (orchestration pool);
+    ``round`` runs in the connectors pool, because asking to send a WhatsApp broadcast
+    reads the number's limits and rates from the platform, which needs the credentials
+    only that worker holds. A round commits what it asked with the follow-ups and asks it
+    marked, so running it again finds them sending."""
 
     maker: async_sessionmaker[AsyncSession]
     credentials: CredentialAccess | None = None
@@ -2315,13 +2317,21 @@ class RecoveryActivities:
     @activity.defn(name="recovery_due")
     async def due(self) -> DueOrganizations:
         async with self.maker() as session, session.begin():
-            return DueOrganizations(org_ids=await recovery_sending.due_orgs(session))
+            either = await recovery_sending.due_orgs(session)
+            for org_id in await review_ask_sending.due_orgs(session):
+                if org_id not in either:
+                    either.append(org_id)
+            return DueOrganizations(org_ids=either)
 
     @activity.defn(name="recovery_round")
     async def round(self, org_id: UUID) -> RecoveryRound:
         ctx = _system(org_id)
         async with tenant_session(ctx, self.maker) as session:
             done = await recovery_sending.run(session, ctx, credentials=self.credentials)
+        # Its own transaction, committed after the booking round: a retry runs both again,
+        # and each finds what it already asked sending.
+        async with tenant_session(ctx, self.maker) as session:
+            asks = await review_ask_sending.run(session, ctx, credentials=self.credentials)
         return RecoveryRound(
             rules=done.rules,
             planned=done.planned,
@@ -2330,6 +2340,10 @@ class RecoveryActivities:
             failed=done.failed,
             sent=done.sent,
             paused=len(done.paused),
+            ask_rules=asks.rules,
+            asks_requested=asks.requested,
+            asks_sent=asks.sent,
+            asks_paused=len(asks.paused),
         )
 
 

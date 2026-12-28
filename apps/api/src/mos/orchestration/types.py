@@ -1310,6 +1310,11 @@ class RecoveryRound(BaseModel):
     failed: int = 0
     sent: int = 0
     paused: int = 0
+    # Review asks (mos.review_asks.sending), sent by the same customer follow-ups round.
+    ask_rules: int = 0
+    asks_requested: int = 0
+    asks_sent: int = 0
+    asks_paused: int = 0
 
 
 class RecoveryReport(BaseModel):

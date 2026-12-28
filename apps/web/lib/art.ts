@@ -120,6 +120,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   community: "messages-square",
   conversations: "message-circle",
   reviews: "star",
+  "review-magnet": "magnet",
   listing: "building", // PAGE_BRAND shows Google's logo instead
   email: "mail",
   // Shown only where the brand's logo cannot be (PAGE_BRAND below gives WhatsApp its own logo).

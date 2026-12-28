@@ -133,6 +133,12 @@ export const NAV: readonly NavItem[] = [
   },
   { segment: "reviews", label: "Reviews", group: "reach", aliases: ["reputation", "ratings", "google reviews", "app reviews", "play store"] },
   {
+    segment: "review-magnet",
+    label: "Review Magnet",
+    group: "reach",
+    aliases: ["ask for reviews", "get more reviews", "review requests", "google review link"],
+  },
+  {
     segment: "listing",
     label: "Google listing",
     group: "reach",

@@ -89,6 +89,7 @@ from mos.api.recovery_routes import router as recovery_router
 from mos.api.referral_routes import router as referral_router
 from mos.api.report_routes import router as report_router
 from mos.api.research_routes import router as research_router
+from mos.api.review_ask_routes import router as review_ask_router
 from mos.api.review_routes import router as review_router
 from mos.api.role_routes import router as role_router
 from mos.api.routes import router as api_router
@@ -336,6 +337,7 @@ def create_app(
     app.include_router(tracked_link_page_router)
     app.include_router(loyalty_router)
     app.include_router(recovery_router)
+    app.include_router(review_ask_router)
     app.include_router(budget_planner_router)
     app.include_router(marketing_review_router)
     app.include_router(language_router)

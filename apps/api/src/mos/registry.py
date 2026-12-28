@@ -53,6 +53,7 @@ from mos.recovery import models as recovery_models
 from mos.reports import models as reports_models
 from mos.reputation import models as reputation_models
 from mos.research import models as research_models
+from mos.review_asks import models as review_asks_models
 from mos.scheduled_tasks import models as scheduled_tasks_models
 from mos.seasons import models as seasons_models
 from mos.tenancy import models as tenancy_models
@@ -117,6 +118,7 @@ __all__ = [
     "reports_models",
     "reputation_models",
     "research_models",
+    "review_asks_models",
     "scheduled_tasks_models",
     "seasons_models",
     "tenancy_models",

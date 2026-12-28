@@ -8960,6 +8960,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/review-ask-rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Rule */
+        get: operations["get_rule_api_v1_orgs__org_id__brands__brand_id__review_ask_rule_get"];
+        /**
+         * Save Rule
+         * @description Create (201) or change the brand's rule; it is a draft until turned on again. 422
+         *     ``unknown_template``, ``template_not_approved``, ``template_not_ours``,
+         *     ``unknown_adaptation``, ``adaptation_not_approved``, and ``ask_not_allowed`` (the
+         *     message lacks the review link, offers something for a review, or asks for a good one;
+         *     ``detail`` names each rule).
+         */
+        put: operations["save_rule_api_v1_orgs__org_id__brands__brand_id__review_ask_rule_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/review-ask-rule/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Rule Status
+         * @description Turn the rule on (needs ``actions.execute`` too; orders from the first time it is
+         *     turned on are asked about, none before) or pause it.
+         */
+        post: operations["set_rule_status_api_v1_orgs__org_id__brands__brand_id__review_ask_rule_status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/review-asks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Asks
+         * @description Newest due first.
+         */
+        get: operations["list_asks_api_v1_orgs__org_id__brands__brand_id__review_asks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/review-asks/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ask Summary
+         * @description Asks due in the last 30 days, by status.
+         */
+        get: operations["ask_summary_api_v1_orgs__org_id__brands__brand_id__review_asks_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/review-replies": {
         parameters: {
             query?: never;
@@ -14795,6 +14881,67 @@ export interface components {
             name: string;
             /** Position */
             position: number;
+        };
+        /** AskMessageIn */
+        AskMessageIn: {
+            /**
+             * Account Id
+             * @description Email: the provider account.
+             */
+            account_id?: string | null;
+            /**
+             * Adaptation Id
+             * @description Email: the adaptation.
+             */
+            adaptation_id?: string | null;
+            /**
+             * From Local
+             * @description Email: the sender, before the @ of the account's sending domain.
+             */
+            from_local?: string | null;
+            /** From Name */
+            from_name?: string | null;
+            /**
+             * Template Id
+             * @description WhatsApp: the template.
+             */
+            template_id?: string | null;
+        };
+        /** AskMessageOut */
+        AskMessageOut: {
+            /** Account Id */
+            account_id?: string | null;
+            /** Adaptation Id */
+            adaptation_id?: string | null;
+            /** From Local */
+            from_local?: string | null;
+            /** From Name */
+            from_name?: string | null;
+            /** Template Id */
+            template_id?: string | null;
+        };
+        /** AskRuleStatusIn */
+        AskRuleStatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+        };
+        /** AskSummaryOut */
+        AskSummaryOut: {
+            /**
+             * Counts
+             * @description Asks by status (operational counts, measured).
+             */
+            counts: {
+                [key: string]: number;
+            };
+            /**
+             * Days
+             * @description The asks due in this many days up to now are counted.
+             */
+            days: number;
         };
         /** AskedPlanOut */
         AskedPlanOut: {
@@ -30852,6 +30999,142 @@ export interface components {
             title: string;
             /** Why */
             why: string;
+        };
+        /** ReviewAskOut */
+        ReviewAskOut: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "whatsapp" | "email";
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Due At
+             * Format: date-time
+             */
+            due_at: string;
+            /** Email Campaign Id */
+            email_campaign_id: string | null;
+            /** Has Contact */
+            has_contact: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Order External Id */
+            order_external_id: string | null;
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Ordered At */
+            ordered_at: string | null;
+            /**
+             * Reason
+             * @description no_customer, no_contact, no_address, no_consent, opted_out, suppressed, asked_recently, too_late, rule_changed…
+             */
+            reason: string | null;
+            /** Sent At */
+            sent_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "planned" | "skipped" | "cancelled" | "sending" | "sent" | "failed";
+            /** Whatsapp Broadcast Id */
+            whatsapp_broadcast_id: string | null;
+        };
+        /** ReviewAskRuleIn */
+        ReviewAskRuleIn: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "whatsapp" | "email";
+            /**
+             * Delay Hours
+             * @default 24
+             */
+            delay_hours: number;
+            /**
+             * Gap Days
+             * @default 90
+             */
+            gap_days: number;
+            message: components["schemas"]["AskMessageIn"];
+            /**
+             * Quiet End
+             * Format: time
+             * @default 09:00:00
+             */
+            quiet_end: string;
+            /**
+             * Quiet Start
+             * Format: time
+             * @default 21:00:00
+             */
+            quiet_start: string;
+            /** Review Link */
+            review_link: string;
+        };
+        /** ReviewAskRuleOut */
+        ReviewAskRuleOut: {
+            /** Activated At */
+            activated_at: string | null;
+            /** Activated By */
+            activated_by: string | null;
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "whatsapp" | "email";
+            /** Delay Hours */
+            delay_hours: number;
+            /** Gap Days */
+            gap_days: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            message: components["schemas"]["AskMessageOut"];
+            /**
+             * Paused Reason
+             * @description Why sending paused it: the person who turned it on lost what it needs.
+             */
+            paused_reason: string | null;
+            /**
+             * Quiet End
+             * Format: time
+             */
+            quiet_end: string;
+            /**
+             * Quiet Start
+             * Format: time
+             */
+            quiet_start: string;
+            /** Review Link */
+            review_link: string;
+            /**
+             * Starts From
+             * @description When it was first turned on: orders from then on are asked about.
+             */
+            starts_from: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "active" | "paused";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
         };
         /** ReviewCountOut */
         ReviewCountOut: {
@@ -57388,6 +57671,178 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RevenueReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_rule_api_v1_orgs__org_id__brands__brand_id__review_ask_rule_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewAskRuleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_rule_api_v1_orgs__org_id__brands__brand_id__review_ask_rule_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewAskRuleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewAskRuleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_rule_status_api_v1_orgs__org_id__brands__brand_id__review_ask_rule_status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRuleStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewAskRuleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_asks_api_v1_orgs__org_id__brands__brand_id__review_asks_get: {
+        parameters: {
+            query?: {
+                status?: ("planned" | "skipped" | "cancelled" | "sending" | "sent" | "failed") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewAskOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_summary_api_v1_orgs__org_id__brands__brand_id__review_asks_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskSummaryOut"];
                 };
             };
             /** @description Validation Error */

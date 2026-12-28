@@ -33,6 +33,7 @@ export const HI_PAGES: Record<string, string> = {
   "ai-search": "AI सर्च",
   "page-tests": "पेज टेस्ट",
   reviews: "समीक्षाएँ",
+  "review-magnet": "रिव्यू मैग्नेट",
   listing: "Google लिस्टिंग",
   "how-it-works": "यह कैसे काम करता है",
   creators: "क्रिएटर",

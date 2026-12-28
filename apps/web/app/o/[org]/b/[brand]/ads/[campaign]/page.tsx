@@ -30,6 +30,8 @@ import {
   judgedLine,
   learning,
   interestsValue,
+  destinationLine,
+  FORM_BUTTON_WORDS,
   linkHost,
   OBJECTIVE_WORDS,
   objectiveName,
@@ -486,10 +488,16 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
               </Term>
             </dt>
             <dd>{audienceLine(c.audience as Audience)}</dd>
-            {c.destination_url ? (
+            {c.destination_url && c.destination === "website" ? (
               <>
                 <dt className="text-fg-muted">Ads link to</dt>
                 <dd className="break-all">{c.destination_url}</dd>
+              </>
+            ) : null}
+            {c.destination !== "website" ? (
+              <>
+                <dt className="text-fg-muted">Ads take people to</dt>
+                <dd data-testid="destination">{destinationLine(c)}</dd>
               </>
             ) : null}
             {c.launched_at ? (
@@ -517,7 +525,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
             name={brandRow?.name ?? "Your brand"}
             text={previewText}
             image={previewImages[0] ? `${base}/assets/versions/${previewImages[0]}/file` : null}
-            host={linkHost(c.destination_url ?? "")}
+            host={c.destination === "whatsapp" ? "WhatsApp" : c.destination === "lead_form" ? "Form on Facebook and Instagram" : linkHost(c.destination_url ?? "")}
+            action={c.destination === "whatsapp" ? "Send message" : c.destination === "lead_form" ? FORM_BUTTON_WORDS[String(c.destination_detail?.button ?? "SIGN_UP")] : null}
           />
           <p className="text-[0.75rem] text-fg-muted">
             Made from{" "}

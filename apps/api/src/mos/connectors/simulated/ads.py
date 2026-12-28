@@ -48,6 +48,7 @@ from mos.connectors.sdk import (
     AdBudget,
     AdCampaignRead,
     AdGroupRead,
+    AdRead,
     Ads,
     AdSpendRead,
     ApprovedAction,
@@ -86,6 +87,8 @@ GOOGLE_TYPES: Final = frozenset(
 GOOGLE_TOTAL_BUDGET: Final = frozenset(
     {"SEARCH", "VIDEO", "PERFORMANCE_MAX", "DEMAND_GEN", "SHOPPING"}
 )
+# The Page the twin's Meta ads run as (the live connector reads the connected account's).
+PAGE_ID: Final = "100000000000001"
 GOOGLE_FAILURE: Final = "type.googleapis.com/google.ads.googleads.v26.errors.GoogleAdsFailure"
 
 
@@ -112,6 +115,9 @@ class _Ad:
     text: str
     link: str
     status: str = "paused"  # active | paused | removed
+    # Where it sends people, and its form (Meta: lead form) and chat greeting.
+    destination: ads.Destination = field(default_factory=ads.Destination)
+    form_ref: str | None = None
 
 
 @dataclass
@@ -166,6 +172,8 @@ class _AdAccount:
     objects: int = 0
     # Meta's locale ids the twin answered Targeting Search with (its own ids).
     locales: dict[str, int] = field(default_factory=dict)
+    # Lead forms made with form ads, by the platform's id.
+    forms: dict[str, ads.LeadForm] = field(default_factory=dict)
 
 
 class _SimulatedAds:
@@ -484,13 +492,10 @@ class _SimulatedAds:
     ) -> None:
         if group is None:
             return
-        if objective not in self.rules.ad_group_objectives:
-            raise PermanentError(f"{self.rules.name} makes no ad groups for {objective} here")
+        ads.check_destination(self.rules, objective, group, ad)
         refused = ads.audience_refusals(self.rules, group.audience)
         if refused:
             raise PermanentError("; ".join(refused))
-        if ad is not None and objective not in self.rules.ad_objectives:
-            raise PermanentError(f"{self.rules.name} makes no ads for {objective} here")
 
     def _upload(self, a: _AdAccount, image: ads.Image) -> str:
         """An image uploaded once per account (the platform keeps it by its content)."""
@@ -514,6 +519,15 @@ class _SimulatedAds:
         if any(ads.tag_of(x.name) == ads.tag(new.key) for x in g.ads):
             raise PermanentError("the ad was made already; find it instead")
         images = tuple(self._upload(a, i) for i in new.creative.images)
+        destination = new.creative.destination
+        if g.ads and g.ads[0].destination.kind != destination.kind:
+            raise PermanentError("an ad set's ads all send people to the same place")
+        form_ref = None
+        if destination.form is not None:
+            # The form first (``POST /{page_id}/leadgen_forms``), then the ad that opens it.
+            a.objects += 1
+            form_ref = self._object_id(a, "form")
+            a.forms[form_ref] = destination.form
         a.objects += 1
         creative = self._object_id(a, "creative")
         a.objects += 1
@@ -524,6 +538,8 @@ class _SimulatedAds:
             images,
             new.creative.text,
             new.creative.link,
+            destination=destination,
+            form_ref=form_ref,
         )
         g.ads.append(ad)
         return ad
@@ -546,6 +562,8 @@ class _SimulatedAds:
             return True
         made = next((x for x in found.ads if x.tag == ads.tag(ad.key)), None)
         if made is None or len(made.image_refs) != len(ad.creative.images):
+            return False
+        if not reads_as_sent(made, ad):
             return False
         return status is None or made.status == status
 
@@ -630,8 +648,8 @@ class _SimulatedAds:
         it replaces paused (Meta's creatives take no new content once made)."""
         swap = ads.read_creative_swap(action.payload)
         c, g = self._group(a, swap.campaign_ref, swap.ad_group_ref)
-        if c.objective not in self.rules.ad_objectives:
-            raise PermanentError(f"{self.rules.name} makes no ads for {c.objective} here")
+        if c.objective not in self.rules.objectives_for(swap.ad.creative.destination.kind):
+            raise PermanentError(f"{self.rules.name} makes no such ads for {c.objective} here")
         old = next((x for x in g.ads if x.ref == swap.replaces_ref), None)
         if old is None:
             raise PermanentError("the ad it replaces is not in the ad group")
@@ -639,6 +657,8 @@ class _SimulatedAds:
         read = next(r for r in self._groups_read(a, c) if r.ref == g.ref)
         made = next((x for x in read.ads if x.ref == new.ref), None)
         if made is None or len(made.image_refs) != len(swap.ad.creative.images):
+            return ExecutionResult("failed", new.ref, _dump({"id": new.ref}), "read back differs")
+        if not reads_as_sent(made, swap.ad):
             return ExecutionResult("failed", new.ref, _dump({"id": new.ref}), "read back differs")
         new.status = "active"
         if old.status != "removed":
@@ -731,6 +751,12 @@ class _SimulatedAds:
         return Verification(True, f"{self.rules.name} reads the campaign as asked")
 
 
+def reads_as_sent(made: AdRead, sent: ads.AdIn) -> bool:
+    """An ad read back sends people where it was asked to, with its form when it has one."""
+    kind = sent.creative.destination.kind
+    return made.destination == kind and (made.form_ref is not None) == (kind == ads.FORM)
+
+
 def _impressions(c: _Campaign, day: date, amount: int, currency: str) -> tuple[int, int]:
     """A plausible audience for the spend: CPM 150 to 350 currency units, CTR 0.8 to 2.5%."""
     cpm = 150 + 200 * _basis(c.ref, day.isoformat(), "cpm") // 10_000
@@ -754,6 +780,8 @@ class SimulatedMetaAds(_SimulatedAds):
         ),
         ad_group_objectives=frozenset(meta.AD_SET_GOALS),
         ad_objectives=frozenset(meta.AD_SET_GOALS),
+        chat_objectives=meta.CHAT_OBJECTIVES,
+        form_objectives=meta.FORM_OBJECTIVES,
     )
     _sample_objective = "OUTCOME_TRAFFIC"
 
@@ -882,8 +910,8 @@ class SimulatedMetaAds(_SimulatedAds):
         sets, listed = [], []
         keys: dict[str, str] = {}
         status = {"active": "ACTIVE", "paused": "PAUSED", "removed": "DELETED"}
-        goal = meta.AD_SET_GOALS.get(c.objective, "LINK_CLICKS")
         for g in c.groups:
+            destination = g.ads[0].destination.kind if g.ads else ads.WEBSITE
             sets.append(
                 {
                     "id": g.ref,
@@ -894,9 +922,10 @@ class SimulatedMetaAds(_SimulatedAds):
                         g.audience, self._locales(a, g.audience), self._keys(g.audience)
                     ),
                     "billing_event": meta.BILLING_EVENT,
-                    "optimization_goal": goal,
+                    "optimization_goal": meta.ad_set_goal(c.objective, destination),
                     "bid_strategy": meta.BID_STRATEGY,
                 }
+                | meta.ad_set_fields(PAGE_ID, destination)
             )
             for ad in g.ads:
                 effective = status[ad.status]
@@ -912,11 +941,12 @@ class SimulatedMetaAds(_SimulatedAds):
                         "creative": {
                             "id": ad.creative_ref,
                             "object_story_spec": {
-                                "link_data": {
-                                    "image_hash": ad.image_refs[0],
-                                    "link": ad.link,
-                                    "message": ad.text,
-                                }
+                                "page_id": PAGE_ID,
+                                "link_data": meta.link_data(
+                                    ads.Creative("", ad.text, ad.link, (), ad.destination),
+                                    ad.image_refs[0],
+                                    ad.form_ref,
+                                ),
                             },
                         },
                     }

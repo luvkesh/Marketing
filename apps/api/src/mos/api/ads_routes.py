@@ -47,6 +47,12 @@ class AdCampaignOut(BaseModel):
     kpi_key: str
     audience: dict[str, Any]
     destination_url: str | None = Field(description="Where its ads link to.")
+    destination: Literal["website", "whatsapp", "lead_form"] = Field(
+        description="Where its ads send people: a website, a WhatsApp chat or a form in the ad."
+    )
+    destination_detail: dict[str, Any] | None = Field(
+        description="A chat ad's greeting and ready questions, or a form ad's form and button."
+    )
     budget_kind: str
     budget_minor: int
     currency: str
@@ -166,6 +172,7 @@ class AdvertisementOut(BaseModel):
     status: PartStatus
     platform_status: str | None = Field(description="The platform's own word on it.")
     creative_ref: str | None
+    lead_form_ref: str | None = Field(description="The platform's id of the form in the ad.")
     media: list[AdMediaOut]
     decision_id: UUID | None = Field(description="The decision that made it.")
     replaced_by_id: UUID | None = Field(description="The ad a creative swap put in its place.")
@@ -199,6 +206,7 @@ def _ad(a: Advertisement) -> AdvertisementOut:
         status=cast("PartStatus", a.status),
         platform_status=a.platform_status,
         creative_ref=a.creative_ref,
+        lead_form_ref=a.lead_form_ref,
         media=[AdMediaOut(**m) for m in a.media],
         decision_id=a.decision_id,
         replaced_by_id=a.replaced_by_id,
@@ -258,6 +266,8 @@ async def _out(session: AsyncSession, c: AdCampaign) -> AdCampaignOut:
         kpi_key=c.kpi_key,
         audience=dict(c.audience),
         destination_url=c.destination_url,
+        destination=cast("Any", c.destination_kind),
+        destination_detail=c.destination_detail,
         budget_kind=c.budget_kind,
         budget_minor=c.budget_minor,
         currency=c.currency,

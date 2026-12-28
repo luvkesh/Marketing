@@ -87,6 +87,14 @@ class ConnectorAdsOut(BaseModel):
     ad_group_objectives: list[str] = Field(
         description="Objectives whose campaigns carry an ad group (Meta: ad set) made here."
     )
+    chat_objectives: list[str] = Field(
+        description="Objectives whose ads made here open a chat with the brand's WhatsApp "
+        "number (Meta: click-to-WhatsApp ads); empty when not offered."
+    )
+    form_objectives: list[str] = Field(
+        description="Objectives whose ads made here carry a form (Meta: lead ads); empty "
+        "when not offered."
+    )
     budget_kinds: list[str]
     audience_fields: list[str]
     age_steps: list[int] | None = Field(
@@ -153,6 +161,8 @@ def _ads_out(rules: Ads | None) -> ConnectorAdsOut | None:
         objectives=list(rules.objectives),
         ad_objectives=sorted(rules.ad_objectives),
         ad_group_objectives=sorted(rules.ad_group_objectives),
+        chat_objectives=sorted(rules.chat_objectives),
+        form_objectives=sorted(rules.form_objectives),
         budget_kinds=list(rules.budget_kinds),
         audience_fields=sorted(rules.audience_fields),
         age_steps=list(rules.age_steps) if rules.age_steps is not None else None,

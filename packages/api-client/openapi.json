@@ -784,6 +784,29 @@
             "title": "Data Realm",
             "type": "string"
           },
+          "destination": {
+            "description": "Where its ads send people: a website, a WhatsApp chat or a form in the ad.",
+            "enum": [
+              "website",
+              "whatsapp",
+              "lead_form"
+            ],
+            "title": "Destination",
+            "type": "string"
+          },
+          "destination_detail": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A chat ad's greeting and ready questions, or a form ad's form and button.",
+            "title": "Destination Detail"
+          },
           "destination_url": {
             "anyOf": [
               {
@@ -955,6 +978,8 @@
           "kpi_key",
           "audience",
           "destination_url",
+          "destination",
+          "destination_detail",
           "budget_kind",
           "budget_minor",
           "currency",
@@ -2668,6 +2693,18 @@
             "title": "Id",
             "type": "string"
           },
+          "lead_form_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The platform's id of the form in the ad.",
+            "title": "Lead Form Ref"
+          },
           "media": {
             "items": {
               "$ref": "#/components/schemas/AdMediaOut"
@@ -2732,6 +2769,7 @@
           "status",
           "platform_status",
           "creative_ref",
+          "lead_form_ref",
           "media",
           "decision_id",
           "replaced_by_id",
@@ -11615,6 +11653,32 @@
             ],
             "title": "Budget Minor"
           },
+          "chat": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "enum": [
+                  "website",
+                  "whatsapp",
+                  "lead_form"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination"
+          },
           "destination_url": {
             "anyOf": [
               {
@@ -11664,6 +11728,16 @@
               }
             ],
             "title": "Last Day"
+          },
+          "lead_form": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeadFormIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "name": {
             "anyOf": [
@@ -13565,6 +13639,42 @@
           "icon"
         ],
         "title": "ChapterRef",
+        "type": "object"
+      },
+      "ChatIn": {
+        "description": "A chat ad's opening: the brand's greeting, up to three questions the person taps,\nand the words filled in for them when there are none.",
+        "properties": {
+          "greeting": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Greeting",
+            "type": "string"
+          },
+          "ice_breakers": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Ice Breakers",
+            "type": "array"
+          },
+          "prefill": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prefill"
+          }
+        },
+        "required": [
+          "greeting"
+        ],
+        "title": "ChatIn",
         "type": "object"
       },
       "CheckDay": {
@@ -16614,12 +16724,28 @@
             "title": "Budget Kinds",
             "type": "array"
           },
+          "chat_objectives": {
+            "description": "Objectives whose ads made here open a chat with the brand's WhatsApp number (Meta: click-to-WhatsApp ads); empty when not offered.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Chat Objectives",
+            "type": "array"
+          },
           "day_most": {
             "description": "The most one day may spend, as a fraction [numerator, denominator] of a daily budget (Meta 5/4, Google 2/1).",
             "items": {
               "type": "integer"
             },
             "title": "Day Most",
+            "type": "array"
+          },
+          "form_objectives": {
+            "description": "Objectives whose ads made here carry a form (Meta: lead ads); empty when not offered.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Form Objectives",
             "type": "array"
           },
           "kpis": {
@@ -16654,6 +16780,8 @@
           "objectives",
           "ad_objectives",
           "ad_group_objectives",
+          "chat_objectives",
+          "form_objectives",
           "budget_kinds",
           "audience_fields",
           "age_steps",
@@ -27368,6 +27496,83 @@
           "slots"
         ],
         "title": "Layout",
+        "type": "object"
+      },
+      "LeadFormIn": {
+        "description": "The form inside a form ad: the contact details it asks for (a phone number or an\nemail address at least), up to three questions of the brand's own, the brand's privacy\npolicy, the thank-you words, an optional box to agree to marketing (never ticked for\nthe person) and the button that opens it.",
+        "properties": {
+          "button": {
+            "default": "SIGN_UP",
+            "enum": [
+              "SIGN_UP",
+              "GET_QUOTE",
+              "LEARN_MORE",
+              "APPLY_NOW",
+              "SUBSCRIBE"
+            ],
+            "title": "Button",
+            "type": "string"
+          },
+          "consent": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent"
+          },
+          "fields": {
+            "items": {
+              "enum": [
+                "full_name",
+                "email",
+                "phone",
+                "city"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Fields",
+            "type": "array"
+          },
+          "privacy_text": {
+            "default": "Privacy policy",
+            "maxLength": 70,
+            "minLength": 1,
+            "title": "Privacy Text",
+            "type": "string"
+          },
+          "privacy_url": {
+            "maxLength": 2000,
+            "pattern": "^https://\\S+$",
+            "title": "Privacy Url",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionIn"
+            },
+            "maxItems": 3,
+            "title": "Questions",
+            "type": "array"
+          },
+          "thank_you": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Thank You",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fields",
+          "privacy_url",
+          "thank_you"
+        ],
+        "title": "LeadFormIn",
         "type": "object"
       },
       "LeadOut": {
@@ -41154,6 +41359,27 @@
           "evidence"
         ],
         "title": "QuerySignalOut",
+        "type": "object"
+      },
+      "QuestionIn": {
+        "properties": {
+          "key": {
+            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "QuestionIn",
         "type": "object"
       },
       "QuotaIn": {
@@ -60337,10 +60563,31 @@
             "description": "The planning campaign.",
             "title": "Campaign Id"
           },
+          "chat": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "currency": {
             "description": "The ad account's currency.",
             "pattern": "^[A-Z]{3}$",
             "title": "Currency",
+            "type": "string"
+          },
+          "destination": {
+            "default": "website",
+            "description": "Where its ads send people: a website (destination_url), a chat with the brand's WhatsApp number (chat) or a form inside the ad (lead_form).",
+            "enum": [
+              "website",
+              "whatsapp",
+              "lead_form"
+            ],
+            "title": "Destination",
             "type": "string"
           },
           "destination_url": {
@@ -60387,6 +60634,16 @@
           "launch": {
             "$ref": "#/components/schemas/mos__ads__campaigns__DecisionIn",
             "description": "Why launch it, on what data, expecting what."
+          },
+          "lead_form": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeadFormIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "name": {
             "maxLength": 180,

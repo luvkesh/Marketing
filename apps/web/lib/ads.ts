@@ -310,6 +310,60 @@ export function dayMostOf(raw: string): [number, number] {
   return num >= den && den > 0 ? [num, den] : [1, 1];
 }
 
+type DestinationParts = Pick<DraftBody, "destination" | "chat" | "lead_form">;
+
+const lines = (form: FormData, name: string): string[] =>
+  form
+    .getAll(name)
+    .map((v) => (typeof v === "string" ? v.trim() : ""))
+    .filter(Boolean);
+
+/**
+ * A chat ad's greeting and ready questions, or a form ad's form, from the draft form's
+ * `chat_*` and `form_*` fields; what is wrong in plain words before the API answers.
+ */
+export function destinationOf(form: FormData, where: Destination): DestinationParts | { error: string } {
+  if (where === "whatsapp") {
+    const greeting = text(form, "chat_greeting").trim();
+    if (!greeting) return { error: "Write the greeting your WhatsApp chat opens with." };
+    return { destination: where, chat: { greeting, ice_breakers: lines(form, "chat_question").slice(0, 3) } };
+  }
+  if (where === "lead_form") {
+    const fields = lines(form, "form_field").filter((f): f is "full_name" | "email" | "phone" | "city" => f in FORM_FIELD_WORDS);
+    if (!fields.includes("phone") && !fields.includes("email")) return { error: "The form must ask for a phone number or an email address." };
+    const privacy = text(form, "form_privacy_url").trim();
+    if (!/^https:\/\/\S+$/.test(privacy)) return { error: "Add the link to your privacy policy: an https:// address. Every form shows one." };
+    const thanks = text(form, "form_thank_you").trim();
+    if (!thanks) return { error: "Write what people see after they send the form." };
+    const used = new Set<string>();
+    const questions = lines(form, "form_question")
+      .slice(0, 3)
+      .map((label, n) => {
+        const base = label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 30);
+        let key = /^[a-z]/.test(base) ? base : `question_${n + 1}`;
+        if (key in FORM_FIELD_WORDS || used.has(key)) key = `question_${n + 1}`;
+        used.add(key);
+        return { key, label: label.slice(0, 80) };
+      });
+    const consent = text(form, "form_consent").trim();
+    const picked = text(form, "form_button");
+    const button = (["SIGN_UP", "GET_QUOTE", "LEARN_MORE", "APPLY_NOW", "SUBSCRIBE"] as const).find((b) => b === picked) ?? "SIGN_UP";
+    return {
+      destination: where,
+      lead_form: {
+        fields,
+        questions,
+        privacy_url: privacy,
+        privacy_text: "Privacy policy",
+        thank_you: thanks,
+        ...(consent ? { consent } : {}),
+        button,
+      },
+    };
+  }
+  return { destination: "website" };
+}
+
 /** A draft from the draft form. */
 export function draftBody(form: FormData): DraftBody | { error: string } {
   const currency = text(form, "currency").trim().toUpperCase();
@@ -326,10 +380,13 @@ export function draftBody(form: FormData): DraftBody | { error: string } {
   const audience = audienceOf(form);
   const wrong = audienceProblem(audience);
   if (wrong) return { error: wrong };
-  const destination = text(form, "destination_url").trim();
+  const where = (["website", "whatsapp", "lead_form"] as const).find((d) => d === text(form, "destination")) ?? "website";
+  const destination = where === "website" ? text(form, "destination_url").trim() : "";
   if (destination && !/^https:\/\/\S+$/.test(destination)) {
     return { error: "The link must start with https:// and have no spaces." };
   }
+  const sent = destinationOf(form, where);
+  if ("error" in sent) return sent;
   const launch = decisionOf(form, "launch_");
   if ("error" in launch) return launch;
   const objective = text(form, "objective").trim();
@@ -342,6 +399,7 @@ export function draftBody(form: FormData): DraftBody | { error: string } {
     kpi_key: text(form, "kpi_key").trim(),
     audience,
     ...(destination ? { destination_url: destination } : {}),
+    ...sent,
     budget_kind: kind,
     budget_minor: minor,
     currency,
@@ -633,8 +691,94 @@ export function defaultObjective(rules: Pick<AdRules, "objectives" | "ad_objecti
   return objectiveOrder(rules.objectives).find((o) => rules.ad_objectives.includes(o)) ?? rules.objectives[0] ?? "";
 }
 
+/** Where an ad sends people: a website, a WhatsApp chat or a form inside the ad. */
+export type Destination = "website" | "whatsapp" | "lead_form";
+
+export const DESTINATION_WORDS: Record<Destination, { label: string; hint: string; art: "globe" | "message-circle" | "clipboard-list" }> = {
+  website: { label: "Your website", hint: "The ad links to a page of yours.", art: "globe" },
+  whatsapp: {
+    label: "A WhatsApp chat",
+    hint: "A tap opens a chat with your WhatsApp number, and your sales assistant can answer at once.",
+    art: "message-circle",
+  },
+  lead_form: {
+    label: "A form in the ad",
+    hint: "People leave their name and number without leaving Facebook or Instagram. Leads land in Contacts.",
+    art: "clipboard-list",
+  },
+};
+
+type DestinationRules = Pick<AdRules, "objectives" | "ad_objectives"> & Partial<Pick<AdRules, "chat_objectives" | "form_objectives">>;
+
+/** The aims whose ads made here send people there (the API's ad, chat and form objectives). */
+export function objectivesFor(rules: DestinationRules, destination: Destination): string[] {
+  if (destination === "whatsapp") return rules.chat_objectives ?? [];
+  if (destination === "lead_form") return rules.form_objectives ?? [];
+  return rules.ad_objectives;
+}
+
+/** The places the platform's ads made here can send people, website first. */
+export function destinationsOffered(rules: DestinationRules): Destination[] {
+  return (["website", "whatsapp", "lead_form"] as const).filter((d) => d === "website" || objectivesFor(rules, d).length > 0);
+}
+
+/** The aim a chat or form ad starts on: "Engagement" for a chat and "Leads" for a form on Meta. */
+const PREFERRED_AIM: Partial<Record<Destination, string>> = { whatsapp: "OUTCOME_ENGAGEMENT", lead_form: "OUTCOME_LEADS" };
+
+export function destinationObjective(rules: DestinationRules, destination: Destination): string {
+  if (destination === "website") return defaultObjective(rules);
+  const offered = objectivesFor(rules, destination);
+  const preferred = PREFERRED_AIM[destination];
+  if (preferred && offered.includes(preferred)) return preferred;
+  return objectiveOrder(offered)[0] ?? defaultObjective(rules);
+}
+
+/** The ad's button as Meta shows it, for the preview. */
+export const FORM_BUTTON_WORDS: Record<string, string> = {
+  SIGN_UP: "Sign up",
+  GET_QUOTE: "Get quote",
+  LEARN_MORE: "Learn more",
+  APPLY_NOW: "Apply now",
+  SUBSCRIBE: "Subscribe",
+};
+
+/** What a form asks for, filled in from the person's profile. */
+export const FORM_FIELD_WORDS: Record<string, string> = {
+  full_name: "Full name",
+  phone: "Phone number",
+  email: "Email address",
+  city: "City",
+};
+
+/** Where a campaign's ads take people, in a line: "A WhatsApp chat, opening with “Hi!”". */
+export function destinationLine(c: Pick<AdCampaign, "destination" | "destination_detail">): string {
+  const detail = c.destination_detail ?? {};
+  if (c.destination === "whatsapp") {
+    const greeting = typeof detail.greeting === "string" ? detail.greeting : "";
+    return greeting ? `A WhatsApp chat, opening with “${greeting}”` : "A WhatsApp chat";
+  }
+  if (c.destination === "lead_form") {
+    const form = (detail.form ?? {}) as { fields?: string[]; questions?: { label?: string }[] };
+    const asks = [...(form.fields ?? []).map((f) => FORM_FIELD_WORDS[f] ?? f), ...(form.questions ?? []).map((q) => q.label ?? "")]
+      .filter(Boolean)
+      .join(", ");
+    return asks ? `A form in the ad asking for: ${asks}` : "A form in the ad";
+  }
+  return "Your website";
+}
+
 /** What this app makes on the platform for a campaign with this objective, in words. */
-export function madeHere(rules: Pick<AdRules, "ad_objectives" | "ad_group_objectives">, objective: string): string {
+export function madeHere(
+  rules: DestinationRules & Pick<AdRules, "ad_group_objectives">,
+  objective: string,
+  destination: Destination = "website",
+): string {
+  if (destination !== "website") {
+    const words = destination === "whatsapp" ? "chat" : "form";
+    return objectivesFor(rules, destination).includes(objective)
+      ? `This app makes the campaign and its ${words} ad from your approved post.`
+      : `${words === "chat" ? "Chat" : "Form"} ads are not made for this aim: pick another.`;
+  }
   if (rules.ad_objectives.includes(objective)) return "This app makes the campaign and its ad from your approved post.";
   if (rules.ad_group_objectives.includes(objective)) {
     return "This app makes the campaign and who it reaches; you write its ads on the platform.";

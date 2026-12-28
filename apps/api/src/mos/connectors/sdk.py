@@ -252,6 +252,20 @@ class Ads:
     # and those whose ad groups carry ads made from approved creative.
     ad_group_objectives: frozenset[str] = frozenset()
     ad_objectives: frozenset[str] = frozenset()
+    # Ads that open a chat with the brand's WhatsApp number instead of a website (Meta:
+    # click-to-WhatsApp ads), and ads with a form inside them (Meta: lead ads): the
+    # objectives whose campaigns carry such an ad group and ad. Empty: not offered.
+    chat_objectives: frozenset[str] = frozenset()
+    form_objectives: frozenset[str] = frozenset()
+
+    def objectives_for(self, destination: str) -> frozenset[str]:
+        """The objectives whose ads made here send people to ``destination``
+        (``mos.connectors.ads.DESTINATIONS``)."""
+        if destination == "whatsapp":
+            return self.chat_objectives
+        if destination == "lead_form":
+            return self.form_objectives
+        return self.ad_objectives
 
 
 @dataclass(frozen=True)
@@ -933,6 +947,10 @@ class AdRead:
     tag: str | None = None
     # The platform's own state, as it reports it (Meta's effective_status, say).
     detail: str = ""
+    # Where it sends people (``mos.connectors.ads.DESTINATIONS``), as read back, and the
+    # platform's id of the form inside it (Meta: the lead form).
+    destination: str = "website"
+    form_ref: str | None = None
 
 
 @dataclass(frozen=True)

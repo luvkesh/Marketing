@@ -130,3 +130,44 @@ States and cities (backlog L.1, read 2026-12-20):
 - The product's places (`mos.core.places`) are found by name and country when the live
   connector sends: a state's ISO 3166-2 name, a city's name in its state. Countries stay in
   `countries`; the product sends no radius and reads one back as unreadable.
+
+## Ads that open a WhatsApp chat or a form (Chat-Click Ads and Form Funnel)
+
+Docs read on 2026-12-28 (the pages' examples use Graph API v24.0 and v25.0; the product
+writes v26.0 like the rest of this connector):
+
+- Ads that click to WhatsApp: https://developers.facebook.com/docs/marketing-api/ad-creative/messaging-ads/click-to-whatsapp
+  (objectives OUTCOME_ENGAGEMENT, OUTCOME_LEADS, OUTCOME_SALES and OUTCOME_TRAFFIC; ad set
+  `destination_type` WHATSAPP, `billing_event` "Must be set to IMPRESSIONS",
+  `optimization_goal` CONVERSATIONS (offered for all four), `promoted_object.page_id`
+  required and `whatsapp_phone_number` optional; creative `link_data.call_to_action`
+  `{"type": "WHATSAPP_MESSAGE", "value": {"app_destination": "WHATSAPP"}}`, link
+  `https://api.whatsapp.com/send`, optional `page_welcome_message` (VISUAL_EDITOR,
+  version 2, `text_format.customer_action_type` autofill_message or ice_breakers, the
+  greeting in `message.text`, up to three ice breakers by `title`); permissions
+  ads_management, pages_manage_ads, pages_read_engagement, pages_show_list and a Page token
+  of someone who can ADVERTISE on the Page). `parse.link_data`, `parse.welcome_message`,
+  `parse.ad_set_fields`.
+- Lead Forms for Ads: https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/lead-ads/create
+  (`POST /PAGE_ID/leadgen_forms` with a Page token; campaign OUTCOME_LEADS; ad set
+  `billing_event` IMPRESSIONS, `optimization_goal` LEAD_GENERATION, `destination_type`
+  ON_AD, `promoted_object` the Page; creative call to action one of APPLY_NOW, DOWNLOAD,
+  GET_QUOTE, LEARN_MORE, SIGN_UP, SUBSCRIBE with `value.lead_gen_form_id`, link `fb.me`;
+  Meta reviews the ad, PENDING_REVIEW, before it runs).
+- Page leadgen_forms reference: https://developers.facebook.com/docs/graph-api/reference/page/leadgen_forms/
+  (`name`, `questions` with `type`, `key`, `label`; `privacy_policy` {url, link_text at
+  most 70 characters}; `thank_you_page.title`; `custom_disclaimer` with `checkboxes`;
+  `block_display_for_non_targeted_viewer`). `parse.lead_form_body`: profile questions
+  FULL_NAME, EMAIL, PHONE, CITY; the brand's own as CUSTOM; one optional marketing box,
+  never ticked by default.
+- Lead ads overview: https://developers.facebook.com/docs/marketing-api/guides/lead-ads/
+  (App Review needs leads_retrieval and pages_manage_ads; apps in Development mode cannot
+  retrieve leads).
+
+The product makes the form with the ad, in the launch's one `ads.create_campaign` (the
+form's key is `<campaign_key>:f1`), and reads its id back from the creative's call to
+action (`AdRead.form_ref`, kept as `advertisement.lead_form_ref`). Not stated on the pages
+read: how long greeting and ice-breaker texts may be (the product takes 300 and 80
+characters) and whether a lead form can be changed once made (the product never changes
+one; a new form needs a new campaign). Reading leads in (webhook `leadgen` and
+`/{form_id}/leads`) is the next part.

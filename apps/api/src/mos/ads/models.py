@@ -132,6 +132,14 @@ class AdCampaign(IdMixin, TimestampMixin, Base):
         CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
         CheckConstraint("jsonb_typeof(audience) = 'object'", name="audience_object"),
         CheckConstraint("jsonb_typeof(checks) = 'array'", name="checks_list"),
+        CheckConstraint(
+            "destination_kind IN ('website', 'whatsapp', 'lead_form')",
+            name="destination_kind_valid",
+        ),
+        CheckConstraint(
+            "destination_detail IS NULL OR jsonb_typeof(destination_detail) = 'object'",
+            name="destination_detail_object",
+        ),
         CheckConstraint("char_length(btrim(hypothesis)) >= 10", name="hypothesis_stated"),
         CheckConstraint("version >= 1", name="version_positive"),
         CheckConstraint(
@@ -204,8 +212,15 @@ class AdCampaign(IdMixin, TimestampMixin, Base):
     reason: Mapped[str | None] = mapped_column(String(1000))
     launched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     learning_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    # Where its ads link to (an https address); an ad needs one (7.4.2 part 2).
+    # Where its ads link to (an https address); a website ad needs one (7.4.2 part 2).
     destination_url: Mapped[str | None] = mapped_column(String(2000))
+    # Where its ads send people (``mos.connectors.ads.DESTINATIONS``): a website, a chat
+    # with the brand's WhatsApp number, or a form inside the ad; and a chat ad's greeting
+    # and ready questions or a form ad's form and button (``destination_detail``).
+    destination_kind: Mapped[str] = mapped_column(
+        String(12), default="website", server_default="website"
+    )
+    destination_detail: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
 
 
 class AdGroup(IdMixin, TimestampMixin, Base):
@@ -289,6 +304,8 @@ class Advertisement(IdMixin, TimestampMixin, Base):
     media: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
     # The platform's own word on it (Meta's effective_status: PENDING_REVIEW, say).
     platform_status: Mapped[str | None] = mapped_column(String(40))
+    # The platform's id of the form inside the ad (a form ad), as read back.
+    lead_form_ref: Mapped[str | None] = mapped_column(String(300))
     # The decision that made it (its launch or a creative swap) and the ad that replaced it.
     decision_id: Mapped[UUID | None]
     replaced_by_id: Mapped[UUID | None]

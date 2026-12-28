@@ -269,6 +269,9 @@ async def ingest(
             data,
             brand_id=account.brand_id,
         )
+        from mos.reputation import first_hello  # here: it imports this module
+
+        await first_hello.consider(session, ctx, account.brand_id)
     return result
 
 

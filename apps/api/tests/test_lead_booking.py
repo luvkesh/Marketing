@@ -14,9 +14,11 @@ from sqlalchemy import select
 
 from mos.alerts.models import Alert
 from mos.audit.models import AuditEvent
+from mos.community.whatsapp import CONTACT
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError
 from mos.core.storage import S3ObjectStore
+from mos.leads import api as leads_api
 from mos.leads import booking
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client
@@ -273,3 +275,31 @@ async def test_bookings_stay_in_their_organization(
     # A token changed by one letter is not ours.
     bad = ("A" if token[0] != "A" else "B") + token[1:]
     assert (await client.get(f"/api/v1/book/{bad}")).status_code == 404
+
+
+@pytest.mark.integration
+async def test_a_reply_may_offer_the_booking_link_to_a_lead_still_deciding(
+    t: Team, test_db: DbHandles
+) -> None:
+    lead = await a_lead(t)
+    author = f"{CONTACT}{lead['contact_id']}"
+
+    async def offered() -> str | None:
+        async with tenant_session(system(t), test_db.app_maker) as session:
+            return await leads_api.booking_link_for(
+                session, UUID(t.brand), channel="whatsapp", author_ref=author
+            )
+
+    # Not taking calls: nothing to offer.
+    assert await offered() is None
+    await t.made("owner", "PUT", "/lead-hunter/booking-times", {"taking": True, "hours": EVERY_DAY})
+    link = await t.made("marketer", "GET", f"/lead-hunter/leads/{lead['id']}/booking", None)
+    assert await offered() == link["url"]
+    # Someone else, or a lead who is lost: nothing.
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        stranger = await leads_api.booking_link_for(
+            session, UUID(t.brand), channel="instagram", author_ref="ig-nobody"
+        )
+    assert stranger is None
+    await t.made("marketer", "PATCH", f"/lead-hunter/leads/{lead['id']}", {"stage": "lost"})
+    assert await offered() is None

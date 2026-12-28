@@ -97,6 +97,7 @@ def upgrade() -> None:
         sa.Column("platform", sa.String(length=20), nullable=False),
         sa.Column("external_id", sa.String(length=100), nullable=False),
         sa.Column("permalink", sa.String(length=500), nullable=True),
+        sa.Column("thumbnail_url", sa.String(length=2000), nullable=True),
         sa.Column("opening_line", sa.String(length=200), nullable=False),
         sa.Column("kind", sa.String(length=10), nullable=False),
         sa.Column("duration_seconds", sa.Integer(), nullable=True),

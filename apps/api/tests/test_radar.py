@@ -124,6 +124,14 @@ async def test_standouts_are_found_explained_saved_and_planned(
     assert top["lift"]["inputs"]["usual_views"] is not None
     assert top["why"], "a standout says what was different about it"
     assert top["permalink"] is None  # demo videos link nowhere
+    assert top["thumbnail_url"] is None  # nor show a made-up picture
+    assert top["standout"] is True
+    # Every video of the account, newest first, each with its views and lift.
+    every = (await t.call("viewer", "GET", f"/radar-accounts/{watched['id']}/videos")).json()
+    assert len(every) == 18
+    assert all(v["views"] is not None for v in every)
+    assert [v["posted_at"] for v in every] == sorted((v["posted_at"] for v in every), reverse=True)
+    assert sum(v["standout"] for v in every) == 2
     assert top["data_realm"] == "demo"
 
     # An account without view counts has no standouts: unavailable, never 0.

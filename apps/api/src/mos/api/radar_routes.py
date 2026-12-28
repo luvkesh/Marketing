@@ -48,6 +48,10 @@ class RadarSparkOut(BaseModel):
     platform: str
     handle: str
     permalink: str | None
+    thumbnail_url: str | None = Field(
+        description="A still of the video from the platform; None when it gave none (demo "
+        "videos, Instagram images). Instagram's addresses expire: read the account again."
+    )
     opening_line: str
     kind: str
     duration_seconds: int | None
@@ -57,6 +61,7 @@ class RadarSparkOut(BaseModel):
     comments: int | None
     read_at: datetime
     lift: MetricValue
+    standout: bool
     why: list[RadarWhyOut]
     why_rule: str
     status: Literal["new", "kept", "dismissed"]
@@ -127,6 +132,7 @@ def spark_out(row: RadarVideo, owner: RadarAccount) -> RadarSparkOut:
         platform=row.platform,
         handle=owner.handle,
         permalink=row.permalink,
+        thumbnail_url=row.thumbnail_url,
         opening_line=row.opening_line,
         kind=row.kind,
         duration_seconds=row.duration_seconds,
@@ -136,6 +142,7 @@ def spark_out(row: RadarVideo, owner: RadarAccount) -> RadarSparkOut:
         comments=row.comments,
         read_at=row.read_at,
         lift=lift_value(row),
+        standout=row.standout,
         why=[RadarWhyOut(**w) for w in row.why],
         why_rule=spark.WHY_RULE,
         status=row.status,
@@ -174,6 +181,15 @@ async def watch_from_lists(s: Write, maker: Maker) -> Any:
 async def read_account(account_id: UUID, s: Write, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         return account_out(await service.read(session, s.ctx, s.brand_id, account_id))
+
+
+@router.get("/radar-accounts/{account_id}/videos", response_model=list[RadarSparkOut])
+async def list_account_videos(account_id: UUID, s: Read, maker: Maker) -> Any:
+    """Every kept video of one watched account, newest first, each with its views and lift
+    (``standout`` marks the ones taking off)."""
+    async with tenant_session(s.ctx, maker) as session:
+        owner, rows = await service.videos_of(session, s.brand_id, account_id)
+        return [spark_out(v, owner) for v in rows]
 
 
 @router.post("/radar-accounts/{account_id}/pause", response_model=RadarAccountOut)

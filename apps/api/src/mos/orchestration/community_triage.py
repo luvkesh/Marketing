@@ -26,9 +26,11 @@ from mos.agents.contracts import CommunityTriage as TriageAnswer
 from mos.agents.models import AgentExecution
 from mos.agents.runtime import InputContractError
 from mos.community import triage
-from mos.community.models import OPEN_TRIAGE, CommunityTriage
+from mos.community.first_hello_models import FirstHelloAnswer
+from mos.community.models import OPEN_TRIAGE, CommunityComment, CommunityTriage
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
+from mos.leads import api as leads
 from mos.orchestration import agent_tasks
 from mos.orchestration.types import CommunityTriageRequest, CommunityTriageStep
 from mos.reputation import first_hello as review_hello
@@ -156,7 +158,42 @@ async def record(
         review_hello.record_answer if row.kind == review_hello.KIND else triage.record_answer
     )
     row = await record_answer(session, ctx, row.id, execution.id, agent, output, datetime.now(UTC))
+    if row.kind != review_hello.KIND:
+        await _note_leads(session, ctx, row)
     return await _end(session, ctx, row)
+
+
+# What a First Hello answer tells Lead Hunter: someone who asks something may want to buy.
+# Lead Hunter's code still decides the lead's stage (mos.leads).
+ASKED: Final = "Asked a question that First Hello read on {channel}."
+
+
+async def _note_leads(session: AsyncSession, ctx: OrgContext, row: CommunityTriage) -> None:
+    """Once First Hello has decided its replies, each comment the community manager called a
+    question is noted to Lead Hunter as a buying signal. A note that cannot be kept is left
+    out: it never stops the reply."""
+    if not row.auto:
+        return
+    asked = await session.execute(
+        select(FirstHelloAnswer.comment_id, CommunityComment.channel)
+        .join(CommunityComment, CommunityComment.id == FirstHelloAnswer.comment_id)
+        .where(FirstHelloAnswer.triage_id == row.id, FirstHelloAnswer.category == "question")
+    )
+    for comment_id, channel in asked:
+        if comment_id is None:
+            continue  # a review (it has no comment)
+        try:
+            async with session.begin_nested():
+                await leads.note_signal(
+                    session,
+                    ctx,
+                    row.brand_id,
+                    comment_id=comment_id,
+                    reason=ASKED.format(channel=channel.replace("_", " ").capitalize()),
+                    now=datetime.now(UTC),
+                )
+        except ProblemError:
+            continue
 
 
 async def fail(

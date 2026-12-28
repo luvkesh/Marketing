@@ -16,7 +16,6 @@ from mos.core.db import tenant_session
 from mos.leads import booking, crm, hunter, hunter_models, scoring, service, signals, stages
 from mos.leads.models import CrmSync
 from mos.measurement.values import MetricValue
-from mos.paylinks import tokens
 from mos.vault.secrets import Keyring, opened
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["leads"])
@@ -333,10 +332,7 @@ class HuntedLeadPatch(BaseModel):
 
 
 def booking_url(settings: Settings, lead: hunter_models.Lead) -> str:
-    token = tokens.token(
-        settings.payment_link_token_key, lead.organization_id, lead.id, tokens.BOOK_PURPOSE
-    )
-    return f"{settings.web_base}/book/{token}"
+    return booking.url_for(settings, lead)
 
 
 async def _hunted(

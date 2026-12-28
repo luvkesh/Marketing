@@ -169,7 +169,7 @@ async def listed(
     return list(rows)
 
 
-def _post_text(publication: Publication | None) -> str | None:
+def post_text(publication: Publication | None) -> str | None:
     """The copy we published, as one text (the post the comment is on)."""
     if publication is None:
         return None
@@ -217,7 +217,7 @@ async def agent_input(session: AsyncSession, row: CommunityTriage) -> TriageRequ
                 ref=str(c.id),
                 channel=c.channel,
                 text=c.text,
-                post_text=_post_text(publications.get(c.publication_id))
+                post_text=post_text(publications.get(c.publication_id))
                 if c.publication_id is not None
                 else None,
                 reply_limit=reply_limit(c.channel),

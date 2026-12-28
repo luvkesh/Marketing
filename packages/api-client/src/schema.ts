@@ -4363,6 +4363,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/daily-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Daily Page
+         * @description Today's morning page. Read-only: nothing is stored or audited.
+         */
+        get: operations["daily_page_api_v1_orgs__org_id__brands__brand_id__daily_page_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes": {
         parameters: {
             query?: never;
@@ -5132,7 +5152,8 @@ export interface paths {
         };
         /**
          * List First Hello Answers
-         * @description What First Hello did with each comment, newest first (at most 200).
+         * @description What First Hello did with each comment, newest first (at most 200), with the
+         *     comment's words and how long the reply took.
          */
         get: operations["list_first_hello_answers_api_v1_orgs__org_id__brands__brand_id__first_hello_answers_get"];
         put?: never;
@@ -20718,6 +20739,71 @@ export interface components {
             /** Returning */
             returning: number;
         };
+        /** DailyPageOut */
+        DailyPageOut: {
+            /**
+             * Actions
+             * @description At most three things to do today.
+             */
+            actions: components["schemas"]["ReviewActionOut"][];
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Day
+             * Format: date
+             * @description Yesterday: the day the numbers are for.
+             */
+            day: string;
+            /**
+             * Day Before
+             * Format: date
+             * @description The day each number is set against.
+             */
+            day_before: string;
+            /**
+             * Made At
+             * Format: date-time
+             */
+            made_at: string;
+            /** Method */
+            method: string;
+            /**
+             * Numbers
+             * @description KPIs, ad spend and orders: each with key, kind, label and its numbers for yesterday and day_before (and the change) as MetricValue envelopes.
+             */
+            numbers: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Posts
+             * @description Yesterday's published posts, most seen first, each with its impressions as a MetricValue (unavailable until the platform sends them).
+             */
+            posts: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Sales By Channel
+             * @description Yesterday's orders by where the customer came from (last visit), with status, reason and limitations; sales as MetricValue envelopes.
+             */
+            sales_by_channel: {
+                [key: string]: unknown;
+            };
+            /** Timezone */
+            timezone: string;
+            /**
+             * Today
+             * Format: date
+             * @description Today, in the brand's time zone.
+             */
+            today: string;
+            /**
+             * Waiting
+             * @description Counted now: approvals waiting, unfinished bookings, new ideas.
+             */
+            waiting: {
+                [key: string]: unknown;
+            }[];
+        };
         /** DataExportOut */
         DataExportOut: {
             /**
@@ -22520,10 +22606,20 @@ export interface components {
              */
             id: string;
             /**
+             * Post Text
+             * @description The copy of the brand's post the comment is on, when we published it.
+             */
+            post_text: string | null;
+            /**
              * Reason
              * @description Why a person answers, or why nothing was sent.
              */
             reason: string | null;
+            /**
+             * Replied In Seconds
+             * @description Seconds from the comment to the reply confirmed by the platform (with the wait for the next read of the comments); null until it was sent.
+             */
+            replied_in_seconds: number | null;
             /**
              * Reply Id
              * @description The reply asked of the Action Gateway, if any.
@@ -22534,6 +22630,11 @@ export interface components {
              * @enum {string}
              */
             status: "replied" | "suggested" | "handed_off" | "skipped";
+            /**
+             * Text
+             * @description The comment's words.
+             */
+            text: string;
         };
         /** FirstHelloChannelOut */
         FirstHelloChannelOut: {
@@ -22587,6 +22688,8 @@ export interface components {
              * @description Comments handed to a person.
              */
             handed_off: number;
+            /** @description The median time, in seconds, from a comment to First Hello's reply confirmed by the platform, over the replies confirmed in the last 24 hours. It includes the wait for the account's next read of its comments. Unavailable when none was sent. */
+            median_reply_seconds: components["schemas"]["MetricValue"];
             /**
              * Replied
              * @description Replies asked of the Action Gateway in the last 24 hours.
@@ -47656,6 +47759,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CustomerGroupMembersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    daily_page_api_v1_orgs__org_id__brands__brand_id__daily_page_get: {
+        parameters: {
+            query?: {
+                realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyPageOut"];
                 };
             };
             /** @description Validation Error */

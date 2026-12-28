@@ -19721,6 +19721,102 @@
         "title": "CustomersOut",
         "type": "object"
       },
+      "DailyPageOut": {
+        "properties": {
+          "actions": {
+            "description": "At most three things to do today.",
+            "items": {
+              "$ref": "#/components/schemas/ReviewActionOut"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "day": {
+            "description": "Yesterday: the day the numbers are for.",
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "day_before": {
+            "description": "The day each number is set against.",
+            "format": "date",
+            "title": "Day Before",
+            "type": "string"
+          },
+          "made_at": {
+            "format": "date-time",
+            "title": "Made At",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "numbers": {
+            "description": "KPIs, ad spend and orders: each with key, kind, label and its numbers for yesterday and day_before (and the change) as MetricValue envelopes.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "posts": {
+            "description": "Yesterday's published posts, most seen first, each with its impressions as a MetricValue (unavailable until the platform sends them).",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Posts",
+            "type": "array"
+          },
+          "sales_by_channel": {
+            "additionalProperties": true,
+            "description": "Yesterday's orders by where the customer came from (last visit), with status, reason and limitations; sales as MetricValue envelopes.",
+            "title": "Sales By Channel",
+            "type": "object"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "today": {
+            "description": "Today, in the brand's time zone.",
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          },
+          "waiting": {
+            "description": "Counted now: approvals waiting, unfinished bookings, new ideas.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Waiting",
+            "type": "array"
+          }
+        },
+        "required": [
+          "today",
+          "day",
+          "day_before",
+          "timezone",
+          "method",
+          "data_realm",
+          "numbers",
+          "posts",
+          "sales_by_channel",
+          "waiting",
+          "actions",
+          "made_at"
+        ],
+        "title": "DailyPageOut",
+        "type": "object"
+      },
       "DataExportOut": {
         "properties": {
           "created_at": {
@@ -24235,6 +24331,18 @@
             "title": "Id",
             "type": "string"
           },
+          "post_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The copy of the brand's post the comment is on, when we published it.",
+            "title": "Post Text"
+          },
           "reason": {
             "anyOf": [
               {
@@ -24246,6 +24354,18 @@
             ],
             "description": "Why a person answers, or why nothing was sent.",
             "title": "Reason"
+          },
+          "replied_in_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Seconds from the comment to the reply confirmed by the platform (with the wait for the next read of the comments); null until it was sent.",
+            "title": "Replied In Seconds"
           },
           "reply_id": {
             "anyOf": [
@@ -24269,6 +24389,11 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "text": {
+            "description": "The comment's words.",
+            "title": "Text",
+            "type": "string"
           }
         },
         "required": [
@@ -24278,11 +24403,14 @@
           "status",
           "category",
           "confidence",
+          "text",
+          "post_text",
           "answer",
           "handoff_code",
           "reason",
           "agent_ref",
           "reply_id",
+          "replied_in_seconds",
           "data_realm",
           "created_at"
         ],
@@ -24399,6 +24527,10 @@
             "title": "Handed Off",
             "type": "integer"
           },
+          "median_reply_seconds": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "The median time, in seconds, from a comment to First Hello's reply confirmed by the platform, over the replies confirmed in the last 24 hours. It includes the wait for the account's next read of its comments. Unavailable when none was sent."
+          },
           "replied": {
             "description": "Replies asked of the Action Gateway in the last 24 hours.",
             "title": "Replied",
@@ -24419,7 +24551,8 @@
           "replied",
           "suggested",
           "handed_off",
-          "skipped"
+          "skipped",
+          "median_reply_seconds"
         ],
         "title": "FirstHelloTodayOut",
         "type": "object"
@@ -84261,6 +84394,79 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/daily-page": {
+      "get": {
+        "description": "Today's morning page. Read-only: nothing is stored or audited.",
+        "operationId": "daily_page_api_v1_orgs__org_id__brands__brand_id__daily_page_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Daily Page",
+        "tags": [
+          "weekly review"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes": {
       "get": {
         "description": "The notes on the content the version belongs to (the brief's master content, or one\nchannel format of it), oldest first.",
@@ -87582,7 +87788,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello-answers": {
       "get": {
-        "description": "What First Hello did with each comment, newest first (at most 200).",
+        "description": "What First Hello did with each comment, newest first (at most 200), with the\ncomment's words and how long the reply took.",
         "operationId": "list_first_hello_answers_api_v1_orgs__org_id__brands__brand_id__first_hello_answers_get",
         "parameters": [
           {

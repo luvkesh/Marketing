@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     recovery_interval_minutes: int = Field(default=15, ge=1, le=60)
     # How often Results' daily readings of the brand's orders are brought up to date.
     order_readings_interval_hours: int = Field(default=3, ge=1, le=24)
+    # How often comments are read between scheduled rounds while a brand has First Hello on
+    # (AccountSync fast reads): the most a new comment waits before First Hello sees it.
+    first_hello_read_seconds: int = Field(default=120, ge=30, le=3_600)
     # Decision scoring (backlog 8.2.2): how much a candidate must beat keeping a campaign as
     # it is by (in weighted standard errors), in two evaluations in a row, to be proposed.
     optimization_switch_margin: Decimal = Field(default=Decimal("1.0"), ge=0, le=100)

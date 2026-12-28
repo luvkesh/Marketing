@@ -631,6 +631,8 @@ class ScheduledSync:
     window: SyncWindow | None
     interval_hours: int
     data_source_id: UUID | None
+    # Read every couple of minutes up to today (``CapabilityProfile.fast_resources``).
+    fast_resources: tuple[str, ...] = ()
 
 
 async def scheduled_sync(
@@ -659,6 +661,7 @@ async def scheduled_sync(
         window,
         profile.sync_interval_hours,
         source.id,
+        profile.fast_resources,
     )
 
 

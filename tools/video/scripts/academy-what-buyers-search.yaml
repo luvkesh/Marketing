@@ -14,6 +14,7 @@ fixture: demo-business
 music: bright
 narrator: michael
 icon: search
+title_after: listen
 sources:
   - { title: "Google India Team: Decoding India's two-speed festive shopper (blog.google, 8 Oct 2026; Google-commissioned Ipsos Shopping Moments Study, India, Sept-Nov 2025, n=2450; read 22 Dec 2026)", url: "https://blog.google/intl/en-in/products/google-companies/decoding-indias-two-speed-festive-shopper-how-ai-search-and-youtube-drive-the-cart/" }
 
@@ -24,33 +25,54 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "India's festive shoppers", hi: "भारत के त्योहारी ख़रीदार" }
-            title: { en: "Before they buy, they search", hi: "ख़रीदने से पहले, खोज" }
-            value: 8
-            suffix: { en: "+", hi: "+" }
-            label: { en: "online searches on average, and nearly eight videos", hi: "औसतन ऑनलाइन खोजें, और क़रीब आठ वीडियो" }
-            accent: { en: "nearly eight videos", hi: "क़रीब आठ वीडियो" }
-            source: "Ipsos Shopping Moments Study for Google, India, Sept-Nov 2025 (shoppers who explore before buying)"
-            line: 0
-            bars:
-              - { label: { en: "Online searches", hi: "ऑनलाइन खोजें" }, value: 8, text: { en: "over 8", hi: "8 से ज़्यादा" }, best: true, line: 0 }
-              - { label: { en: "Videos watched", hi: "देखे गए वीडियो" }, value: 8, text: { en: "nearly 8", hi: "क़रीब 8" }, line: 0 }
+            set: bedroom
+            tag: { en: "Ipsos for Google, India, Sept–Nov 2025", hi: "Google के लिए Ipsos, भारत, सितंबर–नवंबर 2025" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 0, word: { en: eight online searches, hi: आठ से ज़्यादा }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: customer-student, x: 18, y: 97, h: 66, enter: left, acts: [{ do: hop, line: 0, word: { en: nearly eight videos, hi: आठ वीडियो }, amt: 3 }],
+                  tall: { x: 26, y: 92, h: 46 }, square: { x: 16, y: 98, h: 50 } }
+              - { art: phone-big, x: 40, y: 80, h: 30, enter: rise, idle: none, acts: [{ do: glow, line: 0, word: { en: eight online searches, hi: आठ से ज़्यादा }, to: 0.8 }],
+                  tall: { x: 50, y: 74, h: 22 }, square: { x: 40, y: 80, h: 24 } }
+            words:
+              - { kind: count, line: 0, word: { en: eight online searches, hi: आठ से ज़्यादा }, after: -0.2, to: 8, suffix: "+", dur: 1.0, label: { en: "online searches, on average", hi: "ऑनलाइन खोजें, औसतन" }, x: 70, y: 26,
+                  tall: { x: 50, y: 26 }, square: { x: 68, y: 22 } }
+              - { kind: count, line: 0, word: { en: nearly eight videos, hi: आठ वीडियो }, after: -0.2, to: 8, prefix: "~", dur: 0.8, label: { en: "videos watched", hi: "वीडियो देखे" }, x: 70, y: 52,
+                  tall: { x: 50, y: 45 }, square: { x: 68, y: 50 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: eight online searches, hi: आठ से ज़्यादा }, after: 0.1, n: 8, cols: 4, dur: 1.6, from: [40, 70], wall: [56, 64, 40, 22], tall: { from: [50, 66], wall: [12, 54, 76, 12] }, square: { wall: [50, 64, 46, 18] } }
+            shade:
+              - { side: right, amt: 0.4, reach: 70, tall: { side: top, reach: 60 } }
         say:
-          - en: In India, festive shoppers who explore before they buy, average over eight online searches, and nearly eight videos. Ipsos counted, in a study for Google.
-            hi: भारत में त्योहारों पर जो लोग ख़रीदने से पहले छानबीन करते हैं, वे औसतन आठ से ज़्यादा बार ऑनलाइन खोजते हैं, और क़रीब आठ वीडियो देखते हैं। यह गिनती Ipsos ने Google के लिए की।
-            speak: { en: "In India, festive shoppers who explore before they buy, average over eight online searches, and nearly eight videos. [Ipsos](/ˈɪpsɒs/) counted, in a study for Google.", hi: "भारत में त्योहारों पर जो लोग ख़रीदने से पहले छानबीन करते हैं, वे औसतन आठ से ज़्यादा बार ऑनलाइन खोजते हैं, और क़रीब आठ वीडियो देखते हैं। यह गिनती इप्सोस ने गूगल के लिए की।" }
+          - en: Over eight online searches, and nearly eight videos. That is the average for festive shoppers in India who explore before they buy. Ipsos counted, in a study for Google.
+            hi: आठ से ज़्यादा ऑनलाइन खोजें, और क़रीब आठ वीडियो। भारत में त्योहारों पर ख़रीदने से पहले छानबीन करने वाले लोग औसतन इतना करते हैं। यह गिनती Ipsos ने Google के लिए की।
+            speak: { en: "Over eight online searches, and nearly eight videos. That is the average for festive shoppers in India who explore before they buy. [Ipsos](/ˈɪpsɒs/) counted, in a study for Google.", hi: "आठ से ज़्यादा ऑनलाइन खोजें, और क़रीब आठ वीडियो। भारत में त्योहारों पर ख़रीदने से पहले छानबीन करने वाले लोग औसतन इतना करते हैं। यह गिनती इप्सोस ने गूगल के लिए की।" }
       - id: listen
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Every search", hi: "हर खोज" }
-            lines:
-              - { text: { en: "A customer, saying", hi: "ग्राहक बता रहा है," }, line: 0 }
-              - { text: { en: "what they want.", hi: "उसे क्या चाहिए।" }, accent: { en: what they want, hi: उसे क्या चाहिए }, line: 0 }
-              - { text: { en: "Have you ever read yours?", hi: "क्या आपने कभी अपनी पढ़ी हैं?" }, line: 1 }
+            set: helpdesk
+            tag: { en: "Example searches", hi: "उदाहरण की खोजें" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: support-agent, x: 18, y: 97, h: 66, enter: pop, acts: [{ do: tilt, line: 0, word: { en: own words, hi: अपने ही }, rot: -5 }, { do: tilt, line: 1, rot: 0 }, { do: hop, line: 1, word: { en: your own customers, hi: अपने ग्राहकों }, amt: 4 }],
+                  tall: { x: 26, y: 92, h: 46 }, square: { x: 16, y: 98, h: 50 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: telling you, hi: बता रहा }, after: -0.2, text: { en: "munnar with kids in may", hi: "मई में बच्चों के साथ मुन्नार" }, x: 60, y: 26, w: 46, size: 4.4,
+                  tall: { x: 56, y: 22, w: 70 }, square: { x: 60, y: 24, w: 52, size: 3.8 } }
+              - { kind: bubble, line: 0, word: { en: own words, hi: अपने ही }, after: -0.1, text: { en: "is the hotel pool safe for toddlers", hi: "क्या होटल का पूल छोटे बच्चों के लिए सुरक्षित है" }, x: 72, y: 44, w: 50, size: 4.4,
+                  tall: { x: 60, y: 36, w: 70 }, square: { x: 66, y: 42, w: 56, size: 3.8 } }
+              - { kind: bubble, line: 0, word: { en: what they want, hi: क्या चाहिए }, after: -0.2, text: { en: "goa family package all included", hi: "गोवा फ़ैमिली पैकेज सब शामिल" }, x: 58, y: 64, w: 46, size: 4.4,
+                  tall: { x: 52, y: 50, w: 70 }, square: { x: 58, y: 60, w: 52, size: 3.8 } }
+              - { kind: stamp, style: board, tone: gold, line: 1, word: { en: read, hi: पढ़ी }, after: 0.1, text: { en: "Read yours yet?", hi: "अपनी पढ़ीं?" }, x: 64, y: 80, size: 4.4,
+                  tall: { x: 50, y: 64, size: 3.7 }, square: { x: 60, y: 78, size: 3.4 } }
+            shade:
+              - { side: right, amt: 0.4, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: Every one of those searches is a customer telling you, in their own words, what they want.
             hi: उनकी हर खोज में ग्राहक अपने ही शब्दों में बता रहा है कि उसे क्या चाहिए।
@@ -60,14 +82,33 @@ chapters:
       - id: sunrise
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Sunrise Holidays, this season", hi: "Sunrise Holidays, इस सीज़न" }
-            steps:
-              - { icon: target, title: { en: "30 family bookings", hi: "30 फ़ैमिली बुकिंग" }, note: { en: "May trips, by 15 April", hi: "मई की ट्रिप, 15 अप्रैल तक" }, best: true, line: 0 }
-              - { icon: search, title: { en: "Parents are searching", hi: "माता-पिता खोज रहे हैं" }, note: { en: "In Pune and Mumbai, right now", hi: "पुणे और मुंबई में, इसी वक़्त" }, line: 1 }
-              - { icon: ai-team, title: { en: "AI keyword analyst", hi: "AI कीवर्ड एनालिस्ट" }, note: { en: "Reads the searches for you", hi: "आपके लिए खोजें पढ़ता है" }, line: 2 }
-            source: "Example business"
+            set: shop
+            set_at: { y: 12 }
+            drift: 0
+            camera:
+              - { x: 50, y: 22, zoom: 1.4 }
+              - { line: 0, word: { en: thirty family bookings, hi: तीस फ़ैमिली }, x: 50, y: 50, zoom: 1.0, dur: 1.6 }
+            cast:
+              - { art: priya, x: 16, y: 97, h: 62, line: 0, word: { en: thirty family bookings, hi: तीस फ़ैमिली }, after: 0.4, enter: left, acts: [{ do: hop, line: 0, word: { en: thirty family bookings, hi: तीस फ़ैमिली }, after: 1.2, amt: 4 }],
+                  tall: { x: 24, y: 84, h: 56 }, square: { x: 16, y: 98, h: 50 } }
+              - { art: hero-search, x: 84, y: 97, h: 62, line: 2, word: { en: keyword analyst, hi: कीवर्ड एनालिस्ट }, after: -0.3, enter: right, acts: [{ do: hop, line: 2, word: { en: does the reading, hi: पढ़ने का }, amt: 4 }],
+                  tall: { x: 76, y: 84, h: 52 }, square: { x: 84, y: 98, h: 48 } }
+            words:
+              - { kind: count, line: 0, word: { en: thirty family bookings, hi: तीस फ़ैमिली }, after: 0.1, to: 30, dur: 1.0, label: { en: "family bookings by 15 April", hi: "फ़ैमिली बुकिंग, 15 अप्रैल तक" }, x: 52, y: 46, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 46 }, square: { x: 52, y: 46 } }
+              - { kind: card, line: 1, word: { en: parents in Pune, hi: टाइप कर }, after: -0.2, icon: search, text: { en: "Parents in Pune and Mumbai, searching right now", hi: "पुणे और मुंबई के माता-पिता, इसी वक़्त खोजते हुए" }, x: 52, y: 46, w: 70, size: 4.6, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 46, w: 84, size: 4.4 }, square: { x: 52, y: 46, w: 64, size: 4 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 2, word: { en: sharp question, hi: सही सवाल }, after: 0.1, text: { en: "Ask sharp. Judge the answer.", hi: "सही सवाल। जवाब की परख।" }, x: 52, y: 52, size: 4.8, rot: -3,
+                  tall: { x: 50, y: 46, size: 3.9 }, square: { x: 52, y: 50, size: 3.8 } }
+            fx:
+              - { fx: lamp, on_set: true, line: 0, after: 0.3, at: [30.4, 11.5], size: 13 }
+              - { fx: lamp, on_set: true, line: 0, after: 0.55, at: [49.8, 11.5], size: 13 }
+              - { fx: lamp, on_set: true, line: 0, after: 0.8, at: [68.6, 11.5], size: 13 }
+              - { fx: paint, on_set: true, line: 0, word: { en: Sunrise, hi: Sunrise }, after: -0.15, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
+            shade:
+              - { side: all, line: 1, amt: 0.26 }
         say:
           - en: You know your customer groups now. Sunrise Holidays needs thirty family bookings for May trips, by the fifteenth of April.
             hi: अपने ग्राहक समूह अब आप जानते हैं। Sunrise Holidays को पंद्रह अप्रैल तक, मई की ट्रिप के लिए तीस फ़ैमिली बुकिंग चाहिए।
@@ -85,15 +126,34 @@ chapters:
       - id: four-intents
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Four reasons people search", hi: "लोग खोजते क्यों हैं, चार वजहें" }
-            items:
-              - { icon: lightbulb, text: { en: "Informational: “best time to visit Munnar”", hi: "Informational: “मुन्नार जाने का सबसे अच्छा समय”" }, accent: { en: Informational, hi: Informational }, tone: do, line: 0 }
-              - { icon: list-checks, text: { en: "Commercial: “Munnar family package price”", hi: "Commercial: “मुन्नार फ़ैमिली पैकेज का दाम”" }, accent: { en: Commercial, hi: Commercial }, tone: do, line: 1 }
-              - { icon: shopping-bag, text: { en: "Transactional: “book Munnar trip 3 days”", hi: "Transactional: “मुन्नार ट्रिप 3 दिन बुक”" }, accent: { en: Transactional, hi: Transactional }, tone: do, line: 2 }
-              - { icon: compass, text: { en: "Navigational: “Sunrise Holidays Pune”", hi: "Navigational: “Sunrise Holidays पुणे”" }, accent: { en: Navigational, hi: Navigational }, tone: do, line: 3 }
-            source: "Example searches. The four names are the ones AutoGrow X shows."
+            set: hills
+            tag: { en: "Example searches; the four names AutoGrow X shows", hi: "उदाहरण खोजें; AutoGrow X में दिखने वाले चार नाम" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: minibus, x: 8, y: 92, h: 22, enter: left, acts: [
+                    { do: move, line: 0, word: { en: Informational, hi: Informational }, x: 20, dur: 0.9 },
+                    { do: move, line: 1, x: 42, dur: 0.9 },
+                    { do: move, line: 2, x: 64, dur: 0.9 },
+                    { do: move, line: 3, x: 86, dur: 0.9 } ],
+                  tall: { x: 10, y: 90, h: 12, acts: [{ do: move, line: 0, word: { en: Informational, hi: Informational }, x: 20, dur: 0.9 }, { do: move, line: 1, x: 40, dur: 0.9 }, { do: move, line: 2, x: 60, dur: 0.9 }, { do: move, line: 3, x: 80, dur: 0.9 }] }, square: { x: 8, y: 94, h: 16 } }
+              - { art: icon-lightbulb, x: 20, y: 64, h: 13, line: 0, word: { en: Informational, hi: Informational }, enter: drop, idle: none, tall: { x: 30, y: 52, h: 9 }, square: { x: 30, y: 52, h: 9 } }
+              - { art: icon-list-checks, x: 42, y: 64, h: 13, line: 1, enter: drop, idle: none, tall: { x: 70, y: 52, h: 9 }, square: { x: 70, y: 52, h: 9 } }
+              - { art: icon-shopping-bag, x: 64, y: 64, h: 13, line: 2, enter: drop, idle: none, tall: { x: 30, y: 72, h: 9 }, square: { x: 30, y: 72, h: 9 } }
+              - { art: icon-compass, x: 86, y: 64, h: 13, line: 3, enter: drop, idle: none, acts: [{ do: dim, line: 3, word: { en: not new demand, hi: नई माँग }, to: 0.5 }], tall: { x: 70, y: 72, h: 9 }, square: { x: 70, y: 72, h: 9 } }
+            words:
+              - { kind: line, line: 0, word: { en: Informational, hi: Informational }, after: 0.1, text: { en: "Learning", hi: "जानकारी" }, accent: { en: Learning, hi: जानकारी }, x: 20, y: 47, w: 22, size: 4, tall: { x: 30, y: 42, w: 40 }, square: { x: 30, y: 40, w: 36, size: 3.4 } }
+              - { kind: line, line: 1, after: 0.2, text: { en: "Comparing", hi: "तुलना" }, accent: { en: Comparing, hi: तुलना }, x: 42, y: 47, w: 22, size: 4, tall: { x: 70, y: 42, w: 40 }, square: { x: 70, y: 40, w: 36, size: 3.4 } }
+              - { kind: line, line: 2, after: 0.2, text: { en: "Booking", hi: "बुकिंग" }, accent: { en: Booking, hi: बुकिंग }, x: 64, y: 47, w: 22, size: 4, tall: { x: 30, y: 62, w: 40 }, square: { x: 30, y: 60, w: 36, size: 3.4 } }
+              - { kind: line, line: 3, after: 0.2, text: { en: "By your name", hi: "आपके नाम से" }, accent: { en: By your name, hi: आपके नाम से }, x: 86, y: 47, w: 22, size: 4, tall: { x: 70, y: 62, w: 40 }, square: { x: 70, y: 60, w: 36, size: 3.4 } }
+              - { kind: bubble, line: 0, word: { en: Best time, hi: सबसे अच्छा }, after: -0.2, text: { en: "best time to visit Munnar", hi: "मुन्नार जाने का सबसे अच्छा समय" }, x: 50, y: 24, w: 60, size: 4.6, until: { line: 1, after: -0.15 }, tall: { w: 80 }, square: { w: 60, size: 4 } }
+              - { kind: bubble, line: 1, after: 0.3, text: { en: "Munnar family package price", hi: "मुन्नार फ़ैमिली पैकेज का दाम" }, x: 50, y: 24, w: 60, size: 4.6, until: { line: 2, after: -0.15 }, tall: { w: 80 }, square: { w: 60, size: 4 } }
+              - { kind: bubble, line: 2, after: 0.3, text: { en: "book Munnar trip 3 days", hi: "मुन्नार ट्रिप 3 दिन बुक" }, x: 50, y: 24, w: 60, size: 4.6, until: { line: 3, after: -0.15 }, tall: { w: 80 }, square: { w: 60, size: 4 } }
+              - { kind: bubble, line: 3, after: 0.3, text: { en: "Sunrise Holidays Pune", hi: "Sunrise Holidays पुणे" }, x: 50, y: 24, w: 60, size: 4.6, tall: { w: 80 }, square: { w: 60, size: 4 } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: The reason behind a search is called its intent, and there are four kinds. Informational. Someone is learning. Best time to visit Munnar.
             hi: खोज के पीछे की वजह को इंटेंट कहते हैं, और यह चार तरह का होता है। Informational। कोई जानकारी ले रहा है। मुन्नार जाने का सबसे अच्छा समय।
@@ -110,23 +170,31 @@ chapters:
       - id: the-gap
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            side: left
-            kicker: { en: "Example search", hi: "उदाहरण खोज" }
-            title: { en: "Who answers this parent?", hi: "इन माता-पिता को जवाब कौन देता है?" }
-            platform: google
-            format: search
-            query: { en: munnar family package price, hi: munnar family package price }
-            results:
-              - { url: "bigtripportal.example › munnar", title: { en: "Munnar family packages: prices for 4", hi: "मुन्नार फ़ैमिली पैकेज: 4 लोगों के दाम" }, snippet: { en: "3 nights, 2 adults and 2 kids. Compare stays and cabs…", hi: "3 रातें, 2 बड़े और 2 बच्चे। ठहरने और कैब की तुलना…" }, line: 1 }
-              - { url: "hillstays.example › packages", title: { en: "Munnar with kids: full price list", hi: "बच्चों के साथ मुन्नार: पूरी प्राइस लिस्ट" }, snippet: { en: "What is included, what costs extra, updated weekly…", hi: "क्या शामिल है, क्या अलग से, हर हफ़्ते अपडेट…" }, line: 1 }
-              - { url: "tripcompare.example › kerala", title: { en: "Kerala family trip cost, added up", hi: "केरल फ़ैमिली ट्रिप का पूरा ख़र्च" }, snippet: { en: "Stay, cab, meals and tickets in one table…", hi: "ठहरना, कैब, खाना और टिकट, एक ही टेबल में…" }, line: 1 }
-            callouts:
-              - { icon: list-checks, text: { en: "Commercial: a family comparing prices", hi: "Commercial: दाम की तुलना करता परिवार" }, accent: { en: Commercial, hi: Commercial }, line: 0 }
-              - { icon: search, text: { en: "Three sites answer. Sunrise is not one", hi: "तीन साइटें जवाब देती हैं। Sunrise नहीं" }, accent: { en: Sunrise is not one, hi: Sunrise नहीं }, line: 1 }
-              - { icon: target, text: { en: "A gap you can fill", hi: "एक कमी, जो आप भर सकते हैं" }, line: 2 }
-            source: "Example search, made-up sites"
+            set: road
+            tag: { en: "Example search, made-up sites", hi: "उदाहरण खोज, गढ़ी हुई साइटें" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: customer-mum, x: 14, y: 97, h: 62, enter: left, acts: [{ do: hop, line: 0, word: { en: close to booking, hi: बुकिंग के क़रीब }, amt: 4 }, { do: tilt, line: 1, word: { en: not even in the race, hi: दौड़ में }, rot: -5 }],
+                  tall: { x: 22, y: 92, h: 42 }, square: { x: 12, y: 98, h: 46 } }
+              - { art: minibus, x: 40, y: 70, h: 14, line: 1, word: { en: Three other sites, hi: तीन दूसरी }, after: -0.1, enter: right, acts: [{ do: move, line: 1, word: { en: price list, hi: प्राइस लिस्ट }, x: 54, dur: 1.2 }], tall: { x: 50, y: 56, h: 9 }, square: { x: 40, y: 70, h: 10 } }
+              - { art: minibus, x: 50, y: 80, h: 18, line: 1, word: { en: Three other sites, hi: तीन दूसरी }, after: 0.1, enter: right, acts: [{ do: move, line: 1, word: { en: price list, hi: प्राइस लिस्ट }, x: 66, dur: 1.2 }], tall: { x: 56, y: 68, h: 11 }, square: { x: 50, y: 80, h: 13 } }
+              - { art: minibus, x: 62, y: 92, h: 22, line: 1, word: { en: Three other sites, hi: तीन दूसरी }, after: 0.3, enter: right, acts: [{ do: move, line: 1, word: { en: price list, hi: प्राइस लिस्ट }, x: 80, dur: 1.2 }], tall: { x: 62, y: 82, h: 14 }, square: { x: 62, y: 92, h: 16 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: Munnar family package price, hi: मुन्नार फ़ैमिली }, after: -0.3, text: { en: "munnar family package price", hi: "munnar family package price" }, x: 30, y: 30, w: 46, size: 4.4,
+                  tall: { x: 50, y: 40, w: 64 }, square: { x: 32, y: 30, w: 50, size: 3.8 } }
+              - { kind: stamp, tone: gold, line: 0, word: { en: close to booking, hi: बुकिंग के क़रीब }, text: { en: "Commercial: comparing", hi: "Commercial: तुलना" }, x: 70, y: 30, size: 5.6, rot: -5, until: { line: 1, after: -0.15 },
+                  tall: { x: 56, y: 22, size: 4.6 }, square: { x: 58, y: 22, size: 4 } }
+              - { kind: stamp, tone: bad, line: 1, word: { en: not even in the race, hi: दौड़ में }, after: 0.1, text: { en: "Sunrise: not in the race", hi: "Sunrise: दौड़ में ही नहीं" }, x: 70, y: 30, size: 5.6, rot: -5, until: { line: 2, after: -0.15 },
+                  tall: { x: 56, y: 22, size: 4.6 }, square: { x: 58, y: 22, size: 4 } }
+              - { kind: stamp, tone: good, line: 2, word: { en: gap you can fill, hi: कमी जो }, after: 0.1, text: { en: "A gap you can fill", hi: "एक कमी, जो आप भर सकते हैं" }, x: 66, y: 34, size: 6, rot: -5,
+                  tall: { x: 56, y: 26, size: 4.8 }, square: { x: 62, y: 30, size: 4.6 } }
+            fx:
+              - { fx: dust, line: 1, word: { en: price list, hi: प्राइस लिस्ट }, after: 0.6, at: [72, 92], tall: { at: [66, 84] } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: Why does intent matter? Take one commercial search. Munnar family package price. That parent is comparing, and close to booking.
             hi: इंटेंट से फ़र्क़ क्या पड़ता है? एक Commercial खोज लीजिए। मुन्नार फ़ैमिली पैकेज का दाम। ये माता-पिता तुलना कर रहे हैं, और बुकिंग के क़रीब हैं।
@@ -144,21 +212,29 @@ chapters:
       - id: weak-strong
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two questions for the keyword analyst", hi: "कीवर्ड एनालिस्ट से दो सवाल" }
-            left:
-              label: { en: Vague, hi: अधूरा }
-              text: { en: "“What are our best keywords?”", hi: "“हमारे सबसे अच्छे कीवर्ड कौन-से हैं?”" }
-              note: { en: "Best for what?", hi: "अच्छे किस काम के लिए?" }
-              line: 0
-            right:
-              label: { en: Directed, hi: साफ़ दिशा }
-              text: { en: "“Which searches show families comparing holiday packages, and which have no page of ours to land on?”", hi: "“कौन-सी खोजें दिखाती हैं कि परिवार हॉलिडे पैकेज की तुलना कर रहे हैं, और किनके लिए हमारा कोई पेज नहीं है?”" }
-              accent: { en: "no page of ours", hi: "हमारा कोई पेज नहीं" }
-              line: 1
-            verdict: { text: { en: "Who, what stage, what gap", hi: "कौन, किस मोड़ पर, कौन-सी कमी" }, line: 2 }
-            source: "Example question"
+            set: lab
+            tag: { en: "Example questions", hi: "उदाहरण के सवाल" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-search, x: 16, y: 97, h: 66, enter: pop, acts: [{ do: shake, line: 0, word: { en: Best for what, hi: किस काम }, amt: 1 }, { do: hop, line: 2, word: { en: something real, hi: ढूँढना क्या }, amt: 5 }],
+                  tall: { x: 24, y: 92, h: 46 }, square: { x: 14, y: 98, h: 50 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: best keywords, hi: सबसे अच्छे कीवर्ड }, after: -0.4, text: { en: "“What are our best keywords?”", hi: "“हमारे सबसे अच्छे कीवर्ड कौन-से हैं?”" }, x: 58, y: 30, w: 56, size: 4.8, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 26, w: 80 }, square: { x: 58, y: 28, w: 56, size: 4.2 } }
+              - { kind: stamp, style: board, tone: bad, line: 0, word: { en: Best for what, hi: किस काम }, text: { en: "Best for what?", hi: "किस काम के लिए?" }, x: 62, y: 52, size: 5.2, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 46, size: 4.4 }, square: { x: 60, y: 52, size: 4.0 } }
+              - { kind: bubble, line: 1, after: -0.1, text: { en: "“Which searches show families comparing holiday packages, and which have no page of ours to land on?”", hi: "“कौन-सी खोजें दिखाती हैं कि परिवार हॉलिडे पैकेज की तुलना कर रहे हैं, और किनके लिए हमारा कोई पेज नहीं है?”" }, accent: { en: "no page of ours", hi: "हमारा कोई पेज नहीं" }, x: 58, y: 30, w: 76, size: 4.6,
+                  tall: { x: 50, y: 28, w: 84, size: 4.4 }, square: { x: 58, y: 30, w: 66, size: 3.8 } }
+              - { kind: stamp, style: board, tone: good, line: 1, word: { en: Families, hi: परिवार }, after: 0.1, text: { en: "Who", hi: "कौन" }, x: 40, y: 60, size: 6, tall: { x: 22, y: 58, size: 4.6 }, square: { x: 36, y: 60, size: 4.6 } }
+              - { kind: stamp, style: board, tone: good, line: 1, word: { en: Comparing packages, hi: पैकेज की तुलना }, after: 0.1, text: { en: "Stage", hi: "मोड़" }, x: 60, y: 64, size: 6, tall: { x: 50, y: 64, size: 4.6 }, square: { x: 58, y: 64, size: 4.6 } }
+              - { kind: stamp, style: board, tone: good, line: 1, word: { en: No page of ours, hi: कोई पेज नहीं }, after: 0.1, text: { en: "Gap", hi: "कमी" }, x: 80, y: 60, size: 6, tall: { x: 78, y: 58, size: 4.6 }, square: { x: 80, y: 60, size: 4.6 } }
+            fx:
+              - { fx: confetti, line: 2, word: { en: something real, hi: ढूँढना क्या }, after: 0.2, at: [60, 50], n: 40, over: true }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: Now direct the AI. Ask it, what are our best keywords, and you get a list. Best for what?
             hi: अब AI को दिशा दीजिए। उससे पूछिए, हमारे सबसे अच्छे कीवर्ड कौन-से हैं, तो बस एक लिस्ट मिलेगी। अच्छे किस काम के लिए?
@@ -255,24 +331,46 @@ chapters:
       - id: judge
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Before you accept a topic", hi: "किसी विषय को मानने से पहले" }
-            items:
-              - { icon: search, text: { en: "Read its searches yourself", hi: "उसकी खोजें ख़ुद पढ़िए" }, tone: do, line: 0 }
-              - { icon: list-checks, text: { en: "The intent fits the words", hi: "इंटेंट शब्दों से मेल खाता है" }, tone: do, line: 1 }
-              - { icon: lightbulb, text: { en: "It ends in something you can make", hi: "कुछ बनाने लायक़ निकलता है" }, accent: { en: you can make, hi: बनाने लायक़ }, tone: do, line: 2 }
-              - { icon: compass, text: { en: "A topic built on your own name", hi: "अपने ही नाम की खोजों से बना विषय" }, tone: dont, line: 3 }
+            set: tribunal
+            tag: { en: "Example topic: Goa monsoon packages", hi: "उदाहरण विषय: गोवा मानसून पैकेज" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 26, y: 64, h: 44, acts: [{ do: hop, line: 2, word: { en: real price, hi: असली दाम }, amt: 3 }],
+                  tall: { x: 50, y: 72, h: 30 }, square: { x: 30, y: 64, h: 36 } }
+              - { art: gavel, x: 44, y: 74, h: 14, line: 3, after: -0.3, enter: drop, acts: [{ do: swing, line: 3, word: { en: already know you, hi: पहले से जानते } }],
+                  tall: { x: 70, y: 74, h: 10 }, square: { x: 44, y: 74, h: 12 } }
+            words:
+              - { kind: card, line: 0, word: { en: Cheap flights, hi: सस्ती फ़्लाइट }, after: -0.3, icon: search, text: { en: "1 · Read its searches: “cheap flights Delhi to Goa”", hi: "1 · खोजें पढ़िए: “दिल्ली से गोवा सस्ती फ़्लाइट”" }, x: 66, y: 26, w: 66, size: 4.2, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 20, w: 88, size: 4.2 }, square: { x: 66, y: 24, w: 58, size: 3.4 } }
+              - { kind: stamp, style: ribbon, tone: bad, line: 0, word: { en: not flights, hi: फ़्लाइट नहीं }, text: { en: "Not what Sunrise sells", hi: "Sunrise यह नहीं बेचता" }, x: 68, y: 52, size: 4.5, rot: -3, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 31, size: 3.6 }, square: { x: 62, y: 50, size: 3.2 } }
+              - { kind: card, line: 1, after: -0.1, icon: list-checks, text: { en: "2 · Does the intent fit the words?", hi: "2 · क्या इंटेंट शब्दों से मेल खाता है?" }, x: 66, y: 26, w: 66, size: 4.2, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 20, w: 88, size: 4.2 }, square: { x: 66, y: 24, w: 58, size: 3.4 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: like comparing, hi: तुलना वाले }, text: { en: "Yes: comparing", hi: "हाँ: तुलना" }, x: 68, y: 52, size: 4.5, rot: -3, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 31, size: 3.6 }, square: { x: 62, y: 50, size: 3.2 } }
+              - { kind: card, line: 2, after: -0.1, icon: lightbulb, text: { en: "3 · Does it end in something you can make?", hi: "3 · क्या इससे कुछ बनाने लायक़ निकलता है?" }, x: 66, y: 26, w: 66, size: 4.2, until: { line: 3, after: -0.15 },
+                  tall: { x: 50, y: 20, w: 88, size: 4.2 }, square: { x: 66, y: 24, w: 58, size: 3.4 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: real price, hi: असली दाम }, text: { en: "A page with a real price", hi: "असली दाम वाला पेज" }, x: 68, y: 52, size: 4.5, rot: -3, until: { line: 3, after: -0.15 },
+                  tall: { x: 50, y: 31, size: 3.6 }, square: { x: 62, y: 50, size: 3.2 } }
+              - { kind: card, line: 3, after: -0.1, icon: compass, text: { en: "Wary: a topic built on your own name", hi: "सावधान: अपने ही नाम की खोजों से बना विषय" }, x: 66, y: 26, w: 66, size: 4.2,
+                  tall: { x: 50, y: 20, w: 88, size: 4.2 }, square: { x: 66, y: 24, w: 58, size: 3.4 } }
+            fx:
+              - { fx: quake, line: 3, word: { en: already know you, hi: पहले से जानते }, after: 0.2, amt: 0.6 }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
-          - en: Now judge it. First, read the searches yourself. Cheap flights, Delhi to Goa. But Sunrise sells family holidays from Pune and Mumbai, not flights.
-            hi: अब इसे परखिए। पहले, खोजें ख़ुद पढ़िए। दिल्ली से गोवा की सस्ती फ़्लाइट। पर Sunrise तो पुणे और मुंबई के परिवारों को हॉलिडे बेचता है, फ़्लाइट नहीं।
-            speak: { hi: "अब इसे परखिए। पहले, खोजें ख़ुद पढ़िए। दिल्ली से गोवा की सस्ती फ़्लाइट। पर सनराइज़ तो पुणे और मुंबई के परिवारों को हॉलिडे बेचता है, फ़्लाइट नहीं।" }
+          - en: Now judge it. First, read the searches yourself. Cheap flights, Delhi to Goa. But Sunrise sells family holidays, not flights.
+            hi: अब इसे परखिए। पहले, खोजें ख़ुद पढ़िए। दिल्ली से गोवा की सस्ती फ़्लाइट। पर Sunrise तो फ़ैमिली हॉलिडे बेचता है, फ़्लाइट नहीं।
+            speak: { hi: "अब इसे परखिए। पहले, खोजें ख़ुद पढ़िए। दिल्ली से गोवा की सस्ती फ़्लाइट। पर सनराइज़ तो फ़ैमिली हॉलिडे बेचता है, फ़्लाइट नहीं।" }
             say_as: { read: present }
-          - en: Second, does the intent fit the words? Cheap, and packages. That does sound like comparing. So yes.
-            hi: दूसरा, क्या इंटेंट शब्दों से मेल खाता है? सस्ती, और पैकेज। ये तुलना वाले ही शब्द हैं। तो हाँ।
-          - en: Third, does it end in something you can make? Goa monsoon packages does. A page with a real price on it.
-            hi: तीसरा, क्या इससे कुछ ऐसा निकलता है जो आप बना सकें? गोवा मानसून पैकेज से निकलता है। एक पेज, जिस पर असली दाम लिखा हो।
-          - en: And be wary of any topic built on your own name. Those people already know you.
+          - en: Second, does the intent fit the words? Cheap, and packages. That sounds like comparing.
+            hi: दूसरा, क्या इंटेंट शब्दों से मेल खाता है? सस्ती, और पैकेज। ये तुलना वाले शब्द हैं।
+          - en: Third, does it end in something you can make? Goa monsoon packages does. A page with a real price.
+            hi: तीसरा, क्या इससे कुछ बनाने लायक़ निकलता है? गोवा मानसून पैकेज से निकलता है। असली दाम वाला एक पेज।
+          - en: And be wary of topics built on your own name. Those people already know you.
             hi: और जो विषय आपके अपने नाम की खोजों से बना हो, उससे सावधान रहिए। वे लोग आपको पहले से जानते हैं।
       - id: decide
         type: app
@@ -298,14 +396,26 @@ chapters:
       - id: next-steps
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Your next steps", hi: "आपके अगले क़दम" }
-            steps:
-              - { icon: plug, title: { en: Connect and report, hi: "जोड़िए, रिपोर्ट बनाइए" }, note: { en: "Google Search Console", hi: "Google Search Console" }, line: 0 }
-              - { icon: search, title: { en: Ask and judge, hi: पूछिए और परखिए }, note: { en: "Who, stage, gap", hi: "कौन, मोड़, कमी" }, line: 1 }
-              - { icon: lightbulb, title: { en: Fill one gap, hi: एक कमी भरिए }, note: { en: "A page or a post", hi: "एक पेज या पोस्ट" }, best: true, line: 2 }
-              - { icon: trending-up, title: { en: Report again, hi: फिर रिपोर्ट बनाइए }, note: { en: "Did the clicks go up?", hi: "क्लिक बढ़े या नहीं?" }, line: 2 }
+            set: shelves
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya, x: 16, y: 97, h: 64, acts: [{ do: hop, line: 1, word: { en: Accept only, hi: सिर्फ़ वही }, amt: 3 }, { do: swap, line: 2, word: { en: it worked, hi: काम कर गया }, art: priya-happy }],
+                  tall: { x: 22, y: 92, h: 44 }, square: { x: 14, y: 98, h: 48 } }
+              - { art: icon-plug, x: 40, y: 66, h: 20, line: 0, word: { en: Connect, hi: जोड़िए }, after: -0.2, enter: drop, idle: none, tall: { x: 44, y: 46, h: 17 }, square: { x: 38, y: 66, h: 16 } }
+              - { art: icon-search, x: 58, y: 66, h: 20, line: 1, after: -0.1, enter: drop, idle: none, tall: { x: 70, y: 46, h: 17 }, square: { x: 56, y: 66, h: 16 } }
+              - { art: icon-lightbulb, x: 76, y: 66, h: 20, line: 2, word: { en: Fill one gap, hi: एक कमी }, after: -0.2, enter: drop, idle: none, tall: { x: 44, y: 66, h: 17 }, square: { x: 74, y: 66, h: 16 } }
+              - { art: icon-trending-up, x: 90, y: 62, h: 24, line: 2, word: { en: went up, hi: क्लिक बढ़े }, after: -0.2, enter: rise, idle: none, tall: { x: 70, y: 66, h: 19 }, square: { x: 88, y: 64, h: 17 } }
+            words:
+              - { kind: line, line: 0, word: { en: Connect, hi: जोड़िए }, after: 0.1, text: { en: "Connect Google Search Console", hi: "Google Search Console जोड़िए" }, x: 56, y: 26, w: 76, size: 5, until: { line: 1, after: -0.15 }, tall: { x: 50, y: 22, w: 86, size: 4.8 }, square: { x: 56, y: 24, w: 66, size: 4.4 } }
+              - { kind: line, line: 1, after: -0.1, text: { en: "Ask: who, stage, gap. Accept what fits.", hi: "पूछिए: कौन, मोड़, कमी। जो मेल खाए, वही मानिए।" }, x: 56, y: 26, w: 76, size: 5, until: { line: 2, after: -0.15 }, tall: { x: 50, y: 22, w: 86, size: 4.8 }, square: { x: 56, y: 24, w: 66, size: 4.4 } }
+              - { kind: line, line: 2, word: { en: Fill one gap, hi: एक कमी }, after: 0.1, text: { en: "Fill one gap. Then report again.", hi: "एक कमी भरिए। फिर रिपोर्ट बनाइए।" }, x: 56, y: 26, w: 76, size: 5, tall: { x: 50, y: 22, w: 86, size: 4.8 }, square: { x: 56, y: 24, w: 66, size: 4.4 } }
+              - { kind: stamp, style: board, tone: good, line: 2, word: { en: it worked, hi: काम कर गया }, after: 0.1, text: { en: "Clicks up: it worked", hi: "क्लिक बढ़े: काम कर गया" }, x: 60, y: 38, size: 4.1,
+                  tall: { x: 50, y: 34, size: 3.4 }, square: { x: 58, y: 42, size: 3.3 } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: So, this week. Connect Google Search Console under Connected accounts, and make your first report.
             hi: तो इस हफ़्ते। Connected accounts में Google Search Console जोड़िए, और अपनी पहली रिपोर्ट बनाइए।
@@ -317,12 +427,26 @@ chapters:
       - id: teaser
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Remember", hi: "याद रखिए" }
-            lines:
-              - { text: { en: "Every search is a customer talking.", hi: "हर खोज, ग्राहक की आवाज़ है।" }, accent: { en: a customer talking, hi: ग्राहक की आवाज़ }, line: 0 }
-              - { text: { en: "Next: catch a topic before everyone else.", hi: "आगे: विषय को सबसे पहले पकड़िए।" }, small: true, line: 1 }
+            set: stage
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: twice as big, hi: दोगुनी }, after: -0.3, x: 62, y: 60, zoom: 1.12, dur: 1.0, narrow: { x: 50, y: 60, zoom: 1.05 } }
+            cast:
+              - { art: director-chair, x: 18, y: 96, h: 40, acts: [{ do: light, line: 0, word: { en: how to listen, hi: कैसे सुनना }, to: 1 }, { do: dim, line: 1, to: 0.6 }],
+                  tall: { x: 24, y: 90, h: 26 }, square: { x: 16, y: 98, h: 30 } }
+              - { art: icon-sprout, x: 64, y: 80, h: 10, line: 1, word: { en: tiny today, hi: आज छोटी }, after: -0.2, enter: rise, idle: none, acts: [{ do: move, line: 1, word: { en: twice as big, hi: दोगुनी }, h: 22, dur: 1.0 }],
+                  tall: { x: 60, y: 76, h: 8, acts: [{ do: move, line: 1, word: { en: twice as big, hi: दोगुनी }, h: 16, dur: 1.0 }] }, square: { x: 64, y: 80, h: 8, acts: [{ do: move, line: 1, word: { en: twice as big, hi: दोगुनी }, h: 17, dur: 1.0 }] } }
+            words:
+              - { kind: line, line: 0, after: -0.1, text: { en: "Every search is a customer talking.", hi: "हर खोज, ग्राहक की आवाज़ है।" }, accent: { en: a customer talking, hi: ग्राहक की आवाज़ }, x: 56, y: 26, w: 90, size: 5.4, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 22, w: 86, size: 5.2 }, square: { x: 56, y: 22, w: 72, size: 4.6 } }
+              - { kind: line, line: 1, word: { en: before everyone else, hi: सबसे पहले }, after: 0.1, text: { en: "Next: catch a topic first", hi: "आगे: विषय सबसे पहले पकड़िए" }, x: 56, y: 32, size: 5.6,
+                  tall: { x: 50, y: 28, size: 4.4 }, square: { x: 54, y: 30, size: 4.2 } }
+            fx:
+              - { fx: spot, line: 1, word: { en: tiny today, hi: आज छोटी }, at: [64, 74], size: 36, tall: { at: [60, 70] } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: Every search is a customer talking. Now you know how to listen, and what to ask.
             hi: हर खोज, ग्राहक की आवाज़ है। अब आप जानते हैं कि इसे कैसे सुनना है, और क्या पूछना है।

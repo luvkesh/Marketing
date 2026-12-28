@@ -13,6 +13,7 @@ fixture: academy-customer-groups
 music: upbeat
 narrator: fenrir
 icon: users
+title_after: garbage-heap
 sources:
   - { title: "Netflix says Geography, Age, and Gender Are 'Garbage' for Predicting Taste (Fortune, David Z. Morris, 27 March 2016, read 22 Dec 2026)", url: "https://fortune.com/2016/03/27/netflix-predicts-taste/" }
 
@@ -23,13 +24,30 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "How does Netflix guess?", hi: "Netflix अंदाज़ा कैसे लगाता है?" }
-            lines:
-              - { text: { en: "What will you watch next?", hi: "आप अगली बार क्या देखेंगे?" }, accent: { en: watch next, hi: क्या देखेंगे }, line: 0 }
-              - { text: { en: "Your age? Your city?", hi: "आपकी उम्र? आपका शहर?" }, line: 1 }
-              - { text: { en: "Man or woman?", hi: "पुरुष या महिला?" }, line: 2 }
+            set: home
+            camera:
+              - { x: 40, y: 60, zoom: 1.25, narrow: { x: 46, y: 62, zoom: 1.1 } }
+              - { line: 1, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: couple, x: 24, y: 97, h: 62, enter: left, acts: [{ do: tilt, line: 1, word: { en: age, hi: उम्र }, rot: -4 }, { do: tilt, line: 2, word: { en: woman, hi: महिला }, rot: 4 }],
+                  tall: { x: 34, y: 92, h: 46 }, square: { x: 22, y: 98, h: 50 } }
+              - { art: laptop-big, x: 72, y: 90, h: 34, enter: rise, idle: none, acts: [{ do: glow, line: 0, word: { en: watch next, hi: क्या देखेंगे }, to: 0.8 }],
+                  tall: { x: 66, y: 74, h: 20 }, square: { x: 74, y: 90, h: 26 } }
+            words:
+              - { kind: line, line: 0, after: -0.1, text: { en: "What will you watch next?", hi: "आप अगली बार क्या देखेंगे?" }, accent: { en: watch next, hi: क्या देखेंगे }, x: 62, y: 22, w: 80, size: 5.6,
+                  tall: { x: 50, y: 22, w: 86, size: 5.4 }, square: { x: 60, y: 20, w: 70, size: 4.6 } }
+              - { kind: bubble, line: 1, word: { en: age, hi: उम्र }, after: -0.1, text: { en: "Your age?", hi: "आपकी उम्र?" }, x: 44, y: 38, w: 26, size: 4.6,
+                  tall: { x: 30, y: 38, w: 40 }, square: { x: 50, y: 38, w: 30, size: 4 } }
+              - { kind: bubble, line: 1, word: { en: city, hi: शहर }, after: -0.1, text: { en: "Your city?", hi: "आपका शहर?" }, x: 82, y: 40, w: 26, size: 4.6,
+                  tall: { x: 70, y: 38, w: 40 }, square: { x: 82, y: 38, w: 30, size: 4 } }
+              - { kind: bubble, line: 2, after: -0.1, text: { en: "Man or woman?", hi: "पुरुष या महिला?" }, x: 74, y: 60, w: 32, size: 4.6,
+                  tall: { x: 50, y: 50, w: 46 }, square: { x: 64, y: 56, w: 36, size: 4 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: Netflix, hi: Netflix }, after: 0.2, n: 24, dur: 1.4, from: [72, 80], wall: [52, 30, 44, 14], gone: { line: 1, after: -0.1 }, tall: { from: [66, 72], wall: [10, 34, 80, 14] }, square: { wall: [46, 30, 50, 14] } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: How does Netflix guess what you will watch next?
             hi: Netflix कैसे अंदाज़ा लगाता है कि आप अगली बार क्या देखेंगे?
@@ -41,14 +59,26 @@ chapters:
       - id: garbage-heap
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            text: { en: "“Geography, age, and gender? We put that in the garbage heap.”", hi: "“जगह, उम्र और जेंडर? इन्हें हमने कूड़े के ढेर में डाल दिया।”" }
-            accent: { en: the garbage heap, hi: कूड़े के ढेर }
-            who: Todd Yellin
-            role: { en: "VP of product, Netflix, 2016", hi: "Netflix के VP, प्रोडक्ट, 2016" }
-            source: "Quoted by Fortune, 27 March 2016"
-            line: 0
+            set: control-room
+            tag: { en: "Todd Yellin, Netflix, 2016 · quoted by Fortune, 27 March 2016", hi: "टॉड येलिन, Netflix, 2016 · Fortune में, 27 मार्च 2016" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-globe, x: 30, y: 60, h: 24, enter: drop, idle: none, acts: [{ do: leave, line: 0, word: { en: garbage heap, hi: कूड़े के ढेर }, after: 0.1, to: down }], tall: { x: 26, y: 56, h: 17 }, square: { x: 28, y: 60, h: 19 } }
+              - { art: icon-calendar, x: 50, y: 60, h: 24, enter: drop, idle: none, acts: [{ do: leave, line: 0, word: { en: garbage heap, hi: कूड़े के ढेर }, after: 0.25, to: down }], tall: { x: 50, y: 56, h: 17 }, square: { x: 50, y: 60, h: 19 } }
+              - { art: icon-users, x: 70, y: 60, h: 24, enter: drop, idle: none, acts: [{ do: leave, line: 0, word: { en: garbage heap, hi: कूड़े के ढेर }, after: 0.4, to: down }], tall: { x: 74, y: 56, h: 17 }, square: { x: 72, y: 60, h: 19 } }
+              - { art: icon-clapperboard, x: 50, y: 70, h: 30, line: 1, word: { en: taste, hi: पसंद }, after: -0.2, enter: rise, idle: none, acts: [{ do: glow, line: 1, word: { en: actually do, hi: असल में }, to: 0.9 }], tall: { y: 66, h: 24 }, square: { y: 70, h: 26 } }
+            words:
+              - { kind: line, line: 0, word: { en: Geography, hi: जगह }, after: -0.1, text: { en: "“Geography, age, and gender? We put that in the garbage heap.”", hi: "“जगह, उम्र और जेंडर? इन्हें हमने कूड़े के ढेर में डाल दिया।”" }, accent: { en: the garbage heap, hi: कूड़े के ढेर }, x: 50, y: 28, w: 120, size: 5.4, until: { line: 1, after: -0.15 },
+                  tall: { w: 88, size: 5 }, square: { w: 80, size: 4.6 } }
+              - { kind: stamp, style: board, tone: good, line: 1, word: { en: By what, hi: असल में }, after: 0.1, text: { en: "By what they do", hi: "वे क्या करते हैं" }, x: 50, y: 34, size: 5.2, tall: { size: 4.4 }, square: { size: 4.0 } }
+            fx:
+              - { fx: dust, line: 0, word: { en: garbage heap, hi: कूड़े के ढेर }, after: 0.8, at: [50, 92] }
+              - { fx: quake, line: 0, word: { en: garbage heap, hi: कूड़े के ढेर }, after: 0.6, amt: 0.8 }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: A Netflix product chief answered that in twenty sixteen. Geography, age and gender? We put that in the garbage heap!
             hi: दो हज़ार सोलह में Netflix के एक प्रोडक्ट प्रमुख ने इसका जवाब दिया। जगह, उम्र और जेंडर? इन्हें हमने कूड़े के ढेर में डाल दिया!
@@ -59,13 +89,28 @@ chapters:
       - id: same-trip
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Same Goa trip, same price", hi: "वही गोवा ट्रिप, वही दाम" }
-            lines:
-              - { text: { en: "Parents book it for the shallow pool.", hi: "माता-पिता इसे कम गहरे पूल के लिए बुक करते हैं।" }, line: 0 }
-              - { text: { en: "Couples book it for the quiet beach.", hi: "जोड़े इसे शांत बीच के लिए बुक करते हैं।" }, line: 1 }
-              - { text: { en: "One ad cannot say both.", hi: "एक विज्ञापन दोनों बातें नहीं कह सकता।" }, accent: { en: One ad, hi: एक विज्ञापन }, line: 2 }
+            set: airport
+            tag: { en: "Same Goa trip, same price · example", hi: "वही गोवा ट्रिप, वही दाम · उदाहरण" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: family, x: 20, y: 97, h: 58, line: 0, word: { en: Young parents, hi: माता-पिता }, after: -0.3, enter: left, acts: [{ do: hop, line: 0, word: { en: shallow, hi: कम गहरा }, amt: 4 }],
+                  tall: { x: 28, y: 70, h: 32 }, square: { x: 20, y: 98, h: 42 } }
+              - { art: couple, x: 80, y: 97, h: 58, line: 1, after: -0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: quiet, hi: शांत }, amt: 4 }],
+                  tall: { x: 72, y: 96, h: 32 }, square: { x: 80, y: 98, h: 42 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: shallow, hi: कम गहरा }, after: 0.1, text: { en: "The pool is shallow and safe", hi: "पूल कम गहरा और सुरक्षित है" }, x: 26, y: 30, w: 44, size: 4.4, until: { line: 2, after: -0.2 },
+                  tall: { x: 34, y: 34, w: 60 }, square: { x: 28, y: 30, w: 46, size: 3.8 } }
+              - { kind: bubble, line: 1, word: { en: same trip, hi: शांत }, after: 0.1, text: { en: "The beach is quiet", hi: "बीच शांत है" }, x: 74, y: 30, w: 40, size: 4.4, until: { line: 2, after: -0.2 },
+                  tall: { x: 66, y: 60, w: 54 }, square: { x: 72, y: 30, w: 42, size: 3.8 } }
+              - { kind: stamp, tone: bad, line: 2, word: { en: One ad, hi: एक विज्ञापन }, after: 0.1, text: { en: "One ad cannot say both", hi: "एक विज्ञापन, दो बातें नहीं" }, x: 50, y: 30, size: 6, rot: -5,
+                  tall: { y: 50, size: 5 }, square: { y: 54, size: 4.6 } }
+            fx:
+              - { fx: spot, line: 2, word: { en: nobody feels, hi: किसी को }, at: [50, 70], size: 36, tall: { at: [50, 80] } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: Now try that idea on one Goa trip, at one price. Young parents book it because the hotel pool is shallow and safe.
             hi: अब यही सोच गोवा की एक ट्रिप पर आज़माइए, एक ही दाम पर। छोटे बच्चों के माता-पिता इसे इसलिए बुक करते हैं कि होटल का पूल कम गहरा और सुरक्षित है।
@@ -76,19 +121,29 @@ chapters:
       - id: who-booked
         type: motion
         motion:
-          template: chart
+          template: story
           data:
-            title: { en: "Example: who booked with Sunrise last season", hi: "उदाहरण: पिछले सीज़न Sunrise के साथ किसने बुक किया" }
-            kind: bar
-            unit: { en: bookings, hi: बुकिंग }
-            points:
-              - { x: { en: "Young families", hi: "बच्चों वाले" }, y: 22, label: { en: "22", hi: "22" } }
-              - { x: { en: "Couples", hi: "जोड़े" }, y: 10, label: { en: "10", hi: "10" } }
-              - { x: { en: "Friends", hi: "दोस्त" }, y: 6, label: { en: "6", hi: "6" } }
-              - { x: { en: "3 generations", hi: "तीन पीढ़ियाँ" }, y: 4, label: { en: "4", hi: "4" } }
-            highlight: { index: 3, text: { en: "Small, but a clear need", hi: "छोटा, पर ज़रूरत साफ़" }, line: 1 }
-            source: "Example booking list"
-            line: 0
+            set: mailroom
+            tag: { en: "Example booking list, last season", hi: "उदाहरण की बुकिंग लिस्ट, पिछला सीज़न" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: three generations, hi: तीन पीढ़ियाँ }, after: -0.3, x: 54, y: 60, zoom: 1.07, dur: 0.9, narrow: { x: 54, y: 60, zoom: 1.04 } }
+            cast:
+              - { art: postman, x: 12, y: 97, h: 64, enter: left, acts: [{ do: hop, line: 0, word: { en: biggest group, hi: सबसे बड़ा }, amt: 4 }],
+                  tall: { x: 88, y: 97, h: 24 }, square: { x: 10, y: 98, h: 46 } }
+              - { art: icon-package, x: 30, y: 74, h: 30, line: 0, word: { en: small children, hi: छोटे बच्चों }, after: -0.2, enter: drop, idle: none, tall: { x: 27, y: 48, h: 18 }, square: { x: 38, y: 48, h: 24 } }
+              - { art: icon-package, x: 50, y: 74, h: 22, line: 1, word: { en: couples, hi: जोड़े }, after: -0.1, enter: drop, idle: none, tall: { x: 73, y: 48, h: 14 }, square: { x: 76, y: 48, h: 18 } }
+              - { art: icon-package, x: 68, y: 74, h: 16, line: 1, word: { en: friends, hi: दोस्त }, after: -0.1, enter: drop, idle: none, tall: { x: 27, y: 70, h: 12 }, square: { x: 38, y: 78, h: 14 } }
+              - { art: icon-package, x: 86, y: 74, h: 12, line: 1, word: { en: three generations, hi: तीन पीढ़ियाँ }, after: -0.1, enter: drop, idle: none, acts: [{ do: glow, line: 1, word: { en: clear need, hi: साफ़ }, to: 1 }], tall: { x: 73, y: 70, h: 10 }, square: { x: 76, y: 78, h: 11 } }
+            words:
+              - { kind: line, line: 0, word: { en: small children, hi: छोटे बच्चों }, after: 0.1, text: { en: "22 young families", hi: "22 बच्चों वाले" }, x: 30, y: 80, w: 30, size: 5.2, tall: { x: 27, y: 53, w: 40 }, square: { x: 38, y: 53, w: 34, size: 4 } }
+              - { kind: line, line: 1, word: { en: couples, hi: जोड़े }, after: 0.1, text: { en: "10 couples", hi: "10 जोड़े" }, x: 50, y: 80, w: 30, size: 5.2, tall: { x: 73, y: 53, w: 40 }, square: { x: 76, y: 53, w: 34, size: 4 } }
+              - { kind: line, line: 1, word: { en: friends, hi: दोस्त }, after: 0.1, text: { en: "6 friends", hi: "6 दोस्त" }, x: 68, y: 80, w: 30, size: 5.2, tall: { x: 27, y: 75, w: 40 }, square: { x: 38, y: 83, w: 34, size: 4 } }
+              - { kind: line, line: 1, word: { en: three generations, hi: तीन पीढ़ियाँ }, after: 0.1, text: { en: "4 · three generations", hi: "4 · तीन पीढ़ियाँ" }, x: 86, y: 80, w: 30, size: 5.2, tall: { x: 73, y: 75, w: 40 }, square: { x: 76, y: 83, w: 34, size: 4 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: clear need, hi: साफ़ }, after: 0.1, text: { en: "Small, but a clear need", hi: "छोटा, पर ज़रूरत साफ़" }, x: 70, y: 40, size: 4.8, rot: -3,
+                  tall: { x: 50, y: 22, size: 3.8 }, square: { x: 66, y: 18, size: 3.4 } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: Sunrise already holds the evidence. Here is last season's booking list, as an example. Families with small children are the biggest group by far.
             hi: सबूत Sunrise के पास पहले से है। यह रही पिछले सीज़न की बुकिंग लिस्ट, उदाहरण के तौर पर। छोटे बच्चों वाले परिवार सबसे बड़ा समूह हैं।
@@ -102,24 +157,32 @@ chapters:
       - id: age-situation
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two ways to describe the same people", hi: "एक ही लोगों को बताने के दो तरीक़े" }
-            left:
-              label: { en: By age and city, hi: उम्र और शहर से }
-              text: { en: "“Adults 30 to 45 in Pune.”", hi: "“पुणे के 30 से 45 साल के लोग।”" }
-              note: { en: "True, and tells the writer nothing", hi: "सच है, पर लिखने वाले को कुछ नहीं बताता" }
-              line: 0
-            right:
-              label: { en: By situation and need, hi: हालात और ज़रूरत से }
-              text: { en: "“Parents taking a toddler to the beach for the first time.”", hi: "“माता-पिता, जो पहली बार अपने छोटे बच्चे को बीच ले जा रहे हैं।”" }
-              accent: { en: for the first time, hi: पहली बार }
-              note: { en: "You already know what they worry about", hi: "आप पहले से जानते हैं कि उन्हें किस बात की चिंता है" }
-              line: 1
-            verdict: { text: { en: "A good group tells the AI what to say", hi: "अच्छा समूह AI को बताता है कि क्या कहना है" }, line: 2 }
+            set: office
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-copywriter, x: 14, y: 97, h: 66, enter: pop, acts: [{ do: shake, line: 0, word: { en: tells a writer nothing, hi: कुछ नहीं मिलता }, amt: 1 }, { do: hop, line: 1, word: { en: hear their questions, hi: सवाल आपको }, amt: 5 }],
+                  tall: { x: 22, y: 92, h: 44 }, square: { x: 12, y: 98, h: 48 } }
+              - { art: family, x: 78, y: 97, h: 56, line: 1, word: { en: toddler, hi: छोटे बच्चे }, after: -0.2, enter: right,
+                  tall: { x: 72, y: 92, h: 38 }, square: { x: 80, y: 98, h: 42 } }
+            words:
+              - { kind: card, line: 0, word: { en: Adults thirty, hi: तीस से }, after: -0.2, icon: users, text: { en: "“Adults 30 to 45 in Pune.”", hi: "“पुणे के 30 से 45 साल के लोग।”" }, x: 56, y: 30, w: 70, size: 4.8, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 28, w: 84 }, square: { x: 56, y: 28, w: 62, size: 4.2 } }
+              - { kind: stamp, tone: bad, line: 0, word: { en: tells a writer nothing, hi: कुछ नहीं मिलता }, text: { en: "Tells the writer nothing", hi: "लिखने वाले को कुछ नहीं" }, x: 56, y: 50, size: 5.6, rot: -5, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 46, size: 4.8 }, square: { x: 56, y: 48, size: 4.4 } }
+              - { kind: card, line: 1, word: { en: toddler, hi: छोटे बच्चे }, after: -0.2, icon: house, text: { en: "“Parents taking a toddler to the beach for the first time.”", hi: "“माता-पिता, जो पहली बार अपने छोटे बच्चे को बीच ले जा रहे हैं।”" }, accent: { en: for the first time, hi: पहली बार }, x: 50, y: 26, w: 90, size: 4.8,
+                  tall: { x: 50, y: 26, w: 86 }, square: { x: 50, y: 24, w: 76, size: 4.2 } }
+              - { kind: bubble, line: 1, word: { en: hear their questions, hi: सवाल आपको }, after: 0.1, text: { en: "Is the pool safe?", hi: "पूल सुरक्षित है?" }, x: 76, y: 46, w: 32, size: 4.4, until: { line: 2, after: -0.15 },
+                  tall: { x: 66, y: 50, w: 50 }, square: { x: 74, y: 46, w: 38, size: 3.8 } }
+              - { kind: stamp, tone: good, line: 2, word: { en: knows what to say, hi: कहना क्या है }, text: { en: "Now the AI knows what to say", hi: "अब AI जानता है, क्या कहना है" }, x: 50, y: 46, size: 5.6, rot: -5,
+                  tall: { x: 50, y: 46, size: 4.3 }, square: { x: 50, y: 48, size: 3.9 } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
-          - en: Most audience descriptions sound like this. Adults thirty to forty-five, in Pune. True. And it tells a writer nothing.
-            hi: ज़्यादातर लोग अपने ग्राहकों को ऐसे बताते हैं। पुणे के तीस से पैंतालीस साल के लोग। बात सच है। पर लिखने वाले को इससे कुछ नहीं मिलता।
+          - en: Many audience descriptions sound like this. Adults thirty to forty-five, in Pune. True. And it tells a writer nothing.
+            hi: बहुत-से लोग अपने ग्राहकों को ऐसे बताते हैं। पुणे के तीस से पैंतालीस साल के लोग। बात सच है। पर लिखने वाले को इससे कुछ नहीं मिलता।
           - en: Now try this. Parents taking a toddler to the beach for the first time. You can already hear their questions.
             hi: अब यह सुनिए। माता-पिता, जो पहली बार अपने छोटे बच्चे को बीच ले जा रहे हैं। उनके सवाल आपको अभी से सुनाई दे रहे हैं।
           - en: Describe a group by its situation and its need, and the AI knows what to say.
@@ -128,14 +191,25 @@ chapters:
       - id: good-group
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "A group worth writing down", hi: "ऐसा समूह जो लिखने लायक है" }
-            items:
-              - { icon: chart-column, text: { en: "Real: seen in your bookings, chats or reviews", hi: "असली: आपकी बुकिंग, चैट या रिव्यू में दिखा" }, accent: { en: Real, hi: असली }, tone: do, line: 0 }
-              - { icon: lightbulb, text: { en: "Different: needs its own message", hi: "अलग: इसे अपना संदेश चाहिए" }, accent: { en: Different, hi: अलग }, tone: do, line: 1 }
-              - { icon: smartphone, text: { en: "Reachable: you know where they spend time", hi: "पहुँच में: आप जानते हैं वे कहाँ समय बिताते हैं" }, accent: { en: Reachable, hi: पहुँच में }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "Age and city alone", hi: "सिर्फ़ उम्र और शहर" }, tone: dont, line: 2 }
+            set: library
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 14, y: 97, h: 66, enter: pop, acts: [{ do: hop, line: 0, word: { en: real, hi: असली }, amt: 3 }, { do: hop, line: 1, word: { en: own message, hi: अलग संदेश }, amt: 3 }, { do: shake, line: 2, word: { en: census, hi: जनगणना }, amt: 1 }],
+                  tall: { x: 22, y: 92, h: 44 }, square: { x: 12, y: 98, h: 48 } }
+              - { art: icon-chart-column, x: 38, y: 60, h: 27, line: 0, word: { en: real, hi: असली }, after: -0.2, enter: drop, idle: none, tall: { x: 50, y: 34, h: 17 }, square: { x: 36, y: 58, h: 20 } }
+              - { art: icon-lightbulb, x: 60, y: 60, h: 27, line: 1, word: { en: own message, hi: अलग संदेश }, after: -0.2, enter: drop, idle: none, tall: { x: 50, y: 52, h: 17 }, square: { x: 58, y: 58, h: 20 } }
+              - { art: icon-smartphone, x: 82, y: 60, h: 27, line: 2, word: { en: reach it, hi: पहुँच सकें }, after: -0.2, enter: drop, idle: none, tall: { x: 50, y: 70, h: 17 }, square: { x: 80, y: 58, h: 20 } }
+            words:
+              - { kind: line, line: 0, word: { en: real, hi: असली }, after: 0.1, text: { en: "Real: seen in your evidence", hi: "असली: सबूत में दिखा" }, accent: { en: Real, hi: असली }, x: 38, y: 74, w: 30, size: 3.6, tall: { x: 50, y: 42, w: 70 }, square: { x: 36, y: 72, w: 28, size: 3.2 } }
+              - { kind: line, line: 1, word: { en: own message, hi: अलग संदेश }, after: 0.1, text: { en: "Different: its own message", hi: "अलग: अपना संदेश" }, accent: { en: Different, hi: अलग }, x: 60, y: 74, w: 30, size: 3.6, tall: { x: 50, y: 60, w: 70 }, square: { x: 58, y: 82, w: 28, size: 3.2 } }
+              - { kind: line, line: 2, word: { en: reach it, hi: पहुँच सकें }, after: 0.1, text: { en: "Reachable: you know where", hi: "पहुँच में: पता है कहाँ" }, accent: { en: Reachable, hi: पहुँच में }, x: 82, y: 74, w: 30, size: 3.6, tall: { x: 50, y: 78, w: 70 }, square: { x: 80, y: 72, w: 28, size: 3.2 } }
+              - { kind: stamp, style: ribbon, tone: bad, line: 2, word: { en: Age and city, hi: जनगणना }, after: 0.1, text: { en: "Age and city alone: a census", hi: "सिर्फ़ उम्र और शहर: जनगणना" }, x: 58, y: 30, size: 4.9, rot: -3,
+                  tall: { x: 50, y: 20, size: 4.0 }, square: { x: 56, y: 30, size: 3.8 } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: A group is worth writing down when it is real. You have seen it in your bookings, chats or reviews, not just in a hunch.
             hi: समूह तब लिखने लायक है, जब वह असली हो। आपने उसे अपनी बुकिंग, चैट या रिव्यू में देखा हो, सिर्फ़ अंदाज़े में नहीं।
@@ -169,14 +243,33 @@ chapters:
       - id: answer
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Example answer: groups in the evidence", hi: "उदाहरण जवाब: सबूतों में दिखे समूह" }
-            steps:
-              - { icon: users, title: { en: "Parents of small children", hi: "छोटे बच्चों के माता-पिता" }, note: { en: "Ask about pool safety. Grade C", hi: "पूल की सुरक्षा पूछते हैं। ग्रेड C" }, line: 0 }
-              - { icon: handshake, title: { en: "Three generations together", hi: "तीन पीढ़ियाँ साथ" }, note: { en: "Ask about short walks. Grade C", hi: "पूछते हैं, कितना चलना होगा। ग्रेड C" }, line: 0 }
-              - { icon: search, title: { en: "Couples", hi: "जोड़े" }, note: { en: "Not in these sources: still a guess", hi: "इन स्रोतों में नहीं: अभी अंदाज़ा" }, best: true, line: 1 }
-            source: "Example answer"
+            set: vault
+            tag: { en: "Example answer: groups in the evidence", hi: "उदाहरण जवाब: सबूतों में दिखे समूह" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, x: 70, y: 56, zoom: 1.12, dur: 1.0, narrow: { x: 60, y: 58, zoom: 1.05 } }
+            cast:
+              - { art: family, x: 20, y: 97, h: 56, line: 0, word: { en: Parents of small children, hi: छोटे बच्चों के }, after: -0.3, enter: left, acts: [{ do: hop, line: 0, word: { en: pool safety, hi: पूल की सुरक्षा }, amt: 4 }],
+                  tall: { x: 28, y: 64, h: 30 }, square: { x: 20, y: 98, h: 40 } }
+              - { art: grandparents, x: 48, y: 97, h: 56, line: 0, word: { en: grandparents, hi: दादा-दादी }, after: -0.3, enter: rise, acts: [{ do: hop, line: 0, word: { en: short walks, hi: कितना चलना }, amt: 4 }],
+                  tall: { x: 72, y: 64, h: 30 }, square: { x: 48, y: 98, h: 40 } }
+              - { art: couple, x: 80, y: 97, h: 56, line: 1, after: -0.2, enter: right, acts: [{ do: dim, line: 1, word: { en: still a guess, hi: अंदाज़ा है }, to: 0.4 }],
+                  tall: { x: 50, y: 96, h: 30 }, square: { x: 80, y: 98, h: 40 } }
+            words:
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: pool safety, hi: पूल की सुरक्षा }, after: 0.2, text: { en: "Grade C", hi: "ग्रेड C" }, x: 20, y: 34, size: 5.2, rot: -3,
+                  tall: { x: 28, y: 30, size: 4.3 }, square: { x: 24, y: 44, size: 3.6 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: short walks, hi: कितना चलना }, after: 0.2, text: { en: "Grade C", hi: "ग्रेड C" }, x: 48, y: 34, size: 5.2, rot: -3,
+                  tall: { x: 72, y: 30, size: 4.3 }, square: { x: 54, y: 44, size: 3.6 } }
+              - { kind: line, line: 0, word: { en: Both grade C, hi: दोनों ग्रेड }, after: 0.1, text: { en: "Both from your notes", hi: "दोनों आपके नोट्स से" }, x: 34, y: 22, w: 60, size: 4.6, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 20, w: 80 }, square: { x: 40, y: 22, w: 60, size: 4 } }
+              - { kind: bubble, line: 1, after: 0.2, text: { en: "Couples?", hi: "जोड़े?" }, x: 80, y: 40, w: 24, size: 4.6, until: { line: 1, word: { en: still a guess, hi: अंदाज़ा है }, after: -0.15 },
+                  tall: { x: 50, y: 70, w: 36 }, square: { x: 78, y: 44, w: 28, size: 4 } }
+              - { kind: stamp, style: luggage, tone: bad, line: 1, word: { en: still a guess, hi: अंदाज़ा है }, text: { en: "Not in the sources: a guess", hi: "स्रोतों में नहीं: अंदाज़ा" }, x: 78, y: 20, size: 3.8, rot: -3,
+                  tall: { x: 50, y: 76, size: 3.8 }, square: { x: 56, y: 30, size: 3.3 } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: For example, the answer might say this. Parents of small children ask about pool safety. Families with grandparents ask about short walks. Both grade C, from your notes.
             hi: उदाहरण के लिए, जवाब कुछ ऐसा हो सकता है। छोटे बच्चों के माता-पिता पूल की सुरक्षा पूछते हैं। दादा-दादी के साथ आने वाले परिवार पूछते हैं कि कितना चलना पड़ेगा। दोनों ग्रेड C, आपके नोट्स से।
@@ -242,14 +335,28 @@ chapters:
       - id: main-niche
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Main or niche: choose on purpose", hi: "Main या niche: सोच-समझकर चुनिए" }
-            items:
-              - { icon: users, text: { en: "Main customers: who most posts speak to", hi: "Main customers: जिनसे ज़्यादातर पोस्ट बात करती हैं" }, accent: { en: Main customers, hi: Main customers }, tone: do, line: 0 }
-              - { icon: house, text: { en: "At Sunrise: young families, first beach trip", hi: "Sunrise में: पहली बार बीच जा रहे छोटे परिवार" }, tone: do, line: 0 }
-              - { icon: sparkles, text: { en: "Niche customers: posts made for them, and always feel welcome", hi: "Niche customers: इनके लिए अलग पोस्ट, और हमेशा अपनापन" }, accent: { en: Niche customers, hi: Niche customers }, tone: do, line: 1 }
-              - { icon: handshake, text: { en: "At Sunrise: three generations, one trip", hi: "Sunrise में: तीन पीढ़ियाँ, एक ट्रिप" }, tone: do, line: 1 }
+            set: stage
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: family, x: 34, y: 97, h: 60, line: 0, word: { en: Main customers, hi: Main customers }, after: -0.3, enter: left, acts: [{ do: hop, line: 0, word: { en: first beach trip, hi: पहली बार }, amt: 4 }],
+                  tall: { x: 34, y: 68, h: 32 }, square: { x: 32, y: 98, h: 44 } }
+              - { art: grandparents, x: 74, y: 97, h: 50, line: 1, word: { en: Niche customers, hi: Niche customers }, after: -0.3, enter: right, acts: [{ do: glow, line: 2, word: { en: never lost, hi: कभी भीड़ }, to: 1 }],
+                  tall: { x: 66, y: 96, h: 28 }, square: { x: 76, y: 98, h: 38 } }
+            words:
+              - { kind: line, line: 0, word: { en: Main customers, hi: Main customers }, after: 0.1, text: { en: "Main: who most posts speak to", hi: "Main: जिनसे ज़्यादातर पोस्ट बात करती हैं" }, accent: { en: Main, hi: Main }, x: 34, y: 24, w: 56, size: 4.4,
+                  tall: { x: 50, y: 18, w: 84, size: 4.2 }, square: { x: 34, y: 24, w: 52, size: 3.8 } }
+              - { kind: line, line: 1, word: { en: Niche customers, hi: Niche customers }, after: 0.1, text: { en: "Niche: posts made for them", hi: "Niche: इनके लिए अलग पोस्ट" }, accent: { en: Niche, hi: Niche }, x: 74, y: 40, w: 46, size: 4.4, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 50, w: 84, size: 4.2 }, square: { x: 74, y: 42, w: 46, size: 3.8 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 2, word: { en: never lost, hi: कभी भीड़ }, after: 0.1, text: { en: "Never lost in the crowd", hi: "भीड़ में कभी नहीं खोता" }, x: 74, y: 38, size: 4.6, rot: -3,
+                  tall: { x: 50, y: 40, size: 4.0 }, square: { x: 74, y: 52, size: 3.6 } }
+            fx:
+              - { fx: spot, line: 0, word: { en: Main customers, hi: Main customers }, at: [34, 72], size: 48, until: { line: 1, after: -0.1 }, tall: { at: [34, 52] } }
+              - { fx: spot, line: 1, word: { en: Niche customers, hi: Niche customers }, at: [74, 74], size: 36, tall: { at: [66, 84] } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: One more choice on each group. Main or niche. Main customers are who most posts speak to. For Sunrise, young families on a first beach trip.
             hi: हर समूह पर एक और चुनाव है। Main या niche। Main customers वे हैं जिनसे ज़्यादातर पोस्ट बात करती हैं। Sunrise के लिए, पहली बार बीच जा रहे छोटे परिवार।
@@ -266,14 +373,26 @@ chapters:
       - id: routine
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "From evidence to every post", hi: "सबूत से हर पोस्ट तक" }
-            steps:
-              - { icon: library, title: { en: Gather evidence, hi: सबूत जुटाइए }, note: { en: "Bookings, chats, reviews", hi: "बुकिंग, चैट, रिव्यू" }, line: 0 }
-              - { icon: search, title: { en: Ask for groups, hi: समूह पूछिए }, note: { en: "And which are guesses", hi: "और कौन-से अंदाज़े हैं" }, line: 0 }
-              - { icon: users, title: { en: Write two groups, hi: दो समूह लिखिए }, note: { en: "One main, one niche", hi: "एक main, एक niche" }, best: true, line: 1 }
-              - { icon: trending-up, title: { en: Compare results, hi: नतीजे मिलाइए }, note: { en: "Enquiries from each group", hi: "हर समूह से पूछताछ" }, line: 2 }
+            set: bazaar
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya, x: 16, y: 97, h: 64, acts: [{ do: hop, line: 1, word: { en: Write two groups, hi: दो समूह }, amt: 4 }, { do: swap, line: 2, word: { en: working, hi: काम कर रहे }, art: priya-happy }],
+                  tall: { x: 22, y: 92, h: 44 }, square: { x: 14, y: 98, h: 48 } }
+              - { art: icon-receipt, x: 40, y: 60, h: 22, line: 0, word: { en: bookings, hi: बुकिंग }, after: -0.1, enter: drop, idle: none, acts: [{ do: move, line: 0, word: { en: ask the AI, hi: AI से }, x: 60, y: 76, dur: 0.8 }], tall: { x: 40, y: 50, h: 16, acts: [{ do: move, line: 0, word: { en: ask the AI, hi: AI से }, x: 56, y: 66, dur: 0.8 }] } }
+              - { art: icon-message-circle, x: 56, y: 56, h: 22, line: 0, word: { en: chats, hi: चैट }, after: -0.1, enter: drop, idle: none, acts: [{ do: move, line: 0, word: { en: ask the AI, hi: AI से }, after: 0.1, x: 62, y: 76, dur: 0.8 }], tall: { x: 56, y: 46, h: 16, acts: [{ do: move, line: 0, word: { en: ask the AI, hi: AI से }, after: 0.1, x: 58, y: 66, dur: 0.8 }] } }
+              - { art: icon-star, x: 72, y: 60, h: 22, line: 0, word: { en: reviews, hi: रिव्यू }, after: -0.1, enter: drop, idle: none, acts: [{ do: move, line: 0, word: { en: ask the AI, hi: AI से }, after: 0.2, x: 64, y: 76, dur: 0.8 }], tall: { x: 72, y: 50, h: 16, acts: [{ do: move, line: 0, word: { en: ask the AI, hi: AI से }, after: 0.2, x: 60, y: 66, dur: 0.8 }] } }
+              - { art: chest, x: 62, y: 94, h: 28, enter: rise, idle: none, acts: [{ do: glow, line: 1, word: { en: One main, hi: एक main }, to: 0.9 }], tall: { x: 58, y: 84, h: 20 }, square: { y: 96, h: 22 } }
+              - { art: icon-trending-up, x: 84, y: 40, h: 29, line: 2, word: { en: working, hi: काम कर रहे }, after: -0.3, enter: rise, idle: none, tall: { x: 76, y: 30, h: 20 }, square: { x: 84, y: 40, h: 22 } }
+            words:
+              - { kind: line, line: 1, word: { en: Write two groups, hi: दो समूह }, after: 0.1, text: { en: "Two groups: one main, one niche", hi: "दो समूह: एक main, एक niche" }, x: 56, y: 24, w: 76, size: 5, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 22, w: 86, size: 4.8 }, square: { x: 56, y: 22, w: 66, size: 4.4 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: your groups, hi: काम कर रहे }, after: 0.1, text: { en: "Your groups are working", hi: "आपके समूह काम कर रहे हैं" }, x: 54, y: 30, size: 5.0, rot: -3,
+                  tall: { x: 50, y: 22, size: 4.1 }, square: { x: 52, y: 30, size: 4.0 } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: Start small. Gather your bookings, chats and reviews, and ask the AI which groups they show.
             hi: छोटे से शुरू कीजिए। अपनी बुकिंग, चैट और रिव्यू जुटाइए, और AI से पूछिए कि उनमें कौन-से समूह दिखते हैं।
@@ -286,13 +405,26 @@ chapters:
       - id: next
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "You can now", hi: "अब आप कर सकते हैं" }
-            lines:
-              - { text: { en: "Find the real groups in your customers.", hi: "अपने ग्राहकों में असली समूह ढूँढना।" }, accent: { en: real groups, hi: असली समूह }, line: 0 }
-              - { text: { en: "And tell the AI how to speak to each.", hi: "और AI को बताना, हर एक से कैसे बात करे।" }, line: 0 }
-              - { text: { en: "Next: what buyers search for before they book.", hi: "आगे: ख़रीदार बुकिंग से पहले क्या खोजते हैं।" }, small: true, line: 1 }
+            set: night-desk
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: search box, hi: सर्च बॉक्स }, after: -0.3, x: 60, y: 46, zoom: 1.12, dur: 1.0, narrow: { x: 50, y: 46, zoom: 1.05 } }
+            cast:
+              - { art: customer-mum, x: 20, y: 97, h: 64, line: 1, after: -0.3, enter: left, acts: [{ do: tilt, line: 1, word: { en: their worry, hi: अपनी चिंता }, rot: -4 }],
+                  tall: { x: 26, y: 92, h: 46 }, square: { x: 18, y: 98, h: 48 } }
+              - { art: laptop-big, x: 66, y: 90, h: 30, line: 1, after: -0.2, enter: rise, idle: none, acts: [{ do: glow, line: 1, word: { en: search box, hi: सर्च बॉक्स }, to: 0.9 }],
+                  tall: { x: 62, y: 82, h: 20 }, square: { x: 68, y: 90, h: 24 } }
+            words:
+              - { kind: line, line: 0, after: -0.1, text: { en: "The real groups, and how to speak to each", hi: "असली समूह, और हर एक से कैसे बात करें" }, accent: { en: real groups, hi: असली समूह }, x: 56, y: 26, w: 90, size: 5.2, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 22, w: 86, size: 5 }, square: { x: 56, y: 22, w: 72, size: 4.4 } }
+              - { kind: bubble, line: 1, word: { en: before a family, hi: सर्च बॉक्स }, after: 0.1, text: { en: "is the hotel pool safe for toddlers", hi: "क्या होटल का पूल छोटे बच्चों के लिए सुरक्षित है" }, x: 62, y: 34, w: 56, size: 4.4, until: { line: 1, word: { en: Next, hi: आगे }, after: -0.15 },
+                  tall: { x: 50, y: 40, w: 80 }, square: { x: 60, y: 34, w: 58, size: 3.8 } }
+              - { kind: line, line: 1, word: { en: Next, hi: आगे }, after: 0.1, text: { en: "Next: what buyers search for", hi: "आगे: ख़रीदार क्या खोजते हैं" }, x: 56, y: 30, size: 5.4,
+                  tall: { x: 50, y: 30, size: 4.2 }, square: { x: 54, y: 30, size: 4 } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: You can now find the real groups inside your customers, from evidence, and tell your AI team how to speak to each one.
             hi: अब आप अपने ग्राहकों के अंदर छिपे असली समूह ढूँढ सकते हैं, सबूत से। और अपनी AI टीम को बता सकते हैं कि हर एक से कैसे बात करनी है।

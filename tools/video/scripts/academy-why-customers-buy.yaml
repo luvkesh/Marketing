@@ -13,6 +13,7 @@ fixture: academy-research-sources
 music: bright
 narrator: heart
 icon: search
+title_after: cost
 sources:
   - { title: "Beyond martech: building trust with consumers and engaging where sentiment is high (Nielsen, 2021 Trust in Advertising study, November 2021, read 22 Dec 2026)", url: "https://www.nielsen.com/insights/2021/beyond-martech-building-trust-with-consumers-and-engaging-where-sentiment-is-high/" }
 
@@ -23,13 +24,29 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Sunrise Holidays, Monday morning", hi: "Sunrise Holidays, सोमवार की सुबह" }
-            lines:
-              - { text: { en: "“Families want cheap.”", hi: "“परिवारों को सस्ता चाहिए।”" }, line: 0 }
-              - { text: { en: "“Give everyone 10% off.”", hi: "“सबको 10% छूट दे दो।”" }, line: 0 }
-              - { text: { en: "A guess. Paid for on every booking.", hi: "एक अंदाज़ा। क़ीमत, हर बुकिंग पर।" }, accent: { en: every booking, hi: हर बुकिंग पर }, line: 1 }
+            set: road
+            tag: { en: "Sunrise Holidays, Monday morning", hi: "Sunrise Holidays, सोमवार की सुबह" }
+            camera:
+              - { x: 30, y: 60, zoom: 1.2, narrow: { x: 40, y: 62, zoom: 1.08 } }
+              - { line: 0, word: { en: ten percent, hi: दस प्रतिशत }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: priya, x: 16, y: 97, h: 64, acts: [{ do: hop, line: 0, word: { en: Families want cheap, hi: सस्ता चाहिए }, amt: 4 }, { do: swap, line: 1, word: { en: every single booking, hi: हर एक बुकिंग }, art: priya-worried }],
+                  tall: { x: 22, y: 90, h: 46 }, square: { x: 14, y: 98, h: 48 } }
+              - { art: billboard, x: 60, y: 82, h: 66, idle: none, tall: { x: 56, y: 62, h: 40 }, square: { x: 60, y: 82, h: 58 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: Families want cheap, hi: सस्ता चाहिए }, after: -0.2, text: { en: "“Families want cheap.”", hi: "“परिवारों को सस्ता चाहिए।”" }, x: 36, y: 22, w: 44, size: 4.6, until: { line: 0, word: { en: ten percent, hi: दस प्रतिशत }, after: -0.2 },
+                  tall: { x: 58, y: 70, w: 56 }, square: { x: 26, y: 28, w: 40, size: 4 } }
+              - { kind: sign, line: 0, word: { en: ten percent, hi: दस प्रतिशत }, after: -0.1, text: { en: "10% off every May trip", hi: "मई की हर ट्रिप पर 10% छूट" }, accent: { en: "10% off", hi: "10% छूट" }, x: 60, y: 39, w: 92, size: 5.4,
+                  tall: { x: 56, y: 42, w: 62, size: 4.2 }, square: { x: 60, y: 39, w: 62, size: 4.2 } }
+              - { kind: stamp, tone: bad, line: 1, word: { en: a guess, hi: अंदाज़ा }, after: 0.1, text: { en: "A guess", hi: "एक अंदाज़ा" }, x: 62, y: 52, size: 9, rot: -7,
+                  tall: { x: 56, y: 52, size: 7 }, square: { x: 60, y: 54, size: 6 } }
+            fx:
+              - { fx: coins, line: 1, word: { en: every single booking, hi: हर एक बुकिंग }, after: 0.1, from: [60, 60], to: [104, 30], n: 22, dur: 1.3, arc: 16, tall: { from: [56, 56], to: [104, 30] } }
+              - { fx: quake, line: 1, word: { en: a guess, hi: अंदाज़ा }, after: 0.15, amt: 0.8 }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: Bookings are slow, and you have a theory. Families want cheap. So give everyone ten percent off the May trips.
             hi: बुकिंग धीमी हैं, और आपके पास एक थ्योरी है। परिवारों को सस्ता चाहिए। तो मई की यात्राओं पर सबको दस प्रतिशत छूट दे दीजिए।
@@ -38,17 +55,32 @@ chapters:
       - id: cost
         type: motion
         motion:
-          template: chart
+          template: story
           data:
-            title: { en: "Example: what the guess costs", hi: "उदाहरण: इस अंदाज़े की क़ीमत" }
-            kind: bar
-            unit: { en: rupees, hi: रुपये }
-            points:
-              - { x: { en: "10% off 30 bookings", hi: "30 बुकिंग पर 10% छूट" }, y: 135000, label: { en: "₹1,35,000", hi: "₹1,35,000" } }
-              - { x: { en: "Your whole budget", hi: "पूरे कैंपेन का बजट" }, y: 60000, label: { en: "₹60,000", hi: "₹60,000" } }
-            highlight: { index: 0, text: { en: "Over twice your budget", hi: "आपके बजट के दुगुने से ज़्यादा" }, line: 1 }
-            source: "Example trip price; goal and budget from the Sunrise Holidays example"
-            line: 0
+            set: bank
+            tag: { en: "Example trip price; budget from the Sunrise example", hi: "उदाहरण का दाम; बजट Sunrise के उदाहरण से" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: more than twice, hi: दुगुने }, after: -0.3, x: 50, y: 56, zoom: 1.1, dur: 0.8, narrow: { x: 50, y: 56, zoom: 1.04 } }
+              - { line: 1, word: { en: before you give away, hi: छोड़ने से पहले }, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 0.9 }
+            cast:
+              - { art: scales, x: 50, y: 94, h: 46, enter: rise, acts: [{ do: tilt, line: 0, word: { en: one lakh, hi: एक लाख }, after: 0.4, rot: -9 }],
+                  tall: { y: 86, h: 32 }, square: { y: 98, h: 28 } }
+              - { art: banker, x: 89, y: 97, h: 58, line: 0, word: { en: Do the sums, hi: हिसाब }, after: -0.2, enter: right, acts: [{ do: shake, line: 1, word: { en: more than twice, hi: दुगुने }, after: 0.2, amt: 1 }],
+                  tall: { x: 84, y: 92, h: 44 }, square: { x: 90, y: 98, h: 48 } }
+            words:
+              - { kind: count, line: 0, word: { en: forty-five thousand, hi: पैंतालीस हज़ार }, after: -0.2, to: 45000, prefix: "₹", dur: 1.0, label: { en: "one family trip", hi: "एक फ़ैमिली ट्रिप" }, x: 50, y: 30, until: { line: 0, word: { en: Ten percent off, hi: तीस बुकिंग }, after: -0.15 },
+                  tall: { y: 24 }, square: { y: 22 } }
+              - { kind: count, line: 0, word: { en: one lakh, hi: एक लाख }, after: -0.3, to: 135000, prefix: "₹", dur: 1.2, label: { en: "10% off 30 bookings", hi: "30 बुकिंग पर 10% छूट" }, x: 25, y: 26,
+                  tall: { x: 50, y: 24 }, square: { x: 50, y: 21 } }
+              - { kind: count, line: 1, word: { en: sixty thousand, hi: साठ हज़ार }, after: -0.3, to: 60000, prefix: "₹", dur: 0.9, label: { en: "your whole budget", hi: "पूरे कैंपेन का बजट" }, x: 77, y: 24,
+                  tall: { x: 50, y: 44 }, square: { x: 50, y: 46 } }
+              - { kind: stamp, style: ribbon, tone: bad, line: 1, word: { en: before you give away, hi: छोड़ने से पहले }, after: -0.1, text: { en: "Over twice your budget", hi: "बजट के दुगुने से ज़्यादा" }, x: 30, y: 74, size: 5.0, rot: -3,
+                  tall: { x: 50, y: 60, size: 4.5 }, square: { x: 50, y: 67, size: 3.8 } }
+            fx:
+              - { fx: coins, line: 0, word: { en: one lakh, hi: एक लाख }, after: 0.1, from: [28, 40], to: [40, 70], n: 20, dur: 1.0 }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: Do the sums. Say a family trip costs forty-five thousand rupees, as an example. Ten percent off thirty bookings is one lakh thirty-five thousand rupees.
             hi: हिसाब लगाइए। मान लीजिए एक फ़ैमिली ट्रिप पैंतालीस हज़ार रुपये की है। यह उदाहरण का दाम है। तीस बुकिंग पर दस प्रतिशत छूट, यानी एक लाख पैंतीस हज़ार रुपये।
@@ -61,23 +93,29 @@ chapters:
       - id: chats
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: whatsapp
-            format: chat
-            side: right
-            kicker: { en: Example, hi: उदाहरण }
-            title: { en: "What families asked last season", hi: "पिछले सीज़न परिवारों ने क्या पूछा" }
-            handle: Sunrise Holidays
-            messages:
-              - { from: them, text: { en: "Is the hotel pool safe for a four-year-old?", hi: "क्या होटल का पूल चार साल के बच्चे के लिए सुरक्षित है?" }, time: "10:14", line: 0 }
-              - { from: them, text: { en: "Can my mother manage the walk from the bus?", hi: "क्या मेरी माँ बस से होटल तक चल पाएँगी?" }, time: "12:40", line: 0 }
-              - { from: them, text: { en: "Is everything included? Last time there were extra charges.", hi: "क्या सब कुछ शामिल है? पिछली बार अलग से पैसे लगे थे।" }, time: "18:05", line: 1 }
-            callouts:
-              - { icon: shield-check, text: { en: "Safety for the children", hi: "बच्चों की सुरक्षा" }, line: 0 }
-              - { icon: users, text: { en: "Comfort for the grandparents", hi: "बुज़ुर्गों का आराम" }, line: 0 }
-              - { icon: receipt, text: { en: "No surprise costs", hi: "कोई अचानक ख़र्च नहीं" }, accent: { en: No surprise, hi: कोई अचानक }, line: 1 }
-            source: "Example chats"
+            set: bedroom
+            tag: { en: "Example chats, last season", hi: "उदाहरण की चैट, पिछला सीज़न" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: customer-mum, x: 18, y: 97, h: 66, enter: left, acts: [{ do: tilt, line: 0, word: { en: four-year-old, hi: चार साल }, rot: -4 }, { do: tilt, line: 1, rot: 0 }, { do: hop, line: 1, word: { en: Not one, hi: किसी एक }, amt: 4 }],
+                  tall: { x: 26, y: 92, h: 46 }, square: { x: 16, y: 98, h: 50 } }
+              - { art: icon-shield-check, x: 88, y: 24, h: 10, line: 0, word: { en: pool safe, hi: पूल चार }, after: 0.3, enter: pop, idle: none, tall: { x: 84, y: 22, h: 7 }, square: { x: 88, y: 24, h: 8 } }
+              - { art: icon-users, x: 88, y: 44, h: 10, line: 0, word: { en: my mother, hi: मेरी माँ }, after: 0.3, enter: pop, idle: none, tall: { x: 84, y: 34, h: 7 }, square: { x: 88, y: 42, h: 8 } }
+              - { art: icon-receipt, x: 88, y: 64, h: 10, line: 1, word: { en: extra charges, hi: अलग से पैसे }, after: 0.2, enter: pop, idle: none, tall: { x: 84, y: 46, h: 7 }, square: { x: 88, y: 60, h: 8 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: pool safe, hi: पूल चार }, after: -0.4, text: { en: "Is the hotel pool safe for a four-year-old?", hi: "क्या होटल का पूल चार साल के बच्चे के लिए सुरक्षित है?" }, x: 56, y: 24, w: 84, size: 4.4,
+                  tall: { x: 46, y: 22, w: 66, size: 4 }, square: { x: 52, y: 24, w: 56, size: 3.6 } }
+              - { kind: bubble, line: 0, word: { en: my mother, hi: मेरी माँ }, after: -0.3, text: { en: "Can my mother manage the walk from the bus?", hi: "क्या मेरी माँ बस से होटल तक चल पाएँगी?" }, x: 56, y: 44, w: 84, size: 4.4,
+                  tall: { x: 46, y: 34, w: 66, size: 4 }, square: { x: 52, y: 42, w: 56, size: 3.6 } }
+              - { kind: bubble, line: 1, after: -0.2, text: { en: "Is everything included? Last time there were extra charges.", hi: "क्या सब कुछ शामिल है? पिछली बार अलग से पैसे लगे थे।" }, x: 56, y: 64, w: 84, size: 4.4,
+                  tall: { x: 46, y: 46, w: 66, size: 4 }, square: { x: 52, y: 60, w: 56, size: 3.6 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: Not one, hi: किसी एक }, after: 0.3, text: { en: "Nobody asked for cheaper", hi: "सस्ता किसी ने नहीं माँगा" }, x: 56, y: 84, size: 4.8, rot: -3,
+                  tall: { x: 50, y: 60, size: 4.1 }, square: { x: 54, y: 78, size: 3.8 } }
+            shade:
+              - { side: right, amt: 0.4, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: Now read what families actually asked last season, in this example. Is the pool safe for a four-year-old? Can my mother manage the walk?
             hi: अब पढ़िए कि पिछले सीज़न परिवारों ने असल में क्या पूछा था, इस उदाहरण में। क्या पूल चार साल के बच्चे के लिए सुरक्षित है? क्या मेरी माँ इतना चल पाएँगी?
@@ -87,13 +125,28 @@ chapters:
       - id: three-layers
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Three layers of why people buy", hi: "लोग क्यों ख़रीदते हैं, इसकी तीन परतें" }
-            steps:
-              - { icon: package, title: { en: "The need", hi: "ज़रूरत" }, note: { en: "A holiday in May", hi: "मई में छुट्टी" }, line: 0 }
-              - { icon: shield-check, title: { en: "The worry", hi: "चिंता" }, note: { en: "Will the kids be safe? Will it cost more?", hi: "बच्चे सुरक्षित रहेंगे? ख़र्च बढ़ेगा?" }, best: true, line: 1 }
-              - { icon: sparkles, title: { en: "The feeling", hi: "एहसास" }, note: { en: "Being the parent who made it happen", hi: "वह माता-पिता बनना जिसने यह कर दिखाया" }, line: 2 }
+            set: warehouse
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: worry, hi: चिंता }, after: -0.3, x: 50, y: 56, zoom: 1.1, dur: 0.9, narrow: { x: 50, y: 56, zoom: 1.04 } }
+              - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 0.9 }
+            cast:
+              - { art: chest, x: 50, y: 94, h: 34, enter: rise, idle: none, acts: [{ do: shake, line: 1, word: { en: stops them booking, hi: रोक देती }, amt: 1 }, { do: glow, line: 2, word: { en: the feeling, hi: एहसास }, to: 0.9 }],
+                  tall: { y: 86, h: 24 }, square: { y: 96, h: 28 } }
+              - { art: icon-package, x: 50, y: 62, h: 14, line: 0, word: { en: the need, hi: ज़रूरत }, after: -0.2, enter: rise, idle: none, acts: [{ do: dim, line: 1, word: { en: Underneath, hi: नीचे }, to: 0.4 }], tall: { y: 48, h: 11 }, square: { y: 54, h: 12 } }
+              - { art: icon-shield-check, x: 26, y: 62, h: 16, line: 1, word: { en: worry, hi: चिंता }, after: -0.2, enter: rise, idle: none, acts: [{ do: glow, line: 1, word: { en: Remove the worry, hi: चिंता हटाइए }, to: 0.9 }], tall: { x: 24, y: 58, h: 11 }, square: { x: 24, y: 64, h: 12 } }
+              - { art: icon-sparkles, x: 74, y: 62, h: 16, line: 2, word: { en: the feeling, hi: एहसास }, after: -0.2, enter: rise, idle: none, tall: { x: 76, y: 58, h: 11 }, square: { x: 76, y: 64, h: 12 } }
+            words:
+              - { kind: line, line: 0, word: { en: the need, hi: ज़रूरत }, after: 0.1, text: { en: "The need: a holiday in May", hi: "ज़रूरत: मई में छुट्टी" }, x: 50, y: 22, w: 80, size: 5, until: { line: 1, after: -0.15 }, tall: { w: 86, size: 4.8 }, square: { w: 76, size: 4.4 } }
+              - { kind: line, line: 1, word: { en: worry, hi: चिंता }, after: 0.1, text: { en: "The worry: safety, effort, hidden costs", hi: "चिंता: सुरक्षा, मेहनत, छिपे ख़र्च" }, accent: { en: The worry, hi: चिंता }, x: 50, y: 22, w: 80, size: 5, until: { line: 2, after: -0.15 }, tall: { w: 86, size: 4.8 }, square: { w: 76, size: 4.4 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: without a discount, hi: बिना छूट }, text: { en: "Win without a discount", hi: "बिना छूट के जीत" }, x: 50, y: 36, size: 5.0, rot: -3, until: { line: 2, after: -0.15 }, tall: { size: 4.3 }, square: { size: 4.0 } }
+              - { kind: line, line: 2, word: { en: the feeling, hi: एहसास }, after: 0.1, text: { en: "The feeling: the parent who made it happen", hi: "एहसास: वह माता-पिता जिसने यह कर दिखाया" }, x: 50, y: 22, w: 80, size: 5, tall: { w: 86, size: 4.8 }, square: { w: 76, size: 4.4 } }
+            fx:
+              - { fx: burst, line: 2, word: { en: the feeling, hi: एहसास }, after: 0.2, at: [74, 62], size: 30, over: true, tall: { at: [76, 58] }, square: { at: [76, 64] } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: Every purchase has three layers. On top, the need. A family holiday in May. Every competitor can meet that.
             hi: हर ख़रीद की तीन परतें होती हैं। सबसे ऊपर, ज़रूरत। मई में परिवार के साथ छुट्टी। यह तो हर एजेंसी दे सकती है।
@@ -104,33 +157,33 @@ chapters:
       - id: trust
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "Nielsen, 40,000+ people surveyed", hi: "Nielsen, 40,000+ लोगों का सर्वे" }
-            title: { en: "Whom buyers believe", hi: "ख़रीदार किस पर भरोसा करते हैं" }
-            value: 88
-            suffix: { en: "%", hi: "%" }
-            label: { en: "trust recommendations from people they know, more than any other channel", hi: "जान-पहचान वालों की सिफ़ारिश पर भरोसा करते हैं, किसी भी और चैनल से ज़्यादा" }
-            accent: { en: people they know, hi: जान-पहचान वालों }
-            source: "Nielsen, 2021 Trust in Advertising study"
-            line: 0
-            bars:
-              - { label: { en: "Trust a friend's word", hi: अपनों की बात पर भरोसा }, value: 88, text: { en: "88%", hi: "88%" }, best: true, line: 0 }
-              - { label: { en: The rest, hi: बाक़ी लोग }, value: 12, text: { en: "12%", hi: "12%" }, line: 0 }
+            set: pub
+            tag: { en: "Nielsen, 2021 Trust in Advertising study · 40,000+ people", hi: "Nielsen, 2021 ट्रस्ट इन एडवर्टाइज़िंग स्टडी · 40,000+ लोग" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 2, x: 50, y: 56, zoom: 1.08, dur: 1.0, narrow: { x: 50, y: 58, zoom: 1.03 } }
+            cast:
+              - { art: friends, x: 26, y: 97, h: 62, enter: left, acts: [{ do: hop, line: 0, word: { en: people they know, hi: जान-पहचान }, amt: 4 }, { do: hop, line: 2, word: { en: each other, hi: एक-दूसरे }, amt: 4 }],
+                  tall: { x: 30, y: 92, h: 46 }, square: { x: 24, y: 98, h: 48 } }
+              - { art: publican, x: 82, y: 97, h: 62, line: 1, after: -0.3, enter: right, acts: [{ do: dim, line: 1, word: { en: not in your ads, hi: विज्ञापनों में नहीं }, to: 0.5 }, { do: light, line: 2, to: 1 }],
+                  tall: { x: 80, y: 92, h: 42 }, square: { x: 84, y: 98, h: 46 } }
+            words:
+              - { kind: count, line: 0, word: { en: Eighty-eight percent, hi: अट्ठासी प्रतिशत }, after: -0.3, to: 88, suffix: "%", dur: 1.2, label: { en: "trust recommendations from people they know", hi: "जान-पहचान वालों की सिफ़ारिश पर भरोसा करते हैं" }, accent: { en: people they know, hi: जान-पहचान वालों }, x: 58, y: 30, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 28 }, square: { x: 50, y: 28 } }
+              - { kind: stamp, tone: bad, line: 1, word: { en: not in your ads, hi: विज्ञापनों में नहीं }, text: { en: "Not in your ads", hi: "विज्ञापनों में नहीं" }, x: 60, y: 34, size: 7, rot: -6, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 34, size: 6 }, square: { x: 58, y: 34, size: 5.4 } }
+              - { kind: stamp, tone: gold, line: 2, word: { en: what customers say, hi: एक-दूसरे }, text: { en: "In what customers say", hi: "ग्राहकों की कही बातों में" }, x: 56, y: 34, size: 6, rot: -5,
+                  tall: { x: 50, y: 34, size: 5 }, square: { x: 54, y: 34, size: 4.6 } }
+            fx:
+              - { fx: spot, line: 2, word: { en: each other, hi: एक-दूसरे }, at: [26, 70], size: 40, tall: { at: [30, 72] }, square: { at: [24, 72] } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: And whom do buyers believe? Nielsen asked more than forty thousand people. Eighty-eight percent trust recommendations from people they know, more than any other channel.
             hi: और ख़रीदार भरोसा किस पर करते हैं? Nielsen ने चालीस हज़ार से ज़्यादा लोगों से पूछा। अट्ठासी प्रतिशत लोग जान-पहचान वालों की सिफ़ारिश पर भरोसा करते हैं, किसी भी और चैनल से ज़्यादा।
             speak: { en: "And whom do buyers believe? [Nielsen](/nˈilsən/) asked more than forty thousand people. Eighty-eight percent trust recommendations from people they know, more than any other channel.", hi: "और ख़रीदार भरोसा किस पर करते हैं? नील्सन ने चालीस हज़ार से ज़्यादा लोगों से पूछा। अट्ठासी प्रतिशत लोग जान-पहचान वालों की सिफ़ारिश पर भरोसा करते हैं, किसी भी और चैनल से ज़्यादा।" }
-      - id: best-clues
-        type: motion
-        motion:
-          template: kinetic
-          data:
-            kicker: { en: "Where the best clues are", hi: "सबसे अच्छे सुराग़ कहाँ हैं" }
-            lines:
-              - { text: { en: "Not in your ads.", hi: "आपके विज्ञापनों में नहीं।" }, line: 0 }
-              - { text: { en: "In what customers say.", hi: "ग्राहकों की कही बातों में।" }, accent: { en: customers say, hi: कही बातों }, line: 1 }
-        say:
           - en: So the best clues are not in your ads.
             hi: यानी सबसे अच्छे सुराग़ आपके विज्ञापनों में नहीं हैं।
           - en: They are in what customers say to each other, and to you.
@@ -142,21 +195,29 @@ chapters:
       - id: weak-strong
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two questions about customers", hi: "ग्राहकों के बारे में दो सवाल" }
-            left:
-              label: { en: Asks for a guess, hi: अंदाज़ा माँगता है }
-              text: { en: "“Do families want cheaper trips?”", hi: "“क्या परिवारों को सस्ती ट्रिप चाहिए?”" }
-              note: { en: "A yes or no that confirms your theory", hi: "हाँ या ना, जो आपकी थ्योरी को ही सही ठहराए" }
-              line: 0
-            right:
-              label: { en: Asks for evidence, hi: सबूत माँगता है }
-              text: { en: "“What do families with young children ask about or worry about before they book a beach trip?”", hi: "“छोटे बच्चों वाले परिवार बीच ट्रिप बुक करने से पहले क्या पूछते हैं, या किस बात की चिंता करते हैं?”" }
-              accent: { en: "ask about or worry about", hi: "क्या पूछते हैं" }
-              line: 1
-            verdict: { text: { en: "Open questions find reasons. Closed ones confirm guesses.", hi: "खुले सवाल वजहें ढूँढते हैं। बंद सवाल अंदाज़े पक्के करते हैं।" }, line: 2 }
-            source: "Example questions"
+            set: film-studio
+            tag: { en: "Example questions", hi: "उदाहरण के सवाल" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: film-director, x: 16, y: 97, h: 66, acts: [{ do: shake, line: 0, word: { en: already believe, hi: पहले से मानते }, amt: 1 }, { do: hop, line: 2, word: { en: find reasons, hi: वजहें ढूँढते }, amt: 5 }],
+                  tall: { x: 24, y: 92, h: 46 }, square: { x: 14, y: 98, h: 50 } }
+              - { art: icon-clapperboard, x: 84, y: 80, h: 18, enter: drop, idle: none, acts: [{ do: flip, line: 1, after: -0.1 }, { do: flip, line: 2, after: -0.1 }], tall: { x: 80, y: 82, h: 12 }, square: { x: 84, y: 80, h: 13 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: cheaper trips, hi: सस्ती ट्रिप }, after: -0.4, text: { en: "“Do families want cheaper trips?”", hi: "“क्या परिवारों को सस्ती ट्रिप चाहिए?”" }, x: 56, y: 30, w: 56, size: 4.8, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 26, w: 80 }, square: { x: 56, y: 26, w: 56, size: 4.2 } }
+              - { kind: stamp, style: board, tone: bad, line: 0, word: { en: already believe, hi: पहले से मानते }, text: { en: "Cut! Only yes or no", hi: "कट! बस हाँ या ना" }, x: 60, y: 52, size: 4.7, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 46, size: 4.0 }, square: { x: 58, y: 52, size: 3.7 } }
+              - { kind: bubble, line: 1, word: { en: open question, hi: खुला सवाल }, after: -0.2, text: { en: "“What do families with young children ask about or worry about before they book a beach trip?”", hi: "“छोटे बच्चों वाले परिवार बीच ट्रिप बुक करने से पहले क्या पूछते हैं, या किस बात की चिंता करते हैं?”" }, accent: { en: "ask about or worry about", hi: "क्या पूछते हैं" }, x: 56, y: 32, w: 70, size: 4.6,
+                  tall: { x: 50, y: 28, w: 84, size: 4.4 }, square: { x: 56, y: 30, w: 62, size: 3.8 } }
+              - { kind: stamp, style: board, tone: good, line: 2, word: { en: find reasons, hi: वजहें ढूँढते }, text: { en: "That's the take", hi: "यही टेक" }, x: 62, y: 62, size: 5.2,
+                  tall: { x: 50, y: 56, size: 4.4 }, square: { x: 60, y: 62, size: 4.0 } }
+            fx:
+              - { fx: confetti, line: 2, word: { en: find reasons, hi: वजहें ढूँढते }, after: 0.3, at: [62, 56], n: 50, over: true }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: So ask. But ask the right way. Do families want cheaper trips? That gets a yes or a no, and confirms what you already believe.
             hi: तो पूछिए। पर सही तरीक़े से। क्या परिवारों को सस्ती ट्रिप चाहिए? इसका जवाब हाँ या ना में आएगा, और वही पक्का करेगा जो आप पहले से मानते हैं।
@@ -234,21 +295,33 @@ chapters:
           - { do: click, target: { role: checkbox, name: "2021 Trust in Advertising study" }, line: 1 }
           - { do: hover, target: { role: button, name: Ask the AI researcher }, line: 2 }
 
+
   - id: evaluate
     title: { en: "Weigh every finding", hi: "हर बात को तौलिए" }
     scenes:
       - id: researcher-quote
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            brand: autogrowx
-            text: { en: "“It answers with findings that cite what it read, graded no stronger than its sources allow. Nothing counts until a person accepts it.”", hi: "“यह ऐसी बातों से जवाब देता है जो बताती हैं कि उसने क्या पढ़ा, और उन्हें उतना ही मज़बूत ग्रेड मिलता है जितना उनके स्रोत इजाज़त दें। जब तक कोई इंसान न माने, कुछ नहीं गिना जाता।”" }
-            accent: { en: Nothing counts until a person accepts it, hi: जब तक कोई इंसान न माने }
-            who: AutoGrow X
-            role: { en: "Questions for the AI researcher", hi: "Questions for the AI researcher पेज" }
-            source: "AutoGrow X, Research questions"
-            line: 0
+            set: lab
+            tag: { en: "AutoGrow X, Research questions", hi: "AutoGrow X, Research questions" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 18, y: 97, h: 68, enter: pop, acts: [{ do: hop, line: 0, word: { en: cite, hi: क्या पढ़ा }, amt: 3 }, { do: dim, line: 1, word: { en: That person, hi: वह इंसान }, to: 0.6 }],
+                  tall: { x: 24, y: 92, h: 46 }, square: { x: 16, y: 98, h: 50 } }
+              - { art: director-chair, x: 82, y: 96, h: 40, line: 1, after: -0.3, enter: drop, acts: [{ do: light, line: 1, word: { en: That person, hi: वह इंसान }, to: 1 }],
+                  tall: { x: 78, y: 90, h: 26 }, square: { x: 84, y: 97, h: 30 } }
+            words:
+              - { kind: line, line: 0, after: -0.1, text: { en: "“It answers with findings that cite what it read, graded no stronger than its sources allow. Nothing counts until a person accepts it.”", hi: "“यह ऐसी बातों से जवाब देता है जो बताती हैं कि उसने क्या पढ़ा, और उन्हें उतना ही मज़बूत ग्रेड मिलता है जितना उनके स्रोत इजाज़त दें। जब तक कोई इंसान न माने, कुछ नहीं गिना जाता।”" }, accent: { en: Nothing counts until a person accepts it, hi: जब तक कोई इंसान न माने }, x: 56, y: 28, w: 120, size: 4.6,
+                  tall: { x: 50, y: 26, w: 88, size: 4.4 }, square: { x: 56, y: 26, w: 76, size: 3.8 } }
+              - { kind: stamp, style: board, tone: good, line: 1, word: { en: That person, hi: वह इंसान }, after: 0.2, text: { en: "That person: you", hi: "वह इंसान: आप" }, x: 70, y: 50, size: 4.7,
+                  tall: { x: 56, y: 58, size: 4.0 }, square: { x: 66, y: 58, size: 3.7 } }
+            fx:
+              - { fx: spot, line: 1, word: { en: That person, hi: वह इंसान }, at: [82, 74], size: 34, tall: { at: [78, 76] }, square: { at: [84, 76] } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: Here is the researcher's promise, in the app's own words. Findings that cite what it read, graded no stronger than its sources allow.
             hi: यह रहा रिसर्चर का वादा, ऐप के अपने शब्दों में। ऐसी बातें जो बताती हैं कि उसने क्या पढ़ा, और जिनका ग्रेड स्रोतों से ज़्यादा मज़बूत नहीं होता।
@@ -258,13 +331,32 @@ chapters:
       - id: findings
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Example answer: two findings and a gap", hi: "उदाहरण जवाब: दो बातें और एक कमी" }
-            items:
-              - { icon: shield-check, text: { en: "Parents ask about pool safety and extra charges before the price. Grade C, your notes", hi: "माता-पिता दाम से पहले पूल की सुरक्षा और अलग से लगने वाले पैसों के बारे में पूछते हैं। ग्रेड C, आपके नोट्स" }, accent: { en: before the price, hi: दाम से पहले }, tone: do, line: 0 }
-              - { icon: users, text: { en: "People trust recommendations from people they know. Grade C, Nielsen", hi: "लोग जान-पहचान वालों की सिफ़ारिश पर भरोसा करते हैं। ग्रेड C, Nielsen" }, tone: do, line: 1 }
-              - { icon: search, text: { en: "Gap: no source says price is the main reason", hi: "कमी: किसी स्रोत में नहीं कि दाम ही मुख्य वजह है" }, accent: { en: no source, hi: किसी स्रोत में नहीं }, tone: dont, line: 2 }
+            set: tribunal
+            tag: { en: "Example answer: two findings and a gap", hi: "उदाहरण जवाब: दो बातें और एक कमी" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 26, y: 64, h: 44, acts: [{ do: hop, line: 2, word: { en: No source, hi: किसी स्रोत }, amt: 3 }],
+                  tall: { x: 50, y: 72, h: 30 }, square: { x: 30, y: 64, h: 36 } }
+              - { art: gavel, x: 44, y: 74, h: 14, line: 2, word: { en: No source, hi: किसी स्रोत }, after: -0.3, enter: drop, acts: [{ do: swing, line: 2, word: { en: main reason, hi: मुख्य वजह } }],
+                  tall: { x: 70, y: 74, h: 10 }, square: { x: 44, y: 74, h: 12 } }
+            words:
+              - { kind: card, line: 0, word: { en: pool safety, hi: पूल की सुरक्षा }, after: -0.3, icon: shield-check, text: { en: "Parents ask about pool safety and extra charges before the price", hi: "माता-पिता दाम से पहले पूल की सुरक्षा और अलग से लगने वाले पैसों के बारे में पूछते हैं" }, accent: { en: before the price, hi: दाम से पहले }, x: 66, y: 26, w: 66, size: 4.2, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 22, w: 88, size: 4.2 }, square: { x: 66, y: 24, w: 58, size: 3.4 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: Grade C, hi: ग्रेड C }, after: 0.1, text: { en: "Grade C · your notes", hi: "ग्रेड C · आपके नोट्स" }, x: 68, y: 52, size: 4.6, rot: -3, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 31, size: 3.4 }, square: { x: 66, y: 50, size: 3.8 } }
+              - { kind: card, line: 1, after: -0.1, icon: users, text: { en: "People trust recommendations from people they know", hi: "लोग जान-पहचान वालों की सिफ़ारिश पर भरोसा करते हैं" }, x: 66, y: 26, w: 66, size: 4.2, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 22, w: 88, size: 4.2 }, square: { x: 66, y: 24, w: 58, size: 3.4 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: Grade C, hi: ग्रेड C }, after: 0.1, text: { en: "Grade C · Nielsen", hi: "ग्रेड C · Nielsen" }, x: 68, y: 52, size: 4.6, rot: -3, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 31, size: 3.4 }, square: { x: 66, y: 50, size: 3.8 } }
+              - { kind: card, line: 2, word: { en: No source, hi: किसी स्रोत }, after: -0.2, icon: search, text: { en: "Gap: no source says price is the main reason", hi: "कमी: किसी स्रोत में नहीं कि दाम ही मुख्य वजह है" }, accent: { en: no source, hi: किसी स्रोत में नहीं }, x: 66, y: 26, w: 66, size: 4.2,
+                  tall: { x: 50, y: 22, w: 88, size: 4.2 }, square: { x: 66, y: 24, w: 58, size: 3.4 } }
+            fx:
+              - { fx: quake, line: 2, word: { en: main reason, hi: मुख्य वजह }, after: 0.2, amt: 0.8 }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: For example, the answer might come back like this. Parents ask about pool safety and extra charges, before they ask about the price. Grade C, from your own notes.
             hi: उदाहरण के लिए, जवाब कुछ ऐसा आ सकता है। माता-पिता दाम पूछने से पहले पूल की सुरक्षा और अलग से लगने वाले पैसों के बारे में पूछते हैं। ग्रेड C, आपके अपने नोट्स से।
@@ -281,34 +373,63 @@ chapters:
       - id: loop
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "This week at Sunrise", hi: "इस हफ़्ते Sunrise में" }
-            steps:
-              - { icon: library, title: { en: Add your sources, hi: स्रोत जोड़िए }, note: { en: "Notes, chats, a study", hi: "नोट्स, चैट, एक स्टडी" }, line: 0 }
-              - { icon: message-circle, title: { en: Ask an open question, hi: खुला सवाल पूछिए }, note: { en: "Ask the AI researcher", hi: "Ask the AI researcher" }, line: 0 }
-              - { icon: badge-check, title: { en: "Accept what holds up", hi: "जो टिके, उसे मानिए" }, note: { en: "Grade and passage", hi: "ग्रेड और हवाला" }, line: 1 }
-              - { icon: trending-up, title: { en: Test the reason, hi: वजह परखिए }, note: { en: "A safety post, not a discount", hi: "छूट नहीं, सुरक्षा वाली पोस्ट" }, best: true, line: 2 }
+            set: beach
+            tag: { en: "This week at Sunrise", hi: "इस हफ़्ते Sunrise में" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 2, word: { en: shallow pool, hi: कम गहरा }, after: -0.3, x: 60, y: 50, zoom: 1.1, dur: 0.9, narrow: { x: 50, y: 50, zoom: 1.04 } }
+              - { line: 2, word: { en: If enquiries rise, hi: पूछताछ बढ़े }, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 0.9 }
+            cast:
+              - { art: priya, x: 16, y: 97, h: 66, acts: [{ do: hop, line: 0, word: { en: one open question, hi: एक खुला }, amt: 4 }, { do: swap, line: 2, word: { en: found why, hi: मिल गया }, art: priya-happy }],
+                  tall: { x: 24, y: 92, h: 46 }, square: { x: 14, y: 98, h: 50 } }
+              - { art: icon-circle-pause, x: 80, y: 30, h: 12, line: 0, word: { en: discount waits, hi: छूट रुकी }, after: -0.2, enter: pop, idle: none, until: { line: 1, after: -0.15 }, tall: { x: 76, y: 24, h: 9 }, square: { x: 88, y: 50, h: 8 } }
+              - { art: icon-trending-up, x: 84, y: 30, h: 14, line: 2, word: { en: If enquiries rise, hi: पूछताछ बढ़े }, after: -0.1, enter: rise, idle: none, tall: { x: 76, y: 24, h: 10 }, square: { x: 86, y: 50, h: 10 } }
+            words:
+              - { kind: line, line: 0, word: { en: discount waits, hi: छूट रुकी }, after: 0.1, text: { en: "The discount waits", hi: "छूट रुकी रहेगी" }, x: 54, y: 30, w: 50, size: 5, until: { line: 1, after: -0.15 }, tall: { x: 50, y: 34, w: 80 }, square: { x: 54, y: 34, w: 50, size: 4.4 } }
+              - { kind: card, line: 1, word: { en: the passage, hi: वह हिस्सा }, after: -0.2, icon: badge-check, text: { en: "Read the passage. Accept only what holds up.", hi: "हिस्सा पढ़िए। सिर्फ़ वही मानिए जो टिके।" }, x: 56, y: 30, w: 76, size: 4.6, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 30, w: 84 }, square: { x: 56, y: 30, w: 64, size: 4 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: test the reason, hi: मिल गया }, text: { en: "Test the reason, not the price", hi: "दाम नहीं, वजह परखिए" }, x: 52, y: 24, size: 5.0, rot: -3,
+                  tall: { x: 50, y: 31, size: 3.9 }, square: { x: 52, y: 20, size: 4.0 } }
+            fx:
+              - { fx: posts, line: 2, word: { en: A post, hi: एक ऐसी पोस्ट }, after: -0.2, n: 1, dur: 1.0, from: [24, 70], wall: [44, 30, 30, 40], keep: 0, choose: { line: 2, word: { en: shallow pool, hi: कम गहरा }, after: -0.3 }, hold: [62, 52], post: { art: set-beach, with: family, text: { en: "Shallow pool.\nEvery cost included.", hi: "कम गहरा पूल।\nहर ख़र्च शामिल।" } }, big: 30,
+                  tall: { from: [28, 76], wall: [20, 40, 60, 24], hold: [50, 54], big: 40 }, square: { hold: [60, 54], big: 34 } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: So this week at Sunrise, the discount waits. Add your sources, and ask one open question.
             hi: तो इस हफ़्ते Sunrise में छूट रुकी रहेगी। अपने स्रोत जोड़िए, और एक खुला सवाल पूछिए।
             speak: { hi: "तो इस हफ़्ते सनराइज़ में छूट रुकी रहेगी। अपने स्रोत जोड़िए, और एक खुला सवाल पूछिए।" }
-          - en: A finding is only as strong as its source. So open the source, read the passage it quotes, and press Accept as a finding only on what holds up.
-            hi: कोई बात उतनी ही मज़बूत है जितना उसका स्रोत। इसलिए स्रोत खोलिए, वह हिस्सा पढ़िए जिसका हवाला दिया गया है, और Accept as a finding सिर्फ़ उसी पर दबाइए जो टिकता है।
-            speak: { hi: "कोई बात उतनी ही मज़बूत है जितना उसका स्रोत। इसलिए स्रोत खोलिए, वह हिस्सा पढ़िए जिसका हवाला दिया गया है, और ऐक्सेप्ट ऐज़ अ फ़ाइंडिंग सिर्फ़ उसी पर दबाइए जो टिकता है।" }
+          - en: A finding is only as strong as its source. Read the passage it quotes, and press Accept as a finding only on what holds up.
+            hi: कोई बात उतनी ही मज़बूत है जितना उसका स्रोत। वह हिस्सा पढ़िए जिसका हवाला दिया गया है, और Accept as a finding सिर्फ़ उसी पर दबाइए जो टिकता है।
+            speak: { hi: "कोई बात उतनी ही मज़बूत है जितना उसका स्रोत। वह हिस्सा पढ़िए जिसका हवाला दिया गया है, और ऐक्सेप्ट ऐज़ अ फ़ाइंडिंग सिर्फ़ उसी पर दबाइए जो टिकता है।" }
             say_as: { read: present }
           - en: Then test the reason, not the price. A post that shows the shallow pool, and says every cost is included. If enquiries rise, you have found why they buy.
             hi: फिर दाम को नहीं, वजह को परखिए। एक ऐसी पोस्ट जो कम गहरा पूल दिखाए, और बताए कि हर ख़र्च शामिल है। अगर पूछताछ बढ़े, तो आपको मिल गया कि लोग क्यों ख़रीदते हैं।
       - id: next
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "You can now", hi: "अब आप कर सकते हैं" }
-            lines:
-              - { text: { en: "Find out why customers buy.", hi: "पता लगाना कि ग्राहक क्यों ख़रीदते हैं।" }, line: 0 }
-              - { text: { en: "With evidence you can open.", hi: "ऐसे सबूत से, जिसे आप खोल सकें।" }, accent: { en: evidence, hi: सबूत }, line: 0 }
-              - { text: { en: "Next: the groups hiding in your customers.", hi: "आगे: आपके ग्राहकों में छिपे समूह।" }, small: true, line: 1 }
+            set: stage
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: director-chair, x: 16, y: 96, h: 40, acts: [{ do: light, line: 0, word: { en: evidence, hi: सबूत }, to: 1 }, { do: dim, line: 1, to: 0.6 }],
+                  tall: { x: 22, y: 90, h: 26 }, square: { x: 14, y: 97, h: 30 } }
+              - { art: family, x: 40, y: 97, h: 54, line: 1, word: { en: young parents, hi: माता-पिता }, after: -0.2, enter: left, tall: { x: 30, y: 70, h: 30 }, square: { x: 38, y: 98, h: 38 } }
+              - { art: grandparents, x: 62, y: 97, h: 54, line: 1, word: { en: grandparents, hi: दादा-दादी }, after: -0.2, enter: rise, tall: { x: 72, y: 70, h: 30 }, square: { x: 62, y: 98, h: 38 } }
+              - { art: couple, x: 84, y: 97, h: 54, line: 1, word: { en: couples, hi: जोड़े }, after: -0.2, enter: right, tall: { x: 50, y: 96, h: 30 }, square: { x: 86, y: 98, h: 38 } }
+            words:
+              - { kind: line, line: 0, after: -0.1, text: { en: "Why they buy, with evidence you can open", hi: "वे क्यों ख़रीदते हैं, ऐसे सबूत से जिसे आप खोल सकें" }, accent: { en: evidence, hi: सबूत }, x: 56, y: 26, w: 90, size: 5.2, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 22, w: 86, size: 5 }, square: { x: 56, y: 22, w: 72, size: 4.4 } }
+              - { kind: line, line: 1, word: { en: Next, hi: आगे }, after: 0.1, text: { en: "Next: the groups in your customers", hi: "आगे: ग्राहकों में छिपे समूह" }, x: 56, y: 30, size: 5,
+                  tall: { x: 50, y: 24, size: 3.2 }, square: { x: 54, y: 28, size: 3.2 } }
+            fx:
+              - { fx: spot, line: 1, word: { en: grandparents, hi: दादा-दादी }, at: [62, 74], size: 40, tall: { at: [72, 56] } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: You can now find out why customers buy, with evidence you can open and check, before you spend a rupee on a guess.
             hi: अब आप पता लगा सकते हैं कि ग्राहक क्यों ख़रीदते हैं। ऐसे सबूत से जिसे आप खोलकर जाँच सकें, और अंदाज़े पर एक रुपया लगाने से पहले।

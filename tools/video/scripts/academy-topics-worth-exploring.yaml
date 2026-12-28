@@ -13,6 +13,7 @@ fixture: academy-rising-searches
 music: upbeat
 narrator: aoede
 icon: flame
+title_after: late
 sources:
   - { title: "Amul girl (Wikipedia; the campaign was conceived in 1967 and comments on events of national importance; a 2011 hoarding was pulled down in Pune; read 22 Dec 2026)", url: "https://en.wikipedia.org/wiki/Amul_girl" }
   - { title: "AutoGrow X Trends: how rising searches are found (the app's own rule, search-trend@1)", url: "https://marketing.aertrip.com/" }
@@ -24,34 +25,93 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "The Amul girl", hi: "अमूल गर्ल" }
-            lines:
-              - { text: { en: "India starts talking.", hi: "देश में बात शुरू होती है।" }, line: 0 }
-              - { text: { en: "She is already on the hoarding.", hi: "वह पहले से होर्डिंग पर है।" }, accent: { en: already, hi: पहले से }, line: 0 }
-              - { text: { en: "Come late, and nobody notices.", hi: "देर से पहुँचे, तो कोई नहीं देखता।" }, line: 1 }
-              - { text: { en: "How do you get there that early?", hi: "इतनी जल्दी आप कैसे पहुँचें?" }, small: true, line: 2 }
+            set: bazaar
+            tag: { en: "Amul girl: Wikipedia", hi: "अमूल गर्ल: Wikipedia" }
+            camera:
+              - { x: 30, y: 62, zoom: 1.25, narrow: { x: 34, y: 64, zoom: 1.1 } }
+              - { line: 0, word: { en: already on a hoarding, hi: पहले से होर्डिंग }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: friends, x: 22, y: 97, h: 52, enter: left, acts: [{ do: hop, line: 0, word: { en: starts talking, hi: चर्चा शुरू }, amt: 3 }, { do: tilt, line: 0, word: { en: already on a hoarding, hi: पहले से होर्डिंग }, rot: 5 }],
+                  tall: { x: 30, y: 96, h: 40 }, square: { x: 16, y: 98, h: 40 } }
+              - { art: billboard, x: 66, y: 82, h: 66, idle: none, tall: { x: 56, y: 62, h: 40 }, square: { x: 68, y: 80, h: 50 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: Since the, hi: चर्चा शुरू }, after: -0.1, text: { en: "Did you see the news?", hi: "ख़बर देखी?" }, x: 24, y: 34, w: 40, size: 4.6, until: { line: 0, word: { en: already on a hoarding, hi: पहले से होर्डिंग }, after: -0.2 },
+                  tall: { x: 34, y: 66, w: 56 }, square: { x: 24, y: 34, w: 40, size: 4 } }
+              - { kind: sign, line: 0, word: { en: already on a hoarding, hi: पहले से होर्डिंग }, after: -0.1, text: { en: "A line about today's news", hi: "आज की ख़बर पर एक लाइन" }, accent: { en: "today's news", hi: "आज की ख़बर" }, x: 66, y: 39, w: 92, size: 5.2,
+                  tall: { x: 56, y: 42, w: 62, size: 4.2 }, square: { x: 68, y: 40, w: 52, size: 4 } }
+              - { kind: stamp, style: board, tone: gold, line: 1, word: { en: being early, hi: जल्दी पहुँचने }, after: 0.1, text: { en: "Already there", hi: "पहले से वहाँ" }, x: 66, y: 56, size: 5.9,
+                  tall: { x: 56, y: 52, size: 4.7 }, square: { x: 68, y: 56, size: 4.0 } }
+            fx:
+              - { fx: spot, line: 0, word: { en: already on a hoarding, hi: पहले से होर्डिंग }, after: 0.1, at: [66, 40], size: 46, tall: { at: [56, 42] } }
+              - { fx: confetti, line: 1, word: { en: being early, hi: जल्दी पहुँचने }, after: 0.2, at: [66, 40], n: 30 }
+            shade:
+              - { side: left, amt: 0.3, reach: 50, tall: { side: bottom, reach: 40 } }
         say:
           - en: Think of the Amul girl. Since the nineteen sixties, when India starts talking about something, she is already on a hoarding with a line about it.
             hi: अमूल गर्ल को याद कीजिए। उन्नीस सौ साठ के दशक से, देश में जब भी किसी बात की चर्चा शुरू होती है, वह उस पर एक लाइन के साथ पहले से होर्डिंग पर होती है।
             speak: { en: "Think of the [Amul](/əmˈul/) girl. Since the nineteen sixties, when India starts talking about something, she is already on a hoarding with a line about it." }
-          - en: That is the power of being early. Once every brand is posting about a topic, nobody stands out.
-            hi: यही है जल्दी पहुँचने की ताक़त। जब हर ब्रांड उसी विषय पर पोस्ट करने लगे, तब कोई अलग नहीं दिखता।
+          - en: That is the power of being early. People stop, read, and talk about it.
+            hi: यही है जल्दी पहुँचने की ताक़त। लोग रुकते हैं, पढ़ते हैं, और उसकी बात करते हैं।
+            say_as: { read: present }
+      - id: late
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: two hours a week, hi: दो घंटे }, after: -0.3, x: 40, y: 56, zoom: 1.12, dur: 1.2, narrow: { x: 50, y: 56, zoom: 1.06 } }
+            cast:
+              - { art: director-chair, x: 22, y: 96, h: 42, enter: left, acts: [{ do: shake, line: 0, word: { en: nobody stands out, hi: कोई अलग }, amt: 2 }],
+                  tall: { x: 28, y: 92, h: 30 }, square: { x: 20, y: 97, h: 34 } }
+            words:
+              - { kind: stamp, tone: bad, line: 0, word: { en: nobody stands out, hi: कोई अलग }, after: 0.1, text: { en: "Lost in the crowd", hi: "भीड़ में खो गए" }, x: 64, y: 56, size: 6.6, rot: -6, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 40, size: 5 }, square: { x: 62, y: 56, size: 4.8 } }
+              - { kind: card, line: 1, word: { en: an ad agency, hi: विज्ञापन एजेंसी }, after: -0.2, icon: megaphone, text: { en: "Amul: an ad agency", hi: "अमूल: एक विज्ञापन एजेंसी" }, x: 62, y: 30, w: 66, size: 4.6,
+                  tall: { x: 52, y: 24, w: 80, size: 4.4 }, square: { x: 60, y: 24, w: 62, size: 4 } }
+              - { kind: card, line: 1, word: { en: two hours a week, hi: दो घंटे }, after: -0.2, icon: alarm-clock, text: { en: "You: two hours a week", hi: "आप: हफ़्ते में दो घंटे" }, x: 62, y: 50, w: 66, size: 4.6,
+                  tall: { x: 52, y: 38, w: 80, size: 4.4 }, square: { x: 60, y: 44, w: 62, size: 4 } }
+              - { kind: stamp, tone: gold, line: 1, word: { en: how do you get, hi: इतनी जल्दी }, after: 0.1, text: { en: "How do you get there first?", hi: "पहले कैसे पहुँचें?" }, x: 62, y: 72, size: 5.4, rot: -4,
+                  tall: { x: 50, y: 54, size: 4.4 }, square: { x: 56, y: 66, size: 3.8 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: every brand, hi: हर ब्रांड }, after: -0.2, n: 30, cols: 6, dur: 1.8, from: [30, 70], wall: [40, 8, 56, 70], gone: { line: 1, after: -0.1 }, tall: { from: [40, 70], wall: [8, 8, 84, 50] }, square: { wall: [36, 8, 60, 70] } }
+            shade:
+              - { side: right, amt: 0.4, reach: 70, tall: { side: top, reach: 60 } }
+        say:
+          - en: But once every brand is posting about a topic, nobody stands out.
+            hi: पर जब हर ब्रांड उसी विषय पर पोस्ट करने लगे, तब कोई अलग नहीं दिखता।
           - en: Amul has an ad agency for this. You have two hours a week. So how do you get there that early?
             hi: अमूल के पास इसके लिए एक विज्ञापन एजेंसी है। आपके पास हफ़्ते में दो घंटे हैं। तो इतनी जल्दी आप कैसे पहुँचें?
             speak: { en: "[Amul](/əmˈul/) has an ad agency for this. You have two hours a week. So how do you get there that early?" }
       - id: sunrise
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Sunrise Holidays, this season", hi: "Sunrise Holidays, इस सीज़न" }
-            steps:
-              - { icon: target, title: { en: "30 bookings by 15 April", hi: "15 अप्रैल तक 30 बुकिंग" }, note: { en: "Posts planned weeks ahead", hi: "पोस्ट हफ़्तों पहले तय" }, line: 0 }
-              - { icon: flame, title: { en: "Topics move in days", hi: "विषय दिनों में बदलते हैं" }, note: { en: "Nobody can watch all day", hi: "दिन भर नज़र कौन रखे" }, line: 1 }
-              - { icon: ai-team, title: { en: "The AI team watches", hi: "नज़र AI टीम रखती है" }, note: { en: "You choose", hi: "चुनते आप हैं" }, best: true, line: 2 }
-            source: "Example business"
+            set: office
+            tag: { en: "Example business", hi: "उदाहरण का बिज़नेस" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya, x: 16, y: 97, h: 66, enter: left, acts: [{ do: hop, line: 0, word: { en: Thirty family bookings, hi: तीस फ़ैमिली }, amt: 4 }, { do: swap, line: 1, word: { en: watch the internet, hi: इंटरनेट पर }, art: priya-worried }, { do: swap, line: 2, word: { en: worth a post, hi: पोस्ट के लायक़ }, art: priya-happy }],
+                  tall: { x: 24, y: 92, h: 46 }, square: { x: 16, y: 98, h: 50 } }
+              - { art: hero-ideas, x: 84, y: 97, h: 62, line: 2, word: { en: AI team, hi: AI टीम }, after: -0.3, enter: right, acts: [{ do: hop, line: 2, word: { en: watching, hi: नज़र }, amt: 4 }],
+                  tall: { x: 76, y: 92, h: 44 }, square: { x: 84, y: 98, h: 48 } }
+            words:
+              - { kind: count, line: 0, word: { en: Thirty family bookings, hi: तीस फ़ैमिली }, after: 0.1, to: 30, dur: 1.0, label: { en: "family bookings by 15 April", hi: "फ़ैमिली बुकिंग, 15 अप्रैल तक" }, x: 52, y: 34, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 30 }, square: { x: 52, y: 34 } }
+              - { kind: card, line: 1, word: { en: move in days, hi: दिनों में }, after: -0.2, icon: flame, text: { en: "Topics move in days", hi: "विषय दिनों में बदलते हैं" }, note: { en: "Posts are planned weeks ahead", hi: "पोस्ट हफ़्तों पहले तय होती हैं" }, x: 52, y: 34, w: 70, size: 4.6, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 30, w: 84, size: 4.4 }, square: { x: 52, y: 30, w: 62, size: 4 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 2, word: { en: worth a post, hi: पोस्ट के लायक़ }, after: 0.1, text: { en: "AI watches. You choose.", hi: "नज़र AI की। चुनाव आपका।" }, x: 50, y: 38, size: 4.8, rot: -3,
+                  tall: { x: 50, y: 34, size: 3.8 }, square: { x: 50, y: 36, size: 3.6 } }
+            fx:
+              - { fx: dial, line: 1, word: { en: watch the internet, hi: इंटरनेट पर }, after: 0.1, at: [52, 64], size: 9, from: 1, color: "#ff7a5c", steps: [{ line: 1, word: { en: all day, hi: दिन भर }, to: 0.1, dur: 1.0 }], until: { line: 2, after: -0.15 }, over: true,
+                  tall: { at: [50, 52] }, square: { at: [52, 60] } }
+            shade:
+              - { side: all, amt: 0.24 }
         say:
           - en: Sunrise Holidays has a summer campaign to fill. Thirty family bookings by the fifteenth of April, with posts planned weeks ahead.
             hi: Sunrise Holidays का गर्मियों का कैंपेन चल रहा है। पंद्रह अप्रैल तक तीस फ़ैमिली बुकिंग चाहिए, और पोस्ट हफ़्तों पहले से तय हैं।
@@ -69,27 +129,34 @@ chapters:
       - id: two-kinds
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            equal: true
-            title: { en: "Two ways AutoGrow\u00A0X catches a topic", hi: "AutoGrow\u00A0X विषय दो तरह से पकड़ता है" }
-            left:
-              label: { en: A guess, hi: अंदाज़ा }
-              text: { en: "Spotted by your AI team: launches, films, matches, viral formats it knows are coming", hi: "आपकी AI टीम की नज़र में: लॉन्च, फ़िल्में, मैच, वायरल फ़ॉर्मैट, जो उसे पता है कि आने वाले हैं" }
-              note: { en: "From what it knows. No data behind it", hi: "उसकी जानकारी से। पीछे कोई डेटा नहीं" }
-              line: 0
-            right:
-              label: { en: A signal, hi: सबूत }
-              text: { en: "Rising in your searches: counted on your own site, from Search Console", hi: "आपकी खोजों में बढ़त: आपकी अपनी साइट पर गिनी हुई, Search Console से" }
-              accent: { en: "counted on your own site", hi: "आपकी अपनी साइट पर गिनी हुई" }
-              note: { en: "Worked out in code, not by a model", hi: "कोड से निकला, किसी मॉडल से नहीं" }
-              line: 1
-            verdict: { text: { en: "Both are useful. Only one is proof.", hi: "दोनों काम के हैं। सबूत सिर्फ़ एक है।" }, line: 2 }
-            source: "How AutoGrow X works"
+            set: film-studio
+            tag: { en: "How AutoGrow X works", hi: "AutoGrow X कैसे काम करता है" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-ideas, x: 16, y: 97, h: 60, enter: left, acts: [{ do: hop, line: 0, word: { en: big moments, hi: बड़े मौक़े }, amt: 4 }],
+                  tall: { x: 22, y: 92, h: 40 }, square: { x: 14, y: 98, h: 44 } }
+              - { art: scales, x: 50, y: 94, h: 44, enter: rise, idle: none, acts: [{ do: tilt, line: 0, word: { en: no data, hi: कोई डेटा }, rot: 6 }, { do: tilt, line: 2, word: { en: proof, hi: सबूत }, rot: -9 }],
+                  tall: { x: 50, y: 96, h: 26 }, square: { x: 50, y: 96, h: 34 } }
+              - { art: hero-data, x: 88, y: 97, h: 60, line: 1, word: { en: a signal, hi: सबूत है }, after: -0.3, enter: right, acts: [{ do: hop, line: 2, word: { en: proof, hi: सबूत }, amt: 4 }],
+                  tall: { x: 78, y: 92, h: 40 }, square: { x: 86, y: 98, h: 44 } }
+            words:
+              - { kind: card, line: 0, word: { en: a guess, hi: अंदाज़ा है }, after: -0.2, icon: lightbulb, text: { en: "A guess", hi: "अंदाज़ा" }, note: { en: "Launches, films, matches it knows are coming", hi: "लॉन्च, फ़िल्में, मैच, जो आने वाले हैं" }, x: 28, y: 28, w: 62, size: 4.4,
+                  tall: { x: 50, y: 26, w: 84, size: 4.2 }, square: { x: 50, y: 22, w: 64, size: 3.8 } }
+              - { kind: card, line: 1, word: { en: rising, hi: बढ़ती खोजें }, after: -0.2, icon: trending-up, text: { en: "A signal", hi: "सबूत" }, note: { en: "Searches rising on your own site", hi: "आपकी अपनी साइट पर बढ़ती खोजें" }, x: 72, y: 28, w: 62, size: 4.4,
+                  tall: { x: 50, y: 46, w: 84, size: 4.2 }, square: { x: 50, y: 42, w: 64, size: 3.8 } }
+              - { kind: stamp, style: board, tone: gold, line: 1, word: { en: not by a model, hi: कोई मॉडल नहीं }, after: 0.1, text: { en: "Counted in code", hi: "कोड से गिना" }, x: 60, y: 47, size: 5.2,
+                  tall: { x: 46, y: 62, size: 4.6 }, square: { x: 50, y: 61, size: 3.8 } }
+            fx:
+              - { fx: burst, line: 2, word: { en: proof, hi: सबूत }, after: 0.1, at: [72, 30], tall: { at: [50, 42] } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
-          - en: AutoGrow X catches topics in two ways, and you should know which is which. The first is a guess. Your AI team names big moments coming up, from what it knows, with no data behind it.
-            hi: AutoGrow X विषय दो तरह से पकड़ता है, और आपको दोनों का फ़र्क़ पता होना चाहिए। पहला अंदाज़ा है। आपकी AI टीम आने वाले बड़े मौक़े बताती है, अपनी जानकारी से, जिसके पीछे कोई डेटा नहीं।
-            speak: { hi: "ऑटोग्रो एक्स विषय दो तरह से पकड़ता है, और आपको दोनों का फ़र्क़ पता होना चाहिए। पहला अंदाज़ा है। आपकी ए आई टीम आने वाले बड़े मौक़े बताती है, अपनी जानकारी से, जिसके पीछे कोई डेटा नहीं।" }
+          - en: AutoGrow X catches topics in two ways. The first is a guess. Your AI team names big moments coming up, from what it knows, with no data behind it.
+            hi: AutoGrow X विषय दो तरह से पकड़ता है। पहला अंदाज़ा है। आपकी AI टीम आने वाले बड़े मौक़े बताती है, अपनी जानकारी से, जिसके पीछे कोई डेटा नहीं।
+            speak: { hi: "ऑटोग्रो एक्स विषय दो तरह से पकड़ता है। पहला अंदाज़ा है। आपकी ए आई टीम आने वाले बड़े मौक़े बताती है, अपनी जानकारी से, जिसके पीछे कोई डेटा नहीं।" }
           - en: The second is a signal. Trends counts the searches rising on your own site, from your Search Console data. Worked out in code, not by a model.
             hi: दूसरा सबूत है। Trends आपकी अपनी साइट पर बढ़ती खोजें गिनता है, आपके Search Console डेटा से। यह हिसाब कोड करता है, कोई मॉडल नहीं।
             speak: { hi: "दूसरा सबूत है। ट्रेंड्स आपकी अपनी साइट पर बढ़ती खोजें गिनता है, आपके सर्च कंसोल डेटा से। यह हिसाब कोड करता है, कोई मॉडल नहीं।" }
@@ -98,14 +165,32 @@ chapters:
       - id: rule
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "How Trends decides", hi: "Trends कैसे तय करता है" }
-            items:
-              - { icon: calendar, text: { en: "Listed on all 7 days, with 100 impressions or more that week", hi: "सातों दिन लिस्ट में, और उस हफ़्ते 100 या ज़्यादा इम्प्रेशन" }, accent: { en: all 7 days, hi: सातों दिन }, tone: do, line: 0 }
-              - { icon: trending-up, text: { en: "Rising: up 50% or more on the week before", hi: "Rising: पिछले हफ़्ते से 50% या ज़्यादा बढ़त" }, accent: { en: Rising, hi: Rising }, tone: do, line: 1 }
-              - { icon: sparkles, text: { en: "New this week: not listed at all the week before", hi: "New this week: पिछले हफ़्ते लिस्ट में था ही नहीं" }, accent: { en: New this week, hi: New this week }, tone: do, line: 2 }
-            source: "AutoGrow X Trends rule (search-trend@1)"
+            set: library
+            tag: { en: "AutoGrow X Trends rule (search-trend@1)", hi: "AutoGrow X Trends का नियम (search-trend@1)" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-data, x: 16, y: 97, h: 62, enter: left, acts: [{ do: hop, line: 1, word: { en: Rising, hi: Rising }, amt: 4 }, { do: tilt, line: 2, word: { en: not zero, hi: शून्य नहीं }, rot: -5 }],
+                  tall: { x: 22, y: 92, h: 42 }, square: { x: 14, y: 98, h: 46 } }
+            words:
+              - { kind: count, line: 0, word: { en: seven days, hi: सातों दिन }, after: -0.1, to: 7, dur: 0.8, label: { en: "days in a row, listed", hi: "दिन लगातार लिस्ट में" }, x: 44, y: 32, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 28 }, square: { x: 60, y: 22 } }
+              - { kind: count, line: 0, word: { en: a hundred impressions, hi: सौ इम्प्रेशन }, after: -0.1, to: 100, suffix: "+", dur: 0.9, label: { en: "impressions that week", hi: "उस हफ़्ते इम्प्रेशन" }, x: 74, y: 32, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 52 }, square: { x: 60, y: 50 } }
+              - { kind: count, line: 1, word: { en: by half, hi: डेढ़ गुना }, after: -0.1, from: 0, to: 50, prefix: "+", suffix: "%", dur: 1.0, label: { en: "on the week before", hi: "पिछले हफ़्ते से" }, x: 58, y: 32, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 30 }, square: { x: 58, y: 24 } }
+              - { kind: stamp, style: luggage, tone: good, line: 1, word: { en: Rising, hi: Rising }, after: 0.1, text: { en: "Rising", hi: "Rising" }, x: 58, y: 60, size: 6.0, rot: -3, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 50, size: 5.2 }, square: { x: 58, y: 56, size: 4.6 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 2, word: { en: New this week, hi: New this week }, after: 0.1, text: { en: "New this week", hi: "New this week" }, x: 58, y: 30, size: 5.5, rot: -3,
+                  tall: { x: 50, y: 26, size: 4.3 }, square: { x: 58, y: 26, size: 4.1 } }
+              - { kind: stamp, style: luggage, tone: bad, line: 2, word: { en: not zero, hi: शून्य नहीं }, after: 0.1, text: { en: "Not listed ≠ zero", hi: "लिस्ट में नहीं ≠ शून्य" }, x: 58, y: 58, size: 4.8, rot: 3,
+                  tall: { x: 50, y: 48, size: 3.8 }, square: { x: 58, y: 54, size: 3.6 } }
+            fx:
+              - { fx: beam, line: 1, word: { en: Rising, hi: Rising }, after: -0.2, path: [[34, 80], [50, 66], [64, 54], [84, 30]], tall: { path: [[30, 70], [46, 60], [60, 52], [80, 36]] } }
+            shade:
+              - { side: right, amt: 0.36, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: Here is the rule Trends follows. A search must be listed on all of the last seven days, with at least a hundred impressions in that week.
             hi: Trends इस नियम पर चलता है। खोज पिछले सातों दिन लिस्ट में होनी चाहिए, और उस हफ़्ते में उसके कम से कम सौ इम्प्रेशन होने चाहिए।
@@ -123,14 +208,41 @@ chapters:
       - id: context
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "No prompt. You direct it by setup.", hi: "प्रॉम्प्ट नहीं। दिशा सेटअप से मिलती है।" }
-            steps:
-              - { icon: building, title: { en: What you sell, hi: आप क्या बेचते हैं }, note: { en: "And where you sell it", hi: "और कहाँ बेचते हैं" }, line: 0 }
-              - { icon: search, title: { en: Your own name, hi: आपका अपना नाम }, note: { en: "Under Search terms", hi: "Search terms में" }, line: 1 }
-              - { icon: party-popper, title: { en: Your festivals, hi: आपके त्योहार }, note: { en: "And seasons ahead", hi: "और आने वाले सीज़न" }, line: 2 }
-              - { icon: binoculars, title: { en: Your competitors, hi: आपके कॉम्पिटिटर }, note: { en: "The ones you watch", hi: "जिन पर आप नज़र रखते हैं" }, line: 2 }
+            set: mailroom
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya, x: 16, y: 97, h: 66, enter: left, acts: [{ do: hop, line: 2, word: { en: Sharper setup, hi: सेटअप जितना }, amt: 4 }],
+                  tall: { x: 22, y: 96, h: 38 }, square: { x: 14, y: 98, h: 46 } }
+              - { art: hero-ideas, x: 84, y: 97, h: 60, enter: right, acts: [{ do: hop, line: 2, word: { en: sharper topics, hi: विषय उतने }, amt: 6 }],
+                  tall: { x: 78, y: 96, h: 36 }, square: { x: 86, y: 98, h: 44 } }
+              - { art: icon-building, x: 50, y: 74, h: 28, line: 0, word: { en: What you sell, hi: क्या बेचते }, after: -0.2, enter: pop, idle: float, acts: [{ do: move, line: 1, word: { en: Search terms, hi: Search terms }, after: -0.5, x: 80, y: 74, h: 10, dur: 0.7 }, { do: leave, line: 1, word: { en: Search terms, hi: Search terms }, after: 0.3, to: down }],
+                  tall: { x: 50, y: 70, h: 18 }, square: { x: 50, y: 74, h: 24 } }
+              - { art: icon-search, x: 50, y: 74, h: 28, line: 1, word: { en: Search terms, hi: Search terms }, after: -0.2, enter: pop, idle: float, acts: [{ do: move, line: 2, word: { en: festivals, hi: त्योहार }, after: -0.5, x: 80, y: 74, h: 10, dur: 0.7 }, { do: leave, line: 2, word: { en: festivals, hi: त्योहार }, after: 0.3, to: down }],
+                  tall: { x: 50, y: 70, h: 18 }, square: { x: 50, y: 74, h: 24 } }
+              - { art: icon-party-popper, x: 50, y: 74, h: 28, line: 2, word: { en: festivals, hi: त्योहार }, after: -0.2, enter: pop, idle: float, acts: [{ do: move, line: 2, word: { en: competitors, hi: कॉम्पिटिटर }, after: -0.5, x: 80, y: 74, h: 10, dur: 0.7 }, { do: leave, line: 2, word: { en: competitors, hi: कॉम्पिटिटर }, after: 0.3, to: down }],
+                  tall: { x: 50, y: 70, h: 18 }, square: { x: 50, y: 74, h: 24 } }
+              - { art: icon-binoculars, x: 50, y: 74, h: 28, line: 2, word: { en: competitors, hi: कॉम्पिटिटर }, after: -0.2, enter: pop, idle: float, acts: [{ do: move, line: 2, word: { en: Sharper setup, hi: सेटअप जितना }, after: -0.5, x: 80, y: 74, h: 10, dur: 0.7 }, { do: leave, line: 2, word: { en: Sharper setup, hi: सेटअप जितना }, after: 0.3, to: down }],
+                  tall: { x: 50, y: 70, h: 18 }, square: { x: 50, y: 74, h: 24 } }
+            words:
+              - { kind: stamp, style: ribbon, tone: bad, line: 0, word: { en: a prompt, hi: प्रॉम्प्ट }, after: 0.1, text: { en: "No prompt", hi: "प्रॉम्प्ट नहीं" }, x: 50, y: 40, size: 6.3, rot: -3, until: { line: 0, word: { en: What you sell, hi: क्या बेचते }, after: -0.2 },
+                  tall: { x: 50, y: 40, size: 5.0 }, square: { x: 50, y: 40, size: 4.5 } }
+              - { kind: card, line: 0, word: { en: What you sell, hi: क्या बेचते }, after: -0.2, icon: building, text: { en: "What you sell, and where", hi: "आप क्या बेचते हैं, और कहाँ" }, x: 50, y: 24, w: 80, size: 4.8, until: { line: 1, word: { en: Your own name, hi: Search terms }, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 4.4 }, square: { x: 50, y: 22, w: 66, size: 4 } }
+              - { kind: card, line: 1, word: { en: Your own name, hi: Search terms }, after: -0.2, icon: search, text: { en: "Your own name: left out of Trends", hi: "आपका अपना नाम: Trends से बाहर" }, x: 50, y: 24, w: 80, size: 4.8, until: { line: 2, word: { en: Then your festivals, hi: त्योहार }, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 4.4 }, square: { x: 50, y: 22, w: 66, size: 4 } }
+              - { kind: card, line: 2, word: { en: Then your festivals, hi: त्योहार }, after: -0.2, icon: party-popper, text: { en: "Your festivals and seasons", hi: "आपके त्योहार और सीज़न" }, x: 50, y: 24, w: 80, size: 4.8, until: { line: 2, word: { en: competitors, hi: कॉम्पिटिटर }, after: -0.1 },
+                  tall: { x: 50, y: 28, w: 86, size: 4.4 }, square: { x: 50, y: 22, w: 66, size: 4 } }
+              - { kind: card, line: 2, word: { en: competitors, hi: कॉम्पिटिटर }, after: -0.2, icon: binoculars, text: { en: "The competitors you watch", hi: "जिन कॉम्पिटिटर पर नज़र है" }, x: 50, y: 24, w: 80, size: 4.8, until: { line: 2, word: { en: Sharper setup, hi: सेटअप जितना }, after: -0.1 },
+                  tall: { x: 50, y: 28, w: 86, size: 4.4 }, square: { x: 50, y: 22, w: 66, size: 4 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 2, word: { en: Sharper setup, hi: विषय उतने }, after: 0.1, text: { en: "Sharper setup, sharper topics", hi: "साफ़ सेटअप, सटीक विषय" }, x: 50, y: 30, size: 4.9, rot: -3,
+                  tall: { x: 50, y: 30, size: 4.0 }, square: { x: 50, y: 26, size: 3.8 } }
+            fx:
+              - { fx: burst, line: 2, word: { en: sharper topics, hi: विषय उतने }, after: 0.2, at: [84, 60], size: 30, tall: { at: [78, 76] }, square: { at: [86, 66] } }
+            shade:
+              - { side: right, amt: 0.4, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: You do not type a prompt for trends. You direct the AI through what it knows about you. What you sell, and where you sell it.
             hi: ट्रेंड के लिए आप कोई प्रॉम्प्ट नहीं लिखते। AI को दिशा उसी से मिलती है जो वह आपके बारे में जानता है। आप क्या बेचते हैं, और कहाँ बेचते हैं।
@@ -169,27 +281,77 @@ chapters:
           - { do: ring, target: { text: New this week, exact: true }, line: 3 }
           - { do: ring, target: { text: not listed, exact: true }, line: 4 }
 
+
   - id: evaluate
     title: { en: "Worth a post, or just noise?", hi: "पोस्ट के लायक़, या बस शोर?" }
     scenes:
-      - id: checks
+      - id: fit
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Before you keep a topic", hi: "कोई विषय रखने से पहले" }
-            items:
-              - { icon: shopping-bag, text: { en: "It fits what you sell", hi: "आपके काम से मेल खाता है" }, tone: do, line: 0 }
-              - { icon: calendar, text: { en: "It fits this campaign's dates", hi: "इस कैंपेन की तारीख़ों में फ़िट बैठता है" }, accent: { en: this campaign, hi: इस कैंपेन }, tone: do, line: 1 }
-              - { icon: search, text: { en: "You checked the AI's date yourself", hi: "AI की बताई तारीख़ आपने ख़ुद जाँची" }, tone: do, line: 2 }
-              - { icon: shield-check, text: { en: "A tragedy, a controversy, or someone's logo", hi: "कोई हादसा, विवाद, या किसी और का लोगो" }, tone: dont, line: 3 }
-            source: "Amul hoarding, Pune, 2011: Wikipedia, Amul girl"
+            set: beach
+            tag: { en: "Example topics", hi: "उदाहरण के विषय" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: family, x: 16, y: 97, h: 50, enter: left, acts: [{ do: hop, line: 0, word: { en: Goa packages, hi: गोवा पैकेज }, amt: 4 }],
+                  tall: { x: 26, y: 96, h: 40 }, square: { x: 16, y: 98, h: 36 } }
+            words:
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: right for you, hi: सही विषय }, after: 0.1, text: { en: "Rising ≠ right for you", hi: "बढ़ता ≠ आपके लिए सही" }, x: 60, y: 22, size: 4.6, rot: -3, until: { line: 0, word: { en: Goa packages, hi: गोवा पैकेज }, after: -0.2 },
+                  tall: { x: 50, y: 22, size: 3.8 }, square: { x: 58, y: 42, size: 3.4 } }
+              - { kind: card, line: 0, word: { en: Goa packages, hi: गोवा पैकेज }, after: -0.2, icon: package, text: { en: "Goa family packages", hi: "गोवा फ़ैमिली पैकेज" }, x: 44, y: 28, w: 52, size: 4.4, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 26, w: 80, size: 4.2 }, square: { x: 60, y: 18, w: 60, size: 3.8 } }
+              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: Goa packages, hi: गोवा पैकेज }, after: 0.4, text: { en: "Fits", hi: "मेल खाता है" }, x: 44, y: 44, size: 5.2, rot: -3, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 37, size: 4.3 }, square: { x: 60, y: 31, size: 3.6 } }
+              - { kind: card, line: 0, word: { en: Kedarnath, hi: केदारनाथ }, after: -0.2, icon: rocket, text: { en: "Helicopters to Kedarnath", hi: "केदारनाथ के लिए हेलिकॉप्टर" }, x: 78, y: 28, w: 52, size: 4.4, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 50, w: 80, size: 4.2 }, square: { x: 60, y: 48, w: 60, size: 3.8 } }
+              - { kind: stamp, style: luggage, tone: bad, line: 0, word: { en: Kedarnath, hi: केदारनाथ }, after: 0.4, text: { en: "Not what you sell", hi: "आपका काम नहीं" }, x: 78, y: 44, size: 4.3, rot: 3, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 61, size: 3.8 }, square: { x: 60, y: 65, size: 3.4 } }
+              - { kind: card, line: 1, word: { en: Monsoon, hi: मानसून }, after: -0.2, icon: calendar, text: { en: "Monsoon trips", hi: "मानसून की ट्रिप" }, note: { en: "Monsoon comes after May", hi: "मानसून मई के बाद आता है" }, x: 60, y: 28, w: 66, size: 4.6,
+                  tall: { x: 50, y: 26, w: 84, size: 4.4 }, square: { x: 58, y: 26, w: 58, size: 4 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: an idea for later, hi: आइडिया }, after: 0.1, text: { en: "An idea for later", hi: "आगे के लिए आइडिया" }, x: 60, y: 50, size: 5.2, rot: -3,
+                  tall: { x: 50, y: 44, size: 4.0 }, square: { x: 58, y: 48, size: 3.8 } }
+            fx:
+              - { fx: steam, line: 1, word: { en: Monsoon, hi: मानसून }, after: 0.1, at: [60, 14], tall: { at: [50, 14] } }
+            shade:
+              - { side: top, amt: 0.32, reach: 50 }
         say:
           - en: Rising is not the same as right for you. So, four checks. Does it fit what you sell? Goa packages, yes. Helicopter bookings to Kedarnath, no.
             hi: बढ़ता हुआ विषय, आपके लिए सही विषय हो, यह ज़रूरी नहीं। इसलिए चार बातें जाँचिए। क्या यह आपके काम से मेल खाता है? गोवा पैकेज, हाँ। केदारनाथ की हेलिकॉप्टर बुकिंग, नहीं।
             speak: { en: "Rising is not the same as right for you. So, four checks. Does it fit what you sell? Goa packages, yes. Helicopter bookings to [Kedarnath](/kˌAdɑɹnˈɑθ/), no." }
           - en: Does it fit this campaign? Monsoon comes after May. So keep it as an idea for later.
             hi: क्या यह इस कैंपेन में फ़िट बैठता है? मानसून तो मई के बाद आता है। इसलिए इसे आगे के लिए आइडिया बनाकर रखिए।
+      - id: careful
+        type: motion
+        motion:
+          template: story
+          data:
+            set: bazaar
+            tag: { en: "Amul hoarding, Pune, 2011: Wikipedia, Amul girl", hi: "अमूल होर्डिंग, पुणे, 2011: Wikipedia, Amul girl" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-ideas, x: 16, y: 97, h: 60, enter: left, acts: [{ do: tilt, line: 0, word: { en: check the date, hi: ख़ुद जाँचिए }, rot: -6 }, { do: tilt, line: 1, rot: 0 }, { do: shake, line: 1, word: { en: pulled down, hi: उतार दिया }, amt: 2 }],
+                  tall: { x: 22, y: 92, h: 40 }, square: { x: 14, y: 98, h: 44 } }
+              - { art: billboard, x: 66, y: 82, h: 66, idle: none, line: 1, word: { en: Even Amul, hi: अमूल का भी }, after: -0.3, enter: rise, acts: [{ do: leave, line: 1, word: { en: pulled down, hi: उतार दिया }, after: 0.2, to: down }],
+                  tall: { x: 56, y: 62, h: 40 }, square: { x: 64, y: 82, h: 58 } }
+            words:
+              - { kind: card, line: 0, word: { en: "AI's suggestion", hi: "AI's suggestion" }, after: -0.2, icon: sparkles, text: { en: "AI's suggestion, check it", hi: "AI's suggestion, check it" }, x: 62, y: 30, w: 70, size: 4.8, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 24, w: 84, size: 4.4 }, square: { x: 60, y: 28, w: 62, size: 4 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 0, word: { en: check the date, hi: ख़ुद जाँचिए }, after: 0.1, text: { en: "Check the date yourself", hi: "तारीख़ ख़ुद जाँचिए" }, x: 62, y: 52, size: 4.9, rot: -3, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 40, size: 4.0 }, square: { x: 60, y: 48, size: 3.6 } }
+              - { kind: card, line: 1, word: { en: tragedies, hi: हादसों }, after: -0.2, icon: shield-check, text: { en: "Stay away: tragedies, controversies, other people's logos", hi: "दूर रहिए: हादसे, विवाद, दूसरों के लोगो" }, x: 62, y: 30, w: 70, size: 4.6, until: { line: 1, word: { en: Even Amul, hi: अमूल का भी }, after: -0.2 },
+                  tall: { x: 50, y: 24, w: 84, size: 4.4 }, square: { x: 60, y: 28, w: 62, size: 4 } }
+              - { kind: sign, line: 1, word: { en: Even Amul, hi: अमूल का भी }, after: 0.1, text: { en: "A political joke", hi: "एक राजनीतिक मज़ाक़" }, x: 66, y: 39, w: 92, size: 5.2, until: { line: 1, word: { en: pulled down, hi: उतार दिया }, after: 0.15 },
+                  tall: { x: 56, y: 42, w: 62, size: 4.2 }, square: { x: 64, y: 39, w: 62, size: 4.2 } }
+              - { kind: stamp, style: ribbon, tone: bad, line: 1, word: { en: pulled down, hi: उतार दिया }, after: 0.5, text: { en: "Pulled down", hi: "उतार दिया गया" }, x: 64, y: 56, size: 6.3, rot: -3,
+                  tall: { x: 54, y: 52, size: 5.0 }, square: { x: 62, y: 56, size: 4.5 } }
+            fx:
+              - { fx: dust, line: 1, word: { en: pulled down, hi: उतार दिया }, after: 0.4, at: [66, 90], tall: { at: [56, 70] } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
+        say:
           - en: If your AI team spotted it, the tile says, AI's suggestion, check it. So check the date yourself.
             hi: अगर विषय आपकी AI टीम ने पकड़ा है, तो उस पर लिखा होता है, AI's suggestion, check it। यानी तारीख़ आप ख़ुद जाँचिए।
             speak: { hi: "अगर विषय आपकी ए आई टीम ने पकड़ा है, तो उस पर लिखा होता है, ए आईज़ सजेशन, चेक इट। यानी तारीख़ आप ख़ुद जाँचिए।" }
@@ -246,19 +408,38 @@ chapters:
           - { do: hover, target: { role: button, name: "Ask what's coming up" }, line: 2 }
           - { do: ring, target: { role: button, name: Use as inspiration, nth: 2 }, line: 3 }
 
+
   - id: apply
     title: { en: "Keep one, make one", hi: "एक रखिए, एक बनाइए" }
     scenes:
       - id: next-steps
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "This week", hi: "इस हफ़्ते" }
-            steps:
-              - { icon: flame, title: { en: Open Trends, hi: Trends खोलिए }, note: { en: "Rate what is rising", hi: "बढ़ती खोजों को रेट कीजिए" }, line: 0 }
-              - { icon: sparkles, title: { en: Ask what's coming up, hi: Ask what's coming up }, note: { en: "Check every date", hi: "हर तारीख़ जाँचिए" }, line: 1 }
-              - { icon: target, title: { en: Judge by the goal, hi: लक्ष्य से परखिए }, note: { en: "Enquiries for May", hi: "मई के लिए पूछताछ" }, best: true, line: 2 }
+            set: airport
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya, x: 16, y: 97, h: 66, enter: left, acts: [{ do: hop, line: 0, word: { en: make one idea, hi: एक आइडिया }, amt: 4 }, { do: swap, line: 2, word: { en: enquiries for May, hi: पूछताछ आई }, art: priya-happy }],
+                  tall: { x: 24, y: 96, h: 38 }, square: { x: 14, y: 98, h: 46 } }
+              - { art: icon-flame, x: 40, y: 76, h: 28, line: 0, word: { en: Open Trends, hi: Trends खोलिए }, after: -0.2, enter: drop, idle: none,
+                  tall: { x: 34, y: 66, h: 18 }, square: { x: 40, y: 76, h: 24 } }
+              - { art: icon-sparkles, x: 62, y: 76, h: 28, line: 1, after: -0.1, enter: drop, idle: none,
+                  tall: { x: 66, y: 66, h: 18 }, square: { x: 62, y: 76, h: 24 } }
+              - { art: icon-target, x: 84, y: 76, h: 28, line: 2, word: { en: by its goal, hi: लक्ष्य से }, after: -0.2, enter: drop, idle: none, acts: [{ do: glow, line: 2, word: { en: enquiries for May, hi: पूछताछ आई }, to: 0.9 }],
+                  tall: { x: 64, y: 86, h: 18 }, square: { x: 84, y: 76, h: 24 } }
+            words:
+              - { kind: line, line: 0, word: { en: Open Trends, hi: Trends खोलिए }, after: 0.1, text: { en: "Open Trends. Rate what is rising.", hi: "Trends खोलिए। बढ़ती खोजें रेट कीजिए।" }, x: 58, y: 24, w: 80, size: 5.2, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 26, w: 86, size: 4.8 }, square: { x: 56, y: 22, w: 70, size: 4.4 } }
+              - { kind: line, line: 1, after: -0.1, text: { en: "Ask what's coming up. Check every date.", hi: "Ask what's coming up। हर तारीख़ जाँचिए।" }, x: 58, y: 24, w: 80, size: 5.2, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 26, w: 86, size: 4.8 }, square: { x: 56, y: 22, w: 70, size: 4.4 } }
+              - { kind: line, line: 2, word: { en: by its goal, hi: लक्ष्य से }, after: 0.1, text: { en: "Judge it by the goal: enquiries for May", hi: "लक्ष्य से परखिए: मई की पूछताछ" }, x: 58, y: 24, w: 80, size: 5.2,
+                  tall: { x: 50, y: 26, w: 86, size: 4.8 }, square: { x: 56, y: 22, w: 70, size: 4.4 } }
+              - { kind: stamp, tone: bad, line: 2, word: { en: "Not, did it", hi: ट्रेंडी }, after: 0.1, text: { en: "Not: did it feel trendy", hi: "यह नहीं: कितनी ट्रेंडी लगी" }, x: 62, y: 46, size: 5, rot: -4,
+                  tall: { x: 50, y: 44, size: 4.2 }, square: { x: 60, y: 46, size: 3.8 } }
+            shade:
+              - { side: right, amt: 0.4, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: So, this week. Open Trends, rate what is rising, and make one idea.
             hi: तो इस हफ़्ते। Trends खोलिए, बढ़ती खोजों को रेट कीजिए, और एक आइडिया बनाइए।
@@ -272,13 +453,27 @@ chapters:
       - id: teaser
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Remember", hi: "याद रखिए" }
-            lines:
-              - { text: { en: "The AI watches.", hi: "नज़र AI रखता है।" }, line: 0 }
-              - { text: { en: "You choose.", hi: "चुनते आप हैं।" }, accent: { en: You choose, hi: चुनते आप हैं }, line: 0 }
-              - { text: { en: "Next: make AI sound like you.", hi: "आगे: AI बोले, तो आप जैसा।" }, small: true, line: 1 }
+            set: home
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-ideas, x: 18, y: 97, h: 60, enter: left, acts: [{ do: hop, line: 0, word: { en: The AI watches, hi: नज़र AI }, amt: 4 }],
+                  tall: { x: 26, y: 92, h: 40 }, square: { x: 16, y: 98, h: 44 } }
+              - { art: priya-happy, x: 82, y: 97, h: 64, enter: right, acts: [{ do: hop, line: 0, word: { en: You choose, hi: चुनते आप }, amt: 4 }, { do: tilt, line: 1, word: { en: sound like you, hi: आपकी तरह }, rot: -5 }],
+                  tall: { x: 74, y: 92, h: 44 }, square: { x: 84, y: 98, h: 48 } }
+            words:
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: The AI watches, hi: चुनते आप }, after: 0.1, text: { en: "The AI watches. You choose.", hi: "नज़र AI की। चुनाव आपका।" }, x: 50, y: 30, size: 4.8, rot: -3, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 28, size: 3.8 }, square: { x: 50, y: 28, size: 3.6 } }
+              - { kind: card, line: 0, word: { en: a signal you can measure, hi: जिस सबूत }, after: -0.2, icon: trending-up, text: { en: "A signal you can measure beats a guess", hi: "नापा गया सबूत, हर अंदाज़े से भारी" }, x: 50, y: 50, w: 70, size: 4.4, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 44, w: 84, size: 4.2 }, square: { x: 50, y: 48, w: 62, size: 3.8 } }
+              - { kind: line, line: 1, word: { en: half a post, hi: आधा हिस्सा }, after: 0.1, text: { en: "Next: make AI sound like you", hi: "आगे: AI बोले, तो आप जैसा" }, x: 50, y: 36, size: 5.2,
+                  tall: { x: 50, y: 32, size: 4.2 }, square: { x: 50, y: 34, size: 4 } }
+            fx:
+              - { fx: confetti, line: 0, word: { en: You choose, hi: चुनते आप }, after: 0.2, at: [50, 30], n: 30 }
+            shade:
+              - { side: top, amt: 0.3, reach: 50 }
         say:
           - en: The AI watches. You choose. And a signal you can measure beats a guess you cannot.
             hi: नज़र AI रखता है। चुनते आप हैं। और जिस सबूत को नापा जा सके, वह हर अंदाज़े से भारी है।

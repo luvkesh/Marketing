@@ -1,0 +1,53 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "playful and quick, a race to be first"
+hook:
+  - ["fond, a famous face", "admiring, telling a legend"]
+  - ["impressed, the secret", "lively, picturing the crowd"]
+late:
+  - "deflating, a crowded room"
+  - ["wry, a big advantage", "honest, a small one", "curious, the real question"]
+sunrise:
+  - ["warm, picking up the story", "clear, the goal"]
+  - ["urgent, things move fast", "honest, a little worried"]
+  - ["confident, the AI steps in", "clear and plain", "firm, the line to remember"]
+two-kinds:
+  - ["clear, a lesson begins", "light, a little sly", "clear and honest"]
+  - ["brighter, the good one", "clear and helpful", "proud and firm"]
+  - ["fair and even", "pointed, the line to remember"]
+rule:
+  - ["clear, laying down the rule", "precise, every word counts"]
+  - "pleased, a lift on the word"
+  - ["clear and helpful", "firm, the rule that matters"]
+context:
+  - ["surprising, no prompt", "clear and helpful", "clear, naming it"]
+  - "clear and helpful"
+  - ["clear and helpful", "crisp, the line to remember"]
+trends-page:
+  - "clear and helpful"
+  - "pleased, something good appears"
+  - ["leaning in, proof", "steady, the numbers", "delighted, a big jump"]
+  - "clear, a small lift"
+  - ["clear and helpful", "firm, never zero"]
+fit:
+  - ["careful, a warning", "brisk, a checklist begins", "pointed, really asking", "pleased, yes", "dry, an easy no"]
+  - ["pointed, really asking", "thinking it over", "practical, saving it"]
+careful:
+  - ["clear and helpful", "firm and sure"]
+  - ["serious, a warning", "knowing, a cautionary tale"]
+rate:
+  - ["clear and helpful", "curious, really asking", "light, a quick choice"]
+  - ["doubtful, not so sure", "dry, a small shrug", "warmer, a turn", "pleased, something good"]
+  - "satisfied, job done"
+  - ["crisp and short", "reassuring, you stay in charge"]
+caught:
+  - "clear and helpful, a small lift"
+  - ["clear and helpful", "bright, a festival"]
+  - ["lively, listing exciting things", "honest, plain"]
+  - ["clear and helpful", "reassuring, you stay in charge"]
+next-steps:
+  - ["energetic, a call to action", "clear and helpful"]
+  - "clear, a careful tip"
+  - ["firm and sure", "pointed, really asking", "dry, a little joke"]
+teaser:
+  - ["calm, rhythmic", "firm, pointing at the listener", "confident, the line to remember"]
+  - ["teasing, a little secret", "thoughtful, a twist", "curious, a reason to press play"]

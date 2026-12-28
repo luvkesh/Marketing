@@ -165,11 +165,12 @@ def test_a_film_is_spoken_kept_and_read_back(monkeypatch: pytest.MonkeyPatch, tm
         asked.append(body)
         parts = body["contents"][0]["parts"]
         x = [np.zeros(1200, np.float32)]
+        loud = 1.0 if len(asked) % 2 else 0.5  # passages come louder and softer
         for p in parts:
             words = p["text"].split(" <")[0]
             rest = 1.2 if "<long" in p["text"] else 0.5 if "<short" in p["text"] else 0.2
             x += [_tone(spoken.weight(words) / 15), np.zeros(int(rest * RATE), np.float32)]
-        sound = (np.concatenate(x) * 32767).astype("<i2").tobytes()
+        sound = (np.concatenate(x) * loud * 32767).astype("<i2").tobytes()
         inline = {"mimeType": "audio/L16;rate=24000", "data": __import__("base64").b64encode(sound).decode()}
         return {
             "candidates": [{"content": {"parts": [{"inlineData": inline}]}}],
@@ -190,6 +191,7 @@ def test_a_film_is_spoken_kept_and_read_back(monkeypatch: pytest.MonkeyPatch, tm
         for line, x in zip(scene.say, got.lines[scene.id], strict=True):
             speech = len(x) / RATE - sum(b - a for a, b in spoken.rests(x, RATE))
             assert speech == pytest.approx(spoken.weight(line.texts()["en"]) / 15, rel=0.25)
+            assert spoken._speaks(x) == pytest.approx(spoken.LEVEL, rel=0.05)
     note = json.loads(next(tmp_path.rglob("*.json")).read_text())
     assert note["takes"] == 1 and note["tokens"] == 10
 

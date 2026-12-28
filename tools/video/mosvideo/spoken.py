@@ -56,7 +56,7 @@ LISTENER = "gemini-3.8-flash"
 WOMAN, MAN = "Sulafat", "Puck"
 # The films that have changed to these voices: every passage of theirs, in each language, is in
 # the bucket. The others keep the voice they have. A film is added here when it is complete.
-READY: frozenset[str] = frozenset()
+READY: frozenset[str] = frozenset({"academy-director-mindset"})
 PASSAGE = 1000  # letters, about 75 seconds: a longer take can drift from its voice
 MEN = {"michael", "fenrir"}
 WORKERS = 4  # passages asked for at once
@@ -267,6 +267,7 @@ def _speaks(x: Audio) -> float:
 
 
 LEAST, MOST = 0.55, 1.3  # seconds a rest inside a line lasts, when it is one (0.35 s or more)
+LEVEL = 0.12  # how loud every passage speaks: asked for one by one, they came 4 dB apart
 SOFTEST_DB = -4.0  # a whispered line against the whole: a film is heard on a phone too
 
 
@@ -314,11 +315,11 @@ def takes(script: Script, lang: str) -> Takes | None:
         if not (p.file.exists() and p.note.exists()):
             return None
         x, _ = sf.read(p.file, dtype="float32")
-        whole = _speaks(x)
+        x = np.asarray(x * (LEVEL / max(1e-6, _speaks(x))), np.float32)
         note = json.loads(p.note.read_text(encoding="utf-8"))
         bad += wrong(p, note["heard"])
-        for said, piece in zip(p.lines, pieces(np.asarray(x, np.float32), note["cuts"]), strict=True):
-            found.setdefault(said.scene, []).append(finished(piece, whole))
+        for said, piece in zip(p.lines, pieces(x, note["cuts"]), strict=True):
+            found.setdefault(said.scene, []).append(finished(piece, LEVEL))
     return Takes(found.pop("title")[0], found, bad)
 
 

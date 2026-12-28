@@ -13,26 +13,40 @@ fixture: content-studio
 music: bright
 narrator: bella
 icon: palette
+title_after: why
 
 chapters:
   - id: welcome
     title: { en: Welcome, hi: स्वागत }
     scenes:
       - id: why
-        type: card
-        card:
-          title: { en: "Your AI team makes the posts", hi: "पोस्ट आपकी एआई टीम बनाती है" }
-          points:
-            - { en: Ideas and trends it catches for you, hi: आपके लिए पकड़े गए आइडिया और ट्रेंड, line: 1 }
-            - { en: Every post written and pictured by AI, hi: हर पोस्ट एआई लिखता है और तस्वीर लगाता है, line: 1 }
-            - { en: You review each one and say yes, hi: आप हर एक को देखते हैं और हाँ कहते हैं, line: 1 }
-          icon: palette
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            camera:
+              - { x: 46, y: 54, zoom: 1.08 }
+              - { line: 0, word: { en: a lot of checking, hi: बहुत सारी जाँच }, after: -0.2, x: 46, y: 55, zoom: 1.1, dur: 0.8 }
+              - { line: 1, x: 50, y: 50, zoom: 1, dur: 1.2 }
+            cast:
+              - { art: airline-boss, x: 22, y: 99, h: 60, acts: [{ do: shake, line: 0, word: { en: a lot of checking, hi: बहुत सारी जाँच }, amt: 3 }, { do: hop, line: 1, word: { en: you decide, hi: फ़ैसला आप }, amt: 5 }] }
+              - { art: icon-lightbulb, x: 44, y: 80, h: 20, line: 0, word: { en: ideas, hi: आइडिया }, after: -0.2, enter: drop, idle: none, acts: [{ do: leave, line: 1, word: { en: your AI team, hi: एआई टीम }, after: 0.0, to: right }] }
+              - { art: icon-notebook-pen, x: 56, y: 80, h: 20, line: 0, word: { en: words, hi: शब्द }, after: -0.2, enter: drop, idle: none, acts: [{ do: leave, line: 1, word: { en: your AI team, hi: एआई टीम }, after: 0.1, to: right }] }
+              - { art: icon-images, x: 68, y: 80, h: 20, line: 0, word: { en: pictures, hi: तस्वीरें }, after: -0.2, enter: drop, idle: none, acts: [{ do: leave, line: 1, word: { en: your AI team, hi: एआई टीम }, after: 0.2, to: right }] }
+              - { art: icon-list-checks, x: 80, y: 80, h: 20, line: 0, word: { en: a lot of checking, hi: बहुत सारी जाँच }, after: -0.2, enter: drop, idle: none, acts: [{ do: leave, line: 1, word: { en: your AI team, hi: एआई टीम }, after: 0.0, to: right }] }
+              - { art: hero-copywriter, x: 70, y: 99, h: 56, line: 1, word: { en: your AI team, hi: एआई टीम }, after: -0.4, enter: right, acts: [{ do: hop, line: 1, word: { en: each post first, hi: हर पोस्ट पहले }, amt: 5 }] }
+              - { art: hero-ideas, x: 86, y: 99, h: 52, line: 1, word: { en: your AI team, hi: एआई टीम }, after: -0.2, enter: right, acts: [{ do: hop, line: 1, word: { en: each post first, hi: हर पोस्ट पहले }, after: 0.2, amt: 5 }] }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "Every week, every post", hi: "हर हफ़्ते, हर पोस्ट" }, x: 52, y: 22, w: 100, size: 7, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: board, tone: gold, line: 1, word: { en: you decide, hi: फ़ैसला आप }, after: -0.2, text: { en: "You decide", hi: "फ़ैसला आपका" }, x: 26, y: 22, size: 6.4 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: Posting every week takes ideas, words, pictures and a lot of checking.
             hi: हर हफ़्ते पोस्ट करने के लिए आइडिया, शब्द, तस्वीरें और बहुत सारी जाँच चाहिए।
           - en: In AutoGrow X, your AI team makes each post first. You look it over, and you decide!
             hi: ऑटोग्रो एक्स में, हर पोस्ट पहले आपकी एआई टीम बनाती है। आप उसे देखते हैं, और फ़ैसला आप करते हैं!
-
   - id: ideas
     title: { en: Ideas to work from, hi: काम के लिए आइडिया }
     scenes:
@@ -57,7 +71,6 @@ chapters:
           - { do: type, target: { label: What to take from it (optional) }, text: The bold caption over a game-style scene, line: 2 }
           - { do: click, target: { role: button, name: Add it }, line: 3 }
           - { do: wait, target: { testid: inspiration } }
-
       - id: caught
         type: app
         as: priya@sunriseholidays.example
@@ -77,7 +90,6 @@ chapters:
           - { do: click, target: { role: button, name: Use as inspiration }, line: 1 }
           - { do: scroll, target: { role: heading, name: Your AI tools } }
           - { do: ring, target: { role: heading, name: Your AI tools }, line: 2 }
-
   - id: make
     title: { en: Make it for me, hi: मेरे लिए बना दो }
     scenes:
@@ -104,7 +116,6 @@ chapters:
           - { do: click, target: { role: button, name: Make it for me, nth: 1 }, line: 2 }
           - { do: wait, target: { testid: auto-post } }
           - { do: ring, target: { testid: auto-post }, line: 3 }
-
   - id: write
     title: { en: The AI writes it, hi: एआई इसे लिखता है }
     scenes:
@@ -123,7 +134,6 @@ chapters:
           - { do: click, target: { role: link, name: Brief, exact: true }, line: 0 }
           - { do: ring, target: { text: Inspirations it must cover }, line: 1 }
           - { do: click, target: { role: button, name: Approve brief }, line: 2 }
-
       - id: written
         type: app
         setup:
@@ -146,7 +156,6 @@ chapters:
           - { do: zoom, target: { testid: qa-panel }, scale: 1.3, line: 2 }
           - { do: zoom, scale: 1 }
           - { do: click, target: { role: button, name: Approve content }, line: 3 }
-
   - id: pictures
     title: { en: Pictures for every post, hi: हर पोस्ट के लिए तस्वीरें }
     scenes:
@@ -171,7 +180,6 @@ chapters:
           - { do: click, target: { label: Chai on a cottage balcony }, line: 2 }
           - { do: click, target: { label: Cottage at dusk }, line: 2 }
           - { do: click, target: { role: button, name: Make the post }, line: 3 }
-
       - id: review-post
         type: app
         setup:
@@ -196,10 +204,32 @@ chapters:
           - { do: ring, target: { role: heading, name: Notes }, line: 2 }
           - { do: click, target: { role: button, name: Approve channel version }, line: 3 }
           - { do: click, target: { role: button, name: Schedule }, line: 3 }
-
   - id: month
     title: { en: A whole month at once, hi: एक साथ पूरा महीना }
     scenes:
+      - id: next-week
+        type: motion
+        motion:
+          template: story
+          data:
+            set: shop
+            camera:
+              - { x: 47, y: 52, zoom: 1.08 }
+              - { line: 0, word: { en: the week after that, hi: उसके बाद वाले }, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: airline-boss, x: 16, y: 99, h: 58, acts: [{ do: hop, line: 0, word: { en: One post done, hi: एक पोस्ट हो गई }, amt: 5 }, { do: shake, line: 0, word: { en: the week after that, hi: उसके बाद वाले }, after: 0.1, amt: 3 }] }
+              - { art: icon-calendar, x: 76, y: 82, h: 24, line: 0, word: { en: the week after, hi: अगले हफ़्ते }, after: -0.3, enter: drop, idle: float, acts: [{ do: glow, line: 0, word: { en: the week after that, hi: उसके बाद वाले }, after: 0.0 }] }
+            words:
+              - { kind: line, line: 0, word: { en: One post done, hi: एक पोस्ट हो गई }, after: 0.0, text: { en: "One post done.", hi: "एक पोस्ट हो गई।" }, x: 50, y: 36, w: 60, size: 6 }
+              - { kind: line, line: 0, word: { en: the week after, hi: अगले हफ़्ते }, after: 0.0, text: { en: "Next week? And the one after?", hi: "अगला हफ़्ता? और उसके बाद?" }, x: 56, y: 48, w: 80, size: 5 }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
+              - { fx: posts, line: 0, word: { en: One post done, hi: एक पोस्ट हो गई }, after: -0.1, n: 1, dur: 0.4, from: [16, 70], wall: [30, 60, 10, 18], cols: 1 }
+            shade:
+              - { side: all, amt: 0.1 }
+        say:
+          - en: One post done. But the week after needs one too, and the week after that.
+            hi: एक पोस्ट हो गई। लेकिन अगले हफ़्ते भी एक चाहिए, और उसके बाद वाले हफ़्ते भी।
       - id: month-form
         type: app
         route: /calendar/month-plan
@@ -216,7 +246,6 @@ chapters:
           - { do: click, target: { role: radio, name: Light }, line: 1 }
           - { do: click, target: { role: button, name: Plan my month }, line: 2 }
           - { do: wait, target: { role: list, name: What your AI team drafts } }
-
       - id: month-ready
         type: app
         setup:
@@ -237,7 +266,6 @@ chapters:
           - { do: wait, target: { testid: made-by-ai } }
           - { do: scroll, target: { testid: made-by-ai } }
           - { do: ring, target: { testid: made-by-ai }, line: 2 }
-
   - id: approvals
     title: { en: Your approvals, hi: आपकी मंज़ूरियाँ }
     scenes:
@@ -256,15 +284,30 @@ chapters:
           - { do: click, target: { label: Tick to approve with others }, line: 1 }
           - { do: click, target: { label: Tick to approve with others, nth: 1 }, line: 1 }
           - { do: click, target: { role: button, name: Approve the ticked requests }, line: 1 }
-
+  - id: this-week
+    title: { en: This week, hi: इस हफ़्ते }
+    scenes:
       - id: end
-        type: card
-        card:
-          title: { en: AutoGrow X, hi: AutoGrow X }
-          points:
-            - { en: "Ideas, words and pictures, made by AI", hi: "आइडिया, शब्द और तस्वीरें, एआई से बनी" }
-            - { en: "You review, change and decide", hi: "आप देखते हैं, बदलते हैं और फ़ैसला करते हैं" }
-          icon: palette
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 56, zoom: 1.08 }
+              - { line: 1, x: 50, y: 50, zoom: 1, dur: 1.0 }
+            cast:
+              - { art: airline-boss, x: 22, y: 97, h: 62, acts: [{ do: hop, line: 0, word: { en: one idea, hi: एक पसंदीदा }, amt: 5 }, { do: hop, line: 1, word: { en: make the calls, hi: फ़ैसले आप }, amt: 6 }] }
+              - { art: icon-lightbulb, x: 50, y: 88, h: 26, line: 0, word: { en: one idea, hi: एक पसंदीदा }, after: -0.2, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.3, to: right }] }
+              - { art: icon-badge-check, x: 50, y: 88, h: 30, line: 1, after: -0.1, enter: pop, idle: float }
+              - { art: hero-assistant, x: 78, y: 97, h: 62, line: 1, word: { en: Your AI team, hi: काम आपकी }, after: -0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: does the work, hi: टीम करती }, amt: 5 }] }
+            words:
+              - { kind: line, line: 0, word: { en: one idea, hi: एक पसंदीदा }, after: 0.0, text: { en: "1 idea in, 1 post approved", hi: "1 आइडिया डालिए, 1 पोस्ट मंज़ूर" }, x: 58, y: 22, w: 90, size: 6.4, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: make the calls, hi: फ़ैसले आप }, after: -0.2, text: { en: "You make the calls", hi: "फ़ैसले आपके" }, x: 50, y: 22, size: 7, rot: -2 }
+            fx:
+              - { fx: confetti, line: 1, word: { en: make the calls, hi: फ़ैसले आप }, after: 0.1, at: [50, 30] }
         say:
+          - en: This week, drop in one idea you love, and approve your first post.
+            hi: इस हफ़्ते, एक पसंदीदा आइडिया डालिए, और अपनी पहली पोस्ट मंज़ूर कीजिए।
           - en: AutoGrow X! Your AI team does the work, and you make the calls.
             hi: ऑटोग्रो एक्स! काम आपकी एआई टीम करती है, और फ़ैसले आप लेते हैं।

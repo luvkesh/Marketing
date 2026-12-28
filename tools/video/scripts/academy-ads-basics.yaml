@@ -260,9 +260,9 @@ chapters:
             cast:
               - { art: chatbot-happy, x: 24, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: learns from results, hi: नतीजों से सीखता }, amt: 5 }, { do: swap, line: 1, word: { en: guessing, hi: अंदाज़ा }, after: -0.3, art: chatbot-worried }, { do: shake, line: 1, word: { en: guessing, hi: अंदाज़ा }, amt: 0.8 }] }
             words:
-              - { kind: count, line: 0, word: { en: fifty a week, hi: पचास नतीजे }, to: 50, prefix: "~", dur: 0.8, label: { en: "results a week, each ad set", hi: "नतीजे हर हफ़्ते, हर ऐड सेट" }, x: 64, y: 28, until: { line: 1, after: -0.15 } }
-              - { kind: count, line: 1, word: { en: twenty eight percent, hi: अट्ठाईस प्रतिशत }, to: 28, prefix: "+", suffix: "%", dur: 0.8, tone: bad, label: { en: "cost per purchase, below that", hi: "हर ख़रीद की लागत, उससे कम पर" }, x: 64, y: 28 }
-              - { kind: bubble, line: 1, word: { en: guessing, hi: अंदाज़ा }, after: 0.1, side: left, text: { en: "I'm only guessing…", hi: "मैं बस अंदाज़ा लगा रहा हूँ…" }, x: 46, y: 52, w: 34, size: 5, dur: 0.6 }
+              - { kind: count, line: 0, word: { en: fifty a week, hi: पचास नतीजे }, to: 50, prefix: "~", dur: 0.8, label: { en: "results a week, each ad set", hi: "नतीजे हर हफ़्ते, हर ऐड सेट" }, x: 64, y: 25, until: { line: 1, after: -0.15 } }
+              - { kind: count, line: 1, word: { en: twenty eight percent, hi: अट्ठाईस प्रतिशत }, to: 28, prefix: "+", suffix: "%", dur: 0.8, tone: bad, label: { en: "cost per purchase, below that", hi: "हर ख़रीद की लागत, उससे कम पर" }, x: 64, y: 25 }
+              - { kind: bubble, line: 1, word: { en: guessing, hi: अंदाज़ा }, after: 0.1, side: left, text: { en: "I'm only guessing…", hi: "मैं बस अंदाज़ा लगा रहा हूँ…" }, x: 47, y: 55, w: 34, size: 5, dur: 0.6 }
             fx:
               - { fx: posts, line: 0, word: { en: learns from results, hi: नतीजों से सीखता }, from: [24, 60], n: 8, dur: 1.0, wall: [44, 52, 40.8, 23], cols: 4, gone: { line: 1, after: -0.2 } }
         say:

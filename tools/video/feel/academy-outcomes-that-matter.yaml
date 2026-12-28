@@ -1,0 +1,55 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "intriguing, a warning wrapped in a promise"
+open:
+  - "proud, a winning streak"
+  - "dark twist, slowing on the number"
+penalty:
+  - ["storyteller, setting the scene", "matter of fact, a little ominous"]
+  - ["shocked, lowering the voice", "disbelieving, it gets worse"]
+  - ["grave, slowing on the number", "flat, almost sarcastic", "sharp, the turn"]
+goodhart:
+  - ["knowing, sharing a secret", "naming it, with weight"]
+  - "slow and clear, a famous line"
+  - ["practical, bringing it home", "dry, a little mocking"]
+ai-speed:
+  - ["urgent, the trap snapping", "slow, drifting"]
+  - "fast, almost breathless"
+  - "firm, the line to remember"
+output-outcome:
+  - ["clear, setting up a contrast", "light, rattling them off", "dismissive, waving it off"]
+  - ["warmer, this is what counts", "crisp and short", "crisp, a little brighter", "delighted, the best one"]
+  - "firm and confident"
+sunrise-wishes:
+  - ["warm, back to the story", "clear, the main goal", "piling on, wanting more"]
+  - ["wry, the catch", "honest, a little worried", "firm, someone must choose"]
+goals-page:
+  - ["pointing at the listener, proud", "clear and helpful"]
+  - ["clear and helpful", "clear, a small lift", "clear and helpful"]
+  - ["alert, noticing", "crisp and short", "crisp, a little faster", "sharp warning, the line to remember"]
+target:
+  - ["clear and helpful", "pleased, already there", "firm, a limit"]
+  - ["clear and helpful", "practical, a tip", "clear, explaining a term to a friend"]
+starting-point:
+  - ["clear and helpful", "steady, an example"]
+  - ["curious, really asking", "calm and reassuring", "firm, the rule that matters"]
+funnel-math:
+  - ["curious, a puzzle", "clever, the trick", "crisp, the outcome"]
+  - "working it out, step by step"
+  - ["quick aside, plain", "practical, a tip", "satisfied, a number to chase"]
+weights:
+  - ["leaning in, this is the good part", "clear and helpful"]
+  - ["decisive, the big one", "quick and light", "quick, moving on"]
+  - ["clear and helpful", "a little drama, the shares squeezing", "wry, a knowing smile"]
+  - "clear and helpful"
+plan-mix:
+  - ["alert, checking up", "clear and helpful"]
+  - "clear and helpful"
+  - "steady, counting it out"
+  - ["pleased, it listened", "firm, standing your ground"]
+goal-checks:
+  - ["brisk, a checklist begins", "pointed, really asking", "sharper, the second check"]
+  - "pointed, really asking"
+  - ["stern warning", "warm, the image to remember"]
+next:
+  - ["proud, summing up for a friend", "encouraging, a call to action"]
+  - ["intriguing, a puzzle", "teasing, a reason to press play"]

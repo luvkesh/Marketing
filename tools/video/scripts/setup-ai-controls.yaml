@@ -190,8 +190,8 @@ chapters:
             hi: अब “देखें क्या बदलेगा” दबाएँ। अभी कुछ भी सहेजा नहीं गया है।
           - en: For each kind of work, you see the level it has now, the level it will have, and exactly which actions that covers.
             hi: हर तरह के काम के लिए, आप देखते हैं कि अभी उसका स्तर क्या है, आगे क्या होगा, और ठीक-ठीक कौन से काम इसमें आते हैं।
-          - en: Type the reason you're changing it.
-            hi: वह वजह लिखें जिससे आप इसे बदल रहे हैं।
+          - en: Type the reason you're changing it, in a few words of your own.
+            hi: अपने कुछ शब्दों में वह वजह लिखें जिससे आप इसे बदल रहे हैं।
           - en: Then tick the box to say you understand, and press Save, Ask first.
             hi: "फिर बॉक्स पर टिक करके बताएँ कि आप समझते हैं, और “सहेजें: पहले पूछें” दबाएँ।"
           - en: Saving asks you to confirm it's you, with your second step. And from now on, your AI team goes ahead once someone says yes.
@@ -310,8 +310,10 @@ chapters:
         type: app
         caption: { en: "Start on a trial run", hi: "ट्रायल रन से शुरू करें" }
         say:
-          - en: Describe what the rule protects, and list the words. Guaranteed, cheapest, best price.
-            hi: बताएँ कि यह नियम किस चीज़ की रक्षा करता है, और शब्दों की सूची दें। गारंटीड, सबसे सस्ता, सबसे अच्छी क़ीमत।
+          - en: Describe what the rule protects, so your team knows why.
+            hi: बताएँ कि यह नियम किस चीज़ की रक्षा करता है, ताकि आपकी टीम को वजह पता हो।
+          - en: "Then list the words: guaranteed, cheapest, best price."
+            hi: "फिर शब्दों की सूची दें: गारंटीड, सबसे सस्ता, सबसे अच्छी क़ीमत।"
           - en: When it matches, it can block the action, or ask a person to approve it.
             hi: मेल होने पर, यह काम को रोक सकता है, या किसी व्यक्ति से मंज़ूरी माँग सकता है।
           - en: Start on a trial run. You'll see what the rule would have done, before it ever blocks anything.
@@ -319,9 +321,9 @@ chapters:
         steps:
           - { do: zoom, target: { role: region, name: Add a rule }, scale: 1.45, middle: true, line: 0 }
           - { do: type, target: { label: Description }, text: Never promise what we can't keep, line: 0 }
-          - { do: type, target: { label: Words or phrases }, text: "guaranteed, cheapest, best price", line: 0 }
-          - { do: ring, target: { label: When it matches }, line: 1 }
-          - { do: ring, target: { label: Mode }, line: 2 }
+          - { do: type, target: { label: Words or phrases }, text: "guaranteed, cheapest, best price", line: 1 }
+          - { do: ring, target: { label: When it matches }, line: 2 }
+          - { do: ring, target: { label: Mode }, line: 3 }
       - id: rule-review
         type: app
         caption: { en: "Read the rule in plain words", hi: "नियम को आसान शब्दों में पढ़ें" }

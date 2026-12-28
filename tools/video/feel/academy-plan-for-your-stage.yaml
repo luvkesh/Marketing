@@ -1,0 +1,50 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "playful, two rivals side by side"
+open:
+  - ["setting up a contest", "bright and lively", "proud, the veteran", "cheeky, the newcomer"]
+  - "warning, a trap"
+  - "exasperated, almost laughing"
+overload:
+  - ["wry, a predictable answer", "piling it up, faster", "overwhelmed, slowing on the number"]
+  - ["counting, the weight growing", "blunt, the catch", "quick aside, plain"]
+  - "firm, the line to remember"
+sunrise-stage:
+  - ["storyteller, setting the scene", "impressed, a big name"]
+  - ["warm, our hero", "proud and small", "fond, but honest"]
+  - ["friendly, painting the picture", "clear, naming it"]
+stages:
+  - ["knowing, an old hand", "warm, bringing them back"]
+  - ["honest, the hard truth", "earnest and sincere", "firm, naming the job", "steady and calm", "bright, real and human"]
+  - ["striking, the twist", "pointed, it is up to you"]
+stage-signals:
+  - ["relieved, no jargon", "confident and easy", "counting the first fact", "counting the second"]
+  - "counting the third"
+  - "honest, the last and most important"
+plan-my-month:
+  - ["clear and helpful", "pleased, already set up"]
+  - ["clear and helpful", "light and easy", "a little busier"]
+  - "honest and firm"
+  - ["clear and helpful, a small lift", "quick aside, plain"]
+rules:
+  - ["clear and helpful", "practical, a tip", "crisp and short", "leaning in, this matters", "naming it, with weight"]
+  - ["warm, this is yours", "clear and helpful", "earnest, speaking as the owner"]
+  - ["crisp and short", "proud, a line never crossed", "firm and sure"]
+plan-quote:
+  - ["clear and helpful", "calm and reassuring"]
+  - ["careful, a condition", "pleased, still in charge"]
+item:
+  - ["clear and helpful", "crisp and short"]
+  - "clear and helpful"
+  - ["leaning in, the good part", "knowing, a small nod", "warm, as a parent would feel"]
+plan-checks:
+  - ["firm, start here", "sharp, a warning sign", "decisive, making the call"]
+  - ["clear, serious", "pointed, really asking", "crisp, checking off"]
+  - "clear and helpful"
+  - ["reassuring, the app protects you", "clear and helpful"]
+routine:
+  - ["energetic, a call to action", "clear, building the steps"]
+  - ["brisk, moving on", "decisive, making the call"]
+  - ["looking ahead, practical", "wise, the line to remember"]
+next:
+  - ["proud, summing up for a friend", "crisp, counting it off"]
+  - ["low, a twist", "curious, the big question", "intriguing, a reason to press play"]

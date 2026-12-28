@@ -14,6 +14,7 @@ fixture: academy-three-goals
 music: bright
 narrator: michael
 icon: calendar
+title_after: open
 sources:
   - { title: "AutoGrow X: AI marketing that runs itself (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
 
@@ -21,16 +22,36 @@ chapters:
   - id: challenge
     title: { en: "One plan cannot fit both", hi: "एक योजना दोनों पर फ़िट नहीं होती" }
     scenes:
-      - id: hook
+      - id: open
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Two travel agencies, one goal", hi: "दो ट्रैवल एजेंसियाँ, एक लक्ष्य" }
-            lines:
-              - { text: { en: "One is twenty years old.", hi: "एक बीस साल पुरानी।" }, line: 0 }
-              - { text: { en: "One is two.", hi: "दूसरी दो साल की।" }, line: 0 }
-              - { text: { en: "Same plan? One of them loses.", hi: "योजना एक ही? तो एक हारेगी।" }, accent: { en: One of them loses, hi: एक हारेगी }, line: 1 }
+            set: hills
+            tag: { en: "Two example travel agencies", hi: "दो उदाहरण वाली ट्रैवल एजेंसियाँ" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.2, narrow: { x: 50, y: 58, zoom: 1.08 } }
+              - { line: 1, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: icon-building, x: 26, y: 88, h: 30, enter: rise, idle: none, acts: [{ do: glow, line: 1, word: { en: same marketing plan, hi: एक ही मार्केटिंग }, after: 0.6, to: 0.8 }],
+                  tall: { x: 30, y: 74, h: 24 }, square: { x: 26, y: 84, h: 28 } }
+              - { art: icon-sprout, x: 74, y: 88, h: 22, enter: rise, idle: none, acts: [{ do: shake, line: 1, word: { en: wastes, hi: बेकार }, amt: 1.2 }, { do: dim, line: 1, word: { en: wastes, hi: बेकार }, after: 0.6, to: 0.5 }],
+                  tall: { x: 70, y: 74, h: 18 }, square: { x: 74, y: 90, h: 16 } }
+              - { art: hero-assistant, x: 50, y: 97, h: 56, line: 2, after: -0.3, enter: pop, acts: [{ do: hop, line: 2, word: { en: same plan, hi: एक ही योजना }, amt: 4 }],
+                  tall: { x: 50, y: 92, h: 40 }, square: { x: 50, y: 98, h: 42 } }
+            words:
+              - { kind: count, line: 0, word: { en: One is twenty, hi: बीस साल }, after: -0.2, to: 20, dur: 0.6, label: { en: "years", hi: "साल पुरानी" }, x: 26, y: 40, until: { line: 2, after: -0.15 }, tall: { x: 30, y: 40 }, square: { x: 26, y: 42 } }
+              - { kind: count, line: 0, word: { en: One is two, hi: दो साल की }, after: 0.1, to: 2, dur: 0.6, label: { en: "years", hi: "साल की" }, x: 74, y: 40, until: { line: 2, after: -0.15 }, tall: { x: 70, y: 40 }, square: { x: 74, y: 42 } }
+              - { kind: card, line: 1, word: { en: same marketing plan, hi: एक ही मार्केटिंग }, after: -0.2, icon: clipboard-list, text: { en: "One plan for both", hi: "दोनों के लिए एक योजना" }, x: 50, y: 22, w: 56, size: 4.8, until: { line: 2, after: -0.15 },
+                  tall: { y: 22, w: 80 }, square: { y: 22, w: 60, size: 4.2 } }
+              - { kind: stamp, tone: bad, line: 1, word: { en: wastes, hi: बेकार }, after: 0.1, text: { en: "Money wasted", hi: "पैसा बेकार" }, x: 74, y: 58, size: 5.6, rot: -7, until: { line: 2, after: -0.15 },
+                  tall: { x: 66, y: 56, size: 5 }, square: { x: 70, y: 64, size: 4.6 } }
+              - { kind: stamp, tone: bad, line: 2, word: { en: same plan, hi: एक ही योजना }, after: 0.1, text: { en: "No context, one plan", hi: "संदर्भ नहीं, योजना एक" }, x: 50, y: 24, size: 7, rot: -5,
+                  tall: { size: 5.4 }, square: { size: 5 } }
+            fx:
+              - { fx: coins, line: 1, word: { en: wastes, hi: बेकार }, after: 0.2, from: [74, 70], to: [104, 40], n: 18, dur: 1.2, arc: 16, tall: { from: [70, 66], to: [104, 40] } }
+            shade:
+              - { side: top, amt: 0.35, reach: 45 }
         say:
           - en: Two travel agencies want the same thing this May. More family bookings. One is twenty years old. One is two.
             hi: दो ट्रैवल एजेंसियों को इस मई एक ही चीज़ चाहिए। ज़्यादा फ़ैमिली बुकिंग। एक बीस साल पुरानी है। दूसरी दो साल की।
@@ -42,18 +63,30 @@ chapters:
       - id: overload
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "Example · the textbook plan", hi: "उदाहरण · किताबी योजना" }
-            title: { en: "Every channel, every day", hi: "हर चैनल, हर दिन" }
-            value: 150
-            label: { en: "posts a month to check: five channels, one a day", hi: "पोस्ट हर महीने जाँचने को: पाँच चैनल, रोज़ एक" }
-            accent: { en: to check, hi: जाँचने को }
-            line: 0
-            bars:
-              - { label: { en: "Checking 150 posts, 10 minutes each", hi: "150 पोस्ट की जाँच, हर एक 10 मिनट" }, value: 25, text: { en: "25 hours", hi: "25 घंटे" }, line: 1 }
-              - { label: { en: "Your time: 2 hours a week", hi: "आपका समय: हफ़्ते में 2 घंटे" }, value: 8, text: { en: "about 8 hours", hi: "क़रीब 8 घंटे" }, best: true, line: 1 }
-            source: "Example numbers"
+            set: night-desk
+            tag: { en: "Example numbers", hi: "उदाहरण के आँकड़े" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: two hours, hi: दो घंटे }, after: -0.4, x: 40, y: 58, zoom: 1.12, dur: 0.9, narrow: { x: 50, y: 60, zoom: 1.04 } }
+              - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 0.9 }
+            cast:
+              - { art: director-chair, x: 24, y: 96, h: 42, acts: [{ do: shake, line: 1, word: { en: twenty-five hours, hi: पच्चीस घंटे }, after: 0.2, amt: 1.2 }, { do: dim, line: 2, word: { en: cannot approve, hi: मंज़ूरी भी नहीं }, to: 0.5 }],
+                  tall: { x: 28, y: 90, h: 28 }, square: { x: 22, y: 97, h: 30 } }
+            words:
+              - { kind: count, line: 0, word: { en: hundred and fifty, hi: डेढ़ सौ }, after: -0.3, to: 150, dur: 1.4, label: { en: "posts a month to check", hi: "पोस्ट हर महीने जाँचने को" }, x: 62, y: 24, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 28 }, square: { x: 60, y: 22 } }
+              - { kind: count, line: 1, word: { en: twenty-five hours, hi: पच्चीस घंटे }, after: -0.3, to: 25, dur: 1.0, suffix: { en: " hours", hi: " घंटे" }, label: { en: "to check them, 10 minutes each", hi: "जाँच में, हर पोस्ट 10 मिनट" }, x: 62, y: 24,
+                  tall: { x: 50, y: 28 }, square: { x: 60, y: 22 } }
+              - { kind: stamp, style: ribbon, tone: bad, line: 2, word: { en: cannot approve, hi: मंज़ूरी भी नहीं }, after: 0.1, text: { en: "Can't check it, can't approve it", hi: "जाँच नहीं, तो मंज़ूरी नहीं" }, x: 60, y: 52, size: 4.9, rot: -3,
+                  tall: { x: 50, y: 50, size: 3.8 }, square: { x: 54, y: 52, size: 3.4 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: Five channels, hi: पाँच चैनल }, after: 0.2, n: 60, cols: 8, dur: 2.6, from: [24, 70], wall: [40, 36, 56, 54], gone: { line: 1, word: { en: twenty-five hours, hi: पच्चीस घंटे }, after: -0.5 }, tall: { from: [28, 76], wall: [6, 34, 88, 36] }, square: { wall: [36, 36, 60, 50] } }
+              - { fx: dial, line: 1, word: { en: two hours, hi: दो घंटे }, after: 0.1, at: [24, 50], size: 9, from: 1, color: "#ff7a5c", steps: [{ line: 1, word: { en: Example numbers, hi: उदाहरण के }, after: -0.3, to: 0.08, dur: 1.2 }], until: { line: 2, after: -0.15 }, over: true,
+                  tall: { at: [28, 60] }, square: { at: [22, 54], size: 8 } }
+            shade:
+              - { side: top, amt: 0.35, reach: 45 }
         say:
           - en: Ask for a marketing plan with no context, and you tend to get the textbook one. Five channels, a post on each, every day. A hundred and fifty posts a month.
             hi: बिना संदर्भ के मार्केटिंग योजना माँगिए, तो अक्सर किताबी योजना मिलती है। पाँच चैनल, हर चैनल पर रोज़ एक पोस्ट। यानी महीने की डेढ़ सौ पोस्ट।
@@ -64,22 +97,33 @@ chapters:
       - id: sunrise-stage
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: google
-            format: search
-            side: right
-            kicker: { en: "Example search", hi: "उदाहरण · Google पर खोज" }
-            title: { en: "What a stranger sees", hi: "एक अनजान ग्राहक को क्या दिखता है" }
-            query: { en: "family travel agency pune", hi: "family travel agency pune" }
-            results:
-              - { url: "bigtravel.example", title: { en: "Family holidays since 2005", hi: "2005 से फ़ैमिली हॉलिडे" }, snippet: { en: "4.6 ★ · 2,300 reviews", hi: "4.6 ★ · 2,300 रिव्यू" }, line: 0 }
-              - { url: "sunriseholidays.example", title: { en: "Sunrise Holidays: family trips, no hidden costs", hi: "Sunrise Holidays: फ़ैमिली ट्रिप, कोई छिपा ख़र्च नहीं" }, snippet: { en: "4.9 ★ · 23 reviews", hi: "4.9 ★ · 23 रिव्यू" }, best: true, line: 1 }
-            callouts:
-              - { icon: history, text: { en: "Twenty years of proof", hi: "बीस साल का सबूत" }, line: 0 }
-              - { icon: star, text: { en: "Loved, but barely known", hi: "पसंद सबको, पता कम को" }, accent: { en: barely known, hi: पता कम को }, line: 1 }
-              - { icon: users, text: { en: "Two people, two channels", hi: "दो लोग, दो चैनल" }, line: 2 }
-            source: "Example search, example numbers"
+            set: shop
+            set_at: { y: 12 }
+            drift: 0
+            camera:
+              - { x: 50, y: 22, zoom: 1.4 }
+              - { line: 1, word: { en: Sunrise Holidays, hi: Sunrise Holidays }, x: 50, y: 50, zoom: 1.0, dur: 1.6 }
+            cast:
+              - { art: priya, x: 18, y: 97, h: 62, line: 2, word: { en: Two people, hi: दो लोग }, after: -0.3, enter: left, acts: [{ do: hop, line: 2, word: { en: That is its stage, hi: यही इसका }, amt: 4 }],
+                  tall: { x: 28, y: 84, h: 56 }, square: { x: 20, y: 98, h: 50 } }
+              - { art: icon-smartphone, x: 82, y: 82, h: 18, line: 2, word: { en: Instagram, hi: Instagram }, after: -0.2, enter: drop, idle: none, tall: { x: 74, y: 76, h: 14 }, square: { x: 82, y: 82, h: 14 } }
+            words:
+              - { kind: card, line: 0, word: { en: two thousand and five, hi: दो हज़ार पाँच }, after: -0.2, icon: history, text: { en: "The other one: since 2005, thousands of reviews", hi: "दूसरी: 2005 से, हज़ारों रिव्यू" }, x: 54, y: 33, w: 74, size: 4.6, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 33, w: 84, size: 4.4 }, square: { x: 54, y: 33, w: 66, size: 4 } }
+              - { kind: count, line: 1, word: { en: twenty-three reviews, hi: सिर्फ़ तेईस }, after: -0.3, to: 23, dur: 1.0, label: { en: "reviews: loved, but barely known", hi: "रिव्यू: पसंद सबको, पता कम को" }, accent: { en: barely known, hi: पता कम को }, x: 54, y: 46, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 42 }, square: { x: 54, y: 46 } }
+              - { kind: stamp, style: board, tone: gold, line: 2, word: { en: That is its stage, hi: यही इसका }, text: { en: "Year two: get known", hi: "दूसरा साल: पहचान बनाइए" }, x: 56, y: 52, size: 5.2,
+                  tall: { x: 50, y: 46, size: 4.4 }, square: { x: 55, y: 50, size: 4.0 } }
+            fx:
+              - { fx: lamp, on_set: true, line: 1, after: -0.2, at: [30.4, 11.5], size: 13 }
+              - { fx: lamp, on_set: true, line: 1, after: 0.05, at: [49.8, 11.5], size: 13 }
+              - { fx: lamp, on_set: true, line: 1, after: 0.3, at: [68.6, 11.5], size: 13 }
+              - { fx: paint, on_set: true, line: 1, word: { en: Sunrise Holidays, hi: Sunrise Holidays }, after: -0.15, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
+              - { fx: coins, style: pin, line: 1, word: { en: twenty-three reviews, hi: सिर्फ़ तेईस }, after: 0.1, from: [54, 70], to: [54, 52], n: 10, dur: 0.9 }
+            shade:
+              - { side: all, line: 1, amt: 0.26 }
         say:
           - en: Here is what a parent in Pune might see, as an example. One agency has been around since two thousand and five, with thousands of reviews.
             hi: उदाहरण के लिए, पुणे के किसी माता-पिता को यह दिख सकता है। एक एजेंसी दो हज़ार पाँच से चल रही है, और उसके हज़ारों रिव्यू हैं।
@@ -96,21 +140,33 @@ chapters:
       - id: stages
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Same goal: more family bookings", hi: "लक्ष्य एक: ज़्यादा फ़ैमिली बुकिंग" }
-            left:
-              label: { en: "Built for year twenty", hi: "बीसवें साल के लिए" }
-              text: { en: "Bring past travellers back. Ask for referrals. Remind them of the next season.", hi: "पुराने यात्रियों को वापस बुलाइए। रेफ़रल माँगिए। अगले सीज़न की याद दिलाइए।" }
-              note: { en: "Works when thousands already know you", hi: "तब चलती है जब हज़ारों लोग आपको जानते हों" }
-              line: 0
-            right:
-              label: { en: "Built for Sunrise, year two", hi: "Sunrise के लिए, दूसरा साल" }
-              text: { en: "Get known and trusted. A few channels, done well. Real trips, real faces, more reviews.", hi: "पहचान और भरोसा बनाइए। कुछ ही चैनल, अच्छे से। असली ट्रिप, असली चेहरे, ज़्यादा रिव्यू।" }
-              accent: { en: trusted, hi: भरोसा }
-              note: { en: "Strangers need proof you are real", hi: "अनजान लोगों को सबूत चाहिए कि आप असली हैं" }
-              line: 1
-            verdict: { text: { en: "Tell the AI which one you are", hi: "AI को बताइए, आप कौन-से हैं" }, line: 2 }
+            set: dubai
+            camera:
+              - { x: 30, y: 56, zoom: 1.2, narrow: { x: 40, y: 58, zoom: 1.08 } }
+              - { line: 1, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: grandparents, x: 16, y: 97, h: 60, line: 0, word: { en: already travelled, hi: पहले घूम }, after: -0.3, enter: left, acts: [{ do: hop, line: 0, word: { en: back, hi: वापस }, amt: 4 }],
+                  tall: { x: 26, y: 62, h: 34 }, square: { x: 16, y: 98, h: 44 } }
+              - { art: friends, x: 36, y: 97, h: 56, line: 0, word: { en: bring friends, hi: दोस्तों को }, after: -0.2, enter: left,
+                  tall: { x: 74, y: 62, h: 32 }, square: { x: 38, y: 98, h: 40 } }
+              - { art: customer-student, x: 78, y: 97, h: 62, line: 1, word: { en: Strangers, hi: अनजान }, after: -0.3, enter: right, acts: [{ do: tilt, line: 1, word: { en: real, hi: असली है }, rot: -5 }, { do: tilt, line: 1, word: { en: Real trips, hi: असली ट्रिप }, rot: 0 }, { do: hop, line: 1, word: { en: more reviews, hi: ज़्यादा रिव्यू }, amt: 4 }],
+                  tall: { x: 50, y: 92, h: 40 }, square: { x: 78, y: 98, h: 46 } }
+            words:
+              - { kind: line, line: 0, word: { en: already travelled, hi: पहले घूम }, after: 0.2, text: { en: "Year twenty: bring them back", hi: "बीसवाँ साल: पुराने ग्राहक वापस" }, x: 28, y: 24, w: 46, size: 4.6,
+                  tall: { x: 50, y: 22, w: 86 }, square: { x: 30, y: 22, w: 54, size: 4 } }
+              - { kind: bubble, line: 1, word: { en: Strangers, hi: अनजान }, after: 0.2, text: { en: "Are you real?", hi: "क्या आप असली हैं?" }, x: 66, y: 24, w: 30, size: 4.6, until: { line: 1, word: { en: Real trips, hi: असली ट्रिप }, after: -0.15 },
+                  tall: { x: 60, y: 46, w: 50 }, square: { x: 66, y: 34, w: 40, size: 4 } }
+              - { kind: line, line: 1, word: { en: Real trips, hi: असली ट्रिप }, after: -0.1, text: { en: "Year two: earn trust", hi: "दूसरा साल: भरोसा कमाइए" }, x: 74, y: 24, w: 46, size: 4.6,
+                  tall: { x: 50, y: 32, w: 86 }, square: { x: 72, y: 34, w: 54, size: 4 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: tell it, hi: न बताएँ }, after: 0.1, text: { en: "Tell the AI which one you are", hi: "AI को बताइए, आप कौन-से हैं" }, x: 52, y: 40, size: 5.0, rot: -3,
+                  tall: { x: 50, y: 44, size: 4.0 }, square: { x: 52, y: 52, size: 4.0 } }
+            fx:
+              - { fx: coins, style: pin, line: 1, word: { en: more reviews, hi: ज़्यादा रिव्यू }, after: 0.1, from: [78, 60], to: [78, 34], n: 10, dur: 0.9, tall: { from: [50, 70], to: [50, 40] }, square: { from: [78, 62], to: [74, 44] } }
+              - { fx: arrow, line: 0, word: { en: back, hi: वापस }, after: 0.2, from: [12, 44], to: [30, 40], size: 14, arc: 10, tall: { from: [16, 48], to: [34, 40] }, square: { from: [12, 46], to: [30, 40] } }
+            shade:
+              - { side: top, amt: 0.35, reach: 45 }
         say:
           - en: The older agency's best customers have already travelled with it. So its plan brings them back, and asks them to bring friends.
             hi: पुरानी एजेंसी के सबसे अच्छे ग्राहक उसके साथ पहले घूम चुके हैं। इसलिए उसकी योजना उन्हें वापस बुलाती है, और कहती है कि दोस्तों को भी लाइए।
@@ -123,14 +179,29 @@ chapters:
       - id: stage-signals
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Four facts that tell your stage", hi: "चार बातें जो आपका दौर बताती हैं" }
-            items:
-              - { icon: history, text: { en: "How long people have known you", hi: "लोग आपको कब से जानते हैं" }, tone: do, line: 0 }
-              - { icon: star, text: { en: "How much proof you have: reviews, stories", hi: "आपके पास कितना सबूत है: रिव्यू, कहानियाँ" }, tone: do, line: 0 }
-              - { icon: users, text: { en: "How many past customers you can reach", hi: "कितने पुराने ग्राहकों तक पहुँच सकते हैं" }, tone: do, line: 1 }
-              - { icon: hourglass, text: { en: "How much time you have to check the work", hi: "काम जाँचने के लिए आपके पास कितना समय है" }, accent: { en: time, hi: समय }, tone: do, line: 2 }
+            set: library
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 14, y: 97, h: 66, enter: pop, acts: [{ do: hop, line: 0, word: { en: Four facts, hi: चार बातें }, amt: 4 }, { do: tilt, line: 2, word: { en: time, hi: समय }, rot: -5 }],
+                  tall: { x: 22, y: 92, h: 44 }, square: { x: 12, y: 98, h: 48 } }
+              - { art: icon-history, x: 32, y: 64, h: 24, line: 0, word: { en: How long, hi: कब से }, after: -0.2, enter: drop, idle: none, tall: { x: 30, y: 34, h: 16 }, square: { x: 42, y: 44, h: 16 } }
+              - { art: icon-star, x: 50, y: 64, h: 24, line: 0, word: { en: How much proof, hi: कितना सबूत }, after: -0.2, enter: drop, idle: none, tall: { x: 70, y: 34, h: 16 }, square: { x: 76, y: 44, h: 16 } }
+              - { art: icon-users, x: 68, y: 64, h: 24, line: 1, word: { en: past customers, hi: पुराने ग्राहकों }, after: -0.2, enter: drop, idle: none, tall: { x: 30, y: 56, h: 16 }, square: { x: 42, y: 70, h: 16 } }
+              - { art: icon-hourglass, x: 86, y: 64, h: 24, line: 2, word: { en: time, hi: समय }, after: -0.2, enter: drop, idle: none, acts: [{ do: glow, line: 2, word: { en: check, hi: जाँचने }, to: 0.9 }], tall: { x: 70, y: 56, h: 16 }, square: { x: 76, y: 70, h: 16 } }
+            words:
+              - { kind: line, line: 0, word: { en: How long, hi: कब से }, after: 0.2, text: { en: "Known for", hi: "कब से" }, x: 32, y: 72, w: 30, size: 5.2, tall: { x: 30, y: 39, w: 36, size: 5 }, square: { x: 42, y: 49, w: 32, size: 4.4 } }
+              - { kind: line, line: 0, word: { en: How much proof, hi: कितना सबूत }, after: 0.2, text: { en: "Proof", hi: "सबूत" }, x: 50, y: 72, w: 30, size: 5.2, tall: { x: 70, y: 39, w: 36, size: 5 }, square: { x: 76, y: 49, w: 32, size: 4.4 } }
+              - { kind: line, line: 1, word: { en: past customers, hi: पुराने ग्राहकों }, after: 0.2, text: { en: "Past customers", hi: "पुराने ग्राहक" }, x: 68, y: 72, w: 30, size: 5.2, tall: { x: 30, y: 61, w: 36, size: 5 }, square: { x: 42, y: 75, w: 32, size: 4.4 } }
+              - { kind: line, line: 2, word: { en: time, hi: समय }, after: 0.2, text: { en: "Time to check", hi: "जाँच का समय" }, accent: { en: Time to check, hi: जाँच का समय }, x: 86, y: 72, w: 30, size: 5.2, tall: { x: 70, y: 61, w: 36, size: 5 }, square: { x: 76, y: 75, w: 32, size: 4.4 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: Four facts, hi: चार बातें }, after: 0.1, text: { en: "No strategy deck. Four facts.", hi: "प्रेज़ेंटेशन नहीं। चार बातें।" }, x: 60, y: 26, size: 4.6, rot: -3,
+                  tall: { x: 50, y: 20, size: 3.8 }, square: { x: 54, y: 22, size: 3.3 } }
+            fx:
+              - { fx: spot, line: 2, word: { en: time, hi: समय }, at: [90, 62], size: 30, tall: { at: [70, 64] }, square: { at: [68, 62] } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: You do not need a strategy deck to describe your stage. Four facts do it. How long people have known you. How much proof you have.
             hi: अपना दौर बताने के लिए कोई भारी-भरकम प्रेज़ेंटेशन नहीं चाहिए। चार बातें काफ़ी हैं। लोग आपको कब से जानते हैं। आपके पास कितना सबूत है।
@@ -191,15 +262,30 @@ chapters:
       - id: plan-quote
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            brand: autogrowx
-            text: { en: "“Checked against your rules, then approved by you, unless you let it act alone (level 5).”", hi: "“आपके नियमों से जाँचा जाता है, फिर आप मंज़ूरी देते हैं, जब तक आप उसे अकेले काम न करने दें (लेवल 5)।”" }
-            accent: { en: approved by you, hi: आप मंज़ूरी देते हैं }
-            who: AutoGrow X
-            role: { en: "The Monthly plans page", hi: "Monthly plans पेज" }
-            source: "AutoGrow X, Monthly plans"
-            line: 0
+            set: helpdesk
+            tag: { en: "AutoGrow X, the Monthly plans page", hi: "AutoGrow X, Monthly plans पेज" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-strategist, x: 14, y: 97, h: 66, enter: pop, acts: [{ do: move, line: 0, word: { en: draft, hi: ड्राफ़्ट }, x: 24, y: 97, dur: 0.8 }],
+                  tall: { x: 20, y: 92, h: 44, acts: [] }, square: { x: 12, y: 98, h: 48, acts: [{ do: move, line: 0, word: { en: draft, hi: ड्राफ़्ट }, x: 20, y: 98, dur: 0.8 }] } }
+              - { art: inspector, x: 52, y: 97, h: 50, line: 0, word: { en: checked, hi: जाँचा }, after: -0.3, enter: right, acts: [{ do: hop, line: 0, word: { en: rules, hi: नियमों }, after: 0.2, amt: 3 }],
+                  tall: { x: 52, y: 92, h: 42 }, square: { x: 50, y: 98, h: 46 } }
+              - { art: director-chair, x: 84, y: 96, h: 40, line: 0, word: { en: approved by you, hi: मंज़ूरी देते }, after: -0.3, enter: drop, acts: [{ do: light, line: 0, word: { en: approved by you, hi: मंज़ूरी देते }, after: 0.2, to: 1 }],
+                  tall: { x: 82, y: 90, h: 26 }, square: { x: 84, y: 97, h: 30 } }
+            words:
+              - { kind: line, line: 0, after: -0.1, text: { en: "“Checked against your rules, then approved by you, unless you let it act alone (level 5).”", hi: "“आपके नियमों से जाँचा जाता है, फिर आप मंज़ूरी देते हैं, जब तक आप उसे अकेले काम न करने दें (लेवल 5)।”" }, accent: { en: approved by you, hi: आप मंज़ूरी देते हैं }, x: 54, y: 20, w: 120, size: 4.6,
+                  tall: { x: 50, y: 24, w: 88, size: 4.6 }, square: { x: 54, y: 22, w: 80, size: 4 } }
+              - { kind: stamp, style: board, tone: good, line: 0, word: { en: approved by you, hi: मंज़ूरी देते }, after: 0.4, text: { en: "Approved by you", hi: "मंज़ूरी आपकी" }, x: 82, y: 46, size: 4.2,
+                  tall: { x: 66, y: 52, size: 3.7 }, square: { x: 78, y: 60, size: 3.0 } }
+              - { kind: card, line: 1, word: { en: act alone, hi: अकेले काम }, after: -0.2, icon: circle-pause, text: { en: "Level 5, acts alone: off", hi: "लेवल 5, अकेले काम: बंद" }, x: 50, y: 42, w: 52, size: 4.4,
+                  tall: { x: 50, y: 64, w: 80 }, square: { x: 50, y: 41, w: 56, size: 3.8 } }
+            fx:
+              - { fx: spot, line: 0, word: { en: approved by you, hi: मंज़ूरी देते }, after: 0.2, at: [84, 72], size: 34, tall: { at: [82, 76] }, square: { at: [84, 76] } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: The page says what happens next. The draft is checked against the rules set in your app, then approved by you.
             hi: पेज बताता है कि आगे क्या होता है। ड्राफ़्ट को ऐप में तय आपके नियमों से जाँचा जाता है, फिर आप उसे मंज़ूरी देते हैं।
@@ -213,15 +299,29 @@ chapters:
       - id: item
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Example: one entry in the draft", hi: "उदाहरण: ड्राफ़्ट की एक एंट्री" }
-            steps:
-              - { icon: images, title: { en: "A real family's Goa week", hi: "एक असली परिवार का गोवा हफ़्ता" }, note: { en: "Instagram carousel, Tuesday", hi: "Instagram कैरोसेल, मंगलवार" }, line: 0 }
-              - { icon: target, title: { en: "Serves", hi: "किसके लिए" }, note: { en: "30 family bookings for May trips", hi: "मई की यात्राओं के लिए 30 फ़ैमिली बुकिंग" }, line: 1 }
-              - { icon: chart-column, title: { en: "Measured by", hi: "किससे मापा जाएगा" }, note: { en: "Good leads", hi: "Good leads" }, line: 1 }
-              - { icon: lightbulb, title: { en: "Why", hi: "Why" }, note: { en: "New customers need proof from families like theirs", hi: "नए ग्राहकों को अपने जैसे परिवारों से सबूत चाहिए" }, best: true, line: 2 }
-            source: "Example plan entry"
+            set: mailroom
+            tag: { en: "Example: one entry in the draft", hi: "उदाहरण: ड्राफ़्ट की एक एंट्री" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 2, word: { en: Why, hi: Why }, after: -0.2, x: 58, y: 56, zoom: 1.1, dur: 0.9, narrow: { x: 50, y: 52, zoom: 1.04 } }
+            cast:
+              - { art: postman, x: 16, y: 97, h: 68, enter: left, acts: [{ do: hop, line: 0, word: { en: A topic, hi: एक विषय }, amt: 3 }, { do: hop, line: 2, word: { en: proof, hi: सबूत }, amt: 4 }],
+                  tall: { x: 24, y: 92, h: 44 }, square: { x: 14, y: 98, h: 50 } }
+            words:
+              - { kind: card, line: 0, word: { en: A topic, hi: एक विषय }, after: -0.2, icon: images, text: { en: "A real family's Goa week", hi: "एक असली परिवार का गोवा हफ़्ता" }, note: { en: "Instagram carousel, Tuesday", hi: "Instagram कैरोसेल, मंगलवार" }, x: 62, y: 18, w: 96, size: 4.8,
+                  tall: { x: 50, y: 20, w: 86 }, square: { x: 62, y: 21, w: 62, size: 3.8 } }
+              - { kind: card, line: 1, word: { en: The goal, hi: किस लक्ष्य }, after: -0.2, icon: target, text: { en: "Serves", hi: "किसके लिए" }, note: { en: "30 family bookings for May trips", hi: "मई की यात्राओं के लिए 30 फ़ैमिली बुकिंग" }, x: 62, y: 37, w: 96, size: 4.8,
+                  tall: { x: 50, y: 30.5, w: 86 }, square: { x: 62, y: 37, w: 62, size: 3.8 } }
+              - { kind: card, line: 1, word: { en: the number, hi: कौन-सा आँकड़ा }, after: -0.2, icon: chart-column, text: { en: "Measured by", hi: "किससे मापा जाएगा" }, note: { en: "Good leads", hi: "Good leads" }, x: 62, y: 56, w: 96, size: 4.8,
+                  tall: { x: 50, y: 41, w: 86 }, square: { x: 62, y: 53, w: 62, size: 3.8 } }
+              - { kind: card, line: 2, word: { en: Why, hi: Why }, after: -0.1, icon: lightbulb, text: { en: "Why", hi: "Why" }, note: { en: "New customers need proof from families like theirs", hi: "नए ग्राहकों को अपने जैसे परिवारों से सबूत चाहिए" }, x: 62, y: 75, w: 96, size: 4.8,
+                  tall: { x: 50, y: 51.5, w: 86 }, square: { x: 62, y: 69, w: 62, size: 3.8 } }
+            fx:
+              - { fx: burst, line: 2, word: { en: proof, hi: सबूत }, after: 0.1, at: [62, 75], size: 30, over: true, tall: { at: [50, 52] }, square: { at: [62, 69] } }
+            shade:
+              - { side: right, amt: 0.4, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: When the draft arrives, every entry is laid out like this example. A topic, the channel and the day.
             hi: जब ड्राफ़्ट आता है, तो हर एंट्री इस उदाहरण जैसी दिखती है। एक विषय, चैनल और दिन।
@@ -233,20 +333,40 @@ chapters:
       - id: plan-checks
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Before you approve the month", hi: "महीने को मंज़ूरी देने से पहले" }
-            items:
-              - { icon: lightbulb, text: { en: "The reasons match your stage", hi: "वजहें आपके दौर से मेल खाती हैं" }, tone: do, line: 0 }
-              - { icon: shield-check, text: { en: "The planner followed your rules: right channels, no big discounts", hi: "प्लानर ने आपके नियम माने: सही चैनल, बड़ी छूट नहीं" }, tone: do, line: 1 }
-              - { icon: target, text: { en: "Most entries serve your heaviest goal", hi: "ज़्यादातर एंट्री आपके सबसे भारी लक्ष्य के लिए" }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "Keeping entries marked Breaks the rules", hi: "Breaks the rules वाली एंट्री को रखना" }, accent: { en: Breaks the rules, hi: Breaks the rules }, tone: dont, line: 3 }
+            set: vault
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-scroll-text, x: 8, y: 72, h: 18, enter: left, idle: none, acts: [
+                    { do: move, line: 0, word: { en: Reject the plan, hi: रिजेक्ट }, after: -0.6, x: 30, y: 70, dur: 0.8 },
+                    { do: move, line: 1, word: { en: followed them, hi: उन्हें माना }, x: 52, y: 70, dur: 0.8 },
+                    { do: move, line: 2, word: { en: most weight, hi: सबसे ज़्यादा वज़न }, x: 74, y: 70, dur: 0.8 },
+                    { do: shake, line: 3, word: { en: stays out, hi: बाहर रहती }, amt: 1.4 },
+                    { do: leave, line: 3, word: { en: Approving, hi: मंज़ूरी देने }, to: down } ],
+                  tall: { x: 10, y: 64, h: 10 }, square: { x: 8, y: 70, h: 11 } }
+              - { art: icon-lightbulb, x: 30, y: 52, h: 18, enter: drop, idle: none, acts: [{ do: glow, line: 0, word: { en: reasons first, hi: वजहें पढ़िए }, to: 0.9 }], tall: { x: 30, y: 46, h: 15 }, square: { x: 30, y: 48, h: 15 } }
+              - { art: icon-shield-check, x: 52, y: 52, h: 18, line: 1, after: -0.2, enter: drop, idle: none, acts: [{ do: glow, line: 1, word: { en: followed them, hi: उन्हें माना }, to: 0.9 }], tall: { x: 52, y: 46, h: 15 }, square: { x: 52, y: 48, h: 15 } }
+              - { art: icon-target, x: 74, y: 52, h: 18, line: 2, after: -0.2, enter: drop, idle: none, acts: [{ do: glow, line: 2, word: { en: most weight, hi: सबसे ज़्यादा वज़न }, to: 0.9 }], tall: { x: 74, y: 46, h: 15 }, square: { x: 74, y: 48, h: 15 } }
+              - { art: inspector, x: 90, y: 97, h: 62, line: 3, after: -0.4, enter: right, acts: [{ do: hop, line: 3, word: { en: stays out, hi: बाहर रहती }, amt: 3 }],
+                  tall: { x: 84, y: 92, h: 40 }, square: { x: 90, y: 98, h: 44 } }
+            words:
+              - { kind: line, line: 0, word: { en: reasons first, hi: वजहें पढ़िए }, after: 0.1, text: { en: "1 · The reasons fit your stage", hi: "1 · वजहें आपके दौर की हैं" }, x: 50, y: 20, w: 90, size: 4.8, until: { line: 1, after: -0.15 }, tall: { w: 86 }, square: { w: 84, size: 4.2 } }
+              - { kind: stamp, style: ribbon, tone: bad, line: 0, word: { en: Reject the plan, hi: रिजेक्ट }, after: 0.1, text: { en: "Famous-brand reasons? Reject", hi: "मशहूर ब्रांड वाली वजहें? रिजेक्ट" }, x: 50, y: 28, size: 4.5, rot: -3, until: { line: 1, after: -0.15 }, tall: { y: 34, size: 3.8 }, square: { y: 34, size: 3.4 } }
+              - { kind: line, line: 1, after: -0.1, text: { en: "2 · It kept your rules", hi: "2 · आपके नियम माने गए" }, x: 50, y: 20, w: 90, size: 4.8, until: { line: 2, after: -0.15 }, tall: { w: 86 }, square: { w: 84, size: 4.2 } }
+              - { kind: line, line: 2, after: -0.1, text: { en: "3 · Most entries serve your heaviest goal", hi: "3 · ज़्यादातर एंट्री सबसे भारी लक्ष्य के लिए" }, x: 50, y: 20, w: 90, size: 4.8, until: { line: 3, after: -0.15 }, tall: { w: 86 }, square: { w: 84, size: 4.2 } }
+              - { kind: stamp, style: ribbon, tone: bad, line: 3, word: { en: Breaks the rules, hi: Breaks the rules }, after: 0.1, text: { en: "Breaks the rules", hi: "Breaks the rules" }, x: 60, y: 17, size: 6.3, rot: -3, tall: { x: 50, size: 5.4 }, square: { x: 56, size: 4.9 } }
+            fx:
+              - { fx: confetti, line: 2, word: { en: most weight, hi: सबसे ज़्यादा वज़न }, after: 0.6, at: [74, 56], n: 30 }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
-          - en: So read the reasons first. If a two-year-old agency gets reasons written for a famous brand, the planner did not hear you. Reject the plan, and say why.
-            hi: इसलिए सबसे पहले वजहें पढ़िए। अगर दो साल पुरानी एजेंसी को किसी मशहूर ब्रांड वाली वजहें मिलें, तो प्लानर ने आपकी बात नहीं सुनी। योजना रिजेक्ट कीजिए, और बताइए क्यों।
+          - en: So read the reasons first. Reasons written for a famous brand mean the planner did not hear you. Reject the plan, and say why.
+            hi: इसलिए सबसे पहले वजहें पढ़िए। किसी मशहूर ब्रांड वाली वजहें मिलें, तो प्लानर ने आपकी बात नहीं सुनी। योजना रिजेक्ट कीजिए, और बताइए क्यों।
             say_as: { read: present }
-          - en: The rules you typed for this month are instructions to the planner. So check that it followed them. The right channels. No big discounts.
-            hi: इस महीने के लिए आपने जो नियम लिखे, वे प्लानर के लिए निर्देश हैं। इसलिए जाँचिए कि उसने उन्हें माना। सही चैनल। कोई बड़ी छूट नहीं।
+          - en: Your rules are instructions to the planner. Check that it followed them. The right channels, no big discounts.
+            hi: आपके नियम प्लानर के लिए निर्देश हैं। जाँचिए कि उसने उन्हें माना। सही चैनल, कोई बड़ी छूट नहीं।
           - en: Check that most entries serve the goal you gave the most weight.
             hi: जाँचिए कि ज़्यादातर एंट्री उसी लक्ष्य के लिए हैं जिसे आपने सबसे ज़्यादा वज़न दिया।
           - en: And an entry marked Breaks the rules stays out. Approving adds only the items without issues.
@@ -259,14 +379,25 @@ chapters:
       - id: routine
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "One month, start to finish", hi: "एक महीना, शुरू से आख़िर तक" }
-            steps:
-              - { icon: notebook-pen, title: { en: Write your stage, hi: अपना दौर लिखिए }, note: { en: "Three or four rules", hi: "तीन-चार नियम" }, line: 0 }
-              - { icon: hourglass, title: { en: Ask for what you can check, hi: उतना माँगिए जितना जाँच सकें }, note: { en: "A pace you can keep", hi: "रफ़्तार जो निभ सके" }, line: 0 }
-              - { icon: list-checks, title: { en: Read every Why, hi: हर Why पढ़िए }, note: { en: "Approve or reject", hi: "मंज़ूरी या रिजेक्ट" }, line: 1 }
-              - { icon: trending-up, title: { en: Judge the month, hi: महीने को परखिए }, note: { en: "By the number each entry named", hi: "हर एंट्री के बताए आँकड़े से" }, best: true, line: 2 }
+            set: home
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: director-chair, x: 20, y: 96, h: 42, acts: [{ do: light, line: 2, word: { en: judge it, hi: परखिए }, to: 1 }], tall: { x: 28, y: 92, h: 34 }, square: { x: 18, y: 97, h: 30 } }
+              - { art: icon-calendar, x: 62, y: 72, h: 32, enter: drop, idle: none, acts: [{ do: flip, line: 1, word: { en: Read every Why, hi: हर Why }, after: -0.1 }, { do: flip, line: 2, word: { en: end of the month, hi: आख़िर में }, after: -0.1 }, { do: flip, line: 2, word: { en: change the rules, hi: नियम बदल }, after: -0.1 }],
+                  tall: { x: 56, y: 70, h: 26 }, square: { x: 62, y: 66, h: 20 } }
+            words:
+              - { kind: line, line: 0, word: { en: Write your stage, hi: अपना दौर }, after: 0.1, text: { en: "Write your stage", hi: "अपना दौर लिखिए" }, x: 62, y: 22, w: 70, size: 5.4, until: { line: 0, word: { en: ask for only, hi: उतना ही }, after: -0.1 }, tall: { x: 50, w: 86 }, square: { w: 66, size: 4.6 } }
+              - { kind: line, line: 0, word: { en: ask for only, hi: उतना ही }, after: 0.1, text: { en: "Ask for what you can check", hi: "उतना माँगिए जितना जाँच सकें" }, x: 62, y: 22, w: 70, size: 5.4, until: { line: 1, after: -0.15 }, tall: { x: 50, w: 86 }, square: { w: 66, size: 4.6 } }
+              - { kind: line, line: 1, word: { en: Read every Why, hi: हर Why }, after: 0.1, text: { en: "Read every Why", hi: "हर Why पढ़िए" }, x: 62, y: 22, w: 70, size: 5.4, until: { line: 2, after: -0.15 }, tall: { x: 50, w: 86 }, square: { w: 66, size: 4.6 } }
+              - { kind: stamp, style: board, tone: good, line: 1, word: { en: approve, hi: मंज़ूरी }, text: { en: "Approve or reject", hi: "मंज़ूरी या रिजेक्ट" }, x: 62, y: 40, size: 4.1, until: { line: 2, after: -0.15 }, tall: { x: 50, size: 3.6 }, square: { size: 3.4 } }
+              - { kind: line, line: 2, word: { en: judge it, hi: परखिए }, after: 0.1, text: { en: "Judge it by the numbers each entry named", hi: "हर एंट्री के बताए आँकड़ों से परखिए" }, x: 62, y: 22, w: 70, size: 5, tall: { x: 50, w: 86 }, square: { w: 66, size: 4.2 } }
+            fx:
+              - { fx: arrow, line: 2, word: { en: change the rules, hi: नियम बदल }, after: 0.2, from: [80, 70], to: [44, 30], size: 18, arc: 18, tall: { from: [76, 78], to: [30, 30] }, square: { from: [84, 74], to: [40, 32] } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: So your month runs like this. Write your stage in three or four rules, and ask for only as much as you can check.
             hi: तो आपका महीना ऐसे चलेगा। अपना दौर तीन-चार नियमों में लिखिए, और उतना ही माँगिए जितना जाँच सकें।
@@ -279,13 +410,26 @@ chapters:
       - id: next
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "You can now", hi: "अब आप कर सकते हैं" }
-            lines:
-              - { text: { en: "Get a month that fits your business.", hi: "ऐसा महीना पाना, जो आपके बिज़नेस पर फ़िट हो।" }, accent: { en: your business, hi: आपके बिज़नेस }, line: 0 }
-              - { text: { en: "Not somebody else's.", hi: "किसी और के नहीं।" }, line: 0 }
-              - { text: { en: "Next: why customers really buy.", hi: "आगे: ग्राहक असल में क्यों ख़रीदते हैं।" }, small: true, line: 1 }
+            set: shelves
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: really want, hi: सच में }, after: -0.3, x: 60, y: 54, zoom: 1.12, dur: 1.0, narrow: { x: 50, y: 56, zoom: 1.04 } }
+            cast:
+              - { art: director-chair, x: 18, y: 96, h: 40, acts: [{ do: light, line: 0, word: { en: fits your business, hi: फ़िट हो }, to: 1 }, { do: dim, line: 1, to: 0.6 }],
+                  tall: { x: 24, y: 90, h: 26 }, square: { x: 16, y: 97, h: 30 } }
+              - { art: customer-gran, x: 74, y: 97, h: 66, line: 1, after: -0.3, enter: right, acts: [{ do: tilt, line: 1, word: { en: really want, hi: सच में }, rot: -6 }, { do: hop, line: 1, word: { en: evidence, hi: सबूत }, amt: 4 }],
+                  tall: { x: 66, y: 92, h: 46 }, square: { x: 74, y: 98, h: 50 } }
+            words:
+              - { kind: line, line: 0, after: -0.1, text: { en: "A month that fits your business. Not somebody else's.", hi: "ऐसा महीना जो आपके बिज़नेस पर फ़िट हो। किसी और के नहीं।" }, accent: { en: your business, hi: आपके बिज़नेस }, x: 56, y: 24, w: 90, size: 5.2, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 22, w: 86, size: 5 }, square: { x: 56, y: 22, w: 72, size: 4.4 } }
+              - { kind: bubble, line: 1, word: { en: one guess, hi: सच में }, after: 0.1, text: { en: "Why do I buy?", hi: "मैं क्यों ख़रीदती हूँ?" }, x: 56, y: 24, w: 34, size: 4.8, until: { line: 1, word: { en: with evidence, hi: आगे }, after: -0.15 },
+                  tall: { x: 60, y: 40, w: 56 }, square: { x: 64, y: 38, w: 42, size: 4.2 } }
+              - { kind: line, line: 1, word: { en: evidence, hi: सबूत }, after: 0.1, text: { en: "Next: why customers really buy", hi: "आगे: ग्राहक असल में क्यों ख़रीदते हैं" }, x: 42, y: 24, size: 5.2,
+                  tall: { x: 50, y: 34, size: 4.0 }, square: { x: 52, y: 36, size: 4 } }
+            shade:
+              - { side: top, amt: 0.3, reach: 40 }
         say:
           - en: You can now get a month that fits your business, not somebody else's. Your stage in a few rules, a pace you can check, and a reason on every entry.
             hi: अब आप ऐसा महीना पा सकते हैं जो आपके बिज़नेस पर फ़िट हो, किसी और के नहीं। कुछ नियमों में आपका दौर, उतनी रफ़्तार जितनी आप जाँच सकें, और हर एंट्री की एक वजह।

@@ -2,6 +2,7 @@
 picture and stay soft, and a film that opens in the middle of its story."""
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -221,3 +222,14 @@ def test_what_lies_on_what_is_listed_worst_first(tmp_path: Path) -> None:
         "counter at 3.0 s: hero-data outside the frame, 30%, 1.5 s",
         'counter at 13.5 s: "Local" on family, 20%, 1.0 s',
     ]
+
+
+def test_a_shadow_never_lies_on_a_gold_word() -> None:
+    """A gold word is see-through text over a gradient, so a shadow it takes from the words
+    around it is painted on top of the gold: "lost" under "£927 million" was hard to read."""
+    css = re.sub(r"/\*.*?\*/", "", (HERE / "motion/motion.css").read_text(encoding="utf-8"), flags=re.DOTALL)
+    rules = [(s.strip(), body) for s, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css)]
+    shadowed = {m for s, body in rules if "text-shadow: 0" in body for m in re.findall(r"^\.hud\.\w+", s)}
+    clear = {s for s, body in rules if "text-shadow: none" in body or "background: none" in body}
+    assert shadowed >= {".hud.big", ".hud.count"}
+    assert {f"{part} em" for part in shadowed} <= clear

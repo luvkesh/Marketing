@@ -1,0 +1,71 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "urgent, then calm and clear"
+hook:
+  - "flat, a strange number"
+  - "a true story, tension rising"
+  - "grave, a pause before the disaster"
+  - "low, here it comes"
+knight:
+  - "naming the culprit, quiet"
+  - "faster and faster, out of control"
+  - ["stunned, slowing on the number", "sober"]
+the-lesson:
+  - "calm, shaking the head"
+  - "wise, strong, the line to remember"
+wrong-price:
+  - ["turning to the listener, night time", "easy, reassuring", "a delighted parent, cannot believe the luck", "eager"]
+  - ["a cold shock", "careful, how it happened", "dry, nobody saw it"]
+spreading:
+  - ["tense", "tenser", "the clock is ticking"]
+  - "urgent, a real choice"
+what-stops:
+  - ["relieved, help is here", "clear and helpful"]
+  - "calm"
+  - ["strong, everything halts", "quick, one after another", "firm, no exceptions"]
+  - ["clear", "in control"]
+  - ["easy", "light"]
+signs:
+  - ["a real question", "alarmed, you cannot see the end of it"]
+  - "quiet, respectful"
+  - "suspicious"
+  - "quick, worried"
+  - ["light, amused", "easy"]
+pause-page:
+  - ["tense, decisive", "clear"]
+  - ["firm, a second lever", "a friendly warning"]
+  - ["strong, press it", "surprised", "firm, fast"]
+  - "calmer now"
+  - "precise"
+reason:
+  - ["leaning in", "vague and panicky"]
+  - ["calm, a good leader", "plain", "steady, every single one"]
+  - "wise"
+paused:
+  - ["calm, it holds", "clear, thorough"]
+  - ["clear", "short"]
+  - ["firm, no exceptions", "solid"]
+  - ["slower, careful", "protective"]
+ask-quiet:
+  - ["a deep breath", "clear and helpful"]
+  - ["relieved, all in one place", "easy"]
+look-back:
+  - ["steady, step by step", "clear"]
+  - "clear"
+the-zero:
+  - ["firm, get to the root", "clear, thorough"]
+  - "patient, not before"
+  - "careful, one at a time"
+that-night:
+  - ["a storyteller, asking", "proud, thrilled, just in time"]
+  - ["relieved, small and human", "triumphant, look what you prevented"]
+find-the-brake:
+  - "warm, a small task"
+  - "clear, inviting"
+emergency:
+  - "impressed, real power"
+  - "pleased, her too"
+  - ["friendly", "wise, strong, a big finish"]
+next:
+  - ["calm", "turning, something better"]
+  - "intrigued, an old and terrible story"
+  - "three beats, a cliffhanger"

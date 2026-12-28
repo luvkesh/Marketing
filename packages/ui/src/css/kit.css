@@ -1005,4 +1005,19 @@
     overflow: hidden;
     font-weight: 500;
   }
+  /* Big numbers inside a panel: no card of their own (no box in a box), a thin rule between. */
+  .mos-panel .mos-figures .mos-figure {
+    padding: 0.25rem 0 0.25rem 1rem;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    border-left: 2px solid var(--mos-border);
+  }
+  .mos-panel .mos-figures {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  }
+  .mos-panel .mos-figures .mos-figure:hover {
+    transform: none;
+    box-shadow: none;
+  }
 }

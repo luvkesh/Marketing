@@ -233,6 +233,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         ),
         _d("creators", "Creators: influencers who fit your brand, and messages for you to send."),
         _d(
+            "team-sharing",
+            "Team sharing: approved posts your team can share from their own accounts, each "
+            "with their own link, and who brought in clicks.",
+        ),
+        _d(
             "website",
             "Website: your sites and the changes waiting to go live.",
             record_path="website/{id}",

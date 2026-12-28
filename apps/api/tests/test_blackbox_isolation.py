@@ -154,6 +154,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "payment-links/": "payment_link",
     "payments/": "payment_link_payment",
     "tracked-links/": "tracked_link",
+    "share-packs/": "share_pack",
     "checkouts/": "checkout",
     "budget-scenarios/": "budget_scenario",
     "weekly-reviews/": "marketing_review",
@@ -784,6 +785,11 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     await t.made("owner", "POST", f"/payment-links/{pay_link['id']}/payments", paid)
     tracked = {"name": MARKER, "placement": "instagram", "url": "https://tenantbee.example/offers"}
     await t.made("marketer", "POST", "/tracked-links", {**tracked, "on_bio": True})
+    # A post offered to the team, and one person's own link for it (Team sharing).
+    offered = {"adaptation_id": post["id"], "url": "https://tenantbee.example/offers"}
+    pack = await t.made("marketer", "POST", "/share-packs", {**offered, "title": MARKER})
+    await t.made("viewer", "PUT", "/team-sharing/me", {"joined": True})
+    await t.made("viewer", "POST", f"/share-packs/{pack['id']}/my-link", None)
     live_post = await video_post(t, test_db, store)
     await t.made("marketer", "POST", "/video-plans", {"publication_id": live_post["id"]})
 

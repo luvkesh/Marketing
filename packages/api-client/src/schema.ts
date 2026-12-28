@@ -9478,6 +9478,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Share Packs
+         * @description Newest first, each with the asking person's own link and numbers.
+         */
+        get: operations["list_share_packs_api_v1_orgs__org_id__brands__brand_id__share_packs_get"];
+        put?: never;
+        /**
+         * Create Share Pack
+         * @description Offer one approved post to the team. 404 unknown post; 409 ``not_approved``,
+         *     ``already_offered``; 422 ``invalid_url``.
+         */
+        post: operations["create_share_pack_api_v1_orgs__org_id__brands__brand_id__share_packs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Count Share Packs */
+        get: operations["count_share_packs_api_v1_orgs__org_id__brands__brand_id__share_packs_count_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/{pack_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Share Pack */
+        get: operations["get_share_pack_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/{pack_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Share Pack
+         * @description No longer offered to the team; links already shared keep working.
+         */
+        post: operations["close_share_pack_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/{pack_id}/my-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take My Share Link
+         * @description The asking person's own link for this post, made the first time (the same after).
+         *     409 ``not_joined``, ``pack_closed``.
+         */
+        post: operations["take_my_share_link_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__my_link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/{pack_id}/taps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count Share Tap
+         * @description Counts the asking person opening a share screen (or copying the words) for this post.
+         *     409 ``not_joined``, ``pack_closed``.
+         */
+        post: operations["count_share_tap_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__taps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites": {
         parameters: {
             query?: never;
@@ -10397,6 +10518,51 @@ export interface paths {
          *     ``not_liftable`` (a bounce or a spam complaint stays).
          */
         post: operations["lift_suppression_api_v1_orgs__org_id__brands__brand_id__suppressions__suppression_id__lift_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/team-sharing/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Team Sharing Board
+         * @description Who brought in clicks in the last ``days`` days (UTC, today included), most first.
+         *     Only people who took a link are listed: not taking part is never shown.
+         */
+        get: operations["team_sharing_board_api_v1_orgs__org_id__brands__brand_id__team_sharing_board_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/team-sharing/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Team Sharing
+         * @description Whether the asking person takes part (for the whole account, not one brand).
+         */
+        get: operations["get_my_team_sharing_api_v1_orgs__org_id__brands__brand_id__team_sharing_me_get"];
+        /**
+         * Set My Team Sharing
+         * @description Join or leave, only for oneself. Leaving keeps the links already shared working.
+         */
+        put: operations["set_my_team_sharing_api_v1_orgs__org_id__brands__brand_id__team_sharing_me_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -15759,6 +15925,61 @@ export interface components {
              * @description The brand's link page, for an Instagram bio.
              */
             url: string;
+        };
+        /** BoardOut */
+        BoardOut: {
+            /**
+             * Classification
+             * @description Counted by us when each address is opened.
+             * @default measured
+             */
+            classification: string;
+            /** People */
+            people: components["schemas"]["BoardRowOut"][];
+            /**
+             * Since
+             * Format: date
+             */
+            since: string;
+            /** Total Clicks */
+            total_clicks: number;
+            /** Total Taps */
+            total_taps: number;
+            /**
+             * Until
+             * Format: date
+             */
+            until: string;
+        };
+        /** BoardRowOut */
+        BoardRowOut: {
+            /**
+             * Clicks
+             * @description Times the link's address was asked for. Link previews made by messaging apps count too, so this is a ceiling, not a count of people.
+             */
+            clicks: number;
+            /**
+             * Joined
+             * @description False once the person left Team sharing.
+             */
+            joined: boolean;
+            /**
+             * Links
+             * @description Posts this person took their own link for (all time).
+             */
+            links: number;
+            /** Name */
+            name: string;
+            /**
+             * Taps
+             * @description Times this person opened a platform's share screen, their phone's share sheet or copied the words. Opening is not posting: we never learn whether they posted.
+             */
+            taps: number;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
         };
         /** BrandCreate */
         BrandCreate: {
@@ -23470,6 +23691,11 @@ export interface components {
              */
             refunds_added: number;
         };
+        /** JoinIn */
+        JoinIn: {
+            /** Joined */
+            joined: boolean;
+        };
         JsonValue: unknown;
         /** KitIdeaOut */
         KitIdeaOut: {
@@ -24660,20 +24886,6 @@ export interface components {
             /** Refused */
             refused: number;
         };
-        /** MeOut */
-        MeOut: {
-            /** Email */
-            email: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Memberships */
-            memberships: components["schemas"]["MyMembership"][];
-            /** Name */
-            name?: string | null;
-        };
         /** MediaModelOut */
         MediaModelOut: {
             /**
@@ -25239,6 +25451,19 @@ export interface components {
             from_channel?: string | null;
             /** To Channel */
             to_channel: string;
+        };
+        /** MyLinkOut */
+        MyLinkOut: {
+            /**
+             * Code
+             * @description Sent on as utm_content (utm_source is staff).
+             */
+            code: string;
+            /**
+             * Go Url
+             * @description The person's own address to share: it counts clicks.
+             */
+            go_url: string;
         };
         /** MyMembership */
         MyMembership: {
@@ -26570,6 +26795,118 @@ export interface components {
              * @description Whole percent of the limit used, rounded down.
              */
             used_percent: number;
+        };
+        /** PackCountOut */
+        PackCountOut: {
+            /** Count */
+            count: number;
+        };
+        /** PackIn */
+        PackIn: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             * @description An approved post (channel adaptation).
+             */
+            adaptation_id: string;
+            /**
+             * Message
+             * @description Words suggested to the team; defaults to the post's own words.
+             */
+            message?: string | null;
+            /**
+             * Title
+             * @description Defaults from the post's words.
+             */
+            title?: string | null;
+            /**
+             * Url
+             * @description The business's own page, https://.
+             */
+            url: string;
+        };
+        /** PackOut */
+        PackOut: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             */
+            adaptation_id: string;
+            /**
+             * Asset Version Ids
+             * @description The post's pictures, in order.
+             */
+            asset_version_ids: string[];
+            /**
+             * Channel
+             * @description The channel the approved post was made for.
+             */
+            channel: string;
+            /** Closed At */
+            closed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Format */
+            format: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Message
+             * @description Words suggested; each person may change them.
+             */
+            message: string;
+            /**
+             * My Clicks
+             * @description Times the link's address was asked for. Link previews made by messaging apps count too, so this is a ceiling, not a count of people.
+             */
+            my_clicks: number;
+            /** @description The asking person's own link, if taken. */
+            my_link: components["schemas"]["MyLinkOut"] | null;
+            /**
+             * My Taps
+             * @description Times this person opened a platform's share screen, their phone's share sheet or copied the words. Opening is not posting: we never learn whether they posted.
+             */
+            my_taps: number;
+            /**
+             * Post Url
+             * @description The business's own post, once it went out.
+             */
+            post_url: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "closed";
+            /**
+             * Team Clicks
+             * @description Times the link's address was asked for. Link previews made by messaging apps count too, so this is a ceiling, not a count of people.
+             */
+            team_clicks: number;
+            /**
+             * Team Sharers
+             * @description People who took their own link for this post.
+             */
+            team_sharers: number;
+            /** Title */
+            title: string;
+            /**
+             * Url
+             * @description The business's own page the links lead to.
+             */
+            url: string;
         };
         /** PageAccountOut */
         PageAccountOut: {
@@ -34081,6 +34418,14 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** TapIn */
+        TapIn: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "whatsapp" | "x" | "threads" | "telegram" | "bluesky" | "facebook" | "linkedin" | "instagram" | "phone" | "copy";
+        };
         /** TaskOut */
         TaskOut: {
             /**
@@ -38038,6 +38383,20 @@ export interface components {
              */
             status: "new" | "dismissed";
         };
+        /** MeOut */
+        mos__api__schemas__MeOut: {
+            /** Email */
+            email: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Memberships */
+            memberships: components["schemas"]["MyMembership"][];
+            /** Name */
+            name?: string | null;
+        };
         /** SearchOut */
         mos__api__search_routes__SearchOut: {
             /** Query */
@@ -38081,6 +38440,15 @@ export interface components {
             default: string;
             /** Thresholds */
             thresholds: components["schemas"]["CurrencyThresholdOut"][];
+        };
+        /** MeOut */
+        mos__api__team_sharing_routes__MeOut: {
+            /** Joined */
+            joined: boolean;
+            /** Joined At */
+            joined_at: string | null;
+            /** Left At */
+            left_at: string | null;
         };
         /** DetectIn */
         mos__api__trend_routes__DetectIn: {
@@ -38962,7 +39330,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MeOut"];
+                    "application/json": components["schemas"]["mos__api__schemas__MeOut"];
                 };
             };
         };
@@ -38986,7 +39354,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MeOut"];
+                    "application/json": components["schemas"]["mos__api__schemas__MeOut"];
                 };
             };
             /** @description Validation Error */
@@ -58482,6 +58850,246 @@ export interface operations {
             };
         };
     };
+    list_share_packs_api_v1_orgs__org_id__brands__brand_id__share_packs_get: {
+        parameters: {
+            query?: {
+                status?: ("active" | "closed") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_share_pack_api_v1_orgs__org_id__brands__brand_id__share_packs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_share_packs_api_v1_orgs__org_id__brands__brand_id__share_packs_count_get: {
+        parameters: {
+            query?: {
+                status?: ("active" | "closed") | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackCountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_share_pack_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_share_pack_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    take_my_share_link_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__my_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_share_tap_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__taps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TapIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_sites_api_v1_orgs__org_id__brands__brand_id__sites_get: {
         parameters: {
             query?: never;
@@ -60344,6 +60952,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SuppressionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    team_sharing_board_api_v1_orgs__org_id__brands__brand_id__team_sharing_board_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_team_sharing_api_v1_orgs__org_id__brands__brand_id__team_sharing_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__team_sharing_routes__MeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_my_team_sharing_api_v1_orgs__org_id__brands__brand_id__team_sharing_me_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__team_sharing_routes__MeOut"];
                 };
             };
             /** @description Validation Error */

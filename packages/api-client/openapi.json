@@ -7319,6 +7319,93 @@
         "title": "BioPageOut",
         "type": "object"
       },
+      "BoardOut": {
+        "properties": {
+          "classification": {
+            "default": "measured",
+            "description": "Counted by us when each address is opened.",
+            "title": "Classification",
+            "type": "string"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/BoardRowOut"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "since": {
+            "format": "date",
+            "title": "Since",
+            "type": "string"
+          },
+          "total_clicks": {
+            "title": "Total Clicks",
+            "type": "integer"
+          },
+          "total_taps": {
+            "title": "Total Taps",
+            "type": "integer"
+          },
+          "until": {
+            "format": "date",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "since",
+          "until",
+          "total_clicks",
+          "total_taps",
+          "people"
+        ],
+        "title": "BoardOut",
+        "type": "object"
+      },
+      "BoardRowOut": {
+        "properties": {
+          "clicks": {
+            "description": "Times the link's address was asked for. Link previews made by messaging apps count too, so this is a ceiling, not a count of people.",
+            "title": "Clicks",
+            "type": "integer"
+          },
+          "joined": {
+            "description": "False once the person left Team sharing.",
+            "title": "Joined",
+            "type": "boolean"
+          },
+          "links": {
+            "description": "Posts this person took their own link for (all time).",
+            "title": "Links",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "taps": {
+            "description": "Times this person opened a platform's share screen, their phone's share sheet or copied the words. Opening is not posting: we never learn whether they posted.",
+            "title": "Taps",
+            "type": "integer"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "joined",
+          "links",
+          "taps",
+          "clicks"
+        ],
+        "title": "BoardRowOut",
+        "type": "object"
+      },
       "BrandCreate": {
         "properties": {
           "default_language": {
@@ -26668,6 +26755,20 @@
         "title": "ItemOut",
         "type": "object"
       },
+      "JoinIn": {
+        "additionalProperties": false,
+        "properties": {
+          "joined": {
+            "title": "Joined",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "joined"
+        ],
+        "title": "JoinIn",
+        "type": "object"
+      },
       "JsonValue": {},
       "KitIdeaOut": {
         "properties": {
@@ -29701,44 +29802,6 @@
         "title": "MatchedOut",
         "type": "object"
       },
-      "MeOut": {
-        "properties": {
-          "email": {
-            "title": "Email",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "memberships": {
-            "items": {
-              "$ref": "#/components/schemas/MyMembership"
-            },
-            "title": "Memberships",
-            "type": "array"
-          },
-          "name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name"
-          }
-        },
-        "required": [
-          "id",
-          "email",
-          "memberships"
-        ],
-        "title": "MeOut",
-        "type": "object"
-      },
       "MediaModelOut": {
         "properties": {
           "credits": {
@@ -31236,6 +31299,26 @@
           "amount_minor"
         ],
         "title": "MoveIn",
+        "type": "object"
+      },
+      "MyLinkOut": {
+        "properties": {
+          "code": {
+            "description": "Sent on as utm_content (utm_source is staff).",
+            "title": "Code",
+            "type": "string"
+          },
+          "go_url": {
+            "description": "The person's own address to share: it counts clicks.",
+            "title": "Go Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "go_url"
+        ],
+        "title": "MyLinkOut",
         "type": "object"
       },
       "MyMembership": {
@@ -34620,6 +34703,215 @@
           "projected_used_minor"
         ],
         "title": "PaceOut",
+        "type": "object"
+      },
+      "PackCountOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "title": "PackCountOut",
+        "type": "object"
+      },
+      "PackIn": {
+        "additionalProperties": false,
+        "properties": {
+          "adaptation_id": {
+            "description": "An approved post (channel adaptation).",
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "maxLength": 1500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Words suggested to the team; defaults to the post's own words.",
+            "title": "Message"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Defaults from the post's words.",
+            "title": "Title"
+          },
+          "url": {
+            "description": "The business's own page, https://.",
+            "maxLength": 2000,
+            "minLength": 12,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "adaptation_id",
+          "url"
+        ],
+        "title": "PackIn",
+        "type": "object"
+      },
+      "PackOut": {
+        "properties": {
+          "adaptation_id": {
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "asset_version_ids": {
+            "description": "The post's pictures, in order.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Asset Version Ids",
+            "type": "array"
+          },
+          "channel": {
+            "description": "The channel the approved post was made for.",
+            "title": "Channel",
+            "type": "string"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "message": {
+            "description": "Words suggested; each person may change them.",
+            "title": "Message",
+            "type": "string"
+          },
+          "my_clicks": {
+            "description": "Times the link's address was asked for. Link previews made by messaging apps count too, so this is a ceiling, not a count of people.",
+            "title": "My Clicks",
+            "type": "integer"
+          },
+          "my_link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyLinkOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The asking person's own link, if taken."
+          },
+          "my_taps": {
+            "description": "Times this person opened a platform's share screen, their phone's share sheet or copied the words. Opening is not posting: we never learn whether they posted.",
+            "title": "My Taps",
+            "type": "integer"
+          },
+          "post_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The business's own post, once it went out.",
+            "title": "Post Url"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "team_clicks": {
+            "description": "Times the link's address was asked for. Link previews made by messaging apps count too, so this is a ceiling, not a count of people.",
+            "title": "Team Clicks",
+            "type": "integer"
+          },
+          "team_sharers": {
+            "description": "People who took their own link for this post.",
+            "title": "Team Sharers",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "description": "The business's own page the links lead to.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "adaptation_id",
+          "title",
+          "message",
+          "url",
+          "channel",
+          "format",
+          "asset_version_ids",
+          "post_url",
+          "status",
+          "data_realm",
+          "created_by",
+          "created_at",
+          "closed_at",
+          "my_link",
+          "my_clicks",
+          "my_taps",
+          "team_clicks",
+          "team_sharers"
+        ],
+        "title": "PackOut",
         "type": "object"
       },
       "PageAccountOut": {
@@ -53086,6 +53378,32 @@
         "title": "TagOut",
         "type": "object"
       },
+      "TapIn": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "enum": [
+              "whatsapp",
+              "x",
+              "threads",
+              "telegram",
+              "bluesky",
+              "facebook",
+              "linkedin",
+              "instagram",
+              "phone",
+              "copy"
+            ],
+            "title": "Channel",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel"
+        ],
+        "title": "TapIn",
+        "type": "object"
+      },
       "TaskOut": {
         "properties": {
           "agent_key": {
@@ -63165,6 +63483,44 @@
         "title": "DecisionIn",
         "type": "object"
       },
+      "mos__api__schemas__MeOut": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "memberships": {
+            "items": {
+              "$ref": "#/components/schemas/MyMembership"
+            },
+            "title": "Memberships",
+            "type": "array"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "memberships"
+        ],
+        "title": "MeOut",
+        "type": "object"
+      },
       "mos__api__search_routes__SearchOut": {
         "properties": {
           "query": {
@@ -63259,6 +63615,45 @@
           "default"
         ],
         "title": "ThresholdsOut",
+        "type": "object"
+      },
+      "mos__api__team_sharing_routes__MeOut": {
+        "properties": {
+          "joined": {
+            "title": "Joined",
+            "type": "boolean"
+          },
+          "joined_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Joined At"
+          },
+          "left_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Left At"
+          }
+        },
+        "required": [
+          "joined",
+          "joined_at",
+          "left_at"
+        ],
+        "title": "MeOut",
         "type": "object"
       },
       "mos__api__trend_routes__DetectIn": {
@@ -65012,7 +65407,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MeOut"
+                  "$ref": "#/components/schemas/mos__api__schemas__MeOut"
                 }
               }
             },
@@ -65047,7 +65442,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MeOut"
+                  "$ref": "#/components/schemas/mos__api__schemas__MeOut"
                 }
               }
             },
@@ -107924,6 +108319,535 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs": {
+      "get": {
+        "description": "Newest first, each with the asking person's own link and numbers.",
+        "operationId": "list_share_packs_api_v1_orgs__org_id__brands__brand_id__share_packs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "active",
+                    "closed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PackOut"
+                  },
+                  "title": "Response List Share Packs Api V1 Orgs  Org Id  Brands  Brand Id  Share Packs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Share Packs",
+        "tags": [
+          "team sharing"
+        ]
+      },
+      "post": {
+        "description": "Offer one approved post to the team. 404 unknown post; 409 ``not_approved``,\n``already_offered``; 422 ``invalid_url``.",
+        "operationId": "create_share_pack_api_v1_orgs__org_id__brands__brand_id__share_packs_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Share Pack",
+        "tags": [
+          "team sharing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/count": {
+      "get": {
+        "operationId": "count_share_packs_api_v1_orgs__org_id__brands__brand_id__share_packs_count_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "active",
+                    "closed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackCountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count Share Packs",
+        "tags": [
+          "team sharing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/{pack_id}": {
+      "get": {
+        "operationId": "get_share_pack_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pack Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Share Pack",
+        "tags": [
+          "team sharing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/{pack_id}/close": {
+      "post": {
+        "description": "No longer offered to the team; links already shared keep working.",
+        "operationId": "close_share_pack_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pack Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Share Pack",
+        "tags": [
+          "team sharing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/{pack_id}/my-link": {
+      "post": {
+        "description": "The asking person's own link for this post, made the first time (the same after).\n409 ``not_joined``, ``pack_closed``.",
+        "operationId": "take_my_share_link_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__my_link_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pack Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Take My Share Link",
+        "tags": [
+          "team sharing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/{pack_id}/taps": {
+      "post": {
+        "description": "Counts the asking person opening a share screen (or copying the words) for this post.\n409 ``not_joined``, ``pack_closed``.",
+        "operationId": "count_share_tap_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__taps_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pack Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TapIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count Share Tap",
+        "tags": [
+          "team sharing"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites": {
       "get": {
         "description": "Active sites first.",
@@ -112191,6 +113115,203 @@
         "summary": "Lift Suppression",
         "tags": [
           "contacts"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/team-sharing/board": {
+      "get": {
+        "description": "Who brought in clicks in the last ``days`` days (UTC, today included), most first.\nOnly people who took a link are listed: not taking part is never shown.",
+        "operationId": "team_sharing_board_api_v1_orgs__org_id__brands__brand_id__team_sharing_board_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Team Sharing Board",
+        "tags": [
+          "team sharing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/team-sharing/me": {
+      "get": {
+        "description": "Whether the asking person takes part (for the whole account, not one brand).",
+        "operationId": "get_my_team_sharing_api_v1_orgs__org_id__brands__brand_id__team_sharing_me_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__team_sharing_routes__MeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get My Team Sharing",
+        "tags": [
+          "team sharing"
+        ]
+      },
+      "put": {
+        "description": "Join or leave, only for oneself. Leaving keeps the links already shared working.",
+        "operationId": "set_my_team_sharing_api_v1_orgs__org_id__brands__brand_id__team_sharing_me_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__team_sharing_routes__MeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set My Team Sharing",
+        "tags": [
+          "team sharing"
         ]
       }
     },

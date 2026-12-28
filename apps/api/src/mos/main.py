@@ -103,6 +103,7 @@ from mos.api.spend_check_routes import router as spend_check_router
 from mos.api.stock_routes import keys_from as stock_keys_from
 from mos.api.stock_routes import router as stock_router
 from mos.api.strategy_routes import router as strategy_router
+from mos.api.team_sharing_routes import router as team_sharing_router
 from mos.api.tracked_link_routes import public_router as tracked_link_page_router
 from mos.api.tracked_link_routes import router as tracked_link_router
 from mos.api.trend_page_routes import router as trend_page_router
@@ -334,6 +335,7 @@ def create_app(
     app.include_router(payment_page_router)
     app.include_router(tracked_link_router)
     app.include_router(tracked_link_page_router)
+    app.include_router(team_sharing_router)
     app.include_router(loyalty_router)
     app.include_router(recovery_router)
     app.include_router(budget_planner_router)

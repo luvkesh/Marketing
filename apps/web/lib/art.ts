@@ -125,6 +125,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   // Shown only where the brand's logo cannot be (PAGE_BRAND below gives WhatsApp its own logo).
   whatsapp: "messages-square",
   creators: "clapperboard",
+  "team-sharing": "megaphone",
   ads: "megaphone",
   contacts: "contact",
   leads: "magnet",

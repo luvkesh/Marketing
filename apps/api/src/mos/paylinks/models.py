@@ -16,6 +16,7 @@
 """
 
 from datetime import date, datetime
+from typing import Final
 from uuid import UUID
 
 from sqlalchemy import (
@@ -49,6 +50,11 @@ EVENT_OUTCOMES = ("counted", "already_counted", "unmatched", "ignored", "refused
 PAYMENT_STATUSES = ("counted", "undone")
 MAX_REFERENCE = 40
 PLACEMENTS = ("whatsapp", "instagram", "facebook", "email", "website", "poster", "other")
+# A tracked link may also be one person's own link for a post the team shares (Team
+# Megaphone, ``mos.advocacy``): placement ``staff``, made by that module only, and kept off
+# the brand's list of links.
+STAFF: Final = "staff"
+LINK_PLACEMENTS = (*PLACEMENTS, STAFF)
 STATUSES = ("active", "archived")
 CODE_LENGTH = 8
 MAX_NAME = 120
@@ -251,7 +257,7 @@ class TrackedLink(IdMixin, TimestampMixin, Base):
         UniqueConstraint("organization_id", "brand_id", "id"),
         UniqueConstraint("organization_id", "code"),
         Index("ix_tracked_link_brand", "brand_id", "status", "created_at"),
-        CheckConstraint(_in("placement", PLACEMENTS), name="placement_valid"),
+        CheckConstraint(_in("placement", LINK_PLACEMENTS), name="placement_valid"),
         CheckConstraint(_in("status", STATUSES), name="status_valid"),
         CheckConstraint("code ~ '^[A-Z2-9]+$'", name="code_format"),
         CheckConstraint("url LIKE 'https://%'", name="url_https"),

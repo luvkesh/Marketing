@@ -12,6 +12,7 @@ fixture: demo-business
 music: bright
 narrator: heart
 icon: calendar
+title_after: hook
 sources:
   - { title: "Consistent posting means 5x more likes, comments and shares: study of 100,000+ Buffer users (Buffer, 29 Jan 2025)", url: "https://buffer.com/resources/consistent-posting-study" }
   - { title: "How often should you post on Instagram? Data from 2.1 million posts from 102,000 accounts (Buffer, 13 Aug 2025)", url: "https://buffer.com/library/how-often-to-post-on-instagram/" }
@@ -25,12 +26,27 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Posting rhythm, past the basics", hi: "पोस्ट करने की लय, बुनियादी बातों से आगे" }
-            lines:
-              - { text: { en: "Posting more is not the trick.", hi: "ज़्यादा पोस्ट करना असली राज़ नहीं है।" }, line: 0 }
-              - { text: { en: "Not missing a week is.", hi: "कोई हफ़्ता न छोड़ना है।" }, accent: { en: "Not missing a week", hi: "कोई हफ़्ता न छोड़ना" }, line: 1 }
+            set: stage
+            tag: { en: "A true story · Buffer, 2025", hi: "एक सच्ची कहानी · बफ़र, 2025" }
+            source: "Buffer, 29 January 2025"
+            camera:
+              - { x: 47, y: 50, zoom: 1.08 }
+              - { line: 0, word: { en: a hundred thousand, hi: एक लाख }, x: 56, y: 48, zoom: 1.08, dur: 1.2 }
+              - { line: 1, x: 50, y: 50, zoom: 1, dur: 1.2 }
+            cast:
+              - { art: hero-social, x: 24, y: 99, h: 60, acts: [{ do: shake, line: 0, word: { en: how often, hi: कितनी बार }, amt: 3 }, { do: hop, line: 1, word: { en: how many weeks, hi: कितने हफ़्तों }, amt: 5 }] }
+              - { art: icon-hourglass, x: 52, y: 86, h: 22, enter: pop, idle: float, acts: [{ do: dim, line: 1, after: -0.2, to: 0.3 }] }
+              - { art: icon-calendar, x: 74, y: 86, h: 26, line: 1, word: { en: how many weeks, hi: कितने हफ़्तों }, after: -0.4, enter: drop, idle: float, acts: [{ do: glow, line: 1, word: { en: any burst, hi: भागदौड़ }, after: 0.0 }] }
+            words:
+              - { kind: bubble, side: left, line: 0, word: { en: how often, hi: कितनी बार }, after: -0.3, text: { en: "How often should I post?", hi: "कितनी बार पोस्ट करूँ?" }, x: 44, y: 34, w: 60, size: 5.4, until: { line: 0, word: { en: a hundred thousand, hi: एक लाख }, after: -0.5 } }
+              - { kind: count, line: 0, word: { en: a hundred thousand, hi: एक लाख }, after: -0.2, to: 100, dur: 0.9, suffix: "K+", label: { en: "Buffer users studied", hi: "बफ़र यूज़र्स की स्टडी" }, x: 66, y: 42, until: { line: 1, after: -0.3 } }
+              - { kind: stamp, style: board, tone: gold, line: 1, word: { en: how many weeks, hi: कितने हफ़्तों }, after: -0.1, text: { en: "Weeks you show up", hi: "कितने हफ़्ते दिखे" }, x: 64, y: 20, size: 5.2 }
+            fx:
+              - { fx: spot, line: 1, word: { en: how many weeks, hi: कितने हफ़्तों }, at: [74, 70] }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: Everyone asks how often they should post. Buffer studied over a hundred thousand of its users and found a better question.
             hi: हर कोई पूछता है कि कितनी बार पोस्ट करें। बफ़र ने अपने एक लाख से ज़्यादा यूज़र्स को देखा और एक बेहतर सवाल पाया।
@@ -39,21 +55,25 @@ chapters:
       - id: consistency
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "Buffer, six months of posting", hi: "बफ़र, छह महीने की पोस्टिंग" }
-            title: { en: "Engagement per post", hi: "हर पोस्ट पर एंगेजमेंट" }
-            value: 5.5
-            decimals: 1
-            suffix: { en: "x", hi: "x" }
-            label: { en: "for accounts that posted in 20 or more of 26 weeks", hi: "26 में से 20+ हफ़्ते पोस्ट करने वाले अकाउंट" }
-            accent: { en: "20 or more of 26 weeks", hi: "26 में से 20+ हफ़्ते" }
-            bars:
-              - { label: { en: "4 weeks or fewer", hi: "4 या कम हफ़्ते" }, value: 1, text: { en: "1x", hi: "1x" }, line: 0 }
-              - { label: { en: "5 to 19 weeks", hi: "5 से 19 हफ़्ते" }, value: 4.4, text: { en: "4.4x", hi: "4.4x" }, line: 1 }
-              - { label: { en: "20 weeks or more", hi: "20 या ज़्यादा हफ़्ते" }, value: 5.5, text: { en: "5.5x", hi: "5.5x" }, best: true, line: 1 }
-            source: "Buffer, 100,000+ users, 26 weeks, January 2025"
-            line: 0
+            set: night-desk
+            source: "Buffer, 29 January 2025"
+            camera:
+              - { x: 49, y: 50, zoom: 1.04 }
+              - { line: 1, x: 51, y: 50, zoom: 1.04, dur: 1.2 }
+              - { line: 2, x: 50, y: 50, zoom: 1, dur: 1.0 }
+            cast:
+              - { art: hero-data, x: 18, y: 99, h: 56, acts: [{ do: hop, line: 1, word: { en: twenty weeks or more, hi: बीस या ज़्यादा }, amt: 5 }, { do: tilt, line: 2, word: { en: not a promise, hi: कोई वादा नहीं }, amt: 4 }] }
+            words:
+              - { kind: line, line: 0, word: { en: twenty-six, hi: छब्बीस }, after: 0.0, text: { en: "26 weeks, one post each?", hi: "26 हफ़्ते, हर हफ़्ते एक पोस्ट?" }, x: 58, y: 22, w: 70, size: 5.0, until: { line: 1, word: { en: four hundred and fifty percent, hi: चार सौ पचास }, after: -0.3 } }
+              - { kind: count, line: 1, word: { en: four hundred and fifty percent, hi: चार सौ पचास }, after: -0.3, to: 450, dur: 1.0, prefix: "+", suffix: "%", label: { en: "engagement per post", hi: "हर पोस्ट पर एंगेजमेंट" }, x: 44, y: 22 }
+              - { kind: count, line: 1, word: { en: Five and a half, hi: साढ़े पाँच }, after: -0.2, from: 1, to: 5.5, decimals: 1, dur: 0.8, suffix: "×", label: { en: "as much", hi: "गुना" }, x: 80, y: 22 }
+              - { kind: line, line: 2, word: { en: not a promise, hi: कोई वादा नहीं }, after: 0.0, text: { en: "A pattern, not a promise", hi: "पैटर्न, वादा नहीं" }, x: 58, y: 84, w: 60, size: 4.6 }
+            fx:
+              - { fx: posts, line: 1, word: { en: twenty weeks or more, hi: बीस या ज़्यादा }, after: -0.2, n: 20, dur: 1.8, from: [12, 70], wall: [34, 40, 52, 34], cols: 10 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: Buffer sorted accounts by how many weeks out of twenty-six they posted at least once.
             hi: बफ़र ने अकाउंट को इस हिसाब से बाँटा कि छब्बीस में से कितने हफ़्तों में उन्होंने कम से कम एक बार पोस्ट किया।
@@ -84,28 +104,33 @@ chapters:
             hi: और ज़्यादा पोस्ट करने से हर पोस्ट कमज़ोर नहीं हुई। हर पोस्ट की पहुँच भी बढ़ी।
           - en: The biggest jump in reach was from one or two posts a week to three to five. That gave about twelve percent more reach per post.
             hi: पहुँच में सबसे बड़ी छलांग हफ़्ते में एक या दो पोस्ट से तीन से पाँच पोस्ट पर थी। इससे हर पोस्ट की पहुँच करीब बारह प्रतिशत बढ़ी।
-
   - id: a-rhythm
-    title: { en: "Pick a rhythm you can hold", hi: "ऐसी लय चुनिए जिसे आप निभा सकें" }
+    title: { en: "A rhythm you can keep", hi: "ऐसी लय जो निभ सके" }
     scenes:
       - id: burst-vs-rhythm
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Same effort, two shapes", hi: "मेहनत वही, दो तरीके" }
-            left:
-              label: { en: "The burst", hi: "अचानक की भागदौड़" }
-              text: { en: "12 posts in festival week, then a month of silence", hi: "त्योहार के हफ़्ते में 12 पोस्ट, फिर महीने भर चुप्पी" }
-              note: { en: "Few weeks with a post: the low group", hi: "पोस्ट वाले हफ़्ते कम: सबसे नीचे वाला समूह" }
-              line: 0
-            right:
-              label: { en: "The rhythm", hi: "लय" }
-              text: { en: "3 posts a week, every week", hi: "हर हफ़्ते 3 पोस्ट, हर हफ़्ते" }
-              accent: { en: "every week", hi: "हर हफ़्ते" }
-              note: { en: "Lands on the biggest jump in reach, and you can keep it", hi: "पहुँच की सबसे बड़ी छलांग पर, और आप इसे निभा सकते हैं" }
-              line: 1
-            verdict: { text: { en: "Choose the number you can keep for 20 weeks", hi: "वह नंबर चुनिए जिसे आप 20 हफ़्ते निभा सकें" }, line: 2 }
+            set: shop
+            source: "Buffer, 13 August 2025"
+            camera:
+              - { x: 47, y: 52, zoom: 1.06 }
+              - { line: 1, x: 53, y: 52, zoom: 1.06, dur: 1.2 }
+              - { line: 2, x: 50, y: 50, zoom: 1, dur: 1.0 }
+            cast:
+              - { art: hero-social, x: 18, y: 99, h: 56, acts: [{ do: hop, line: 0, word: { en: twelve posts, hi: बारह पोस्ट }, amt: 5 }, { do: dim, line: 0, word: { en: a month of silence, hi: महीने भर चुप्पी }, after: 0.2, to: 0.45 }] }
+              - { art: hero-strategist, x: 84, y: 99, h: 56, line: 1, word: { en: three posts a week, hi: तीन पोस्ट }, after: -0.5, enter: right, acts: [{ do: hop, line: 1, word: { en: biggest jump, hi: सबसे बड़ी छलांग }, amt: 5 }, { do: hop, line: 2, word: { en: twenty weeks, hi: बीस हफ़्ते }, amt: 4 }] }
+            words:
+              - { kind: line, line: 0, word: { en: twelve posts, hi: बारह पोस्ट }, after: 0.0, text: { en: "12 posts, then silence", hi: "12 पोस्ट, फिर चुप्पी" }, x: 30, y: 36, w: 44, size: 4.6, until: { line: 2, after: -0.3 } }
+              - { kind: line, line: 1, word: { en: three posts a week, hi: तीन पोस्ट }, after: 0.0, text: { en: "3 a week, every week", hi: "हर हफ़्ते 3" }, x: 57, y: 36, w: 44, size: 4.6 }
+              - { kind: stamp, tone: good, line: 2, word: { en: twenty weeks, hi: बीस हफ़्ते }, after: -0.2, text: { en: "Keep it 20 weeks", hi: "20 हफ़्ते निभाइए" }, x: 50, y: 72, size: 6, rot: -5 }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
+              - { fx: posts, line: 0, word: { en: twelve posts, hi: बारह पोस्ट }, after: -0.2, n: 12, dur: 1.4, from: [14, 70], wall: [14, 46, 34, 26], cols: 4, gone: { line: 1, after: -0.4 } }
+              - { fx: posts, line: 1, word: { en: three posts a week, hi: तीन पोस्ट }, after: -0.1, n: 3, dur: 0.8, from: [88, 70], wall: [44, 48, 26, 14], cols: 3 }
+            shade:
+              - { side: all, amt: 0.1 }
         say:
           - en: Picture the same effort in two shapes. A burst of twelve posts in festival week, then a month of silence.
             hi: एक ही मेहनत को दो रूपों में सोचिए। त्योहार के हफ़्ते में बारह पोस्ट की भागदौड़, फिर महीने भर चुप्पी।
@@ -131,23 +156,33 @@ chapters:
             hi: शुक्रवार को आपकी सीरीज़ का अगला भाग।
           - en: And one slot kept free on purpose, for festivals and news. That's how the rhythm survives a busy month.
             hi: और एक जगह जानबूझकर खाली, त्योहारों और ख़बरों के लिए। इसी से व्यस्त महीने में भी लय बनी रहती है।
-
   - id: moments
-    title: { en: "Plan around India's big moments", hi: "भारत के बड़े मौक़ों के आसपास योजना" }
+    title: { en: "Plan for the moments", hi: "मौक़ों की योजना" }
     scenes:
       - id: dates-2027
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "India 2027: dates worth planning around", hi: "भारत 2027: योजना लायक तारीख़ें" }
-            items:
-              - { icon: party-popper, text: { en: "Holi: Tuesday 23 March", hi: "होली: मंगलवार 23 मार्च" }, line: 0 }
-              - { icon: calendar, text: { en: "Good Friday 26 March: a long weekend", hi: "गुड फ़्राइडे 26 मार्च: लंबा वीकेंड" }, accent: { en: "a long weekend", hi: "लंबा वीकेंड" }, line: 1 }
-              - { icon: party-popper, text: { en: "Dussehra: Saturday 9 October", hi: "दशहरा: शनिवार 9 अक्टूबर" }, line: 2 }
-              - { icon: calendar, text: { en: "Diwali Friday 29 October: a long weekend", hi: "दिवाली शुक्रवार 29 अक्टूबर: लंबा वीकेंड" }, accent: { en: "a long weekend", hi: "लंबा वीकेंड" }, line: 2 }
-              - { icon: gift, text: { en: "Christmas: Saturday 25 December", hi: "क्रिसमस: शनिवार 25 दिसंबर" }, line: 3 }
-            source: "DoPT holiday list for 2027, central government offices, 16 July 2026"
+            set: airport
+            source: "DoPT holiday list for 2027, 16 July 2026"
+            camera:
+              - { x: 47, y: 50, zoom: 1.08 }
+              - { line: 1, x: 52, y: 50, zoom: 1.08, dur: 1.2 }
+              - { line: 3, x: 50, y: 50, zoom: 1, dur: 1.0 }
+            cast:
+              - { art: traveller, x: 14, y: 99, h: 58, acts: [{ do: hop, line: 0, word: { en: Holi, hi: होली }, amt: 4 }, { do: hop, line: 2, word: { en: Diwali, hi: दिवाली }, amt: 4 }] }
+              - { art: icon-calendar, x: 34, y: 84, h: 22, line: 0, word: { en: holiday list, hi: छुट्टियों की सूची }, after: -0.3, enter: pop, idle: float }
+              - { art: family, x: 80, y: 99, h: 52, line: 1, word: { en: Good Friday, hi: गुड फ़्राइडे }, after: -0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: moment of its own, hi: अपने आप में }, amt: 5 }, { do: hop, line: 2, word: { en: Another long weekend, hi: एक और लंबा }, amt: 5 }] }
+            words:
+              - { kind: line, line: 0, word: { en: Holi, hi: होली }, after: 0.0, text: { en: "Holi · Tue 23 Mar", hi: "होली · मंगल 23 मार्च" }, x: 50, y: 22, w: 50, size: 5.0, until: { line: 1, word: { en: Good Friday, hi: गुड फ़्राइडे }, after: -0.2 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: Good Friday, hi: गुड फ़्राइडे }, after: 0.0, text: { en: "Long weekend", hi: "लंबा वीकेंड" }, x: 56, y: 24, size: 5.2, until: { line: 2, after: -0.3 } }
+              - { kind: line, line: 2, word: { en: Dussehra, hi: दशहरा }, after: 0.0, text: { en: "Dussehra · Sat 9 Oct", hi: "दशहरा · शनि 9 अक्टूबर" }, x: 50, y: 20, w: 50, size: 4.8, until: { line: 3, after: -0.3 } }
+              - { kind: line, line: 2, word: { en: Diwali, hi: दिवाली }, after: 0.0, text: { en: "Diwali · Fri 29 Oct", hi: "दिवाली · शुक्र 29 अक्टूबर" }, x: 50, y: 30, w: 50, size: 4.8, until: { line: 3, after: -0.3 } }
+              - { kind: line, line: 3, word: { en: Christmas, hi: क्रिसमस }, after: 0.0, text: { en: "Christmas · Sat", hi: "क्रिसमस · शनिवार" }, x: 50, y: 20, w: 50, size: 4.8 }
+              - { kind: line, line: 3, word: { en: own state's, hi: अपने राज्य }, after: 0.0, text: { en: "+ your state's festivals", hi: "+ आपके राज्य के त्योहार" }, x: 50, y: 30, w: 56, size: 4.6 }
+            shade:
+              - { side: all, amt: 0.15 }
         say:
           - en: Now the moments. The central government's holiday list for 2027 is already out. Holi falls on Tuesday the twenty-third of March.
             hi: अब मौक़ों की बात। 2027 के लिए केंद्र सरकार की छुट्टियों की सूची आ चुकी है। होली मंगलवार, तेईस मार्च को है।
@@ -162,23 +197,26 @@ chapters:
       - id: two-waves
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            equal: true
-            title: { en: "India's festive shopper moves at two speeds", hi: "भारत का त्योहारी ख़रीदार दो रफ़्तार से चलता है" }
-            left:
-              label: { en: "Wave one: the planners", hi: "पहली लहर: योजना बनाने वाले" }
-              text: { en: "Research ~2 weeks before Diwali: 8+ searches, nearly 8 videos", hi: "दिवाली से ~2 हफ़्ते पहले रिसर्च: 8+ सर्च, लगभग 8 वीडियो" }
-              note: { en: "Give them guides and comparisons", hi: "उन्हें गाइड और तुलना दीजिए" }
-              line: 0
-            right:
-              label: { en: "Wave two: the last minute", hi: "दूसरी लहर: आख़िरी समय वाले" }
-              text: { en: "61% of quick buyers with no prior research used YouTube Shorts", hi: "बिना पहले रिसर्च के जल्दी ख़रीदने वालों में 61% ने यूट्यूब शॉर्ट्स देखे" }
-              accent: { en: "61%", hi: "61%" }
-              note: { en: "Give them short video and a clear offer", hi: "उन्हें छोटा वीडियो और साफ़ ऑफ़र दीजिए" }
-              line: 1
-            verdict: { text: { en: "Plan two waves, not one post on the day", hi: "दो लहरों की योजना बनाइए, सिर्फ़ त्योहार के दिन की एक पोस्ट नहीं" }, line: 2 }
-            source: "Google India, Ipsos Shopping Moments Study, October 2026"
+            set: road
+            source: "Google India blog, Ipsos Shopping Moments Study, 8 October 2026"
+            camera:
+              - { x: 47, y: 50, zoom: 1.06 }
+              - { line: 1, x: 53, y: 50, zoom: 1.06, dur: 1.2 }
+              - { line: 2, x: 50, y: 50, zoom: 1, dur: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 18, y: 99, h: 54, line: 0, word: { en: Planners, hi: योजना बनाने वाले }, after: -0.4, enter: left, acts: [{ do: hop, line: 2, word: { en: Guides and comparisons, hi: गाइड और तुलना }, amt: 4 }] }
+              - { art: icon-search, x: 32, y: 78, h: 22, line: 0, word: { en: many searches, hi: कई सर्च }, after: -0.3, enter: pop, idle: float }
+              - { art: traveller, x: 86, y: 99, h: 54, line: 1, word: { en: on impulse, hi: अचानक }, after: -0.4, enter: right, acts: [{ do: hop, line: 1, word: { en: Sixty-one percent, hi: इकसठ प्रतिशत }, amt: 5 }, { do: hop, line: 2, word: { en: last week, hi: आख़िरी हफ़्ते }, amt: 4 }] }
+              - { art: icon-smartphone, x: 68, y: 78, h: 22, line: 1, word: { en: YouTube Shorts, hi: यूट्यूब शॉर्ट्स }, after: -0.3, enter: pop, idle: float }
+            words:
+              - { kind: line, line: 0, word: { en: two speeds, hi: दो रफ़्तार }, after: 0.0, text: { en: "Two speeds", hi: "दो रफ़्तार" }, x: 50, y: 18, w: 40, size: 5.4, until: { line: 1, word: { en: Sixty-one percent, hi: इकसठ प्रतिशत }, after: -0.3 } }
+              - { kind: line, line: 0, word: { en: Planners, hi: योजना बनाने वाले }, after: 0.2, text: { en: "Planners: 2 weeks before", hi: "योजना वाले: 2 हफ़्ते पहले" }, x: 30, y: 36, w: 44, size: 4.4 }
+              - { kind: count, line: 1, word: { en: Sixty-one percent, hi: इकसठ प्रतिशत }, after: -0.3, to: 61, dur: 0.8, suffix: "%", label: { en: "of quick buyers used Shorts", hi: "जल्दी ख़रीदारों ने शॉर्ट्स देखे" }, x: 70, y: 26 }
+              - { kind: line, line: 2, word: { en: two waves, hi: दो लहरों }, after: 0.0, text: { en: "Wave 1: guides · Wave 2: short video", hi: "लहर 1: गाइड · लहर 2: छोटा वीडियो" }, x: 50, y: 52, w: 80, size: 4.6 }
+            shade:
+              - { side: all, amt: 0.15 }
         say:
           - en: Google and Ipsos found India's festive shopper moves at two speeds. Planners start researching about two weeks before Diwali, across many searches and videos.
             hi: गूगल और इप्सोस ने पाया कि भारत का त्योहारी ख़रीदार दो रफ़्तार से चलता है। योजना बनाने वाले दिवाली से करीब दो हफ़्ते पहले रिसर्च शुरू करते हैं, कई सर्च और वीडियो के साथ।
@@ -215,7 +253,6 @@ chapters:
             speak: { en: "A short headline that ties the festival to what it sells. [Dussehra](/dəsˈɛɹə/) celebrates victory, and the line turns that into exploring new destinations." }
           - en: And the brand mark is small, up in the corner. The picture does the work, and the name is still there.
             hi: और ब्रांड का निशान छोटा है, ऊपर कोने में। काम तस्वीर करती है, और नाम फिर भी मौजूद है।
-
   - id: hold-it
     title: { en: "Work backwards from the day", hi: "त्योहार के दिन से पीछे की ओर योजना" }
     scenes:
@@ -242,17 +279,26 @@ chapters:
       - id: rule
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            lines:
-              - { text: { en: "Judge a rhythm in months,", hi: "लय को महीनों में परखिए," }, line: 0 }
-              - { text: { en: "not in days.", hi: "दिनों में नहीं।" }, accent: { en: "not in days.", hi: "दिनों में नहीं।" }, line: 1 }
+            set: tribunal
+            source: "Buffer, 29 January 2025"
+            camera:
+              - { x: 50, y: 46, zoom: 1.08 }
+              - { line: 1, x: 50, y: 50, zoom: 1, dur: 1.2 }
+            cast:
+              - { art: judge, x: 50, y: 58, h: 38, on_set: true, acts: [{ do: hop, line: 0, word: { en: kept climbing, hi: बढ़ता रहा }, amt: 3 }, { do: hop, line: 1, word: { en: in months, hi: महीनों में }, amt: 4 }] }
+            words:
+              - { kind: count, line: 0, word: { en: twenty-one weeks, hi: इक्कीस हफ़्तों }, after: -0.3, to: 21, dur: 1.0, label: { en: "weeks, still climbing", hi: "हफ़्ते, बढ़त जारी" }, x: 22, y: 30 }
+              - { kind: line, line: 1, word: { en: two quiet weeks, hi: दो शांत }, after: 0.0, text: { en: "Not after 2 quiet weeks", hi: "दो शांत हफ़्तों के बाद नहीं" }, x: 80, y: 48, w: 40, size: 4.6 }
+              - { kind: stamp, tone: gold, line: 1, word: { en: Judge it, hi: उसे महीनों }, after: -0.1, text: { en: "Judge it in months", hi: "महीनों में परखिए" }, x: 80, y: 20, size: 4.6, rot: -4 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: One last thing. In Buffer's study, engagement per post kept climbing until about twenty-one weeks of steady posting.
             hi: एक आख़िरी बात। बफ़र की स्टडी में लगातार पोस्ट करने पर हर पोस्ट का एंगेजमेंट करीब इक्कीस हफ़्तों तक बढ़ता रहा।
           - en: So don't judge a rhythm after two quiet weeks. Judge it in months.
             hi: इसलिए दो शांत हफ़्तों के बाद लय को मत परखिए। उसे महीनों में परखिए।
-
   - id: try-it
     title: { en: "Try it in AutoGrow X", hi: "AutoGrow X में आज़माएँ" }
     scenes:

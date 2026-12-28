@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import io
 import json
-import threading
 import urllib.error
 from itertools import pairwise
 from pathlib import Path
@@ -154,21 +153,19 @@ def test_hindi_is_compared_by_its_sounds_across_two_alphabets() -> None:
     assert spoken.alike("ये रहे वे। ए आई कंट्रोल्स में ए आई टीम खोलिए।", said) < spoken.HEARD
 
 
-def test_another_listener_steps_in_when_googles_does_not_answer(monkeypatch: pytest.MonkeyPatch) -> None:
-    def spent(ask: Any, turns: int = 10) -> dict[str, Any]:
-        raise spoken.Spent("today's 20 requests are used up")
-
-    monkeypatch.setattr(spoken, "patient", spent)
-    monkeypatch.setattr(spoken, "_away", threading.Event())
-    monkeypatch.setattr(spoken.hear, "ready", lambda lang="en": False)
-    with pytest.raises(spoken.Spent):
-        spoken.write_down([_tone(1.0)])
-    monkeypatch.setattr(spoken.hear, "ready", lambda lang="en": lang == "hi")
+def test_every_line_is_heard_by_itself_in_its_language(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Given two pieces at once, a language model wrote "Now the marketing director is you" for a
+    # piece that says "Now" and nothing else: the wrong cut passed (28 Dec 2026).
     monkeypatch.setattr(spoken.hear, "transcribe", lambda x, rate, lang="en": f"{lang} {len(x) / rate:.0f} s")
-    assert spoken.write_down([_tone(1.0), _tone(2.0)]) == ["hi 1 s", "hi 2 s"]
-    # It is not asked again in this run: every try would be waited for, line by line.
-    monkeypatch.setattr(spoken, "patient", lambda *_, **__: pytest.fail("asked again"))
-    assert spoken.write_down([_tone(3.0)]) == ["hi 3 s"]
+    assert spoken._heard("hi", [_tone(1.0), _tone(2.0)]) == ["hi 1 s", "hi 2 s"]
+    assert spoken._heard("en", [_tone(1.0)]) == ["en 1 s"]
+
+
+def test_the_hindi_listener_is_fetched_in_the_form_it_is_loaded_in() -> None:
+    # The int8 files mishear on processors without VNNI: the script keeps unsigned ones.
+    fetch = (Path(spoken.HERE) / "get-models.sh").read_text()
+    assert '"$dir/whisper-turbo/turbo-$part.uint8.onnx"' in fetch
+    assert "encoder.uint8.onnx" in (Path(spoken.HERE) / "mosvideo/hear.py").read_text()
 
 
 def test_a_pause_mark_read_aloud_is_wrong() -> None:
@@ -227,7 +224,7 @@ def test_a_film_is_spoken_kept_and_read_back(monkeypatch: pytest.MonkeyPatch, tm
         }
 
     monkeypatch.setattr(gemini, "post", post)
-    monkeypatch.setattr(spoken.hear, "transcribe", lambda x, rate: "")
+    monkeypatch.setattr(spoken.hear, "transcribe", lambda x, rate, lang="en": "")
     monkeypatch.setattr(spoken, "wrong", lambda p, heard: [])
     assert spoken.takes(LESSON, "en") is None
     assert spoken.speak([LESSON], ["en"]) == 0

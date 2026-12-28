@@ -4,8 +4,9 @@ They are Google's Gemini voices, which take direction: every line has a file of 
 says how it is meant (feel/<id>.yaml), and a film is spoken a passage at a time, a passage
 being the scenes of about a minute, so the voice carries its feeling from line to line. The
 passage is then cut into its lines at the rests the voice makes, and each line is
-listened to: English by Whisper (mosvideo/hear.py), Hindi by a Gemini model that writes down
-what it hears, or by a larger Whisper when that model does not answer.
+listened to by Whisper, a larger one for Hindi (mosvideo/hear.py). Each line is heard by itself:
+a Gemini model that was given all of them put a sentence cut in two back together, and the wrong
+cut passed (28 Dec 2026).
 
 `mosvideo speak` asks for the passages that are not there yet, because each is paid for, and
 keeps them by what was said and how: <key>.flac is the take as it came, <key>.json where its
@@ -19,11 +20,9 @@ import base64
 import difflib
 import hashlib
 import http.client
-import io
 import json
 import re
 import subprocess
-import threading
 import time
 import unicodedata
 import urllib.error
@@ -48,13 +47,12 @@ Audio = np.ndarray[Any, Any]
 
 # Raise it when takes are cut or finished differently: what is kept is then cut and heard again
 # (`mosvideo speak`), and the films are drawn again.
-VERSION = 4
+VERSION = 5
 HERE = Path(__file__).resolve().parents[1]
 FEEL = HERE / "feel"
 KEPT = HERE / ".cache/spoken"
 RATE = 24_000
 MODEL = gemini.MODELS[0]
-LISTENER = "gemini-3.8-flash"
 WOMAN, MAN = "Sulafat", "Puck"
 # The films that have changed to these voices, and in which languages: every passage of theirs in
 # that language is in the bucket. The others keep the voice they have.
@@ -332,11 +330,9 @@ class Spent(RuntimeError):
     """The key's allowance for today is used up."""
 
 
-def patient(
-    ask: Callable[[], dict[str, Any]], naps: Callable[[float], None] = time.sleep, turns: int = 10
-) -> dict[str, Any]:
+def patient(ask: Callable[[], dict[str, Any]], naps: Callable[[float], None] = time.sleep) -> dict[str, Any]:
     """An answer, waiting as long as a refusal says to; Spent when that is until tomorrow."""
-    for turn in range(turns):
+    for turn in range(10):
         try:
             return ask()
         except urllib.error.HTTPError as e:
@@ -356,7 +352,7 @@ def patient(
         except (OSError, http.client.HTTPException) as e:  # no line, a line cut off, too slow
             print(f"no answer ({e}), waiting", flush=True)
             naps(5 * 2 ** min(turn, 4))
-    raise RuntimeError(f"no answer after {turns} tries")
+    raise RuntimeError("no answer after ten tries")
 
 
 def _bare(text: str) -> str:
@@ -400,47 +396,6 @@ def alike(said: str, heard: str) -> float:
     return max(difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() if a else 1.0 for a, b in pairs)
 
 
-_away = threading.Event()  # Google's listener did not answer: this run does not ask it again
-
-
-def write_down(recorded: list[Audio]) -> list[str]:
-    """What a Gemini model hears in each of some Hindi takes, or Whisper when it is away."""
-    if _away.is_set():
-        return [hear.transcribe(x, RATE, "hi") for x in recorded]
-    ask: list[dict[str, Any]] = [
-        {
-            "text": f"Here are {len(recorded)} short recordings in Hindi. Write down exactly what is said in each, "
-            "word for word, in Devanagari: English words and names too, numbers in words. Leave nothing out and "
-            f"add nothing. Answer with a list of {len(recorded)} texts, in order."
-        }
-    ]
-    for x in recorded:
-        f = io.BytesIO()
-        sf.write(f, x, RATE, format="FLAC")
-        ask.append(
-            {"inlineData": {"mimeType": "audio/flac", "data": base64.b64encode(f.getvalue()).decode()}}
-        )
-    body = {
-        "contents": [{"role": "user", "parts": ask}],
-        "generationConfig": {
-            "temperature": 0,
-            "responseMimeType": "application/json",
-            "responseSchema": {"type": "ARRAY", "items": {"type": "STRING"}},
-        },
-    }
-    try:
-        answer = patient(lambda: gemini.post(LISTENER, body), turns=4 if hear.ready("hi") else 10)
-    except RuntimeError as e:
-        if not hear.ready("hi"):
-            raise
-        print(f"{LISTENER} does not listen ({e}): Whisper does", flush=True)
-        _away.set()
-        return write_down(recorded)
-    text = "".join(p.get("text", "") for p in answer["candidates"][0]["content"]["parts"])
-    out = [str(t) for t in json.loads(text)]
-    return [*out, *[""] * len(recorded)][: len(recorded)]
-
-
 def wrong(p: Passage, heard: list[str]) -> list[str]:
     """The lines that were heard saying something else, or their pause marks out loud."""
     out = []
@@ -455,7 +410,7 @@ def wrong(p: Passage, heard: list[str]) -> list[str]:
 
 
 def _heard(lang: str, recorded: list[Audio]) -> list[str]:
-    return [hear.transcribe(t, RATE) for t in recorded] if lang == "en" else write_down(recorded)
+    return [hear.transcribe(t, RATE, lang) for t in recorded]
 
 
 def _sounds(text: str, lang: str) -> str:
@@ -468,6 +423,11 @@ def _near(a: str, b: str) -> float:
 
 
 EDGE = 6  # sounds at a line's start and end that tell whether it is whole
+
+
+def _fits(want: list[str], got: list[str]) -> bool:
+    """Whether what is heard before and after a cut is what is written there."""
+    return _near(want[0][-EDGE:], got[0][-EDGE:]) > 0.6 and _near(want[1][:EDGE], got[1][:EDGE]) > 0.6
 
 
 def mended(
@@ -485,8 +445,7 @@ def mended(
     for i in [*range(len(cuts) - 1)] * 3:  # a cut put right shows what is wrong with the one before
         want = [_sounds(s.text, p.lang) for s in p.lines[i : i + 2]]
         got = [_sounds(h, p.lang) for h in heard[i : i + 2]]
-        fits = _near(want[0][-EDGE:], got[0][-EDGE:]) > 0.6 and _near(want[1][:EDGE], got[1][:EDGE]) > 0.6
-        if fits or tuple(cuts[i : i + 2]) in tried:
+        if _fits(want, got) or tuple(cuts[i : i + 2]) in tried:
             continue
         (start, now), (_, stop) = cuts[i : i + 2]
         around = sorted((g for g in gaps if start + 0.3 < g[0] < stop - 0.3), key=lambda g: abs(g[0] - now))
@@ -494,9 +453,12 @@ def mended(
         for end, begin in around[1:7]:  # the first is where the cut stands
             pair = [(start, end), (begin, stop)]
             said = _heard(p.lang, pieces(x, pair))
-            score = sum(map(_near, want, [_sounds(h, p.lang) for h in said]))
+            got = [_sounds(h, p.lang) for h in said]
+            score = sum(map(_near, want, got))
             if score > best[0] + 0.02:
                 best = (score, pair, said)
+                if _fits(want, got):  # found: every further rest costs two listens
+                    break
         cuts[i : i + 2], heard[i : i + 2] = best[1], best[2]
         tried.add(tuple(best[1]))
     return cuts, heard

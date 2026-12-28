@@ -27,7 +27,7 @@ ASR = Path(
     os.environ.get("MOSVIDEO_ASR", Path(__file__).resolve().parents[1] / ".cache/models/whisper-base.en")
 )
 # Whisper large-v3 turbo knows Hindi. It is only fetched where Hindi is spoken in the course's own
-# voices (`get-models.sh hindi`, mosvideo/spoken.py), and takes about ten seconds a line.
+# voices (`get-models.sh hindi`, mosvideo/spoken.py), and takes five to ten seconds a line.
 ASR_HI = ASR.with_name("whisper-turbo")
 MIN_MATCH = 0.85
 _recs: dict[str, Any] = {}
@@ -128,7 +128,7 @@ def _spell(text: str) -> str:
 
 def ready(lang: str = "en") -> bool:
     return (
-        ASR_HI / "turbo-encoder.int8.onnx" if lang == "hi" else ASR / "base.en-encoder.int8.onnx"
+        ASR_HI / "turbo-encoder.uint8.onnx" if lang == "hi" else ASR / "base.en-encoder.int8.onnx"
     ).exists()
 
 
@@ -160,10 +160,10 @@ def _recognizer(lang: str) -> Any:
         if lang not in _recs:
             import sherpa_onnx
 
-            model = ASR_HI / "turbo" if lang == "hi" else ASR / "base.en"
+            model, kind = (ASR_HI / "turbo", "uint8") if lang == "hi" else (ASR / "base.en", "int8")
             _recs[lang] = sherpa_onnx.OfflineRecognizer.from_whisper(
-                encoder=f"{model}-encoder.int8.onnx",
-                decoder=f"{model}-decoder.int8.onnx",
+                encoder=f"{model}-encoder.{kind}.onnx",
+                decoder=f"{model}-decoder.{kind}.onnx",
                 tokens=f"{model}-tokens.txt",
                 language=lang,
                 num_threads=4,

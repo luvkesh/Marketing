@@ -1394,6 +1394,8 @@ async def start_cutting(session: AsyncSession, ctx: OrgContext, project_id: UUID
 class CutMade:
     version_id: UUID | None
     status: str
+    # The cover picture's version, to check like the MP4 (None: no cover was made).
+    cover_version_id: UUID | None = None
 
 
 async def cut(
@@ -1414,7 +1416,7 @@ async def cut(
     if target is None:
         raise not_found("video cut")
     if target.status == "ready" or row.status != "cutting":
-        return CutMade(target.asset_version_id, target.status)
+        return CutMade(target.asset_version_id, target.status, target.cover_version_id)
     if target.status == "cutting" and target.asset_version_id is None:
         # A retry after the version was kept: find it by its run.
         made = await session.scalar(
@@ -1424,7 +1426,7 @@ async def cut(
             )
         )
         if made is not None:
-            return CutMade(made.id, "cutting")
+            return CutMade(made.id, "cutting", target.cover_version_id)
     board = board_of(row)
     plan = row.shots or {}
     data: dict[str, bytes] = {}
@@ -1515,6 +1517,12 @@ async def cut(
     session.add(version)
     await session.flush()
     await store.put_once(version.storage_key, made_cut.content, "video/mp4")
+    target.captions = made_cut.captions or None
+    target.cover_version_id = None
+    if made_cut.cover is not None:
+        target.cover_version_id = await _keep_cover(
+            session, ctx, store, row, target, made_cut.cover, version
+        )
     await audit.record(
         session,
         ctx,
@@ -1544,7 +1552,92 @@ async def cut(
                 ),
             ),
         )
-    return CutMade(version.id, "cutting")
+    return CutMade(version.id, "cutting", target.cover_version_id)
+
+
+async def _keep_cover(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    row: VideoProject,
+    target: VideoCut,
+    content: bytes,
+    video: AssetVersion,
+) -> UUID:
+    """The cut's cover picture as a ``verifying`` version of the cut's cover asset."""
+    label = video_plan.FORMATS[target.format].label
+    asset = await generations.target(
+        session, ctx, row.brand_id, target.cover_asset_id,
+        f"{row.title} ({label} cover)", ["video-maker", target.format, "cover"],
+    )  # fmt: skip
+    target.cover_asset_id = asset.id
+    last = await session.scalar(
+        select(func.max(AssetVersion.version)).where(AssetVersion.asset_id == asset.id)
+    )
+    actor_type, actor_id = assets.actor(ctx)
+    cover_id = uuid7()
+    cover = AssetVersion(
+        id=cover_id,
+        organization_id=ctx.org_id,
+        brand_id=row.brand_id,
+        asset_id=asset.id,
+        version=(last or 0) + 1,
+        origin="rendered",
+        status="verifying",
+        filename=f"{target.format}-cover-{cover_id.hex[-8:]}.jpg",
+        declared_type="image/jpeg",
+        size_bytes=len(content),
+        storage_key=assets.storage_key(ctx.org_id, row.brand_id, asset.id, cover_id),
+        similar_to=[],
+        generation={
+            "renderer": "video_maker@1",
+            "video_project_id": str(row.id),
+            "video_project_run": row.make_count,
+            "format": target.format,
+            "cover_of": str(video.id),
+            "ai_made": True,
+            "inputs_hash": hashlib.sha256(
+                f"cover:{(video.generation or {}).get('inputs_hash')}".encode()
+            ).hexdigest(),
+        },
+        cost_nanos=0,
+        scan_status="pending",
+        created_by_type=actor_type,
+        created_by_id=actor_id,
+        created_at=datetime.now(UTC),
+    )
+    session.add(cover)
+    await session.flush()
+    await store.put_once(cover.storage_key, content, "image/jpeg")
+    await audit.record(
+        session,
+        ctx,
+        "asset_version.rendered",
+        "asset_version",
+        cover.id,
+        {
+            "brand_id": str(row.brand_id),
+            "asset_id": str(asset.id),
+            "video_project_id": str(row.id),
+            "format": target.format,
+            "cover_of": str(video.id),
+        },
+    )
+    if asset.id not in await licences.current(session, [asset.id]):
+        await licences.record(
+            session,
+            ctx,
+            row.brand_id,
+            asset.id,
+            licences.Terms(
+                basis="owned",
+                terms=(
+                    "A frame of the video maker's cut, with the brand's words on it; the "
+                    "video's licences apply. Mark it as AI-made where the platform asks."
+                ),
+            ),
+        )
+    return cover_id
 
 
 async def cut_kept(
@@ -1568,6 +1661,13 @@ async def cut_kept(
         target.error_detail = version.status_reason if version else None
     else:
         target.status, target.asset_version_id = "ready", version.id
+    if target.cover_version_id is not None:
+        # A cover that did not pass its checks (or was never checked) is not offered.
+        cover = await session.get(AssetVersion, target.cover_version_id)
+        if cover is not None and cover.status == "duplicate" and cover.duplicate_of_id:
+            cover = await session.get(AssetVersion, cover.duplicate_of_id)
+        stored = cover is not None and cover.status == "stored"
+        target.cover_version_id = cover.id if stored and cover is not None else None
     target.finished_at = datetime.now(UTC)
     await session.flush()
     return target.status

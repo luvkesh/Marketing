@@ -45,14 +45,18 @@ export const SCENE_CAMERAS = ["static", "pan", "slow_push_in", "handheld", "pull
 export const FORMAT_LABEL: Record<FormatId, string> = {
   shorts: "YouTube Shorts",
   reel: "Instagram Reel",
+  tiktok: "TikTok",
   post: "Instagram post",
+  linkedin: "LinkedIn",
   square: "Square",
 };
 
 export const FORMAT_HINT: Record<FormatId, string> = {
   shorts: "Tall, 1080 × 1920",
   reel: "Tall, 1080 × 1920",
+  tiktok: "Tall, 1080 × 1920",
   post: "Portrait, 1080 × 1350",
+  linkedin: "Portrait, 1080 × 1350",
   square: "Square, 1080 × 1080",
 };
 
@@ -163,6 +167,8 @@ export function storyboardFrom(form: FormData): Storyboard {
       palette: palette.length ? palette : ["#FFFFFF"],
       tonality: get(form, "tonality"),
       music_mood: optional(form, "music_mood"),
+      // On unless the form showed the box and it was left unticked.
+      captions: get(form, "captions_asked") ? on(form, "captions") : true,
     },
     hook: {
       kind: pick(get(form, "hook_kind"), HOOK_KINDS, "question"),

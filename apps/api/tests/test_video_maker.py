@@ -538,7 +538,14 @@ async def test_a_plan_is_checked_priced_and_only_made_when_nothing_blocks(
     t: Team, test_db: DbHandles
 ) -> None:
     options = (await t.call("viewer", "GET", "/video-maker/options")).json()
-    assert {f["id"] for f in options["formats"]} == {"shorts", "reel", "post", "square"}
+    assert {f["id"] for f in options["formats"]} == {
+        "shorts",
+        "reel",
+        "tiktok",
+        "post",
+        "linkedin",
+        "square",
+    }
     assert options["hook_seconds"] == [2.0, 5.0]
     bad = {**PLAN, "hook": {**PLAN["hook"], "seconds": 7}}
     body = {"title": "Atelier", "target_seconds": 17, "formats": ["reel", "post"],
@@ -998,5 +1005,22 @@ async def test_a_video_starring_you_speaks_in_your_voice_with_your_lips_in_time(
         frozenset({"scene:1"}),
     )  # fmt: skip
     assert [s["lead"] for s in job["shots"]] == [video_cut.VOICE_LEAD, 0.0, video_cut.VOICE_LEAD]
+    # Each size has its captions, timed to the voice, and a checked cover of its own size.
+    (reel,) = (await t.call("viewer", "GET", f"/video-projects/{project}")).json()["cuts"]
+    assert reel["has_captions"] is True and reel["cover_version_id"]
+    cover = (await t.call("viewer", "GET", f"/asset-versions/{reel['cover_version_id']}")).json()
+    assert (cover["status"], cover["width"], cover["height"]) == ("stored", 1080, 1920)
+    captions = (
+        await t.call("viewer", "GET", f"/video-projects/{project}/cuts/reel/captions")
+    ).json()
+    said = " ".join(c["text"] for c in captions["cues"])
+    assert said == " ".join(
+        line for line in (board["hook"].get("voice"), *[sc.get("voice") for sc in board["scenes"]],
+                          board["ending"].get("voice")) if line
+    )  # fmt: skip
+    assert captions["srt"].startswith("1\n00:00:00,200 --> ")
+    assert (
+        await t.call("viewer", "GET", f"/video-projects/{project}/cuts/post/captions")
+    ).status_code == 404
     erased = await t.call("marketer", "POST", f"/presenters/{me['id']}/erase")
     assert erased.json()["status"] == "erased"

@@ -18922,6 +18922,11 @@
         "additionalProperties": false,
         "description": "How the idea is carried besides the words: the look, the type, the colours, the\nmusic's mood and the words' tone.",
         "properties": {
+          "captions": {
+            "default": true,
+            "title": "Captions",
+            "type": "boolean"
+          },
           "font": {
             "default": "clean_sans",
             "enum": [
@@ -56775,6 +56780,68 @@
         "title": "VersionRef",
         "type": "object"
       },
+      "VideoCaptionCue": {
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "number"
+          },
+          "start": {
+            "title": "Start",
+            "type": "number"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "text"
+        ],
+        "title": "VideoCaptionCue",
+        "type": "object"
+      },
+      "VideoCaptionsOut": {
+        "properties": {
+          "cues": {
+            "items": {
+              "$ref": "#/components/schemas/VideoCaptionCue"
+            },
+            "title": "Cues",
+            "type": "array"
+          },
+          "format": {
+            "enum": [
+              "shorts",
+              "reel",
+              "tiktok",
+              "post",
+              "linkedin",
+              "square"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "srt": {
+            "title": "Srt",
+            "type": "string"
+          },
+          "vtt": {
+            "title": "Vtt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "cues",
+          "srt",
+          "vtt"
+        ],
+        "title": "VideoCaptionsOut",
+        "type": "object"
+      },
       "VideoCutOut": {
         "properties": {
           "asset_id": {
@@ -56793,6 +56860,18 @@
               }
             ],
             "title": "Asset Version Id"
+          },
+          "cover_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Version Id"
           },
           "error_kind": {
             "anyOf": [
@@ -56821,11 +56900,18 @@
             "enum": [
               "shorts",
               "reel",
+              "tiktok",
               "post",
+              "linkedin",
               "square"
             ],
             "title": "Format",
             "type": "string"
+          },
+          "has_captions": {
+            "default": false,
+            "title": "Has Captions",
+            "type": "boolean"
           },
           "id": {
             "format": "uuid",
@@ -57732,12 +57818,14 @@
               "enum": [
                 "shorts",
                 "reel",
+                "tiktok",
                 "post",
+                "linkedin",
                 "square"
               ],
               "type": "string"
             },
-            "maxItems": 4,
+            "maxItems": 6,
             "minItems": 1,
             "title": "Formats",
             "type": "array"
@@ -57950,12 +58038,14 @@
               "enum": [
                 "shorts",
                 "reel",
+                "tiktok",
                 "post",
+                "linkedin",
                 "square"
               ],
               "type": "string"
             },
-            "maxItems": 4,
+            "maxItems": 6,
             "minItems": 1,
             "title": "Formats",
             "type": "array"
@@ -58097,7 +58187,9 @@
               "enum": [
                 "shorts",
                 "reel",
+                "tiktok",
                 "post",
+                "linkedin",
                 "square"
               ],
               "type": "string"
@@ -58245,12 +58337,14 @@
                   "enum": [
                     "shorts",
                     "reel",
+                    "tiktok",
                     "post",
+                    "linkedin",
                     "square"
                   ],
                   "type": "string"
                 },
-                "maxItems": 4,
+                "maxItems": 6,
                 "minItems": 1,
                 "type": "array"
               },
@@ -58348,7 +58442,9 @@
               "enum": [
                 "shorts",
                 "reel",
+                "tiktok",
                 "post",
+                "linkedin",
                 "square"
               ],
               "type": "string"
@@ -58420,12 +58516,14 @@
               "enum": [
                 "shorts",
                 "reel",
+                "tiktok",
                 "post",
+                "linkedin",
                 "square"
               ],
               "type": "string"
             },
-            "maxItems": 4,
+            "maxItems": 6,
             "minItems": 1,
             "title": "Formats",
             "type": "array"
@@ -114724,6 +114822,92 @@
           }
         ],
         "summary": "Change Project",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}/cuts/{format_id}/captions": {
+      "get": {
+        "description": "The spoken lines' captions of one size, timed to its voice (SRT for YouTube and\nLinkedIn, WebVTT); 404 while the size has none.",
+        "operationId": "get_captions_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__cuts__format_id__captions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "format_id",
+            "required": true,
+            "schema": {
+              "enum": [
+                "shorts",
+                "reel",
+                "tiktok",
+                "post",
+                "linkedin",
+                "square"
+              ],
+              "title": "Format Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoCaptionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Captions",
         "tags": [
           "video maker"
         ]

@@ -11,13 +11,22 @@ from pydantic import BaseModel, ConfigDict, Field
 from mos.api.deps import BrandScope, Maker, Media, Store, brand_scope
 from mos.api.knowledge_routes import AvScanner, Limits
 from mos.core.db import tenant_session
-from mos.creative import assets, sounds, video_director, video_maker, video_plan, voices
+from mos.core.errors import not_found
+from mos.creative import (
+    assets,
+    sounds,
+    video_cut,
+    video_director,
+    video_maker,
+    video_plan,
+    voices,
+)
 from mos.creative.video_maker_models import MAX_PHOTOS, Presenter, VideoCut, VideoProject
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["video maker"])
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 Write = Annotated[BrandScope, Depends(brand_scope("creative.write"))]
-FormatId = Literal["shorts", "reel", "post", "square"]
+FormatId = Literal["shorts", "reel", "tiktok", "post", "linkedin", "square"]
 
 
 def _nanos(minor: int | None) -> int | None:
@@ -396,6 +405,26 @@ class VideoCutOut(BaseModel):
     asset_version_id: UUID | None
     error_kind: str | None
     finished_at: datetime | None
+    # The cover picture (checked) and whether the spoken lines have caption cues.
+    cover_version_id: UUID | None = None
+    has_captions: bool = False
+
+    @classmethod
+    def of(cls, cut: VideoCut) -> "VideoCutOut":
+        return cls.model_validate(cut).model_copy(update={"has_captions": bool(cut.captions)})
+
+
+class VideoCaptionCue(BaseModel):
+    start: float
+    end: float
+    text: str
+
+
+class VideoCaptionsOut(BaseModel):
+    format: FormatId
+    cues: list[VideoCaptionCue]
+    srt: str
+    vtt: str
 
 
 class VideoProjectOut(BaseModel):
@@ -475,7 +504,7 @@ async def _out(session: Any, media: Any, row: VideoProject) -> VideoProjectOut:
         error_detail=row.error_detail,
         created_at=row.created_at,
         made_at=row.made_at,
-        cuts=[VideoCutOut.model_validate(c) for c in every],
+        cuts=[VideoCutOut.of(c) for c in every],
         findings=[
             VideoFindingOut(code=f.code, severity=f.severity, message=f.message, where=f.where)
             for f in found.findings
@@ -492,7 +521,7 @@ class VideoProjectIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     title: str = Field(min_length=1, max_length=200)
     target_seconds: int = Field(ge=video_plan.MIN_SECONDS, le=video_plan.MAX_SECONDS)
-    formats: list[FormatId] = Field(min_length=1, max_length=4)
+    formats: list[FormatId] = Field(min_length=1, max_length=6)
     storyboard: video_plan.Storyboard
     presenter_id: UUID | None = None
     product_version_id: UUID | None = None
@@ -506,7 +535,7 @@ class VideoPlanForMeIn(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     idea: str = Field(min_length=3, max_length=200)
     target_seconds: int = Field(ge=video_plan.MIN_SECONDS, le=video_plan.MAX_SECONDS)
-    formats: list[FormatId] = Field(min_length=1, max_length=4)
+    formats: list[FormatId] = Field(min_length=1, max_length=6)
     inception: video_plan.Inception = "indirect"
     pace: video_plan.Pace = "comfortable"
     hook_words: str | None = Field(default=None, max_length=80)
@@ -526,7 +555,7 @@ class VideoProjectPatch(BaseModel):
     target_seconds: int | None = Field(
         default=None, ge=video_plan.MIN_SECONDS, le=video_plan.MAX_SECONDS
     )
-    formats: list[FormatId] | None = Field(default=None, min_length=1, max_length=4)
+    formats: list[FormatId] | None = Field(default=None, min_length=1, max_length=6)
     storyboard: video_plan.Storyboard | None = None
     presenter_id: UUID | None = None
     product_version_id: UUID | None = None
@@ -542,7 +571,7 @@ class VideoMakeIn(BaseModel):
 
 class VideoSizesIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    formats: list[FormatId] = Field(min_length=1, max_length=4)
+    formats: list[FormatId] = Field(min_length=1, max_length=6)
 
 
 @router.get("/video-projects", response_model=list[VideoProjectSummaryOut])
@@ -597,6 +626,30 @@ async def get_project(project_id: UUID, s: Read, maker: Maker, media: Media) -> 
     async with tenant_session(s.ctx, maker) as session:
         row = await video_maker.get_project(session, s.brand_id, project_id)
         return await _out(session, media, row)
+
+
+@router.get(
+    "/video-projects/{project_id}/cuts/{format_id}/captions", response_model=VideoCaptionsOut
+)
+async def get_captions(
+    project_id: UUID, format_id: FormatId, s: Read, maker: Maker
+) -> VideoCaptionsOut:
+    """The spoken lines' captions of one size, timed to its voice (SRT for YouTube and
+    LinkedIn, WebVTT); 404 while the size has none."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await video_maker.get_project(session, s.brand_id, project_id)
+        found = next(
+            (c for c in await video_maker.cuts(session, row.id) if c.format == format_id), None
+        )
+        if found is None or found.status != "ready" or not found.captions:
+            raise not_found("captions")
+        cues = list(found.captions)
+    return VideoCaptionsOut(
+        format=format_id,
+        cues=[VideoCaptionCue.model_validate(c) for c in cues],
+        srt=video_cut.captions_file(cues, "srt"),
+        vtt=video_cut.captions_file(cues, "vtt"),
+    )
 
 
 @router.patch("/video-projects/{project_id}", response_model=VideoProjectOut)

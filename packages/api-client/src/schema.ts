@@ -10978,6 +10978,27 @@ export interface paths {
         patch: operations["change_project_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__patch"];
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}/cuts/{format_id}/captions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Captions
+         * @description The spoken lines' captions of one size, timed to its voice (SRT for YouTube and
+         *     LinkedIn, WebVTT); 404 while the size has none.
+         */
+        get: operations["get_captions_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__cuts__format_id__captions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}/make": {
         parameters: {
             query?: never;
@@ -20398,6 +20419,11 @@ export interface components {
          *     music's mood and the words' tone.
          */
         Cues: {
+            /**
+             * Captions
+             * @default true
+             */
+            captions: boolean;
             /**
              * Font
              * @default clean_sans
@@ -35602,6 +35628,29 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** VideoCaptionCue */
+        VideoCaptionCue: {
+            /** End */
+            end: number;
+            /** Start */
+            start: number;
+            /** Text */
+            text: string;
+        };
+        /** VideoCaptionsOut */
+        VideoCaptionsOut: {
+            /** Cues */
+            cues: components["schemas"]["VideoCaptionCue"][];
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square";
+            /** Srt */
+            srt: string;
+            /** Vtt */
+            vtt: string;
+        };
         /** VideoCutOut */
         VideoCutOut: {
             /**
@@ -35611,6 +35660,8 @@ export interface components {
             asset_id: string;
             /** Asset Version Id */
             asset_version_id: string | null;
+            /** Cover Version Id */
+            cover_version_id?: string | null;
             /** Error Kind */
             error_kind: string | null;
             /** Finished At */
@@ -35619,7 +35670,12 @@ export interface components {
              * Format
              * @enum {string}
              */
-            format: "shorts" | "reel" | "post" | "square";
+            format: "shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square";
+            /**
+             * Has Captions
+             * @default false
+             */
+            has_captions: boolean;
             /**
              * Id
              * Format: uuid
@@ -35930,7 +35986,7 @@ export interface components {
             /** Ending Words */
             ending_words?: string | null;
             /** Formats */
-            formats: ("shorts" | "reel" | "post" | "square")[];
+            formats: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[];
             /** Hook Words */
             hook_words?: string | null;
             /** Idea */
@@ -36012,7 +36068,7 @@ export interface components {
         /** VideoProjectIn */
         VideoProjectIn: {
             /** Formats */
-            formats: ("shorts" | "reel" | "post" | "square")[];
+            formats: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[];
             /** Music Version Id */
             music_version_id?: string | null;
             /** Presenter Id */
@@ -36053,7 +36109,7 @@ export interface components {
             /** Findings */
             findings: components["schemas"]["VideoFindingOut"][];
             /** Formats */
-            formats: ("shorts" | "reel" | "post" | "square")[];
+            formats: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[];
             /**
              * Id
              * Format: uuid
@@ -36098,7 +36154,7 @@ export interface components {
         /** VideoProjectPatch */
         VideoProjectPatch: {
             /** Formats */
-            formats?: ("shorts" | "reel" | "post" | "square")[] | null;
+            formats?: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[] | null;
             /** Music Version Id */
             music_version_id?: string | null;
             /** Presenter Id */
@@ -36119,7 +36175,7 @@ export interface components {
              */
             created_at: string;
             /** Formats */
-            formats: ("shorts" | "reel" | "post" | "square")[];
+            formats: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[];
             /**
              * Id
              * Format: uuid
@@ -36145,7 +36201,7 @@ export interface components {
         /** VideoSizesIn */
         VideoSizesIn: {
             /** Formats */
-            formats: ("shorts" | "reel" | "post" | "square")[];
+            formats: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[];
         };
         /** VideoSummary */
         VideoSummary: {
@@ -61613,6 +61669,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VideoProjectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_captions_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__cuts__format_id__captions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                format_id: "shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square";
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoCaptionsOut"];
                 };
             };
             /** @description Validation Error */

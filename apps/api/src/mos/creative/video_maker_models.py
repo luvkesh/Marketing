@@ -45,7 +45,7 @@ PRESENTER_STATUSES = ("active", "archived", "erased")
 PROJECT_STATUSES = ("draft", "drafting", "making", "cutting", "ready", "failed")
 OPEN_PROJECT = ("making", "cutting")
 CUT_STATUSES = ("queued", "cutting", "ready", "failed")
-FORMAT_IDS = ("shorts", "reel", "post", "square")
+FORMAT_IDS = ("shorts", "reel", "tiktok", "post", "linkedin", "square")
 ACTOR_TYPES = ("user", "agent", "system")
 MAX_PHOTOS = 5
 
@@ -148,7 +148,7 @@ class VideoProject(IdMixin, TimestampMixin, Base):
         CheckConstraint(_in("created_by_type", ACTOR_TYPES), name="actor_valid"),
         CheckConstraint("target_seconds BETWEEN 6 AND 60", name="length_valid"),
         CheckConstraint(
-            "jsonb_typeof(formats) = 'array' AND jsonb_array_length(formats) BETWEEN 1 AND 4",
+            "jsonb_typeof(formats) = 'array' AND jsonb_array_length(formats) BETWEEN 1 AND 6",
             name="formats_valid",
         ),
         CheckConstraint("make_count >= 0", name="make_count_valid"),
@@ -195,6 +195,15 @@ class VideoCut(IdMixin, TimestampMixin, Base):
             name="fk_video_cut_asset",
         ),
         _version_fk("video_cut", "asset_version_id"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "cover_asset_id"],
+            ["creative_asset.organization_id", "creative_asset.brand_id", "creative_asset.id"],
+            name="fk_video_cut_cover_asset",
+        ),
+        _version_fk("video_cut", "cover_version_id"),
+        CheckConstraint(
+            "captions IS NULL OR jsonb_typeof(captions) = 'array'", name="captions_valid"
+        ),
         UniqueConstraint("project_id", "format"),
         CheckConstraint(_in("format", FORMAT_IDS), name="format_valid"),
         CheckConstraint(_in("status", CUT_STATUSES), name="status_valid"),
@@ -214,3 +223,8 @@ class VideoCut(IdMixin, TimestampMixin, Base):
     error_kind: Mapped[str | None] = mapped_column(String(40))
     error_detail: Mapped[str | None] = mapped_column(Text)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Starring You part 2 (ADR-045): the cover picture (its own image asset, checked like
+    # any file) and the caption cues of the spoken lines ({start, end, text}, seconds).
+    cover_asset_id: Mapped[UUID | None]
+    cover_version_id: Mapped[UUID | None]
+    captions: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)

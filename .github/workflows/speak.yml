@@ -51,12 +51,12 @@ jobs:
         with:
           enable-cache: true
       - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
-      - name: Voice models (Whisper listens to the English)
+      - name: Voice models (Whisper listens to the English, a larger one to the Hindi)
         uses: actions/cache@v4
         with:
           path: tools/video/.cache/models
-          key: video-models-${{ hashFiles('tools/video/get-models.sh') }}
-      - run: uv sync --extra voice --frozen && ./get-models.sh
+          key: video-models-hindi-${{ hashFiles('tools/video/get-models.sh') }}
+      - run: uv sync --extra voice --frozen && ./get-models.sh hindi
       - name: AWS sign-in (staging deploy role)
         uses: aws-actions/configure-aws-credentials@v6
         with:

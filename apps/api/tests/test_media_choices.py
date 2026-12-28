@@ -46,7 +46,13 @@ def test_price_list_v2_adds_credits_by_model_and_keeps_every_v1_price() -> None:
     assert v2.plans == v1.plans
     assert v2.packs == v1.packs
     new = {k: v for k, v in v2.actions.items() if k not in v1.actions}
-    assert new == {"image_fast": 10, "image_best": 35, "video_5s_kling": 150}
+    assert new == {
+        "image_fast": 10,
+        "image_best": 35,
+        "video_5s_kling": 150,
+        "clip_find_minute": 5,
+        "clip_cut": 25,
+    }
     # A plan made from v1 is still priced (and so still metered).
     starter = credits.priced("starter_v1")
     assert starter is not None

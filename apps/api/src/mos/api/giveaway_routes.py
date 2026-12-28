@@ -39,6 +39,9 @@ class GiveawayPostOut(BaseModel):
     url: str | None
     published_at: datetime | None
     caption: str = Field(description="The start of the post's words.")
+    picture_version_id: UUID | None = Field(
+        description="The post's first picture (an asset version), if it has one."
+    )
 
 
 class GiveawayEntryOut(BaseModel):
@@ -70,6 +73,9 @@ class GiveawayOut(BaseModel):
     publication_id: UUID
     channel: str
     post_url: str | None
+    picture_version_id: UUID | None = Field(
+        description="The post's first picture (an asset version), if it has one."
+    )
     opens_at: datetime
     closes_at: datetime
     timezone: str
@@ -131,6 +137,9 @@ async def _out(session: AsyncSession, settings: Settings, g: Giveaway) -> Giveaw
         publication_id=g.publication_id,
         channel=g.channel,
         post_url=g.post_url,
+        picture_version_id=(await service.pictures(session, [g.publication_id])).get(
+            g.publication_id
+        ),
         opens_at=g.opens_at,
         closes_at=g.closes_at,
         timezone=g.timezone,
@@ -185,6 +194,8 @@ def _caption(copy: object) -> str:
 async def list_giveaway_posts(s: Read, maker: Maker) -> list[GiveawayPostOut]:
     """The brand's published Instagram and Facebook posts a giveaway can run on."""
     async with tenant_session(s.ctx, maker) as session:
+        posts = await service.posts(session, s.brand_id)
+        pictures = await service.pictures(session, [p.id for p in posts])
         return [
             GiveawayPostOut(
                 id=p.id,
@@ -192,8 +203,9 @@ async def list_giveaway_posts(s: Read, maker: Maker) -> list[GiveawayPostOut]:
                 url=p.url,
                 published_at=p.published_at,
                 caption=_caption(p.content.get("copy")),
+                picture_version_id=pictures.get(p.id),
             )
-            for p in await service.posts(session, s.brand_id)
+            for p in posts
         ]
 
 

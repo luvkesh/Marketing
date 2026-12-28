@@ -772,7 +772,11 @@ async def stop_waiting_replies(
         CommunityReply.status.in_(("queued", "awaiting_approval")),
     )
     if comment_id is not None:
+        # A person answering the message stops any agent's reply to it (First Hello's too).
         query = query.where(CommunityReply.comment_id == comment_id)
+    else:
+        # Turning the assistant off stops its own replies only, not First Hello's.
+        query = query.where(CommunityReply.requested_by_agent.startswith(f"{AGENT}@"))
     rows = list(
         await session.scalars(query.with_for_update().execution_options(populate_existing=True))
     )
@@ -786,6 +790,10 @@ async def stop_waiting_replies(
         )
         if answer is not None and answer.status == "replied":
             await _finish(session, ctx, answer, "skipped", reason, now)
+        elif answer is None:
+            from mos.community import first_hello  # here: it imports this module
+
+            await first_hello.reply_stopped(session, ctx, reply.id, reason)
     return len(rows)
 
 

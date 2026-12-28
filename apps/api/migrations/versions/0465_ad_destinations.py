@@ -7,7 +7,7 @@ ad's greeting and ready questions, or a form ad's form and button.
 Expand only; the downgrade drops the columns.
 
 Revision ID: 0465
-Revises: 0426
+Revises: 0452
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision = "0465"
-down_revision = "0426"
+down_revision = "0452"
 branch_labels = None
 depends_on = None
 

@@ -1,9 +1,8 @@
 """Integrations: available connectors, a brand's connected accounts, and connecting a
 platform with a person's sign-in (backlog 2.5.x)."""
 
-import importlib
 from datetime import UTC, date, datetime
-from typing import Annotated, Any, cast
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request, Response
@@ -29,6 +28,7 @@ from mos.integrations import sign_in as sign_ins
 from mos.integrations.models import IntegrationSignIn
 from mos.integrations.service import Outcome, TokenConfig
 from mos.integrations.sign_in import SignInDeps
+from mos.leads import api as lead_signals
 from mos.measurement.ads import campaign_kpis
 from mos.reputation import service as reputation
 from mos.research import query_pages, refreshes, trends
@@ -371,17 +371,6 @@ class SyncOut(BaseModel):
     reviews_new: int = Field(0, description="Reviews read for the first time (reviews).")
 
 
-def lead_hunter_signal() -> ad_leads.Note | None:
-    """Lead Hunter's hand-over for people ads bring (``mos.leads.api.note_contact_signal``,
-    as ``mos.orchestration.activities`` finds it): looked up by name until it lands."""
-    try:
-        module = importlib.import_module("mos.leads.api")
-    except ModuleNotFoundError:
-        return None
-    found = getattr(module, "note_contact_signal", None)
-    return cast(ad_leads.Note, found) if callable(found) else None
-
-
 @router.post(
     "/brands/{brand_id}/integrations/{account_id}/sync",
     response_model=SyncOut,
@@ -420,10 +409,10 @@ async def sync(
             chats = await ad_leads.keep_chat_starts(
                 session, platform, row, outcome.whatsapp_messages
             )
-            await ad_leads.hand_over(session, platform, chats, lead_hunter_signal())
+            await ad_leads.hand_over(session, platform, chats, lead_signals.note_contact_signal)
         if outcome.ingest is not None and outcome.ad_leads:
             forms = await ad_leads.keep_form_leads(session, platform, row, outcome.ad_leads)
-            await ad_leads.hand_over(session, platform, forms, lead_hunter_signal())
+            await ad_leads.hand_over(session, platform, forms, lead_signals.note_contact_signal)
         if outcome.ingest is not None and outcome.whatsapp_statuses:
             await whatsapp_statuses.ingest(session, platform, row, outcome.whatsapp_statuses)
         if outcome.ingest is not None and body.resource == SEARCH_QUERY_PAGES:

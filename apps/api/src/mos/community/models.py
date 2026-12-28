@@ -5,6 +5,7 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -181,6 +182,9 @@ class CommunityTriage(IdMixin, TimestampMixin, Base):
     brand_id: Mapped[UUID]
     status: Mapped[str] = mapped_column(String(10))
     requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    # Started by First Hello (``mos.community.first_hello``) when new comments came in, not
+    # by a person pressing the button; ``requested_by`` is then the person who turned it on.
+    auto: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     comment_ids: Mapped[list[UUID]] = mapped_column(ARRAY(Uuid()))
     workflow_instance_id: Mapped[UUID | None]
     agent_execution_id: Mapped[UUID | None]

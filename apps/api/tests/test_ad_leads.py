@@ -1,13 +1,11 @@
 """People ads bring (Form Funnel, Chat-Click Ads): a form ad's leads, read by the Meta ad
 account's ``ad_leads`` sync, become the brand's contacts (consent only from a ticked box),
 each kept once with its other answers; a WhatsApp chat started from a chat ad is kept once
-per ad and person; both reach Lead Hunter when its hand-over is there, and the campaign
+per ad and person; both reach Lead Hunter, and the campaign
 page lists them for people who may read contacts. Only the practice accounts take part,
 and nothing real is spent or sent."""
 
 import json
-import sys
-import types
 from collections.abc import AsyncIterator
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
@@ -26,8 +24,11 @@ from mos.connectors.sdk import PermanentError
 from mos.connectors.whatsapp_cloud import parse as whatsapp_parse
 from mos.contacts.models import ConsentEvent, Contact
 from mos.core.db import tenant_session
+from mos.core.errors import ProblemError
 from mos.core.ids import uuid7
 from mos.core.storage import S3ObjectStore
+from mos.leads import api as lead_signals
+from mos.leads.hunter_models import Lead, LeadSignal
 from tests.conftest import DbHandles
 from tests.helpers import make_client
 from tests.test_ad_campaigns import ZONE
@@ -53,8 +54,8 @@ async def t(client: AsyncClient, test_db: DbHandles) -> Team:
 
 @pytest.fixture
 def lead_hunter(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
-    """Lead Hunter's hand-over as it will be (``mos.leads.api.note_contact_signal``),
-    recording what it was given."""
+    """Lead Hunter's hand-over (``mos.leads.api.note_contact_signal``), recording what it was
+    given instead of noting it."""
     calls: list[dict[str, Any]] = []
 
     async def note_contact_signal(
@@ -63,9 +64,7 @@ def lead_hunter(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
         calls.append({"brand_id": brand_id, **kw})
         return {}
 
-    module = types.ModuleType("mos.leads.api")
-    module.note_contact_signal = note_contact_signal  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "mos.leads.api", module)
+    monkeypatch.setattr(lead_signals, "note_contact_signal", note_contact_signal)
     return calls
 
 
@@ -268,15 +267,41 @@ async def test_another_brands_campaign_leads_are_not_found(
         assert (await session.scalars(select(AdLead))).first() is None
 
 
-async def test_without_lead_hunter_the_leads_are_still_kept(
+async def test_lead_hunter_notes_each_lead_and_a_refusal_keeps_it(
     t: Team, test_db: DbHandles, s3_store: S3ObjectStore, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setitem(sys.modules, "mos.leads.api", None)
     account, c = await form_campaign(t, test_db, s3_store)
     first = date.fromisoformat(c["first_day"])
+    monkeypatch.setattr(twin(), "clock", lambda: noon(first + timedelta(days=5)))
+    await read_leads(t, account, first, first + timedelta(days=4))
+    kept = await rows(test_db, t)
+    assert kept
+    # The real Lead Hunter: one buying sign per lead, on the lead of its contact.
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        signs = list(
+            await session.scalars(
+                select(LeadSignal)
+                .where(LeadSignal.kind == "ad_form")
+                .order_by(LeadSignal.source_id)
+            )
+        )
+        people = {
+            lead.id: lead.contact_id
+            for lead in await session.scalars(
+                select(Lead).where(Lead.id.in_([x.lead_id for x in signs]))
+            )
+        }
+    assert sorted(x.source_id for x in signs) == sorted(x.id for x in kept)
+    assert set(people.values()) == {x.contact_id for x in kept}
+
+    # Refused by Lead Hunter: logged, and the lead is still kept.
+    async def refuses(*_: Any, **__: Any) -> None:
+        raise ProblemError(404, "not_found", "no such contact")
+
+    monkeypatch.setattr(lead_signals, "note_contact_signal", refuses)
     monkeypatch.setattr(twin(), "clock", lambda: noon(first + timedelta(days=10)))
-    await read_leads(t, account, first, first + timedelta(days=9))
-    assert await rows(test_db, t)
+    await read_leads(t, account, first + timedelta(days=5), first + timedelta(days=9))
+    assert len(await rows(test_db, t)) > len(kept)
 
 
 def test_leads_read_as_metas_docs_give_them() -> None:

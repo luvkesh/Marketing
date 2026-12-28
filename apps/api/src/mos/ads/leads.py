@@ -15,7 +15,7 @@ Each lead is linked to the product's campaign by its ad (a form by the form the 
 made, a chat by the ad's platform id); a lead from an ad made in Ads Manager is kept with
 no campaign. Rows are written once per platform id (a lead read twice is kept once), each
 with an audit event and an outbox event (``ads.lead.received``). Lead Hunter is told by
-the caller (``mos.orchestration``), which sits above both.
+the caller (``mos.orchestration``, ``mos.api``), which sits above both.
 """
 
 import logging

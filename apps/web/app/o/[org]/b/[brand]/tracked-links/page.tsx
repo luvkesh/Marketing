@@ -11,6 +11,10 @@ import { offsetOf, pageHref, pageNumber, pageOf } from "@/lib/paging";
 import { PLACEMENTS, placementLabel } from "@/lib/payment-links";
 import { MAX_ON_LINK_PAGE, shareCode, shortAddress } from "@/lib/tracked-links";
 import { can, rightsIn } from "@/lib/roles";
+import { brandTimeZone } from "@/lib/brand-time";
+import { channelName } from "@/lib/integrations";
+import { postChoices } from "@/lib/tracked-links";
+import { todayIn } from "@/lib/when";
 
 import { archiveTrackedLink, makeTrackedLink, showOnLinkPage } from "./actions";
 
@@ -30,7 +34,8 @@ export default async function TrackedLinks({
   const base = `/o/${org}/b/${brand}/tracked-links`;
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
-  const [rights, links, total, page, campaigns] = await Promise.all([
+  const today = todayIn(await brandTimeZone(org, brand));
+  const [rights, links, total, page, campaigns, entries] = await Promise.all([
     client
       .GET("/api/v1/me")
       .then((r) => data(r, base))
@@ -43,7 +48,16 @@ export default async function TrackedLinks({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links/count", { params: { path } }).then((r) => data(r, base).count),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/link-page", { params: { path } }).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns", { params: { path } }).then((r) => data(r, base)),
+    // Planned posts a link can be made for: its sales then show as that post's on The Daily Grow.
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
+        params: { path, query: { from: postChoices.from(today), to: postChoices.to(today) } },
+      })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
   ]);
+  const posts = postChoices.list(entries);
+  const postName = new Map(entries.map((e) => [e.id, `${e.topic} (${channelName(e.channel)})`]));
   const canMake = can(rights, "planning.write");
   const campaignName = new Map(campaigns.map((c) => [c.id, c.name]));
   const pageFull = page.links.length >= MAX_ON_LINK_PAGE;
@@ -91,6 +105,16 @@ export default async function TrackedLinks({
                   {PLACEMENTS.map((p) => (
                     <option key={p.key} value={p.key}>
                       {p.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field id="calendar_entry_id" label="For a post (optional)" hint="Its sales then show as that post's on The Daily Grow.">
+                <Select id="calendar_entry_id" name="calendar_entry_id" defaultValue="">
+                  <option value="">Not for one post</option>
+                  {posts.map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {postName.get(e.id)}, {e.day}
                     </option>
                   ))}
                 </Select>
@@ -151,7 +175,8 @@ export default async function TrackedLinks({
                 </div>
                 <p className="text-sm text-fg-muted wrap-anywhere">
                   {placementLabel(l.placement)}
-                  {l.campaign_id ? `, ${campaignName.get(l.campaign_id) ?? "a campaign"}` : ""}. Leads to {shortAddress(l.url)}.
+                  {l.campaign_id ? `, ${campaignName.get(l.campaign_id) ?? "a campaign"}` : ""}
+                  {l.calendar_entry_id ? `, for the post ${postName.get(l.calendar_entry_id) ?? "planned earlier"}` : ""}. Leads to {shortAddress(l.url)}.
                 </p>
                 <p className="text-sm">
                   <span className="font-medium tabular-nums" data-testid="tracked-link-clicks">

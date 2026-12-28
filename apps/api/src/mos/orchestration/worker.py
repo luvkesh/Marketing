@@ -113,7 +113,11 @@ from mos.orchestration.activities import (
 )
 from mos.orchestration.agent_tasks import AgentServices
 from mos.orchestration.ai_search import AiSearchActivities, AiSearchCheckWorkflow
-from mos.orchestration.approval_digest import ApprovalDigestActivities, ApprovalDigestWorkflow
+from mos.orchestration.approval_digest import (
+    ApprovalDigestActivities,
+    ApprovalDigestWorkflow,
+    DailyGrowNoticeWorkflow,
+)
 from mos.orchestration.queues import POOLS, Pool, task_queue
 from mos.orchestration.site_media import BrandScanMediaActivities, BrandScanMediaWorkflow
 from mos.orchestration.video import VideoActivities, VideoGenerationWorkflow
@@ -334,6 +338,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             VideoGenerationWorkflow,
             VideoMakerWorkflow,
             ApprovalDigestWorkflow,
+            DailyGrowNoticeWorkflow,
             BrandScanMediaWorkflow,
             AiSearchCheckWorkflow,
         ]
@@ -555,6 +560,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         tests.send,
         templates.attempt,
         digests.send,
+        digests.send_daily,
         broadcasts.batch,
         launches.attempt,
         campaign_pauses.round,

@@ -4653,6 +4653,19 @@
             "title": "Payload Hash",
             "type": "string"
           },
+          "picture_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The first picture of what it would post (an asset version, shown as a thumbnail through its download link). Null when it posts no picture.",
+            "title": "Picture Version Id"
+          },
           "required_permission": {
             "title": "Required Permission",
             "type": "string"
@@ -20798,7 +20811,7 @@
             "type": "string"
           },
           "numbers": {
-            "description": "KPIs, ad spend and orders: each with key, kind, label and its numbers for yesterday and day_before (and the change) as MetricValue envelopes.",
+            "description": "KPIs, ad spend and orders: each with key, kind, label and its numbers for yesterday and day_before (and the change) as MetricValue envelopes. Orders' change is their value's; count_change is the number of orders'.",
             "items": {
               "additionalProperties": true,
               "type": "object"
@@ -20806,8 +20819,14 @@
             "title": "Numbers",
             "type": "array"
           },
+          "post_sales": {
+            "additionalProperties": true,
+            "description": "What each post brought in yesterday: orders whose last visit came through a tracked link made for that planned post, with posts_with_links (how many posts have such a link; the others cannot be credited).",
+            "title": "Post Sales",
+            "type": "object"
+          },
           "posts": {
-            "description": "Yesterday's published posts, most seen first, each with its impressions as a MetricValue (unavailable until the platform sends them).",
+            "description": "Yesterday's published posts, most seen first, each with its impressions as a MetricValue (unavailable until the platform sends them) and its first picture_version_id (null for a video or text post).",
             "items": {
               "additionalProperties": true,
               "type": "object"
@@ -20851,6 +20870,7 @@
           "numbers",
           "posts",
           "sales_by_channel",
+          "post_sales",
           "waiting",
           "actions",
           "made_at"
@@ -52584,7 +52604,8 @@
               "research_question",
               "weekly_review",
               "ai_search_check",
-              "approval_digest"
+              "approval_digest",
+              "daily_grow"
             ],
             "title": "Kind",
             "type": "string"
@@ -52776,7 +52797,8 @@
               "research_question",
               "weekly_review",
               "ai_search_check",
-              "approval_digest"
+              "approval_digest",
+              "daily_grow"
             ],
             "title": "Kind",
             "type": "string"
@@ -52887,7 +52909,8 @@
               "research_question",
               "weekly_review",
               "ai_search_check",
-              "approval_digest"
+              "approval_digest",
+              "daily_grow"
             ],
             "title": "Key",
             "type": "string"
@@ -52980,7 +53003,8 @@
               "research_question",
               "weekly_review",
               "ai_search_check",
-              "approval_digest"
+              "approval_digest",
+              "daily_grow"
             ],
             "title": "Kind",
             "type": "string"
@@ -59938,6 +59962,19 @@
             ],
             "title": "Archived At"
           },
+          "calendar_entry_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The planned post it was made for.",
+            "title": "Calendar Entry Id"
+          },
           "campaign_id": {
             "anyOf": [
               {
@@ -60036,6 +60073,7 @@
           "destination",
           "go_url",
           "campaign_id",
+          "calendar_entry_id",
           "on_bio",
           "status",
           "clicks",
@@ -69169,6 +69207,19 @@
       "mos__paylinks__links__LinkIn": {
         "additionalProperties": false,
         "properties": {
+          "calendar_entry_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The planned post it is for: orders that come through it are that post's (the morning page's \"what each post brought in\").",
+            "title": "Calendar Entry Id"
+          },
           "campaign_id": {
             "anyOf": [
               {
@@ -121928,7 +121979,7 @@
         ]
       },
       "post": {
-        "description": "Make a link. 422 ``invalid_url`` (HTTPS only), ``unknown_campaign``; 409\n``bio_full``.",
+        "description": "Make a link. 422 ``invalid_url`` (HTTPS only), ``unknown_campaign``,\n``unknown_calendar_entry``; 409\n``bio_full``.",
         "operationId": "create_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links_post",
         "parameters": [
           {

@@ -55,6 +55,7 @@ const ICON: Record<KindKey, ArtName> = {
   weekly_review: "list-checks",
   ai_search_check: "bot",
   approval_digest: "mail",
+  daily_grow: "scroll-text",
 };
 
 const CADENCE_LABEL: Record<Cadence, string> = { daily: "Every day", weekly: "Every week", monthly: "Every month" };

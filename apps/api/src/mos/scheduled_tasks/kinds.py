@@ -1,6 +1,6 @@
 """The catalogue of scheduled task kinds (v1). Each calls existing services only, as the
-person the task runs as. Only ``approval_digest`` has an external side effect, and it asks
-the Action Gateway for it:
+person the task runs as. Only ``approval_digest`` and ``daily_grow`` have an external side
+effect, and they ask the Action Gateway for it:
 
 - ``results_report``: a saved summary of the brand's KPIs for the last whole week or month,
   each computed by measurement (``measurement.service.calculate_kpi``, the same function as
@@ -17,6 +17,9 @@ the Action Gateway for it:
 - ``approval_digest``: the person's own daily email of what waits for their approval
   (``notices.digest.queue``, backlog I.1.3): made only when something waits, once a day, and
   sent only if the gateway allows ``email.approval_digest``; the connector worker sends it.
+- ``daily_grow``: the person's own morning email of The Daily Grow, the brand's page of
+  yesterday's numbers and what to do today (``notices.daily_grow.queue``): once a day, sent
+  only if the gateway allows ``email.daily_grow``; the connector worker sends it.
 
 Each kind names the permission that its manual route needs; creating, changing or running a
 task of that kind needs it, and the person it runs as must still have it when it runs. It
@@ -45,6 +48,7 @@ from mos.measurement import service as measurement
 from mos.measurement.models import DataSource
 from mos.measurement.registry import registry
 from mos.measurement.values import MetricValue
+from mos.notices import daily_grow as daily_grow_notices
 from mos.notices import digest as approval_digests
 from mos.objectives import service as objectives
 from mos.objectives.models import BusinessObjective
@@ -59,6 +63,7 @@ KindKey = Literal[
     "weekly_review",
     "ai_search_check",
     "approval_digest",
+    "daily_grow",
 ]
 # The weekly review's rule (mos.orchestration.weekly_review): the KPIs the brand's
 # objectives target, else these.
@@ -126,6 +131,10 @@ class TrendCheckParams(BaseModel):
 
 
 class WeeklyReviewParams(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class DailyGrowParams(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
@@ -458,6 +467,22 @@ async def _approval_digest(rc: RunContext) -> Outcome:
     )
 
 
+def _can_email() -> bool:
+    return can_send("email")
+
+
+async def _daily_grow(rc: RunContext) -> Outcome:
+    row = await daily_grow_notices.queue(
+        rc.session, rc.ctx, rc.task.brand_id, web_url=get_settings().web_base
+    )
+    return Outcome(
+        "Made this morning's Daily Grow. It goes to the email address you sign in with.",
+        "daily_grow_notice",
+        row.id,
+        {"day": row.day.isoformat()},
+    )
+
+
 def _digest_title(params: BaseModel, _cadence: str) -> str:
     assert isinstance(params, ApprovalDigestParams)  # noqa: S101 (the kind's own model)
     return (
@@ -555,6 +580,24 @@ CATALOGUE: Final[dict[str, Kind]] = {
             # needs the assistant's eval set changed and run again (not done).
             by_chat=False,
             available=_can_send_notices,
+            one_each=True,
+        ),
+        Kind(
+            key="daily_grow",
+            name="The Daily Grow by email",
+            description="Your business on one page, every morning, in your inbox: yesterday's "
+            "numbers, money and sales, what waits for you and what to do today. Best at 8 am.",
+            permission="analytics.read",
+            # Someone's own email: an owner or admin managing the team may stop it.
+            others="members.manage",
+            department="analytics",
+            params=DailyGrowParams,
+            title=lambda _p, _c: "The Daily Grow by email",
+            run=_daily_grow,
+            nothing_to_do=frozenset({"already_made"}),
+            # Turned on from The Daily Grow's own page.
+            by_chat=False,
+            available=_can_email,
             one_each=True,
         ),
     )

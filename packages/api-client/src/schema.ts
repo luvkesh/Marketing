@@ -11350,7 +11350,8 @@ export interface paths {
         put?: never;
         /**
          * Create Tracked Link
-         * @description Make a link. 422 ``invalid_url`` (HTTPS only), ``unknown_campaign``; 409
+         * @description Make a link. 422 ``invalid_url`` (HTTPS only), ``unknown_campaign``,
+         *     ``unknown_calendar_entry``; 409
          *     ``bio_full``.
          */
         post: operations["create_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links_post"];
@@ -15815,6 +15816,11 @@ export interface components {
             outcome?: components["schemas"]["ApprovalOutcomeOut"] | null;
             /** Payload Hash */
             payload_hash: string;
+            /**
+             * Picture Version Id
+             * @description The first picture of what it would post (an asset version, shown as a thumbnail through its download link). Null when it posts no picture.
+             */
+            picture_version_id?: string | null;
             /** Required Permission */
             required_permission: string;
             /**
@@ -22155,14 +22161,21 @@ export interface components {
             method: string;
             /**
              * Numbers
-             * @description KPIs, ad spend and orders: each with key, kind, label and its numbers for yesterday and day_before (and the change) as MetricValue envelopes.
+             * @description KPIs, ad spend and orders: each with key, kind, label and its numbers for yesterday and day_before (and the change) as MetricValue envelopes. Orders' change is their value's; count_change is the number of orders'.
              */
             numbers: {
                 [key: string]: unknown;
             }[];
             /**
+             * Post Sales
+             * @description What each post brought in yesterday: orders whose last visit came through a tracked link made for that planned post, with posts_with_links (how many posts have such a link; the others cannot be credited).
+             */
+            post_sales: {
+                [key: string]: unknown;
+            };
+            /**
              * Posts
-             * @description Yesterday's published posts, most seen first, each with its impressions as a MetricValue (unavailable until the platform sends them).
+             * @description Yesterday's published posts, most seen first, each with its impressions as a MetricValue (unavailable until the platform sends them) and its first picture_version_id (null for a video or text post).
              */
             posts: {
                 [key: string]: unknown;
@@ -34937,7 +34950,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest" | "daily_grow";
             /** Kind Name */
             kind_name: string;
             /** Last Run At */
@@ -35008,7 +35021,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest" | "daily_grow";
             /**
              * Params
              * @description As the kind's params_schema describes.
@@ -35063,7 +35076,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest";
+            key: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest" | "daily_grow";
             /** Name */
             name: string;
             /**
@@ -35117,7 +35130,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest" | "daily_grow";
             /** Kind Name */
             kind_name: string;
             /** Last Run At */
@@ -37916,6 +37929,11 @@ export interface components {
         TrackedLinkOut: {
             /** Archived At */
             archived_at: string | null;
+            /**
+             * Calendar Entry Id
+             * @description The planned post it was made for.
+             */
+            calendar_entry_id: string | null;
             /** Campaign Id */
             campaign_id: string | null;
             /**
@@ -41547,6 +41565,11 @@ export interface components {
         };
         /** LinkIn */
         mos__paylinks__links__LinkIn: {
+            /**
+             * Calendar Entry Id
+             * @description The planned post it is for: orders that come through it are that post's (the morning page's "what each post brought in").
+             */
+            calendar_entry_id?: string | null;
             /** Campaign Id */
             campaign_id?: string | null;
             /**

@@ -602,6 +602,6 @@ async def test_a_deployment_with_no_notice_sender_offers_no_digest(
     assert hosted.notice_sender is None
     monkeypatch.setattr(task_kinds, "get_settings", lambda: hosted)
     kinds_now = (await client.get(f"{url}/scheduled-task-kinds", headers=auth(org.owner))).json()
-    assert {k["key"] for k in kinds_now if not k["available"]} == {"approval_digest"}
+    assert {k["key"] for k in kinds_now if not k["available"]} == {"approval_digest", "daily_grow"}
     r = await client.post(f"{url}/scheduled-tasks", json=DAILY, headers=auth(org.owner))
     assert (r.status_code, r.json()["code"]) == (409, "kind_not_set_up")

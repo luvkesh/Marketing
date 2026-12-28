@@ -28,6 +28,8 @@ def test_the_approval_digests_come_on_their_own_channel() -> None:
     # notices/digest.py asks each with channel "email" or "whatsapp".
     assert ACTION_TYPES["email.approval_digest"].channels == frozenset({"email"})
     assert ACTION_TYPES["whatsapp.approval_digest"].channels == frozenset({"whatsapp"})
+    # notices/daily_grow.py asks it with channel "email".
+    assert ACTION_TYPES["email.daily_grow"].channels == frozenset({"email"})
 
 
 def test_a_calendar_revision_carries_its_entrys_channel() -> None:

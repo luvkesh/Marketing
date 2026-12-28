@@ -1,0 +1,15 @@
+key: calls_booked
+version: 1
+name: Calls booked
+category: leads
+unit: count
+direction: higher_is_better
+formula: calls_booked
+inputs:
+  calls_booked: count
+aggregation: sum
+cross_channel_sum_allowed: true
+classification: measured
+decimals: 0
+notes: >-
+  Calls booked with leads that day that are still booked; a cancelled call no longer counts.

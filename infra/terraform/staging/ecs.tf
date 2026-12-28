@@ -1,12 +1,19 @@
 resource "aws_ecs_cluster" "main" {
   name = var.name
+  # Container Insights adds paid CloudWatch metrics per task; the free ECS CPU and memory
+  # charts stay. Turned off to save cost before launch (owner, 2026-12-28).
   setting {
     name  = "containerInsights"
-    value = "enabled"
+    value = var.container_insights ? "enabled" : "disabled"
   }
   service_connect_defaults {
     namespace = aws_service_discovery_http_namespace.main.arn
   }
+}
+
+resource "aws_ecs_cluster_capacity_providers" "main" {
+  cluster_name       = aws_ecs_cluster.main.name
+  capacity_providers = ["FARGATE", "FARGATE_SPOT"]
 }
 
 # Services find each other by name (api, clamav) through ECS Service Connect.
@@ -48,7 +55,7 @@ resource "aws_iam_role_policy" "execution_secrets" {
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
-      { Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = [for s in aws_secretsmanager_secret.app : s.arn] },
+      { Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = aws_secretsmanager_secret.bundle.arn },
       { Effect = "Allow", Action = "kms:Decrypt", Resource = aws_kms_key.main.arn },
     ]
   })
@@ -148,7 +155,8 @@ resource "aws_iam_role" "web" {
 locals {
   api_image = "${aws_ecr_repository.app["api"].repository_url}:${var.image_tag}"
   web_image = "${aws_ecr_repository.app["web"].repository_url}:${var.image_tag}"
-  secret    = { for k, s in aws_secretsmanager_secret.app : k => s.arn }
+  # Every secret is a key of one Secrets Manager secret (ECS reads one key: "<arn>:<key>::").
+  secret = { for k in local.secret_names : k => "${aws_secretsmanager_secret.bundle.arn}:${k}::" }
   logs = { for k, g in aws_cloudwatch_log_group.service : k => {
     logDriver = "awslogs"
     options   = { "awslogs-group" = g.name, "awslogs-region" = var.region, "awslogs-stream-prefix" = k }
@@ -287,7 +295,7 @@ resource "aws_ecs_task_definition" "api" {
   task_role_arn            = aws_iam_role.api.arn
   runtime_platform {
     operating_system_family = "LINUX"
-    cpu_architecture        = "X86_64"
+    cpu_architecture        = var.cpu_architecture
   }
   container_definitions = jsonencode([{
     name         = "api"
@@ -327,11 +335,15 @@ resource "aws_ecs_task_definition" "api" {
 resource "aws_ecs_task_definition" "migrate" {
   family                   = "${var.name}-migrate"
   requires_compatibilities = ["FARGATE"]
-  network_mode             = "awsvpc"
-  cpu                      = 256
-  memory                   = 512
-  execution_role_arn       = aws_iam_role.execution.arn
-  task_role_arn            = aws_iam_role.api.arn
+  runtime_platform {
+    operating_system_family = "LINUX"
+    cpu_architecture        = var.cpu_architecture
+  }
+  network_mode       = "awsvpc"
+  cpu                = 256
+  memory             = 512
+  execution_role_arn = aws_iam_role.execution.arn
+  task_role_arn      = aws_iam_role.api.arn
   container_definitions = jsonencode([{
     name      = "migrate"
     image     = local.api_image
@@ -366,11 +378,15 @@ resource "aws_ecs_task_definition" "migrate" {
 resource "aws_ecs_task_definition" "web" {
   family                   = "${var.name}-web"
   requires_compatibilities = ["FARGATE"]
-  network_mode             = "awsvpc"
-  cpu                      = 512
-  memory                   = 1024
-  execution_role_arn       = aws_iam_role.execution.arn
-  task_role_arn            = aws_iam_role.web.arn
+  runtime_platform {
+    operating_system_family = "LINUX"
+    cpu_architecture        = var.cpu_architecture
+  }
+  network_mode       = "awsvpc"
+  cpu                = 512
+  memory             = 1024
+  execution_role_arn = aws_iam_role.execution.arn
+  task_role_arn      = aws_iam_role.web.arn
   container_definitions = jsonencode([{
     name         = "web"
     image        = local.web_image
@@ -404,9 +420,11 @@ resource "aws_ecs_task_definition" "clamav" {
   family                   = "${var.name}-clamav"
   requires_compatibilities = ["FARGATE"]
   network_mode             = "awsvpc"
-  cpu                      = 1024
-  memory                   = 4096 # signatures need about 3 GiB
-  execution_role_arn       = aws_iam_role.execution.arn
+  # Half a vCPU is enough to scan; the signatures need about 3 GiB. The official image is
+  # built for x86 only, so this task stays X86_64 (the default) whatever cpu_architecture is.
+  cpu                = 512
+  memory             = 4096
+  execution_role_arn = aws_iam_role.execution.arn
   container_definitions = jsonencode([{
     name             = "clamav"
     image            = var.clamav_image
@@ -427,7 +445,7 @@ resource "aws_ecs_task_definition" "worker" {
   task_role_arn            = each.value.role
   runtime_platform {
     operating_system_family = "LINUX"
-    cpu_architecture        = "X86_64"
+    cpu_architecture        = var.cpu_architecture
   }
   container_definitions = jsonencode([{
     name        = each.key
@@ -537,7 +555,14 @@ resource "aws_ecs_service" "worker" {
   cluster         = aws_ecs_cluster.main.id
   task_definition = aws_ecs_task_definition.worker[each.key].arn
   desired_count   = var.worker_desired_count
-  launch_type     = "FARGATE"
+  # Workers and the relay may run on Spot: when AWS takes a task back (2 minutes' warning,
+  # SIGTERM), Temporal hands its work to the next task, so the work is delayed, never lost.
+  capacity_provider_strategy {
+    capacity_provider = var.workers_on_spot ? "FARGATE_SPOT" : "FARGATE"
+    weight            = 1
+  }
+  # AWS needs a new deployment to move a service to another capacity provider.
+  force_new_deployment = true
   deployment_circuit_breaker {
     enable   = true
     rollback = true
@@ -551,4 +576,5 @@ resource "aws_ecs_service" "worker" {
   # Calls clamav by name; offers nothing itself.
   service_connect_configuration { enabled = true }
   lifecycle { ignore_changes = [task_definition] }
+  depends_on = [aws_ecs_cluster_capacity_providers.main]
 }

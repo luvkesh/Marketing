@@ -1,12 +1,14 @@
+import { Hand, Link2, MousePointerClick, ShieldCheck, Users } from "lucide-react";
 import type { CSSProperties } from "react";
 
-import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Card, Disclosure, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
 import { ChannelTile } from "@/components/channel-logo";
 import { ConfirmAction } from "@/components/confirm-action";
 import { SharePanel } from "@/components/share-panel";
+import { initials } from "@/lib/ads";
 import { api, data } from "@/lib/api";
 import { count } from "@/lib/numbers";
 import { can, rightsIn } from "@/lib/roles";
@@ -62,6 +64,7 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
   const offered = new Set(packs.map((p) => p.adaptation_id));
   const choosable = approved.filter((a) => !offered.has(a.id));
 
+  const allDemo = packs.length > 0 && packs.every((p) => p.data_realm === "demo");
   return (
     <>
       <PageHeader
@@ -99,11 +102,25 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
         <h2 id="your-choice" className="font-medium">
           {me.joined ? "You are sharing" : "Share posts from your own accounts?"}
         </h2>
-        <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
-          <li>It is your choice. Nobody can join for you, and you can stop at any time.</li>
-          <li>Nothing is ever posted for you, and none of your accounts is connected. You choose a post, change the words if you like, and post it yourself.</li>
-          <li>You get your own link for each post. The team sees how many clicks your links got, and how often you opened a share screen.</li>
+        {me.joined ? null : (
+        <ul className="mos-quiet-rows">
+          {(
+            [
+              [Hand, "Your choice", "Nobody can join for you, and you can stop at any time."],
+              [ShieldCheck, "You post it yourself", "Nothing is posted for you and none of your accounts is connected. Change the words if you like."],
+              [Link2, "Your own link", "The team sees your links' clicks and how often you opened a share screen."],
+            ] as const
+          ).map(([Icon, head, body]) => (
+            <li key={head} className="mos-quiet-row">
+              <Icon className="size-6 text-accent" aria-hidden="true" />
+              <span className="min-w-0">
+                <span className="mos-quiet-row-head block">{head}</span>
+                <span className="text-[0.8125rem] text-fg-muted">{body}</span>
+              </span>
+            </li>
+          ))}
         </ul>
+        )}
         <div>
           {me.joined ? (
             <ActionForm action={setJoined.bind(null, org, brand, false)} submitLabel="Stop sharing" pendingLabel="Leaving…" variant="secondary" />
@@ -115,9 +132,16 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
       </Card>
 
       <Card role="region" aria-labelledby="posts" className="mb-4 flex flex-col gap-3">
-        <h2 id="posts" className="font-medium">
-          Posts to share
-        </h2>
+        <div className="flex items-center gap-2">
+          <h2 id="posts" className="font-medium">
+            Posts to share
+          </h2>
+          {allDemo ? (
+            <span className="mos-tag" data-tone="demo">
+              Sample posts
+            </span>
+          ) : null}
+        </div>
         {canOffer ? (
           <Disclosure label="Offer a post to the team" openLabel="Hide the offer form" keepMounted defaultOpen={packs.length === 0}>
             <div className="flex flex-col gap-3 pt-2">
@@ -159,11 +183,9 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
           </Disclosure>
         ) : null}
         {packs.length === 0 ? (
-          <EmptyState title="No posts to share yet">
-            {canOffer ? "Offer an approved post above." : "Posts your team offers appear here."}
-          </EmptyState>
+          <p className="mos-quiet">{canOffer ? "No posts to share yet. Offer an approved post above." : "No posts to share yet. Posts your team offers appear here."}</p>
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-testid="share-packs">
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="share-packs">
             {packs.map((p) => {
               const picture = p.asset_version_ids[0] ? `/o/${org}/b/${brand}/assets/versions/${p.asset_version_ids[0]}/file` : null;
               return (
@@ -187,15 +209,17 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <ChannelTile channel={p.channel} size={20} />
                     <span className="min-w-0 font-medium wrap-anywhere">{p.title}</span>
-                    {p.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+                    {p.data_realm === "demo" && !allDemo ? <Badge tone="warning">Demo data</Badge> : null}
                   </div>
-                  <p className="line-clamp-4 text-sm whitespace-pre-line wrap-anywhere">{p.message || "No words suggested."}</p>
+                  <p className="line-clamp-2 text-sm text-fg-muted wrap-anywhere">{wordsAfterTitle(p.message, p.title) || "No words suggested."}</p>
                   <p className="flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem] text-fg-muted">
-                    <span>
-                      <span className="font-semibold text-fg tabular-nums">{count(p.team_clicks)}</span> {p.team_clicks === 1 ? "click" : "clicks"}
+                    <span className="inline-flex items-center">
+                      <MousePointerClick className="mos-figure-icon" aria-hidden="true" />
+                      <span className="font-semibold text-fg tabular-nums">{count(p.team_clicks)}</span>&nbsp;{p.team_clicks === 1 ? "click" : "clicks"}
                     </span>
-                    <span>
-                      <span className="font-semibold text-fg tabular-nums">{count(p.team_sharers)}</span>{" "}
+                    <span className="inline-flex items-center">
+                      <Users className="mos-figure-icon" aria-hidden="true" />
+                      <span className="font-semibold text-fg tabular-nums">{count(p.team_sharers)}</span>&nbsp;
                       {p.team_sharers === 1 ? "person shared" : "people shared"}
                     </span>
                     {p.my_link ? (
@@ -204,16 +228,16 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
                       </span>
                     ) : null}
                   </p>
-                  <p className="text-[0.8125rem] text-fg-muted wrap-anywhere">
-                    Links lead to {shortAddress(p.url)}.
+                  <p className="flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem] text-fg-muted wrap-anywhere">
+                    <span className="inline-flex items-center">
+                      <Link2 className="mos-figure-icon" aria-hidden="true" />
+                      <span className="sr-only">Links lead to </span>
+                      {shortAddress(p.url)}
+                    </span>
                     {p.post_url ? (
-                      <>
-                        {" "}
-                        <a className="text-accent hover:underline" href={p.post_url} target="_blank" rel="noreferrer">
-                          See the post on {p.channel}
-                        </a>
-                        .
-                      </>
+                      <a className="text-accent hover:underline" href={p.post_url} target="_blank" rel="noreferrer">
+                        See the post
+                      </a>
                     ) : null}
                   </p>
                   {!me.joined ? null : p.my_link ? (
@@ -248,15 +272,15 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
             The last {BOARD_DAYS} days: {count(board.total_clicks)} {board.total_clicks === 1 ? "click" : "clicks"} on the team&apos;s own links.
           </p>
           {board.people.length === 0 ? (
-            <EmptyState title="Nobody has shared yet">People appear here once they take their own link for a post.</EmptyState>
+            <p className="mos-quiet">Nobody has shared yet. People appear here once they take their own link for a post.</p>
           ) : (
             <ol className="flex flex-col gap-3" data-testid="share-board">
               {board.people.map((row, i) => {
                 const most = Math.max(1, board.people[0]?.clicks ?? 1);
                 return (
-                  <li key={row.user_id} className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 sm:grid-cols-[2rem_minmax(8rem,14rem)_minmax(0,1fr)_auto]">
-                    <span className="text-lg font-semibold tabular-nums text-fg-muted" aria-label={`Number ${i + 1}`}>
-                      {i + 1}
+                  <li key={row.user_id} className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 sm:grid-cols-[2.5rem_minmax(8rem,14rem)_minmax(0,1fr)_auto]">
+                    <span className="mos-avatar" data-hue={String(i % 6)} aria-label={`Number ${i + 1}`}>
+                      {initials(row.name)}
                     </span>
                     <span className="min-w-0 font-medium wrap-anywhere">
                       {row.name}
@@ -277,13 +301,21 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
               })}
             </ol>
           )}
-          <p className="text-[0.8125rem] text-fg-muted">
-            Clicks are counted by us each time someone opens a person&apos;s link; previews that apps draw are not counted, but one
-            person opening a link twice counts twice. Opening a share screen is not posting: we never learn whether a post went out.
-            Only people who took a link are listed.
-          </p>
+          <Disclosure label="How clicks are counted">
+            <p className="pt-2 text-[0.8125rem] text-fg-muted">
+              Clicks are counted by us each time someone opens a person&apos;s link; previews that apps draw are not counted, but one
+              person opening a link twice counts twice. Opening a share screen is not posting: we never learn whether a post went out.
+              Only people who took a link are listed.
+            </p>
+          </Disclosure>
         </Card>
       ) : null}
     </>
   );
+}
+
+/** A post's words without its first line when that line is already the card's name. */
+function wordsAfterTitle(message: string, title: string): string {
+  const [first, ...rest] = message.trim().split("\n");
+  return first?.trim() === title.trim() ? rest.join(" ").trim() : message;
 }

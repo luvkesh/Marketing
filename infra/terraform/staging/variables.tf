@@ -125,8 +125,15 @@ variable "vpc_cidr" {
 }
 
 variable "db_instance_class" {
-  type    = string
-  default = "db.t4g.medium"
+  description = "db.t4g.small (2 GiB) before launch (owner, 2026-12-28). A change applies at once, with 5-10 minutes of downtime: take a snapshot first (infra workflow input snapshot)."
+  type        = string
+  default     = "db.t4g.small"
+}
+
+variable "nat_instance_type" {
+  description = "The NAT instance's size (network.tf). t4g.micro: about USD 6 a month; ECR layers and S3 skip it through the S3 endpoint."
+  type        = string
+  default     = "t4g.micro"
 }
 
 variable "redis_node_type" {
@@ -223,9 +230,31 @@ variable "media_elevenlabs_api_key" {
 }
 
 variable "api_desired_count" {
-  description = "Copies of the API behind the load balancer. Two keep it answering while one restarts or is replaced in a deploy, and double what it can serve. Each copy is its own half-vCPU task, so more worker processes inside one task would add nothing. The owner asked for two on 2026-12-20."
+  description = "Copies of the API behind the load balancer. A deploy starts the new copy before it stops the old one, so one copy has no gap in a deploy; a crash means 1-2 minutes without the signed-in app. Two double what it can serve. The owner asked for two on 2026-12-20, then for one until launch on 2026-12-28 to save cost: set 2 again before launch."
   type        = number
-  default     = 2
+  default     = 1
+}
+
+variable "cpu_architecture" {
+  description = "X86_64 or ARM64 (Graviton, about 45% cheaper on Fargate). Must match the images the deploy workflow builds (it builds on an ARM runner for ARM64). ClamAV stays X86_64."
+  type        = string
+  default     = "ARM64"
+  validation {
+    condition     = contains(["X86_64", "ARM64"], var.cpu_architecture)
+    error_message = "cpu_architecture is X86_64 or ARM64."
+  }
+}
+
+variable "workers_on_spot" {
+  description = "Run the worker pools and the outbox relay on Fargate Spot (about 70% cheaper; AWS may take a task back with 2 minutes' warning, and Temporal retries its work)."
+  type        = bool
+  default     = true
+}
+
+variable "container_insights" {
+  description = "CloudWatch Container Insights on the cluster (paid metrics per task)."
+  type        = bool
+  default     = false
 }
 
 variable "worker_desired_count" {

@@ -56,8 +56,10 @@ from mos.integrations.credentials import CredentialAccess
 from mos.integrations.service import TokenConfig
 from mos.leads import api as lead_signals
 from mos.leads import crm as crm_syncs
+from mos.leads import funnel as lead_funnel
 from mos.leads import hunter as lead_hunter
 from mos.listing import service as listing_updates
+from mos.measurement import lead_readings
 from mos.measurement import orders as order_readings
 from mos.measurement import service as measurement
 from mos.optimization import outcomes as optimization_outcomes
@@ -2430,14 +2432,21 @@ class GaveUpActivities:
             await mark(session, ctx, item_id)
 
 
+# The days each round's funnel readings bring up to date, as for orders.
+LEAD_READING_DAYS: Final = 90
+
+
 @dataclass
 class LeadHuntActivities:
     """Lead Hunter's scheduled pass (``mos.leads.hunter``): database work only,
     orchestration pool. ``due`` lists the organizations with something new or a follow-up
-    due; ``round`` hunts each of their brands and sends the follow-up alerts that are due.
-    Running it again finds nothing new and alerts nobody twice."""
+    due; ``round`` hunts each of their brands, sends the follow-up alerts that are due and
+    brings each brand's funnel readings on Results up to date (``mos.leads.funnel`` counts,
+    ``mos.measurement.lead_readings`` records the last ``LEAD_READING_DAYS`` and today).
+    Running it again finds nothing new, alerts nobody twice and writes no reading."""
 
     maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
 
     @activity.defn(name="lead_hunts_due")
     async def due(self) -> DueOrganizations:
@@ -2448,8 +2457,25 @@ class LeadHuntActivities:
     async def round(self, org_id: UUID) -> LeadHuntsRound:
         ctx = _system(org_id)
         async with tenant_session(ctx, self.maker) as session:
-            done = await lead_hunter.round_(session, ctx, datetime.now(UTC))
-        return LeadHuntsRound(brands=done.brands, found=done.found, alerted=done.alerted)
+            now = datetime.now(UTC)
+            done = await lead_hunter.round_(session, ctx, now)
+            readings = 0
+            for brand_id, realm in await lead_funnel.funnel_brands(session):
+                if realm not in ("live", "demo"):
+                    continue
+                kind: Literal["live", "demo"] = "demo" if realm == "demo" else "live"
+                zone_name = await session.scalar(select(Brand.timezone).where(Brand.id == brand_id))
+                zone = known_zone(zone_name or "UTC")
+                last = now.astimezone(zone).date()
+                first = last - timedelta(days=LEAD_READING_DAYS)
+                days = await lead_funnel.funnel_days(session, brand_id, first, last, zone.key, kind)
+                recorded = await lead_readings.record(
+                    session, ctx, self.store, brand_id, kind, first, last, days
+                )
+                readings += recorded.written
+        return LeadHuntsRound(
+            brands=done.brands, found=done.found, alerted=done.alerted, readings=readings
+        )
 
 
 # The days each round brings up to date: the Money page's longest window and today.

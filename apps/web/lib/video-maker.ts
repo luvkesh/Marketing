@@ -45,14 +45,18 @@ export const SCENE_CAMERAS = ["static", "pan", "slow_push_in", "handheld", "pull
 export const FORMAT_LABEL: Record<FormatId, string> = {
   shorts: "YouTube Shorts",
   reel: "Instagram Reel",
+  tiktok: "TikTok",
   post: "Instagram post",
+  linkedin: "LinkedIn",
   square: "Square",
 };
 
 export const FORMAT_HINT: Record<FormatId, string> = {
   shorts: "Tall, 1080 × 1920",
   reel: "Tall, 1080 × 1920",
+  tiktok: "Tall, 1080 × 1920",
   post: "Portrait, 1080 × 1350",
+  linkedin: "Portrait, 1080 × 1350",
   square: "Square, 1080 × 1080",
 };
 
@@ -163,6 +167,8 @@ export function storyboardFrom(form: FormData): Storyboard {
       palette: palette.length ? palette : ["#FFFFFF"],
       tonality: get(form, "tonality"),
       music_mood: optional(form, "music_mood"),
+      // On unless the form showed the box and it was left unticked.
+      captions: get(form, "captions_asked") ? on(form, "captions") : true,
     },
     hook: {
       kind: pick(get(form, "hook_kind"), HOOK_KINDS, "question"),
@@ -327,4 +333,28 @@ export function choicesOf(
 export const UNWRITTEN = "Planned by the AI";
 export function wordsOnScreen(words: string | null | undefined): string {
   return !words || words.trim() === UNWRITTEN ? "" : words;
+}
+
+/** Why a video of a planned week did not start, in words (codes from POST /video-projects/week/make). */
+export function heldReason(code: string): string {
+  switch (code) {
+    case "plan_not_ready":
+      return "a check stops the plan";
+    case "no_video_provider":
+    case "no_talking_provider":
+    case "no_own_voice_provider":
+    case "no_voice_provider":
+      return "video making is not turned on here yet";
+    case "presenter_archived":
+      return "the person in it is no longer in use";
+    default:
+      return "it could not be started";
+  }
+}
+
+/** A planned day (YYYY-MM-DD) in words: "Tuesday, 29 Dec". */
+export function plannedDay(iso: string): string {
+  return new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" }).format(
+    new Date(`${iso}T00:00:00Z`),
+  );
 }

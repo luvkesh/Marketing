@@ -31,7 +31,7 @@ engine like any other.
 import hashlib
 import json
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Final
 from uuid import UUID
 
@@ -43,7 +43,16 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.core.storage import ObjectStore
-from mos.creative import assets, generations, licences, video_cut, video_plan, videos, voices
+from mos.creative import (
+    assets,
+    generations,
+    licences,
+    video_cut,
+    video_plan,
+    video_script,
+    videos,
+    voices,
+)
 from mos.creative.models import AssetVersion, CreativeAsset
 from mos.creative.video_maker_models import (
     FORMAT_IDS,
@@ -616,6 +625,106 @@ async def create_project(
     return row
 
 
+MAX_WEEK: Final = 7
+
+
+async def plan_week(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    *,
+    scripts: list[str],
+    presenter_id: UUID,
+    formats: list[str],
+    start_on: date,
+    language: str = "en-IN",
+) -> list[VideoProject]:
+    """One talking video a day from the person's scripts (``video_script.from_script``),
+    each a draft planned for its day, starring ``presenter_id``. Nothing is made yet: each
+    plan is checked like any other, and made from its page or with ``make_week``."""
+    kept = [" ".join(s.split()) for s in scripts if s.strip()]
+    if not 1 <= len(kept) <= MAX_WEEK:
+        raise ProblemError(422, "validation_failed", f"give 1 to {MAX_WEEK} scripts")
+    if language not in voices.LANGUAGES:
+        raise ProblemError(422, "validation_failed", "voice-overs are not made in that language")
+    person = await get_presenter(session, brand_id, presenter_id)
+    if person.status != "active":
+        raise ProblemError(409, "presenter_archived", "choose a person who is still in use")
+    plans: list[tuple[str, video_plan.Storyboard, int]] = []
+    for i, script in enumerate(kept):
+        try:
+            board, seconds = video_script.from_script(script, language=language)
+        except video_script.ScriptTooLongError as exc:
+            raise ProblemError(
+                422,
+                "script_too_long",
+                f"script {i + 1} is too long for one video ({exc}); split it in two",
+                {"index": i},
+            ) from None
+        except ValueError:
+            raise ProblemError(
+                422, "validation_failed", f"script {i + 1} needs a few words", {"index": i}
+            ) from None
+        plans.append((script, board, seconds))
+    made: list[VideoProject] = []
+    for i, (script, board, seconds) in enumerate(plans):
+        day = start_on + timedelta(days=i)
+        row = await create_project(
+            session, ctx, brand_id,
+            title=video_script.title_of(script),
+            target_seconds=seconds, formats=formats, storyboard=board, presenter_id=presenter_id,
+        )  # fmt: skip
+        row.planned_for = day
+        made.append(row)
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "video_project.week_planned",
+        "brand",
+        brand_id,
+        {
+            "projects": [str(r.id) for r in made],
+            "presenter_id": str(presenter_id),
+            "start_on": start_on.isoformat(),
+        },
+    )
+    return made
+
+
+@dataclass(frozen=True)
+class WeekMade:
+    started: list[UUID]
+    # Each video that did not start, with the reason's code.
+    held: list[tuple[UUID, str]]
+
+
+async def make_week(
+    session: AsyncSession,
+    ctx: OrgContext,
+    media: MediaGateway | None,
+    brand_id: UUID,
+    project_ids: list[UUID],
+) -> WeekMade:
+    """Starts making each video whose plan nothing blocks; the rest are held with the
+    reason, and nothing of a held one is changed."""
+    if not 1 <= len(set(project_ids)) <= MAX_WEEK:
+        raise ProblemError(422, "validation_failed", f"give 1 to {MAX_WEEK} videos")
+    started: list[UUID] = []
+    held: list[tuple[UUID, str]] = []
+    for project_id in dict.fromkeys(project_ids):
+        try:
+            async with session.begin_nested():
+                await make(session, ctx, media, brand_id, project_id)
+        except ProblemError as problem:
+            if problem.status == 404:
+                raise
+            held.append((project_id, problem.code))
+            continue
+        started.append(project_id)
+    return WeekMade(started, held)
+
+
 async def get_project(session: AsyncSession, brand_id: UUID, project_id: UUID) -> VideoProject:
     row = await session.get(VideoProject, project_id)
     if row is None or row.brand_id != brand_id:
@@ -624,15 +733,37 @@ async def get_project(session: AsyncSession, brand_id: UUID, project_id: UUID) -
 
 
 async def list_projects(
-    session: AsyncSession, brand_id: UUID, *, limit: int = 50
+    session: AsyncSession, brand_id: UUID, *, limit: int = 50, presenter_id: UUID | None = None
 ) -> list[VideoProject]:
+    query = select(VideoProject).where(VideoProject.brand_id == brand_id)
+    if presenter_id is not None:
+        query = query.where(VideoProject.presenter_id == presenter_id)
     rows = await session.scalars(
-        select(VideoProject)
-        .where(VideoProject.brand_id == brand_id)
-        .order_by(VideoProject.created_at.desc(), VideoProject.id.desc())
-        .limit(min(limit, MAX_LIST))
+        query.order_by(VideoProject.created_at.desc(), VideoProject.id.desc()).limit(
+            min(limit, MAX_LIST)
+        )
     )
     return list(rows)
+
+
+async def covers(session: AsyncSession, project_ids: list[UUID]) -> dict[UUID, UUID]:
+    """Each project's cover: the checked cover of its first ready size, in size order."""
+    if not project_ids:
+        return {}
+    rows = await session.execute(
+        select(VideoCut.project_id, VideoCut.format, VideoCut.cover_version_id).where(
+            VideoCut.project_id.in_(project_ids),
+            VideoCut.status == "ready",
+            VideoCut.cover_version_id.is_not(None),
+        )
+    )
+    order = list(video_plan.FORMATS)
+    found: dict[UUID, tuple[int, UUID]] = {}
+    for project_id, fmt, cover in rows:
+        rank = order.index(fmt) if fmt in order else len(order)
+        if cover is not None and (project_id not in found or rank < found[project_id][0]):
+            found[project_id] = (rank, cover)
+    return {k: v for k, (_, v) in found.items()}
 
 
 async def cuts(session: AsyncSession, project_id: UUID) -> list[VideoCut]:
@@ -1394,6 +1525,8 @@ async def start_cutting(session: AsyncSession, ctx: OrgContext, project_id: UUID
 class CutMade:
     version_id: UUID | None
     status: str
+    # The cover picture's version, to check like the MP4 (None: no cover was made).
+    cover_version_id: UUID | None = None
 
 
 async def cut(
@@ -1414,7 +1547,7 @@ async def cut(
     if target is None:
         raise not_found("video cut")
     if target.status == "ready" or row.status != "cutting":
-        return CutMade(target.asset_version_id, target.status)
+        return CutMade(target.asset_version_id, target.status, target.cover_version_id)
     if target.status == "cutting" and target.asset_version_id is None:
         # A retry after the version was kept: find it by its run.
         made = await session.scalar(
@@ -1424,7 +1557,7 @@ async def cut(
             )
         )
         if made is not None:
-            return CutMade(made.id, "cutting")
+            return CutMade(made.id, "cutting", target.cover_version_id)
     board = board_of(row)
     plan = row.shots or {}
     data: dict[str, bytes] = {}
@@ -1515,6 +1648,12 @@ async def cut(
     session.add(version)
     await session.flush()
     await store.put_once(version.storage_key, made_cut.content, "video/mp4")
+    target.captions = made_cut.captions or None
+    target.cover_version_id = None
+    if made_cut.cover is not None:
+        target.cover_version_id = await _keep_cover(
+            session, ctx, store, row, target, made_cut.cover, version
+        )
     await audit.record(
         session,
         ctx,
@@ -1544,7 +1683,92 @@ async def cut(
                 ),
             ),
         )
-    return CutMade(version.id, "cutting")
+    return CutMade(version.id, "cutting", target.cover_version_id)
+
+
+async def _keep_cover(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    row: VideoProject,
+    target: VideoCut,
+    content: bytes,
+    video: AssetVersion,
+) -> UUID:
+    """The cut's cover picture as a ``verifying`` version of the cut's cover asset."""
+    label = video_plan.FORMATS[target.format].label
+    asset = await generations.target(
+        session, ctx, row.brand_id, target.cover_asset_id,
+        f"{row.title} ({label} cover)", ["video-maker", target.format, "cover"],
+    )  # fmt: skip
+    target.cover_asset_id = asset.id
+    last = await session.scalar(
+        select(func.max(AssetVersion.version)).where(AssetVersion.asset_id == asset.id)
+    )
+    actor_type, actor_id = assets.actor(ctx)
+    cover_id = uuid7()
+    cover = AssetVersion(
+        id=cover_id,
+        organization_id=ctx.org_id,
+        brand_id=row.brand_id,
+        asset_id=asset.id,
+        version=(last or 0) + 1,
+        origin="rendered",
+        status="verifying",
+        filename=f"{target.format}-cover-{cover_id.hex[-8:]}.jpg",
+        declared_type="image/jpeg",
+        size_bytes=len(content),
+        storage_key=assets.storage_key(ctx.org_id, row.brand_id, asset.id, cover_id),
+        similar_to=[],
+        generation={
+            "renderer": "video_maker@1",
+            "video_project_id": str(row.id),
+            "video_project_run": row.make_count,
+            "format": target.format,
+            "cover_of": str(video.id),
+            "ai_made": True,
+            "inputs_hash": hashlib.sha256(
+                f"cover:{(video.generation or {}).get('inputs_hash')}".encode()
+            ).hexdigest(),
+        },
+        cost_nanos=0,
+        scan_status="pending",
+        created_by_type=actor_type,
+        created_by_id=actor_id,
+        created_at=datetime.now(UTC),
+    )
+    session.add(cover)
+    await session.flush()
+    await store.put_once(cover.storage_key, content, "image/jpeg")
+    await audit.record(
+        session,
+        ctx,
+        "asset_version.rendered",
+        "asset_version",
+        cover.id,
+        {
+            "brand_id": str(row.brand_id),
+            "asset_id": str(asset.id),
+            "video_project_id": str(row.id),
+            "format": target.format,
+            "cover_of": str(video.id),
+        },
+    )
+    if asset.id not in await licences.current(session, [asset.id]):
+        await licences.record(
+            session,
+            ctx,
+            row.brand_id,
+            asset.id,
+            licences.Terms(
+                basis="owned",
+                terms=(
+                    "A frame of the video maker's cut, with the brand's words on it; the "
+                    "video's licences apply. Mark it as AI-made where the platform asks."
+                ),
+            ),
+        )
+    return cover_id
 
 
 async def cut_kept(
@@ -1568,6 +1792,13 @@ async def cut_kept(
         target.error_detail = version.status_reason if version else None
     else:
         target.status, target.asset_version_id = "ready", version.id
+    if target.cover_version_id is not None:
+        # A cover that did not pass its checks (or was never checked) is not offered.
+        cover = await session.get(AssetVersion, target.cover_version_id)
+        if cover is not None and cover.status == "duplicate" and cover.duplicate_of_id:
+            cover = await session.get(AssetVersion, cover.duplicate_of_id)
+        stored = cover is not None and cover.status == "stored"
+        target.cover_version_id = cover.id if stored and cover is not None else None
     target.finished_at = datetime.now(UTC)
     await session.flush()
     return target.status

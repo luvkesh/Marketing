@@ -1,0 +1,15 @@
+key: leads_won
+version: 1
+name: Leads won
+category: leads
+unit: count
+direction: higher_is_better
+formula: leads_won
+inputs:
+  leads_won: count
+aggregation: sum
+cross_channel_sum_allowed: true
+classification: measured
+decimals: 0
+notes: >-
+  Leads whose stage became won that day (they bought, or a person marked them won) and still is.

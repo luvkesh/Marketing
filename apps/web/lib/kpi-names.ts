@@ -78,6 +78,7 @@ export const KPI_WORDS: Record<string, KpiWords> = {
   cpm: { plain: "Cost per 1,000 views", explanation: "What you paid for your ad to be shown 1,000 times." },
   cpql: { plain: "Cost per good lead", explanation: "What you paid on average for each enquiry your team judged worth following up." },
   csat: { plain: "Customer satisfaction", explanation: "How happy customers say they are, from your own surveys." },
+  calls_booked: { plain: "Calls booked", explanation: "Calls leads booked with you that are still on." },
   ctr: { plain: "Click rate", explanation: "Clicks divided by times shown: of every 100 people who saw it, how many clicked." },
   email_bounce_rate: {
     plain: "Emails that could not be delivered",
@@ -140,6 +141,7 @@ export const KPI_WORDS: Record<string, KpiWords> = {
     plain: "Clicks from Google, not for your name",
     explanation: "Unpaid clicks from Google searches that did not include your brand name.",
   },
+  hunted_leads: { plain: "Leads found", explanation: "People already talking to you whom Lead Hunter saw as a likely buyer for the first time." },
   impressions: { plain: "Times shown", explanation: "How many times your ad, post or page appeared on someone's screen, counting repeats." },
   lab_cls_desktop: { plain: "Layout jumps on computers, test load", explanation: "How much one test load of a page jumped around on a computer." },
   lab_cls_phone: { plain: "Layout jumps on phones, test load", explanation: "How much one test load of a page jumped around on a phone." },
@@ -162,6 +164,7 @@ export const KPI_WORDS: Record<string, KpiWords> = {
   },
   mer: { plain: "Sales for each unit spent on marketing", explanation: "All revenue divided by all marketing spend, across every channel." },
   net_sentiment: { plain: "How people feel about you", explanation: "Happy mentions minus unhappy ones, as a share of all mentions." },
+  leads_won: { plain: "Leads won", explanation: "Leads who bought, or that someone marked as won." },
   nps: { plain: "Would recommend you", explanation: "Promoters minus detractors from the 0 to 10 'would you recommend us' question (NPS)." },
   organic_sessions: { plain: "Unpaid visits", explanation: "Website visits from people who found you without an ad." },
   page_clicks: { plain: "Clicks from Google to a page", explanation: "Unpaid clicks from Google search results to one page." },

@@ -32,7 +32,9 @@ def row(channel: str | None = None, currency: str | None = None, **values: int |
 
 def test_registry_loads_every_v1_kpi() -> None:
     keys = {d.key for d in REG.latest()}
-    assert len(keys) == 74
+    assert len(keys) == 77
+    # Lead Hunter's funnel (backlog L.4.1).
+    assert {"hunted_leads", "calls_booked", "leads_won"} <= keys
     # Money comparisons: sales credited per campaign.
     assert "first_party_attributed_revenue" in keys
     # P7 7.7.1: the commercial page.

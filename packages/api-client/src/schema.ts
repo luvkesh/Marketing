@@ -12343,7 +12343,7 @@ export interface paths {
         };
         /**
          * List Projects
-         * @description Newest first.
+         * @description Newest first; ``presenter_id`` keeps the videos that person is in.
          */
         get: operations["list_projects_api_v1_orgs__org_id__brands__brand_id__video_projects_get"];
         put?: never;
@@ -12382,6 +12382,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/week": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Week
+         * @description A talking video a day from each script, starring the person, as drafts planned for
+         *     their days (201). 422 ``script_too_long`` names the script.
+         */
+        post: operations["plan_week_api_v1_orgs__org_id__brands__brand_id__video_projects_week_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/week/make": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make Week
+         * @description Starts every video whose plan nothing blocks (202); the others are held with the
+         *     reason's code (``plan_not_ready``, ``over_budget``...).
+         */
+        post: operations["make_week_api_v1_orgs__org_id__brands__brand_id__video_projects_week_make_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}": {
         parameters: {
             query?: never;
@@ -12402,6 +12444,27 @@ export interface paths {
          *     as null to clear the person, product picture or music.
          */
         patch: operations["change_project_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}/cuts/{format_id}/captions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Captions
+         * @description The spoken lines' captions of one size, timed to its voice (SRT for YouTube and
+         *     LinkedIn, WebVTT); 404 while the size has none.
+         */
+        get: operations["get_captions_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__cuts__format_id__captions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}/make": {
@@ -22689,6 +22752,11 @@ export interface components {
          *     music's mood and the words' tone.
          */
         Cues: {
+            /**
+             * Captions
+             * @default true
+             */
+            captions: boolean;
             /**
              * Font
              * @default clean_sans
@@ -40449,6 +40517,29 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** VideoCaptionCue */
+        VideoCaptionCue: {
+            /** End */
+            end: number;
+            /** Start */
+            start: number;
+            /** Text */
+            text: string;
+        };
+        /** VideoCaptionsOut */
+        VideoCaptionsOut: {
+            /** Cues */
+            cues: components["schemas"]["VideoCaptionCue"][];
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square";
+            /** Srt */
+            srt: string;
+            /** Vtt */
+            vtt: string;
+        };
         /** VideoCutOut */
         VideoCutOut: {
             /**
@@ -40458,6 +40549,8 @@ export interface components {
             asset_id: string;
             /** Asset Version Id */
             asset_version_id: string | null;
+            /** Cover Version Id */
+            cover_version_id?: string | null;
             /** Error Kind */
             error_kind: string | null;
             /** Finished At */
@@ -40466,7 +40559,12 @@ export interface components {
              * Format
              * @enum {string}
              */
-            format: "shorts" | "reel" | "post" | "square";
+            format: "shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square";
+            /**
+             * Has Captions
+             * @default false
+             */
+            has_captions: boolean;
             /**
              * Id
              * Format: uuid
@@ -40587,6 +40685,16 @@ export interface components {
             reused: boolean;
             /** @description The version kept, when reused. */
             version: components["schemas"]["AssetVersionOut"] | null;
+        };
+        /** VideoHeldOut */
+        VideoHeldOut: {
+            /** Code */
+            code: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
         };
         /** VideoJobOut */
         VideoJobOut: {
@@ -40777,7 +40885,7 @@ export interface components {
             /** Ending Words */
             ending_words?: string | null;
             /** Formats */
-            formats: ("shorts" | "reel" | "post" | "square")[];
+            formats: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[];
             /** Hook Words */
             hook_words?: string | null;
             /** Idea */
@@ -40859,7 +40967,7 @@ export interface components {
         /** VideoProjectIn */
         VideoProjectIn: {
             /** Formats */
-            formats: ("shorts" | "reel" | "post" | "square")[];
+            formats: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[];
             /** Music Version Id */
             music_version_id?: string | null;
             /** Presenter Id */
@@ -40900,7 +41008,7 @@ export interface components {
             /** Findings */
             findings: components["schemas"]["VideoFindingOut"][];
             /** Formats */
-            formats: ("shorts" | "reel" | "post" | "square")[];
+            formats: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[];
             /**
              * Id
              * Format: uuid
@@ -40945,7 +41053,7 @@ export interface components {
         /** VideoProjectPatch */
         VideoProjectPatch: {
             /** Formats */
-            formats?: ("shorts" | "reel" | "post" | "square")[] | null;
+            formats?: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[] | null;
             /** Music Version Id */
             music_version_id?: string | null;
             /** Presenter Id */
@@ -40960,13 +41068,15 @@ export interface components {
         };
         /** VideoProjectSummaryOut */
         VideoProjectSummaryOut: {
+            /** Cover Version Id */
+            cover_version_id?: string | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
             /** Formats */
-            formats: ("shorts" | "reel" | "post" | "square")[];
+            formats: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[];
             /**
              * Id
              * Format: uuid
@@ -40974,6 +41084,10 @@ export interface components {
             id: string;
             /** Made At */
             made_at: string | null;
+            /** Planned For */
+            planned_for?: string | null;
+            /** Presenter Id */
+            presenter_id?: string | null;
             /**
              * Seconds
              * @description What the shots add up to.
@@ -40992,7 +41106,7 @@ export interface components {
         /** VideoSizesIn */
         VideoSizesIn: {
             /** Formats */
-            formats: ("shorts" | "reel" | "post" | "square")[];
+            formats: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[];
         };
         /** VideoSummary */
         VideoSummary: {
@@ -41032,6 +41146,43 @@ export interface components {
             languages: string[];
             /** Name */
             name: string;
+        };
+        /** VideoWeekIn */
+        VideoWeekIn: {
+            /** Formats */
+            formats: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[];
+            /**
+             * Language
+             * @default en-IN
+             */
+            language: string;
+            /**
+             * Presenter Id
+             * Format: uuid
+             */
+            presenter_id: string;
+            /**
+             * Scripts
+             * @description What is said, one a day.
+             */
+            scripts: string[];
+            /**
+             * Start On
+             * Format: date
+             */
+            start_on: string;
+        };
+        /** VideoWeekMadeOut */
+        VideoWeekMadeOut: {
+            /** Held */
+            held: components["schemas"]["VideoHeldOut"][];
+            /** Started */
+            started: string[];
+        };
+        /** VideoWeekMakeIn */
+        VideoWeekMakeIn: {
+            /** Project Ids */
+            project_ids: string[];
         };
         /** VitalsAccountOut */
         VitalsAccountOut: {
@@ -69400,6 +69551,7 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: number;
+                presenter_id?: string | null;
             };
             header?: never;
             path: {
@@ -69502,6 +69654,78 @@ export interface operations {
             };
         };
     };
+    plan_week_api_v1_orgs__org_id__brands__brand_id__video_projects_week_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VideoWeekIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoProjectSummaryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    make_week_api_v1_orgs__org_id__brands__brand_id__video_projects_week_make_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VideoWeekMakeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoWeekMadeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_project_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__get: {
         parameters: {
             query?: never;
@@ -69559,6 +69783,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VideoProjectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_captions_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__cuts__format_id__captions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                format_id: "shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square";
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoCaptionsOut"];
                 };
             };
             /** @description Validation Error */

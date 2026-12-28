@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { CircleCheck, Contact, Mail, Radio } from "lucide-react";
 import { Badge, Card, EmptyState, PageHeader } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
+import type { ArtName } from "@/lib/art";
 import { MoreFields } from "@/components/more-fields";
 import { QuizFields } from "@/components/quiz-fields";
 import { api, data } from "@/lib/api";
@@ -12,6 +14,10 @@ import { QUIZ_STATUS_LABEL, detailsShare, starterSlots } from "@/lib/quizzes";
 import { can, rightsIn } from "@/lib/roles";
 
 import { makeQuiz } from "./actions";
+
+/** Colours and pictures for the ready quiz's result tiles. */
+const RESULT_HUE = [0, 1, 4] as const;
+const RESULT_ART: ArtName[] = ["star", "sparkles", "coins"];
 
 /** Quiz Hook: short quizzes that give a result and ask for a way to stay in touch. */
 export default async function Quizzes({ params }: { params: Promise<{ org: string; brand: string }> }) {
@@ -29,9 +35,55 @@ export default async function Quizzes({ params }: { params: Promise<{ org: strin
   const canMake = can(rights, "planning.write");
   const finished = quizzes.reduce((n, q) => n + q.finished, 0);
   const left = quizzes.reduce((n, q) => n + q.left_details, 0);
+  const starter = starterSlots();
+  const firstQuestion = starter.questions[0]!;
   const form = (
     <ActionForm action={makeQuiz.bind(null, org, brand)} submitLabel="Save draft" pendingLabel="Saving…" className="flex flex-col gap-3">
-      <QuizFields slots={starterSlots()} />
+      <div className="mos-quiz-preview">
+        <div className="mos-quiz-phone" aria-label="The ready quiz as people see it">
+          <span className="mos-quiz-step">Question 1 of {starter.questions.filter((q) => q.text).length}</span>
+          <p className="font-semibold">{starter.title}</p>
+          <p className="text-sm">{firstQuestion.text}</p>
+          <ul className="mos-quiz-answers">
+            {firstQuestion.answers
+              .filter((a) => a.text)
+              .map((a, i) => (
+                <li key={a.text} className="mos-quiz-answer" data-chosen={i === 0 ? "" : undefined}>
+                  {a.text}
+                </li>
+              ))}
+          </ul>
+        </div>
+        <div className="flex flex-col gap-2">
+          <span className="mos-figure-label">Each person gets one result</span>
+          <ul className="mos-vtiles">
+            {starter.results
+              .filter((r) => r.title)
+              .map((r, i) => (
+                <li key={r.key}>
+                  <span className="mos-vtile" data-hue={RESULT_HUE[i % RESULT_HUE.length]}>
+                    <span className="mos-vtile-face flex-col items-start justify-between">
+                      <span aria-hidden="true">
+                        <Art name={RESULT_ART[i % RESULT_ART.length]!} size={44} />
+                      </span>
+                      <span className="mos-vtile-line">{r.title}</span>
+                    </span>
+                    <span className="mos-vtile-cap">
+                      <span>{r.text}</span>
+                    </span>
+                  </span>
+                </li>
+              ))}
+          </ul>
+          <p className="flex items-center gap-1.5 text-[0.8125rem] text-fg-muted">
+            <CircleCheck className="mos-figure-icon" aria-hidden="true" />
+            The result comes first; then email or WhatsApp, and offers only with a tick.
+          </p>
+        </div>
+      </div>
+      <MoreFields label="Change the words">
+        <QuizFields slots={starter} />
+      </MoreFields>
     </ActionForm>
   );
   return (
@@ -41,16 +93,21 @@ export default async function Quizzes({ params }: { params: Promise<{ org: strin
         description="A short quiz, such as “Which trip suits you?”, gives each person a result and then asks for their email or number. Offers go only to people who tick a box."
       />
 
-      <div role="region" aria-label="Your quizzes in numbers" className="mb-4 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
-        {[
-          { label: "Live now", value: quizzes.filter((q) => q.status === "live").length },
-          { label: "Finished", value: finished },
-          { label: "Left details", value: left },
-          { label: "Want offers", value: quizzes.reduce((n, q) => n + Math.max(q.email_ok, q.whatsapp_ok), 0) },
-        ].map((st) => (
-          <div key={st.label} className="mos-glass-stat">
-            <span className="glass-stat-label block">{st.label}</span>
-            <span className="glass-stat-value block">{count(st.value)}</span>
+      <div role="region" aria-label="Your quizzes in numbers" className="mos-figures mb-4">
+        {(
+          [
+            ["Live now", quizzes.filter((q) => q.status === "live").length, Radio],
+            ["Finished", finished, CircleCheck],
+            ["Left details", left, Contact],
+            ["Want offers", quizzes.reduce((n, q) => n + Math.max(q.email_ok, q.whatsapp_ok), 0), Mail],
+          ] as const
+        ).map(([label, value, Icon]) => (
+          <div key={label} className="mos-figure">
+            <span className="mos-figure-label">
+              <Icon className="mos-figure-icon" aria-hidden="true" />
+              {label}
+            </span>
+            <span className="mos-figure-value">{count(value)}</span>
           </div>
         ))}
       </div>
@@ -60,9 +117,11 @@ export default async function Quizzes({ params }: { params: Promise<{ org: strin
           Your quizzes
         </h2>
         {quizzes.length === 0 ? (
-          <EmptyState title="No quizzes yet">
-            {canMake ? "A ready quiz is below: change its words, save it, then share its address in a post or your bio." : "Quizzes your team makes appear here."}
-          </EmptyState>
+          canMake ? (
+            <p className="mos-quiet">None yet. Save the ready quiz below, then share its address in a post or your bio.</p>
+          ) : (
+            <EmptyState title="No quizzes yet">Quizzes your team makes appear here.</EmptyState>
+          )
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2" data-testid="quizzes">
             {quizzes.map((q) => (
@@ -104,10 +163,7 @@ export default async function Quizzes({ params }: { params: Promise<{ org: strin
           <h2 id="new-quiz" className="font-medium">
             Make a quiz
           </h2>
-          <p className="text-sm text-fg-muted">
-            Change the words below to your own. It is saved as a draft. Check it on the next page, then put it live. The result is shown before anyone is asked
-            for details, and nobody gets offers unless they tick a box.
-          </p>
+          <p className="text-sm text-fg-muted">A ready quiz to start from. It saves as a draft; check it, then put it live.</p>
           {quizzes.length > 0 ? <MoreFields label="Start from a ready quiz">{form}</MoreFields> : form}
         </Card>
       ) : null}

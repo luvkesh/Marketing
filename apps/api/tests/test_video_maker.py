@@ -535,11 +535,73 @@ async def test_own_people_need_consent_and_ai_people_are_made(
 
 
 @pytest.mark.integration
+async def test_a_week_of_talking_videos_is_planned_from_scripts_and_made_in_one_press(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    from tests.test_video_script import SCRIPTS
+
+    photo = await kept_picture(t, test_db, s3_store, _png((180, 140, 120)))
+    person = (
+        await t.call(
+            "marketer",
+            "POST",
+            "/presenters",
+            {"kind": "own_photos", "name": "Asha", "photo_version_ids": [photo], "consent": True},
+        )
+    ).json()["presenter"]
+    body = {
+        "scripts": [SCRIPTS[0], " ", SCRIPTS[1]],
+        "presenter_id": person["id"],
+        "formats": ["tiktok", "linkedin"],
+        "start_on": "2027-01-04",
+    }
+    too_long = {**body, "scripts": [SCRIPTS[1], " ".join([SCRIPTS[0]] * 4)]}
+    refused = await t.call("marketer", "POST", "/video-projects/week", too_long)
+    assert problem(refused) == (422, "script_too_long")
+    assert refused.json()["detail"] == {"index": 1}
+    assert (await t.call("viewer", "POST", "/video-projects/week", body)).status_code == 403
+    assert (await t.call("viewer", "GET", "/video-projects")).json() == []
+    planned = await t.call("marketer", "POST", "/video-projects/week", body)
+    assert planned.status_code == 201, planned.text
+    week = planned.json()
+    # The blank script is left out; one video a day from the first day.
+    assert [v["planned_for"] for v in week] == ["2027-01-04", "2027-01-05"]
+    assert [v["status"] for v in week] == ["draft", "draft"]
+    assert week[0]["title"] == "Most people buy pickle that sat on…"
+    first = (await t.call("viewer", "GET", f"/video-projects/{week[0]['id']}")).json()
+    assert (first["presenter_id"], first["formats"]) == (person["id"], ["tiktok", "linkedin"])
+    board = first["storyboard"]
+    said = [
+        board["hook"]["voice"],
+        *[sc["voice"] for sc in board["scenes"]],
+        board["ending"]["voice"],
+    ]
+    assert " ".join(said).split() == SCRIPTS[0].split()
+    ids = [v["id"] for v in week]
+    made = await t.call("marketer", "POST", "/video-projects/week/make", {"project_ids": ids})
+    assert made.status_code == 202, made.text
+    assert (made.json()["started"], made.json()["held"]) == (ids, [])
+    statuses = {
+        v["id"]: v["status"] for v in (await t.call("viewer", "GET", "/video-projects")).json()
+    }
+    assert {statuses[i] for i in ids} == {"making"}
+    again = await t.call("marketer", "POST", "/video-projects/week/make", {"project_ids": ids})
+    assert again.json()["started"] == ids  # already being made: nothing new starts
+
+
+@pytest.mark.integration
 async def test_a_plan_is_checked_priced_and_only_made_when_nothing_blocks(
     t: Team, test_db: DbHandles
 ) -> None:
     options = (await t.call("viewer", "GET", "/video-maker/options")).json()
-    assert {f["id"] for f in options["formats"]} == {"shorts", "reel", "post", "square"}
+    assert {f["id"] for f in options["formats"]} == {
+        "shorts",
+        "reel",
+        "tiktok",
+        "post",
+        "linkedin",
+        "square",
+    }
     assert options["hook_seconds"] == [2.0, 5.0]
     bad = {**PLAN, "hook": {**PLAN["hook"], "seconds": 7}}
     body = {"title": "Atelier", "target_seconds": 17, "formats": ["reel", "post"],
@@ -995,5 +1057,30 @@ async def test_a_video_starring_you_speaks_in_your_voice_with_your_lips_in_time(
         frozenset({"scene:1"}),
     )  # fmt: skip
     assert [s["lead"] for s in job["shots"]] == [video_cut.VOICE_LEAD, 0.0, video_cut.VOICE_LEAD]
+    # Each size has its captions, timed to the voice, and a checked cover of its own size.
+    (reel,) = (await t.call("viewer", "GET", f"/video-projects/{project}")).json()["cuts"]
+    assert reel["has_captions"] is True
+    assert reel["cover_version_id"]
+    cover = (await t.call("viewer", "GET", f"/asset-versions/{reel['cover_version_id']}")).json()
+    assert (cover["status"], cover["width"], cover["height"]) == ("stored", 1080, 1920)
+    captions = (
+        await t.call("viewer", "GET", f"/video-projects/{project}/cuts/reel/captions")
+    ).json()
+    said = " ".join(c["text"] for c in captions["cues"])
+    assert said == " ".join(
+        line for line in (board["hook"].get("voice"), *[sc.get("voice") for sc in board["scenes"]],
+                          board["ending"].get("voice")) if line
+    )  # fmt: skip
+    assert captions["srt"].startswith("1\n00:00:00,200 --> ")
+    # The videos a person is in, each with its cover, for their page.
+    starring = (await t.call("viewer", "GET", f"/video-projects?presenter_id={me['id']}")).json()
+    assert [(v["id"], v["cover_version_id"]) for v in starring] == [
+        (project, reel["cover_version_id"])
+    ]
+    other = (await t.call("viewer", "GET", f"/video-projects?presenter_id={uuid7()}")).json()
+    assert other == []
+    assert (
+        await t.call("viewer", "GET", f"/video-projects/{project}/cuts/post/captions")
+    ).status_code == 404
     erased = await t.call("marketer", "POST", f"/presenters/{me['id']}/erase")
     assert erased.json()["status"] == "erased"

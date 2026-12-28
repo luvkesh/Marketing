@@ -19,7 +19,7 @@ from mos.core.errors import ProblemError
 from mos.core.storage import S3ObjectStore
 from mos.leads import booking
 from tests.conftest import DbHandles
-from tests.helpers import make_client
+from tests.helpers import auth, make_client
 from tests.test_calendar import Team, problem, team
 from tests.test_lead_hunter import system
 
@@ -175,6 +175,27 @@ async def test_a_lead_books_a_call_on_their_page(
     moved = (await client.post(page, json={**body, "starts_at": second})).json()
     assert moved["booked"]["starts_at"] == second
     assert first in moved["free"]
+
+    week = {"from": first, "to": (datetime.fromisoformat(first) + timedelta(days=7)).isoformat()}
+    r = await t.client.get(
+        f"{t.base}/lead-hunter/bookings", params=week, headers=auth(t.subs["marketer"])
+    )
+    calls_week = r.json()
+    assert [(c["starts_at"], c["lead_name"]) for c in calls_week["calls"]] == [
+        (second, lead["display_name"])
+    ]
+    r = await t.client.get(
+        f"{t.base}/lead-hunter/bookings",
+        params={**week, "cancelled": "true"},
+        headers=auth(t.subs["marketer"]),
+    )
+    assert len(r.json()["calls"]) == 2
+    r = await t.client.get(
+        f"{t.base}/lead-hunter/bookings",
+        params={"from": week["to"], "to": week["from"]},
+        headers=auth(t.subs["marketer"]),
+    )
+    assert problem(r) == (422, "invalid_range")
 
     # Another lead cannot take a booked time.
     other = await t.made("marketer", "POST", "/contacts", {"email": "ravi@example.com"})

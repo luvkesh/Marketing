@@ -25,6 +25,8 @@ from mos.api.alert_routes import router as alert_router
 from mos.api.anomaly_routes import router as anomaly_router
 from mos.api.assistant_routes import router as assistant_router
 from mos.api.bi_routes import router as bi_router
+from mos.api.booking_routes import public_router as booking_page_router
+from mos.api.booking_routes import router as booking_router
 from mos.api.brand_safety_routes import router as brand_safety_router
 from mos.api.brand_scan_routes import router as brand_scan_router
 from mos.api.brief_routes import router as brief_router
@@ -306,6 +308,7 @@ def create_app(
     app.include_router(first_hello_router)
     app.include_router(contacts_router)
     app.include_router(lead_router)
+    app.include_router(booking_router)
     app.include_router(season_router)
     app.include_router(alert_router)
     app.include_router(email_router)
@@ -336,6 +339,7 @@ def create_app(
     app.include_router(referral_router)
     app.include_router(payment_link_router)
     app.include_router(payment_page_router)
+    app.include_router(booking_page_router)
     app.include_router(tracked_link_router)
     app.include_router(tracked_link_page_router)
     app.include_router(loyalty_router)

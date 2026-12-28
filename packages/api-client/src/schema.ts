@@ -310,6 +310,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/book/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Booking Page
+         * @description What a lead's booking page shows. Changes nothing.
+         */
+        get: operations["read_booking_page_api_v1_book__token__get"];
+        put?: never;
+        /**
+         * Book On Page
+         * @description The lead books one of the free times (a call already booked moves to it). 409
+         *     ``time_taken`` when someone took it first; 429 past the request limit.
+         */
+        post: operations["book_on_page_api_v1_book__token__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ingest/orgs/{org_id}/brands/{brand_id}/checkouts": {
         parameters: {
             query?: never;
@@ -5767,6 +5792,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/booking-times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Booking Times
+         * @description When the brand takes calls (or the starting values when nothing is saved).
+         */
+        get: operations["get_booking_times_api_v1_orgs__org_id__brands__brand_id__lead_hunter_booking_times_get"];
+        /**
+         * Save Booking Times
+         * @description Saves what is sent over what is kept. Turning calls on needs some hours.
+         */
+        put: operations["save_booking_times_api_v1_orgs__org_id__brands__brand_id__lead_hunter_booking_times_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Bookings
+         * @description The brand's calls starting from ``from`` up to ``to`` (at most 62 days), soonest
+         *     first; cancelled ones only with ``cancelled=true``.
+         */
+        get: operations["list_bookings_api_v1_orgs__org_id__brands__brand_id__lead_hunter_bookings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/bookings/{booking_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Booking
+         * @description Cancels a booked call; the lead's stage is worked out again.
+         */
+        post: operations["cancel_booking_api_v1_orgs__org_id__brands__brand_id__lead_hunter_bookings__booking_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/hunts": {
         parameters: {
             query?: never;
@@ -5834,6 +5924,47 @@ export interface paths {
          *     stage. A stage a person sets stays until they hand it back with ``auto``.
          */
         patch: operations["update_hunted_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads/{lead_id}/booking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Booking Link
+         * @description The lead's booking page address and their calls, newest first.
+         */
+        get: operations["get_booking_link_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__booking_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads/{lead_id}/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Book For Lead
+         * @description A team member books a free time for the lead (after a call or a chat). 409
+         *     ``time_taken`` when the time is no longer free.
+         */
+        post: operations["book_for_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__bookings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/leads": {
@@ -16162,6 +16293,218 @@ export interface components {
              */
             url: string;
         };
+        /** BookIn */
+        BookIn: {
+            /** Email */
+            email?: string | null;
+            /** Name */
+            name: string;
+            /** Note */
+            note?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /**
+             * Starts At
+             * Format: date-time
+             * @description One of the free times, with its time zone.
+             */
+            starts_at: string;
+        };
+        /** BookedCallOut */
+        BookedCallOut: {
+            /** Booked By */
+            booked_by: string | null;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Email */
+            email: string | null;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Lead Id
+             * Format: uuid
+             */
+            lead_id: string;
+            /**
+             * Lead Name
+             * @description The lead's name as the brand knows it.
+             */
+            lead_name: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+            /** Phone */
+            phone: string | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "booked" | "cancelled";
+            /**
+             * Via
+             * @enum {string}
+             */
+            via: "page" | "team";
+        };
+        /** BookedCallsOut */
+        BookedCallsOut: {
+            /** Calls */
+            calls: components["schemas"]["BookedCallOut"][];
+            /**
+             * Time Zone
+             * @description The brand's time zone, to draw the calls in.
+             */
+            time_zone: string;
+        };
+        /** BookingLinkOut */
+        BookingLinkOut: {
+            /** Bookings */
+            bookings: components["schemas"]["BookingOut"][];
+            /**
+             * Taking
+             * @description False: the page answers 404 until calls are turned on.
+             */
+            taking: boolean;
+            /**
+             * Url
+             * @description The lead's booking page. Send it in a reply to them.
+             */
+            url: string;
+        };
+        /** BookingOut */
+        BookingOut: {
+            /** Booked By */
+            booked_by: string | null;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Email */
+            email: string | null;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Lead Id
+             * Format: uuid
+             */
+            lead_id: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+            /** Phone */
+            phone: string | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "booked" | "cancelled";
+            /**
+             * Via
+             * @enum {string}
+             */
+            via: "page" | "team";
+        };
+        /** BookingTimesIn */
+        BookingTimesIn: {
+            /** Call Minutes */
+            call_minutes?: (15 | 20 | 30 | 45 | 60) | null;
+            /** Days Ahead */
+            days_ahead?: number | null;
+            /** Gap Minutes */
+            gap_minutes?: (0 | 5 | 10 | 15 | 30) | null;
+            /** Hours */
+            hours?: {
+                [key: string]: string[][];
+            } | null;
+            /** Notice Hours */
+            notice_hours?: number | null;
+            /** Taking */
+            taking?: boolean | null;
+            /** Title */
+            title?: string | null;
+            /** Where */
+            where?: string | null;
+        };
+        /** BookingTimesOut */
+        BookingTimesOut: {
+            /** Call Minutes */
+            call_minutes: number;
+            /** Days Ahead */
+            days_ahead: number;
+            /** Gap Minutes */
+            gap_minutes: number;
+            /**
+             * Hours
+             * @description ISO weekday ("1" Monday to "7" Sunday) to ["HH:MM", "HH:MM"] spans.
+             */
+            hours: {
+                [key: string]: string[][];
+            };
+            /** Notice Hours */
+            notice_hours: number;
+            /**
+             * Saved
+             * @description False: nothing saved yet; these are the starting values.
+             */
+            saved: boolean;
+            /**
+             * Taking
+             * @description Whether leads can book calls on their booking page.
+             */
+            taking: boolean;
+            /**
+             * Time Zone
+             * @description The brand's time zone, which the hours are in.
+             */
+            time_zone: string;
+            /** Title */
+            title: string;
+            /**
+             * Where
+             * @description How the call happens, as the lead reads it.
+             */
+            where: string;
+        };
         /** BrandCreate */
         BrandCreate: {
             /**
@@ -18260,6 +18603,11 @@ export interface components {
              * @default false
              */
             waiting_launch: boolean;
+        };
+        /** CancelIn */
+        CancelIn: {
+            /** Reason */
+            reason?: string | null;
         };
         /** Candidate */
         Candidate: {
@@ -23556,6 +23904,11 @@ export interface components {
         /** HuntedLeadDetailOut */
         HuntedLeadDetailOut: {
             /**
+             * Booking Url
+             * @description Their booking page, while the brand takes calls; send it in a reply.
+             */
+            booking_url?: string | null;
+            /**
              * Budget
              * @enum {string}
              */
@@ -23593,12 +23946,22 @@ export interface components {
              */
             id: string;
             /**
+             * Last Excerpt
+             * @description A piece of the newest thing they wrote that counted.
+             */
+            last_excerpt?: string | null;
+            /**
              * Last Signal At
              * Format: date-time
              */
             last_signal_at: string;
             /** Need */
             need: string | null;
+            /**
+             * Next Call At
+             * @description Their next booked call that has not ended.
+             */
+            next_call_at?: string | null;
             /** Note */
             note: string | null;
             /** Owner Id */
@@ -23645,6 +24008,11 @@ export interface components {
         /** HuntedLeadOut */
         HuntedLeadOut: {
             /**
+             * Booking Url
+             * @description Their booking page, while the brand takes calls; send it in a reply.
+             */
+            booking_url?: string | null;
+            /**
              * Budget
              * @enum {string}
              */
@@ -23682,12 +24050,22 @@ export interface components {
              */
             id: string;
             /**
+             * Last Excerpt
+             * @description A piece of the newest thing they wrote that counted.
+             */
+            last_excerpt?: string | null;
+            /**
              * Last Signal At
              * Format: date-time
              */
             last_signal_at: string;
             /** Need */
             need: string | null;
+            /**
+             * Next Call At
+             * @description Their next booked call that has not ended.
+             */
+            next_call_at?: string | null;
             /** Note */
             note: string | null;
             /** Owner Id */
@@ -29478,6 +29856,50 @@ export interface components {
             brand: string;
             /** Links */
             links: components["schemas"]["PublicBioLinkOut"][];
+        };
+        /** PublicBookedOut */
+        PublicBookedOut: {
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+        };
+        /** PublicBookingOut */
+        PublicBookingOut: {
+            /** @description Their call already booked, if any. Booking again moves it. */
+            booked: components["schemas"]["PublicBookedOut"] | null;
+            /**
+             * Brand
+             * @description The business's public name.
+             */
+            brand: string;
+            /** Call Minutes */
+            call_minutes: number;
+            /**
+             * Free
+             * @description Start times that are free, soonest first.
+             */
+            free: string[];
+            /**
+             * Name
+             * @description The lead's name as the brand knows it, to greet them.
+             */
+            name: string;
+            /**
+             * Time Zone
+             * @description The brand's time zone; the page shows both zones.
+             */
+            time_zone: string;
+            /** Title */
+            title: string;
+            /** Where */
+            where: string;
         };
         /** PublicLinkOut */
         PublicLinkOut: {
@@ -39889,6 +40311,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UsageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_booking_page_api_v1_book__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicBookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    book_on_page_api_v1_book__token__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicBookingOut"];
                 };
             };
             /** @description Validation Error */
@@ -51529,6 +52017,147 @@ export interface operations {
             };
         };
     };
+    get_booking_times_api_v1_orgs__org_id__brands__brand_id__lead_hunter_booking_times_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingTimesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_booking_times_api_v1_orgs__org_id__brands__brand_id__lead_hunter_booking_times_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingTimesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingTimesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_bookings_api_v1_orgs__org_id__brands__brand_id__lead_hunter_bookings_get: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                cancelled?: boolean;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookedCallsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_booking_api_v1_orgs__org_id__brands__brand_id__lead_hunter_bookings__booking_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     run_hunt_api_v1_orgs__org_id__brands__brand_id__lead_hunter_hunts_post: {
         parameters: {
             query?: never;
@@ -51691,6 +52320,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HuntedLeadDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_booking_link_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__booking_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    book_for_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__bookings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
                 };
             };
             /** @description Validation Error */

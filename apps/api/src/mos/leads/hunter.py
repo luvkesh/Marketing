@@ -228,7 +228,8 @@ async def restage(
     order_key: bytes | None = None,
 ) -> int:
     """Works out the stage of each lead no person staged; returns how many changed."""
-    ruled = [lead for lead in leads if lead.stage_by == "rule" and lead.stage != "booked"]
+    # A booked call stays booked until they buy (or the call is cancelled).
+    ruled = [lead for lead in leads if lead.stage_by == "rule"]
     if not ruled:
         return 0
     ids = [lead.id for lead in ruled]
@@ -266,6 +267,8 @@ async def restage(
                 first_seen_at=lead.first_seen_at,
             )
         )
+        if lead.stage == "booked" and decided.stage != "won":
+            continue
         if (decided.stage, decided.reason) != (lead.stage, lead.stage_reason):
             if decided.stage != lead.stage:
                 changed += 1
@@ -734,3 +737,16 @@ async def due_orgs(session: AsyncSession, limit: int = 5_000) -> list[UUID]:
     due: their ids only, from a function that runs as its owner (migration 0451)."""
     found = await session.scalars(text("SELECT mos_lead_hunt_orgs(:limit)"), {"limit": limit})
     return list(found)
+
+
+async def last_excerpts(session: AsyncSession, lead_ids: Sequence[UUID]) -> dict[UUID, str]:
+    """Each lead's newest signal that has a piece of what they wrote, by lead."""
+    if not lead_ids:
+        return {}
+    rows = await session.execute(
+        select(LeadSignal.lead_id, LeadSignal.excerpt)
+        .where(LeadSignal.lead_id.in_(lead_ids), LeadSignal.excerpt.is_not(None))
+        .distinct(LeadSignal.lead_id)
+        .order_by(LeadSignal.lead_id, LeadSignal.at.desc(), LeadSignal.id.desc())
+    )
+    return {lead_id: excerpt for lead_id, excerpt in rows if excerpt}

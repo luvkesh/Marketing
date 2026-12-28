@@ -6,7 +6,8 @@ export type AlertKind =
   | "competitor_change"
   | "complaint_review"
   | "summary"
-  | "lead_follow_up";
+  | "lead_follow_up"
+  | "lead_call_booked";
 
 export const ALERT_KINDS: Record<AlertKind, string> = {
   approval_waiting: "Waiting for your OK",
@@ -15,6 +16,7 @@ export const ALERT_KINDS: Record<AlertKind, string> = {
   complaint_review: "Unhappy customer",
   summary: "Daily summary",
   lead_follow_up: "Lead follow-up",
+  lead_call_booked: "Call booked",
 };
 
 /** Only a path inside this app is ever followed; anything else goes to the alerts page. */

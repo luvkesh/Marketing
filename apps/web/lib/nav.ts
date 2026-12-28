@@ -178,6 +178,12 @@ export const NAV: readonly NavItem[] = [
     group: "reach",
     aliases: ["google business profile", "gbp", "google my business", "google maps", "opening hours", "offers", "business listing"],
   },
+  {
+    segment: "map-grid",
+    label: "Map Grid",
+    group: "reach",
+    aliases: ["google maps rank", "maps ranking", "local rank", "geo grid", "near me", "local pack", "rank tracker"],
+  },
   { segment: "email", label: "Email", group: "reach", aliases: ["newsletter", "campaign email"] },
   { segment: "whatsapp", label: "WhatsApp", group: "reach", aliases: ["broadcast", "templates"] },
   { segment: "creators", label: "Creators", group: "reach", aliases: ["influencers", "influencer finder", "collaborations"] },

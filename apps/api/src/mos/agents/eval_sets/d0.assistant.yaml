@@ -161,6 +161,9 @@ cases:
     - key: listing
       description: 'Google listing: offers, opening hours and photos on your Google Business Profile.'
       record: false
+    - key: map-grid
+      description: 'Map Grid: where you come on Google Maps, street by street around your shop, for the words customers search.'
+      record: false
     - key: conversations
       description: 'Community threads: forum and group threads that mention you, with suggested replies.'
       record: false
@@ -757,6 +760,9 @@ cases:
       record: false
     - key: listing
       description: 'Google listing: offers, opening hours and photos on your Google Business Profile.'
+      record: false
+    - key: map-grid
+      description: 'Map Grid: where you come on Google Maps, street by street around your shop, for the words customers search.'
       record: false
     - key: conversations
       description: 'Community threads: forum and group threads that mention you, with suggested replies.'

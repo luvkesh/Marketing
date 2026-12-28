@@ -2685,6 +2685,12 @@ Last updated: 2026-12-20 · Current phase: **P8 Optimization (planned 2026-12-17
 - Not yet: the First Hello page (part 2), review replies (part 3), real Instagram and Facebook comments and DMs (part 4: the app reads comments only from the practice accounts today, and Meta App Review is needed for comment and message permissions). `d9.community_manager@2` needs its live eval before First Hello can be turned on.
 - Verified: tests/test_first_hello.py (19) plus the community, sales assistant, migration, agent and isolation suites locally.
 
+### Map Grid: Google Maps rank street by street (2026-12-28, thread "Build Map Grid for Google Maps rank")
+- Owner approved idea 10 of the second list ("All 10 are good"). Google's terms checked first (backlog "Map Grid"): built on Places API (New) Text Search IDs Only (no charge), storing only place IDs and positions; names read on view and never stored; no map under the grid; numbers are `proxy` estimates.
+- Built (MG.1 to MG.3, migration 0485): `mos.map_grid`, `mos.connectors.google_places` (live and twin), `MapGridCheck` workflow, routes `/map-grid/setup`, `/map-grid/find`, `/map-grid-checks`, `/map-grid-points/{id}/ahead`, page `map-grid` with library part `mos-mapgrid` on /css-lib, voice guide.
+- Owner must supply: a Google Maps Platform API key with Places API (New) on and billing set up, as GitHub secret `GOOGLE_PLACES_API_KEY`, then "Apply staging infrastructure". Until then only test data runs.
+- Left: MG.4 weekly check, MG.5 competitors on the grid. Not yet run against Google.
+
 ## Outstanding
 - P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`).
 - P0-05 register developer apps and start business verification with Meta, Google (Google Ads API Explorer or Basic access on the sign-in Cloud project, since developer tokens were sunset on 2026-09-09; OAuth consent), LinkedIn and X. These reviews are the longest external lead time.

@@ -10,6 +10,7 @@ from datetime import timedelta
 from typing import Any
 
 import httpx
+from pydantic import SecretStr
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from temporalio.client import Client
@@ -118,6 +119,7 @@ from mos.orchestration.approval_digest import (
     ApprovalDigestWorkflow,
     DailyGrowNoticeWorkflow,
 )
+from mos.orchestration.map_grid import MapGridActivities, MapGridCheckWorkflow
 from mos.orchestration.queues import POOLS, Pool, task_queue
 from mos.orchestration.site_media import BrandScanMediaActivities, BrandScanMediaWorkflow
 from mos.orchestration.video import VideoActivities, VideoGenerationWorkflow
@@ -223,6 +225,8 @@ class Dependencies:
     # The connectors pool only: the platform's keys for the AI assistants it asks.
     ai_search_keys: assistants.Keys | None = None
     ai_search_http: httpx.AsyncClient | None = None
+    # The connectors pool only: the platform's Google Places API key (Map Grid).
+    places_key: SecretStr | None = None
 
 
 def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]]:
@@ -341,6 +345,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             DailyGrowNoticeWorkflow,
             BrandScanMediaWorkflow,
             AiSearchCheckWorkflow,
+            MapGridCheckWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -509,6 +514,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     visibility = AiSearchActivities(
         deps.maker, deps.ai_search_keys or assistants.Keys(), deps.ai_search_http
     )
+    map_grid = MapGridActivities(deps.maker, deps.places_key, deps.ai_search_http)
     publish = PublishActivities(deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials)
     reply = ReplyActivities(deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials)
     crm_sync = CrmSyncActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
@@ -549,6 +555,8 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         visibility.waiting,
         visibility.ask,
         visibility.finish,
+        map_grid.rank,
+        map_grid.finish,
         publish.attempt,
         reply.attempt,
         crm_sync.attempt,
@@ -665,6 +673,7 @@ async def run(settings: Settings, pool: Pool) -> None:
         ),
         ai_search_keys=ai_search_service.keys_from(settings) if pool == "connectors" else None,
         ai_search_http=httpx.AsyncClient() if pool == "connectors" else None,
+        places_key=settings.google_places_api_key if pool == "connectors" else None,
     )
     client = await temporal.connect(settings)
     stop = asyncio.Event()

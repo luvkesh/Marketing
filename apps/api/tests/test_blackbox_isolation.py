@@ -142,6 +142,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "competitor-watches/": "competitor_watch",
     "ai-search-questions/": "ai_search_question",
     "ai-search-checks/": "ai_search_check",
+    "map-grid-checks/": "map_grid_check",
+    "map-grid-points/": "map_grid_point",
     "voc-themes/": "voc_theme",
     "competitor-changes/": "competitor_change",
     "community-drafts/": "community_draft",
@@ -795,6 +797,11 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     await t.made("marketer", "POST", "/brand-safety/rules", {"names": ["Tenantbee"]})
     await t.made("marketer", "POST", "/ai-search-questions", {"text": f"{MARKER} best agent"})
     await t.made("marketer", "POST", "/ai-search-checks", {"realm": "demo"})
+    grid_word = {"keywords": [f"{MARKER} agent"], "size": 3, "spacing_m": 500}
+    await t.made("marketer", "PUT", "/map-grid/setup", grid_word)
+    await t.made(
+        "marketer", "POST", "/map-grid-checks", {"keyword": f"{MARKER} agent", "realm": "demo"}
+    )
     safety_source = str((await watch_source(t, "refund"))["id"])
     await lookalike_thread(t, test_db, safety_source, "tenantbee_support")
     assert (await t.call("marketer", "POST", "/brand-safety/scans")).json()["new_alerts"] == 1

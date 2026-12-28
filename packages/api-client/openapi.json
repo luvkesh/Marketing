@@ -32036,6 +32036,667 @@
         "title": "MakeIn",
         "type": "object"
       },
+      "MapGridAheadListOut": {
+        "properties": {
+          "attribution": {
+            "default": "Google Maps",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/MapGridAheadOut"
+            },
+            "title": "Places",
+            "type": "array"
+          },
+          "point_id": {
+            "format": "uuid",
+            "title": "Point Id",
+            "type": "string"
+          },
+          "stored": {
+            "default": false,
+            "description": "These names are read from Google now, not stored.",
+            "title": "Stored",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "point_id",
+          "places"
+        ],
+        "title": "MapGridAheadListOut",
+        "type": "object"
+      },
+      "MapGridAheadOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "own": {
+            "title": "Own",
+            "type": "boolean"
+          },
+          "place_id": {
+            "title": "Place Id",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "place_id",
+          "name",
+          "own",
+          "position"
+        ],
+        "title": "MapGridAheadOut",
+        "type": "object"
+      },
+      "MapGridCandidateOut": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "place_id": {
+            "title": "Place Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "place_id",
+          "name",
+          "address"
+        ],
+        "title": "MapGridCandidateOut",
+        "type": "object"
+      },
+      "MapGridCheckDetailOut": {
+        "properties": {
+          "attribution": {
+            "default": "Google Maps",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "cells": {
+            "description": "Row by row from the north-west corner.",
+            "items": {
+              "$ref": "#/components/schemas/MapGridPointOut"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "checked_on": {
+            "format": "date",
+            "title": "Checked On",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "keyword": {
+            "title": "Keyword",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "method": {
+            "default": "map_grid@1",
+            "title": "Method",
+            "type": "string"
+          },
+          "place_id": {
+            "title": "Place Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "spacing_m": {
+            "title": "Spacing M",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/MapGridSummaryOut"
+          }
+        },
+        "required": [
+          "id",
+          "keyword",
+          "checked_on",
+          "status",
+          "place_id",
+          "size",
+          "spacing_m",
+          "region",
+          "language",
+          "reason",
+          "requested_by",
+          "finished_at",
+          "data_realm",
+          "created_at",
+          "summary",
+          "cells"
+        ],
+        "title": "MapGridCheckDetailOut",
+        "type": "object"
+      },
+      "MapGridCheckIn": {
+        "additionalProperties": false,
+        "properties": {
+          "keyword": {
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Keyword",
+            "type": "string"
+          },
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Realm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "keyword"
+        ],
+        "title": "MapGridCheckIn",
+        "type": "object"
+      },
+      "MapGridCheckOut": {
+        "properties": {
+          "attribution": {
+            "default": "Google Maps",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "checked_on": {
+            "format": "date",
+            "title": "Checked On",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "keyword": {
+            "title": "Keyword",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "method": {
+            "default": "map_grid@1",
+            "title": "Method",
+            "type": "string"
+          },
+          "place_id": {
+            "title": "Place Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "spacing_m": {
+            "title": "Spacing M",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/MapGridSummaryOut"
+          }
+        },
+        "required": [
+          "id",
+          "keyword",
+          "checked_on",
+          "status",
+          "place_id",
+          "size",
+          "spacing_m",
+          "region",
+          "language",
+          "reason",
+          "requested_by",
+          "finished_at",
+          "data_realm",
+          "created_at",
+          "summary"
+        ],
+        "title": "MapGridCheckOut",
+        "type": "object"
+      },
+      "MapGridFindIn": {
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "description": "The business's name and town.",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Query",
+            "type": "string"
+          },
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Realm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "MapGridFindIn",
+        "type": "object"
+      },
+      "MapGridFindOut": {
+        "properties": {
+          "attribution": {
+            "default": "Google Maps",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/MapGridCandidateOut"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "stored": {
+            "default": false,
+            "description": "Names and addresses here are never stored.",
+            "title": "Stored",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "candidates"
+        ],
+        "title": "MapGridFindOut",
+        "type": "object"
+      },
+      "MapGridPointOut": {
+        "properties": {
+          "col": {
+            "title": "Col",
+            "type": "integer"
+          },
+          "east_m": {
+            "description": "Metres east of the business (negative: west).",
+            "title": "East M",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "north_m": {
+            "description": "Metres north of the business (negative: south).",
+            "title": "North M",
+            "type": "integer"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "1 is first. Null when ranked: not among `seen`.",
+            "title": "Position"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          },
+          "seen": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many places Google listed there.",
+            "title": "Seen"
+          },
+          "status": {
+            "enum": [
+              "waiting",
+              "ranked",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "top_place_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Top Place Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "row",
+          "col",
+          "north_m",
+          "east_m",
+          "status",
+          "position",
+          "seen",
+          "top_place_ids",
+          "reason"
+        ],
+        "title": "MapGridPointOut",
+        "type": "object"
+      },
+      "MapGridSetupIn": {
+        "additionalProperties": false,
+        "properties": {
+          "keywords": {
+            "description": "Search words customers use, without the business's name.",
+            "items": {
+              "maxLength": 80,
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Keywords",
+            "type": "array"
+          },
+          "language": {
+            "default": "en",
+            "maxLength": 10,
+            "minLength": 2,
+            "title": "Language",
+            "type": "string"
+          },
+          "place_id": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The business's own place.",
+            "title": "Place Id"
+          },
+          "region": {
+            "default": "IN",
+            "description": "ISO 3166-1 alpha-2.",
+            "maxLength": 2,
+            "minLength": 2,
+            "title": "Region",
+            "type": "string"
+          },
+          "size": {
+            "default": 7,
+            "enum": [
+              3,
+              5,
+              7,
+              9
+            ],
+            "title": "Size",
+            "type": "integer"
+          },
+          "spacing_m": {
+            "default": 1000,
+            "maximum": 5000.0,
+            "minimum": 100.0,
+            "title": "Spacing M",
+            "type": "integer"
+          }
+        },
+        "title": "MapGridSetupIn",
+        "type": "object"
+      },
+      "MapGridSetupOut": {
+        "properties": {
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Keywords",
+            "type": "array"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "live": {
+            "description": "The platform has a Places API key, so live checks can run.",
+            "title": "Live",
+            "type": "boolean"
+          },
+          "needs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a live check needs, when it cannot run.",
+            "title": "Needs"
+          },
+          "place_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place Id"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "spacing_m": {
+            "title": "Spacing M",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "place_id",
+          "keywords",
+          "size",
+          "spacing_m",
+          "region",
+          "language",
+          "live",
+          "needs"
+        ],
+        "title": "MapGridSetupOut",
+        "type": "object"
+      },
+      "MapGridSummaryOut": {
+        "properties": {
+          "average_position": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Over the points where it was found."
+          },
+          "found": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Points where the business was in Google's list."
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          },
+          "ranked": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Points Google answered."
+          },
+          "top3": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Points where the business was in the first three."
+          },
+          "top3_share": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Percent of the points Google answered."
+          }
+        },
+        "required": [
+          "points",
+          "ranked",
+          "found",
+          "top3",
+          "top3_share",
+          "average_position"
+        ],
+        "title": "MapGridSummaryOut",
+        "type": "object"
+      },
       "MarginOut": {
         "properties": {
           "reason": {
@@ -98725,6 +99386,516 @@
         "summary": "Programme Summary",
         "tags": [
           "loyalty"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid-checks": {
+      "get": {
+        "description": "Checks newest first, each with its summary (for the trend over weeks).",
+        "operationId": "list_checks_api_v1_orgs__org_id__brands__brand_id__map_grid_checks_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "live",
+                    "demo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Realm"
+            }
+          },
+          {
+            "in": "query",
+            "name": "keyword",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Keyword"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MapGridCheckOut"
+                  },
+                  "title": "Response List Checks Api V1 Orgs  Org Id  Brands  Brand Id  Map Grid Checks Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Checks",
+        "tags": [
+          "map grid"
+        ]
+      },
+      "post": {
+        "description": "Checks one search word over the grid. One a day per word. A live check is\n``running`` until the worker has ranked each point.",
+        "operationId": "start_check_api_v1_orgs__org_id__brands__brand_id__map_grid_checks_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapGridCheckIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapGridCheckDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Check",
+        "tags": [
+          "map grid"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid-checks/{check_id}": {
+      "get": {
+        "operationId": "get_check_api_v1_orgs__org_id__brands__brand_id__map_grid_checks__check_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "check_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Check Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapGridCheckDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Check",
+        "tags": [
+          "map grid"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid-points/{point_id}/ahead": {
+      "get": {
+        "description": "The first three places at one point, by name, read from Google now (Place Details;\nbilled per place) and never stored.",
+        "operationId": "who_is_ahead_api_v1_orgs__org_id__brands__brand_id__map_grid_points__point_id__ahead_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "point_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Point Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapGridAheadListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Who Is Ahead",
+        "tags": [
+          "map grid"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid/find": {
+      "post": {
+        "description": "Google's matches for the business's name, to pick one. Nothing here is stored.",
+        "operationId": "find_place_api_v1_orgs__org_id__brands__brand_id__map_grid_find_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapGridFindIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapGridFindOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Find Place",
+        "tags": [
+          "map grid"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid/setup": {
+      "get": {
+        "description": "The business's place, its search words and the grid's shape.",
+        "operationId": "get_setup_api_v1_orgs__org_id__brands__brand_id__map_grid_setup_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapGridSetupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Setup",
+        "tags": [
+          "map grid"
+        ]
+      },
+      "put": {
+        "operationId": "put_setup_api_v1_orgs__org_id__brands__brand_id__map_grid_setup_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapGridSetupIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapGridSetupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Setup",
+        "tags": [
+          "map grid"
         ]
       }
     },

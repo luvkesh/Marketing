@@ -67,6 +67,7 @@ from mos.api.lead_routes import router as lead_router
 from mos.api.learning_routes import router as learning_router
 from mos.api.listing_routes import router as listing_router
 from mos.api.loyalty_routes import router as loyalty_router
+from mos.api.map_grid_routes import router as map_grid_router
 from mos.api.marketing_review_routes import router as marketing_review_router
 from mos.api.master_content_routes import router as master_content_router
 from mos.api.measurement_routes import router as measurement_router
@@ -190,6 +191,7 @@ def create_app(
     company_directory: CompanyDirectory | None = None,
     code_senders: Mapping[Channel, CodeSender] | None = None,
     stock_http: httpx.AsyncClient | None = None,
+    places_http: httpx.AsyncClient | None = None,
     stock_libraries: Mapping[str, Library] | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
@@ -280,6 +282,8 @@ def create_app(
         stock_libraries if stock_libraries is not None else libraries(stock_keys_from(settings))
     )
     app.state.stock_http = stock_http or httpx.AsyncClient(follow_redirects=False)
+    # Map Grid's Google Places reads (find your business, who is ahead at a point).
+    app.state.places_http = places_http or httpx.AsyncClient(follow_redirects=False)
     install_handlers(app)
     app.include_router(build_router(settings, checks))
     app.include_router(api_router)
@@ -308,6 +312,7 @@ def create_app(
     app.include_router(listing_router)
     app.include_router(competitor_router)
     app.include_router(ai_search_router)
+    app.include_router(map_grid_router)
     app.include_router(voc_router)
     app.include_router(conversation_router)
     app.include_router(mention_router)

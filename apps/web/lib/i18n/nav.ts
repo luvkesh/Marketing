@@ -37,6 +37,7 @@ export const HI_PAGES: Record<string, string> = {
   "review-magnet": "रिव्यू मैग्नेट",
   "praise-posts": "तारीफ़ पोस्ट",
   listing: "Google लिस्टिंग",
+  "map-grid": "मैप ग्रिड",
   "how-it-works": "यह कैसे काम करता है",
   creators: "क्रिएटर",
   leads: "संभावित ग्राहक",

@@ -274,6 +274,9 @@ class Settings(BaseSettings):
     # Claude is asked with the Claude API key above (``anthropic_api_key``).
     deepseek_api_key: SecretStr | None = None
     ai_search_claude_model: str = "claude-opus-5-5"
+    # Map Grid (backlog "Map Grid"): the platform's Google Maps Platform key with Places API
+    # (New) on. Without it only demo checks run.
+    google_places_api_key: SecretStr | None = None
     ai_search_deepseek_model: str = "deepseek-flash"
     ai_search_openai_model: str = "gpt-6.3-astra"
     ai_search_gemini_model: str = Field(default="gemini-3.8-flash", pattern=r"^[a-z0-9.\-]+$")

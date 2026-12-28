@@ -1,11 +1,20 @@
 import { Badge, InlineAlert } from "@mos/ui";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { ActionForm } from "@/components/action-form";
+import { Art } from "@/components/art";
+import { ChannelIcon } from "@/components/channel-icon";
 import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
-import { closedMessage, decidedMessage, ownRequest, requestExcerpt, timeLeft } from "@/lib/approvals";
+import {
+  closedMessage,
+  decidedMessage,
+  ownRequest,
+  requestExcerpt,
+  timeLeft,
+} from "@/lib/approvals";
+import { type ArtName } from "@/lib/art";
 import { brandTimeZone } from "@/lib/brand-time";
 import {
   DAILY_LINE,
@@ -25,8 +34,10 @@ import {
 import { channelName } from "@/lib/integrations";
 import { kpiName } from "@/lib/kpi-names";
 import { actionName } from "@/lib/names";
+import { count } from "@/lib/numbers";
 import { can, rightsIn } from "@/lib/roles";
 import { soft } from "@/lib/soft-read";
+import { sparkPaths } from "@/lib/spark-line";
 import { trendKind } from "@/lib/trend-pages";
 import { readWaiting } from "@/lib/waiting";
 import { dateTime, zoneName } from "@/lib/when";
@@ -34,34 +45,103 @@ import { dateTime, zoneName } from "@/lib/when";
 import { decideApproval } from "../approvals/actions";
 
 const TRENDS_SHOWN = 3;
-const TONE = { up: "success", down: "danger", flat: "neutral", none: "neutral" } as const;
+const DELTA = {
+  up: "success",
+  down: "danger",
+  flat: undefined,
+  none: undefined,
+} as const;
+const TREND_DAYS = 14;
 
-function Story({
+/** A panel of the page: a small kicker, its title, what it holds, and a link to more. */
+function Panel({
+  id,
   kicker,
   head,
+  art,
+  count,
   children,
   more,
-  id,
+  wide = false,
 }: {
+  id: string;
   kicker: string;
   head: string;
-  children: ReactNode;
+  art?: ArtName;
+  count?: ReactNode;
+  children?: ReactNode;
   more?: { href: string; label: string };
-  id?: string;
+  wide?: boolean;
 }) {
   return (
-    <article id={id} className="mos-story scroll-mt-20" aria-labelledby={id ? `${id}-head` : undefined}>
-      <span className="mos-story-kicker">{kicker}</span>
-      <h2 id={id ? `${id}-head` : undefined} className="mos-story-head">
-        {head}
-      </h2>
+    <section
+      id={id}
+      className="mos-panel scroll-mt-20"
+      aria-labelledby={`${id}-head`}
+      data-wide={wide ? "" : undefined}
+    >
+      <div className="mos-panel-head">
+        <div className="flex min-w-0 items-center gap-3">
+          {art ? <Art name={art} size={36} /> : null}
+          <div className="min-w-0">
+            <span className="mos-story-kicker">{kicker}</span>
+            <h2 id={`${id}-head`} className="mos-panel-title">
+              {head}
+            </h2>
+          </div>
+        </div>
+        {count ? <span className="mos-panel-count">{count}</span> : null}
+      </div>
       {children}
       {more ? (
-        <Link className="text-sm font-medium text-accent hover:text-accent-strong" href={more.href}>
+        <Link
+          className="mt-auto text-sm font-medium text-accent hover:text-accent-strong"
+          href={more.href}
+        >
           {more.label} ›
         </Link>
       ) : null}
-    </article>
+    </section>
+  );
+}
+
+/** A section with nothing in it today, as one short row of the "quiet" panel. */
+function QuietRow({
+  id,
+  kicker,
+  head,
+  body,
+  art,
+  more,
+}: {
+  id: string;
+  kicker: string;
+  head: string;
+  body: string;
+  art: ArtName;
+  more: { href: string; label: string };
+}) {
+  return (
+    <section
+      id={id}
+      className="mos-quiet-row scroll-mt-20"
+      aria-labelledby={`${id}-head`}
+    >
+      <Art name={art} size={32} />
+      <span className="min-w-0">
+        <span className="mos-story-kicker">{kicker}</span>
+        <h3 id={`${id}-head`} className="mos-quiet-row-head">
+          {head}
+        </h3>
+        <span className="mos-quiet-row-body">{body}</span>
+      </span>
+      <Link
+        className="text-sm font-medium whitespace-nowrap text-accent hover:text-accent-strong"
+        href={more.href}
+      >
+        {more.label} ›
+      </Link>
+    </section>
   );
 }
 
@@ -80,16 +160,32 @@ function Value({ v }: { v: Envelope }) {
   );
 }
 
-function NumberRow({ n, label, now }: { n: DailyNumber; label: string; now: Envelope }) {
+/** One of yesterday's numbers as a big figure, with its change on the day before. */
+function Figure({
+  n,
+  label,
+  now,
+}: {
+  n: DailyNumber;
+  label: string;
+  now: Envelope;
+}) {
   const change = changeWords(n.change, n.higher_is_better ?? true);
   return (
-    <div className="mos-story-row">
-      <span className="min-w-0">{label}</span>
-      <span className="flex flex-wrap items-baseline gap-2">
+    <div className="mos-figure">
+      <span className="mos-figure-label">{label}</span>
+      <span className="mos-figure-value">
         <Value v={now} />
-        {/* With no number for yesterday the "—" carries the reason; a change would only repeat it. */}
-        {now.status === "ok" ? <Badge tone={TONE[change.tone]}>{change.text}</Badge> : null}
       </span>
+      {/* With no number for yesterday the "—" carries the reason; a change would only repeat it. */}
+      {now.status === "ok" ? (
+        <span className="mos-figure-foot">
+          <span className="mos-delta" data-tone={DELTA[change.tone]}>
+            {change.tone === "up" ? "↑" : change.tone === "down" ? "↓" : null}{" "}
+            {change.text}
+          </span>
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -118,7 +214,13 @@ export default async function DailyGrow({
   const [me, zone, page] = await Promise.all([
     client.GET("/api/v1/me").then(data),
     brandTimeZone(org, brand),
-    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/daily-page", { params: { path, query: { realm } } }).then(data)),
+    soft(
+      client
+        .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/daily-page", {
+          params: { path, query: { realm } },
+        })
+        .then(data),
+    ),
   ]);
   const rights = rightsIn(me, org);
   const today = page?.today ?? null;
@@ -127,7 +229,9 @@ export default async function DailyGrow({
     can(rights, "knowledge.read")
       ? soft(
           client
-            .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/trends", { params: { path, query: { status: "new", limit: TRENDS_SHOWN } } })
+            .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/trends", {
+              params: { path, query: { status: "new", limit: TRENDS_SHOWN } },
+            })
             .then(data),
         )
       : Promise.resolve(undefined),
@@ -141,6 +245,35 @@ export default async function DailyGrow({
         )
       : Promise.resolve(null),
   ]);
+  // The first KPI's last two weeks, for the trend line (a day with no number breaks it).
+  const firstKpi = page
+    ? split(page.numbers as unknown as DailyNumber[]).kpis[0]
+    : undefined;
+  const trend =
+    page && firstKpi
+      ? await soft(
+          client
+            .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/series", {
+              params: {
+                path,
+                query: {
+                  kpi: firstKpi.key.replace(/^kpi:/, ""),
+                  granularity: "day",
+                  period_start: daysBefore(page.day, TREND_DAYS - 1),
+                  period_end: page.day,
+                  realm,
+                },
+              },
+            })
+            .then(data),
+        )
+      : null;
+  const trendValues = (trend?.points ?? []).map((p) =>
+    p.value.status === "ok" && p.value.value !== null
+      ? Number(p.value.value)
+      : null,
+  );
+  const trendPaths = sparkPaths(trendValues);
   const approvals = waiting?.approvals ?? null;
   const drafts = waiting?.drafts ?? null;
   const waitingTotal = waiting ? waiting.counts.total : null;
@@ -156,43 +289,171 @@ export default async function DailyGrow({
         unattributed: { orders: number; sales: Envelope }[];
       }
     | undefined;
-  const posts = (page?.posts ?? []) as { publication_id: string; channel: string; url: string | null; impressions: Envelope }[];
+  const posts = (page?.posts ?? []) as {
+    publication_id: string;
+    channel: string;
+    topic?: string | null;
+    url: string | null;
+    impressions: Envelope;
+  }[];
   const planned = (entries ?? []).filter((e) => e.status !== "cancelled");
-  const sampleHref = realm === "demo" ? `${base}/daily` : `${base}/daily?sample=1`;
+  const sampleHref =
+    realm === "demo" ? `${base}/daily` : `${base}/daily?sample=1`;
+
+  const salesMax =
+    sales?.status === "ok"
+      ? Math.max(
+          1,
+          ...[...sales.by_channel, ...sales.unattributed].map((c) =>
+            Number(c.sales.value ?? 0),
+          ),
+        )
+      : 1;
+  const share = (v: Envelope) =>
+    `${Math.round((Number(v.value ?? 0) / salesMax) * 100)}%`;
+  const figures = numbers
+    ? [
+        ...numbers.kpis.map((n) => ({
+          key: n.key,
+          n,
+          label: kpiName(n.key.replace(/^kpi:/, ""), n.label),
+          now: n.yesterday,
+        })),
+        ...numbers.orders.flatMap((n) => [
+          {
+            key: `${n.key}-n`,
+            n,
+            label: numbers.orders.length > 1 ? n.label : "Orders",
+            now: n.yesterday,
+          },
+          ...(n.value_yesterday
+            ? [
+                {
+                  key: `${n.key}-v`,
+                  n,
+                  label:
+                    numbers.orders.length > 1
+                      ? `Sales after refunds (${n.value_yesterday.currency ?? ""})`
+                      : "Sales after refunds",
+                  now: n.value_yesterday,
+                },
+              ]
+            : []),
+        ]),
+        ...numbers.spend.map((n) => ({
+          key: n.key,
+          n: { ...n, higher_is_better: false },
+          label: numbers.spend.length > 1 ? n.label : "Ad spend",
+          now: n.yesterday,
+        })),
+      ]
+    : [];
+
+  // Sections with nothing to show today fold into one short panel at the end.
+  const quietRows: {
+    id: string;
+    kicker: string;
+    head: string;
+    body: string;
+    art: ArtName;
+    more: { href: string; label: string };
+  }[] = [];
+  if (sales && sales.status !== "ok")
+    quietRows.push({
+      id: "came-from",
+      kicker: "Where sales came from",
+      head: "Yesterday's customers",
+      body: sales.reason ?? "Not known yet.",
+      art: "shopping-bag",
+      more: { href: `${base}/sales`, label: "Sales" },
+    });
+  if (page && posts.length === 0)
+    quietRows.push({
+      id: "posted",
+      kicker: "Posted yesterday",
+      head: "No post went out",
+      body: "Nothing was published yesterday.",
+      art: "megaphone",
+      more: { href: `${base}/calendar`, label: "Calendar" },
+    });
+  if (trends && trends.length === 0)
+    quietRows.push({
+      id: "trending",
+      kicker: "Trending",
+      head: "Nothing new is rising",
+      body: "From your own Search Console numbers; new ones show here as they appear.",
+      art: "flame",
+      more: { href: `${base}/trends`, label: "Trends" },
+    });
+  if (entries && planned.length === 0)
+    quietRows.push({
+      id: "calendar",
+      kicker: "On today's calendar",
+      head: "Nothing planned",
+      body: "A free day: Plan my month can fill it.",
+      art: "calendar",
+      more: { href: `${base}/calendar`, label: "Calendar" },
+    });
+  const quiet = new Set(quietRows.map((q) => q.id));
+  // The panels shown in full; with an odd number, the quiet panel takes the last half row.
+  const fullPanels =
+    (firstKpi && trendPaths.known > 1 ? 1 : 0) +
+    1 +
+    (quiet.has("came-from") ? 0 : 1) +
+    (quiet.has("posted") ? 0 : 1) +
+    (trends !== undefined && !quiet.has("trending") ? 1 : 0) +
+    (quiet.has("calendar") ? 0 : 1);
 
   return (
-    <div className="mos-paper">
-      <header className="mos-masthead">
-        <h1 className="mos-masthead-name">{DAILY_NAME}</h1>
-        <p className="mos-masthead-line">
-          <span>{today ? longDate(today) : "Today"}</span>
-          <span>{DAILY_LINE}</span>
-          <Link className="text-accent hover:text-accent-strong" href={sampleHref}>
-            {realm === "demo" ? "Show real numbers" : "Show sample numbers"}
-          </Link>
-        </p>
-      </header>
-      {realm === "demo" ? (
-        <InlineAlert tone="warning" title="Sample numbers">
-          These come from practice accounts and are never added to real ones.
-        </InlineAlert>
-      ) : null}
-
-      <Story
-        id="today"
-        kicker="Today"
-        head={page ? leadHeadline(page.actions, waitingTotal) : "Today's first thing could not be worked out"}
-      >
-        <div className="mos-story-lead flex flex-col gap-2">
+    <div className="flex flex-col gap-5">
+      <header className="mos-paper">
+        <div className="mos-masthead">
+          <h1 className="mos-masthead-name">{DAILY_NAME}</h1>
+          <p className="mos-masthead-line">
+            <span>{today ? longDate(today) : "Today"}</span>
+            <span>{DAILY_LINE}</span>
+            {realm === "demo" ? (
+              <span className="mos-live" data-tone="warning">
+                Sample numbers
+              </span>
+            ) : null}
+            <Link
+              className="text-accent hover:text-accent-strong"
+              href={sampleHref}
+            >
+              {realm === "demo" ? "Show real numbers" : "Show sample numbers"}
+            </Link>
+          </p>
+        </div>
+        {realm === "demo" ? (
+          <p className="text-center text-[0.8125rem] text-fg-muted">
+            These come from practice accounts and are never added to real ones.
+          </p>
+        ) : null}
+        <section
+          id="today"
+          aria-labelledby="today-head"
+          className="mos-story mos-story-lead"
+        >
+          <span className="mos-story-kicker">Today</span>
+          <h2 id="today-head" className="mos-story-head">
+            {page
+              ? leadHeadline(page.actions, waitingTotal)
+              : "Today's first thing could not be worked out"}
+          </h2>
           {page?.actions.length ? (
-            <ol className="mos-story-list">
-              {page.actions.map((a) => (
-                <li key={a.key} className="mos-story-row">
+            <ol className="mos-lines">
+              {page.actions.map((a, i) => (
+                <li key={a.key} className="mos-lines-row">
+                  <span className="mos-week-name">{i + 1}</span>
                   <span className="min-w-0">
-                    <span className="font-medium">{a.title}</span>
-                    <span className="block text-[0.8125rem] text-fg-muted">{a.why}</span>
+                    <span className="mos-lines-text">{a.title}</span>
+                    <span className="mos-lines-meta">{a.why}</span>
                   </span>
-                  <Link className="text-sm font-medium text-accent hover:text-accent-strong" href={`${base}/${a.page}`}>
+                  <Link
+                    className="text-sm font-medium text-accent hover:text-accent-strong"
+                    href={`${base}/${a.page}`}
+                  >
                     Open ›
                   </Link>
                 </li>
@@ -200,16 +461,104 @@ export default async function DailyGrow({
             </ol>
           ) : (
             <p className="mos-story-body">
-              {page ? "Your AI team has nothing for you to start on. The sections below say how yesterday went." : "Try again in a minute."}
+              {page
+                ? "Your AI team has nothing for you to start on. Here is how yesterday went."
+                : "Try again in a minute."}
             </p>
           )}
-        </div>
-      </Story>
+        </section>
+      </header>
 
-      <div className="mos-paper-columns">
-        <Story
+      <section
+        id="yesterday"
+        aria-labelledby="yesterday-head"
+        className="flex flex-col gap-3 scroll-mt-20"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
+          <div>
+            <span className="mos-story-kicker">
+              {page ? `Yesterday, ${shortDate(page.day)}` : "Yesterday"}
+            </span>
+            <h2 id="yesterday-head" className="mos-panel-title text-lg">
+              {!numbers
+                ? "Could not be read"
+                : anyNumber(page?.numbers as unknown as DailyNumber[])
+                  ? "How the day went"
+                  : "No numbers came in yet"}
+            </h2>
+          </div>
+          <Link
+            className="text-sm font-medium text-accent hover:text-accent-strong"
+            href={`${base}/analytics`}
+          >
+            More on Results ›
+          </Link>
+        </div>
+        {figures.length ? (
+          <div className="mos-figures">
+            {figures.map((f) => (
+              <Figure key={f.key} n={f.n} label={f.label} now={f.now} />
+            ))}
+          </div>
+        ) : null}
+        {page ? (
+          <p className="px-1 text-[0.8125rem] text-fg-muted">
+            Set against the day before, in {zoneName(page.timezone)}. A number
+            that has not come in shows as —, never 0.
+          </p>
+        ) : null}
+      </section>
+
+      <div className="mos-panels">
+        {firstKpi && trendPaths.known > 1 ? (
+          <Panel
+            id="trend"
+            kicker={`Last ${TREND_DAYS} days`}
+            head={kpiName(firstKpi.key.replace(/^kpi:/, ""), firstKpi.label)}
+            art="trending-up"
+            more={{ href: `${base}/analytics`, label: "See the full chart" }}
+          >
+            <figure className="flex flex-col gap-2">
+              <div className="mos-spark-box">
+                <svg
+                  className="mos-spark"
+                  viewBox="0 0 100 40"
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label={`${kpiName(firstKpi.key.replace(/^kpi:/, ""), firstKpi.label)} each day for the last ${TREND_DAYS} days: ${trendValues.map((v) => (v === null ? "no number" : count(v))).join(", ")}.`}
+                >
+                  <path className="mos-spark-fill" d={trendPaths.fill} />
+                  <path className="mos-spark-line" d={trendPaths.line} />
+                </svg>
+                {trendPaths.last ? (
+                  <span
+                    className="mos-spark-pin"
+                    aria-hidden="true"
+                    style={
+                      {
+                        "--x": `${trendPaths.last.x}%`,
+                        "--y": `${(trendPaths.last.y / 40) * 100}%`,
+                      } as CSSProperties
+                    }
+                  />
+                ) : null}
+              </div>
+              <figcaption className="mos-bars-axis">
+                <span>
+                  {trend?.points[0]
+                    ? shortDate(trend.points[0].period_start)
+                    : ""}
+                </span>
+                <span>Yesterday</span>
+              </figcaption>
+            </figure>
+          </Panel>
+        ) : null}
+
+        <Panel
           id="waiting"
           kicker="Waiting on you"
+          art="badge-check"
           head={
             waitingTotal === null
               ? "Could not be read"
@@ -217,29 +566,58 @@ export default async function DailyGrow({
                 ? "Nothing waits for you"
                 : `${waitingTotal} thing${waitingTotal === 1 ? "" : "s"} to decide`
           }
-          more={waitingTotal ? { href: `${base}/approvals`, label: "All on Approvals" } : undefined}
+          more={
+            waitingTotal
+              ? { href: `${base}/approvals`, label: "All on Approvals" }
+              : undefined
+          }
         >
           <div id="decided" className="scroll-mt-20" aria-live="polite">
-            {decided ? <InlineAlert tone="success" title={decided} compact /> : null}
-            {closed ? <InlineAlert tone="warning" title={closed} compact /> : null}
+            {decided ? (
+              <InlineAlert tone="success" title={decided} compact />
+            ) : null}
+            {closed ? (
+              <InlineAlert tone="warning" title={closed} compact />
+            ) : null}
           </div>
           {approvals?.length || drafts?.length ? (
-            <ul className="mos-story-list">
+            <ul className="flex flex-col">
               {(approvals ?? []).slice(0, WAITING_SHOWN).map((a) => {
                 const what = actionName(a.action_request.action_type);
                 const excerpt = requestExcerpt(a.action_request.payload);
-                const here = approvableHere(a, ownRequest(a.action_request, me.id));
+                const here = approvableHere(
+                  a,
+                  ownRequest(a.action_request, me.id),
+                );
+                const channel = channelOf(a.action_request.payload);
                 return (
-                  <li key={a.id} className="mos-story-row">
+                  <li key={a.id} className="mos-thumb-row">
+                    <span
+                      className="mos-thumb"
+                      data-channel={channel ?? undefined}
+                    >
+                      <ChannelIcon channel={channel ?? ""} />
+                    </span>
                     <span className="min-w-0">
-                      <Link className="font-medium hover:underline" href={`${base}/approvals/${a.id}`}>
+                      <Link
+                        className="mos-thumb-title hover:underline"
+                        href={`${base}/approvals/${a.id}`}
+                      >
                         {excerpt ? `${what}: ${excerpt}` : what}
                       </Link>
-                      <span className="block text-[0.8125rem] text-fg-muted">{timeLeft(a.expires_at, now)}</span>
+                      <span className="mos-thumb-meta">
+                        {timeLeft(a.expires_at, now)}
+                      </span>
                     </span>
                     {here ? (
                       <ActionForm
-                        action={decideApproval.bind(null, org, brand, a.id, "approve")}
+                        action={decideApproval.bind(
+                          null,
+                          org,
+                          brand,
+                          a.id,
+                          "approve",
+                        )}
                         submitLabel="Approve"
                         submitAriaLabel={`Approve ${what}`}
                         size="sm"
@@ -247,166 +625,259 @@ export default async function DailyGrow({
                         <input type="hidden" name="from" value="daily" />
                       </ActionForm>
                     ) : (
-                      <Link className="text-sm font-medium text-accent hover:text-accent-strong" href={`${base}/approvals/${a.id}`}>
+                      <Link
+                        className="text-sm font-medium text-accent hover:text-accent-strong"
+                        href={`${base}/approvals/${a.id}`}
+                      >
                         Review ›
                       </Link>
                     )}
                   </li>
                 );
               })}
-              {(drafts ?? []).slice(0, Math.max(0, WAITING_SHOWN - (approvals?.length ?? 0))).map((d) => (
-                <li key={`${d.kind}-${d.id}`} className="mos-story-row">
-                  <span className="min-w-0">
-                    <span className="block text-[0.8125rem] text-fg-muted">{d.label}</span>
-                    <Link className="font-medium hover:underline" href={d.href}>
-                      {d.title}
+              {(drafts ?? [])
+                .slice(0, Math.max(0, WAITING_SHOWN - (approvals?.length ?? 0)))
+                .map((d) => (
+                  <li key={`${d.kind}-${d.id}`} className="mos-thumb-row">
+                    <span className="mos-thumb">
+                      <ChannelIcon channel="" />
+                    </span>
+                    <span className="min-w-0">
+                      <Link
+                        className="mos-thumb-title hover:underline"
+                        href={d.href}
+                      >
+                        {d.title}
+                      </Link>
+                      <span className="mos-thumb-meta">{d.label}</span>
+                    </span>
+                    <Link
+                      className="text-sm font-medium text-accent hover:text-accent-strong"
+                      href={d.href}
+                    >
+                      Review ›
                     </Link>
-                  </span>
-                  <Link className="text-sm font-medium text-accent hover:text-accent-strong" href={d.href}>
-                    Review ›
-                  </Link>
-                </li>
-              ))}
+                  </li>
+                ))}
             </ul>
-          ) : null}
-        </Story>
-
-        <Story
-          id="yesterday"
-          kicker={page ? `Yesterday, ${shortDate(page.day)}` : "Yesterday"}
-          head={!numbers ? "Could not be read" : anyNumber(page?.numbers as unknown as DailyNumber[]) ? "How the day went" : "No numbers came in yet"}
-          more={{ href: `${base}/analytics`, label: "More on Results" }}
-        >
-          {numbers ? (
-            <div className="mos-story-list">
-              {numbers.kpis.map((n) => (
-                <NumberRow key={n.key} n={n} label={kpiName(n.key.replace(/^kpi:/, ""), n.label)} now={n.yesterday} />
-              ))}
-            </div>
-          ) : null}
-          {page ? (
-            <p className="text-[0.8125rem] text-fg-muted">
-              Set against the day before, in {zoneName(page.timezone)}. A number that has not come in shows as —, never 0.
+          ) : waitingTotal === 0 ? (
+            <p className="mos-quiet">
+              Your AI team will put posts and requests here when they need your
+              yes.
             </p>
           ) : null}
-        </Story>
+        </Panel>
 
-        <Story id="money" kicker="Money" head="Sales and ad spend" more={{ href: `${base}/money`, label: "More on Money" }}>
-          {numbers ? (
-            <div className="mos-story-list">
-              {numbers.orders.map((n) => (
-                <NumberRow key={`${n.key}-n`} n={n} label={numbers.orders.length > 1 ? n.label : "Orders"} now={n.yesterday} />
-              ))}
-              {numbers.orders.map((n) =>
-                n.value_yesterday ? <NumberRow key={`${n.key}-v`} n={n} label={numbers.orders.length > 1 ? `Sales after refunds (${n.value_yesterday.currency ?? ""})` : "Sales after refunds"} now={n.value_yesterday} /> : null,
-              )}
-              {numbers.spend.map((n) => (
-                <NumberRow key={n.key} n={{ ...n, higher_is_better: false }} label={numbers.spend.length > 1 ? n.label : "Ad spend"} now={n.yesterday} />
-              ))}
-            </div>
-          ) : (
-            <p className="mos-story-body">Could not be read.</p>
-          )}
-        </Story>
-
-        <Story id="came-from" kicker="Where sales came from" head="Yesterday's customers" more={{ href: `${base}/sales`, label: "More on Sales" }}>
-          {!sales ? (
-            <p className="mos-story-body">Could not be read.</p>
-          ) : sales.status !== "ok" ? (
-            <p className="mos-story-body">{sales.reason ?? "Not known yet."}</p>
-          ) : (
-            <div className="mos-story-list">
-              {sales.by_channel.map((c) => (
-                <div key={`${c.channel}-${c.sales.currency}`} className="mos-story-row">
-                  <span>
-                    {channelName(c.channel)}
-                    <span className="block text-[0.8125rem] text-fg-muted">
-                      {c.orders} order{c.orders === 1 ? "" : "s"}
-                    </span>
-                  </span>
-                  <Value v={c.sales} />
-                </div>
-              ))}
-              {sales.unattributed.map((u) => (
-                <div key={`none-${u.sales.currency}`} className="mos-story-row">
-                  <span>
-                    No visit we can trace
-                    <span className="block text-[0.8125rem] text-fg-muted">
-                      {u.orders} order{u.orders === 1 ? "" : "s"}
-                    </span>
-                  </span>
-                  <Value v={u.sales} />
-                </div>
-              ))}
-              <p className="pt-2 text-[0.8125rem] text-fg-muted">By the last visit before each order. It says what came before a sale, not that the sale needed it.</p>
-            </div>
-          )}
-        </Story>
-
-        <Story id="posted" kicker="Posted yesterday" head={posts.length ? `${posts.length} post${posts.length === 1 ? "" : "s"} went out` : "No post went out"} more={{ href: `${base}/calendar`, label: "Calendar" }}>
-          {posts.length ? (
-            <div className="mos-story-list">
-              {posts.map((p) => (
-                <div key={p.publication_id} className="mos-story-row">
-                  <span>
-                    {p.url ? (
-                      <a className="hover:underline" href={p.url} target="_blank" rel="noreferrer">
-                        {channelName(p.channel)} post
-                      </a>
-                    ) : (
-                      `${channelName(p.channel)} post`
-                    )}
-                    <span className="block text-[0.8125rem] text-fg-muted">Seen</span>
-                  </span>
-                  <Value v={p.impressions} />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="mos-story-body">{page ? "Nothing was published yesterday." : "Could not be read."}</p>
-          )}
-        </Story>
-
-        {trends !== undefined ? (
-          <Story id="trending" kicker="Trending" head={trends?.length ? "Rising searches" : "Nothing new is rising"} more={{ href: `${base}/trends`, label: "All trends" }}>
-            {trends === null ? (
-              <p className="mos-story-body">Could not be read.</p>
-            ) : trends.length ? (
-              <div className="mos-story-list">
-                {trends.map((t) => (
-                  <div key={t.id} className="mos-story-row">
-                    <span className="min-w-0 font-medium">{t.term}</span>
-                    <Badge tone="accent">{trendKind(t.kind, "", false)}</Badge>
-                  </div>
-                ))}
-              </div>
+        {quiet.has("came-from") ? null : (
+          <Panel
+            id="came-from"
+            kicker="Where sales came from"
+            head="Yesterday's customers"
+            art="shopping-bag"
+            more={{ href: `${base}/sales`, label: "More on Sales" }}
+          >
+            {!sales ? (
+              <p className="mos-quiet">Could not be read.</p>
+            ) : sales.status !== "ok" ? (
+              <p className="mos-quiet">{sales.reason ?? "Not known yet."}</p>
             ) : (
-              <p className="mos-story-body">From your own Search Console numbers; new ones show here as they appear.</p>
+              <>
+                <div className="mos-hbars">
+                  {sales.by_channel.map((c) => (
+                    <div
+                      key={`${c.channel}-${c.sales.currency}`}
+                      className="mos-hbar"
+                      style={{ "--share": share(c.sales) } as CSSProperties}
+                    >
+                      <span className="mos-hbar-name">
+                        {channelName(c.channel)} · {c.orders} order
+                        {c.orders === 1 ? "" : "s"}
+                      </span>
+                      <span className="mos-hbar-num">
+                        <Value v={c.sales} />
+                      </span>
+                    </div>
+                  ))}
+                  {sales.unattributed.map((u) => (
+                    <div
+                      key={`none-${u.sales.currency}`}
+                      className="mos-hbar"
+                      data-tone="quiet"
+                      style={{ "--share": share(u.sales) } as CSSProperties}
+                    >
+                      <span className="mos-hbar-name">
+                        No visit we can trace · {u.orders} order
+                        {u.orders === 1 ? "" : "s"}
+                      </span>
+                      <span className="mos-hbar-num">
+                        <Value v={u.sales} />
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-[0.8125rem] text-fg-muted">
+                  By the last visit before each order. It says what came before
+                  a sale, not that the sale needed it.
+                </p>
+              </>
             )}
-          </Story>
+          </Panel>
+        )}
+
+        {quiet.has("posted") ? null : (
+          <Panel
+            id="posted"
+            kicker="Posted yesterday"
+            art="megaphone"
+            head={
+              posts.length
+                ? `${posts.length} post${posts.length === 1 ? "" : "s"} went out`
+                : "No post went out"
+            }
+            more={{ href: `${base}/calendar`, label: "Calendar" }}
+          >
+            {posts.length ? (
+              <ul className="flex flex-col">
+                {posts.map((p) => (
+                  <li key={p.publication_id} className="mos-thumb-row">
+                    <span className="mos-thumb" data-channel={p.channel}>
+                      <ChannelIcon channel={p.channel} />
+                    </span>
+                    <span className="min-w-0">
+                      {p.url ? (
+                        <a
+                          className="mos-thumb-title hover:underline"
+                          href={p.url}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {p.topic ?? `${channelName(p.channel)} post`}
+                        </a>
+                      ) : (
+                        <span className="mos-thumb-title">
+                          {p.topic ?? `${channelName(p.channel)} post`}
+                        </span>
+                      )}
+                      <span className="mos-thumb-meta">
+                        {channelName(p.channel)} · seen
+                      </span>
+                    </span>
+                    <span className="mos-lines-num">
+                      <Value v={p.impressions} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mos-quiet">
+                {page
+                  ? "Nothing was published yesterday."
+                  : "Could not be read."}
+              </p>
+            )}
+          </Panel>
+        )}
+
+        {trends !== undefined && !quiet.has("trending") ? (
+          <Panel
+            id="trending"
+            kicker="Trending"
+            art="flame"
+            head={trends?.length ? "Rising searches" : "Nothing new is rising"}
+            more={{ href: `${base}/trends`, label: "All trends" }}
+          >
+            {trends === null ? (
+              <p className="mos-quiet">Could not be read.</p>
+            ) : trends.length ? (
+              <ul className="mos-lines">
+                {trends.map((t) => (
+                  <li key={t.id} className="mos-lines-row">
+                    <span aria-hidden="true">↗</span>
+                    <span className="mos-lines-text">
+                      &ldquo;{t.term}&rdquo;
+                    </span>
+                    <Badge tone="accent">{trendKind(t.kind, "", false)}</Badge>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mos-quiet">
+                From your own Search Console numbers; new ones show here as they
+                appear.
+              </p>
+            )}
+          </Panel>
         ) : null}
 
-        <Story id="calendar" kicker="On today's calendar" head={planned.length ? `${planned.length} planned` : "Nothing planned"} more={{ href: `${base}/calendar`, label: "Calendar" }}>
-          {entries === null ? (
-            <p className="mos-story-body">Could not be read.</p>
-          ) : planned.length ? (
-            <div className="mos-story-list">
-              {planned.map((e) => (
-                <div key={e.id} className="mos-story-row">
-                  <Link className="min-w-0 font-medium hover:underline" href={`${base}/calendar/${e.id}`}>
-                    {e.topic}
-                  </Link>
-                  <span className="text-[0.8125rem] text-fg-muted">
-                    {channelName(e.channel)} · {dateTime(e.planned_at, zone)}
-                  </span>
-                </div>
+        {quiet.has("calendar") ? null : (
+          <Panel
+            id="calendar"
+            kicker="On today's calendar"
+            art="calendar"
+            head={
+              planned.length ? `${planned.length} planned` : "Nothing planned"
+            }
+            more={{ href: `${base}/calendar`, label: "Calendar" }}
+          >
+            {entries === null ? (
+              <p className="mos-quiet">Could not be read.</p>
+            ) : planned.length ? (
+              <ul className="flex flex-col">
+                {planned.map((e) => (
+                  <li key={e.id} className="mos-thumb-row">
+                    <span className="mos-thumb" data-channel={e.channel}>
+                      <ChannelIcon channel={e.channel} />
+                    </span>
+                    <span className="min-w-0">
+                      <Link
+                        className="mos-thumb-title hover:underline"
+                        href={`${base}/calendar/${e.id}`}
+                      >
+                        {e.topic}
+                      </Link>
+                      <span className="mos-thumb-meta">
+                        {channelName(e.channel)} ·{" "}
+                        {dateTime(e.planned_at, zone)}
+                      </span>
+                    </span>
+                    <span />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mos-quiet">
+                A free day: Plan my month can fill it.
+              </p>
+            )}
+          </Panel>
+        )}
+        {quietRows.length ? (
+          <section
+            className="mos-panel"
+            data-wide={fullPanels % 2 === 0 ? "" : undefined}
+            aria-label="Quiet today"
+          >
+            <div className="mos-quiet-rows">
+              {quietRows.map((q) => (
+                <QuietRow key={q.id} {...q} />
               ))}
             </div>
-          ) : (
-            <p className="mos-story-body">A free day: Plan my month can fill it.</p>
-          )}
-        </Story>
+          </section>
+        ) : null}
       </div>
     </div>
   );
+}
+
+/** The day `n` days before a plain date ("2026-12-27"). */
+function daysBefore(day: string, n: number): string {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** The channel a request is for, when its payload names one (a post's), for its mark. */
+function channelOf(payload: Record<string, unknown>): string | null {
+  const c = payload.channel ?? payload.platform;
+  return typeof c === "string" ? c : null;
 }

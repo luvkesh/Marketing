@@ -22,6 +22,8 @@ const MAX_AGE = 60 * 60 * 24 * 365;
 export const VOICE_GUIDE: Readonly<Record<string, string>> = {
   home:
     "This is Home. See what needs you today, how your marketing is doing, and what your AI team did lately. Start with anything marked waiting for you.",
+  daily:
+    "This is The Daily Grow, your business on one page each morning. Start with today's first thing, approve what waits, then see how yesterday went: numbers, sales, posts, trends and today's plan.",
   approvals:
     "This is Approvals. Anything your AI team wants to publish, send or spend waits here for your yes. Open a request, read it, then approve or reject it.",
   ask:

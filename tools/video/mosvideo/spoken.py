@@ -55,9 +55,9 @@ RATE = 24_000
 MODEL = gemini.MODELS[0]
 LISTENER = "gemini-3.8-flash"
 WOMAN, MAN = "Sulafat", "Puck"
-# The films that have changed to these voices: every passage of theirs, in each language, is in
-# the bucket. The others keep the voice they have. A film is added here when it is complete.
-READY: frozenset[str] = frozenset({"academy-director-mindset"})
+# The films that have changed to these voices, and in which languages: every passage of theirs in
+# that language is in the bucket. The others keep the voice they have.
+READY: dict[str, tuple[str, ...]] = {"academy-director-mindset": ("en",)}
 PASSAGE = 1000  # letters, about 75 seconds: a longer take can drift from its voice
 MEN = {"michael", "fenrir"}
 WORKERS = 4  # passages asked for at once
@@ -144,9 +144,9 @@ def directed(script_id: str) -> bool:
     return (FEEL / f"{script_id}.yaml").exists()
 
 
-def told(script_id: str) -> bool:
-    """Whether a film is drawn with these voices already (READY)."""
-    return script_id in READY and directed(script_id)
+def told(script_id: str, lang: str) -> bool:
+    """Whether a film is drawn with these voices already in a language (READY)."""
+    return lang in READY.get(script_id, ()) and directed(script_id)
 
 
 def feelings(script_id: str) -> dict[str, Any]:

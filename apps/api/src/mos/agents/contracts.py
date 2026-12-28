@@ -1382,6 +1382,56 @@ class VideoDirectorPlan(_Contract):
     confidence: Confidence
 
 
+# --- d4.clip_finder (owner 2026-12-28: Clip Mine, one long video becomes short clips) ------
+# The finder reads a long video's sentences with their times and picks the moments worth
+# posting as short vertical clips, each with an opening line for the screen. Clip Mine
+# (mos.creative.clip_mine) keeps only picks that hold to its rules in code (whole
+# sentences, the length band, no overlap, a short opening line). Values mirror
+# mos.creative.clip_moments, which this layer cannot import.
+
+ClipKind = Literal[
+    "advice", "story", "surprise", "opinion", "how_to", "number", "question", "funny", "emotional"
+]
+
+
+class ClipFinderSentence(_Contract):
+    i: int = Field(ge=0)
+    start: float = Field(ge=0)
+    end: float = Field(ge=0)
+    text: str = Field(min_length=1, max_length=600)
+
+
+class ClipFinderRequest(_Contract):
+    """The video's sentences and what the person asked for: how many clips and how long."""
+
+    brand_name: str = Field(max_length=200)
+    business_summary: str | None = Field(default=None, max_length=1_000)
+    title: str = Field(max_length=200)
+    language: str = Field(default="en-IN", max_length=10)
+    clips_wanted: int = Field(ge=1, le=15)
+    min_seconds: float = Field(ge=5, le=120)
+    max_seconds: float = Field(ge=5, le=180)
+    max_hook_words: int = Field(ge=3, le=15)
+    sentences: list[ClipFinderSentence] = Field(min_length=1, max_length=3_000)
+
+
+class ClipFinderPick(_Contract):
+    first_sentence: int = Field(ge=0)
+    last_sentence: int = Field(ge=0)
+    # The words on screen in the clip's first seconds, the reason to keep watching.
+    hook: str = Field(min_length=2, max_length=100)
+    # A short name for the clip, for the media library and the post.
+    title: str = Field(min_length=2, max_length=200)
+    kind: ClipKind
+    why: str = Field(min_length=3, max_length=400)
+    score: int = Field(ge=1, le=100)
+
+
+class ClipFinderPicks(_Contract):
+    clips: list[ClipFinderPick] = Field(min_length=1, max_length=15)
+    confidence: Confidence
+
+
 CONTRACTS: dict[str, type[BaseModel]] = {
     "data_analyst.request@1": AnalysisRequest,
     "data_analyst.narrative@1": AnalysisNarrative,
@@ -1409,6 +1459,8 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "trend_scout.findings@1": TrendScoutFindings,
     "video_director.request@1": VideoDirectorRequest,
     "video_director.plan@1": VideoDirectorPlan,
+    "clip_finder.request@1": ClipFinderRequest,
+    "clip_finder.picks@1": ClipFinderPicks,
     "creative.copy_request@1": CopyRequest,
     "creative.master_copy@1": MasterCopy,
     "creative.adaptation_request@1": AdaptationRequest,

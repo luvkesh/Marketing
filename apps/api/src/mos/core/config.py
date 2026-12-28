@@ -311,6 +311,10 @@ class Settings(BaseSettings):
     # region when the chosen provider is Bedrock (ap-southeast-1 is the closest region that
     # has them). The task role needs polly:SynthesizeSpeech; None turns voice-overs off.
     media_speech_region: str | None = "ap-southeast-1"
+    # Clip Mine (2026-12-28): Amazon Transcribe hears a long video's words, in s3_region (the
+    # asset bucket's own region), when the chosen provider is Bedrock. The task role needs
+    # transcribe:StartTranscriptionJob, GetTranscriptionJob and DeleteTranscriptionJob.
+    media_transcribe: bool = True
     # Free stock libraries (backlog 4.3.4): the platform's own keys, never a tenant's. A
     # library without its key is off. Openverse and Wikimedia Commons need no key.
     # Freesound's API terms allow free use only for non-commercial purposes: set its key

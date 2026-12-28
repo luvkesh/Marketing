@@ -109,6 +109,7 @@ export const PAGE_ART: Record<string, ArtName> = {
 
   studio: "palette",
   videos: "clapperboard",
+  clips: "sparkles",
   trends: "flame",
   radar: "rocket",
   assets: "images",

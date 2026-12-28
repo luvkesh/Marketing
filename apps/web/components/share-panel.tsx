@@ -97,29 +97,34 @@ export function SharePanel({
       <p className="text-[0.8125rem] text-fg-muted">
         When you post about the place you work, the law in many countries (India&apos;s ASCI code included) expects you to say so.
       </p>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Share on">
-        {canShareSheet ? (
-          <Button type="button" onClick={() => void shareSheet()} data-testid="share-sheet">
-            <Share2 aria-hidden="true" />
-            Share from my phone
-          </Button>
-        ) : null}
+      {canShareSheet ? (
+        <Button type="button" onClick={() => void shareSheet()} data-testid="share-sheet">
+          <Share2 aria-hidden="true" />
+          Share from my phone
+        </Button>
+      ) : null}
+      <div className="grid grid-cols-2 gap-2" role="group" aria-label="Share on">
         {SHARE_TARGETS.map((t) => (
           <Button
             key={t.channel}
             type="button"
             variant="secondary"
+            className="justify-start"
             onClick={() => open(t.channel, t.how, t.label)}
             data-testid={`share-${t.channel}`}
+            aria-label={t.how === "paste" ? `Copy the words and open ${t.label}` : `Share on ${t.label}`}
           >
             <ChannelTile channel={t.channel} size={18} />
-            {t.how === "paste" ? `Copy and open ${t.label}` : t.label}
+            {t.label}
           </Button>
         ))}
-        <Button type="button" variant="secondary" onClick={() => void copyAll()} data-testid="share-copy">
+        <Button type="button" variant="secondary" className="col-span-2" onClick={() => void copyAll()} data-testid="share-copy">
           Copy words and link
         </Button>
       </div>
+      <p className="text-[0.8125rem] text-fg-muted">
+        LinkedIn, Facebook and Instagram take no words from outside, so we copy yours first: paste them into your new post there.
+      </p>
       {note ? <InlineAlert compact tone={note.tone} title={note.text} /> : null}
       <p className="text-[0.8125rem] text-fg-muted wrap-anywhere">
         Your own link: <span className="font-medium">{link}</span>. Instagram does not make links in a post&apos;s words clickable,

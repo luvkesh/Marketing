@@ -94,7 +94,7 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
       </section>
 
       <Card role="region" aria-labelledby="your-choice" className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start">
-        <Art name="megaphone" size={88} className="shrink-0" />
+        <Art name="handshake" size={88} className="shrink-0" />
         <div className="flex min-w-0 flex-col gap-3">
         <h2 id="your-choice" className="font-medium">
           {me.joined ? "You are sharing" : "Share posts from your own accounts?"}
@@ -114,11 +114,13 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
         </div>
       </Card>
 
-      {canOffer ? (
-        <Card role="region" aria-labelledby="offer" className="mb-4 flex flex-col gap-3">
-          <h2 id="offer" className="font-medium">
-            Offer a post to the team
-          </h2>
+      <Card role="region" aria-labelledby="posts" className="mb-4 flex flex-col gap-3">
+        <h2 id="posts" className="font-medium">
+          Posts to share
+        </h2>
+        {canOffer ? (
+          <Disclosure label="Offer a post to the team" openLabel="Hide the offer form" keepMounted defaultOpen={packs.length === 0}>
+            <div className="flex flex-col gap-3 pt-2">
           {choosable.length === 0 ? (
             <p className="text-sm text-fg-muted">
               {approved.length === 0
@@ -153,13 +155,9 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
               </Field>
             </ActionForm>
           )}
-        </Card>
-      ) : null}
-
-      <Card role="region" aria-labelledby="posts" className="mb-4 flex flex-col gap-3">
-        <h2 id="posts" className="font-medium">
-          Posts to share
-        </h2>
+            </div>
+          </Disclosure>
+        ) : null}
         {packs.length === 0 ? (
           <EmptyState title="No posts to share yet">
             {canOffer ? "Offer an approved post above." : "Posts your team offers appear here."}

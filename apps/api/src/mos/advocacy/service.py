@@ -102,6 +102,15 @@ def _words(copy: dict[str, object]) -> str:
     return "\n\n".join(texts)[:MAX_MESSAGE].strip()
 
 
+def _first_words(words: str, limit: int = 60) -> str:
+    """The post's first line, cut at a word (with an ellipsis) when it is long."""
+    line = _clean(words.split("\n", 1)[0], MAX_TITLE)
+    if len(line) <= limit:
+        return line
+    cut = line[: limit - 1].rsplit(" ", 1)[0].rstrip(" ,.;:-")
+    return f"{cut}…"
+
+
 def _clean(text: str, limit: int) -> str:
     cleaned = "".join(c for c in text if c in "\n\t" or (ord(c) >= 0x20 and ord(c) != 0x7F))
     return cleaned.strip()[:limit]
@@ -174,7 +183,7 @@ async def create_pack(
     url = links.destination(body.url)
     words = _words(post.copy)
     message = _clean(body.message, MAX_MESSAGE) if body.message is not None else words
-    title = _clean(body.title or "", MAX_TITLE) or _clean(words.split("\n", 1)[0], 60)
+    title = _clean(body.title or "", MAX_TITLE) or _first_words(words)
     if not title:
         title = f"{post.channel} post"
     existing = await session.scalar(

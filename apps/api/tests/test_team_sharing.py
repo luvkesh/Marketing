@@ -36,6 +36,8 @@ def test_the_suggested_words_are_the_posts_own_words_then_its_hashtags() -> None
     words = service._words({"text": " Cool hills ", "hashtags": ["monsoon", "#travel"]})
     assert words == "Cool hills\n\n#monsoon #travel"
     assert service._words({"items": ["a", "b"]}) == ""
+    long = "Planning a December break? Book early and we'll hold your favourite room."
+    assert service._first_words(long) == "Planning a December break? Book early and we'll hold your…"
 
 
 async def offer(t: Team, post: dict[str, Any], **fields: Any) -> dict[str, Any]:

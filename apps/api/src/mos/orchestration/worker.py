@@ -10,6 +10,7 @@ from datetime import timedelta
 from typing import Any
 
 import httpx
+from pydantic import SecretStr
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from temporalio.client import Client
@@ -73,6 +74,7 @@ from mos.orchestration.activities import (
     ExportActivities,
     GaveUpActivities,
     GraphActivities,
+    LeadHuntActivities,
     ListingUpdateActivities,
     ListingUpdateCheckActivities,
     MonthKitActivities,
@@ -84,6 +86,7 @@ from mos.orchestration.activities import (
     PublishActivities,
     PublishCheckActivities,
     QaTeamActivities,
+    RadarReadActivities,
     RecoveryActivities,
     ReleaseActivities,
     ReplyActivities,
@@ -111,7 +114,12 @@ from mos.orchestration.activities import (
 )
 from mos.orchestration.agent_tasks import AgentServices
 from mos.orchestration.ai_search import AiSearchActivities, AiSearchCheckWorkflow
-from mos.orchestration.approval_digest import ApprovalDigestActivities, ApprovalDigestWorkflow
+from mos.orchestration.approval_digest import (
+    ApprovalDigestActivities,
+    ApprovalDigestWorkflow,
+    DailyGrowNoticeWorkflow,
+)
+from mos.orchestration.map_grid import MapGridActivities, MapGridCheckWorkflow
 from mos.orchestration.queues import POOLS, Pool, task_queue
 from mos.orchestration.site_media import BrandScanMediaActivities, BrandScanMediaWorkflow
 from mos.orchestration.video import VideoActivities, VideoGenerationWorkflow
@@ -140,6 +148,7 @@ from mos.orchestration.workflows import (
     EmailCampaignWorkflow,
     EmailTestSendWorkflow,
     IntegrationSyncWorkflow,
+    LeadHuntsWorkflow,
     ListingUpdateWorkflow,
     MonthKitWorkflow,
     MonthlyPlanWorkflow,
@@ -151,6 +160,7 @@ from mos.orchestration.workflows import (
     PublicationChangeWorkflow,
     PublishWorkflow,
     QaTeamWorkflow,
+    RadarReadWorkflow,
     RecoveryWorkflow,
     ReplyWorkflow,
     ResearchQuestionWorkflow,
@@ -215,6 +225,8 @@ class Dependencies:
     # The connectors pool only: the platform's keys for the AI assistants it asks.
     ai_search_keys: assistants.Keys | None = None
     ai_search_http: httpx.AsyncClient | None = None
+    # The connectors pool only: the platform's Google Places API key (Map Grid).
+    places_key: SecretStr | None = None
 
 
 def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]]:
@@ -269,6 +281,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         recovery = RecoveryActivities(deps.maker)
         gave_up = GaveUpActivities(deps.maker)
         order_readings = OrderReadingActivities(deps.maker, deps.store)
+        lead_hunts = LeadHuntActivities(deps.maker)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -299,6 +312,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             BusinessDraftWorkflow,
             TrendScoutWorkflow,
             VideoDirectorWorkflow,
+            RadarReadWorkflow,
             PromptRefinementWorkflow,
             PublishWorkflow,
             ReplyWorkflow,
@@ -324,11 +338,14 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             ScheduledTasksWorkflow,
             RecoveryWorkflow,
             OrderReadingsWorkflow,
+            LeadHuntsWorkflow,
             VideoGenerationWorkflow,
             VideoMakerWorkflow,
             ApprovalDigestWorkflow,
+            DailyGrowNoticeWorkflow,
             BrandScanMediaWorkflow,
             AiSearchCheckWorkflow,
+            MapGridCheckWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -434,6 +451,8 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             gave_up.record,
             order_readings.due,
             order_readings.round,
+            lead_hunts.due,
+            lead_hunts.round,
         ]
     if pool == "agents":
         agent_activities: list[Any] = []
@@ -495,6 +514,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     visibility = AiSearchActivities(
         deps.maker, deps.ai_search_keys or assistants.Keys(), deps.ai_search_http
     )
+    map_grid = MapGridActivities(deps.maker, deps.places_key, deps.ai_search_http)
     publish = PublishActivities(deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials)
     reply = ReplyActivities(deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials)
     crm_sync = CrmSyncActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
@@ -521,6 +541,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     campaign_pauses = CampaignPauseActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     budget_stops = BudgetStopActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     recovery = RecoveryActivities(deps.maker, deps.credentials)
+    radar_reads = RadarReadActivities(deps.maker, deps.limiter, deps.credentials)
     decided = AdDecisionActivities(
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
     )
@@ -534,6 +555,8 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         visibility.waiting,
         visibility.ask,
         visibility.finish,
+        map_grid.rank,
+        map_grid.finish,
         publish.attempt,
         reply.attempt,
         crm_sync.attempt,
@@ -545,12 +568,14 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         tests.send,
         templates.attempt,
         digests.send,
+        digests.send_daily,
         broadcasts.batch,
         launches.attempt,
         campaign_pauses.round,
         budget_stops.round,
         decided.attempt,
         recovery.round,
+        radar_reads.read,
     ]
 
 
@@ -648,6 +673,7 @@ async def run(settings: Settings, pool: Pool) -> None:
         ),
         ai_search_keys=ai_search_service.keys_from(settings) if pool == "connectors" else None,
         ai_search_http=httpx.AsyncClient() if pool == "connectors" else None,
+        places_key=settings.google_places_api_key if pool == "connectors" else None,
     )
     client = await temporal.connect(settings)
     stop = asyncio.Event()

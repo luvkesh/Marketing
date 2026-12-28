@@ -78,7 +78,18 @@ def clean_tags(tags: list[str]) -> list[str]:
 
 
 def _check_file(limits: UploadLimits, kind: str, content_type: str, size_bytes: int) -> None:
-    allowed = (video_inspect.MP4,) if kind == "video" else images.IMAGE_TYPES
+    if kind == "audio":
+        # Only a person's own voice recording (Starring You) is uploaded as audio.
+        if content_type != audio_inspect.WAV:
+            raise ProblemError(
+                415,
+                "unsupported_type",
+                "a voice recording is uploaded as a WAV file",
+                {"allowed": [audio_inspect.WAV]},
+            )
+        allowed: tuple[str, ...] = (audio_inspect.WAV,)
+    else:
+        allowed = (video_inspect.MP4,) if kind == "video" else images.IMAGE_TYPES
     if content_type not in allowed:
         raise ProblemError(
             415,
@@ -317,9 +328,14 @@ async def start_upload(
     filename: str,
     content_type: str,
     size_bytes: int,
+    recording: bool = False,
 ) -> tuple[CreativeAsset, AssetVersion, PresignedUpload]:
-    """A new asset with its first version waiting for the upload."""
-    if kind not in UPLOADABLE:
+    """A new asset with its first version waiting for the upload. ``recording``: a
+    person's own voice recording for Starring You, the one kind of audio uploaded (music
+    comes from the licensed libraries)."""
+    if recording and kind != "audio":
+        raise ValueError("a recording is audio")
+    if kind not in UPLOADABLE and not recording:
         raise ProblemError(
             422,
             "kind_not_uploadable",

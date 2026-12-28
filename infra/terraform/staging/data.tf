@@ -221,6 +221,8 @@ locals {
     "gemini-api-key"     = var.gemini_api_key
     "perplexity-api-key" = var.perplexity_api_key
     "deepseek-api-key"   = var.deepseek_api_key
+    # Map Grid (mos.map_grid): Google Maps Platform key with Places API (New) on.
+    "google-places-api-key" = var.google_places_api_key
   }
   ai_search_key_names = [for k, v in local.ai_search_keys : k if nonsensitive(v != "")]
   secrets = merge(local.role_secrets, { for k in local.ai_search_key_names : k => local.ai_search_keys[k] }, {
@@ -238,6 +240,7 @@ locals {
     "sign-in-subject-key"    = random_password.sign_in_subject.result
     }, local.gemini_on ? { "media-gemini-api-key" = var.media_gemini_api_key } : {},
     local.higgsfield_on ? { "media-higgsfield-api-key" = var.media_higgsfield_api_key } : {},
+    local.elevenlabs_on ? { "media-elevenlabs-api-key" = var.media_elevenlabs_api_key } : {},
     local.google_sign_in ? { "google-oauth-client-secret" = var.google_oauth_client_secret } : {},
     local.meta_sign_in ? { "meta-app-secret" = var.meta_app_secret } : {}
   )
@@ -262,6 +265,7 @@ locals {
     flatten([for r in ["relay", "purge", "platform", "auditor"] : ["${r}-db-password", "${r}-database-url"]]),
     local.gemini_on ? ["media-gemini-api-key"] : [],
     local.higgsfield_on ? ["media-higgsfield-api-key"] : [],
+    local.elevenlabs_on ? ["media-elevenlabs-api-key"] : [],
     local.google_sign_in ? ["google-oauth-client-secret"] : [],
     local.meta_sign_in ? ["meta-app-secret"] : [],
     local.ai_search_key_names,
@@ -269,6 +273,7 @@ locals {
   # Whether a key is set is not itself secret; for_each and count need it in the clear.
   gemini_on     = nonsensitive(var.media_gemini_api_key != "")
   higgsfield_on = nonsensitive(var.media_higgsfield_api_key != "")
+  elevenlabs_on = nonsensitive(var.media_elevenlabs_api_key != "")
   # Platform sign-in opens only with both halves of a provider's client.
   google_sign_in = var.google_oauth_client_id != "" && nonsensitive(var.google_oauth_client_secret != "")
   meta_sign_in   = var.meta_app_id != "" && nonsensitive(var.meta_app_secret != "")

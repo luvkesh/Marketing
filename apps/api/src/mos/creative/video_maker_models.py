@@ -3,6 +3,10 @@
 ``presenter``: a person who appears in the brand's videos. Either the brand's own model,
 from up to five photos with a recorded consent (who ticked it, when, and the words they
 agreed to), or a person the AI made from a description (its portrait is a generated asset).
+"Starring You" (ADR-045): the brand's own model can be a member themselves
+(``person_user_id``), with their own voice cloned from a recording that starts with the
+consent they read aloud. An erased person keeps only the row: photos, recording and the
+clone are gone.
 
 ``video_project``: one planned video: its plan (``storyboard``, see
 ``mos.creative.video_plan``), its length, the sizes it is cut to, the person, the product
@@ -28,6 +32,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -35,7 +40,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 
 PRESENTER_KINDS = ("own_photos", "ai_made")
-PRESENTER_STATUSES = ("active", "archived")
+PRESENTER_STATUSES = ("active", "archived", "erased")
 # drafting: the AI is writing the plan (mos.creative.video_director).
 PROJECT_STATUSES = ("draft", "drafting", "making", "cutting", "ready", "failed")
 OPEN_PROJECT = ("making", "cutting")
@@ -66,9 +71,34 @@ class Presenter(IdMixin, TimestampMixin, Base):
         CheckConstraint(_in("status", PRESENTER_STATUSES), name="status_valid"),
         CheckConstraint(_in("created_by_type", ACTOR_TYPES), name="actor_valid"),
         CheckConstraint(
-            "jsonb_typeof(photo_version_ids) = 'array' "
-            f"AND jsonb_array_length(photo_version_ids) BETWEEN 1 AND {MAX_PHOTOS}",
+            "jsonb_typeof(photo_version_ids) = 'array' AND (status = 'erased' "
+            f"OR jsonb_array_length(photo_version_ids) BETWEEN 1 AND {MAX_PHOTOS})",
             name="photos_valid",
+        ),
+        # An own voice is the member's own, from their recording and spoken consent.
+        CheckConstraint(
+            "voice_ref IS NULL OR (voice_provider IS NOT NULL AND person_user_id IS NOT NULL "
+            "AND voice_sample_version_id IS NOT NULL AND voice_consent_at IS NOT NULL "
+            "AND voice_consent_text IS NOT NULL)",
+            name="voice_valid",
+        ),
+        CheckConstraint(
+            "status <> 'erased' OR (erased_at IS NOT NULL AND voice_ref IS NULL "
+            "AND voice_sample_version_id IS NULL AND jsonb_array_length(photo_version_ids) = 0)",
+            name="erased_valid",
+        ),
+        ForeignKeyConstraint(["person_user_id"], ["app_user.id"], name="fk_presenter_person_user"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "voice_sample_version_id"],
+            ["asset_version.organization_id", "asset_version.brand_id", "asset_version.id"],
+            name="fk_presenter_voice_sample_version",
+        ),
+        Index(
+            "uq_presenter_person",
+            "brand_id",
+            "person_user_id",
+            unique=True,
+            postgresql_where=text("person_user_id IS NOT NULL AND status <> 'erased'"),
         ),
         # The brand's own model is used only with their recorded consent.
         CheckConstraint(
@@ -93,6 +123,13 @@ class Presenter(IdMixin, TimestampMixin, Base):
     consent_text: Mapped[str | None] = mapped_column(String(400))
     created_by_type: Mapped[str] = mapped_column(String(10))
     created_by_id: Mapped[UUID | None]
+    person_user_id: Mapped[UUID | None]
+    voice_provider: Mapped[str | None] = mapped_column(String(20))
+    voice_ref: Mapped[str | None] = mapped_column(String(100))
+    voice_sample_version_id: Mapped[UUID | None]
+    voice_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    voice_consent_text: Mapped[str | None] = mapped_column(String(600))
+    erased_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class VideoProject(IdMixin, TimestampMixin, Base):

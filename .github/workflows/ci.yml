@@ -284,6 +284,8 @@ jobs:
             echo "$image runs as uid $uid"
             test "$uid" != "0"
           done
+      - name: The API image shapes Hindi in brand templates (Pillow with Raqm)
+        run: docker run --rm mos-api:ci python -c "from PIL import features; assert features.check('raqm'), 'no Raqm: install libfribidi0'"
       - name: Migrations, role bootstrap and the audit chain check run from the API image
         run: |
           docker run --rm --network host -e MOS_ENVIRONMENT=ci -e MOS_MIGRATION_DATABASE_URL="$DB_OWNER" \

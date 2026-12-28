@@ -110,6 +110,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   studio: "palette",
   videos: "clapperboard",
   trends: "flame",
+  radar: "rocket",
   assets: "images",
   "fan-photos": "star",
   research: "search",
@@ -117,13 +118,18 @@ export const PAGE_ART: Record<string, ArtName> = {
 
   website: "palette",
   "tracked-links": "compass",
+  quizzes: "clipboard-list",
+  giveaways: "gift",
   "ai-search": "bot",
   "page-tests": "flask-conical",
   inbox: "inbox",
   community: "messages-square",
   conversations: "message-circle",
   reviews: "star",
+  "review-magnet": "magnet",
+  "praise-posts": "message-quote",
   listing: "building", // PAGE_BRAND shows Google's logo instead
+  "map-grid": "target",
   email: "mail",
   // Shown only where the brand's logo cannot be (PAGE_BRAND below gives WhatsApp its own logo).
   whatsapp: "messages-square",

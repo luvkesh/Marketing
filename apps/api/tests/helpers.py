@@ -88,6 +88,7 @@ async def make_client(
     code_senders: Mapping[Channel, CodeSender] | None = None,
     stock_http: httpx.AsyncClient | None = None,
     stock_libraries: Mapping[str, Library] | None = None,
+    places_http: httpx.AsyncClient | None = None,
 ) -> AsyncIterator[AsyncClient]:
     verifier = verifier or TokenVerifier(
         issuer=ISSUER, audience=AUDIENCE, key_resolver=lambda _t: KEY.public_key()
@@ -109,6 +110,7 @@ async def make_client(
         second_factors=second_factors,
         code_senders=code_senders,
         stock_http=stock_http,
+        places_http=places_http,
         # No test reaches a real stock library unless it brings its own.
         stock_libraries=stock_libraries if stock_libraries is not None else {},
     )

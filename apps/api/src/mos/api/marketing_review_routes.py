@@ -109,15 +109,22 @@ class DailyPageOut(BaseModel):
     data_realm: str
     numbers: list[dict[str, Any]] = Field(
         description="KPIs, ad spend and orders: each with key, kind, label and its numbers "
-        "for yesterday and day_before (and the change) as MetricValue envelopes."
+        "for yesterday and day_before (and the change) as MetricValue envelopes. Orders' "
+        "change is their value's; count_change is the number of orders'."
     )
     posts: list[dict[str, Any]] = Field(
         description="Yesterday's published posts, most seen first, each with its impressions "
-        "as a MetricValue (unavailable until the platform sends them)."
+        "as a MetricValue (unavailable until the platform sends them) and its first "
+        "picture_version_id (null for a video or text post)."
     )
     sales_by_channel: dict[str, Any] = Field(
         description="Yesterday's orders by where the customer came from (last visit), with "
         "status, reason and limitations; sales as MetricValue envelopes."
+    )
+    post_sales: dict[str, Any] = Field(
+        description="What each post brought in yesterday: orders whose last visit came "
+        "through a tracked link made for that planned post, with posts_with_links (how many "
+        "posts have such a link; the others cannot be credited)."
     )
     waiting: list[dict[str, Any]] = Field(
         description="Counted now: approvals waiting, unfinished bookings, new ideas."

@@ -38,6 +38,7 @@ from mos.orchestration.schedules import ensure_schedules, schedule_id
 from mos.orchestration.types import (
     AUDIT_RETENTION_SCHEDULE_ID,
     AUDIT_VERIFY_SCHEDULE_ID,
+    LEAD_HUNTS_SCHEDULE_ID,
     ORDER_READINGS_SCHEDULE_ID,
     RECOVERY_SCHEDULE_ID,
     SCHEDULED_TASKS_SCHEDULE_ID,
@@ -260,7 +261,8 @@ async def test_the_schedule_is_created_then_kept_up_to_date(
     tasks = schedule_id(settings, SCHEDULED_TASKS_SCHEDULE_ID)
     recovery = schedule_id(settings, RECOVERY_SCHEDULE_ID)
     readings = schedule_id(settings, ORDER_READINGS_SCHEDULE_ID)
-    every = sorted([sid, retention, tasks, recovery, readings])
+    hunts = schedule_id(settings, LEAD_HUNTS_SCHEDULE_ID)
+    every = sorted([sid, retention, tasks, recovery, readings, hunts])
     handle = temporal_client.get_schedule_handle(sid)
     try:
         assert await ensure_schedules(temporal_client, settings) == every
@@ -278,6 +280,10 @@ async def test_the_schedule_is_created_then_kept_up_to_date(
         assert orders.spec.intervals == [ScheduleIntervalSpec(every=timedelta(hours=3))]
         assert isinstance(orders.action, ScheduleActionStartWorkflow)
         assert orders.action.workflow == "OrderReadings"
+        hunter = (await temporal_client.get_schedule_handle(hunts).describe()).schedule
+        assert hunter.spec.intervals == [ScheduleIntervalSpec(every=timedelta(minutes=15))]
+        assert isinstance(hunter.action, ScheduleActionStartWorkflow)
+        assert hunter.action.workflow == "LeadHunts"
         daily = (await temporal_client.get_schedule_handle(retention).describe()).schedule
         assert daily.spec.intervals == [ScheduleIntervalSpec(every=timedelta(days=1))]
         assert isinstance(daily.action, ScheduleActionStartWorkflow)
@@ -313,3 +319,4 @@ async def test_the_schedule_is_created_then_kept_up_to_date(
         await temporal_client.get_schedule_handle(tasks).delete()
         await temporal_client.get_schedule_handle(recovery).delete()
         await temporal_client.get_schedule_handle(readings).delete()
+        await temporal_client.get_schedule_handle(hunts).delete()

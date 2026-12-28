@@ -146,6 +146,16 @@ const ACTION_LABELS: Record<string, string> = {
   "recovery_rule.paused": "Booking reminders paused",
   "recovery_rule.paused_by_sender":
     "Booking reminders paused: the person who turned them on can no longer send",
+  "review_ask_rule.saved": "Review asks changed",
+  "review_ask_rule.active": "Review asks turned on",
+  "review_ask_rule.paused": "Review asks paused",
+  "review_ask_rule.paused_by_sender": "Review asks paused: the person who turned them on can no longer send",
+  "review_asks.planned": "Review asks planned for new orders",
+  "praise_quote.allowed": "Customer's yes to share their review recorded",
+  "praise_quote.changed": "Praise quote changed",
+  "praise_quote.withdrawn": "Customer took back their yes to share a review",
+  "praise_quote.picture_made": "Praise picture made",
+  "review_asks.send_requested": "Review asks asked to send",
   "leads.crm_sync.requested": "Leads sent to the CRM",
   "contacts.suppression_lifted": "Taken off the do-not-contact list",
 };

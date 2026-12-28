@@ -25,6 +25,9 @@ export async function proxy(request: NextRequest) {
   // The free libraries page plays sound and video previews from each library's own address:
   // only on that page (it is opened with a full page load, so its own policy applies).
   const stockPage = /^\/o\/[^/]+\/b\/[^/]+\/assets\/stock$/.test(request.nextUrl.pathname) ? " https:" : "";
+  // A brand's wall of love (backlog RM.2) is made to sit in a frame on the business's own
+  // website: only that page may be framed. It reads no session and has no forms.
+  const framable = /^\/pay\/love\/[A-Za-z0-9_-]+$/.test(request.nextUrl.pathname);
   const csp = [
     "default-src 'self'",
     // Next.js hydration needs inline scripts until nonces are wired in.
@@ -36,7 +39,7 @@ export async function proxy(request: NextRequest) {
     `media-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}${stockPage}`,
     "font-src 'self' data:",
     `connect-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}`,
-    "frame-ancestors 'none'",
+    framable ? "frame-ancestors *" : "frame-ancestors 'none'",
     "base-uri 'self'",
     "object-src 'none'",
   ].join("; ");
@@ -50,7 +53,7 @@ export async function proxy(request: NextRequest) {
     response.headers.set("Strict-Transport-Security", "max-age=31536000");
   }
   response.headers.set("X-Content-Type-Options", "nosniff");
-  response.headers.set("X-Frame-Options", "DENY");
+  if (!framable) response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   return response;

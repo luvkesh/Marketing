@@ -65,6 +65,7 @@ import { EXPLAIN } from "@/lib/site-explainers";
 import { JOURNEY } from "@/lib/site-story";
 import { flowRows } from "@/lib/how-it-works";
 import { SITE_NAME } from "@/lib/site";
+import { PraiseCard } from "@/components/praise-card";
 import { previewDocument } from "@/lib/sites";
 
 export const metadata: Metadata = { title: "Design library" };
@@ -150,9 +151,11 @@ const SECTIONS = [
   ["photo-wall", "Photo wall"],
   ["tables", "Tables"],
   ["drops", "Drops and fixes"],
+  ["map-grid", "Map Grid"],
   ["paper", "Newspaper"],
   ["flow", "How it works"],
   ["campaigns", "Campaign tiles"],
+  ["praise", "Praise"],
   ["studio", "Studio"],
   ["landing", "Landing page"],
 ] as const;
@@ -1433,6 +1436,41 @@ export default function CssLibrary() {
           </ul>
           <Code>{`<a className="mos-fix" data-first href="…">\n  <Art name="star" size={56} className="mos-fix-icon" />\n  <span><span className="mos-fix-title">…</span><span className="mos-fix-why">…</span><span className="mos-fix-go">Start here ›</span></span>\n</a>`}</Code>
         </Section>
+        <Section id="map-grid" title="Map Grid" intro="Where a business comes on Google at each point round its shop: plain squares, never a map underneath (Google's terms). Each square says its position in words; data-band repeats it in colour (top, mid, low, out, none). The shop's square has data-centre. Google's credit uses mos-mapgrid-credit, untranslated.">
+          <div className="flex flex-col gap-3">
+            <div className="mos-mapgrid" style={{ "--size": 3 } as CSSProperties} role="list" aria-label="Sample grid">
+              {(
+                [
+                  ["top", "2"],
+                  ["mid", "5"],
+                  ["low", "14"],
+                  ["top", "1"],
+                  ["top", "1"],
+                  ["mid", "7"],
+                  ["out", "60+"],
+                  ["none", "–"],
+                  ["low", "22"],
+                ] as const
+              ).map(([b, label], n) => (
+                <span key={n} role="listitem" className="mos-mapgrid-cell" data-band={b} data-centre={n === 4 ? "true" : undefined}>
+                  {label}
+                </span>
+              ))}
+            </div>
+            <div className="mos-mapgrid-legend">
+              <span>
+                <i className="mos-mapgrid-cell" data-band="top" /> Top 3
+              </span>
+              <span>
+                <i className="mos-mapgrid-cell" data-band="out" /> Not listed
+              </span>
+            </div>
+            <p className="text-[0.75rem]">
+              Results from <span className="mos-mapgrid-credit" translate="no">Google Maps</span>
+            </p>
+          </div>
+          <Code>{`<div className="mos-mapgrid" style={{ "--size": 7 }}>\n  <a className="mos-mapgrid-cell" data-band="top" data-centre="true">1</a>\n</div>\n<div className="mos-mapgrid-legend">…</div>\n<span className="mos-mapgrid-credit" translate="no">Google Maps</span>`}</Code>
+        </Section>
         <Section
           id="paper"
           title="Newspaper"
@@ -1577,6 +1615,22 @@ export default function CssLibrary() {
           </ol>
         </Section>
 
+        <Section
+          id="praise"
+          title="Praise"
+          intro="A customer's words as a card (PraiseCard, mos-praise) in the four looks of the post pictures: data-look night, paper, sky or leaf. mos-praise-big for a headline quote. The wall (mos-praise-wall) lays cards out in columns like notes on a board; mos-praise-picture shows a drawn post picture with the same corners."
+        >
+          <div className="mos-praise-wall" data-testid="lib-praise-wall">
+            <PraiseCard big words="The staff were so kind and the breakfast was the best we have had." name="Asha K." rating={5} where="Google" when="Dec 2026" />
+            <PraiseCard look="paper" words="Booked in two minutes." name={null} rating={5} where="Google" />
+            <PraiseCard look="sky" words="Our trip to Goa was planned to the last detail." name="Ravi M." rating={4} where="Google" />
+            <PraiseCard look="leaf" words="They called back within the hour." name="Neha S." rating={5} where={null} />
+          </div>
+          <p className="mt-3 text-[0.8125rem] text-fg-muted">
+            mos-praise-mark · mos-praise-stars · mos-praise-words · mos-praise-who · mos-praise-picture
+          </p>
+          <Code>{`<div className="mos-praise-wall">\n  <PraiseCard words="…" name="Asha K." rating={5} where="Google" look="night" />\n</div>\n<img className="mos-praise-picture" src={url} alt="…" />`}</Code>
+        </Section>
         <Section
           id="studio"
           title="Studio"

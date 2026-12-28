@@ -6,7 +6,7 @@ step (asked, said yes, said no, changed their mind) with the ask as sent and the
 own words. Append-only: the app may only insert, so the record is never changed.
 
 Revision ID: 0475
-Revises: 0445
+Revises: 0485
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ from alembic import op
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0475"
-down_revision = "0445"
+down_revision = "0485"
 branch_labels = None
 depends_on = None
 

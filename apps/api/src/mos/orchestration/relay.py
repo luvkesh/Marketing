@@ -26,6 +26,8 @@ turned into Temporal calls:
   big events and viral trends ahead, with no source read.
 - ``creative.video_plan_requested`` starts ``VideoDirector``, which has the AI director plan
   a video's hook, scenes and ending from a person's idea.
+- ``radar.read_requested`` starts ``RadarRead``, which reads one live Spark Radar account in
+  the connector worker with the brand's own Instagram account (a running read is joined);
 - ``research.profile_draft_requested`` starts ``ProfileDraft``, which has the brand profiler
   propose guideline sections from a site read once (they then wait for people);
 - ``research.site_read_requested`` starts ``SiteRead``, which reads the brand's own website
@@ -35,6 +37,8 @@ turned into Temporal calls:
   reads the brand's name, colours, fonts, logos, images and products from it (1.4.7) once;
 - ``ai_search.check_requested`` starts ``AiSearchCheck``, which asks the live assistants of
   an AI search visibility check;
+- ``map_grid.check_requested`` starts ``MapGridCheck``, which ranks the points of a live Map
+  Grid check with Google's Places API;
 - ``research.brand_scan_media_requested`` starts ``BrandScanMedia``, which copies the photos
   and logos a person kept from a website scan into the media library once per request;
 - ``planning.monthly_plan_requested`` starts ``MonthlyPlan``, which has the CMO monthly
@@ -85,6 +89,8 @@ turned into Temporal calls:
   email to the person who asked, through the gateway and the email connector;
 - ``notices.digest.queued`` starts ``ApprovalDigest``, which sends one person's daily
   approval digest through the gateway and the platform's notice sender (once);
+- ``notices.daily_grow.queued`` starts ``DailyGrowNotice``, which sends one person's morning
+  email of The Daily Grow the same way (once);
 - ``whatsapp.template.queued`` starts ``WhatsAppTemplate``, which submits a message template
   for Meta's review through the gateway and the WhatsApp connector (once, found before any
   resend);
@@ -147,7 +153,13 @@ from mos.core.observability import configure_logging
 from mos.orchestration import client as temporal
 from mos.orchestration import task_graph
 from mos.orchestration.ai_search import AiSearchCheckRequest, AiSearchCheckWorkflow
-from mos.orchestration.approval_digest import ApprovalDigestRequest, ApprovalDigestWorkflow
+from mos.orchestration.approval_digest import (
+    ApprovalDigestRequest,
+    ApprovalDigestWorkflow,
+    DailyGrowNoticeRequest,
+    DailyGrowNoticeWorkflow,
+)
+from mos.orchestration.map_grid import MapGridCheckRequest, MapGridCheckWorkflow
 from mos.orchestration.queues import task_queue
 from mos.orchestration.site_media import BrandScanMediaRequest, BrandScanMediaWorkflow
 from mos.orchestration.types import (
@@ -192,6 +204,7 @@ from mos.orchestration.types import (
     PublicationChangeRequest,
     PublishRequest,
     QaTeamRunRequest,
+    RadarReadRequest,
     ReplyRequest,
     ResearchQuestionRunRequest,
     ReviewReplyRequest,
@@ -243,6 +256,7 @@ from mos.orchestration.workflows import (
     PublicationChangeWorkflow,
     PublishWorkflow,
     QaTeamWorkflow,
+    RadarReadWorkflow,
     ReplyWorkflow,
     ResearchQuestionWorkflow,
     ReviewReplyWorkflow,
@@ -307,6 +321,7 @@ class Relay:
             "research.business_draft_requested": self._start_business_draft,
             "research.trend_scout_requested": self._start_trend_scout,
             "creative.video_plan_requested": self._start_video_director,
+            "radar.read_requested": self._start_radar_read,
             "creative.prompt_refinement_requested": self._start_prompt_refinement,
             "planning.monthly_plan_requested": self._start_monthly_plan,
             "planning.month_kit_requested": self._start_month_kit,
@@ -315,8 +330,10 @@ class Relay:
             "creative.video_requested": self._start_video_generation,
             "creative.video_project_make_requested": self._start_video_maker,
             "notices.digest.queued": self._start_approval_digest,
+            "notices.daily_grow.queued": self._start_daily_grow_notice,
             "research.brand_scan_media_requested": self._start_brand_scan_media,
             "ai_search.check_requested": self._start_ai_search_check,
+            "map_grid.check_requested": self._start_map_grid_check,
             "research.question_asked": self._start_research_question,
             "assistant.turn_requested": self._start_assistant_turn,
             "opportunities.suggestions_requested": self._start_opportunity_suggestion,
@@ -530,6 +547,19 @@ class Relay:
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
+    async def _start_radar_read(self, event: OutboxEvent) -> None:
+        request = RadarReadRequest(org_id=event.organization_id, account_id=event.entity_id)
+        # A running read is joined; a finished one may run again (each person's Read again).
+        with suppress(WorkflowAlreadyStartedError):
+            await self._client.start_workflow(
+                RadarReadWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.ALLOW_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
     async def _start_monthly_plan(self, event: OutboxEvent) -> None:
         request = MonthlyPlanRunRequest(org_id=event.organization_id, plan_id=event.entity_id)
         with suppress(WorkflowAlreadyStartedError):  # drafted once already
@@ -594,11 +624,35 @@ class Relay:
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
+    async def _start_map_grid_check(self, event: OutboxEvent) -> None:
+        request = MapGridCheckRequest(org_id=event.organization_id, check_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # ranked once already
+            await self._client.start_workflow(
+                MapGridCheckWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
     async def _start_approval_digest(self, event: OutboxEvent) -> None:
         request = ApprovalDigestRequest(org_id=event.organization_id, digest_id=event.entity_id)
         with suppress(WorkflowAlreadyStartedError):  # sent, or settled, once already
             await self._client.start_workflow(
                 ApprovalDigestWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_daily_grow_notice(self, event: OutboxEvent) -> None:
+        request = DailyGrowNoticeRequest(org_id=event.organization_id, notice_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # sent, or settled, once already
+            await self._client.start_workflow(
+                DailyGrowNoticeWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

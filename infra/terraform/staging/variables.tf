@@ -166,6 +166,13 @@ variable "anthropic_api_key" {
 
 # AI search visibility (backlog AS.2): each key is optional. An assistant without a key shows
 # as "not connected yet" and is never asked.
+variable "google_places_api_key" {
+  description = "Google Maps Platform API key with Places API (New) on, for Map Grid. Empty: test data only."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 variable "openai_api_key" {
   description = "OpenAI API key for the AI search check (ChatGPT). Empty: not connected."
   type        = string
@@ -203,6 +210,13 @@ variable "media_gemini_api_key" {
 
 variable "media_higgsfield_api_key" {
   description = "Higgsfield API key as '<key id>:<key secret>' for Kling 3.0 video in front of Luma Ray2. Empty leaves video on Luma. Stored in Secrets Manager."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "media_elevenlabs_api_key" {
+  description = "ElevenLabs API key for Starring You (a member's own cloned voice, ADR-045). Must be on a paid plan (Starter or higher): the free plan has no voice cloning and no commercial licence. Empty leaves own voices off. Stored in Secrets Manager."
   type        = string
   sensitive   = true
   default     = ""

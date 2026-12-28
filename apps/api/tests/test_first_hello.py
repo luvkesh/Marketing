@@ -304,8 +304,18 @@ async def test_new_comments_are_sorted_at_once_and_at_l1_replies_stay_suggestion
     assert comments[HUMAN]["status"] == "escalated"
     assert comments[HUMAN]["escalated_because"].startswith("sales_handoff_words@1")
     assert comments[PRAISE]["suggested_reply"] == THANKS
+    assert found[PRAISE]["text"] == PRAISE
+    assert found[PRAISE]["replied_in_seconds"] is None
     state = (await t.call("viewer", "GET", "/first-hello/comments")).json()
+    speed = state["today"].pop("median_reply_seconds")
     assert state["today"] == {"replied": 0, "suggested": 1, "handed_off": 4, "skipped": 1}
+    # Nothing was sent: unavailable, never zero (constraint 6).
+    assert (speed["status"], speed["value"], speed["classification"]) == (
+        "unavailable",
+        None,
+        "unavailable",
+    )
+    assert speed["reason"]
     assert [(c["channel"], c["level"], c["sends_alone"]) for c in state["channels"]] == [
         ("instagram", 1, False)
     ]
@@ -349,7 +359,21 @@ async def test_at_l4_thanks_go_out_alone_in_the_agents_name(
         "community",
         "instagram",
     )
-    assert (await t.call("viewer", "GET", "/first-hello/comments")).json()["today"]["replied"] == 1
+    today = (await t.call("viewer", "GET", "/first-hello/comments")).json()["today"]
+    assert today["replied"] == 1
+    # How fast it went: from the comment's own time to the platform confirming the reply.
+    took = (await answers(t))[PRAISE]["replied_in_seconds"]
+    assert isinstance(took, int)
+    assert took >= 0
+    speed = today["median_reply_seconds"]
+    assert (speed["status"], speed["value"], speed["unit"], speed["classification"]) == (
+        "ok",
+        str(took),
+        "seconds",
+        "calculated",
+    )
+    # The twin's comments are practice ones: badged demo.
+    assert (speed["rows"], speed["data_realm"]) == (1, "demo")
 
 
 @pytest.mark.integration

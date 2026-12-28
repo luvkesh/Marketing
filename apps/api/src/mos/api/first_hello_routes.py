@@ -14,6 +14,7 @@ from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.community import first_hello
 from mos.community.first_hello_models import ANSWER_STATUSES, HANDOFF_CODES, KINDS
 from mos.core.db import tenant_session
+from mos.measurement.values import MetricValue
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["conversations"])
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
@@ -36,6 +37,12 @@ class FirstHelloTodayOut(BaseModel):
     suggested: int = Field(description="Replies kept as suggestions (level 1).")
     handed_off: int = Field(description="Comments handed to a person.")
     skipped: int = Field(description="Comments left alone (spam, nothing to answer).")
+    median_reply_seconds: MetricValue = Field(
+        description="The median time, in seconds, from a comment to First Hello's reply "
+        "confirmed by the platform, over the replies confirmed in the last 24 hours. It "
+        "includes the wait for the account's next read of its comments. Unavailable when "
+        "none was sent."
+    )
 
 
 class FirstHelloOut(BaseModel):
@@ -66,13 +73,52 @@ class FirstHelloAnswerOut(BaseModel):
     status: AnswerStatus
     category: str
     confidence: str
+    text: str = Field(description="The comment's words.")
+    post_text: str | None = Field(
+        description="The copy of the brand's post the comment is on, when we published it."
+    )
     answer: str | None = Field(description="The reply's words, sent or not.")
     handoff_code: HandoffCode | None
     reason: str | None = Field(description="Why a person answers, or why nothing was sent.")
     agent_ref: str
     reply_id: UUID | None = Field(description="The reply asked of the Action Gateway, if any.")
+    replied_in_seconds: int | None = Field(
+        description="Seconds from the comment to the reply confirmed by the platform (with "
+        "the wait for the next read of the comments); null until it was sent."
+    )
     data_realm: str
     created_at: datetime
+
+
+SPEED_KPI = "first_hello_median_reply_seconds"
+NO_SPEED = "No First Hello reply was confirmed sent in the last 24 hours."
+
+
+def _speed(speed: first_hello.Speed) -> MetricValue:
+    """Calculated here from the stored comment and reply times (constraint 6: none sent is
+    unavailable, never zero)."""
+    if speed.median_seconds is None:
+        return MetricValue(
+            kpi=SPEED_KPI,
+            version=1,
+            status="unavailable",
+            value=None,
+            unit="seconds",
+            classification="unavailable",
+            reason=NO_SPEED,
+        )
+    return MetricValue(
+        kpi=SPEED_KPI,
+        version=1,
+        status="ok",
+        value=str(speed.median_seconds),
+        unit="seconds",
+        classification="calculated",
+        notes=["Includes the wait for the account's next read of its comments."],
+        inputs={"replies": str(speed.replies)},
+        rows=speed.replies,
+        data_realm=speed.data_realm,
+    )
 
 
 async def _out(session: Any, brand_id: UUID, state: first_hello.State) -> FirstHelloOut:
@@ -90,6 +136,7 @@ async def _out(session: Any, brand_id: UUID, state: first_hello.State) -> FirstH
             suggested=today.suggested,
             handed_off=today.handed_off,
             skipped=today.skipped,
+            median_reply_seconds=_speed(today.speed),
         ),
         changed_by=state.changed_by,
         changed_at=state.changed_at,
@@ -116,6 +163,41 @@ async def set_first_hello(kind: Kind, body: FirstHelloIn, s: Manage, maker: Make
 async def list_first_hello_answers(
     s: Read, maker: Maker, comment_id: Annotated[UUID | None, Query()] = None
 ) -> Any:
-    """What First Hello did with each comment, newest first (at most 200)."""
+    """What First Hello did with each comment, newest first (at most 200), with the
+    comment's words and how long the reply took."""
     async with tenant_session(s.ctx, maker) as session:
-        return await first_hello.listed(session, s.brand_id, comment_id=comment_id)
+        answers = await first_hello.listed(session, s.brand_id, comment_id=comment_id)
+        found = await first_hello.details(session, answers)
+        out: list[FirstHelloAnswerOut] = []
+        for answer in answers:
+            detail = found.get(answer.id)
+            if detail is None:
+                continue
+            out.append(
+                FirstHelloAnswerOut.model_validate(
+                    {
+                        **{f: getattr(answer, f) for f in _ANSWER_FIELDS},
+                        "text": detail.text,
+                        "post_text": detail.post_text,
+                        "replied_in_seconds": detail.replied_in_seconds,
+                    }
+                )
+            )
+        return out
+
+
+_ANSWER_FIELDS = (
+    "id",
+    "comment_id",
+    "channel",
+    "status",
+    "category",
+    "confidence",
+    "answer",
+    "handoff_code",
+    "reason",
+    "agent_ref",
+    "reply_id",
+    "data_realm",
+    "created_at",
+)

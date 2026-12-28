@@ -57,7 +57,7 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
   creators:
     "This is Creators. Find creators who fit your brand, see how engaged their followers are, and write to them yourself.",
   leads:
-    "This is Leads. The people most likely to buy, ranked by what they did lately. You can send them to your sales system once you confirm.",
+    "This is Lead Hunter. It finds the people who may buy among those already talking to you, sorts them from just watching to ready to buy, and lets you check each one.",
   voice:
     "This is What customers say. Comments, messages and reviews, counted by themes you choose, such as praise or complaints. Add your own themes to watch.",
   alerts:

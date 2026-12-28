@@ -272,7 +272,8 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         ),
         _d(
             "leads",
-            "Leads: the contacts most likely to buy, from what they did, with the reasons.",
+            "Lead Hunter: finds people who may buy among those already talking to you, sorts "
+            "them from just watching to ready to buy, with scores and reasons.",
             permission=_PEOPLE_DATA,
         ),
         _d(

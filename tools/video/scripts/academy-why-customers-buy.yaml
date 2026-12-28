@@ -38,8 +38,8 @@ chapters:
             words:
               - { kind: bubble, line: 0, word: { en: Families want cheap, hi: सस्ता चाहिए }, after: -0.2, text: { en: "“Families want cheap.”", hi: "“परिवारों को सस्ता चाहिए।”" }, x: 36, y: 22, w: 44, size: 4.6, until: { line: 0, word: { en: ten percent, hi: दस प्रतिशत }, after: -0.2 },
                   tall: { x: 58, y: 70, w: 56 }, square: { x: 26, y: 28, w: 40, size: 4 } }
-              - { kind: sign, line: 0, word: { en: ten percent, hi: दस प्रतिशत }, after: -0.1, text: { en: "10% off every May trip", hi: "मई की हर ट्रिप पर 10% छूट" }, accent: { en: "10% off", hi: "10% छूट" }, x: 60, y: 39, w: 92, size: 5.4,
-                  tall: { x: 56, y: 42, w: 62, size: 4.2 }, square: { x: 60, y: 39, w: 62, size: 4.2 } }
+              - { kind: sign, line: 0, word: { en: ten percent, hi: दस प्रतिशत }, after: -0.1, text: { en: "10% off every May trip", hi: "मई की हर ट्रिप पर 10% छूट" }, accent: { en: "10% off", hi: "10% छूट" }, x: 60, y: 39, size: 5.4,
+                  tall: { x: 56, y: 45, size: 4.2 }, square: { x: 60, y: 39, size: 4.2 } }
               - { kind: stamp, tone: bad, line: 1, word: { en: a guess, hi: अंदाज़ा }, after: 0.1, text: { en: "A guess", hi: "एक अंदाज़ा" }, x: 62, y: 52, size: 9, rot: -7,
                   tall: { x: 56, y: 52, size: 7 }, square: { x: 60, y: 54, size: 6 } }
             fx:
@@ -64,19 +64,19 @@ chapters:
               - { line: 1, word: { en: more than twice, hi: दुगुने }, after: -0.3, x: 50, y: 56, zoom: 1.1, dur: 0.8, narrow: { x: 50, y: 56, zoom: 1.04 } }
               - { line: 1, word: { en: before you give away, hi: छोड़ने से पहले }, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 0.9 }
             cast:
-              - { art: scales, x: 50, y: 94, h: 46, enter: rise, acts: [{ do: tilt, line: 0, word: { en: one lakh, hi: एक लाख }, after: 0.4, rot: -9 }],
-                  tall: { y: 86, h: 32 }, square: { y: 98, h: 28 } }
+              - { art: scales, x: 50, y: 97, h: 30, enter: rise, acts: [{ do: tilt, line: 0, word: { en: one lakh, hi: एक लाख }, after: 0.4, rot: -9 }],
+                  tall: { y: 88, h: 26 }, square: { y: 98, h: 24 } }
               - { art: banker, x: 89, y: 97, h: 58, line: 0, word: { en: Do the sums, hi: हिसाब }, after: -0.2, enter: right, acts: [{ do: shake, line: 1, word: { en: more than twice, hi: दुगुने }, after: 0.2, amt: 1 }],
                   tall: { x: 84, y: 92, h: 44 }, square: { x: 90, y: 98, h: 48 } }
             words:
               - { kind: count, line: 0, word: { en: forty-five thousand, hi: पैंतालीस हज़ार }, after: -0.2, to: 45000, prefix: "₹", dur: 1.0, label: { en: "one family trip", hi: "एक फ़ैमिली ट्रिप" }, x: 50, y: 30, until: { line: 0, word: { en: Ten percent off, hi: तीस बुकिंग }, after: -0.15 },
                   tall: { y: 24 }, square: { y: 22 } }
-              - { kind: count, line: 0, word: { en: one lakh, hi: एक लाख }, after: -0.3, to: 135000, prefix: "₹", dur: 1.2, label: { en: "10% off 30 bookings", hi: "30 बुकिंग पर 10% छूट" }, x: 25, y: 26,
-                  tall: { x: 50, y: 24 }, square: { x: 50, y: 21 } }
-              - { kind: count, line: 1, word: { en: sixty thousand, hi: साठ हज़ार }, after: -0.3, to: 60000, prefix: "₹", dur: 0.9, label: { en: "your whole budget", hi: "पूरे कैंपेन का बजट" }, x: 77, y: 24,
-                  tall: { x: 50, y: 44 }, square: { x: 50, y: 46 } }
-              - { kind: stamp, style: ribbon, tone: bad, line: 1, word: { en: before you give away, hi: छोड़ने से पहले }, after: -0.1, text: { en: "Over twice your budget", hi: "बजट के दुगुने से ज़्यादा" }, x: 30, y: 74, size: 5.0, rot: -3,
-                  tall: { x: 50, y: 60, size: 4.5 }, square: { x: 50, y: 67, size: 3.8 } }
+              - { kind: count, line: 0, word: { en: one lakh, hi: एक लाख }, after: -0.3, to: 135000, prefix: "₹", dur: 1.2, label: { en: "10% off 30 bookings", hi: "30 बुकिंग पर 10% छूट" }, x: 50, y: 25,
+                  tall: { x: 50, y: 24 }, square: { x: 50, y: 22 } }
+              - { kind: count, line: 1, word: { en: sixty thousand, hi: साठ हज़ार }, after: -0.3, to: 60000, prefix: "₹", dur: 0.9, label: { en: "your whole budget", hi: "पूरे कैंपेन का बजट" }, x: 50, y: 50,
+                  tall: { x: 50, y: 44 }, square: { x: 50, y: 49 } }
+              - { kind: stamp, style: ribbon, tone: bad, line: 1, word: { en: before you give away, hi: छोड़ने से पहले }, after: -0.1, text: { en: "Over twice your budget", hi: "बजट के दुगुने से ज़्यादा" }, x: 20, y: 78, size: 4.4, rot: -3,
+                  tall: { x: 50, y: 56, size: 4.2 }, square: { x: 30, y: 71, size: 3.3 } }
             fx:
               - { fx: coins, line: 0, word: { en: one lakh, hi: एक लाख }, after: 0.1, from: [28, 40], to: [40, 70], n: 20, dur: 1.0 }
             shade:
@@ -174,7 +174,7 @@ chapters:
                   tall: { x: 50, y: 28 }, square: { x: 50, y: 28 } }
               - { kind: stamp, tone: bad, line: 1, word: { en: not in your ads, hi: विज्ञापनों में नहीं }, text: { en: "Not in your ads", hi: "विज्ञापनों में नहीं" }, x: 60, y: 34, size: 7, rot: -6, until: { line: 2, after: -0.15 },
                   tall: { x: 50, y: 34, size: 6 }, square: { x: 58, y: 34, size: 5.4 } }
-              - { kind: stamp, tone: gold, line: 2, word: { en: what customers say, hi: एक-दूसरे }, text: { en: "In what customers say", hi: "ग्राहकों की कही बातों में" }, x: 56, y: 34, size: 6, rot: -5,
+              - { kind: stamp, tone: gold, line: 2, word: { en: what customers say, hi: एक-दूसरे }, text: { en: "In what customers say", hi: "ग्राहकों की कही बातों में" }, x: 64, y: 26, size: 6, rot: -5,
                   tall: { x: 50, y: 34, size: 5 }, square: { x: 54, y: 34, size: 4.6 } }
             fx:
               - { fx: spot, line: 2, word: { en: each other, hi: एक-दूसरे }, at: [26, 70], size: 40, tall: { at: [30, 72] }, square: { at: [24, 72] } }

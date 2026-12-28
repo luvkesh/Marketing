@@ -39,8 +39,8 @@ chapters:
             words:
               - { kind: bubble, line: 0, word: { en: Since the, hi: चर्चा शुरू }, after: -0.1, text: { en: "Did you see the news?", hi: "ख़बर देखी?" }, x: 24, y: 34, w: 40, size: 4.6, until: { line: 0, word: { en: already on a hoarding, hi: पहले से होर्डिंग }, after: -0.2 },
                   tall: { x: 34, y: 66, w: 56 }, square: { x: 24, y: 34, w: 40, size: 4 } }
-              - { kind: sign, line: 0, word: { en: already on a hoarding, hi: पहले से होर्डिंग }, after: -0.1, text: { en: "A line about today's news", hi: "आज की ख़बर पर एक लाइन" }, accent: { en: "today's news", hi: "आज की ख़बर" }, x: 66, y: 39, w: 92, size: 5.2,
-                  tall: { x: 56, y: 42, w: 62, size: 4.2 }, square: { x: 68, y: 40, w: 52, size: 4 } }
+              - { kind: sign, line: 0, word: { en: already on a hoarding, hi: पहले से होर्डिंग }, after: -0.1, text: { en: "A line about today's news", hi: "आज की ख़बर पर एक लाइन" }, accent: { en: "today's news", hi: "आज की ख़बर" }, x: 66, y: 39, size: 5.2,
+                  tall: { x: 56, y: 42, size: 4.2 }, square: { x: 68, y: 40, size: 4 } }
               - { kind: stamp, style: board, tone: gold, line: 1, word: { en: being early, hi: जल्दी पहुँचने }, after: 0.1, text: { en: "Already there", hi: "पहले से वहाँ" }, x: 66, y: 56, size: 5.9,
                   tall: { x: 56, y: 52, size: 4.7 }, square: { x: 68, y: 56, size: 4.0 } }
             fx:
@@ -147,8 +147,8 @@ chapters:
                   tall: { x: 50, y: 26, w: 84, size: 4.2 }, square: { x: 50, y: 22, w: 64, size: 3.8 } }
               - { kind: card, line: 1, word: { en: rising, hi: बढ़ती खोजें }, after: -0.2, icon: trending-up, text: { en: "A signal", hi: "सबूत" }, note: { en: "Searches rising on your own site", hi: "आपकी अपनी साइट पर बढ़ती खोजें" }, x: 72, y: 28, w: 62, size: 4.4,
                   tall: { x: 50, y: 46, w: 84, size: 4.2 }, square: { x: 50, y: 42, w: 64, size: 3.8 } }
-              - { kind: stamp, style: board, tone: gold, line: 1, word: { en: not by a model, hi: कोई मॉडल नहीं }, after: 0.1, text: { en: "Counted in code", hi: "कोड से गिना" }, x: 60, y: 47, size: 5.2,
-                  tall: { x: 46, y: 62, size: 4.6 }, square: { x: 50, y: 61, size: 3.8 } }
+              - { kind: stamp, style: board, tone: gold, line: 1, word: { en: not by a model, hi: कोई मॉडल नहीं }, after: 0.1, text: { en: "Counted in code", hi: "कोड से गिना" }, x: 52, y: 47, size: 5.2,
+                  tall: { x: 46, y: 62, size: 4.6 }, square: { x: 46, y: 61, size: 3.8 } }
             fx:
               - { fx: burst, line: 2, word: { en: proof, hi: सबूत }, after: 0.1, at: [72, 30], tall: { at: [50, 42] } }
             shade:
@@ -185,10 +185,8 @@ chapters:
                   tall: { x: 50, y: 50, size: 5.2 }, square: { x: 58, y: 56, size: 4.6 } }
               - { kind: stamp, style: luggage, tone: gold, line: 2, word: { en: New this week, hi: New this week }, after: 0.1, text: { en: "New this week", hi: "New this week" }, x: 58, y: 30, size: 5.5, rot: -3,
                   tall: { x: 50, y: 26, size: 4.3 }, square: { x: 58, y: 26, size: 4.1 } }
-              - { kind: stamp, style: luggage, tone: bad, line: 2, word: { en: not zero, hi: शून्य नहीं }, after: 0.1, text: { en: "Not listed ≠ zero", hi: "लिस्ट में नहीं ≠ शून्य" }, x: 58, y: 58, size: 4.8, rot: 3,
+              - { kind: stamp, style: luggage, tone: bad, line: 2, word: { en: Not listed is, hi: शून्य नहीं }, after: -0.1, text: { en: "Not listed is not zero", hi: "लिस्ट में नहीं, पर शून्य नहीं" }, x: 58, y: 58, size: 4.8, rot: 3,
                   tall: { x: 50, y: 48, size: 3.8 }, square: { x: 58, y: 54, size: 3.6 } }
-            fx:
-              - { fx: beam, line: 1, word: { en: Rising, hi: Rising }, after: -0.2, path: [[34, 80], [50, 66], [64, 54], [84, 30]], tall: { path: [[30, 70], [46, 60], [60, 52], [80, 36]] } }
             shade:
               - { side: right, amt: 0.36, reach: 70, tall: { side: top, reach: 60 } }
         say:
@@ -298,15 +296,15 @@ chapters:
               - { art: family, x: 16, y: 97, h: 50, enter: left, acts: [{ do: hop, line: 0, word: { en: Goa packages, hi: गोवा पैकेज }, amt: 4 }],
                   tall: { x: 26, y: 96, h: 40 }, square: { x: 16, y: 98, h: 36 } }
             words:
-              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: right for you, hi: सही विषय }, after: 0.1, text: { en: "Rising ≠ right for you", hi: "बढ़ता ≠ आपके लिए सही" }, x: 60, y: 22, size: 4.6, rot: -3, until: { line: 0, word: { en: Goa packages, hi: गोवा पैकेज }, after: -0.2 },
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: right for you, hi: सही विषय }, after: 0.1, text: { en: "Rising, but right for you?", hi: "बढ़ता है, पर आपके लिए सही?" }, x: 60, y: 22, size: 4.6, rot: -3, until: { line: 0, word: { en: Goa packages, hi: गोवा पैकेज }, after: -0.2 },
                   tall: { x: 50, y: 22, size: 3.8 }, square: { x: 58, y: 42, size: 3.4 } }
               - { kind: card, line: 0, word: { en: Goa packages, hi: गोवा पैकेज }, after: -0.2, icon: package, text: { en: "Goa family packages", hi: "गोवा फ़ैमिली पैकेज" }, x: 44, y: 28, w: 52, size: 4.4, until: { line: 1, after: -0.15 },
                   tall: { x: 50, y: 26, w: 80, size: 4.2 }, square: { x: 60, y: 18, w: 60, size: 3.8 } }
-              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: Goa packages, hi: गोवा पैकेज }, after: 0.4, text: { en: "Fits", hi: "मेल खाता है" }, x: 44, y: 44, size: 5.2, rot: -3, until: { line: 1, after: -0.15 },
+              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: Goa packages, hi: गोवा पैकेज }, after: 0.4, text: { en: "Fits", hi: "मेल खाता है" }, x: 44, y: 48, size: 5.2, rot: -3, until: { line: 1, after: -0.15 },
                   tall: { x: 50, y: 37, size: 4.3 }, square: { x: 60, y: 31, size: 3.6 } }
               - { kind: card, line: 0, word: { en: Kedarnath, hi: केदारनाथ }, after: -0.2, icon: rocket, text: { en: "Helicopters to Kedarnath", hi: "केदारनाथ के लिए हेलिकॉप्टर" }, x: 78, y: 28, w: 52, size: 4.4, until: { line: 1, after: -0.15 },
                   tall: { x: 50, y: 50, w: 80, size: 4.2 }, square: { x: 60, y: 48, w: 60, size: 3.8 } }
-              - { kind: stamp, style: luggage, tone: bad, line: 0, word: { en: Kedarnath, hi: केदारनाथ }, after: 0.4, text: { en: "Not what you sell", hi: "आपका काम नहीं" }, x: 78, y: 44, size: 4.3, rot: 3, until: { line: 1, after: -0.15 },
+              - { kind: stamp, style: luggage, tone: bad, line: 0, word: { en: Kedarnath, hi: केदारनाथ }, after: 0.4, text: { en: "Not what you sell", hi: "आपका काम नहीं" }, x: 78, y: 48, size: 4.3, rot: 3, until: { line: 1, after: -0.15 },
                   tall: { x: 50, y: 61, size: 3.8 }, square: { x: 60, y: 65, size: 3.4 } }
               - { kind: card, line: 1, word: { en: Monsoon, hi: मानसून }, after: -0.2, icon: calendar, text: { en: "Monsoon trips", hi: "मानसून की ट्रिप" }, note: { en: "Monsoon comes after May", hi: "मानसून मई के बाद आता है" }, x: 60, y: 28, w: 66, size: 4.6,
                   tall: { x: 50, y: 26, w: 84, size: 4.4 }, square: { x: 58, y: 26, w: 58, size: 4 } }
@@ -343,8 +341,8 @@ chapters:
                   tall: { x: 50, y: 40, size: 4.0 }, square: { x: 60, y: 48, size: 3.6 } }
               - { kind: card, line: 1, word: { en: tragedies, hi: हादसों }, after: -0.2, icon: shield-check, text: { en: "Stay away: tragedies, controversies, other people's logos", hi: "दूर रहिए: हादसे, विवाद, दूसरों के लोगो" }, x: 62, y: 30, w: 70, size: 4.6, until: { line: 1, word: { en: Even Amul, hi: अमूल का भी }, after: -0.2 },
                   tall: { x: 50, y: 24, w: 84, size: 4.4 }, square: { x: 60, y: 28, w: 62, size: 4 } }
-              - { kind: sign, line: 1, word: { en: Even Amul, hi: अमूल का भी }, after: 0.1, text: { en: "A political joke", hi: "एक राजनीतिक मज़ाक़" }, x: 66, y: 39, w: 92, size: 5.2, until: { line: 1, word: { en: pulled down, hi: उतार दिया }, after: 0.15 },
-                  tall: { x: 56, y: 42, w: 62, size: 4.2 }, square: { x: 64, y: 39, w: 62, size: 4.2 } }
+              - { kind: sign, line: 1, word: { en: Even Amul, hi: अमूल का भी }, after: 0.1, text: { en: "A political joke", hi: "एक राजनीतिक मज़ाक़" }, x: 66, y: 39, size: 5.2, until: { line: 1, word: { en: pulled down, hi: उतार दिया }, after: 0.15 },
+                  tall: { x: 56, y: 42, size: 4.2 }, square: { x: 64, y: 39, size: 4.2 } }
               - { kind: stamp, style: ribbon, tone: bad, line: 1, word: { en: pulled down, hi: उतार दिया }, after: 0.5, text: { en: "Pulled down", hi: "उतार दिया गया" }, x: 64, y: 56, size: 6.3, rot: -3,
                   tall: { x: 54, y: 52, size: 5.0 }, square: { x: 62, y: 56, size: 4.5 } }
             fx:

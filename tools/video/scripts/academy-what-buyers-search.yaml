@@ -63,14 +63,14 @@ chapters:
               - { art: support-agent, x: 18, y: 97, h: 66, enter: pop, acts: [{ do: tilt, line: 0, word: { en: own words, hi: अपने ही }, rot: -5 }, { do: tilt, line: 1, rot: 0 }, { do: hop, line: 1, word: { en: your own customers, hi: अपने ग्राहकों }, amt: 4 }],
                   tall: { x: 26, y: 92, h: 46 }, square: { x: 16, y: 98, h: 50 } }
             words:
-              - { kind: bubble, line: 0, word: { en: telling you, hi: बता रहा }, after: -0.2, text: { en: "munnar with kids in may", hi: "मई में बच्चों के साथ मुन्नार" }, x: 60, y: 26, w: 46, size: 4.4,
-                  tall: { x: 56, y: 22, w: 70 }, square: { x: 60, y: 24, w: 52, size: 3.8 } }
-              - { kind: bubble, line: 0, word: { en: own words, hi: अपने ही }, after: -0.1, text: { en: "is the hotel pool safe for toddlers", hi: "क्या होटल का पूल छोटे बच्चों के लिए सुरक्षित है" }, x: 72, y: 44, w: 50, size: 4.4,
-                  tall: { x: 60, y: 36, w: 70 }, square: { x: 66, y: 42, w: 56, size: 3.8 } }
-              - { kind: bubble, line: 0, word: { en: what they want, hi: क्या चाहिए }, after: -0.2, text: { en: "goa family package all included", hi: "गोवा फ़ैमिली पैकेज सब शामिल" }, x: 58, y: 64, w: 46, size: 4.4,
-                  tall: { x: 52, y: 50, w: 70 }, square: { x: 58, y: 60, w: 52, size: 3.8 } }
-              - { kind: stamp, style: board, tone: gold, line: 1, word: { en: read, hi: पढ़ी }, after: 0.1, text: { en: "Read yours yet?", hi: "अपनी पढ़ीं?" }, x: 64, y: 80, size: 4.4,
-                  tall: { x: 50, y: 64, size: 3.7 }, square: { x: 60, y: 78, size: 3.4 } }
+              - { kind: bubble, line: 0, word: { en: telling you, hi: बता रहा }, after: -0.2, text: { en: "munnar with kids in may", hi: "मई में बच्चों के साथ मुन्नार" }, x: 52, y: 20, w: 44, size: 4.4,
+                  tall: { x: 56, y: 20, w: 70 }, square: { x: 56, y: 20, w: 52, size: 3.8 } }
+              - { kind: bubble, line: 0, word: { en: own words, hi: अपने ही }, after: -0.1, text: { en: "is the hotel pool safe for toddlers", hi: "क्या होटल का पूल छोटे बच्चों के लिए सुरक्षित है" }, x: 78, y: 40, w: 44, size: 4.4,
+                  tall: { x: 60, y: 35, w: 70 }, square: { x: 64, y: 40, w: 52, size: 3.8 } }
+              - { kind: bubble, line: 0, word: { en: what they want, hi: क्या चाहिए }, after: -0.2, text: { en: "goa family package all included", hi: "गोवा फ़ैमिली पैकेज सब शामिल" }, x: 50, y: 64, w: 44, size: 4.4,
+                  tall: { x: 52, y: 50, w: 70 }, square: { x: 56, y: 60, w: 52, size: 3.8 } }
+              - { kind: stamp, style: board, tone: gold, line: 1, word: { en: read, hi: पढ़ी }, after: 0.1, text: { en: "Read yours yet?", hi: "अपनी पढ़ीं?" }, x: 76, y: 82, size: 4.4,
+                  tall: { x: 50, y: 66, size: 3.7 }, square: { x: 64, y: 81, size: 3.4 } }
             shade:
               - { side: right, amt: 0.4, reach: 70, tall: { side: top, reach: 60 } }
         say:
@@ -100,8 +100,8 @@ chapters:
                   tall: { x: 50, y: 46 }, square: { x: 52, y: 46 } }
               - { kind: card, line: 1, word: { en: parents in Pune, hi: टाइप कर }, after: -0.2, icon: search, text: { en: "Parents in Pune and Mumbai, searching right now", hi: "पुणे और मुंबई के माता-पिता, इसी वक़्त खोजते हुए" }, x: 52, y: 46, w: 70, size: 4.6, until: { line: 2, after: -0.15 },
                   tall: { x: 50, y: 46, w: 84, size: 4.4 }, square: { x: 52, y: 46, w: 64, size: 4 } }
-              - { kind: stamp, style: luggage, tone: gold, line: 2, word: { en: sharp question, hi: सही सवाल }, after: 0.1, text: { en: "Ask sharp. Judge the answer.", hi: "सही सवाल। जवाब की परख।" }, x: 52, y: 52, size: 4.8, rot: -3,
-                  tall: { x: 50, y: 46, size: 3.9 }, square: { x: 52, y: 50, size: 3.8 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 2, word: { en: sharp question, hi: सही सवाल }, after: 0.1, text: { en: "Ask sharp. Judge the answer.", hi: "सही सवाल। जवाब की परख।" }, x: 46, y: 52, size: 4.4, rot: -3,
+                  tall: { x: 50, y: 46, size: 3.9 }, square: { x: 46, y: 50, size: 3.6 } }
             fx:
               - { fx: lamp, on_set: true, line: 0, after: 0.3, at: [30.4, 11.5], size: 13 }
               - { fx: lamp, on_set: true, line: 0, after: 0.55, at: [49.8, 11.5], size: 13 }
@@ -139,15 +139,15 @@ chapters:
                     { do: move, line: 2, x: 64, dur: 0.9 },
                     { do: move, line: 3, x: 86, dur: 0.9 } ],
                   tall: { x: 10, y: 90, h: 12, acts: [{ do: move, line: 0, word: { en: Informational, hi: Informational }, x: 20, dur: 0.9 }, { do: move, line: 1, x: 40, dur: 0.9 }, { do: move, line: 2, x: 60, dur: 0.9 }, { do: move, line: 3, x: 80, dur: 0.9 }] }, square: { x: 8, y: 94, h: 16 } }
-              - { art: icon-lightbulb, x: 20, y: 64, h: 13, line: 0, word: { en: Informational, hi: Informational }, enter: drop, idle: none, tall: { x: 30, y: 52, h: 9 }, square: { x: 30, y: 52, h: 9 } }
-              - { art: icon-list-checks, x: 42, y: 64, h: 13, line: 1, enter: drop, idle: none, tall: { x: 70, y: 52, h: 9 }, square: { x: 70, y: 52, h: 9 } }
-              - { art: icon-shopping-bag, x: 64, y: 64, h: 13, line: 2, enter: drop, idle: none, tall: { x: 30, y: 72, h: 9 }, square: { x: 30, y: 72, h: 9 } }
-              - { art: icon-compass, x: 86, y: 64, h: 13, line: 3, enter: drop, idle: none, acts: [{ do: dim, line: 3, word: { en: not new demand, hi: नई माँग }, to: 0.5 }], tall: { x: 70, y: 72, h: 9 }, square: { x: 70, y: 72, h: 9 } }
+              - { art: icon-lightbulb, x: 20, y: 68, h: 13, line: 0, word: { en: Informational, hi: Informational }, enter: drop, idle: none, tall: { x: 30, y: 52, h: 9 }, square: { x: 30, y: 54, h: 9 } }
+              - { art: icon-list-checks, x: 42, y: 68, h: 13, line: 1, enter: drop, idle: none, tall: { x: 70, y: 52, h: 9 }, square: { x: 70, y: 54, h: 9 } }
+              - { art: icon-shopping-bag, x: 64, y: 68, h: 13, line: 2, enter: drop, idle: none, tall: { x: 30, y: 72, h: 9 }, square: { x: 30, y: 75, h: 9 } }
+              - { art: icon-compass, x: 86, y: 68, h: 13, line: 3, enter: drop, idle: none, acts: [{ do: dim, line: 3, word: { en: not new demand, hi: नई माँग }, to: 0.5 }], tall: { x: 70, y: 72, h: 9 }, square: { x: 70, y: 75, h: 9 } }
             words:
-              - { kind: line, line: 0, word: { en: Informational, hi: Informational }, after: 0.1, text: { en: "Learning", hi: "जानकारी" }, accent: { en: Learning, hi: जानकारी }, x: 20, y: 47, w: 22, size: 4, tall: { x: 30, y: 42, w: 40 }, square: { x: 30, y: 40, w: 36, size: 3.4 } }
-              - { kind: line, line: 1, after: 0.2, text: { en: "Comparing", hi: "तुलना" }, accent: { en: Comparing, hi: तुलना }, x: 42, y: 47, w: 22, size: 4, tall: { x: 70, y: 42, w: 40 }, square: { x: 70, y: 40, w: 36, size: 3.4 } }
-              - { kind: line, line: 2, after: 0.2, text: { en: "Booking", hi: "बुकिंग" }, accent: { en: Booking, hi: बुकिंग }, x: 64, y: 47, w: 22, size: 4, tall: { x: 30, y: 62, w: 40 }, square: { x: 30, y: 60, w: 36, size: 3.4 } }
-              - { kind: line, line: 3, after: 0.2, text: { en: "By your name", hi: "आपके नाम से" }, accent: { en: By your name, hi: आपके नाम से }, x: 86, y: 47, w: 22, size: 4, tall: { x: 70, y: 62, w: 40 }, square: { x: 70, y: 60, w: 36, size: 3.4 } }
+              - { kind: card, line: 0, word: { en: Informational, hi: Informational }, after: 0.1, text: { en: "Learning", hi: "जानकारी" }, accent: { en: Learning, hi: जानकारी }, x: 20, y: 42, w: 30, size: 3.6, tall: { x: 30, y: 42, w: 40 }, square: { x: 30, y: 37, w: 36, size: 3.4 } }
+              - { kind: card, line: 1, after: 0.2, text: { en: "Comparing", hi: "तुलना" }, accent: { en: Comparing, hi: तुलना }, x: 42, y: 42, w: 30, size: 3.6, tall: { x: 70, y: 42, w: 40 }, square: { x: 70, y: 37, w: 36, size: 3.4 } }
+              - { kind: card, line: 2, after: 0.2, text: { en: "Booking", hi: "बुकिंग" }, accent: { en: Booking, hi: बुकिंग }, x: 64, y: 42, w: 30, size: 3.6, tall: { x: 30, y: 62, w: 40 }, square: { x: 30, y: 59, w: 36, size: 3.4 } }
+              - { kind: card, line: 3, after: 0.2, text: { en: "By your name", hi: "आपके नाम से" }, accent: { en: By your name, hi: आपके नाम से }, x: 86, y: 42, w: 30, size: 3.6, tall: { x: 70, y: 62, w: 40 }, square: { x: 70, y: 59, w: 36, size: 3.4 } }
               - { kind: bubble, line: 0, word: { en: Best time, hi: सबसे अच्छा }, after: -0.2, text: { en: "best time to visit Munnar", hi: "मुन्नार जाने का सबसे अच्छा समय" }, x: 50, y: 24, w: 60, size: 4.6, until: { line: 1, after: -0.15 }, tall: { w: 80 }, square: { w: 60, size: 4 } }
               - { kind: bubble, line: 1, after: 0.3, text: { en: "Munnar family package price", hi: "मुन्नार फ़ैमिली पैकेज का दाम" }, x: 50, y: 24, w: 60, size: 4.6, until: { line: 2, after: -0.15 }, tall: { w: 80 }, square: { w: 60, size: 4 } }
               - { kind: bubble, line: 2, after: 0.3, text: { en: "book Munnar trip 3 days", hi: "मुन्नार ट्रिप 3 दिन बुक" }, x: 50, y: 24, w: 60, size: 4.6, until: { line: 3, after: -0.15 }, tall: { w: 80 }, square: { w: 60, size: 4 } }

@@ -378,15 +378,15 @@ chapters:
               - { art: inspector, x: 22, y: 97, h: 76, acts: [{ do: hop, line: 0, word: { en: Does the aim, hi: मक़सद }, amt: 4 }, { do: hop, line: 1, amt: 4 }, { do: hop, line: 2, word: { en: Pune and Mumbai, hi: पुणे और मुंबई }, amt: 4 }],
                   tall: { x: 50, y: 86, h: 34 }, square: { x: 21, y: 98, h: 50 } }
             words:
-              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: Does the aim, hi: मक़सद }, text: { en: "Aim matches the result", hi: "मक़सद, नतीजे से मेल खाता" }, x: 64, y: 20, size: 5.0, rot: -3,
+              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: Does the aim, hi: मक़सद }, text: { en: "Aim matches the result", hi: "मक़सद, नतीजे से मेल खाता" }, x: 64, y: 25, size: 5.0, rot: -3,
                   tall: { x: 50, y: 16, size: 4.2 }, square: { x: 62, y: 18, size: 3.8 } }
-              - { kind: stamp, style: luggage, tone: good, line: 1, after: 0.1, text: { en: "Yardstick matches the aim", hi: "पैमाना, मक़सद से मेल खाता" }, x: 68, y: 44, size: 5.0, rot: 3,
+              - { kind: stamp, style: luggage, tone: good, line: 1, after: 0.1, text: { en: "Yardstick matches the aim", hi: "पैमाना, मक़सद से मेल खाता" }, x: 68, y: 47, size: 5.0, rot: 3,
                   tall: { x: 50, y: 30, size: 4.2 }, square: { x: 62, y: 40, size: 3.8 } }
               - { kind: stamp, style: luggage, tone: good, line: 2, word: { en: where you sell, hi: जहाँ आप बेचते }, text: { en: "People where you sell", hi: "लोग, जहाँ आप बेचते हैं" }, x: 64, y: 68, size: 5.0, rot: -3,
                   tall: { x: 50, y: 44, size: 4.2 }, square: { x: 62, y: 62, size: 3.8 } }
             fx:
-              - { fx: burst, line: 0, word: { en: Does the aim, hi: मक़सद }, after: 0.4, at: [32, 20], size: 14, tall: { at: [12, 16] }, square: { at: [42, 18] } }
-              - { fx: burst, line: 1, after: 0.5, at: [32, 44], size: 14, tall: { at: [12, 30] }, square: { at: [42, 40] } }
+              - { fx: burst, line: 0, word: { en: Does the aim, hi: मक़सद }, after: 0.4, at: [32, 25], size: 14, tall: { at: [12, 16] }, square: { at: [42, 18] } }
+              - { fx: burst, line: 1, after: 0.5, at: [32, 47], size: 14, tall: { at: [12, 30] }, square: { at: [42, 40] } }
               - { fx: burst, line: 2, word: { en: where you sell, hi: जहाँ आप बेचते }, after: 0.4, at: [32, 68], size: 14, tall: { at: [12, 44] }, square: { at: [42, 62] } }
             shade:
               - { side: right, line: 0, amt: 0.55, reach: 72, tall: { side: top, reach: 60 } }

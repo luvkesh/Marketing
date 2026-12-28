@@ -163,6 +163,8 @@ chapters:
             hi: इसके बाद, उनके ब्रांड चुनें। “सभी ब्रांड” का मतलब है आपका हर ब्रांड, और बाद में जोड़ा गया हर ब्रांड भी।
           - en: Or choose Only these brands, and tick the ones they look after.
             hi: या “सिर्फ़ ये ब्रांड” चुनें, और उन पर टिक करें जिन्हें वे सँभालते हैं।
+          - en: Here, that is Sunrise Holidays.
+            hi: यहाँ, वह है Sunrise Holidays।
         steps:
           - { do: scroll, y: 160 }
           - { do: zoom, target: { css: "[aria-label='Invite someone'] [role=radiogroup]" }, scale: 1.6, middle: true, line: 0 }
@@ -170,7 +172,7 @@ chapters:
           - { do: click, target: { css: "[aria-label='Invite someone'] label:has-text('Only these brands')" }, line: 1 }
           - { do: scroll, y: 260 }
           - { do: zoom, target: { role: group, name: Brands to share }, scale: 1.6, middle: true, line: 1 }
-          - { do: click, target: { css: "[aria-label='Invite someone'] label:has-text('Sunrise Holidays')" }, line: 1 }
+          - { do: click, target: { css: "[aria-label='Invite someone'] label:has-text('Sunrise Holidays')" }, line: 2 }
       - id: invite-link
         type: app
         caption: { en: A link for you to send, hi: आपके भेजने के लिए एक लिंक }

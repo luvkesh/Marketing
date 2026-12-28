@@ -79,9 +79,9 @@ chapters:
                   tall: { x: 50, y: 27, w: 86, size: 10.6 }, square: { x: 50, y: 23, w: 90, size: 8.6 } }
               - { kind: bubble, line: 1, word: { en: What is the, hi: दिरहम में }, after: -0.3, side: left, text: { en: "What is the price in dirhams?", hi: "दिरहम में दाम क्या है?" }, accent: { en: in dirhams, hi: दिरहम में }, x: 54, y: 26, w: 96, size: 7.2, dur: 1.1, dots: 0.05, until: { line: 2, after: -0.1 },
                   tall: { x: 50, y: 27, w: 80, size: 7 }, square: { x: 50, y: 23, w: 80, size: 6.4 } }
-              - { kind: line, line: 2, word: { en: But your posts, hi: पर आपकी }, after: -0.1, text: { en: "Your posts: English", hi: "आपकी पोस्ट: अंग्रेज़ी" }, x: 50, y: 18, w: 150, size: 8.6,
+              - { kind: line, line: 2, word: { en: But your posts, hi: पर आपकी }, after: -0.1, text: { en: "Your posts: English", hi: "आपकी पोस्ट: अंग्रेज़ी" }, x: 50, y: 14, w: 150, size: 8.6,
                   tall: { x: 50, y: 24, w: 86, size: 9 }, square: { x: 50, y: 18, w: 90, size: 7.8 } }
-              - { kind: stamp, style: board, line: 2, word: { en: in rupees, hi: दाम रुपये }, after: 0.0, text: { en: "₹40,000. In dirhams?", hi: "₹40,000. दिरहम में?" }, x: 50, y: 33, size: 6.4,
+              - { kind: stamp, style: board, line: 2, word: { en: in rupees, hi: दाम रुपये }, after: 0.0, text: { en: "₹40,000. In dirhams?", hi: "₹40,000. दिरहम में?" }, x: 50, y: 32, size: 6.4,
                   tall: { x: 50, y: 34, size: 4.7 }, square: { x: 50, y: 32, size: 4.9 } }
             fx:
               - { fx: quake, line: 2, word: { en: in rupees, hi: दाम रुपये }, after: 0.18, amt: 0.6 }

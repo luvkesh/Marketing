@@ -40,6 +40,8 @@ chapters:
               - { kind: bubble, line: 1, word: { en: We're tweeting, hi: हम HR }, after: -0.1, side: left, text: { en: "We're tweeting live from HR where we're all being fired! Exciting!!", hi: "हम HR से लाइव ट्वीट कर रहे हैं, जहाँ हम सबको निकाला जा रहा है! कमाल!!" }, accent: { en: "Exciting!!", hi: "कमाल!!" }, x: 67, y: 40, w: 98, size: 7, dur: 3.0 }
             shade:
               - { side: right, line: 0, after: -2, amt: 0.62, reach: 80 }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 28, text: { en: "Record shop", hi: "म्यूज़िक स्टोर" }, tall: { w: 18 } }
         say:
           - en: January, twenty thirteen. HMV, a British music chain, is letting people go.
             hi: जनवरी, दो हज़ार तेरह। ब्रिटेन की म्यूज़िक स्टोर चेन HMV लोगों को नौकरी से निकाल रही है।

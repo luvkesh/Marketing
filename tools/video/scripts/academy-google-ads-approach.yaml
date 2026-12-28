@@ -101,7 +101,7 @@ chapters:
               - { x: 50, y: 36, zoom: 1.3, narrow: { x: 50, y: 46, zoom: 1.08 } }
               - { line: 0, word: { en: thirty, hi: तीस }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
             cast:
-              - { art: minibus, x: 22, y: 96, h: 40, line: 0, word: { en: May trips, hi: मई की }, after: -0.3, enter: left, idle: none, acts: [{ do: hop, line: 1, word: { en: fifteen thousand, hi: पंद्रह हज़ार }, amt: 3 }],
+              - { art: minibus, x: 17, y: 96, h: 40, line: 0, word: { en: May trips, hi: मई की }, after: -0.3, enter: left, idle: none, acts: [{ do: hop, line: 1, word: { en: fifteen thousand, hi: पंद्रह हज़ार }, amt: 3 }],
                   tall: { x: 30, y: 84, h: 34 }, square: { x: 22, y: 97, h: 32 } }
               - { art: hero-search, x: 80, y: 97, h: 46, line: 1, word: { en: for Google, hi: गूगल के लिए }, after: -0.3, enter: drop, acts: [{ do: tilt, line: 1, word: { en: what kind, hi: किस तरह }, rot: 6 }],
                   tall: { x: 74, y: 84, h: 36 }, square: { x: 80, y: 98, h: 36 } }
@@ -110,15 +110,15 @@ chapters:
                   tall: { x: 50, y: 34 }, square: { x: 50, y: 44 } }
               - { kind: card, line: 0, word: { en: May trips, hi: मई की }, after: 0.2, icon: users, text: { en: "Parents in Pune and Mumbai", hi: "पुणे और मुंबई के माता-पिता" }, x: 50, y: 70, w: 70, size: 5, until: { line: 1, after: -0.2 },
                   tall: { x: 50, y: 50, w: 84, size: 4.6 }, square: { x: 50, y: 64, w: 64, size: 4 } }
-              - { kind: count, line: 1, after: 0.1, to: 60000, prefix: "₹", dur: 0.8, label: { en: "the whole budget", hi: "पूरा बजट" }, x: 50, y: 44, until: { line: 1, word: { en: That split, hi: यह बँटवारा }, after: -0.2 },
+              - { kind: count, line: 1, after: 0.1, to: 60000, prefix: "₹", dur: 0.8, label: { en: "the whole budget", hi: "पूरा बजट" }, x: 50, y: 42, until: { line: 1, word: { en: That split, hi: यह बँटवारा }, after: -0.2 },
                   tall: { x: 50, y: 31 }, square: { x: 50, y: 38 } }
-              - { kind: count, line: 1, word: { en: fifteen thousand, hi: पंद्रह हज़ार }, to: 15000, prefix: "₹", dur: 0.8, label: { en: "for Google", hi: "गूगल के लिए" }, accent: { en: Google, hi: गूगल }, x: 50, y: 68, until: { line: 1, word: { en: That split, hi: यह बँटवारा }, after: -0.2 },
+              - { kind: count, line: 1, word: { en: fifteen thousand, hi: पंद्रह हज़ार }, to: 15000, prefix: "₹", dur: 0.8, label: { en: "for Google", hi: "गूगल के लिए" }, accent: { en: Google, hi: गूगल }, x: 50, y: 73, until: { line: 1, word: { en: That split, hi: यह बँटवारा }, after: -0.2 },
                   tall: { x: 50, y: 48 }, square: { x: 50, y: 68 } }
               - { kind: line, line: 1, word: { en: That split, hi: यह बँटवारा }, text: { en: "Which campaign should it buy?", hi: "इससे कौन-सा कैंपेन?" }, accent: { en: Which campaign, hi: कौन-सा कैंपेन }, x: 50, y: 46, w: 80, size: 8.6,
                   tall: { x: 50, y: 34, w: 84, size: 9 }, square: { x: 50, y: 44, w: 76, size: 6.6 } }
             fx:
               - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
-              - { fx: coins, line: 1, word: { en: fifteen thousand, hi: पंद्रह हज़ार }, from: [40, 48], to: [50, 70], n: 12, dur: 1.0, tall: { from: [50, 32], to: [50, 50] }, square: { from: [40, 46], to: [50, 66] } }
+              - { fx: coins, line: 1, word: { en: fifteen thousand, hi: पंद्रह हज़ार }, from: [40, 48], to: [50, 74], n: 12, dur: 1.0, tall: { from: [50, 32], to: [50, 50] }, square: { from: [40, 46], to: [50, 66] } }
               - { fx: quake, line: 0, word: { en: thirty, hi: तीस }, after: 0.8, amt: 0.6 }
             shade:
               - { side: all, line: 0, amt: 0.4 }

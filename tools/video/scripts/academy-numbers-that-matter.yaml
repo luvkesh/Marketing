@@ -174,10 +174,10 @@ chapters:
             cast:
               - { art: hero-researcher, x: 18, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: two steps, hi: दो कदमों }, amt: 4 }, { do: hop, line: 3, word: { en: unknown, hi: अनजाना }, amt: 5 }] }
             words:
-              - { kind: stamp, style: board, line: 0, word: { en: two steps, hi: दो कदमों }, after: 0.0, text: { en: "1 · The rate between steps", hi: "1 · कदमों के बीच की दर" }, x: 58, y: 22, size: 4.8 }
-              - { kind: stamp, style: board, line: 1, word: { en: same season, hi: उसी मौसम }, after: 0.0, text: { en: "2 · Same season last year", hi: "2 · पिछले साल का वही मौसम" }, x: 58, y: 36, size: 4.8 }
-              - { kind: stamp, style: board, line: 2, word: { en: They wait, hi: इंतज़ार करते }, after: 0.0, text: { en: "3 · Wait a few weeks", hi: "3 · कुछ हफ़्ते रुकिए" }, x: 58, y: 50, size: 4.8 }
-              - { kind: stamp, style: board, tone: gold, line: 3, word: { en: unknown, hi: अनजाना }, after: 0.0, text: { en: "4 · Missing means unknown", hi: "4 · न मिला, यानी अनजाना" }, x: 58, y: 64, size: 4.8 }
+              - { kind: stamp, style: board, line: 0, word: { en: two steps, hi: दो कदमों }, after: 0.0, text: { en: "1 · The rate between steps", hi: "1 · कदमों के बीच की दर" }, x: 58, y: 18.5, size: 4.8 }
+              - { kind: stamp, style: board, line: 1, word: { en: same season, hi: उसी मौसम }, after: 0.0, text: { en: "2 · Same season last year", hi: "2 · पिछले साल का वही मौसम" }, x: 58, y: 35, size: 4.8 }
+              - { kind: stamp, style: board, line: 2, word: { en: They wait, hi: इंतज़ार करते }, after: 0.0, text: { en: "3 · Wait a few weeks", hi: "3 · कुछ हफ़्ते रुकिए" }, x: 58, y: 51.5, size: 4.8 }
+              - { kind: stamp, style: board, tone: gold, line: 3, word: { en: unknown, hi: अनजाना }, after: 0.0, text: { en: "4 · Missing means unknown", hi: "4 · न मिला, यानी अनजाना" }, x: 58, y: 68, size: 4.8 }
         say:
           - en: People who read numbers well look at the rate between two steps, because that is where a problem shows up.
             say_as: { read: present }

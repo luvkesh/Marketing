@@ -112,6 +112,8 @@ chapters:
               - { kind: stamp, line: 0, word: { en: the same, hi: एक जैसे }, after: 0.2, text: { en: "Same sound", hi: "एक जैसी आवाज़" }, x: 50, y: 68, size: 5, rot: -6, until: { line: 1, after: -0.2 } }
               - { kind: line, line: 1, word: { en: A voice, hi: एक आवाज़ }, after: -0.1, text: { en: "Voice: never changes", hi: "आवाज़: कभी नहीं बदलती" }, accent: { en: Voice, hi: आवाज़ }, x: 50, y: 36, w: 80, size: 6 }
               - { kind: line, line: 1, word: { en: a tone, hi: एक लहजा }, after: -0.1, text: { en: "Tone: fits the moment", hi: "लहजा: मौके के हिसाब से" }, accent: { en: Tone, hi: लहजा }, x: 50, y: 50, w: 80, size: 6 }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
         say:
           - en: Most brands write one list of adjectives, friendly, fun, premium, and then sound the same in a sale post and in an apology.
             hi: ज़्यादातर ब्रांड विशेषणों की एक लिस्ट लिख लेते हैं, दोस्ताना, मज़ेदार, प्रीमियम, और फिर सेल की पोस्ट और माफ़ी, दोनों में एक जैसे सुनाई देते हैं।
@@ -287,6 +289,8 @@ chapters:
               - { kind: stamp, style: luggage, line: 0, word: { en: no voice, hi: कोई आवाज़ नहीं }, after: -0.2, text: { en: "Could be anyone", hi: "कोई भी हो सकता है" }, x: 70, y: 66, size: 4.6, rot: 3, until: { line: 1, after: -0.2 } }
               - { kind: bubble, side: left, line: 1, word: { en: a voice, hi: आवाज़ वाला }, after: -0.1, text: { en: "“Munnar, 3 nights, ₹18,500. Tea trails at 6, before the buses.”", hi: "“मुन्नार, 3 रातें, ₹18,500। सुबह 6 बजे चाय के बाग़, बसों से पहले।”" }, accent: { en: before the buses, hi: बसों से पहले }, x: 42, y: 44, w: 92, size: 5.6 }
               - { kind: line, line: 1, word: { en: Plain, hi: सीधा }, after: 0.0, text: { en: "Plain · specific · a little dry", hi: "सीधा · ठोस · हल्का मज़ाक" }, x: 40, y: 70, w: 70, size: 4.8 }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
         say:
           - en: Here is the test. Cover the logo. If any travel company could have written the line, it has no voice.
             hi: यह रहा टेस्ट। लोगो ढक दीजिए। अगर वह लाइन कोई भी ट्रैवल कंपनी लिख सकती थी, तो उसमें कोई आवाज़ नहीं है।

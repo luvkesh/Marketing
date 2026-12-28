@@ -345,10 +345,10 @@ chapters:
               - { art: hero-strategist, x: 18, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: one main goal, hi: एक मुख्य }, amt: 4 }, { do: hop, line: 3, word: { en: missing, hi: न मिले }, amt: 5 }] }
               - { art: target, x: 91, y: 95, h: 28, line: 0, word: { en: one main goal, hi: एक मुख्य }, after: -0.2, enter: rise, idle: none, shadow: 1 }
             words:
-              - { kind: stamp, style: board, line: 0, word: { en: one main goal, hi: एक मुख्य }, after: 0.0, text: { en: "1 · One main goal", hi: "1 · एक मुख्य लक्ष्य" }, x: 58, y: 22, size: 5 }
-              - { kind: stamp, style: board, line: 1, word: { en: worst rate, hi: सबसे खराब }, after: 0.0, text: { en: "2 · Fix the worst step", hi: "2 · सबसे खराब कदम" }, x: 58, y: 36, size: 5 }
-              - { kind: stamp, style: board, line: 2, word: { en: after a week, hi: एक हफ़्ते }, after: 0.0, text: { en: "3 · Brand: slow clock", hi: "3 · ब्रांड: धीमी घड़ी" }, x: 58, y: 50, size: 5 }
-              - { kind: stamp, style: board, tone: gold, line: 3, word: { en: missing, hi: न मिले }, after: 0.0, text: { en: "4 · Missing is not zero", hi: "4 · न मिला, शून्य नहीं" }, x: 58, y: 64, size: 5 }
+              - { kind: stamp, style: board, line: 0, word: { en: one main goal, hi: एक मुख्य }, after: 0.0, text: { en: "1 · One main goal", hi: "1 · एक मुख्य लक्ष्य" }, x: 58, y: 18.5, size: 5 }
+              - { kind: stamp, style: board, line: 1, word: { en: worst rate, hi: सबसे खराब }, after: 0.0, text: { en: "2 · Fix the worst step", hi: "2 · सबसे खराब कदम" }, x: 58, y: 35, size: 5 }
+              - { kind: stamp, style: board, line: 2, word: { en: after a week, hi: एक हफ़्ते }, after: 0.0, text: { en: "3 · Brand: slow clock", hi: "3 · ब्रांड: धीमी घड़ी" }, x: 58, y: 51.5, size: 5 }
+              - { kind: stamp, style: board, tone: gold, line: 3, word: { en: missing, hi: न मिले }, after: 0.0, text: { en: "4 · Missing is not zero", hi: "4 · न मिला, शून्य नहीं" }, x: 58, y: 68, size: 5 }
         say:
           - en: Four rules for your weekly check. Keep one main goal, two at most, so everyone knows what wins a tie.
             hi: हफ़्ते की जाँच के चार नियम। एक मुख्य लक्ष्य रखिए, ज़्यादा से ज़्यादा दो, ताकि सबको पता हो कि टकराव में किसकी जीत होगी।

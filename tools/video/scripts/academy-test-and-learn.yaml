@@ -183,14 +183,14 @@ chapters:
               - { art: icon-users, x: 60, y: 88, h: 14, line: 1, word: { en: seven hundred, hi: साढ़े सात }, after: -0.2, enter: pop, idle: none, shadow: 1 }
               - { art: icon-users, x: 82, y: 90, h: 34, line: 2, word: { en: fifty-three thousand, hi: तिरपन हज़ार }, after: -0.2, enter: rise, idle: none, shadow: 1 }
             words:
-              - { kind: line, line: 0, word: { en: three enquiries, hi: तीन पूछताछ }, after: 0.0, text: { en: "Today: 3 in 100 visits enquire", hi: "आज: 100 में 3 विज़िट से पूछताछ" }, x: 56, y: 18, w: 120, size: 5.4 }
+              - { kind: line, line: 0, word: { en: three enquiries, hi: तीन पूछताछ }, after: 0.0, text: { en: "Today: 3 in 100 visits enquire", hi: "आज: 100 में 3 विज़िट से पूछताछ" }, x: 56, y: 12, w: 120, size: 5.4 }
               - { kind: line, line: 0, word: { en: to four, hi: चार तक }, after: 0.0, text: { en: "3 → 4", hi: "3 → 4" }, tone: gold, x: 40, y: 38, w: 30, size: 6 }
               - { kind: line, line: 0, word: { en: fifty-three hundred, hi: तिरपन सौ }, after: 0.0, text: { en: "5,300 visits", hi: "5,300 विज़िट" }, x: 40, y: 48, w: 30, size: 4.6 }
               - { kind: line, line: 1, word: { en: to six, hi: छह कर }, after: 0.0, text: { en: "3 → 6", hi: "3 → 6" }, tone: good, x: 60, y: 38, w: 30, size: 6 }
               - { kind: line, line: 1, word: { en: seven hundred, hi: साढ़े सात }, after: 0.0, text: { en: "750", hi: "750" }, x: 60, y: 48, w: 30, size: 4.6 }
               - { kind: line, line: 2, word: { en: three point three, hi: तीन दशमलव तीन }, after: 0.0, text: { en: "3 → 3.3", hi: "3 → 3.3" }, tone: bad, x: 82, y: 38, w: 30, size: 6 }
               - { kind: line, line: 2, word: { en: fifty-three thousand, hi: तिरपन हज़ार }, after: 0.0, text: { en: "53,000", hi: "53,000" }, x: 82, y: 48, w: 30, size: 4.6 }
-              - { kind: stamp, style: board, tone: bad, line: 2, word: { en: never get there, hi: कभी नहीं }, after: 0.0, text: { en: "Never reached", hi: "कभी नहीं पहुँचते" }, x: 82, y: 28, size: 4.6 }
+              - { kind: stamp, style: board, tone: bad, line: 2, word: { en: never get there, hi: कभी नहीं }, after: 0.0, text: { en: "Never reached", hi: "कभी नहीं पहुँचते" }, x: 80, y: 24.5, size: 4.3 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
@@ -244,10 +244,10 @@ chapters:
               - { art: icon-notebook-pen, x: 89, y: 92, h: 28, line: 0, word: { en: write down, hi: लिख लीजिए }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: leave, line: 3, after: -0.3, to: down }] }
               - { art: director-chair, x: 89, y: 97, h: 40, line: 3, word: { en: someone, hi: किसी ऐसे }, after: -0.1, enter: rise, idle: none }
             words:
-              - { kind: stamp, style: board, line: 0, word: { en: write down, hi: लिख लीजिए }, after: 0.0, text: { en: "1 · Write it down first", hi: "1 · पहले लिखिए" }, x: 56, y: 22, size: 5 }
-              - { kind: stamp, style: board, line: 1, word: { en: at random, hi: रैंडम }, after: 0.0, text: { en: "2 · Same weeks, at random", hi: "2 · वही हफ़्ते, रैंडम" }, x: 56, y: 36, size: 5 }
-              - { kind: stamp, style: board, line: 2, word: { en: Wait, hi: रुकिए }, after: 0.0, text: { en: "3 · Wait for the visits", hi: "3 · विज़िट पूरी होने दें" }, x: 56, y: 50, size: 5 }
-              - { kind: stamp, style: board, tone: gold, line: 3, word: { en: someone, hi: किसी ऐसे }, after: 0.0, text: { en: "4 · Someone else checks", hi: "4 · कोई और जाँचे" }, x: 56, y: 64, size: 5 }
+              - { kind: stamp, style: board, line: 0, word: { en: write down, hi: लिख लीजिए }, after: 0.0, text: { en: "1 · Write it down first", hi: "1 · पहले लिखिए" }, x: 56, y: 18.5, size: 4.6 }
+              - { kind: stamp, style: board, line: 1, word: { en: at random, hi: रैंडम }, after: 0.0, text: { en: "2 · Same weeks, at random", hi: "2 · वही हफ़्ते, रैंडम" }, x: 56, y: 35, size: 4.6 }
+              - { kind: stamp, style: board, line: 2, word: { en: Wait, hi: रुकिए }, after: 0.0, text: { en: "3 · Wait for the visits", hi: "3 · विज़िट पूरी होने दें" }, x: 56, y: 51.5, size: 4.6 }
+              - { kind: stamp, style: board, tone: gold, line: 3, word: { en: someone, hi: किसी ऐसे }, after: 0.0, text: { en: "4 · Someone else checks", hi: "4 · कोई और जाँचे" }, x: 56, y: 68, size: 4.6 }
         say:
           - en: Before you start, write down the change you expect and how many visits you need. Deciding afterwards is how people fool themselves.
             hi: शुरू करने से पहले लिख लीजिए कि आप क्या बदलाव चाहते हैं और कितनी विज़िट चाहिए। बाद में तय करना, खुद को धोखा देने का तरीका है।

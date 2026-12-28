@@ -150,7 +150,7 @@ chapters:
               - { kind: line, line: 0, word: { en: Hook the people, hi: हुक कीजिए }, after: -0.3, text: { en: "1 · Hook", hi: "1 · हुक" }, x: 64, y: 30, w: 80, size: 7.4 }
               - { kind: line, line: 0, word: { en: the payoff, hi: फ़ायदा बताइए }, after: -0.3, text: { en: "2 · Payoff", hi: "2 · फ़ायदा" }, accent: { en: Payoff, hi: फ़ायदा }, x: 64, y: 40, w: 80, size: 7.4 }
               - { kind: line, line: 0, word: { en: get them into it, hi: बात में ले आइए }, after: -0.3, text: { en: "3 · In", hi: "3 · बात में" }, x: 64, y: 50, w: 80, size: 7.4 }
-              - { kind: stamp, style: board, line: 1, word: { en: second line, hi: दूसरी लाइन }, after: -0.2, text: { en: "Line 2: the payoff", hi: "लाइन 2: फ़ायदा" }, x: 64, y: 64, size: 6.4 }
+              - { kind: stamp, style: board, line: 1, word: { en: second line, hi: दूसरी लाइन }, after: -0.2, text: { en: "Line 2: the payoff", hi: "लाइन 2: फ़ायदा" }, x: 64, y: 68, size: 6.4 }
             fx:
               - { fx: paint, on_set: true, line: 0, after: -2.5, dur: 0.1, at: [49.8, 19.7], w: 30, text: { en: "Hook · Payoff · In", hi: "हुक · फ़ायदा · बात" } }
             shade:
@@ -321,7 +321,7 @@ chapters:
               - { art: hero-strategist, x: 20, y: 97, h: 64, enter: fade, acts: [{ do: hop, line: 0, word: { en: Promote the person, hi: व्यक्ति को आगे }, amt: 5 }, { do: hop, line: 1, word: { en: trust is built, hi: भरोसा वहीं }, amt: 6 }] }
               - { art: icon-building, x: 82, y: 92, h: 22, enter: fade, idle: none, shadow: 1, acts: [{ do: dim, line: 0, word: { en: not the logo, hi: लोगो को नहीं }, to: 0.35 }] }
             words:
-              - { kind: stamp, style: board, line: 0, word: { en: Promote the person, hi: व्यक्ति को आगे }, after: -0.2, text: { en: "Person, not logo", hi: "व्यक्ति, लोगो नहीं" }, x: 62, y: 34, size: 7 }
+              - { kind: stamp, style: board, line: 0, word: { en: Promote the person, hi: व्यक्ति को आगे }, after: -0.2, text: { en: "Person, not logo", hi: "व्यक्ति, लोगो नहीं" }, x: 62, y: 38, size: 7 }
               - { kind: line, line: 1, word: { en: every reply, hi: हर जवाब }, after: -0.3, text: { en: "Every reply is the second post", hi: "हर जवाब, दूसरी पोस्ट" }, accent: { en: second post, hi: दूसरी पोस्ट }, x: 62, y: 18, w: 110, size: 7.6 }
             fx:
               - { fx: confetti, line: 1, word: { en: trust is built, hi: भरोसा वहीं }, after: 0.2, at: [62, 40], n: 70, over: true }

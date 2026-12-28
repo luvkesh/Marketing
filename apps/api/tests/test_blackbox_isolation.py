@@ -256,6 +256,7 @@ NATURAL_KEYS: dict[str, str] = {
     "item": "goals-and-funnel",
     "lesson_id": "goals-and-funnel",
     "kpi": "impressions",
+    "kind": "comments",
 }
 
 # Routes outside any organization: nothing in the path names a tenant.

@@ -7377,6 +7377,169 @@
         "title": "BookIn",
         "type": "object"
       },
+      "BookedCallOut": {
+        "properties": {
+          "booked_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booked By"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lead_id": {
+            "format": "uuid",
+            "title": "Lead Id",
+            "type": "string"
+          },
+          "lead_name": {
+            "description": "The lead's name as the brand knows it.",
+            "title": "Lead Name",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "booked",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "via": {
+            "enum": [
+              "page",
+              "team"
+            ],
+            "title": "Via",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "lead_id",
+          "starts_at",
+          "ends_at",
+          "status",
+          "via",
+          "booked_by",
+          "name",
+          "email",
+          "phone",
+          "note",
+          "cancelled_at",
+          "cancel_reason",
+          "created_at",
+          "lead_name"
+        ],
+        "title": "BookedCallOut",
+        "type": "object"
+      },
+      "BookedCallsOut": {
+        "properties": {
+          "calls": {
+            "items": {
+              "$ref": "#/components/schemas/BookedCallOut"
+            },
+            "title": "Calls",
+            "type": "array"
+          },
+          "time_zone": {
+            "description": "The brand's time zone, to draw the calls in.",
+            "title": "Time Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "calls",
+          "time_zone"
+        ],
+        "title": "BookedCallsOut",
+        "type": "object"
+      },
       "BookingLinkOut": {
         "properties": {
           "bookings": {
@@ -26199,6 +26362,18 @@
             "title": "Id",
             "type": "string"
           },
+          "last_excerpt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A piece of the newest thing they wrote that counted.",
+            "title": "Last Excerpt"
+          },
           "last_signal_at": {
             "format": "date-time",
             "title": "Last Signal At",
@@ -26465,6 +26640,18 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "last_excerpt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A piece of the newest thing they wrote that counted.",
+            "title": "Last Excerpt"
           },
           "last_signal_at": {
             "format": "date-time",
@@ -92551,6 +92738,95 @@
           }
         ],
         "summary": "Save Booking Times",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/bookings": {
+      "get": {
+        "description": "The brand's calls starting from ``from`` up to ``to`` (at most 62 days), soonest\nfirst; cancelled ones only with ``cancelled=true``.",
+        "operationId": "list_bookings_api_v1_orgs__org_id__brands__brand_id__lead_hunter_bookings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "To",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cancelled",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Cancelled",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookedCallsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Bookings",
         "tags": [
           "leads"
         ]

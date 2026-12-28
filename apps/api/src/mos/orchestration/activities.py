@@ -2469,8 +2469,9 @@ class LeadHuntActivities:
                 last = now.astimezone(zone).date()
                 first = last - timedelta(days=LEAD_READING_DAYS)
                 days = await lead_funnel.funnel_days(session, brand_id, first, last, zone.key, kind)
+                ready = await lead_funnel.ready_now(session, brand_id, kind)
                 recorded = await lead_readings.record(
-                    session, ctx, self.store, brand_id, kind, first, last, days
+                    session, ctx, self.store, brand_id, kind, first, last, days, ready
                 )
                 readings += recorded.written
         return LeadHuntsRound(

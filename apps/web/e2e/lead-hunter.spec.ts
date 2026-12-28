@@ -47,6 +47,8 @@ test("lead hunter: a contact added by hand is checked, staged ready to buy, book
   await expect(owner.getByTestId("hunted-leads")).toContainText("Ready to buy");
   await expect(owner.getByTestId("hunted-leads")).toContainText("Added by your team");
   await expect(owner.getByTestId("hunted-leads")).toContainText("Needs: Goa trip for two in January.");
+  // No lead came from a post yet: the panel says so instead of showing zeros.
+  await expect(owner.getByTestId("post-leads")).toContainText("No lead came from a post");
 
   // Call booking: turn it on, send the lead's link, the lead books on their own page.
   await owner.getByText("Set when you take calls").click();

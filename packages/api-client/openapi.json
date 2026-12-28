@@ -42989,6 +42989,63 @@
         "title": "PolicyVersionOut",
         "type": "object"
       },
+      "PostLeadsOut": {
+        "properties": {
+          "calls_booked": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "channel": {
+            "description": "Empty when the post is no longer known.",
+            "title": "Channel",
+            "type": "string"
+          },
+          "leads_found": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "leads_won": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "publication_id": {
+            "format": "uuid",
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "publication_id",
+          "channel",
+          "url",
+          "published_at",
+          "leads_found",
+          "calls_booked",
+          "leads_won"
+        ],
+        "title": "PostLeadsOut",
+        "type": "object"
+      },
       "PostMetricsOut": {
         "description": "A published post's numbers (backlog 5.5.1): each a ``MetricValue`` computed in code\nfrom the registry, with the observations it used and the stored platform responses\nthey came from.",
         "properties": {
@@ -43616,6 +43673,39 @@
           "reply"
         ],
         "title": "PostedOut",
+        "type": "object"
+      },
+      "PostsLeadsOut": {
+        "properties": {
+          "first_day": {
+            "format": "date",
+            "title": "First Day",
+            "type": "string"
+          },
+          "last_day": {
+            "format": "date",
+            "title": "Last Day",
+            "type": "string"
+          },
+          "posts": {
+            "items": {
+              "$ref": "#/components/schemas/PostLeadsOut"
+            },
+            "title": "Posts",
+            "type": "array"
+          },
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "first_day",
+          "last_day",
+          "time_zone",
+          "posts"
+        ],
+        "title": "PostsLeadsOut",
         "type": "object"
       },
       "PraiseCandidateOut": {
@@ -101553,6 +101643,91 @@
           }
         ],
         "summary": "Book For Lead",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/posts": {
+      "get": {
+        "description": "The posts that first brought leads in the last ``days`` days (the brand's days, today\nincluded), most leads first, each with its leads found, calls booked and leads won from\nResults' readings (``mos.measurement.lead_readings``).",
+        "operationId": "posts_that_bring_leads_api_v1_orgs__org_id__brands__brand_id__lead_hunter_posts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 90,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostsLeadsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Posts That Bring Leads",
         "tags": [
           "leads"
         ]

@@ -8,9 +8,13 @@ here:
 - ``hunted_leads``: people first seen as a lead that day;
 - ``calls_booked``: calls booked that day that are still booked (a cancelled call no longer
   counts for the day it was booked);
-- ``leads_won``: leads whose stage became "won" that day and still is.
+- ``leads_won``: leads whose stage became "won" that day and still is;
+- ``ready_leads``: how many leads are "ready to buy" (a count at a moment, not a flow): one
+  total per day, kept up to date while the day lasts and left as it was at the day's last
+  round once it is over (a stage's history is not kept, so a past day is never redone). A
+  brand with leads and none ready reads a measured 0.
 
-Each count is kept per channel the lead came from and per post that first brought them
+Each flow count is kept per channel the lead came from and per post that first brought them
 (entity ``first_post``: the publication id, or ``none``), so they add up to the day's total
 and can be read per post. One data source per brand and realm (kind ``first_party_leads``,
 made on first use) holds them; each recording is a sync run whose raw file is the counts it
@@ -28,8 +32,9 @@ from decimal import Decimal
 from typing import Final, Literal
 from uuid import UUID
 
-from sqlalchemy import select, text
+from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.sql.elements import ColumnElement
 
 from mos.audit import service as audit
 from mos.core.db import OrgContext
@@ -41,7 +46,10 @@ KIND: Final = "first_party_leads"
 HUNTED: Final = "hunted_leads"
 BOOKED: Final = "calls_booked"
 WON: Final = "leads_won"
+READY: Final = "ready_leads"
+# The daily flows, per channel and first post.
 KEYS: Final = (HUNTED, BOOKED, WON)
+ALL_KEYS: Final = (*KEYS, READY)
 POST_ENTITY: Final = "first_post"
 NO_POST: Final = "none"
 SOURCE_NAME: Final = "Lead Hunter"
@@ -140,19 +148,28 @@ async def record(
     first: date,
     last: date,
     days: Mapping[date, Sequence[Count]],
+    ready: int | None = None,
 ) -> Recorded:
     """Stores the counts of ``first``..``last`` (days not given had none). Writes only what
-    changed; recording the same counts again writes nothing."""
+    changed; recording the same counts again writes nothing. ``ready`` is the number of leads
+    ready to buy now, recorded for ``last`` (today) only; None leaves it as it is."""
     src = await source(session, ctx, brand_id, realm)
     if src.status != "active":
         return Recorded(src.id, None, 0)
     wanted = _rows({d: c for d, c in days.items() if first <= d <= last})
+    which: ColumnElement[bool] = MetricObservation.metric_key.in_(KEYS)
+    if ready is not None:
+        which = or_(
+            which,
+            and_(MetricObservation.metric_key == READY, MetricObservation.period_start == last),
+        )
+        wanted[(READY, "", "", last)] = max(ready, 0)
     current: dict[_Key, MetricObservation] = {
         (o.metric_key, o.channel or "", o.entity_id or "", o.period_start): o
         for o in await session.scalars(
             select(MetricObservation).where(
                 MetricObservation.data_source_id == src.id,
-                MetricObservation.metric_key.in_(KEYS),
+                which,
                 MetricObservation.period_start >= first,
                 MetricObservation.period_start <= last,
                 not_superseded(first, last),
@@ -202,9 +219,9 @@ async def record(
             data_source_id=src.id,
             sync_run_id=run_id,
             metric_key=metric,
-            channel=channel,
-            entity_type=POST_ENTITY,
-            entity_id=post,
+            channel=channel or None,
+            entity_type=POST_ENTITY if post else None,
+            entity_id=post or None,
             period_start=day,
             period_end=day,
             grain="day",
@@ -233,3 +250,44 @@ async def record(
         },
     )
     return Recorded(src.id, run_id, len(drafts))
+
+
+async def by_post(
+    session: AsyncSession,
+    brand_id: UUID,
+    first: date,
+    last: date,
+    realm: Literal["live", "demo"],
+    limit: int = 50,
+) -> dict[UUID, dict[str, int]]:
+    """Each post's leads found, calls booked and leads won over ``first``..``last``, from the
+    newest present readings (Lead Hunter's page, "Posts that bring leads"). Posts with the
+    most leads found first; a metric with no reading for a post is left out (not zero)."""
+    rows = await session.execute(
+        select(
+            MetricObservation.entity_id,
+            MetricObservation.metric_key,
+            func.sum(MetricObservation.value),
+        )
+        .join(DataSource, DataSource.id == MetricObservation.data_source_id)
+        .where(
+            DataSource.brand_id == brand_id,
+            DataSource.kind == KIND,
+            DataSource.data_realm == realm,
+            MetricObservation.metric_key.in_(KEYS),
+            MetricObservation.entity_type == POST_ENTITY,
+            MetricObservation.entity_id != NO_POST,
+            MetricObservation.value_status == "present",
+            MetricObservation.period_start >= first,
+            MetricObservation.period_start <= last,
+            not_superseded(first, last),
+        )
+        .group_by(MetricObservation.entity_id, MetricObservation.metric_key)
+    )
+    out: dict[UUID, dict[str, int]] = {}
+    for post, metric, total in rows.all():
+        if post is None or total is None:
+            continue
+        out.setdefault(UUID(post), {})[metric] = int(total)
+    ranked = sorted(out.items(), key=lambda kv: (-kv[1].get(HUNTED, 0), str(kv[0])))
+    return dict(ranked[:limit])

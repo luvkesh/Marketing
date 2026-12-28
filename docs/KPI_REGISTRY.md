@@ -39,6 +39,7 @@ notes: Impressions definition differs by platform; compare within channel+format
 | hunted_leads | Σ hunted_leads (`measured`) | Lead Hunter's daily count of people first seen as a lead (only people already engaging with the brand); per channel and the post that first brought them (entity `first_post`); from `mos.measurement.lead_readings`, source kind `first_party_leads` |
 | calls_booked | Σ calls_booked (`measured`) | calls booked with leads that day that are still booked; a cancelled call is withdrawn from its day |
 | leads_won | Σ leads_won (`measured`) | leads whose stage became won that day and still is |
+| ready_leads | ready_leads (`measured`, not additive) | how many leads were at "ready to buy" on a day: one total per day, as of that day's last round (stage history is not kept, so a past day is never redone); a brand with leads and none ready reads 0; over more than one day it is unavailable |
 | cpql | spend / qualified_leads | qualified per org definition (OD-11) |
 | cpa | spend / acquisition_actions | action defined per objective |
 | cac | acquisition_costs / new_customers | cost scope documented per org; OD-11 decided by the owner 2026-12-18: ad spend plus the brand's AI use (`ai_cost`) over customers whose first order we have is in the period. AI is billed in USD: beside ad spend in another currency it is its own value (AI cost per new customer, `cac_ai`), never converted; in one currency one total |

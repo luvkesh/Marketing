@@ -41,6 +41,19 @@ describe("content security policy", () => {
     expect(csp).toContain("default-src 'self'");
   });
 
+  it("lets only a wall of love be shown in a frame on another website", async () => {
+    const headers = async (path: string) => (await proxy(new NextRequest(`http://localhost:3000${path}`))).headers;
+    const ancestors = (h: Headers) => (h.get("Content-Security-Policy") ?? "").split("; ").find((d) => d.startsWith("frame-ancestors ")) ?? "";
+    const wall = await headers("/pay/love/abcDEF123_-x");
+    expect(ancestors(wall)).toBe("frame-ancestors *");
+    expect(wall.get("X-Frame-Options")).toBeNull();
+    for (const path of ["/pay/love/abc/x", "/pay/links/abc", "/o/1/b/2/praise-posts", "/"]) {
+      const other = await headers(path);
+      expect(ancestors(other)).toBe("frame-ancestors 'none'");
+      expect(other.get("X-Frame-Options")).toBe("DENY");
+    }
+  });
+
   it("plays free library previews from their own addresses only on that page", async () => {
     const on = async (path: string, name: string) =>
       ((await proxy(new NextRequest(`http://localhost:3000${path}`)))

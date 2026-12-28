@@ -27,7 +27,7 @@ from urllib.parse import unquote_plus, urlencode, urlsplit, urlunsplit
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func, select
+from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -37,7 +37,7 @@ from mos.commerce import utm
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.paylinks import upi
-from mos.paylinks.models import MAX_NAME, MAX_URL, TrackedLink, TrackedLinkClickDay
+from mos.paylinks.models import MAX_NAME, MAX_URL, STAFF, TrackedLink, TrackedLinkClickDay
 from mos.paylinks.service import Placement, Status, new_code
 from mos.tenancy.models import Brand
 
@@ -51,6 +51,11 @@ class LinkIn(BaseModel):
     placement: Placement
     url: str = Field(min_length=12, max_length=MAX_URL, description="An HTTPS address.")
     campaign_id: UUID | None = None
+    calendar_entry_id: UUID | None = Field(
+        default=None,
+        description="The planned post it is for: orders that come through it are that post's "
+        '(the morning page\'s "what each post brought in").',
+    )
     on_bio: bool = Field(default=False, description="Show it on the brand's link page.")
 
 
@@ -159,16 +164,61 @@ async def create(
     url = destination(body.url)
     if body.on_bio and await _on_bio(session, brand_id) >= MAX_ON_BIO:
         raise _bio_full()
+    return await _made(
+        session,
+        ctx,
+        brand_id,
+        name=name,
+        placement=body.placement,
+        url=url,
+        campaign_id=body.campaign_id,
+        calendar_entry_id=body.calendar_entry_id,
+        on_bio=body.on_bio,
+    )
+
+
+async def create_for_person(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, *, name: str, url: str
+) -> TrackedLink:
+    """One person's own link (placement ``staff``) for a post the team shares
+    (``mos.advocacy``): counted and tagged like any tracked link, kept off the brand's list
+    of links and its link page. ``ctx`` is that person's."""
+    return await _made(
+        session,
+        ctx,
+        brand_id,
+        name=name[:MAX_NAME],
+        placement=STAFF,
+        url=destination(url),
+        campaign_id=None,
+        calendar_entry_id=None,
+        on_bio=False,
+    )
+
+
+async def _made(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    *,
+    name: str,
+    placement: str,
+    url: str,
+    campaign_id: UUID | None,
+    calendar_entry_id: UUID | None,
+    on_bio: bool,
+) -> TrackedLink:
     for _ in range(5):
         row = TrackedLink(
             organization_id=ctx.org_id,
             brand_id=brand_id,
             code=new_code(),
             name=name,
-            placement=body.placement,
+            placement=placement,
             url=url,
-            campaign_id=body.campaign_id,
-            on_bio=body.on_bio,
+            campaign_id=campaign_id,
+            calendar_entry_id=calendar_entry_id,
+            on_bio=on_bio,
             status="active",
             created_by=ctx.user_id,
         )
@@ -177,6 +227,10 @@ async def create(
                 session.add(row)
                 await session.flush()
         except IntegrityError as exc:
+            if "calendar_entry" in str(exc.orig):
+                raise ProblemError(
+                    422, "unknown_calendar_entry", "the brand has no planned post with this id"
+                ) from None
             if "campaign" in str(exc.orig):
                 raise ProblemError(
                     422, "unknown_campaign", "the brand has no campaign with this id"
@@ -195,6 +249,9 @@ async def create(
                 "url": row.url,
                 "on_bio": row.on_bio,
                 "campaign_id": None if row.campaign_id is None else str(row.campaign_id),
+                "calendar_entry_id": None
+                if row.calendar_entry_id is None
+                else str(row.calendar_entry_id),
             },
         )
         await session.refresh(row)
@@ -202,10 +259,16 @@ async def create(
     raise ProblemError(503, "code_unavailable", "no free code was found; try again")
 
 
+def _theirs() -> ColumnElement[bool]:
+    """The brand's own links: not the ones its people made for themselves (``staff``), which
+    Team Megaphone shows and only their makers hand out."""
+    return TrackedLink.placement != STAFF
+
+
 async def listed(
     session: AsyncSession, brand_id: UUID, *, status: Status | None, limit: int, offset: int
 ) -> list[TrackedLink]:
-    stmt = select(TrackedLink).where(TrackedLink.brand_id == brand_id)
+    stmt = select(TrackedLink).where(TrackedLink.brand_id == brand_id, _theirs())
     if status is not None:
         stmt = stmt.where(TrackedLink.status == status)
     rows = await session.scalars(
@@ -218,7 +281,11 @@ async def listed(
 
 async def counted(session: AsyncSession, brand_id: UUID, *, status: Status | None) -> int:
     """How many links ``listed`` pages through."""
-    stmt = select(func.count()).select_from(TrackedLink).where(TrackedLink.brand_id == brand_id)
+    stmt = (
+        select(func.count())
+        .select_from(TrackedLink)
+        .where(TrackedLink.brand_id == brand_id, _theirs())
+    )
     if status is not None:
         stmt = stmt.where(TrackedLink.status == status)
     return int(await session.scalar(stmt) or 0)
@@ -227,7 +294,7 @@ async def counted(session: AsyncSession, brand_id: UUID, *, status: Status | Non
 async def _locked(session: AsyncSession, brand_id: UUID, link_id: UUID) -> TrackedLink:
     row: TrackedLink | None = await session.scalar(
         select(TrackedLink)
-        .where(TrackedLink.brand_id == brand_id, TrackedLink.id == link_id)
+        .where(TrackedLink.brand_id == brand_id, TrackedLink.id == link_id, _theirs())
         .with_for_update()
     )
     if row is None:
@@ -237,7 +304,9 @@ async def _locked(session: AsyncSession, brand_id: UUID, link_id: UUID) -> Track
 
 async def get(session: AsyncSession, brand_id: UUID, link_id: UUID) -> TrackedLink:
     row: TrackedLink | None = await session.scalar(
-        select(TrackedLink).where(TrackedLink.brand_id == brand_id, TrackedLink.id == link_id)
+        select(TrackedLink).where(
+            TrackedLink.brand_id == brand_id, TrackedLink.id == link_id, _theirs()
+        )
     )
     if row is None:
         raise not_found("tracked link")

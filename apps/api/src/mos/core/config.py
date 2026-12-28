@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     recovery_interval_minutes: int = Field(default=15, ge=1, le=60)
     # How often Results' daily readings of the brand's orders are brought up to date.
     order_readings_interval_hours: int = Field(default=3, ge=1, le=24)
+    # How often Lead Hunter reads new comments, messages and sign-ups and sends follow-up
+    # alerts that are due.
+    lead_hunts_interval_minutes: int = Field(default=15, ge=1, le=60)
     # Decision scoring (backlog 8.2.2): how much a candidate must beat keeping a campaign as
     # it is by (in weighted standard errors), in two evaluations in a row, to be proposed.
     optimization_switch_margin: Decimal = Field(default=Decimal("1.0"), ge=0, le=100)
@@ -268,6 +271,9 @@ class Settings(BaseSettings):
     # Claude is asked with the Claude API key above (``anthropic_api_key``).
     deepseek_api_key: SecretStr | None = None
     ai_search_claude_model: str = "claude-opus-5-5"
+    # Map Grid (backlog "Map Grid"): the platform's Google Maps Platform key with Places API
+    # (New) on. Without it only demo checks run.
+    google_places_api_key: SecretStr | None = None
     ai_search_deepseek_model: str = "deepseek-flash"
     ai_search_openai_model: str = "gpt-6.3-astra"
     ai_search_gemini_model: str = Field(default="gemini-3.8-flash", pattern=r"^[a-z0-9.\-]+$")
@@ -333,6 +339,11 @@ class Settings(BaseSettings):
     # Kling 3.0 video through the Higgsfield API ("<key id>:<key secret>"), routed before
     # Luma Ray2 when the chosen provider is Bedrock (owner, 2026-12-20).
     media_higgsfield_api_key: SecretStr | None = None
+    # "Starring You" (ADR-045): a person's own cloned voice through ElevenLabs Instant Voice
+    # Cloning. The key's plan must be Starter or higher: the free plan has no voice cloning
+    # and no commercial licence (elevenlabs.io/pricing, read 2026-12-28). None turns own
+    # voices off. Talking clips use the Higgsfield key above (Speak v2).
+    media_elevenlabs_api_key: SecretStr | None = None
     # Web page capture for research (backlog 3.1.3) refuses private addresses. Local and CI
     # runs serve their test pages on this machine, so they may turn the check off; refused
     # in staging and production.

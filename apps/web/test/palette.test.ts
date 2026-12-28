@@ -41,12 +41,12 @@ describe("command palette", () => {
     expect(matchPages(NAV, "competitor").map((i) => i.label)).toEqual(["Competitors", "Research"]);
     // A page named by its label comes before one that only has the word in another name,
     // though Approvals is higher in the menu.
-    expect(matchPages(NAV, "review").map((i) => i.label)).toEqual(["Reviews", "Review steps", "Approvals"]);
+    expect(matchPages(NAV, "review").map((i) => i.label)).toEqual(["Reviews", "Review Magnet", "Review steps", "Approvals", "Praise Posts"]);
   });
 
   it("puts the page named exactly what was typed first, then names that start with it", () => {
-    // Enter opens the first option: "team" must open Team, not AI team.
-    expect(matchPages(NAV, "team").map((i) => i.label)).toEqual(["Team", "AI team"]);
+    // Enter opens the first option: "team" must open Team, not Team Megaphone or AI team.
+    expect(matchPages(NAV, "team").map((i) => i.label)).toEqual(["Team", "Team Megaphone", "AI team"]);
     expect(matchPages(NAV, "Team ").map((i) => i.label)[0]).toBe("Team");
     expect(matchPages(NAV, "ai").map((i) => i.label).slice(0, 2)).toEqual(["AI search", "AI permissions"]);
     const hindi = localizeNav(NAV, NAV_GROUPS, "hi-IN").items;

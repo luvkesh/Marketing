@@ -6,7 +6,7 @@ the words heard in it and how finding and cutting went. ``mined_clip``: one mome
 and its cut clip.
 
 Revision ID: 0455
-Revises: 0445
+Revises: 0470
 """
 
 import sqlalchemy as sa
@@ -16,7 +16,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0455"
-down_revision = "0445"
+down_revision = "0470"
 branch_labels = None
 depends_on = None
 

@@ -117,6 +117,8 @@ async def test_low_risk_requests_are_approved_together(
     assert [a["low_risk"] for a in listed.json()] == [True, True, True]
     one = await client.get(f"{base}/{ids[0]}", headers=auth(org.owner))
     assert (one.status_code, one.json()["id"], one.json()["low_risk"]) == (200, str(ids[0]), True)
+    # A text post has no picture to show.
+    assert one.json()["picture_version_id"] is None
 
     viewer, _ = await add_member(test_db, org.org_id, org.owner_id, "viewer")
     refused = await client.post(
@@ -373,3 +375,22 @@ async def test_approving_the_same_ones_together_three_times_at_once_decides_each
     async with tenant_session(org.ctx(), test_db.app_maker) as session:
         report = await audit.verify_chain(session, org.org_id)
     assert report.ok
+
+
+@pytest.mark.integration
+async def test_a_waiting_post_names_its_first_picture(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    picture = UUID(int=9)
+    media = [{"asset_version_id": str(picture), "sha256": "0" * 64, "mime": "image/png"}]
+    made = await submit(
+        test_db,
+        org,
+        publish(org, "pic-1", payload={"text": "Goa", "media": media}),
+        BOT,
+        delegations=Delegated("content.publish"),
+    )
+    base = f"{org.base}/brands/{org.brand_id}/approvals"
+    listed = await client.get(f"{base}?status=pending", headers=auth(org.owner))
+    [found] = [a for a in listed.json() if a["action_request"]["id"] == str(made.request.id)]
+    assert found["picture_version_id"] == str(picture)

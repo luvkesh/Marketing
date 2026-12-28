@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from mos.ads import campaigns as ad_campaigns
+from mos.ads import leads as ad_leads
 from mos.api.deps import BrandScope, Maker, Store, brand_scope, require
 from mos.community import sales_assistant as whatsapp_inbox
 from mos.community import service as community
@@ -27,6 +28,7 @@ from mos.integrations import sign_in as sign_ins
 from mos.integrations.models import IntegrationSignIn
 from mos.integrations.service import Outcome, TokenConfig
 from mos.integrations.sign_in import SignInDeps
+from mos.leads import api as lead_signals
 from mos.measurement.ads import campaign_kpis
 from mos.reputation import service as reputation
 from mos.research import query_pages, refreshes, trends
@@ -86,6 +88,14 @@ class ConnectorAdsOut(BaseModel):
     )
     ad_group_objectives: list[str] = Field(
         description="Objectives whose campaigns carry an ad group (Meta: ad set) made here."
+    )
+    chat_objectives: list[str] = Field(
+        description="Objectives whose ads made here open a chat with the brand's WhatsApp "
+        "number (Meta: click-to-WhatsApp ads); empty when not offered."
+    )
+    form_objectives: list[str] = Field(
+        description="Objectives whose ads made here carry a form (Meta: lead ads); empty "
+        "when not offered."
     )
     budget_kinds: list[str]
     audience_fields: list[str]
@@ -153,6 +163,8 @@ def _ads_out(rules: Ads | None) -> ConnectorAdsOut | None:
         objectives=list(rules.objectives),
         ad_objectives=sorted(rules.ad_objectives),
         ad_group_objectives=sorted(rules.ad_group_objectives),
+        chat_objectives=sorted(rules.chat_objectives),
+        form_objectives=sorted(rules.form_objectives),
         budget_kinds=list(rules.budget_kinds),
         audience_fields=sorted(rules.audience_fields),
         age_steps=list(rules.age_steps) if rules.age_steps is not None else None,
@@ -394,6 +406,13 @@ async def sync(
             comments = await whatsapp_inbox.ingest(
                 session, platform, row, outcome.ingest.run.id, outcome.whatsapp_messages
             )
+            chats = await ad_leads.keep_chat_starts(
+                session, platform, row, outcome.whatsapp_messages
+            )
+            await ad_leads.hand_over(session, platform, chats, lead_signals.note_contact_signal)
+        if outcome.ingest is not None and outcome.ad_leads:
+            forms = await ad_leads.keep_form_leads(session, platform, row, outcome.ad_leads)
+            await ad_leads.hand_over(session, platform, forms, lead_signals.note_contact_signal)
         if outcome.ingest is not None and outcome.whatsapp_statuses:
             await whatsapp_statuses.ingest(session, platform, row, outcome.whatsapp_statuses)
         if outcome.ingest is not None and body.resource == SEARCH_QUERY_PAGES:

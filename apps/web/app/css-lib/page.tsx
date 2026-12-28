@@ -1587,6 +1587,128 @@ export default function CssLibrary() {
               </div>
             </form>
 
+            <span className="mos-figure-label">
+              mos-board · mos-board-col · mos-board-head (data-stage,
+              aria-current; mos-board-head-small) · mos-board-empty
+            </span>
+            <div className="mos-board">
+              {(
+                [
+                  ["watching", "Just watching", 1],
+                  ["ready", "Ready to buy", 1],
+                  ["booked", "Call booked", 0],
+                ] as const
+              ).map(([stage, label, n]) => (
+                <div key={stage} className="mos-board-col" data-stage={stage}>
+                  <a
+                    className="mos-board-head"
+                    href="#kit"
+                    aria-current={stage === "ready" ? "page" : undefined}
+                  >
+                    <span>{label}</span>
+                    <b>{n}</b>
+                  </a>
+                  {n ? (
+                    <ul className="flex flex-col gap-2">
+                      <li
+                        className="mos-lead"
+                        data-stage={stage}
+                        data-chosen={stage === "ready" ? "" : undefined}
+                      >
+                        <span
+                          className="mos-avatar"
+                          data-hue={stage === "ready" ? 2 : 1}
+                          aria-hidden="true"
+                        >
+                          {stage === "ready" ? "P" : "R"}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="mos-lead-name">
+                            {stage === "ready" ? "Priya N." : "Rahul S."}
+                          </span>
+                          <span className="mos-lead-meta">
+                            Instagram · 2 signs, last 27 Dec
+                          </span>
+                        </span>
+                        <q className="mos-lead-quote">
+                          How much for two nights in Goa?
+                        </q>
+                        <p className="mos-lead-why text-fg-muted">
+                          Asked the price.
+                        </p>
+                        <div className="mos-lead-foot">
+                          <span className="mos-tag">{label}</span>
+                          <span className="mos-tag" data-tone="demo">
+                            Sample
+                          </span>
+                        </div>
+                      </li>
+                    </ul>
+                  ) : (
+                    <p className="mos-board-empty">Booked calls show here.</p>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <a
+                className="mos-board-head mos-board-head-small"
+                data-stage="won"
+                href="#kit"
+              >
+                <span>Won</span>
+                <b>4</b>
+              </a>
+              <a
+                className="mos-board-head mos-board-head-small"
+                data-stage="lost"
+                href="#kit"
+              >
+                <span>Lost</span>
+                <b>1</b>
+              </a>
+            </div>
+            <span className="mos-figure-label">
+              mos-lead (data-chosen) · mos-avatar (data-hue 0–5) · mos-lead-name
+              · mos-lead-meta · mos-lead-quote · mos-lead-why · mos-lead-foot ·
+              mos-tag (data-tone good, warning, demo)
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {[0, 1, 2, 3, 4, 5].map((h) => (
+                <span key={h} className="mos-avatar" data-hue={h}>
+                  {"ABCDEF"[h]}
+                </span>
+              ))}
+              <span className="mos-tag" data-tone="good">
+                Call Tue, 10:30 am
+              </span>
+              <span className="mos-tag" data-tone="warning">
+                Follow up today
+              </span>
+            </div>
+            <span className="mos-figure-label">
+              mos-week with mos-week-calls · mos-call (booked calls by day)
+            </span>
+            <ol className="mos-week">
+              <li className="mos-week-day">
+                <span className="mos-week-name">Mon 29</span>
+                <ul className="mos-week-calls">
+                  <li className="mos-call">
+                    <b>10:30 am</b>
+                    <span>Priya N.</span>
+                  </li>
+                  <li className="mos-call">
+                    <b>4:00 pm</b>
+                    <span>Anil K.</span>
+                  </li>
+                </ul>
+              </li>
+              <li className="mos-week-day" data-empty="">
+                <span className="mos-week-name">Tue 30</span>
+                <span className="mos-week-slot">No calls</span>
+              </li>
+            </ol>
+
             <span className="mos-figure-label">mos-lines · mos-lines-row (data-chosen) · mos-lines-text · mos-lines-meta · mos-lines-num</span>
             <ul className="mos-lines">
               <li className="mos-lines-row" data-chosen="">

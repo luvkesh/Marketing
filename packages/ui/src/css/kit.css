@@ -799,3 +799,210 @@
     grid-column: 1 / -1;
   }
 }
+
+@layer components {
+  /* A board: one column per stage, side by side (scrolls sideways on a phone). Columns are
+     open lanes on the page, not boxes; the cards in them are the raised surfaces. */
+  .mos-board {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(15rem, 1fr);
+    gap: 0.875rem;
+    overflow-x: auto;
+    padding: 0.125rem 0.125rem 0.5rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+  .mos-board > * {
+    scroll-snap-align: start;
+  }
+  .mos-board-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    min-width: 0;
+  }
+  /* A lane's head: its name over a big count, a coloured rule under it by stage. */
+  .mos-board-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: 14px;
+    background: var(--mos-surface-raised);
+    box-shadow: inset 0 -3px 0 var(--mos-board-tone, var(--mos-border)), var(--mos-lift);
+    color: inherit;
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .mos-board-head b {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--mos-board-tone, var(--mos-text));
+  }
+  .mos-board-head[aria-current="page"] {
+    background: var(--mos-chosen-tint);
+  }
+  [data-stage="watching"] {
+    --mos-board-tone: #8e8e93;
+  }
+  [data-stage="checking"] {
+    --mos-board-tone: #2f7fd8;
+  }
+  [data-stage="ready"] {
+    --mos-board-tone: #0a8a5c;
+  }
+  [data-stage="booked"] {
+    --mos-board-tone: #c28a00;
+  }
+  [data-stage="won"] {
+    --mos-board-tone: #0a8a5c;
+  }
+  [data-stage="lost"] {
+    --mos-board-tone: #c5221f;
+  }
+  .mos-board-empty {
+    padding: 0.875rem;
+    border: 1.5px dashed var(--mos-slot-line);
+    border-radius: 14px;
+    font-size: 0.8125rem;
+    text-align: center;
+    color: var(--mos-text-muted);
+  }
+
+  /* A lead on the board: an initial, the name over where they came from, the reason in at
+     most two lines, and a small tag. The picked one is tinted (data-chosen). */
+  .mos-lead {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.375rem 0.625rem;
+    padding: 0.75rem 0.875rem;
+    border-radius: 14px;
+    background: var(--mos-surface-raised);
+    box-shadow: var(--mos-lift);
+    color: inherit;
+    text-decoration: none;
+    font-size: 0.8125rem;
+    transition: box-shadow 0.15s ease;
+  }
+  .mos-lead:hover {
+    box-shadow: var(--mos-shadow-md);
+  }
+  .mos-lead[data-chosen] {
+    background: var(--mos-chosen-tint);
+    box-shadow: 0 0 0 1.5px var(--mos-chosen-ring);
+  }
+  .mos-lead-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .mos-lead-meta {
+    display: block;
+    color: var(--mos-text-muted);
+  }
+  .mos-lead-why {
+    grid-column: 1 / -1;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .mos-lead-foot {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+  }
+  /* A round initial for a person with no picture, its colour from data-hue 0 to 5. */
+  .mos-avatar {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(150deg, #0d6b4b, #2fae7a);
+  }
+  .mos-avatar[data-hue="1"] {
+    background: linear-gradient(150deg, #20304f, #3e6fd8);
+  }
+  .mos-avatar[data-hue="2"] {
+    background: linear-gradient(150deg, #8a2350, #d24f7a);
+  }
+  .mos-avatar[data-hue="3"] {
+    background: linear-gradient(150deg, #4a2c8f, #7d5ae6);
+  }
+  .mos-avatar[data-hue="4"] {
+    background: linear-gradient(150deg, #8a5a00, #d98b13);
+  }
+  .mos-avatar[data-hue="5"] {
+    background: linear-gradient(150deg, #0e5a61, #178f95);
+  }
+  /* A small capital tag on a card, such as BUYER or SAMPLE. */
+  .mos-tag {
+    padding: 0.0625rem 0.4375rem;
+    border-radius: 6px;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mos-board-tone, var(--mos-text-muted));
+    background: color-mix(in srgb, var(--mos-board-tone, #8e8e93) 13%, transparent);
+  }
+  /* A smaller lane head, for the closed stages (won, lost) shown as counts beside the board. */
+  .mos-board-head.mos-board-head-small {
+    padding: 0.3125rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+  }
+  .mos-board-head.mos-board-head-small b {
+    font-size: 1rem;
+  }
+  .mos-tag[data-tone="good"] {
+    --mos-board-tone: #0a8a5c;
+  }
+  .mos-tag[data-tone="warning"] {
+    --mos-board-tone: #b25e00;
+  }
+  .mos-tag[data-tone="demo"] {
+    --mos-board-tone: #8a5a00;
+  }
+  /* A day of booked calls in a mos-week: one small block per call, time over the name. */
+  .mos-week-calls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-height: 6.5rem;
+  }
+  .mos-call {
+    display: flex;
+    flex-direction: column;
+    gap: 0.0625rem;
+    padding: 0.4375rem 0.5rem;
+    border-radius: 10px;
+    border-left: 3px solid #c28a00;
+    background: color-mix(in srgb, #c28a00 13%, var(--mos-surface-raised));
+    font-size: 0.75rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .mos-call b {
+    font-weight: 700;
+  }
+  /* What the lead last wrote, in quotes, at most two lines. */
+  .mos-lead-quote {
+    grid-column: 1 / -1;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-weight: 500;
+  }
+}

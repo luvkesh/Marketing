@@ -28,3 +28,27 @@ describe("booking helpers", () => {
     expect(bookingProblem("time_taken")).toContain("pick another");
   });
 });
+
+describe("weekOfCalls", () => {
+  it("lays the next 7 days out in the business's zone with each day's calls in time order", async () => {
+    const { weekOfCalls } = await import("@/lib/booking");
+    const now = new Date("2026-12-28T20:00:00Z"); // 29 Dec 01:30 in Kolkata
+    const days = weekOfCalls(
+      [
+        { id: "b", starts_at: "2026-12-29T09:00:00Z" },
+        { id: "a", starts_at: "2026-12-29T04:30:00Z" },
+        { id: "c", starts_at: "2027-01-04T05:00:00Z" },
+        { id: "late", starts_at: "2027-01-05T05:00:00Z" },
+      ],
+      "Asia/Kolkata",
+      now,
+    );
+    expect(days).toHaveLength(7);
+    expect(days[0]?.key).toBe("2026-12-29");
+    expect(days[0]?.calls.map((c) => c.id)).toEqual(["a", "b"]);
+    expect(days[6]?.key).toBe("2027-01-04");
+    expect(days[6]?.calls.map((c) => c.id)).toEqual(["c"]);
+    expect(days.flatMap((d) => d.calls).some((c) => c.id === "late")).toBe(false);
+    expect(days[1]?.calls).toEqual([]);
+  });
+});

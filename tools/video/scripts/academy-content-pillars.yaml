@@ -111,7 +111,7 @@ chapters:
               - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: Paperwork, hi: काग़ज़ात }, after: -0.1, text: { en: "Paperwork", hi: "काग़ज़ात" }, x: 26, y: 40, size: 5, rot: -2 }
               - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: when to go, hi: कब जाएँ }, after: -0.1, text: { en: "When to go", hi: "कब जाएँ" }, x: 44, y: 54, size: 5, rot: 2 }
               - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: how to pay, hi: कैसे भुगतान }, after: -0.1, text: { en: "How to pay", hi: "कैसे भुगतान करें" }, x: 58, y: 40, size: 5, rot: -2 }
-              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: who a trip suits, hi: किसके लिए }, after: -0.1, text: { en: "Who it suits", hi: "किसके लिए सही" }, x: 82, y: 38, size: 5, rot: 2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: who a trip suits, hi: किसके लिए }, after: -0.1, text: { en: "Who it suits", hi: "किसके लिए सही" }, x: 82, y: 40, size: 5, rot: 2 }
               - { kind: line, line: 2, word: { en: your pillars, hi: आपके पिलर }, after: -0.1, text: { en: "Your pillars, in your buyers' words", hi: "आपके पिलर, ख़रीदारों के शब्दों में" }, accent: { en: your buyers' words, hi: ख़रीदारों के शब्दों में }, x: 44, y: 74, w: 96, size: 5.4 }
             fx:
               - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }

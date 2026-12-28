@@ -113,8 +113,8 @@ chapters:
                   tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 50, y: 26, w: 88, size: 5.6 } }
               - { kind: line, line: 1, after: 0.0, text: { en: "Fit: your kind of trip, real reactions, your cities", hi: "फ़िट: आपकी जैसी ट्रिप, सच्चे रिएक्शन, आपके शहर" }, accent: { en: "Fit:", hi: "फ़िट:" }, x: 50, y: 32, w: 86, size: 7, until: { line: 2, after: -0.3 },
                   tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 50, y: 26, w: 88, size: 5.6 } }
-              - { kind: line, line: 2, after: -0.1, text: { en: "Topic · Engagement · Place", hi: "विषय · एंगेजमेंट · जगह" }, accent: { en: "Engagement", hi: "एंगेजमेंट" }, x: 50, y: 32, w: 90, size: 7.2,
-                  tall: { x: 50, y: 28, w: 86, size: 7 }, square: { x: 50, y: 26, w: 88, size: 6.4 } }
+              - { kind: line, line: 2, after: -0.1, text: { en: "Topic · Engagement · Place", hi: "विषय · एंगेजमेंट · जगह" }, accent: { en: "Engagement", hi: "एंगेजमेंट" }, x: 50, y: 32, w: 116, size: 6.8,
+                  tall: { x: 50, y: 28, w: 94, size: 6 }, square: { x: 50, y: 26, w: 88, size: 6.4 } }
               - { kind: line, line: 2, word: { en: bookings, hi: बुकिंग }, after: 0.05, text: { en: "This turns into bookings", hi: "यही बुकिंग में बदलता है" }, accent: { en: "This turns into bookings", hi: "यही बुकिंग में बदलता है" }, x: 50, y: 56, size: 6.4, w: 84,
                   tall: { x: 50, y: 46, size: 5.0 , w: 84}, square: { x: 50, y: 50, size: 4.7 , w: 84} }
             shade:
@@ -240,8 +240,8 @@ chapters:
                   tall: { x: 50, y: 50, size: 4.3 }, square: { x: 38, y: 56, size: 4.0 } }
               - { kind: bubble, line: 1, after: -0.1, side: right, text: { en: "“I can pass this to your research agent. It reads your sources.”", hi: "“मैं यह सवाल आपके रिसर्च एजेंट को दे सकता हूँ। वह आपके स्रोत पढ़ता है।”" }, x: 40, y: 30, w: 64, size: 4.8, dur: 1.0, dots: 0.2, until: { line: 2, after: -0.3 },
                   tall: { x: 50, y: 28, w: 84, size: 4.6 }, square: { x: 40, y: 26, w: 66, size: 4 } }
-              - { kind: card, line: 2, after: -0.2, icon: badge-check, text: { en: "Confirm", hi: "Confirm" }, x: 36, y: 40, w: 26, size: 6,
-                  tall: { x: 50, y: 34, w: 50, size: 5.6 }, square: { x: 38, y: 36, w: 32, size: 5 } }
+              - { kind: card, line: 2, after: -0.2, icon: badge-check, text: { en: "Confirm", hi: "Confirm" }, x: 36, y: 40, w: 42, size: 5.6,
+                  tall: { x: 50, y: 34, w: 50, size: 5.6 }, square: { x: 38, y: 36, w: 40, size: 4.4 } }
               - { kind: stamp, style: luggage, tone: good, line: 2, word: { en: nothing runs, hi: कुछ नहीं चलता }, after: 0.05, text: { en: "Nothing runs until you confirm", hi: "आपकी हाँ के बिना कुछ नहीं चलता" }, x: 36, y: 62, size: 4.8, rot: -3,
                   tall: { x: 50, y: 52, size: 3.3 }, square: { x: 44, y: 58, size: 2.9 } }
             shade:

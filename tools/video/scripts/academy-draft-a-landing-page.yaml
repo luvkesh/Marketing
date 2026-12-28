@@ -180,18 +180,18 @@ chapters:
               - { art: phone-big, x: 50, y: 99, h: 90, enter: pop, acts: [{ do: hop, line: 2, word: { en: WhatsApp, hi: व्हाट्सऐप }, after: 0.1, amt: 2 }],
                   tall: { y: 94, h: 110 }, square: { y: 99, h: 86 } }
               - { art: hero-copywriter, x: 84, y: 98, h: 50, line: 0, after: 0.3, enter: right, acts: [{ do: hop, line: 0, word: { en: the headline, hi: हेडलाइन }, amt: 4 }, { do: hop, line: 1, word: { en: reason to believe, hi: भरोसा करने }, amt: 4 }, { do: glow, line: 2, word: { en: one action, hi: एक ही क़दम } }],
-                  tall: { x: 82, y: 98, h: 28 }, square: { x: 86, y: 98, h: 38 } }
+                  tall: { x: 82, y: 98, h: 28 }, square: { x: 89, y: 98, h: 27 } }
             words:
               - { kind: card, line: 0, word: { en: the headline, hi: हेडलाइन }, icon: megaphone, text: { en: "Munnar with the kids: one clear price", hi: "बच्चों के साथ मुन्नार: एक साफ़ दाम" }, note: { en: "The headline repeats the promise", hi: "हेडलाइन वही वादा दोहराती है" }, x: 50, y: 22, w: 66, size: 3.4,
-                  tall: { y: 34, w: 56, size: 3.6 }, square: { y: 20, w: 44, size: 3.2 } }
+                  tall: { y: 34, w: 56, size: 3.6 }, square: { y: 20, w: 65, size: 3.2 } }
               - { kind: card, line: 1, word: { en: reason to believe, hi: भरोसा करने }, icon: badge-check, text: { en: "Stay, transport, sightseeing", hi: "ठहरना, आना-जाना, घूमना" }, note: { en: "What the one price covers", hi: "एक दाम में क्या शामिल है" }, x: 50, y: 46, w: 66, size: 3.4,
-                  tall: { y: 48, w: 56, size: 3.6 }, square: { y: 45, w: 44, size: 3.2 } }
+                  tall: { y: 48, w: 56, size: 3.6 }, square: { y: 42, w: 65, size: 3.2 } }
               - { kind: line, line: 1, word: { en: confirmed, hi: पक्के }, text: { en: Confirmed facts only, hi: सिर्फ़ पक्के तथ्य }, x: 50, y: 59, size: 4,
-                  tall: { x: 50, y: 58, size: 4 }, square: { x: 50, y: 58, size: 3.4 } }
+                  tall: { x: 50, y: 58, size: 4 }, square: { x: 50, y: 53, size: 3.4 } }
               - { kind: card, line: 2, word: { en: one action, hi: एक ही क़दम }, tone: gold, icon: message-circle, text: { en: "Message us on WhatsApp", hi: "व्हाट्सऐप पर मैसेज कीजिए" }, x: 50, y: 70, w: 66, size: 3.4,
-                  tall: { y: 66, w: 56, size: 3.6 }, square: { y: 70, w: 44, size: 3.2 } }
+                  tall: { y: 66, w: 56, size: 3.6 }, square: { y: 64, w: 65, size: 3.2 } }
             fx:
-              - { fx: burst, line: 2, word: { en: WhatsApp, hi: व्हाट्सऐप }, after: 0.1, at: [50, 70], size: 30, over: true, tall: { at: [50, 66] }, square: { at: [50, 70] } }
+              - { fx: burst, line: 2, word: { en: WhatsApp, hi: व्हाट्सऐप }, after: 0.1, at: [50, 70], size: 30, over: true, tall: { at: [50, 66] }, square: { at: [50, 64] } }
             shade:
               - { side: all, amt: 0.35 }
         say:
@@ -431,7 +431,7 @@ chapters:
               - { line: 1, word: { en: Who gets, hi: पहला कॉल }, after: -0.3, x: 50, y: 46, zoom: 1.15, dur: 1.0 }
             cast:
               - { art: icon-hourglass, x: 80, y: 46, h: 26, line: 1, word: { en: two hours, hi: दो घंटे }, enter: pop, idle: float,
-                  tall: { x: 76, y: 50, h: 20 }, square: { x: 82, y: 36, h: 22 } }
+                  tall: { x: 83, y: 25.5, h: 14 }, square: { x: 79, y: 31, h: 20 } }
               - { art: phone-big, x: 50, y: 99, h: 70, line: 1, after: -0.2, enter: pop, acts: [{ do: shake, line: 1, word: { en: Forty, hi: चालीस }, after: 0.3, amt: 3 }],
                   tall: { y: 94, h: 90 }, square: { y: 99, h: 62 } }
               - { art: support-agent, x: 16, y: 98, h: 58, line: 1, word: { en: two hours, hi: दो घंटे }, after: -0.2, enter: left, acts: [{ do: tilt, line: 1, word: { en: Who gets, hi: पहला कॉल }, rot: 6 }],
@@ -443,13 +443,13 @@ chapters:
                   tall: { y: 42, w: 74 }, square: { y: 46, w: 50, size: 4.4 } }
               - { kind: stamp, style: luggage, line: 0, word: { en: not compliments, hi: तारीफ़ें }, text: { en: "Not compliments", hi: "तारीफ़ें नहीं" }, x: 50, y: 64, size: 6.0, rot: -3, until: { line: 1, after: -0.3 },
                   tall: { y: 58, size: 5.2 }, square: { y: 68, size: 4.2 } }
-              - { kind: count, line: 1, word: { en: and you have, hi: और आपके }, after: -0.1, to: 40, dur: 1.4, label: { en: "enquiries", hi: "पूछताछ" }, x: 50, y: 30,
+              - { kind: count, line: 1, word: { en: and you have, hi: और आपके }, after: -0.1, to: 40, dur: 1.4, label: { en: "enquiries", hi: "पूछताछ" }, x: 50, y: 46,
                   tall: { y: 26 }, square: { y: 24 } }
-              - { kind: stamp, style: board, tone: gold, line: 1, word: { en: Who gets, hi: पहला कॉल }, text: { en: "Who first?", hi: "पहले कौन?" }, x: 50, y: 52, size: 5.9,
-                  tall: { y: 50, size: 5.2 }, square: { y: 50, size: 4.4 } }
+              - { kind: stamp, style: board, tone: gold, line: 1, word: { en: Who gets, hi: पहला कॉल }, text: { en: "Who first?", hi: "पहले कौन?" }, x: 50, y: 68, size: 5.9,
+                  tall: { y: 55, size: 5.2 }, square: { y: 60, size: 4.2 } }
             fx:
               - { fx: posts, line: 1, word: { en: Forty, hi: चालीस }, n: 40, dur: 1.6, from: [50, 70], gone: { line: 1, word: { en: and you have, hi: और आपके }, after: -0.3 } }
-              - { fx: dial, line: 1, word: { en: two hours, hi: दो घंटे }, at: [80, 50], size: 16, from: 1, color: "#ff7a5c", steps: [{ line: 1, word: { en: Who gets, hi: पहला कॉल }, to: 0.6 }], tall: { at: [76, 52], size: 22 }, square: { at: [82, 40], size: 14 } }
+              - { fx: dial, line: 1, word: { en: two hours, hi: दो घंटे }, at: [80, 50], size: 16, from: 1, color: "#ff7a5c", steps: [{ line: 1, word: { en: Who gets, hi: पहला कॉल }, to: 0.6 }], tall: { at: [83, 33], size: 8.5 }, square: { at: [79, 42], size: 12 } }
             shade:
               - { side: top, amt: 0.4, reach: 45 }
         say:

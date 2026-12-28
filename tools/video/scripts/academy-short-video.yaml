@@ -179,9 +179,9 @@ chapters:
             cast:
               - { art: hero-social, x: 84, y: 99, h: 52, acts: [{ do: hop, line: 0, word: { en: three layers, hi: तीन परतों }, amt: 4 }, { do: hop, line: 2, word: { en: out loud, hi: बोलते }, amt: 6 }] }
             words:
-              - { kind: line, line: 0, word: { en: First, hi: पहली }, after: 0.0, text: { en: "1 · It moves", hi: "1 · चलती तस्वीर" }, x: 16, y: 30, w: 30, size: 5 }
-              - { kind: line, line: 1, word: { en: Second, hi: दूसरी }, after: 0.0, text: { en: "2 · Words on screen", hi: "2 · स्क्रीन पर शब्द" }, x: 16, y: 46, w: 30, size: 5 }
-              - { kind: line, line: 2, word: { en: Third, hi: तीसरी }, after: 0.0, text: { en: "3 · Said aloud", hi: "3 · बोलकर" }, x: 16, y: 62, w: 30, size: 5 }
+              - { kind: line, line: 0, word: { en: First, hi: पहली }, after: 0.0, text: { en: "1 · It moves", hi: "1 · चलती तस्वीर" }, x: 16, y: 30, w: 54, size: 5 }
+              - { kind: line, line: 1, word: { en: Second, hi: दूसरी }, after: 0.0, text: { en: "2 · Words on screen", hi: "2 · स्क्रीन पर शब्द" }, x: 16, y: 46, w: 54, size: 5 }
+              - { kind: line, line: 2, word: { en: Third, hi: तीसरी }, after: 0.0, text: { en: "3 · Said aloud", hi: "3 · बोलकर" }, x: 16, y: 62, w: 54, size: 5 }
             fx:
               - { fx: posts, line: 0, word: { en: frame one, hi: पहले फ़्रेम }, after: -0.5, n: 1, dur: 0.4, from: [46, 110], wall: [40, 40, 12, 22], cols: 1, keep: 0,
                   choose: { line: 0, word: { en: frame one, hi: पहले फ़्रेम }, after: -0.2 }, hold: [48, 48], big: 54,

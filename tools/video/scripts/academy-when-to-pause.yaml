@@ -435,12 +435,12 @@ chapters:
                   tall: { x: 24, y: 85, h: 38 }, square: { x: 20, y: 98, h: 38 } }
               - { art: tea, x: 38, y: 95, h: 20, enter: fade, idle: none, shadow: 0.7, tall: { x: 47, y: 85, h: 14 }, square: { x: 43, y: 97, h: 14 } }
               - { art: hero-assistant, x: 84, y: 96, h: 64, line: 0, after: 0.6, enter: pop, acts: [{ do: hop, line: 1, amt: 6 }, { do: hop, line: 1, word: { en: two items, hi: दो चीज़ें }, amt: 5 }],
-                  tall: { x: 78, y: 85, h: 44 }, square: { x: 81, y: 98, h: 46 } }
+                  tall: { x: 78, y: 85, h: 44 }, square: { x: 81, y: 98, h: 39 } }
             words:
               - { kind: bubble, line: 0, word: { en: ask what, hi: पूछिए कि }, after: -0.3, side: left, text: { en: "What is paused, and why? What is waiting for me? Change nothing.", hi: "क्या रुका है, और क्यों? मेरे इंतज़ार में क्या है? कुछ बदलो मत।" }, accent: { en: Change nothing, hi: कुछ बदलो मत }, x: 44, y: 27, w: 100, size: 5.4, dur: 2.4, dots: 0.05,
-                  tall: { x: 45, y: 23, w: 78, size: 5.2 }, square: { x: 43, y: 23, w: 76, size: 4.6 } }
+                  tall: { x: 45, y: 23, w: 78, size: 5.2 }, square: { x: 46, y: 20.5, w: 82, size: 4.2 } }
               - { kind: bubble, line: 1, after: -0.1, side: right, text: { en: "Paused at 9:14 pm: wrong Kerala price. 2 items wait for you.", hi: "रात 9:14 से पॉज़: केरल का ग़लत दाम। 2 चीज़ें आपके इंतज़ार में।" }, accent: { en: 2 items, hi: 2 चीज़ें }, x: 52, y: 55, w: 80, size: 5.4, dur: 2.2, dots: 0.3,
-                  tall: { x: 52, y: 40.5, w: 78, size: 5.2 }, square: { x: 50, y: 45, w: 72, size: 4.6 } }
+                  tall: { x: 52, y: 40.5, w: 78, size: 5.2 }, square: { x: 54, y: 45, w: 82, size: 4.2 } }
             fx:
               - { fx: lamp, on_set: true, line: 0, after: -3, at: [13, 40], size: 30, amt: 0.6 }
               - { fx: steam, line: 0, after: -2, at: [38, 76], tall: { at: [47, 72] }, square: { at: [43, 84] } }

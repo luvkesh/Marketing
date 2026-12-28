@@ -170,7 +170,7 @@ chapters:
               - { kind: stamp, style: board, tone: good, line: 2, word: { en: screenshot, hi: स्क्रीनशॉट }, text: { en: "Ask: top cities and ages", hi: "पूछिए: टॉप शहर और उम्र" }, x: 56, y: 24, size: 5 }
               - { kind: line, line: 2, word: { en: audience tells you sales, hi: ऑडियंस बिक्री }, text: { en: "Followers = size. Audience = sales.", hi: "फ़ॉलोअर्स = आकार। ऑडियंस = बिक्री।" }, x: 50, y: 80, w: 60, size: 4.8 }
             fx:
-              - { fx: posts, line: 0, word: { en: million followers, hi: दस लाख }, from: [16, 60], n: 10, dur: 1.0, wall: [24, 44, 24, 30], cols: 4, gone: { line: 0, word: { en: too young, hi: बहुत छोटे }, after: 0.2 } }
+              - { fx: posts, line: 0, word: { en: million followers, hi: दस लाख }, from: [16, 60], n: 12, dur: 1.0, wall: [26, 51, 24, 32], cols: 4, gone: { line: 0, word: { en: too young, hi: बहुत छोटे }, after: 0.2 } }
         say:
           - en: Here are two made-up creators. The first has over a million followers, but most of them live abroad and are too young to book a family trip.
             say_as: { live: to-live }
@@ -265,7 +265,7 @@ chapters:
               - { art: hero-social, x: 84, y: 97, h: 58, enter: right, acts: [{ do: hop, line: 0, word: { en: thumbs up, hi: अंगूठा }, amt: 5 }, { do: glow, line: 1, word: { en: face or voice, hi: चेहरे या आवाज़ }, to: 0.7 }] }
             words:
               - { kind: bubble, line: 0, after: -0.1, side: left, text: { en: "Can we use your Reel?", hi: "क्या हम आपकी रील इस्तेमाल कर लें?" }, x: 32, y: 46, w: 30, size: 4.8, dur: 0.6, until: { line: 0, word: { en: how long, hi: कितने समय }, after: -0.15 } }
-              - { kind: bubble, line: 0, word: { en: thumbs up, hi: अंगूठा }, side: right, text: { en: "Sure!", hi: "बिल्कुल!" }, x: 70, y: 50, w: 20, size: 5.4, dur: 0.4, until: { line: 0, word: { en: how long, hi: कितने समय }, after: -0.15 } }
+              - { kind: bubble, line: 0, word: { en: thumbs up, hi: अंगूठा }, side: right, text: { en: "Sure!", hi: "बिल्कुल!" }, x: 70, y: 50, w: 30, size: 5.4, dur: 0.4, until: { line: 0, word: { en: how long, hi: कितने समय }, after: -0.15 } }
               - { kind: card, line: 0, word: { en: how long, hi: कितने समय }, icon: message-circle, tone: bad, text: { en: "Where? How long? Cut it?", hi: "कहाँ? कितने समय? काट सकते हैं?" }, x: 50, y: 45, w: 54, size: 4.8, until: { line: 1, after: -0.15 } }
               - { kind: card, line: 1, word: { en: six months, hi: छह महीने }, icon: calendar, tone: good, text: { en: "6-month repost", hi: "6 महीने रीपोस्ट" }, x: 50, y: 35, w: 60, size: 4.4, until: { line: 2, after: -0.15 } }
               - { kind: card, line: 1, word: { en: thirty days, hi: तीस दिन }, icon: megaphone, tone: good, text: { en: "30-day ad, up to ₹50,000", hi: "30 दिन विज्ञापन, ₹50,000 तक" }, x: 50, y: 55, w: 60, size: 4.4, until: { line: 2, after: -0.15 } }

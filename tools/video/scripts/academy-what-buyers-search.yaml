@@ -36,14 +36,14 @@ chapters:
               - { art: customer-student, x: 18, y: 97, h: 66, enter: left, acts: [{ do: hop, line: 0, word: { en: nearly eight videos, hi: आठ वीडियो }, amt: 3 }],
                   tall: { x: 26, y: 92, h: 46 }, square: { x: 16, y: 98, h: 50 } }
               - { art: phone-big, x: 40, y: 80, h: 30, enter: rise, idle: none, acts: [{ do: glow, line: 0, word: { en: eight online searches, hi: आठ से ज़्यादा }, to: 0.8 }],
-                  tall: { x: 50, y: 74, h: 22 }, square: { x: 40, y: 80, h: 24 } }
+                  tall: { x: 72, y: 92, h: 32 }, square: { x: 40, y: 80, h: 24 } }
             words:
               - { kind: count, line: 0, word: { en: eight online searches, hi: आठ से ज़्यादा }, after: -0.2, to: 8, suffix: "+", dur: 1.0, label: { en: "online searches, on average", hi: "ऑनलाइन खोजें, औसतन" }, x: 70, y: 26,
                   tall: { x: 50, y: 26 }, square: { x: 68, y: 22 } }
               - { kind: count, line: 0, word: { en: nearly eight videos, hi: आठ वीडियो }, after: -0.2, to: 8, prefix: "~", dur: 0.8, label: { en: "videos watched", hi: "वीडियो देखे" }, x: 70, y: 52,
                   tall: { x: 50, y: 45 }, square: { x: 68, y: 50 } }
             fx:
-              - { fx: posts, line: 0, word: { en: eight online searches, hi: आठ से ज़्यादा }, after: 0.1, n: 8, cols: 4, dur: 1.6, from: [40, 70], wall: [56, 64, 40, 22], tall: { from: [50, 66], wall: [12, 54, 76, 12] }, square: { wall: [50, 64, 46, 18] } }
+              - { fx: posts, line: 0, word: { en: eight online searches, hi: आठ से ज़्यादा }, after: 0.1, n: 8, cols: 4, dur: 1.6, from: [40, 70], wall: [56, 64, 40, 22], tall: { from: [72, 82], wall: [12, 54, 76, 13] }, square: { wall: [50, 64, 46, 18] } }
             shade:
               - { side: right, amt: 0.4, reach: 70, tall: { side: top, reach: 60 } }
         say:
@@ -186,11 +186,11 @@ chapters:
               - { kind: bubble, line: 0, word: { en: Munnar family package price, hi: मुन्नार फ़ैमिली }, after: -0.3, text: { en: "munnar family package price", hi: "munnar family package price" }, x: 30, y: 30, w: 46, size: 4.4,
                   tall: { x: 50, y: 40, w: 64 }, square: { x: 32, y: 30, w: 50, size: 3.8 } }
               - { kind: stamp, tone: gold, line: 0, word: { en: close to booking, hi: बुकिंग के क़रीब }, text: { en: "Commercial: comparing", hi: "Commercial: तुलना" }, x: 70, y: 30, size: 5.6, rot: -5, until: { line: 1, after: -0.15 },
-                  tall: { x: 56, y: 22, size: 4.6 }, square: { x: 58, y: 22, size: 4 } }
+                  tall: { x: 56, y: 22, size: 4.6 }, square: { x: 60, y: 52, size: 4 } }
               - { kind: stamp, tone: bad, line: 1, word: { en: not even in the race, hi: दौड़ में }, after: 0.1, text: { en: "Sunrise: not in the race", hi: "Sunrise: दौड़ में ही नहीं" }, x: 70, y: 30, size: 5.6, rot: -5, until: { line: 2, after: -0.15 },
-                  tall: { x: 56, y: 22, size: 4.6 }, square: { x: 58, y: 22, size: 4 } }
+                  tall: { x: 56, y: 22, size: 4.6 }, square: { x: 60, y: 52, size: 4 } }
               - { kind: stamp, tone: good, line: 2, word: { en: gap you can fill, hi: कमी जो }, after: 0.1, text: { en: "A gap you can fill", hi: "एक कमी, जो आप भर सकते हैं" }, x: 66, y: 34, size: 6, rot: -5,
-                  tall: { x: 56, y: 26, size: 4.8 }, square: { x: 62, y: 30, size: 4.6 } }
+                  tall: { x: 56, y: 26, size: 4.8 }, square: { x: 62, y: 52, size: 4.6 } }
             fx:
               - { fx: dust, line: 1, word: { en: price list, hi: प्राइस लिस्ट }, after: 0.6, at: [72, 92], tall: { at: [66, 84] } }
             shade:
@@ -228,9 +228,9 @@ chapters:
                   tall: { x: 50, y: 46, size: 4.4 }, square: { x: 60, y: 52, size: 4.0 } }
               - { kind: bubble, line: 1, after: -0.1, text: { en: "“Which searches show families comparing holiday packages, and which have no page of ours to land on?”", hi: "“कौन-सी खोजें दिखाती हैं कि परिवार हॉलिडे पैकेज की तुलना कर रहे हैं, और किनके लिए हमारा कोई पेज नहीं है?”" }, accent: { en: "no page of ours", hi: "हमारा कोई पेज नहीं" }, x: 58, y: 30, w: 76, size: 4.6,
                   tall: { x: 50, y: 28, w: 84, size: 4.4 }, square: { x: 58, y: 30, w: 66, size: 3.8 } }
-              - { kind: stamp, style: board, tone: good, line: 1, word: { en: Families, hi: परिवार }, after: 0.1, text: { en: "Who", hi: "कौन" }, x: 40, y: 60, size: 6, tall: { x: 22, y: 58, size: 4.6 }, square: { x: 36, y: 60, size: 4.6 } }
-              - { kind: stamp, style: board, tone: good, line: 1, word: { en: Comparing packages, hi: पैकेज की तुलना }, after: 0.1, text: { en: "Stage", hi: "मोड़" }, x: 60, y: 64, size: 6, tall: { x: 50, y: 64, size: 4.6 }, square: { x: 58, y: 64, size: 4.6 } }
-              - { kind: stamp, style: board, tone: good, line: 1, word: { en: No page of ours, hi: कोई पेज नहीं }, after: 0.1, text: { en: "Gap", hi: "कमी" }, x: 80, y: 60, size: 6, tall: { x: 78, y: 58, size: 4.6 }, square: { x: 80, y: 60, size: 4.6 } }
+              - { kind: stamp, style: board, tone: good, line: 1, word: { en: Families, hi: परिवार }, after: 0.1, text: { en: "Who", hi: "कौन" }, x: 40, y: 62, size: 6, tall: { x: 22, y: 60, size: 4.6 }, square: { x: 36, y: 61, size: 4.3 } }
+              - { kind: stamp, style: board, tone: good, line: 1, word: { en: Comparing packages, hi: पैकेज की तुलना }, after: 0.1, text: { en: "Stage", hi: "मोड़" }, x: 60, y: 62, size: 6, tall: { x: 50, y: 60, size: 4.6 }, square: { x: 58, y: 61, size: 4.3 } }
+              - { kind: stamp, style: board, tone: good, line: 1, word: { en: No page of ours, hi: कोई पेज नहीं }, after: 0.1, text: { en: "Gap", hi: "कमी" }, x: 80, y: 62, size: 6, tall: { x: 78, y: 60, size: 4.6 }, square: { x: 80, y: 61, size: 4.3 } }
             fx:
               - { fx: confetti, line: 2, word: { en: something real, hi: ढूँढना क्या }, after: 0.2, at: [60, 50], n: 40, over: true }
             shade:

@@ -125,9 +125,9 @@ chapters:
               - { art: icon-calendar, x: 84, y: 92, h: 26, line: 1, word: { en: five years, hi: पाँच साल }, after: -0.2, enter: pop, idle: none, shadow: 1 }
             words:
               - { kind: count, line: 0, word: { en: five in a hundred, hi: करीब पाँच }, after: -0.3, to: 5, suffix: "%", dur: 0.9, label: { en: "of business buyers are in the market at once", hi: "बिज़नेस खरीदार ही एक समय पर बाज़ार में" }, accent: { en: at once, hi: एक समय पर }, x: 62, y: 34, until: { line: 1, after: -0.2 } }
-              - { kind: line, line: 1, word: { en: in a year, hi: साल भर में }, after: 0.0, text: { en: "A year: 1 in 5", hi: "साल भर: 5 में 1" }, x: 58, y: 30, w: 60, size: 5.6 }
-              - { kind: line, line: 1, word: { en: in a month, hi: महीने में }, after: 0.0, text: { en: "A month: 2 in 100", hi: "महीना: 100 में 2" }, x: 78, y: 42, w: 60, size: 5.6 }
-              - { kind: stamp, style: board, tone: bad, line: 2, word: { en: one in a hundred, hi: सौ में से करीब एक }, after: 0.0, text: { en: "Two weeks: 1 in 100", hi: "दो हफ़्ते: 100 में 1" }, x: 66, y: 58, size: 5.6 }
+              - { kind: line, line: 1, word: { en: in a year, hi: साल भर में }, after: 0.0, text: { en: "A year: 1 in 5", hi: "साल भर: 5 में 1" }, x: 68, y: 30, w: 60, size: 5.6 }
+              - { kind: line, line: 1, word: { en: in a month, hi: महीने में }, after: 0.0, text: { en: "A month: 2 in 100", hi: "महीना: 100 में 2" }, x: 68, y: 42, w: 60, size: 5.6 }
+              - { kind: stamp, style: board, tone: bad, line: 2, word: { en: one in a hundred, hi: सौ में से करीब एक }, after: 0.0, text: { en: "Two weeks: 1 in 100", hi: "दो हफ़्ते: 100 में 1" }, x: 68, y: 56, size: 5.6 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:

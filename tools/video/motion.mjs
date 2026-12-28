@@ -57,6 +57,8 @@ const OVERFLOW = ([W, H]) => {
     const r = range.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) continue;
     if (r.right > W + 1 || r.bottom > H + 1 || r.left < -1 || r.top < -1) out.push(`"${n.textContent.trim().slice(0, 50)}" is cut by the edge of the frame`);
+    const card = e.closest(".hud.scard, .hud.bubble")?.getBoundingClientRect();
+    if (card && (r.right > card.right - 6 || r.left < card.left + 6 || r.bottom > card.bottom || r.top < card.top)) out.push(`"${n.textContent.trim().slice(0, 50)}" does not fit on its card`);
   }
   // A logo or icon keeps its proportions, so a wide one in a square place is drawn as a thin line.
   for (const i of stage.querySelectorAll("img:not(.ph)")) {

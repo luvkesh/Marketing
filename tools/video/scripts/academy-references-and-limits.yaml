@@ -35,17 +35,17 @@ chapters:
               - { line: 0, word: { en: One point two, hi: एक पॉइंट दो }, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
             cast:
               - { art: phone-big, x: 22, y: 96, h: 70, enter: pop, idle: none, acts: [{ do: hop, line: 0, word: { en: Eight photos, hi: आठ फ़ोटो }, amt: 3 }],
-                  tall: { x: 50, y: 92, h: 34 }, square: { x: 22, y: 98, h: 56 } }
+                  tall: { x: 50, y: 95, h: 36 }, square: { x: 22, y: 98, h: 56 } }
             words:
               - { kind: line, line: 0, word: { en: One point two, hi: एक पॉइंट दो }, after: 1.5, text: { en: "Posted on Twitter", hi: "Twitter पर पोस्ट" }, x: 22, y: 60, w: 26, size: 4.4,
-                  tall: { x: 50, y: 76, w: 16, size: 3 }, square: { x: 22, y: 70, w: 22, size: 3.6 } }
+                  tall: { x: 50, y: 79.5, w: 16, size: 3 }, square: { x: 22, y: 70, w: 22, size: 3.6 } }
               - { kind: count, line: 0, word: { en: Eight photos, hi: आठ फ़ोटो }, after: -0.2, to: 8, dur: 0.6, label: { en: photos, hi: फ़ोटो }, x: 40, y: 30,
                   tall: { x: 50, y: 32 }, square: { x: 34, y: 30 } }
               - { kind: count, tone: gold, line: 0, word: { en: One point two, hi: एक पॉइंट दो }, after: -0.2, to: 1.2, decimals: 1, dur: 1.0, prefix: "$", label: { en: "million", hi: "मिलियन" }, x: 70, y: 30,
                   tall: { x: 50, y: 50 }, square: { x: 70, y: 30 } }
             fx:
               - { fx: posts, line: 0, word: { en: Eight photos, hi: आठ फ़ोटो }, after: 0.0, n: 8, dur: 1.4, from: [22, 60], wall: [40, 44, 54, 40], cols: 4,
-                  tall: { from: [50, 80], wall: [8, 60, 84, 20] }, square: { from: [22, 64], wall: [38, 44, 58, 40] } }
+                  tall: { from: [50, 84], wall: [8, 57.5, 84, 15] }, square: { from: [22, 64], wall: [38, 44, 58, 40] } }
               - { fx: coins, line: 0, word: { en: ordered, hi: आदेश }, after: 0.2, n: 18, dur: 1.2, from: [90, 20], to: [74, 30], tall: { from: [96, 10], to: [70, 26] }, square: { from: [96, 10], to: [74, 28] } }
             shade:
               - { side: all, amt: 0.35 }
@@ -148,7 +148,7 @@ chapters:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
               - { art: icon-shopping-bag, x: 18, y: 94, h: 40, enter: pop, idle: none, acts: [{ do: hop, line: 0, word: { en: joke, hi: मज़ा }, after: 0.4, amt: 5 }],
-                  tall: { x: 24, y: 92, h: 28 }, square: { x: 16, y: 96, h: 34 } }
+                  tall: { x: 24, y: 92, h: 28 }, square: { x: 16, y: 96, h: 28 } }
               - { art: icon-clapperboard, x: 44, y: 56, h: 24, line: 0, word: { en: format, hi: फ़ॉर्मैट }, after: -0.3, enter: pop, idle: none, acts: [{ do: move, line: 0, word: { en: joke, hi: मज़ा }, after: 0.0, x: 18, y: 76, h: 8, dur: 0.6 }, { do: leave, line: 0, word: { en: joke, hi: मज़ा }, after: 0.5, to: down, dur: 0.3 }],
                   tall: { x: 30, y: 52, h: 20, acts: [{ do: move, line: 0, word: { en: joke, hi: मज़ा }, after: 0.0, x: 24, y: 78, h: 5, dur: 0.6 }, { do: leave, line: 0, word: { en: joke, hi: मज़ा }, after: 0.5, to: down, dur: 0.3 }] },
                   square: { x: 42, y: 58, h: 20, acts: [{ do: move, line: 0, word: { en: joke, hi: मज़ा }, after: 0.0, x: 16, y: 80, h: 7, dur: 0.6 }, { do: leave, line: 0, word: { en: joke, hi: मज़ा }, after: 0.5, to: down, dur: 0.3 }] } }
@@ -159,11 +159,11 @@ chapters:
                   tall: { x: 70, y: 52, h: 20, acts: [{ do: move, line: 0, word: { en: joke, hi: मज़ा }, after: 0.3, x: 24, y: 78, h: 5, dur: 0.6 }, { do: leave, line: 0, word: { en: joke, hi: मज़ा }, after: 0.8, to: down, dur: 0.3 }] },
                   square: { x: 74, y: 58, h: 20, acts: [{ do: move, line: 0, word: { en: joke, hi: मज़ा }, after: 0.3, x: 16, y: 80, h: 7, dur: 0.6 }, { do: leave, line: 0, word: { en: joke, hi: मज़ा }, after: 0.8, to: down, dur: 0.3 }] } }
               - { art: icon-images, x: 46, y: 90, h: 30, line: 1, word: { en: their photo, hi: फ़ोटो }, after: -0.3, enter: pop, idle: none, acts: [{ do: shake, line: 1, word: { en: belong, hi: किसी }, amt: 4 }, { do: dim, line: 1, word: { en: belong, hi: किसी }, after: 0.4, to: 0.4 }],
-                  tall: { x: 30, y: 80, h: 22 }, square: { x: 44, y: 92, h: 26 } }
+                  tall: { x: 30, y: 80, h: 22 }, square: { x: 43, y: 92, h: 18 } }
               - { art: icon-message-quote, x: 64, y: 90, h: 30, line: 1, word: { en: their words, hi: शब्द }, after: -0.3, enter: pop, idle: none, acts: [{ do: shake, line: 1, word: { en: belong, hi: किसी }, amt: 4 }, { do: dim, line: 1, word: { en: belong, hi: किसी }, after: 0.4, to: 0.4 }],
-                  tall: { x: 52, y: 80, h: 22 }, square: { x: 62, y: 92, h: 26 } }
+                  tall: { x: 52, y: 80, h: 22 }, square: { x: 63.5, y: 92, h: 18 } }
               - { art: icon-star, x: 82, y: 90, h: 30, line: 1, word: { en: logo, hi: लोगो }, after: -0.3, enter: pop, idle: none, acts: [{ do: shake, line: 1, word: { en: belong, hi: किसी }, amt: 4 }, { do: dim, line: 1, word: { en: belong, hi: किसी }, after: 0.4, to: 0.4 }],
-                  tall: { x: 74, y: 80, h: 22 }, square: { x: 80, y: 92, h: 26 } }
+                  tall: { x: 74, y: 80, h: 22 }, square: { x: 84, y: 92, h: 18 } }
             words:
               - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: take the idea, hi: आइडिया }, after: 0.0, text: { en: "Take: the idea", hi: "लीजिए: आइडिया" }, x: 58, y: 30, size: 4.9, rot: -3,
                   tall: { x: 50, y: 30, size: 4.5 }, square: { x: 58, y: 30, size: 3.8 } }

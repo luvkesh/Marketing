@@ -156,21 +156,21 @@ chapters:
               - { line: 0, word: { en: Goa video, hi: गोवा }, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
             cast:
               - { art: minibus, x: 85, y: 94, h: 38, line: 0, word: { en: Goa video, hi: गोवा }, after: -0.3, enter: right, idle: none, acts: [{ do: hop, line: 1, word: { en: Thirty, hi: तीस }, amt: 2 }],
-                  tall: { x: 76, y: 82, h: 40 }, square: { x: 84, y: 96, h: 32 } }
+                  tall: { x: 76, y: 82, h: 40 }, square: { x: 80, y: 97, h: 26 } }
               - { art: family, x: 18, y: 97, h: 62, line: 1, after: -0.3, enter: left, acts: [{ do: hop, line: 1, word: { en: Thirty, hi: तीस }, amt: 5 }],
-                  tall: { x: 28, y: 84, h: 56 }, square: { x: 20, y: 98, h: 48 } }
+                  tall: { x: 28, y: 84, h: 56 }, square: { x: 18, y: 98, h: 30 } }
             words:
               - { kind: count, line: 1, word: { en: Thirty, hi: तीस }, after: -0.2, to: 30, dur: 1.0, label: { en: "family bookings for May", hi: "मई की फ़ैमिली बुकिंग" }, x: 52, y: 50,
-                  tall: { x: 50, y: 40 }, square: { x: 54, y: 44 } }
+                  tall: { x: 50, y: 40 }, square: { x: 50, y: 41 } }
               - { kind: card, line: 1, word: { en: parents, hi: माता-पिता }, icon: users, text: { en: "Parents in Pune and Mumbai", hi: "पुणे और मुंबई के माता-पिता" }, x: 52, y: 74, w: 70, size: 4.8,
-                  tall: { x: 50, y: 54, w: 80, size: 4.6 }, square: { x: 56, y: 70, w: 58, size: 3.8 } }
+                  tall: { x: 50, y: 54, w: 80, size: 4.6 }, square: { x: 50, y: 59.5, w: 62, size: 3.8 } }
             fx:
               - { fx: lamp, on_set: true, line: 0, after: 0.2, at: [30.4, 11.5], size: 13 }
               - { fx: lamp, on_set: true, line: 0, after: 0.45, at: [49.8, 11.5], size: 13 }
               - { fx: lamp, on_set: true, line: 0, after: 0.7, at: [68.6, 11.5], size: 13 }
               - { fx: paint, on_set: true, line: 0, after: -2.5, dur: 0.1, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
               - { fx: dust, line: 1, after: -0.05, at: [18, 97], size: 26, tall: { at: [28, 84] }, square: { at: [20, 98] } }
-              - { fx: burst, line: 1, word: { en: Thirty, hi: तीस }, after: 1.1, at: [52, 50], size: 36, over: true, tall: { at: [50, 40] }, square: { at: [54, 44] } }
+              - { fx: burst, line: 1, word: { en: Thirty, hi: तीस }, after: 1.1, at: [52, 50], size: 36, over: true, tall: { at: [50, 40] }, square: { at: [50, 41] } }
             shade:
               - { side: all, line: 1, amt: 0.28 }
         say:
@@ -190,29 +190,29 @@ chapters:
               - { x: 30, y: 50, zoom: 1.15, narrow: { x: 50, y: 50, zoom: 1.0 } }
               - { line: 1, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
             cast:
-              - { art: tea, x: 12, y: 96, h: 28, idle: none, front: true, shadow: 0.9, tall: { x: 84, y: 88, h: 22 }, square: { x: 10, y: 98, h: 22 } }
+              - { art: tea, x: 12, y: 96, h: 28, idle: none, front: true, shadow: 0.9, tall: { x: 84, y: 95, h: 22 }, square: { x: 10, y: 98, h: 22 } }
             words:
               - { kind: line, line: 0, text: { en: "2 hours a week", hi: "हफ़्ते में 2 घंटे" }, accent: { en: 2 hours, hi: 2 घंटे }, x: 71, y: 24, w: 90, size: 8.4, until: { line: 2, after: -0.15 },
                   tall: { x: 50, y: 20, size: 9.6, w: 86 }, square: { x: 50, y: 12, size: 7, w: 62 } }
-              - { kind: card, line: 1, word: { en: Instagram, hi: इंस्टाग्राम }, icon: images, text: { en: Instagram, hi: इंस्टाग्राम }, x: 58, y: 42, w: 38, size: 4.6, until: { line: 2, after: -0.15 },
-                  tall: { x: 30, y: 62, w: 38, size: 4.4 }, square: { x: 55, y: 30, w: 22, size: 3.0 } }
-              - { kind: card, line: 1, word: { en: Facebook, hi: फ़ेसबुक }, icon: messages-square, text: { en: Facebook, hi: फ़ेसबुक }, x: 82, y: 42, w: 38, size: 4.6, until: { line: 2, after: -0.15 },
-                  tall: { x: 70, y: 62, w: 38, size: 4.4 }, square: { x: 80, y: 30, w: 22, size: 3.0 } }
-              - { kind: card, line: 1, word: { en: YouTube, hi: यूट्यूब }, icon: clapperboard, text: { en: YouTube, hi: यूट्यूब }, x: 58, y: 57, w: 38, size: 4.6, until: { line: 2, after: -0.15 },
-                  tall: { x: 30, y: 69.5, w: 38, size: 4.4 }, square: { x: 55, y: 48, w: 22, size: 3.0 } }
-              - { kind: card, line: 1, word: { en: LinkedIn, hi: लिंक्डइन }, icon: building, text: { en: LinkedIn, hi: लिंक्डइन }, x: 82, y: 57, w: 38, size: 4.6, until: { line: 2, after: -0.15 },
-                  tall: { x: 70, y: 69.5, w: 38, size: 4.4 }, square: { x: 80, y: 48, w: 22, size: 3.0 } }
-              - { kind: card, line: 1, word: { en: email, hi: ईमेल }, icon: mail, text: { en: Email, hi: ईमेल }, x: 58, y: 72, w: 38, size: 4.6, until: { line: 2, after: -0.15 },
-                  tall: { x: 30, y: 77, w: 38, size: 4.4 }, square: { x: 55, y: 66, w: 22, size: 3.0 } }
-              - { kind: card, line: 1, word: { en: WhatsApp, hi: व्हाट्सऐप }, icon: message-circle, text: { en: WhatsApp, hi: व्हाट्सऐप }, x: 82, y: 72, w: 38, size: 4.6, until: { line: 2, after: -0.15 },
-                  tall: { x: 70, y: 77, w: 38, size: 4.4 }, square: { x: 80, y: 66, w: 22, size: 3.0 } }
+              - { kind: card, line: 1, word: { en: Instagram, hi: इंस्टाग्राम }, icon: images, text: { en: Instagram, hi: इंस्टाग्राम }, x: 58, y: 42, w: 40, size: 4.6, until: { line: 1, word: { en: Nothing left, hi: कुछ नहीं बचा }, after: -0.1 },
+                  tall: { x: 30, y: 62, w: 38, size: 4 }, square: { x: 53.5, y: 36, w: 29, size: 2.5 } }
+              - { kind: card, line: 1, word: { en: Facebook, hi: फ़ेसबुक }, icon: messages-square, text: { en: Facebook, hi: फ़ेसबुक }, x: 82, y: 42, w: 40, size: 4.6, until: { line: 1, word: { en: Nothing left, hi: कुछ नहीं बचा }, after: -0.1 },
+                  tall: { x: 70, y: 62, w: 38, size: 4 }, square: { x: 83.5, y: 36, w: 29, size: 2.5 } }
+              - { kind: card, line: 1, word: { en: YouTube, hi: यूट्यूब }, icon: clapperboard, text: { en: YouTube, hi: यूट्यूब }, x: 58, y: 57, w: 40, size: 4.6, until: { line: 1, word: { en: Nothing left, hi: कुछ नहीं बचा }, after: -0.1 },
+                  tall: { x: 30, y: 69.5, w: 38, size: 4 }, square: { x: 53.5, y: 48, w: 29, size: 2.5 } }
+              - { kind: card, line: 1, word: { en: LinkedIn, hi: लिंक्डइन }, icon: building, text: { en: LinkedIn, hi: लिंक्डइन }, x: 82, y: 57, w: 40, size: 4.6, until: { line: 1, word: { en: Nothing left, hi: कुछ नहीं बचा }, after: -0.1 },
+                  tall: { x: 70, y: 69.5, w: 38, size: 4 }, square: { x: 83.5, y: 48, w: 29, size: 2.5 } }
+              - { kind: card, line: 1, word: { en: email, hi: ईमेल }, icon: mail, text: { en: Email, hi: ईमेल }, x: 58, y: 72, w: 40, size: 4.6, until: { line: 1, word: { en: Nothing left, hi: कुछ नहीं बचा }, after: -0.1 },
+                  tall: { x: 30, y: 77, w: 38, size: 4 }, square: { x: 53.5, y: 60, w: 29, size: 2.5 } }
+              - { kind: card, line: 1, word: { en: WhatsApp, hi: व्हाट्सऐप }, icon: message-circle, text: { en: WhatsApp, hi: व्हाट्सऐप }, x: 82, y: 72, w: 40, size: 4.6, until: { line: 1, word: { en: Nothing left, hi: कुछ नहीं बचा }, after: -0.1 },
+                  tall: { x: 70, y: 77, w: 38, size: 4 }, square: { x: 83.5, y: 60, w: 29, size: 2.5 } }
               - { kind: line, line: 1, word: { en: Nothing left, hi: कुछ नहीं बचा }, text: { en: "0 hours left", hi: "0 घंटे बचे" }, x: 70, y: 57, w: 90, size: 9, until: { line: 2, after: -0.15 },
                   tall: { x: 50, y: 70, size: 6, w: 86 }, square: { x: 67, y: 48, size: 5.6, w: 59 } }
               - { kind: line, line: 2, text: { en: "Which channels earn their place?", hi: "कौन-से चैनल अपनी जगह के हक़दार हैं?" }, accent: { en: earn their place, hi: हक़दार }, x: 50, y: 22, w: 150, size: 8.4,
                   tall: { x: 50, y: 22, w: 86, size: 8.6 }, square: { x: 50, y: 16, w: 90, size: 6.8 } }
             fx:
-              - { fx: dial, line: 0, after: -0.2, at: [28, 50], size: 34, from: 1, parts: 6, color: "#ff7a5c", steps: [{ line: 1, word: { en: Instagram, hi: इंस्टाग्राम }, to: 0.83, dur: 0.4 }, { line: 1, word: { en: Facebook, hi: फ़ेसबुक }, to: 0.66, dur: 0.4 }, { line: 1, word: { en: YouTube, hi: यूट्यूब }, to: 0.5, dur: 0.4 }, { line: 1, word: { en: LinkedIn, hi: लिंक्डइन }, to: 0.33, dur: 0.4 }, { line: 1, word: { en: email, hi: ईमेल }, to: 0.16, dur: 0.4 }, { line: 1, word: { en: WhatsApp, hi: व्हाट्सऐप }, to: 0, dur: 0.4 }], until: { line: 2, after: -0.15 }, over: true,
-                  tall: { at: [50, 40], size: 28 }, square: { at: [22, 52], size: 19 } }
+              - { fx: dial, line: 0, after: -0.2, at: [25, 50], size: 32, from: 1, parts: 6, color: "#ff7a5c", steps: [{ line: 1, word: { en: Instagram, hi: इंस्टाग्राम }, to: 0.83, dur: 0.4 }, { line: 1, word: { en: Facebook, hi: फ़ेसबुक }, to: 0.66, dur: 0.4 }, { line: 1, word: { en: YouTube, hi: यूट्यूब }, to: 0.5, dur: 0.4 }, { line: 1, word: { en: LinkedIn, hi: लिंक्डइन }, to: 0.33, dur: 0.4 }, { line: 1, word: { en: email, hi: ईमेल }, to: 0.16, dur: 0.4 }, { line: 1, word: { en: WhatsApp, hi: व्हाट्सऐप }, to: 0, dur: 0.4 }], until: { line: 2, after: -0.15 }, over: true,
+                  tall: { at: [50, 40], size: 25 }, square: { at: [19.5, 52], size: 17 } }
               - { fx: quake, line: 1, word: { en: Nothing left, hi: कुछ नहीं बचा }, after: 0.15, amt: 1.0 }
               - { fx: spot, line: 2, after: 0.1, at: [50, 50], size: 70 }
             shade:
@@ -286,11 +286,11 @@ chapters:
               - { line: 0, word: { en: three tests, hi: तीन कसौटियों }, after: -0.2, x: 50, y: 56, zoom: 1.0, dur: 1.1 }
             cast:
               - { art: icon-users, x: 24, y: 56, h: 26, line: 0, word: { en: three tests, hi: तीन कसौटियों }, enter: pop, idle: float,
-                  tall: { x: 50, y: 46, h: 20 }, square: { x: 62, y: 32, h: 22 } }
+                  tall: { x: 22, y: 54, h: 24 }, square: { x: 24, y: 54, h: 24 } }
               - { art: icon-target, x: 50, y: 56, h: 26, line: 0, word: { en: three tests, hi: तीन कसौटियों }, after: 0.25, enter: pop, idle: float,
-                  tall: { x: 50, y: 54, h: 20 }, square: { x: 62, y: 47, h: 22 } }
+                  tall: { x: 50, y: 54, h: 24 }, square: { x: 50, y: 54, h: 24 } }
               - { art: icon-hourglass, x: 76, y: 56, h: 26, line: 0, word: { en: three tests, hi: तीन कसौटियों }, after: 0.5, enter: pop, idle: float,
-                  tall: { x: 50, y: 62, h: 20 }, square: { x: 62, y: 62, h: 22 } }
+                  tall: { x: 78, y: 54, h: 24 }, square: { x: 76, y: 54, h: 24 } }
               - { art: icon-smartphone, x: 8, y: 94, h: 30, enter: drop, acts: [{ do: move, line: 0, word: { en: really there, hi: सचमुच }, after: -0.2, x: 26, dur: 0.9, steps: 3 }, { do: hop, line: 0, word: { en: Not people, hi: आम लोग }, amt: 5 }, { do: move, line: 1, after: 0.1, x: 50, dur: 0.9, steps: 3 }, { do: move, line: 2, after: 0.1, x: 74, dur: 0.9, steps: 3 }, { do: hop, line: 2, word: { en: in seconds, hi: सेकंडों }, amt: 4 }, { do: move, line: 2, word: { en: real limit, hi: असली सीमा }, after: 0.3, x: 86, dur: 0.9, steps: 3 }],
                   tall: { h: 20, y: 86 }, square: { h: 22, y: 96 } }
               - { art: icon-megaphone, x: -10, y: 94, h: 26, line: 3, after: -0.4, enter: left, acts: [{ do: move, line: 3, word: { en: competitor, hi: प्रतिस्पर्धी }, after: -0.3, x: 22, dur: 0.6, steps: 2 }, { do: shake, line: 3, word: { en: competitor, hi: प्रतिस्पर्धी }, after: 0.4, amt: 2 }, { do: leave, line: 3, word: { en: a guess, hi: अंदाज़ा }, after: -0.2, to: left }],
@@ -305,11 +305,11 @@ chapters:
               - { kind: stamp, line: 3, word: { en: a guess, hi: अंदाज़ा }, text: { en: "Does not count", hi: "गिना नहीं जाता" }, x: 58, y: 62, size: 7, rot: -7,
                   tall: { x: 50, y: 70, size: 5.6 }, square: { x: 68, y: 64, size: 4.6 } }
             fx:
-              - { fx: burst, line: 0, word: { en: really there, hi: सचमुच }, after: 0.75, at: [26, 40], size: 22, over: true, tall: { at: [50, 34] } }
-              - { fx: burst, line: 1, after: 1.05, at: [50, 40], size: 22, over: true, tall: { at: [50, 42] } }
-              - { fx: burst, line: 2, after: 1.05, at: [74, 40], size: 22, over: true, tall: { at: [50, 50] } }
-              - { fx: posts, line: 2, word: { en: in seconds, hi: सेकंडों }, after: -0.2, n: 26, dur: 1.2, from: [74, 80], wall: [52, 6, 44, 22], keep: 0,
-                  tall: { n: 20, from: [74, 80], wall: [6, 6, 88, 14] }, square: { n: 20, from: [74, 80], wall: [44, 4, 52, 22] } }
+              - { fx: burst, line: 0, word: { en: really there, hi: सचमुच }, after: 0.75, at: [26, 40], size: 22, over: true, tall: { at: [22, 49] } }
+              - { fx: burst, line: 1, after: 1.05, at: [50, 40], size: 22, over: true, tall: { at: [50, 49] } }
+              - { fx: burst, line: 2, after: 1.05, at: [74, 40], size: 22, over: true, tall: { at: [78, 49] } }
+              - { fx: posts, line: 2, word: { en: in seconds, hi: सेकंडों }, after: -0.2, n: 24, dur: 1.2, from: [74, 80], wall: [52, 6, 44, 22], keep: 0,
+                  tall: { n: 24, from: [74, 80], wall: [6, 17, 88, 20] }, square: { n: 24, from: [74, 80], wall: [40, 9, 56, 18] } }
               - { fx: confetti, line: 2, word: { en: real limit, hi: असली सीमा }, after: 1.1, at: [92, 80], n: 60, over: true }
               - { fx: quake, line: 3, word: { en: never counts, hi: कभी नहीं }, after: 0.05, amt: 1.0 }
               - { fx: quake, line: 3, word: { en: competitor, hi: प्रतिस्पर्धी }, after: 0.4, amt: 0.8 }
@@ -349,8 +349,8 @@ chapters:
               - { kind: stamp, style: board, line: 0, word: { en: list of everything, hi: हर चीज़ }, after: 1.6, text: { en: "All of them?", hi: "सब पर?" }, x: 64, y: 68, size: 8.4,
                   tall: { x: 50, y: 32, size: 6 }, square: { x: 62, y: 38, size: 6 } }
             fx:
-              - { fx: posts, line: 0, word: { en: list of everything, hi: हर चीज़ }, after: -0.2, n: 56, dur: 1.6, from: [24, 60], wall: [36, 4, 62, 88],
-                  tall: { n: 40, from: [50, 70], wall: [4, 14, 92, 50] }, square: { n: 40, from: [22, 70], wall: [40, 4, 58, 90] } }
+              - { fx: posts, line: 0, word: { en: list of everything, hi: हर चीज़ }, after: -0.2, n: 60, dur: 1.6, from: [24, 60], wall: [36, 4, 62, 88],
+                  tall: { n: 42, from: [50, 70], wall: [4, 14, 92, 50] }, square: { n: 40, from: [22, 70], wall: [40, 4, 58, 90] } }
               - { fx: quake, line: 0, word: { en: list of everything, hi: हर चीज़ }, after: 1.65, amt: 1.0 }
             shade:
               - { side: right, line: 0, amt: 0.4, reach: 70, tall: { side: top, reach: 55 } }
@@ -492,7 +492,7 @@ chapters:
               - { art: icon-smartphone, x: 20, y: 94, h: 30, enter: fade, idle: float, acts: [{ do: dim, line: 0, word: { en: hobby, hi: शौक़ }, after: 0.1, to: 0.8 }, { do: leave, line: 1, after: -0.4, to: down }],
                   tall: { x: 22, y: 84, h: 22 }, square: { x: 18, y: 96, h: 24 } }
               - { art: family, x: 26, y: 97, h: 58, line: 1, after: -0.3, enter: left, acts: [{ do: hop, line: 1, word: { en: first found, hi: सबसे पहले }, amt: 5 }],
-                  tall: { x: 30, y: 86, h: 44 }, square: { x: 22, y: 98, h: 44 } }
+                  tall: { x: 28, y: 86, h: 37 }, square: { x: 20, y: 98, h: 37 } }
             words:
               - { kind: card, line: 0, after: -0.3, icon: list-checks, text: { en: "Every job covered, every pick has one", hi: "हर काम पूरा, हर चुने चैनल का एक काम" }, x: 66, y: 38, w: 86, size: 4.8, until: { line: 1, word: { en: last ten, hi: पिछले दस }, after: -0.2 },
                   tall: { x: 50, y: 30, w: 86, size: 4.6 }, square: { x: 64, y: 38, w: 62, size: 3.8 } }
@@ -503,15 +503,15 @@ chapters:
               - { kind: line, line: 1, word: { en: honest answers, hi: सच्चे जवाब }, text: { en: "10 real answers beat any guess", hi: "10 सच्चे जवाब, किसी भी अंदाज़े से बेहतर" }, accent: { en: real answers, hi: सच्चे जवाब }, x: 66, y: 76, w: 84, size: 5.4, until: { line: 2, after: -0.2 },
                   tall: { x: 50, y: 52, w: 84, size: 5.4 }, square: { x: 66, y: 76, w: 60, size: 4.4 } }
               - { kind: count, line: 2, word: { en: Four channels, hi: चार चैनलों }, to: 4, dur: 0.6, label: { en: "checked every week", hi: "हर हफ़्ते जाँचे गए" }, x: 52, y: 58,
-                  tall: { x: 50, y: 32 }, square: { x: 26, y: 46 } }
+                  tall: { x: 50, y: 34 }, square: { x: 27, y: 43 } }
               - { kind: count, line: 2, word: { en: eight, hi: आठ }, to: 8, dur: 0.6, label: { en: "you never open", hi: "जिन्हें आप कभी नहीं खोलते" }, x: 78, y: 58,
-                  tall: { x: 50, y: 56 }, square: { x: 72, y: 46 } }
+                  tall: { x: 50, y: 55.5 }, square: { x: 73, y: 43 } }
               - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: beat, hi: बेहतर }, after: 0.1, text: { en: "4 wins", hi: "4 जीते" }, x: 52, y: 84, size: 7, rot: -3,
-                  tall: { x: 50, y: 44, size: 7.2 }, square: { x: 50, y: 70, size: 4.2 } }
+                  tall: { x: 50, y: 45, size: 5.6 }, square: { x: 60, y: 72, size: 5 } }
             fx:
               - { fx: quake, line: 0, word: { en: hobby, hi: शौक़ }, after: 0.12, amt: 0.6 }
               - { fx: dust, line: 1, after: 0.0, at: [26, 97], size: 26, tall: { at: [30, 86] }, square: { at: [22, 98] } }
-              - { fx: burst, line: 2, word: { en: beat, hi: बेहतर }, after: 0.2, at: [52, 82], size: 34, over: true, tall: { at: [50, 44] }, square: { at: [32, 68] } }
+              - { fx: burst, line: 2, word: { en: beat, hi: बेहतर }, after: 0.2, at: [52, 82], size: 34, over: true, tall: { at: [50, 44] }, square: { at: [60, 72] } }
               - { fx: paint, on_set: true, line: 0, after: -2.5, dur: 0.1, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
             shade:
               - { side: all, amt: 0.4 }

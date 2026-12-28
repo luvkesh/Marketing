@@ -39,11 +39,11 @@ chapters:
             words:
               - { kind: line, line: 0, text: { en: "Can you spot what is wrong?", hi: "क्या आप ग़लती पकड़ सकते हैं?" }, accent: { en: wrong, hi: ग़लती }, x: 25, y: 36, w: 70, size: 8.4, until: { line: 1, after: -0.3 },
                   tall: { x: 50, y: 20, w: 86, size: 9 }, square: { x: 27, y: 30, w: 46, size: 6.4 } }
-              - { kind: card, line: 0, after: 0.3, text: { en: "Tea hills. Cool air. Link in bio! #Munnar #FamilyHoliday #TravelGram #InstaTravel #Wanderlust", hi: "Tea hills. Cool air. Link in bio! #Munnar #FamilyHoliday #TravelGram #InstaTravel #Wanderlust" }, accent: { en: "Link in bio!", hi: "Link in bio!" }, x: 74, y: 52, w: 40, size: 4.0,
-                  tall: { x: 54, y: 60, w: 40, size: 4.4 }, square: { x: 66, y: 56, w: 36, size: 3.4 } }
-              - { kind: stamp, line: 1, word: { en: link in bio, hi: लिंक इन बायो }, after: 0.1, text: { en: "Link in bio? On Facebook?", hi: "फ़ेसबुक पर लिंक इन बायो?" }, x: 42, y: 30, size: 4.2, rot: -6,
+              - { kind: card, line: 0, after: 0.3, text: { en: "Tea hills. Cool air. Link in bio! #Munnar #FamilyHoliday #TravelGram #InstaTravel #Wanderlust", hi: "Tea hills. Cool air. Link in bio! #Munnar #FamilyHoliday #TravelGram #InstaTravel #Wanderlust" }, accent: { en: "Link in bio!", hi: "Link in bio!" }, x: 74.7, y: 52, w: 41, size: 3.6,
+                  tall: { x: 54, y: 60, w: 40, size: 4.4 }, square: { x: 66, y: 56, w: 34, size: 2.8 } }
+              - { kind: stamp, line: 1, word: { en: link in bio, hi: लिंक इन बायो }, after: 0.1, text: { en: "Link in bio? On Facebook?", hi: "फ़ेसबुक पर लिंक इन बायो?" }, x: 40, y: 30, size: 4, rot: -5,
                   tall: { x: 50, y: 34, size: 5 }, square: { x: 60, y: 18, size: 3.8 } }
-              - { kind: stamp, line: 1, word: { en: hashtags, hi: हैशटैग }, after: 0.1, text: { en: "A wall of hashtags", hi: "हैशटैग की दीवार" }, x: 42, y: 66, size: 5, rot: 5,
+              - { kind: stamp, line: 1, word: { en: hashtags, hi: हैशटैग }, after: 0.1, text: { en: "A wall of hashtags", hi: "हैशटैग की दीवार" }, x: 40, y: 66, size: 4.6, rot: 4,
                   tall: { x: 56, y: 76, size: 4.6 }, square: { x: 64, y: 86, size: 4.8 } }
             fx:
               - { fx: dust, line: 0, after: 0.05, at: [74, 97], size: 30, tall: { at: [54, 97] }, square: { at: [66, 98] } }
@@ -107,10 +107,10 @@ chapters:
               - { art: priya, x: 22, y: 97, h: 76, line: 0, after: 0.2, enter: left, acts: [{ do: hop, line: 1, word: { en: one brief, hi: ब्रीफ़ एक }, amt: 6 }],
                   tall: { x: 50, y: 86, h: 50 }, square: { x: 20, y: 98, h: 56 } }
             words:
-              - { kind: card, line: 0, word: { en: Instagram and Facebook, hi: इंस्टाग्राम और फ़ेसबुक }, icon: images, text: { en: Instagram, hi: इंस्टाग्राम }, x: 58, y: 24, w: 38, size: 5,
-                  tall: { x: 30, y: 22, w: 34, size: 4.4 }, square: { x: 54, y: 20, w: 22, size: 3.3 } }
-              - { kind: card, line: 0, word: { en: Facebook, hi: फ़ेसबुक }, after: 0.2, icon: messages-square, text: { en: Facebook, hi: फ़ेसबुक }, x: 82, y: 24, w: 38, size: 5,
-                  tall: { x: 70, y: 22, w: 34, size: 4.4 }, square: { x: 80, y: 20, w: 22, size: 3.3 } }
+              - { kind: card, line: 0, word: { en: Instagram and Facebook, hi: इंस्टाग्राम और फ़ेसबुक }, icon: images, text: { en: Instagram, hi: इंस्टाग्राम }, x: 57, y: 24, w: 41, size: 4.6,
+                  tall: { x: 28.5, y: 22, w: 40, size: 4.1 }, square: { x: 52.5, y: 20, w: 28.5, size: 2.45 } }
+              - { kind: card, line: 0, word: { en: Facebook, hi: फ़ेसबुक }, after: 0.2, icon: messages-square, text: { en: Facebook, hi: फ़ेसबुक }, x: 82, y: 24, w: 41, size: 4.6,
+                  tall: { x: 71.5, y: 22, w: 40, size: 4.1 }, square: { x: 82.5, y: 20, w: 28.5, size: 2.45 } }
               - { kind: line, line: 1, word: { en: Munnar with the kids, hi: बच्चों के साथ }, text: { en: "Munnar with the kids, one clear price", hi: "बच्चों के साथ मुन्नार, एक साफ़ दाम" }, accent: { en: one clear price, hi: एक साफ़ दाम }, x: 68, y: 46, w: 88, size: 7,
                   tall: { x: 50, y: 36, w: 86, size: 7.4 }, square: { x: 66, y: 44, w: 60, size: 5.6 } }
               - { kind: line, line: 1, word: { en: two hours, hi: दो घंटे }, text: { en: "2 hours a week", hi: हफ़्ते में 2 घंटे }, accent: { en: "2 hours", hi: "2 घंटे" }, x: 68, y: 66, w: 90, size: 5.6,

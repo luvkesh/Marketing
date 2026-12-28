@@ -265,7 +265,7 @@ chapters:
             words:
               - { kind: card, line: 0, word: { en: unsubscribe removes, hi: अनसब्सक्राइब से }, after: -0.1, text: { en: "Unsubscribe: one reader goes", hi: "अनसब्सक्राइब: एक पाठक गया" }, x: 28, y: 44, w: 54, size: 5.2 }
               - { kind: card, line: 0, word: { en: spam report, hi: स्पैम रिपोर्ट }, after: -0.1, text: { en: "Spam report: everyone pays", hi: "स्पैम रिपोर्ट: सबका नुकसान" }, accent: { en: everyone, hi: सबका }, x: 72, y: 34, w: 54, size: 5.2 }
-              - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: cheapest protection, hi: सबसे सस्ती }, after: 0.0, text: { en: "The cheapest protection", hi: "सबसे सस्ती सुरक्षा" }, x: 50, y: 18, size: 7.6, rot: -2 }
+              - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: cheapest protection, hi: सबसे सस्ती }, after: 0.0, text: { en: "The cheapest protection", hi: "सबसे सस्ती सुरक्षा" }, x: 50, y: 15, size: 7.2, rot: -2 }
         say:
           - en: An unsubscribe removes one reader, and that is all. A spam report counts against your sender reputation, and that decides where your next email lands for everyone on the list.
             hi: अनसब्सक्राइब से एक पाठक जाता है, बस इतना ही। स्पैम रिपोर्ट आपकी सेंडर साख के ख़िलाफ़ गिनी जाती है, और वही तय करती है कि आपका अगला ईमेल लिस्ट के हर व्यक्ति के यहाँ कहाँ पहुँचे।

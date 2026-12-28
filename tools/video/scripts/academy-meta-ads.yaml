@@ -98,7 +98,7 @@ chapters:
               - { kind: card, line: 2, word: { en: creative diversity, hi: क्रिएटिव डाइवर्सिटी }, icon: palette, text: { en: "Creative diversity: low · medium · high", hi: "क्रिएटिव डाइवर्सिटी: लो · मीडियम · हाई" }, note: { en: "being tested in Ads Manager", hi: "ऐड्स मैनेजर में आज़माई जा रही" }, x: 56, y: 44, w: 70, size: 4.6 }
             fx:
               - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
-              - { fx: posts, line: 0, after: 0.2, from: [16, 60], n: 5, dur: 1.0, wall: [32, 36, 50, 26], cols: 5, gone: { line: 1, after: -0.2 } }
+              - { fx: posts, line: 0, after: 0.2, from: [16, 60], n: 5, dur: 1.0, wall: [32, 45, 50, 26], cols: 5, gone: { line: 1, after: -0.2 } }
               - { fx: quake, line: 0, word: { en: overlap, hi: टकराते }, after: 0.2, amt: 0.5 }
         say:
           - say_as: { leads: to-lead }

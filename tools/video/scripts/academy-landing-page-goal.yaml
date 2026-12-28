@@ -131,7 +131,7 @@ chapters:
               - { kind: line, line: 0, word: { en: home page, hi: होम पेज }, after: -0.1, text: { en: "Your home page", hi: "आपका होम पेज" }, accent: { en: home page, hi: होम पेज }, x: 64, y: 26, size: 7, until: { line: 1, word: { en: just leave, hi: लौट जाते } },
                   tall: { x: 50, y: 24, size: 7 }, square: { x: 62, y: 22, size: 6 } }
               - { kind: count, line: 1, word: { en: thirty, hi: तीस }, to: 30, dur: 1.2, label: { en: "family bookings to win by 15 April", hi: "फ़ैमिली बुकिंग, 15 अप्रैल तक" }, x: 62, y: 48,
-                  tall: { x: 50, y: 42 }, square: { x: 62, y: 46 } }
+                  tall: { x: 50, y: 42 }, square: { x: 50, y: 46 } }
             fx:
               - { fx: dust, line: 1, word: { en: just leave, hi: लौट जाते }, after: 0.2, at: [22, 95], tall: { at: [30, 94] }, square: { at: [20, 96] } }
             shade:
@@ -374,13 +374,13 @@ chapters:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
               - { art: icon-users, x: 50, y: 86, h: 18, line: 0, word: { en: who arrives, hi: कौन आता }, enter: pop, idle: float,
-                  tall: { x: 20, y: 44, h: 16 }, square: { x: 52, y: 62, h: 16 } }
+                  tall: { x: 20, y: 44, h: 16 }, square: { x: 52, y: 62, h: 11 } }
               - { art: icon-target, x: 60, y: 86, h: 18, line: 1, after: 0.1, enter: pop, idle: float,
-                  tall: { x: 40, y: 44, h: 16 }, square: { x: 64, y: 62, h: 16 } }
+                  tall: { x: 40, y: 44, h: 16 }, square: { x: 64, y: 62, h: 11 } }
               - { art: icon-chart-column, x: 70, y: 86, h: 18, line: 2, after: 0.1, enter: pop, idle: float,
-                  tall: { x: 60, y: 44, h: 16 }, square: { x: 76, y: 62, h: 16 } }
+                  tall: { x: 60, y: 44, h: 16 }, square: { x: 76, y: 62, h: 11 } }
               - { art: icon-shield-check, x: 80, y: 86, h: 18, line: 3, word: { en: limit, hi: सीमा }, enter: pop, idle: float, acts: [{ do: glow, line: 3, word: { en: can break, hi: तोड़ सकता } }],
-                  tall: { x: 80, y: 44, h: 16 }, square: { x: 88, y: 62, h: 16 } }
+                  tall: { x: 80, y: 44, h: 16 }, square: { x: 88, y: 62, h: 11 } }
               - { art: judge, on_set: true, x: 26, y: 72, h: 54, enter: fade, acts: [{ do: tilt, line: 0, word: { en: from where, hi: कहाँ से }, rot: -4 }, { do: hop, line: 2, word: { en: Qualified leads do, hi: नहीं गिनता }, amt: 3 }, { do: tilt, line: 3, word: { en: never told, hi: बताया ही नहीं }, rot: 5 }],
                   tall: { x: 50, y: 80, h: 34 }, square: { x: 24, y: 76, h: 44 } }
               - { art: gavel, x: 30, y: 94, h: 16, line: 3, word: { en: can break, hi: तोड़ सकता }, after: -0.3, enter: pop, acts: [{ do: swing, line: 3, word: { en: can break, hi: तोड़ सकता } }],
@@ -393,11 +393,11 @@ chapters:
               - { kind: line, line: 2, after: 0.1, text: { en: "Does the number count that action?", hi: "क्या आँकड़ा उसी क़दम को गिनता है?" }, x: 70, y: 30, size: 5.2, until: { line: 3, after: -0.1 },
                   tall: { x: 50, y: 24, size: 5 }, square: { x: 64, y: 28, size: 3.8 } }
               - { kind: stamp, line: 2, word: { en: Page views would not, hi: कितनी बार खुला }, text: { en: "Page views? No", hi: "पेज व्यू? नहीं" }, x: 76, y: 44, size: 5, rot: -8, until: { line: 3, after: -0.2 },
-                  tall: { x: 50, y: 85, size: 4 }, square: { x: 76, y: 38, size: 4 } }
+                  tall: { x: 50, y: 78.5, size: 4 }, square: { x: 76, y: 38, size: 4 } }
               - { kind: line, line: 3, word: { en: limit, hi: सीमा }, text: { en: "The limit, written down?", hi: "सीमा लिखी हुई है?" }, x: 70, y: 30, size: 5.2,
                   tall: { x: 50, y: 24, size: 5 }, square: { x: 64, y: 28, size: 3.8 } }
               - { kind: stamp, style: ribbon, tone: gold, line: 3, word: { en: never told, hi: बताया ही नहीं }, text: { en: "Untold rules get broken", hi: "बिन बताया नियम टूटता है" }, x: 70, y: 46, size: 4.5, rot: -3,
-                  tall: { x: 50, y: 85, size: 3.8 }, square: { x: 64, y: 44, size: 3.1 } }
+                  tall: { x: 50, y: 80, size: 3.8 }, square: { x: 66, y: 41, size: 3.3 } }
             fx:
               - { fx: quake, line: 3, word: { en: can break, hi: तोड़ सकता }, after: 0.25, amt: 0.6 }
             shade:
@@ -456,15 +456,15 @@ chapters:
                   tall: { y: 94, h: 30 }, square: { y: 98, h: 30 } }
             words:
               - { kind: card, line: 0, word: { en: Two versions, hi: दो वर्शन }, icon: scroll-text, text: { en: "Version A: “Welcome to Sunrise Holidays”", hi: "वर्शन A: “Sunrise Holidays में स्वागत है”" }, x: 24, y: 34, w: 52, size: 3.8,
-                  tall: { x: 50, y: 30, w: 84, size: 3.8 }, square: { x: 26, y: 26, w: 48, size: 3.4 } }
+                  tall: { x: 50, y: 30, w: 84, size: 3.8 }, square: { x: 26, y: 26, w: 46, size: 3.1 } }
               - { kind: card, line: 0, word: { en: Two versions, hi: दो वर्शन }, after: 0.3, icon: scroll-text, text: { en: "Version B: “One clear price”", hi: "वर्शन B: “एक साफ़ दाम”" }, x: 76, y: 34, w: 52, size: 3.8,
-                  tall: { x: 50, y: 41, w: 84, size: 3.8 }, square: { x: 74, y: 26, w: 48, size: 3.4 } }
-              - { kind: count, line: 0, word: { en: one number, hi: एक आँकड़ा }, to: 9, dur: 1.4, label: { en: "WhatsApp messages", hi: "व्हाट्सऐप मैसेज" }, x: 24, y: 58,
-                  tall: { x: 26, y: 54 }, square: { x: 26, y: 50 } }
-              - { kind: count, line: 0, word: { en: one number, hi: एक आँकड़ा }, after: 0.3, to: 16, dur: 1.8, label: { en: "WhatsApp messages", hi: "व्हाट्सऐप मैसेज" }, x: 76, y: 58,
-                  tall: { x: 74, y: 54 }, square: { x: 74, y: 50 } }
+                  tall: { x: 50, y: 41, w: 84, size: 3.8 }, square: { x: 74, y: 26, w: 46, size: 3.1 } }
+              - { kind: count, line: 0, word: { en: one number, hi: एक आँकड़ा }, to: 9, dur: 1.4, label: { en: "messages", hi: "मैसेज" }, x: 24, y: 58,
+                  tall: { x: 26, y: 54 }, square: { x: 26, y: 53 } }
+              - { kind: count, line: 0, word: { en: one number, hi: एक आँकड़ा }, after: 0.3, to: 16, dur: 1.8, label: { en: "messages", hi: "मैसेज" }, x: 76, y: 58,
+                  tall: { x: 74, y: 54 }, square: { x: 74, y: 53 } }
               - { kind: stamp, style: board, tone: gold, line: 1, word: { en: wins, hi: जीतता }, text: { en: "B wins", hi: "B जीता" }, x: 76, y: 82, size: 5.9,
-                  tall: { x: 74, y: 72, size: 4.4 }, square: { x: 74, y: 74, size: 4.4 } }
+                  tall: { x: 74, y: 72, size: 4.4 }, square: { x: 80, y: 78, size: 4 } }
               - { kind: line, line: 1, word: { en: liked the other, hi: दूसरा ज़्यादा }, text: { en: "Your taste does not vote", hi: "आपकी पसंद वोट नहीं करती" }, x: 50, y: 16, size: 5.4,
                   tall: { y: 19, size: 4.6 }, square: { y: 12, size: 4.6 } }
             fx:

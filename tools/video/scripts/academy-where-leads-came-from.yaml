@@ -83,12 +83,12 @@ chapters:
               - { art: icon-search, x: 50, y: 70, h: 22, line: 0, word: { en: Google listing, hi: गूगल लिस्टिंग }, enter: pop, idle: float, acts: [{ do: hop, line: 1, word: { en: really, hi: असल में }, after: 0.3, amt: 4 }],
                   tall: { x: 50, y: 70, h: 20 }, square: { x: 50, y: 74, h: 20 } }
             words:
-              - { kind: count, line: 0, word: { en: sixty thousand, hi: साठ हज़ार }, to: 60000, prefix: "₹", dur: 1.4, label: { en: "for May", hi: "मई के लिए" }, x: 50, y: 24,
-                  tall: { y: 28 }, square: { y: 26 } }
-              - { kind: line, line: 0, word: { en: three places, hi: तीन जगहें }, text: { en: "Three places working for you", hi: "आपके लिए काम करती तीन जगहें" }, x: 50, y: 40, size: 5, until: { line: 1, after: -0.2 },
+              - { kind: count, line: 0, word: { en: sixty thousand, hi: साठ हज़ार }, to: 60000, prefix: "₹", dur: 1.4, label: { en: "for May", hi: "मई के लिए" }, x: 50, y: 21,
+                  tall: { y: 28 }, square: { y: 24 } }
+              - { kind: line, line: 0, word: { en: three places, hi: तीन जगहें }, text: { en: "Three places working for you", hi: "आपके लिए काम करती तीन जगहें" }, x: 50, y: 41, size: 5, until: { line: 1, after: -0.2 },
                   tall: { y: 44, size: 4.8 }, square: { y: 42, size: 4.4 } }
-              - { kind: line, line: 1, word: { en: really, hi: असल में }, text: { en: "Where from, really?", hi: "असल में कहाँ से?" }, x: 50, y: 34, size: 6.4,
-                  tall: { y: 44, size: 6 }, square: { y: 42, size: 6.0 } }
+              - { kind: line, line: 1, word: { en: really, hi: असल में }, text: { en: "Where from, really?", hi: "असल में कहाँ से?" }, x: 50, y: 41.5, size: 6.4,
+                  tall: { y: 44, size: 6 }, square: { y: 43.5, size: 6.0 } }
             fx:
               - { fx: coins, line: 1, word: { en: next rupee, hi: अगला रुपया }, from: [50, 88], to: [18, 74], n: 12, dur: 1.2, arc: 14, tall: { from: [50, 90], to: [20, 68] }, square: { from: [50, 90], to: [18, 74] } }
               - { fx: coins, line: 1, word: { en: next rupee, hi: अगला रुपया }, after: 0.3, from: [50, 88], to: [82, 74], n: 12, dur: 1.2, arc: 14, tall: { from: [50, 90], to: [80, 68] }, square: { from: [50, 90], to: [82, 74] } }
@@ -124,14 +124,14 @@ chapters:
                   tall: { x: 78, y: 90, h: 10 }, square: { x: 86, y: 92, h: 12 } }
             words:
               - { kind: count, line: 0, word: { en: Fourteen, hi: चौदह }, to: 14, dur: 0.8, label: { en: "Instagram link", hi: "इंस्टाग्राम लिंक" }, x: 14, y: 46,
-                  tall: { x: 30, y: 30 }, square: { x: 30, y: 24 } }
+                  tall: { x: 25, y: 30 }, square: { x: 25, y: 24 } }
               - { kind: count, line: 1, word: { en: Nine, hi: नौ }, to: 9, dur: 0.6, label: { en: "WhatsApp messages", hi: "WhatsApp मैसेज" }, x: 38, y: 46,
-                  tall: { x: 70, y: 30 }, square: { x: 70, y: 24 } }
+                  tall: { x: 72, y: 30 }, square: { x: 72, y: 24 } }
               - { kind: count, line: 2, word: { en: Five, hi: पाँच }, to: 5, dur: 0.5, label: { en: "Google listing", hi: "गूगल लिस्टिंग" }, x: 62, y: 46,
-                  tall: { x: 30, y: 50 }, square: { x: 30, y: 54 } }
+                  tall: { x: 25, y: 50 }, square: { x: 25, y: 54 } }
               - { kind: count, line: 3, word: { en: twelve, hi: बारह }, to: 12, dur: 0.8, label: { en: "unknown", hi: "पता नहीं" }, x: 86, y: 46,
-                  tall: { x: 70, y: 50 }, square: { x: 70, y: 54 } }
-              - { kind: stamp, style: ribbon, tone: gold, line: 3, word: { en: Not zero, hi: न शून्य }, text: { en: "Unknown is not zero", hi: "पता नहीं ≠ शून्य" }, x: 60, y: 72, size: 5.4, rot: -3,
+                  tall: { x: 72, y: 50 }, square: { x: 72, y: 54 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 3, word: { en: Not zero, hi: न शून्य }, text: { en: "Unknown is not zero", hi: "पता नहीं, पर शून्य नहीं" }, x: 60, y: 72, size: 5.4, rot: -3,
                   tall: { x: 50, y: 66, size: 4.9 }, square: { x: 50, y: 74, size: 4.0 } }
             fx:
               - { fx: spot, line: 3, word: { en: most useful, hi: सबसे काम }, at: [86, 80], size: 36, tall: { at: [78, 80], size: 40 } }
@@ -319,16 +319,16 @@ chapters:
               - { art: icon-sparkles, x: 60, y: 80, h: 26, line: 0, word: { en: reaches for, hi: आँकड़ा दे }, enter: pop, idle: float, acts: [{ do: leave, line: 0, word: { en: you see this, hi: यह दिखता }, to: right }],
                   tall: { x: 66, y: 76, h: 22 }, square: { x: 62, y: 80, h: 22 } }
             words:
-              - { kind: card, line: 0, word: { en: reaches for, hi: आँकड़ा दे }, icon: sparkles, text: { en: "62%?", hi: "62%?" }, x: 60, y: 44, w: 30, size: 7, until: { line: 0, word: { en: you see this, hi: यह दिखता }, after: -0.2 },
-                  tall: { x: 66, y: 44, w: 40, size: 7 }, square: { x: 62, y: 44, w: 28, size: 6 } }
+              - { kind: card, line: 0, word: { en: reaches for, hi: आँकड़ा दे }, icon: sparkles, text: { en: "62%?", hi: "62%?" }, x: 60, y: 44, w: 40, size: 7, until: { line: 0, word: { en: you see this, hi: यह दिखता }, after: -0.2 },
+                  tall: { x: 66, y: 44, w: 40, size: 7 }, square: { x: 62, y: 44, w: 36, size: 6 } }
               - { kind: bubble, line: 0, word: { en: instead, hi: यह दिखता }, after: 0.3, side: left, text: { en: "“My answer had a number I could not check against your data,", hi: "“मेरे जवाब में एक आँकड़ा था जिसे मैं आपके डेटा से जाँच नहीं सका," }, x: 58, y: 30, w: 66, size: 4.6, until: { line: 0, word: { en: so I did not, hi: इसलिए मैंने }, after: -0.1 },
                   tall: { x: 50, y: 28, w: 84, size: 4.4 }, square: { x: 58, y: 26, w: 64, size: 4 } }
               - { kind: bubble, line: 0, word: { en: so I did not, hi: इसलिए मैंने }, side: left, text: { en: "so I did not show it.”", hi: "इसलिए मैंने उसे नहीं दिखाया।”" }, x: 58, y: 30, w: 50, size: 5,
                   tall: { x: 50, y: 28, w: 70, size: 4.8 }, square: { x: 58, y: 26, w: 50, size: 4.4 } }
-              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: did not show it, hi: नहीं दिखाया }, after: 0.3, text: { en: "Held back", hi: "रोक लिया" }, x: 60, y: 54, size: 6.9, rot: -3,
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: did not show it, hi: नहीं दिखाया }, after: 0.3, text: { en: "Held back", hi: "रोक लिया" }, x: 60, y: 57, size: 6.9, rot: -3,
                   tall: { x: 50, y: 48, size: 6.0 }, square: { x: 60, y: 52, size: 5.2 } }
             fx:
-              - { fx: burst, line: 0, word: { en: did not show it, hi: नहीं दिखाया }, after: 0.4, at: [60, 54], size: 36, over: true, tall: { at: [50, 48] }, square: { at: [60, 52] } }
+              - { fx: burst, line: 0, word: { en: did not show it, hi: नहीं दिखाया }, after: 0.4, at: [60, 57], size: 36, over: true, tall: { at: [50, 48] }, square: { at: [60, 52] } }
             shade:
               - { side: top, amt: 0.4, reach: 45 }
         say:
@@ -349,7 +349,7 @@ chapters:
               - { art: director-chair, x: 18, y: 98, h: 32, line: 1, after: -0.2, enter: fade, acts: [{ do: hop, line: 1, word: { en: that standard, hi: कसौटी }, amt: 3 }],
                   tall: { x: 20, y: 97, h: 20 }, square: { x: 16, y: 98, h: 24 } }
             words:
-              - { kind: card, line: 0, after: 0.1, icon: sparkles, text: { en: "A number no tool gave", hi: "बिना टूल का आँकड़ा" }, x: 40, y: 40, w: 50, size: 4.8, until: { line: 1, after: -0.2 },
+              - { kind: card, line: 0, after: 0.1, icon: sparkles, text: { en: "A number no tool gave", hi: "बिना टूल का आँकड़ा" }, x: 40, y: 34, w: 50, size: 4.8, until: { line: 1, after: -0.2 },
                   tall: { x: 50, y: 36, w: 76 }, square: { x: 40, y: 38, w: 46, size: 4.2 } }
               - { kind: stamp, style: board, line: 0, word: { en: never reaches, hi: पहुँचता ही नहीं }, after: 0.15, text: { en: "Stopped", hi: "रुक गया" }, x: 40, y: 58, size: 7.4,
                   tall: { x: 50, y: 54, size: 5.9 }, square: { x: 40, y: 58, size: 5.2 } }
@@ -473,7 +473,7 @@ chapters:
             words:
               - { kind: line, line: 0, word: { en: No trace, hi: निशान नहीं }, text: { en: "No trace, no credit", hi: "निशान नहीं, क्रेडिट नहीं" }, x: 50, y: 40, size: 6.4, until: { line: 0, word: { en: And unknown, hi: और पता नहीं }, after: -0.2 },
                   tall: { y: 40, size: 6 }, square: { y: 40, size: 6.0 } }
-              - { kind: line, line: 0, word: { en: And unknown, hi: और पता नहीं }, text: { en: "Unknown is not zero", hi: "पता नहीं ≠ शून्य" }, accent: { en: not zero, hi: शून्य }, x: 50, y: 40, size: 7, until: { line: 1, after: -0.2 },
+              - { kind: line, line: 0, word: { en: And unknown, hi: और पता नहीं }, text: { en: "Unknown is not zero", hi: "पता नहीं, पर शून्य नहीं" }, accent: { en: not zero, hi: शून्य }, x: 50, y: 40, size: 7, until: { line: 1, after: -0.2 },
                   tall: { y: 40, size: 6.4 }, square: { y: 40, size: 5.6 } }
               - { kind: line, line: 1, after: 0.1, text: { en: "Next: one goal, two kinds of email", hi: "आगे: लक्ष्य एक, ईमेल दो तरह के" }, accent: { en: two kinds, hi: दो तरह }, x: 50, y: 38, size: 6.4, w: 110,
                   tall: { y: 36, w: 86, size: 6 }, square: { y: 36, w: 80, size: 5.2 } }

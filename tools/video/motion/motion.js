@@ -607,14 +607,16 @@
     if (body) fitBody(body, last);
     balance();
   }
-  // An acted scene's words are put where the script says, by their middle or by an edge.
+  // An acted scene's words are put where the script says, by their middle or by an edge. Their own
+  // size counts, not the room they take up when tilted: a tilted ribbon stood higher than a
+  // straight one beside it.
   function fitStory() {
     for (const e of root.querySelectorAll(".hud[data-at]")) {
-      const r = e.getBoundingClientRect(), at = e.dataset.at;
-      const dx = at.includes("left") ? 0 : at.includes("right") ? r.width : r.width / 2;
-      const dy = at.includes("top") ? 0 : at.includes("bottom") ? r.height : r.height / 2;
-      e.style.left = `${Math.round(r.left - dx)}px`;
-      e.style.top = `${Math.round(r.top - dy)}px`;
+      const w = e.offsetWidth, h = e.offsetHeight, at = e.dataset.at;
+      const dx = at.includes("left") ? 0 : at.includes("right") ? w : w / 2;
+      const dy = at.includes("top") ? 0 : at.includes("bottom") ? h : h / 2;
+      e.style.left = `${Math.round(parseFloat(e.style.left) - dx)}px`;
+      e.style.top = `${Math.round(parseFloat(e.style.top) - dy)}px`;
     }
   }
   function fitBody(body, last) {

@@ -33,7 +33,7 @@ chapters:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
               - { art: chatbot-happy, x: 84, y: 97, h: 56, enter: fade, front: true, acts: [{ do: hop, line: 1, word: { en: The price, hi: दाम }, amt: 6 }, { do: swap, line: 2, word: { en: Nine mention, hi: नौ में }, after: 0.2, art: chatbot-worried }, { do: shake, line: 2, word: { en: Nine mention, hi: नौ में }, after: 0.3 }],
-                  tall: { x: 74, y: 90, h: 40 }, square: { x: 84, y: 98, h: 44 } }
+                  tall: { x: 74, y: 90, h: 40 }, square: { x: 87, y: 98, h: 36 } }
             words:
               - { kind: bubble, line: 0, word: { en: complain, hi: शिकायत }, after: -0.6, side: left, text: { en: "“What do customers complain about most?”", hi: "“ग्राहकों की सबसे बड़ी शिकायत क्या है?”" }, x: 36, y: 30, w: 56, size: 5.4, dur: 1.0, dots: 0.15, until: { line: 2, after: -0.3 },
                   tall: { x: 50, y: 26, w: 84, size: 5.2 }, square: { x: 38, y: 24, w: 62, size: 4.4 } }
@@ -49,9 +49,9 @@ chapters:
                   tall: { x: 50, y: 30, size: 4.3 }, square: { x: 50, y: 30, size: 3.4 } }
             fx:
               - { fx: posts, line: 2, word: { en: Forty-six, hi: छियालीस }, after: -0.2, n: 23, cols: 5, dur: 1.4, from: [50, 70], wall: [4, 46, 46, 34], keep: 9,
-                  tall: { cols: 4, wall: [4, 40, 54, 30] }, square: { cols: 4, wall: [4, 42, 48, 34] } }
-              - { fx: posts, line: 2, word: { en: Nine mention, hi: नौ में }, after: -0.2, n: 5, cols: 2, dur: 0.8, from: [64, 70], wall: [56, 64, 14, 18],
-                  tall: { cols: 2, wall: [62, 48, 20, 16] }, square: { cols: 2, wall: [56, 62, 16, 18] } }
+                  tall: { cols: 4, wall: [4, 40, 54, 30] }, square: { cols: 4, wall: [3, 42, 44, 34] } }
+              - { fx: posts, line: 2, word: { en: Nine mention, hi: नौ में }, after: -0.2, n: 5, cols: 3, dur: 0.8, from: [64, 70], wall: [54, 57.4, 17, 22.6],
+                  tall: { wall: [62, 55, 27, 15] }, square: { wall: [50, 59, 21, 17] } }
             shade:
               - { side: top, amt: 0.45, reach: 55 }
         say:
@@ -79,7 +79,7 @@ chapters:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
               - { art: icon-archive, x: 50, y: 88, h: 32, enter: pop, acts: [{ do: hop, line: 0, word: { en: app problems, hi: ऐप की }, amt: 5 }, { do: shake, line: 3, word: { en: opens, hi: खुलती }, amt: 0.8 }],
-                  tall: { x: 50, y: 78, h: 24 }, square: { x: 50, y: 92, h: 24 } }
+                  tall: { x: 50, y: 78, h: 24 }, square: { x: 50, y: 95, h: 21 } }
             words:
               - { kind: card, line: 0, word: { en: app problems, hi: ऐप की }, after: -0.2, icon: notebook-pen, text: { en: "App problems", hi: "ऐप की दिक़्क़तें" }, x: 50, y: 51, w: 52, size: 5.2, until: { line: 3, after: -0.3 },
                   tall: { x: 50, y: 56, w: 60, size: 5 }, square: { x: 50, y: 58, w: 44, size: 4.6 } }
@@ -92,11 +92,11 @@ chapters:
               - { kind: line, line: 3, word: { en: Every count, hi: हर गिनती }, after: -0.2, text: { en: "Every count opens to its messages", hi: "हर गिनती अपने मैसेज तक खुलती है" }, accent: { en: opens, hi: खुलती }, x: 50, y: 24, w: 86, size: 7,
                   tall: { x: 50, y: 26, w: 86, size: 6.4 }, square: { x: 50, y: 22, w: 86, size: 5.6 } }
               - { kind: line, line: 3, word: { en: only an opinion, hi: बस एक राय }, after: 0.05, text: { en: "Cannot open it? An opinion", hi: "खोल नहीं सकते? बस राय" }, accent: { en: "Cannot open it? An opinion", hi: "खोल नहीं सकते? बस राय" }, x: 21, y: 64, size: 5.6, w: 34,
-                  tall: { x: 50, y: 61, size: 4.2 , w: 84}, square: { x: 50, y: 63, size: 4.2 , w: 84} }
+                  tall: { x: 50, y: 61, size: 4.2 , w: 84}, square: { x: 50, y: 67.5, size: 4.2 , w: 84} }
             fx:
               - { fx: posts, line: 3, word: { en: opens, hi: खुलती }, after: -0.1, n: 12, cols: 6, dur: 1.0, from: [50, 76], wall: [10, 36, 80, 30], keep: 5, choose: { line: 3, word: { en: opens, hi: खुलती }, after: 0.8 }, hold: [50, 52], big: 18,
                   post: { art: icon-smartphone, text: { en: "“App stuck at\npayment. Twice!”", hi: "“पेमेंट पर ऐप\nदो बार अटका!”" }, size: 96 },
-                  tall: { cols: 4, wall: [8, 34, 84, 22], hold: [50, 48], big: 26 }, square: { cols: 6, wall: [8, 32, 84, 28], hold: [50, 50], big: 22 } }
+                  tall: { cols: 4, wall: [8, 34, 84, 22], hold: [50, 48], big: 26 }, square: { cols: 6, wall: [8, 32, 84, 28], hold: [50, 46], big: 20 } }
             shade:
               - { side: top, amt: 0.5, reach: 60 }
         say:
@@ -333,23 +333,23 @@ chapters:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
               - { art: chatbot-worried, x: 88, y: 97, h: 40, line: 1, word: { en: smallest bar, hi: सबसे छोटा }, after: -0.4, enter: right, acts: [{ do: shake, line: 1, word: { en: smallest bar, hi: सबसे छोटा }, after: 0.1 }],
-                  tall: { x: 82, y: 92, h: 30 }, square: { x: 88, y: 98, h: 32 } }
+                  tall: { x: 80, y: 96, h: 24 }, square: { x: 90, y: 98, h: 26 } }
             words:
               - { kind: count, line: 0, word: { en: forty-six, hi: छियालीस }, after: -0.3, to: 46, dur: 1.0, label: { en: "App problems", hi: "ऐप की दिक़्क़तें" }, accent: { en: App problems, hi: ऐप की दिक़्क़तें }, x: 20, y: 30,
-                  tall: { x: 28, y: 26 }, square: { x: 18, y: 24 } }
+                  tall: { x: 28, y: 26 }, square: { x: 19, y: 24 } }
               - { kind: count, line: 0, word: { en: twenty-one, hi: इक्कीस }, after: -0.3, to: 21, dur: 0.8, label: { en: "Refund delays", hi: "रिफ़ंड में देरी" }, x: 48, y: 30,
-                  tall: { x: 72, y: 26 }, square: { x: 50, y: 24 } }
+                  tall: { x: 72, y: 26 }, square: { x: 53.5, y: 24 } }
               - { kind: count, line: 0, word: { en: Price, hi: दाम, }, after: -0.2, to: 9, dur: 0.5, label: { en: "Price", hi: "दाम" }, x: 74, y: 30,
-                  tall: { x: 50, y: 42 }, square: { x: 82, y: 24 } }
+                  tall: { x: 50, y: 42 }, square: { x: 86, y: 24 } }
               - { kind: line, line: 1, word: { en: five times, hi: पाँच गुना }, after: 0.05, text: { en: "Five times “price”", hi: "“दाम” से पाँच गुना" }, accent: { en: "Five times “price”", hi: "“दाम” से पाँच गुना" }, x: 30, y: 50, size: 7.3, w: 54,
                   tall: { x: 50, y: 56, size: 5.9 , w: 84}, square: { x: 32, y: 44, size: 5.5 , w: 58} }
             fx:
               - { fx: posts, line: 0, word: { en: forty-six, hi: छियालीस }, after: -0.2, n: 23, cols: 3, dur: 1.2, from: [20, 90], wall: [8, 58, 24, 34],
-                  tall: { cols: 3, wall: [6, 66, 28, 14] }, square: { cols: 3, wall: [6, 56, 28, 36] } }
-              - { fx: posts, line: 0, word: { en: twenty-one, hi: इक्कीस }, after: -0.2, n: 10, cols: 3, dur: 0.9, from: [48, 90], wall: [36, 74, 24, 18],
-                  tall: { cols: 3, wall: [36, 70, 28, 8] }, square: { cols: 3, wall: [36, 70, 28, 22] } }
-              - { fx: posts, line: 0, word: { en: Price, hi: "दाम," }, after: -0.1, n: 4, cols: 3, dur: 0.6, from: [74, 90], wall: [62, 86, 24, 6],
-                  tall: { cols: 3, wall: [66, 74, 26, 4] }, square: { cols: 3, wall: [64, 84, 22, 8] } }
+                  tall: { cols: 3, wall: [6, 66, 28, 14] }, square: { cols: 3, wall: [3, 56, 24, 36] } }
+              - { fx: posts, line: 0, word: { en: twenty-one, hi: इक्कीस }, after: -0.2, n: 10, cols: 6, dur: 0.9, from: [48, 90], wall: [36, 75, 24, 17],
+                  tall: { wall: [36, 73, 28, 7] }, square: { cols: 5, wall: [30, 77.6, 24, 14.4] } }
+              - { fx: posts, line: 0, word: { en: Price, hi: "दाम," }, after: -0.1, n: 4, cols: 6, dur: 0.6, from: [74, 90], wall: [62, 83.5, 24, 8.5],
+                  tall: { wall: [66, 76.5, 28, 3.5] }, square: { cols: 5, wall: [57, 84.8, 24, 7.2] } }
               - { fx: quake, line: 1, word: { en: smallest bar, hi: सबसे छोटा }, after: 0.08, amt: 0.7 }
             shade:
               - { side: top, amt: 0.45, reach: 55 }

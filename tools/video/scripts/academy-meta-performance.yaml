@@ -52,7 +52,7 @@ chapters:
               - { kind: count, line: 1, word: { en: eleven, hi: ग्यारह }, to: 11, dur: 0.7, tone: good, label: { en: "families paid, says your order book", hi: "परिवारों ने पैसे दिए, आपकी ऑर्डर बुक" }, accent: { en: your order book, hi: आपकी ऑर्डर बुक }, x: 50, y: 78,
                   tall: { x: 50, y: 60 }, square: { x: 50, y: 80 } }
               - { kind: stamp, line: 1, word: { en: twice, hi: दो बार }, after: 0.05, text: { en: "Counted twice", hi: "दो बार गिना" }, x: 76, y: 20, size: 6.4, rot: -6,
-                  tall: { x: 50, y: 76, size: 5.6 }, square: { x: 68, y: 14, size: 4.8 } }
+                  tall: { x: 50, y: 76, size: 5.6 }, square: { x: 50, y: 57, size: 4.4 } }
             fx:
               - { fx: burst, line: 0, word: { en: Sixteen, hi: सोलह }, after: 0.3, at: [50, 78], size: 30, tall: { at: [50, 80] }, square: { at: [50, 80] } }
               - { fx: burst, on_set: true, line: 1, word: { en: twice, hi: दो बार }, after: 0.05, at: [51.6, 40.6], size: 30, over: true }
@@ -160,12 +160,12 @@ chapters:
                   tall: { x: 50, y: 30, w: 80, size: 6.2 }, square: { x: 54, y: 32, w: 62, size: 5 } }
               - { kind: card, line: 2, word: { en: two hours, hi: दो घंटे }, icon: alarm-clock, text: { en: "Two hours a week", hi: "हफ़्ते में दो घंटे" }, x: 56, y: 22, w: 62, size: 5,
                   tall: { x: 50, y: 22, w: 76, size: 4.6 }, square: { x: 56, y: 20, w: 54, size: 4 } }
-              - { kind: stamp, style: board, tone: good, line: 2, word: { en: Keep, hi: चलने दें }, text: { en: "Keep", hi: "चलने दें" }, x: 38, y: 46, size: 5.0,
-                  tall: { x: 26, y: 38, size: 4.6 }, square: { x: 34, y: 42, size: 3.8 } }
-              - { kind: stamp, style: board, line: 2, word: { en: fix, hi: सुधारें }, text: { en: "Fix", hi: "सुधारें" }, x: 56, y: 52, size: 5.0,
-                  tall: { x: 50, y: 46, size: 4.6 }, square: { x: 58, y: 54, size: 3.8 } }
-              - { kind: stamp, style: board, line: 2, word: { en: pause, hi: रोकें }, text: { en: "Pause", hi: "रोकें" }, x: 74, y: 46, size: 5.0,
-                  tall: { x: 74, y: 38, size: 4.6 }, square: { x: 80, y: 42, size: 3.8 } }
+              - { kind: stamp, style: board, tone: good, line: 2, word: { en: Keep, hi: चलने दें }, text: { en: "Keep", hi: "चलने दें" }, x: 38, y: 43, size: 5.0,
+                  tall: { x: 22, y: 40, size: 4.6 }, square: { x: 40, y: 43, size: 3.8 } }
+              - { kind: stamp, style: board, line: 2, word: { en: fix, hi: सुधारें }, text: { en: "Fix", hi: "सुधारें" }, x: 55.3, y: 43, size: 5.0,
+                  tall: { x: 52, y: 40, size: 4.6 }, square: { x: 60.2, y: 43, size: 3.8 } }
+              - { kind: stamp, style: board, line: 2, word: { en: pause, hi: रोकें }, text: { en: "Pause", hi: "रोकें" }, x: 74, y: 43, size: 5.0,
+                  tall: { x: 78, y: 40, size: 4.6 }, square: { x: 82, y: 43, size: 3.8 } }
             fx:
               - { fx: confetti, line: 0, word: { en: Forty thousand, hi: चालीस हज़ार }, after: 0.5, at: [50, 30], n: 90, over: true }
               - { fx: spot, line: 1, word: { en: How many, hi: कितनों ने }, at: [82, 72], size: 30, until: { line: 2 }, tall: { at: [74, 70] }, square: { at: [82, 78] } }
@@ -203,15 +203,15 @@ chapters:
               - { kind: stamp, style: ribbon, line: 0, word: { en: Nothing more, hi: ज़्यादा कुछ नहीं }, text: { en: "Nothing more", hi: "इससे ज़्यादा नहीं" }, x: 22, y: 40, size: 5.0, rot: -3, until: { line: 1, after: -0.2 },
                   tall: { x: 50, y: 56, size: 4.6 }, square: { x: 22, y: 44, size: 3.8 } }
               - { kind: card, line: 1, word: { en: clicked, hi: क्लिक }, icon: target, text: { en: "2 · Clicked", hi: "2 · क्लिक" }, note: { en: "Cost per click: is the ad pulling?", hi: "हर क्लिक की क़ीमत: विज्ञापन खींच रहा है?" }, x: 50, y: 42, w: 44, size: 4.2, until: { line: 2, word: { en: booked, hi: बुकिंग }, after: 0.6 },
-                  tall: { x: 50, y: 34, w: 84, size: 4.4 }, square: { x: 50, y: 43, w: 32, size: 3.3 } }
+                  tall: { x: 50, y: 34, w: 84, size: 4.4 }, square: { x: 46, y: 41, w: 36, size: 3.3 } }
               - { kind: card, line: 2, word: { en: booked, hi: बुकिंग }, icon: receipt, text: { en: "3 · Booked", hi: "3 · बुकिंग" }, note: { en: "Counted from your own orders", hi: "आपके अपने ऑर्डर से गिनी गई" }, accent: { en: Booked, hi: बुकिंग }, x: 80, y: 22, w: 44, size: 4.2,
-                  tall: { x: 50, y: 22, w: 84, size: 4.4 }, square: { x: 82, y: 22, w: 32, size: 3.3 } }
+                  tall: { x: 50, y: 22, w: 84, size: 4.4 }, square: { x: 79, y: 22, w: 36, size: 3.3 } }
               - { kind: stamp, style: ribbon, line: 2, word: { en: Never, hi: कभी नहीं }, text: { en: "Never the platform's report", hi: "प्लैटफ़ॉर्म की रिपोर्ट से कभी नहीं" }, x: 56, y: 64, size: 5.0, rot: -3,
                   tall: { x: 50, y: 58, size: 4.6 }, square: { x: 62, y: 64, size: 3.8 } }
             fx:
               - { fx: arrow, line: 1, word: { en: clicked, hi: क्लिक }, after: -0.2, from: [26, 56], to: [42, 46], tall: { from: [20, 52], to: [40, 40] }, square: { from: [24, 58], to: [42, 48] } }
-              - { fx: arrow, line: 2, word: { en: booked, hi: बुकिंग }, after: -0.2, from: [58, 38], to: [74, 28], tall: { from: [60, 40], to: [76, 28] }, square: { from: [58, 38], to: [76, 28] } }
-              - { fx: burst, line: 2, word: { en: own orders, hi: अपने ऑर्डर }, after: 0.2, at: [80, 22], size: 30, tall: { at: [50, 22] }, square: { at: [82, 22] } }
+              - { fx: arrow, line: 2, word: { en: booked, hi: बुकिंग }, after: -0.2, from: [58, 38], to: [74, 28], tall: { from: [60, 40], to: [76, 28] }, square: { from: [48, 34], to: [61, 24] } }
+              - { fx: burst, line: 2, word: { en: own orders, hi: अपने ऑर्डर }, after: 0.2, at: [80, 22], size: 30, tall: { at: [50, 22] }, square: { at: [77, 22] } }
             shade:
               - { side: top, line: 0, amt: 0.4, reach: 55 }
         say:
@@ -419,18 +419,18 @@ chapters:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
               - { art: inspector, x: 50, y: 97, h: 48, acts: [{ do: hop, line: 0, word: { en: set at launch, hi: लॉन्च पर }, amt: 4 }, { do: hop, line: 1, word: { en: missing, hi: ग़ायब }, amt: 4 }, { do: hop, line: 2, word: { en: own orders, hi: अपने ऑर्डर }, amt: 4 }, { do: shake, line: 3, word: { en: push back, hi: सवाल उठाइए }, amt: 1 }, { do: shake, line: 4, word: { en: stop reading, hi: पढ़ना }, amt: 1.2 }],
-                  tall: { x: 50, y: 86, h: 44 }, square: { x: 50, y: 98, h: 30 } }
+                  tall: { x: 50, y: 86, h: 38 }, square: { x: 50, y: 98, h: 26 } }
             words:
               - { kind: stamp, style: ribbon, line: 0, word: { en: set at launch, hi: लॉन्च पर }, tone: good, text: { en: "Yardstick set at launch", hi: "लॉन्च पर तय पैमाना" }, x: 26, y: 22, size: 4.6,
-                  tall: { x: 50, y: 21, size: 4.6 }, square: { x: 50, y: 15, size: 3.6 } }
+                  tall: { x: 50, y: 21, size: 4.6 }, square: { x: 50, y: 15, size: 3.4 } }
               - { kind: stamp, style: ribbon, line: 1, word: { en: missing, hi: ग़ायब }, tone: good, text: { en: "Gaps named", hi: "अनुमान और कमियाँ बताईं" }, x: 74, y: 22, size: 4.6,
-                  tall: { x: 50, y: 29, size: 4.6 }, square: { x: 50, y: 25.5, size: 3.6 } }
+                  tall: { x: 50, y: 29, size: 4.6 }, square: { x: 50, y: 25, size: 3.4 } }
               - { kind: stamp, style: ribbon, line: 2, word: { en: own orders, hi: अपने ऑर्डर }, tone: good, text: { en: "Sales from own orders", hi: "अपने ऑर्डर से बिक्री" }, x: 26, y: 40, size: 4.6,
-                  tall: { x: 50, y: 37, size: 4.6 }, square: { x: 50, y: 36, size: 3.6 } }
+                  tall: { x: 50, y: 37, size: 4.6 }, square: { x: 50, y: 35, size: 3.4 } }
               - { kind: stamp, style: ribbon, line: 3, word: { en: push back, hi: सवाल उठाइए }, text: { en: "Reach as proof? Push back", hi: "पहुँच सबूत? सवाल उठाइए" }, x: 74, y: 40, size: 4.6, rot: -3,
-                  tall: { x: 50, y: 47, size: 4.6 }, square: { x: 50, y: 47, size: 3.6 } }
+                  tall: { x: 50, y: 47, size: 4.6 }, square: { x: 50, y: 47, size: 3.4 } }
               - { kind: stamp, style: ribbon, line: 4, word: { en: stop reading, hi: पढ़ना }, text: { en: "Counts added? Stop", hi: "गिनती जोड़ी? रुकिए" }, x: 24, y: 72, size: 5.4, rot: -3,
-                  tall: { x: 50, y: 56, size: 5.0 }, square: { x: 50, y: 58, size: 3.8 } }
+                  tall: { x: 50, y: 56, size: 5.0 }, square: { x: 50, y: 59, size: 3.4 } }
             fx:
               - { fx: burst, line: 0, word: { en: set at launch, hi: लॉन्च पर }, after: 0.3, at: [20, 24], size: 16, tall: { at: [12, 21] }, square: { at: [50, 15] } }
               - { fx: burst, line: 1, word: { en: missing, hi: ग़ायब }, after: 0.3, at: [80, 24], size: 16, tall: { at: [12, 29] }, square: { at: [50, 25.5] } }

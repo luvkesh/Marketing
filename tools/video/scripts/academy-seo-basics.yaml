@@ -320,7 +320,7 @@ chapters:
               - { kind: stamp, line: 0, word: { en: main purpose, hi: मुख्य मक़सद }, after: 0.0, text: { en: "Spam", hi: "स्पैम" }, x: 58, y: 40, size: 10, rot: -5, until: { line: 1, after: -0.2 } }
               - { kind: line, line: 1, word: { en: a person, hi: वह इंसान }, after: -0.2, text: { en: "AI drafts. A person adds what they saw.", hi: "AI ड्राफ़्ट करे। इंसान अपना देखा जोड़े।" }, accent: { en: A person, hi: इंसान }, x: 50, y: 26, w: 120, size: 6.6, until: { line: 2, after: -0.2 } }
             fx:
-              - { fx: posts, line: 0, word: { en: churn out, hi: भरमार }, after: -0.2, n: 40, dur: 1.4, from: [20, 70], gone: { line: 0, word: { en: main purpose, hi: मुख्य मक़सद }, after: -0.5 } }
+              - { fx: posts, line: 0, word: { en: churn out, hi: भरमार }, after: -0.2, n: 48, dur: 1.4, from: [20, 70], gone: { line: 0, word: { en: main purpose, hi: मुख्य मक़सद }, after: -0.5 } }
               - { fx: paint, style: wall, line: 2, word: { en: purpose is, hi: मक़सद है }, after: -0.3, text: { en: "Purpose", hi: "मक़सद" }, tone: gold, at: [50, 36], w: 70, size: 30 }
             shade:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }

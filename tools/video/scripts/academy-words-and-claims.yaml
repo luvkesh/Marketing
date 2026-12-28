@@ -273,7 +273,7 @@ chapters:
               - { art: hero-copywriter, x: 86, y: 97, h: 60, acts: [{ do: tilt, line: 0, word: { en: does nothing, hi: किसी काम }, rot: -6 }, { do: tilt, line: 1, rot: 0 }, { do: hop, line: 3, word: { en: travels, hi: साथ चलती }, amt: 5 }],
                   tall: { x: 86, y: 88, h: 40 }, square: { x: 86, y: 99, h: 48 } }
               - { art: icon-shield-check, x: 38, y: 66, h: 22, line: 1, word: { en: never list, hi: “कभी नहीं” }, after: -0.3, enter: drop, idle: none,
-                  tall: { x: 42, y: 66, h: 14 }, square: { x: 38, y: 68, h: 20 } }
+                  tall: { x: 38, y: 66, h: 14 }, square: { x: 38, y: 68, h: 20 } }
               - { art: icon-badge-check, x: 60, y: 66, h: 22, line: 2, word: { en: proof list, hi: सबूत वाली }, after: -0.3, enter: drop, idle: none, acts: [{ do: hop, line: 3, word: { en: travels, hi: साथ चलती }, after: 0.3, amt: 4 }],
                   tall: { x: 62, y: 66, h: 14 }, square: { x: 60, y: 68, h: 20 } }
               - { art: icon-receipt, x: 74, y: 46, h: 24, line: 3, word: { en: small print, hi: बारीक शर्त }, after: -0.3, enter: pop, idle: none, acts: [{ do: move, line: 3, word: { en: travels, hi: साथ चलती }, after: -0.3, x: 68, y: 66, h: 13, dur: 0.6 }],
@@ -285,11 +285,11 @@ chapters:
               - { kind: stamp, style: ribbon, line: 0, word: { en: does nothing, hi: किसी काम }, text: { en: "Nothing to check", hi: "जाँचने को कुछ नहीं" }, x: 58, y: 57, size: 5.4, rot: 3, until: { line: 1, after: -0.2 },
                   tall: { x: 50, y: 44, size: 5.4 }, square: { x: 56, y: 52, size: 4.3 } }
               - { kind: stamp, style: ribbon, line: 1, word: { en: never list, hi: “कभी नहीं” }, after: 0.1, text: { en: "Never list", hi: "“कभी नहीं” लिस्ट" }, x: 38, y: 74, size: 4.0, rot: -3,
-                  tall: { x: 42, y: 72, size: 3.6 }, square: { x: 34, y: 76, size: 2.7 } }
+                  tall: { x: 36, y: 72, size: 3.0 }, square: { x: 34, y: 76, size: 2.7 } }
               - { kind: line, line: 1, word: { en: Cheapest, hi: सबसे सस्ता }, after: -0.1, text: { en: "Cheapest. Guaranteed. No. 1.", hi: "सबसे सस्ता। गारंटी। नंबर वन।" }, accent: { en: Cheapest. Guaranteed. No. 1., hi: सबसे सस्ता। गारंटी। नंबर वन। }, x: 50, y: 28, w: 110, size: 6, until: { line: 2, after: -0.2 },
                   tall: { x: 50, y: 28, w: 84, size: 6 }, square: { x: 50, y: 24, w: 84, size: 4.8 } }
               - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: proof list, hi: सबूत वाली }, after: 0.1, text: { en: "Proof list", hi: "सबूत वाली लिस्ट" }, x: 60, y: 74, size: 4.0, rot: 3,
-                  tall: { x: 60, y: 80, size: 3.6 }, square: { x: 60, y: 76, size: 2.7 } }
+                  tall: { x: 64, y: 72, size: 3.0 }, square: { x: 60, y: 76, size: 2.7 } }
               - { kind: line, line: 2, word: { en: word for word, hi: शब्द-दर-शब्द }, after: -0.2, text: { en: "Exact words, each with its evidence.", hi: "पक्के शब्द, हर एक सबूत के साथ।" }, accent: { en: its evidence, hi: सबूत के साथ }, x: 50, y: 28, w: 110, size: 6, until: { line: 3, after: -0.2 },
                   tall: { x: 50, y: 28, w: 84, size: 6 }, square: { x: 50, y: 24, w: 84, size: 4.8 } }
               - { kind: line, line: 3, word: { en: travels, hi: साथ चलती }, after: -0.1, text: { en: "The small print travels with it.", hi: "बारीक शर्त उसके साथ चलती है।" }, accent: { en: small print, hi: बारीक शर्त }, x: 50, y: 28, w: 110, size: 6,

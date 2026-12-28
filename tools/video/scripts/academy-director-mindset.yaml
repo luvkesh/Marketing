@@ -205,11 +205,11 @@ chapters:
               - { kind: line, line: 1, word: { en: Which, hi: इनमें }, text: { en: "Which one goes out with your name on it?", hi: "कौन-सी आपके नाम के साथ जाएगी?" }, accent: { en: your name, hi: आपके नाम }, x: 43, y: 83, w: 126, size: 7.6, until: { line: 2, after: -0.15 },
                   tall: { x: 50, y: 71.5, w: 88, size: 7.4 }, square: { x: 38, y: 83, w: 72, size: 5.8 } }
               - { kind: line, line: 2, word: { en: Marketing, hi: मार्केटिंग }, after: -0.1, text: { en: "Marketing director: you", hi: "मार्केटिंग डायरेक्टर: आप" }, accent: { en: you, hi: आप }, x: 43, y: 83, w: 140, size: 10,
-                  tall: { x: 50, y: 71.5, w: 88, size: 8.4 }, square: { x: 40, y: 84, w: 72, size: 8.4 } }
+                  tall: { x: 38, y: 71.5, w: 68, size: 8.4 }, square: { x: 40, y: 84, w: 72, size: 8.4 } }
             fx:
               - { fx: steam, line: 0, after: -3, at: [84.5, 66], tall: { at: [76.5, 76] }, square: { at: [82.5, 71] } }
-              - { fx: posts, line: 0, word: { en: a hundred, hi: सौ }, after: -0.35, n: 84, dur: 2.2, from: [46, 52], wall: [3, 4, 94, 62], keep: 41, choose: { line: 1, word: { en: Which, hi: इनमें }, after: -0.2 }, hold: [50, 34], post: { art: set-road, with: minibus, text: { en: "May trips\nfor the family", hi: "मई की यात्राएँ\nपूरे परिवार के लिए" } }, big: 32, gone: { line: 2, word: { en: Marketing, hi: मार्केटिंग }, after: -0.4 }, 
-                  tall: { n: 48, cols: 8, wall: [3, 13, 94, 32], keep: 20, hold: [50, 32], big: 40 }, square: { n: 50, cols: 10, wall: [2, 3, 96, 50], keep: 24, hold: [50, 32], big: 34 } }
+              - { fx: posts, line: 0, word: { en: a hundred, hi: सौ }, after: -0.35, n: 84, dur: 2.2, from: [46, 52], wall: [3, 4, 94, 62], keep: 41, choose: { line: 1, word: { en: Which, hi: इनमें }, after: -0.2 }, hold: [47, 19.5], post: { art: set-road, with: minibus, text: { en: "May trips\nfor the family", hi: "मई की यात्राएँ\nपूरे परिवार के लिए" } }, big: 27, gone: { line: 2, word: { en: Marketing, hi: मार्केटिंग }, after: -0.4 }, 
+                  tall: { n: 48, cols: 8, wall: [3, 13, 94, 32], keep: 20, hold: [50, 32], big: 40 }, square: { n: 50, cols: 10, wall: [2, 3, 96, 50], keep: 24, hold: [50, 19], big: 25 } }
               - { fx: burst, line: 1, word: { en: Which, hi: इनमें }, after: 0.55, at: [50, 34], size: 36, over: true, tall: { at: [50, 32] }, square: { at: [50, 32] } }
               - { fx: confetti, line: 2, word: { en: that is you, hi: वह आप }, at: [50, 62], n: 110, over: true }
             shade:
@@ -457,12 +457,12 @@ chapters:
             words:
               - { kind: bubble, line: 0, word: { en: Get us, hi: हमें }, after: -0.35, side: left, text: { en: "Get us more bookings!", hi: "हमें ज़्यादा बुकिंग दिलाओ!" }, x: 37, y: 25, w: 78, size: 6.2, dur: 0.9, until: { line: 2, after: -0.1 },
                   tall: { x: 46, y: 25, w: 76, size: 6.4 }, square: { x: 44, y: 22, w: 72, size: 5.8 } }
-              - { kind: line, line: 2, text: { en: "How many?", hi: "कितनी?" }, accent: { en: "How many?", hi: "कितनी?" }, x: 27, y: 28, size: 9.5,
-                  tall: { x: 50, y: 21, size: 11 }, square: { x: 25, y: 18, size: 7.2 } }
+              - { kind: line, line: 2, text: { en: "How many?", hi: "कितनी?" }, accent: { en: "How many?", hi: "कितनी?" }, x: 27, y: 26, size: 9.5,
+                  tall: { x: 50, y: 21, size: 11 }, square: { x: 25, y: 19, size: 7.2 } }
               - { kind: line, line: 2, word: { en: By when, hi: कब तक }, text: { en: "By when?", hi: "कब तक?" }, accent: { en: "By when?", hi: "कब तक?" }, x: 53, y: 42, size: 9.5,
                   tall: { x: 50, y: 29, size: 11 }, square: { x: 52, y: 32, size: 7.2 } }
-              - { kind: line, line: 2, word: { en: For whom, hi: किसके }, text: { en: "For whom?", hi: "किसके लिए?" }, accent: { en: "For whom?", hi: "किसके लिए?" }, x: 76, y: 24, size: 9.5,
-                  tall: { x: 50, y: 37, size: 11 }, square: { x: 76, y: 20, size: 7.2 } }
+              - { kind: line, line: 2, word: { en: For whom, hi: किसके }, text: { en: "For whom?", hi: "किसके लिए?" }, accent: { en: "For whom?", hi: "किसके लिए?" }, x: 76, y: 26, size: 9.5,
+                  tall: { x: 50, y: 37, size: 11 }, square: { x: 76, y: 19, size: 7.2 } }
             fx:
               - { fx: arrow, line: 1, after: 0.0, from: [18, 60], to: [58, 86], size: 22, under: true, arc: 18, tall: { from: [20, 70], to: [60, 78] } }
               - { fx: arrow, line: 1, after: 0.2, from: [18, 60], to: [-14, 20], size: 22, under: true, arc: 2, tall: { from: [20, 70], to: [-14, 40] } }

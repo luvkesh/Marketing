@@ -124,7 +124,7 @@ chapters:
               - { x: 50, y: 52, zoom: 1.04 }
             cast:
               - { art: judge, on_set: true, x: 22, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: removed, hi: हटा दिए }, amt: 4 }, { do: shake, line: 2, word: { en: Notice the words, hi: शब्दों पर }, amt: 1.2 }] }
-              - { art: gavel, x: 40, y: 92, h: 22, line: 0, word: { en: removed, hi: हटा दिए }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+              - { art: gavel, x: 56, y: 92, h: 22, line: 0, word: { en: removed, hi: हटा दिए }, after: -0.3, enter: drop, idle: none, shadow: 1 }
             words:
               - { kind: line, line: 0, word: { en: First click, hi: फ़र्स्ट क्लिक }, after: -0.1, text: { en: "First click", hi: "फ़र्स्ट क्लिक" }, tone: bad, x: 56, y: 24, w: 40, size: 5, until: { line: 1, after: -0.2 } }
               - { kind: line, line: 0, word: { en: linear, hi: लीनियर }, after: -0.1, text: { en: "Linear", hi: "लीनियर" }, tone: bad, x: 80, y: 24, w: 40, size: 5, until: { line: 1, after: -0.2 } }

@@ -259,7 +259,7 @@ chapters:
               - { kind: line, line: 0, after: 0.0, text: { en: "Password, then code", hi: "पासवर्ड, फिर कोड" }, accent: { en: then code, hi: फिर कोड }, x: 50, y: 22, w: 150, size: 9.6, until: { line: 1, after: -0.1 } }
               - { kind: line, line: 1, after: 0.0, text: { en: "More than one way in", hi: "अंदर आने के एक से ज़्यादा तरीके" }, accent: { en: More than one, hi: एक से ज़्यादा }, x: 50, y: 22, w: 160, size: 9.6, until: { line: 2, after: -0.1 } }
               - { kind: line, line: 2, after: 0.0, text: { en: "Lost phone? Support resets it", hi: "फ़ोन खो गया? सहायता रीसेट करती है" }, accent: { en: Support resets it, hi: सहायता रीसेट करती है }, x: 50, y: 22, w: 165, size: 8.6, until: { line: 2, word: { en: Your account, hi: आपका खाता }, after: -0.2 } }
-              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: Your account, hi: आपका खाता }, after: 0.0, text: { en: "Your account stays yours", hi: "आपका खाता आपका ही रहेगा" }, x: 50, y: 22, size: 8, rot: -2 }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: Your account, hi: आपका खाता }, after: 0.0, text: { en: "Your account stays yours", hi: "आपका खाता आपका ही रहेगा" }, x: 50, y: 17, size: 8, rot: -2 }
             fx:
               - { fx: confetti, line: 2, word: { en: Your account, hi: आपका खाता }, after: 0.1, at: [50, 30] }
         say:

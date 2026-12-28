@@ -150,21 +150,21 @@ chapters:
               - { line: 0, word: { en: five levels, hi: पाँच लेवल }, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
             cast:
               - { art: hero-community, x: 12, y: 81.5, h: 36, enter: fade, front: true, shadow: 0.6, acts: [{ do: hop, line: 0, word: { en: Suggest only, hi: Suggest only }, after: 0.1, amt: 5 }, { do: move, line: 1, after: -0.1, x: 31, y: 73.0, dur: 0.8, steps: 1 }, { do: move, line: 2, after: -0.1, x: 50, y: 64.5, dur: 0.8, steps: 1 }, { do: move, line: 3, after: -0.1, x: 69, y: 56.0, dur: 0.8, steps: 1 }, { do: move, line: 4, word: { en: Act within, hi: Act within }, after: -0.5, x: 88, y: 47.5, dur: 0.8, steps: 1 }, { do: hop, line: 4, word: { en: Act within, hi: Act within }, after: 0.5, amt: 5 }],
-                  tall: { x: 80, y: 76.5, h: 30, acts: [{ do: hop, line: 0, word: { en: Suggest only, hi: Suggest only }, after: 0.1, amt: 5 }, { do: move, line: 1, after: -0.1, x: 80, y: 68, dur: 0.8, steps: 1 }, { do: move, line: 2, after: -0.1, x: 80, y: 59.5, dur: 0.8, steps: 1 }, { do: move, line: 3, after: -0.1, x: 80, y: 51, dur: 0.8, steps: 1 }, { do: move, line: 4, word: { en: Act within, hi: Act within }, after: -0.5, x: 80, y: 42.5, dur: 0.8, steps: 1 }, { do: hop, line: 4, word: { en: Act within, hi: Act within }, after: 0.5, amt: 5 }] },
-                  square: { x: 80, y: 95, h: 28, acts: [{ do: hop, line: 0, word: { en: Suggest only, hi: Suggest only }, after: 0.1, amt: 5 }, { do: move, line: 1, after: -0.1, x: 80, y: 83, dur: 0.8, steps: 1 }, { do: move, line: 2, after: -0.1, x: 80, y: 71, dur: 0.8, steps: 1 }, { do: move, line: 3, after: -0.1, x: 80, y: 59, dur: 0.8, steps: 1 }, { do: move, line: 4, word: { en: Act within, hi: Act within }, after: -0.5, x: 80, y: 47, dur: 0.8, steps: 1 }, { do: hop, line: 4, word: { en: Act within, hi: Act within }, after: 0.5, amt: 5 }] } }
+                  tall: { x: 80, y: 76.5, h: 24, acts: [{ do: hop, line: 0, word: { en: Suggest only, hi: Suggest only }, after: 0.1, amt: 5 }, { do: move, line: 1, after: -0.1, x: 80, y: 68, dur: 0.8, steps: 1 }, { do: move, line: 2, after: -0.1, x: 80, y: 59.5, dur: 0.8, steps: 1 }, { do: move, line: 3, after: -0.1, x: 80, y: 51, dur: 0.8, steps: 1 }, { do: move, line: 4, word: { en: Act within, hi: Act within }, after: -0.5, x: 80, y: 42.5, dur: 0.8, steps: 1 }, { do: hop, line: 4, word: { en: Act within, hi: Act within }, after: 0.5, amt: 5 }] },
+                  square: { x: 80, y: 95, h: 23, acts: [{ do: hop, line: 0, word: { en: Suggest only, hi: Suggest only }, after: 0.1, amt: 5 }, { do: move, line: 1, after: -0.1, x: 80, y: 83, dur: 0.8, steps: 1 }, { do: move, line: 2, after: -0.1, x: 80, y: 71, dur: 0.8, steps: 1 }, { do: move, line: 3, after: -0.1, x: 80, y: 59, dur: 0.8, steps: 1 }, { do: move, line: 4, word: { en: Act within, hi: Act within }, after: -0.5, x: 80, y: 47, dur: 0.8, steps: 1 }, { do: hop, line: 4, word: { en: Act within, hi: Act within }, after: 0.5, amt: 5 }] } }
             words:
               - { kind: line, line: 0, word: { en: five levels, hi: पाँच लेवल }, after: -0.2, text: { en: "Five levels of trust", hi: "भरोसे के पाँच लेवल" }, accent: { en: "Five levels", hi: "पाँच लेवल" }, x: 28, y: 21, w: 88, size: 8.4, until: { line: 0, word: { en: Every new, hi: हर नया }, after: 0.4 },
-                  tall: { x: 50, y: 25, w: 86, size: 8.6 }, square: { x: 50, y: 20, w: 88, size: 7 } }
+                  tall: { x: 50, y: 21.5, w: 86, size: 8 }, square: { x: 46, y: 17, w: 80, size: 6.4 } }
               - { kind: line, line: 0, word: { en: It suggests, hi: वह सुझाती }, after: -0.1, text: { en: "You do the rest", hi: "बाक़ी आप करते हैं" }, accent: { en: "You", hi: "आप" }, x: 28, y: 21, w: 88, size: 8.4, until: { line: 1, after: -0.1 },
-                  tall: { x: 50, y: 25, w: 86, size: 8.6 }, square: { x: 50, y: 20, w: 88, size: 7 } }
+                  tall: { x: 50, y: 21.5, w: 86, size: 8 }, square: { x: 46, y: 17, w: 80, size: 6.4 } }
               - { kind: line, line: 1, word: { en: It gets, hi: वह काम }, after: -0.1, text: { en: "It gets ready. You start.", hi: "वह तैयार करे। आप शुरू करें।" }, accent: { en: "You start", hi: "आप शुरू करें" }, x: 28, y: 21, w: 88, size: 8.4, until: { line: 2, after: -0.1 },
-                  tall: { x: 50, y: 25, w: 86, size: 8.6 }, square: { x: 50, y: 20, w: 88, size: 7 } }
+                  tall: { x: 50, y: 21.5, w: 86, size: 8 }, square: { x: 46, y: 17, w: 80, size: 6.4 } }
               - { kind: line, line: 2, word: { en: It goes ahead, hi: किसी के }, after: -0.1, text: { en: "It waits for a yes", hi: "एक हाँ का इंतज़ार" }, accent: { en: "a yes", hi: "एक हाँ" }, x: 28, y: 21, w: 88, size: 8.4, until: { line: 3, after: -0.1 },
-                  tall: { x: 50, y: 25, w: 86, size: 8.6 }, square: { x: 50, y: 20, w: 88, size: 7 } }
+                  tall: { x: 50, y: 21.5, w: 86, size: 8 }, square: { x: 46, y: 17, w: 80, size: 6.4 } }
               - { kind: line, line: 3, word: { en: Everyday work, hi: रोज़ का काम }, after: -0.1, text: { en: "Unusual? It still asks.", hi: "कुछ हटकर? तब भी पूछेगी।" }, accent: { en: "still asks", hi: "तब भी पूछेगी" }, x: 28, y: 21, w: 88, size: 8.4, until: { line: 4, after: -0.1 },
-                  tall: { x: 50, y: 25, w: 86, size: 8.6 }, square: { x: 50, y: 20, w: 88, size: 7 } }
+                  tall: { x: 50, y: 21.5, w: 86, size: 8 }, square: { x: 46, y: 17, w: 80, size: 6.4 } }
               - { kind: line, line: 4, word: { en: the very top, hi: सबसे ऊपर }, after: -0.1, text: { en: "The very top", hi: "सबसे ऊपर" }, accent: { en: "top", hi: "सबसे ऊपर" }, x: 28, y: 21, w: 88, size: 8.4,
-                  tall: { x: 50, y: 25, w: 86, size: 8.6 }, square: { x: 50, y: 20, w: 88, size: 7 } }
+                  tall: { x: 50, y: 21.5, w: 86, size: 8 }, square: { x: 46, y: 17, w: 80, size: 6.4 } }
               - { kind: card, line: 0, word: { en: five levels, hi: पाँच लेवल }, after: -0.1, text: { en: "Suggest only", hi: "Suggest only" }, x: 12, y: 88, w: 33, size: 4.1,
                   tall: { x: 34, y: 74.5, w: 56, size: 4.7 }, square: { x: 33, y: 90, w: 54, size: 4.4 } }
               - { kind: card, line: 0, word: { en: five levels, hi: पाँच लेवल }, after: 0.08, text: { en: "Prepare for you", hi: "Prepare for you" }, x: 31, y: 79.5, w: 33, size: 4.1,
@@ -473,7 +473,7 @@ chapters:
               - { kind: line, line: 2, word: { en: up to date, hi: ताज़ा }, after: -0.2, text: { en: "Prices up to date", hi: "दाम बिल्कुल ताज़ा" }, accent: { en: up to date, hi: ताज़ा }, x: 50, y: 26, w: 150, size: 9.6, until: { line: 3, after: -0.1 },
                   tall: { x: 50, y: 28, w: 86, size: 10 }, square: { x: 50, y: 25, w: 88, size: 8 } }
               - { kind: stamp, line: 3, word: { en: never because, hi: इसलिए कभी }, after: 0.3, text: { en: "Never because you are busy", hi: "बिज़ी हैं, इसलिए कभी नहीं" }, x: 50, y: 28, size: 7.6,
-                  tall: { x: 50, y: 30, size: 4.9 }, square: { x: 50, y: 27, size: 4.7 } }
+                  tall: { x: 50, y: 30, size: 4.5 }, square: { x: 50, y: 27, size: 4.7 } }
             fx:
               - { fx: burst, line: 2, word: { en: up to date, hi: ताज़ा }, after: 0.1, at: [67, 76], size: 50, tall: { at: [68, 74] }, square: { at: [67, 84] } }
               - { fx: quake, line: 3, word: { en: busy, hi: बिज़ी }, after: 0.2, amt: 0.9 }
@@ -535,9 +535,9 @@ chapters:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
               - { art: family, x: 84, y: 97, h: 58, enter: fade, acts: [{ do: hop, line: 0, word: { en: Kerala, hi: मई में }, amt: 3 }, { do: hop, line: 1, word: { en: an answer, hi: जवाब जाता }, after: 0.3, amt: 9 }],
-                  tall: { x: 74, y: 84, h: 44 }, square: { x: 80, y: 98, h: 44 } }
+                  tall: { x: 74, y: 84, h: 44 }, square: { x: 80, y: 98, h: 44, acts: [{ do: hop, line: 0, word: { en: Kerala, hi: मई में }, amt: 3 }, { do: hop, line: 1, word: { en: an answer, hi: जवाब जाता }, after: 0.3, amt: 9 }, { do: move, line: 2, after: -0.3, x: 82, y: 98, h: 27, dur: 0.6 }] } }
               - { art: hero-community, x: 16, y: 97, h: 60, line: 1, after: -0.2, enter: pop, acts: [{ do: hop, line: 1, word: { en: an answer, hi: जवाब जाता }, amt: 6 }],
-                  tall: { x: 25, y: 84, h: 42 }, square: { x: 19, y: 98, h: 44 } }
+                  tall: { x: 25, y: 84, h: 42 }, square: { x: 19, y: 98, h: 44, acts: [{ do: hop, line: 1, word: { en: an answer, hi: जवाब जाता }, amt: 6 }, { do: move, line: 2, after: -0.3, x: 18, y: 98, h: 27, dur: 0.6 }] } }
             words:
               - { kind: stamp, style: board, tone: gold, line: 0, word: { en: Ten forty, hi: रात के }, after: 0.0, text: { en: "10:40 pm", hi: "रात 10:40" }, x: 50, y: 46, size: 7.4, until: { line: 0, word: { en: Kerala, hi: मई में }, after: -0.3 },
                   tall: { x: 50, y: 40, size: 7.4 }, square: { x: 50, y: 42, size: 6.2 } }
@@ -546,11 +546,11 @@ chapters:
               - { kind: bubble, line: 1, word: { en: an answer, hi: जवाब जाता }, after: -0.2, side: left, text: { en: "Good evening! Here is the price for four.", hi: "नमस्ते! चार लोगों का दाम यह रहा।" }, accent: { en: the price for four, hi: चार लोगों का दाम }, x: 48, y: 44, w: 66, size: 6.6, dur: 1.6, dots: 0.1, until: { line: 2, after: -0.1 },
                   tall: { x: 50, y: 38, w: 78, size: 6.4 }, square: { x: 50, y: 40, w: 70, size: 5.6 } }
               - { kind: card, line: 2, word: { en: the night, hi: रात की }, after: -0.1, icon: message-circle, text: { en: "Night enquiries answered", hi: "रात की पूछताछ का जवाब" }, x: 50, y: 40, w: 70, size: 4.6,
-                  tall: { x: 50, y: 32, w: 80, size: 4.7 }, square: { x: 50, y: 36, w: 64, size: 4 } }
+                  tall: { x: 50, y: 32, w: 80, size: 4.7 }, square: { x: 50, y: 34, w: 68, size: 3.7 } }
               - { kind: card, line: 2, word: { en: two hours a, hi: दो घंटे }, after: -0.1, icon: hourglass, text: { en: "Still two hours a week", hi: "हफ़्ते के दो घंटे ही" }, x: 50, y: 57, w: 70, size: 4.6,
-                  tall: { x: 50, y: 41, w: 80, size: 4.7 }, square: { x: 50, y: 51, w: 64, size: 4 } }
+                  tall: { x: 50, y: 41, w: 80, size: 4.7 }, square: { x: 50, y: 47, w: 68, size: 3.7 } }
               - { kind: card, line: 2, word: { en: nothing went, hi: ऐसा कुछ }, after: -0.1, icon: shield-check, text: { en: "Nothing you would stop", hi: "रोकने लायक कुछ नहीं" }, x: 50, y: 74, w: 70, size: 4.6,
-                  tall: { x: 50, y: 50, w: 80, size: 4.7 }, square: { x: 50, y: 66, w: 64, size: 4 } }
+                  tall: { x: 50, y: 50, w: 80, size: 4.7 }, square: { x: 50, y: 60, w: 68, size: 3.7 } }
             fx:
               - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, tall: { w: 29 }, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" } }
               - { fx: lamp, on_set: true, line: 1, word: { en: an answer, hi: जवाब जाता }, after: -0.1, at: [50, 38], size: 60, amt: 0.55 }

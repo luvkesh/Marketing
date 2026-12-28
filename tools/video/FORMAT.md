@@ -311,9 +311,15 @@ side by side (the same `y`) are equally high. Words that would stand on somebody
 tag or on other words move, all that stand together at once, to the nearest place that is free for
 as long as they are there. `over: true` on words leaves them where they are written. The scene's
 label stands at the top left, or at the top right when somebody's head is under it.
+Words one above the other always have at least 1.9 hundredths of air between them: what is
+closer moves apart by itself. A wall of posts (`fx: posts`) stands evenly, a last row that is not
+full in the middle, and its posts make way while words stand over them. With more than twelve
+posts it picks the number in a row itself, so `cols` is for small groups only. Words that stand straight
+on a light picture get a soft shade of their own, as strong as they need. So write places for
+the look of the scene, not to win a few pixels.
 
 **Checks.** `stills` and the build look at the words just before each one goes, and at the end:
-text on other text, on a face, unevenly spaced, off the screen, or (tall film) where the apps put
+text on other text, on a face, wider than its own card, unevenly spaced, off the screen, or (tall film) where the apps put
 their own buttons stops the build; `stills` keeps a picture of each fault. `rehearse` also names
 words that come more than 0.7 s after they are said, or go before they can be read
 (`mosvideo/reading.py`). `stills --laid` lists what to look at, worst first: words that lie on a

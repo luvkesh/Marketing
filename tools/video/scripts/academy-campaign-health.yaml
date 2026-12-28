@@ -42,7 +42,7 @@ chapters:
               - { kind: line, line: 0, word: { en: one hundred, hi: सौ प्रतिशत }, after: -0.6, text: { en: "optimization score", hi: "ऑप्टिमाइज़ेशन स्कोर" }, x: 68, y: 66, w: 50, size: 4.2,
                   tall: { x: 50, y: 50, w: 80, size: 4.2 }, square: { x: 68, y: 58, w: 56, size: 3.6 } }
             fx:
-              - { fx: dial, line: 0, word: { en: Google says, hi: गूगल कहता }, at: [68, 44], size: 20, from: 0, steps: [{ line: 0, word: { en: one hundred, hi: सौ प्रतिशत }, after: -0.6, to: 1, dur: 1.2 }], under: true, tall: { at: [50, 30], size: 18 }, square: { at: [68, 40], size: 16 } }
+              - { fx: dial, line: 0, word: { en: Google says, hi: गूगल कहता }, at: [68, 44], size: 18.5, color: "#1b7a50", from: 0, steps: [{ line: 0, word: { en: one hundred, hi: सौ प्रतिशत }, after: -0.6, to: 1, dur: 1.2 }], under: true, tall: { at: [50, 30], size: 18 }, square: { at: [68, 40], size: 14.5 } }
               - { fx: confetti, line: 0, word: { en: optimised, hi: ऑप्टिमाइज़्ड }, after: 0.1, at: [50, 56], n: 120, over: true }
               - { fx: burst, line: 0, word: { en: optimised, hi: ऑप्टिमाइज़्ड }, at: [68, 44], size: 44, over: true, tall: { at: [50, 30] }, square: { at: [68, 40] } }
             shade:
@@ -69,14 +69,14 @@ chapters:
             words:
               - { kind: count, line: 0, after: -0.1, from: 100, to: 100, suffix: "%", dur: 0.3, label: { en: "and it stays there", hi: "और वहीं टिका है" }, x: 50, y: 26, until: { line: 1, after: -0.2 },
                   tall: { x: 50, y: 27 }, square: { x: 50, y: 22 } }
-              - { kind: card, line: 0, word: { en: every single, hi: हर एक }, icon: bell, text: { en: "Every tip dismissed", hi: "हर सुझाव ठुकराया" }, x: 50, y: 52, w: 40, size: 5, until: { line: 1, after: -0.2 },
+              - { kind: card, line: 0, word: { en: every single, hi: हर एक }, icon: bell, text: { en: "Every tip dismissed", hi: "हर सुझाव ठुकराया" }, x: 50, y: 52, w: 50, size: 5, until: { line: 1, after: -0.2 },
                   tall: { x: 50, y: 40, w: 80, size: 4.6 }, square: { x: 50, y: 46, w: 46, size: 4.1 } }
               - { kind: line, line: 1, text: { en: "So is it healthy?", hi: "तो क्या यह सेहतमंद है?" }, accent: { en: healthy, hi: सेहतमंद }, x: 50, y: 28, w: 86, size: 9.4,
                   tall: { x: 50, y: 24, w: 86, size: 9.4 }, square: { x: 50, y: 24, w: 84, size: 7 } }
               - { kind: card, line: 1, word: { en: Four questions, hi: चार सवाल }, icon: list-checks, text: { en: "Four questions can tell you", hi: "चार सवाल बता सकते हैं" }, accent: { en: Four questions, hi: चार सवाल }, x: 50, y: 50, w: 70, size: 5.4,
                   tall: { x: 50, y: 40, w: 84, size: 4.8 }, square: { x: 50, y: 44, w: 70, size: 4.2 } }
             fx:
-              - {fx: posts, line: 0, from: [22, 60], n: 12, dur: 1.2, wall: [36, 46, 34, 40], cols: 4, gone: {line: 0, word: {en: every single, hi: हर एक}, after: 0.1}, tall: {from: [30, 66], wall: [30.3, 14.0, 39.5, 21.2], cols: 4}, square: {from: [20, 70], wall: [6.5, 9.4, 87.0, 42], cols: 6}}
+              - {fx: posts, line: 0, from: [22, 60], n: 12, dur: 1.2, wall: [36, 46, 34, 40], cols: 4, gone: {line: 0, word: {en: every single, hi: हर एक}, after: 0.1}, tall: {from: [30, 66], wall: [12, 38, 76, 17], cols: 6}, square: {from: [20, 70], wall: [40, 40, 54, 48], cols: 4}}
               - { fx: quake, line: 0, word: { en: every single, hi: हर एक }, after: 0.18, amt: 0.8 }
               - { fx: burst, line: 1, word: { en: Four questions, hi: चार सवाल }, after: 0.2, at: [50, 50], size: 40, over: true, tall: { at: [50, 40] }, square: { at: [50, 44] } }
             shade:
@@ -303,7 +303,7 @@ chapters:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
               - { art: phone-big, x: 24, y: 97, h: 86, enter: rise, idle: float,
-                  tall: { x: 50, y: 95, h: 62 }, square: { x: 24, y: 96, h: 56 } }
+                  tall: { x: 50, y: 95, h: 62 }, square: { x: 24, y: 98, h: 60 } }
               - { art: hero-assistant, x: 84, y: 97, h: 56, acts: [{ do: hop, line: 0, word: { en: Cost per click, hi: हर क्लिक }, amt: 4 }, { do: hop, line: 2, word: { en: trust, hi: भरोसा }, amt: 6 }],
                   tall: { x: 84, y: 86, h: 34 }, square: { x: 86, y: 98, h: 36 } }
             words:
@@ -311,12 +311,12 @@ chapters:
                   tall: { x: 50, y: 27 }, square: { x: 60, y: 22 } }
               - { kind: card, line: 0, word: { en: Cost per click, hi: हर क्लिक }, after: 0.4, icon: lightbulb, text: { en: "Cost per click (what you pay, on average, for each click)", hi: "Cost per click (हर क्लिक पर औसतन आप जो देते हैं)" }, x: 58, y: 56, w: 64, size: 4.6, until: { line: 1, after: -0.2 },
                   tall: { x: 50, y: 44, w: 86, size: 4.4 }, square: { x: 60, y: 51, w: 54, size: 3.8 } }
-              - { kind: card, line: 1, word: { en: two days, hi: दो दिन }, icon: hourglass, text: { en: "2 days still estimates", hi: "2 दिन अभी अनुमान" }, note: { en: "So it may change", hi: "इसलिए बदल सकता है" }, x: 24, y: 56, w: 30, size: 3.6, until: { line: 2, after: -0.2 },
-                  tall: { x: 50, y: 70, w: 30, size: 3.2 }, square: { x: 24, y: 66, w: 26, size: 3.2 } }
+              - { kind: card, line: 1, word: { en: two days, hi: दो दिन }, text: { en: "2 days still estimates", hi: "2 दिन अभी अनुमान" }, note: { en: "So it may change", hi: "इसलिए बदल सकता है" }, x: 23.2, y: 56, w: 34, size: 4.1, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 70, w: 27, size: 3.2 }, square: { x: 23.2, y: 68, w: 26, size: 2.8 } }
               - { kind: card, line: 2, word: { en: no number, hi: कोई आँकड़ा }, icon: calendar, text: { en: "Last week: no number", hi: "पिछला हफ़्ता: कोई आँकड़ा नहीं" }, note: { en: "So no comparison yet", hi: "इसलिए अभी तुलना नहीं" }, x: 58, y: 26, w: 64, size: 4.8,
                   tall: { x: 50, y: 27, w: 86, size: 4.6 }, square: { x: 60, y: 22, w: 54, size: 4 } }
-              - { kind: card, tone: good, line: 2, word: { en: No number is, hi: शून्य होना }, after: 0.3, icon: shield-check, text: { en: "No number is not zero", hi: "आँकड़ा न होना शून्य नहीं" }, x: 24, y: 56, w: 30, size: 3.6,
-                  tall: { x: 50, y: 70, w: 30, size: 3.2 }, square: { x: 24, y: 66, w: 26, size: 3.2 } }
+              - { kind: card, tone: good, line: 2, word: { en: No number is, hi: शून्य होना }, after: 0.3, text: { en: "No number is not zero", hi: "आँकड़ा न होना शून्य नहीं" }, x: 23.2, y: 56, w: 34, size: 4.1,
+                  tall: { x: 50, y: 70, w: 27, size: 3.2 }, square: { x: 23.2, y: 68, w: 26, size: 2.8 } }
             fx:
               - { fx: lamp, line: 0, at: [24, 56], size: 26, amt: 0.5, tall: { at: [50, 72] }, square: { at: [24, 66] } }
               - { fx: confetti, line: 2, word: { en: trust, hi: भरोसा }, at: [58, 50], n: 80, over: true, tall: { at: [50, 50] } }

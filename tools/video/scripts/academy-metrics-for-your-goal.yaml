@@ -107,9 +107,9 @@ chapters:
             words:
               - { kind: count, line: 0, word: { en: thirty family bookings, hi: तीस फ़ैमिली बुकिंग }, to: 30, dur: 0.9, label: { en: "family bookings for May trips", hi: "मई की यात्राओं की फ़ैमिली बुकिंग" }, x: 30, y: 28, until: { line: 1, after: -0.15 },
                   tall: { x: 50, y: 28 }, square: { x: 50, y: 22 } }
-              - { kind: card, line: 0, word: { en: fifteenth of April, hi: पंद्रह अप्रैल तक }, icon: calendar, text: { en: "By 15 April", hi: "15 अप्रैल तक" }, x: 66, y: 20, w: 32, size: 4.6, until: { line: 1, after: -0.15 },
+              - { kind: card, line: 0, word: { en: fifteenth of April, hi: पंद्रह अप्रैल तक }, icon: calendar, text: { en: "By 15 April", hi: "15 अप्रैल तक" }, x: 69, y: 22, w: 44, size: 4.6, until: { line: 1, after: -0.15 },
                   tall: { x: 50, y: 42, w: 60, size: 4.6 }, square: { x: 30, y: 46, w: 40, size: 3.8 } }
-              - { kind: card, line: 0, word: { en: sixty thousand rupees, hi: साठ हज़ार रुपये }, icon: wallet, text: { en: "Budget ₹60,000", hi: "बजट ₹60,000" }, x: 66, y: 42, w: 32, size: 4.6, until: { line: 1, after: -0.15 },
+              - { kind: card, line: 0, word: { en: sixty thousand rupees, hi: साठ हज़ार रुपये }, icon: wallet, text: { en: "Budget ₹60,000", hi: "बजट ₹60,000" }, x: 69, y: 42, w: 44, size: 4.6, until: { line: 1, after: -0.15 },
                   tall: { x: 50, y: 52, w: 60, size: 4.6 }, square: { x: 72, y: 46, w: 40, size: 3.8 } }
               - { kind: line, line: 1, word: { en: which four numbers, hi: कौन-से चार आँकड़े }, text: { en: "Which four numbers prove it?", hi: "कौन-से चार आँकड़े इसे साबित करेंगे?" }, accent: { en: four numbers, hi: चार आँकड़े }, x: 50, y: 28, w: 70, size: 7,
                   tall: { x: 50, y: 28, w: 86, size: 7 }, square: { x: 50, y: 26, w: 74, size: 5.6 } }
@@ -145,15 +145,15 @@ chapters:
                   tall: { x: 80, y: 86, h: 22 }, square: { x: 84, y: 98, h: 24 } }
             words:
               - { kind: stamp, style: luggage, line: 0, word: { en: score, hi: स्कोर }, text: { en: "1 main number: the score", hi: "1 मुख्य आँकड़ा: स्कोर" }, tone: good, x: 52, y: 40, size: 5.0, rot: -3,
-                  tall: { x: 50, y: 50, size: 4.6 }, square: { x: 52, y: 44, size: 3.8 } }
+                  tall: { x: 50, y: 22, size: 4.6 }, square: { x: 52, y: 44, size: 3.8 } }
               - { kind: stamp, style: luggage, line: 1, word: { en: two early signals, hi: दो शुरुआती संकेत }, text: { en: "2 early signals", hi: "2 शुरुआती संकेत" }, tone: good, x: 40, y: 20, size: 5.0, rot: 3,
-                  tall: { x: 50, y: 22, size: 4.6 }, square: { x: 40, y: 18, size: 3.8 } }
+                  tall: { x: 50, y: 34, size: 4.6 }, square: { x: 40, y: 18, size: 3.8 } }
               - { kind: stamp, style: luggage, line: 2, word: { en: cost of each enquiry, hi: हर पूछताछ का ख़र्च }, text: { en: "1 guard: cost per enquiry", hi: "1 पहरेदार: पूछताछ का ख़र्च" }, x: 76, y: 58, size: 5.0, rot: 3,
-                  tall: { x: 56, y: 64, size: 4.6 }, square: { x: 62, y: 60, size: 3.8 } }
+                  tall: { x: 50, y: 46, size: 4.6 }, square: { x: 62, y: 60, size: 3.8 } }
             fx:
               - { fx: arrow, line: 0, word: { en: score, hi: स्कोर }, after: 0.3, from: [24, 66], to: [52, 82], tall: { from: [26, 72], to: [52, 80] }, square: { from: [20, 70], to: [52, 84] } }
-              - {fx: posts, line: 1, word: {en: Enquiries worth a call, hi: काम की पूछताछ}, from: [104, 40], n: 4, dur: 1.0, wall: [62, 12, 34, 20], cols: 4, gone: {line: 2, after: -0.1}, tall: {from: [104, 40], wall: [8, 20, 84, 15], cols: 4}, square: {from: [104, 36], wall: [38, 12, 58, 21], cols: 4}}
-              - {fx: posts, line: 1, word: {en: website visits, hi: वेबसाइट विज़िट}, from: [104, 50], n: 4, dur: 1.0, wall: [62, 36, 34, 20], cols: 4, gone: {line: 2, after: -0.1}, tall: {from: [104, 50], wall: [8, 37, 84, 15], cols: 4}, square: {from: [104, 46], wall: [38, 36, 58, 21], cols: 4}}
+              - {fx: posts, line: 1, word: {en: Enquiries worth a call, hi: काम की पूछताछ}, from: [104, 40], n: 4, dur: 1.0, wall: [62, 12, 34, 20], cols: 4, gone: {line: 2, after: -0.1}, tall: {from: [104, 40], wall: [8, 41, 84, 11], cols: 4}, square: {from: [104, 36], wall: [38, 12, 58, 21], cols: 4}}
+              - {fx: posts, line: 1, word: {en: website visits, hi: वेबसाइट विज़िट}, from: [104, 50], n: 4, dur: 1.0, wall: [62, 36, 34, 20], cols: 4, gone: {line: 2, after: -0.1}, tall: {from: [104, 50], wall: [8, 53, 84, 11], cols: 4}, square: {from: [104, 46], wall: [38, 36, 58, 21], cols: 4}}
               - { fx: spot, line: 2, word: { en: one guard, hi: एक पहरेदार }, at: [82, 82], size: 26, tall: { at: [80, 80] }, square: { at: [84, 84] } }
             shade:
               - { side: top, line: 0, amt: 0.4, reach: 50 }
@@ -188,9 +188,9 @@ chapters:
               - { kind: count, line: 1, word: { en: day ten, hi: दसवें दिन }, to: 10, prefix: "Day ", dur: 0.6, label: { en: "enquiries show if it works", hi: "पूछताछ बता देती है" }, x: 73, y: 30, until: { line: 2, after: -0.15 },
                   tall: { x: 50, y: 20 }, square: { x: 70, y: 24 } }
               - { kind: stamp, style: ribbon, line: 2, word: { en: only a hint, hi: बस इशारा }, text: { en: "A signal is a hint", hi: "संकेत बस इशारा है" }, x: 22, y: 28, size: 5.0, rot: -3, until: { line: 2, word: { en: The main number, hi: मुख्य आँकड़ा }, after: -0.15 },
-                  tall: { x: 50, y: 22, size: 4.6 }, square: { x: 30, y: 22, size: 3.8 } }
+                  tall: { x: 50, y: 15.5, size: 4.6 }, square: { x: 30, y: 22, size: 3.8 } }
               - { kind: bubble, line: 2, word: { en: The main number, hi: मुख्य आँकड़ा }, side: left, text: { en: "The main number has the last word.", hi: "आख़िरी बात मुख्य आँकड़ा कहता है।" }, x: 78, y: 30, w: 40, size: 4.8, dur: 0.6, dots: 0.15,
-                  tall: { x: 50, y: 17.5, w: 84, size: 4.6 }, square: { x: 80, y: 26, w: 38, size: 3.8 } }
+                  tall: { x: 50, y: 56, w: 84, size: 5 }, square: { x: 80, y: 26, w: 38, size: 3.8 } }
             fx:
               - { fx: burst, on_set: true, line: 2, word: { en: last word, hi: आख़िरी बात }, after: 0.05, at: [51.6, 40.6], size: 30, over: true }
         say:
@@ -260,14 +260,14 @@ chapters:
                   tall: { x: 50, y: 62, size: 4.6 }, square: { x: 50, y: 68, size: 3.8 } }
               - { kind: card, line: 1, word: { en: give it your goal, hi: अपना लक्ष्य बताइए }, icon: notebook-pen, tone: good, text: { en: "Goal: 30 bookings by 15 April. Give me 1 main number, 2 early signals, 1 cost guard. Why each? Which are unavailable?", hi: "लक्ष्य: 15 अप्रैल तक 30 बुकिंग। 1 मुख्य आँकड़ा, 2 शुरुआती संकेत, 1 ख़र्च का पहरेदार दीजिए। हर एक क्यों? कौन-से उपलब्ध नहीं?" }, accent: { en: "1 main number, 2 early signals, 1 cost guard", hi: "1 मुख्य आँकड़ा, 2 शुरुआती संकेत, 1 ख़र्च का पहरेदार" }, x: 62, y: 32, w: 62, size: 4.2, until: { line: 2, after: -0.15 },
                   tall: { x: 50, y: 30, w: 88, size: 4 }, square: { x: 62, y: 30, w: 70, size: 3.4 } }
-              - { kind: stamp, style: luggage, line: 2, word: { en: Goal, hi: लक्ष्य }, text: { en: "Goal", hi: "लक्ष्य" }, tone: good, x: 56, y: 24, size: 5.0, rot: -3,
+              - { kind: stamp, style: luggage, line: 2, word: { en: Goal, hi: लक्ष्य }, text: { en: "Goal", hi: "लक्ष्य" }, tone: good, x: 57, y: 27, size: 5.0, rot: -3,
                   tall: { x: 34, y: 22, size: 4.6 }, square: { x: 56, y: 20, size: 3.8 } }
-              - { kind: stamp, style: luggage, line: 2, word: { en: shape, hi: ढाँचा }, text: { en: "Shape", hi: "ढाँचा" }, tone: good, x: 80, y: 32, size: 5.0, rot: 3,
-                  tall: { x: 66, y: 30, size: 4.6 }, square: { x: 80, y: 30, size: 3.8 } }
-              - { kind: stamp, style: luggage, line: 2, word: { en: reasons, hi: वजहें }, text: { en: "Reasons", hi: "वजहें" }, tone: good, x: 58, y: 46, size: 5.0, rot: 3,
+              - { kind: stamp, style: luggage, line: 2, word: { en: shape, hi: ढाँचा }, text: { en: "Shape", hi: "ढाँचा" }, tone: good, x: 81, y: 27, size: 5.0, rot: 3,
+                  tall: { x: 66, y: 31, size: 4.6 }, square: { x: 80, y: 31, size: 3.8 } }
+              - { kind: stamp, style: luggage, line: 2, word: { en: reasons, hi: वजहें }, text: { en: "Reasons", hi: "वजहें" }, tone: good, x: 57, y: 50, size: 5.0, rot: 3,
                   tall: { x: 34, y: 40, size: 4.6 }, square: { x: 56, y: 42, size: 3.8 } }
-              - { kind: stamp, style: luggage, line: 2, word: { en: gaps, hi: कमियाँ }, text: { en: "Gaps", hi: "कमियाँ" }, tone: good, x: 82, y: 54, size: 5.0, rot: -3,
-                  tall: { x: 66, y: 48, size: 4.6 }, square: { x: 80, y: 52, size: 3.8 } }
+              - { kind: stamp, style: luggage, line: 2, word: { en: gaps, hi: कमियाँ }, text: { en: "Gaps", hi: "कमियाँ" }, tone: good, x: 81, y: 50, size: 5.0, rot: -3,
+                  tall: { x: 66, y: 49, size: 4.6 }, square: { x: 80, y: 53, size: 3.8 } }
             fx:
               - {fx: posts, line: 0, word: {en: list of twenty, hi: बीस की सूची}, from: [22, 66], n: 12, dur: 1.4, wall: [32, 12, 61.2, 46], cols: 6, gone: {line: 1, word: {en: give it your goal, hi: अपना लक्ष्य बताइए}, after: -0.1}, tall: {from: [30, 70], wall: [10.4, 14.0, 79.1, 42.4], cols: 4}, square: {from: [20, 70], wall: [6.5, 16.8, 87.0, 42], cols: 6}}
               - { fx: confetti, line: 2, word: { en: choose, hi: चुनना है }, at: [34, 50], n: 30, tall: { at: [30, 64] }, square: { at: [30, 52] } }
@@ -476,7 +476,7 @@ chapters:
             words:
               - { kind: card, line: 0, word: { en: Give it a week, hi: एक हफ़्ता दीजिए }, icon: hourglass, text: { en: "Give it a week", hi: "एक हफ़्ता दीजिए" }, tone: good, x: 50, y: 28, w: 40, size: 5, until: { line: 1, after: -0.15 },
                   tall: { x: 50, y: 26, w: 80, size: 4.6 }, square: { x: 50, y: 24, w: 46, size: 4.1 } }
-              - { kind: card, line: 0, word: { en: Bookings lag, hi: देर से आती }, icon: hourglass, text: { en: "Bookings come later", hi: "बुकिंग देर से आती हैं" }, x: 76, y: 44, w: 36, size: 4.6, until: { line: 1, after: -0.15 },
+              - { kind: card, line: 0, word: { en: Bookings lag, hi: देर से आती }, icon: hourglass, text: { en: "Bookings come later", hi: "बुकिंग देर से आती हैं" }, x: 76, y: 44, w: 46, size: 4.6, until: { line: 1, after: -0.15 },
                   tall: { x: 50, y: 40, w: 80, size: 4.4 }, square: { x: 50, y: 44, w: 50, size: 3.8 } }
               - { kind: bubble, line: 1, word: { en: Ask the AI why, hi: AI से पूछिए }, side: right, text: { en: "Why? And what would you change?", hi: "क्यों? और आप क्या बदलेंगे?" }, x: 56, y: 34, w: 40, size: 5, dur: 0.6, dots: 0.15, until: { line: 2, after: -0.15 },
                   tall: { x: 50, y: 30, w: 76, size: 5 }, square: { x: 56, y: 30, w: 46, size: 4.2 } }
